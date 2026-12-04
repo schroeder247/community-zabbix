@@ -3,7 +3,6 @@
 using System.Diagnostics;
 using System.Threading.Channels;
 using Community.Zabbix.Hosting;
-using Community.Zabbix.Storage;
 using Microsoft.Extensions.Time.Testing;
 
 namespace Community.Zabbix.Tests;

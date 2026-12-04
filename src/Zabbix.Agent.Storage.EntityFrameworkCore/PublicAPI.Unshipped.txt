@@ -2,8 +2,8 @@
 Community.Zabbix.Storage.EntityFrameworkCore.ZabbixEntityFrameworkStore<T>
 Community.Zabbix.Storage.EntityFrameworkCore.ZabbixEntityFrameworkStore<T>.Table.get -> string!
 Community.Zabbix.Storage.EntityFrameworkCore.ZabbixEntityFrameworkStore<T>.ZabbixEntityFrameworkStore(System.Action<Microsoft.EntityFrameworkCore.DbContextOptionsBuilder!>! configureDatabase) -> void
-Community.Zabbix.Storage.EntityFrameworkCore.ZabbixEntityFrameworkStore<T>.ZabbixEntityFrameworkStore(System.Action<Microsoft.EntityFrameworkCore.DbContextOptionsBuilder!>! configureDatabase, Community.Zabbix.Storage.ZabbixStorePolicy<T!>? policy) -> void
-Community.Zabbix.Storage.EntityFrameworkCore.ZabbixEntityFrameworkStore<T>.ZabbixEntityFrameworkStore(System.Action<Microsoft.EntityFrameworkCore.DbContextOptionsBuilder!>! configureDatabase, Community.Zabbix.Storage.ZabbixStorePolicy<T!>? policy, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time, System.Diagnostics.Metrics.IMeterFactory? meters) -> void
+Community.Zabbix.Storage.EntityFrameworkCore.ZabbixEntityFrameworkStore<T>.ZabbixEntityFrameworkStore(System.Action<Microsoft.EntityFrameworkCore.DbContextOptionsBuilder!>! configureDatabase, Community.Zabbix.ZabbixStorePolicy<T!>? policy) -> void
+Community.Zabbix.Storage.EntityFrameworkCore.ZabbixEntityFrameworkStore<T>.ZabbixEntityFrameworkStore(System.Action<Microsoft.EntityFrameworkCore.DbContextOptionsBuilder!>! configureDatabase, Community.Zabbix.ZabbixStorePolicy<T!>? policy, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time, System.Diagnostics.Metrics.IMeterFactory? meters) -> void
 Community.Zabbix.ZabbixEntityFrameworkStoreBuilderExtensions
 Community.Zabbix.ZabbixEntityFrameworkStoreBuilderExtensions.extension<TBuilder>(TBuilder)
 Community.Zabbix.ZabbixEntityFrameworkStoreBuilderExtensions.extension<TBuilder>(TBuilder).UseEntityFrameworkStore(System.Action<Microsoft.EntityFrameworkCore.DbContextOptionsBuilder!>! configureDatabase) -> TBuilder

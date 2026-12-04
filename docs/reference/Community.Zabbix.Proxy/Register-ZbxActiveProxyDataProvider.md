@@ -25,7 +25,7 @@ Register-ZbxActiveProxyDataProvider -Session 'uplink' -ScriptBlock {
     $item = $config.Items.Values | Where-Object Key -eq 'app.requests'
     $now = [DateTimeOffset]::UtcNow
     $value = [Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new($now.ToUnixTimeMilliseconds(), $item.ItemId, $now, '42')
-    [Community.Zabbix.Proxy.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@($value))
+    [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@($value))
 }
 Start-Sleep -Seconds 5
 Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.requests' | Select-Object Key, LastValue
@@ -42,7 +42,7 @@ Register-ZbxActiveProxyDataProvider -Session 'uplink' -ScriptBlock {
     if (-not $item) { return }
     $now = [DateTimeOffset]::UtcNow
     $value = [Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new($now.ToUnixTimeMilliseconds() + 1, $item.ItemId, $now, 'ok')
-    [Community.Zabbix.Proxy.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@($value))
+    [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@($value))
 }
 Start-Sleep -Seconds 5
 Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.status' | Select-Object Key, LastValue
@@ -59,7 +59,7 @@ Register-ZbxActiveProxyDataProvider -Session 'uplink' -ArgumentList 'from the ca
     if (-not $item) { return }
     $now = [DateTimeOffset]::UtcNow
     $value = [Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new($now.ToUnixTimeMilliseconds() + 2, $item.ItemId, $now, $note)
-    [Community.Zabbix.Proxy.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@($value))
+    [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@($value))
 }
 Start-Sleep -Seconds 5
 Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.status' | Select-Object Key, LastValue

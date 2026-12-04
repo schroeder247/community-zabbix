@@ -180,7 +180,6 @@ await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01"
 
 ```csharp
 using System.Net;
-using Community.Zabbix.Proxy;
 
 await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01")
     .WithServer("zbx-server-01")
@@ -209,7 +208,6 @@ for each call in a scope of its own, which ends when the handler returns, so a s
 
 ```csharp
 using System.Net;
-using Community.Zabbix.Proxy;
 
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 builder.Services.AddScoped<ITaskRunner, TaskRunner>();
@@ -337,7 +335,9 @@ await builder.Build().RunAsync();
 - `AddZabbixActiveProxy` and `AddZabbixPassiveProxy` on `services.AddHealthChecks()` add `zabbix-active-proxy-{name}` or
   `zabbix-passive-proxy-{name}`, with the `zabbix` and `proxy` tags, unless you pass a `name` and `tags` of your own. An active
   proxy's check reports its uploads as an agent's check does, and a passive proxy's its store and the pages the server took. Each
-  also reads the proxy's listener, an active proxy's trapper once it runs, and reports the worse of the two.
+  also reads the proxy's listener, an active proxy's trapper once it runs, and reports the worse of the two. Both take
+  `failureStatus` and `timeout` as the agents' checks do, and the thresholds of the store through `configure`:
+  `configure: o => o.DegradedFillFraction = 0.5`.
 - Options that can't be used throw `OptionsValidationException` at start.
 
 From a configuration file, `AddZabbixProxies` registers every `Zabbix:Proxies:{name}` row and chooses the class by the row's `Mode`

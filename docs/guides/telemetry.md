@@ -18,7 +18,6 @@ dotnet add package OpenTelemetry.Extensions.Hosting               # in an applic
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
-using Community.Zabbix.Diagnostics;
 
 using TracerProvider traces = Sdk.CreateTracerProviderBuilder()
     .AddSource(ZabbixTelemetryNames.Subscription).AddOtlpExporter().Build();            // "Community.Zabbix.*"
@@ -195,7 +194,6 @@ meter `Polly`, and logs under the category `Polly`. To collect the metrics, add 
 ```csharp
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
-using Community.Zabbix.Diagnostics;
 
 using MeterProvider metrics = Sdk.CreateMeterProviderBuilder()
     .AddMeter("Polly").AddMeter(ZabbixTelemetryNames.Subscription).AddOtlpExporter().Build();
@@ -273,7 +271,6 @@ The host's own builder subscribes once, for every registration:
 
 ```csharp
 using OpenTelemetry;                                 // UseOtlpExporter
-using Community.Zabbix.Diagnostics;                  // ZabbixTelemetryNames
 
 builder.Logging.EnableRedaction();
 builder.Services.AddRedaction(redaction => redaction.SetZabbixRedactors());

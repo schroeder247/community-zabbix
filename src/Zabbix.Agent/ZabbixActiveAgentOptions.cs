@@ -4,7 +4,6 @@ using System.ComponentModel.DataAnnotations;
 using System.Threading.Channels;
 using Community.Zabbix.Hosting;
 using Community.Zabbix.Protocol;
-using Community.Zabbix.Storage;
 using Microsoft.Extensions.Options;
 
 namespace Community.Zabbix;

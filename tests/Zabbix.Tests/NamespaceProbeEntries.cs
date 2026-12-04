@@ -1,0 +1,16 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using Community.Zabbix.Tests.NamespaceProbes;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Community.Zabbix.Tests;
+
+/// <summary>
+/// A root entry point for the namespace rules' negative case: its handler names a task and a result, its options are
+/// configured through a lambda, and a record arrives through a channel, all from a layer namespace.
+/// </summary>
+internal static class NamespaceProbeEntries
+{
+    public static IServiceCollection AddProbe(this IServiceCollection services, Func<ProbeTask, CancellationToken, ValueTask<ProbeResult?>> handler,
+        Action<ProbeOptions> configure, System.Threading.Channels.ChannelWriter<ProbeRecord> records) => services;
+}

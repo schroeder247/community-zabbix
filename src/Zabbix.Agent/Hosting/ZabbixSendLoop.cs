@@ -3,7 +3,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.ExceptionServices;
 using System.Threading.Channels;
-using Community.Zabbix.Storage;
 using Microsoft.Extensions.Logging;
 using Polly;
 using Polly.Retry;

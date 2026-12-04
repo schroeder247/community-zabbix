@@ -299,7 +299,7 @@ public sealed class ProxyClientCommandsTests
             await arrived.Task.WaitAsync(Guard, TestContext.Current.CancellationToken);
 
             Run registered = shell.Invoke("""
-                Register-ZbxActiveProxyDataProvider probe { [Community.Zabbix.Proxy.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@([Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'provided'))) } -PassThru
+                Register-ZbxActiveProxyDataProvider probe { [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@([Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'provided'))) } -PassThru
                 """);
             Assert.Empty(registered.Errors);
 
@@ -328,7 +328,7 @@ public sealed class ProxyClientCommandsTests
         {
             Run started = shell.Invoke($"Start-ZbxActiveProxy probe zbx-proxy '127.0.0.1:{server.Port}' -RefreshInterval 00:00:00.050 -Confirm:$false -PassThru");
             var session = Assert.IsType<ZabbixActiveProxySession>(Assert.Single(started.Output).BaseObject);
-            shell.Invoke("Register-ZbxActiveProxyDataProvider probe { [Community.Zabbix.Proxy.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@([Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'refused'))) }");
+            shell.Invoke("Register-ZbxActiveProxyDataProvider probe { [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@([Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'refused'))) }");
 
             await WaitForAsync(server, "proxy data", static frame => frame.TryGetProperty("history data", out _));
             await WaitForAsync(server, "proxy data", static frame => !frame.TryGetProperty("history data", out _));
@@ -356,7 +356,7 @@ public sealed class ProxyClientCommandsTests
             Run registered = shell.Invoke("""
                 Register-ZbxActiveProxyDataProvider probe {
                     param($config, $value)
-                    [Community.Zabbix.Proxy.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@([Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), "$($config.GetType().Name): $value")))
+                    [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@([Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), "$($config.GetType().Name): $value")))
                 } -ArgumentList 'handed over'
                 """);
             Assert.Empty(registered.Errors);
@@ -426,7 +426,7 @@ public sealed class ProxyClientCommandsTests
             // carries the task; a handler registered after it races the task.
             Run registered = shell.Invoke("Register-ZbxActiveProxyTaskHandler probe { param($task) 'handled: ' + $task.Command } -PassThru");
             Assert.Empty(registered.Errors);
-            shell.Invoke("Register-ZbxActiveProxyDataProvider probe { [Community.Zabbix.Proxy.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@([Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'kick'))) }");
+            shell.Invoke("Register-ZbxActiveProxyDataProvider probe { [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@([Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'kick'))) }");
 
             JsonElement frame = await WaitForAsync(server, "proxy data", static frame => frame.TryGetProperty("tasks", out _));
             Assert.Equal("handled: ls", frame.GetProperty("tasks")[0].GetProperty("info").GetString());
@@ -455,7 +455,7 @@ public sealed class ProxyClientCommandsTests
                 Register-ZbxActiveProxyDataProvider probe {
                     $global:zbxAsked = 1 + [int]$global:zbxAsked
                     $id = if ($global:zbxAsked -eq 1) { 1700000000000 } else { 1 }
-                    [Community.Zabbix.Proxy.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@([Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new($id, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), "row $global:zbxAsked")))
+                    [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@([Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new($id, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), "row $global:zbxAsked")))
                 } -PassThru
                 """);
             Assert.Empty(registered.Errors);
@@ -491,7 +491,7 @@ public sealed class ProxyClientCommandsTests
             shell.Invoke($"Start-ZbxActiveProxy probe zbx-proxy '127.0.0.1:{server.Port}' -RefreshInterval 00:00:00.050 -Confirm:$false");
             Run registered = shell.Invoke("Register-ZbxActiveProxyTaskHandler probe { param($task) 'checked ' + $task.ItemId } -PassThru");
             Assert.Empty(registered.Errors);
-            shell.Invoke("Register-ZbxActiveProxyDataProvider probe { [Community.Zabbix.Proxy.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@([Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'kick'))) }");
+            shell.Invoke("Register-ZbxActiveProxyDataProvider probe { [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@([Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'kick'))) }");
 
             // The first upload's answer carries the task; the uploads after it are the ones its result would have joined.
             await WaitForAsync(server, "proxy data", _ => Volatile.Read(ref replies) >= 3);

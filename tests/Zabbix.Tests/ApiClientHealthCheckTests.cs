@@ -34,6 +34,9 @@ public sealed class ApiClientHealthCheckTests
         /// <summary>The error object's <c>data</c> every call but <c>apiinfo.version</c> is answered with, when set.</summary>
         public string? Error { get; set; }
 
+        /// <summary>What <c>user.login</c> answers with: the reply's <c>result</c>, or its error object's <c>data</c> when it starts with no brace.</summary>
+        public string Login { get; set; } = """{"sessionid":"0123456789abcdef0123456789abcdef"}""";
+
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Interlocked.Increment(ref _requests);
@@ -44,6 +47,13 @@ public sealed class ApiClientHealthCheckTests
             Authorized |= request.Headers.Authorization is not null && method == "apiinfo.version";
             string result = method == "apiinfo.version" ? "\"7.0.0\"" : "[]";
             long id = envelope.RootElement.GetProperty("id").GetInt64();
+            if (method == "user.login")
+            {
+                string login = Login.StartsWith('{')
+                    ? string.Create(CultureInfo.InvariantCulture, $$"""{"jsonrpc":"2.0","result":{{Login}},"id":{{id}}}""")
+                    : string.Create(CultureInfo.InvariantCulture, $$"""{"jsonrpc":"2.0","error":{"code":-32500,"message":"Application error.","data":"{{Login}}"},"id":{{id}}}""");
+                return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(login, Encoding.UTF8, "application/json") };
+            }
             string reply = Error is { } error && method != "apiinfo.version"
                 ? string.Create(CultureInfo.InvariantCulture, $$"""{"jsonrpc":"2.0","error":{"code":-32602,"message":"Invalid params.","data":"{{error}}"},"id":{{id}}}""")
                 : string.Create(CultureInfo.InvariantCulture, $$"""{"jsonrpc":"2.0","result":{{result}},"id":{{id}}}""");
@@ -51,13 +61,13 @@ public sealed class ApiClientHealthCheckTests
         }
     }
 
-    private static ServiceProvider Build(Server server, FakeTimeProvider? time = null)
+    private static ServiceProvider Build(Server server, FakeTimeProvider? time = null, bool login = false)
     {
         var services = new ServiceCollection();
         if (time is not null) services.AddSingleton<TimeProvider>(time);
-        services.AddZabbixClient("prod")
-            .WithEndpoint("https://zabbix.example/")
-            .WithToken("tok")
+        IZabbixClientBuilder client = services.AddZabbixClient("prod").WithEndpoint("https://zabbix.example/");
+        client = login ? client.WithLogin(new NetworkCredential("monitor", "secret")) : client.WithToken("tok");
+        client
             .ConfigureResilience(options => options.Retry.Delay = TimeSpan.FromMilliseconds(1))
             .ConfigureHttpClientBuilder(http => http.ConfigurePrimaryHttpMessageHandler(() => server));
         services.AddHealthChecks().AddZabbixClient("prod", failureStatus: HealthStatus.Degraded);
@@ -168,5 +178,63 @@ public sealed class ApiClientHealthCheckTests
         HealthReportEntry entry = await CheckAsync(provider);
 
         Assert.Equal(HealthStatus.Healthy, entry.Status);
+    }
+
+    [Fact]
+    public async Task An_expired_token_fails_the_check_until_a_call_with_the_credential_succeeds_and_the_idle_probe_never_clears_it()
+    {
+        var time = new FakeTimeProvider();
+        using var server = new Server { Error = "API token expired." };
+        using ServiceProvider provider = Build(server, time);
+        ZabbixClient client = provider.GetRequiredKeyedService<ZabbixClient>("prod");
+        await Assert.ThrowsAsync<ZabbixApiException>(async () => await client.Hosts.GetAsync(cancellationToken: TestContext.Current.CancellationToken));
+
+        HealthReportEntry refused = await CheckAsync(provider);
+        time.Advance(TimeSpan.FromSeconds(31));
+        HealthReportEntry idle = await CheckAsync(provider);
+        server.Error = null;
+        await client.Hosts.GetAsync(cancellationToken: TestContext.Current.CancellationToken);
+        HealthReportEntry renewed = await CheckAsync(provider);
+
+        Assert.Equal(HealthStatus.Degraded, refused.Status);
+        Assert.Contains("TokenExpired", refused.Description, StringComparison.Ordinal);
+        Assert.Equal(HealthStatus.Degraded, idle.Status);
+        Assert.Contains("TokenExpired", idle.Description, StringComparison.Ordinal);
+        Assert.False(server.Authorized);
+        Assert.Equal(HealthStatus.Healthy, renewed.Status);
+    }
+
+    [Fact]
+    public async Task An_idle_probe_the_server_answers_does_not_clear_a_refused_credential()
+    {
+        var time = new FakeTimeProvider();
+        using var server = new Server { Error = "Not authorized." };
+        using ServiceProvider provider = Build(server, time);
+        await Assert.ThrowsAsync<ZabbixApiException>(async () =>
+            await provider.GetRequiredKeyedService<ZabbixClient>("prod").Hosts.GetAsync(cancellationToken: TestContext.Current.CancellationToken));
+        await provider.GetRequiredKeyedService<ZabbixClient>("prod").ApiInfo.GetVersionAsync(cancellationToken: TestContext.Current.CancellationToken);
+
+        time.Advance(TimeSpan.FromMinutes(5));
+        HealthReportEntry entry = await CheckAsync(provider);
+
+        Assert.Equal(HealthStatus.Degraded, entry.Status);
+        Assert.Contains("NotAuthorized", entry.Description, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Incorrect user name or password or account is temporarily blocked.", "LoginFailed")]
+    [InlineData("""{"sessionid":"0123456789abcdef0123456789abcdef","mfaid":1}""", "second factor")]
+    public async Task A_refused_login_or_second_factor_fails_the_check(string login, string says)
+    {
+        using var server = new Server { Login = login };
+        using ServiceProvider provider = Build(server, login: true);
+        await Assert.ThrowsAnyAsync<Exception>(async () =>
+            await provider.GetRequiredKeyedService<ZabbixClient>("prod").Hosts.GetAsync(cancellationToken: TestContext.Current.CancellationToken));
+
+        HealthReportEntry entry = await CheckAsync(provider);
+
+        Assert.Equal(HealthStatus.Degraded, entry.Status);
+        Assert.Contains(says, entry.Description, StringComparison.Ordinal);
+        Assert.DoesNotContain("host.get", server.Methods);
     }
 }

@@ -43,7 +43,7 @@ internal sealed partial class ZabbixServerWireJson : JsonSerializerContext
 /// <see cref="System.Security.Authentication.AuthenticationException"/>, <see cref="TimeoutException"/>), with the request
 /// and the endpoint in its <see cref="Exception.Data"/> under <c>Zabbix.Request</c> and <c>Zabbix.Node</c>: the node the
 /// link says failed, which after a failover isn't the first one, or over a given exchange the node the wire was built for.
-/// Every request is a span and a duration on the client's telemetry (<see cref="Diagnostics.ZabbixTelemetryNames.Wire"/>),
+/// Every request is a span and a duration on the client's telemetry (<see cref="ZabbixTelemetryNames.Wire"/>),
 /// which name the request; the exchange beneath it names the node that answered or failed.
 /// </summary>
 /// <remarks>

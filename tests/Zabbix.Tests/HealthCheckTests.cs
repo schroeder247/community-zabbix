@@ -2,8 +2,6 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Net;
 using Community.Zabbix.Hosting;
-using Community.Zabbix.Listening;
-using Community.Zabbix.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Time.Testing;
@@ -294,6 +292,47 @@ public sealed class HealthCheckTests
         Assert.Equal(["a", "b", "c", "d", "e", "f"], registrations.Select(registration => registration.Name));
         Assert.All(registrations, registration => Assert.Equal(HealthStatus.Degraded, registration.FailureStatus));
         Assert.All(registrations, registration => Assert.Equal(["ready"], registration.Tags));
+    }
+
+    [Fact]
+    public void Every_check_passes_its_timeout_to_its_registration()
+    {
+        var services = new ServiceCollection();
+        services.AddHealthChecks()
+            .AddZabbixPushAgent("push", timeout: TimeSpan.FromSeconds(1))
+            .AddZabbixActiveAgent("active", timeout: TimeSpan.FromSeconds(2))
+            .AddZabbixPassiveAgent("passive", timeout: TimeSpan.FromSeconds(3))
+            .AddZabbixActiveProxy("proxy", timeout: TimeSpan.FromSeconds(4))
+            .AddZabbixPassiveProxy("dmz", timeout: TimeSpan.FromSeconds(5))
+            .AddZabbixListener("intake", timeout: TimeSpan.FromSeconds(6))
+            .AddZabbixClient("prod", timeout: TimeSpan.FromSeconds(7));
+        using ServiceProvider provider = services.BuildServiceProvider();
+
+        IReadOnlyList<HealthCheckRegistration> registrations = [.. provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<HealthCheckServiceOptions>>().Value.Registrations];
+
+        Assert.Equal([1, 2, 3, 4, 5, 6, 7], registrations.Select(registration => registration.Timeout.TotalSeconds));
+    }
+
+    [Fact]
+    public async Task A_passive_proxy_s_check_takes_thresholds_and_reports_degraded_at_the_fill_they_name()
+    {
+        var services = new ServiceCollection();
+        services.AddZabbixPassiveProxy("proxy-dmz").WithVersion("7.4").Listen(IPAddress.Loopback, 0).AllowPeer(IPAddress.Loopback);
+        services.AddHealthChecks()
+            .AddZabbixPassiveProxy("proxy-dmz", name: "defaults")
+            .AddZabbixPassiveProxy("proxy-dmz", name: "half", configure: o => o.DegradedFillFraction = 0.5);
+        using ServiceProvider provider = services.BuildValidated();
+        ZabbixPassiveProxy proxy = provider.GetRequiredKeyedService<ZabbixPassiveProxy>("proxy-dmz");
+        await proxy.StartAsync(TestContext.Current.CancellationToken);
+        await using var store = new ZabbixMemoryStore<ZabbixValue>(new ZabbixStorePolicy<ZabbixValue> { MaxItems = 10 });
+        proxy.Status.Attach(store);
+        for (int i = 0; i < 6; i++) store.TryWrite(new ZabbixValue("h", "k", "1", DateTimeOffset.UtcNow));
+
+        HealthReport report = await provider.GetRequiredService<HealthCheckService>().CheckHealthAsync(TestContext.Current.CancellationToken);
+        await proxy.StopAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(HealthStatus.Healthy, report.Entries["defaults"].Status);
+        Assert.Equal(HealthStatus.Degraded, report.Entries["half"].Status);
     }
 
     [Fact]

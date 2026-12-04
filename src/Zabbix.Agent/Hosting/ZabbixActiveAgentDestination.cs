@@ -6,7 +6,6 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Community.Zabbix.Diagnostics;
 using Community.Zabbix.Protocol;
-using Community.Zabbix.Storage;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Polly;

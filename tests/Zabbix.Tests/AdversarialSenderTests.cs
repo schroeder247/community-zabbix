@@ -7,7 +7,6 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Channels;
 using Community.Zabbix.Hosting;
-using Community.Zabbix.Listening;
 using Community.Zabbix.Protocol;
 using Microsoft.Extensions.Logging.Testing;
 

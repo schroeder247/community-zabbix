@@ -21,7 +21,7 @@ zabbix_export:
         runtime's cpu-usage counter, and before .NET 8 the GC pause time from time-in-gc. An application that goes keeps its items
         until {$DOTNET.APP.LOST.DELETE} has passed, so its "not running" problem stays visible.
 
-        The dotnet.health items read the health checks of the application the agent runs in, when it's built with AddHealthChecks().
+        The dotnet.health items read the health checks of the application the agent runs in, when it's built with AddHealthReports().
 
         Guide: https://github.com/schroeder247/community-zabbix/blob/main/docs/guides/dotnet-applications.md
 
@@ -35,7 +35,7 @@ zabbix_export:
         - uuid: 70c8b4f6183e440cafefe9e617d964a3
           name: '.NET health: overall status'
           key: dotnet.health.status
-          description: 'The overall status of the health checks of the application the agent runs in, from its last health report: 0 unhealthy, 1 degraded, 2 healthy. The agent answers it when it''s built with AddHealthChecks(); before the first report the item is not supported.'
+          description: 'The overall status of the health checks of the application the agent runs in, from its last health report: 0 unhealthy, 1 degraded, 2 healthy. The agent answers it when it''s built with AddHealthReports(); before the first report the item is not supported.'
           valuemap:
             name: '.NET health status'
           tags:

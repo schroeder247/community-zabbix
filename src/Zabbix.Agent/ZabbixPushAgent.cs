@@ -4,7 +4,6 @@ using System.Diagnostics.Metrics;
 using System.Threading.Channels;
 using Community.Zabbix.Hosting;
 using Community.Zabbix.Protocol;
-using Community.Zabbix.Storage;
 using Microsoft.Extensions.Logging;
 using Polly;
 

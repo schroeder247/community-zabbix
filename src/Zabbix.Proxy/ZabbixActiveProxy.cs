@@ -6,7 +6,6 @@ using Community.Zabbix.Hosting;
 using Community.Zabbix.Listening;
 using Community.Zabbix.Protocol;
 using Community.Zabbix.Proxy;
-using Community.Zabbix.Storage;
 using Microsoft.AspNetCore.Connections;
 using Microsoft.Extensions.Logging;
 using Polly;

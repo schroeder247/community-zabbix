@@ -12,7 +12,7 @@ Type[] types =
     typeof(ZabbixHost),                                  // Community.Zabbix.Api
     typeof(ZabbixClient),                                // Community.Zabbix.Sdk
     typeof(IZabbixConnectionBuilder),                    // Community.Zabbix.Wire
-    typeof(Community.Zabbix.Hosting.ZabbixComponentHealthCheck), // Community.Zabbix.Agent
+    typeof(Community.Zabbix.ZabbixComponentHealthCheck), // Community.Zabbix.Agent
     typeof(ZabbixDotNetApplicationOptions),              // Community.Zabbix.Agent.DotNet
     typeof(ZabbixPluginOptions),                         // Community.Zabbix.Agent.Plugins
     typeof(ZabbixEntityFrameworkStore<>),                // Community.Zabbix.Agent.Storage.EntityFrameworkCore

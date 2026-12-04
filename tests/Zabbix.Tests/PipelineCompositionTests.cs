@@ -8,8 +8,6 @@ using System.Text;
 using System.Text.Json;
 using Community.Zabbix.Diagnostics;
 using Community.Zabbix.Hosting;
-using Community.Zabbix.Protocol;
-using Community.Zabbix.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Logging;

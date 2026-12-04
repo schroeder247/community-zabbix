@@ -15,6 +15,16 @@ internal static class Waivers
         // ADR 0018 section 2 decides the default pipeline key is an invalid key, documented as such, that the registry
         // refuses: its two references are null there and nowhere else, so annotating them nullable would make every
         // reader of a real key check for a null it never holds.
+        // The testing package keeps its verb and its fakes in Community.Zabbix.Testing, as Microsoft's testing packages keep
+        // theirs in a .Testing namespace: a test imports it for the fakes, and the verb comes with them.
+        ["Every_builder_verb_lives_in_the_root_namespace"] = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["Community.Zabbix.Testing.ZabbixTestingBuilderExtensions.UseFakeApi"] = "ADR 0022 section 3 (the testing package's namespace)",
+        },
+        ["Every_type_a_caller_names_is_in_the_root_namespace"] = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["Community.Zabbix.Testing.ZabbixTestingBuilderExtensions: declares extension members"] = "ADR 0022 section 3 (the testing package's namespace)",
+        },
         ["Every_public_struct_is_safe_at_default"] = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["ZabbixPipelineKey.Component: null at default, and not annotated nullable"] = "ADR 0018 section 2 (an invalid key; the registry throws ArgumentException for it)",

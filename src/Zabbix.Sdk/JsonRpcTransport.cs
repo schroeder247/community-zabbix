@@ -72,6 +72,7 @@ internal sealed class JsonRpcTransport(
         ZabbixOperation operation = telemetry.Start(method, endpoint, id);
         ApiLog.Requesting(logger, method, id);
         bool asking = false;                                                    // waiting on the credential for a token
+        bool credentialed = !ZabbixHttp.IsAnonymous(method);                    // the call carries the client's credential
         try
         {
             T result;
@@ -80,7 +81,7 @@ internal sealed class JsonRpcTransport(
             for (int attempt = 0; ; attempt++)
             {
                 asking = true;
-                string? token = ZabbixHttp.IsAnonymous(method)
+                string? token = !credentialed
                     ? null
                     : await credential.GetTokenAsync(new ZabbixTokenRequestContext(this, method, time), cancellationToken).ConfigureAwait(false);
                 asking = false;
@@ -96,7 +97,7 @@ internal sealed class JsonRpcTransport(
                 }
             }
             telemetry.Finish(operation);
-            activity.Answered(time.GetTimestamp());
+            activity.Answered(time.GetTimestamp(), credentialed);
             if (logger.IsEnabled(LogLevel.Debug))
             {
                 double elapsed = time.GetElapsedTime(operation.StartTimestamp).TotalMilliseconds;
@@ -111,13 +112,14 @@ internal sealed class JsonRpcTransport(
             string errorType = ZabbixApiTelemetry.CredentialErrorType(unissued);
             ApiLog.Failed(logger, method, id, errorType, unissued);
             telemetry.Finish(operation, unissued, errorType);
+            activity.Failed(time.GetTimestamp(), unissued);        // a refused login or second factor is the credential's refusal
             throw;
         }
         catch (ZabbixApiException refusal)
         {
             ApiLog.ApiError(logger, method, id, refusal.Code, refusal.Kind, refusal.ServerMessage ?? refusal.Message, refusal.Detail ?? "");
             telemetry.Finish(operation, refusal);
-            activity.Answered(time.GetTimestamp(), refusal);        // a refusal is the server answering
+            activity.Answered(time.GetTimestamp(), credentialed, refusal);        // a refusal is the server answering
             throw;
         }
         catch (OperationCanceledException cancelled) when (cancellationToken.IsCancellationRequested)

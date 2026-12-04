@@ -5,7 +5,7 @@ abstract Community.Zabbix.ZabbixGetConditions.MemberConditions() -> System.Colle
 abstract Community.Zabbix.ZabbixItemProvider.GetValueAsync(Community.Zabbix.ZabbixItemKey key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Community.Zabbix.ZabbixAgentAnswer!>
 abstract Community.Zabbix.ZabbixItemProvider.Items.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixItemDefinition!>!
 abstract Community.Zabbix.ZabbixPluginEntry.Register(Community.Zabbix.IZabbixItemsBuilder! items, Microsoft.Extensions.Configuration.IConfiguration! settings) -> void
-Community.Zabbix.Diagnostics.ZabbixTelemetryNames
+Community.Zabbix.ZabbixTelemetryNames
 Community.Zabbix.IZabbixAdditionalFields
 Community.Zabbix.IZabbixAdditionalFields.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
 Community.Zabbix.IZabbixGetParameters
@@ -398,16 +398,16 @@ Community.Zabbix.ZabbixValue.ZabbixValue(string! hostName, Community.Zabbix.Zabb
 Community.Zabbix.ZabbixValue.ZabbixValue(string! hostName, string! key, double value, System.DateTimeOffset time) -> void
 Community.Zabbix.ZabbixValue.ZabbixValue(string! hostName, string! key, long value, System.DateTimeOffset time) -> void
 Community.Zabbix.ZabbixValue.ZabbixValue(string! hostName, string! key, string! value, System.DateTimeOffset time) -> void
-const Community.Zabbix.Diagnostics.ZabbixTelemetryNames.Agent = "Community.Zabbix.Agent" -> string!
-const Community.Zabbix.Diagnostics.ZabbixTelemetryNames.Api = "Community.Zabbix.Api" -> string!
-const Community.Zabbix.Diagnostics.ZabbixTelemetryNames.Listener = "Community.Zabbix.Listener" -> string!
-const Community.Zabbix.Diagnostics.ZabbixTelemetryNames.PowerShell = "Community.Zabbix.PowerShell" -> string!
-const Community.Zabbix.Diagnostics.ZabbixTelemetryNames.Prefix = "Community.Zabbix." -> string!
-const Community.Zabbix.Diagnostics.ZabbixTelemetryNames.Proxy = "Community.Zabbix.Proxy" -> string!
-const Community.Zabbix.Diagnostics.ZabbixTelemetryNames.Store = "Community.Zabbix.Store" -> string!
-const Community.Zabbix.Diagnostics.ZabbixTelemetryNames.Subscription = "Community.Zabbix.*" -> string!
-const Community.Zabbix.Diagnostics.ZabbixTelemetryNames.Tree = "Community.Zabbix.Tree" -> string!
-const Community.Zabbix.Diagnostics.ZabbixTelemetryNames.Wire = "Community.Zabbix.Wire" -> string!
+const Community.Zabbix.ZabbixTelemetryNames.Agent = "Community.Zabbix.Agent" -> string!
+const Community.Zabbix.ZabbixTelemetryNames.Api = "Community.Zabbix.Api" -> string!
+const Community.Zabbix.ZabbixTelemetryNames.Listener = "Community.Zabbix.Listener" -> string!
+const Community.Zabbix.ZabbixTelemetryNames.PowerShell = "Community.Zabbix.PowerShell" -> string!
+const Community.Zabbix.ZabbixTelemetryNames.Prefix = "Community.Zabbix." -> string!
+const Community.Zabbix.ZabbixTelemetryNames.Proxy = "Community.Zabbix.Proxy" -> string!
+const Community.Zabbix.ZabbixTelemetryNames.Store = "Community.Zabbix.Store" -> string!
+const Community.Zabbix.ZabbixTelemetryNames.Subscription = "Community.Zabbix.*" -> string!
+const Community.Zabbix.ZabbixTelemetryNames.Tree = "Community.Zabbix.Tree" -> string!
+const Community.Zabbix.ZabbixTelemetryNames.Wire = "Community.Zabbix.Wire" -> string!
 const Community.Zabbix.ZabbixClientOptions.ApiScript = "api_jsonrpc.php" -> string!
 const Community.Zabbix.ZabbixConfigurationSections.ActiveAgents = "ActiveAgents" -> string!
 const Community.Zabbix.ZabbixConfigurationSections.PassiveAgents = "PassiveAgents" -> string!

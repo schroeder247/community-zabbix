@@ -5,7 +5,6 @@ using System.Net;
 using System.Text.Json;
 using System.Threading.Channels;
 using Community.Zabbix.Listening;
-using Community.Zabbix.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Hosting;

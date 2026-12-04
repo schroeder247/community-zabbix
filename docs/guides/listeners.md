@@ -242,9 +242,9 @@ await listener.StartAsync(cancellationToken);                        // binds th
 Console.WriteLine(string.Join(", ", listener.LocalEndPoints));
 ```
 
-- The listener, its builder, the trapper and the responder are in `Community.Zabbix`, with every component's `CreateBuilder`. A
-  handler's parameters, `ZabbixRequest` and `ZabbixConversationContext`, are in `Community.Zabbix.Listening`: a lambda doesn't
-  name them, so it needs no `using`.
+- The listener, its builder, the trapper and the responder are in `Community.Zabbix`, with every component's `CreateBuilder`,
+  and so are a handler's parameters, `ZabbixRequest` and `ZabbixConversationContext`: a handler that takes services types every
+  parameter, and needs no other `using` to do it.
 - `Listen`, `ListenLocalhost` and `ListenAnyIP` are Kestrel's verbs, and mean what Kestrel's mean: each call adds an endpoint, a
   socket of its own on Kestrel's socket transport, with its own port. `Listen` takes an `IPEndPoint`, or an `IPAddress` and a
   port. `ListenLocalhost(port)` binds `127.0.0.1` and `::1`, and refuses port `0`. `ListenAnyIP(port)` binds `[::]`, which takes

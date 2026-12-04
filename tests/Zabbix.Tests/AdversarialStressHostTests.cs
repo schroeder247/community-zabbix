@@ -10,7 +10,6 @@ using System.Threading.Channels;
 using Community.Zabbix.Hosting;
 using Community.Zabbix.Listening;
 using Community.Zabbix.Protocol;
-using Community.Zabbix.Storage;
 using Community.Zabbix.Storage.EntityFrameworkCore;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;

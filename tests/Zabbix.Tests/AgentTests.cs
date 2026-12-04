@@ -4,8 +4,6 @@ using System.Net;
 using System.Runtime.CompilerServices;
 using System.Threading.Channels;
 using Community.Zabbix.Hosting;
-using Community.Zabbix.Protocol;
-using Community.Zabbix.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;

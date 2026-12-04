@@ -4,4 +4,4 @@
 global using ZabbixExchangeCallback = System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>;
 global using ZabbixItemCallback = System.Func<Community.Zabbix.ZabbixItemKey, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.ZabbixAgentAnswer>>;
 global using ZabbixNotificationCallback = System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>;
-global using ZabbixStoreFactory = System.Func<System.IServiceProvider, Community.Zabbix.Storage.ZabbixStorePolicy<Community.Zabbix.ZabbixValue>, Microsoft.Extensions.Logging.ILoggerFactory, System.TimeProvider, System.Diagnostics.Metrics.IMeterFactory?, Community.Zabbix.Storage.ZabbixStore<Community.Zabbix.ZabbixValue>>;
+global using ZabbixStoreFactory = System.Func<System.IServiceProvider, Community.Zabbix.ZabbixStorePolicy<Community.Zabbix.ZabbixValue>, Microsoft.Extensions.Logging.ILoggerFactory, System.TimeProvider, System.Diagnostics.Metrics.IMeterFactory?, Community.Zabbix.ZabbixStore<Community.Zabbix.ZabbixValue>>;

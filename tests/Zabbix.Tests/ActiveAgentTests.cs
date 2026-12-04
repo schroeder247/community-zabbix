@@ -10,7 +10,6 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Channels;
 using Community.Zabbix.Hosting;
-using Community.Zabbix.Listening;
 using Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;

@@ -3,8 +3,6 @@
 using System.Diagnostics.Metrics;
 using System.Net;
 using System.Text;
-using Community.Zabbix.Diagnostics;
-using Community.Zabbix.Listening;
 using Community.Zabbix.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;

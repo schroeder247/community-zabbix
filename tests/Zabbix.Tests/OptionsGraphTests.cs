@@ -83,7 +83,7 @@ public sealed class OptionsGraphTests
     [Fact]
     public void A_secret_in_a_document_binds_as_classified()
     {
-        Type[] sections = [typeof(ZabbixClientOptions), typeof(ZabbixPushAgentOptions), typeof(ZabbixActiveAgentOptions), typeof(ZabbixPassiveAgentOptions), typeof(ZabbixProxyOptions), typeof(ZabbixListenerOptions), typeof(Community.Zabbix.Connector.ZabbixConnectorOptions), typeof(ZabbixWireClientOptions)];
+        Type[] sections = [typeof(ZabbixClientOptions), typeof(ZabbixPushAgentOptions), typeof(ZabbixActiveAgentOptions), typeof(ZabbixPassiveAgentOptions), typeof(ZabbixProxyOptions), typeof(ZabbixListenerOptions), typeof(Community.Zabbix.ZabbixConnectorOptions), typeof(ZabbixWireClientOptions)];
         string[] secretShaped = ["Token", "Psk", "Password", "PreSharedKey", "PreSharedKeys", "Secret"];
 
         List<string> unclassified = [];

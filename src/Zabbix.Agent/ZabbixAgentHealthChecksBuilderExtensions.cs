@@ -11,8 +11,8 @@ namespace Community.Zabbix;
 /// Adds the health of this package's agents to an application's health checks, as a library adds a check for what it
 /// connects to: <c>services.AddHealthChecks().AddZabbixActiveAgent("web-01")</c>. Each check resolves the agent its
 /// registration (<c>AddZabbixPushAgent</c>, <c>AddZabbixActiveAgent</c>) made under the name it's given, when the check runs.
-/// A web host maps the checks with <c>MapHealthChecks</c>, and an agent's <c>AddHealthChecks()</c>
-/// (<see cref="ZabbixHealthChecksAgentBuilderExtensions"/>, <see cref="ZabbixHealthChecksPushAgentBuilderExtensions"/>) sends or answers them as items.
+/// A web host maps the checks with <c>MapHealthChecks</c>, and an agent's <c>AddHealthReports()</c>
+/// (<see cref="ZabbixHealthReportsAgentBuilderExtensions"/>, <see cref="ZabbixHealthReportsPushAgentBuilderExtensions"/>) sends or answers them as items.
 /// <c>Community.Zabbix.Proxy</c> adds the passive agent's and the proxies' checks.
 /// </summary>
 /// <remarks>
@@ -31,18 +31,19 @@ public static class ZabbixAgentHealthChecksBuilderExtensions
     /// <param name="name">The check's name; <c>zabbix-push-agent-{agentName}</c> when <see langword="null"/>.</param>
     /// <param name="failureStatus">What the check reports when the agent is unhealthy; <see cref="HealthStatus.Unhealthy"/> when <see langword="null"/>.</param>
     /// <param name="tags">The check's tags, to filter checks by; <c>zabbix</c> and <c>agent</c> when <see langword="null"/>.</param>
+    /// <param name="timeout">How long the check may take; the health check service's default when <see langword="null"/>.</param>
     /// <param name="configure">Sets the thresholds; the defaults when <see langword="null"/>.</param>
     /// <returns>The health checks.</returns>
     /// <exception cref="ArgumentException"><paramref name="agentName"/> is empty.</exception>
     /// <exception cref="ArgumentNullException"><paramref name="builder"/> or <paramref name="agentName"/> is <see langword="null"/>.</exception>
     /// <exception cref="OptionsValidationException">The thresholds don't validate.</exception>
     public static IHealthChecksBuilder AddZabbixPushAgent(this IHealthChecksBuilder builder, string agentName, string? name = null, HealthStatus? failureStatus = null,
-        IEnumerable<string>? tags = null, Action<ZabbixComponentHealthCheckOptions>? configure = null)
+        IEnumerable<string>? tags = null, TimeSpan? timeout = null, Action<ZabbixComponentHealthCheckOptions>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentException.ThrowIfNullOrEmpty(agentName);
         return ZabbixComponentHealthChecks.AddStatuses(builder, ZabbixComponentHealthChecks.NameOf(name, "push-agent", agentName),
-            provider => provider.GetRequiredKeyedService<ZabbixPushAgent>(agentName).Statuses, configure, failureStatus, tags, ZabbixComponentHealthChecks.Agent);
+            provider => provider.GetRequiredKeyedService<ZabbixPushAgent>(agentName).Statuses, configure, failureStatus, tags, timeout, ZabbixComponentHealthChecks.Agent);
     }
 
     /// <summary>
@@ -53,17 +54,18 @@ public static class ZabbixAgentHealthChecksBuilderExtensions
     /// <param name="name">The check's name; <c>zabbix-active-agent-{agentName}</c> when <see langword="null"/>.</param>
     /// <param name="failureStatus">What the check reports when the agent is unhealthy; <see cref="HealthStatus.Unhealthy"/> when <see langword="null"/>.</param>
     /// <param name="tags">The check's tags, to filter checks by; <c>zabbix</c> and <c>agent</c> when <see langword="null"/>.</param>
+    /// <param name="timeout">How long the check may take; the health check service's default when <see langword="null"/>.</param>
     /// <param name="configure">Sets the thresholds; the defaults when <see langword="null"/>.</param>
     /// <returns>The health checks.</returns>
     /// <exception cref="ArgumentException"><paramref name="agentName"/> is empty.</exception>
     /// <exception cref="ArgumentNullException"><paramref name="builder"/> or <paramref name="agentName"/> is <see langword="null"/>.</exception>
     /// <exception cref="OptionsValidationException">The thresholds don't validate.</exception>
     public static IHealthChecksBuilder AddZabbixActiveAgent(this IHealthChecksBuilder builder, string agentName, string? name = null, HealthStatus? failureStatus = null,
-        IEnumerable<string>? tags = null, Action<ZabbixComponentHealthCheckOptions>? configure = null)
+        IEnumerable<string>? tags = null, TimeSpan? timeout = null, Action<ZabbixComponentHealthCheckOptions>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentException.ThrowIfNullOrEmpty(agentName);
         return ZabbixComponentHealthChecks.AddStatuses(builder, ZabbixComponentHealthChecks.NameOf(name, "active-agent", agentName),
-            provider => provider.GetRequiredKeyedService<ZabbixActiveAgent>(agentName).Statuses, configure, failureStatus, tags, ZabbixComponentHealthChecks.Agent);
+            provider => provider.GetRequiredKeyedService<ZabbixActiveAgent>(agentName).Statuses, configure, failureStatus, tags, timeout, ZabbixComponentHealthChecks.Agent);
     }
 }

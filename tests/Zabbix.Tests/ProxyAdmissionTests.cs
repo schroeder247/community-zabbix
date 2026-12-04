@@ -4,7 +4,6 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text.Json;
 using Community.Zabbix.Proxy;
-using Community.Zabbix.Storage;
 
 namespace Community.Zabbix.Tests;
 

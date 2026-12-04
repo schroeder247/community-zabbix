@@ -2,7 +2,6 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Collections.Concurrent;
 using Community.Zabbix.Hosting;
-using Community.Zabbix.Storage;
 
 namespace Community.Zabbix;
 

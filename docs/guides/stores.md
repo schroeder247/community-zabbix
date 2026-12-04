@@ -5,8 +5,8 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 # Stores
 
 A store holds values between collection and delivery: sources write into it, and the send loop takes each value out and keeps it
-until the destination has it. The memory store and the base class for durable stores are in `Community.Zabbix.Agent` (namespace
-`Community.Zabbix.Storage`). The EF Core store, tested on PostgreSQL and SQLite, is in
+until the destination has it. The memory store and the base class for durable stores are in `Community.Zabbix.Agent`, in the `Community.Zabbix` namespace
+with the agents. The EF Core store, tested on PostgreSQL and SQLite, is in
 `Community.Zabbix.Agent.Storage.EntityFrameworkCore`.
 
 ```bash
@@ -55,8 +55,6 @@ and `wire` is a `ZabbixWireClient`:
 
 ```csharp
 using Community.Zabbix.Hosting;
-using Community.Zabbix.Protocol;
-using Community.Zabbix.Storage;
 
 while (await store.WaitToLeaseAsync(cancellationToken))
 {
@@ -108,7 +106,6 @@ as it's read.
 ## Set a policy
 
 ```csharp
-using Community.Zabbix.Storage;
 
 var policy = new ZabbixStorePolicy<ZabbixValue> { MaxItems = 1_000_000, MaxAge = TimeSpan.FromHours(24) };
 var store = new ZabbixMemoryStore<ZabbixValue>(policy);
@@ -141,7 +138,6 @@ the store's name and the reason: `refused`, `discarded`, `expired`, `drop_oldest
 ## Use the memory store
 
 ```csharp
-using Community.Zabbix.Storage;
 
 var store = new ZabbixMemoryStore<ZabbixValue>(new ZabbixStorePolicy<ZabbixValue> { Name = "edge-01" });
 ```
@@ -180,7 +176,6 @@ sequence it returns must exceed every sequence the backend ever gave.
 
 ```csharp
 using Microsoft.EntityFrameworkCore;
-using Community.Zabbix.Storage;
 using Community.Zabbix.Storage.EntityFrameworkCore;
 
 await using var store = new ZabbixEntityFrameworkStore<ZabbixValue>(

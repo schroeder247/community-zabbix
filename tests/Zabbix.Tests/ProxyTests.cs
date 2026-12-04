@@ -5,7 +5,6 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
-using Community.Zabbix.Diagnostics;
 using Community.Zabbix.Protocol;
 using Community.Zabbix.Proxy;
 using Microsoft.Data.Sqlite;

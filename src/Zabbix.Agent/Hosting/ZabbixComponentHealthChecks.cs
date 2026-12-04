@@ -29,6 +29,7 @@ internal static class ZabbixComponentHealthChecks
     /// <param name="configure">Sets the thresholds; the defaults when <see langword="null"/>.</param>
     /// <param name="failureStatus">What a failing check reports; <see cref="HealthStatus.Unhealthy"/> when <see langword="null"/>.</param>
     /// <param name="tags">The check's tags; <c>zabbix</c> and <paramref name="role"/> when <see langword="null"/>.</param>
+    /// <param name="timeout">How long the check may take; the health check service's default when <see langword="null"/>.</param>
     /// <param name="role">The role's tag: <see cref="Agent"/> or <see cref="Proxy"/>.</param>
     /// <param name="alongside">
     /// Reads, from the container, a check of something else the component needs, a proxy's listener, whose state counts as
@@ -37,7 +38,7 @@ internal static class ZabbixComponentHealthChecks
     /// <returns>The health checks.</returns>
     /// <exception cref="OptionsValidationException">The thresholds don't validate.</exception>
     public static IHealthChecksBuilder AddStatuses(IHealthChecksBuilder builder, string name, Func<IServiceProvider, IReadOnlyList<ZabbixComponentStatus>> statuses,
-        Action<ZabbixComponentHealthCheckOptions>? configure, HealthStatus? failureStatus, IEnumerable<string>? tags, string role,
+        Action<ZabbixComponentHealthCheckOptions>? configure, HealthStatus? failureStatus, IEnumerable<string>? tags, TimeSpan? timeout, string role,
         Func<IServiceProvider, Func<IHealthCheck?>>? alongside = null)
     {
         var options = new ZabbixComponentHealthCheckOptions();
@@ -45,7 +46,7 @@ internal static class ZabbixComponentHealthChecks
         List<string> failures = [.. new IValidateOptions<ZabbixComponentHealthCheckOptions>[] { new ZabbixComponentHealthCheckOptionsValidator(), new ZabbixComponentHealthCheckStaleAfterValidator() }
             .Select(validator => validator.Validate(name, options)).Where(result => result.Failed).SelectMany(result => result.Failures ?? [])];
         if (failures.Count > 0) throw new OptionsValidationException(name, typeof(ZabbixComponentHealthCheckOptions), failures);
-        return Add(builder, name, provider => new Destinations(() => statuses(provider), alongside?.Invoke(provider), provider.GetService<TimeProvider>(), options, role), failureStatus, tags, role);
+        return Add(builder, name, provider => new Destinations(() => statuses(provider), alongside?.Invoke(provider), provider.GetService<TimeProvider>(), options, role), failureStatus, tags, timeout, role);
     }
 
     /// <summary>A check of the caller's own, under the caller's name and tags or the defaults.</summary>
@@ -54,10 +55,12 @@ internal static class ZabbixComponentHealthChecks
     /// <param name="check">Makes the check from the container.</param>
     /// <param name="failureStatus">What a failing check reports; <see cref="HealthStatus.Unhealthy"/> when <see langword="null"/>.</param>
     /// <param name="tags">The check's tags; <c>zabbix</c> and <paramref name="role"/> when <see langword="null"/>.</param>
+    /// <param name="timeout">How long the check may take; the health check service's default when <see langword="null"/>.</param>
     /// <param name="role">The role's tag: <see cref="Agent"/> or <see cref="Proxy"/>.</param>
     /// <returns>The health checks.</returns>
-    public static IHealthChecksBuilder Add(IHealthChecksBuilder builder, string name, Func<IServiceProvider, IHealthCheck> check, HealthStatus? failureStatus, IEnumerable<string>? tags, string role)
-        => builder.Add(new HealthCheckRegistration(name, check, failureStatus, tags ?? ["zabbix", role]));
+    public static IHealthChecksBuilder Add(IHealthChecksBuilder builder, string name, Func<IServiceProvider, IHealthCheck> check, HealthStatus? failureStatus, IEnumerable<string>? tags,
+        TimeSpan? timeout, string role)
+        => builder.Add(new HealthCheckRegistration(name, check, failureStatus, tags ?? ["zabbix", role], timeout));
 
     /// <summary>The check's name: the caller's, or the default made of the component's kind and name.</summary>
     /// <param name="name">The caller's name for the check, if any.</param>

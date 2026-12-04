@@ -3,8 +3,6 @@
 using System.Diagnostics.Metrics;
 using System.Net;
 using System.Threading.Channels;
-using Community.Zabbix.Diagnostics;
-using Community.Zabbix.Storage;
 using Community.Zabbix.Storage.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

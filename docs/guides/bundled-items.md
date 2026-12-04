@@ -252,7 +252,7 @@ applications on its host and its own process:
 
 See [.NET applications](dotnet-applications.md).
 
-An agent with `AddHealthChecks()` answers, or a push agent sends, five more, from the application's last health report:
+An agent with `AddHealthReports()` answers, or a push agent sends, five more, from the application's last health report:
 
 | Key | What it answers |
 | --- | --- |

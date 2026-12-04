@@ -3,7 +3,6 @@
 using System.Net;
 using System.Reflection;
 using System.Text.Json;
-using Community.Zabbix.Proxy;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -845,7 +844,7 @@ public sealed class FluentApiTests
     {
         static TBuilder Shared<TBuilder>(TBuilder builder) where TBuilder : IZabbixProxyBuilder
             => builder.ListenAnyIP(0).Configure(o => o.Trapper.Timeout = TimeSpan.FromSeconds(5)).AllowPeer(IPNetwork.Parse("10.0.0.0/8")).AllowPsk("web-01", Psk)
-                .UseStore((policy, loggers, time, meters) => new Storage.ZabbixMemoryStore<ZabbixValue>(policy, loggers, time, meters))
+                .UseStore((policy, loggers, time, meters) => new ZabbixMemoryStore<ZabbixValue>(policy, loggers, time, meters))
                 .AddProvider((_, _) => ValueTask.FromResult<ZabbixProxyDataPage?>(null)).Configure(o => o.PageSize = 10);
         static TBuilder Active<TBuilder>(TBuilder builder) where TBuilder : IZabbixActiveProxyBuilder
             => Shared(builder).WithServer("zbx-1;zbx-2").WithPsk("proxy-01", Psk);

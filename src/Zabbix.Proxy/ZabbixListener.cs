@@ -34,7 +34,7 @@ namespace Community.Zabbix;
 /// stops accepting, waits for the connections in flight and releases the port.
 /// <para>It owns its accept loop rather than using Kestrel's connection pipeline because <c>KestrelServer</c> needs a
 /// web host, which every trapper, passive agent and passive proxy consumer would then have to host. It publishes the
-/// equivalent instruments itself, on the <see cref="Diagnostics.ZabbixTelemetryNames.Listener"/> meter.</para>
+/// equivalent instruments itself, on the <see cref="ZabbixTelemetryNames.Listener"/> meter.</para>
 /// <para>
 /// A listener the application's container builds is the container's: whoever resolves it shares it, a caller's
 /// <see cref="Dispose"/> or <see cref="DisposeAsync"/> leaves it running, and the container disposes it. A listener you

@@ -9,17 +9,20 @@ namespace Community.Zabbix;
 /// <summary>
 /// Adds the health of an API client to an application's health checks, as a library adds a check for what it connects to:
 /// <c>services.AddHealthChecks().AddZabbixClient("prod")</c>. The check resolves the client <c>AddZabbixClient</c> registered
-/// under the name when it runs. A web host maps the checks with <c>MapHealthChecks</c>, and an agent's <c>AddHealthChecks()</c>
+/// under the name when it runs. A web host maps the checks with <c>MapHealthChecks</c>, and an agent's <c>AddHealthReports()</c>
 /// (<c>Community.Zabbix.Agent</c>) sends or answers them as Zabbix items.
 /// </summary>
 /// <remarks>
-/// The check answers from the client's own traffic: when a call ended in the last 30 seconds, the newest one decides.
-/// A call that got no answer (a failed connection, a timeout, an open circuit, a reply that isn't the API's) reports the
-/// registration's failure status, and so does a call the server refused for the client's credential
-/// (<see cref="ZabbixApiErrorKind.NotAuthorized"/> or <see cref="ZabbixApiErrorKind.SessionTerminated"/>): the application
-/// can't use the server with it. Any other answer, another refusal included, is healthy. When the client has been idle
-/// longer, the check calls <c>apiinfo.version</c>, which takes no credential and prolongs no session, and its answer counts
-/// as traffic, so checks closer together than that send one request.
+/// A call the server refused for the client's credential reports the registration's failure status until a later call that
+/// carries the credential succeeds: an unknown or expired token (<see cref="ZabbixApiErrorKind.NotAuthorized"/>,
+/// <see cref="ZabbixApiErrorKind.TokenExpired"/>), a terminated session (<see cref="ZabbixApiErrorKind.SessionTerminated"/>), a
+/// refused login (<see cref="ZabbixApiErrorKind.LoginFailed"/>) or a login that wants a second factor
+/// (<see cref="ZabbixMfaRequiredException"/>). The application can't use the server with that credential, however long ago
+/// it was refused. Otherwise the check answers from the client's own traffic: when a call ended in the last 30 seconds, the
+/// newest one decides. A call that got no answer (a failed connection, a timeout, an open circuit, a reply that isn't the
+/// API's) reports the failure status, and any answer, another refusal included, is healthy. When the client has been idle
+/// longer, the check calls <c>apiinfo.version</c>, which takes no credential and prolongs no session, so its answer never
+/// clears a refused credential; it counts as traffic, so checks closer together than that send one request.
 /// </remarks>
 public static class ZabbixClientHealthChecksBuilderExtensions
 {
@@ -59,6 +62,9 @@ public static class ZabbixClientHealthChecksBuilderExtensions
         public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(context);
+            if (activity.CredentialRefusal is { } credentialRefusal)
+                return new HealthCheckResult(context.Registration.FailureStatus,
+                    $"the server refused the client's credential ({Reason(credentialRefusal)}); a call with the credential that succeeds clears it");
             if (activity.Last is { } last && time.GetElapsedTime(last.Timestamp) < s_activityWindow)
                 return Of(last, context, $"the client's last call, {Seconds(time.GetElapsedTime(last.Timestamp))} s ago");
 
@@ -78,14 +84,16 @@ public static class ZabbixClientHealthChecksBuilderExtensions
             }
         }
 
-        // The refusal's kind is said and its message isn't: the server's words can echo the request.
         private static HealthCheckResult Of(ZabbixClientActivity.Outcome outcome, HealthCheckContext context, string which) => outcome switch
         {
             { Failure: { } failure } => new HealthCheckResult(context.Registration.FailureStatus, $"{which}, got no answer: {failure.Message}", failure),
-            { Refusal.Kind: ZabbixApiErrorKind.NotAuthorized or ZabbixApiErrorKind.SessionTerminated } => new HealthCheckResult(context.Registration.FailureStatus,
-                $"{which}, was refused for the client's credential ({outcome.Refusal.Kind})"),
             _ => HealthCheckResult.Healthy($"{which}, was answered"),
         };
+
+        // The refusal's kind is said and its message isn't: the server's words can echo the request.
+        private static string Reason(Exception refused) => refused is ZabbixApiException api
+            ? api.Kind.ToString()
+            : "the login wants a second factor, which the API can't give";
 
         private static string Seconds(TimeSpan age) => age.TotalSeconds.ToString("0", CultureInfo.InvariantCulture);
     }

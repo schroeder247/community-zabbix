@@ -38,7 +38,7 @@ public sealed class LiveHealthReportTests
             services.AddHealthChecks()
                 .AddCheck("web", () => HealthCheckResult.Healthy())
                 .AddCheck("db", () => HealthCheckResult.Unhealthy("The database refused the connection."));
-            services.AddZabbixPushAgent("zbx").AddServer(new DnsEndPoint(trapper.Host, trapper.Port)).AddHealthChecks()
+            services.AddZabbixPushAgent("zbx").AddServer(new DnsEndPoint(trapper.Host, trapper.Port)).AddHealthReports()
                 .Configure(o =>
                 {
                     o.HostName = host.Host;

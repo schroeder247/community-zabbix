@@ -81,7 +81,7 @@
     </View>
     <View>
       <Name>ZabbixProxyConfiguration.List</Name>
-      <ViewSelectedBy><TypeName>Community.Zabbix.Proxy.ZabbixProxyConfiguration</TypeName></ViewSelectedBy>
+      <ViewSelectedBy><TypeName>Community.Zabbix.ZabbixProxyConfiguration</TypeName></ViewSelectedBy>
       <ListControl><ListEntries><ListEntry><ListItems>
         <ListItem><PropertyName>ConfigurationRevision</PropertyName></ListItem>
         <ListItem><PropertyName>HostmapRevision</PropertyName></ListItem>

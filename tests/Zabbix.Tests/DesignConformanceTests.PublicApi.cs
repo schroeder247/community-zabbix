@@ -165,7 +165,7 @@ public sealed partial class DesignConformanceTests
     [Theory]
     [InlineData(typeof(Zabbix.ZabbixComponentStatus), "Report")]
     [InlineData(typeof(Zabbix.ZabbixComponentStatus), "Attach")]
-    [InlineData(typeof(Zabbix.Storage.ZabbixStore<int>), "DropReasonOf")]
+    [InlineData(typeof(Zabbix.ZabbixStore<int>), "DropReasonOf")]
     public void The_hosts_plumbing_is_not_part_of_the_public_or_protected_surface(Type type, string name)
         => Assert.DoesNotContain(
             type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly),
@@ -173,7 +173,7 @@ public sealed partial class DesignConformanceTests
 
     [Fact]
     public void A_conversation_context_is_made_by_the_listener_only()
-        => Assert.Empty(typeof(Zabbix.Listening.ZabbixConversationContext).GetConstructors());
+        => Assert.Empty(typeof(Zabbix.ZabbixConversationContext).GetConstructors());
 
     [Theory]
     [MemberData(nameof(LibraryNames))]

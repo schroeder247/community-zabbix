@@ -140,7 +140,7 @@ public sealed class ZabbixPassiveProxySession : IZabbixSessionKind<ZabbixPassive
     internal ZabbixProxyAdmission Admission => _host.Admission;
 
     /// <summary>The store the server's <c>proxy data</c> pulls page from; where <c>Write-ZbxPassiveProxyHistory</c> writes.</summary>
-    internal Storage.ZabbixStore<ZabbixValue>? Store => _host.Store;
+    internal ZabbixStore<ZabbixValue>? Store => _host.Store;
 
     internal ZabbixPowerShellLoggerProvider Logs => _session.Logs;
 

@@ -7,7 +7,6 @@ using System.Net;
 using System.Text.Json;
 using Community.Zabbix.Hosting;
 using Community.Zabbix.Listening;
-using Community.Zabbix.Storage;
 using Microsoft.Extensions.Logging;
 
 namespace Community.Zabbix.Proxy;

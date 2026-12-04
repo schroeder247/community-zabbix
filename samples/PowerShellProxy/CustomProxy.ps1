@@ -150,7 +150,7 @@ $provider = {
         $rows.Add([Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new(0, $item.ItemId, [DateTimeOffset]::UtcNow, $value, $state))
     }
 
-    if ($rows.Count -gt 0) { [Community.Zabbix.Proxy.ZabbixProxyDataPage]::new($rows) }
+    if ($rows.Count -gt 0) { [Community.Zabbix.ZabbixProxyDataPage]::new($rows) }
 }
 
 # The provider's first run reads and checks the inventory. Run it once here, with no configuration, so a bad file fails

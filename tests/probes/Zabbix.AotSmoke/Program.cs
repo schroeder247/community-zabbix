@@ -547,7 +547,7 @@ web.Services.AddScoped(_ => new ConnectorInbox()).AddZabbixConnector(options => 
 await using (Microsoft.AspNetCore.Builder.WebApplication site = web.Build())
 {
     int received = 0;
-    site.MapZabbixConnector("/zabbix/connector", (ConnectorInbox inbox, IReadOnlyList<Community.Zabbix.Connector.ZabbixConnectorRecord> records, CancellationToken _) =>
+    site.MapZabbixConnector("/zabbix/connector", (ConnectorInbox inbox, IReadOnlyList<Community.Zabbix.ZabbixConnectorRecord> records, CancellationToken _) =>
     {
         Interlocked.Add(ref received, inbox.Take(records));
         return ValueTask.CompletedTask;
@@ -611,5 +611,5 @@ sealed class ConnectorInbox
 {
     private int _taken;
 
-    public int Take(IReadOnlyList<Community.Zabbix.Connector.ZabbixConnectorRecord> records) => _taken += records.Count;
+    public int Take(IReadOnlyList<Community.Zabbix.ZabbixConnectorRecord> records) => _taken += records.Count;
 }

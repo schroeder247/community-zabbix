@@ -10,7 +10,7 @@ using Microsoft.Extensions.Hosting;
 namespace Community.Zabbix.Tests;
 
 /// <summary>
-/// <c>AddHealthChecks()</c> on an agent's builder: one publisher per container keeps the application's last health report,
+/// <c>AddHealthReports()</c> on an agent's builder: one publisher per container keeps the application's last health report,
 /// the push agent sends each report as <c>dotnet.health.*</c> values, and the active and passive agents answer the keys from
 /// the last report without running a check. A check's description and exception text never reach an item.
 /// </summary>
@@ -32,7 +32,7 @@ public sealed class HealthReportItemsTests
             services.AddHealthChecks()
                 .AddCheck("web", () => HealthCheckResult.Healthy())
                 .AddCheck("db", () => HealthCheckResult.Unhealthy(Secret, new InvalidOperationException(Secret)));
-            services.AddZabbixPushAgent("zbx").AddServer("127.0.0.1:" + trapper.Port).AddHealthChecks()
+            services.AddZabbixPushAgent("zbx").AddServer("127.0.0.1:" + trapper.Port).AddHealthReports()
                 .Configure(o =>
                 {
                     o.HostName = "web-01";
@@ -76,7 +76,7 @@ public sealed class HealthReportItemsTests
         {
             Interlocked.Increment(ref runs);
             return HealthCheckResult.Unhealthy(Secret, new InvalidOperationException(Secret));
-        }), agent => agent.AddHealthChecks());
+        }), agent => agent.AddHealthReports());
         ZabbixActiveAgent agent = provider.GetRequiredKeyedService<ZabbixActiveAgent>("web-01");
 
         await PublishAsync(provider);
@@ -99,7 +99,7 @@ public sealed class HealthReportItemsTests
     [Fact]
     public async Task Before_the_first_report_a_key_is_not_supported_for_want_of_one()
     {
-        await using ServiceProvider provider = Active(services => services.AddHealthChecks().AddCheck("db", () => HealthCheckResult.Healthy()), agent => agent.AddHealthChecks());
+        await using ServiceProvider provider = Active(services => services.AddHealthChecks().AddCheck("db", () => HealthCheckResult.Healthy()), agent => agent.AddHealthReports());
         ZabbixActiveAgent agent = provider.GetRequiredKeyedService<ZabbixActiveAgent>("web-01");
 
         ZabbixAgentAnswer answer = await AnswerAsync(agent, "dotnet.health.status");
@@ -113,7 +113,7 @@ public sealed class HealthReportItemsTests
     {
         await using ServiceProvider provider = Active(
             services => services.AddHealthChecks().AddCheck("db", () => HealthCheckResult.Unhealthy(), tags: ["internal"]).AddCheck("web", () => HealthCheckResult.Degraded(), tags: ["public"]),
-            agent => agent.AddHealthChecks(registration => registration.Tags.Contains("public")));
+            agent => agent.AddHealthReports(registration => registration.Tags.Contains("public")));
         ZabbixActiveAgent agent = provider.GetRequiredKeyedService<ZabbixActiveAgent>("web-01");
 
         await PublishAsync(provider);
@@ -131,7 +131,7 @@ public sealed class HealthReportItemsTests
         services.AddLogging();
         services.AddMetrics();
         services.AddHealthChecks().AddCheck("db", () => HealthCheckResult.Degraded());
-        services.AddZabbixPassiveAgent("web-01").AllowPeer(System.Net.IPAddress.Loopback).AddHealthChecks();
+        services.AddZabbixPassiveAgent("web-01").AllowPeer(System.Net.IPAddress.Loopback).AddHealthReports();
         await using ServiceProvider provider = services.BuildValidated();
         ZabbixPassiveAgent agent = provider.GetRequiredKeyedService<ZabbixPassiveAgent>("web-01");
 
@@ -147,9 +147,9 @@ public sealed class HealthReportItemsTests
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddMetrics();
-        services.AddZabbixActiveAgent("a").AddServer("zbx-1").AddHealthChecks();
-        services.AddZabbixActiveAgent("b").AddServer("zbx-1").AddHealthChecks();
-        services.AddZabbixPushAgent("c").AddServer("zbx-1").Configure(o => o.HostName = "web-01").AddHealthChecks();
+        services.AddZabbixActiveAgent("a").AddServer("zbx-1").AddHealthReports();
+        services.AddZabbixActiveAgent("b").AddServer("zbx-1").AddHealthReports();
+        services.AddZabbixPushAgent("c").AddServer("zbx-1").Configure(o => o.HostName = "web-01").AddHealthReports();
         using ServiceProvider provider = services.BuildServiceProvider();
 
         Assert.Single(provider.GetServices<IHealthCheckPublisher>().OfType<ZabbixHealthReportPublisher>());

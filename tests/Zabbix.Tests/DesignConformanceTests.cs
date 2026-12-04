@@ -7,7 +7,6 @@ using System.Runtime.CompilerServices;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using System.Threading.Channels;
-using Community.Zabbix.Diagnostics;
 using Community.Zabbix.Tests.Conformance;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -219,19 +218,11 @@ public sealed partial class DesignConformanceTests
     /// <summary>
     /// The verbs on a builder an <c>Add*</c> returns live where the <c>Add*</c> does, in the root namespace: the builder
     /// arrives through the lambda, so a verb in a sub-namespace is invisible until the consumer guesses its <c>using</c>.
-    /// A builder is a public interface named <c>IZabbix…Builder</c>.
+    /// A builder is a public interface named <c>IZabbix…Builder</c>, the receiver itself or a generic receiver's constraint.
     /// </summary>
     [Fact]
     public void Every_builder_verb_lives_in_the_root_namespace()
-        => AssertNone(Libraries.PublicTypes
-            .Where(type => type.IsAbstract && type.IsSealed)
-            .SelectMany(type => type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
-            .Where(method => method.IsDefined(typeof(ExtensionAttribute), false)
-                             && method.GetParameters() is [{ ParameterType: { IsInterface: true, Name: var receiver } }, ..]
-                             && receiver.StartsWith("IZabbix", StringComparison.Ordinal) && receiver.EndsWith("Builder", StringComparison.Ordinal)
-                             && method.DeclaringType!.Namespace != Libraries.RootNamespace)
-            .Select(method => $"{method.DeclaringType!.FullName}.{method.Name}")
-            .Distinct());
+        => AssertNone(Waivers.Outstanding(nameof(Every_builder_verb_lives_in_the_root_namespace), VerbsOutsideTheRoot(Libraries.PublicTypes, Libraries.RootNamespace)));
 
     /// <summary>
     /// Every public collection-like type implements the read-only interface (<see cref="IReadOnlyCollection{T}"/>),

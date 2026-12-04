@@ -120,7 +120,7 @@ public sealed class ZabbixTrapper
     /// <param name="values">Where the values go: a store's writer face, a channel's writer.</param>
     /// <param name="loggers">Where to log; nowhere when <see langword="null"/>. The caller keeps owning it.</param>
     /// <param name="time">The clock a value without its own is stamped by; the system's when <see langword="null"/>.</param>
-    /// <param name="meters">Where to count (the <see cref="Diagnostics.ZabbixTelemetryNames.Listener"/> meter); uncounted when <see langword="null"/>.</param>
+    /// <param name="meters">Where to count (the <see cref="ZabbixTelemetryNames.Listener"/> meter); uncounted when <see langword="null"/>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="values"/> is <see langword="null"/>.</exception>
     public ZabbixTrapper(ChannelWriter<ZabbixValue> values, ILoggerFactory? loggers, TimeProvider? time, IMeterFactory? meters)
     {

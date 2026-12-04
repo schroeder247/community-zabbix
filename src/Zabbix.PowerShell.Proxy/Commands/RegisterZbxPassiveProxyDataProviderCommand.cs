@@ -2,7 +2,6 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Management.Automation;
 using Community.Zabbix.PowerShell.Sessions;
-using Community.Zabbix.Proxy;
 
 namespace Community.Zabbix.PowerShell.Commands;
 
@@ -13,7 +12,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// The scriptblock runs on the session's own dedicated
 /// runspace, receiving the configuration held, then the values of <c>-ArgumentList</c>; its last output, when it is a
 /// <c>ZabbixProxyDataPage</c> (built with <c>New-ZbxProxyHistoryItem</c> and
-/// <c>[Community.Zabbix.Proxy.ZabbixProxyDataPage]::new(...)</c>), is merged into the page the server pulls next. Several
+/// <c>[Community.Zabbix.ZabbixProxyDataPage]::new(...)</c>), is merged into the page the server pulls next. Several
 /// providers may be registered; each is called every turn.
 /// </para>
 /// </summary>

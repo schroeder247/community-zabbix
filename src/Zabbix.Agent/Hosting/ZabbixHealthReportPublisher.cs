@@ -12,7 +12,7 @@ using Microsoft.Extensions.Options;
 namespace Community.Zabbix.Hosting;
 
 /// <summary>
-/// The one <see cref="IHealthCheckPublisher"/> an agent's <c>AddHealthChecks()</c> registers in a container. The host's
+/// The one <see cref="IHealthCheckPublisher"/> an agent's <c>AddHealthReports()</c> registers in a container. The host's
 /// publisher service hands it the application's report on the schedule <see cref="HealthCheckPublisherOptions"/> sets; it
 /// keeps the last one, which the active and passive agents answer from, and passes each one to every push agent reading it.
 /// </summary>

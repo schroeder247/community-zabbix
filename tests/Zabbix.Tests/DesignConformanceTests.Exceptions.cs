@@ -35,7 +35,7 @@ public sealed partial class DesignConformanceTests
     [Fact]
     public void Every_refusal_answered_by_a_peer_is_one_family_and_every_wire_failure_an_io_exception()
     {
-        Assert.All([typeof(ZabbixApiException), typeof(ZabbixTrapperRefusedException), typeof(ZabbixServerRefusedException), typeof(ZabbixAgentRefusedException), typeof(Zabbix.Proxy.ZabbixProxyRefusedException)],
+        Assert.All([typeof(ZabbixApiException), typeof(ZabbixTrapperRefusedException), typeof(ZabbixServerRefusedException), typeof(ZabbixAgentRefusedException), typeof(Zabbix.ZabbixProxyRefusedException)],
             refusal => Assert.True(refusal.IsSubclassOf(typeof(ZabbixRefusedException)), refusal.Name));
         Assert.True(typeof(ZabbixWireException).IsSubclassOf(typeof(IOException)));
         Assert.False(typeof(ZabbixWireException).IsPublic);

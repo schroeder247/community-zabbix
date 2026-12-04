@@ -242,7 +242,7 @@ public sealed class AdversarialHostsSurfaceTests
         ZabbixProxyConfiguration held = ZabbixProxyConfiguration.Empty.Merge(full.RootElement);
 
         ZabbixProxyConfiguration removed = held.Merge(delta.RootElement);
-        await using var autoregistration = new Storage.ZabbixMemoryStore<ZabbixProxyAutoregistrationItem>();
+        await using var autoregistration = new ZabbixMemoryStore<ZabbixProxyAutoregistrationItem>();
         ReadOnlyMemory<byte> answer = ZabbixProxyPaging.ActiveChecks(new ZabbixRequest("""{"request":"active checks","host":"c"}"""u8.ToArray(), null), removed,
             new ZabbixProxyAutoregistrations(TimeProvider.System), autoregistration);
 
@@ -303,8 +303,8 @@ public sealed class AdversarialHostsSurfaceTests
     public async Task Eight_writers_against_one_reader_account_for_every_record(string kind, System.Threading.Channels.BoundedChannelFullMode overflow)
     {
         const int Writers = 8, Each = 500;
-        var policy = new Zabbix.Storage.ZabbixStorePolicy<int> { MaxItems = 64, FullMode = overflow };
-        await using Community.Zabbix.Storage.ZabbixStore<int> store = kind == "memory" ? new Zabbix.Storage.ZabbixMemoryStore<int>(policy) : new AdversarialRowStore<int>(policy);
+        var policy = new Zabbix.ZabbixStorePolicy<int> { MaxItems = 64, FullMode = overflow };
+        await using Community.Zabbix.ZabbixStore<int> store = kind == "memory" ? new Zabbix.ZabbixMemoryStore<int>(policy) : new AdversarialRowStore<int>(policy);
         using var failsafe = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         failsafe.CancelAfter(Failsafe);
         var delivered = new List<int>();
@@ -313,7 +313,7 @@ public sealed class AdversarialHostsSurfaceTests
             while (await store.WaitToLeaseAsync(failsafe.Token))
             {
                 long last = -1;
-                while (store.TryLease(out Zabbix.Storage.ZabbixStoreEntry<int> entry))
+                while (store.TryLease(out Zabbix.ZabbixStoreEntry<int> entry))
                 {
                     delivered.Add(entry.Record);
                     last = entry.Sequence;

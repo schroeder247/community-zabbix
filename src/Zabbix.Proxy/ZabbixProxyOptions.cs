@@ -3,7 +3,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Threading.Channels;
 using Community.Zabbix.Proxy;
-using Community.Zabbix.Storage;
 using Microsoft.Extensions.Options;
 
 namespace Community.Zabbix;

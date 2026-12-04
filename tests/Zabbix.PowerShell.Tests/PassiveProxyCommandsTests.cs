@@ -87,7 +87,7 @@ public sealed class PassiveProxyCommandsTests
             Run sent = shell.Invoke("Write-ZbxPassiveProxyHistory probe web-01 agent.ping 1 -Confirm:$false");
 
             Assert.Empty(sent.Errors);
-            Assert.True(session.Store!.TryLease(out Storage.ZabbixStoreEntry<ZabbixValue> entry));
+            Assert.True(session.Store!.TryLease(out ZabbixStoreEntry<ZabbixValue> entry));
             Assert.Equal(("web-01", "agent.ping", "1"), (entry.Record.HostName, entry.Record.Key.ToString(), entry.Record.Value));
         }
         finally
@@ -119,7 +119,7 @@ public sealed class PassiveProxyCommandsTests
 
             (long Clock, int Ns)[] stamps = [.. Enumerable.Range(0, 3).Select(_ =>
             {
-                Assert.True(session.Store!.TryLease(out Storage.ZabbixStoreEntry<ZabbixValue> entry));
+                Assert.True(session.Store!.TryLease(out ZabbixStoreEntry<ZabbixValue> entry));
                 ZabbixClock stamp = ZabbixClock.FromDateTimeOffset(entry.Record.Time);
                 return (stamp.Seconds, stamp.Nanoseconds);
             })];
@@ -240,7 +240,7 @@ public sealed class PassiveProxyCommandsTests
             int port = ((IPEndPoint)session.Listener!.LocalEndPoints[0]!).Port;
 
             Run registered = shell.Invoke("""
-                Register-ZbxPassiveProxyDataProvider probe { [Community.Zabbix.Proxy.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@([Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'provided'))) } -PassThru
+                Register-ZbxPassiveProxyDataProvider probe { [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@([Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'provided'))) } -PassThru
                 """);
             Assert.Empty(registered.Errors);
 
@@ -348,7 +348,7 @@ public sealed class PassiveProxyCommandsTests
             Assert.Equal(2, written.Errors.Count);
             Assert.All(written.Errors, error => Assert.StartsWith("ZabbixProxyValueRefused,", error.FullyQualifiedErrorId, StringComparison.Ordinal));
             Assert.Equal(["app.other", "app.missing"], written.Errors.Select(error => ((ZabbixValue)error.TargetObject).Key.ToString()));
-            Assert.True(session.Store!.TryLease(out Storage.ZabbixStoreEntry<ZabbixValue> entry));
+            Assert.True(session.Store!.TryLease(out ZabbixStoreEntry<ZabbixValue> entry));
             Assert.Equal("app.status", entry.Record.Key.ToString());
             Assert.False(session.Store.TryLease(out _));
         }

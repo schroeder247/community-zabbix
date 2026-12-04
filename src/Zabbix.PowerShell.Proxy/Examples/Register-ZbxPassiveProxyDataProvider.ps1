@@ -19,7 +19,7 @@ Register-ZbxPassiveProxyDataProvider -Session 'dmz-proxy' -ScriptBlock {
     if (-not $item) { return }
     $now = [DateTimeOffset]::UtcNow
     $value = [Community.Zabbix.Proxy.ZabbixProxyHistoryItem]::new($now.ToUnixTimeMilliseconds(), $item.ItemId, $now, '42')
-    [Community.Zabbix.Proxy.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@($value))
+    [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.Proxy.ZabbixProxyHistoryItem[]]@($value))
 }
 #endregion
 

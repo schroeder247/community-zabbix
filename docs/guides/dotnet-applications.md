@@ -76,7 +76,7 @@ and link the template to the host the agent answers for. The names say "SDK agen
 - **The agent's own application's health.** The item `dotnet.health.status` reads the overall status of the health checks of
   the application the agent runs in, 0 unhealthy, 1 degraded, 2 healthy, and its trigger ".NET health: the application is not
   healthy" (Warning) fires below 2. A second rule discovers the checks from `dotnet.health.discovery` and reads each one's
-  status and duration. The agent answers them when it's built with `AddHealthChecks()`
+  status and duration. The agent answers them when it's built with `AddHealthReports()`
   ([Send or answer the application's health](zabbix-agents.md#send-or-answer-the-applications-health)); otherwise they're
   not supported.
 - **The dashboard.** One template dashboard, ".NET applications". Its Overview page has the host's problems and a graph per

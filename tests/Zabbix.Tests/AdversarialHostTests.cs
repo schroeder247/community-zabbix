@@ -7,7 +7,6 @@ using System.Text.Json;
 using Community.Zabbix.Hosting;
 using Community.Zabbix.Listening;
 using Community.Zabbix.Proxy;
-using Community.Zabbix.Storage;
 using Community.Zabbix.Storage.EntityFrameworkCore;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;

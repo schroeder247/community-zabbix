@@ -234,13 +234,13 @@ internal static class DotNetTemplate
 
     /// <summary>
     /// The health of the application the agent runs in (docs/adr/0024-health-reports-and-telemetry.md, §1): the overall status
-    /// its agent's <c>AddHealthChecks()</c> answers from the last report, a key with no parameter, so its trigger needs no
+    /// its agent's <c>AddHealthReports()</c> answers from the last report, a key with no parameter, so its trigger needs no
     /// discovery. An agent built without the verb answers it "not supported".
     /// </summary>
     public static ZabbixTemplateItem HealthItem { get; } = new("item:health.status", ".NET health: overall status", ZabbixHealthReportPublisher.StatusKey)
     {
         Kind = ZabbixTemplateItemKind.Agent,
-        Description = "The overall status of the health checks of the application the agent runs in, from its last health report: 0 unhealthy, 1 degraded, 2 healthy. The agent answers it when it's built with AddHealthChecks(); before the first report the item is not supported.",
+        Description = "The overall status of the health checks of the application the agent runs in, from its last health report: 0 unhealthy, 1 degraded, 2 healthy. The agent answers it when it's built with AddHealthReports(); before the first report the item is not supported.",
         Component = "health",
         ValueMap = HealthStatus,
         Triggers =
@@ -656,7 +656,7 @@ internal static class DotNetTemplate
         "runtime's cpu-usage counter, and before .NET 8 the GC pause time from time-in-gc. An application that goes keeps its items",
         "until {$DOTNET.APP.LOST.DELETE} has passed, so its \"not running\" problem stays visible.",
         string.Empty,
-        "The dotnet.health items read the health checks of the application the agent runs in, when it's built with AddHealthChecks().",
+        "The dotnet.health items read the health checks of the application the agent runs in, when it's built with AddHealthReports().",
         string.Empty,
         "Guide: " + Guide,
         string.Empty,

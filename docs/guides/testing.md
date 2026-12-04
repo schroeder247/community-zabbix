@@ -252,7 +252,6 @@ it moves and logging and meters it reads, from `Microsoft.Extensions.TimeProvide
 ```csharp
 using System.Diagnostics.Metrics;
 using System.Net;
-using Community.Zabbix.Diagnostics;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Time.Testing;
 

@@ -4,7 +4,6 @@ using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using System.Threading.Channels;
-using Community.Zabbix.Proxy;
 using CustomProxy;
 using Microsoft.Extensions.Time.Testing;
 

@@ -3,7 +3,6 @@
 using System.Globalization;
 using System.Net;
 using Community.Zabbix.Hosting;
-using Community.Zabbix.Storage;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;

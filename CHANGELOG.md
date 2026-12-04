@@ -1271,6 +1271,30 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   `ZabbixConfigurationDocument`, `Copy-ZbxHost` and `Copy-ZbxTemplate` export, rename and import with its calls, and the
   sender commands find the trapper with `GetTrapperNodesAsync`. What each sends and writes is unchanged. YAML and XML stay
   at the module's edge, carried as the server wrote them.
+- **Breaking: the types a caller names to use the SDK are in `Community.Zabbix`.** `ZabbixTelemetryNames`
+  (was `.Diagnostics`); `ZabbixProxyRefusedException`, the task and its result (`ZabbixProxyTask`,
+  `ZabbixProxyTaskResult`, `ZabbixProxyTaskType`, `ZabbixProxyTaskResultStatus`), `ZabbixProxyConfiguration`,
+  `ZabbixProxyConfigurationVerdict`, `ZabbixProxyDataPage`, `ZabbixProxyStatisticsRequest`, `ZabbixProxyStatisticsType`,
+  `ZabbixProxyDiscovery` and the host and service it writes (were `.Proxy`); `ZabbixRequest` and
+  `ZabbixConversationContext` (were `.Listening`, which no longer holds a public type); `ZabbixConnectorOptions` and
+  `ZabbixConnectorRecord` (were `.Connector`); `ZabbixComponentHealthCheck`, its options and `ZabbixSendLoopContext`
+  (were `.Hosting`); `DrainAsync` and `DeliverAsync`'s class (was `.Protocol`); and the stores, `ZabbixStore<T>`,
+  `ZabbixMemoryStore<T>`, `ZabbixPersistentStore<T>`, `ZabbixStorePolicy<T>`, `ZabbixStoreEntry<T>` and
+  `ZabbixStoreDropReason` (were `.Storage`). A handler typed for its services, a store factory and an
+  OpenTelemetry setup now need only `using Community.Zabbix;`. A PowerShell cast takes the new full name:
+  `[Community.Zabbix.ZabbixProxyDataPage]::new($rows)`.
+- **Breaking: an agent's builder turns the application's health reports into items with `AddHealthReports()`,** not
+  `AddHealthChecks()`, which on a service collection means the reverse (it registers checks). The classes are
+  `ZabbixHealthReportsAgentBuilderExtensions` and `ZabbixHealthReportsPushAgentBuilderExtensions`; the predicate
+  overload is `AddHealthReports(Func<HealthCheckRegistration, bool>?)`.
+- **Breaking: every health check takes `name`, `failureStatus`, `tags` and `timeout` after its component's name,** in
+  that order, as `AddCheck` does; a component with thresholds takes `configure` after them. The push, active and
+  passive agents and both proxies gain `timeout`, so `configure` moves one place right, and the passive proxy gains
+  `configure`: `AddZabbixPassiveProxy("dmz", configure: o => o.DegradedFillFraction = 0.5)`.
+- **The API client's health check holds a refused credential until a call with the credential succeeds.** An expired
+  token (`TokenExpired`), a refused login (`LoginFailed`) and a login that wants a second factor now fail it as an
+  unknown token and a terminated session did, and none of them clears after 30 seconds: the idle probe,
+  `apiinfo.version`, sends no credential and never clears it.
 
 ### Known limitations
 
