@@ -125,21 +125,9 @@ internal static partial class ZabbixAgentFile
     // so a repeated parameter's last value is the same on every run.
     private static void Include(string value, string? folder, int level, List<Line> lines)
     {
-        int star = value.IndexOf('*', StringComparison.Ordinal);
-        string? pattern = null;
-        string path = value;
-        if (star >= 0)
-        {
-            int separator = value.AsSpan(0, star).LastIndexOfAny(PathSeparators);
-            if (value.AsSpan(star).IndexOfAny(PathSeparators) >= 0)
-                throw Refused($"{value}: glob pattern should be the last component of the path");
-            if (separator < 0)
-                throw Refused($"{value}: path should be absolute");
-            path = separator == 0 ? value[..1] : value[..separator];
-            pattern = value[(separator + 1)..];
-        }
-
-        if (!Path.IsPathRooted(path))
+        bool windows = OperatingSystem.IsWindows();
+        (string path, string? pattern) = SplitInclude(value, windows);
+        if (!IsRooted(path, windows))
         {
             if (folder is null)
                 throw new FormatException($"A relative Include starts from the configuration file's folder, and a stream, or a file a provider gives without a path on disk, has none: {value}");
@@ -154,15 +142,42 @@ internal static partial class ZabbixAgentFile
         }
         if (!Directory.Exists(path)) throw Refused($"{path}: No such file or directory");
 
-        Regex? match = pattern is null ? null : Glob(pattern);
+        Regex? match = pattern is null ? null : Glob(pattern, windows);
         foreach (string file in Directory.EnumerateFiles(path).Order(StringComparer.Ordinal))
         {
             if (match is null || match.IsMatch(Path.GetFileName(file))) IncludeFile(file, folder, level, lines);
         }
     }
 
+    // cfg.c's parse_glob: an Include's path, and the pattern of its last component when it holds a '*'. On Windows a backslash
+    // separates as a forward slash does, as the system has it; elsewhere it is a character of a file name, as it is there. The
+    // system is a parameter so that the split can be tested for every system on any of them.
+    internal static (string Path, string? Pattern) SplitInclude(string value, bool windows)
+    {
+        int star = value.IndexOf('*', StringComparison.Ordinal);
+        if (star < 0) return (value, null);
+
+        ReadOnlySpan<char> separators = PathSeparators(windows);
+        if (value.AsSpan(star).IndexOfAny(separators) >= 0)
+            throw Refused($"{value}: glob pattern should be the last component of the path");
+        int separator = value.AsSpan(0, star).LastIndexOfAny(separators);
+        if (separator < 0)
+            throw Refused($"{value}: path should be absolute");
+
+        // A root keeps its separator: "/" and "C:\" are folders, "" and "C:" (the drive's current folder) are not what was written.
+        bool root = separator == 0 || (windows && separator == 2 && value[1] == ':' && char.IsAsciiLetter(value[0]));
+        return (root ? value[..(separator + 1)] : value[..separator], value[(separator + 1)..]);
+    }
+
+    // Path.IsPathRooted as each system has it: a separator or a drive letter first on Windows, which takes in a UNC path's
+    // "\\server\share"; a forward slash first elsewhere.
+    internal static bool IsRooted(string path, bool windows)
+        => windows
+            ? path.Length > 0 && (PathSeparators(windows).Contains(path[0]) || (path.Length > 1 && path[1] == ':' && char.IsAsciiLetter(path[0])))
+            : path.StartsWith('/');
+
     // A path's separators, as cfg.c's ZBX_PATH_SEPARATOR is one of them on each system.
-    private static ReadOnlySpan<char> PathSeparators => OperatingSystem.IsWindows() ? "\\/" : "/";
+    private static ReadOnlySpan<char> PathSeparators(bool windows) => windows ? "\\/" : "/";
 
     // A relative Include in an included file starts from the main file's folder too (cfg.c's expand_include_path uses
     // main_cfg_file, the agent 2 SDK the file it was started with), so the main folder is passed down unchanged.
@@ -173,9 +188,9 @@ internal static partial class ZabbixAgentFile
     }
 
     // match_glob: '*' matches any run of characters, every other character itself; case-insensitive on Windows only.
-    private static Regex Glob(string pattern)
+    internal static Regex Glob(string pattern, bool windows)
         => new("^" + string.Join(".*", pattern.Split('*').Select(Regex.Escape)) + "$",
-            RegexOptions.CultureInvariant | (OperatingSystem.IsWindows() ? RegexOptions.IgnoreCase : RegexOptions.None), TimeSpan.FromSeconds(1));
+            RegexOptions.CultureInvariant | (windows ? RegexOptions.IgnoreCase : RegexOptions.None), TimeSpan.FromSeconds(1));
 
     // What the SDK's agents have an equivalent for, into their rows: the active row when the file sets ServerActive (Zabbix's
     // agent runs active checks then), the passive row when it sets Server and doesn't set StartAgents to 0 (it listens then).

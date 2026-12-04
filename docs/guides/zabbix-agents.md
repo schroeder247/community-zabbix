@@ -690,6 +690,9 @@ The file is read as Zabbix's agents read it:
 - `Include` is followed where it stands: a file, every file of a folder, or the files of a folder that a `*` in the last component
   matches. A relative path starts from the main file's folder. Ten levels deep at most. A folder's files are read in ordinal order,
   where Zabbix reads them in the file system's order.
+  On Windows a backslash separates a path's parts as a forward slash does, so `zabbix_agentd.d\*.conf`,
+  `C:\zabbix\conf.d\*.conf` and `\\server\share\*.conf` are read; on Linux and macOS only a forward slash does, and a
+  backslash is part of a file name.
 - A parameter that can be given once and is given twice keeps the last value, as both agents do.
 - What Zabbix's agent refuses is refused, with its message: a line without `=`, an unknown parameter, a number out of its range, a
   `TLSConnect` or `TLSAccept` word it doesn't know, a missing include. Loading the configuration then throws an

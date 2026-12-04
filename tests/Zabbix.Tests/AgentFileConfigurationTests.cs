@@ -433,6 +433,100 @@ public sealed class AgentFileConfigurationTests : IDisposable
         Assert.Equal(Refuses + "*.conf: path should be absolute", Refusal(bare));
     }
 
+    // An Include's split into a folder and a pattern, as text on every system: Windows takes a backslash where it takes a
+    // forward slash, and a root keeps its separator; elsewhere only a forward slash separates.
+    [Theory]
+    [InlineData(@"zabbix_agentd.d\*.conf", true, "zabbix_agentd.d", "*.conf")]
+    [InlineData(@".\zabbix_agent2.d\plugins.d\*.conf", true, @".\zabbix_agent2.d\plugins.d", "*.conf")]
+    [InlineData(@"C:\zabbix\conf.d\*.conf", true, @"C:\zabbix\conf.d", "*.conf")]
+    [InlineData(@"C:/zabbix/conf.d/*.conf", true, "C:/zabbix/conf.d", "*.conf")]
+    [InlineData(@"\\server\share\*.conf", true, @"\\server\share", "*.conf")]
+    [InlineData(@"C:\*.conf", true, @"C:\", "*.conf")]
+    [InlineData(@"\*.conf", true, @"\", "*.conf")]
+    [InlineData("zabbix_agentd.d/*.conf", true, "zabbix_agentd.d", "*.conf")]
+    [InlineData("zabbix_agentd.d/*.conf", false, "zabbix_agentd.d", "*.conf")]
+    [InlineData("/etc/zabbix/zabbix_agentd.d/*.conf", false, "/etc/zabbix/zabbix_agentd.d", "*.conf")]
+    [InlineData("/*.conf", false, "/", "*.conf")]
+    [InlineData(@"conf\d/*.conf", false, @"conf\d", "*.conf")]
+    [InlineData(@"C:\zabbix\agent.conf", true, @"C:\zabbix\agent.conf", null)]
+    public void An_includes_folder_and_pattern_are_split_at_the_systems_separators(string value, bool windows, string path, string? pattern)
+        => Assert.Equal((path, pattern), Community.Zabbix.Hosting.ZabbixAgentFile.SplitInclude(value, windows));
+
+    [Theory]
+    [InlineData(@"zabbix_agentd.d\*.conf")]
+    [InlineData(@"C:\zabbix\conf.d\*.conf")]
+    [InlineData(@"\\server\share\*.conf")]
+    public void A_backslash_include_with_a_wildcard_is_one_relative_file_name_outside_windows_and_refused_as_zabbix_refuses_it(string value)
+    {
+        FormatException refused = Assert.Throws<FormatException>(() => Community.Zabbix.Hosting.ZabbixAgentFile.SplitInclude(value, windows: false));
+
+        Assert.Equal(Refuses + value + ": path should be absolute", refused.Message);
+    }
+
+    [Fact]
+    public void A_wildcard_before_a_backslash_on_windows_is_refused_as_short_of_the_last_component()
+    {
+        FormatException refused = Assert.Throws<FormatException>(() => Community.Zabbix.Hosting.ZabbixAgentFile.SplitInclude(@"C:\parts*\agent.conf", windows: true));
+
+        Assert.Equal(Refuses + @"C:\parts*\agent.conf: glob pattern should be the last component of the path", refused.Message);
+    }
+
+    [Theory]
+    [InlineData("zabbix_agentd.d", true, false)]
+    [InlineData(@".\zabbix_agentd.d", true, false)]
+    [InlineData(@"C:\zabbix\conf.d", true, true)]
+    [InlineData(@"C:\", true, true)]
+    [InlineData(@"\\server\share", true, true)]
+    [InlineData("/etc/zabbix", true, true)]
+    [InlineData("/etc/zabbix", false, true)]
+    [InlineData(@"\\server\share", false, false)]
+    [InlineData(@"C:\zabbix\conf.d", false, false)]
+    public void An_includes_folder_is_rooted_as_the_system_roots_it_with_a_unc_root_rooted_on_windows(string path, bool windows, bool rooted)
+        => Assert.Equal(rooted, Community.Zabbix.Hosting.ZabbixAgentFile.IsRooted(path, windows));
+
+    [Fact]
+    public void An_includes_pattern_ignores_case_on_windows_only()
+    {
+        Assert.Matches(Community.Zabbix.Hosting.ZabbixAgentFile.Glob("*.conf", windows: true), "USERPARAMETERS.CONF");
+        Assert.DoesNotMatch(Community.Zabbix.Hosting.ZabbixAgentFile.Glob("*.conf", windows: false), "USERPARAMETERS.CONF");
+        Assert.Matches(Community.Zabbix.Hosting.ZabbixAgentFile.Glob("*.conf", windows: false), "userparameters.conf");
+    }
+
+    [Fact]
+    public void On_windows_a_relative_include_with_a_backslash_and_a_wildcard_reads_the_matching_files()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "A backslash separates a path only on Windows; elsewhere the text tests hold the split.");
+        string path = Write("zabbix_agentd.conf", "ServerActive=zbx-01\nInclude=zabbix_agentd.d\\*.conf\n");
+        Write("zabbix_agentd.d/a.conf", "AllowKey=app.a\n");
+        Write("zabbix_agentd.d/b.conf", "AllowKey=app.b\n");
+        Write("zabbix_agentd.d/c.txt", "AllowKey=app.c\n");
+
+        AssertRules(Read(path), @"zabbix_agentd.d\*.conf", Path.Combine(_folder.FullName, "zabbix_agentd.d"), ["AllowKey=app.a", "AllowKey=app.b"]);
+    }
+
+    [Fact]
+    public void On_windows_an_absolute_include_with_backslashes_and_a_wildcard_reads_the_matching_files()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "A backslash separates a path only on Windows; elsewhere the text tests hold the split.");
+        string folder = Path.Combine(_folder.FullName, "conf.d");
+        string include = folder.Replace('/', '\\') + @"\*.conf";
+        string path = Write("zabbix_agentd.conf", $"ServerActive=zbx-01\nInclude={include}\n");
+        Write("conf.d/a.conf", "AllowKey=app.a\n");
+        Write("conf.d/b.conf.bak", "AllowKey=app.backup\n");
+
+        AssertRules(Read(path), include, folder, ["AllowKey=app.a"]);
+    }
+
+    // The key rules the file gave, with what a failure needs to be read where it ran: the pattern, the folder and its files.
+    private static void AssertRules(IConfigurationRoot configuration, string include, string folder, string[] expected)
+    {
+        string[] rules = [.. configuration.GetSection("Zabbix:ActiveAgents:web-01:KeyRules").GetChildren()
+            .OrderBy(rule => int.Parse(rule.Key, System.Globalization.CultureInfo.InvariantCulture)).Select(rule => rule.Value!)];
+        string files = Directory.Exists(folder) ? string.Join(", ", Directory.EnumerateFiles(folder).Select(Path.GetFileName)) : "(no folder)";
+        Assert.True(rules.SequenceEqual(expected),
+            $"Include={include} in folder {folder} with files [{files}] gave [{string.Join(", ", rules)}], not [{string.Join(", ", expected)}].");
+    }
+
     [Fact]
     public void An_include_that_includes_itself_is_refused_after_ten_levels()
     {
