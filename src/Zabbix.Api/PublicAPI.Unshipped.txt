@@ -11495,12 +11495,12 @@ Community.Zabbix.ZabbixMaintenanceRecordTimePeriod
 Community.Zabbix.ZabbixMaintenanceRecordTimePeriod.<Clone>$() -> Community.Zabbix.ZabbixMaintenanceRecordTimePeriod!
 Community.Zabbix.ZabbixMaintenanceRecordTimePeriod.Day.get -> int?
 Community.Zabbix.ZabbixMaintenanceRecordTimePeriod.Day.init -> void
-Community.Zabbix.ZabbixMaintenanceRecordTimePeriod.DayOfWeek.get -> int?
+Community.Zabbix.ZabbixMaintenanceRecordTimePeriod.DayOfWeek.get -> Community.Zabbix.ZabbixWeekdays?
 Community.Zabbix.ZabbixMaintenanceRecordTimePeriod.DayOfWeek.init -> void
 Community.Zabbix.ZabbixMaintenanceRecordTimePeriod.Equals(Community.Zabbix.ZabbixMaintenanceRecordTimePeriod? other) -> bool
 Community.Zabbix.ZabbixMaintenanceRecordTimePeriod.Every.get -> int?
 Community.Zabbix.ZabbixMaintenanceRecordTimePeriod.Every.init -> void
-Community.Zabbix.ZabbixMaintenanceRecordTimePeriod.Month.get -> int?
+Community.Zabbix.ZabbixMaintenanceRecordTimePeriod.Month.get -> Community.Zabbix.ZabbixMonths?
 Community.Zabbix.ZabbixMaintenanceRecordTimePeriod.Month.init -> void
 Community.Zabbix.ZabbixMaintenanceRecordTimePeriod.Period.get -> Community.Zabbix.ZabbixDuration?
 Community.Zabbix.ZabbixMaintenanceRecordTimePeriod.Period.init -> void
@@ -11534,12 +11534,12 @@ Community.Zabbix.Requests.ZabbixMaintenanceTimePeriodRequest
 Community.Zabbix.Requests.ZabbixMaintenanceTimePeriodRequest.<Clone>$() -> Community.Zabbix.Requests.ZabbixMaintenanceTimePeriodRequest!
 Community.Zabbix.Requests.ZabbixMaintenanceTimePeriodRequest.Day.get -> int?
 Community.Zabbix.Requests.ZabbixMaintenanceTimePeriodRequest.Day.init -> void
-Community.Zabbix.Requests.ZabbixMaintenanceTimePeriodRequest.DayOfWeek.get -> int?
+Community.Zabbix.Requests.ZabbixMaintenanceTimePeriodRequest.DayOfWeek.get -> Community.Zabbix.ZabbixWeekdays?
 Community.Zabbix.Requests.ZabbixMaintenanceTimePeriodRequest.DayOfWeek.init -> void
 Community.Zabbix.Requests.ZabbixMaintenanceTimePeriodRequest.Equals(Community.Zabbix.Requests.ZabbixMaintenanceTimePeriodRequest? other) -> bool
 Community.Zabbix.Requests.ZabbixMaintenanceTimePeriodRequest.Every.get -> int?
 Community.Zabbix.Requests.ZabbixMaintenanceTimePeriodRequest.Every.init -> void
-Community.Zabbix.Requests.ZabbixMaintenanceTimePeriodRequest.Month.get -> int?
+Community.Zabbix.Requests.ZabbixMaintenanceTimePeriodRequest.Month.get -> Community.Zabbix.ZabbixMonths?
 Community.Zabbix.Requests.ZabbixMaintenanceTimePeriodRequest.Month.init -> void
 Community.Zabbix.Requests.ZabbixMaintenanceTimePeriodRequest.Period.get -> Community.Zabbix.ZabbixDuration?
 Community.Zabbix.Requests.ZabbixMaintenanceTimePeriodRequest.Period.init -> void
@@ -13262,6 +13262,20 @@ Community.Zabbix.ZabbixMonitoredBy.Any = -1 -> Community.Zabbix.ZabbixMonitoredB
 Community.Zabbix.ZabbixMonitoredBy.Proxy = 1 -> Community.Zabbix.ZabbixMonitoredBy
 Community.Zabbix.ZabbixMonitoredBy.ProxyGroup = 2 -> Community.Zabbix.ZabbixMonitoredBy
 Community.Zabbix.ZabbixMonitoredBy.Server = 0 -> Community.Zabbix.ZabbixMonitoredBy
+Community.Zabbix.ZabbixMonths
+Community.Zabbix.ZabbixMonths.April = 8 -> Community.Zabbix.ZabbixMonths
+Community.Zabbix.ZabbixMonths.August = 128 -> Community.Zabbix.ZabbixMonths
+Community.Zabbix.ZabbixMonths.December = 2048 -> Community.Zabbix.ZabbixMonths
+Community.Zabbix.ZabbixMonths.February = 2 -> Community.Zabbix.ZabbixMonths
+Community.Zabbix.ZabbixMonths.January = 1 -> Community.Zabbix.ZabbixMonths
+Community.Zabbix.ZabbixMonths.July = 64 -> Community.Zabbix.ZabbixMonths
+Community.Zabbix.ZabbixMonths.June = 32 -> Community.Zabbix.ZabbixMonths
+Community.Zabbix.ZabbixMonths.March = 4 -> Community.Zabbix.ZabbixMonths
+Community.Zabbix.ZabbixMonths.May = 16 -> Community.Zabbix.ZabbixMonths
+Community.Zabbix.ZabbixMonths.None = 0 -> Community.Zabbix.ZabbixMonths
+Community.Zabbix.ZabbixMonths.November = 1024 -> Community.Zabbix.ZabbixMonths
+Community.Zabbix.ZabbixMonths.October = 512 -> Community.Zabbix.ZabbixMonths
+Community.Zabbix.ZabbixMonths.September = 256 -> Community.Zabbix.ZabbixMonths
 Community.Zabbix.ZabbixNetworkDiscoveryCheck
 Community.Zabbix.ZabbixNetworkDiscoveryCheck.<Clone>$() -> Community.Zabbix.ZabbixNetworkDiscoveryCheck!
 Community.Zabbix.ZabbixNetworkDiscoveryCheck.AllowRedirect.get -> int?
@@ -14682,7 +14696,7 @@ Community.Zabbix.ZabbixReport.UserId.get -> ulong?
 Community.Zabbix.ZabbixReport.UserId.init -> void
 Community.Zabbix.ZabbixReport.Users.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixReportUser!>?
 Community.Zabbix.ZabbixReport.Users.init -> void
-Community.Zabbix.ZabbixReport.Weekdays.get -> int?
+Community.Zabbix.ZabbixReport.Weekdays.get -> Community.Zabbix.ZabbixWeekdays?
 Community.Zabbix.ZabbixReport.Weekdays.init -> void
 Community.Zabbix.ZabbixReport.ZabbixReport() -> void
 Community.Zabbix.Requests.ZabbixReportCreateRequest
@@ -14718,7 +14732,7 @@ Community.Zabbix.Requests.ZabbixReportCreateRequest.UserId.get -> ulong?
 Community.Zabbix.Requests.ZabbixReportCreateRequest.UserId.set -> void
 Community.Zabbix.Requests.ZabbixReportCreateRequest.Users.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.Requests.ZabbixReportUserRequest!>?
 Community.Zabbix.Requests.ZabbixReportCreateRequest.Users.set -> void
-Community.Zabbix.Requests.ZabbixReportCreateRequest.Weekdays.get -> int?
+Community.Zabbix.Requests.ZabbixReportCreateRequest.Weekdays.get -> Community.Zabbix.ZabbixWeekdays?
 Community.Zabbix.Requests.ZabbixReportCreateRequest.Weekdays.set -> void
 Community.Zabbix.Requests.ZabbixReportCreateRequest.ZabbixReportCreateRequest() -> void
 Community.Zabbix.Requests.ZabbixReportCreateRequest.ZabbixReportCreateRequest(string! name, ulong dashboardId) -> void
@@ -14831,7 +14845,7 @@ Community.Zabbix.Requests.ZabbixReportUpdateRequest.UserId.get -> ulong?
 Community.Zabbix.Requests.ZabbixReportUpdateRequest.UserId.set -> void
 Community.Zabbix.Requests.ZabbixReportUpdateRequest.Users.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.Requests.ZabbixReportUserRequest!>?
 Community.Zabbix.Requests.ZabbixReportUpdateRequest.Users.set -> void
-Community.Zabbix.Requests.ZabbixReportUpdateRequest.Weekdays.get -> int?
+Community.Zabbix.Requests.ZabbixReportUpdateRequest.Weekdays.get -> Community.Zabbix.ZabbixWeekdays?
 Community.Zabbix.Requests.ZabbixReportUpdateRequest.Weekdays.set -> void
 Community.Zabbix.Requests.ZabbixReportUpdateRequest.ZabbixReportUpdateRequest() -> void
 Community.Zabbix.Requests.ZabbixReportUpdateRequest.ZabbixReportUpdateRequest(ulong reportId) -> void
@@ -20324,6 +20338,15 @@ Community.Zabbix.ZabbixVersionException.Since.get -> System.Version?
 Community.Zabbix.ZabbixVersionException.ZabbixVersionException() -> void
 Community.Zabbix.ZabbixVersionException.ZabbixVersionException(string! message) -> void
 Community.Zabbix.ZabbixVersionException.ZabbixVersionException(string! message, System.Exception! innerException) -> void
+Community.Zabbix.ZabbixWeekdays
+Community.Zabbix.ZabbixWeekdays.Friday = 16 -> Community.Zabbix.ZabbixWeekdays
+Community.Zabbix.ZabbixWeekdays.Monday = 1 -> Community.Zabbix.ZabbixWeekdays
+Community.Zabbix.ZabbixWeekdays.None = 0 -> Community.Zabbix.ZabbixWeekdays
+Community.Zabbix.ZabbixWeekdays.Saturday = 32 -> Community.Zabbix.ZabbixWeekdays
+Community.Zabbix.ZabbixWeekdays.Sunday = 64 -> Community.Zabbix.ZabbixWeekdays
+Community.Zabbix.ZabbixWeekdays.Thursday = 8 -> Community.Zabbix.ZabbixWeekdays
+Community.Zabbix.ZabbixWeekdays.Tuesday = 2 -> Community.Zabbix.ZabbixWeekdays
+Community.Zabbix.ZabbixWeekdays.Wednesday = 4 -> Community.Zabbix.ZabbixWeekdays
 Community.Zabbix.ZabbixWidgetFieldType
 Community.Zabbix.ZabbixWidgetFieldType.Action = 12 -> Community.Zabbix.ZabbixWidgetFieldType
 Community.Zabbix.ZabbixWidgetFieldType.Graph = 6 -> Community.Zabbix.ZabbixWidgetFieldType

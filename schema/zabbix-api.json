@@ -2790,6 +2790,83 @@
    ]
   },
   {
+   "name": "Months",
+   "family": "MONTHS",
+   "flags": true,
+   "summary": "A set of months: the months a monthly maintenance period runs in. January is the lowest bit and December the highest.",
+   "fields": [
+    "MaintenanceRecordTimeperiod.month",
+    "MaintenanceTimeperiodRequest.month"
+   ],
+   "members": [
+    {
+     "name": "None",
+     "value": 0,
+     "summary": "No month: the empty set, which a monthly period refuses (0 on the wire)."
+    },
+    {
+     "name": "January",
+     "value": 1,
+     "summary": "January (1)."
+    },
+    {
+     "name": "February",
+     "value": 2,
+     "summary": "February (2)."
+    },
+    {
+     "name": "March",
+     "value": 4,
+     "summary": "March (4)."
+    },
+    {
+     "name": "April",
+     "value": 8,
+     "summary": "April (8)."
+    },
+    {
+     "name": "May",
+     "value": 16,
+     "summary": "May (16)."
+    },
+    {
+     "name": "June",
+     "value": 32,
+     "summary": "June (32)."
+    },
+    {
+     "name": "July",
+     "value": 64,
+     "summary": "July (64)."
+    },
+    {
+     "name": "August",
+     "value": 128,
+     "summary": "August (128)."
+    },
+    {
+     "name": "September",
+     "value": 256,
+     "summary": "September (256)."
+    },
+    {
+     "name": "October",
+     "value": 512,
+     "summary": "October (512)."
+    },
+    {
+     "name": "November",
+     "value": 1024,
+     "summary": "November (1024)."
+    },
+    {
+     "name": "December",
+     "value": 2048,
+     "summary": "December (2048)."
+    }
+   ]
+  },
+  {
    "name": "OperationObject",
    "family": "OPERATION_OBJECT",
    "flags": false,
@@ -3945,6 +4022,61 @@
      "name": "Default",
      "value": 5,
      "define": "VALUEMAP_MAPPING_TYPE_DEFAULT"
+    }
+   ]
+  },
+  {
+   "name": "Weekdays",
+   "family": "WEEKDAYS",
+   "flags": true,
+   "summary": "A set of days of the week: the days a weekly or monthly maintenance period, or a weekly report, runs on. Monday is the lowest bit and Sunday the highest.",
+   "fields": [
+    "MaintenanceRecordTimeperiod.dayofweek",
+    "MaintenanceTimeperiodRequest.dayofweek",
+    "Report.weekdays",
+    "ReportCreateRequest.weekdays",
+    "ReportUpdateRequest.weekdays"
+   ],
+   "members": [
+    {
+     "name": "None",
+     "value": 0,
+     "summary": "No day: a monthly maintenance period that runs on a day of the month, or a report that is not weekly (0 on the wire)."
+    },
+    {
+     "name": "Monday",
+     "value": 1,
+     "summary": "Monday (1)."
+    },
+    {
+     "name": "Tuesday",
+     "value": 2,
+     "summary": "Tuesday (2)."
+    },
+    {
+     "name": "Wednesday",
+     "value": 4,
+     "summary": "Wednesday (4)."
+    },
+    {
+     "name": "Thursday",
+     "value": 8,
+     "summary": "Thursday (8)."
+    },
+    {
+     "name": "Friday",
+     "value": 16,
+     "summary": "Friday (16)."
+    },
+    {
+     "name": "Saturday",
+     "value": 32,
+     "summary": "Saturday (32)."
+    },
+    {
+     "name": "Sunday",
+     "value": 64,
+     "summary": "Sunday (64)."
     }
    ]
   },
@@ -36229,14 +36361,14 @@
     {
      "name": "Month",
      "wire": "month",
-     "kind": "int",
-     "summary": "Months in which a monthly period applies, as a bitmask where 1 is January, 2 is February, and so on up to 2048 for December."
+     "kind": "enum:Months",
+     "summary": "Months in which a monthly period applies."
     },
     {
      "name": "Dayofweek",
      "wire": "dayofweek",
-     "kind": "int",
-     "summary": "Days of the week on which a weekly or monthly period applies, as a bitmask where 1 is Monday, 2 is Tuesday, and so on up to 64 for Sunday."
+     "kind": "enum:Weekdays",
+     "summary": "Days of the week on which a weekly or monthly period applies."
     },
     {
      "name": "Day",
@@ -36336,14 +36468,14 @@
     {
      "name": "Dayofweek",
      "wire": "dayofweek",
-     "kind": "int",
-     "summary": "Days of the week on which the period starts, as a bitmask: 1 Monday, 2 Tuesday, 4 Wednesday, 8 Thursday, 16 Friday, 32 Saturday, 64 Sunday. Required for weekly periods."
+     "kind": "enum:Weekdays",
+     "summary": "Days of the week on which the period starts. Required for weekly periods; for a monthly period, the days in the week of the month that every names."
     },
     {
      "name": "Month",
      "wire": "month",
-     "kind": "int",
-     "summary": "Months in which a monthly period starts, as a bitmask: 1 January, 2 February, 4 March, and so on up to 2048 December. Required for monthly periods."
+     "kind": "enum:Months",
+     "summary": "Months in which a monthly period starts. Required for monthly periods."
     }
    ]
   },
@@ -43641,8 +43773,8 @@
     {
      "name": "Weekdays",
      "wire": "weekdays",
-     "kind": "int",
-     "summary": "Days on which a weekly report is generated, as a bitmask: 1 Monday, 2 Tuesday, 4 Wednesday, 8 Thursday, 16 Friday, 32 Saturday, 64 Sunday. Required (1 to 127) for weekly reports and 0 otherwise."
+     "kind": "enum:Weekdays",
+     "summary": "Days on which a weekly report is generated. Required, and at least one day, for weekly reports; none otherwise."
     },
     {
      "name": "StartTime",
@@ -43762,8 +43894,8 @@
     {
      "name": "Weekdays",
      "wire": "weekdays",
-     "kind": "int",
-     "summary": "Days on which a weekly report is generated, as a bitmask: 1 Monday, 2 Tuesday, 4 Wednesday, 8 Thursday, 16 Friday, 32 Saturday, 64 Sunday. Required (1 to 127) for weekly reports and 0 otherwise."
+     "kind": "enum:Weekdays",
+     "summary": "Days on which a weekly report is generated. Required, and at least one day, for weekly reports; none otherwise."
     },
     {
      "name": "StartTime",
@@ -44005,8 +44137,8 @@
     {
      "name": "Weekdays",
      "wire": "weekdays",
-     "kind": "int",
-     "summary": "Days on which a weekly report is generated, as a bitmask: 1 Monday, 2 Tuesday, 4 Wednesday, 8 Thursday, 16 Friday, 32 Saturday, 64 Sunday. Required (1 to 127) for weekly reports and 0 otherwise."
+     "kind": "enum:Weekdays",
+     "summary": "Days on which a weekly report is generated. Required, and at least one day, for weekly reports; none otherwise."
     },
     {
      "name": "StartTime",

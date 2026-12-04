@@ -72,6 +72,13 @@ fields of its elements that version takes: 7.0 `map.create`'s `links`). Under `e
 own sentence, keyed like `members` by what follows the family's prefix, and `exclude` drops defines no version's API takes or
 returns (`ITEM_TYPE_SNMPV1`, kept only for the import converters).
 
+A set of bits no define names is **declared** in the overlay: an `enums.<KEY>` entry with its `values` (each member's
+suffix and bit), `flags`, a `name`, a `summary`, a `none` sentence for the empty set and a `_source` naming the range the
+service checks, which a `fieldKinds` entry `enum:<KEY>` gives a field. The days a weekly maintenance period or report runs
+on and the months a monthly period runs in are such sets (`WEEKDAYS`, `MONTHS`): `CMaintenance.php` 8.0:350-358 and
+`CReport.php` 8.0:185 check them as ranges, and `defines.inc.php` names no bit. A declared set's members are in every
+version and carry no `define`.
+
 Three more sections are carried into the description as written (less their `_source` and `_comment` notes) and checked
 against the merged model, so a stale entry fails the run like any other merge problem:
 

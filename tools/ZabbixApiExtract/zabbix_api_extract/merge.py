@@ -249,6 +249,22 @@ class Enums:
         fam['fields'].append(where)
         return key
 
+    def declared(self, key: str) -> bool:
+        """A set of bits no define names, which the overlay declares with its values (``enums.<key>.values``): the days
+        a weekly maintenance period or report runs on and the months a monthly period runs in are bit masks the services
+        check as ranges (``CMaintenance.php`` 8.0:350-358, ``CReport.php`` 8.0:185), and ``defines.inc.php`` names no bit.
+        Every member is in every version, since the ranges are."""
+        if key in self.families:
+            return bool(self.families[key].get('declared'))
+        ov = self.overlay.get(key) or {}
+        values = {k: v for k, v in (ov.get('values') or {}).items() if not k.startswith('_')}
+        if not values:
+            return False
+        members = {f'{key}_{suffix}': {'value': value, 'versions': list(VERSIONS), 'suffix': suffix} for suffix, value in values.items()}
+        self.families[key] = {'key': key, 'prefix': key, 'members': members, 'fields': [], 'broad': False,
+                              'flags': bool(ov.get('flags')), 'declared': True}
+        return True
+
     def value_of(self, define: str) -> int:
         for version in reversed(VERSIONS):
             if define in self.defines[version]:
@@ -1299,7 +1315,9 @@ class Merger:
             if field is None:
                 self.problems.append(f'fieldKinds {key}: no such record field')
                 continue
-            if spec.startswith('enum:') and spec[5:] not in self.enums.families:
+            if spec.startswith('enum:') and self.enums.declared(spec[5:]):
+                self.enums.families[spec[5:]]['fields'].append(key)
+            elif spec.startswith('enum:') and spec[5:] not in self.enums.families:
                 # a family no rule names (a nested read record's code the service only ever writes): the defines the
                 # overlay lists (enum:A,B, named so a _DEFAULT member stays), or every define of the prefix (enum:PREFIX)
                 defines = spec[5:].split(',')
@@ -2083,7 +2101,8 @@ class Merger:
                 suffix = info.get('suffix') or (define[len(fam['prefix']) + 1:] if define.startswith(fam['prefix'] + '_') else define)
                 mname = (ov.get('members') or {}).get(suffix) or const_pascal(suffix)
                 since, removed = since_removed(versions)
-                entry = {'name': mname, 'value': value, 'define': define}
+                # a declared set's bits have no define to name (Enums.declared)
+                entry = {'name': mname, 'value': value} if fam.get('declared') else {'name': mname, 'value': value, 'define': define}
                 # overlay 'memberSummaries': a member's own sentence, keyed like 'members' by what follows the prefix
                 if (ov.get('memberSummaries') or {}).get(suffix):
                     entry['summary'] = ov['memberSummaries'][suffix]

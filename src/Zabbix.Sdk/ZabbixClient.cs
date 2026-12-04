@@ -188,6 +188,7 @@ public partial class ZabbixClient : IZabbixNode, IDisposable, IAsyncDisposable
         _api = new ZabbixApi(_transport, GetApiVersionAsync);
         _api.Hosts.Owner = this;
         _api.HostGroups.Owner = this;
+        _api.History.Time = Time;
         _all = new ZabbixHostScope(this, new ZabbixSelection());
     }
 

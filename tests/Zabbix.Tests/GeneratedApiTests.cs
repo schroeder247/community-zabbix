@@ -1911,7 +1911,7 @@ public sealed class GeneratedApiTests
         string[] pluralChoices = [.. enums.Where(type => type.GetCustomAttribute<FlagsAttribute>() is null)
             .Select(type => type.Name).Where(name => name.EndsWith('s') && !name.EndsWith("ss", StringComparison.Ordinal) && !name.EndsWith("us", StringComparison.Ordinal))];
 
-        Assert.Equal(["ZabbixApiMethodTraits", "ZabbixDiscoveryKinds", "ZabbixEventActions", "ZabbixPasswordCheckRules", "ZabbixTlsAcceptModes"], flags);
+        Assert.Equal(["ZabbixApiMethodTraits", "ZabbixDiscoveryKinds", "ZabbixEventActions", "ZabbixMonths", "ZabbixPasswordCheckRules", "ZabbixTlsAcceptModes", "ZabbixWeekdays"], flags);
         Assert.Empty(pluralChoices);
         Assert.Equal(0, (int)ZabbixPasswordCheckRules.None);
         Assert.Equal(0, (int)ZabbixEventActions.None);

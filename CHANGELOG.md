@@ -523,6 +523,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   method the SDK describes comes back as its member, spelled as the member is.
 - **`ZabbixEndPoint` reads a span of characters.** `Parse(ReadOnlySpan<char>)`, `Parse(ReadOnlySpan<char>, int)` and the
   two `TryParse` twins sit beside the string forms and answer as they do.
+- **`History.PushAsync` takes values.** `PushAsync(IEnumerable<ZabbixValue>)` sends each value as its `host`, `key`,
+  text `value`, `clock` and `ns`, so a backfill needs no JSON: the value type the sender and the agents use feeds the
+  API too. `PushAsync(hostName, key, value)` pushes one value of a typed key, stamped by the client's `TimeProvider`.
+  A refused value keeps its `Error` in `ZabbixHistoryPushResult.Values`, in the order sent, and doesn't throw. The
+  generated `ZabbixHistoryPushRequest` overloads stay for an item by id or a value as JSON (ADR 0018, section 4).
 
 ### Changed
 
@@ -1062,6 +1067,11 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - **Breaking:** the module records `ZabbixApiInfo`, `ZabbixSessionLogEntry`, `ZabbixAgentHostStatus`,
   `ZabbixAgentHostItemStatus` and `ZabbixAgentHandlerBinding` are nominal in the same way. Their properties, and the
   format views that bind to them, are unchanged.
+- **Breaking: the days and months a maintenance period or a report runs on are flags enums.** `DayOfWeek` and `Month`
+  on `ZabbixMaintenanceTimePeriodRequest` and `ZabbixMaintenanceRecordTimePeriod`, and `Weekdays` on `ZabbixReport`,
+  `ZabbixReportCreateRequest` and `ZabbixReportUpdateRequest`, are `ZabbixWeekdays?` and `ZabbixMonths?` instead of
+  `int?` bit masks: `DayOfWeek = ZabbixWeekdays.Monday | ZabbixWeekdays.Wednesday` sends `5`. The module's
+  `-DayOfWeek`, `-Month` and `-Weekdays` take names (`Monday,Friday`) or the number (ADR 0018, section 7).
 
 ### Known limitations
 

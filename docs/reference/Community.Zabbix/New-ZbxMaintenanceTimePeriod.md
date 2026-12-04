@@ -8,7 +8,7 @@ Builds a maintenance time period for the -TimePeriod of New-ZbxMaintenance and S
 ## SYNTAX
 
 ```
-New-ZbxMaintenanceTimePeriod [[-TimePeriodType] <ZabbixTimePeriodType>] [-Period <string>] [-StartDate <DateTimeOffset>] [-StartTime <TimeOnly>] [-Every <int>] [-Day <int>] [-DayOfWeek <int>] [-Month <int>] [<CommonParameters>]
+New-ZbxMaintenanceTimePeriod [[-TimePeriodType] <ZabbixTimePeriodType>] [-Period <string>] [-StartDate <DateTimeOffset>] [-StartTime <TimeOnly>] [-Every <int>] [-Day <int>] [-DayOfWeek <ZabbixWeekdays>] [-Month <ZabbixMonths>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -147,11 +147,11 @@ Day of the month on which a monthly period starts, from 1 to 31; 0 when the peri
 
 ### -DayOfWeek
 
-Days of the week on which the period starts, as a bitmask: 1 Monday, 2 Tuesday, 4 Wednesday, 8 Thursday, 16 Friday, 32 Saturday, 64 Sunday. Required for weekly periods.
+Days of the week on which the period starts. Required for weekly periods; for a monthly period, the days in the week of the month that every names.
 
 | | |
 | --- | --- |
-| Type | `int` |
+| Type | `ZabbixWeekdays` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -162,11 +162,11 @@ Days of the week on which the period starts, as a bitmask: 1 Monday, 2 Tuesday, 
 
 ### -Month
 
-Months in which a monthly period starts, as a bitmask: 1 January, 2 February, 4 March, and so on up to 2048 December. Required for monthly periods.
+Months in which a monthly period starts. Required for monthly periods.
 
 | | |
 | --- | --- |
-| Type | `int` |
+| Type | `ZabbixMonths` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

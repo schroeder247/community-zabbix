@@ -2175,11 +2175,11 @@ Community.Zabbix.PowerShell.Commands.NewZbxMaintenanceCommand.Trigger.set -> voi
 Community.Zabbix.PowerShell.Commands.NewZbxMaintenanceTimePeriodCommand
 Community.Zabbix.PowerShell.Commands.NewZbxMaintenanceTimePeriodCommand.Day.get -> int?
 Community.Zabbix.PowerShell.Commands.NewZbxMaintenanceTimePeriodCommand.Day.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxMaintenanceTimePeriodCommand.DayOfWeek.get -> int?
+Community.Zabbix.PowerShell.Commands.NewZbxMaintenanceTimePeriodCommand.DayOfWeek.get -> Community.Zabbix.ZabbixWeekdays?
 Community.Zabbix.PowerShell.Commands.NewZbxMaintenanceTimePeriodCommand.DayOfWeek.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxMaintenanceTimePeriodCommand.Every.get -> int?
 Community.Zabbix.PowerShell.Commands.NewZbxMaintenanceTimePeriodCommand.Every.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxMaintenanceTimePeriodCommand.Month.get -> int?
+Community.Zabbix.PowerShell.Commands.NewZbxMaintenanceTimePeriodCommand.Month.get -> Community.Zabbix.ZabbixMonths?
 Community.Zabbix.PowerShell.Commands.NewZbxMaintenanceTimePeriodCommand.Month.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxMaintenanceTimePeriodCommand.NewZbxMaintenanceTimePeriodCommand() -> void
 Community.Zabbix.PowerShell.Commands.NewZbxMaintenanceTimePeriodCommand.Period.get -> string?
@@ -2690,7 +2690,7 @@ Community.Zabbix.PowerShell.Commands.NewZbxReportCommand.User.get -> Community.Z
 Community.Zabbix.PowerShell.Commands.NewZbxReportCommand.User.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxReportCommand.UserGroup.get -> Community.Zabbix.Requests.ZabbixReportUserGroupRequest![]?
 Community.Zabbix.PowerShell.Commands.NewZbxReportCommand.UserGroup.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxReportCommand.Weekdays.get -> int?
+Community.Zabbix.PowerShell.Commands.NewZbxReportCommand.Weekdays.get -> Community.Zabbix.ZabbixWeekdays?
 Community.Zabbix.PowerShell.Commands.NewZbxReportCommand.Weekdays.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxRoleCommand
 Community.Zabbix.PowerShell.Commands.NewZbxRoleCommand.AdditionalProperty.get -> System.Collections.Hashtable?
@@ -4402,7 +4402,7 @@ Community.Zabbix.PowerShell.Commands.SetZbxReportCommand.User.get -> Community.Z
 Community.Zabbix.PowerShell.Commands.SetZbxReportCommand.User.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxReportCommand.UserGroup.get -> Community.Zabbix.Requests.ZabbixReportUserGroupRequest![]?
 Community.Zabbix.PowerShell.Commands.SetZbxReportCommand.UserGroup.set -> void
-Community.Zabbix.PowerShell.Commands.SetZbxReportCommand.Weekdays.get -> int?
+Community.Zabbix.PowerShell.Commands.SetZbxReportCommand.Weekdays.get -> Community.Zabbix.ZabbixWeekdays?
 Community.Zabbix.PowerShell.Commands.SetZbxReportCommand.Weekdays.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxRoleCommand
 Community.Zabbix.PowerShell.Commands.SetZbxRoleCommand.AdditionalProperty.get -> System.Collections.Hashtable?

@@ -10254,7 +10254,7 @@
     },
     "weekdays": {
      "name": "Weekdays",
-     "summary": "Days on which a weekly report is generated, as a bitmask: 1 Monday, 2 Tuesday, 4 Wednesday, 8 Thursday, 16 Friday, 32 Saturday, 64 Sunday. Required (1 to 127) for weekly reports and 0 otherwise."
+     "summary": "Days on which a weekly report is generated. Required, and at least one day, for weekly reports; none otherwise."
     },
     "active_since": {
      "name": "ActiveSince",
@@ -10331,7 +10331,7 @@
     },
     "weekdays": {
      "name": "Weekdays",
-     "summary": "Days on which a weekly report is generated, as a bitmask: 1 Monday, 2 Tuesday, 4 Wednesday, 8 Thursday, 16 Friday, 32 Saturday, 64 Sunday. Required (1 to 127) for weekly reports and 0 otherwise."
+     "summary": "Days on which a weekly report is generated. Required, and at least one day, for weekly reports; none otherwise."
     },
     "active_since": {
      "name": "ActiveSince",
@@ -20144,13 +20144,13 @@
      "summary": "Day of the month, from 1 to 31, on which a monthly period applies; 0 when the period uses days of the week instead."
     },
     "dayofweek": {
-     "summary": "Days of the week on which a weekly or monthly period applies, as a bitmask where 1 is Monday, 2 is Tuesday, and so on up to 64 for Sunday."
+     "summary": "Days of the week on which a weekly or monthly period applies."
     },
     "every": {
      "summary": "Recurrence interval: for daily periods every N days (1 to 999), for weekly periods every N weeks (1 to 99), and for monthly periods with days of the week the week of the month (1 first, 2 second, 3 third, 4 fourth, 5 last)."
     },
     "month": {
-     "summary": "Months in which a monthly period applies, as a bitmask where 1 is January, 2 is February, and so on up to 2048 for December."
+     "summary": "Months in which a monthly period applies."
     },
     "period": {
      "summary": "Maintenance period duration in seconds, at least 5 minutes; when not given, the server applies 1 hour."
@@ -20188,13 +20188,13 @@
      "summary": "Day of the month on which a monthly period starts, from 1 to 31; 0 when the period uses days of the week instead."
     },
     "dayofweek": {
-     "summary": "Days of the week on which the period starts, as a bitmask: 1 Monday, 2 Tuesday, 4 Wednesday, 8 Thursday, 16 Friday, 32 Saturday, 64 Sunday. Required for weekly periods."
+     "summary": "Days of the week on which the period starts. Required for weekly periods; for a monthly period, the days in the week of the month that every names."
     },
     "every": {
      "summary": "Recurrence interval: every N days (1 to 999) for daily periods, every N weeks (1 to 99) for weekly periods, or the week of the month (1 first, 2 second, 3 third, 4 fourth, 5 last) for monthly periods with days of the week."
     },
     "month": {
-     "summary": "Months in which a monthly period starts, as a bitmask: 1 January, 2 February, 4 March, and so on up to 2048 December. Required for monthly periods."
+     "summary": "Months in which a monthly period starts. Required for monthly periods."
     },
     "period": {
      "summary": "Duration of the maintenance window, in seconds or as a time suffix, from 5 minutes to just under 1000 days; the default is 1 hour."
@@ -21385,7 +21385,7 @@
      "summary": "Users to send the report to; replaces the existing user recipients."
     },
     "weekdays": {
-     "summary": "Days on which a weekly report is generated, as a bitmask: 1 Monday, 2 Tuesday, 4 Wednesday, 8 Thursday, 16 Friday, 32 Saturday, 64 Sunday. Required (1 to 127) for weekly reports and 0 otherwise."
+     "summary": "Days on which a weekly report is generated. Required, and at least one day, for weekly reports; none otherwise."
     }
    }
   },
@@ -26235,6 +26235,66 @@
     "METRICS": "Metrics (1).",
     "LOGS": "Logs (2)."
    }
+  },
+  "WEEKDAYS": {
+   "name": "Weekdays",
+   "flags": true,
+   "summary": "A set of days of the week: the days a weekly or monthly maintenance period, or a weekly report, runs on. Monday is the lowest bit and Sunday the highest.",
+   "none": "No day: a monthly maintenance period that runs on a day of the month, or a report that is not weekly (0 on the wire).",
+   "values": {
+    "MONDAY": 1,
+    "TUESDAY": 2,
+    "WEDNESDAY": 4,
+    "THURSDAY": 8,
+    "FRIDAY": 16,
+    "SATURDAY": 32,
+    "SUNDAY": 64
+   },
+   "memberSummaries": {
+    "MONDAY": "Monday (1).",
+    "TUESDAY": "Tuesday (2).",
+    "WEDNESDAY": "Wednesday (4).",
+    "THURSDAY": "Thursday (8).",
+    "FRIDAY": "Friday (16).",
+    "SATURDAY": "Saturday (32).",
+    "SUNDAY": "Sunday (64)."
+   },
+   "_source": "the bits CMaintenance.php 8.0:350-353 and CReport.php 8.0:185 check as the range 1 to 127 (0b1111111), Monday the lowest bit as the API documentation lists them; defines.inc.php names no bit"
+  },
+  "MONTHS": {
+   "name": "Months",
+   "flags": true,
+   "summary": "A set of months: the months a monthly maintenance period runs in. January is the lowest bit and December the highest.",
+   "none": "No month: the empty set, which a monthly period refuses (0 on the wire).",
+   "values": {
+    "JANUARY": 1,
+    "FEBRUARY": 2,
+    "MARCH": 4,
+    "APRIL": 8,
+    "MAY": 16,
+    "JUNE": 32,
+    "JULY": 64,
+    "AUGUST": 128,
+    "SEPTEMBER": 256,
+    "OCTOBER": 512,
+    "NOVEMBER": 1024,
+    "DECEMBER": 2048
+   },
+   "memberSummaries": {
+    "JANUARY": "January (1).",
+    "FEBRUARY": "February (2).",
+    "MARCH": "March (4).",
+    "APRIL": "April (8).",
+    "MAY": "May (16).",
+    "JUNE": "June (32).",
+    "JULY": "July (64).",
+    "AUGUST": "August (128).",
+    "SEPTEMBER": "September (256).",
+    "OCTOBER": "October (512).",
+    "NOVEMBER": "November (1024).",
+    "DECEMBER": "December (2048)."
+   },
+   "_source": "the bits CMaintenance.php 8.0:355-356 checks as the range 1 to 4095 (0b111111111111); defines.inc.php names no bit"
   }
  },
  "fieldEnums": {
@@ -27745,7 +27805,15 @@
   "UserDirectoryUpdateRequest.port": "port",
   "UserUpdateRequest.autologout": "duration",
   "UserUpdateRequest.refresh": "duration",
-  "UserUpdateRequest.default_maintenance_period": "duration"
+  "UserUpdateRequest.default_maintenance_period": "duration",
+  "_source.sets": "a maintenance period's dayofweek and month and a report's weekdays are bit masks the services check as ranges (CMaintenance.php 8.0:350-356, CReport.php 8.0:185): the overlay's declared WEEKDAYS and MONTHS sets",
+  "MaintenanceTimeperiodRequest.dayofweek": "enum:WEEKDAYS",
+  "MaintenanceTimeperiodRequest.month": "enum:MONTHS",
+  "MaintenanceRecordTimeperiod.dayofweek": "enum:WEEKDAYS",
+  "MaintenanceRecordTimeperiod.month": "enum:MONTHS",
+  "Report.weekdays": "enum:WEEKDAYS",
+  "ReportCreateRequest.weekdays": "enum:WEEKDAYS",
+  "ReportUpdateRequest.weekdays": "enum:WEEKDAYS"
  },
  "serverDefines": {
   "_source": "the server's C defines a field's values are and no PHP file declares: ZBX_EVENT_NORMAL 0 and ZBX_EVENT_COPIED 1 (src/zabbix_server/cep/zbx_cep.h 8.0:43-44), event.flags and problem.flags",

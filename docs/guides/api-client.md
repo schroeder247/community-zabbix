@@ -321,6 +321,7 @@ await zabbix.HostGroups["Linux servers"].UpdateAsync(g => g.Name = "Linux");
 | A port: an interface's, a proxy's, a script's, a user directory's, or a media type's SMTP port | A number: `Port = 10050`. For a macro, `ZabbixPort.Parse("{$AGENT_PORT}")`, which a factory's interface takes with `with { Port = … }` |
 | An item's key | A `ZabbixItemKey`: `Key = ZabbixItemKey.Create("vfs.fs.size", "/", "pfree")`, or a typed key's `Key` |
 | The hosts that may send to a trapper item | Addresses and blocks: `TrapperHosts = [IPNetwork.Parse("10.0.0.0/8"), IPAddress.IPv6Loopback]`. For a DNS name or a macro, `ZabbixPeer.Parse("monitor.example")`, and for Zabbix's list, `ZabbixPeer.ParseList("10.0.0.0/8, ::1")` |
+| The days or months a maintenance period or a report runs on | A set: `DayOfWeek = ZabbixWeekdays.Monday \| ZabbixWeekdays.Friday`, `Month = ZabbixMonths.December` |
 
 - The first interface of each type in a host's list is its main one, unless you mark another with
   `with { Main = ZabbixInterfacePriority.Primary }`. Zabbix needs one main interface of each type a host has.
@@ -338,6 +339,32 @@ await zabbix.HostGroups["Linux servers"].UpdateAsync(g => g.Name = "Linux");
 - A `default` value is the zero port, the zero length, or the zero interval. A default peer, item key, or method is empty. A
   request that holds a default peer or method throws `ArgumentException` when it's sent; a default item key is sent as empty text,
   which the server refuses where it needs a key.
+
+## Store values with their own clocks
+
+`history.push` stores values in trapper and HTTP agent items through the API, each at the time you give it. It takes the
+`ZabbixValue` the sender and the agents use, so you write no JSON.
+
+```csharp
+ZabbixHistoryPushResult result = await zabbix.History.PushAsync(
+[
+    new ZabbixValue("web-01", "orders.pending", 42, DateTimeOffset.UtcNow.AddMinutes(-5)),
+    new ZabbixValue("web-01", "orders.pending", 40, DateTimeOffset.UtcNow),
+]);
+
+foreach (ZabbixHistoryPushResultValue row in result.Values ?? [])
+    if (row.Error is not null) Console.WriteLine(row.Error);
+
+ZabbixItemKey<ulong> pending = new("orders.pending");
+await zabbix.History.PushAsync("web-01", pending, 41UL);
+```
+
+- Each value goes as its host, key, text and clock. The API takes the text for every value type.
+- A value the server refuses doesn't throw. Its row in `Values`, in the order you sent, has the `Error`, and the other values are
+  stored. Until the server's configuration cache knows a new item, its values are refused this way.
+- A typed key's form stamps the value with the client's `TimeProvider`.
+- A value of an item that wasn't supported (`IsSupported` is `false`) throws `ArgumentException`: its text is a reason, not a value.
+- For an item by its id, or a value as JSON, send a `ZabbixHistoryPushRequest`.
 
 ## Check what the server's version supports
 

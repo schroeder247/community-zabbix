@@ -10,13 +10,13 @@ Creates a scheduled report.
 ### Fields (Default)
 
 ```
-New-ZbxReport [-Name] <string> [-Owner <ZabbixReference<ZabbixUser>>] [-Description <string>] [-Status <ZabbixReportStatus>] -Dashboard <ZabbixReference<ZabbixDashboard>> [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <int>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxReport [-Name] <string> [-Owner <ZabbixReference<ZabbixUser>>] [-Description <string>] [-Status <ZabbixReportStatus>] -Dashboard <ZabbixReference<ZabbixDashboard>> [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <ZabbixWeekdays>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxReport [[-Name] <string>] [-Owner <ZabbixReference<ZabbixUser>>] [-Description <string>] [-Status <ZabbixReportStatus>] [-Dashboard <ZabbixReference<ZabbixDashboard>>] [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <int>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxReport [[-Name] <string>] [-Owner <ZabbixReference<ZabbixUser>>] [-Description <string>] [-Status <ZabbixReportStatus>] [-Dashboard <ZabbixReference<ZabbixDashboard>>] [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <ZabbixWeekdays>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -142,11 +142,11 @@ How often the report is generated: daily, weekly, monthly or yearly. Defaults to
 
 ### -Weekdays
 
-Days on which a weekly report is generated, as a bitmask: 1 Monday, 2 Tuesday, 4 Wednesday, 8 Thursday, 16 Friday, 32 Saturday, 64 Sunday. Required (1 to 127) for weekly reports and 0 otherwise.
+Days on which a weekly report is generated. Required, and at least one day, for weekly reports; none otherwise.
 
 | | |
 | --- | --- |
-| Type | `int` |
+| Type | `ZabbixWeekdays` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -325,7 +325,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixReference<ZabbixDashboard>`: Bound to -Dashboard (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReportPeriod`: Bound to -Period (ByPropertyName). The report period values: ZBX_REPORT_PERIOD_* in defines.inc.php.
 - `ZabbixReportCycle`: Bound to -Cycle (ByPropertyName). The report cycle values: ZBX_REPORT_CYCLE_* in defines.inc.php.
-- `int`: Bound to -Weekdays (ByPropertyName). A number.
+- `ZabbixWeekdays`: Bound to -Weekdays (ByPropertyName). A set of days of the week: the days a weekly or monthly maintenance period, or a weekly report, runs on.
 - `TimeOnly`: Bound to -StartTime (ByPropertyName).
 - `DateOnly`: Bound to -ActiveSince (ByPropertyName), -ActiveTill (ByPropertyName).
 - `ZabbixReportUserRequest[]`: Bound to -User (ByPropertyName). users of a ZabbixReportCreateRequest.
