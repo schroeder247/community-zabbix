@@ -260,22 +260,28 @@ public sealed class WatchCommandsTests
     [Fact]
     public async Task MaxItems_RefreshInterval_and_AllowedLateness_set_the_plan_and_MaxItems_bounds_what_the_job_holds()
     {
-        // Fifteen values in one read after the seed's one: a bound of ten keeps the newest ten and counts six dropped.
+        // Fifteen values in one read after the seed's one: a bound of ten keeps the newest ten and counts six dropped. A
+        // reader gets the values read once it attached, and the job attaches in its constructor, after Watch has begun the
+        // seed's item.get: answered before that, the seed's value reached no reader and five were dropped. The item.get is
+        // held until Start-ZbxWatch has written the job.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         string rows = string.Join(",", Enumerable.Range(1, 15).Select(n => $$"""{"itemid":"1","clock":"{{1000 + n}}","ns":"0","value":"{{n}}"}"""));
-        server.On("item.get", OneItem).On("host.get", FakeZabbix.Hosts(("10084", "web-01"))).On("history.get", $"[{rows}]");
+        server.On("item.get", OneItem).On("host.get", FakeZabbix.Hosts(("10084", "web-01"))).On("history.get", $"[{rows}]").Stall("item.get");
         using Shell shell = Shell.Open();
         var time = new FakeTimeProvider();
         shell.Context.Time = time;
         shell.Connect(server);
 
         Run started = shell.Invoke("Start-ZbxWatch probe web-01 -Interval 1m -MaxItems 10 -RefreshInterval 5m -AllowedLateness 2m");
+        server.Release("item.get");
         Assert.Empty(started.Errors);
         var watch = (ZabbixWatchJob)Assert.Single(started.Output).BaseObject;
         Assert.Equal(new ZabbixWatchPlan(TimeSpan.FromMinutes(1)) { MaxItems = 10, RefreshInterval = TimeSpan.FromMinutes(5), AllowedLateness = TimeSpan.FromMinutes(2) }, watch.Plan);
         await WaitForAsync(() => watch.SucceededPollCount == 1);
         time.Advance(TimeSpan.FromMinutes(1));
-        await WaitForAsync(() => watch.SucceededPollCount == 2 && watch.DroppedCount == 6);
+        // The values move from the watcher's buffer to the job's output on their own thread: six dropped and ten held
+        // (read in that order) is all sixteen accounted for, none still on its way to what Receive-Job reads.
+        await WaitForAsync(() => watch.DroppedCount == 6 && watch.Output.Count == 10);
 
         Run received = shell.Invoke("Receive-Job probe");
         Assert.Equal([.. Enumerable.Range(6, 10).Select(n => n.ToString(System.Globalization.CultureInfo.InvariantCulture))], received.Output.Select(value => ((ZabbixValue)value.BaseObject).Value));
