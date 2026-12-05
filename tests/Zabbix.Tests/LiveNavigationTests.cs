@@ -85,20 +85,25 @@ public sealed class LiveNavigationTests
         await using LiveScope scope = LiveScope.Open(version, "enumerate-from");
         // the test writes the rows it reads: a server started a minute ago has none in any window chosen from its past
         DateTimeOffset from = DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.ToUnixTimeSeconds() - 1);
+        List<ulong> groups = [];
         for (int i = 0; i < 3; i++)
         {
             JsonElement created = await scope.Server.RpcAsync("hostgroup.create", new { name = scope.Name($"audited-{i}") });
             scope.Delete("hostgroup", created.Id("groupids"));
+            groups.Add(ulong.Parse(created.Id("groupids"), System.Globalization.CultureInfo.InvariantCulture));
         }
         DateTimeOffset till = DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 1);
-        // a row stamped at the bound can still arrive until the clock has passed it, and the count must not move
         await LiveApi.EventuallyAsync(() => Task.FromResult(DateTimeOffset.UtcNow > till.AddSeconds(1) ? "past" : null), "the clock to pass the upper bound", TimeSpan.FromSeconds(30));
-        long count = await scope.Server.AuditLogs.CountAsync(q => { q.TimeFrom = from; q.TimeTo = till; }, Cancel);
+        // only this test's own rows: other tests write to the same log at the same time, and a row of theirs can commit
+        // after its own clock, so a count of the whole window taken before the enumeration can still move (81 against
+        // 82 on a loaded server)
+        long count = await scope.Server.AuditLogs.CountAsync(q => { q.TimeFrom = from; q.TimeTo = till; q.Filter.ResourceId = groups; }, Cancel);
 
         List<ZabbixAuditLogRecord> rows = [];
-        await foreach (ZabbixAuditLogRecord row in scope.Server.AuditLogs.EnumerateAsync(q => { q.TimeFrom = from; q.TimeTo = till; }, Cancel)) rows.Add(row);
+        await foreach (ZabbixAuditLogRecord row in scope.Server.AuditLogs.EnumerateAsync(q => { q.TimeFrom = from; q.TimeTo = till; q.Filter.ResourceId = groups; }, Cancel)) rows.Add(row);
 
         Assert.True(rows.Count >= 3, $"{rows.Count} rows for three groups created between {from} and {till}");
+        Assert.Equal(groups.Order(), rows.Select(row => row.ResourceId!.Value).Distinct().Order());
         Assert.All(rows, row => Assert.True(row.Clock >= from && row.Clock <= till, $"{row.Clock} is outside {from}..{till}"));
         Assert.Equal(count, rows.Count);
         Assert.Equal(rows.Count, rows.Select(row => row.AuditId).Distinct().Count());
