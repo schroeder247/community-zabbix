@@ -27,7 +27,7 @@ internal sealed class ZabbixDotNetInProcessSource : IDisposable
     private readonly IReadOnlyList<string> _meterSpecs;
     private readonly Lock _gate = new();
     private (ZabbixMeterInterval? Interval, string Name, ZabbixDotNetSnapshot Snapshot)? _cached;
-    private int _disposed;
+    private bool _disposed;
 
     /// <summary>Starts listening to the process's meters.</summary>
     /// <param name="agent">The agent's name, for its listener's events.</param>
@@ -77,7 +77,7 @@ internal sealed class ZabbixDotNetInProcessSource : IDisposable
     /// <summary>Stops listening: the interval timer and the meter listener.</summary>
     public void Dispose()
     {
-        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+        if (Interlocked.Exchange(ref _disposed, true)) return;
         _meters.Dispose();
         _listener.Dispose();
     }

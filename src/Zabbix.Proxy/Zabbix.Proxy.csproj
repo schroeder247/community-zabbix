@@ -40,4 +40,16 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <!-- Not the PowerShell modules: they program against the public API, as an application does (ModulePublicApiTests). -->
     <InternalsVisibleTo Include="Zabbix.Tests" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- The rows of the Zabbix document this package binds, for its ConfigurationSchema.json (Directory.Build.targets). -->
+    <ZabbixConfigurationSchema Include="Zabbix:PushAgents:{name}:Trapper;Zabbix:Listeners:{name}" Type="Community.Zabbix.ZabbixListenerOptions" />
+    <ZabbixConfigurationSchema Include="Zabbix:PassiveAgents:{name}" Type="Community.Zabbix.ZabbixPassiveAgentOptions" />
+    <ZabbixConfigurationSchema Include="Zabbix:Proxies:{name}" Type="Community.Zabbix.ZabbixProxyOptions" />
+    <!-- The row's, not an option of the proxy: AddZabbixProxies and the host builder read it to choose the class. -->
+    <ZabbixConfigurationSchema Include="Zabbix:Proxies:{name}:Mode" Enum="Active|Passive" Default="Active"
+                               Description="Which proxy the row registers, as Zabbix's ProxyMode chooses: an active proxy, which connects to its server, or a passive one, which the server connects to." />
+    <ZabbixConfigurationSchema Include="Zabbix:Connector;Zabbix:Connectors:{name}" Type="Community.Zabbix.ZabbixConnectorOptions" />
+    <!-- The machine's name. -->
+    <ZabbixConfigurationSchemaNoDefault Include="Community.Zabbix.ZabbixPassiveAgentOptions.HostName" />
+  </ItemGroup>
 </Project>

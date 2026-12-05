@@ -26,4 +26,8 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
   <ItemGroup>
     <InternalsVisibleTo Include="Zabbix.Tests" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- The rows of the Zabbix document this package binds, for its ConfigurationSchema.json (Directory.Build.targets). -->
+    <ZabbixConfigurationSchema Include="Zabbix:ActiveAgents:{name}:Plugins;Zabbix:PassiveAgents:{name}:Plugins" Type="Community.Zabbix.ZabbixPluginOptions" />
+  </ItemGroup>
 </Project>

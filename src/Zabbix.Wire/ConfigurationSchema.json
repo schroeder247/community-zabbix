@@ -1,0 +1,551 @@
+{
+  "type": "object",
+  "properties": {
+    "Zabbix": {
+      "type": "object",
+      "properties": {
+        "WireClient": {
+          "type": "object",
+          "description": "Represents the options of a ZabbixWireClient, which the client copies when it's built.",
+          "properties": {
+            "AllowUnencryptedCredentials": {
+              "type": "boolean",
+              "description": "Whether Token may be sent over an unencrypted connection to a node that isn't a loopback host; false by default. Sent so, the token crosses the network in clear with every request that carries it, so a client with a token refuses its first request to the server, before anything is written, unless Connection sets TLS or this is set. A loopback node (localhost, 127.0.0.1, ::1) never leaves the machine and is allowed, as AllowUnencryptedCredentials allows a loopback endpoint. A client built on an exchange isn't checked: the exchange decides how it connects.",
+              "default": false
+            },
+            "BatchSize": {
+              "type": "integer",
+              "description": "The most values one frame carries; DefaultBatchSize by default.",
+              "default": 250
+            },
+            "CheckTimeout": {
+              "type": "string",
+              "description": "How long a read from an agent may take, which the request carries: whole seconds, 1 to 600; 3 seconds, Zabbix's default. Once connected, the read may take this and a second more, past Timeout, as zabbix_get allows, so a slow check isn't cut short and asked again. The request pipeline's TotalTimeout still bounds the call, and over a given exchange its own deadline rules.",
+              "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+              "default": "00:00:03"
+            },
+            "Connection": {
+              "type": "object",
+              "description": "How the client connects: its deadline, TLS and compression, for the server and for every agent it reads from.",
+              "properties": {
+                "Compress": {
+                  "type": "boolean",
+                  "description": "Whether to compress a request when that makes it smaller; the reply's compression is the peer's.",
+                  "default": false
+                },
+                "MaxPayloadBytes": {
+                  "type": "integer",
+                  "description": "The most a reply may carry, declared or inflated. Unset, it is DefaultMaxPayloadBytes (16 MiB), the cap the listeners apply to what they receive, and upstream's 16 GiB (ZBX_MAX_RECV_LARGE_DATA_SIZE) where a large frame is accepted (a proxy's configuration). Upstream's own receive cap is 1 GiB (ZBX_MAX_RECV_DATA_SIZE), but it runs in a dedicated daemon; this connection runs inside an application, where a peer that declares (or inflates to) a gigabyte costs the application that much memory. Set it to 1 GiB (1073741824) for upstream's bound. Set, it caps every receive, as a socket's max_len_limit does upstream."
+                },
+                "Timeout": {
+                  "type": "string",
+                  "description": "How long one attempt on one node may take — connect, handshake, request, reply. The deadline is per node attempt, not per exchange: a fresh one starts for each node the exchange tries, so a full failover across every node in the list can take up to nodes × Timeout before the caller sees the failure. Upstream's own node walk (zbx_tcp_connect_failover, commshigh.c) has the same bound: one connect timeout spent per address in the list, nothing caps the walk as a whole. More than zero, and at most what a deadline can be (about 24.8 days, MaxValue milliseconds).",
+                  "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                  "default": "00:00:10"
+                },
+                "Tls": {
+                  "type": "object",
+                  "description": "The TLS words; unencrypted when unset.",
+                  "properties": {
+                    "CaFile": {
+                      "type": "string",
+                      "description": "The CA bundle that signs the peer's certificate, PEM (TLSCAFile). Required in certificate mode, unless a builder's WithCertificate gave the authorities as certificates, and the only trust anchor: the operating system's store is never consulted, as upstream trusts only this file."
+                    },
+                    "CertificateFile": {
+                      "type": "string",
+                      "description": "This end's certificate, PEM (TLSCertFile)."
+                    },
+                    "CrlFile": {
+                      "type": "string",
+                      "description": "Certificate revocation lists, PEM (TLSCRLFile). When set, every certificate in the peer's chain below the CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked, as upstream checks only against this file."
+                    },
+                    "KeyFile": {
+                      "type": "string",
+                      "description": "This end's private key, PEM (TLSKeyFile), beside CertificateFile."
+                    },
+                    "Mode": {
+                      "description": "The mode: Unencrypted unless set.",
+                      "enum": [
+                        "None",
+                        "Unencrypted",
+                        "Psk",
+                        "Certificate"
+                      ],
+                      "default": "Unencrypted"
+                    },
+                    "PeerCertificateIssuer": {
+                      "type": "string",
+                      "description": "The issuer the peer's certificate must carry, RFC 2253 as OpenSSL prints it (TLSServerCertIssuer); unpinned when unset."
+                    },
+                    "PeerCertificateSubject": {
+                      "type": "string",
+                      "description": "The subject the peer's certificate must carry, RFC 2253 as OpenSSL prints it (TLSServerCertSubject); unpinned when unset."
+                    },
+                    "Psk": {
+                      "type": "string",
+                      "description": "The pre-shared key, hex, 32 to 512 characters (TLSPSKFile's contents)."
+                    },
+                    "PskIdentity": {
+                      "type": "string",
+                      "description": "The PSK identity (TLSPSKIdentity), at most 512 bytes of UTF-8."
+                    }
+                  }
+                }
+              }
+            },
+            "MaxBatchBytes": {
+              "type": "integer",
+              "description": "The most bytes one frame's JSON payload carries, before compression: more than a frame's own envelope (35 bytes), and at most DefaultMaxBatchBytes, the default.",
+              "default": 1073741824
+            },
+            "Resilience": {
+              "type": "object",
+              "description": "How the client retries a call that failed: its Request, three retries within 30 seconds, for the server's requests and for every agent it reads from. A request no node received goes again, and so does a read; a write the server may have received, such as sender data, never does, and neither does a call whose TLS handshake was refused.",
+              "properties": {
+                "Config": {
+                  "type": "object",
+                  "description": "Gets or sets the pipeline of the active agent's active checks and the active proxy's proxy config: retried until it succeeds, from 2 to 60 seconds with exponential backoff and jitter, as Zabbix's agent backs off a failed refresh, with no total. The gate retries a failed exchange and the server's refusal (a host or a proxy it doesn't know). The cadence that asks again after a success is the component's own.",
+                  "properties": {
+                    "Retry": {
+                      "type": "object",
+                      "description": "Gets or sets the retry: how many retries, the delay before each, its backoff and jitter, and which outcomes it takes. Its ShouldHandle is true for every outcome unless you set it, so the component's gate decides what may be retried (ZabbixResilienceOptions says what each role's gate takes), and a ShouldHandle you set can only narrow that. To stop retrying, narrow it to nothing: ShouldHandle = _ => PredicateResult.False(). Polly refuses MaxRetryAttempts = 0.",
+                      "properties": {
+                        "BackoffType": {
+                          "description": "Gets or sets the type of the back-off.",
+                          "enum": [
+                            "Constant",
+                            "Linear",
+                            "Exponential"
+                          ],
+                          "default": "Exponential"
+                        },
+                        "Delay": {
+                          "type": "string",
+                          "description": "Gets or sets the base delay between retries.",
+                          "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                          "default": "00:00:02"
+                        },
+                        "MaxDelay": {
+                          "type": "string",
+                          "description": "Gets or sets the maximum delay between retries.",
+                          "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                          "default": "00:01:00"
+                        },
+                        "MaxRetryAttempts": {
+                          "type": "integer",
+                          "description": "Gets or sets the maximum number of retries to use, in addition to the original call.",
+                          "default": 2147483647
+                        },
+                        "Name": {
+                          "type": "string",
+                          "description": "Gets or sets the name of the strategy.",
+                          "default": "Retry"
+                        },
+                        "UseJitter": {
+                          "type": "boolean",
+                          "description": "Gets or sets a value indicating whether jitter should be used when calculating the backoff delay between retries.",
+                          "default": true
+                        }
+                      }
+                    },
+                    "TotalTimeout": {
+                      "type": "string",
+                      "description": "Gets or sets how long the attempts and the delays between them may take in all: from 10 milliseconds to a day, or null for no limit. A call that runs out of it throws TimeoutException.",
+                      "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$"
+                    }
+                  }
+                },
+                "Request": {
+                  "type": "object",
+                  "description": "Gets or sets the pipeline of the wire client's calls: three retries, from 2 seconds with exponential backoff and jitter, within 30 seconds in all. The gate retries a request no node received, and a read the server may have received (status.get, queue.get, zabbix.stats, expressions.evaluate, an agent's item); never a committed sender data, alert.send, report.test, item.test or a request it doesn't know, never the server's refusal, and never a TLS handshake either end refused (a certificate, a pin or a pre-shared key that doesn't match, an AuthenticationException), which no retry can change.",
+                  "properties": {
+                    "Retry": {
+                      "type": "object",
+                      "description": "Gets or sets the retry: how many retries, the delay before each, its backoff and jitter, and which outcomes it takes. Its ShouldHandle is true for every outcome unless you set it, so the component's gate decides what may be retried (ZabbixResilienceOptions says what each role's gate takes), and a ShouldHandle you set can only narrow that. To stop retrying, narrow it to nothing: ShouldHandle = _ => PredicateResult.False(). Polly refuses MaxRetryAttempts = 0.",
+                      "properties": {
+                        "BackoffType": {
+                          "description": "Gets or sets the type of the back-off.",
+                          "enum": [
+                            "Constant",
+                            "Linear",
+                            "Exponential"
+                          ],
+                          "default": "Exponential"
+                        },
+                        "Delay": {
+                          "type": "string",
+                          "description": "Gets or sets the base delay between retries.",
+                          "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                          "default": "00:00:02"
+                        },
+                        "MaxDelay": {
+                          "type": "string",
+                          "description": "Gets or sets the maximum delay between retries.",
+                          "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$"
+                        },
+                        "MaxRetryAttempts": {
+                          "type": "integer",
+                          "description": "Gets or sets the maximum number of retries to use, in addition to the original call.",
+                          "default": 3
+                        },
+                        "Name": {
+                          "type": "string",
+                          "description": "Gets or sets the name of the strategy.",
+                          "default": "Retry"
+                        },
+                        "UseJitter": {
+                          "type": "boolean",
+                          "description": "Gets or sets a value indicating whether jitter should be used when calculating the backoff delay between retries.",
+                          "default": true
+                        }
+                      }
+                    },
+                    "TotalTimeout": {
+                      "type": "string",
+                      "description": "Gets or sets how long the attempts and the delays between them may take in all: from 10 milliseconds to a day, or null for no limit. A call that runs out of it throws TimeoutException.",
+                      "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                      "default": "00:00:30"
+                    }
+                  }
+                },
+                "Upload": {
+                  "type": "object",
+                  "description": "Gets or sets the pipeline of the push agent's sender data, the active agent's agent data and the active proxy's proxy data: retried until delivered, from 0.5 to 30 seconds with exponential backoff and jitter, with no total. The gate retries a failed exchange and a delivery its loop keeps (Retried, Held), a push agent's committed sender data included: the store promises at-least-once delivery. A batch the retries run out on is dropped and logged.",
+                  "properties": {
+                    "Retry": {
+                      "type": "object",
+                      "description": "Gets or sets the retry: how many retries, the delay before each, its backoff and jitter, and which outcomes it takes. Its ShouldHandle is true for every outcome unless you set it, so the component's gate decides what may be retried (ZabbixResilienceOptions says what each role's gate takes), and a ShouldHandle you set can only narrow that. To stop retrying, narrow it to nothing: ShouldHandle = _ => PredicateResult.False(). Polly refuses MaxRetryAttempts = 0.",
+                      "properties": {
+                        "BackoffType": {
+                          "description": "Gets or sets the type of the back-off.",
+                          "enum": [
+                            "Constant",
+                            "Linear",
+                            "Exponential"
+                          ],
+                          "default": "Exponential"
+                        },
+                        "Delay": {
+                          "type": "string",
+                          "description": "Gets or sets the base delay between retries.",
+                          "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                          "default": "00:00:00.5000000"
+                        },
+                        "MaxDelay": {
+                          "type": "string",
+                          "description": "Gets or sets the maximum delay between retries.",
+                          "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                          "default": "00:00:30"
+                        },
+                        "MaxRetryAttempts": {
+                          "type": "integer",
+                          "description": "Gets or sets the maximum number of retries to use, in addition to the original call.",
+                          "default": 2147483647
+                        },
+                        "Name": {
+                          "type": "string",
+                          "description": "Gets or sets the name of the strategy.",
+                          "default": "Retry"
+                        },
+                        "UseJitter": {
+                          "type": "boolean",
+                          "description": "Gets or sets a value indicating whether jitter should be used when calculating the backoff delay between retries.",
+                          "default": true
+                        }
+                      }
+                    },
+                    "TotalTimeout": {
+                      "type": "string",
+                      "description": "Gets or sets how long the attempts and the delays between them may take in all: from 10 milliseconds to a day, or null for no limit. A call that runs out of it throws TimeoutException.",
+                      "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$"
+                    }
+                  }
+                }
+              }
+            },
+            "Server": {
+              "type": "string",
+              "description": "The server or proxy: host or host:port (port 10051 when omitted, and an IPv6 address with a port is bracketed), or the nodes of one HA cluster, zbx1;zbx2, tried in order. A client that only reads from agents needs none."
+            },
+            "Token": {
+              "type": "string",
+              "description": "The API token the server's requests carry, for the ones that need one: the ping, the status, the queue, and the tests. A user.login session's id works too. It's never logged."
+            }
+          }
+        },
+        "WireClients": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "description": "Represents the options of a ZabbixWireClient, which the client copies when it's built.",
+            "properties": {
+              "AllowUnencryptedCredentials": {
+                "type": "boolean",
+                "description": "Whether Token may be sent over an unencrypted connection to a node that isn't a loopback host; false by default. Sent so, the token crosses the network in clear with every request that carries it, so a client with a token refuses its first request to the server, before anything is written, unless Connection sets TLS or this is set. A loopback node (localhost, 127.0.0.1, ::1) never leaves the machine and is allowed, as AllowUnencryptedCredentials allows a loopback endpoint. A client built on an exchange isn't checked: the exchange decides how it connects.",
+                "default": false
+              },
+              "BatchSize": {
+                "type": "integer",
+                "description": "The most values one frame carries; DefaultBatchSize by default.",
+                "default": 250
+              },
+              "CheckTimeout": {
+                "type": "string",
+                "description": "How long a read from an agent may take, which the request carries: whole seconds, 1 to 600; 3 seconds, Zabbix's default. Once connected, the read may take this and a second more, past Timeout, as zabbix_get allows, so a slow check isn't cut short and asked again. The request pipeline's TotalTimeout still bounds the call, and over a given exchange its own deadline rules.",
+                "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                "default": "00:00:03"
+              },
+              "Connection": {
+                "type": "object",
+                "description": "How the client connects: its deadline, TLS and compression, for the server and for every agent it reads from.",
+                "properties": {
+                  "Compress": {
+                    "type": "boolean",
+                    "description": "Whether to compress a request when that makes it smaller; the reply's compression is the peer's.",
+                    "default": false
+                  },
+                  "MaxPayloadBytes": {
+                    "type": "integer",
+                    "description": "The most a reply may carry, declared or inflated. Unset, it is DefaultMaxPayloadBytes (16 MiB), the cap the listeners apply to what they receive, and upstream's 16 GiB (ZBX_MAX_RECV_LARGE_DATA_SIZE) where a large frame is accepted (a proxy's configuration). Upstream's own receive cap is 1 GiB (ZBX_MAX_RECV_DATA_SIZE), but it runs in a dedicated daemon; this connection runs inside an application, where a peer that declares (or inflates to) a gigabyte costs the application that much memory. Set it to 1 GiB (1073741824) for upstream's bound. Set, it caps every receive, as a socket's max_len_limit does upstream."
+                  },
+                  "Timeout": {
+                    "type": "string",
+                    "description": "How long one attempt on one node may take — connect, handshake, request, reply. The deadline is per node attempt, not per exchange: a fresh one starts for each node the exchange tries, so a full failover across every node in the list can take up to nodes × Timeout before the caller sees the failure. Upstream's own node walk (zbx_tcp_connect_failover, commshigh.c) has the same bound: one connect timeout spent per address in the list, nothing caps the walk as a whole. More than zero, and at most what a deadline can be (about 24.8 days, MaxValue milliseconds).",
+                    "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                    "default": "00:00:10"
+                  },
+                  "Tls": {
+                    "type": "object",
+                    "description": "The TLS words; unencrypted when unset.",
+                    "properties": {
+                      "CaFile": {
+                        "type": "string",
+                        "description": "The CA bundle that signs the peer's certificate, PEM (TLSCAFile). Required in certificate mode, unless a builder's WithCertificate gave the authorities as certificates, and the only trust anchor: the operating system's store is never consulted, as upstream trusts only this file."
+                      },
+                      "CertificateFile": {
+                        "type": "string",
+                        "description": "This end's certificate, PEM (TLSCertFile)."
+                      },
+                      "CrlFile": {
+                        "type": "string",
+                        "description": "Certificate revocation lists, PEM (TLSCRLFile). When set, every certificate in the peer's chain below the CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked, as upstream checks only against this file."
+                      },
+                      "KeyFile": {
+                        "type": "string",
+                        "description": "This end's private key, PEM (TLSKeyFile), beside CertificateFile."
+                      },
+                      "Mode": {
+                        "description": "The mode: Unencrypted unless set.",
+                        "enum": [
+                          "None",
+                          "Unencrypted",
+                          "Psk",
+                          "Certificate"
+                        ],
+                        "default": "Unencrypted"
+                      },
+                      "PeerCertificateIssuer": {
+                        "type": "string",
+                        "description": "The issuer the peer's certificate must carry, RFC 2253 as OpenSSL prints it (TLSServerCertIssuer); unpinned when unset."
+                      },
+                      "PeerCertificateSubject": {
+                        "type": "string",
+                        "description": "The subject the peer's certificate must carry, RFC 2253 as OpenSSL prints it (TLSServerCertSubject); unpinned when unset."
+                      },
+                      "Psk": {
+                        "type": "string",
+                        "description": "The pre-shared key, hex, 32 to 512 characters (TLSPSKFile's contents)."
+                      },
+                      "PskIdentity": {
+                        "type": "string",
+                        "description": "The PSK identity (TLSPSKIdentity), at most 512 bytes of UTF-8."
+                      }
+                    }
+                  }
+                }
+              },
+              "MaxBatchBytes": {
+                "type": "integer",
+                "description": "The most bytes one frame's JSON payload carries, before compression: more than a frame's own envelope (35 bytes), and at most DefaultMaxBatchBytes, the default.",
+                "default": 1073741824
+              },
+              "Resilience": {
+                "type": "object",
+                "description": "How the client retries a call that failed: its Request, three retries within 30 seconds, for the server's requests and for every agent it reads from. A request no node received goes again, and so does a read; a write the server may have received, such as sender data, never does, and neither does a call whose TLS handshake was refused.",
+                "properties": {
+                  "Config": {
+                    "type": "object",
+                    "description": "Gets or sets the pipeline of the active agent's active checks and the active proxy's proxy config: retried until it succeeds, from 2 to 60 seconds with exponential backoff and jitter, as Zabbix's agent backs off a failed refresh, with no total. The gate retries a failed exchange and the server's refusal (a host or a proxy it doesn't know). The cadence that asks again after a success is the component's own.",
+                    "properties": {
+                      "Retry": {
+                        "type": "object",
+                        "description": "Gets or sets the retry: how many retries, the delay before each, its backoff and jitter, and which outcomes it takes. Its ShouldHandle is true for every outcome unless you set it, so the component's gate decides what may be retried (ZabbixResilienceOptions says what each role's gate takes), and a ShouldHandle you set can only narrow that. To stop retrying, narrow it to nothing: ShouldHandle = _ => PredicateResult.False(). Polly refuses MaxRetryAttempts = 0.",
+                        "properties": {
+                          "BackoffType": {
+                            "description": "Gets or sets the type of the back-off.",
+                            "enum": [
+                              "Constant",
+                              "Linear",
+                              "Exponential"
+                            ],
+                            "default": "Exponential"
+                          },
+                          "Delay": {
+                            "type": "string",
+                            "description": "Gets or sets the base delay between retries.",
+                            "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                            "default": "00:00:02"
+                          },
+                          "MaxDelay": {
+                            "type": "string",
+                            "description": "Gets or sets the maximum delay between retries.",
+                            "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                            "default": "00:01:00"
+                          },
+                          "MaxRetryAttempts": {
+                            "type": "integer",
+                            "description": "Gets or sets the maximum number of retries to use, in addition to the original call.",
+                            "default": 2147483647
+                          },
+                          "Name": {
+                            "type": "string",
+                            "description": "Gets or sets the name of the strategy.",
+                            "default": "Retry"
+                          },
+                          "UseJitter": {
+                            "type": "boolean",
+                            "description": "Gets or sets a value indicating whether jitter should be used when calculating the backoff delay between retries.",
+                            "default": true
+                          }
+                        }
+                      },
+                      "TotalTimeout": {
+                        "type": "string",
+                        "description": "Gets or sets how long the attempts and the delays between them may take in all: from 10 milliseconds to a day, or null for no limit. A call that runs out of it throws TimeoutException.",
+                        "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$"
+                      }
+                    }
+                  },
+                  "Request": {
+                    "type": "object",
+                    "description": "Gets or sets the pipeline of the wire client's calls: three retries, from 2 seconds with exponential backoff and jitter, within 30 seconds in all. The gate retries a request no node received, and a read the server may have received (status.get, queue.get, zabbix.stats, expressions.evaluate, an agent's item); never a committed sender data, alert.send, report.test, item.test or a request it doesn't know, never the server's refusal, and never a TLS handshake either end refused (a certificate, a pin or a pre-shared key that doesn't match, an AuthenticationException), which no retry can change.",
+                    "properties": {
+                      "Retry": {
+                        "type": "object",
+                        "description": "Gets or sets the retry: how many retries, the delay before each, its backoff and jitter, and which outcomes it takes. Its ShouldHandle is true for every outcome unless you set it, so the component's gate decides what may be retried (ZabbixResilienceOptions says what each role's gate takes), and a ShouldHandle you set can only narrow that. To stop retrying, narrow it to nothing: ShouldHandle = _ => PredicateResult.False(). Polly refuses MaxRetryAttempts = 0.",
+                        "properties": {
+                          "BackoffType": {
+                            "description": "Gets or sets the type of the back-off.",
+                            "enum": [
+                              "Constant",
+                              "Linear",
+                              "Exponential"
+                            ],
+                            "default": "Exponential"
+                          },
+                          "Delay": {
+                            "type": "string",
+                            "description": "Gets or sets the base delay between retries.",
+                            "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                            "default": "00:00:02"
+                          },
+                          "MaxDelay": {
+                            "type": "string",
+                            "description": "Gets or sets the maximum delay between retries.",
+                            "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$"
+                          },
+                          "MaxRetryAttempts": {
+                            "type": "integer",
+                            "description": "Gets or sets the maximum number of retries to use, in addition to the original call.",
+                            "default": 3
+                          },
+                          "Name": {
+                            "type": "string",
+                            "description": "Gets or sets the name of the strategy.",
+                            "default": "Retry"
+                          },
+                          "UseJitter": {
+                            "type": "boolean",
+                            "description": "Gets or sets a value indicating whether jitter should be used when calculating the backoff delay between retries.",
+                            "default": true
+                          }
+                        }
+                      },
+                      "TotalTimeout": {
+                        "type": "string",
+                        "description": "Gets or sets how long the attempts and the delays between them may take in all: from 10 milliseconds to a day, or null for no limit. A call that runs out of it throws TimeoutException.",
+                        "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                        "default": "00:00:30"
+                      }
+                    }
+                  },
+                  "Upload": {
+                    "type": "object",
+                    "description": "Gets or sets the pipeline of the push agent's sender data, the active agent's agent data and the active proxy's proxy data: retried until delivered, from 0.5 to 30 seconds with exponential backoff and jitter, with no total. The gate retries a failed exchange and a delivery its loop keeps (Retried, Held), a push agent's committed sender data included: the store promises at-least-once delivery. A batch the retries run out on is dropped and logged.",
+                    "properties": {
+                      "Retry": {
+                        "type": "object",
+                        "description": "Gets or sets the retry: how many retries, the delay before each, its backoff and jitter, and which outcomes it takes. Its ShouldHandle is true for every outcome unless you set it, so the component's gate decides what may be retried (ZabbixResilienceOptions says what each role's gate takes), and a ShouldHandle you set can only narrow that. To stop retrying, narrow it to nothing: ShouldHandle = _ => PredicateResult.False(). Polly refuses MaxRetryAttempts = 0.",
+                        "properties": {
+                          "BackoffType": {
+                            "description": "Gets or sets the type of the back-off.",
+                            "enum": [
+                              "Constant",
+                              "Linear",
+                              "Exponential"
+                            ],
+                            "default": "Exponential"
+                          },
+                          "Delay": {
+                            "type": "string",
+                            "description": "Gets or sets the base delay between retries.",
+                            "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                            "default": "00:00:00.5000000"
+                          },
+                          "MaxDelay": {
+                            "type": "string",
+                            "description": "Gets or sets the maximum delay between retries.",
+                            "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                            "default": "00:00:30"
+                          },
+                          "MaxRetryAttempts": {
+                            "type": "integer",
+                            "description": "Gets or sets the maximum number of retries to use, in addition to the original call.",
+                            "default": 2147483647
+                          },
+                          "Name": {
+                            "type": "string",
+                            "description": "Gets or sets the name of the strategy.",
+                            "default": "Retry"
+                          },
+                          "UseJitter": {
+                            "type": "boolean",
+                            "description": "Gets or sets a value indicating whether jitter should be used when calculating the backoff delay between retries.",
+                            "default": true
+                          }
+                        }
+                      },
+                      "TotalTimeout": {
+                        "type": "string",
+                        "description": "Gets or sets how long the attempts and the delays between them may take in all: from 10 milliseconds to a day, or null for no limit. A call that runs out of it throws TimeoutException.",
+                        "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$"
+                      }
+                    }
+                  }
+                }
+              },
+              "Server": {
+                "type": "string",
+                "description": "The server or proxy: host or host:port (port 10051 when omitted, and an IPv6 address with a port is bracketed), or the nodes of one HA cluster, zbx1;zbx2, tried in order. A client that only reads from agents needs none."
+              },
+              "Token": {
+                "type": "string",
+                "description": "The API token the server's requests carry, for the ones that need one: the ping, the status, the queue, and the tests. A user.login session's id works too. It's never logged."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

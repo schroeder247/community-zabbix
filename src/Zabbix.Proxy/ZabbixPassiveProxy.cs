@@ -46,7 +46,7 @@ namespace Community.Zabbix;
 /// </example>
 public class ZabbixPassiveProxy : ZabbixComponent
 {
-    private int _released;
+    private bool _released;
     private readonly Func<ZabbixStorePolicy<ZabbixValue>, ILoggerFactory, TimeProvider, IMeterFactory?, ZabbixStore<ZabbixValue>>? _history;
     private readonly IConnectionListenerFactory? _transport;
     private readonly ILogger _logger;
@@ -72,7 +72,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
     private ZabbixPassiveProxyConfigurationCallback? _onConfiguration;
     private ZabbixProxyStatisticsCallback? _onStatistics;
     private ZabbixProxyQueueCallback? _onQueue;
-    private int _configuring;
+    private bool _configuring;
 
     /// <summary>A proxy to set up through <see cref="Options"/>; <see cref="ZabbixProxyOptions.Name"/> is required by the start.</summary>
     public ZabbixPassiveProxy()
@@ -253,7 +253,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
     {
         if (IsKept) return;                                          // shared: its container releases it
         await base.DisposeAsyncCore().ConfigureAwait(false);          // stops a running component first, so it drains
-        if (Interlocked.Exchange(ref _released, 1) != 0) return;
+        if (Interlocked.Exchange(ref _released, true)) return;
         if (_listener is not null) await _listener.DisposeAsync().ConfigureAwait(false);
         if (_stores is not null) await _stores.DisposeAsync().ConfigureAwait(false);
         await _paging.DisposeAsync().ConfigureAwait(false);
@@ -264,7 +264,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
     protected override void Dispose(bool disposing)
     {
         if (IsKept) return;                                          // shared: its container releases it
-        if (disposing && Interlocked.Exchange(ref _released, 1) == 0)
+        if (disposing && !Interlocked.Exchange(ref _released, true))
         {
             _listener?.Dispose();
             _stores?.Dispose();
@@ -309,7 +309,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
     private async ValueTask ConfigureAsync(ZabbixConversationContext conversation, CancellationToken cancellationToken)
     {
         string? peer = conversation.Request.Peer?.ToString();
-        if (Interlocked.Exchange(ref _configuring, 1) != 0)
+        if (Interlocked.Exchange(ref _configuring, true))
         {
             await conversation.WriteAsync(Failed("configuration sync is already in progress"), cancellationToken).ConfigureAwait(false);   // proxyconfigwrite.c's answer
             return;
@@ -394,7 +394,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
         }
         finally
         {
-            Volatile.Write(ref _configuring, 0);
+            Volatile.Write(ref _configuring, false);
         }
         // The same configuration: its names are looked up again once the server has its answer, so a slow name never holds
         // the server's push; a push that changed the rule meanwhile keeps its own.

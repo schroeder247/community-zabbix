@@ -77,7 +77,7 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
     private long _lastScan;
     private bool _scanned;
     private long _scanFailures;
-    private int _disposed;
+    private bool _disposed;
 
     /// <summary>A registry of the applications an agent reads.</summary>
     /// <param name="agent">The agent's name, for its events.</param>
@@ -226,7 +226,7 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
     {
         ArgumentNullException.ThrowIfNull(application);
         application.Asked(_time.GetTimestamp());
-        if (Volatile.Read(ref _disposed) != 0) return;
+        if (Volatile.Read(ref _disposed)) return;
         if (application.IsOwn)
         {
             if (application.TryListen(() => new ZabbixDotNetInProcessSource(_agent, _settings, _time, _listenerLogger)))
@@ -259,7 +259,7 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
     /// <returns>A task that completes when every loop has ended.</returns>
     public async ValueTask DisposeAsync()
     {
-        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+        if (Interlocked.Exchange(ref _disposed, true)) return;
         await _sweep.DisposeAsync().ConfigureAwait(false);
         await _stopping.CancelAsync().ConfigureAwait(false);
         Task[] loops;
@@ -617,7 +617,7 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
         }
         if (attached)
             DotNetLog.DotNetApplicationDetached(_logger, _agent, application.Name, application.ProcessId,
-                Volatile.Read(ref _disposed) != 0 ? "the agent stopped" : "no key named it for an hour");
+                Volatile.Read(ref _disposed) ? "the agent stopped" : "no key named it for an hour");
     }
 
     // A session's end: stopped in the application within its deadline, its stream closed, its lost events counted.
@@ -710,7 +710,7 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
     // The timer's callback: whatever fails is logged here, since a callback that throws on a timer's thread ends the process.
     private void Sweep()
     {
-        if (Volatile.Read(ref _disposed) != 0) return;
+        if (Volatile.Read(ref _disposed)) return;
         try
         {
             SweepOnce();

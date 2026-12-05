@@ -37,8 +37,8 @@ internal sealed class ZabbixMeterListener : IMetricsListener, IDisposable
     private ITimer? _timer;
     private ZabbixMeterInterval? _latest;
     private long _observeFailures;
-    private int _collecting;
-    private int _disposed;
+    private bool _collecting;
+    private bool _disposed;
 
     /// <summary>The listener of the agent named <paramref name="name"/>.</summary>
     /// <param name="name">The agent's name, which Microsoft's rules name as the listener.</param>
@@ -307,7 +307,7 @@ internal sealed class ZabbixMeterListener : IMetricsListener, IDisposable
     /// <summary>Stops the interval timer. Microsoft's subscription stops sending measurements when its container is disposed.</summary>
     public void Dispose()
     {
-        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+        if (Interlocked.Exchange(ref _disposed, true)) return;
         _timer?.Dispose();
     }
 
@@ -357,14 +357,14 @@ internal sealed class ZabbixMeterListener : IMetricsListener, IDisposable
     // interval never replaces a newer one; the next tick after it closes the longer interval.
     private void Tick()
     {
-        if (Volatile.Read(ref _disposed) != 0 || Interlocked.Exchange(ref _collecting, 1) != 0) return;
+        if (Volatile.Read(ref _disposed) || Interlocked.Exchange(ref _collecting, true)) return;
         try
         {
             Collect(_time.GetUtcNow());
         }
         finally
         {
-            Volatile.Write(ref _collecting, 0);
+            Volatile.Write(ref _collecting, false);
         }
     }
 

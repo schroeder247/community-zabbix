@@ -267,6 +267,12 @@ has is under Removed, with what replaces it.
   makes its first read only when the first reader has attached, so that reader gets the first read's values and
   every value after, each once. `Start-ZbxWatch` sets it: its job's output starts with the values the watch read
   first, whatever the timing between the read and the job.
+- **Each package that binds rows of the `Zabbix` document ships a configuration schema**
+  ([Configuration](docs/guides/configuration.md#complete-the-keys-in-an-editor)). `Community.Zabbix.Sdk`, `Wire`, `Agent`,
+  `Proxy`, `Agent.Plugins` and `Agent.DotNet` carry a `ConfigurationSchema.json` with each key of their rows: its type, the
+  names an enum takes, its default and its option's summary. Each adds it to a referencing project as a `JsonSchemaSegment`,
+  as Aspire's integrations do, so Visual Studio completes the keys in `appsettings.json`; another editor can be pointed at
+  the file in the package. The build writes it from the options types and their documentation.
 
 ### Changed
 

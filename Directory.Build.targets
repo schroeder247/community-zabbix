@@ -153,4 +153,54 @@ Evaluated AFTER each project body: the conditions here read what the project dec
       <_ProjectReferencesWithVersions Include="@(_ZabbixExactFamilyVersion)" />
     </ItemGroup>
   </Target>
+
+  <!-- The configuration schema (docs/design/decisions.md, "Each package describes its rows of the configuration
+       document"). A package lists the rows it binds as ZabbixConfigurationSchema items: a path of the Zabbix document, with
+       {name} for a row's name, and the options type bound there (Type), or a key no options type holds (Enum, Default,
+       Description); as dotnet/aspire's integrations name theirs with [assembly: ConfigurationSchema]. After each compile
+       tools/Zabbix.ConfigurationSchemaGenerator writes the schema from the compiled types and their XML documentation into
+       obj/. The copy beside the project is the one packed, at the package's root, with src/Zabbix.ConfigurationSchema.targets
+       as buildTransitive/<tfm>/<PackageId>.targets to add it as a JsonSchemaSegment, as Aspire packs its integrations
+       (src/Components/Directory.Build.targets). The build writes that copy only when it is missing or with
+       -p:UpdateConfigurationSchema=true, never otherwise (CI's clean-tree gate), and ConfigurationSchemaTests fails while it
+       differs from obj/'s. ZabbixConfigurationSchemaNoDefault names a member whose default depends on the machine, which
+       the schema leaves out so it is the same file everywhere. -->
+  <ItemGroup Condition="'@(ZabbixConfigurationSchema)' != ''">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)tools/Zabbix.ConfigurationSchemaGenerator/Zabbix.ConfigurationSchemaGenerator.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" Private="false" />
+    <None Update="$(MSBuildProjectDirectory)/ConfigurationSchema.json" Pack="true" PackagePath="ConfigurationSchema.json" />
+    <None Include="$(MSBuildThisFileDirectory)src/Zabbix.ConfigurationSchema.targets" Pack="true" PackagePath="buildTransitive/$(TargetFramework)/$(PackageId).targets" Visible="false" />
+  </ItemGroup>
+  <Target Name="_ZabbixConfigurationSchemaTool">
+    <MSBuild Projects="$(MSBuildThisFileDirectory)tools/Zabbix.ConfigurationSchemaGenerator/Zabbix.ConfigurationSchemaGenerator.csproj" Targets="GetTargetPath" Properties="Configuration=$(Configuration)">
+      <Output TaskParameter="TargetOutputs" ItemName="_ZabbixConfigurationSchemaTool" />
+    </MSBuild>
+    <PropertyGroup>
+      <_ZabbixConfigurationSchema>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)ConfigurationSchema.json</_ZabbixConfigurationSchema>
+    </PropertyGroup>
+  </Target>
+  <Target Name="ZabbixConfigurationSchema" AfterTargets="CoreCompile" DependsOnTargets="_ZabbixConfigurationSchemaTool"
+          Condition="'@(ZabbixConfigurationSchema)' != '' and '$(DesignTimeBuild)' != 'true'"
+          Inputs="@(IntermediateAssembly);@(DocFileItem);@(ReferencePath);@(_ZabbixConfigurationSchemaTool);$(MSBuildProjectFullPath);$(MSBuildThisFileFullPath)"
+          Outputs="$(_ZabbixConfigurationSchema)">
+    <PropertyGroup>
+      <_ZabbixConfigurationSchemaArguments>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)ConfigurationSchema.args</_ZabbixConfigurationSchemaArguments>
+    </PropertyGroup>
+    <ItemGroup>
+      <_ZabbixConfigurationSchemaArgument Include="@(IntermediateAssembly->'assembly%09%(FullPath)')" />
+      <_ZabbixConfigurationSchemaArgument Include="@(DocFileItem->'documentation%09%(FullPath)')" />
+      <_ZabbixConfigurationSchemaArgument Include="@(ReferencePath->'reference%09%(FullPath)')" />
+      <_ZabbixConfigurationSchemaArgument Include="@(ZabbixConfigurationSchema->'section%09%(Identity)%09%(Type)%09%(Enum)%09%(Default)%09%(Description)')" />
+      <_ZabbixConfigurationSchemaArgument Include="@(ZabbixConfigurationSchemaNoDefault->'nodefault%09%(Identity)')" />
+      <_ZabbixConfigurationSchemaArgument Include="output%09$(_ZabbixConfigurationSchema)" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(_ZabbixConfigurationSchemaArguments)" Lines="@(_ZabbixConfigurationSchemaArgument)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <Exec Command="&quot;$(DOTNET_HOST_PATH)&quot; &quot;@(_ZabbixConfigurationSchemaTool)&quot; &quot;$(_ZabbixConfigurationSchemaArguments)&quot;" />
+    <ItemGroup>
+      <FileWrites Include="$(_ZabbixConfigurationSchemaArguments);$(_ZabbixConfigurationSchema)" />
+    </ItemGroup>
+  </Target>
+  <Target Name="ZabbixUpdateConfigurationSchema" AfterTargets="ZabbixConfigurationSchema"
+          Condition="'@(ZabbixConfigurationSchema)' != '' and '$(DesignTimeBuild)' != 'true' and ('$(UpdateConfigurationSchema)' == 'true' or !Exists('$(MSBuildProjectDirectory)/ConfigurationSchema.json'))">
+    <Copy SourceFiles="$(_ZabbixConfigurationSchema)" DestinationFiles="$(MSBuildProjectDirectory)/ConfigurationSchema.json" />
+  </Target>
 </Project>

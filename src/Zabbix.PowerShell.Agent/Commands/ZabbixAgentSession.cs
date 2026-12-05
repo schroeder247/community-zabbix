@@ -29,7 +29,7 @@ public sealed class ZabbixAgentSession : IZabbixSessionKind<ZabbixAgentSession>,
     private readonly Lock _registrationGate = new();
     private readonly Lock _bridgeGate = new();
     private ZabbixScriptRunspace? _bridge;
-    private int _stopped;
+    private bool _stopped;
 
     // The four every Zabbix agent answers, which the agent adds, with the bundled items, as it starts.
     private static readonly FrozenSet<string> s_builtInKeys = FrozenSet.Create(StringComparer.Ordinal, "agent.ping", "agent.version", "agent.hostname", "system.uname");
@@ -282,7 +282,7 @@ public sealed class ZabbixAgentSession : IZabbixSessionKind<ZabbixAgentSession>,
     /// </summary>
     async ValueTask IAsyncDisposable.DisposeAsync()
     {
-        if (Interlocked.Exchange(ref _stopped, 1) != 0) return;
+        if (Interlocked.Exchange(ref _stopped, true)) return;
         try
         {
             await _host.DisposeAsync().ConfigureAwait(false);

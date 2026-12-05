@@ -65,11 +65,11 @@ public class ZabbixPushAgent : ZabbixComponent
     private CancellationTokenSource? _abandoning;                       // ends the pump's last reads and writes: the drain window
     private Destination[] _destinations = [];
     private IReadOnlyList<ZabbixComponentStatus> _statuses;
-    private int _released;
+    private bool _released;
     private ZabbixSourcePump<ZabbixValue>? _pump;
     private Task _pumping = Task.CompletedTask;
     private Task _draining = Task.CompletedTask;
-    private int _started;
+    private bool _started;
 
     /// <summary>An agent to set up through <see cref="Options"/>.</summary>
     public ZabbixPushAgent()
@@ -226,7 +226,7 @@ public class ZabbixPushAgent : ZabbixComponent
 
     private protected override Task OnStartAsync(CancellationToken cancellationToken)
     {
-        if (Interlocked.Exchange(ref _started, 1) != 0) return Task.CompletedTask;
+        if (Interlocked.Exchange(ref _started, true)) return Task.CompletedTask;
         if (_pump is null) throw new System.Diagnostics.UnreachableException("The starting phase builds the pump.");
         ZabbixSendOptions send = Options.Send;
         _draining = Task.WhenAll(_destinations.Select(destination =>
@@ -298,7 +298,7 @@ public class ZabbixPushAgent : ZabbixComponent
     {
         if (IsKept) return;                                          // shared: its container releases it
         await base.DisposeAsyncCore().ConfigureAwait(false);          // stops a running component first, so it drains
-        if (Interlocked.Exchange(ref _released, 1) != 0) return;
+        if (Interlocked.Exchange(ref _released, true)) return;
         await _stoppingSources.CancelAsync().ConfigureAwait(false);
         if (_abandoning is not null) await _abandoning.CancelAsync().ConfigureAwait(false);
         await _stoppingDrain.CancelAsync().ConfigureAwait(false);
@@ -325,7 +325,7 @@ public class ZabbixPushAgent : ZabbixComponent
     protected override void Dispose(bool disposing)
     {
         if (IsKept) return;                                          // shared: its container releases it
-        if (disposing && Interlocked.Exchange(ref _released, 1) == 0)
+        if (disposing && !Interlocked.Exchange(ref _released, true))
         {
             _stoppingSources.Cancel();
             _abandoning?.Cancel();

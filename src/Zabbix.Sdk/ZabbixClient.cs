@@ -63,7 +63,7 @@ public partial class ZabbixClient : IDisposable, IAsyncDisposable
     // application's container holds.
     private ServiceProvider? _container;
     private VersionRead? _apiVersion;
-    private int _disposedFlag;
+    private bool _disposedFlag;
     private bool _shared;                                                // the container's: a caller's dispose leaves it running
     private bool _released;                                              // the container's owner let it go
 
@@ -562,7 +562,7 @@ public partial class ZabbixClient : IDisposable, IAsyncDisposable
         }
     }
 
-    internal void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposedFlag) != 0, this);
+    internal void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposedFlag), this);
 
     private async Task<Version> ReadApiVersionAsync(CancellationToken cancellationToken)
     {
@@ -636,7 +636,7 @@ public partial class ZabbixClient : IDisposable, IAsyncDisposable
     /// <param name="disposing">Whether this is <see cref="Dispose()"/>.</param>
     protected virtual void Dispose(bool disposing)
     {
-        if (!disposing || IsShared || Interlocked.Exchange(ref _disposedFlag, 1) != 0) return;
+        if (!disposing || IsShared || Interlocked.Exchange(ref _disposedFlag, true)) return;
         _disposed.Cancel();
         _disposed.Dispose();
         lock (_gate) _apiVersion?.Dispose();                                         // cancelled through the link above
@@ -667,7 +667,7 @@ public partial class ZabbixClient : IDisposable, IAsyncDisposable
 
     private async ValueTask ReleaseHeldAsync()
     {
-        if (IsShared || Interlocked.Exchange(ref _disposedFlag, 1) != 0) return;
+        if (IsShared || Interlocked.Exchange(ref _disposedFlag, true)) return;
         if (_credential is ZabbixSessionCredential login && login.SessionOf(Transport) is { } session) await LogOutQuietlyAsync(login, session).ConfigureAwait(false);
         await _disposed.CancelAsync().ConfigureAwait(false);
         _disposed.Dispose();

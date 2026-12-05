@@ -1,0 +1,16 @@
+<!--
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+
+Packed into each package that binds a section of the Zabbix document as buildTransitive/net10.0/<PackageId>.targets
+(Directory.Build.targets), so every project that references the package, directly or through another, imports it.
+-->
+<Project>
+  <!-- The package's ConfigurationSchema.json, at the package's root, as a segment of the schema an editor applies to
+       appsettings.json and appsettings.<environment>.json: Visual Studio's JSON editor collects the JsonSchemaSegment items
+       of a project, as it does for Aspire's integrations, which pack the same item (dotnet/aspire,
+       src/Components/Common/Package.targets). -->
+  <ItemGroup>
+    <JsonSchemaSegment Include="$(MSBuildThisFileDirectory)../../ConfigurationSchema.json" FilePathPattern="appsettings\..*json" />
+  </ItemGroup>
+</Project>

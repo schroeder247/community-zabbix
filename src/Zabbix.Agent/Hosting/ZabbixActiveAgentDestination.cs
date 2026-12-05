@@ -78,8 +78,8 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     private Task _refreshing = Task.CompletedTask;
     private Task _heartbeat = Task.CompletedTask;
     private Task _draining = Task.CompletedTask;
-    private int _started;
-    private int _disposed;
+    private bool _started;
+    private bool _disposed;
 
     /// <summary>An active agent named <paramref name="name"/> with its session id, its host's meter factory and its <c>ServerActive</c> destination.</summary>
     /// <param name="name">The registration's name.</param>
@@ -225,7 +225,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     /// </remarks>
     public async Task StartAsync(CancellationToken cancellationToken)
     {
-        if (Interlocked.Exchange(ref _started, 1) != 0) return;
+        if (Interlocked.Exchange(ref _started, true)) return;
         if (_store is null) await StartingAsync(cancellationToken).ConfigureAwait(false);
         Status.Started(_time.GetUtcNow());
         bool waited = _options.WaitForServerAtStart;
@@ -305,7 +305,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     /// <inheritdoc/>
     public async ValueTask DisposeAsync()
     {
-        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+        if (Interlocked.Exchange(ref _disposed, true)) return;
         await _stoppingLoops.CancelAsync().ConfigureAwait(false);
         await _stoppingDrain.CancelAsync().ConfigureAwait(false);
         await _abandoningDrain.CancelAsync().ConfigureAwait(false);
@@ -325,7 +325,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     /// <summary>The synchronous form, for a container disposed synchronously.</summary>
     public void Dispose()
     {
-        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+        if (Interlocked.Exchange(ref _disposed, true)) return;
         _stoppingLoops.Cancel();
         _stoppingDrain.Cancel();
         _abandoningDrain.Cancel();
@@ -462,7 +462,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         CancellationToken token;
         lock (_generationGate)
         {
-            if (Volatile.Read(ref _disposed) != 0) return;                                 // disposed while the old loop ended
+            if (Volatile.Read(ref _disposed)) return;                                 // disposed while the old loop ended
             _generation = CancellationTokenSource.CreateLinkedTokenSource(_stoppingLoops.Token);
             token = _generation.Token;
         }

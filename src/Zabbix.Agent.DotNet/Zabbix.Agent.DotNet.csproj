@@ -41,4 +41,8 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
   <ItemGroup>
     <AdditionalFiles Include="BannedSymbols.txt" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- The rows of the Zabbix document this package binds, for its ConfigurationSchema.json (Directory.Build.targets). -->
+    <ZabbixConfigurationSchema Include="Zabbix:ActiveAgents:{name}:DotNetApplications;Zabbix:PassiveAgents:{name}:DotNetApplications" Type="Community.Zabbix.ZabbixDotNetApplicationOptions" />
+  </ItemGroup>
 </Project>

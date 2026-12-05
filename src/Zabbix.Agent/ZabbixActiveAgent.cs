@@ -49,7 +49,7 @@ public class ZabbixActiveAgent : ZabbixComponent
     private ZabbixWireTelemetry? _ownWire;      // this agent's own, on its meters and clock, when no container gave one
     private readonly ZabbixPipelines? _containerPipelines;
     private ZabbixPipelines? _pipelines;        // this agent's own, when no container gave them
-    private int _released;
+    private bool _released;
 
     /// <summary>An active agent to set up through <see cref="Options"/> and <see cref="Items"/>.</summary>
     public ZabbixActiveAgent()
@@ -138,7 +138,7 @@ public class ZabbixActiveAgent : ZabbixComponent
     {
         if (IsKept) return;                                          // shared: its container releases it
         await base.DisposeAsyncCore().ConfigureAwait(false);          // stops a running component first, so it drains
-        if (Interlocked.Exchange(ref _released, 1) != 0) return;
+        if (Interlocked.Exchange(ref _released, true)) return;
         foreach (ZabbixActiveAgentDestination destination in _destinations) await destination.DisposeAsync().ConfigureAwait(false);
         await Items.ReleaseAsync().ConfigureAwait(false);
         if (_pipelines is not null) await _pipelines.DisposeAsync().ConfigureAwait(false);
@@ -151,7 +151,7 @@ public class ZabbixActiveAgent : ZabbixComponent
     protected override void Dispose(bool disposing)
     {
         if (IsKept) return;                                          // shared: its container releases it
-        if (disposing && Interlocked.Exchange(ref _released, 1) == 0)
+        if (disposing && !Interlocked.Exchange(ref _released, true))
         {
             foreach (ZabbixActiveAgentDestination destination in _destinations) destination.Dispose();
             Items.ReleaseAll();

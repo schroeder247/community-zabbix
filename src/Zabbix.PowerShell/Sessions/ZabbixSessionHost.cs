@@ -21,7 +21,7 @@ internal sealed class ZabbixSessionHost : IAsyncDisposable
     private readonly ZabbixSessionComponent _component;
     private readonly string _kind;
     private readonly string _name;
-    private int _stopped;
+    private bool _stopped;
 
     private ZabbixSessionHost(ServiceProvider services, ZabbixSessionComponent component, string kind, string name, ActivityContext? sessionContext)
     {
@@ -118,7 +118,7 @@ internal sealed class ZabbixSessionHost : IAsyncDisposable
     /// <summary>Stops the component, which delivers what it still holds, and disposes it and the session's logging and meters.</summary>
     public async ValueTask DisposeAsync()
     {
-        if (Interlocked.Exchange(ref _stopped, 1) != 0) return;
+        if (Interlocked.Exchange(ref _stopped, true)) return;
         ZabbixOperation stopped = Telemetry.StartSessionPhase(_kind, _name, "stop");
         try
         {

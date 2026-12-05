@@ -1,0 +1,60 @@
+{
+  "type": "object",
+  "properties": {
+    "Zabbix": {
+      "type": "object",
+      "properties": {
+        "ActiveAgents": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "Plugins": {
+                "type": "object",
+                "description": "Which plugins an agent loads, and from where: Zabbix's LoadModulePath and LoadModule lines, or agent 2's Plugins.<Name>.System.Path. Only the plugins Assemblies names are loaded; a file in the folder that nothing lists is never opened. A configuration binder fills it from a section's Path and Assemblies; each plugin's own settings go to AddPlugins beside it.",
+                "properties": {
+                  "Assemblies": {
+                    "type": "array",
+                    "description": "Gets the plugins to load, in order, each by its assembly's name: SqlServer loads <Path>/SqlServer/SqlServer.dll.",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "Path": {
+                    "type": "string",
+                    "description": "Gets or sets the folder the plugins are in: one subfolder per plugin, <Path>/<Name>/, holding the output of dotnet publish for the plugin's project, its assembly <Name>.dll among it. Required when Assemblies names a plugin."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "PassiveAgents": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "Plugins": {
+                "type": "object",
+                "description": "Which plugins an agent loads, and from where: Zabbix's LoadModulePath and LoadModule lines, or agent 2's Plugins.<Name>.System.Path. Only the plugins Assemblies names are loaded; a file in the folder that nothing lists is never opened. A configuration binder fills it from a section's Path and Assemblies; each plugin's own settings go to AddPlugins beside it.",
+                "properties": {
+                  "Assemblies": {
+                    "type": "array",
+                    "description": "Gets the plugins to load, in order, each by its assembly's name: SqlServer loads <Path>/SqlServer/SqlServer.dll.",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "Path": {
+                    "type": "string",
+                    "description": "Gets or sets the folder the plugins are in: one subfolder per plugin, <Path>/<Name>/, holding the output of dotnet publish for the plugin's project, its assembly <Name>.dll among it. Required when Assemblies names a plugin."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

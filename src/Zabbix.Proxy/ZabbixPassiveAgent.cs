@@ -36,7 +36,7 @@ public class ZabbixPassiveAgent : ZabbixComponent
     private readonly bool _itemsAreComplete;
     private ZabbixItemCollector? _collector;    // this agent's own, when no container gave one
     private ZabbixListener? _listener;
-    private int _released;
+    private bool _released;
 
     /// <summary>A passive agent to set up through <see cref="Options"/> and <see cref="Items"/>.</summary>
     public ZabbixPassiveAgent()
@@ -134,7 +134,7 @@ public class ZabbixPassiveAgent : ZabbixComponent
     {
         if (IsKept) return;                                          // shared: its container releases it
         await base.DisposeAsyncCore().ConfigureAwait(false);          // stops a running component first, so it drains
-        if (Interlocked.Exchange(ref _released, 1) != 0) return;
+        if (Interlocked.Exchange(ref _released, true)) return;
         if (_listener is not null) await _listener.DisposeAsync().ConfigureAwait(false);
         await Items.ReleaseAsync().ConfigureAwait(false);
         _collector?.Dispose();
@@ -144,7 +144,7 @@ public class ZabbixPassiveAgent : ZabbixComponent
     protected override void Dispose(bool disposing)
     {
         if (IsKept) return;                                          // shared: its container releases it
-        if (disposing && Interlocked.Exchange(ref _released, 1) == 0)
+        if (disposing && !Interlocked.Exchange(ref _released, true))
         {
             _listener?.Dispose();
             Items.ReleaseAll();

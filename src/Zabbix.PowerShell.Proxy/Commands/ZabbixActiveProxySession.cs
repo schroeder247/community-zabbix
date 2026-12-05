@@ -26,7 +26,7 @@ public sealed class ZabbixActiveProxySession : IZabbixSessionKind<ZabbixActivePr
     private readonly Registered _registered;
     private readonly Lock _bridgeGate = new();
     private ZabbixScriptRunspace? _bridge;
-    private int _stopped;
+    private bool _stopped;
 
     private ZabbixActiveProxySession(string name, DateTimeOffset started, ZabbixSessionHost session, ZabbixActiveProxy host, Registered registered)
     {
@@ -87,7 +87,7 @@ public sealed class ZabbixActiveProxySession : IZabbixSessionKind<ZabbixActivePr
     internal void Retune(TimeSpan interval)
     {
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(interval, TimeSpan.Zero);
-        ObjectDisposedException.ThrowIf(Volatile.Read(ref _stopped) != 0, this);
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _stopped), this);
         _host.Options.ConfigurationInterval = interval;
     }
 
@@ -192,7 +192,7 @@ public sealed class ZabbixActiveProxySession : IZabbixSessionKind<ZabbixActivePr
     /// </summary>
     async ValueTask IAsyncDisposable.DisposeAsync()
     {
-        if (Interlocked.Exchange(ref _stopped, 1) != 0) return;
+        if (Interlocked.Exchange(ref _stopped, true)) return;
         try
         {
             await _session.DisposeAsync().ConfigureAwait(false);

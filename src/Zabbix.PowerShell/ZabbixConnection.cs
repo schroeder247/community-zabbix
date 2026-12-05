@@ -22,7 +22,7 @@ public sealed class ZabbixConnection : IDisposable
     // has exactly these semantics, but its contract is an OS handle (an IntPtr, a critical finalizer, ReleaseHandle in
     // a constrained region); a container disposed on the finalizer thread would be wrong. So the count is a plain Interlocked counter.
     private int _references = 1;
-    private int _closed;
+    private bool _closed;
     // Guards every call into ZabbixModuleTelemetry's OpenTelemetry code, so the SDK's assemblies load only when export
     // was asked for (the JIT loads an assembly when it compiles the first method that uses it).
     private readonly bool _exports;
@@ -76,7 +76,7 @@ public sealed class ZabbixConnection : IDisposable
     public ZabbixClient Client { get; }
 
     /// <summary>Whether the connection has been closed (in-flight calls may still be finishing).</summary>
-    public bool IsClosed => Volatile.Read(ref _closed) != 0;
+    public bool IsClosed => Volatile.Read(ref _closed);
 
     /// <summary>Whether the container has been disposed: closed, and the last in-flight call has returned.</summary>
     internal bool IsReleased => Volatile.Read(ref _references) == 0;
@@ -247,7 +247,7 @@ public sealed class ZabbixConnection : IDisposable
     /// <summary>Closes the connection: no new call starts on it, and the container is disposed when the last in-flight call returns.</summary>
     internal void Close()
     {
-        if (Interlocked.Exchange(ref _closed, 1) != 0) return;
+        if (Interlocked.Exchange(ref _closed, true)) return;
         int inFlight = Volatile.Read(ref _references) - 1;
         ZabbixPowerShellLog.Disconnected(_log, Name, inFlight);
         Release();

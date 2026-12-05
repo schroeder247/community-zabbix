@@ -63,8 +63,8 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
     private readonly ZabbixLogOnce<string> _unresolved;                                 // 6006: each allowed name that did not resolve once an hour
     private Admission? _admission;                                                         // what StartingAsync built; null before it
     private int _active;
-    private int _started;
-    private int _disposed;
+    private bool _started;
+    private bool _disposed;
     private int _shared;                                                                // the container's: a caller's dispose leaves it running
     private int _released;                                                              // the container let it go
     private IConnectionListener[]? _listeners;                                          // a socket per endpoint; null before the bind and after the release
@@ -154,7 +154,7 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
     public int InFlight => Volatile.Read(ref _active);
 
     /// <summary>Whether the listener is bound and its accept loop runs: started, and neither stopped nor ended by a fault.</summary>
-    internal bool IsAccepting => _listeners is not null && Volatile.Read(ref _started) == 1 && !_accepting.IsCompleted;
+    internal bool IsAccepting => _listeners is not null && Volatile.Read(ref _started) && !_accepting.IsCompleted;
 
     /// <summary>What certificate mode trusts and presents, once started; <see langword="null"/> before or without certificates.</summary>
     internal Protocol.ZabbixCertificateTrust? CertificateTrust => Volatile.Read(ref _admission)?.Acceptor.Certificate;
@@ -174,7 +174,7 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
     /// <exception cref="ObjectDisposedException">The listener was disposed.</exception>
     public Task StartAsync(CancellationToken cancellationToken = default)
     {
-        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed), this);
         return StartCoreAsync(cancellationToken);
     }
 
@@ -291,7 +291,7 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
     {
         if (_listeners is null || _admission is null) await OnStartingAsync(cancellationToken).ConfigureAwait(false);
         if (_listeners is not { } listeners || _admission is not { } admission) throw new InvalidOperationException("The listener couldn't bind its ports.");
-        if (Interlocked.Exchange(ref _started, 1) != 0) return;
+        if (Interlocked.Exchange(ref _started, true)) return;
         CancellationToken stopping = _stopping.Token;
         _accepting = Task.WhenAll(Array.ConvertAll(listeners, listener => AcceptAsync(listener, admission, stopping)));
     }
@@ -331,7 +331,7 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
     /// </remarks>
     public async ValueTask DisposeAsync()
     {
-        if (IsKept || Interlocked.Exchange(ref _disposed, 1) != 0) return;            // shared: its container releases it
+        if (IsKept || Interlocked.Exchange(ref _disposed, true)) return;            // shared: its container releases it
         await _stopping.CancelAsync().ConfigureAwait(false);
         if (Interlocked.Exchange(ref _listeners, null) is { } listeners)
             foreach (IConnectionListener listener in listeners) await listener.DisposeAsync().ConfigureAwait(false);
@@ -347,7 +347,7 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
     /// </summary>
     public void Dispose()
     {
-        if (IsKept || Interlocked.Exchange(ref _disposed, 1) != 0) return;            // shared: its container releases it
+        if (IsKept || Interlocked.Exchange(ref _disposed, true)) return;            // shared: its container releases it
         _stopping.Cancel();
         foreach (IConnectionListener listener in Interlocked.Exchange(ref _listeners, null) ?? [])
         {

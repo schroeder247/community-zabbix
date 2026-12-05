@@ -1,0 +1,308 @@
+{
+  "type": "object",
+  "properties": {
+    "Zabbix": {
+      "type": "object",
+      "properties": {
+        "ActiveAgents": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "DotNetApplications": {
+                "type": "object",
+                "description": "Represents how an agent answers for the .NET applications on its host: which applications, which meters beside the default ones, how many series an attached application's runtime tracks (MaxHistograms, MaxTimeSeries), how their instruments become items (Meters, the same options an agent's own meters take), and whether a command line is reported. ConfigureDotNetApplications sets it, and AddDotNetApplications(IConfiguration) binds it.",
+                "properties": {
+                  "Applications": {
+                    "type": "array",
+                    "description": "Gets the applications the agent answers for, by name: a name, ignoring case, or a pattern with one * for any text. Empty: every application.",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "IncludeCommandLine": {
+                    "type": "boolean",
+                    "description": "Gets or sets whether dotnet.app.info reports an application's command line, which can carry secrets: false by default.",
+                    "default": false
+                  },
+                  "IncludeDefaultMeters": {
+                    "type": "boolean",
+                    "description": "Gets or sets whether the agent reads the meters every application gets: the runtime's (System.Runtime, or its event counters before .NET 9), ASP.NET Core's Microsoft.AspNetCore.Hosting and Microsoft.AspNetCore.Server.Kestrel, and HttpClient's System.Net.Http. true by default.",
+                    "default": true
+                  },
+                  "MaxApplications": {
+                    "type": "integer",
+                    "description": "Gets or sets how many applications the agent reads at once, its own process not counted: 50 by default. dotnet.app.discovery and dotnet.app.get list no more.",
+                    "default": 50
+                  },
+                  "MaxHistograms": {
+                    "type": "integer",
+                    "description": "Gets or sets how many histogram series an attached application's runtime tracks for the agent: 20 by default, as dotnet-monitor has it, and at most 1000. Every series of every histogram the agent reads takes one, across every meter, first come first served, and the runtime never frees one; a series past the limit isn't reported at all. More reads more of ASP.NET Core's routes, at a cost to the application: the runtime allocates an array of 4096 references, 32 KB in a 64-bit process, for each histogram series every interval, so 1000 is about 32 MB an interval. A histogram's series is also one of MaxTimeSeries, which must be at least this.",
+                    "default": 20
+                  },
+                  "MaxTimeSeries": {
+                    "type": "integer",
+                    "description": "Gets or sets how many series an attached application's runtime tracks for the agent, histograms' included: 1000 by default, as dotnet-monitor and dotnet-counters have it, and at most 100,000. Every series of every instrument the agent reads takes one, first come first served, and the runtime never frees one. A counter's series holds up to eight 64-byte cells in the application, so 100,000 series can hold about 50 MB of it. See MaxHistograms for what a value other than another tool's costs. The agent keeps no more of a session itself: as many series, and as many instruments, whatever the runtime reports; past either, what's new is dropped with one warning a session.",
+                    "default": 1000
+                  },
+                  "MeterNames": {
+                    "type": "array",
+                    "description": "Gets the other meters the agent reads, by name, ignoring case; a name that ends with * is a prefix, which an application on .NET 9 or later can be asked for. System.Runtime here reads the runtime alone when IncludeDefaultMeters is off.",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "Meters": {
+                    "type": "object",
+                    "description": "Gets or sets how the applications' instruments become items: how often a runtime reports them, in whole seconds (10 by default here), how many series an instrument may make, what a histogram gives, and the order of named instruments' tags. An attached application's runtime gives a histogram's percentiles, and from .NET 8 its count and sum; the least, the greatest and the buckets only the agent's own process gives.",
+                    "properties": {
+                      "HistogramStatistics": {
+                        "description": "Gets or sets the keys a histogram gives: Summary and Percentiles by default. Add Buckets for the cumulative bucket keys bucket_percentile reads.",
+                        "anyOf": [
+                          {
+                            "enum": [
+                              "None",
+                              "Count",
+                              "Sum",
+                              "Minimum",
+                              "Maximum",
+                              "Summary",
+                              "Percentile50",
+                              "Percentile95",
+                              "Percentile99",
+                              "Percentiles",
+                              "Buckets"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^\\s*(None|Count|Sum|Minimum|Maximum|Summary|Percentile50|Percentile95|Percentile99|Percentiles|Buckets)(\\s*,\\s*(None|Count|Sum|Minimum|Maximum|Summary|Percentile50|Percentile95|Percentile99|Percentiles|Buckets))*\\s*$"
+                          }
+                        ],
+                        "default": "Summary, Percentiles"
+                      },
+                      "Instruments": {
+                        "type": "object",
+                        "description": "Gets the settings of named instruments, by instrument name, ignoring case as Microsoft's rules do.",
+                        "additionalProperties": {
+                          "type": "object",
+                          "properties": {
+                            "BucketBoundaries": {
+                              "type": "array",
+                              "description": "Gets a histogram's bucket boundaries, in increasing order, in place of those its instrument advises. Empty: the boundaries the instrument advises, or else OpenTelemetry's default boundaries.",
+                              "items": {
+                                "type": [
+                                  "number",
+                                  "string"
+                                ]
+                              }
+                            },
+                            "HistogramStatistics": {
+                              "description": "Gets or sets the keys this histogram gives, in place of the agent's HistogramStatistics.",
+                              "anyOf": [
+                                {
+                                  "enum": [
+                                    "None",
+                                    "Count",
+                                    "Sum",
+                                    "Minimum",
+                                    "Maximum",
+                                    "Summary",
+                                    "Percentile50",
+                                    "Percentile95",
+                                    "Percentile99",
+                                    "Percentiles",
+                                    "Buckets"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "pattern": "^\\s*(None|Count|Sum|Minimum|Maximum|Summary|Percentile50|Percentile95|Percentile99|Percentiles|Buckets)(\\s*,\\s*(None|Count|Sum|Minimum|Maximum|Summary|Percentile50|Percentile95|Percentile99|Percentiles|Buckets))*\\s*$"
+                                }
+                              ]
+                            },
+                            "MaxSeries": {
+                              "type": "integer",
+                              "description": "Gets or sets how many series this instrument may make, in place of the agent's MaxSeriesPerInstrument."
+                            },
+                            "Tags": {
+                              "type": "array",
+                              "description": "Gets the instrument's tags, in the order of a key's parameters. A tag a measurement doesn't carry is an empty parameter, so it never shifts the others, and tags the list doesn't name follow it, sorted by name. Empty: the order the SDK carries for Microsoft's instruments, or else the names of the tags a measurement carries, sorted.",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "Interval": {
+                        "type": "string",
+                        "description": "Gets or sets how often the agent reads its instruments and closes an interval: it observes the observable instruments, takes each histogram's interval statistics, and a push agent sends. 30 seconds by default; the .NET applications' options start at 10 seconds, the pace their runtimes report at.",
+                        "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                        "default": "00:00:10"
+                      },
+                      "MaxSeriesPerInstrument": {
+                        "type": "integer",
+                        "description": "Gets or sets how many series, each a list of key parameters, one instrument may make: 100 by default. A measurement whose tags would make another is dropped, and the agent warns once for each instrument. A series whose parameters can't make an item key counts too, so tags that never make a key can't grow what the agent keeps.",
+                        "default": 100
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "PassiveAgents": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "DotNetApplications": {
+                "type": "object",
+                "description": "Represents how an agent answers for the .NET applications on its host: which applications, which meters beside the default ones, how many series an attached application's runtime tracks (MaxHistograms, MaxTimeSeries), how their instruments become items (Meters, the same options an agent's own meters take), and whether a command line is reported. ConfigureDotNetApplications sets it, and AddDotNetApplications(IConfiguration) binds it.",
+                "properties": {
+                  "Applications": {
+                    "type": "array",
+                    "description": "Gets the applications the agent answers for, by name: a name, ignoring case, or a pattern with one * for any text. Empty: every application.",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "IncludeCommandLine": {
+                    "type": "boolean",
+                    "description": "Gets or sets whether dotnet.app.info reports an application's command line, which can carry secrets: false by default.",
+                    "default": false
+                  },
+                  "IncludeDefaultMeters": {
+                    "type": "boolean",
+                    "description": "Gets or sets whether the agent reads the meters every application gets: the runtime's (System.Runtime, or its event counters before .NET 9), ASP.NET Core's Microsoft.AspNetCore.Hosting and Microsoft.AspNetCore.Server.Kestrel, and HttpClient's System.Net.Http. true by default.",
+                    "default": true
+                  },
+                  "MaxApplications": {
+                    "type": "integer",
+                    "description": "Gets or sets how many applications the agent reads at once, its own process not counted: 50 by default. dotnet.app.discovery and dotnet.app.get list no more.",
+                    "default": 50
+                  },
+                  "MaxHistograms": {
+                    "type": "integer",
+                    "description": "Gets or sets how many histogram series an attached application's runtime tracks for the agent: 20 by default, as dotnet-monitor has it, and at most 1000. Every series of every histogram the agent reads takes one, across every meter, first come first served, and the runtime never frees one; a series past the limit isn't reported at all. More reads more of ASP.NET Core's routes, at a cost to the application: the runtime allocates an array of 4096 references, 32 KB in a 64-bit process, for each histogram series every interval, so 1000 is about 32 MB an interval. A histogram's series is also one of MaxTimeSeries, which must be at least this.",
+                    "default": 20
+                  },
+                  "MaxTimeSeries": {
+                    "type": "integer",
+                    "description": "Gets or sets how many series an attached application's runtime tracks for the agent, histograms' included: 1000 by default, as dotnet-monitor and dotnet-counters have it, and at most 100,000. Every series of every instrument the agent reads takes one, first come first served, and the runtime never frees one. A counter's series holds up to eight 64-byte cells in the application, so 100,000 series can hold about 50 MB of it. See MaxHistograms for what a value other than another tool's costs. The agent keeps no more of a session itself: as many series, and as many instruments, whatever the runtime reports; past either, what's new is dropped with one warning a session.",
+                    "default": 1000
+                  },
+                  "MeterNames": {
+                    "type": "array",
+                    "description": "Gets the other meters the agent reads, by name, ignoring case; a name that ends with * is a prefix, which an application on .NET 9 or later can be asked for. System.Runtime here reads the runtime alone when IncludeDefaultMeters is off.",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "Meters": {
+                    "type": "object",
+                    "description": "Gets or sets how the applications' instruments become items: how often a runtime reports them, in whole seconds (10 by default here), how many series an instrument may make, what a histogram gives, and the order of named instruments' tags. An attached application's runtime gives a histogram's percentiles, and from .NET 8 its count and sum; the least, the greatest and the buckets only the agent's own process gives.",
+                    "properties": {
+                      "HistogramStatistics": {
+                        "description": "Gets or sets the keys a histogram gives: Summary and Percentiles by default. Add Buckets for the cumulative bucket keys bucket_percentile reads.",
+                        "anyOf": [
+                          {
+                            "enum": [
+                              "None",
+                              "Count",
+                              "Sum",
+                              "Minimum",
+                              "Maximum",
+                              "Summary",
+                              "Percentile50",
+                              "Percentile95",
+                              "Percentile99",
+                              "Percentiles",
+                              "Buckets"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^\\s*(None|Count|Sum|Minimum|Maximum|Summary|Percentile50|Percentile95|Percentile99|Percentiles|Buckets)(\\s*,\\s*(None|Count|Sum|Minimum|Maximum|Summary|Percentile50|Percentile95|Percentile99|Percentiles|Buckets))*\\s*$"
+                          }
+                        ],
+                        "default": "Summary, Percentiles"
+                      },
+                      "Instruments": {
+                        "type": "object",
+                        "description": "Gets the settings of named instruments, by instrument name, ignoring case as Microsoft's rules do.",
+                        "additionalProperties": {
+                          "type": "object",
+                          "properties": {
+                            "BucketBoundaries": {
+                              "type": "array",
+                              "description": "Gets a histogram's bucket boundaries, in increasing order, in place of those its instrument advises. Empty: the boundaries the instrument advises, or else OpenTelemetry's default boundaries.",
+                              "items": {
+                                "type": [
+                                  "number",
+                                  "string"
+                                ]
+                              }
+                            },
+                            "HistogramStatistics": {
+                              "description": "Gets or sets the keys this histogram gives, in place of the agent's HistogramStatistics.",
+                              "anyOf": [
+                                {
+                                  "enum": [
+                                    "None",
+                                    "Count",
+                                    "Sum",
+                                    "Minimum",
+                                    "Maximum",
+                                    "Summary",
+                                    "Percentile50",
+                                    "Percentile95",
+                                    "Percentile99",
+                                    "Percentiles",
+                                    "Buckets"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "pattern": "^\\s*(None|Count|Sum|Minimum|Maximum|Summary|Percentile50|Percentile95|Percentile99|Percentiles|Buckets)(\\s*,\\s*(None|Count|Sum|Minimum|Maximum|Summary|Percentile50|Percentile95|Percentile99|Percentiles|Buckets))*\\s*$"
+                                }
+                              ]
+                            },
+                            "MaxSeries": {
+                              "type": "integer",
+                              "description": "Gets or sets how many series this instrument may make, in place of the agent's MaxSeriesPerInstrument."
+                            },
+                            "Tags": {
+                              "type": "array",
+                              "description": "Gets the instrument's tags, in the order of a key's parameters. A tag a measurement doesn't carry is an empty parameter, so it never shifts the others, and tags the list doesn't name follow it, sorted by name. Empty: the order the SDK carries for Microsoft's instruments, or else the names of the tags a measurement carries, sorted.",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "Interval": {
+                        "type": "string",
+                        "description": "Gets or sets how often the agent reads its instruments and closes an interval: it observes the observable instruments, takes each histogram's interval statistics, and a push agent sends. 30 seconds by default; the .NET applications' options start at 10 seconds, the pace their runtimes report at.",
+                        "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                        "default": "00:00:10"
+                      },
+                      "MaxSeriesPerInstrument": {
+                        "type": "integer",
+                        "description": "Gets or sets how many series, each a list of key parameters, one instrument may make: 100 by default. A measurement whose tags would make another is dropped, and the agent warns once for each instrument. A series whose parameters can't make an item key counts too, so tags that never make a key can't grow what the agent keeps.",
+                        "default": 100
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -245,7 +245,7 @@ internal static class ZabbixModuleTelemetry
     {
         private readonly Leases _leases;
         private readonly ILoggerFactory _shared;
-        private int _returned;
+        private bool _returned;
 
         public LeasedForwarding(Leases leases)
         {
@@ -257,7 +257,7 @@ internal static class ZabbixModuleTelemetry
 
         public void Dispose()
         {
-            if (Interlocked.Exchange(ref _returned, 1) == 0) _leases.Return();
+            if (!Interlocked.Exchange(ref _returned, true)) _leases.Return();
         }
     }
 

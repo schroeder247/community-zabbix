@@ -46,7 +46,7 @@ internal sealed class ZabbixProxyDataSender
     private readonly List<ZabbixStoreEntry<ZabbixProxyAutoregistrationItem>> _autoregistration = [];
     private readonly List<ZabbixStoreEntry<ZabbixProxyAvailabilityItem>> _availability = [];
     private readonly List<ZabbixStoreEntry<ZabbixProxyTaskResult>> _tasks = [];
-    private int _held;
+    private bool _held;
     private int _unmapped;                                                                  // entries of the history page no item maps
     private Isolation? _isolating;                                                          // a refused page being taken apart
 
@@ -74,7 +74,7 @@ internal sealed class ZabbixProxyDataSender
     }
 
     /// <summary>Whether the server has disabled uploads and the sender is holding its pages.</summary>
-    public bool IsHeld => Volatile.Read(ref _held) != 0;
+    public bool IsHeld => Volatile.Read(ref _held);
 
     /// <summary>Whether a page of any kind is leased and not yet settled.</summary>
     public bool AnyLeased => _history.Count > 0 || _discovery.Count > 0 || _autoregistration.Count > 0 || _availability.Count > 0 || _tasks.Count > 0;
@@ -130,7 +130,7 @@ internal sealed class ZabbixProxyDataSender
             ZabbixProxyResponse probe = await exchange(ZabbixProxyDataPage.Empty, more: false, delay: 0, cancellationToken).ConfigureAwait(false);
             await HandleTasksAsync(probe, cancellationToken).ConfigureAwait(false);
             if (!probe.IsSuccess || probe.UploadDisabled) return (true, false);
-            Volatile.Write(ref _held, 0);
+            Volatile.Write(ref _held, false);
             ProxyLog.ProxyUploadResumed(_logger, _proxy);
             return answerAlways ? (true, false) : (false, false);                          // the probe was this pull's one exchange
         }
@@ -290,7 +290,7 @@ internal sealed class ZabbixProxyDataSender
 
     private void Hold(ZabbixProxyResponse response, int values)
     {
-        if (Interlocked.Exchange(ref _held, 1) == 1) return;
+        if (Interlocked.Exchange(ref _held, true)) return;
         ProxyLog.ProxyUploadHeld(_logger, _proxy, response.Info ?? "upload disabled");
         _telemetry.Values(_proxy, ZabbixProxyTelemetry.Held, values);
     }

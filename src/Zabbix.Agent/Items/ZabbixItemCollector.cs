@@ -23,7 +23,7 @@ internal sealed class ZabbixItemCollector : IDisposable
     private readonly Lock _gate = new();
     private readonly IZabbixSamples[] _families;
     private ITimer? _timer;
-    private int _sampling;
+    private bool _sampling;
     private bool _disposed;
 
     public ZabbixItemCollector(ZabbixHostFiles files, TimeProvider? time = null)
@@ -80,7 +80,7 @@ internal sealed class ZabbixItemCollector : IDisposable
     private void Tick()
     {
         // A tick that takes longer than the period does not overlap the next, as Zabbix's one collector process cannot.
-        if (Interlocked.Exchange(ref _sampling, 1) != 0) return;
+        if (Interlocked.Exchange(ref _sampling, true)) return;
         try
         {
             long now = Time.GetTimestamp();
@@ -106,7 +106,7 @@ internal sealed class ZabbixItemCollector : IDisposable
         }
         finally
         {
-            Volatile.Write(ref _sampling, 0);
+            Volatile.Write(ref _sampling, false);
         }
     }
 

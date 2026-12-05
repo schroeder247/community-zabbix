@@ -49,7 +49,7 @@ internal sealed class ZabbixScriptRunspace : IAsyncDisposable
     private readonly string _handlerKind;
     private readonly ActivityContext? _sessionContext;
     private readonly ILogger? _log;
-    private int _disposed;
+    private bool _disposed;
 
     /// <summary>Opens a dedicated runspace, with the default session state unless <paramref name="state"/> is given.</summary>
     /// <param name="state">The initial session state; the default when <see langword="null"/>.</param>
@@ -170,7 +170,7 @@ internal sealed class ZabbixScriptRunspace : IAsyncDisposable
     /// <inheritdoc/>
     public async ValueTask DisposeAsync()
     {
-        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+        if (Interlocked.Exchange(ref _disposed, true)) return;
         // Runspace.Dispose() closes any running pipeline synchronously; run it off this thread so a caller awaiting
         // disposal from a loop's own thread (the common case) never blocks itself on its own runspace.
         await Task.CompletedTask.ConfigureAwait(ConfigureAwaitOptions.ForceYielding);

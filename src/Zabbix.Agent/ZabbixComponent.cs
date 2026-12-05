@@ -60,7 +60,7 @@ public abstract class ZabbixComponent : IAsyncDisposable, IDisposable
     private IHostedService[] _companions = [];      // what a builder's container hosts beside the component: started after it, stopped before it
     private IAsyncDisposable? _container;           // the builder's container, which built the component; disposed after it
     private int _state;
-    private int _disposed;
+    private bool _disposed;
     private int _hosted;
     private int _shared;                            // the container's: a caller's dispose leaves it running
     private int _released;                          // the container let it go
@@ -124,7 +124,7 @@ public abstract class ZabbixComponent : IAsyncDisposable, IDisposable
     /// </exception>
     public Task StartAsync(CancellationToken cancellationToken = default)
     {
-        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed), this);
         if (Volatile.Read(ref _state) == Created) CheckReady();
         return Interlocked.CompareExchange(ref _state, Starting, Created) == Created
             ? StartAllAsync(cancellationToken)
@@ -225,7 +225,7 @@ public abstract class ZabbixComponent : IAsyncDisposable, IDisposable
     protected virtual void Dispose(bool disposing)
     {
         if (!disposing || IsKept) return;
-        Volatile.Write(ref _disposed, 1);
+        Volatile.Write(ref _disposed, true);
         _stopRequested.TrySetResult();
         // A provider the container built may be disposable asynchronously only: the container's disposal is started, and a
         // part of it that doesn't finish at once finishes on its own, as a store's last commit does.
@@ -255,7 +255,7 @@ public abstract class ZabbixComponent : IAsyncDisposable, IDisposable
     // and a registration's ValidateOnStart has already checked the options.
     internal Task HostStartingAsync(CancellationToken cancellationToken)
     {
-        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed), this);
         Volatile.Write(ref _hosted, 1);
         return Interlocked.CompareExchange(ref _state, Starting, Created) == Created
             ? OnStartingAsync(cancellationToken)
@@ -292,7 +292,7 @@ public abstract class ZabbixComponent : IAsyncDisposable, IDisposable
 
     private async ValueTask StopForDisposalAsync()
     {
-        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+        if (Interlocked.Exchange(ref _disposed, true)) return;
         try
         {
             // A host stops what it started; a container disposed without that stop closes at once.

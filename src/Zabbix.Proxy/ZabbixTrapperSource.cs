@@ -23,7 +23,7 @@ public sealed class ZabbixTrapperSource : IHostedLifecycleService, IAsyncDisposa
 {
     private readonly Channel<ZabbixValue> _edge;
     private readonly ZabbixListener _listener;
-    private int _read;
+    private bool _read;
 
     /// <summary>
     /// A trapper source listening as <paramref name="options"/> says, on <paramref name="transport"/>: silent, on the system
@@ -84,7 +84,7 @@ public sealed class ZabbixTrapperSource : IHostedLifecycleService, IAsyncDisposa
     /// </summary>
     /// <param name="cancellationToken">Stops reading.</param>
     public IAsyncEnumerable<ZabbixValue> ReadAllAsync(CancellationToken cancellationToken = default)
-        => Interlocked.Exchange(ref _read, 1) == 0
+        => !Interlocked.Exchange(ref _read, true)
             ? _edge.Reader.ReadAllAsync(cancellationToken)
             : throw new InvalidOperationException("A trapper source's edge has one reader, and ReadAllAsync was already called.");
 
@@ -94,7 +94,7 @@ public sealed class ZabbixTrapperSource : IHostedLifecycleService, IAsyncDisposa
     /// <see cref="ReadAllAsync"/>.
     /// </summary>
     internal ChannelReader<ZabbixValue> TakeEdge()
-        => Interlocked.Exchange(ref _read, 1) == 0
+        => !Interlocked.Exchange(ref _read, true)
             ? _edge.Reader
             : throw new InvalidOperationException("A trapper source's edge has one reader, and ReadAllAsync was already called.");
 

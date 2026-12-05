@@ -56,7 +56,7 @@ internal sealed class ZabbixPollingWatcher : ZabbixWatcher
     private long _failed;
     private long _dropped;
     private Exception? _lastFailure;
-    private int _disposed;
+    private bool _disposed;
 
     internal ZabbixPollingWatcher(ZabbixNode node, ZabbixWatchPlan plan, ILogger logger)
     {
@@ -327,7 +327,7 @@ internal sealed class ZabbixPollingWatcher : ZabbixWatcher
     /// <inheritdoc/>
     public override async ValueTask DisposeAsync()
     {
-        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+        if (Interlocked.Exchange(ref _disposed, true)) return;
         await _stopping.CancelAsync().ConfigureAwait(false);
         await _polling.ConfigureAwait(false);
         _stopping.Dispose();

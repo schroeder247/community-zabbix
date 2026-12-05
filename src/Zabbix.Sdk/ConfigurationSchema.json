@@ -1,0 +1,437 @@
+{
+  "type": "object",
+  "properties": {
+    "Zabbix": {
+      "type": "object",
+      "properties": {
+        "Client": {
+          "type": "object",
+          "description": "Represents the options for one Zabbix server. Bound by AddZabbixClient from code, from a configuration section or from a hashtable, and validated before anything starts. The leaves are exactly the configuration keys. A credential handed over in code (a ZabbixCredential, given to the server's builder or constructor), ApiToken and a login (UserName and Password) are three ways to give the one credential: giving two fails validation.",
+          "properties": {
+            "AllowUnencryptedCredentials": {
+              "type": "boolean",
+              "description": "Whether a credential may be sent to an endpoint that is plain http on another host; false by default. An API token or a user.login password sent over http crosses the network in clear on every call, so the client refuses to start with one unless this is set. A loopback endpoint (localhost, 127.0.0.1, ::1) never leaves the machine and is allowed, as the W3C Secure Contexts specification treats it as potentially trustworthy.",
+              "default": false
+            },
+            "ApiToken": {
+              "type": "string",
+              "description": "The API token sent as Authorization: Bearer; the alternative to a credential given in code, never beside one."
+            },
+            "ApplicationName": {
+              "type": "string",
+              "description": "The application's name, put first in the User-Agent every request carries: inventory-sync Community.Zabbix/1.0.0 (.NET 10.0.1; Linux), so a Zabbix operator reading the web server's log can tell this application's calls from another's. One product token of the header (RFC 9110, section 10.1.5), such as inventory-sync or inventory-sync/2.1: no spaces. Unset, the header names the SDK alone."
+            },
+            "Endpoint": {
+              "type": "string",
+              "description": "Where the API is: the web frontend's address, e.g. https://zabbix.example/, or the JSON-RPC endpoint itself, https://zabbix.example/api_jsonrpc.php. An address whose path names no .php script is the frontend's, and the API is its api_jsonrpc.php (GetApiEndpoint). User info written into it (https://user:password@…) is dropped: HttpClient never sends it, and the SDK never keeps, logs or traces it; authenticate with ApiToken or a ZabbixCredential.",
+              "format": "uri"
+            },
+            "FrontendUri": {
+              "type": "string",
+              "description": "Where the web frontend is, when it is not where the API is: the folder that holds zabbix.php, e.g. https://zabbix.example/, absolute and http or https. Unset, it is the endpoint's own folder (https://zabbix.example/api_jsonrpc.php gives https://zabbix.example/), which is right whenever the API is reached through the frontend's web server, as Zabbix ships it. Only the frontend's page links read it.",
+              "format": "uri"
+            },
+            "MaxConnectionsPerServer": {
+              "type": "integer",
+              "description": "The most connections held open to the server; 0 means the platform's default.",
+              "default": 100
+            },
+            "MaxResponseContentBytes": {
+              "type": "integer",
+              "description": "The largest reply body the transport will hold, in bytes; 1 GiB by default, the same bound the framed wire puts on a frame (ZBX_MAX_RECV_DATA_SIZE). A reply is read whole inside the request's deadline before it is parsed, so this is also the most memory one call can take; a larger reply fails the call with InvalidDataException and is not retried. The API itself has no such limit: a frontend's PHP memory_limit is the practical one. At most MaxValue, the most one buffer holds: a larger setting doesn't validate.",
+              "default": 1073741824
+            },
+            "Password": {
+              "type": "string",
+              "description": "The password of UserName; given with it, or not at all. It's never logged."
+            },
+            "Resilience": {
+              "type": "object",
+              "description": "Options for resilience strategies for usage in HTTP scenarios.",
+              "properties": {
+                "AttemptTimeout": {
+                  "type": "object",
+                  "description": "Gets or sets the options for the timeout pipeline applied per each request attempt.",
+                  "properties": {
+                    "Name": {
+                      "type": "string",
+                      "description": "Gets or sets the name of the strategy.",
+                      "default": "Standard-AttemptTimeout"
+                    },
+                    "Timeout": {
+                      "type": "string",
+                      "description": "Gets or sets the default timeout.",
+                      "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                      "default": "00:00:10"
+                    }
+                  }
+                },
+                "CircuitBreaker": {
+                  "type": "object",
+                  "description": "Gets or sets the circuit breaker options.",
+                  "properties": {
+                    "BreakDuration": {
+                      "type": "string",
+                      "description": "Gets or sets the duration of break the circuit will stay open before resetting.",
+                      "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                      "default": "00:00:05"
+                    },
+                    "FailureRatio": {
+                      "type": [
+                        "number",
+                        "string"
+                      ],
+                      "description": "Gets or sets the failure-to-success ratio at which the circuit will break.",
+                      "default": 0.1
+                    },
+                    "MinimumThroughput": {
+                      "type": "integer",
+                      "description": "Gets or sets the minimum throughput: this many actions or more must pass through the circuit in the time-slice, for statistics to be considered significant and the circuit-breaker to come into action.",
+                      "default": 100
+                    },
+                    "Name": {
+                      "type": "string",
+                      "description": "Gets or sets the name of the strategy.",
+                      "default": "Standard-CircuitBreaker"
+                    },
+                    "SamplingDuration": {
+                      "type": "string",
+                      "description": "Gets or sets the duration of the sampling over which failure ratios are assessed.",
+                      "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                      "default": "00:00:30"
+                    }
+                  }
+                },
+                "RateLimiter": {
+                  "type": "object",
+                  "description": "Gets or sets the bulkhead options.",
+                  "properties": {
+                    "DefaultRateLimiterOptions": {
+                      "type": "object",
+                      "description": "Gets or sets the default rate limiter options.",
+                      "properties": {
+                        "PermitLimit": {
+                          "type": "integer",
+                          "description": "Maximum number of permits that can be leased concurrently. Must be set to a value > 0 by the time these options are passed to the constructor of ConcurrencyLimiter.",
+                          "default": 1000
+                        },
+                        "QueueLimit": {
+                          "type": "integer",
+                          "description": "Maximum number of permits that can be queued concurrently. Must be set to a value >= 0 by the time these options are passed to the constructor of ConcurrencyLimiter.",
+                          "default": 0
+                        },
+                        "QueueProcessingOrder": {
+                          "description": "Determines the behaviour of AcquireAsync when not enough resources can be leased.",
+                          "enum": [
+                            "OldestFirst",
+                            "NewestFirst"
+                          ],
+                          "default": "OldestFirst"
+                        }
+                      }
+                    },
+                    "Name": {
+                      "type": "string",
+                      "description": "Gets or sets the name of the strategy.",
+                      "default": "Standard-RateLimiter"
+                    }
+                  }
+                },
+                "Retry": {
+                  "type": "object",
+                  "description": "Gets or sets the retry pipeline options.",
+                  "properties": {
+                    "BackoffType": {
+                      "description": "Gets or sets the type of the back-off.",
+                      "enum": [
+                        "Constant",
+                        "Linear",
+                        "Exponential"
+                      ],
+                      "default": "Exponential"
+                    },
+                    "Delay": {
+                      "type": "string",
+                      "description": "Gets or sets the base delay between retries.",
+                      "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                      "default": "00:00:02"
+                    },
+                    "MaxDelay": {
+                      "type": "string",
+                      "description": "Gets or sets the maximum delay between retries.",
+                      "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$"
+                    },
+                    "MaxRetryAttempts": {
+                      "type": "integer",
+                      "description": "Gets or sets the maximum number of retries to use, in addition to the original call.",
+                      "default": 3
+                    },
+                    "Name": {
+                      "type": "string",
+                      "description": "Gets or sets the name of the strategy.",
+                      "default": "Standard-Retry"
+                    },
+                    "ShouldRetryAfterHeader": {
+                      "type": "boolean",
+                      "description": "Gets or sets a value indicating whether to use the Retry-After header for the retry delays.",
+                      "default": true
+                    },
+                    "UseJitter": {
+                      "type": "boolean",
+                      "description": "Gets or sets a value indicating whether jitter should be used when calculating the backoff delay between retries.",
+                      "default": true
+                    }
+                  }
+                },
+                "TotalRequestTimeout": {
+                  "type": "object",
+                  "description": "Gets or sets the timeout Strategy options for the total timeout applied on the request's execution.",
+                  "properties": {
+                    "Name": {
+                      "type": "string",
+                      "description": "Gets or sets the name of the strategy.",
+                      "default": "Standard-TotalRequestTimeout"
+                    },
+                    "Timeout": {
+                      "type": "string",
+                      "description": "Gets or sets the default timeout.",
+                      "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                      "default": "00:00:30"
+                    }
+                  }
+                }
+              }
+            },
+            "Timeouts": {
+              "type": "object",
+              "description": "A deadline per JSON-RPC method, for the calls the standard handler's microservice defaults (10 s per attempt, 30 s in total) do not fit: configuration.import of a large template, a wide history.get. The value replaces both the attempt and the total timeout for that method. Keys are method names, matched without regard to case (Zabbix lower-cases the method before routing it: strtolower in CLocalApiClient::callMethod).",
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$"
+              }
+            },
+            "UserName": {
+              "type": "string",
+              "description": "The user who logs in (user.login) when the options carry a login instead of a token: the alternative to ApiToken, given with Password, and never beside a credential given in code. The client logs in on the first call that needs a session, and again when the server ends it, as WithLogin has it."
+            }
+          }
+        },
+        "Clients": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "description": "Represents the options for one Zabbix server. Bound by AddZabbixClient from code, from a configuration section or from a hashtable, and validated before anything starts. The leaves are exactly the configuration keys. A credential handed over in code (a ZabbixCredential, given to the server's builder or constructor), ApiToken and a login (UserName and Password) are three ways to give the one credential: giving two fails validation.",
+            "properties": {
+              "AllowUnencryptedCredentials": {
+                "type": "boolean",
+                "description": "Whether a credential may be sent to an endpoint that is plain http on another host; false by default. An API token or a user.login password sent over http crosses the network in clear on every call, so the client refuses to start with one unless this is set. A loopback endpoint (localhost, 127.0.0.1, ::1) never leaves the machine and is allowed, as the W3C Secure Contexts specification treats it as potentially trustworthy.",
+                "default": false
+              },
+              "ApiToken": {
+                "type": "string",
+                "description": "The API token sent as Authorization: Bearer; the alternative to a credential given in code, never beside one."
+              },
+              "ApplicationName": {
+                "type": "string",
+                "description": "The application's name, put first in the User-Agent every request carries: inventory-sync Community.Zabbix/1.0.0 (.NET 10.0.1; Linux), so a Zabbix operator reading the web server's log can tell this application's calls from another's. One product token of the header (RFC 9110, section 10.1.5), such as inventory-sync or inventory-sync/2.1: no spaces. Unset, the header names the SDK alone."
+              },
+              "Endpoint": {
+                "type": "string",
+                "description": "Where the API is: the web frontend's address, e.g. https://zabbix.example/, or the JSON-RPC endpoint itself, https://zabbix.example/api_jsonrpc.php. An address whose path names no .php script is the frontend's, and the API is its api_jsonrpc.php (GetApiEndpoint). User info written into it (https://user:password@…) is dropped: HttpClient never sends it, and the SDK never keeps, logs or traces it; authenticate with ApiToken or a ZabbixCredential.",
+                "format": "uri"
+              },
+              "FrontendUri": {
+                "type": "string",
+                "description": "Where the web frontend is, when it is not where the API is: the folder that holds zabbix.php, e.g. https://zabbix.example/, absolute and http or https. Unset, it is the endpoint's own folder (https://zabbix.example/api_jsonrpc.php gives https://zabbix.example/), which is right whenever the API is reached through the frontend's web server, as Zabbix ships it. Only the frontend's page links read it.",
+                "format": "uri"
+              },
+              "MaxConnectionsPerServer": {
+                "type": "integer",
+                "description": "The most connections held open to the server; 0 means the platform's default.",
+                "default": 100
+              },
+              "MaxResponseContentBytes": {
+                "type": "integer",
+                "description": "The largest reply body the transport will hold, in bytes; 1 GiB by default, the same bound the framed wire puts on a frame (ZBX_MAX_RECV_DATA_SIZE). A reply is read whole inside the request's deadline before it is parsed, so this is also the most memory one call can take; a larger reply fails the call with InvalidDataException and is not retried. The API itself has no such limit: a frontend's PHP memory_limit is the practical one. At most MaxValue, the most one buffer holds: a larger setting doesn't validate.",
+                "default": 1073741824
+              },
+              "Password": {
+                "type": "string",
+                "description": "The password of UserName; given with it, or not at all. It's never logged."
+              },
+              "Resilience": {
+                "type": "object",
+                "description": "Options for resilience strategies for usage in HTTP scenarios.",
+                "properties": {
+                  "AttemptTimeout": {
+                    "type": "object",
+                    "description": "Gets or sets the options for the timeout pipeline applied per each request attempt.",
+                    "properties": {
+                      "Name": {
+                        "type": "string",
+                        "description": "Gets or sets the name of the strategy.",
+                        "default": "Standard-AttemptTimeout"
+                      },
+                      "Timeout": {
+                        "type": "string",
+                        "description": "Gets or sets the default timeout.",
+                        "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                        "default": "00:00:10"
+                      }
+                    }
+                  },
+                  "CircuitBreaker": {
+                    "type": "object",
+                    "description": "Gets or sets the circuit breaker options.",
+                    "properties": {
+                      "BreakDuration": {
+                        "type": "string",
+                        "description": "Gets or sets the duration of break the circuit will stay open before resetting.",
+                        "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                        "default": "00:00:05"
+                      },
+                      "FailureRatio": {
+                        "type": [
+                          "number",
+                          "string"
+                        ],
+                        "description": "Gets or sets the failure-to-success ratio at which the circuit will break.",
+                        "default": 0.1
+                      },
+                      "MinimumThroughput": {
+                        "type": "integer",
+                        "description": "Gets or sets the minimum throughput: this many actions or more must pass through the circuit in the time-slice, for statistics to be considered significant and the circuit-breaker to come into action.",
+                        "default": 100
+                      },
+                      "Name": {
+                        "type": "string",
+                        "description": "Gets or sets the name of the strategy.",
+                        "default": "Standard-CircuitBreaker"
+                      },
+                      "SamplingDuration": {
+                        "type": "string",
+                        "description": "Gets or sets the duration of the sampling over which failure ratios are assessed.",
+                        "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                        "default": "00:00:30"
+                      }
+                    }
+                  },
+                  "RateLimiter": {
+                    "type": "object",
+                    "description": "Gets or sets the bulkhead options.",
+                    "properties": {
+                      "DefaultRateLimiterOptions": {
+                        "type": "object",
+                        "description": "Gets or sets the default rate limiter options.",
+                        "properties": {
+                          "PermitLimit": {
+                            "type": "integer",
+                            "description": "Maximum number of permits that can be leased concurrently. Must be set to a value > 0 by the time these options are passed to the constructor of ConcurrencyLimiter.",
+                            "default": 1000
+                          },
+                          "QueueLimit": {
+                            "type": "integer",
+                            "description": "Maximum number of permits that can be queued concurrently. Must be set to a value >= 0 by the time these options are passed to the constructor of ConcurrencyLimiter.",
+                            "default": 0
+                          },
+                          "QueueProcessingOrder": {
+                            "description": "Determines the behaviour of AcquireAsync when not enough resources can be leased.",
+                            "enum": [
+                              "OldestFirst",
+                              "NewestFirst"
+                            ],
+                            "default": "OldestFirst"
+                          }
+                        }
+                      },
+                      "Name": {
+                        "type": "string",
+                        "description": "Gets or sets the name of the strategy.",
+                        "default": "Standard-RateLimiter"
+                      }
+                    }
+                  },
+                  "Retry": {
+                    "type": "object",
+                    "description": "Gets or sets the retry pipeline options.",
+                    "properties": {
+                      "BackoffType": {
+                        "description": "Gets or sets the type of the back-off.",
+                        "enum": [
+                          "Constant",
+                          "Linear",
+                          "Exponential"
+                        ],
+                        "default": "Exponential"
+                      },
+                      "Delay": {
+                        "type": "string",
+                        "description": "Gets or sets the base delay between retries.",
+                        "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                        "default": "00:00:02"
+                      },
+                      "MaxDelay": {
+                        "type": "string",
+                        "description": "Gets or sets the maximum delay between retries.",
+                        "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$"
+                      },
+                      "MaxRetryAttempts": {
+                        "type": "integer",
+                        "description": "Gets or sets the maximum number of retries to use, in addition to the original call.",
+                        "default": 3
+                      },
+                      "Name": {
+                        "type": "string",
+                        "description": "Gets or sets the name of the strategy.",
+                        "default": "Standard-Retry"
+                      },
+                      "ShouldRetryAfterHeader": {
+                        "type": "boolean",
+                        "description": "Gets or sets a value indicating whether to use the Retry-After header for the retry delays.",
+                        "default": true
+                      },
+                      "UseJitter": {
+                        "type": "boolean",
+                        "description": "Gets or sets a value indicating whether jitter should be used when calculating the backoff delay between retries.",
+                        "default": true
+                      }
+                    }
+                  },
+                  "TotalRequestTimeout": {
+                    "type": "object",
+                    "description": "Gets or sets the timeout Strategy options for the total timeout applied on the request's execution.",
+                    "properties": {
+                      "Name": {
+                        "type": "string",
+                        "description": "Gets or sets the name of the strategy.",
+                        "default": "Standard-TotalRequestTimeout"
+                      },
+                      "Timeout": {
+                        "type": "string",
+                        "description": "Gets or sets the default timeout.",
+                        "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                        "default": "00:00:30"
+                      }
+                    }
+                  }
+                }
+              },
+              "Timeouts": {
+                "type": "object",
+                "description": "A deadline per JSON-RPC method, for the calls the standard handler's microservice defaults (10 s per attempt, 30 s in total) do not fit: configuration.import of a large template, a wide history.get. The value replaces both the attempt and the total timeout for that method. Keys are method names, matched without regard to case (Zabbix lower-cases the method before routing it: strtolower in CLocalApiClient::callMethod).",
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$"
+                }
+              },
+              "UserName": {
+                "type": "string",
+                "description": "The user who logs in (user.login) when the options carry a login instead of a token: the alternative to ApiToken, given with Password, and never beside a credential given in code. The client logs in on the first call that needs a session, and again when the server ends it, as WithLogin has it."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

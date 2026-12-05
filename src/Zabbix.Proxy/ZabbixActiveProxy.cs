@@ -52,7 +52,7 @@ namespace Community.Zabbix;
 /// </example>
 public class ZabbixActiveProxy : ZabbixComponent
 {
-    private int _released;
+    private bool _released;
     private readonly Func<ZabbixStorePolicy<ZabbixValue>, ILoggerFactory, TimeProvider, IMeterFactory?, ZabbixStore<ZabbixValue>>? _history;
     private readonly IConnectionListenerFactory? _transport;
     private readonly ILogger _logger;
@@ -74,7 +74,7 @@ public class ZabbixActiveProxy : ZabbixComponent
     private readonly string _session = Convert.ToHexStringLower(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16));
     private Task _pullingConfig = Task.CompletedTask;
     private Task _uploading = Task.CompletedTask;
-    private int _started;
+    private bool _started;
 
     /// <summary>A proxy to set up through <see cref="Options"/>; <see cref="ZabbixProxyOptions.Name"/> is required by the start.</summary>
     public ZabbixActiveProxy()
@@ -253,7 +253,7 @@ public class ZabbixActiveProxy : ZabbixComponent
 
     private protected override async Task OnStartAsync(CancellationToken cancellationToken)
     {
-        if (Interlocked.Exchange(ref _started, 1) != 0) return;
+        if (Interlocked.Exchange(ref _started, true)) return;
         Running running = await PrepareAsync(cancellationToken).ConfigureAwait(false);
         // The trapper opens with the start either way: until a configuration is admitted it answers every value "failed".
         if (running.Trapper is { } trapper) await trapper.OnStartAsync(cancellationToken).ConfigureAwait(false);
@@ -322,7 +322,7 @@ public class ZabbixActiveProxy : ZabbixComponent
     {
         if (IsKept) return;                                          // shared: its container releases it
         await base.DisposeAsyncCore().ConfigureAwait(false);          // stops a running component first, so it drains
-        if (Interlocked.Exchange(ref _released, 1) != 0) return;
+        if (Interlocked.Exchange(ref _released, true)) return;
         await _stoppingConfig.CancelAsync().ConfigureAwait(false);
         await _stoppingUpload.CancelAsync().ConfigureAwait(false);
         if (_trapper is not null) await _trapper.DisposeAsync().ConfigureAwait(false);
@@ -338,7 +338,7 @@ public class ZabbixActiveProxy : ZabbixComponent
     protected override void Dispose(bool disposing)
     {
         if (IsKept) return;                                          // shared: its container releases it
-        if (disposing && Interlocked.Exchange(ref _released, 1) == 0)
+        if (disposing && !Interlocked.Exchange(ref _released, true))
         {
             _stoppingConfig.Cancel();
             _stoppingUpload.Cancel();

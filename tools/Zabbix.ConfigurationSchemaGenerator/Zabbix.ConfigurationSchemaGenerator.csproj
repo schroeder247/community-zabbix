@@ -1,0 +1,18 @@
+<!--
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Build-time step: writes a package's ConfigurationSchema.json into its obj/ after each compile, from the options types
+    its project lists (ZabbixConfigurationSchema items, Directory.Build.targets) and their XML documentation. It loads the
+    compiled assembly in a load context of its own, as dotnet/aspire's ConfigurationSchemaGenerator reads the compiled
+    assembly with its references, so the defaults are the ones a fresh options object holds. Never shipped.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>false</IsAotCompatible>
+    <RootNamespace>Community.Zabbix.ConfigurationSchemaGenerator</RootNamespace>
+  </PropertyGroup>
+</Project>

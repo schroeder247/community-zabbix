@@ -25,7 +25,7 @@ public sealed class ZabbixPassiveProxySession : IZabbixSessionKind<ZabbixPassive
     private readonly Registered _registered;
     private readonly Lock _bridgeGate = new();
     private ZabbixScriptRunspace? _bridge;
-    private int _stopped;
+    private bool _stopped;
 
     private ZabbixPassiveProxySession(string name, DateTimeOffset started, ZabbixSessionHost session, ZabbixPassiveProxy host, Registered registered)
     {
@@ -175,7 +175,7 @@ public sealed class ZabbixPassiveProxySession : IZabbixSessionKind<ZabbixPassive
     /// </summary>
     async ValueTask IAsyncDisposable.DisposeAsync()
     {
-        if (Interlocked.Exchange(ref _stopped, 1) != 0) return;
+        if (Interlocked.Exchange(ref _stopped, true)) return;
         try
         {
             await _session.DisposeAsync().ConfigureAwait(false);

@@ -279,6 +279,23 @@ builder.AddZabbixAgents();
 [Start from Zabbix's agent configuration file](zabbix-agents.md#start-from-zabbixs-agent-configuration-file) has the table of every
 parameter: the key it's read into, or why it isn't read.
 
+## Complete the keys in an editor
+
+Each package that binds rows of the document carries a `ConfigurationSchema.json`: the keys of its rows, each key's type, the
+names an enum takes, its default, and its option's summary. `Community.Zabbix.Sdk` describes the servers, `Community.Zabbix.Wire`
+the wire clients, `Community.Zabbix.Agent` the push and active agents, and `Community.Zabbix.Proxy` the trappers, passive agents,
+proxies, listeners and connectors. `Community.Zabbix.Agent.Plugins` and `Community.Zabbix.Agent.DotNet` describe their
+subsections of an agent's row.
+
+- Visual Studio completes the keys in `appsettings.json` and `appsettings.<environment>.json` of a project that references a
+  package. The package adds its schema to the project as a `JsonSchemaSegment` item, as Aspire's integrations do, and the JSON
+  editor joins the segments of every package the project references.
+- Another editor that reads JSON Schema takes the file itself. It's at the root of the package in the NuGet packages folder, such
+  as `~/.nuget/packages/community.zabbix.sdk/<version>/ConfigurationSchema.json`. In Visual Studio Code, add that path to the
+  `json.schemas` setting with `"fileMatch": ["appsettings*.json"]`.
+- The schema knows each key's type and names, not the rules the options check. A value it accepts can still fail validation
+  when the host starts.
+
 ## Keep secrets out of the document
 
 Never commit a token, password, or pre-shared key. Every key of the document has an environment variable form, with `__` for each `:`,

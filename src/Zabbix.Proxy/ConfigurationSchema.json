@@ -1,0 +1,900 @@
+{
+  "type": "object",
+  "properties": {
+    "Zabbix": {
+      "type": "object",
+      "properties": {
+        "Connector": {
+          "type": "object",
+          "description": "Who may post to a connector endpoint. The endpoint fails closed, as every listener does: it is mapped only when a BearerToken, an AllowedPeers list, or AllowAnonymous says who that is. With a token and a peer list, a request needs both.",
+          "properties": {
+            "AllowAnonymous": {
+              "type": "boolean",
+              "description": "Whether anyone who reaches the endpoint may post: the explicit opt-out of the token and the peer list, for an endpoint the application's own authorization (or the network) already guards.",
+              "default": false
+            },
+            "AllowedPeers": {
+              "type": "array",
+              "description": "The addresses, CIDR blocks and DNS names that may post, as a listener's AllowedPeers takes them, each a ZabbixPeer; a request from anywhere else is answered 403.",
+              "items": {
+                "type": "string"
+              }
+            },
+            "BearerToken": {
+              "type": "string",
+              "description": "The token the connector object sends as Authorization: Bearer <token> (its authtype bearer); a request without it is answered 401, which the server does not retry."
+            }
+          }
+        },
+        "Connectors": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "description": "Who may post to a connector endpoint. The endpoint fails closed, as every listener does: it is mapped only when a BearerToken, an AllowedPeers list, or AllowAnonymous says who that is. With a token and a peer list, a request needs both.",
+            "properties": {
+              "AllowAnonymous": {
+                "type": "boolean",
+                "description": "Whether anyone who reaches the endpoint may post: the explicit opt-out of the token and the peer list, for an endpoint the application's own authorization (or the network) already guards.",
+                "default": false
+              },
+              "AllowedPeers": {
+                "type": "array",
+                "description": "The addresses, CIDR blocks and DNS names that may post, as a listener's AllowedPeers takes them, each a ZabbixPeer; a request from anywhere else is answered 403.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "BearerToken": {
+                "type": "string",
+                "description": "The token the connector object sends as Authorization: Bearer <token> (its authtype bearer); a request without it is answered 401, which the server does not retry."
+              }
+            }
+          }
+        },
+        "Listeners": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "description": "Represents a listener's options: an address, its limits, who may connect, and which protections it accepts.",
+            "properties": {
+              "Address": {
+                "type": "string",
+                "description": "The addresses to bind when EndPoints is empty, as Zabbix's ListenIP writes them: one address, or a comma-delimited list, each bound at Port. Every IPv4 interface, 0.0.0.0, by default.",
+                "default": "0.0.0.0"
+              },
+              "AllowedPeers": {
+                "type": "array",
+                "description": "Who may connect: IP addresses, CIDR blocks and DNS names, one per entry or comma-separated as Zabbix's Server= line writes them, each a ZabbixPeer (ParseAllowedPeers reads them). Required: an empty list fails validation, as upstream refuses it; say 0.0.0.0/0 and ::/0 to allow everyone.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "AllowedPsks": {
+                "type": "object",
+                "description": "The pre-shared keys peers may connect with besides Tls's one, identity to hex key, which a builder's AllowPsk adds: a server-side trapper answers each host by its own identity, as upstream looks the offered identity up (zbx_psk_server_cb). The keys are secrets.",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "Compress": {
+                "type": "boolean",
+                "description": "Whether replies are compressed.",
+                "default": false
+              },
+              "MaxConcurrentConnections": {
+                "type": "integer",
+                "description": "How many connections are handled at once; the rest wait in the accept queue.",
+                "default": 256
+              },
+              "MaxConnectionsPerPeer": {
+                "type": "integer",
+                "description": "How many connections one peer address may hold at once; beyond it the connection is refused, not queued.",
+                "default": 16
+              },
+              "MaxPayloadBytes": {
+                "type": "integer",
+                "description": "The largest frame accepted.",
+                "default": 16777216
+              },
+              "Port": {
+                "type": "integer",
+                "description": "The port every address of Address is bound at, as Zabbix's ListenPort; 0 lets the platform pick one (tests).",
+                "default": 10051
+              },
+              "Timeout": {
+                "type": "string",
+                "description": "How long one request may take, connect to reply.",
+                "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                "default": "00:00:30"
+              },
+              "Tls": {
+                "type": "object",
+                "description": "The credentials the accepted TLS kinds use: the certificate and key files (and the CA and pins) for cert, the identity and key for psk. Its Mode is the connecting side's word and must stay Unencrypted here; TlsAccept decides.",
+                "properties": {
+                  "CaFile": {
+                    "type": "string",
+                    "description": "The CA bundle that signs the peer's certificate, PEM (TLSCAFile). Required in certificate mode, unless a builder's WithCertificate gave the authorities as certificates, and the only trust anchor: the operating system's store is never consulted, as upstream trusts only this file."
+                  },
+                  "CertificateFile": {
+                    "type": "string",
+                    "description": "This end's certificate, PEM (TLSCertFile)."
+                  },
+                  "CrlFile": {
+                    "type": "string",
+                    "description": "Certificate revocation lists, PEM (TLSCRLFile). When set, every certificate in the peer's chain below the CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked, as upstream checks only against this file."
+                  },
+                  "KeyFile": {
+                    "type": "string",
+                    "description": "This end's private key, PEM (TLSKeyFile), beside CertificateFile."
+                  },
+                  "Mode": {
+                    "description": "The mode: Unencrypted unless set.",
+                    "enum": [
+                      "None",
+                      "Unencrypted",
+                      "Psk",
+                      "Certificate"
+                    ],
+                    "default": "Unencrypted"
+                  },
+                  "PeerCertificateIssuer": {
+                    "type": "string",
+                    "description": "The issuer the peer's certificate must carry, RFC 2253 as OpenSSL prints it (TLSServerCertIssuer); unpinned when unset."
+                  },
+                  "PeerCertificateSubject": {
+                    "type": "string",
+                    "description": "The subject the peer's certificate must carry, RFC 2253 as OpenSSL prints it (TLSServerCertSubject); unpinned when unset."
+                  },
+                  "Psk": {
+                    "type": "string",
+                    "description": "The pre-shared key, hex, 32 to 512 characters (TLSPSKFile's contents)."
+                  },
+                  "PskIdentity": {
+                    "type": "string",
+                    "description": "The PSK identity (TLSPSKIdentity), at most 512 bytes of UTF-8."
+                  }
+                }
+              },
+              "TlsAccept": {
+                "description": "Which protections a connection may arrive with, as a set: Zabbix's TLSAccept (unencrypted, psk, cert, the wire values 1, 2 and 4 the API's tls_accept uses). Each connection is checked against it: its first byte says TLS or not (upstream zbx_tcp_accept), and a TLS connection's hello says pre-shared key or certificate.",
+                "anyOf": [
+                  {
+                    "enum": [
+                      "None",
+                      "Unencrypted",
+                      "Psk",
+                      "Certificate"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^\\s*(None|Unencrypted|Psk|Certificate)(\\s*,\\s*(None|Unencrypted|Psk|Certificate))*\\s*$"
+                  }
+                ],
+                "default": "Unencrypted"
+              }
+            }
+          }
+        },
+        "PassiveAgents": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "description": "Represents the settings of a passive agent: its listener, its host name, and its check timeout.",
+            "properties": {
+              "Address": {
+                "type": "string",
+                "description": "The addresses to bind when EndPoints is empty, as Zabbix's ListenIP writes them: one address, or a comma-delimited list, each bound at Port. Every IPv4 interface, 0.0.0.0, by default.",
+                "default": "0.0.0.0"
+              },
+              "AllowedPeers": {
+                "type": "array",
+                "description": "Who may connect: IP addresses, CIDR blocks and DNS names, one per entry or comma-separated as Zabbix's Server= line writes them, each a ZabbixPeer (ParseAllowedPeers reads them). Required: an empty list fails validation, as upstream refuses it; say 0.0.0.0/0 and ::/0 to allow everyone.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "AllowedPsks": {
+                "type": "object",
+                "description": "The pre-shared keys peers may connect with besides Tls's one, identity to hex key, which a builder's AllowPsk adds: a server-side trapper answers each host by its own identity, as upstream looks the offered identity up (zbx_psk_server_cb). The keys are secrets.",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "CheckTimeout": {
+                "type": "string",
+                "description": "How long one key may take when the request does not say.",
+                "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                "default": "00:00:03"
+              },
+              "Compress": {
+                "type": "boolean",
+                "description": "Whether replies are compressed.",
+                "default": false
+              },
+              "HostName": {
+                "type": "string",
+                "description": "What agent.hostname answers: the agent's name in a builder, unless set, and the machine's name for an agent constructed directly."
+              },
+              "IncludeBundledItems": {
+                "type": "boolean",
+                "description": "Whether the agent answers the bundled items, Zabbix's own system, process, file, network and web keys, beside the four every agent answers (docs/guides/bundled-items.md); on by default. A handler or a provider of the same name is answered instead.",
+                "default": true
+              },
+              "KeyRules": {
+                "type": "array",
+                "description": "Which keys the agent answers, as lines of Zabbix's agent configuration: AllowKey=<pattern> and DenyKey=<pattern>, tried in order, the first that matches deciding (ZabbixKeyRules). None by default: every key but system.run, as in Zabbix's agents.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "MaxConcurrentConnections": {
+                "type": "integer",
+                "description": "How many connections are handled at once; the rest wait in the accept queue.",
+                "default": 256
+              },
+              "MaxConnectionsPerPeer": {
+                "type": "integer",
+                "description": "How many connections one peer address may hold at once; beyond it the connection is refused, not queued.",
+                "default": 16
+              },
+              "MaxPayloadBytes": {
+                "type": "integer",
+                "description": "The largest frame accepted.",
+                "default": 16777216
+              },
+              "Name": {
+                "type": "string",
+                "description": "What this agent is called in its logs, metrics and status when it is constructed directly: HostName when unset. A registration's name takes its place."
+              },
+              "Port": {
+                "type": "integer",
+                "description": "The port every address of Address is bound at, as Zabbix's ListenPort; 0 lets the platform pick one (tests).",
+                "default": 10050
+              },
+              "Timeout": {
+                "type": "string",
+                "description": "How long one request may take, connect to reply.",
+                "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                "default": "00:00:30"
+              },
+              "Tls": {
+                "type": "object",
+                "description": "The credentials the accepted TLS kinds use: the certificate and key files (and the CA and pins) for cert, the identity and key for psk. Its Mode is the connecting side's word and must stay Unencrypted here; TlsAccept decides.",
+                "properties": {
+                  "CaFile": {
+                    "type": "string",
+                    "description": "The CA bundle that signs the peer's certificate, PEM (TLSCAFile). Required in certificate mode, unless a builder's WithCertificate gave the authorities as certificates, and the only trust anchor: the operating system's store is never consulted, as upstream trusts only this file."
+                  },
+                  "CertificateFile": {
+                    "type": "string",
+                    "description": "This end's certificate, PEM (TLSCertFile)."
+                  },
+                  "CrlFile": {
+                    "type": "string",
+                    "description": "Certificate revocation lists, PEM (TLSCRLFile). When set, every certificate in the peer's chain below the CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked, as upstream checks only against this file."
+                  },
+                  "KeyFile": {
+                    "type": "string",
+                    "description": "This end's private key, PEM (TLSKeyFile), beside CertificateFile."
+                  },
+                  "Mode": {
+                    "description": "The mode: Unencrypted unless set.",
+                    "enum": [
+                      "None",
+                      "Unencrypted",
+                      "Psk",
+                      "Certificate"
+                    ],
+                    "default": "Unencrypted"
+                  },
+                  "PeerCertificateIssuer": {
+                    "type": "string",
+                    "description": "The issuer the peer's certificate must carry, RFC 2253 as OpenSSL prints it (TLSServerCertIssuer); unpinned when unset."
+                  },
+                  "PeerCertificateSubject": {
+                    "type": "string",
+                    "description": "The subject the peer's certificate must carry, RFC 2253 as OpenSSL prints it (TLSServerCertSubject); unpinned when unset."
+                  },
+                  "Psk": {
+                    "type": "string",
+                    "description": "The pre-shared key, hex, 32 to 512 characters (TLSPSKFile's contents)."
+                  },
+                  "PskIdentity": {
+                    "type": "string",
+                    "description": "The PSK identity (TLSPSKIdentity), at most 512 bytes of UTF-8."
+                  }
+                }
+              },
+              "TlsAccept": {
+                "description": "Which protections a connection may arrive with, as a set: Zabbix's TLSAccept (unencrypted, psk, cert, the wire values 1, 2 and 4 the API's tls_accept uses). Each connection is checked against it: its first byte says TLS or not (upstream zbx_tcp_accept), and a TLS connection's hello says pre-shared key or certificate.",
+                "anyOf": [
+                  {
+                    "enum": [
+                      "None",
+                      "Unencrypted",
+                      "Psk",
+                      "Certificate"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^\\s*(None|Unencrypted|Psk|Certificate)(\\s*,\\s*(None|Unencrypted|Psk|Certificate))*\\s*$"
+                  }
+                ],
+                "default": "Unencrypted"
+              }
+            }
+          }
+        },
+        "Proxies": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "description": "Represents the options of one proxy. A builder's verbs write them as named options, and a file's Proxies:{name} section binds them. The name is the proxy's name as the server knows it. Each knob is the upstream proxy's configuration parameter of the same meaning, with its default. The public members are the keys; a chosen store, the providers and the handlers are what only code can give, through the builder's verbs. Whether a proxy is active or passive is its class: a file's row says it with its Mode key, which AddZabbixProxies reads to choose the class.",
+            "properties": {
+              "ConfigurationInterval": {
+                "type": "string",
+                "description": "How often an active proxy pulls its configuration; Zabbix's ProxyConfigFrequency. A running proxy reads it again after each pull, so a change takes effect from the next one.",
+                "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                "default": "00:00:10"
+              },
+              "Connection": {
+                "type": "object",
+                "description": "How a framed connection is made: the deadline for one exchange, TLS, compression, the reply cap.",
+                "properties": {
+                  "Compress": {
+                    "type": "boolean",
+                    "description": "Whether to compress a request when that makes it smaller; the reply's compression is the peer's.",
+                    "default": false
+                  },
+                  "MaxPayloadBytes": {
+                    "type": "integer",
+                    "description": "The most a reply may carry, declared or inflated. Unset, it is DefaultMaxPayloadBytes (16 MiB), the cap the listeners apply to what they receive, and upstream's 16 GiB (ZBX_MAX_RECV_LARGE_DATA_SIZE) where a large frame is accepted (a proxy's configuration). Upstream's own receive cap is 1 GiB (ZBX_MAX_RECV_DATA_SIZE), but it runs in a dedicated daemon; this connection runs inside an application, where a peer that declares (or inflates to) a gigabyte costs the application that much memory. Set it to 1 GiB (1073741824) for upstream's bound. Set, it caps every receive, as a socket's max_len_limit does upstream."
+                  },
+                  "Timeout": {
+                    "type": "string",
+                    "description": "How long one attempt on one node may take — connect, handshake, request, reply. The deadline is per node attempt, not per exchange: a fresh one starts for each node the exchange tries, so a full failover across every node in the list can take up to nodes × Timeout before the caller sees the failure. Upstream's own node walk (zbx_tcp_connect_failover, commshigh.c) has the same bound: one connect timeout spent per address in the list, nothing caps the walk as a whole. More than zero, and at most what a deadline can be (about 24.8 days, MaxValue milliseconds).",
+                    "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                    "default": "00:00:10"
+                  },
+                  "Tls": {
+                    "type": "object",
+                    "description": "The TLS words; unencrypted when unset.",
+                    "properties": {
+                      "CaFile": {
+                        "type": "string",
+                        "description": "The CA bundle that signs the peer's certificate, PEM (TLSCAFile). Required in certificate mode, unless a builder's WithCertificate gave the authorities as certificates, and the only trust anchor: the operating system's store is never consulted, as upstream trusts only this file."
+                      },
+                      "CertificateFile": {
+                        "type": "string",
+                        "description": "This end's certificate, PEM (TLSCertFile)."
+                      },
+                      "CrlFile": {
+                        "type": "string",
+                        "description": "Certificate revocation lists, PEM (TLSCRLFile). When set, every certificate in the peer's chain below the CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked, as upstream checks only against this file."
+                      },
+                      "KeyFile": {
+                        "type": "string",
+                        "description": "This end's private key, PEM (TLSKeyFile), beside CertificateFile."
+                      },
+                      "Mode": {
+                        "description": "The mode: Unencrypted unless set.",
+                        "enum": [
+                          "None",
+                          "Unencrypted",
+                          "Psk",
+                          "Certificate"
+                        ],
+                        "default": "Unencrypted"
+                      },
+                      "PeerCertificateIssuer": {
+                        "type": "string",
+                        "description": "The issuer the peer's certificate must carry, RFC 2253 as OpenSSL prints it (TLSServerCertIssuer); unpinned when unset."
+                      },
+                      "PeerCertificateSubject": {
+                        "type": "string",
+                        "description": "The subject the peer's certificate must carry, RFC 2253 as OpenSSL prints it (TLSServerCertSubject); unpinned when unset."
+                      },
+                      "Psk": {
+                        "type": "string",
+                        "description": "The pre-shared key, hex, 32 to 512 characters (TLSPSKFile's contents)."
+                      },
+                      "PskIdentity": {
+                        "type": "string",
+                        "description": "The PSK identity (TLSPSKIdentity), at most 512 bytes of UTF-8."
+                      }
+                    }
+                  }
+                }
+              },
+              "DataInterval": {
+                "type": "string",
+                "description": "How often an active proxy sends history when there is no more; Zabbix's DataSenderFrequency.",
+                "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                "default": "00:00:01"
+              },
+              "DrainTimeout": {
+                "type": "string",
+                "description": "How long a stopping proxy keeps trying to send what it holds: the loss window at shutdown for a memory store.",
+                "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                "default": "00:00:30"
+              },
+              "FullMode": {
+                "enum": [
+                  "Wait",
+                  "DropNewest",
+                  "DropOldest",
+                  "DropWrite"
+                ],
+                "default": "DropOldest"
+              },
+              "MaxItems": {
+                "type": "integer",
+                "description": "The store's item cap; DefaultMaxItems when unset."
+              },
+              "Mode": {
+                "description": "Which proxy the row registers, as Zabbix's ProxyMode chooses: an active proxy, which connects to its server, or a passive one, which the server connects to.",
+                "enum": [
+                  "Active",
+                  "Passive"
+                ],
+                "default": "Active"
+              },
+              "Name": {
+                "type": "string",
+                "description": "The proxy's name as the server knows it, required when the proxy is constructed directly. A registration's name takes its place."
+              },
+              "OfflineBuffer": {
+                "type": "string",
+                "description": "How long history is kept when it cannot be sent; Zabbix's ProxyOfflineBuffer (1 to 720 hours, default 1). A stored value older than this is dropped (counted expired) instead of sent.",
+                "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                "default": "01:00:00"
+              },
+              "PageSize": {
+                "type": "integer",
+                "description": "How many values one page carries at most; upstream's ZBX_MAX_HRECORDS.",
+                "default": 1000
+              },
+              "Resilience": {
+                "type": "object",
+                "description": "How an active proxy retries: its Config, which asks again for a configuration it couldn't pull or that the server refused, from 2 to 60 seconds with jitter; and its Upload, which sends a turn of proxy data that failed again, from 0.5 to 30 seconds, with the same ids, so the server stores nothing twice. A passive proxy's server connects to it, so it reads none of them. It reloads while the proxy runs.",
+                "properties": {
+                  "Config": {
+                    "type": "object",
+                    "description": "Gets or sets the pipeline of the active agent's active checks and the active proxy's proxy config: retried until it succeeds, from 2 to 60 seconds with exponential backoff and jitter, as Zabbix's agent backs off a failed refresh, with no total. The gate retries a failed exchange and the server's refusal (a host or a proxy it doesn't know). The cadence that asks again after a success is the component's own.",
+                    "properties": {
+                      "Retry": {
+                        "type": "object",
+                        "description": "Gets or sets the retry: how many retries, the delay before each, its backoff and jitter, and which outcomes it takes. Its ShouldHandle is true for every outcome unless you set it, so the component's gate decides what may be retried (ZabbixResilienceOptions says what each role's gate takes), and a ShouldHandle you set can only narrow that. To stop retrying, narrow it to nothing: ShouldHandle = _ => PredicateResult.False(). Polly refuses MaxRetryAttempts = 0.",
+                        "properties": {
+                          "BackoffType": {
+                            "description": "Gets or sets the type of the back-off.",
+                            "enum": [
+                              "Constant",
+                              "Linear",
+                              "Exponential"
+                            ],
+                            "default": "Exponential"
+                          },
+                          "Delay": {
+                            "type": "string",
+                            "description": "Gets or sets the base delay between retries.",
+                            "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                            "default": "00:00:02"
+                          },
+                          "MaxDelay": {
+                            "type": "string",
+                            "description": "Gets or sets the maximum delay between retries.",
+                            "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                            "default": "00:01:00"
+                          },
+                          "MaxRetryAttempts": {
+                            "type": "integer",
+                            "description": "Gets or sets the maximum number of retries to use, in addition to the original call.",
+                            "default": 2147483647
+                          },
+                          "Name": {
+                            "type": "string",
+                            "description": "Gets or sets the name of the strategy.",
+                            "default": "Retry"
+                          },
+                          "UseJitter": {
+                            "type": "boolean",
+                            "description": "Gets or sets a value indicating whether jitter should be used when calculating the backoff delay between retries.",
+                            "default": true
+                          }
+                        }
+                      },
+                      "TotalTimeout": {
+                        "type": "string",
+                        "description": "Gets or sets how long the attempts and the delays between them may take in all: from 10 milliseconds to a day, or null for no limit. A call that runs out of it throws TimeoutException.",
+                        "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$"
+                      }
+                    }
+                  },
+                  "Request": {
+                    "type": "object",
+                    "description": "Gets or sets the pipeline of the wire client's calls: three retries, from 2 seconds with exponential backoff and jitter, within 30 seconds in all. The gate retries a request no node received, and a read the server may have received (status.get, queue.get, zabbix.stats, expressions.evaluate, an agent's item); never a committed sender data, alert.send, report.test, item.test or a request it doesn't know, never the server's refusal, and never a TLS handshake either end refused (a certificate, a pin or a pre-shared key that doesn't match, an AuthenticationException), which no retry can change.",
+                    "properties": {
+                      "Retry": {
+                        "type": "object",
+                        "description": "Gets or sets the retry: how many retries, the delay before each, its backoff and jitter, and which outcomes it takes. Its ShouldHandle is true for every outcome unless you set it, so the component's gate decides what may be retried (ZabbixResilienceOptions says what each role's gate takes), and a ShouldHandle you set can only narrow that. To stop retrying, narrow it to nothing: ShouldHandle = _ => PredicateResult.False(). Polly refuses MaxRetryAttempts = 0.",
+                        "properties": {
+                          "BackoffType": {
+                            "description": "Gets or sets the type of the back-off.",
+                            "enum": [
+                              "Constant",
+                              "Linear",
+                              "Exponential"
+                            ],
+                            "default": "Exponential"
+                          },
+                          "Delay": {
+                            "type": "string",
+                            "description": "Gets or sets the base delay between retries.",
+                            "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                            "default": "00:00:02"
+                          },
+                          "MaxDelay": {
+                            "type": "string",
+                            "description": "Gets or sets the maximum delay between retries.",
+                            "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$"
+                          },
+                          "MaxRetryAttempts": {
+                            "type": "integer",
+                            "description": "Gets or sets the maximum number of retries to use, in addition to the original call.",
+                            "default": 3
+                          },
+                          "Name": {
+                            "type": "string",
+                            "description": "Gets or sets the name of the strategy.",
+                            "default": "Retry"
+                          },
+                          "UseJitter": {
+                            "type": "boolean",
+                            "description": "Gets or sets a value indicating whether jitter should be used when calculating the backoff delay between retries.",
+                            "default": true
+                          }
+                        }
+                      },
+                      "TotalTimeout": {
+                        "type": "string",
+                        "description": "Gets or sets how long the attempts and the delays between them may take in all: from 10 milliseconds to a day, or null for no limit. A call that runs out of it throws TimeoutException.",
+                        "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                        "default": "00:00:30"
+                      }
+                    }
+                  },
+                  "Upload": {
+                    "type": "object",
+                    "description": "Gets or sets the pipeline of the push agent's sender data, the active agent's agent data and the active proxy's proxy data: retried until delivered, from 0.5 to 30 seconds with exponential backoff and jitter, with no total. The gate retries a failed exchange and a delivery its loop keeps (Retried, Held), a push agent's committed sender data included: the store promises at-least-once delivery. A batch the retries run out on is dropped and logged.",
+                    "properties": {
+                      "Retry": {
+                        "type": "object",
+                        "description": "Gets or sets the retry: how many retries, the delay before each, its backoff and jitter, and which outcomes it takes. Its ShouldHandle is true for every outcome unless you set it, so the component's gate decides what may be retried (ZabbixResilienceOptions says what each role's gate takes), and a ShouldHandle you set can only narrow that. To stop retrying, narrow it to nothing: ShouldHandle = _ => PredicateResult.False(). Polly refuses MaxRetryAttempts = 0.",
+                        "properties": {
+                          "BackoffType": {
+                            "description": "Gets or sets the type of the back-off.",
+                            "enum": [
+                              "Constant",
+                              "Linear",
+                              "Exponential"
+                            ],
+                            "default": "Exponential"
+                          },
+                          "Delay": {
+                            "type": "string",
+                            "description": "Gets or sets the base delay between retries.",
+                            "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                            "default": "00:00:00.5000000"
+                          },
+                          "MaxDelay": {
+                            "type": "string",
+                            "description": "Gets or sets the maximum delay between retries.",
+                            "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                            "default": "00:00:30"
+                          },
+                          "MaxRetryAttempts": {
+                            "type": "integer",
+                            "description": "Gets or sets the maximum number of retries to use, in addition to the original call.",
+                            "default": 2147483647
+                          },
+                          "Name": {
+                            "type": "string",
+                            "description": "Gets or sets the name of the strategy.",
+                            "default": "Retry"
+                          },
+                          "UseJitter": {
+                            "type": "boolean",
+                            "description": "Gets or sets a value indicating whether jitter should be used when calculating the backoff delay between retries.",
+                            "default": true
+                          }
+                        }
+                      },
+                      "TotalTimeout": {
+                        "type": "string",
+                        "description": "Gets or sets how long the attempts and the delays between them may take in all: from 10 milliseconds to a day, or null for no limit. A call that runs out of it throws TimeoutException.",
+                        "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$"
+                      }
+                    }
+                  }
+                }
+              },
+              "Server": {
+                "type": "string",
+                "description": "The server an active proxy reports to, as Zabbix's Server spells it: host, host:port or [ipv6]:port, on port 10051 when it names none, or the nodes of one HA cluster joined by ;, tried in order. A proxy reports to one server or one cluster, so a , is refused, as Zabbix's proxy refuses it. A builder's WithServer sets it."
+              },
+              "Trapper": {
+                "type": "object",
+                "description": "The listener: the trapper agents and senders reach the proxy on, and for a passive proxy the server too. Its options are validated when the proxy opens it: an active proxy when UseTrapper is set, a passive proxy always.",
+                "properties": {
+                  "Address": {
+                    "type": "string",
+                    "description": "The addresses to bind when EndPoints is empty, as Zabbix's ListenIP writes them: one address, or a comma-delimited list, each bound at Port. Every IPv4 interface, 0.0.0.0, by default.",
+                    "default": "0.0.0.0"
+                  },
+                  "AllowedPeers": {
+                    "type": "array",
+                    "description": "Who may connect: IP addresses, CIDR blocks and DNS names, one per entry or comma-separated as Zabbix's Server= line writes them, each a ZabbixPeer (ParseAllowedPeers reads them). Required: an empty list fails validation, as upstream refuses it; say 0.0.0.0/0 and ::/0 to allow everyone.",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "AllowedPsks": {
+                    "type": "object",
+                    "description": "The pre-shared keys peers may connect with besides Tls's one, identity to hex key, which a builder's AllowPsk adds: a server-side trapper answers each host by its own identity, as upstream looks the offered identity up (zbx_psk_server_cb). The keys are secrets.",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "Compress": {
+                    "type": "boolean",
+                    "description": "Whether replies are compressed.",
+                    "default": false
+                  },
+                  "MaxConcurrentConnections": {
+                    "type": "integer",
+                    "description": "How many connections are handled at once; the rest wait in the accept queue.",
+                    "default": 256
+                  },
+                  "MaxConnectionsPerPeer": {
+                    "type": "integer",
+                    "description": "How many connections one peer address may hold at once; beyond it the connection is refused, not queued.",
+                    "default": 16
+                  },
+                  "MaxPayloadBytes": {
+                    "type": "integer",
+                    "description": "The largest frame accepted.",
+                    "default": 16777216
+                  },
+                  "Port": {
+                    "type": "integer",
+                    "description": "The port every address of Address is bound at, as Zabbix's ListenPort; 0 lets the platform pick one (tests).",
+                    "default": 10051
+                  },
+                  "Timeout": {
+                    "type": "string",
+                    "description": "How long one request may take, connect to reply.",
+                    "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                    "default": "00:00:30"
+                  },
+                  "Tls": {
+                    "type": "object",
+                    "description": "The credentials the accepted TLS kinds use: the certificate and key files (and the CA and pins) for cert, the identity and key for psk. Its Mode is the connecting side's word and must stay Unencrypted here; TlsAccept decides.",
+                    "properties": {
+                      "CaFile": {
+                        "type": "string",
+                        "description": "The CA bundle that signs the peer's certificate, PEM (TLSCAFile). Required in certificate mode, unless a builder's WithCertificate gave the authorities as certificates, and the only trust anchor: the operating system's store is never consulted, as upstream trusts only this file."
+                      },
+                      "CertificateFile": {
+                        "type": "string",
+                        "description": "This end's certificate, PEM (TLSCertFile)."
+                      },
+                      "CrlFile": {
+                        "type": "string",
+                        "description": "Certificate revocation lists, PEM (TLSCRLFile). When set, every certificate in the peer's chain below the CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked, as upstream checks only against this file."
+                      },
+                      "KeyFile": {
+                        "type": "string",
+                        "description": "This end's private key, PEM (TLSKeyFile), beside CertificateFile."
+                      },
+                      "Mode": {
+                        "description": "The mode: Unencrypted unless set.",
+                        "enum": [
+                          "None",
+                          "Unencrypted",
+                          "Psk",
+                          "Certificate"
+                        ],
+                        "default": "Unencrypted"
+                      },
+                      "PeerCertificateIssuer": {
+                        "type": "string",
+                        "description": "The issuer the peer's certificate must carry, RFC 2253 as OpenSSL prints it (TLSServerCertIssuer); unpinned when unset."
+                      },
+                      "PeerCertificateSubject": {
+                        "type": "string",
+                        "description": "The subject the peer's certificate must carry, RFC 2253 as OpenSSL prints it (TLSServerCertSubject); unpinned when unset."
+                      },
+                      "Psk": {
+                        "type": "string",
+                        "description": "The pre-shared key, hex, 32 to 512 characters (TLSPSKFile's contents)."
+                      },
+                      "PskIdentity": {
+                        "type": "string",
+                        "description": "The PSK identity (TLSPSKIdentity), at most 512 bytes of UTF-8."
+                      }
+                    }
+                  },
+                  "TlsAccept": {
+                    "description": "Which protections a connection may arrive with, as a set: Zabbix's TLSAccept (unencrypted, psk, cert, the wire values 1, 2 and 4 the API's tls_accept uses). Each connection is checked against it: its first byte says TLS or not (upstream zbx_tcp_accept), and a TLS connection's hello says pre-shared key or certificate.",
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "None",
+                          "Unencrypted",
+                          "Psk",
+                          "Certificate"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\s*(None|Unencrypted|Psk|Certificate)(\\s*,\\s*(None|Unencrypted|Psk|Certificate))*\\s*$"
+                      }
+                    ],
+                    "default": "Unencrypted"
+                  }
+                }
+              },
+              "UseTrapper": {
+                "type": "boolean",
+                "description": "Whether an active proxy opens its Trapper; false by default. A Listen verb on the proxy's builder sets it, and says where the trapper listens. Unset, the proxy pulls its configuration and uploads what its providers and stores hold, and takes nothing from agents or senders, as Zabbix's proxy with StartTrappers=0 does; the trapper's options aren't validated then, so it needs no allowed peers. Set, the trapper opens at start and must name its allowed peers. A passive proxy is reached on its trapper, so it opens it whatever this says.",
+                "default": false
+              },
+              "Version": {
+                "type": "string",
+                "description": "The protocol version announced: major.minor[.patch]. A server serves configuration only to its own major.minor. An active proxy announces 7.4.0 when this is not set and adopts the version a refusing server names. A passive proxy must have it set, to the server's: no server message says its version to a passive proxy, and one of another version is rated unsupported or outdated and never configured (proxy.czbx_get_proxy_compatibility, 8.0:3007-3031), so AddZabbixPassiveProxy fails at start without it."
+              },
+              "WaitForServerAtStart": {
+                "type": "boolean",
+                "description": "Whether an active proxy's StartAsync waits for the first configuration; false by default. Unset, the start makes no call and returns once the loops run: the first proxy config is the configuration loop's first turn, the trapper answers every value \"failed\" until that configuration is admitted, and the health check reports Degraded until then. Set, the start awaits the server's first answer: a configuration, which is admitted before the start returns, or a refusal (a proxy it doesn't know, which it answers by closing the connection), after which the start returns and the loop asks again with backoff. No answer at all is asked for again on the Config pipeline, so the wait ends with the server's first answer, the host's StartupTimeout, or the cancellation of the start's token, and another failure fails the start. Set it in a batch job or a test that needs the configuration before it goes on, and leave it in a web application, whose endpoints shouldn't wait on the Zabbix server. A passive proxy reads no configuration at start, so it has no effect there. Read once, at start.",
+                "default": false
+              }
+            }
+          }
+        },
+        "PushAgents": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "Trapper": {
+                "type": "object",
+                "description": "Represents a listener's options: an address, its limits, who may connect, and which protections it accepts.",
+                "properties": {
+                  "Address": {
+                    "type": "string",
+                    "description": "The addresses to bind when EndPoints is empty, as Zabbix's ListenIP writes them: one address, or a comma-delimited list, each bound at Port. Every IPv4 interface, 0.0.0.0, by default.",
+                    "default": "0.0.0.0"
+                  },
+                  "AllowedPeers": {
+                    "type": "array",
+                    "description": "Who may connect: IP addresses, CIDR blocks and DNS names, one per entry or comma-separated as Zabbix's Server= line writes them, each a ZabbixPeer (ParseAllowedPeers reads them). Required: an empty list fails validation, as upstream refuses it; say 0.0.0.0/0 and ::/0 to allow everyone.",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "AllowedPsks": {
+                    "type": "object",
+                    "description": "The pre-shared keys peers may connect with besides Tls's one, identity to hex key, which a builder's AllowPsk adds: a server-side trapper answers each host by its own identity, as upstream looks the offered identity up (zbx_psk_server_cb). The keys are secrets.",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "Compress": {
+                    "type": "boolean",
+                    "description": "Whether replies are compressed.",
+                    "default": false
+                  },
+                  "MaxConcurrentConnections": {
+                    "type": "integer",
+                    "description": "How many connections are handled at once; the rest wait in the accept queue.",
+                    "default": 256
+                  },
+                  "MaxConnectionsPerPeer": {
+                    "type": "integer",
+                    "description": "How many connections one peer address may hold at once; beyond it the connection is refused, not queued.",
+                    "default": 16
+                  },
+                  "MaxPayloadBytes": {
+                    "type": "integer",
+                    "description": "The largest frame accepted.",
+                    "default": 16777216
+                  },
+                  "Port": {
+                    "type": "integer",
+                    "description": "The port every address of Address is bound at, as Zabbix's ListenPort; 0 lets the platform pick one (tests).",
+                    "default": 10051
+                  },
+                  "Timeout": {
+                    "type": "string",
+                    "description": "How long one request may take, connect to reply.",
+                    "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
+                    "default": "00:00:30"
+                  },
+                  "Tls": {
+                    "type": "object",
+                    "description": "The credentials the accepted TLS kinds use: the certificate and key files (and the CA and pins) for cert, the identity and key for psk. Its Mode is the connecting side's word and must stay Unencrypted here; TlsAccept decides.",
+                    "properties": {
+                      "CaFile": {
+                        "type": "string",
+                        "description": "The CA bundle that signs the peer's certificate, PEM (TLSCAFile). Required in certificate mode, unless a builder's WithCertificate gave the authorities as certificates, and the only trust anchor: the operating system's store is never consulted, as upstream trusts only this file."
+                      },
+                      "CertificateFile": {
+                        "type": "string",
+                        "description": "This end's certificate, PEM (TLSCertFile)."
+                      },
+                      "CrlFile": {
+                        "type": "string",
+                        "description": "Certificate revocation lists, PEM (TLSCRLFile). When set, every certificate in the peer's chain below the CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked, as upstream checks only against this file."
+                      },
+                      "KeyFile": {
+                        "type": "string",
+                        "description": "This end's private key, PEM (TLSKeyFile), beside CertificateFile."
+                      },
+                      "Mode": {
+                        "description": "The mode: Unencrypted unless set.",
+                        "enum": [
+                          "None",
+                          "Unencrypted",
+                          "Psk",
+                          "Certificate"
+                        ],
+                        "default": "Unencrypted"
+                      },
+                      "PeerCertificateIssuer": {
+                        "type": "string",
+                        "description": "The issuer the peer's certificate must carry, RFC 2253 as OpenSSL prints it (TLSServerCertIssuer); unpinned when unset."
+                      },
+                      "PeerCertificateSubject": {
+                        "type": "string",
+                        "description": "The subject the peer's certificate must carry, RFC 2253 as OpenSSL prints it (TLSServerCertSubject); unpinned when unset."
+                      },
+                      "Psk": {
+                        "type": "string",
+                        "description": "The pre-shared key, hex, 32 to 512 characters (TLSPSKFile's contents)."
+                      },
+                      "PskIdentity": {
+                        "type": "string",
+                        "description": "The PSK identity (TLSPSKIdentity), at most 512 bytes of UTF-8."
+                      }
+                    }
+                  },
+                  "TlsAccept": {
+                    "description": "Which protections a connection may arrive with, as a set: Zabbix's TLSAccept (unencrypted, psk, cert, the wire values 1, 2 and 4 the API's tls_accept uses). Each connection is checked against it: its first byte says TLS or not (upstream zbx_tcp_accept), and a TLS connection's hello says pre-shared key or certificate.",
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "None",
+                          "Unencrypted",
+                          "Psk",
+                          "Certificate"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^\\s*(None|Unencrypted|Psk|Certificate)(\\s*,\\s*(None|Unencrypted|Psk|Certificate))*\\s*$"
+                      }
+                    ],
+                    "default": "Unencrypted"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

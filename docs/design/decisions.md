@@ -236,6 +236,26 @@ name across both doors and the factory, `IZabbixClientFactory.CreateClient(name)
 place and "a key" in another.
 *Consequence:* `ApiClientConfigurationTests` resolves the unnamed door's client as the plain type and a named one by its key.
 
+### Each package describes its rows of the configuration document
+
+A package that binds rows of the `Zabbix` document ships `ConfigurationSchema.json` at its root and a
+`buildTransitive/net10.0/<PackageId>.targets` that adds the file as a `JsonSchemaSegment` with
+`FilePathPattern="appsettings\..*json"`: the layout Aspire packs every client integration in
+([src/Components/Directory.Build.targets](https://github.com/microsoft/aspire/blob/main/src/Components/Directory.Build.targets),
+[src/Components/Common/Package.targets](https://github.com/microsoft/aspire/blob/main/src/Components/Common/Package.targets)),
+whose [checklist](https://github.com/microsoft/aspire/blob/main/src/Components/README.md) requires the file. Visual Studio collects
+those items and builds the schema it applies to `appsettings*.json`, and any editor that reads JSON Schema can take the file
+itself ([dotnet/aspire#963](https://github.com/dotnet/aspire/discussions/963), the maintainers' answer). As Aspire's
+[ConfigurationSchemaGenerator](https://github.com/microsoft/aspire/tree/main/src/Tools/ConfigurationSchemaGenerator) does, the
+build writes the schema after each compile from the options types and their XML documentation, in its shape (nested from the
+root, a row's name as `additionalProperties`, an enum's names, `TimeSpan`'s pattern, properties sorted), and the checked-in copy
+is the one packed. Two things differ. The project lists its rows as `ZabbixConfigurationSchema` items, not with an assembly
+attribute, so the shipped assembly carries nothing for it. And the tool loads the compiled assembly rather than reading its
+metadata, so a key's default is what a fresh options object holds, where Aspire's states one only for a `bool` whose
+documentation names it; a default that depends on the machine is left out, so the file is the same everywhere.
+*Consequence:* `ConfigurationSchemaTests` fails while a checked-in schema differs from what the build writes or lacks a key the
+configuration guide documents, and the package smoke fails a package without its schema or its segment.
+
 ### One raw door; the plumbing under it is internal
 
 `ZabbixClient.SendAsync` is the one raw JSON-RPC door. The transport under it, the clients' transport constructors,
@@ -1058,7 +1078,6 @@ one deletes its line in the same commit, and follows the compatibility rules abo
 
 | Divergence | The guidance | The change it needs |
 | --- | --- | --- |
-| 40 once-only flags (disposed, started, stopped) are `int` fields set with `Interlocked.Exchange(ref flag, 1)` or `CompareExchange(ref flag, 1, 0)`, in every package; each is correct, and the telemetry classes hold some of them | since .NET 9 `Interlocked.Exchange` and `CompareExchange` take any primitive or enum, so a flag can be the `bool` it means ([what's new in .NET 9 libraries](https://learn.microsoft.com/dotnet/core/whats-new/dotnet-9/libraries)) | after 1.0, as it changes no behaviour or API: each flag a `bool` with the generic `Interlocked.Exchange<T>`/`CompareExchange<T>`, in one change across the packages, and a source conformance test that no `Interlocked` call takes a literal `1` |
 | the PowerShell modules load every dependency, the implementation-only ones (BouncyCastle, Polly, OpenTelemetry, the caching and resilience packages) included, into the default load context, so an older copy another module loaded first fails `Import-Module Community.Zabbix` (`FileLoadException`) or, for an older release under the same assembly version, is refused by the import's file-version check | "load your module's dependencies into a custom `AssemblyLoadContext`" so they cannot conflict with another module's ([resolving PowerShell module assembly dependency conflicts](https://learn.microsoft.com/powershell/scripting/dev-cross-plat/resolving-dependency-conflicts)) | split each module into a thin cmdlet assembly in the default context and an engine assembly in a module-owned `AssemblyLoadContext` that holds the implementation-only set; the `Microsoft.Extensions.*` types on the SDK's public surface (`ILogger`, `IServiceProvider`) cannot move, so the seam is the SDK boundary, and the siblings' `ZabbixModuleDependencies` resolver moves into that context. `ProcessTests` pins the current behaviour (docs/KNOWN-LIMITATIONS.md, "Shared assemblies across modules, measured") |
 | the lab's images are pinned by digest and each pod names its `tools/zabbix-sources.lock` release (`SourceConformanceTests`), but nothing asks the running server for its version | "the model's provenance is a file in the repository" ([ADR 0006](../adr/0006-protocol-split.md), section 6); a test that claims a version should observe it ([integration tests](https://learn.microsoft.com/dotnet/core/testing/#integration-tests)) | `lab.sh status` or the first live test compares `apiinfo.version` and the server's reported build with the lock line for its pod |
 | the property tests (`PropertyTests`, CsCheck) cover the item key, the frame reader, the server-active list, the update interval, the clock, the record converter and the PSK; the allowed-peer list, `ZabbixProxyConfiguration.Merge` against an oracle, the item-key redactor and the node and component-version formats have examples only, and no parser is fuzzed coverage-guided | "write tests that cover the input space, not one example" ([unit testing best practices](https://learn.microsoft.com/dotnet/core/testing/unit-testing-best-practices)); property-based tests ([CsCheck](https://github.com/AnthonyLloyd/CsCheck)) and coverage-guided fuzzing ([SharpFuzz](https://github.com/Metalnem/sharpfuzz)) | a CsCheck property each for `ZabbixAllowedPeers` (`Parse(x.ToString())` equals `x`, `Contains` agrees with `IPNetwork.Contains`), `ZabbixProxyConfiguration.Merge` (a full snapshot then a delta equals the delta applied by id), the redactor (the name kept, no parameter character leaks) and the node and version formats (format then parse is identity; the span and UTF-8 formatters agree); a nightly SharpFuzz job over `ZabbixHeader.TryRead`, `ZabbixRedirect.TryParse`, the trapper row reader, the connector NDJSON reader, `ZabbixItemKey.TryParse` and `ZabbixAllowedPeers.TryParse`, seeded from the live captures |

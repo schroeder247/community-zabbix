@@ -65,4 +65,8 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <InternalsVisibleTo Include="Zabbix.Tests" />
     <InternalsVisibleTo Include="Zabbix.PowerShell.Tests" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- The rows of the Zabbix document this package binds, for its ConfigurationSchema.json (Directory.Build.targets). -->
+    <ZabbixConfigurationSchema Include="Zabbix:WireClient;Zabbix:WireClients:{name}" Type="Community.Zabbix.ZabbixWireClientOptions" />
+  </ItemGroup>
 </Project>

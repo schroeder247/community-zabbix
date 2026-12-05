@@ -65,8 +65,8 @@ internal sealed class ZabbixDotNetEventPipeSessions(TimeProvider time) : IZabbix
         private readonly TimeProvider _time;
         private EventPipeEventSource? _source;
         private int _eventsLost;
-        private int _stopped;
-        private int _disposed;
+        private bool _stopped;
+        private bool _disposed;
 
         private Running(ZabbixDotNetEndpoint endpoint, ulong session, Stream events, ZabbixDotNetSessionFilter filter, Action<ZabbixDotNetEvent> sink, TimeProvider time)
         {
@@ -97,7 +97,7 @@ internal sealed class ZabbixDotNetEventPipeSessions(TimeProvider time) : IZabbix
         {
             // A stream that has ended has no session left to stop: its process exited, and a pipe that's gone would only be
             // waited for until the deadline.
-            if (Interlocked.Exchange(ref _stopped, 1) != 0 || Completion.IsCompleted) return;
+            if (Interlocked.Exchange(ref _stopped, true) || Completion.IsCompleted) return;
             using var deadline = new CancellationTokenSource(StopDeadline, _time);
             try
             {
@@ -117,7 +117,7 @@ internal sealed class ZabbixDotNetEventPipeSessions(TimeProvider time) : IZabbix
 
         public async ValueTask DisposeAsync()
         {
-            if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+            if (Interlocked.Exchange(ref _disposed, true)) return;
             await StopAsync().ConfigureAwait(false);
             // Closing the session's connection ends a read the stop didn't: Process returns, or throws into Completion. Its end is
             // awaited, so its lost events are counted and no late event reaches the session that follows; a failure the close
@@ -133,7 +133,7 @@ internal sealed class ZabbixDotNetEventPipeSessions(TimeProvider time) : IZabbix
             Volatile.Write(ref _source, source);
             try
             {
-                if (Volatile.Read(ref _stopped) == 0) source.Process();
+                if (!Volatile.Read(ref _stopped)) source.Process();
             }
             finally
             {
