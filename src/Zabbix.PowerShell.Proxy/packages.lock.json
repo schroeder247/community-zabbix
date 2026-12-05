@@ -473,7 +473,7 @@
       "Community.Zabbix.Wire": {
         "type": "Project",
         "dependencies": {
-          "BouncyCastle.Cryptography": "[2.4.0, )",
+          "BouncyCastle.Cryptography": "[2.3.1, )",
           "Community.Zabbix.Abstractions": "[1.0.0-alpha.1, )",
           "Microsoft.Extensions.DependencyInjection": "[10.0.0, )",
           "Microsoft.Extensions.Diagnostics": "[10.0.0, )",

@@ -49,7 +49,7 @@ current release of each: their versions are in src/Zabbix.PowerShell/Directory.P
 
   <!-- Third-party boundary packages (each named with its reason where it is referenced) -->
   <ItemGroup>
-    <PackageVersion Include="BouncyCastle.Cryptography" Version="2.4.0" />
+    <PackageVersion Include="BouncyCastle.Cryptography" Version="2.3.1" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
     <!-- The version Microsoft's resilience packages bring to Zabbix.Sdk (Microsoft.Extensions.Http.Resilience), so
          Zabbix.Wire's own reference adds no second one to the graph (docs/adr/0014-connection-resilience.md, section 9). -->
