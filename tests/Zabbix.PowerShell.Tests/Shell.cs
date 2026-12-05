@@ -39,7 +39,7 @@ internal sealed class Shell : IDisposable
     {
         var state = InitialSessionState.CreateDefault2();
         state.ImportPSModule([.. Sessions.ZabbixScriptRunspace.CoreModules, .. ModuleUnderTest.All.Select(module => module.Manifest)]);
-        foreach (Type type in new[] { typeof(RemoveZbxTestHostCommand), typeof(InvokeZbxTestLogCommand), typeof(InvokeZbxTestStreamCommand), typeof(ResolveZbxTestTrapperCommand), typeof(InvokeZbxTestShouldChangeCommand) })
+        foreach (Type type in new[] { typeof(RemoveZbxTestHostCommand), typeof(InvokeZbxTestLogCommand), typeof(InvokeZbxTestStreamCommand), typeof(InvokeZbxTestLeasedStreamCommand), typeof(ResolveZbxTestTrapperCommand), typeof(InvokeZbxTestShouldChangeCommand) })
         {
             CmdletAttribute cmdlet = type.GetCustomAttributes(typeof(CmdletAttribute), false).Cast<CmdletAttribute>().Single();
             state.Commands.Add(new SessionStateCmdletEntry($"{cmdlet.VerbName}-{cmdlet.NounName}", type, null));
@@ -386,6 +386,42 @@ public sealed class InvokeZbxTestStreamCommand : ZabbixCmdlet
             cancellationToken.ThrowIfCancellationRequested();
             yield return i;
             await Task.Yield();
+        }
+    }
+}
+
+/// <summary>
+/// Writes one object through <c>WriteAll</c> on the current connection and waits for more until its read is cancelled,
+/// holding the connection's lease as a get's read does. Once cancelled it completes <see cref="Cancelled"/> and keeps the
+/// lease until <see cref="Hold"/> completes: a read still ending when the command that ran it is stopped.
+/// </summary>
+[Cmdlet(VerbsLifecycle.Invoke, "ZbxTestLeasedStream")]
+public sealed class InvokeZbxTestLeasedStreamCommand : ZabbixServerCmdlet
+{
+    /// <summary>Completed when the read observes its cancellation.</summary>
+    [Parameter(Mandatory = true)]
+    public TaskCompletionSource? Cancelled { get; set; }
+
+    /// <summary>What the cancelled read waits for before it ends and its lease is returned.</summary>
+    [Parameter(Mandatory = true)]
+    public Task? Hold { get; set; }
+
+    /// <inheritdoc/>
+    protected override void ProcessRecord() => WriteAll(Read(Cancelled!, Hold!), "stream");
+
+    private static async IAsyncEnumerable<int> Read(TaskCompletionSource cancelled, Task hold, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        var more = new TaskCompletionSource();
+        try
+        {
+            yield return 0;
+            // More never comes: only the cancellation ends the wait.
+            await more.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            cancelled.TrySetResult();
+            await hold.ConfigureAwait(false);
         }
     }
 }

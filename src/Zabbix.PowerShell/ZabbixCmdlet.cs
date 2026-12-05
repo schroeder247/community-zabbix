@@ -14,7 +14,9 @@ namespace Community.Zabbix.PowerShell;
 /// server's own request cancellation, not by the shell walking away — and drains what the operation writes (output,
 /// log records, errors) on the pipeline thread, the only thread PowerShell lets write. A failure is written as one
 /// <see cref="ErrorRecord"/> (<see cref="ZabbixErrors"/>) and the call answers <see langword="false"/>; a stop becomes
-/// <see cref="PipelineStoppedException"/>, as the engine expects.
+/// <see cref="PipelineStoppedException"/>, as the engine expects. A command a downstream command stops
+/// (<c>Select-Object -First</c>) returns only once its operation has returned the connection's lease, so the script's
+/// next command finds no call of it in flight.
 /// </summary>
 public abstract class ZabbixCmdlet : PSCmdlet, IDisposable
 {
@@ -213,9 +215,13 @@ public abstract class ZabbixCmdlet : PSCmdlet, IDisposable
             connection?.Telemetry.Finish(span, new OperationCanceledException(stopToken));
             throw new PipelineStoppedException();
         }
-        catch (Exception failure) when (Abandon(connection, span, failure))
+        catch (Exception failure)
         {
-            // Never taken: Abandon cancels the operation and answers false, so a downstream stop propagates as is.
+            // A write threw: a downstream command has all it wants (Select-Object -First n throws out of WriteObject), or
+            // an error record under -ErrorAction Stop ends the command. The script goes on with its next command, which
+            // may be Disconnect-ZbxServer, so the operation is cancelled and this command returns once it has returned its
+            // lease.
+            Abandon(connection, span, failure, pipeline);
             throw;
         }
 
@@ -391,12 +397,24 @@ public abstract class ZabbixCmdlet : PSCmdlet, IDisposable
     // back (1003, 1008, 1009, 1111, 1201, 1302) is Debug, and goes to the debug stream.
     private static bool IsWireFailureNarrative(int eventId) => eventId is 1007 or 1103 or 1202 or 1301;
 
-    private bool Abandon(ZabbixConnection? connection, in ZabbixOperation span, Exception failure)
+    /// <summary>
+    /// How long a command waits for the operation it abandoned (<c>Select-Object -First</c> downstream) to end once it is
+    /// cancelled. An operation ends at once on its cancellation; the bound is for one that does not, because Ctrl+C no
+    /// longer reaches the command then: PowerShell stops a pipeline once, and a downstream command's stop was that once.
+    /// </summary>
+    internal static TimeSpan AbandonDeadline { get; } = TimeSpan.FromSeconds(5);
+
+    private void Abandon(ZabbixConnection? connection, in ZabbixOperation span, Exception failure, ZabbixPipeline pipeline)
     {
         // A downstream command stopped us (Select-Object -First n throws out of WriteObject): cancel the read at the wire.
         _stop?.Cancel();
         connection?.Telemetry.Finish(span, failure is PipelineStoppedException ? new OperationCanceledException(failure.Message, failure) : failure);
-        return false;
+        // The operation may still be anywhere, even between two of its writes: it returns its lease, then completes the
+        // pipeline. Past the bound (or on Ctrl+C, when the engine still signals it) it returns its lease when it ends, as
+        // on any stop.
+        using var deadline = new CancellationTokenSource(AbandonDeadline, ZabbixContext.Time);
+        using var waiting = CancellationTokenSource.CreateLinkedTokenSource(PipelineStopToken, deadline.Token);
+        pipeline.WaitForCompletion(waiting.Token);
     }
 
     private ZabbixPipeline CreatePipeline() => new(

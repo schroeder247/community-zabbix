@@ -103,6 +103,24 @@ internal sealed class ZabbixPipeline : IDisposable
     /// <param name="stopping">The command's stop token: a stop ends the drain at once.</param>
     public IEnumerable<PipelineWrite> Drain(CancellationToken stopping) => _writes.GetConsumingEnumerable(stopping);
 
+    /// <summary>
+    /// Waits on the calling (pipeline) thread for <see cref="Complete"/>, dropping what is still written: the end of an
+    /// operation whose command no longer writes.
+    /// </summary>
+    /// <param name="stopping">Ends the wait early.</param>
+    public void WaitForCompletion(CancellationToken stopping)
+    {
+        try
+        {
+            foreach (PipelineWrite _ in _writes.GetConsumingEnumerable(stopping))
+            {
+            }
+        }
+        catch (OperationCanceledException) when (stopping.IsCancellationRequested)
+        {
+        }
+    }
+
     /// <inheritdoc/>
     public void Dispose() => _writes.Dispose();
 }

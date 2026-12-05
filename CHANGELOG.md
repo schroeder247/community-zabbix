@@ -577,6 +577,10 @@ has is under Removed, with what replaces it.
   `-p:ZabbixInnerLoop=true` leaves out the slow ones and those that start a process; each suite's floor is the number it
   executes on each system. A documentation test checks every SDK name a guide puts in backticks against the public API,
   and the decisions register and ADR 0004 record the 41 `InternalsVisibleTo` pairs.
+- **A read that a downstream command stops gives its connection back before the command returns.** When
+  `Select-Object -First` ends a `Get-` early, the command now waits for its read to return the connection (at most
+  five seconds), so a `Disconnect-ZbxServer` right after logs out as it says. Before, the connection could still be
+  held by the stopped read, and the disconnect closed it without logging out.
 
 ### Removed
 
