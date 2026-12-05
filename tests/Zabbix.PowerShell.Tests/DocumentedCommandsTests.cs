@@ -36,7 +36,9 @@ public sealed partial class DocumentedCommandsTests
         var stale = new List<string>();
         foreach (string file in files)
         {
-            foreach (string paragraph in ParagraphBreak().Split(File.ReadAllText(file).ReplaceLineEndings("\n")))
+            string text = File.ReadAllText(file);
+            if (Path.GetFileName(file) == "CHANGELOG.md") text = Unreleased(text);
+            foreach (string paragraph in ParagraphBreak().Split(text.ReplaceLineEndings("\n")))
             {
                 if (SaysRenamedOrRemoved().IsMatch(paragraph)) continue;
                 foreach (string name in CommandName().Matches(paragraph).Select(match => match.Groups[1].Value).Distinct())
@@ -56,12 +58,21 @@ public sealed partial class DocumentedCommandsTests
     {
         int count = ModuleUnderTest.Named(module).Cmdlets.Count();
         string guide = File.ReadAllText(Path.Combine(ModuleUnderTest.RepositoryRoot, "docs", "guides", "powershell.md"));
-        string changelog = File.ReadAllText(Path.Combine(ModuleUnderTest.RepositoryRoot, "CHANGELOG.md"));
+        string changelog = Unreleased(File.ReadAllText(Path.Combine(ModuleUnderTest.RepositoryRoot, "CHANGELOG.md")));
 
         Match row = Regex.Match(guide, $@"^\| `{Regex.Escape(module)}` \| (\d+) \|", RegexOptions.Multiline);
         Assert.True(row.Success, $"the guide's module table has no row for {module}");
         Assert.Equal(count, int.Parse(row.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture));
         foreach (Match said in Regex.Matches(changelog, $@"The `{Regex.Escape(module)}` module\.\*\* (\d+) cmdlets"))
             Assert.Equal(count, int.Parse(said.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    // A released section is history: it keeps the commands and the counts of its day, as the records do. Only what is
+    // unreleased is held to the modules as they are.
+    private static string Unreleased(string changelog)
+    {
+        int start = changelog.IndexOf("## [Unreleased]", StringComparison.Ordinal);
+        int end = changelog.IndexOf("\n## [", start + 1, StringComparison.Ordinal);
+        return end < 0 ? changelog[start..] : changelog[start..end];
     }
 }
