@@ -223,6 +223,8 @@ internal sealed class DotNetTarget : IAsyncDisposable
             string stages = Stages();
             throw new InvalidOperationException($"The target ended its output without saying ready. {stages} {await target.AbandonAsync()}");
         }
+        // every start says where its time went, so a slow first start on a CI runner is read from the run's results
+        TestContext.Current.TestOutputHelper?.WriteLine($"{name} started. {Stages()}");
         return (target, ready);
     }
 
