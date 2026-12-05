@@ -703,28 +703,61 @@ name, and a second copy is a second type of the same name (`CS0436`).
 
 ### Dependency floors move for a reason
 
-A package's dependency versions are the floor every consumer inherits. [The dependency
-guidance](https://learn.microsoft.com/dotnet/standard/library-guidance/dependencies) says to use the lowest version
-that works, so a floor in `Directory.Packages.props` moves only for a fix the SDK needs (a security advisory included,
-which `NuGetAudit` reports) or an API the code starts to use, never only because a newer patch shipped. The
-Microsoft.Extensions 10.0.x line (the runtime's) and the 10.x line (dotnet/extensions: Resilience, Telemetry,
-Compliance) move together with EF Core's 10.0.x, because each 10.x release depends on the matching 10.0.x. Test projects
-may run on newer versions than the floor through `VersionOverride`, so the suite still sees current behaviour.
+A package's dependency versions are the floor every consumer inherits. A package reference's version is its minimum,
+with no maximum, and NuGet resolves the lowest applicable version because "the lowest will have the least compatibility
+issues" ([Dependencies and .NET libraries](https://learn.microsoft.com/dotnet/standard/library-guidance/dependencies)).
+When packages in one graph ask for the same dependency, NuGet takes the lowest version that satisfies every request, and
+a project's own reference wins over the rest of the graph, with a downgrade warning (NU1605) when it is the lower one
+([NuGet package dependency resolution](https://learn.microsoft.com/nuget/concepts/dependency-resolution)). A floor
+above what the code needs therefore raises every consumer's graph, and turns a consumer's lower pin into a downgrade. So
+a floor in `Directory.Packages.props` is the lowest release that restores with no advisory at the audit level
+(`NuGetAudit`, every package, low), builds the solution with `-warnaserror` and passes both suites, or a higher one kept
+for the reason measured below. It moves only for a fix the SDK needs (an advisory `NuGetAudit` reports included) or an
+API the code starts to use, never only because a newer patch shipped.
 
-The floors today, 10.0.12 and 10.10.0, are the servicing releases that were current when the first alpha was cut; no lower
-floor has been measured. The PowerShell modules run on the runtime of PowerShell 7.6, .NET 10.0.12, so a lower
-`System.Text.Json` floor gains a module nothing. Before 1.0 the floors are either lowered to the lowest release that builds and
-passes both suites, or each kept with a measured reason here; until then `Directory.Packages.props` points here.
+The runtime's Microsoft.Extensions 10.0.x, ASP.NET Core's health checks, dotnet/extensions' 10.x (Resilience,
+Telemetry, Compliance) and EF Core's 10.0.x move together: each dotnet/extensions release asks for the 10.0.x released
+with it (10.0.0 asks for 10.0.0, 10.10.0 for 10.0.12). Their packages that only the tests and samples take move with
+them, since a test package that asks for a later release than the test project's own reference is a downgrade (NU1605).
+The modules carry the files the graph resolves, so they ship the floors.
+
+| Packages | Floor | One release lower |
+| --- | --- | --- |
+| The runtime's Microsoft.Extensions 10.0.x, Microsoft.Extensions.Diagnostics.HealthChecks, Microsoft.EntityFrameworkCore.Relational, and dotnet/extensions' Microsoft.Extensions 10.x | 10.0.0 | The family's last 9.x releases (9.0.23, 9.10.0): `Zabbix.Sdk` and `Zabbix.Wire` don't build, IL2026 and IL3050 at their calls to `OptionsBuilderConfigurationExtensions.Bind` and `BindConfiguration` (`ZabbixClientBuilderExtensions.cs` and three more files) |
+| System.Threading.RateLimiting (the modules) | 10.0.0 | 9.0.23 is assembly version 9.0.0.0: the listener modules don't build (MSB3277), since `Zabbix.Proxy` is compiled against the ASP.NET Core shared framework's 10.0.0.0 |
+| Polly.Core, Polly.Extensions | 8.4.2 | 8.4.1 has no suite to run on: Microsoft.Extensions.Resilience 10.0.0, which `Zabbix.Sdk` takes, asks for 8.4.2, and both test projects resolve 8.4.2 ([ADR 0014](../adr/0014-connection-resilience.md), section 9) |
+| BouncyCastle.Cryptography | 2.4.0 | 2.3.1 restores and builds, and the module suite has no clean release for `ProcessTests.Import_Module_Zabbix_refuses_an_older_BouncyCastle_release_loaded_first_under_the_same_assembly_version`, which loads a 2.x release a minor version older than the module's: every one older than 2.3.1 has advisories, and a `PackageDownload` brings one in unaudited (NuGet reports nothing for 2.2.1). 2.3.0 and older: GHSA-8xfc-gm6g-vgpv, GHSA-m44j-cfrm-g8qc, GHSA-v435-xc8x-wvr9 (NU1902) |
+| Microsoft.Diagnostics.Tracing.TraceEvent | 4.0.0 | 3.2.8: `Zabbix.Tests` doesn't build (CS0246, `DiagnosticsClientConnector` in `DotNetAttachTests`), since 3.x brings Microsoft.Diagnostics.NETCore.Client 0.2.510501, which lacks it |
+| OpenTelemetry.Extensions.Hosting, OpenTelemetry.Exporter.OpenTelemetryProtocol (the modules) | 1.17.0 | 1.16.0: `Zabbix.PowerShell` doesn't build (CS1061, `AddEnvironmentVariables` in `ZabbixModuleTelemetry`), since Microsoft.Extensions.Configuration.EnvironmentVariables comes with OpenTelemetry from 1.17.0. 1.15.2 and older have advisories (NU1902): GHSA-g94r-2vxg-569j on OpenTelemetry.Api, and on 1.15.2 also GHSA-4625-4j76-fww9 and GHSA-mr8r-92fq-pj8p |
+| System.Management.Automation, Microsoft.PowerShell.Commands.Utility (the modules compile against them; pwsh supplies them) | 7.6.8 | 7.6.7 brings System.Security.Cryptography.Pkcs 10.0.5: GHSA-846f-f764-76mx, GHSA-2fmv-rv2c-59x7 (NU1903, NU1902) |
+
+What the suites run is not always the floor. Both test hosts run on the ASP.NET Core shared framework, which
+`Zabbix.Proxy` takes, and it supplies the runtime's Microsoft.Extensions assemblies whatever the floor: the build holds
+those floors, and so do the modules' process-hosted tests, which load the files the modules carry into pwsh, which has
+no ASP.NET Core shared framework. `Zabbix.Tests` waits on `FakeLogCollector.GetLogsAsync`, which
+Microsoft.Extensions.Diagnostics.Testing has without `[Experimental]` from 10.4.0, so it takes that release through
+`VersionOverride`, with the three packages it asks for that the project also references (Telemetry.Abstractions
+10.4.0, DependencyInjection and Options 10.0.4). Its PostgreSQL provider, Npgsql's 10.0.3, asks for EF Core 10.0.4. So
+that suite runs EF Core, Telemetry.Abstractions and Compliance.Abstractions above their floors; the module suite runs the
+two abstractions at theirs, and a run with Npgsql's provider at 10.0.0 passed the SDK's suite on EF Core 10.0.0, the
+SQLite store's tests included. EF Core's SQLite provider at its floor brings SQLitePCLRaw 2.1.11 (GHSA-2m69-gcr7-jv3q),
+which `Zabbix.Tests` lifts (below).
+
+Not floors: the ASP.NET Core runtime packs the listener modules carry (`ZabbixAspNetCoreRuntimePackVersion`), which only
+the modules ship and which, as a `PackageDownload`, NuGet doesn't audit, so they stay on a current 10.0.x servicing
+release; the build-time packages (Roslyn, MSBuild, the SBOM task, the generator's `System.Text.Json`); the test
+frameworks; and the samples' Windows packages, which only the samples, as applications, take.
 
 ### Transitive packages are locked, not pinned
 
 `CentralPackageTransitivePinningEnabled` stays off. Pinning a transitive package to its central version makes NuGet
 write it into the nuspec as a direct dependency at that version (Learn, "Central Package Management", transitive
-pinning), so `Zabbix.Wire` would declare `Microsoft.Extensions.Options` 10.0.12 where it inherits whatever
+pinning), so `Zabbix.Wire` would declare `Microsoft.Extensions.Options` 10.0.0 where it inherits whatever
 `Microsoft.Extensions.Telemetry.Abstractions` asks for: every package would gain dependencies it does not use and raise
 floors the policy above keeps low. The reproducibility pinning would buy is already there: every project restores into
 a committed `packages.lock.json`, CI restores in locked mode, and NuGet audit covers the transitive graph. A transitive
-package with an advisory is lifted by a direct `PackageReference` in the one project that needs it, with its reason.
+package with an advisory is lifted by a direct `PackageReference` in the one project that needs it, with its reason, as
+`Zabbix.Tests` lifts SQLitePCLRaw.
 Each package's SPDX SBOM (`Microsoft.Sbom.Targets`, packed with `ZabbixSbom=true`) lists the resolved graph.
 
 ### PowerShell: secrets are `SecureString`

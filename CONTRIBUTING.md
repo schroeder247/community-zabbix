@@ -166,8 +166,6 @@ trusted-publishing policy for `schroeder247/community-zabbix` and `release.yml`;
 
 Also once, before the first stable release, in the code (each is a change of its own, with its CHANGELOG entry):
 
-- The dependency floors: lower each to the lowest release that builds and passes both suites, or write its measured reason
-  in `docs/design/decisions.md` ("Dependency floors move for a reason"); today they are where the first alpha set them.
 - The test floors (`ZabbixTestFloor` in each test project) recomputed from the counts of a green run of each CI leg.
 - Ask nuget.org to reserve the `Community.Zabbix` id prefix, and update "Package identity" in `docs/design/decisions.md`
   with its answer.

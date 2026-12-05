@@ -32,11 +32,20 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <!-- The durable store runs on SQLite in every run (a throwaway file) and on PostgreSQL when ZABBIX_TEST_POSTGRES is set. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <!-- The provider at its floor brings SQLitePCLRaw 2.1.11, whose native library has an advisory
+         (GHSA-2m69-gcr7-jv3q): lifted here, where the provider is taken (docs/design/decisions.md, "Transitive packages
+         are locked, not pinned"). -->
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
-    <PackageReference Include="Microsoft.Extensions.Options" />
+    <!-- The tests wait on FakeLogCollector.GetLogsAsync, which Microsoft.Extensions.Diagnostics.Testing has without
+         [Experimental] from 10.4.0 (10.0.0 lacks it, 10.3.0 marks it EXTEXP0003). That release is taken here, with the
+         three packages it asks for that this project also references, which at their floors would be downgrades
+         (NU1605). The libraries' floors are lower (docs/design/decisions.md, "Dependency floors move for a reason"). -->
+    <PackageReference Update="Microsoft.Extensions.Diagnostics.Testing" VersionOverride="10.4.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" VersionOverride="10.0.4" />
+    <PackageReference Include="Microsoft.Extensions.Options" VersionOverride="10.0.4" />
     <!-- The extended [LoggerMessage] generator, so a test can log a classified parameter the way the SDK does. -->
-    <PackageReference Include="Microsoft.Extensions.Telemetry.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Telemetry.Abstractions" VersionOverride="10.4.0" />
     <!-- The parsers and the frame reader as properties over generated inputs (PropertyTests). -->
     <PackageReference Include="CsCheck" />
     <PackageReference Include="Microsoft.Testing.Extensions.HangDump" />

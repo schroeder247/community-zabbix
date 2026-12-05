@@ -227,8 +227,8 @@ public sealed class ProcessTests
         Assert.True(exit == 0, output);
         string[] lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         Assert.Equal("System.IO.FileLoadException", lines[0]);
-        Assert.Contains("BouncyCastle.Cryptography 2.7.0", lines[1], StringComparison.Ordinal);
-        Assert.Contains("already loaded BouncyCastle.Cryptography 2.4.0", lines[1], StringComparison.Ordinal);
+        Assert.Contains("BouncyCastle.Cryptography 2.4.0", lines[1], StringComparison.Ordinal);
+        Assert.Contains("already loaded BouncyCastle.Cryptography 2.3.1", lines[1], StringComparison.Ordinal);
     }
 
     [Fact]

@@ -19,8 +19,8 @@ names the operating system and processor only, not the C library.
 -->
 <Project>
   <PropertyGroup>
-    <!-- The version Directory.Packages.props pins with the other 10.0.x packages, so the files the module carries are a
-         pinned version and do not change with the building SDK. -->
+    <!-- The version Directory.Packages.props pins (ZabbixAspNetCoreRuntimePackVersion), so the files the module carries
+         are a pinned version and do not change with the building SDK. -->
     <AspNetCoreRuntimePackVersion>$(ZabbixAspNetCoreRuntimePackVersion)</AspNetCoreRuntimePackVersion>
     <!-- NuGet writes NuGetPackageRoot as NUGET_PACKAGES spells it, with or without the closing slash. -->
     <ZabbixPackageRoot>$([MSBuild]::EnsureTrailingSlash('$(NuGetPackageRoot)'))</ZabbixPackageRoot>
