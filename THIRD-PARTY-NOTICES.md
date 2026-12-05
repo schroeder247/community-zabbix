@@ -51,7 +51,7 @@ This project is not affiliated with, endorsed by or sponsored by Zabbix LLC. Zab
 The NuGet packages reference their dependencies and redistribute none of them. The PowerShell modules `Community.Zabbix`,
 `Community.Zabbix.Agent` and `Community.Zabbix.Proxy` are folders that carry their dependencies' assemblies beside their own, at the versions
 the committed `packages.lock.json` files pin (the ASP.NET Core assemblies, and `Microsoft.Extensions.Features` with them,
-at the runtime pack version `Directory.Packages.props` pins, `ZabbixAspNetCoreRuntimePackVersion`, one copy per platform
+at the runtime pack version the modules' `Directory.Packages.props` pins, `ZabbixAspNetCoreRuntimePackVersion`, one copy per platform
 under `runtimes/`):
 
 | Component | Assemblies | Licence | Copyright |

@@ -27,7 +27,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
          for two hours. Run the dll directly with the same flags to get the same bound. -->
     <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --hangdump --hangdump-timeout 10m --hangdump-type Mini</TestingPlatformCommandLineArguments>
     <OlderLoggingAbstractionsVersion>8.0.2</OlderLoggingAbstractionsVersion>
-    <OlderBouncyCastleVersion>2.3.1</OlderBouncyCastleVersion>
+    <OlderBouncyCastleVersion>2.4.0</OlderBouncyCastleVersion>
     <!-- NuGet writes NuGetPackageRoot as NUGET_PACKAGES spells it, with or without the closing slash. -->
     <ZabbixPackageRoot>$([MSBuild]::EnsureTrailingSlash('$(NuGetPackageRoot)'))</ZabbixPackageRoot>
   </PropertyGroup>

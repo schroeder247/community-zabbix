@@ -44,7 +44,17 @@ those that start a process ([docs/TESTING.md](docs/TESTING.md#traits)).
 - **The public API is tracked.** A public member added or changed fails the build until `tools/refresh-public-api.sh`
   records it in the library's `PublicAPI.Unshipped.txt`; review that diff.
 - **Dependencies are locked.** A package added, removed or bumped regenerates the lock files in the same commit:
-  `dotnet restore Zabbix.slnx --force-evaluate`.
+  `dotnet restore Zabbix.slnx --force-evaluate`, and each locked probe by path (`tests/probes/Zabbix.AotSmoke`,
+  `tests/probes/Zabbix.Analyzers.Probe`).
+- **Two version files.** The root `Directory.Packages.props` holds the libraries' floors, the lowest release that works,
+  which move only for an advisory or an API the code starts to use; `src/Zabbix.PowerShell/Directory.Packages.props`
+  holds the current release of what the modules carry, and the sibling modules and the module suite import it
+  ([decisions](docs/design/decisions.md#dependency-floors-move-for-a-reason)). Dependabot's NuGet updater changes a
+  version where a project's imports declare it, so its weekly pull requests propose the newest release for both files:
+  take a proposal for the modules' file through the gates; leave a floor unless the proposal fixes an advisory, and move
+  the modules' version with a floor that passes it (the restore fails, NU1109, while a module's version is below a
+  floor). The PowerShell references, `System.Management.Automation`, `Microsoft.PowerShell.Commands.Utility` and the
+  SDK the module suite hosts, are the oldest PowerShell the modules compile against and move together.
 - **The API model is extracted, not written.** `schema/zabbix-api.json` comes from the Zabbix sources that
   `tools/zabbix-sources.lock` pins; regenerate it with `tools/regenerate-schema.sh` and never edit it by hand
   ([tools/ZabbixApiExtract/README.md](tools/ZabbixApiExtract/README.md)).

@@ -1,0 +1,26 @@
+<!--
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+
+The module suite runs the modules as they ship: it takes the modules' versions (src/Zabbix.PowerShell/Directory.Packages.props,
+transitive pinning included), so the module folder its own output holds carries what the modules carry, and adds the
+packages only a test project takes. The PowerShell it hosts in-process is the oldest the modules work in, the release the
+modules compile against (a pinned System.Management.Automation can't be lower than the SDK asks for, NU1109); the
+process-hosted tests run the installed pwsh. The test tools are at the root file's versions, where Zabbix.Tests and the
+samples' tests take them.
+-->
+<Project>
+  <Import Project="../../src/Zabbix.PowerShell/Directory.Packages.props" />
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.PowerShell.SDK" Version="7.6.8" />
+    <PackageVersion Include="Microsoft.Extensions.Compliance.Testing" Version="10.10.0" />
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics.Testing" Version="10.10.0" />
+    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="10.10.0" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.GitHubActionsReport" Version="2.5.0" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.HangDump" Version="2.5.0" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.0" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.0" />
+    <PackageVersion Include="xunit.v3" Version="4.0.1" />
+  </ItemGroup>
+</Project>

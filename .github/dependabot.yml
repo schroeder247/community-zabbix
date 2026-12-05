@@ -5,6 +5,11 @@
 # because packages that move together (the Microsoft.Extensions and EF Core 10.0.x line, the Roslyn and MSBuild pairs,
 # OpenTelemetry) break when one moves without the others. The groups below keep each such set in one pull request.
 #
+# Two files declare versions (CONTRIBUTING.md, "Two version files"): the root Directory.Packages.props holds the
+# libraries' floors, and src/Zabbix.PowerShell/Directory.Packages.props the current release of what the modules carry.
+# The NuGet updater changes a version where the MSBuild imports of each project it finds declare it, so a pull request
+# can touch both: a module version is taken, a floor only when the proposal fixes an advisory.
+#
 # The source generator pins Microsoft.CodeAnalysis.CSharp (4.9.2) and System.Text.Json (8.0.6) with VersionOverride in
 # src/Zabbix.Generator/Zabbix.Generator.csproj, so the generator loads in the oldest IDE and SDK host it supports. The
 # NuGet updater proposes updates for a VersionOverride too, and an ignore entry cannot be scoped to one project file, so

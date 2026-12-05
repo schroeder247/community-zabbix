@@ -557,17 +557,18 @@ has is under Removed, with what replaces it.
   as the parameters take them.
 - **The proxy module loads the agent library** (`Community.Zabbix.Agent.dll`) when it is imported, so a data provider
   can call `[Community.Zabbix.ZabbixIntervalExtensions]::GetNextCheck` without `Add-Type`.
-- **The packages accept older dependencies.** Each dependency's lowest version is now the lowest release that restores
-  with no known advisory, builds and passes both suites (`docs/design/decisions.md`, "Dependency floors move for a
-  reason"), so an application can resolve older releases than 1.0.0-alpha.1 asked for. The runtime's
-  Microsoft.Extensions packages and `Microsoft.Extensions.Diagnostics.HealthChecks` go from 10.0.12 to 10.0.0,
-  dotnet/extensions' (`Microsoft.Extensions.Compliance.*`, `Microsoft.Extensions.Http.Resilience`,
-  `Microsoft.Extensions.Telemetry.*`) from 10.10.0 to 10.0.0, `Microsoft.EntityFrameworkCore.Relational` from 10.0.12 to
-  10.0.0, `BouncyCastle.Cryptography` from 2.7.0 to 2.4.0 and `Microsoft.Diagnostics.Tracing.TraceEvent` from 4.0.2 to
-  4.0.0, in `Community.Zabbix.Abstractions`, `.Wire`, `.Sdk`, `.Agent`, `.Agent.DotNet` and
-  `.Agent.Storage.EntityFrameworkCore`; `Polly.Core` and `Polly.Extensions` stay at 8.4.2. The modules carry these
-  releases, OpenTelemetry 1.17.0 (from 1.19.1) and `System.Threading.RateLimiting` 10.0.0 (from 10.0.12), and are built
-  against PowerShell 7.6.8 (from 7.6.9), so they now import after another module loaded BouncyCastle 2.4 to 2.6.
+- **The packages accept older dependencies; the modules still carry the current ones.** Each dependency's lowest version
+  is now the lowest release that restores with no known advisory, builds and passes both suites
+  (`docs/design/decisions.md`, "Dependency floors move for a reason"), so an application can resolve older releases than
+  1.0.0-alpha.1 asked for. The runtime's Microsoft.Extensions packages and `Microsoft.Extensions.Diagnostics.HealthChecks`
+  go from 10.0.12 to 10.0.0, dotnet/extensions' (`Microsoft.Extensions.Compliance.*`,
+  `Microsoft.Extensions.Http.Resilience`, `Microsoft.Extensions.Telemetry.*`) from 10.10.0 to 10.0.0,
+  `Microsoft.EntityFrameworkCore.Relational` from 10.0.12 to 10.0.0, `BouncyCastle.Cryptography` from 2.7.0 to 2.4.0 and
+  `Microsoft.Diagnostics.Tracing.TraceEvent` from 4.0.2 to 4.0.0, in `Community.Zabbix.Abstractions`, `.Wire`, `.Sdk`,
+  `.Agent`, `.Agent.DotNet` and `.Agent.Storage.EntityFrameworkCore`; `Polly.Core` and `Polly.Extensions` stay at 8.4.2.
+  The modules still ship the current release of every package in their folders (Microsoft.Extensions 10.0.12,
+  dotnet/extensions 10.10.0, BouncyCastle 2.7.0, OpenTelemetry 1.19.1, `System.Threading.RateLimiting` 10.0.12), from a
+  `Directory.Packages.props` of their own, and are built against PowerShell 7.6.8 (from 7.6.9).
 - **For contributors.** Every asynchronous member takes an optional cancellation token last, so the libraries suppress
   RS0026 and RS0027 with that reason, and conformance tests hold the rest of what the two rules held: no other parameter
   of an overload is optional unless it's on the longest one, a public constructor takes no default argument, a public

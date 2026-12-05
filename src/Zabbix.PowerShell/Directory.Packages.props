@@ -1,0 +1,74 @@
+<!--
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+
+The PowerShell modules' package versions. A library's package declares the lowest release that works and leaves the
+choice to the application (the root Directory.Packages.props; docs/design/decisions.md, "Dependency floors move for a
+reason"). The three modules are the application: each carries its dependencies' assemblies in its own folder, so they ship
+the current release of every package they carry, and the same files in all three (tools/Stage-ZbxModules.ps1 keeps one
+copy of what the sibling folders share). This is the nearest Directory.Packages.props of this project, and the siblings
+import it (Learn, "Central Package Management": the file closest to a project is the one evaluated for it). It does not
+import the root file, so each package has one version here, the one the modules use.
+
+Transitive pinning applies these versions to the packages the modules take through the libraries, which declare their
+floors (Learn, "Central Package Management", transitive pinning); a version below what a library asks for fails the
+restore (NU1109). The modules are not NuGet packages, so no nuspec gains a dependency from the pins. A floor that rises
+above a version here therefore stops the build until this file moves too, and the module suite's
+ModuleDependencyVersionTests holds the folders to it.
+-->
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <!-- What the modules carry: the current release of each package the libraries and the modules take. -->
+  <ItemGroup>
+    <PackageVersion Include="BouncyCastle.Cryptography" Version="2.7.0" />
+    <PackageVersion Include="Microsoft.Extensions.Caching.Memory" Version="10.0.12" />
+    <PackageVersion Include="Microsoft.Extensions.Compliance.Abstractions" Version="10.10.0" />
+    <PackageVersion Include="Microsoft.Extensions.Compliance.Redaction" Version="10.10.0" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.12" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.12" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.FileExtensions" Version="10.0.12" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.12" />
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics" Version="10.0.12" />
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="10.0.12" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.12" />
+    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="10.10.0" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.12" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.12" />
+    <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.12" />
+    <PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.12" />
+    <PackageVersion Include="Microsoft.Extensions.Resilience" Version="10.10.0" />
+    <PackageVersion Include="Microsoft.Extensions.Telemetry" Version="10.10.0" />
+    <PackageVersion Include="Microsoft.Extensions.Telemetry.Abstractions" Version="10.10.0" />
+    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.19.1" />
+    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.19.1" />
+    <PackageVersion Include="Polly.Core" Version="8.4.2" />
+    <PackageVersion Include="Polly.Extensions" Version="8.4.2" />
+    <PackageVersion Include="System.Threading.RateLimiting" Version="10.0.12" />
+  </ItemGroup>
+
+  <!-- What pwsh supplies, referenced for compilation only (src/Zabbix.PowerShell.Module.targets): the oldest PowerShell
+       the modules work in, a floor, not a release they carry. -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.PowerShell.Commands.Utility" Version="7.6.8" />
+    <PackageVersion Include="System.Management.Automation" Version="7.6.8" />
+  </ItemGroup>
+
+  <!-- The analyzers every library project builds with (Directory.Build.targets), at the root file's versions. -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" />
+  </ItemGroup>
+
+  <!-- The version of the ASP.NET Core runtime packs whose Kestrel socket-transport assemblies the listener modules carry,
+       one pack per platform (src/Zabbix.PowerShell.AspNetCoreTransport.targets): a reviewed version, never whichever
+       runtime the building SDK bundles, on a current 10.0.x servicing release like the rest of what the modules carry
+       (a PackageDownload, which NuGet doesn't audit). -->
+  <PropertyGroup>
+    <ZabbixAspNetCoreRuntimePackVersion>10.0.12</ZabbixAspNetCoreRuntimePackVersion>
+  </PropertyGroup>
+</Project>
