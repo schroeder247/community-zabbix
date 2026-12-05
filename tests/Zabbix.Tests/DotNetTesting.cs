@@ -24,7 +24,11 @@ internal static class DotNetTesting
     /// one starts. A child's first start reads its shared framework from disk, and how long that takes depends on the disk,
     /// not on the code under test. On CI's two-core Windows runner the first test to start a .NET 8 child took 4.5 to 24.6 s
     /// in eighteen runs, and once found its child silent for the whole 20 s <see cref="Guard"/>, while the next test to start
-    /// the same child took 2.4 to 3.0 s every time. Two minutes leaves a cold disk that room without hiding a hang.
+    /// the same child took 2.4 to 3.0 s every time. The stages each start writes to the test's output show where it goes:
+    /// there the first compile against a framework's assemblies takes 6 to 11 s (0.2 to 2.3 s on the other legs) and the
+    /// first .NET 8 child's first line up to 4 s, both first reads of many files, and the runner's Defender has real-time
+    /// and on-access protection off, so it is the disk, slower still when disk-bound tests run beside them. Two minutes
+    /// leaves a cold disk that room without hiding a hang.
     /// </summary>
     public static readonly TimeSpan StartGuard = TimeSpan.FromMinutes(2);
 
