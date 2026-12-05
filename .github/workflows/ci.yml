@@ -93,6 +93,10 @@ jobs:
           Invoke-WebRequest -Uri https://dot.net/v1/dotnet-install.ps1 -OutFile "$env:RUNNER_TEMP/dotnet-install.ps1" -MaximumRetryCount 3
           & "$env:RUNNER_TEMP/dotnet-install.ps1" -Runtime dotnet -Channel 8.0 -InstallDir $root -NoPath
           Get-ChildItem (Join-Path $root 'shared/Microsoft.NETCore.App') | ForEach-Object Name
+          # The attach tests' first compile and first .NET 8 start read many assemblies for the first time, several times
+          # slower here than on the other legs; whether the runner scans each file as it opens is part of that record.
+          try { Get-MpComputerStatus | Select-Object AMServiceEnabled, AntivirusEnabled, RealTimeProtectionEnabled, OnAccessProtectionEnabled | Format-List | Out-String }
+          catch { "Defender status unavailable: $($_.Exception.Message)" }
       # The repository's shell scripts (the schema and public-API tools, the lab) under shellcheck; ubuntu-latest has it.
       - name: shellcheck
         if: runner.os == 'Linux'
