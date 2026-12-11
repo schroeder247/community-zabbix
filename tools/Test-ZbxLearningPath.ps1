@@ -133,7 +133,7 @@ $runspace = [runspacefactory]::CreateRunspace()
 $runspace.Open()
 $runspace.SessionStateProxy.SetVariable('token', $token)
 $runspace.SessionStateProxy.SetVariable('ErrorActionPreference', 'Stop')
-$runspace.SessionStateProxy.Path.SetLocation($work)
+$null = $runspace.SessionStateProxy.Path.SetLocation($work)
 
 function Invoke-InRunspace([string]$Code) {
     $shell = [powershell]::Create()
