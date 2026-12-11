@@ -708,11 +708,6 @@
           "System.CodeDom": "10.0.13"
         }
       },
-      "System.Net.Http.WinHttpHandler": {
-        "type": "Transitive",
-        "resolved": "10.0.13",
-        "contentHash": "DSzoKDhqdlyBumludHJcInb9HjO75rO4ioGiOieY1dj4k3c7wxQMpHnfAqpbpIrdI1h23OHHMiKOO8mOFX/DYw=="
-      },
       "System.Reflection.Context": {
         "type": "Transitive",
         "resolved": "10.0.13",
@@ -1093,6 +1088,12 @@
           "System.Security.Permissions": "10.0.13",
           "System.Windows.Extensions": "10.0.13"
         }
+      },
+      "System.Net.Http.WinHttpHandler": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "bqZhhNJw+GROFqXDplLGnpE0HXuWSMI88jHNz1b66t+sgfpCnVkmIwZgVr/ErrtBTS+OvFCH7NXnBqTxnlqQAw=="
       }
     }
   }
