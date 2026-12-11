@@ -555,7 +555,7 @@ doors.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
 });
 doors.AddZabbixClient("smoke");
 doors.AddZabbixClients();
-var fakeApi = new FakeZabbixApi();
+var fakeApi = new FakeZabbixApi().Reply(ZabbixApiMethod.HostGroupGet, new[] { new ZabbixHostGroup { GroupId = 5, Name = "smoke" } });
 doors.Services.AddZabbixClient("faked").Bind("Probe:faked").UseFakeApi(fakeApi);
 doors.Services.AddHealthChecks().AddZabbixClient("faked");
 await using (Microsoft.AspNetCore.Builder.WebApplication host = doors.Build())
@@ -573,6 +573,18 @@ await using (Microsoft.AspNetCore.Builder.WebApplication host = doors.Build())
         return 1;
     }
     Console.WriteLine("api doors: connection string, unnamed row, every row, Bind(path), health check");
+
+    // A batch: two typed calls in one request, each read with its own type information, one refused alone.
+    ZabbixBatch batch = host.Services.GetRequiredKeyedService<ZabbixClient>("faked").CreateBatch();
+    ZabbixBatchCall<IReadOnlyList<ZabbixHostGroup>> groups = batch.Add(z => z.HostGroups.GetAsync(q => q.Filter.Name = ["smoke"]));
+    ZabbixBatchCall<JsonElement> unknown = batch.Add(z => z.SendAsync(new ZabbixApiMethod("probe.nothing"), "{}"));
+    await batch.SendAsync().ConfigureAwait(false);
+    if (groups.Value.Count != 1 || groups.Value[0].Name != "smoke" || unknown.Exception is not ZabbixApiException { Kind: ZabbixApiErrorKind.MethodNotFound })
+    {
+        Console.WriteLine($"aot smoke: the batch read {groups.Value.Count} group(s), and its refused call ended with {unknown.Exception?.GetType().Name ?? "no failure"}");
+        return 1;
+    }
+    Console.WriteLine("api batch: two calls in one request, each with its own answer");
 }
 
 // The connector's endpoint on a slim web host: its options from AddZabbixConnector, and a handler that takes a service

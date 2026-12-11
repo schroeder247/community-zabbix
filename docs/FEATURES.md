@@ -30,6 +30,8 @@ What each package and module does. To choose one, see [Key concepts](../README.m
   `WithToken`, `WithTimeout`, `ConfigureResilience`) and the same HTTP pipeline either way.
 - Timeouts, a circuit breaker and a concurrency limit on every call; a read is retried with backoff on a transient
   failure, and a write only when it never left.
+- Batches: `zabbix.CreateBatch()` sends typed calls in one request, as one JSON-RPC batch, and each call reads its own
+  result or error, matched by id.
 - A tree of hosts, groups and items: `zabbix.Hosts["web-01"].GetLastAsync(ZabbixItemKeys.Cpu.Load())` reads a value as its
   type, `zabbix.Hosts[10084]` is the same host by its id, `host.Items["system.uptime"]` reaches an item,
   `zabbix.HostGroups["Linux"].Hosts["web-01"]` reaches a host through its group, and `GetLatestAsync` and `GetHistoryAsync`

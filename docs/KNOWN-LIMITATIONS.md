@@ -56,10 +56,6 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   (`HostGroups = groups`, then `groups.Add(…)`) changes with it, its equality and hash included. Build a record over a
   list nobody changes afterwards (a collection expression copies), or copy it in.
 
-- **No JSON-RPC batch call (after 1.0).** The API client sends one request per call; JSON-RPC 2.0's batch, an array of requests
-  in one HTTP request, isn't offered. It can be added later as a new method beside the others, which changes no call that exists,
-  so it waits for a measured need.
-
 ## Bundled items
 
 - **Not every Zabbix key is answered.** Windows' registry, performance counter, service, WMI and event log keys, the log

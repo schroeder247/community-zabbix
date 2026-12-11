@@ -251,8 +251,8 @@ public static class ZabbixClientServiceCollectionExtensions
 
                 // A method named in ZabbixClientOptions.Timeouts carries its own deadline (configuration.import is not a
                 // microservice call); every other request keeps the configured ones, read when the request starts.
-                options.AttemptTimeout.TimeoutGenerator = arguments => new(DeadlineOf(arguments.Context) ?? options.AttemptTimeout.Timeout);
-                options.TotalRequestTimeout.TimeoutGenerator = arguments => new(DeadlineOf(arguments.Context) ?? options.TotalRequestTimeout.Timeout);
+                options.AttemptTimeout.TimeoutGenerator = arguments => new(DeadlineOf(arguments.Context, options.AttemptTimeout.Timeout));
+                options.TotalRequestTimeout.TimeoutGenerator = arguments => new(DeadlineOf(arguments.Context, options.TotalRequestTimeout.Timeout));
             });
         // After every Configure and Bind, and again on each reload: the gate in front of the caller's ShouldHandle.
         services.PostConfigure<HttpStandardResilienceOptions>(ZabbixHttp.GetResilienceName(name), static options => options.Retry.ShouldHandle = ZabbixApiRetryGate.Join(options.Retry.ShouldHandle));
@@ -274,6 +274,12 @@ public static class ZabbixClientServiceCollectionExtensions
     // The builder over the application's container: the verbs write there, and the container builds the client.
     private sealed record Registration(string Name, IServiceCollection Services) : IZabbixClientBuilder;
 
-    private static TimeSpan? DeadlineOf(ResilienceContext context)
-        => context.GetRequestMessage() is { } request && request.Options.TryGetValue(ZabbixHttp.Deadline, out TimeSpan deadline) ? deadline : null;
+    // A request's own deadline, else the configured one; a batch that holds methods with a deadline and methods without
+    // waits for the longer.
+    private static TimeSpan DeadlineOf(ResilienceContext context, TimeSpan configured)
+    {
+        if (context.GetRequestMessage() is not { } request) return configured;
+        if (request.Options.TryGetValue(ZabbixHttp.Deadline, out TimeSpan deadline)) return deadline;
+        return request.Options.TryGetValue(ZabbixHttp.LongestDeadline, out TimeSpan longest) && longest > configured ? longest : configured;
+    }
 }

@@ -293,6 +293,14 @@ has is under Removed, with what replaces it.
   `Community.Zabbix`. Another module's OpenTelemetry, older or newer under the one assembly version every 1.x release has,
   no longer makes `Import-Module Community.Zabbix` refuse or the first exporting command fail; each module keeps its own
   copy. The export still loads only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set.
+- **A JSON-RPC batch on the API client.** `ZabbixClient.CreateBatch()` returns a `ZabbixBatch`. `Add(z => z.HostGroups.GetAsync(…))`
+  runs a call of any typed client at once, with its argument checks and version gate, on a client whose requests the batch holds,
+  and returns a `ZabbixBatchCall<TResult>`; `SendAsync` sends the held requests as one JSON-RPC array in one HTTP request. Each call
+  then has the outcome it would have had alone, its answer matched by id (Zabbix 8.0 answers the calls it refuses first): `Value`
+  is its result or throws its own exception, and `Exception` is that exception. One call's refusal doesn't fail the others, a batch
+  that holds a write is never sent twice, and `apiinfo.version` and the login methods go on their own ([ADR 0027](docs/adr/0027-json-rpc-batch.md)).
+- **`FakeZabbixApi` answers a batch** as the version it fakes does: 7.0 and 7.4 in the order of the calls, 8.0 the calls it has no
+  answer for first. Each call of the batch is in `Calls`.
 
 ### Changed
 
@@ -621,6 +629,7 @@ has is under Removed, with what replaces it.
 - **Troubleshooting has a section for the PowerShell modules**: the `FileLoadException` at `Import-Module` when another
   module loaded an older copy first, the import's refusal of an older release under the same assembly version, and another
   module's "Assembly with same name is already loaded".
+- **Known limitations no longer list a JSON-RPC batch:** the API client sends one ([ADR 0027](docs/adr/0027-json-rpc-batch.md)).
 
 ### Removed
 

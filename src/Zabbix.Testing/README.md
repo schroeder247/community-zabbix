@@ -23,7 +23,8 @@ IReadOnlyList<ZabbixHost> hosts = await zabbix.Hosts.GetAsync(q => q.Output = [Z
 `UseFakeApi` puts the fake where the client's connection would be, so the client's serialization, version gate, retries
 and telemetry run as they do against a server, and nothing goes to a network. A result is written with the contract the
 client reads the API with (`ZabbixJson.Options`), so a record arrives as the server would send it. `apiinfo.version`
-answers the newest version the SDK describes, or the one you give `new FakeZabbixApi(version)`.
+answers the newest version the SDK describes, or the one you give `new FakeZabbixApi(version)`. A batch (`ZabbixBatch`) is
+answered as that version answers one: 7.0 and 7.4 in the order of the calls, 8.0 the calls it has no answer for first.
 
 ```csharp
 using Community.Zabbix.Testing;

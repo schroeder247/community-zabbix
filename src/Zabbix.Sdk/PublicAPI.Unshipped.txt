@@ -1325,3 +1325,16 @@ virtual Community.Zabbix.ZabbixItemScope.CreateAsync<T>(Community.Zabbix.ZabbixI
 virtual Community.Zabbix.ZabbixProblemClient.EnumerateAsync(Community.Zabbix.Requests.ZabbixProblemGetParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Community.Zabbix.ZabbixProblem!>!
 virtual Community.Zabbix.ZabbixTemplateClient.CopyAsync(ulong templateId, string! newName, Community.Zabbix.Requests.ZabbixConfigurationImportRuleRequest! rules, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixTemplate!>!
 virtual Community.Zabbix.ZabbixTemplateClient.CopyAsync(ulong templateId, string! newName, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixTemplate!>!
+Community.Zabbix.ZabbixBatch
+Community.Zabbix.ZabbixBatch.ZabbixBatch() -> void
+Community.Zabbix.ZabbixBatchCall
+Community.Zabbix.ZabbixBatchCall.ZabbixBatchCall() -> void
+Community.Zabbix.ZabbixBatchCall<TResult>
+Community.Zabbix.ZabbixBatchCall<TResult>.ZabbixBatchCall() -> void
+virtual Community.Zabbix.ZabbixBatch.Add(System.Func<Community.Zabbix.ZabbixClient!, System.Threading.Tasks.Task!>! apiCall) -> Community.Zabbix.ZabbixBatchCall!
+virtual Community.Zabbix.ZabbixBatch.Add<TResult>(System.Func<Community.Zabbix.ZabbixClient!, System.Threading.Tasks.Task<TResult>!>! apiCall) -> Community.Zabbix.ZabbixBatchCall<TResult>!
+virtual Community.Zabbix.ZabbixBatch.SendAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+virtual Community.Zabbix.ZabbixBatchCall.Exception.get -> System.Exception?
+virtual Community.Zabbix.ZabbixBatchCall.IsCompleted.get -> bool
+virtual Community.Zabbix.ZabbixBatchCall<TResult>.Value.get -> TResult
+virtual Community.Zabbix.ZabbixClient.CreateBatch() -> Community.Zabbix.ZabbixBatch!

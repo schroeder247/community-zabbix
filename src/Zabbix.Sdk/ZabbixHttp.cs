@@ -44,11 +44,24 @@ public static class ZabbixHttp
     /// </summary>
     internal const string AddedResilienceName = "added";
 
-    /// <summary>The JSON-RPC method a request carries, so the retry gate can tell a read from a write.</summary>
+    /// <summary>
+    /// The JSON-RPC method a request carries, so the retry gate can tell a read from a write. A batch
+    /// (<see cref="ZabbixBatch"/>) carries the method of a write when it holds one, and its first method otherwise, so
+    /// <see cref="ZabbixApiMethods.IsIdempotent(ZabbixApiMethod)"/> tells whether the whole batch may be sent again.
+    /// </summary>
     public static HttpRequestOptionsKey<ZabbixApiMethod> Method { get; } = new("Zabbix.Method");
 
-    /// <summary>The deadline a request carries when <see cref="ZabbixClientOptions.Timeouts"/> names its method: it replaces the attempt and total timeouts.</summary>
+    /// <summary>
+    /// The deadline a request carries when <see cref="ZabbixClientOptions.Timeouts"/> names its method: it replaces the attempt
+    /// and total timeouts. A batch whose every method is named there carries the longest of their deadlines.
+    /// </summary>
     public static HttpRequestOptionsKey<TimeSpan> Deadline { get; } = new("Zabbix.Deadline");
+
+    /// <summary>
+    /// The longest deadline of a batch's methods that <see cref="ZabbixClientOptions.Timeouts"/> names, when it also holds
+    /// methods it doesn't: the attempt and total timeouts stand where they're longer, so the batch waits for its slowest call.
+    /// </summary>
+    internal static HttpRequestOptionsKey<TimeSpan> LongestDeadline { get; } = new("Zabbix.LongestDeadline");
 
     /// <summary>
     /// The SDK's product and comment in a <c>User-Agent</c>: <c>Community.Zabbix/1.0.0 (.NET 10.0.1; Linux)</c>, the version

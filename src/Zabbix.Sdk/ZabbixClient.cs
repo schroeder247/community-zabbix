@@ -190,12 +190,74 @@ public partial class ZabbixClient : IDisposable, IAsyncDisposable
         Stopping = _disposed.Token;
         _logger = Loggers.CreateLogger<ZabbixClient>();
         NodeLogger = Loggers.CreateLogger<ZabbixNode>();
-        _api = new ZabbixApi(_transport, GetApiVersionAsync);
-        _api.Hosts.Owner = this;
-        _api.HostGroups.Owner = this;
-        _api.Templates.Owner = this;
-        _api.History.Time = Time;
+        _api = Wire(new ZabbixApi(_transport, GetApiVersionAsync));
         _all = new ZabbixHostScope(this, new ZabbixSelection());
+    }
+
+    /// <summary>
+    /// A client of <paramref name="client"/>'s server, with its name, endpoint and credential, whose calls go through
+    /// <paramref name="transport"/>: the client a <see cref="ZabbixBatch"/>'s calls are made on. It's shared, so a caller's
+    /// dispose leaves it, and it stops with <paramref name="client"/>.
+    /// </summary>
+    /// <param name="client">The client whose server, credential and services it shares.</param>
+    /// <param name="transport">The transport its calls go through.</param>
+    /// <param name="apiVersion">The server's version, as its generated clients ask for it.</param>
+    private protected ZabbixClient(ZabbixClient client, IZabbixTransport transport, Func<CancellationToken, Task<Version>> apiVersion)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        Name = client.Name;
+        _credential = client._credential;
+        _transport = transport;
+        _endpoint = client._endpoint;
+        _frontendUri = client._frontendUri;
+        _treeTelemetry = client._treeTelemetry;
+        Time = client.Time;
+        Loggers = client.Loggers;
+        Stopping = client.Stopping;
+        _logger = client._logger;
+        NodeLogger = client.NodeLogger;
+        _shared = true;
+        _api = Wire(new ZabbixApi(transport, apiVersion));
+        _all = new ZabbixHostScope(this, new ZabbixSelection());
+    }
+
+    // The clients that reach this client back (a host's node, a group's, a template's) and the history's clock.
+    private ZabbixApi Wire(ZabbixApi api)
+    {
+        api.Hosts.Owner = this;
+        api.HostGroups.Owner = this;
+        api.Templates.Owner = this;
+        api.History.Time = Time;
+        return api;
+    }
+
+    /// <summary>
+    /// Starts a batch of calls to send to the server together, as one JSON-RPC batch in one request. Nothing is sent until
+    /// its <see cref="ZabbixBatch.SendAsync"/>; each call then has the outcome it would have had sent on its own.
+    /// </summary>
+    /// <returns>An empty batch.</returns>
+    /// <exception cref="ObjectDisposedException">The client was disposed.</exception>
+    /// <example>
+    /// <code language="csharp">
+    /// ZabbixBatch batch = zabbix.CreateBatch();
+    /// var groups = batch.Add(z =&gt; z.HostGroups.GetAsync(q =&gt; q.Filter.Name = ["Linux servers"]));
+    /// var proxies = batch.Add(z =&gt; z.Proxies.GetAsync(q =&gt; q.Filter.Name = ["edge-01"]));
+    /// await batch.SendAsync();
+    /// </code>
+    /// </example>
+    public virtual ZabbixBatch CreateBatch()
+    {
+        ThrowIfDisposed();
+        return new ZabbixBatch(this, _transport as JsonRpcTransport);
+    }
+
+    /// <summary>The server's API version when this client has read it, without asking; <see langword="null"/> before.</summary>
+    internal Version? ReadApiVersion
+    {
+        get
+        {
+            lock (_gate) return _apiVersion is { Task.IsCompletedSuccessfully: true } read ? read.Version : null;
+        }
     }
 
     /// <summary>
@@ -592,6 +654,9 @@ public partial class ZabbixClient : IDisposable, IAsyncDisposable
         /// <summary>The read's outcome, published before it starts.</summary>
         public Task<Version> Task => _version.Task;
 
+        /// <summary>The version, once <see cref="Task"/> succeeded.</summary>
+        public Version? Version { get; private set; }
+
         /// <summary>Starts the read, once, by the waiter that published it; its every outcome reaches <see cref="Task"/>.</summary>
         /// <param name="read">The <c>apiinfo.version</c> call.</param>
         public void Start(Func<CancellationToken, Task<Version>> read) => _ = CompleteAsync(read(_aborted));
@@ -599,6 +664,7 @@ public partial class ZabbixClient : IDisposable, IAsyncDisposable
         private async Task CompleteAsync(Task<Version> attempt)
         {
             await ((Task)attempt).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+            if (attempt.IsCompletedSuccessfully) Version = await attempt.ConfigureAwait(false);     // ended: it returns at once
             _version.TrySetFromTask(attempt);
         }
 

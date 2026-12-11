@@ -389,6 +389,46 @@ ulong web04 = await zabbix.Hosts.CreateAsync(new("web-04", [new(servers)]) { Tem
   request that holds a default peer or method throws `ArgumentException` when it's sent; a default item key is sent as empty text,
   which the server refuses where it needs a key.
 
+## Send several calls in one request
+
+A batch sends calls that don't depend on each other in one request, as one JSON-RPC batch. Make each call on the client the
+lambda is given, then send the batch:
+
+```csharp
+ZabbixBatch batch = zabbix.CreateBatch();
+ZabbixBatchCall<IReadOnlyList<ZabbixHostGroup>> groups = batch.Add(z => z.HostGroups.GetAsync(q => q.Filter.Name = ["Linux servers"]));
+ZabbixBatchCall<IReadOnlyList<ZabbixTemplate>> templates = batch.Add(z => z.Templates.GetAsync(q => q.Filter.HostName = ["Linux by Zabbix agent"]));
+await batch.SendAsync();
+
+ulong hostId = await zabbix.Hosts.CreateAsync("web-03", [groups.Value[0].GroupId!.Value], h =>
+    h.Templates = [templates.Value[0].TemplateId!.Value]);
+```
+
+- `Add` runs the lambda at once. The call's arguments are checked then, as when it's sent alone, and its request is held.
+  Nothing is sent before `SendAsync`. A call that depends on the server's version waits for it: when the client hasn't read the
+  version yet, `SendAsync` reads it first.
+- After `SendAsync`, each call has the outcome it would have had alone. `Value` is its result, or throws what the call threw,
+  such as the `ZabbixApiException` of its error object. `Exception` is that exception, or `null`. Read before the call has its
+  outcome, both throw `InvalidOperationException`. A call with no result, such as `DeleteAsync(id)`, returns a `ZabbixBatchCall`, which
+  has `Exception`.
+- One call's error doesn't fail the others. Zabbix runs the calls one after another, each in its own transaction, so a batch
+  saves round trips and isn't a transaction: a call that fails rolls back only itself, and the calls after it still run.
+- Each answer is matched to its call by its id. The server may answer in any order: Zabbix 8.0 answers the calls it refuses
+  first.
+- `SendAsync` throws only when the batch fails as a whole: an HTTP failure, a deadline, a reply that isn't the batch's, or the
+  server refusing the array. Every call fails with the same exception. An empty reply means the frontend stopped while it ran
+  the calls, so those before the failure may have run.
+- Every call works in a batch. A call that makes more than one request, such as `host.massupdate`, which the SDK emulates on 8.0,
+  sends its first request in the batch and the others on their own. `apiinfo.version`, `user.login` and
+  `user.checkAuthentication` are sent on their own, at once: they're sent without an `Authorization` header, and the batch
+  carries one.
+- A batch that holds a write is never sent again once it may have reached the server, as a write sent alone isn't. A batch of
+  reads is retried as a read is. Its deadline is the longest of its calls' deadlines.
+- A batch is sent once: `Add` and `SendAsync` after it throw `InvalidOperationException`.
+- Each call has its own span, duration sample and log events, as when it's sent alone.
+- The whole batch runs in one PHP request, under the frontend's `memory_limit` and `max_execution_time`. Keep a batch to calls
+  that each answer quickly.
+
 ## Store values with their own clocks
 
 `history.push` stores values in trapper and HTTP agent items through the API, each at the time you give it. It takes the

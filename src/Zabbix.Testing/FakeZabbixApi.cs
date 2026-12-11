@@ -23,6 +23,12 @@ namespace Community.Zabbix.Testing;
 /// <c>apiinfo.version</c> answers the version the fake was made with, unless the test gives it another answer. A method
 /// the test gave no answer is answered as the server answers a method it doesn't have: error <c>-32601</c>.
 /// </para>
+/// <para>
+/// A batch (<see cref="ZabbixBatch"/>), an array of requests, is answered with an array, as the version the fake was made
+/// with answers one: 7.0 and 7.4 in the order of the requests; 8.0 the calls it has no answer for first, then the calls
+/// that need a session, then those that don't. A status set with <see cref="ReplyStatus"/> for one of its methods is the
+/// whole batch's.
+/// </para>
 /// </remarks>
 /// <example>
 /// <code language="csharp">
@@ -46,6 +52,7 @@ public sealed class FakeZabbixApi
 
     private static readonly ZabbixApiMethod s_version = new("apiinfo.version");
 
+    private readonly Version _version;
     private readonly Lock _gate = new();
     private readonly Dictionary<ZabbixApiMethod, Func<JsonElement, string>> _replies = [];
     private readonly Dictionary<ZabbixApiMethod, HttpStatusCode> _statuses = [];
@@ -63,6 +70,7 @@ public sealed class FakeZabbixApi
     public FakeZabbixApi(Version version)
     {
         ArgumentNullException.ThrowIfNull(version);
+        _version = version;
         string text = string.Create(CultureInfo.InvariantCulture, $"{version.Major}.{version.Minor}.{Math.Max(version.Build, 0)}");
         _replies[s_version] = _ => Result(text, Writer(typeof(string)));
     }
@@ -175,16 +183,47 @@ public sealed class FakeZabbixApi
     /// <summary>Answers one JSON-RPC request body, and records it.</summary>
     internal string Answer(string body) => AnswerWithStatus(body).Body;
 
-    /// <summary>Answers one JSON-RPC request body with its HTTP status, and records it.</summary>
+    /// <summary>Answers one JSON-RPC request body, a request or a batch of them, with its HTTP status, and records each call.</summary>
     internal (HttpStatusCode Status, string Body) AnswerWithStatus(string body)
     {
         using JsonDocument request = JsonDocument.Parse(body);
         JsonElement root = request.RootElement;
-        string name = root.TryGetProperty("method", out JsonElement method) && method.ValueKind == JsonValueKind.String ? method.GetString() ?? string.Empty : string.Empty;
-        string id = root.TryGetProperty("id", out JsonElement identifier) ? identifier.GetRawText() : "null";
-        JsonElement parameters = root.TryGetProperty("params", out JsonElement given) ? given.Clone() : default;
+        if (root.ValueKind == JsonValueKind.Array) return AnswerBatch(root);
+        Answered one = AnswerOne(root);
+        return (one.Status, one.Status == HttpStatusCode.OK ? one.Reply : string.Empty);
+    }
+
+    // An array is answered as the version the fake answers for does (CJsonRpc.php's execute): 7.0 and 7.4 answer each call in
+    // turn; 8.0 answers the calls it refuses first, then those that need a session, then those that don't. A call without an
+    // id runs and gets no answer, and an array with no answer to give is answered with nothing.
+    private (HttpStatusCode Status, string Body) AnswerBatch(JsonElement calls)
+    {
+        var answers = new List<(string Reply, int Turn)>();
+        foreach (JsonElement call in calls.EnumerateArray())
+        {
+            Answered one = AnswerOne(call);
+            if (one.Status != HttpStatusCode.OK) return (one.Status, string.Empty);
+            if (one.Notification) continue;
+            answers.Add((one.Reply, _version.Major < 8 ? 0 : one.Refused ? 0 : one.Anonymous ? 2 : 1));
+        }
+        return answers.Count == 0
+            ? (HttpStatusCode.OK, string.Empty)
+            : (HttpStatusCode.OK, "[" + string.Join(",", answers.OrderBy(answer => answer.Turn).Select(answer => answer.Reply)) + "]");
+    }
+
+    // One request's answer, and what decides its turn in a batch's.
+    private Answered AnswerOne(JsonElement request)
+    {
+        bool isObject = request.ValueKind == JsonValueKind.Object;
+        string name = isObject && request.TryGetProperty("method", out JsonElement method) && method.ValueKind == JsonValueKind.String ? method.GetString() ?? string.Empty : string.Empty;
+        JsonElement identifier = default;
+        bool notification = !isObject || !request.TryGetProperty("id", out identifier);
+        string id = notification ? "null" : identifier.GetRawText();
+        JsonElement parameters = isObject && request.TryGetProperty("params", out JsonElement given) ? given.Clone() : default;
 
         string member;
+        bool refused = true;
+        bool anonymous = false;
         if (ZabbixApiMethod.TryParse(name, out ZabbixApiMethod called))
         {
             Func<JsonElement, string>? reply;
@@ -195,7 +234,9 @@ public sealed class FakeZabbixApi
                 _replies.TryGetValue(called, out reply);
                 status = _statuses.GetValueOrDefault(called, HttpStatusCode.OK);
             }
-            if (status != HttpStatusCode.OK) return (status, string.Empty);
+            if (status != HttpStatusCode.OK) return new Answered(status, string.Empty, refused, anonymous, notification);
+            refused = reply is null;
+            anonymous = !ZabbixApiMethods.RequiresAuthentication(called);
             member = reply is null ? NotFound(name) : reply(parameters);
         }
         else
@@ -203,8 +244,16 @@ public sealed class FakeZabbixApi
             member = NotFound(name);
         }
 
-        return (HttpStatusCode.OK, "{\"jsonrpc\":\"2.0\"," + member + ",\"id\":" + id + "}");
+        return new Answered(HttpStatusCode.OK, "{\"jsonrpc\":\"2.0\"," + member + ",\"id\":" + id + "}", refused, anonymous, notification);
     }
+
+    /// <summary>One request's answer, and what decides its turn in a batch's.</summary>
+    /// <param name="Status">The HTTP status a status set for its method gives the whole request.</param>
+    /// <param name="Reply">The response object.</param>
+    /// <param name="Refused">Whether the fake has no answer for its method, which 8.0 answers first.</param>
+    /// <param name="Anonymous">Whether its method needs no session, which 8.0 answers last.</param>
+    /// <param name="Notification">Whether it carries no id, and so gets no answer in a batch.</param>
+    private sealed record Answered(HttpStatusCode Status, string Reply, bool Refused, bool Anonymous, bool Notification);
 
     private FakeZabbixApi Set(ZabbixApiMethod method, Func<JsonElement, string> reply)
     {

@@ -28,7 +28,7 @@ namespace Community.Zabbix;
 /// a package for what is left here once the platform's HTTP pipeline owns resilience, deadlines and the socket pool: a
 /// four-member envelope and an id check.
 /// </remarks>
-internal sealed class JsonRpcTransport(
+internal sealed partial class JsonRpcTransport(
     string name,
     Uri endpoint,
     IHttpClientFactory clients,
@@ -48,17 +48,23 @@ internal sealed class JsonRpcTransport(
         string method, TParameters parameters, JsonTypeInfo<TParameters> parametersInfo, JsonTypeInfo<TResult> resultInfo, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(resultInfo);
-        return ExchangeAsync(method, parameters, parametersInfo, static (ref Utf8JsonReader result, JsonTypeInfo<TResult> info, string method) =>
-            JsonSerializer.Deserialize(ref result, info) ?? throw new JsonException($"The {method} reply carries a null result where {typeof(TResult).Name} was expected."), resultInfo, cancellationToken);
+        return ExchangeAsync(method, parameters, parametersInfo, Typed, resultInfo, cancellationToken);
     }
 
     /// <inheritdoc/>
     public Task<JsonElement> SendAsync<TParameters>(
         string method, TParameters parameters, JsonTypeInfo<TParameters> parametersInfo, CancellationToken cancellationToken = default)
-        => ExchangeAsync(method, parameters, parametersInfo, static (ref Utf8JsonReader result, object? _, string _) => JsonElement.ParseValue(ref result), (object?)null, cancellationToken);
+        => ExchangeAsync(method, parameters, parametersInfo, Raw, (object?)null, cancellationToken);
 
     /// <summary>Reads the reply's <c>result</c>, the reader on its first token.</summary>
     private delegate T ResultReader<in TState, out T>(ref Utf8JsonReader result, TState state, string method);
+
+    // A result read by the caller's type information, which never reads a null where a value was asked for.
+    private static TResult Typed<TResult>(ref Utf8JsonReader result, JsonTypeInfo<TResult> info, string method)
+        => JsonSerializer.Deserialize(ref result, info) ?? throw new JsonException($"The {method} reply carries a null result where {typeof(TResult).Name} was expected.");
+
+    // A result as the server sent it, for the raw door.
+    private static JsonElement Raw(ref Utf8JsonReader result, object? state, string method) => JsonElement.ParseValue(ref result);
 
     private async Task<T> ExchangeAsync<TParameters, T, TState>(
         string method, TParameters parameters, JsonTypeInfo<TParameters> parametersInfo, ResultReader<TState, T> read, TState state, CancellationToken cancellationToken)
@@ -130,15 +136,8 @@ internal sealed class JsonRpcTransport(
         }
         catch (Exception failure)
         {
-            string errorType = failure switch
-            {
-                TimeoutRejectedException => "timeout",
-                BrokenCircuitException => "circuit_open",
-                RateLimiterRejectedException => "rate_limited",
-                InvalidDataException => "invalid_response",
-                _ => ZabbixErrorType.Of(failure),
-            };
-            Exception surfaced = Translate(failure, method);
+            string errorType = ErrorTypeOf(failure);
+            Exception surfaced = Translate(failure, $"The {method} call");
             ApiLog.Failed(logger, method, id, errorType, surfaced);
             telemetry.Finish(operation, surfaced, errorType);
             activity.Failed(time.GetTimestamp(), surfaced);
@@ -147,14 +146,26 @@ internal sealed class JsonRpcTransport(
         }
     }
 
+    // The error.type of a failure that isn't the server's answer: the pipeline's rejections by what they mean, a reply the
+    // SDK can't read as invalid_response.
+    private static string ErrorTypeOf(Exception failure) => failure switch
+    {
+        TimeoutRejectedException => "timeout",
+        BrokenCircuitException => "circuit_open",
+        RateLimiterRejectedException => "rate_limited",
+        InvalidDataException => "invalid_response",
+        _ => ZabbixErrorType.Of(failure),
+    };
+
     // The resilience pipeline's own rejections are Polly's types, which derive from Exception alone: a deadline is not a
     // TimeoutException and an open circuit is not an HttpRequestException. Each is surfaced as the standard type that
-    // carries its meaning, with Polly's exception inside, so the API plane throws what the framed wire throws.
-    private static Exception Translate(Exception failure, string method) => failure switch
+    // carries its meaning, with Polly's exception inside, so the API plane throws what the framed wire throws. The subject
+    // names what was sent: "The host.get call", or a batch.
+    private static Exception Translate(Exception failure, string subject) => failure switch
     {
-        TimeoutRejectedException timeout => new TimeoutException($"The {method} call passed its deadline of {timeout.Timeout.TotalSeconds.ToString("0.###", CultureInfo.InvariantCulture)} s.", timeout),
-        BrokenCircuitException open => new HttpRequestException(HttpRequestError.Unknown, $"The {method} call was not sent: the circuit to the server is open after repeated failures.", open),
-        RateLimiterRejectedException limited => new HttpRequestException(HttpRequestError.Unknown, $"The {method} call was not sent: the pipeline's concurrency limit was reached.", limited),
+        TimeoutRejectedException timeout => new TimeoutException($"{subject} passed its deadline of {timeout.Timeout.TotalSeconds.ToString("0.###", CultureInfo.InvariantCulture)} s.", timeout),
+        BrokenCircuitException open => new HttpRequestException(HttpRequestError.Unknown, $"{subject} was not sent: the circuit to the server is open after repeated failures.", open),
+        RateLimiterRejectedException limited => new HttpRequestException(HttpRequestError.Unknown, $"{subject} was not sent: the pipeline's concurrency limit was reached.", limited),
         _ => failure,
     };
 
@@ -193,7 +204,7 @@ internal sealed class JsonRpcTransport(
             }
             response.EnsureSuccessStatusCode();
         }
-        if (!OpensAnObject(body)) throw NotTheApi(method, id, response.Content.Headers.ContentType?.MediaType);
+        if (!OpensAnObject(body)) throw NotTheApi($"{method} #{id.ToString(CultureInfo.InvariantCulture)}", response.Content.Headers.ContentType?.MediaType);
         return Read(body, method, id, read, state);
     }
 
@@ -233,15 +244,16 @@ internal sealed class JsonRpcTransport(
         }
     }
 
-    // The message shows the endpoint without its query, and suggests the api_jsonrpc.php in the script's folder.
-    private InvalidDataException NotTheApi(string method, long id, string? mediaType)
+    // The message shows the endpoint without its query, and suggests the api_jsonrpc.php in the script's folder. The
+    // subject is what was sent: "host.get #12", or a batch.
+    private InvalidDataException NotTheApi(string subject, string? mediaType)
     {
         string path = endpoint.AbsolutePath;
         string address = endpoint.GetLeftPart(UriPartial.Path);
         string cause = path.EndsWith("/" + ZabbixClientOptions.ApiScript, StringComparison.OrdinalIgnoreCase)
             ? "the endpoint names api_jsonrpc.php, so something other than the frontend's API answered it"
             : $"the API is the frontend's api_jsonrpc.php, such as {new UriBuilder(address) { Path = path[..(path.LastIndexOf('/') + 1)] + ZabbixClientOptions.ApiScript }.Uri}";
-        return new(string.Create(CultureInfo.InvariantCulture, $"The reply to {method} #{id} from {address} is not JSON-RPC ({mediaType ?? "no content type"}): {cause}."));
+        return new(string.Create(CultureInfo.InvariantCulture, $"The reply to {subject} from {address} is not JSON-RPC ({mediaType ?? "no content type"}): {cause}."));
     }
 
     // One pass over the buffered bytes, no document: the envelope's members are found and skipped over (Scan), then the
