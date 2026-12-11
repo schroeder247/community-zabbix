@@ -155,7 +155,7 @@ active* template, and list each lab host with its tags.
 Add-ZbxTag -Host 'lab-web-01', 'lab-web-02' -Name 'role' -Value 'web'
 Add-ZbxHostTemplate -Host 'lab-web-01', 'lab-web-02' -Template 'Linux by Zabbix agent active'
 Get-ZbxHost -Name 'lab-*' -SelectTags |
-    Select-Object HostName, @{ n = 'Tags'; e = { $_.Tags.Tag -join ', ' } }
+    Select-Object HostName, @{ n = 'Tags'; e = { ($_.Tags | ForEach-Object { '{0}={1}' -f $_.Tag, $_.Value }) -join ', ' } }
 ```
 
 `Add-ZbxTag` keeps the tags a host already has. An active agent's template needs no interface on the host, which the CSV didn't give.
@@ -305,24 +305,27 @@ your variables.
 
 </details>
 
-**Exercise 4.2: Provision a host for an active agent.** Start an active agent for *lab-web-02* against your lab server, answer
+**Exercise 4.2: Provision a host for an active agent.** Start an active agent for *lab-db-01* against your lab server, answer
 `app.version`, and create the items the server needs to ask for it. Then see the values arrive, and remove what you created.
 
 <details>
 <summary>Solution</summary>
 
 ```powershell
-Start-ZbxActiveAgent -Name lab-active -HostName 'lab-web-02' -Server 'localhost:10051'
+Start-ZbxActiveAgent -Name lab-active -HostName 'lab-db-01' -Server 'localhost:10051'
 Register-ZbxAgentHandler -Session lab-active -KeyName 'app.version' -ScriptBlock { '2.4.1' }
 Initialize-ZbxAgentHost -Session lab-active -HostGroup 'Lab'
+Start-Sleep -Seconds 90                            # the server's next configuration refresh
 
-(Get-ZbxActiveAgent -Name lab-active).AgentStatus | Select-Object Delivered, Rejected
+Get-ZbxItem -Host 'lab-db-01' -Key 'app.version' | Format-Table Key, LastValue
+(Get-ZbxActiveAgent -Name lab-active).AgentStatus | Format-Table DeliveredCount, RejectedCount
 Unpublish-ZbxAgentHost -Session lab-active
 Stop-ZbxActiveAgent -Name lab-active
 ```
 
-`Initialize-ZbxAgentHost` reuses the host if it exists, and adds one item for each key the session answers. The server asks for them
-at its next configuration refresh, so give it a minute. `Unpublish-ZbxAgentHost` deletes only what the session created.
+`Initialize-ZbxAgentHost` reuses the host if it exists, and adds one item for each key the session answers: the four every agent
+answers, and your handlers' keys. The server asks for them at its next configuration refresh. `Unpublish-ZbxAgentHost` asks, then
+deletes the items the session added. *lab-db-01* has no template linked, so every item on it is the session's.
 
 </details>
 
