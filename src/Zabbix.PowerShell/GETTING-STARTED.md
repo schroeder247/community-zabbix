@@ -17,7 +17,8 @@ the ids, and the clock.
 ## Prerequisites
 
 - PowerShell 7.6 or later, the first PowerShell on .NET 10.
-- A Zabbix 7.0, 7.4, or 8.0 server you may create objects on, its frontend URL, and its trapper (`zabbix.example:10051`).
+- A Zabbix 7.0, 7.4, or 8.0 server you may create objects on, its frontend URL, and its trapper (`zabbix.example:10051`). To run one,
+  see [Run a lab server](../../docs/learn/lab.md).
 - A user that may create hosts. Its user name and password are enough to start. An API token works too: in the frontend, go to
   *Users > API tokens > Create API token*, and copy the secret, which it shows once.
 
@@ -241,6 +242,8 @@ Disconnect-ZbxServer
 
 ## Next steps
 
+- [The PowerShell path](../../docs/learn/powershell.md#level-2-manage-zabbix-objects): this walk-through is its first level, and the
+  path goes on from here to agents, proxies, and unattended scripts.
 - `Get-Help about_Community.Zabbix`: the module in one page. `about_Community.Zabbix_Sessions`, `about_Community.Zabbix_Properties`,
   `about_Community.Zabbix_Pipeline`, `about_Community.Zabbix_Filters`, and `about_Community.Zabbix_ErrorHandling` have the details.
 - `Get-Help <cmdlet> -Examples`: worked examples for every command, with real values. The hand-written ones run against a live server

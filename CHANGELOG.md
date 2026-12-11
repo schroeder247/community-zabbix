@@ -309,6 +309,10 @@ has is under Removed, with what replaces it.
   streamless zlib encoder and decoder (144 bytes allocated instead of 16.6 KB to write a 99 KB batch, and no copy of a
   body that arrives in segments; the same bytes on the wire), and looks up a .NET application's process without an
   exception when it has exited. [Features](docs/FEATURES.md#what-the-net-11-build-adds) lists it.
+- **Learning paths** ([ADR 0030](docs/adr/0030-learning-paths.md)). [docs/learn/](docs/learn/README.md) takes a reader from
+  the basics to the most advanced, a level at a time: six levels for .NET developers and five for PowerShell administrators,
+  each with what to read in order, exercises with a hint or a solution, and a list to check yourself against. Both start from
+  a page of Zabbix concepts with no code and a lab server; the PowerShell path sends a reader to no C#.
 
 ### Changed
 

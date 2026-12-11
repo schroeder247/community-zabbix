@@ -18,7 +18,7 @@ Use Community Zabbix to:
 - Report your application's metrics as a Zabbix agent, and answer item keys with your own code.
 - Run a trapper, a passive agent, or a proxy inside your application or script.
 
-[Documentation](docs/INDEX.md) | [API reference](https://schroeder247.github.io/community-zabbix/api/) | [Command reference](docs/reference/Community.Zabbix/README.md) | [Samples](samples/README.md) | [Changelog](CHANGELOG.md)
+[Learn](docs/learn/README.md) | [Documentation](docs/INDEX.md) | [API reference](https://schroeder247.github.io/community-zabbix/api/) | [Command reference](docs/reference/Community.Zabbix/README.md) | [Samples](samples/README.md) | [Changelog](CHANGELOG.md)
 
 <p><img src="assets/third-party/zabbix-logo-2025.png" alt="Zabbix logo" width="200"> &nbsp; works with Zabbix 7.0, 7.4 and 8.0</p>
 
@@ -86,6 +86,8 @@ Console.WriteLine($"{host.HostName}: {host.Status}");
 ```
 
 For a whole program, follow [Getting started](docs/GETTING-STARTED.md), or [Getting started with PowerShell](src/Zabbix.PowerShell/GETTING-STARTED.md).
+To learn step by step, from the basics to the most advanced, follow a learning path: [.NET](docs/learn/dotnet.md) or
+[PowerShell](docs/learn/powershell.md). New to Zabbix? Start with [Zabbix concepts](docs/learn/concepts.md).
 
 ### Four ways in
 
@@ -330,7 +332,9 @@ For more, and for how to turn on logging, see [Troubleshooting](docs/TROUBLESHOO
 
 ## Next steps
 
-Read these in order. Each guide starts with the piece on its own and, where it registers in a host, ends with that.
+To go from the basics to the most advanced, a level at a time, with exercises, follow a [learning path](docs/learn/README.md): one
+for .NET developers and one for PowerShell administrators. To read the guides by topic instead, read these in order. Each guide
+starts with the piece on its own and, where it registers in a host, ends with that.
 
 | Guide | What it covers |
 | --- | --- |

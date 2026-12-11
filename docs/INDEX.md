@@ -14,6 +14,11 @@ API reference.
 | --- | --- |
 | [README](../README.md) | What the SDK and the modules are, the key concepts, and an example of each task |
 | [Install](INSTALL.md) | nuget.org and the PowerShell Gallery, a GitHub release, GitHub Packages, and source |
+| [Learn](learn/README.md) | Learning paths from the basics to the most advanced: which to follow, and the levels side by side |
+| [Zabbix concepts](learn/concepts.md) | The parts of a Zabbix installation, hosts, items, keys, and the two protocols, and where each is in the SDK and the modules |
+| [Run a lab server](learn/lab.md) | A Zabbix server in three containers, an API token, and the settings the samples read |
+| [The .NET path](learn/dotnet.md) | Six levels for C# developers: first calls, the API, values, agents, production, and proxies and listeners |
+| [The PowerShell path](learn/powershell.md) | Five levels for administrators: first commands, objects, values, agents and proxies, and unattended scripts |
 | [Getting started (.NET)](GETTING-STARTED.md) | A program built step by step: create a host, send a value, read it back, and run an agent |
 | [Getting started (PowerShell)](../src/Zabbix.PowerShell/GETTING-STARTED.md) | The same with the modules |
 | [Samples](../samples/README.md) | Small programs, one task each |
@@ -78,4 +83,4 @@ Each guide starts with the piece on its own and, where it registers in a host, e
 | [PowerShell binding](design/powershell-binding.md) | PowerShell's binding seams and which ones the modules use |
 | [Platform survey](design/platform-survey.md) | The Microsoft libraries the agents, proxies and listeners are built on, and why |
 | [The API model extractor](../tools/ZabbixApiExtract/README.md) | How the API model is extracted from the pinned Zabbix sources |
-| [Architecture decision records](adr/README.md) | ADR 0001 to 0029: layout, package ids, the module split, conventions, the documentation set, one package per protocol, entry points without a container, item providers and plugins, bundled items, clients, agents and proxies as classes you construct, one builder shape and one meaning per verb, connection resilience, .NET measures as items, .NET application monitoring, a host's entry points, typed values, listening, a start without the server, namespaces, testing, the modules before 1.0, health reports and telemetry, the review of the finished shape, a Zabbix agent's configuration file as a configuration source, a JSON-RPC batch, the module's own load context, the target frameworks |
+| [Architecture decision records](adr/README.md) | ADR 0001 to 0030: layout, package ids, the module split, conventions, the documentation set, one package per protocol, entry points without a container, item providers and plugins, bundled items, clients, agents and proxies as classes you construct, one builder shape and one meaning per verb, connection resilience, .NET measures as items, .NET application monitoring, a host's entry points, typed values, listening, a start without the server, namespaces, testing, the modules before 1.0, health reports and telemetry, the review of the finished shape, a Zabbix agent's configuration file as a configuration source, a JSON-RPC batch, the module's own load context, the target frameworks, learning paths |

@@ -17,7 +17,7 @@ The whole program is the [GettingStarted sample](https://github.com/schroeder247
 ## Prerequisites
 
 - The .NET 10 or .NET 11 SDK: the packages carry a build for each.
-- A Zabbix 7.0, 7.4, or 8.0 server you may create objects on. To run one, see [Run a lab server](#run-a-lab-server).
+- A Zabbix 7.0, 7.4, or 8.0 server you may create objects on. To run one, see [Run a lab server](learn/lab.md).
 - An API token with write access to hosts. In the frontend, go to *Users > API tokens > Create API token*. Save it to a file named
   `zabbix.token`, and keep it out of your source.
 
@@ -369,24 +369,9 @@ The API's standard resilience handler logs one `Polly` line per call at `Informa
 
 ## Next steps
 
+- [The .NET path](learn/dotnet.md#level-2-manage-zabbix-through-the-api): this walk-through is its first level, and the path goes on
+  from here to the most advanced things the SDK does.
 - [The guides](INDEX.md#guides): each piece in depth.
 - [The samples](../samples/README.md): small programs, one task each.
 - [Troubleshooting](TROUBLESHOOTING.md) and [Known limitations](KNOWN-LIMITATIONS.md).
 - [Get started with PowerShell](../src/Zabbix.PowerShell/GETTING-STARTED.md): the same server from PowerShell.
-
-## Run a lab server
-
-Zabbix's container images run a lab server in three containers. [Zabbix's container guide](https://www.zabbix.com/documentation/current/en/manual/installation/containers)
-has the other versions and settings.
-
-```bash
-docker network create zabbix
-docker run -d --name zabbix-db --network zabbix -e POSTGRES_USER=zabbix -e POSTGRES_PASSWORD=zabbix postgres:16
-docker run -d --name zabbix-server --network zabbix -p 10051:10051 \
-  -e DB_SERVER_HOST=zabbix-db -e POSTGRES_USER=zabbix -e POSTGRES_PASSWORD=zabbix zabbix/zabbix-server-pgsql:alpine-7.0-latest
-docker run -d --name zabbix-web --network zabbix -p 8080:8080 -e ZBX_SERVER_HOST=zabbix-server \
-  -e DB_SERVER_HOST=zabbix-db -e POSTGRES_USER=zabbix -e POSTGRES_PASSWORD=zabbix zabbix/zabbix-web-nginx-pgsql:alpine-7.0-latest
-```
-
-The frontend is `http://localhost:8080/`, with the user `Admin` and the password `zabbix`. The trapper is `localhost:10051`. Over plain
-`http`, the SDK sends a credential only to a loopback host, unless you set `ZabbixClientOptions.AllowUnencryptedCredentials`.

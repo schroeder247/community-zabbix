@@ -13,6 +13,8 @@ over the Zabbix protocol, and run agents, proxies, and listeners inside your own
 
 - **Start here:** [the overview](README.md), [install](docs/INSTALL.md), and getting started with
   [.NET](docs/GETTING-STARTED.md) or [PowerShell](src/Zabbix.PowerShell/GETTING-STARTED.md).
+- **Learn step by step:** a learning path from the basics to the most advanced, for [.NET developers](docs/learn/dotnet.md) and for
+  [PowerShell administrators](docs/learn/powershell.md), after [the Zabbix concepts](docs/learn/concepts.md) both build on.
 - **Do something specific:** [the guides](docs/INDEX.md#guides) and [the samples](samples/README.md).
 - **Fix something:** [troubleshooting](docs/TROUBLESHOOTING.md) and [known limitations](docs/KNOWN-LIMITATIONS.md).
 - **Look something up:** [the .NET API reference](api/index.md) and the command reference for

@@ -48,6 +48,7 @@ public sealed partial class DocumentationTests
         return pages
             .Concat(Directory.EnumerateFiles(Path.Combine(root, "docs"), "*.md"))
             .Concat(Directory.EnumerateFiles(Path.Combine(root, "docs", "guides"), "*.md"))
+            .Concat(Directory.EnumerateFiles(Path.Combine(root, "docs", "learn"), "*.md"))
             .Concat(Directory.EnumerateDirectories(Path.Combine(root, "src")).Select(project => Path.Combine(project, "README.md")).Where(File.Exists))
             .Concat(Directory.EnumerateDirectories(Path.Combine(root, "samples")).Select(sample => Path.Combine(sample, "README.md")).Where(File.Exists));
     }
