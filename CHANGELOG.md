@@ -648,6 +648,12 @@ has is under Removed, with what replaces it.
   System.Threading.RateLimiting 10.0.16, dotnet/extensions 11.1.0 (whose .NET 10 build asks for 10.0.16), Polly 8.9.1,
   OpenTelemetry 1.20.0 and the ASP.NET Core runtime packs 10.0.16. OpenTelemetry 1.21.0 isn't taken: its .NET 10 build
   needs .NET 11's System.Diagnostics.DiagnosticSource, which PowerShell 7.6 can't load beside its own.
+- **`Unpublish-ZbxAgentHost` deletes only the items the session created.** `Initialize-` and `Publish-ZbxAgentHost` reuse
+  an item the host already has for a key, its own or a linked template's, and no longer count it as the session's, so
+  `Unpublish-ZbxAgentHost`, with or without `-Stale`, leaves it alone. It deleted an item of the host's own that had one
+  of the session's keys, and on a host linked to a template with the agent's built-in keys, such as *Linux by Zabbix agent
+  active*, it failed: the server refuses with "cannot delete inherited item". A second `Initialize-ZbxAgentHost` of the
+  same session keeps owning what the first created, so `Unpublish-ZbxAgentHost` still deletes the host it created.
 
 ### Removed
 

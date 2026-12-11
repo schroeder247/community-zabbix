@@ -34,6 +34,9 @@ internal sealed class ZabbixAgentHostRecord
     /// <summary>Whether this bookkeeping created the interface (as opposed to reusing one the host already had).</summary>
     public bool InterfaceCreated { get; set; }
 
-    /// <summary>Item key -&gt; item id, for every item this bookkeeping has created or is tracking.</summary>
+    /// <summary>
+    /// Item key -&gt; item id, for every item this bookkeeping created. An item the host already had for a key, its own or
+    /// a linked template's, is reused and never tracked, so <c>Unpublish-ZbxAgentHost</c> leaves it alone.
+    /// </summary>
     public Dictionary<string, ulong> ItemIds { get; } = new(StringComparer.Ordinal);
 }

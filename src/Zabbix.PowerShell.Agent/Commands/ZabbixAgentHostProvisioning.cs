@@ -90,7 +90,11 @@ internal static class ZabbixAgentHostProvisioning
     /// agent's keys as Zabbix agent items, polled on <paramref name="interfaceId"/>, an active agent's as active
     /// checks, which name no interface), each with the value type <see cref="ValueTypeOf"/> gives its key, all in one call.
     /// </summary>
-    /// <remarks><c>value_type</c> is always sent: 8.0's <c>CItemGeneral.php</c> requires it on every branch.</remarks>
+    /// <remarks>
+    /// <c>value_type</c> is always sent: 8.0's <c>CItemGeneral.php</c> requires it on every branch. A reused item belongs to
+    /// whoever made it, such as a template linked to the host, whose items the server refuses to delete from the host
+    /// ("cannot delete inherited item"), so only the created items are returned for a record to own.
+    /// </remarks>
     /// <param name="client">The server.</param>
     /// <param name="hostId">The host.</param>
     /// <param name="keys">The item keys.</param>
@@ -98,6 +102,7 @@ internal static class ZabbixAgentHostProvisioning
     /// <param name="type">The item type of a created item.</param>
     /// <param name="interfaceId">The agent interface a polled item is checked on; the server requires one for a Zabbix agent item.</param>
     /// <param name="cancellationToken">The operation's token.</param>
+    /// <returns>The items this call created, by key; none for a key whose item already existed.</returns>
     public static async Task<Dictionary<string, ulong>> EnsureItemsAsync(
         ZabbixClient client, ulong hostId, IReadOnlyList<string> keys, ZabbixItemValueType valueType, ZabbixItemType type, ulong? interfaceId, CancellationToken cancellationToken)
     {
@@ -105,16 +110,11 @@ internal static class ZabbixAgentHostProvisioning
         if (keys.Count == 0) return result;
 
         IReadOnlyList<ZabbixItem> existing = await client.Items.GetAsync(q => q.HostIds = [hostId], cancellationToken).ConfigureAwait(false);
-        Dictionary<string, ulong> byKey = new(StringComparer.Ordinal);
+        HashSet<string> present = new(StringComparer.Ordinal);
         foreach (ZabbixItem item in existing)
-            if (item.Key is { } key && item.ItemId is { } id) byKey[key.ToString()] = id;
+            if (item.Key is { } key) present.Add(key.ToString());
 
-        List<string> missing = [];
-        foreach (string key in keys)
-        {
-            if (byKey.TryGetValue(key, out ulong itemId)) result[key] = itemId;
-            else if (!missing.Contains(key, StringComparer.Ordinal)) missing.Add(key);
-        }
+        List<string> missing = [.. keys.Where(key => !present.Contains(key)).Distinct(StringComparer.Ordinal)];
         if (missing.Count == 0) return result;
 
         IReadOnlyList<ulong> created = await client.Items.CreateAsync(

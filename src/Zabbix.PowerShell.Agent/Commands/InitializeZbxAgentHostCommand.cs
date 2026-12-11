@@ -1,8 +1,8 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Management.Automation;
-using Community.Zabbix.PowerShell.Sessions;
 using System.Net;
+using Community.Zabbix.PowerShell.Sessions;
 
 namespace Community.Zabbix.PowerShell.Commands;
 
@@ -107,6 +107,16 @@ public sealed class InitializeZbxAgentHostCommand : ZabbixServerCmdlet
         if (!TryRun(async cancellationToken =>
         {
             ZabbixAgentHostRecord record = await ZabbixAgentHostProvisioning.EnsureHostAsync(ZabbixClient, hostName, HostGroup, address, port, cancellationToken).ConfigureAwait(false);
+            // A second run for the session's own host finds what the first created as existing: the session keeps owning it.
+            if (session?.HostRecord is { } earlier && earlier.HostId == record.HostId)
+            {
+                if (record.InterfaceCreated)
+                {
+                    earlier.InterfaceId = record.InterfaceId;
+                    earlier.InterfaceCreated = true;
+                }
+                record = earlier;
+            }
             Dictionary<string, ulong> itemIds = await ZabbixAgentHostProvisioning.EnsureItemsAsync(
                 ZabbixClient, record.HostId, keys, ValueType, ZabbixAgentHostProvisioning.ItemTypeOf(session), record.InterfaceId, cancellationToken).ConfigureAwait(false);
             foreach ((string key, ulong itemId) in itemIds) record.ItemIds[key] = itemId;
