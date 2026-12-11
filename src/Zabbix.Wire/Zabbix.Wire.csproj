@@ -12,6 +12,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     binding and Polly only; never on Zabbix.Sdk or Zabbix.Api (DesignConformanceTests holds that).
   -->
   <PropertyGroup>
+    <TargetFrameworks>$(ZabbixTargetFrameworks)</TargetFrameworks>
     <RootNamespace>Community.Zabbix</RootNamespace>
     <AssemblyName>Community.Zabbix.Wire</AssemblyName>
     <PackageId>Community.Zabbix.Wire</PackageId>
@@ -22,7 +23,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Zabbix.Abstractions/Zabbix.Abstractions.csproj" />
-    <!-- The one third-party boundary tool: .NET 10.0.11 has no TLS-PSK API (SslStream takes no key; the only PSK
+    <!-- The one third-party boundary tool: .NET 10.0.11 and 11.0.1 have no TLS-PSK API (SslStream takes no key; the only PSK
          names in the shared framework are TlsCipherSuite members), and Zabbix agents and proxies speak PSK. SslStream
          offers no hook that supplies a key or a PSK key exchange; the alternative would be a TLS stack of our own.
          BouncyCastle's managed TLS offers upstream's TLS 1.3 pair and the six TLS 1.2 suites OpenSSL expands

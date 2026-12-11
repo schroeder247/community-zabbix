@@ -12,7 +12,7 @@ is also run by CI (`.github/workflows/ci.yml`).
 | Tier | When | What runs | Command or job |
 | --- | --- | --- | --- |
 | Inner loop | On your machine, any time | Both suites without the slow tests and those that start a process ([Traits](#traits)), with no floor | `dotnet test --solution Zabbix.slnx -p:ZabbixInnerLoop=true` |
-| Push and pull request | Every push to `main` and every pull request | Build and both suites on Linux (Release), Windows and macOS (Debug); the tests that read only the repository once, on Linux; the format, clean-tree, pack, versions and module-install gates on Linux; the Native AOT smoke; a live smoke against Zabbix 8.0 | `ci.yml` jobs `build`, `aot`, `smoke` |
+| Push and pull request | Every push to `main` and every pull request | Build and both suites on Linux (Release), Windows and macOS (Debug), each suite on `net10.0` and on `net11.0`; the tests that read only the repository once, on Linux; the format, clean-tree, pack, versions and module-install gates on Linux; the Native AOT smoke for each target; a live smoke against Zabbix 8.0 | `ci.yml` jobs `build`, `aot`, `smoke` |
 | Nightly | 03:17 UTC, only when `main` moved since the last nightly that passed | The live matrix on 7.0, 7.4 and 8.0, every Get-Help example included | `ci.yml` jobs `changes`, `live` |
 | On demand | A dispatch of `ci.yml` | The live matrix, whatever moved; with its `live` input cleared, as the nightly decides | `ci.yml` jobs `changes`, `live` |
 | Release | A `v*` tag | Release build, both suites with PostgreSQL, pack, publish | `release.yml` |
@@ -42,7 +42,11 @@ dotnet test --solution Zabbix.slnx -c Release                 # the same on the 
 
 ## Build and the gates
 
-The .NET 10 SDK is pinned by `global.json`.
+The .NET 11 SDK is pinned by `global.json`. Every package and both suites build for `net10.0` and `net11.0`
+([ADR 0029](adr/0029-target-frameworks.md)), and `dotnet test` runs each suite's two builds, so the `net10.0` runs need
+the .NET 10 runtime and the ASP.NET Core 10 runtime in the SDK's folder; installing the .NET 10 SDK beside the pinned one
+brings both, as CI does (`setup-dotnet` with `dotnet-version: 10.0.x`). `tests/lab/linux.sh` installs them into its
+container.
 
 ```bash
 dotnet build Zabbix.slnx -warnaserror                        # every analyzer rule is an error, CS1591 included
@@ -78,8 +82,9 @@ dotnet pack Zabbix.slnx -c Release --no-build -warnaserror -m:1 -p:ZabbixSbom=tr
   "Releasing").
 - **The Native AOT composition.** The trim and AOT analyzers see each library alone. `tests/probes/Zabbix.AotSmoke`
   composes the API client, the agent with a trapper listener and the sender in one console; CI's `aot` job publishes
-  it with `dotnet publish tests/probes/Zabbix.AotSmoke/Zabbix.AotSmoke.csproj -c Release -warnaserror` (any IL2xxx or
-  IL3xxx warning fails) and runs the binary, which must print `aot smoke: ok`.
+  it once per target with `dotnet publish tests/probes/Zabbix.AotSmoke/Zabbix.AotSmoke.csproj -c Release -f net10.0
+  -warnaserror` and again with `-f net11.0` (any IL2xxx or IL3xxx warning fails), and runs each binary, which must print
+  `aot smoke: ok`.
 - **The package smoke.** CI and the release check the packed .nupkg files as a consumer gets them before anything is
   published. To run it locally, pack and then run the script on the folder:
   `dotnet pack Zabbix.slnx -c Release -m:1 -p:ZabbixSbom=true -o packages`, then
@@ -105,7 +110,8 @@ dotnet pack Zabbix.slnx -c Release --no-build -warnaserror -m:1 -p:ZabbixSbom=tr
 
 Each test project pins its floor, `ZabbixTestFloor` in its `.csproj`, to the exact number of tests it executes (skipped
 tests not counted, as the platform counts them and as the TRX's "passed" does), and passes it as
-`--minimum-expected-tests`; a run that executes fewer fails. Both projects pin one number per system: `Zabbix.Tests`
+`--minimum-expected-tests`; a run that executes fewer fails. Each target framework's run is held to it: the two runs
+execute the same tests, a test that asserts what one target does differently included. Both projects pin one number per system: `Zabbix.Tests`
 because each system skips the platform calls of the others, and `Zabbix.PowerShell.Tests` because Windows has no FIFO
 for the connector stream's test to read. The numbers are what CI's runners execute; a machine that lacks something
 they have, such as an older .NET runtime for the attach tests, executes fewer and fails the floor. Each project also pins the count of its `Scope=Repository` tests,
@@ -116,6 +122,7 @@ place:
 ```bash
 floor=$(dotnet msbuild tests/Zabbix.Tests/Zabbix.Tests.csproj -getProperty:ZabbixTestFloor)
 dotnet exec tests/Zabbix.Tests/bin/Debug/net10.0/Zabbix.Tests.dll --minimum-expected-tests "$floor"
+dotnet exec tests/Zabbix.Tests/bin/Debug/net11.0/Zabbix.Tests.dll --minimum-expected-tests "$floor"
 ```
 
 | Floor | Linux | Windows | macOS |
@@ -160,27 +167,23 @@ beside the running one. To run it on your machine, install a .NET 8 runtime into
 Apart from that PostgreSQL, the default run touches no external system. Every live test reads its servers from the
 environment below; when a variable is unset the test is skipped, with the remedy in the skip message.
 
-### Both suites on the .NET 11 runtime
+### Both target frameworks
 
-The suites target `net10.0` and build with the pinned .NET 10 SDK. To run them on the .NET 11 runtime, build as always and
-start each suite's DLL with a `dotnet` host that has the .NET 11 runtime, rolled forward:
+Each test project builds for `net10.0` and `net11.0`, and each build tests that target's build of every package: an
+application on .NET 11 runs the `net11.0` one. `dotnet test` runs both; `--framework` picks one:
 
 ```bash
-pinned="$(dirname "$(command -v dotnet)")"   # the dotnet global.json pins, which built the suites
-dotnet11=/path/to/a/dotnet-11/dotnet          # a dotnet host whose shared/Microsoft.NETCore.App holds 11.0
-cd tests/Zabbix.Tests                         # and again from tests/Zabbix.PowerShell.Tests
-DOTNET_HOST_PATH="$pinned/dotnet" DOTNET_ROOT_ARM64="$pinned" "$dotnet11" exec --roll-forward Major \
-  bin/Debug/net10.0/Zabbix.Tests.dll --progress off --zero-tests-policy strict \
-  --diagnostic --diagnostic-output-directory /tmp/net11
+dotnet test --project tests/Zabbix.Tests --framework net11.0
+dotnet run --project tests/Zabbix.PowerShell.Tests --framework net10.0 -- --filter-class "*.ProcessTests"
 ```
 
-Each setting keeps .NET 11 to the test host. `--roll-forward` on the command line, not `DOTNET_ROLL_FORWARD`, reaches
-that process only, not the `pwsh` and `dotnet` processes the tests start. `DOTNET_HOST_PATH` sends the tests that build a
-probe to the pinned SDK, since `global.json` refuses the .NET 11 SDK. `DOTNET_ROOT_ARM64` (`DOTNET_ROOT_X64` on x64)
-points the `pwsh` the release-script tests start at the folder with .NET 10, which plain `DOTNET_ROOT` would point at the
-.NET 11 host's folder. A DLL run applies no floor; pass `--minimum-expected-tests` as above. The proof is the run's
-diagnostic log, which names the runtime: `Runtime information: ... - .NET 11.0.0` and a `Runtime location` under
-`Microsoft.NETCore.App/11.0.0`.
+The module suite hosts, on each target, the PowerShell built on that runtime: PowerShell 7.6.8 on `net10.0` and 7.7.0 on
+`net11.0` (its `Directory.Packages.props` sets them per target framework). Both load the same modules, built for `net10.0`.
+Its process-hosted tests start the first `pwsh` on `PATH` from either build; CI's `powershell-7-7` job puts pwsh 7.7 first
+and runs them from the `net11.0` build.
+
+A test that asserts what the two targets do differently (`TargetFrameworkTests`, the frame tests' allocation bounds, the
+process lookup) does so under `#if NET11_0_OR_GREATER`, and runs on both.
 
 ## Traits
 
@@ -294,12 +297,15 @@ tests are the `build` job's, on Linux.
 `linux.sh [-- <test arguments>]` runs CI's Linux leg on a machine that isn't Linux. It copies the working tree, without
 its `bin` and `obj` folders, into the container image `mcr.microsoft.com/dotnet/sdk` of the version `global.json` pins,
 and runs the `build` job's Linux steps in their order: the .NET 8 runtime for the attach test, restore, the Release build
-under `-warnaserror`, the whitespace check, the clean-tree gate, every test project with the repository's tests, the pack
+under `-warnaserror`, the whitespace check, the clean-tree gate, every test project on both target frameworks with the
+repository's tests, the pack
 with SBOMs, the versions, the modules' install and Gallery checks, and the package smoke. shellcheck runs first, on your
 machine, since the image has none. It is how the paths only Linux reaches run before a push: the bundled items' Linux
 files and calls, a socket peer's credentials, PID namespaces, a case-sensitive file system. With the lab's PostgreSQL up,
 the EF store's tests run against it. Nothing is written back to the tree; NuGet's packages stay in the volume
-`zbx-linux-nuget`. The .NET 8 runtime, PSScriptAnalyzer and the package smoke's restore come from the network, as on CI.
+`zbx-linux-nuget-docs`, with the XML documentation the image would skip and the configuration schema reads. The .NET 10
+runtimes the `net10.0` builds run on, the .NET 8 runtime, PSScriptAnalyzer and the package smoke's restore come from the
+network, as on CI.
 Test arguments after `--` run only restore, the build and the test projects, the arguments going to each, without the
 floors, and a project the filter leaves empty doesn't fail: `tests/lab/linux.sh -- --filter-class '*.PlatformItemsTests'`.
 

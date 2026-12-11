@@ -10,6 +10,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
        session's events as dotnet-counters and dotnet-monitor parse them. Every command to a port is the package's own
        (ZabbixDotNetIpcClient): Microsoft's diagnostics client, which TraceEvent brings, is banned (BannedSymbols.txt). -->
   <PropertyGroup>
+    <TargetFrameworks>$(ZabbixTargetFrameworks)</TargetFrameworks>
     <RootNamespace>Community.Zabbix</RootNamespace>
     <AssemblyName>Community.Zabbix.Agent.DotNet</AssemblyName>
     <PackageId>Community.Zabbix.Agent.DotNet</PackageId>

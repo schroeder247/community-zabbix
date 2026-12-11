@@ -75,7 +75,7 @@ and "ASP.NET Core by SDK agent" and its active twin for ASP.NET Core's requests,
 assets. [The guide](https://github.com/schroeder247/community-zabbix/blob/main/docs/guides/dotnet-applications.md) gives the
 templates' items, triggers and macros, the JSON and its JSONPaths, and what each runtime gives.
 
-Requires .NET 10 (`net10.0`) for the agent; reads applications on .NET 6 and later. Works with Zabbix 7.0, 7.4 and 8.0 ([known limitations](https://github.com/schroeder247/community-zabbix/blob/main/docs/KNOWN-LIMITATIONS.md)).
+Requires .NET 10 or .NET 11 (`net10.0`, `net11.0`) for the agent; reads applications on .NET 6 and later. Works with Zabbix 7.0, 7.4 and 8.0 ([known limitations](https://github.com/schroeder247/community-zabbix/blob/main/docs/KNOWN-LIMITATIONS.md)).
 
 Trimming and native AOT: not compatible, because TraceEvent, which it reads applications with, is neither trimmable nor AOT-compatible. An application that leaves this package out stays compatible.
 

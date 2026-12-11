@@ -147,7 +147,7 @@ internal static class ConfigurationSchemaWriter
             foreach (string segment in path.Split(':'))
             {
                 node["type"] = "object";
-                if (segment.StartsWith('{'))
+                if (segment.StartsWith('{', StringComparison.Ordinal))
                 {
                     node = node["additionalProperties"] as JsonObject ?? Set(node, "additionalProperties", new JsonObject());
                 }
@@ -441,7 +441,7 @@ internal static class ConfigurationSchemaWriter
             string name = cref.Length > 2 && cref[1] == ':' ? cref[2..] : cref;
             int parameters = name.IndexOf('(', StringComparison.Ordinal);
             name = parameters >= 0 ? name[..parameters] : name;
-            name = name[(name.LastIndexOf('.') + 1)..];
+            name = name[(name.LastIndexOf('.', StringComparison.Ordinal) + 1)..];
             int arity = name.IndexOf('`', StringComparison.Ordinal);
             return arity >= 0 ? name[..arity] : name;
         }

@@ -188,7 +188,10 @@ internal sealed class Call : IAsyncDisposable
         if (!Running.IsCompleted)
         {
             _ = _pipeline.StopAsync(null, null);
-            if (await Task.WhenAny(Running, Task.Delay(_stopDeadline)) != Running)
+            // A bounded wait that leaves no timer behind once the script stops (CA2027); its outcome is read below.
+            Task stopped = Running;
+            await stopped.WaitAsync(_stopDeadline).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+            if (!stopped.IsCompleted)
                 throw new TimeoutException($"the script did not stop within {_stopDeadline} of its test's end: {Script}");
         }
         _pipeline.Dispose();

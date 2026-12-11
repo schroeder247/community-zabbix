@@ -11,6 +11,24 @@ Evaluated AFTER each project body: the conditions here read what the project dec
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
 
+  <!-- Two rules that steer a call to an overload .NET 11 added hold a project that builds for both targets on its LTS
+       build: CA1307 (specify a StringComparison), since .NET 11 gave the char overloads of StartsWith, EndsWith, IndexOf
+       and LastIndexOf a StringComparison parameter, and CA2263 (prefer the generic overload), since it added
+       JsonSerializerOptions.GetTypeInfo<T>(). The net10.0 compile of the same source can't call either; a char comparison
+       is ordinal on both, the typed metadata is the same object cast, and every call the rules cover on both targets is
+       held by the net10.0 build (docs/adr/0029-target-frameworks.md). A project that builds for one target keeps both. -->
+  <PropertyGroup Condition="'$(TargetFrameworks)' != '' and '$(TargetFramework)' != '' and '$(TargetFramework)' != '$(ZabbixLtsTargetFramework)'">
+    <NoWarn>$(NoWarn);CA1307;CA2263</NoWarn>
+  </PropertyGroup>
+
+  <!-- A package's net11.0 build compiles its async methods for the runtime's own async (runtime-async=on), as .NET 11's own
+       libraries are compiled: no state machine per method, smaller assemblies, fewer allocations per await and live stack
+       traces without the state machines' frames (docs/adr/0029-target-frameworks.md has the measurements). The net10.0
+       build keeps the compiler's state machines, which .NET 10 needs. -->
+  <PropertyGroup Condition="'$(TargetFramework)' == '$(ZabbixStsTargetFramework)' and '$(IsPackable)' != 'false' and '$(IsTestProject)' != 'true' and '$(OutputType)' != 'Exe' and '$(IsRoslynComponent)' != 'true'">
+    <Features>$(Features);runtime-async=on</Features>
+  </PropertyGroup>
+
   <!-- FileVersion's fourth part has a value only for the suffixes Directory.Build.props maps (alpha.N, beta.N, rc.N with
        N below 1000, or none); a build with any other suffix would stamp a FileVersion that does not rise. -->
   <Target Name="ZabbixFileRevisionIsKnown" BeforeTargets="CoreCompile" Condition="'$(ZabbixFileRevision)' == ''">
@@ -112,6 +130,11 @@ Evaluated AFTER each project body: the conditions here read what the project dec
     <ApiCompatEnableRuleAttributesMustMatch>true</ApiCompatEnableRuleAttributesMustMatch>
     <ApiCompatEnableRuleCannotChangeParameterName>true</ApiCompatEnableRuleCannotChangeParameterName>
   </PropertyGroup>
+  <!-- The attribute rule leaves out the one attribute that names an implementation, the async state machine, which the
+       net11.0 build no longer has (ApiCompatExcludedAttributes.txt). -->
+  <ItemGroup Condition="'$(EnablePackageValidation)' == 'true'">
+    <ApiCompatExcludeAttributesFile Include="$(MSBuildThisFileDirectory)ApiCompatExcludedAttributes.txt" />
+  </ItemGroup>
 
   <!-- Each package can carry its software bill of materials (microsoft/sbom-tool, Microsoft.Sbom.Targets): an SPDX 2.2
        manifest of the package's files and resolved dependencies, written into the .nupkg at _manifest/spdx_2.2/. The
@@ -165,13 +188,25 @@ Evaluated AFTER each project body: the conditions here read what the project dec
        -p:UpdateConfigurationSchema=true, never otherwise (CI's clean-tree gate), and ConfigurationSchemaTests fails while it
        differs from obj/'s. ZabbixConfigurationSchemaNoDefault names a member whose default depends on the machine, which
        the schema leaves out so it is the same file everywhere. -->
+  <!-- The pack reads a multi-targeted package's files in its outer build, where TargetFramework is empty and
+       TargetFrameworks lists the targets: one buildTransitive/<tfm>/ copy for each. -->
+  <PropertyGroup>
+    <_ZabbixPackTargetFrameworks>$(TargetFrameworks)</_ZabbixPackTargetFrameworks>
+    <_ZabbixPackTargetFrameworks Condition="'$(_ZabbixPackTargetFrameworks)' == ''">$(TargetFramework)</_ZabbixPackTargetFrameworks>
+  </PropertyGroup>
   <ItemGroup Condition="'@(ZabbixConfigurationSchema)' != ''">
-    <ProjectReference Include="$(MSBuildThisFileDirectory)tools/Zabbix.ConfigurationSchemaGenerator/Zabbix.ConfigurationSchemaGenerator.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" Private="false" />
-    <None Update="$(MSBuildProjectDirectory)/ConfigurationSchema.json" Pack="true" PackagePath="ConfigurationSchema.json" />
-    <None Include="$(MSBuildThisFileDirectory)src/Zabbix.ConfigurationSchema.targets" Pack="true" PackagePath="buildTransitive/$(TargetFramework)/$(PackageId).targets" Visible="false" />
+    <!-- The tool runs on the pinned SDK's runtime (ZabbixToolTargetFramework), and it loads each target's build of the
+         package. A multi-targeted package's inner build would pass the tool its own TargetFramework, so the reference drops
+         it: the tool builds for its one framework, as the one instance the solution's build of it is, never a second
+         instance that writes the same obj/ at the same time. -->
+    <ProjectReference Include="$(MSBuildThisFileDirectory)tools/Zabbix.ConfigurationSchemaGenerator/Zabbix.ConfigurationSchemaGenerator.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" GlobalPropertiesToRemove="TargetFramework" Private="false" />
+    <!-- A multi-targeted package's outer build, where the pack reads its files, has no default items to update. -->
+    <None Update="$(MSBuildProjectDirectory)/ConfigurationSchema.json" Pack="true" PackagePath="ConfigurationSchema.json" Condition="'$(TargetFramework)' != ''" />
+    <None Include="$(MSBuildProjectDirectory)/ConfigurationSchema.json" Pack="true" PackagePath="ConfigurationSchema.json" Condition="'$(TargetFramework)' == ''" />
+    <None Include="$(MSBuildThisFileDirectory)src/Zabbix.ConfigurationSchema.targets" Pack="true" PackagePath="$([System.Text.RegularExpressions.Regex]::Replace('$(_ZabbixPackTargetFrameworks)', '([^;]+)', 'buildTransitive/$1/$(PackageId).targets'))" Visible="false" />
   </ItemGroup>
   <Target Name="_ZabbixConfigurationSchemaTool">
-    <MSBuild Projects="$(MSBuildThisFileDirectory)tools/Zabbix.ConfigurationSchemaGenerator/Zabbix.ConfigurationSchemaGenerator.csproj" Targets="GetTargetPath" Properties="Configuration=$(Configuration)">
+    <MSBuild Projects="$(MSBuildThisFileDirectory)tools/Zabbix.ConfigurationSchemaGenerator/Zabbix.ConfigurationSchemaGenerator.csproj" Targets="GetTargetPath" Properties="Configuration=$(Configuration)" RemoveProperties="TargetFramework">
       <Output TaskParameter="TargetOutputs" ItemName="_ZabbixConfigurationSchemaTool" />
     </MSBuild>
     <PropertyGroup>

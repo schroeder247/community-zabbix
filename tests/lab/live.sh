@@ -10,8 +10,10 @@
 # CI runs `live.sh --versions 8.0 csharp pester sweep` on every push and pull request (the live smoke), and every suite
 # against each version nightly and on demand (.github/workflows/ci.yml, jobs smoke and live).
 #
-#   csharp   Zabbix.Tests' live classes (Live*: drift, sender, agent, proxy, streams, server facts, defect pins); the
+#   csharp   Zabbix.Tests' live classes (Live*: drift, sender, agent, proxy, streams, server facts, defect pins), once on
+#            each target framework the suite builds for (net10.0, net11.0: docs/adr/0029-target-frameworks.md); the
 #            streams' tests read the lab PostgreSQL. The EF store's own PostgreSQL tests are CI's build job's, not these.
+#            LIVE_FRAMEWORKS narrows the frameworks (net10.0 net11.0).
 #   pester   Zabbix.PowerShell.Pester's Live.Tests.ps1, per server
 #   examples tools/Test-ZbxHelpExamples.ps1 per server: every Get-Help example of the three modules, the help scripts
 #            run whole and each generated example on its own
@@ -29,6 +31,7 @@ root="$(cd "$here/../.." && pwd)"
 dotnet="${DOTNET:-$(command -v dotnet || echo "$HOME/.dotnet/dotnet")}"
 [[ -x "$dotnet" ]] || dotnet="$HOME/.dotnet/dotnet"
 configuration="${LIVE_CONFIGURATION:-Debug}"
+frameworks="${LIVE_FRAMEWORKS:-net10.0 net11.0}"
 results="${LIVE_RESULTS:-/tmp/zbxlab/live-results}"
 build=1 versions="" suites=()
 
@@ -66,19 +69,21 @@ if [[ $build -eq 1 ]]; then
 fi
 
 if has csharp; then
-  echo "== csharp" >&2
-  "$dotnet" "$root/tests/Zabbix.Tests/bin/$configuration/net10.0/Zabbix.Tests.dll" \
-    --filter-class 'Community.Zabbix.Tests.Live*' \
-    --results-directory "$results" --report-xunit-ctrf --report-xunit-ctrf-filename csharp.ctrf.json \
-    --progress off --no-ansi >"$results/csharp.log" 2>&1 || status=1
-  # The summary is read as plain text: a CI runner can colour it, and a colour code before "  total:" hides the count.
-  summary="$(perl -pe 's/\e\[[0-9;]*m//g' "$results/csharp.log")"
-  grep -E '^(failed|  total|  failed|  succeeded|  skipped)' <<<"$summary" >&2 || true
-  # A filter that matches nothing passes, and would hide that no test ran.
-  if ! grep -qE '^  total: +[1-9]' <<<"$summary"; then
-    echo "live.sh: the csharp suite ran no tests; check the class filters above" >&2
-    status=1
-  fi
+  for framework in $frameworks; do
+    echo "== csharp ($framework)" >&2
+    "$dotnet" "$root/tests/Zabbix.Tests/bin/$configuration/$framework/Zabbix.Tests.dll" \
+      --filter-class 'Community.Zabbix.Tests.Live*' \
+      --results-directory "$results" --report-xunit-ctrf --report-xunit-ctrf-filename "csharp-$framework.ctrf.json" \
+      --progress off --no-ansi >"$results/csharp-$framework.log" 2>&1 || status=1
+    # The summary is read as plain text: a CI runner can colour it, and a colour code before "  total:" hides the count.
+    summary="$(perl -pe 's/\e\[[0-9;]*m//g' "$results/csharp-$framework.log")"
+    grep -E '^(failed|  total|  failed|  succeeded|  skipped)' <<<"$summary" >&2 || true
+    # A filter that matches nothing passes, and would hide that no test ran.
+    if ! grep -qE '^  total: +[1-9]' <<<"$summary"; then
+      echo "live.sh: the csharp suite ran no tests on $framework; check the class filters above" >&2
+      status=1
+    fi
+  done
 fi
 
 if has pester; then
@@ -127,9 +132,9 @@ if has sweep; then
 fi
 
 # One table: per version (the theory argument, the Describe's label), per suite.
-python3 - "$results" "$labels" <<'PY'
+python3 - "$results" "$labels" "$frameworks" <<'PY'
 import json, os, re, sys
-root, labels = sys.argv[1], sys.argv[2].split()
+root, labels, frameworks = sys.argv[1], sys.argv[2].split(), sys.argv[3].split()
 rows = {}
 failures = []
 def add(version, suite, status, name="", message=""):
@@ -140,10 +145,11 @@ def add(version, suite, status, name="", message=""):
 def version_of(name):
     m = re.search(r'version: "([0-9.]+)"', name) or re.search(r'against ([0-9]+\.[0-9]+) ', name)
     return m.group(1) if m else "-"
-p = os.path.join(root, "csharp.ctrf.json")
-if os.path.exists(p):
-    for t in json.load(open(p))["results"]["tests"]:
-        add(version_of(t["name"]), "csharp", t["status"], t["name"], t.get("message"))
+for framework in frameworks:
+    p = os.path.join(root, f"csharp-{framework}.ctrf.json")
+    if os.path.exists(p):
+        for t in json.load(open(p))["results"]["tests"]:
+            add(version_of(t["name"]), f"csharp-{framework}", t["status"], t["name"], t.get("message"))
 p = os.path.join(root, "pester.json")
 if os.path.exists(p):
     for t in json.load(open(p)) or []:
@@ -162,10 +168,10 @@ if os.path.exists(p):
     for v in labels:
         n = sum(1 for f in found if str(f.get("Server")) == v)
         rows[(v, "sweep")] = {"passed": 0 if n else 1, "failed": n, "skipped": 0}
-print(f"{'version':8} {'suite':8} {'passed':>7} {'failed':>7} {'skipped':>8}")
+print(f"{'version':8} {'suite':15} {'passed':>7} {'failed':>7} {'skipped':>8}")
 for (v, s) in sorted(rows):
     r = rows[(v, s)]
-    print(f"{v:8} {s:8} {r['passed']:>7} {r['failed']:>7} {r['skipped']:>8}")
+    print(f"{v:8} {s:15} {r['passed']:>7} {r['failed']:>7} {r['skipped']:>8}")
 # What failed, in the log a reader already has: the results files are one more download away.
 for (v, s, name, message) in failures:
     print(f"FAILED {v} {s}: {name}\n    {message[:600]}")

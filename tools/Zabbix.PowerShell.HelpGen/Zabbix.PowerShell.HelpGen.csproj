@@ -23,7 +23,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     that exits with it, so a reused MSBuild node never loads this assembly and never locks it against its next build.
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>$(ZabbixLtsTargetFramework)</TargetFramework>
     <RootNamespace>Community.Zabbix.PowerShell.HelpGen</RootNamespace>
     <IsPackable>false</IsPackable>
     <!-- Not a shipped library surface (see the project comment above), so it opts out of the
@@ -36,9 +36,9 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <!-- A build task, not a shipped library surface (same reasoning as Zabbix.Generator.csproj's NoWarn below it). -->
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <!-- Microsoft.Build.* ships no net10.0-labelled version yet (18.10.1 is built for net9.0/netstandard2.0); it
-         loads and runs fine hosted inside the net10.0 MSBuild that ships with this SDK
-         (the same in-process-task pattern used throughout .NET tooling), so this suppresses the TFM mismatch
-         warning rather than pinning a lower TargetFramework than every other project here. -->
+         loads and runs fine hosted inside the MSBuild that ships with the pinned SDK, which runs this net10.0 task on its
+         own runtime (the same in-process-task pattern used throughout .NET tooling), so this suppresses the TFM mismatch
+         warning rather than pinning a lower TargetFramework than the modules the task builds help for. -->
     <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
   </PropertyGroup>
   <ItemGroup>

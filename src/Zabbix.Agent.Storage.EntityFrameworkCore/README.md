@@ -27,7 +27,7 @@ In an application with a host, `builder.Services.AddZabbixPushAgent("web-01")` r
 the same `UseEntityFrameworkStore`. A proxy's builder, from `Community.Zabbix.Proxy`, takes it too, for the proxy's history. A
 store of your own construction goes to `UseStore((policy, loggers, time, meters) => …)`.
 
-Requires .NET 10 (`net10.0`). Works with Zabbix 7.0, 7.4 and 8.0 ([known limitations](https://github.com/schroeder247/community-zabbix/blob/main/docs/KNOWN-LIMITATIONS.md)).
+Requires .NET 10 or .NET 11: the package carries a build for each (`net10.0`, `net11.0`). Works with Zabbix 7.0, 7.4 and 8.0 ([known limitations](https://github.com/schroeder247/community-zabbix/blob/main/docs/KNOWN-LIMITATIONS.md)).
 
 Trimming and native AOT: not compatible, because EF Core builds its model by reflection.
 

@@ -11,6 +11,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     Community.Zabbix.Proxy.dll and the socket transport too; EF Core and its providers are Zabbix.Proxy's only.
   -->
   <PropertyGroup>
+    <TargetFramework>$(ZabbixLtsTargetFramework)</TargetFramework>
     <RootNamespace>Community.Zabbix.PowerShell</RootNamespace>
     <AssemblyName>Community.Zabbix.PowerShell.Agent</AssemblyName>
     <Description>Zabbix PowerShell module Community.Zabbix.Agent: agent sessions and agent-host provisioning.</Description>

@@ -13,6 +13,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     connector is mapped onto the caller's own web application).
   -->
   <PropertyGroup>
+    <TargetFrameworks>$(ZabbixTargetFrameworks)</TargetFrameworks>
     <RootNamespace>Community.Zabbix</RootNamespace>
     <AssemblyName>Community.Zabbix.Proxy</AssemblyName>
     <PackageId>Community.Zabbix.Proxy</PackageId>

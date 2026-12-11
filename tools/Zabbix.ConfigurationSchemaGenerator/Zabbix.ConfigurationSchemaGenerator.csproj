@@ -10,6 +10,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     assembly with its references, so the defaults are the ones a fresh options object holds. Never shipped.
   -->
   <PropertyGroup>
+    <TargetFramework>$(ZabbixToolTargetFramework)</TargetFramework>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <IsAotCompatible>false</IsAotCompatible>

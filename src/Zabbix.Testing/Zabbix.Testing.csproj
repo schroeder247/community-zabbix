@@ -9,6 +9,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
        (DesignConformanceTests.Testing), so a patch to another package's internals never breaks it. It takes no test
        framework: it records what it was sent, and a test asserts with the framework it has. -->
   <PropertyGroup>
+    <TargetFrameworks>$(ZabbixTargetFrameworks)</TargetFrameworks>
     <RootNamespace>Community.Zabbix.Testing</RootNamespace>
     <AssemblyName>Community.Zabbix.Testing</AssemblyName>
     <PackageId>Community.Zabbix.Testing</PackageId>

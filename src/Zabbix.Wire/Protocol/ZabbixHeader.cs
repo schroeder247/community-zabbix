@@ -4,7 +4,9 @@ using System.Buffers;
 using System.Buffers.Binary;
 using System.IO.Compression;
 using System.IO.Pipelines;
+#if !NET11_0_OR_GREATER
 using System.Runtime.InteropServices;
+#endif
 
 namespace Community.Zabbix.Protocol;
 
@@ -59,23 +61,8 @@ internal static class ZabbixHeader
     public static void Write(IBufferWriter<byte> writer, ReadOnlySpan<byte> payload, bool compress = false)
     {
         ArgumentNullException.ThrowIfNull(writer);
-        if (compress && payload.Length > 0)
-        {
-            var deflated = new ArrayBufferWriter<byte>();
-            using (var zlib = new ZLibStream(new BufferWriterStream(deflated), CompressionLevel.Optimal, leaveOpen: true))
-                zlib.Write(payload);
-            if (deflated.WrittenCount < payload.Length)
-            {
-                Span<byte> header = writer.GetSpan(SmallHeader);
-                Magic.CopyTo(header);
-                header[4] = FlagProtocol | FlagCompressed;
-                BinaryPrimitives.WriteUInt32LittleEndian(header[5..], (uint)deflated.WrittenCount);
-                BinaryPrimitives.WriteUInt32LittleEndian(header[9..], (uint)payload.Length);
-                writer.Advance(SmallHeader);
-                writer.Write(deflated.WrittenSpan);
-                return;
-            }
-        }
+        // A zlib stream is at least its header and checksum: a payload no longer than that never comes out smaller.
+        if (compress && payload.Length > ZlibOverhead && TryWriteCompressed(writer, payload)) return;
 
         Span<byte> plain = writer.GetSpan(SmallHeader);
         Magic.CopyTo(plain);
@@ -84,6 +71,49 @@ internal static class ZabbixHeader
         BinaryPrimitives.WriteUInt32LittleEndian(plain[9..], 0);
         writer.Advance(SmallHeader);
         writer.Write(payload);
+    }
+
+#if NET11_0_OR_GREATER
+    // .NET 11's streamless encoder deflates into a pooled buffer one byte shorter than the payload: zlib's output either fits
+    // and is smaller, or the encoder reports the destination too small and the frame keeps the plain payload. Quality 6 and a
+    // 32 KiB window are zlib's defaults, the level CompressionLevel.Optimal gives ZLibStream on .NET 10, so both builds write
+    // the same bytes; this one without the stream, its adapter over the frame buffer, or a scratch buffer that grows.
+    private static bool TryWriteCompressed(IBufferWriter<byte> writer, ReadOnlySpan<byte> payload)
+    {
+        byte[] deflated = ArrayPool<byte>.Shared.Rent(payload.Length - 1);
+        try
+        {
+            if (!ZLibEncoder.TryCompress(payload, deflated.AsSpan(0, payload.Length - 1), out int written)) return false;
+            WriteCompressedHeader(writer, written, payload.Length);
+            writer.Write(deflated.AsSpan(0, written));
+            return true;
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(deflated);
+        }
+    }
+#else
+    private static bool TryWriteCompressed(IBufferWriter<byte> writer, ReadOnlySpan<byte> payload)
+    {
+        var deflated = new ArrayBufferWriter<byte>();
+        using (var zlib = new ZLibStream(new BufferWriterStream(deflated), CompressionLevel.Optimal, leaveOpen: true))
+            zlib.Write(payload);
+        if (deflated.WrittenCount >= payload.Length) return false;
+        WriteCompressedHeader(writer, deflated.WrittenCount, payload.Length);
+        writer.Write(deflated.WrittenSpan);
+        return true;
+    }
+#endif
+
+    private static void WriteCompressedHeader(IBufferWriter<byte> writer, int compressed, int plain)
+    {
+        Span<byte> header = writer.GetSpan(SmallHeader);
+        Magic.CopyTo(header);
+        header[4] = FlagProtocol | FlagCompressed;
+        BinaryPrimitives.WriteUInt32LittleEndian(header[5..], (uint)compressed);
+        BinaryPrimitives.WriteUInt32LittleEndian(header[9..], (uint)plain);
+        writer.Advance(SmallHeader);
     }
 
     /// <summary>
@@ -162,6 +192,33 @@ internal static class ZabbixHeader
         // 4-byte trailer), an empty one included.
         if (body.Length < ZlibOverhead) throw new InvalidDataException($"The frame's compressed body is {body.Length} bytes; a zlib stream is at least {ZlibOverhead}.");
         byte[] inflated = new byte[Math.Min(reserved, InflateChunk)];
+#if NET11_0_OR_GREATER
+        // .NET 11's streamless decoder takes the body a segment at a time, so a body the pipe holds in several segments is
+        // never copied into one array, and it says how the stream ended: Done at the zlib stream's end (bytes after it are
+        // ignored, as uncompress() ignores them), NeedMoreData when the body ended first, InvalidData for what isn't zlib.
+        int written = 0;
+        Span<byte> past = stackalloc byte[1];
+        using var decoder = new ZLibDecoder();
+        foreach (ReadOnlyMemory<byte> segment in body)
+        {
+            ReadOnlySpan<byte> rest = segment.Span;
+            while (true)
+            {
+                if (written == inflated.Length && written < reserved) Array.Resize(ref inflated, (int)Math.Min(4L * inflated.Length, reserved));
+                // At `reserved` the next byte goes to a one-byte probe: a byte there is a payload longer than declared.
+                Span<byte> into = written < reserved ? inflated.AsSpan(written) : past;
+                OperationStatus status = decoder.Decompress(rest, into, out int consumed, out int produced);
+                rest = rest[consumed..];
+                if (written == reserved && produced > 0) throw new InvalidDataException($"The frame inflates past its declared {reserved} bytes.");
+                written += produced;
+                if (status == OperationStatus.InvalidData) throw new InvalidDataException("The frame's compressed body is not a zlib stream.");
+                if (status == OperationStatus.Done) return written == reserved ? inflated.AsMemory(0, written) : throw new InvalidDataException($"The frame inflated to {written} bytes; it declared {reserved}.");
+                if (status == OperationStatus.NeedMoreData) break;                     // zlib asks for more once it took all of this segment
+            }
+        }
+        // uncompress() answers Z_DATA_ERROR for a stream that ends before its end (its last block or its Adler-32 trailer).
+        throw new InvalidDataException("The frame's zlib stream is cut short before its end (its last block or its checksum).");
+#else
         int written = 0;
         using var source = CompressedBody.Over(body);
         using (var zlib = new ZLibStream(source, CompressionMode.Decompress, leaveOpen: true))
@@ -186,8 +243,10 @@ internal static class ZabbixHeader
         if (written != reserved)
             throw new InvalidDataException($"The frame inflated to {written} bytes; it declared {reserved}.");
         return inflated.AsMemory(0, written);
+#endif
     }
 
+#if !NET11_0_OR_GREATER
     /// <summary>
     /// A compressed body as the <see cref="Stream"/> <see cref="ZLibStream"/> reads, which says whether it was asked for
     /// bytes past its end (a <see cref="MemoryStream"/> with two reads overridden). ZLibStream reports no end of stream; it
@@ -226,6 +285,7 @@ internal static class ZabbixHeader
             return read;
         }
     }
+#endif
 
     /// <summary>Frames <paramref name="payload"/> into <paramref name="writer"/> and flushes.</summary>
     /// <param name="writer">The connection.</param>
@@ -381,9 +441,11 @@ internal static class ZabbixHeader
         }
     }
 
-    // A write-only Stream over an IBufferWriter, so ZLibStream deflates straight into the frame buffer. Owned because
+#if !NET11_0_OR_GREATER
+    // A write-only Stream over an IBufferWriter, so ZLibStream deflates straight into the scratch buffer. Owned because
     // ZLibStream takes only a Stream and the .NET 10 shared framework has no Stream over an IBufferWriter<byte>;
-    // PipeWriter.AsStream needs a PipeWriter, which the frame buffer is not.
+    // PipeWriter.AsStream needs a PipeWriter, which the scratch buffer is not. The .NET 11 build uses the streamless
+    // encoder instead.
     private sealed class BufferWriterStream(IBufferWriter<byte> writer) : Stream
     {
         public override bool CanRead => false;
@@ -398,4 +460,5 @@ internal static class ZabbixHeader
         public override void Write(byte[] buffer, int offset, int count) => writer.Write(buffer.AsSpan(offset, count));
         public override void Write(ReadOnlySpan<byte> buffer) => writer.Write(buffer);
     }
+#endif
 }

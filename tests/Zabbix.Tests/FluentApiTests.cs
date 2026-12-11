@@ -1435,7 +1435,7 @@ public sealed class FluentApiTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => fluent.Zabbix.Hosts.CountAsync(cancelled));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => fluent.Zabbix.Hosts.CreateAsync("web-02", [1UL], cancelled));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => fluent.Zabbix.Hosts.DeleteAsync(1UL, cancelled));
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => fluent.Zabbix.SendAsync(ZabbixApiMethod.HostGet, JsonDocument.Parse("{}").RootElement, cancelled));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => fluent.Zabbix.SendAsync(ZabbixApiMethod.HostGet, JsonElement.Parse("{}"), cancelled));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
             await fluent.Zabbix.Hosts["web-01"].GetHistoryAsync(ZabbixItemKeys.Cpu.Load(), TimeSpan.FromHours(1), cancelled).ToListAsync(TestContext.Current.CancellationToken));
 

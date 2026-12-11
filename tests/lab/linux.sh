@@ -7,10 +7,11 @@
 # Linux reaches run before a push: the bundled items' Linux files and calls, a socket peer's credentials, PID
 # namespaces, a case-sensitive file system.
 #
-#   linux.sh                          the whole leg: shellcheck (on this machine), the .NET 8 runtime for the attach
-#                                     test, restore, the Release build under -warnaserror, the whitespace check, the
-#                                     clean-tree gate, every test project with the repository's tests, the pack with
-#                                     SBOMs, the versions, the modules' install and Gallery checks, the package smoke
+#   linux.sh                          the whole leg: shellcheck (on this machine), the .NET 10 runtimes the net10.0
+#                                     builds run on, the .NET 8 runtime for the attach test, restore, the Release build
+#                                     under -warnaserror, the whitespace check, the clean-tree gate, every test project
+#                                     on net10.0 and net11.0 with the repository's tests, the pack with SBOMs, the
+#                                     versions, the modules' install and Gallery checks, the package smoke
 #   linux.sh -- <test arguments>      restore, build and the test projects only, the arguments passed to each, e.g.
 #                                     linux.sh -- --filter-class '*.PlatformItemsTests' (no floors: a filtered run is
 #                                     below them by design; a project the filter leaves empty doesn't fail)
@@ -18,9 +19,12 @@
 # The working tree is copied into the container without its bin and obj folders, so the host's build output and the
 # container's never meet, and nothing is written back. The clean-tree gate compares the copy's git status after the
 # build with its status before, so local edits not yet committed don't fail it. NuGet's packages stay in the named
-# volume zbx-linux-nuget between runs. With the lab's PostgreSQL up (lab.sh start pg) the EF store's tests run against
-# it, as they do against CI's service container; without it they skip. The .NET 8 runtime, PSScriptAnalyzer and the
-# package smoke's restore come from the network, as on CI.
+# volume zbx-linux-nuget-docs between runs, with their XML documentation: the SDK image skips it (NUGET_XMLDOC_MODE=skip),
+# and each package's configuration schema takes its options' descriptions from it, Polly's included, so the container
+# extracts it as a CI runner does. A cache filled while it was skipped holds none, hence a volume of its own. With the lab's PostgreSQL up (lab.sh start pg) the EF store's tests run against
+# it, as they do against CI's service container; without it they skip. The SDK image carries the runtimes of its own
+# major (.NET 11); the .NET 10 runtimes the test projects' net10.0 builds run on (docs/adr/0029-target-frameworks.md),
+# the .NET 8 runtime, PSScriptAnalyzer and the package smoke's restore come from the network, as on CI.
 #
 # The container's memory is capped (LINUX_MEMORY, 3g), swap included: a test process that runs away is killed inside
 # this container, never beside the other containers an engine's VM runs. The test projects run one at a time for the
@@ -78,17 +82,24 @@ tar -C /src --exclude=bin --exclude=obj --exclude=_site --exclude=TestResults --
 cd /work
 git config --global --add safe.directory /work
 step() { printf "\n== %s\n" "$1" >&2; }
+dotnet_root="$(dirname "$(readlink -f "$(command -v dotnet)")")"
+curl --fail --silent --show-error --location --retry 3 --output /tmp/dotnet-install.sh https://dot.net/v1/dotnet-install.sh
+step "The .NET 10 runtimes the net10.0 builds run on"
+bash /tmp/dotnet-install.sh --runtime dotnet --channel 10.0 --install-dir "$dotnet_root" --no-path > /dev/null
+bash /tmp/dotnet-install.sh --runtime aspnetcore --channel 10.0 --install-dir "$dotnet_root" --no-path > /dev/null
 if [[ "$filtered" == 0 ]]; then
   step "The .NET 8 runtime for the attach test"
-  dotnet_root="$(dirname "$(readlink -f "$(command -v dotnet)")")"
-  curl --fail --silent --show-error --location --retry 3 --output /tmp/dotnet-install.sh https://dot.net/v1/dotnet-install.sh
   bash /tmp/dotnet-install.sh --runtime dotnet --channel 8.0 --install-dir "$dotnet_root" --no-path > /dev/null
-  ls "$dotnet_root/shared/Microsoft.NETCore.App"
 fi
+ls "$dotnet_root/shared/Microsoft.NETCore.App" "$dotnet_root/shared/Microsoft.AspNetCore.App"
 before="$(git status --porcelain; git diff | sha256sum)"
 step "restore"
 dotnet restore Zabbix.slnx
 step "build (Release, -warnaserror)"
+# The API client is the largest compile by far, and its two target frameworks would compile at once: together they pass
+# the memory cap (csc killed, exit code 137). It is built first, one target at a time; the build of the solution then finds
+# it up to date.
+dotnet build src/Zabbix.Sdk/Zabbix.Sdk.csproj --configuration Release --no-restore -warnaserror -m:1
 dotnet build Zabbix.slnx --configuration Release --no-restore -warnaserror "-m:$nodes"
 # The compiler server and the build nodes would otherwise sit beside the tests, holding the memory they need.
 dotnet build-server shutdown > /dev/null
@@ -145,6 +156,6 @@ database="without PostgreSQL (the EF store's tests skip)"
 echo "linux.sh: $image on $(basename "$engine") as $name, memory capped at $memory, $database" >&2
 # An empty array is unbound to bash 3.2 (macOS's) under set -u, hence the ${name[@]+…} form.
 exec "$engine" run --rm --name "$name" --memory "$memory" --memory-swap "$memory" --security-opt label=disable ${host[@]+"${host[@]}"} \
-  --volume "$root:/src:ro" --volume zbx-linux-nuget:/root/.nuget/packages \
-  --env "ZABBIX_TEST_POSTGRES=$postgres" --env DOTNET_CLI_TELEMETRY_OPTOUT=1 --env DOTNET_NOLOGO=1 \
+  --volume "$root:/src:ro" --volume zbx-linux-nuget-docs:/root/.nuget/packages \
+  --env "ZABBIX_TEST_POSTGRES=$postgres" --env DOTNET_CLI_TELEMETRY_OPTOUT=1 --env DOTNET_NOLOGO=1 --env NUGET_XMLDOC_MODE=none \
   "$image" bash -c "$script" linux "$nodes" "$filtered" ${tests[@]+"${tests[@]}"}

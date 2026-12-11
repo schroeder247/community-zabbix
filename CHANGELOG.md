@@ -301,6 +301,14 @@ has is under Removed, with what replaces it.
   that holds a write is never sent twice, and `apiinfo.version` and the login methods go on their own ([ADR 0027](docs/adr/0027-json-rpc-batch.md)).
 - **`FakeZabbixApi` answers a batch** as the version it fakes does: 7.0 and 7.4 in the order of the calls, 8.0 the calls it has no
   answer for first. Each call of the batch is in `Calls`.
+- **Every package builds for .NET 11 as well as .NET 10**, the newest STS and the newest LTS release
+  ([ADR 0029](docs/adr/0029-target-frameworks.md)). Each `Community.Zabbix.*` package carries a `net10.0` and a `net11.0`
+  build with the same public API, and an application gets the one for its runtime. The `net11.0` build asks for none of the
+  nine Microsoft.Extensions libraries .NET 11 carries in its shared framework, compiles its async methods for the runtime's
+  own async (2.4% fewer bytes allocated per API call, smaller assemblies), compresses and inflates frames with the
+  streamless zlib encoder and decoder (144 bytes allocated instead of 16.6 KB to write a 99 KB batch, and no copy of a
+  body that arrives in segments; the same bytes on the wire), and looks up a .NET application's process without an
+  exception when it has exited. [Features](docs/FEATURES.md#what-the-net-11-build-adds) lists it.
 
 ### Changed
 
@@ -630,6 +638,16 @@ has is under Removed, with what replaces it.
   module loaded an older copy first, the import's refusal of an older release under the same assembly version, and another
   module's "Assembly with same name is already loaded".
 - **Known limitations no longer list a JSON-RPC batch:** the API client sends one ([ADR 0027](docs/adr/0027-json-rpc-batch.md)).
+- **Building the repository takes the .NET 11 SDK.** `global.json` pins 11.0.101, the analyzer catalogue moves to 11.0 with
+  it, and the tests' `net10.0` builds also need the .NET 10 runtimes. Both suites run on `net10.0` and `net11.0`, the module
+  suite hosting PowerShell 7.6.8 on one and 7.7.0 on the other; every CI job installs both runtimes, the Native AOT smoke
+  publishes for each target, the live suites run the C# classes on both, and `tests/lab/linux.sh` takes the 11.0.101 SDK
+  image. The modules, the samples and the help task stay on `net10.0`: PowerShell 7.6 runs on .NET 10, and 7.7 loads the same
+  build.
+- **The modules carry the current release of each dependency built for .NET 10**: Microsoft.Extensions and
+  System.Threading.RateLimiting 10.0.16, dotnet/extensions 11.1.0 (whose .NET 10 build asks for 10.0.16), Polly 8.9.1,
+  OpenTelemetry 1.20.0 and the ASP.NET Core runtime packs 10.0.16. OpenTelemetry 1.21.0 isn't taken: its .NET 10 build
+  needs .NET 11's System.Diagnostics.DiagnosticSource, which PowerShell 7.6 can't load beside its own.
 
 ### Removed
 

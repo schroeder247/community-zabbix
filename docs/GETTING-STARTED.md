@@ -16,7 +16,7 @@ The whole program is the [GettingStarted sample](https://github.com/schroeder247
 
 ## Prerequisites
 
-- The .NET 10 SDK.
+- The .NET 10 or .NET 11 SDK: the packages carry a build for each.
 - A Zabbix 7.0, 7.4, or 8.0 server you may create objects on. To run one, see [Run a lab server](#run-a-lab-server).
 - An API token with write access to hosts. In the frontend, go to *Users > API tokens > Create API token*. Save it to a file named
   `zabbix.token`, and keep it out of your source.
@@ -24,7 +24,7 @@ The whole program is the [GettingStarted sample](https://github.com/schroeder247
 ## Create the project
 
 ```bash
-dotnet new console -o Hello -f net10.0 && cd Hello
+dotnet new console -o Hello -f net10.0 && cd Hello      # or net11.0
 dotnet add package Community.Zabbix.Sdk
 dotnet add package Community.Zabbix.Wire
 ```

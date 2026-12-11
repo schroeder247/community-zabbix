@@ -239,7 +239,7 @@ place and "a key" in another.
 ### Each package describes its rows of the configuration document
 
 A package that binds rows of the `Zabbix` document ships `ConfigurationSchema.json` at its root and a
-`buildTransitive/net10.0/<PackageId>.targets` that adds the file as a `JsonSchemaSegment` with
+`buildTransitive/<tfm>/<PackageId>.targets`, one for each target framework, that adds the file as a `JsonSchemaSegment` with
 `FilePathPattern="appsettings\..*json"`: the layout Aspire packs every client integration in
 ([src/Components/Directory.Build.targets](https://github.com/microsoft/aspire/blob/main/src/Components/Directory.Build.targets),
 [src/Components/Common/Package.targets](https://github.com/microsoft/aspire/blob/main/src/Components/Common/Package.targets)),
@@ -672,15 +672,16 @@ PowerShell session loads one copy of each assembly into the default context, and
 otherwise fail to bind the 1.0.0.0 another module already loaded. [The NuGet package compatibility
 rules](https://learn.microsoft.com/dotnet/standard/library-guidance/nuget-package-compatibility-rules#assembly-versioning)
 say the opposite for a package outside the shared framework: change the assembly version with each release, so a patched
-binary is always loaded. Their reason is .NET Framework's GAC and binding redirects, which a net10.0-only library never
-meets, so the major-only version stays; the one-copy-per-session reason holds, and the version still never decreases.
+binary is always loaded. Their reason is .NET Framework's GAC and binding redirects, which a library built for .NET 10 and
+.NET 11 only never meets, so the major-only version stays; the one-copy-per-session reason holds, and the version still never decreases.
 What a changing version would give is carried by `FileVersion` instead: `VersionPrefix` and a fourth part that rises
 within it (alpha.N is N, beta.N is 1000+N, rc.N is 2000+N, the release is 9999), derived from the suffix so a rebuild
 gives the same number. Two builds of one prefix are told apart by it, which is how the modules decide which of two copies
 under one assembly version is newer (`ZabbixModuleDependencies`). `tools/Test-ZbxReleaseVersion.ps1` and
 `DesignConformanceTests` hold the mapping. The assemblies are not strong-named. [The strong-naming
 guidance](https://learn.microsoft.com/dotnet/standard/library-guidance/strong-naming) is a CONSIDER aimed at .NET
-Framework consumers; these libraries target net10.0 only, where the runtime neither validates nor uses the signature.
+Framework consumers; these libraries target net10.0 and net11.0 only, where the runtime neither validates nor uses the
+signature.
 *The trigger to revisit:* a .NET Framework or .NET Standard target. If a key is ever added it never changes.
 
 ### Package identity: an unreserved prefix, and nuget.org's signature with provenance
@@ -721,6 +722,15 @@ then made public API or shared source first, as the clock's exact form (`ZabbixC
 `Zabbix.Sdk` can't become shared source: the SDK's System.Text.Json context instantiates the converters the API's records
 name, and a second copy is a second type of the same name (`CS0436`).
 
+### Two target frameworks: the newest LTS and the newest STS
+
+Every package builds for `net10.0` and `net11.0`, the newest LTS and the newest STS release of .NET, with one public API
+and one source; a .NET 11 API is used under `#if NET11_0_OR_GREATER` only where it does the same work better, and the
+record lists each. The modules, the samples and the help task build for the LTS, which PowerShell 7.6 runs on and
+PowerShell 7.7 loads; both suites run on both targets, the module suite hosting PowerShell 7.6 on one and 7.7 on the other.
+The language stays the lowest target's default, C# 14. *Why, and the comparison of the two releases:*
+[ADR 0029](../adr/0029-target-frameworks.md).
+
 ### Dependency floors move for a reason
 
 A package's dependency versions are the floor every consumer inherits. A package reference's version is its minimum,
@@ -741,14 +751,19 @@ with it (10.0.0 asks for 10.0.0, 10.10.0 for 10.0.12). Their packages that only 
 them, since a test package that asks for a later release than the test project's own reference is a downgrade (NU1605).
 
 The PowerShell modules are the other side: they carry their dependencies' assemblies in their own folders, so they ship
-the current release of each, from `src/Zabbix.PowerShell/Directory.Packages.props`, which the sibling modules and the
+the current release of each that loads in every PowerShell they support, from `src/Zabbix.PowerShell/Directory.Packages.props`, which the sibling modules and the
 module suite import and which pins, by transitive pinning, what the modules take through the libraries. Servicing
 releases "carry both security and non-security bug fixes", and only the latest is supported ([.NET releases, patches,
 and support](https://learn.microsoft.com/dotnet/core/releases-and-support)); NuGet audit checks a graph only against the
 advisories published so far ([Auditing package
 dependencies](https://learn.microsoft.com/nuget/concepts/auditing-packages)). A floor with no known advisory is the
-lowest release that works, not the one to ship. `ModuleDependencyVersionTests` holds each module folder to the modules'
-versions and each of those to at least the floor.
+lowest release that works, not the one to ship. The modules are built for .NET 10, so of the packages released with .NET
+they carry the newest release of the .NET 10 line, as PowerShell 7.6 itself does (the runtime's Microsoft.Extensions
+10.0.x, and dotnet/extensions' newest release, whose `net10.0` build asks for exactly that 10.0.x), and a release whose
+`net10.0` build binds a .NET 11 framework assembly can't be carried: OpenTelemetry 1.21.0's asks for
+System.Diagnostics.DiagnosticSource 11.0.0.0, which PowerShell 7.6 can't load beside its own 10.0.0.0, so the modules carry
+1.20.0 ([ADR 0029](../adr/0029-target-frameworks.md)). `ModuleDependencyVersionTests` holds each module folder to the
+modules' versions and each of those to at least the floor.
 
 | Packages | Floor | One release lower |
 | --- | --- | --- |
@@ -776,8 +791,11 @@ DependencyInjection and Options 10.0.4). Its PostgreSQL provider, Npgsql's 10.0.
 suite runs EF Core, Telemetry.Abstractions and Compliance.Abstractions above their floors, and a run with Npgsql's
 provider at 10.0.0 passed it on EF Core 10.0.0, the SQLite store's tests included. EF Core's SQLite provider at its
 floor brings SQLitePCLRaw 2.1.11 (GHSA-2m69-gcr7-jv3q), which `Zabbix.Tests` lifts (below). The module suite runs the
-modules' versions and hosts in-process the PowerShell they compile against, 7.6.8 (a pinned System.Management.Automation
-can't sit below the one the SDK asks for, NU1109); its process-hosted tests run the installed pwsh.
+modules' versions and hosts in-process, on `net10.0`, the PowerShell they compile against, 7.6.8 (a pinned
+System.Management.Automation can't sit below the one the SDK asks for, NU1109), and on `net11.0` PowerShell 7.7.0, the first
+release on .NET 11; its process-hosted tests run the installed pwsh. On `net11.0` the nine Microsoft.Extensions libraries
+.NET 11 carries in its shared framework come from the runtime whatever the floor, and the packages' `net11.0` dependency
+groups leave them out; both suites pass there at the floors.
 
 Not floors: the modules' versions, the ASP.NET Core runtime packs the listener modules carry among them
 (`ZabbixAspNetCoreRuntimePackVersion`, a `PackageDownload`, which NuGet doesn't audit); the build-time packages (Roslyn,

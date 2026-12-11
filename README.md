@@ -38,7 +38,8 @@ any commit.
 
 ### Prerequisites
 
-- **.NET:** the .NET 10 SDK. The packages run on .NET 10 and .NET 11.
+- **.NET:** .NET 10 or .NET 11. Each package carries a build for both, the newest LTS and the newest STS release, and an
+  application gets the one for its runtime. Building this repository takes the .NET 11 SDK.
 - **PowerShell:** PowerShell 7.6 or 7.7, on Windows, macOS, or Linux.
 
 [Supported versions](docs/INSTALL.md#supported-versions) says what CI runs on each.

@@ -26,7 +26,7 @@ A client that logs in with a user name and password (a `NetworkCredential`) ends
 when it is disposed with `await using` or `DisposeAsync` (a container disposed asynchronously does this for the
 clients it holds); the synchronous `Dispose` sends nothing and leaves the session to expire on the server.
 
-Requires .NET 10 (`net10.0`). Works with Zabbix 7.0, 7.4 and 8.0 ([known limitations](https://github.com/schroeder247/community-zabbix/blob/main/docs/KNOWN-LIMITATIONS.md)).
+Requires .NET 10 or .NET 11: the package carries a build for each (`net10.0`, `net11.0`). Works with Zabbix 7.0, 7.4 and 8.0 ([known limitations](https://github.com/schroeder247/community-zabbix/blob/main/docs/KNOWN-LIMITATIONS.md)).
 
 Trimming and native AOT: compatible, and checked by a native AOT publish that roots the whole library.
 

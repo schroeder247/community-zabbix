@@ -25,7 +25,7 @@ namespace Community.Zabbix.PowerShell.Sessions;
 /// <para>
 /// The handlers are called concurrently (a passive agent answers each connection's check on its own), so the
 /// serialization is a wait, and it is awaited: the gate is a <see cref="ConcurrencyLimiter"/> of one permit with an
-/// oldest-first queue (<see cref="RateLimiter.AcquireAsync(int, CancellationToken)"/>, whose queued request leaves the
+/// oldest-first queue (<see cref="System.Threading.RateLimiting.RateLimiter.AcquireAsync(int, System.Threading.CancellationToken)"/>, whose queued request leaves the
 /// queue when its token is cancelled), and the pipeline runs through
 /// <see cref="System.Management.Automation.PowerShell.InvokeAsync()"/> on the runspace's own pipeline thread. No pool
 /// thread is held while a call waits for the one before it, and a call cancelled while it waits leaves at once without

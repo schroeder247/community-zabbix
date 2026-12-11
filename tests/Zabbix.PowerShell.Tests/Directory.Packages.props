@@ -4,17 +4,19 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 
 The module suite runs the modules as they ship: it takes the modules' versions (src/Zabbix.PowerShell/Directory.Packages.props,
 transitive pinning included), so the module folder its own output holds carries what the modules carry, and adds the
-packages only a test project takes. The PowerShell it hosts in-process is the oldest the modules work in, the release the
-modules compile against (a pinned System.Management.Automation can't be lower than the SDK asks for, NU1109); the
-process-hosted tests run the installed pwsh. The test tools are at the root file's versions, where Zabbix.Tests and the
-samples' tests take them.
+packages only a test project takes. The PowerShell it hosts in-process is, on each target framework, the oldest release
+built on that runtime the modules work in: on net10.0 7.6.8, the release the modules compile against, and on net11.0
+PowerShell 7.7, the release built on .NET 11 (docs/adr/0029-target-frameworks.md). A pinned System.Management.Automation
+can't be lower than the SDK asks for (NU1109), so the net11.0 versions are set for that target alone (Learn, "Central
+Package Management", different versions for different target frameworks). The process-hosted tests run the installed
+pwsh. The test tools are at the root file's versions, where Zabbix.Tests and the samples' tests take them.
 -->
 <Project>
   <Import Project="../../src/Zabbix.PowerShell/Directory.Packages.props" />
   <ItemGroup>
     <PackageVersion Include="Microsoft.PowerShell.SDK" Version="7.6.8" />
-    <!-- The hosted PowerShell brings WinHttpHandler 10.0.13, which GHSA-8965-ccpx-x224 covers below 10.0.16; pinned to the
-         patched release (the imported file turns transitive pinning on). -->
+    <!-- The hosted PowerShell 7.6.8 brings WinHttpHandler 10.0.13, which GHSA-8965-ccpx-x224 covers below 10.0.16; pinned
+         to the patched release (the imported file turns transitive pinning on). -->
     <PackageVersion Include="System.Net.Http.WinHttpHandler" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.Compliance.Testing" Version="10.10.0" />
     <PackageVersion Include="Microsoft.Extensions.Diagnostics.Testing" Version="10.10.0" />
@@ -25,5 +27,13 @@ samples' tests take them.
     <PackageVersion Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.0" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.1" />
+  </ItemGroup>
+  <!-- On net11.0 the suite hosts PowerShell 7.7, which asks for its own engine and the .NET 11 servicing release of
+       WinHttpHandler. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <PackageVersion Update="Microsoft.PowerShell.SDK" Version="7.7.0" />
+    <PackageVersion Update="System.Management.Automation" Version="7.7.0" />
+    <PackageVersion Update="Microsoft.PowerShell.Commands.Utility" Version="7.7.0" />
+    <PackageVersion Update="System.Net.Http.WinHttpHandler" Version="11.0.1" />
   </ItemGroup>
 </Project>

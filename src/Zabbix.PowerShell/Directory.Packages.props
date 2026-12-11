@@ -22,33 +22,44 @@ ModuleDependencyVersionTests holds the folders to it.
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
 
-  <!-- What the modules carry: the current release of each package the libraries and the modules take. -->
+  <!-- What the modules carry: the current release of each package the libraries and the modules take, and of the two the
+       folder would otherwise carry at an older release than its family (Polly.RateLimiting, the OTLP export's
+       EnvironmentVariables). Of the packages released with .NET, the newest release built on .NET 10, the runtime the
+       modules are built for and PowerShell 7.6 runs on (docs/adr/0029-target-frameworks.md): the runtime's
+       Microsoft.Extensions 10.0.x, as PowerShell 7.6 itself carries, and dotnet/extensions' newest release, whose net10.0
+       build asks for exactly that 10.0.x (11.1.0 for 10.0.16). OpenTelemetry is the newest release whose net10.0 build
+       binds the System.Diagnostics.DiagnosticSource .NET 10 carries, which PowerShell 7.6 loads before any module: 1.21.0's
+       asks for 11.0.0.0, and every command that touches the module's telemetry fails there with a FileLoadException
+       (measured on pwsh 7.6.9). -->
   <ItemGroup>
     <PackageVersion Include="BouncyCastle.Cryptography" Version="2.7.0" />
-    <PackageVersion Include="Microsoft.Extensions.Caching.Memory" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.Extensions.Compliance.Abstractions" Version="10.10.0" />
-    <PackageVersion Include="Microsoft.Extensions.Compliance.Redaction" Version="10.10.0" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration.FileExtensions" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.Extensions.Diagnostics" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="10.10.0" />
-    <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.12" />
-    <PackageVersion Include="Microsoft.Extensions.Resilience" Version="10.10.0" />
-    <PackageVersion Include="Microsoft.Extensions.Telemetry" Version="10.10.0" />
-    <PackageVersion Include="Microsoft.Extensions.Telemetry.Abstractions" Version="10.10.0" />
-    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.19.1" />
-    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.19.1" />
-    <PackageVersion Include="Polly.Core" Version="8.4.2" />
-    <PackageVersion Include="Polly.Extensions" Version="8.4.2" />
-    <PackageVersion Include="System.Threading.RateLimiting" Version="10.0.12" />
+    <PackageVersion Include="Microsoft.Extensions.Caching.Memory" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Compliance.Abstractions" Version="11.1.0" />
+    <PackageVersion Include="Microsoft.Extensions.Compliance.Redaction" Version="11.1.0" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.16" />
+    <!-- Carried with the OTLP export (dependencies/), which OpenTelemetry asks for at 10.0.0. -->
+    <PackageVersion Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.FileExtensions" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.1.0" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Resilience" Version="11.1.0" />
+    <PackageVersion Include="Microsoft.Extensions.Telemetry" Version="11.1.0" />
+    <PackageVersion Include="Microsoft.Extensions.Telemetry.Abstractions" Version="11.1.0" />
+    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.20.0" />
+    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.20.0" />
+    <PackageVersion Include="Polly.Core" Version="8.9.1" />
+    <PackageVersion Include="Polly.Extensions" Version="8.9.1" />
+    <PackageVersion Include="Polly.RateLimiting" Version="8.9.1" />
+    <PackageVersion Include="System.Threading.RateLimiting" Version="10.0.16" />
   </ItemGroup>
 
   <!-- What pwsh supplies, referenced for compilation only (src/Zabbix.PowerShell.Module.targets): the oldest PowerShell
@@ -69,6 +80,6 @@ ModuleDependencyVersionTests holds the folders to it.
        runtime the building SDK bundles, on a current 10.0.x servicing release like the rest of what the modules carry
        (a PackageDownload, which NuGet doesn't audit). -->
   <PropertyGroup>
-    <ZabbixAspNetCoreRuntimePackVersion>10.0.12</ZabbixAspNetCoreRuntimePackVersion>
+    <ZabbixAspNetCoreRuntimePackVersion>10.0.16</ZabbixAspNetCoreRuntimePackVersion>
   </PropertyGroup>
 </Project>

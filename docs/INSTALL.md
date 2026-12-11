@@ -4,21 +4,28 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 -->
 # Install
 
-The libraries target .NET 10 (`net10.0`). To run an application that uses them, you need the .NET 10 runtime or later; to
-build one, you need the .NET 10 SDK or later. The modules need PowerShell 7.6 or later on Windows, macOS, or Linux. Windows
-PowerShell 5.1 isn't supported. One build of each module runs on every operating system.
+The libraries target .NET 10 and .NET 11 (`net10.0` and `net11.0`), the newest LTS and the newest STS release of .NET,
+and each package carries both builds: an application on .NET 10 gets the `net10.0` one, an application on .NET 11 the
+`net11.0` one. To build an application that uses them, you need the SDK of the .NET it targets. The modules need
+PowerShell 7.6 or later on Windows, macOS, or Linux: they're built for .NET 10, which PowerShell 7.6 runs on, and the same
+build loads in PowerShell 7.7, which runs on .NET 11. Windows PowerShell 5.1 isn't supported. One build of each module runs
+on every operating system.
 
 ## Supported versions
 
 | | Supported | What CI runs |
 | --- | --- | --- |
-| .NET 10 | Yes: the packages target `net10.0` | Every test suite, on Linux, Windows and macOS |
-| .NET 11 | Yes: a `net10.0` package runs on it | The module imported and run under PowerShell 7.7, which runs on .NET 11 |
-| PowerShell 7.6 (LTS) | Yes: the manifests' minimum | Every module test, on Linux, Windows and macOS |
-| PowerShell 7.7 | Yes | The module staged, imported and run in a fresh `pwsh` 7.7 |
+| .NET 10 (LTS) | Yes: every package carries a `net10.0` build | Both test suites on `net10.0`, on Linux, Windows and macOS, and the Native AOT smoke |
+| .NET 11 (STS) | Yes: every package carries a `net11.0` build | Both test suites on `net11.0`, on Linux, Windows and macOS, and the Native AOT smoke |
+| PowerShell 7.6 (LTS) | Yes: the manifests' minimum | Every module test in process on PowerShell 7.6.8, the module suite's `net10.0` build, on Linux, Windows and macOS |
+| PowerShell 7.7 | Yes | Every module test in process on PowerShell 7.7.0, the module suite's `net11.0` build, and the modules staged, imported and run in a fresh `pwsh` 7.7 |
 
-A `net11.0` target is added when a .NET 11 API pays for it, and `net10.0` leaves when .NET 10's support ends. The
-build moves to a newer SDK in one reviewed change.
+The packages build for the newest LTS release of .NET and the newest STS release
+([ADR 0029](adr/0029-target-frameworks.md)); Microsoft supports both until the same day
+([.NET support policy](https://dotnet.microsoft.com/platform/support/policy/dotnet-core)). When a new release ships, its target replaces the one it succeeds: .NET 12,
+an LTS release, makes the build `net11.0` and `net12.0`. A target that leaves can't be restored by an application on that
+runtime any more, so the release that drops it is a major version. The build moves to a newer SDK in one reviewed change.
+[Features](FEATURES.md#what-the-net-11-build-adds) lists what the `net11.0` build does differently.
 
 There's no release yet. Community Zabbix is in alpha: nothing is on nuget.org, the PowerShell Gallery, a GitHub release or
 GitHub Packages. Until 1.0.0, build it [from source](#from-source). The other sections describe how you'll install a release,
@@ -119,7 +126,8 @@ beside each package lists every file and dependency the package holds.
 
 ## From source
 
-Clone the repository and build with the .NET 10 SDK; `global.json` pins the exact SDK version:
+Clone the repository and build with the .NET 11 SDK; `global.json` pins the exact SDK version. The tests' `net10.0`
+builds also need the .NET 10 runtime beside it ([CONTRIBUTING.md](../CONTRIBUTING.md)):
 
 ```bash
 git clone https://github.com/schroeder247/community-zabbix.git && cd community-zabbix
@@ -128,8 +136,8 @@ dotnet pack Zabbix.slnx -c Release -o ~/zabbix-packages                         
 pwsh -File tools/Stage-ZbxModules.ps1 -Configuration Release -Destination ~/zabbix-modules # the modules as installed folders
 ```
 
-Each library builds into `src/<project>/bin/Release/net10.0/`. For the three module projects that folder is the
-module itself, so `Import-Module src/Zabbix.PowerShell/bin/Release/net10.0/Community.Zabbix.psd1` loads it in place
+Each library builds into `src/<project>/bin/Release/net10.0/` and `src/<project>/bin/Release/net11.0/`. The three module
+projects build for `net10.0` only, and their folder is the module itself, so `Import-Module src/Zabbix.PowerShell/bin/Release/net10.0/Community.Zabbix.psd1` loads it in place
 (import it before the agent or proxy module when you load those by path).
 Point `$env:PSModulePath` at the staged folder, or copy its three folders into your modules folder, to use them by name.
 [CONTRIBUTING.md](../CONTRIBUTING.md) covers the tests and the other checks.

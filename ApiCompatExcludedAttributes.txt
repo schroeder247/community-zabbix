@@ -1,0 +1,4 @@
+# Attributes package validation doesn't compare between a package's two builds (Directory.Build.targets, ApiCompat's
+# attribute rule). The compiler marks an async method with the state machine it wrote; the net11.0 build, compiled for
+# .NET 11's runtime async, writes none (docs/adr/0029-target-frameworks.md). It names an implementation, not the API.
+T:System.Runtime.CompilerServices.AsyncStateMachineAttribute

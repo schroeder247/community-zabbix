@@ -9,6 +9,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     must be real source, so this step writes it at build time. Never shipped.
   -->
   <PropertyGroup>
+    <TargetFramework>$(ZabbixToolTargetFramework)</TargetFramework>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <IsAotCompatible>false</IsAotCompatible>

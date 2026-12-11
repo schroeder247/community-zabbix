@@ -426,4 +426,78 @@ public sealed class AdversarialFrameTests
         Assert.Equal((Outcome.Payload, Reserved), (outcome, payload.Length));
         Assert.True(allocated < 2L * Reserved, $"allocated {allocated} bytes to inflate {Reserved}");
     }
+
+    // A pipe holds a large body in many segments. The .NET 11 build inflates it a segment at a time with the streamless
+    // decoder, so it costs the inflate buffer alone (16 KiB growing fourfold to `reserved`, about 1.33x); the .NET 10 build
+    // hands ZLibStream one array, a copy of the whole compressed body. Random bytes don't compress, so the body is as large
+    // as the payload and the copy shows (docs/adr/0029-target-frameworks.md).
+    [Fact]
+    public void A_compressed_body_in_many_segments_costs_its_inflate_buffer_and_on_dotnet_11_no_copy_of_the_body()
+    {
+        const int Reserved = 1024 * 1024;
+        byte[] plain = new byte[Reserved];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(plain);                   // bytes zlib can't make smaller
+        byte[] body = Deflate(plain);
+        ReadOnlySequence<byte> frame = Chunked(Small(0x03, (uint)body.Length, Reserved, body), 4096);
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        Assert.True(ZabbixHeader.TryRead(ref frame, out ReadOnlyMemory<byte> payload));
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.True(payload.Span.SequenceEqual(plain));
+#if NET11_0_OR_GREATER
+        Assert.True(allocated < 1.4 * Reserved, $"allocated {allocated} bytes to inflate {Reserved} from {body.Length} in segments");
+#else
+        Assert.True(allocated > 1.4 * Reserved + 0.9 * body.Length, $"allocated {allocated} bytes to inflate {Reserved} from {body.Length} in segments");
+#endif
+    }
+
+    // Writing a compressed frame: the .NET 11 build deflates into a pooled buffer with the streamless encoder and allocates
+    // only the encoder; the .NET 10 build allocates ZLibStream, its adapter over a scratch buffer, and the scratch buffer as
+    // it grows. Both send the same bytes: zlib's level 6 and 32 KiB window either way.
+    [Fact]
+    public void Writing_a_compressed_frame_on_dotnet_11_allocates_the_encoder_and_no_scratch_buffer()
+    {
+        byte[] payload = Encoding.UTF8.GetBytes(string.Concat(Enumerable.Range(0, 2000).Select(i => $"{{\"host\":\"web-{i % 50:00}\",\"key\":\"app.busy\",\"value\":\"{i}\"}},")));
+        var writer = new ArrayBufferWriter<byte>(payload.Length + 64);
+        ZabbixHeader.Write(writer, payload, compress: true);                             // warm: the pool's buffer, the code
+        int compressed = writer.WrittenCount - 13;
+        writer.ResetWrittenCount();
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        ZabbixHeader.Write(writer, payload, compress: true);
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.Equal(0x03, writer.WrittenSpan[4]);
+        Assert.Equal(Deflate(payload), writer.WrittenSpan[13..].ToArray());              // the bytes ZLibStream writes at Optimal
+#if NET11_0_OR_GREATER
+        Assert.True(allocated < 1024, $"allocated {allocated} bytes to deflate {payload.Length} into {compressed}");
+#else
+        Assert.True(allocated > compressed, $"allocated {allocated} bytes to deflate {payload.Length} into {compressed}");
+#endif
+    }
+
+    private static ReadOnlySequence<byte> Chunked(byte[] bytes, int size)
+    {
+        var first = new Segment(bytes.AsMemory(0, Math.Min(size, bytes.Length)), 0);
+        Segment last = first;
+        for (int at = size; at < bytes.Length; at += size) last = last.Append(bytes.AsMemory(at, Math.Min(size, bytes.Length - at)));
+        return new ReadOnlySequence<byte>(first, 0, last, last.Memory.Length);
+    }
+
+    private sealed class Segment : ReadOnlySequenceSegment<byte>
+    {
+        public Segment(ReadOnlyMemory<byte> memory, long runningIndex)
+        {
+            Memory = memory;
+            RunningIndex = runningIndex;
+        }
+
+        public Segment Append(ReadOnlyMemory<byte> memory)
+        {
+            var next = new Segment(memory, RunningIndex + Memory.Length);
+            Next = next;
+            return next;
+        }
+    }
 }

@@ -9,6 +9,7 @@
   Directory.Build.* (through the props below), .editorconfig and BannedSymbols.txt, none of the test relaxations.
   -->
   <PropertyGroup>
+    <TargetFramework>$(ZabbixLtsTargetFramework)</TargetFramework>
     <IsPackable>false</IsPackable>
     <RootNamespace>Community.Zabbix.Analyzers</RootNamespace>
     <!-- Not a real library surface, so it opts out of Directory.Build.targets' PublicApiAnalyzers

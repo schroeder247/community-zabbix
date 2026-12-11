@@ -73,7 +73,7 @@ internal sealed class FakeTrapper : IAsyncDisposable
 
     /// <summary>The JSON of every frame whose <c>request</c> is <paramref name="request"/>.</summary>
     public IEnumerable<JsonElement> FramesOf(string request)
-        => Frames.Where(frame => frame.Request == request).Select(frame => JsonDocument.Parse(frame.Text).RootElement.Clone());
+        => Frames.Where(frame => frame.Request == request).Select(frame => JsonElement.Parse(frame.Text));
 
     /// <summary>
     /// An answer that resets the connection once the request was read, as a peer that went away does: the client sees the
@@ -126,7 +126,7 @@ internal sealed class FakeTrapper : IAsyncDisposable
                 Frames.Enqueue((request, text));
                 Arrived.TrySetResult(text);
                 string reply = _script.TryGetValue(request, out Func<JsonElement, string>? answer)
-                    ? answer(JsonDocument.Parse(text).RootElement.Clone())
+                    ? answer(JsonElement.Parse(text))
                     : Otherwise(text);
                 if (string.Equals(reply, ResetReply, StringComparison.Ordinal))
                 {

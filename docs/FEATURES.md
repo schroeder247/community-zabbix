@@ -167,6 +167,31 @@ What each package and module does. To choose one, see [Key concepts](../README.m
 - Built on the other packages' public API only, with no test framework: the fakes record, and a test asserts with the
   framework it has. A proxy's side of the server isn't answered.
 
+## What the .NET 11 build adds
+
+Each package carries a build for .NET 10 (`net10.0`) and one for .NET 11 (`net11.0`), with the same public API
+([ADR 0029](adr/0029-target-frameworks.md)). An application on .NET 11 gets the `net11.0` build, which differs where .NET 11
+does the same work better:
+
+- **Fewer packages.** .NET 11 carries nine Microsoft.Extensions libraries in its shared framework: the abstractions of
+  configuration, dependency injection, logging, hosting, diagnostics, caching and file providers, Options and Primitives.
+  The `net11.0` builds don't ask for them, so an application on .NET 11 restores them from no package and gets them
+  serviced with the runtime.
+- **The runtime's own async.** The `net11.0` builds compile their async methods for .NET 11's runtime async, as .NET 11's
+  own libraries are compiled: no state machine per method, so a profiler's or a debugger's stack shows the SDK's methods
+  themselves. Measured on the API client: 2.4% fewer bytes allocated per call, and `Community.Zabbix.Sdk.dll` 5% and
+  `Community.Zabbix.Wire.dll` 9% smaller.
+- **Compressed frames without a stream.** The wire compresses and inflates frames with .NET 11's streamless zlib encoder
+  and decoder. Writing a 99 KB batch that compresses to 5 KB allocates 144 bytes instead of 16.6 KB, and a compressed body
+  a connection holds in several segments is inflated a segment at a time, without first being copied into one array. The
+  bytes on the wire are the same.
+- **No exception for a process that has gone.** `Community.Zabbix.Agent.DotNet` looks up the process behind a diagnostics
+  port with `Process.TryGetProcessById`, so an application that exits between the scan and the lookup costs no exception.
+
+Everything else .NET 11 improves, from the JIT to Native AOT's interface dispatch and TLS
+hardening, reaches an application through the runtime, with either build. The modules are built for .NET 10 and load in
+PowerShell 7.7 unchanged.
+
 ## Trimming and native AOT
 
 A package marked compatible builds with `IsAotCompatible`, so the trim and AOT analyzers check it alone, and CI publishes

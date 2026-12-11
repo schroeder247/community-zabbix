@@ -9,6 +9,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
        listeners (docs/adr/0006-protocol-split.md). Rooted at Community.Zabbix, as the builder verb's namespace is
        (docs/adr/0004-conventions.md): the store's files are under Storage/EntityFrameworkCore/, its namespace. -->
   <PropertyGroup>
+    <TargetFrameworks>$(ZabbixTargetFrameworks)</TargetFrameworks>
     <RootNamespace>Community.Zabbix</RootNamespace>
     <AssemblyName>Community.Zabbix.Agent.Storage.EntityFrameworkCore</AssemblyName>
     <PackageId>Community.Zabbix.Agent.Storage.EntityFrameworkCore</PackageId>

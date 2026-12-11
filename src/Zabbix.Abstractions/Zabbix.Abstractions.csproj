@@ -13,6 +13,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     abstractions; implementations are the host's choice).
   -->
   <PropertyGroup>
+    <TargetFrameworks>$(ZabbixTargetFrameworks)</TargetFrameworks>
     <RootNamespace>Community.Zabbix</RootNamespace>
     <AssemblyName>Community.Zabbix.Abstractions</AssemblyName>
     <PackageId>Community.Zabbix.Abstractions</PackageId>

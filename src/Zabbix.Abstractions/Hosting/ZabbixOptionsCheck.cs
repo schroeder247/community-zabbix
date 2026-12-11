@@ -95,7 +95,17 @@ internal static class ZabbixOptionsCheck
         bool taken = false;
         try
         {
+#if NET11_0_OR_GREATER
+            // .NET 11 marks the synchronous startup validator obsolete in favour of IAsyncStartupValidator, and keeps it for
+            // synchronous validation: ValidateOnStart registers its one validator under both contracts, and the synchronous
+            // path runs every validator (Microsoft.Extensions.Options, OptionsBuilderExtensions.ValidateOnStart). Build() is
+            // synchronous (ADR 0013, section 1), so it stays on that path rather than block on the asynchronous one.
+#pragma warning disable SYSLIB0066
             container.GetService<IStartupValidator>()?.Validate();
+#pragma warning restore SYSLIB0066
+#else
+            container.GetService<IStartupValidator>()?.Validate();
+#endif
             T built = take(container);
             taken = true;
             return built;

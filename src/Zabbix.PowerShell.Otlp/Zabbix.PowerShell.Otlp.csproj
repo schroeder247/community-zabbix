@@ -12,6 +12,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     and nothing outside dependencies/ but the module assembly references it (ModuleShapeTests).
   -->
   <PropertyGroup>
+    <TargetFramework>$(ZabbixLtsTargetFramework)</TargetFramework>
     <!-- Not under Community.Zabbix.PowerShell: the module sees this assembly's internal types (InternalsVisibleTo), and a
          namespace they share would no longer be the module's own, so the module's namespace-wide suppressions
          (GlobalSuppressions.cs, CA1819 and CA2227 on cmdlet parameters) would stop applying to it. -->

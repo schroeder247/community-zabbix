@@ -37,7 +37,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
          the only host this ProjectReference-only generator runs in), a package on netstandard2.0. Pinned to the 8.0 line,
          not the central 10.0: the generator binds to the System.Text.Json the host loads, and an IDE's compiler host may
          run on .NET 8 or 9, whose in-box 8.0/9.0 cannot satisfy a reference to 10.0.0.0 (the generator would fail to load
-         there). GeneratedApiTests pins the referenced version. Not flowed to the generator's net10.0 consumers (HelpGen,
+         there). GeneratedApiTests pins the referenced version. Not flowed to the generator's .NET consumers (HelpGen,
          the context tool, the tests), which have it in the box. -->
     <PackageReference Include="System.Text.Json" VersionOverride="8.0.6" PrivateAssets="all" />
     <!-- The words a field's C# name is made of (ZabbixNames): reviewed input beside the description, read from the

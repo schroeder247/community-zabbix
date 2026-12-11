@@ -169,7 +169,7 @@ public sealed class ZabbixApiException : ZabbixRefusedException, IZabbixErrorTyp
         int close = detail.IndexOf(Closing, Opening.Length - 1, StringComparison.Ordinal);
         if (close < 0) return (null, null);
         string reason = detail[(close + Closing.Length)..];
-        return (detail[(Opening.Length - 1)..close], reason.EndsWith('.') ? reason[..^1] : reason);
+        return (detail[(Opening.Length - 1)..close], reason.AsSpan().EndsWith('.') ? reason[..^1] : reason);
     }
 
     private static string Compose(string message, string? detail, string? method)

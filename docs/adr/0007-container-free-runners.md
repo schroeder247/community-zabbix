@@ -6,6 +6,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 
 - **Status:** Superseded in part by [0010](0010-agent-proxy-client-classes.md) (§3 to §5); §1 and §2 stand
 - **Date:** 2026-11-01
+- **Amended by:** [0029](0029-target-frameworks.md), for §7: the libraries target `net10.0` and `net11.0`, and the language stays C# 14.
 
 ## Context
 

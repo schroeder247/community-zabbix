@@ -142,7 +142,7 @@ public sealed class ApiBatchTests
         // Answers every request but the last.
         using var server = new ScriptedServer((body, _) =>
         {
-            JsonElement[] requests = [.. JsonDocument.Parse(body).RootElement.EnumerateArray()];
+            JsonElement[] requests = [.. JsonElement.Parse(body).EnumerateArray()];
             return Json("[" + string.Join(",", requests[..^1].Select(request => $$"""{"jsonrpc":"2.0","result":[],"id":{{request.GetProperty("id").GetInt64()}}}""")) + "]");
         });
         (ServiceProvider provider, ZabbixClient zabbix) = Over(server);
@@ -304,7 +304,7 @@ public sealed class ApiBatchTests
         var bearers = new ConcurrentQueue<string?>();
         using var server = new ScriptedServer((body, bearer) =>
         {
-            JsonElement request = JsonDocument.Parse(body).RootElement;
+            JsonElement request = JsonElement.Parse(body);
             if (request.ValueKind == JsonValueKind.Object)                            // user.login, answered with the user's record
             {
                 return Json($$"""{"jsonrpc":"2.0","result":{"userid":"1","username":"Admin","roleid":"3","mfaid":0,"sessionid":"session-{{Interlocked.Increment(ref logins)}}","debug_mode":0},"id":{{request.GetProperty("id").GetInt64()}}}""");
@@ -493,9 +493,9 @@ public sealed class ApiBatchTests
             await response.Content.LoadIntoBufferAsync(cancellationToken);
             string reply = await response.Content.ReadAsStringAsync(cancellationToken);
             _all.Enqueue(new Exchange(
-                JsonDocument.Parse(body).RootElement.Clone(),
+                JsonElement.Parse(body),
                 request.Headers.Authorization?.Parameter,
-                reply.Length == 0 ? default : JsonDocument.Parse(reply).RootElement.Clone(),
+                reply.Length == 0 ? default : JsonElement.Parse(reply),
                 request.Options.TryGetValue(ZabbixHttp.Method, out ZabbixApiMethod method) ? method : null,
                 request.Options.TryGetValue(ZabbixHttp.Deadline, out TimeSpan deadline) ? deadline : null,
                 request.Options.TryGetValue(ZabbixHttp.LongestDeadline, out TimeSpan longest) ? longest : null));

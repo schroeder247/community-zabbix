@@ -27,7 +27,7 @@ Install the module from the PowerShell Gallery:
 Install-PSResource Community.Zabbix
 ```
 
-Or build it from the repository with the .NET 10 SDK, and import the built manifest. [Install](../../docs/INSTALL.md) has the other ways, including
+Or build it from the repository with the .NET 11 SDK, and import the built manifest. [Install](../../docs/INSTALL.md) has the other ways, including
 how to import the modules by name.
 
 ```powershell

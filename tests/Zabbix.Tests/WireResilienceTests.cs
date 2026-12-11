@@ -61,7 +61,7 @@ public sealed class WireResilienceTests
         "alert.send" => wire.SendAlertAsync(1, "ops", "subject", "message", cancellationToken: Cancel),
         "item.test" => wire.TestItemAsync(new ZabbixItemTestRequest(new ZabbixItemTestItem { Key = ZabbixItemKey.Parse("agent.ping"), ValueType = 3 }), Cancel),
         "report.test" => wire.TestReportAsync(new ZabbixReportTestRequest("report", 1, 1), Cancel),
-        _ => wire.SendRequestAsync(request, JsonDocument.Parse("{}").RootElement, Cancel),
+        _ => wire.SendRequestAsync(request, JsonElement.Parse("{}"), Cancel),
     };
 
     public static TheoryData<string> Reads => ["status.get", "queue.get", "zabbix.stats", "expressions.evaluate", ZabbixRequestTable.PassiveChecks];

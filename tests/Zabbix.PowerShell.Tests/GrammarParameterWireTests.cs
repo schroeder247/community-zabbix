@@ -318,7 +318,7 @@ public sealed class GrammarParameterWireTests
 
         // The field of the first trapper frame of a request.
         private static Reader Trapper(string request, string wire) => (_, _, _, trapper, frames) =>
-            Task.FromResult(trapper.Frames.Skip(frames).Where(f => f.Request == request).Select(f => Find(JsonDocument.Parse(f.Text).RootElement, wire)).FirstOrDefault(v => v is not null) is { } found
+            Task.FromResult(trapper.Frames.Skip(frames).Where(f => f.Request == request).Select(f => Find(JsonElement.Parse(f.Text), wire)).FirstOrDefault(v => v is not null) is { } found
                 ? Text(found) : null);
 
         // The key an agent was asked for: a passive check's JSON names it, the plain protocol is the key itself.
@@ -328,7 +328,7 @@ public sealed class GrammarParameterWireTests
             if (frame is not { } sent) return Task.FromResult<string?>(null);
             try
             {
-                return Task.FromResult(Find(JsonDocument.Parse(sent.Text).RootElement, "key") is { } found ? Text(found) : null);
+                return Task.FromResult(Find(JsonElement.Parse(sent.Text), "key") is { } found ? Text(found) : null);
             }
             catch (JsonException)
             {

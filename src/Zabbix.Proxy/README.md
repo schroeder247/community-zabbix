@@ -40,7 +40,7 @@ listener of your own. In an application with a host, `AddZabbixPassiveAgent`, `A
 `AddZabbixListener` register the same classes and return a builder with the verbs `CreateBuilder` has, and
 `services.AddHealthChecks().AddZabbixActiveProxy("proxy-01")` and its siblings add their health checks.
 
-Requires .NET 10 (`net10.0`). Works with Zabbix 7.0, 7.4 and 8.0 ([known limitations](https://github.com/schroeder247/community-zabbix/blob/main/docs/KNOWN-LIMITATIONS.md)).
+Requires .NET 10 or .NET 11: the package carries a build for each (`net10.0`, `net11.0`). Works with Zabbix 7.0, 7.4 and 8.0 ([known limitations](https://github.com/schroeder247/community-zabbix/blob/main/docs/KNOWN-LIMITATIONS.md)).
 
 Trimming and native AOT: compatible, and checked by a native AOT publish that roots the whole library.
 

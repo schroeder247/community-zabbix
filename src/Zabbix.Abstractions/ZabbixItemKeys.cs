@@ -467,6 +467,8 @@ public static class ZabbixItemKeys
     }
 
     /// <summary>The machine's memory: the physical memory, and on Windows the commit limit.</summary>
+    [SuppressMessage("Naming", "CA1724:Type names should not match namespaces",
+        Justification = "A nested group, only ever written ZabbixItemKeys.Memory, so it can't be mistaken for the namespace Microsoft.Extensions.Caching.Memory, which .NET 11's shared framework carries and this library doesn't use.")]
     public static class Memory
     {
         /// <summary>The physical memory the machine has, in bytes: <c>vm.memory.size[total]</c>.</summary>

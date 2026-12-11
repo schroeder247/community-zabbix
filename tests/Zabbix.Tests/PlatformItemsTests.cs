@@ -372,7 +372,7 @@ public sealed class PlatformItemsTests : IDisposable
         Assert.Equal("The key has more parameters than it takes.", await ErrorAsync(_files, $"vfs.dir.size[{tree},,,,,,extra]"));
     }
 
-    private static long StatSize(string path) => JsonDocument.Parse(new ZabbixFileItems().GetValueAsync(ZabbixItemKey.Parse($"vfs.file.get[{path}]"), Ct).AsTask().GetAwaiter().GetResult().Value!).RootElement.GetProperty("size").GetInt64();
+    private static long StatSize(string path) => JsonElement.Parse(new ZabbixFileItems().GetValueAsync(ZabbixItemKey.Parse($"vfs.file.get[{path}]"), Ct).AsTask().GetAwaiter().GetResult().Value!).GetProperty("size").GetInt64();
 
     [Fact]
     public async Task A_directorys_size_on_Windows_is_its_files()

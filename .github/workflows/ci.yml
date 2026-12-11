@@ -30,8 +30,9 @@ permissions:
   contents: read
 
 jobs:
-  # The whole solution under -warnaserror on the .NET 10 SDK, the Microsoft.Testing.Platform runner with a
-  # per-project minimum test count, formatting as a build gate, and a pack so package validation runs. Linux builds and
+  # The whole solution under -warnaserror on the pinned .NET 11 SDK, each package and both test projects for net10.0
+  # and net11.0 (docs/adr/0029-target-frameworks.md), the Microsoft.Testing.Platform runner with a per-project minimum
+  # test count on each target, formatting as a build gate, and a pack so package validation runs. Linux builds and
   # tests the Release configuration, the one the release packs, and packs that same build; Windows and macOS build and run
   # both suites in Debug, so the Debug-only checks run too, on the paths only they reach (the sockets, SChannel, the
   # bundled items' platform calls, the modules under their pwsh), without the tests that read only the repository
@@ -44,7 +45,8 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    # Both suites run twice, once per target framework.
+    timeout-minutes: 45
     # The EF store's tests run against their own throwaway database, never a Zabbix one. Only a Linux runner has service
     # containers; on the others an empty image starts none, the variable is empty, and those tests skip.
     services:
@@ -70,7 +72,11 @@ jobs:
           persist-credentials: false   # no step pushes, so the token is not kept in .git/config
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
+          # The SDK global.json pins (.NET 11), and the newest .NET 10 SDK for its runtimes: every test project runs on
+          # net10.0 and on net11.0, the net10.0 build on .NET 10 and ASP.NET Core 10 (docs/adr/0029-target-frameworks.md).
+          # Both inputs install.
           global-json-file: global.json
+          dotnet-version: 10.0.x
           # The NuGet global-packages folder, keyed by every project's lock file.
           cache: true
           cache-dependency-path: '**/packages.lock.json'
@@ -124,6 +130,7 @@ jobs:
             echo "::error::the build left files in the source tree (listed above); write generated output under obj/ or bin/, or ignore it"
             exit 1
           fi
+      # Each test project's two builds are two test modules, so every suite runs on net10.0 and on net11.0.
       # --report-gh (Microsoft.Testing.Extensions.GitHubActionsReport) writes failures as annotations and each suite's job
       # summary, with its slowest tests. MTP's own --show-slowest-tests prints nothing under dotnet test: the SDK draws the
       # terminal summary itself (SDK 10.0.403).
@@ -174,7 +181,8 @@ jobs:
           path: trx/
 
   # The Native AOT composition: the analyzers see each library alone, a publish proves they compose. Any ILLink or ILC
-  # warning (IL2xxx, IL3xxx) fails the publish (-warnaserror), and the binary runs to the socket.
+  # warning (IL2xxx, IL3xxx) fails the publish (-warnaserror), and the binary runs to the socket. Once per target
+  # framework: the net10.0 and the net11.0 builds of the packages are different assemblies (ADR 0029).
   aot:
     if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -185,15 +193,21 @@ jobs:
           persist-credentials: false   # no step pushes, so the token is not kept in .git/config
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
+          # The SDK global.json pins (.NET 11), and the newest .NET 10 SDK for its runtimes: the net10.0 builds of the
+          # suites run on .NET 10 and ASP.NET Core 10 (docs/adr/0029-target-frameworks.md). Both inputs install.
           global-json-file: global.json
+          dotnet-version: 10.0.x
           cache: true
           cache-dependency-path: '**/packages.lock.json'
-      - run: dotnet publish tests/probes/Zabbix.AotSmoke/Zabbix.AotSmoke.csproj --configuration Release -warnaserror --output aot
-      - run: ./aot/Zabbix.AotSmoke
+      - run: dotnet publish tests/probes/Zabbix.AotSmoke/Zabbix.AotSmoke.csproj --configuration Release --framework net10.0 -warnaserror --output aot/net10.0
+      - run: ./aot/net10.0/Zabbix.AotSmoke
+      - run: dotnet publish tests/probes/Zabbix.AotSmoke/Zabbix.AotSmoke.csproj --configuration Release --framework net11.0 -warnaserror --output aot/net11.0
+      - run: ./aot/net11.0/Zabbix.AotSmoke
 
   # PowerShell 7.7, the newer of the two supported versions (README, "Supported versions"), which runs on .NET 11: the
-  # three modules, built on the pinned .NET 10 SDK, are staged and imported in fresh pwsh 7.7 processes (ProcessTests,
-  # which starts the first pwsh on PATH): Community.Zabbix connects and runs a command, and the agent and proxy modules,
+  # three modules, built for net10.0 (docs/adr/0029-target-frameworks.md), are staged and imported in fresh pwsh 7.7
+  # processes (ProcessTests, which starts the first pwsh on PATH, run from the suite's net11.0 build, which hosts
+  # PowerShell 7.7 in process): Community.Zabbix connects and runs a command, and the agent and proxy modules,
   # which carry Kestrel's assemblies, each start a listener on loopback and the agent answers a key. The load-context
   # tests run there too: the OTLP export beside another module's OpenTelemetry, a script's casts to the SDK's types, and
   # the shared Microsoft.Extensions cases, which .NET 11 answers with the runtime's own copies (ADR 0028). The release's
@@ -210,7 +224,10 @@ jobs:
           persist-credentials: false   # no step pushes, so the token is not kept in .git/config
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
+          # The SDK global.json pins (.NET 11), and the newest .NET 10 SDK for its runtimes: the net10.0 builds of the
+          # suites run on .NET 10 and ASP.NET Core 10 (docs/adr/0029-target-frameworks.md). Both inputs install.
           global-json-file: global.json
+          dotnet-version: 10.0.x
           cache: true
           cache-dependency-path: '**/packages.lock.json'
       - name: PowerShell 7.7.0
@@ -236,7 +253,7 @@ jobs:
           if ($v -ne "7.7.0") { Write-Output "::error::the first pwsh on PATH is $v, not 7.7.0"; exit 1 }'
       - run: dotnet build tests/Zabbix.PowerShell.Tests --configuration Debug -warnaserror
       - run: >-
-          dotnet run --project tests/Zabbix.PowerShell.Tests --configuration Debug --no-build --
+          dotnet run --project tests/Zabbix.PowerShell.Tests --framework net11.0 --configuration Debug --no-build --
           --filter-method "*.ProcessTests.The_module_imports_in_a_fresh_pwsh_process"
           --filter-method "*.ProcessTests.The_listener_modules_start_a_session_in_a_fresh_pwsh_process"
           --filter-method "*.ProcessTests.The_OTLP_export_runs_on_the_modules_own_OpenTelemetry_when_another_module_loaded_its_copy_first"
@@ -260,7 +277,10 @@ jobs:
           persist-credentials: false   # no step pushes, so the token is not kept in .git/config
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
+          # The SDK global.json pins (.NET 11), and the newest .NET 10 SDK for its runtimes: the net10.0 builds of the
+          # suites run on .NET 10 and ASP.NET Core 10 (docs/adr/0029-target-frameworks.md). Both inputs install.
           global-json-file: global.json
+          dotnet-version: 10.0.x
           cache: true
           cache-dependency-path: '**/packages.lock.json'
       - name: Pester 5.7.1
@@ -335,7 +355,10 @@ jobs:
           persist-credentials: false   # no step pushes, so the token is not kept in .git/config
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
+          # The SDK global.json pins (.NET 11), and the newest .NET 10 SDK for its runtimes: the net10.0 builds of the
+          # suites run on .NET 10 and ASP.NET Core 10 (docs/adr/0029-target-frameworks.md). Both inputs install.
           global-json-file: global.json
+          dotnet-version: 10.0.x
           cache: true
           cache-dependency-path: '**/packages.lock.json'
       - name: Pester 5.7.1

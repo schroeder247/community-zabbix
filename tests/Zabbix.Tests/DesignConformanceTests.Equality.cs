@@ -48,10 +48,10 @@ public sealed partial class DesignConformanceTests
         Assert.True(first == new ZabbixHostGroupGetParameters { HostIds = [1, 2] });
         Assert.NotEqual(first, new ZabbixHostGroupGetParameters { HostIds = [2, 1] });
         Assert.NotEqual(new ZabbixHostGroupGetParameters { HostIds = [] }, new ZabbixHostGroupGetParameters());
-        Assert.NotEqual(first, first with { AdditionalFields = new Dictionary<string, JsonElement> { ["x"] = JsonDocument.Parse("1").RootElement } });
+        Assert.NotEqual(first, first with { AdditionalFields = new Dictionary<string, JsonElement> { ["x"] = JsonElement.Parse("1") } });
         Assert.Equal(
-            first with { AdditionalFields = new Dictionary<string, JsonElement> { ["x"] = JsonDocument.Parse("1").RootElement } },
-            first with { AdditionalFields = new Dictionary<string, JsonElement> { ["x"] = JsonDocument.Parse("1.0").RootElement } });
+            first with { AdditionalFields = new Dictionary<string, JsonElement> { ["x"] = JsonElement.Parse("1") } },
+            first with { AdditionalFields = new Dictionary<string, JsonElement> { ["x"] = JsonElement.Parse("1.0") } });
     }
 
     private static bool IsRecord(Type type)
@@ -105,7 +105,7 @@ public sealed partial class DesignConformanceTests
     {
         Type bare = Nullable.GetUnderlyingType(type) ?? type;
         if (bare == typeof(string)) return "x";
-        if (bare == typeof(JsonElement)) return JsonDocument.Parse("[1]").RootElement.Clone();
+        if (bare == typeof(JsonElement)) return JsonElement.Parse("[1]");
         if (bare.IsArray) return Array(bare.GetElementType()!);
         if (bare.IsGenericType && bare.GetGenericArguments() is [Type key, Type item] && typeof(IEnumerable).IsAssignableFrom(bare))
         {

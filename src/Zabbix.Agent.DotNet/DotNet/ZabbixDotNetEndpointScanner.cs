@@ -206,12 +206,8 @@ internal sealed class ZabbixDotNetEndpointScanner : IZabbixDotNetEndpoints
     {
         try
         {
-            using Process process = Process.GetProcessById(processId);
-            return new DateTimeOffset(process.StartTime.ToUniversalTime(), TimeSpan.Zero);
-        }
-        catch (ArgumentException)
-        {
-            return null;
+            using Process? process = ZabbixDotNetProcesses.Find(processId);
+            return process is null ? null : new DateTimeOffset(process.StartTime.ToUniversalTime(), TimeSpan.Zero);
         }
         catch (InvalidOperationException)
         {

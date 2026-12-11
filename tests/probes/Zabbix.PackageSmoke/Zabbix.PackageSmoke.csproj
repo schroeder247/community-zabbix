@@ -14,7 +14,10 @@
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
+    <!-- Both targets every package carries (docs/adr/0029-target-frameworks.md), so each package's two builds are restored,
+         compiled against and run as a consumer on each runtime gets them. Written out: no Directory.Build.props reaches
+         the copy. -->
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>

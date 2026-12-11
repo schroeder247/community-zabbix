@@ -71,7 +71,7 @@ internal static class ZabbixConnectorEndpoint
 
 /// <summary>
 /// Who an endpoint admits, made from its options. The token is compared as SHA-256 digests with
-/// <see cref="CryptographicOperations.FixedTimeEquals"/>, so neither its bytes nor its length show in the timing.
+/// <see cref="CryptographicOperations.FixedTimeEquals(ReadOnlySpan{byte}, ReadOnlySpan{byte})"/>, so neither its bytes nor its length show in the timing.
 /// </summary>
 internal sealed class ZabbixConnectorAdmission
 {

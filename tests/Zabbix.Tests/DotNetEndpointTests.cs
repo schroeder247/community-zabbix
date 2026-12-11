@@ -18,6 +18,44 @@ public sealed class DotNetEndpointTests : IDisposable
 
     public void Dispose() => _directory.Delete(recursive: true);
 
+    // A port's process may exit between the scan and the read of its start, the usual case for a short-lived tool: the
+    // lookup answers none. The .NET 11 build asks Process.TryGetProcessById, which throws nothing for a process that is gone;
+    // the .NET 10 build catches what GetProcessById throws (docs/adr/0029-target-frameworks.md).
+    [Fact]
+    public void A_process_that_is_gone_is_found_as_none_and_on_dotnet_11_without_an_exception()
+    {
+        int thread = Environment.CurrentManagedThreadId;
+        int thrown = 0;
+        void Count(object? sender, System.Runtime.ExceptionServices.FirstChanceExceptionEventArgs e)
+        {
+            if (Environment.CurrentManagedThreadId == thread) Interlocked.Increment(ref thrown);
+        }
+
+        AppDomain.CurrentDomain.FirstChanceException += Count;
+        try
+        {
+            Assert.Null(ZabbixDotNetProcesses.Find(int.MaxValue));
+        }
+        finally
+        {
+            AppDomain.CurrentDomain.FirstChanceException -= Count;
+        }
+
+#if NET11_0_OR_GREATER
+        Assert.Equal(0, thrown);
+#else
+        Assert.NotEqual(0, thrown);
+#endif
+    }
+
+    [Fact]
+    public void A_running_process_is_found()
+    {
+        using System.Diagnostics.Process? self = ZabbixDotNetProcesses.Find(Environment.ProcessId);
+
+        Assert.Equal(Environment.ProcessId, self?.Id);
+    }
+
     [Theory]
     [InlineData("dotnet-diagnostic-1234-56789-socket", true, 1234, 56789UL)]
     [InlineData("dotnet-diagnostic-1-0-socket", true, 1, 0UL)]

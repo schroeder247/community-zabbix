@@ -967,7 +967,7 @@ public sealed class ConfigurationCommandsTests
         Assert.All(ids, id => Assert.Equal(1, Occurrences(text, "h" + id)));
         if (format == "json")
         {
-            JsonElement merged = JsonDocument.Parse(text).RootElement.GetProperty("zabbix_export");
+            JsonElement merged = JsonElement.Parse(text).GetProperty("zabbix_export");
             Assert.Equal(60, merged.GetProperty("hosts").GetArrayLength());
         }
         else if (format == "xml")
@@ -995,7 +995,7 @@ public sealed class ConfigurationCommandsTests
 
         Assert.Empty(run.Errors);
         Assert.Equal([10, 10, 5], server.ParamsOf("configuration.export").Select(call => call.GetProperty("options").GetProperty("hosts").GetArrayLength()));
-        Assert.Equal(25, JsonDocument.Parse(Assert.IsType<string>(Assert.Single(run.Output).BaseObject)).RootElement.GetProperty("zabbix_export").GetProperty("hosts").GetArrayLength());
+        Assert.Equal(25, JsonElement.Parse(Assert.IsType<string>(Assert.Single(run.Output).BaseObject)).GetProperty("zabbix_export").GetProperty("hosts").GetArrayLength());
     }
 
     private static int Occurrences(string text, string value)
@@ -1074,7 +1074,7 @@ public sealed class ConfigurationCommandsTests
 
         Assert.Empty(run.Errors);
         JsonElement import = Assert.Single(server.ParamsOf("configuration.import"));
-        JsonElement host = JsonDocument.Parse(import.GetProperty("source").GetString()!).RootElement.GetProperty("zabbix_export").GetProperty("hosts")[0];
+        JsonElement host = JsonElement.Parse(import.GetProperty("source").GetString()!).GetProperty("zabbix_export").GetProperty("hosts")[0];
         Assert.Equal("web-02", host.GetProperty("host").GetString());
         Assert.Equal("Web two", host.GetProperty("name").GetString());
         Assert.Equal(["agent.ping", "vm.memory.size"], host.GetProperty("items").EnumerateArray().Select(item => item.GetProperty("key").GetString()));

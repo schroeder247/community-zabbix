@@ -9,6 +9,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
        AssemblyDependencyResolver are the base class library's, and the registration is generic over the agent's
        builder, so the active and the passive agent take plugins alike. -->
   <PropertyGroup>
+    <TargetFrameworks>$(ZabbixTargetFrameworks)</TargetFrameworks>
     <RootNamespace>Community.Zabbix</RootNamespace>
     <AssemblyName>Community.Zabbix.Agent.Plugins</AssemblyName>
     <PackageId>Community.Zabbix.Agent.Plugins</PackageId>

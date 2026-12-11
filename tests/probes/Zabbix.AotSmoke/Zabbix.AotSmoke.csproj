@@ -14,6 +14,7 @@
   DesignConformanceTests derives it from the projects and fails when the two differ.
   -->
   <PropertyGroup>
+    <TargetFrameworks>$(ZabbixTargetFrameworks)</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <PublishAot>true</PublishAot>
     <!-- Named, so a publish on any of these restores what the lock file holds: an AOT publish adds its host's runtime

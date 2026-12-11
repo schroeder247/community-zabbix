@@ -7,7 +7,16 @@ sets (OutputType, IsTestProject, IsRoslynComponent). Those conditions live in Di
 -->
 <Project>
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <!-- The target frameworks (docs/adr/0029-target-frameworks.md): the newest LTS release of .NET and the newest STS
+         release. The packages under src/, their AOT probe and the two test suites build for both. The modules, the samples
+         and the help task build for the LTS, the runtime PowerShell 7.6 runs on; an assembly built for it loads in
+         PowerShell 7.7 on .NET 11 too. The two tools the build starts run on the runtime the pinned SDK brings
+         (global.json), so a build needs that SDK and nothing else. Each project names its own framework: a TargetFramework
+         set here would make every TargetFrameworks below it a single-target build. -->
+    <ZabbixLtsTargetFramework>net10.0</ZabbixLtsTargetFramework>
+    <ZabbixStsTargetFramework>net11.0</ZabbixStsTargetFramework>
+    <ZabbixTargetFrameworks>$(ZabbixLtsTargetFramework);$(ZabbixStsTargetFramework)</ZabbixTargetFrameworks>
+    <ZabbixToolTargetFramework>net11.0</ZabbixToolTargetFramework>
     <!-- The release version. A prerelease adds a VersionSuffix (1.1.0-beta.1): alpha.N, beta.N or rc.N, N below 1000.
          The package-validation baseline (Directory.Build.targets) names the last release on nuget.org:
          ZabbixPackageValidationBaseline, empty until 1.0.0 is published there. The public-API freeze keys on whether a
@@ -21,8 +30,8 @@ sets (OutputType, IsTestProject, IsRoslynComponent). Those conditions live in Di
     <!-- The assembly identity carries the major version only, as Microsoft.Extensions' does (10.0.0.0 for every
          10.0.x): a MINOR or PATCH never changes the version a dependent was compiled against, so two modules built
          against 1.0 and 1.1 bind the one copy PowerShell loads (Learn, versioning: "CONSIDER only including a major
-         version in the AssemblyVersion"). No strong name: the libraries target net10.0 only, where the runtime neither
-         validates nor uses one (decisions.md, "Assembly identity").
+         version in the AssemblyVersion"). No strong name: the libraries target .NET 10 and .NET 11 only, where the runtime
+         neither validates nor uses one (decisions.md, "Assembly identity").
          FileVersion is VersionPrefix and a fourth part that rises within the prefix, so every prerelease and the
          release of one prefix tell their binaries apart (the modules compare it when one assembly version is loaded
          twice, ZabbixModuleDependencies): alpha.N is N, beta.N is 1000+N, rc.N is 2000+N, the release is 9999. It is
@@ -35,8 +44,11 @@ sets (OutputType, IsTestProject, IsRoslynComponent). Those conditions live in Di
     <ZabbixFileRevision Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('$(VersionSuffix)', '^rc\.[0-9]{1,3}$'))">$([MSBuild]::Add(2000, $([System.Text.RegularExpressions.Regex]::Replace('$(VersionSuffix)', '^rc\.', ''))))</ZabbixFileRevision>
     <FileVersion>$(VersionPrefix).$(ZabbixFileRevision)</FileVersion>
     <!-- The language and the analyzer catalogue are pinned, not "latest": a newer SDK band must not change what a tagged
-         commit compiles to or which rules fail it (Learn, AnalysisLevel: pin a version for a stable rule set). Moved
-         with the SDK band in global.json, in the same commit. -->
+         commit compiles to or which rules fail it (Learn, AnalysisLevel: pin a version for a stable rule set). The
+         language is the default of the lowest target framework, C# 14 for net10.0: a newer language than a target's
+         default "isn't supported" (Learn, "Configure language version"), and one source compiles for both targets
+         (ADR 0029). The analyzer catalogue moves with the SDK band in global.json, in the same commit: 11.0 with the
+         .NET 11 SDK. -->
     <LangVersion>14</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -45,7 +57,7 @@ sets (OutputType, IsTestProject, IsRoslynComponent). Those conditions live in Di
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <!-- The whole CA + IDE catalogue, style included, every rule an error. A category severity reaches only
          default-enabled rules, so the ids the design rules name stay listed in .editorconfig. -->
-    <AnalysisLevel>10.0-all</AnalysisLevel>
+    <AnalysisLevel>11.0-all</AnalysisLevel>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <CodeAnalysisTreatWarningsAsErrors>true</CodeAnalysisTreatWarningsAsErrors>
     <!-- Compiler ids that default to warnings and must not: nullable flow, undocumented public members,

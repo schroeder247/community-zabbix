@@ -99,12 +99,9 @@ internal sealed class ZabbixDotNetIpcProbe(TimeProvider time, TimeSpan deadline)
     {
         try
         {
-            using Process process = Process.GetProcessById(endpoint.ProcessId);
+            using Process? process = ZabbixDotNetProcesses.Find(endpoint.ProcessId);
+            if (process is null) return false;                                           // no such process
             return endpoint.Created is not { } created || new DateTimeOffset(process.StartTime.ToUniversalTime(), TimeSpan.Zero) == created;
-        }
-        catch (ArgumentException)
-        {
-            return false;                                                                // no such process
         }
         catch (Exception unreadable) when (unreadable is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
         {

@@ -62,12 +62,14 @@ public sealed class ModuleDependencyVersionTests
     public void Every_version_on_the_modules_side_is_at_or_above_the_libraries_floor_for_that_package(string file)
     {
         Dictionary<string, string> floors = Versions(Floors);
-        Dictionary<string, string> versions = Versions(Path.Combine(ModuleUnderTest.RepositoryRoot, file));
+        // Every version the file sets, its per-target ones (an Update for one target framework) included.
+        List<(string Name, string Version)> versions = [.. XDocument.Load(Path.Combine(ModuleUnderTest.RepositoryRoot, file)).Descendants("PackageVersion")
+            .Select(item => ((string)(item.Attribute("Include") ?? item.Attribute("Update"))!, (string)item.Attribute("Version")!))];
 
-        Assert.Contains(versions.Keys, floors.ContainsKey);
+        Assert.Contains(versions, version => floors.ContainsKey(version.Name));
         Assert.Equal([], [.. versions
-            .Where(version => floors.TryGetValue(version.Key, out string? floor) && Release(version.Value) < Release(floor))
-            .Select(version => $"{version.Key} {version.Value} is below the floor {floors[version.Key]}")]);
+            .Where(version => floors.TryGetValue(version.Name, out string? floor) && Release(version.Version) < Release(floor))
+            .Select(version => $"{version.Name} {version.Version} is below the floor {floors[version.Name]}")]);
     }
 
     /// <summary>
@@ -77,9 +79,12 @@ public sealed class ModuleDependencyVersionTests
     private static string InFolder(ModuleUnderTest module, string file)
         => File.Exists(Path.Combine(module.BuildDirectory, file)) ? Path.Combine(module.BuildDirectory, file) : Path.Combine(module.BuildDirectory, "dependencies", file);
 
-    /// <summary>The <c>PackageVersion</c> items one file declares itself (not those of a file it imports).</summary>
+    /// <summary>
+    /// The <c>PackageVersion</c> items one file declares itself (not those of a file it imports), without the versions it
+    /// sets for one target framework (an <c>Update</c>).
+    /// </summary>
     private static Dictionary<string, string> Versions(string file)
-        => XDocument.Load(file).Descendants("PackageVersion")
+        => XDocument.Load(file).Descendants("PackageVersion").Where(item => item.Attribute("Include") is not null)
             .ToDictionary(item => (string)item.Attribute("Include")!, item => (string)item.Attribute("Version")!, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>A release's numbers, so that 10.10.0 sorts above 10.0.12.</summary>

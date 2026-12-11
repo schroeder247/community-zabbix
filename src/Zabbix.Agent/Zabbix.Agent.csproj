@@ -11,6 +11,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     not take the hosting stack, and built on the wire alone, so a host does not take the API (docs/adr/0002-package-ids.md, docs/adr/0006-protocol-split.md).
   -->
   <PropertyGroup>
+    <TargetFrameworks>$(ZabbixTargetFrameworks)</TargetFrameworks>
     <RootNamespace>Community.Zabbix</RootNamespace>
     <AssemblyName>Community.Zabbix.Agent</AssemblyName>
     <PackageId>Community.Zabbix.Agent</PackageId>

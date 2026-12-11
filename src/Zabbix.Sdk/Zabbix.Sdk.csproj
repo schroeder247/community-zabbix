@@ -10,6 +10,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     TLS stack nor the hosting stack.
   -->
   <PropertyGroup>
+    <TargetFrameworks>$(ZabbixTargetFrameworks)</TargetFrameworks>
     <RootNamespace>Community.Zabbix</RootNamespace>
     <AssemblyName>Community.Zabbix.Sdk</AssemblyName>
     <!-- Package id = assembly name in every library, `Community.Zabbix.<part>` (docs/adr/0002-package-ids.md, amendment): the
@@ -54,8 +55,9 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <ProjectReference Include="../Zabbix.Api/Zabbix.Api.csproj" />
     <ProjectReference Include="../Zabbix.Generator/Zabbix.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <AdditionalFiles Include="../../schema/zabbix-api.json" ZabbixEmit="Clients" />
-    <!-- Built first, never referenced: the build step below runs it. -->
-    <ProjectReference Include="../../tools/Zabbix.Generator.Context/Zabbix.Generator.Context.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" Private="false" />
+    <!-- Built first, never referenced: the build step below runs it. The reference drops the inner build's TargetFramework,
+         so the tool builds for its own, as the one instance the solution's build of it is. -->
+    <ProjectReference Include="../../tools/Zabbix.Generator.Context/Zabbix.Generator.Context.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" GlobalPropertiesToRemove="TargetFramework" Private="false" />
     <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="ZabbixEmit" />
   </ItemGroup>
   <ItemGroup>
@@ -79,7 +81,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <PropertyGroup>
       <ZabbixApiJsonContext>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)ZabbixApiJson.g.cs</ZabbixApiJsonContext>
     </PropertyGroup>
-    <MSBuild Projects="../../tools/Zabbix.Generator.Context/Zabbix.Generator.Context.csproj" Targets="GetTargetPath" Properties="Configuration=$(Configuration)">
+    <MSBuild Projects="../../tools/Zabbix.Generator.Context/Zabbix.Generator.Context.csproj" Targets="GetTargetPath" Properties="Configuration=$(Configuration)" RemoveProperties="TargetFramework">
       <Output TaskParameter="TargetOutputs" ItemName="_ZabbixContextTool" />
     </MSBuild>
     <Exec Command="&quot;$(DOTNET_HOST_PATH)&quot; &quot;@(_ZabbixContextTool)&quot; &quot;$(ZabbixApiDescription)&quot; &quot;$(ZabbixApiJsonContext)&quot;" />

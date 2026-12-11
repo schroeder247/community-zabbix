@@ -23,7 +23,10 @@ on it. No sign-off line is required on commits.
 
 ## Build, test and the gates
 
-The .NET 10 SDK is pinned by `global.json`. Before you open a pull request, run what CI runs:
+The .NET 11 SDK is pinned by `global.json`. The packages and both test suites build for `net10.0` and `net11.0`
+([ADR 0029](docs/adr/0029-target-frameworks.md)), and `dotnet test` runs each suite on both, so the tests also need the
+.NET 10 runtime and the ASP.NET Core 10 runtime in the SDK's folder (the .NET 10 SDK installed beside it brings both).
+Before you open a pull request, run what CI runs:
 
 ```bash
 dotnet build Zabbix.slnx -warnaserror                  # 0 warnings: every analyzer rule is an error

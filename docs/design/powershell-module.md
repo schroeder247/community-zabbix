@@ -534,7 +534,7 @@ Measured on pwsh 7.6.9 (.NET 10) and 7.7.0 (.NET 11):
 - The OpenTelemetry SDK loads inside pwsh and exports all three signals over OTLP/HTTP; it is loaded only when the
   endpoint is set (the JIT loads the export with the first method that uses it, and those calls are guarded). Another
   module's `OpenTelemetry.Api` loaded first, 1.17.0 or 1.21.0, stays that module's and the export runs on the module's own
-  1.19.1; before the export had a context of its own, the older copy made the import refuse and the newer one made the
+  1.20.0; before the export had a context of its own, the older copy made the import refuse and the newer one made the
   first exporting command fail.
 
 Provided "as is", without warranty of any kind: use at your own risk.

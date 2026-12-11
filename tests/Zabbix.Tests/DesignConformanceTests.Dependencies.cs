@@ -177,10 +177,13 @@ public sealed partial class DesignConformanceTests
         Assert.Equal([], [.. assemblies.Where(name => name.StartsWith("Microsoft.AspNetCore.", StringComparison.Ordinal))]);
         Assert.Equal([], apiTypes);
         using JsonDocument assets = Assets("Zabbix.Agent.DotNet");
-        JsonProperty traceEvent = assets.RootElement.GetProperty("targets").GetProperty("net10.0").EnumerateObject()
-            .Single(entry => entry.Name.StartsWith("Microsoft.Diagnostics.Tracing.TraceEvent/", StringComparison.Ordinal));
-        List<string> buildAssets = traceEvent.Value.TryGetProperty("build", out JsonElement build) ? [.. build.EnumerateObject().Select(asset => asset.Name)] : [];
-        Assert.All(buildAssets, asset => Assert.EndsWith("/_._", asset, StringComparison.Ordinal));
+        foreach (JsonProperty target in assets.RootElement.GetProperty("targets").EnumerateObject())                   // each target framework
+        {
+            JsonProperty traceEvent = target.Value.EnumerateObject()
+                .Single(entry => entry.Name.StartsWith("Microsoft.Diagnostics.Tracing.TraceEvent/", StringComparison.Ordinal));
+            List<string> buildAssets = traceEvent.Value.TryGetProperty("build", out JsonElement build) ? [.. build.EnumerateObject().Select(asset => asset.Name)] : [];
+            Assert.All(buildAssets, asset => Assert.EndsWith("/_._", asset, StringComparison.Ordinal));
+        }
         Assert.False(File.Exists(Path.Combine(AppContext.BaseDirectory, "amd64", "msdia140.dll")));
         Assert.False(File.Exists(Path.Combine(AppContext.BaseDirectory, "arm64", "KernelTraceControl.dll")));
     }
@@ -228,14 +231,16 @@ public sealed partial class DesignConformanceTests
     }
 
     /// <summary>
-    /// The package and project ids in a library's resolved closure, analyzers and build tasks left out. A family project
-    /// appears under its package id (<c>Community.Zabbix.Wire</c>), not its folder or assembly name.
+    /// The package and project ids in a library's resolved closure on any of its target frameworks, analyzers and build
+    /// tasks left out. A family project appears under its package id (<c>Community.Zabbix.Wire</c>), not its folder or
+    /// assembly name.
     /// </summary>
     private static List<string> Closure(string library)
     {
         using JsonDocument assets = Assets(library);
-        return [.. assets.RootElement.GetProperty("targets").GetProperty("net10.0").EnumerateObject()
+        return [.. assets.RootElement.GetProperty("targets").EnumerateObject().SelectMany(target => target.Value.EnumerateObject())
             .Select(entry => entry.Name.Split('/')[0])
+            .Distinct(StringComparer.Ordinal)
             .Where(name => !name.StartsWith("Microsoft.CodeAnalysis.", StringComparison.Ordinal) && name is not "Microsoft.NET.ILLink.Tasks" and not "Microsoft.Sbom.Targets")
             .Order(StringComparer.Ordinal)];
     }
@@ -243,9 +248,12 @@ public sealed partial class DesignConformanceTests
     private static List<string> FrameworkReferences(string library)
     {
         using JsonDocument assets = Assets(library);
-        return assets.RootElement.GetProperty("project").GetProperty("frameworks").GetProperty("net10.0").TryGetProperty("frameworkReferences", out JsonElement references)
-            ? [.. references.EnumerateObject().Select(reference => reference.Name).Order(StringComparer.Ordinal)]
-            : [];
+        return [.. assets.RootElement.GetProperty("project").GetProperty("frameworks").EnumerateObject()             // each target framework
+            .SelectMany(framework => framework.Value.TryGetProperty("frameworkReferences", out JsonElement references)
+                ? references.EnumerateObject().Select(reference => reference.Name)
+                : [])
+            .Distinct(StringComparer.Ordinal)
+            .Order(StringComparer.Ordinal)];
     }
 
     /// <summary>

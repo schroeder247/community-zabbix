@@ -9,6 +9,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     (RequiredModules in Community.Zabbix.Proxy.psd1) and builds on its infrastructure through InternalsVisibleTo.
   -->
   <PropertyGroup>
+    <TargetFramework>$(ZabbixLtsTargetFramework)</TargetFramework>
     <RootNamespace>Community.Zabbix.PowerShell</RootNamespace>
     <AssemblyName>Community.Zabbix.PowerShell.Proxy</AssemblyName>
     <Description>Zabbix PowerShell module Community.Zabbix.Proxy: proxy sessions, proxy protocol builders and the connector stream.</Description>

@@ -111,7 +111,7 @@ public readonly struct ZabbixItemKey :
             if (i > 0) text.Append(',');
             bool quote = parameter.Length > 0 && (parameter[0] is '"' or ' ' or '[' || parameter.AsSpan().IndexOfAny(",]") >= 0);
             if (!quote) { text.Append(parameter); continue; }
-            if (parameter.EndsWith('\\')) { reason = string.Create(CultureInfo.InvariantCulture, $"parameter {i + 1} needs quotes and ends with a backslash, which cannot be quoted"); return false; }
+            if (parameter.AsSpan().EndsWith('\\')) { reason = string.Create(CultureInfo.InvariantCulture, $"parameter {i + 1} needs quotes and ends with a backslash, which cannot be quoted"); return false; }
             text.Append('"').Append(parameter.Replace("\"", "\\\"", StringComparison.Ordinal)).Append('"');
         }
         return TryParse(text.Append(']').ToString(), out result, out reason);

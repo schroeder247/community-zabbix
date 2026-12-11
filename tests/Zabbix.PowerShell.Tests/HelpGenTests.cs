@@ -310,7 +310,7 @@ public sealed class HelpGenTests
         Assert.Equal("Get-SmpWidget -Name 'gear & sprocket'", entries[0].GetProperty("Code").GetString());
         Assert.Equal("Count the widgets of a pipeline", entries[1].GetProperty("Title").GetString());
         Assert.All(entries, entry => Assert.False(entry.GetProperty("Shown").GetBoolean()));
-        Assert.True(JsonDocument.Parse(GeneratedExamples.Build(generated, new HashSet<string>())).RootElement[0].GetProperty("Shown").GetBoolean());
+        Assert.True(JsonElement.Parse(GeneratedExamples.Build(generated, new HashSet<string>()))[0].GetProperty("Shown").GetBoolean());
     }
 
     [Theory]

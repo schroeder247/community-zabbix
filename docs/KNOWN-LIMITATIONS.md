@@ -8,8 +8,10 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
 
 ## Platform
 
-- **.NET 10 and PowerShell 7.6 or later.** The libraries target `net10.0` only. The modules need pwsh 7.6, the first
-  PowerShell on .NET 10. Windows PowerShell 5.1 is not supported.
+- **.NET 10 or .NET 11, and PowerShell 7.6 or later.** The libraries target `net10.0` and `net11.0`, the newest LTS and
+  the newest STS release; an application on an older .NET can't take them ([ADR 0029](adr/0029-target-frameworks.md)).
+  The modules are built for .NET 10 and need pwsh 7.6, the first PowerShell on .NET 10; pwsh 7.7, on .NET 11, loads the same
+  build. Windows PowerShell 5.1 is not supported.
 - **Zabbix 7.0, 7.4 and 8.0.** The API model is extracted from these three versions' sources, at the release tags
   `tools/zabbix-sources.lock` pins: 7.0.32, 7.4.16 and 8.0.0. The live tests run against the same three releases
   ([TESTING.md](TESTING.md)), and the weekly `schema-drift` workflow reports any API change when a pin moves to a later

@@ -531,7 +531,7 @@ public sealed class AdversarialHostTests
         await destination.NextAsync("sender data");                                          // the first value is on the wire; the agent is busy
 
         Task stopping = host.StopAsync(CancellationToken.None);
-        release.TrySetResult(Taken(JsonDocument.Parse("""{"data":[{}]}""").RootElement));
+        release.TrySetResult(Taken(JsonElement.Parse("""{"data":[{}]}""")));
         await stopping.WaitAsync(Failsafe, TestContext.Current.CancellationToken);
 
         int delivered = 1;

@@ -7,12 +7,16 @@
 .DESCRIPTION
     Every packable project under src/ (one with a PackageId) must have its .nupkg at the packages' version in -Packages,
     and each must hold README.md, icon.png, THIRD-PARTY-NOTICES.md and its SPDX SBOM
-    (_manifest/spdx_2.2/manifest.spdx.json, packed with -p:ZabbixSbom=true). A package whose project has a
-    ConfigurationSchema.json must hold it at its root, as checked in, and buildTransitive/net10.0/<id>.targets, which adds it
-    to a referencing project as a JsonSchemaSegment, the item an editor reads. Then tests/probes/Zabbix.PackageSmoke,
-    which references every one of them by PackageReference, is copied out of the repository with the .nupkg files,
-    restored into its own packages folder (a package of the same version already in the global folder can't stand in),
-    built and run, and its project must hold each schema as a JsonSchemaSegment. CI's build job and the release run it after `dotnet pack`, before the publish job.
+    (_manifest/spdx_2.2/manifest.spdx.json, packed with -p:ZabbixSbom=true). Each must carry a build for every target
+    framework the packages build for (lib/net10.0/ and lib/net11.0/, docs/adr/0029-target-frameworks.md), and its net11.0
+    dependency group must leave out the Microsoft.Extensions packages .NET 11's shared framework carries. A package whose
+    project has a ConfigurationSchema.json must hold it at its root, as checked in, and buildTransitive/<tfm>/<id>.targets
+    for each target framework, which adds it to a referencing project as a JsonSchemaSegment, the item an editor reads.
+    Then tests/probes/Zabbix.PackageSmoke, which references every one of them by PackageReference and builds for both
+    target frameworks, is copied out of the repository with the .nupkg files, restored into its own packages folder (a
+    package of the same version already in the global folder can't stand in), built and run on each, and its project must
+    hold each schema as a JsonSchemaSegment on each. CI's build job and the release run it after `dotnet pack`, before the
+    publish job.
 
     A version can never be pushed to nuget.org twice (Learn, "Publish a NuGet package"), so this is the last place a
     broken package can be found for free.
@@ -33,9 +37,17 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $Packages = (Resolve-Path -Path $Packages).Path
 
-$evaluated = & dotnet msbuild (Join-Path $root 'src/Zabbix.Sdk/Zabbix.Sdk.csproj') -getProperty:PackageVersion
+$evaluated = & dotnet msbuild (Join-Path $root 'src/Zabbix.Sdk/Zabbix.Sdk.csproj') -getProperty:PackageVersion -getProperty:TargetFrameworks
 if ($LASTEXITCODE -ne 0) { throw "Test-ZbxPackages: MSBuild could not evaluate the version: $evaluated" }
-$version = [string]$evaluated.Trim()
+$properties = ($evaluated | ConvertFrom-Json).Properties
+$version = [string]$properties.PackageVersion
+$frameworks = @($properties.TargetFrameworks -split ';' | Where-Object { $_ })
+# The libraries .NET 11 carries in its shared framework (Learn, "Some Microsoft.Extensions packages included in shared
+# framework"): a net11.0 build that still asked for one would bring a second copy a consumer's build warns about (NU1510).
+$sharedFramework = 'Microsoft.Extensions.Caching.Abstractions', 'Microsoft.Extensions.Configuration.Abstractions',
+    'Microsoft.Extensions.DependencyInjection.Abstractions', 'Microsoft.Extensions.Diagnostics.Abstractions',
+    'Microsoft.Extensions.FileProviders.Abstractions', 'Microsoft.Extensions.Hosting.Abstractions',
+    'Microsoft.Extensions.Logging.Abstractions', 'Microsoft.Extensions.Options', 'Microsoft.Extensions.Primitives'
 
 $probe = Join-Path $root 'tests/probes/Zabbix.PackageSmoke'
 $projects = @{}
@@ -61,11 +73,21 @@ foreach ($id in $ids) {
     try {
         $entries = @($zip.Entries.FullName)
         foreach ($file in $required) { if ($entries -notcontains $file) { $failures.Add("$id.$version.nupkg has no $file.") } }
+        foreach ($framework in $frameworks) {
+            if (-not ($entries -like "lib/$framework/*.dll")) { $failures.Add("$id.$version.nupkg has no build for $framework (lib/$framework/).") }
+        }
+        $reader = [IO.StreamReader]::new($zip.GetEntry("$id.nuspec").Open())
+        try { $nuspec = [xml]$reader.ReadToEnd() } finally { $reader.Dispose() }
+        $net11 = @($nuspec.package.metadata.dependencies.group | Where-Object { $_.targetFramework -eq 'net11.0' })
+        if ($net11.Count -ne 1) { $failures.Add("$id.$version.nupkg's nuspec has no net11.0 dependency group.") }
+        foreach ($dependency in @($net11 | ForEach-Object { $_.dependency } | Where-Object { $_ } | ForEach-Object id)) {
+            if ($sharedFramework -contains $dependency) { $failures.Add("$id.$version.nupkg's net11.0 group asks for $dependency, which .NET 11's shared framework carries.") }
+        }
         # A package that binds rows of the Zabbix document (docs/guides/configuration.md, "Complete the keys in an editor").
         $schema = Join-Path $projects[$id] 'ConfigurationSchema.json'
         if (Test-Path -Path $schema) {
             $schemas.Add($id)
-            foreach ($file in 'ConfigurationSchema.json', "buildTransitive/net10.0/$id.targets") {
+            foreach ($file in @('ConfigurationSchema.json') + @($frameworks | ForEach-Object { "buildTransitive/$_/$id.targets" })) {
                 if ($entries -notcontains $file) { $failures.Add("$id.$version.nupkg has no $file.") }
             }
             $packed = $zip.GetEntry('ConfigurationSchema.json')
@@ -92,16 +114,19 @@ try {
 
     & dotnet build (Join-Path $work 'Zabbix.PackageSmoke.csproj') --configuration Release "-p:ZabbixPackageVersion=$version" "-p:RestorePackagesPath=$(Join-Path $work 'restored')"
     if ($LASTEXITCODE -ne 0) { throw "Test-ZbxPackages: Zabbix.PackageSmoke did not restore or build against the packages (exit code $LASTEXITCODE)." }
-    & dotnet (Join-Path $work 'bin/Release/net10.0/Zabbix.PackageSmoke.dll') $version
-    if ($LASTEXITCODE -ne 0) { throw "Test-ZbxPackages: Zabbix.PackageSmoke failed (exit code $LASTEXITCODE)." }
+    foreach ($framework in $frameworks) {
+        & dotnet (Join-Path $work "bin/Release/$framework/Zabbix.PackageSmoke.dll") $version
+        if ($LASTEXITCODE -ne 0) { throw "Test-ZbxPackages: Zabbix.PackageSmoke failed on $framework (exit code $LASTEXITCODE)." }
 
-    # What an editor reads: each package's schema is a JsonSchemaSegment of the project that references it.
-    $evaluated = & dotnet msbuild (Join-Path $work 'Zabbix.PackageSmoke.csproj') -getItem:JsonSchemaSegment "-p:ZabbixPackageVersion=$version" "-p:RestorePackagesPath=$(Join-Path $work 'restored')"
-    if ($LASTEXITCODE -ne 0) { throw "Test-ZbxPackages: MSBuild could not evaluate Zabbix.PackageSmoke's JsonSchemaSegment items: $evaluated" }
-    $segments = @(($evaluated | ConvertFrom-Json).Items.JsonSchemaSegment | Where-Object { Test-Path -Path $_.FullPath } | ForEach-Object FullPath)
-    foreach ($id in $schemas) {
-        $file = [IO.Path]::Combine($work, 'restored', $id.ToLowerInvariant(), $version.ToLowerInvariant(), 'ConfigurationSchema.json')
-        if ($segments -notcontains $file) { throw "Test-ZbxPackages: $id's ConfigurationSchema.json is not a JsonSchemaSegment of Zabbix.PackageSmoke." }
+        # What an editor reads: each package's schema is a JsonSchemaSegment of the project that references it, on each
+        # target framework (a package's buildTransitive/<tfm>/ is imported by that target's build).
+        $evaluated = & dotnet msbuild (Join-Path $work 'Zabbix.PackageSmoke.csproj') -getItem:JsonSchemaSegment "-p:TargetFramework=$framework" "-p:ZabbixPackageVersion=$version" "-p:RestorePackagesPath=$(Join-Path $work 'restored')"
+        if ($LASTEXITCODE -ne 0) { throw "Test-ZbxPackages: MSBuild could not evaluate Zabbix.PackageSmoke's JsonSchemaSegment items on ${framework}: $evaluated" }
+        $segments = @(($evaluated | ConvertFrom-Json).Items.JsonSchemaSegment | Where-Object { Test-Path -Path $_.FullPath } | ForEach-Object FullPath)
+        foreach ($id in $schemas) {
+            $file = [IO.Path]::Combine($work, 'restored', $id.ToLowerInvariant(), $version.ToLowerInvariant(), 'ConfigurationSchema.json')
+            if ($segments -notcontains $file) { throw "Test-ZbxPackages: $id's ConfigurationSchema.json is not a JsonSchemaSegment of Zabbix.PackageSmoke on $framework." }
+        }
     }
 } finally {
     Remove-Item -Path $work -Recurse -Force -ErrorAction SilentlyContinue
