@@ -51,6 +51,10 @@ walk-through only.
    and no exercise has an agent create a template or the items that ask for its keys.
 6. **The tests read `docs/learn/`.** `DocumentationTests` compiles any C# sample there and resolves every link and heading, as it
    does for the guides.
+7. **The PowerShell path's solutions run against every lab server.** `tools/Test-ZbxLearningPath.ps1` runs them in the path's
+   order, as a reader does in one shell, and checks what each does: the hosts it created, the value an agent answered, the
+   drift a comparison found. It's `live.sh`'s `learn` suite, so CI's nightly and on-demand `live` job runs it on 7.0, 7.4,
+   and 8.0. Every name an exercise creates starts with `lab-` or `Lab`, which the runner gives a `zbx-it-` prefix of its own.
 
 ## Rejected
 
@@ -69,5 +73,5 @@ walk-through only.
   that a path links to fails the build's tests.
 - A PowerShell feature is documented where an administrator reads: the PowerShell guide, a help topic, the command reference, or a
   guide's PowerShell section. The PowerShell path never sends a reader to C#.
-- The exercises' solutions in the PowerShell path aren't run by `tools/Test-ZbxHelpExamples.ps1`, which runs the commands' own
-  examples. A change to a command's parameters is checked against them by review.
+- A change that breaks a PowerShell exercise, in the path or in a command, fails the nightly `live` job, which names the
+  exercise. An exercise added to the path needs a check in the runner when writing no error isn't proof that it worked.

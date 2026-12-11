@@ -336,8 +336,8 @@ jobs:
 
   # The live matrix (tests/lab: lab.sh and live.sh document it in their headers): one Zabbix version per job, created
   # on the runner with podman from the lab's own definitions, then every live suite against it through
-  # tests/lab/live.sh — the C# live classes, the Pester live suite, every Get-Help example (tools/Test-ZbxHelpExamples.ps1)
-  # — and the leak sweep. LiveDefectTests and the Pester cases named after a defect are regression tests: each defect is
+  # tests/lab/live.sh — the C# live classes, the Pester live suite, every Get-Help example (tools/Test-ZbxHelpExamples.ps1),
+  # the PowerShell learning path's solutions (tools/Test-ZbxLearningPath.ps1) — and the leak sweep. LiveDefectTests and the Pester cases named after a defect are regression tests: each defect is
   # fixed, and its test fails if it returns. Nightly when main moved, and on dispatch (its live input, on by default,
   # runs it whatever moved).
   live:

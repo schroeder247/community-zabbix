@@ -286,10 +286,11 @@ the `ids` table at its start (the frontend creates one on the first insert into 
 first inserts would collide on it, answering "Database error occurred."). The state (tokens, the lab's PKI, the list of pods
 the script created) lives in `$ZBX_LAB_STATE`, `/tmp/zbxlab` by default.
 
-`live.sh [--no-build] [--versions 7.0,7.4,8.0] [csharp|pester|examples|sweep ...]` builds what the suites run
+`live.sh [--no-build] [--versions 7.0,7.4,8.0] [csharp|pester|examples|learn|sweep ...]` builds what the suites run
 (`Zabbix.Tests` and the modules) unless `--no-build`, then runs the C# live classes (the live streams' tests read the lab's
-PostgreSQL), the Pester live suite, every Get-Help example (below) and a sweep for objects a live test or an example left
-behind; results (CTRF JSON, NUnit XML, examples and sweep JSON) land in `$LIVE_RESULTS`. It exits 0 only when nothing
+PostgreSQL), the Pester live suite, every Get-Help example (below), the PowerShell learning path's solutions (below) and a
+sweep for objects a live test, an example or the path left behind; results (CTRF JSON, NUnit XML, examples, learn and sweep
+JSON) land in `$LIVE_RESULTS`. It exits 0 only when nothing
 failed and the sweep found nothing. CI's `smoke` job runs `live.sh --versions 8.0 csharp pester sweep` on every push and
 pull request, and its `live` job runs every suite against each version nightly and on demand. The EF store's PostgreSQL
 tests are the `build` job's, on Linux.
@@ -398,3 +399,19 @@ reaches past the objects it names runs alone, before the others: one that change
 server-wide setting, creates a user directory or an MFA method (the first of each becomes the server's default), creates
 a rule over every host's events, or calls `Invoke-ZbxApi` or `Import-ZbxConfiguration`. The examples that start a passive
 agent or proxy listen on fixed ports, so they run one at a time. `-ThrottleLimit 1` runs every example one at a time.
+
+## The learning path
+
+`tools/Test-ZbxLearningPath.ps1` runs every solution of [the PowerShell learning path](learn/powershell.md) against a live
+server, in the path's order and in one runspace, as a reader runs them in one shell, and checks what each did. It connects
+as [Run a lab server](learn/lab.md) says, with the server's token as `$token`, and rewrites each solution first: the lab
+page's addresses become the server's, every name that starts with `lab-` or `Lab` gets a `zbx-it-learn-` prefix of the
+run's own, and `Show-ZbxPage` gets `-PassThru`, so no browser opens. Exercise 5.3's script runs in a `pwsh` of its own,
+where `Get-Secret` is a stand-in that returns the token, and must exit 0, and 1 for a host group that doesn't exist. The
+run deletes what the path created when it ends, and `live.sh`'s sweep fails on anything left under `zbx-it-`.
+`live.sh learn` runs it against every lab server, so CI's nightly and on-demand `live` job runs it too; the push's live
+smoke doesn't. A run takes about two and a half minutes, most of it the path's own waits for a watch and an agent.
+
+```bash
+pwsh -File tools/Test-ZbxLearningPath.ps1 -Uri http://localhost:18070/api_jsonrpc.php -TokenFile /tmp/zbxlab/token-18070 -Trapper 127.0.0.1:18051
+```
