@@ -14,7 +14,8 @@ namespace Community.Zabbix.Tests;
 /// <summary>
 /// The listener's connection instruments beside the three it always had, shaped as Kestrel's
 /// (<c>kestrel.queued_connections</c>, <c>kestrel.tls_handshake.duration</c>, <c>kestrel.active_tls_handshakes</c>):
-/// a connection waiting for a slot is queued, and each TLS handshake is counted while it runs and timed when it ends.
+/// a connection waiting for a slot is queued, and each TLS handshake is counted while it runs and timed when it ends. A refused
+/// connection carries its local endpoint's tags, as <c>kestrel.rejected_connections</c> does.
 /// </summary>
 public sealed class ListenerConnectionInstrumentsTests
 {
@@ -150,6 +151,40 @@ public sealed class ListenerConnectionInstrumentsTests
         CollectedMeasurement<double> served = Assert.Single(durations.GetMeasurementSnapshot());
         Assert.Equal("ipv4", served.Tags["network.type"]);
         Assert.False(served.Tags.ContainsKey("tls.protocol.version"));                          // unencrypted: no TLS version
+    }
+
+    [Fact]
+    public async Task A_refused_connection_is_counted_with_its_local_endpoint_beside_the_reason_as_Kestrel_counts_one()
+    {
+        using ServiceProvider metrics = new ServiceCollection().AddMetrics().BuildServiceProvider();
+        IMeterFactory meters = metrics.GetRequiredService<IMeterFactory>();
+        using var rejected = new MetricCollector<long>(meters, ZabbixTelemetryNames.Listener, ZabbixTelemetryNames.Instruments.ListenerRejectedConnections);
+
+        var options = new ZabbixListenerOptions { Address = "127.0.0.1", Port = 0, Timeout = TimeSpan.FromSeconds(10) };
+        options.AllowedPeers.Add("10.0.0.0/8");                                                  // not this peer
+        var listener = new ZabbixListener(options, (request, _) => ValueTask.FromResult(request.Payload), ListenerTests.Transport(), loggers: null, time: null, meters);
+        await listener.OnStartingAsync(TestContext.Current.CancellationToken);
+        await listener.StartAsync(TestContext.Current.CancellationToken);
+        var bound = (IPEndPoint)listener.LocalEndPoints[0]!;
+        try
+        {
+            await Assert.ThrowsAnyAsync<Exception>(async () => await ZabbixFrames.Connect(new ZabbixServerNode("127.0.0.1", bound.Port), new ZabbixConnectionOptions())("one"u8.ToArray(), TestContext.Current.CancellationToken));
+            await rejected.WaitForMeasurementsAsync(1, TimeSpan.FromSeconds(10));
+        }
+        finally
+        {
+            await listener.OnStoppingAsync(TestContext.Current.CancellationToken);
+            await listener.OnStopAsync(TestContext.Current.CancellationToken);
+            await listener.OnStoppedAsync(TestContext.Current.CancellationToken);
+            await listener.DisposeAsync();
+        }
+
+        CollectedMeasurement<long> refused = Assert.Single(rejected.GetMeasurementSnapshot());
+        Assert.Equal(ZabbixListenerRejection.PeerNotAllowed, refused.Tags[ZabbixTelemetryNames.Tags.ListenerRejection]);
+        Assert.Equal("tcp", refused.Tags["network.transport"]);
+        Assert.Equal("ipv4", refused.Tags["network.type"]);
+        Assert.Equal("127.0.0.1", refused.Tags["server.address"]);
+        Assert.Equal(bound.Port, refused.Tags["server.port"]);
     }
 
     private static ZabbixExchangeCallback Client(ZabbixServerNode node, string identity)

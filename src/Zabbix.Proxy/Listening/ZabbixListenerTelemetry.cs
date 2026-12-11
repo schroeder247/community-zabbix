@@ -31,7 +31,7 @@ internal sealed class ZabbixListenerTelemetry : ZabbixLayerTelemetry
     /// <summary>The connections being served now.</summary>
     public const string ActiveConnections = ZabbixTelemetryNames.Instruments.ListenerActiveConnections;
 
-    /// <summary>The connections refused before they were served, tagged <see cref="RejectionTag"/>.</summary>
+    /// <summary>The connections refused before they were served, tagged <see cref="RejectionTag"/> and, as Kestrel's are, with the local endpoint (<see cref="Endpoint"/>).</summary>
     public const string RejectedConnections = ZabbixTelemetryNames.Instruments.ListenerRejectedConnections;
 
     /// <summary>The connections waiting for a slot under <see cref="ZabbixListenerOptions.MaxConcurrentConnections"/>.</summary>
@@ -177,9 +177,17 @@ internal sealed class ZabbixListenerTelemetry : ZabbixLayerTelemetry
         Finish(operation, failure, errorType, extra);
     }
 
-    /// <summary>Counts a connection refused before it was served.</summary>
+    /// <summary>
+    /// Counts a connection refused before it was served, with the local endpoint's tags beside the reason, as Kestrel's
+    /// <c>kestrel.rejected_connections</c> carries them.
+    /// </summary>
+    /// <param name="endpoint">What <see cref="Endpoint"/> returned for the connection's local endpoint.</param>
     /// <param name="reason">The <see cref="RejectionTag"/> value.</param>
-    internal void Rejected(string reason) => _rejected.Add(1, new KeyValuePair<string, object?>(RejectionTag, reason));
+    internal void Rejected(TagList endpoint, string reason)
+    {
+        endpoint.Add(RejectionTag, reason);
+        _rejected.Add(1, endpoint);
+    }
 
     /// <summary>Zabbix's own word for a connection kind (<c>TLSAccept</c>'s vocabulary).</summary>
     /// <param name="kind">One kind.</param>

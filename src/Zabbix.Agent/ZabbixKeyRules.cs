@@ -56,6 +56,30 @@ public sealed class ZabbixKeyRules
         return new ZabbixKeyRules(Finalize(parsed));
     }
 
+    /// <summary>
+    /// One rule's line, <c>AllowKey=&lt;pattern&gt;</c> or <c>DenyKey=&lt;pattern&gt;</c>, checked as <see cref="Parse"/> checks
+    /// a line: the agents' <c>AllowKey</c> and <c>DenyKey</c> verbs write it into their options' <c>KeyRules</c>, which keep
+    /// Zabbix's text so configuration can bind them.
+    /// </summary>
+    /// <param name="allow">Whether the rule allows the keys it matches.</param>
+    /// <param name="pattern">The rule's pattern.</param>
+    /// <param name="parameterName">The verb's parameter, named by the <see cref="ArgumentException"/>.</param>
+    /// <returns>The line.</returns>
+    /// <exception cref="ArgumentException"><paramref name="pattern"/> is not one item key, with the reason <see cref="Parse"/> gives.</exception>
+    internal static string Line(bool allow, string pattern, string parameterName)
+    {
+        string line = (allow ? AllowPrefix : DenyPrefix) + pattern;
+        try
+        {
+            _ = Rule.Parse(line);
+        }
+        catch (FormatException invalid)
+        {
+            throw new ArgumentException(invalid.Message, parameterName, invalid);
+        }
+        return line;
+    }
+
     /// <summary>Whether the rules allow <paramref name="key"/>.</summary>
     /// <param name="key">The key asked for, its parameters included.</param>
     /// <returns><see langword="true"/> unless the first rule that matches denies it.</returns>

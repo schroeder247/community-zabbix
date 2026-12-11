@@ -40,6 +40,42 @@ public sealed class TrapperTests
         await source.StopAsync(TestContext.Current.CancellationToken);
     }
 
+
+    [Fact]
+    public async Task A_trapper_source_constructed_without_a_transport_takes_values_on_Kestrel_s_socket_transport()
+    {
+        var options = new ZabbixListenerOptions { Address = "127.0.0.1", Port = 0 };
+        options.AllowedPeers.Add("127.0.0.1");
+        await using var source = new ZabbixTrapperSource(options);
+        await source.StartAsync(TestContext.Current.CancellationToken);
+        var bound = (IPEndPoint)source.Listener.LocalEndPoints[0]!;
+        using var sender = new ZabbixSender(bound.Address.ToString(), bound.Port);
+
+        ZabbixSenderResponse response = await sender.SendAsync([new ZabbixValue("web01", "cpu", "0.5", DateTimeOffset.UnixEpoch)], TestContext.Current.CancellationToken);
+        ZabbixValue got = await source.ReadAllAsync(TestContext.Current.CancellationToken).FirstAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, response.Processed);
+        Assert.Equal("cpu", got.Key.ToString());
+    }
+
+    [Fact]
+    public async Task A_trapper_source_constructed_without_a_transport_counts_on_the_meters_it_is_given()
+    {
+        using ServiceProvider metrics = new ServiceCollection().AddMetrics().BuildServiceProvider();
+        using var values = new MetricCollector<long>(metrics.GetRequiredService<IMeterFactory>(), ZabbixTelemetryNames.Listener, ZabbixTelemetryNames.Instruments.ListenerTrapperValues);
+        var options = new ZabbixListenerOptions { Address = "127.0.0.1", Port = 0 };
+        options.AllowedPeers.Add("127.0.0.1");
+        await using var source = new ZabbixTrapperSource(options, loggers: null, TimeProvider.System, metrics.GetRequiredService<IMeterFactory>());
+        await source.StartAsync(TestContext.Current.CancellationToken);
+        var bound = (IPEndPoint)source.Listener.LocalEndPoints[0]!;
+        using var sender = new ZabbixSender(bound.Address.ToString(), bound.Port);
+
+        await sender.SendAsync([new ZabbixValue("web01", "cpu", "0.5", DateTimeOffset.UnixEpoch)], TestContext.Current.CancellationToken);
+        await source.StopAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, values.GetMeasurementSnapshot().Sum(measurement => measurement.Value));
+        Assert.Throws<ArgumentNullException>("options", () => new ZabbixTrapperSource(null!));
+    }
     [Fact]
     public async Task An_agent_with_a_trapper_source_is_a_sender_relay()
     {

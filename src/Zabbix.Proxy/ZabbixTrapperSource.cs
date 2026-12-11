@@ -3,8 +3,10 @@
 using System.Diagnostics.Metrics;
 using System.Threading.Channels;
 using Microsoft.AspNetCore.Connections;
+using Community.Zabbix.Listening;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Community.Zabbix;
 
@@ -24,6 +26,31 @@ public sealed class ZabbixTrapperSource : IHostedLifecycleService, IAsyncDisposa
     private readonly Channel<ZabbixValue> _edge;
     private readonly ZabbixListener _listener;
     private bool _read;
+
+    /// <summary>
+    /// A trapper source listening as <paramref name="options"/> says, on Kestrel's socket transport: silent, on the system
+    /// clock, and uncounted. Its intake holds <see cref="ZabbixStorePolicy{T}.DefaultMaxItems"/> values.
+    /// </summary>
+    /// <param name="options">The listener's options.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
+    public ZabbixTrapperSource(ZabbixListenerOptions options)
+        : this(options, loggers: null, time: null, meters: null)
+    {
+    }
+
+    /// <summary>
+    /// A trapper source listening as <paramref name="options"/> says, on Kestrel's socket transport, with the application's
+    /// logging, clock and meters. Its intake holds <see cref="ZabbixStorePolicy{T}.DefaultMaxItems"/> values.
+    /// </summary>
+    /// <param name="options">The listener's options.</param>
+    /// <param name="loggers">Where to log, the transport's logging included; nowhere when <see langword="null"/>. The caller keeps owning it.</param>
+    /// <param name="time">The clock; the system's when <see langword="null"/>.</param>
+    /// <param name="meters">Where to count; uncounted by the trapper, and on an owned meter by the listener, when <see langword="null"/>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
+    public ZabbixTrapperSource(ZabbixListenerOptions options, ILoggerFactory? loggers, TimeProvider? time, IMeterFactory? meters)
+        : this(options, ZabbixStorePolicy<ZabbixValue>.DefaultMaxItems, ZabbixSocketTransport.Create(loggers ?? NullLoggerFactory.Instance), loggers, time, meters)
+    {
+    }
 
     /// <summary>
     /// A trapper source listening as <paramref name="options"/> says, on <paramref name="transport"/>: silent, on the system

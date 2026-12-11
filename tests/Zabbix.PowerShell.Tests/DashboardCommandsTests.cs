@@ -142,6 +142,25 @@ public sealed class DashboardCommandsTests
     }
 
     [Fact]
+    public async Task Tab_after_Show_ZbxWatch_offers_the_running_watches_names_and_no_file()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("item.get", "[]");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+        shell.Invoke("Start-ZbxWatch web web-01; Start-ZbxWatch db db-01");
+
+        Run run = shell.Invoke("""
+            foreach ($s in 'Show-ZbxWatch ', 'Show-ZbxWatch -Name w', 'Show-ZbxWatch x') {
+                (TabExpansion2 -inputScript $s -cursorColumn $s.Length).CompletionMatches.CompletionText -join ','
+            }
+            """);
+
+        Assert.Empty(run.Errors);
+        Assert.Equal(["db,web", "web", string.Empty], run.Output.Select(o => o.ToString()));
+    }
+
+    [Fact]
     public void Show_ZbxWatch_reports_an_unknown_watch()
     {
         using Shell shell = Shell.Open();

@@ -80,6 +80,45 @@ public sealed class ListenerTests
     }
 
     [Fact]
+    public async Task A_listener_constructed_without_a_transport_answers_on_Kestrel_s_socket_transport()
+    {
+        var options = new ZabbixListenerOptions { Address = "127.0.0.1", Port = 0, Timeout = TimeSpan.FromSeconds(5) };
+        options.AllowedPeers.Add("127.0.0.1");
+        await using var listener = new ZabbixListener(options, Echo);
+        await listener.StartAsync(TestContext.Current.CancellationToken);
+        var bound = (IPEndPoint)listener.LocalEndPoints[0];
+
+        ReadOnlyMemory<byte> reply = await ZabbixFrames.Connect(new ZabbixServerNode(bound.Address.ToString(), bound.Port))("hello"u8.ToArray(), TestContext.Current.CancellationToken);
+        await listener.StopAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal("hello", Encoding.UTF8.GetString(reply.Span));
+        Assert.Empty(listener.LocalEndPoints);                                                    // the port is released
+    }
+
+    [Fact]
+    public async Task A_conversation_constructed_without_a_transport_runs_on_the_logging_and_meters_it_is_given()
+    {
+        using ServiceProvider metrics = Metrics();
+        using var served = new MetricCollector<double>(metrics.GetRequiredService<IMeterFactory>(), ZabbixListenerTelemetry.Name, ZabbixListenerTelemetry.ConnectionDuration);
+        var logs = new FakeLogCollector();
+        using ILoggerFactory loggers = SingleLoggerFactory.Of(new FakeLogger<ZabbixListener>(logs))!;
+        var options = new ZabbixListenerOptions { Address = "127.0.0.1", Port = 0, Timeout = TimeSpan.FromSeconds(5) };
+        options.AllowedPeers.Add("10.0.0.0/8");                                                  // not this peer: refused, and logged
+        await using var listener = new ZabbixListener(options, (conversation, cancellationToken) => conversation.WriteAsync(conversation.Request.Payload, cancellationToken), loggers, TimeProvider.System, metrics.GetRequiredService<IMeterFactory>());
+        await listener.StartAsync(TestContext.Current.CancellationToken);
+        var bound = (IPEndPoint)listener.LocalEndPoints[0];
+
+        await Assert.ThrowsAnyAsync<Exception>(async () => await ZabbixFrames.Connect(new ZabbixServerNode(bound.Address.ToString(), bound.Port))("hello"u8.ToArray(), TestContext.Current.CancellationToken));
+        await listener.StopAsync(TestContext.Current.CancellationToken);
+
+        Assert.Contains(logs.GetSnapshot(), record => ListenerRefusals.Is(record, ZabbixListenerRejection.PeerNotAllowed));
+        Assert.Empty(served.GetMeasurementSnapshot());                                            // refused before it was served
+        Assert.Throws<ArgumentNullException>("conversation", () => new ZabbixListener(options, (Func<ZabbixConversationContext, CancellationToken, ValueTask>)null!));
+        Assert.Throws<ArgumentNullException>("handler", () => new ZabbixListener(options, (ZabbixRequestCallback)null!, loggers: null, time: null, meters: null));
+        Assert.Throws<ArgumentNullException>("options", () => new ZabbixListener(null!, Echo));
+    }
+
+    [Fact]
     public void A_refusal_is_logged_and_counted_by_a_code_never_by_prose()
     {
         List<string> codes = [.. typeof(ZabbixListenerRejection).GetFields(BindingFlags.Public | BindingFlags.Static)

@@ -225,8 +225,9 @@ agent.Items["agent.hostname"] = (key, cancellationToken) =>           // the ind
   `IncludeBundledItems` is off, the [bundled items](bundled-items.md), under every name left free. So a key you added first answers
   instead of Zabbix's. After the start those names are held, so you must use the indexer to replace one.
 - **Providers follow the same rule.** `Add(provider)` adds a provider's keys all or none.
-- **Allowed keys.** The agent's `KeyRules`, Zabbix's `AllowKey` and `DenyKey` lines, decide which keys it answers. A denied key is
-  answered as one nobody answers, and `system.run` is denied unless a rule allows it.
+- **Allowed keys.** The agent's `KeyRules`, Zabbix's `AllowKey` and `DenyKey` lines, decide which keys it answers. The builders'
+  `AllowKey` and `DenyKey` verbs add them. A denied key is answered as one nobody answers, and `system.run` is denied unless a
+  rule allows it.
 - **Options.** The agent reads its options, `KeyRules` and `IncludeBundledItems` among them, when it starts. `Build()`, or `StartAsync` for
   an agent you construct, throws `InvalidOperationException` saying what to set when they don't validate.
 - **Not supported.** A key with no handler isn't supported. A handler that throws makes the check not supported with its message

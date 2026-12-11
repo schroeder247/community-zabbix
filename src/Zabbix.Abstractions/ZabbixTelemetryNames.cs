@@ -84,7 +84,11 @@ public static class ZabbixTelemetryNames
         /// <summary>The connections a listener is serving now, an up-down counter.</summary>
         public const string ListenerActiveConnections = "zabbix.listener.active_connections";
 
-        /// <summary>The connections a listener refused before serving them, a counter.</summary>
+        /// <summary>
+        /// The connections a listener refused before serving them, a counter: tagged with why
+        /// (<see cref="Tags.ListenerRejection"/>) and, as Kestrel's <c>kestrel.rejected_connections</c> is, with the local
+        /// endpoint's <c>network.transport</c>, <c>network.type</c>, <c>server.address</c> and <c>server.port</c>.
+        /// </summary>
         public const string ListenerRejectedConnections = "zabbix.listener.rejected_connections";
 
         /// <summary>The connections a listener has queued, waiting for a slot, an up-down counter.</summary>

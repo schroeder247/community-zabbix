@@ -150,6 +150,7 @@ Earlier builds wrote these on the wire and the listener. A dashboard or alert th
 | `rpc.method` = the caller's text, for any request `ZabbixWireClient.SendRequestAsync` sends | `rpc.method` = `_OTHER` for a request the protocol doesn't know, and `rpc.method_original` = the caller's text on the span | `zabbix.wire.exchange.duration` and the server-wire span |
 | The server-wire span named for the caller's text | The span named `zabbix`, for a request the protocol doesn't know | The span |
 | No `network.type` | `network.type` = `ipv4` or `ipv6` | Every listener connection instrument, the connection span |
+| `zabbix.listener.rejection` alone | `network.transport`, `network.type`, `server.address` and `server.port` beside it, the refused connection's local endpoint, as Kestrel's `kestrel.rejected_connections` carries them | `zabbix.listener.rejected_connections` |
 | No `tls.protocol.version` | `tls.protocol.version` = `1.2` or `1.3`, for a certificate connection | `zabbix.listener.connection.duration`, `zabbix.listener.tls_handshake.duration`, the connection span |
 | No version on the agent's, proxy's, listener's and PowerShell module's sources, and on the store's and trapper's meters | The library's version | The instrumentation scope |
 
@@ -165,7 +166,7 @@ A new tag splits a series in two where a query grouped by every tag. No instrume
 | Do agents deliver? | `zabbix.agent.values` | `zabbix.agent.delivery.outcome`: `delivered`, `rejected`, `retried`, `held`, `returned`, `abandoned` |
 | Do an application's meters fit in their keys? | `zabbix.agent.meter.dropped` (measurements an agent dropped) | `zabbix.agent.meter.reason`: `series_limit`, `invalid_key` |
 | Is the HA pair moving? | `zabbix.wire.failovers`, `zabbix.wire.redirects` | |
-| Who is knocking? | `zabbix.listener.rejected_connections` | `zabbix.listener.rejection` |
+| Who is knocking? | `zabbix.listener.rejected_connections` | `zabbix.listener.rejection`, `server.port` |
 | Is a listener full? | `zabbix.listener.queued_connections` (connections waiting for a slot) | `server.port` |
 | Are TLS handshakes slow or failing? | `zabbix.listener.tls_handshake.duration`, `zabbix.listener.active_tls_handshakes` | `zabbix.tls.accept` (`psk`, `cert`), `error.type` |
 | What do trappers take? | `zabbix.listener.trapper.values` | `zabbix.listener.trapper.outcome`: `processed`, `failed` |

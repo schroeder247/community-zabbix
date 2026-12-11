@@ -366,6 +366,10 @@ you chain. `builder.AddZabbixProxies()` registers every row this way. See
 builder.AddZabbixActiveProxy("proxy-01").ListenAnyIP(10051).AllowPeer(IPNetwork.Parse("10.0.0.0/8"));
 ```
 
+The [ProxyHost sample](https://github.com/schroeder247/community-zabbix/tree/main/samples/ProxyHost) runs an active proxy in a worker
+service, and the [PassiveProxyHost sample](https://github.com/schroeder247/community-zabbix/tree/main/samples/PassiveProxyHost) a
+passive proxy, with a database for its values and a service from the container for its tasks.
+
 ## Use it from PowerShell
 
 The `Community.Zabbix.Proxy` module runs a proxy as a session, kept under its `-Name`:

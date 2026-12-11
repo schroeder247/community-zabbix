@@ -34,7 +34,8 @@ Values sent to port 10051 by anyone in `10.0.0.0/8` go into the agent's store an
 - A later `WithTrapper` for the same agent sets up the same trapper. It applies after the earlier call, so its `Listen…` calls
   add endpoints.
 
-Point `zabbix_sender` at a relay, and active agents at a [proxy](proxies.md). A trapper reads rows by host and key, which is how
+The [RelayHost sample](https://github.com/schroeder247/community-zabbix/tree/main/samples/RelayHost) runs a relay in a worker service,
+its server and its trapper set up from `appsettings.json`. Point `zabbix_sender` at a relay, and active agents at a [proxy](proxies.md). A trapper reads rows by host and key, which is how
 `zabbix_sender` names them. An active agent of 4.4 or later names its items by id, which only a proxy can resolve, because a proxy
 holds the server's configuration. Its rows count as failed at a relay.
 
@@ -272,12 +273,15 @@ Console.WriteLine(string.Join(", ", listener.LocalEndPoints));
 - `StartAsync` binds the ports and starts accepting. After it, `LocalEndPoints` names each bound socket, so a listener on port
   `0` reports the port it got. `StopAsync` stops accepting, waits for the connections in flight until its token is cancelled, and
   releases the ports.
+- A listener you construct, `new ZabbixListener(options, handler)`, binds on Kestrel's socket transport as `CreateBuilder`'s does,
+  and so does `new ZabbixTrapperSource(options)`. Each also takes your logging, clock and meters:
+  `new ZabbixListener(options, handler, loggers, time, meters)`.
 - To bring a transport of your own, such as an in-memory one in a test, construct the listener with it:
   `new ZabbixListener(options, handler, transport)`.
 
 | Piece | What it does |
 | --- | --- |
-| `ZabbixListener` | Serves one framed request per connection through a handler, which receives a `ZabbixRequest` (`Payload`, `Peer`) and returns the reply's payload. A handler that throws is answered `failed` (event 6005). `CreateBuilder` builds one on Kestrel's socket transport, and its constructors take an `IConnectionListenerFactory` of your own. |
+| `ZabbixListener` | Serves one framed request per connection through a handler, which receives a `ZabbixRequest` (`Payload`, `Peer`) and returns the reply's payload. A handler that throws is answered `failed` (event 6005). `CreateBuilder`, and a constructor without a transport, build one on Kestrel's socket transport; the other constructors take an `IConnectionListenerFactory` of your own. |
 | `ZabbixConversationContext` | A connection that a conversation takes whole, for a protocol of several frames: `OnConnection`, or a constructor's conversation. `ZabbixConversationContext.Reply(handler)` is the one-frame case. |
 | `ZabbixTrapper` | `Handler` writes each value into a `ChannelWriter<ZabbixValue>`. Give it a channel in `BoundedChannelFullMode.Wait` mode: a channel that drops reports a dropped value as kept. |
 | `ZabbixTrapperSource` | Pairs the trapper with its listener: a push agent's `WithTrapper`. `StartAsync` and `StopAsync` run it on its own, and its stop completes what `ReadAllAsync` reads. Read its values once. |

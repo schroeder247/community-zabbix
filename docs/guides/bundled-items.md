@@ -52,7 +52,7 @@ key, or a plugin's key of the same name answers instead. See [The rules every ke
 
 | To | C# | Configuration | PowerShell |
 | --- | --- | --- | --- |
-| Restrict the keys | `agent.Options.KeyRules.Add("DenyKey=vfs.file.contents[*]")` | `"KeyRules": [ "AllowKey=agent.*", "DenyKey=*" ]` | `-KeyRule 'AllowKey=agent.*', 'DenyKey=*'` |
+| Restrict the keys | `builder.AllowKey("agent.*").DenyKey("*")` | `"KeyRules": [ "AllowKey=agent.*", "DenyKey=*" ]` | `-KeyRule 'AllowKey=agent.*', 'DenyKey=*'` |
 | Leave the bundled keys out | `agent.Options.IncludeBundledItems = false` | `"IncludeBundledItems": false` | `-NoBundledItems` |
 
 `KeyRules` are Zabbix's `AllowKey` and `DenyKey` lines. They're tried in order, and the first that matches decides. A key no rule
@@ -74,14 +74,17 @@ using System.Net;
 
 await using ZabbixPassiveAgent agent = ZabbixPassiveAgent.CreateBuilder("web-01")   // the host
     .AllowPeer(IPAddress.Parse("10.0.0.10"))                                       // the Zabbix server
-    .Configure(o =>
-    {
-        o.KeyRules.Add("DenyKey=vfs.file.contents[*]");                            // Zabbix's lines, tried in order
-        o.KeyRules.Add("DenyKey=web.*[*]");
-    })
+    .DenyKey(ZabbixItemKeys.File.Contents("*").Key)                                // vfs.file.contents[*], tried in order
+    .DenyKey("web.*[*]")
     .Build();
 await agent.StartAsync();
 ```
+
+- `AllowKey` and `DenyKey` take the pattern's text, or a `ZabbixItemKey`, whose `*` parameters match as the text's do. Each
+  adds one line to `KeyRules`, after the lines before it, and a pattern that isn't one item key throws `ArgumentException` at
+  the call. The rules are checked whole when the agent is built or started.
+- `KeyRules` holds the lines as Zabbix writes them, so a document's `KeyRules` and `Configure(o => o.KeyRules.Add("DenyKey=…"))`
+  still work, and keep their place among the verbs.
 
 ## Read a bundled key from code
 

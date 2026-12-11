@@ -42,6 +42,8 @@
     <Project Path="samples/LdapDirectory/LdapDirectory.csproj" />
     <Project Path="samples/CustomProxy/CustomProxy.csproj" />
     <Project Path="samples/ProxyHost/ProxyHost.csproj" />
+    <Project Path="samples/PassiveProxyHost/PassiveProxyHost.csproj" />
+    <Project Path="samples/RelayHost/RelayHost.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Zabbix.Tests/Zabbix.Tests.csproj" />

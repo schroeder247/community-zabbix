@@ -8,6 +8,7 @@ using System.Management.Automation.Runspaces;
 using System.Runtime.CompilerServices;
 using Community.Zabbix.Diagnostics;
 using Community.Zabbix.PowerShell.Diagnostics;
+using Community.Zabbix.PowerShell.Sessions;
 
 namespace Community.Zabbix.PowerShell.Commands;
 
@@ -28,7 +29,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// for the state it sets. It runs from <c>Start-ZbxWatch</c>, so starting it again does nothing, and a watch can't be
 /// suspended, resumed or unblocked.
 /// </remarks>
-public sealed class ZabbixWatchJob : Job2, IZabbixSession
+public sealed class ZabbixWatchJob : Job2, IZabbixSessionKind<ZabbixWatchJob>
 {
     // The jobs each runspace's Start-ZbxWatch added to its repository, for Remove-Module to take back out.
     private static readonly ConditionalWeakTable<Runspace, ConcurrentDictionary<ZabbixWatchJob, JobRepository>> s_added = [];
@@ -103,6 +104,9 @@ public sealed class ZabbixWatchJob : Job2, IZabbixSession
     public override bool HasMoreData => Output.Count > 0 || Error.Count > 0;
 
     DateTimeOffset IZabbixSession.Started => _started;
+
+    // A watch is a session of its own kind: Show-ZbxWatch's -Name completes the running watches' names.
+    static string IZabbixSessionKind<ZabbixWatchJob>.Kind => "watch";
 
     /// <summary>
     /// Stops the watch: it reads no more, and the job is <see cref="JobState.Stopped"/> when this returns, keeping what it

@@ -273,6 +273,20 @@ has is under Removed, with what replaces it.
   names an enum takes, its default and its option's summary. Each adds it to a referencing project as a `JsonSchemaSegment`,
   as Aspire's integrations do, so Visual Studio completes the keys in `appsettings.json`; another editor can be pointed at
   the file in the package. The build writes it from the options types and their documentation.
+- **`AllowKey` and `DenyKey` on the active and the passive agent's builders.** Each adds one of Zabbix's `AllowKey=` and
+  `DenyKey=` lines to the agent's `KeyRules`, after the lines before it, from a key pattern's text (`"vfs.file.*"`) or from a
+  `ZabbixItemKey` (`ZabbixItemKeys.File.Contents("*").Key`), and throws `ArgumentException` at the call for a pattern that
+  isn't one item key. `KeyRules` keeps Zabbix's lines, so a document's rules and `Configure` work beside the verbs.
+- **A listener and a trapper source without a transport.** `new ZabbixListener(options, handler)` and
+  `new ZabbixListener(options, conversation)`, and `new ZabbixTrapperSource(options)`, each also with your logging, clock
+  and meters, bind on Kestrel's socket transport, as `CreateBuilder` does. The constructors that take an
+  `IConnectionListenerFactory` stay, for a transport of your own.
+- **Samples of a passive proxy and a relay in a worker service.** `PassiveProxyHost` registers a passive proxy with
+  `builder.AddZabbixPassiveProxy`, keeps its values in SQLite with `UseEntityFrameworkStore`, and answers the server's
+  tasks from a scoped service with `OnTask`. `RelayHost` relays senders' values through a push agent's trapper
+  (`WithTrapper`), set up from `appsettings.json`.
+- **Tab completes `Show-ZbxWatch -Name`** with the names of the runspace's running watches, as it completes an agent's or a
+  proxy's session name, and offers no file names.
 
 ### Changed
 
@@ -587,6 +601,12 @@ has is under Removed, with what replaces it.
   `Select-Object -First` ends a `Get-` early, the command now waits for its read to return the connection (at most
   five seconds), so a `Disconnect-ZbxServer` right after logs out as it says. Before, the connection could still be
   held by the stopped read, and the disconnect closed it without logging out.
+- **`zabbix.listener.rejected_connections` carries the refused connection's local endpoint.** Beside
+  `zabbix.listener.rejection`, each refusal is tagged `network.transport`, `network.type`, `server.address` and
+  `server.port`, as Kestrel's `kestrel.rejected_connections` is, so a listener on several endpoints shows which one refuses.
+  A query grouped by every tag gets a series per endpoint.
+- **Known limitations drop the additions they listed for after 1.0**, which are now built: the key rule verbs, the
+  constructors without a transport, the hosted samples, the watch name's completion and the refusals' endpoint tags.
 
 ### Removed
 

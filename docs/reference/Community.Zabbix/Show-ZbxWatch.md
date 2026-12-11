@@ -29,7 +29,7 @@ The table shows the newest value of each item of web-01 the watch has collected 
 
 ### -Name
 
-The watch's name: the name of the job Start-ZbxWatch wrote, which binds from the pipeline.
+The watch's name: the name of the job Start-ZbxWatch wrote, which binds from the pipeline. Tab offers the running watches' names.
 
 | | |
 | --- | --- |

@@ -218,7 +218,8 @@ builder.Services.AddZabbixProxies(builder.Configuration);   // PushAgents with t
   always opens it, and must also set `Version` to the server's version.
 - **An agent's `Trapper`.** Without `Community.Zabbix.Proxy`, this subsection isn't bound.
 - **`KeyRules`.** On an active or passive agent, these are Zabbix's `AllowKey` and `DenyKey` lines, tried in order. Rules that don't
-  parse, or that allow every key, fail validation at start.
+  parse, or that allow every key, fail validation at start. The builders' `AllowKey` and `DenyKey` verbs write the same lines,
+  after the document's when they follow `Bind`.
 - **`IncludeBundledItems`.** The agents answer Zabbix's own keys by default, and `"IncludeBundledItems": false` leaves them out. See
   [Bundled items](bundled-items.md).
 - **`Meters`.** On a push or active agent, how it reads the instruments its metrics rules enable: `Interval`,

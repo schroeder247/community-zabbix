@@ -1,5 +1,8 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Net;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace Community.Zabbix.Tests;
 
@@ -138,6 +141,70 @@ public sealed class KeyRulesTests
 
         Assert.False(valid);
         Assert.Contains(results, result => result.MemberNames.Contains(nameof(ZabbixActiveAgentOptions.KeyRules)));
+    }
+
+    [Fact]
+    public void The_verbs_write_Zabbix_s_lines_in_the_order_of_the_calls_on_an_active_and_a_passive_agent()
+    {
+        var services = new ServiceCollection();
+        services.AddZabbixActiveAgent("web-01").AddServer("zbx-server-01").AllowKey("agent.*").DenyKey("*");
+        services.AddZabbixPassiveAgent("db-01").AllowPeer(IPAddress.Loopback).AllowKey("agent.*").DenyKey("*");
+        using ServiceProvider provider = services.BuildServiceProvider();
+
+        Assert.Equal(["AllowKey=agent.*", "DenyKey=*"], provider.GetRequiredService<IOptionsMonitor<ZabbixActiveAgentOptions>>().Get("web-01").KeyRules);
+        Assert.Equal(["AllowKey=agent.*", "DenyKey=*"], provider.GetRequiredService<IOptionsMonitor<ZabbixPassiveAgentOptions>>().Get("db-01").KeyRules);
+    }
+
+    [Fact]
+    public void A_typed_key_is_the_pattern_its_text_spells_and_a_line_of_text_keeps_its_place_among_the_verbs()
+    {
+        var services = new ServiceCollection();
+        services.AddZabbixActiveAgent("edge-01")
+            .AddServer("zbx-server-01")
+            .Configure(o => o.KeyRules.Add("DenyKey=vfs.dir.*[*]"))                                // the text form, in call order
+            .DenyKey(ZabbixItemKeys.File.Contents("/etc/shadow").Key)
+            .DenyKey(ZabbixItemKey.Parse("vfs.file.contents[*]"))
+            .AllowKey(ZabbixItemKey.Parse("system.run[uptime]"));
+        using ServiceProvider provider = services.BuildServiceProvider();
+
+        Assert.Equal(
+            ["DenyKey=vfs.dir.*[*]", "DenyKey=vfs.file.contents[/etc/shadow]", "DenyKey=vfs.file.contents[*]", "AllowKey=system.run[uptime]"],
+            provider.GetRequiredService<IOptionsMonitor<ZabbixActiveAgentOptions>>().Get("edge-01").KeyRules);
+    }
+
+    [Fact]
+    public async Task A_standalone_builder_keeps_its_type_through_the_verbs_and_its_agent_denies_what_they_deny()
+    {
+        await using ZabbixPassiveAgent agent = ZabbixPassiveAgent.CreateBuilder("edge-01")
+            .Listen(IPAddress.Loopback, 0)
+            .AllowPeer(IPAddress.Loopback)
+            .DenyKey("agent.version")
+            .Build();
+        ZabbixKeyRules rules = ZabbixKeyRules.Parse(agent.Options.KeyRules);
+        ZabbixItemDictionary handlers = ZabbixItemDictionary.BuiltIn("edge-01");
+        handlers.KeyRules = rules;
+
+        ZabbixAgentAnswer denied = await handlers.AnswerAsync(Key("agent.version"), TimeSpan.FromSeconds(3), Ct);
+
+        Assert.Equal(["DenyKey=agent.version"], agent.Options.KeyRules);
+        Assert.Equal("This agent does not answer the key.", denied.Error);
+    }
+
+    [Fact]
+    public void A_pattern_that_is_not_one_item_key_is_refused_at_the_verb_with_the_rule_s_reason()
+    {
+        IZabbixActiveAgentBuilder active = new ServiceCollection().AddZabbixActiveAgent("edge-01");
+        IZabbixPassiveAgentBuilder passive = new ServiceCollection().AddZabbixPassiveAgent("edge-01");
+
+        ArgumentException text = Assert.Throws<ArgumentException>(() => active.DenyKey("a["));
+        ArgumentException empty = Assert.Throws<ArgumentException>(() => passive.AllowKey(default(ZabbixItemKey)));
+        ArgumentException prefixed = Assert.Throws<ArgumentException>(() => passive.DenyKey("DenyKey=agent.ping"));
+        Assert.Throws<ArgumentNullException>(() => active.AllowKey((string)null!));
+
+        Assert.Equal("key", text.ParamName);
+        Assert.Contains("'DenyKey=a['", text.Message, StringComparison.Ordinal);
+        Assert.Equal("key", empty.ParamName);
+        Assert.Equal("key", prefixed.ParamName);
     }
 
     private static ZabbixItemKey Key(string text) => ZabbixItemKey.Parse(text);

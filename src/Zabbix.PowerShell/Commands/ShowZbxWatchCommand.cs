@@ -3,6 +3,7 @@
 using System.Globalization;
 using System.Management.Automation;
 using System.Runtime.CompilerServices;
+using Community.Zabbix.PowerShell.Sessions;
 
 namespace Community.Zabbix.PowerShell.Commands;
 
@@ -14,9 +15,10 @@ namespace Community.Zabbix.PowerShell.Commands;
 [OutputType(typeof(string))]
 public sealed class ShowZbxWatchCommand : ZabbixCmdlet
 {
-    /// <summary>The watch's name: the name of the job <c>Start-ZbxWatch</c> wrote, which binds from the pipeline.</summary>
+    /// <summary>The watch's name: the name of the job <c>Start-ZbxWatch</c> wrote, which binds from the pipeline. Tab offers the running watches' names.</summary>
     [Parameter(Mandatory = true, Position = 0, ValueFromPipelineByPropertyName = true)]
     [ValidateNotNullOrWhiteSpace]
+    [ZabbixSessionCompleter<ZabbixWatchJob>]
     public string? Name { get; set; }
 
     /// <summary>Keeps refreshing until stopped (Ctrl+C), instead of rendering the current snapshot once.</summary>

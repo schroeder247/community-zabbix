@@ -1,0 +1,16 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using Community.Zabbix;
+
+// A relay in a worker service: the senders of a site send their values to its trapper, a listener the host runs, and its push
+// agent keeps them in its store and sends them on to the server, again while the server is away. The agent is registered by its
+// door on the host builder, which reads its row and its connection string from appsettings.json, and the trapper is the row's
+// Trapper section.
+HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
+
+builder.AddZabbixPushAgent("relay")                                                  // Zabbix:PushAgents:relay, then ConnectionStrings:relay
+    .WithTrapper(builder.Configuration.GetSection("Zabbix:PushAgents:relay:Trapper"));  // the row's Trapper: its port and allowed peers
+
+builder.Services.AddHealthChecks().AddZabbixPushAgent("relay");
+
+await builder.Build().RunAsync();

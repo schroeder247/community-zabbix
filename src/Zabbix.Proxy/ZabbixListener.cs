@@ -26,12 +26,13 @@ namespace Community.Zabbix;
 /// <remarks>
 /// <see cref="CreateBuilder"/> builds one on Kestrel's socket transport, and
 /// <see cref="ZabbixListenerServiceCollectionExtensions.AddZabbixListener"/> registers one in an application's host, which
-/// runs it. The constructors take a transport of the caller's: <see cref="IConnectionListenerFactory"/>, an in-memory one
-/// in a test. It refuses a peer outside <see cref="ZabbixListenerOptions.AllowedPeers"/>, leases a slot from a per-peer
-/// partition and a global concurrency limiter, admits the connection's protection against
-/// <see cref="ZabbixListenerOptions.TlsAccept"/>, then hands the first frame to the handler and writes the reply; a
-/// handler fault is answered <c>failed</c>. <see cref="StartAsync"/> binds and starts accepting, and <see cref="StopAsync"/>
-/// stops accepting, waits for the connections in flight and releases the port.
+/// runs it. A constructor without a transport builds on Kestrel's socket transport too; one with a transport takes the
+/// caller's <see cref="IConnectionListenerFactory"/>, an in-memory one in a test. It refuses a peer outside
+/// <see cref="ZabbixListenerOptions.AllowedPeers"/>, leases a slot from a per-peer partition and a global concurrency
+/// limiter, admits the connection's protection against <see cref="ZabbixListenerOptions.TlsAccept"/>, then hands the
+/// first frame to the handler and writes the reply; a handler fault is answered <c>failed</c>.
+/// <see cref="StartAsync"/> binds and starts accepting, and <see cref="StopAsync"/> stops accepting, waits for the
+/// connections in flight and releases the port.
 /// <para>It owns its accept loop rather than using Kestrel's connection pipeline because <c>KestrelServer</c> needs a
 /// web host, which every trapper, passive agent and passive proxy consumer would then have to host. It publishes the
 /// equivalent instruments itself, on the <see cref="ZabbixTelemetryNames.Listener"/> meter.</para>
@@ -87,6 +88,68 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
     /// </code>
     /// </example>
     public static ZabbixListenerBuilder CreateBuilder() => new();
+
+    /// <summary>
+    /// A listener on Kestrel's socket transport that answers with <paramref name="handler"/>, on the system clock, silent,
+    /// counting on an owned meter.
+    /// </summary>
+    /// <param name="options">Where and how; validated when the listener starts, not here.</param>
+    /// <param name="handler">What a request gets back.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> or <paramref name="handler"/> is <see langword="null"/>.</exception>
+    /// <example>
+    /// <code language="csharp">
+    /// var options = new ZabbixListenerOptions { Address = "127.0.0.1", Port = 10051 };
+    /// options.AllowedPeers.Add("127.0.0.1");
+    /// await using var listener = new ZabbixListener(options, trapper.Handler);
+    /// await listener.StartAsync();
+    /// </code>
+    /// </example>
+    public ZabbixListener(ZabbixListenerOptions options, ZabbixRequestCallback handler)
+        : this(options, handler, loggers: null, time: null, meters: null)
+    {
+    }
+
+    /// <summary>
+    /// A listener on Kestrel's socket transport that answers with <paramref name="handler"/>, with the application's logging,
+    /// clock and meters.
+    /// </summary>
+    /// <param name="options">Where and how; validated when the listener starts, not here.</param>
+    /// <param name="handler">What a request gets back.</param>
+    /// <param name="loggers">Where to log, the transport's logging included; nowhere when <see langword="null"/>. The caller keeps owning it.</param>
+    /// <param name="time">The clock deadlines run on; the system clock by default.</param>
+    /// <param name="meters">Where to count; an owned meter when <see langword="null"/>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> or <paramref name="handler"/> is <see langword="null"/>.</exception>
+    public ZabbixListener(ZabbixListenerOptions options, ZabbixRequestCallback handler, ILoggerFactory? loggers, TimeProvider? time, IMeterFactory? meters)
+        : this(options, ZabbixConversationContext.Reply(handler), loggers, time, meters)
+    {
+    }
+
+    /// <summary>
+    /// A listener on Kestrel's socket transport that hands each connection, after its first frame, to
+    /// <paramref name="conversation"/>, on the system clock, silent, counting on an owned meter.
+    /// </summary>
+    /// <param name="options">Where and how.</param>
+    /// <param name="conversation">What a connection is: the frames after the first, both ways.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> or <paramref name="conversation"/> is <see langword="null"/>.</exception>
+    public ZabbixListener(ZabbixListenerOptions options, ZabbixConversationCallback conversation)
+        : this(options, conversation, loggers: null, time: null, meters: null)
+    {
+    }
+
+    /// <summary>
+    /// A listener on Kestrel's socket transport that hands each connection, after its first frame, to
+    /// <paramref name="conversation"/>, with the application's logging, clock and meters.
+    /// </summary>
+    /// <param name="options">Where and how.</param>
+    /// <param name="conversation">What a connection is: the frames after the first, both ways.</param>
+    /// <param name="loggers">Where to log, the transport's logging included; nowhere when <see langword="null"/>. The caller keeps owning it.</param>
+    /// <param name="time">The clock deadlines run on; the system clock by default.</param>
+    /// <param name="meters">Where to count; an owned meter when <see langword="null"/>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> or <paramref name="conversation"/> is <see langword="null"/>.</exception>
+    public ZabbixListener(ZabbixListenerOptions options, ZabbixConversationCallback conversation, ILoggerFactory? loggers, TimeProvider? time, IMeterFactory? meters)
+        : this(options, conversation, ZabbixSocketTransport.Create(loggers ?? NullLoggerFactory.Instance), loggers, time, meters)
+    {
+    }
 
     /// <summary>A listener that answers with <paramref name="handler"/>, on the system clock, silent, counting on an owned meter.</summary>
     /// <param name="options">Where and how; validated when the listener starts, not here.</param>
@@ -475,14 +538,14 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
                 using RateLimitLease peerLease = admission.PerPeer.AttemptAcquire(peer);
                 if (!peerLease.IsAcquired)
                 {
-                    Refuse(peer, ZabbixListenerRejection.PeerLimit);
+                    Refuse(connection.LocalEndPoint, peer, ZabbixListenerRejection.PeerLimit);
                     return;
                 }
                 // Upstream checks the peer first (zbx_tcp_check_allowed_peers), then serves. A name is resolved here, per
                 // connection, never on the accept loop.
                 if (!await admission.Allowed.ContainsAsync(peer, Resolver, LogUnresolved, deadline.Token).ConfigureAwait(false))
                 {
-                    Refuse(peer, ZabbixListenerRejection.PeerNotAllowed);
+                    Refuse(connection.LocalEndPoint, peer, ZabbixListenerRejection.PeerNotAllowed);
                     return;
                 }
                 // The global limiter queues up to its limit — a slot freeing is what admits the next connection, so a
@@ -490,7 +553,7 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
                 using RateLimitLease lease = await AcquireAsync(admission.Global, connection.LocalEndPoint, deadline.Token).ConfigureAwait(false);
                 if (!lease.IsAcquired)
                 {
-                    Refuse(peer, ZabbixListenerRejection.ListenerFull);
+                    Refuse(connection.LocalEndPoint, peer, ZabbixListenerRejection.ListenerFull);
                     return;
                 }
                 await ServeAsync(connection, admission.Acceptor, peer, started, expiry, conversing, deadline.Token).ConfigureAwait(false);
@@ -557,10 +620,12 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
         if (_logger.IsEnabled(LogLevel.Warning) && _failures.ShouldLog((peer, failure.GetType()))) ListenerLog.ConnectionFailed(_logger, peer, failure);
     }
 
-    private void Refuse(IPAddress peer, string rejection)
+    // Counted with the connection's local endpoint beside the reason, as Kestrel counts a rejected connection: on a listener
+    // with several endpoints, the port says which one is refusing.
+    private void Refuse(EndPoint? local, IPAddress peer, string rejection)
     {
         LogRefused(peer, rejection);
-        _telemetry.Rejected(rejection);
+        _telemetry.Rejected(ZabbixListenerTelemetry.Endpoint(local), rejection);
     }
 
     private async Task ServeAsync(ConnectionContext connection, ZabbixTlsAcceptor acceptor, IPAddress peer, long started, CancellationTokenSource expiry, StrongBox<ZabbixConversationContext?> conversing, CancellationToken deadline)
@@ -609,7 +674,7 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
         }
         catch (ZabbixConnectionRefusedException refused)
         {
-            Refuse(peer, refused.ErrorType);
+            Refuse(connection.LocalEndPoint, peer, refused.ErrorType);
             failure = refused;
         }
         catch (OperationCanceledException cancelled) when (expiry.IsCancellationRequested)

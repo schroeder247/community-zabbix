@@ -59,11 +59,6 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
 - **No JSON-RPC batch call (after 1.0).** The API client sends one request per call; JSON-RPC 2.0's batch, an array of requests
   in one HTTP request, isn't offered. It can be added later as a new method beside the others, which changes no call that exists,
   so it waits for a measured need.
-- **Additions that change no existing call (after 1.0).** Each of these is a new member or file beside what exists, so
-  it waits for a measured need: typed `AllowKey` and `DenyKey` verbs over an agent's `KeyRules` (today the rules are
-  Zabbix's own text lines); listener and trapper constructors that take no transport factory; samples of a proxy and a
-  listener hosted in a generic host (the guides show both); completion of a watch's name on `Show-ZbxWatch -Name`; and
-  the local endpoint's tags on `zabbix.listener.rejected_connections` beside the rejection reason it carries now.
 
 ## Bundled items
 

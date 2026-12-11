@@ -552,8 +552,9 @@ public sealed partial class ModuleShapeTests
     public void Every_Session_and_every_session_command_s_Name_completes_the_running_sessions_of_its_kind()
     {
         // ADR 0023 §3: Tab after -Session or a session command's -Name offers the running sessions' names, not files; a
-        // -Session also binds the session object or a running session's name, and takes the session's type.
-        var sessionNoun = new Regex("^(Active|Passive)(Agent|Proxy)(Log)?$");
+        // -Session also binds the session object or a running session's name, and takes the session's type. A watch is a
+        // session too: Show-ZbxWatch names a running one.
+        var sessionNoun = new Regex("^((Active|Passive)(Agent|Proxy)(Log)?|Watch)$");
         List<string> offenders = [];
         int checkedCount = 0;
         foreach (Type type in CmdletTypes())
