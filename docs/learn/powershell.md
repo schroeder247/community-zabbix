@@ -263,18 +263,22 @@ A lab server may have no severe problems. Leave out `-Severity` to see them all.
 
 **Stage:** Intermediate. **Before it:** level 3.
 
+An agent answers keys. What the server asks for is configuration: the items on a host, and the templates that bring them. You
+manage that with `Community.Zabbix`, as in levels 2 and 5, apart from the agent.
+
 ### What you'll learn
 
 - Run an active or a passive agent as a session in your shell, and answer keys of your own with scriptblocks.
 - Test a key without a server, and read an agent's item as the server would.
-- Create the host and its items for what a session answers, and remove them again.
+- Answer a key from the server's first check.
 - Load plugins, and turn off Zabbix's own keys.
 - Run an active or a passive proxy, and read a connector's stream.
 
 ### Read
 
-1. [The PowerShell modules: Run agent and proxy sessions](../guides/powershell.md#run-agent-and-proxy-sessions), with each of its
-   sections.
+1. [The PowerShell modules: Run agent and proxy sessions](../guides/powershell.md#run-agent-and-proxy-sessions), and its sections
+   [Start an agent](../guides/powershell.md#start-an-agent), [Answer a key with a scriptblock](../guides/powershell.md#answer-a-key-with-a-scriptblock),
+   [Start a proxy](../guides/powershell.md#start-a-proxy), and [Read a connector stream](../guides/powershell.md#read-a-connector-stream).
 2. The agent module in one page: [about_Community.Zabbix.Agent](../../src/Zabbix.PowerShell.Agent/en-US/about_Community.Zabbix.Agent.help.txt).
 3. The PowerShell sections of the guides: [Agents](../guides/zabbix-agents.md#use-them-from-powershell),
    [Items](../guides/items.md#answer-keys-from-powershell), [Plugins](../guides/plugins.md#load-plugins-from-powershell),
@@ -305,36 +309,41 @@ your variables.
 
 </details>
 
-**Exercise 4.2: Provision a host for an active agent.** Start an active agent for *lab-db-01* against your lab server, answer
-`app.version`, and create the items the server needs to ask for it. Then see the values arrive, and remove what you created.
+**Exercise 4.2: Answer an active check.** On the server, give *lab-db-01* an active check for `app.version`. Then start an active
+agent for it that answers `2.4.1` from the first check, and see the value arrive.
 
 <details>
 <summary>Solution</summary>
 
 ```powershell
-Start-ZbxActiveAgent -Name lab-active -HostName 'lab-db-01' -Server 'localhost:10051'
-Register-ZbxAgentHandler -Session lab-active -KeyName 'app.version' -ScriptBlock { '2.4.1' }
-Initialize-ZbxAgentHost -Session lab-active -HostGroup 'Lab'
-Start-Sleep -Seconds 90                            # the server's next configuration refresh
+# Configuration, on the server: the item that asks for the key
+Get-ZbxHost -Name 'lab-db-01' |
+    New-ZbxItem -Name 'App version' -Key 'app.version' -Type ZabbixActive -ValueType Character -Delay 1m
+
+# The agent: it answers the key
+$handler = New-ZbxAgentHandler -KeyName 'app.version' -ScriptBlock { '2.4.1' }
+Start-ZbxActiveAgent -Name lab-active -HostName 'lab-db-01' -Server 'localhost:10051' -Handler $handler
+Start-Sleep -Seconds 90                            # the server's next configuration refresh, and the first check
 
 Get-ZbxItem -Host 'lab-db-01' -Key 'app.version' | Format-Table Key, LastValue
 (Get-ZbxActiveAgent -Name lab-active).AgentStatus | Format-Table DeliveredCount, RejectedCount
-Unpublish-ZbxAgentHost -Session lab-active
 Stop-ZbxActiveAgent -Name lab-active
 ```
 
-`Initialize-ZbxAgentHost` reuses the host if it exists, and adds one item for each key the session answers: the four every agent
-answers, and your handlers' keys. The server asks for them at its next configuration refresh. `Unpublish-ZbxAgentHost` asks, then
-deletes the items the session added. *lab-db-01* has no template linked, so every item on it is the session's.
+The item is configuration: you create it, or a template you link brings it, and the agent only answers it. A handler given to
+`-Handler` answers from the first check. One registered after the start answers from then on, and a check that runs before it is
+sent as not supported.
 
 </details>
 
 **Exercise 4.3: Run a proxy from a script.** Follow the [PowerShellProxy](https://github.com/schroeder247/community-zabbix/tree/main/samples/PowerShellProxy)
-sample: it sets up a proxy and its items, and starts an active proxy session that checks web sites.
+sample. Its `-Setup` step is configuration: it creates the proxy and what it monitors with `Community.Zabbix` commands. Its
+`-Server` step starts the active proxy session that checks the web sites.
 
 ### Check yourself
 
 - You can choose between an active and a passive agent for a given firewall.
+- You can say which part is configuration, the items and templates on the server, and which is the agent's: answering keys.
 - You know where a handler runs, and what it can't see.
 - You know how to start an agent so that a key answers from the server's first check.
 - You can find, read the log of, and stop each session you started.

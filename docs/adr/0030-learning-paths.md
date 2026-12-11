@@ -45,7 +45,11 @@ walk-through only.
    and the command reference. The .NET path holds no C# and its hints name the section with the code, so every sample a reader
    copies is one the build compiles. The PowerShell path's solutions use only commands and parameters the command reference shows.
 4. **Each walk-through is its path's first level,** and ends by pointing to the second.
-5. **The tests read `docs/learn/`.** `DocumentationTests` compiles any C# sample there and resolves every link and heading, as it
+5. **Templates are configuration, apart from agents.** The paths teach templates where they teach configuration: managing
+   objects, and configuration kept in files. An agent level teaches answering keys only. Where an exercise needs an item on the
+   server for an agent's key, it creates the item as configuration, with `Community.Zabbix` or the API, apart from the agent,
+   and no exercise has an agent create a template or the items that ask for its keys.
+6. **The tests read `docs/learn/`.** `DocumentationTests` compiles any C# sample there and resolves every link and heading, as it
    does for the guides.
 
 ## Rejected

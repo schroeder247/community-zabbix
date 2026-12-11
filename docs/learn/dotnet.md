@@ -216,6 +216,9 @@ The API's `history.push` stores values with the clocks you give them. See
 
 **Stage:** Intermediate. **Before it:** level 3.
 
+An agent answers keys. What the server asks for is configuration: the items on a host, and the templates that bring them. You
+manage that through the API, as in level 2, or in the frontend, apart from the agent.
+
 ### What you'll learn
 
 - Send values on a schedule with a push agent, including your application's `System.Diagnostics.Metrics`.
@@ -242,7 +245,8 @@ The API's `history.push` stores values with the clocks you give them. See
 5. [Plugins](../guides/plugins.md): [Write a plugin](../guides/plugins.md#write-a-plugin),
    [Publish a plugin to the folder](../guides/plugins.md#publish-a-plugin-to-the-folder), and
    [Choose what loads](../guides/plugins.md#choose-what-loads).
-6. Optional: [.NET applications](../guides/dotnet-applications.md), to monitor the host's other .NET applications with Zabbix templates.
+6. Optional: [.NET applications](../guides/dotnet-applications.md): [Run the agent](../guides/dotnet-applications.md#run-the-agent) and
+   [The keys](../guides/dotnet-applications.md#the-keys), the keys an agent answers about the host's other .NET applications.
 
 ### Try it
 
@@ -285,6 +289,7 @@ See [Try a key without a server](../guides/items.md#try-a-key-without-a-server).
 ### Check yourself
 
 - You can choose between a push, an active, and a passive agent for a given network.
+- You can say which part is configuration, the items and templates on the server, and which is the agent's: answering keys.
 - You know what an agent does with a value while the server is down.
 - You can restrict which of Zabbix's own keys an agent answers.
 

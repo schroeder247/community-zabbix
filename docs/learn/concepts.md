@@ -65,6 +65,8 @@ A proxy sits between: agents and senders talk to the proxy as they would to the 
 
 - A **template** is a set of items, triggers, and other definitions that you link to many hosts at once. Zabbix ships templates for
   common systems, such as *Linux by Zabbix agent*.
+- Templates are server configuration, which an administrator manages through the API, the modules' object commands, or the
+  frontend. An agent answers the keys a template's items ask for; it doesn't create templates.
 - A **host group** organizes hosts, and decides which users may see and change them. A **template group** does the same for templates.
 - **Low-level discovery** finds things to monitor on a host, such as its file systems or an application's queues. A discovery item
   returns rows, and **prototypes** turn each row into items and triggers.
@@ -94,6 +96,7 @@ Zabbix speaks two protocols, and Community Zabbix has a client for each.
 | To | .NET package and class | PowerShell module and commands |
 | --- | --- | --- |
 | Read and change configuration through the API | `Community.Zabbix.Sdk`: `ZabbixClient` | `Community.Zabbix`: the `Get-`, `New-`, `Set-`, and `Remove-Zbx` commands |
+| Manage templates, and link them to hosts | `Community.Zabbix.Sdk`: `ZabbixClient` | `Community.Zabbix`: `New-ZbxTemplate`, `Add-ZbxHostTemplate`, `Export-` and `Import-ZbxConfiguration` |
 | Read latest values and history, and watch new ones | `Community.Zabbix.Sdk`: `ZabbixClient` and `ZabbixWatcher` | `Community.Zabbix`: `Get-ZbxHistory`, `Start-ZbxWatch` |
 | Send values to a trapper item | `Community.Zabbix.Wire`: `ZabbixWireClient` | `Community.Zabbix`: `Send-ZbxData` |
 | Read an item from an agent | `Community.Zabbix.Wire`: `ZabbixWireClient` | `Community.Zabbix`: `Get-ZbxAgentItem` |
