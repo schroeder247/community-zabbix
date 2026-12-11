@@ -1,0 +1,35 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+//
+// A codespace for both learning paths (docs/learn/lab.md): the .NET SDK global.json pins, PowerShell 7.6 with the three
+// modules installed by name, and a Zabbix 7.0 lab server (compose.yaml) at http://localhost:8080/, user Admin, password
+// zabbix, with an API token made for you. One configuration serves both paths: each needs the SDK, since the modules build
+// from source until a release, and the same server.
+{
+  "name": "Community Zabbix lab",
+  "dockerComposeFile": "compose.yaml",
+  "service": "workspace",
+  "runServices": ["workspace", "db", "server", "web"],
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "remoteUser": "vscode",
+  "remoteEnv": {
+    "DOTNET_ROOT": "/home/vscode/.dotnet",
+    "DOTNET_NOLOGO": "1",
+    "PATH": "/home/vscode/.dotnet:/home/vscode/.dotnet/tools:${containerEnv:PATH}"
+  },
+  "hostRequirements": { "memory": "8gb" },
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": { "label": "Zabbix frontend", "onAutoForward": "notify" },
+    "10051": { "label": "Zabbix trapper", "onAutoForward": "silent" }
+  },
+  // Once: the SDK, PowerShell and the modules. At every start: wait for the server, and make the API token if it has none.
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "postStartCommand": "bash .devcontainer/post-start.sh",
+  "waitFor": "postCreateCommand",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-dotnettools.csdevkit", "ms-vscode.powershell"]
+    }
+  }
+}

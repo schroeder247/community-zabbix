@@ -43,6 +43,16 @@ dotnet run --project samples/SendValues
 The samples reference the projects in this repository. In your own application, add the packages instead, as
 [Install](../docs/INSTALL.md) shows.
 
+## Single-file programs
+
+[SingleFile](https://github.com/schroeder247/community-zabbix/tree/main/samples/SingleFile) holds programs of one C# file each,
+which `dotnet run` builds and runs with no project: list hosts, send a value, watch a group, and answer a key as an active
+agent. They're the quickest way to try the SDK, and in [a codespace](../docs/learn/lab.md#use-a-codespace) each runs as it is.
+
+```bash
+dotnet run samples/SingleFile/ListHosts.cs
+```
+
 ## Samples for one system
 
 PerfCounters, WindowsServices and WmiQueries call Windows' own APIs, from packages whose `net10.0` build throws elsewhere.

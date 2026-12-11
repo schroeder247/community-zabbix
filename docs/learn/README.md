@@ -18,7 +18,8 @@ The PowerShell path has no C#: every page and section it sends you to is written
 
 1. **[Zabbix concepts](concepts.md):** the parts of a Zabbix installation, hosts, items, keys, and the two protocols, and which part of
    the SDK and the modules works with each. Skip it if you know Zabbix.
-2. **[Run a lab server](lab.md):** a server of your own to try everything on, in three containers.
+2. **[Run a lab server](lab.md):** a server of your own to try everything on. [A codespace](lab.md#use-a-codespace) runs one in your
+   browser, with the SDK and the modules ready, and nothing to install.
 
 ## See the levels side by side
 

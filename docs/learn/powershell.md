@@ -32,7 +32,8 @@ Each level has the same parts:
 - You have a Zabbix 7.0, 7.4, or 8.0 server you may change. To run one, see [Run a lab server](lab.md).
 - Zabbix is new to you? Read [Zabbix concepts](concepts.md) first. It explains hosts, items, keys, and how values reach the server.
 
-There's no release yet: build the modules from source, and import them as [Install](../INSTALL.md#from-source) shows.
+There's no release yet: build the modules from source, and import them as [Install](../INSTALL.md#from-source) shows. In
+[a codespace](lab.md#use-a-codespace), they're built and installed already, beside a lab server.
 
 > [!TIP]
 > Every command has worked examples: `Get-Help <command> -Examples`. The module's concept topics are help topics too, such as

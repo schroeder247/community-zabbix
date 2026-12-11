@@ -47,8 +47,9 @@ those that start a process ([docs/TESTING.md](docs/TESTING.md#traits)).
 - **The public API is tracked.** A public member added or changed fails the build until `tools/refresh-public-api.sh`
   records it in the library's `PublicAPI.Unshipped.txt`; review that diff.
 - **Dependencies are locked.** A package added, removed or bumped regenerates the lock files in the same commit:
-  `dotnet restore Zabbix.slnx --force-evaluate`, and each locked probe by path (`tests/probes/Zabbix.AotSmoke`,
-  `tests/probes/Zabbix.Analyzers.Probe`).
+  `dotnet restore Zabbix.slnx --force-evaluate`, each locked probe by path (`tests/probes/Zabbix.AotSmoke`,
+  `tests/probes/Zabbix.Analyzers.Probe`), and each single-file sample by path (`dotnet restore samples/SingleFile/ListHosts.cs
+  --force-evaluate`, which rewrites `ListHosts.lock.json`).
 - **Two version files.** The root `Directory.Packages.props` holds the libraries' floors, the lowest release that works,
   which move only for an advisory or an API the code starts to use; `src/Zabbix.PowerShell/Directory.Packages.props`
   holds the current release of what the modules carry, and the sibling modules and the module suite import it

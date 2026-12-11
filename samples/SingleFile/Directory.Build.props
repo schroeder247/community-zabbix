@@ -1,0 +1,16 @@
+<!--
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+-->
+<!--
+The single-file programs: each .cs file here is a program `dotnet run` builds on its own, with no project file (Learn,
+"File-based apps"), and a file-based app reads the Directory.Build.props nearest it. This one takes the samples' props, and
+gives each program a lock file of its own, named after it: every program in the folder would otherwise restore into the one
+packages.lock.json beside it. The lock files are committed and CI restores them in locked mode, as the projects' are.
+-->
+<Project>
+  <Import Project="../Directory.Build.props" />
+  <PropertyGroup>
+    <NuGetLockFilePath>$(MSBuildProjectDirectory)/$([System.IO.Path]::GetFileNameWithoutExtension('$(MSBuildProjectName)')).lock.json</NuGetLockFilePath>
+  </PropertyGroup>
+</Project>

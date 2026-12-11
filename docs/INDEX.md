@@ -16,7 +16,7 @@ API reference.
 | [Install](INSTALL.md) | nuget.org and the PowerShell Gallery, a GitHub release, GitHub Packages, and source |
 | [Learn](learn/README.md) | Learning paths from the basics to the most advanced: which to follow, and the levels side by side |
 | [Zabbix concepts](learn/concepts.md) | The parts of a Zabbix installation, hosts, items, keys, and the two protocols, and where each is in the SDK and the modules |
-| [Run a lab server](learn/lab.md) | A Zabbix server in three containers, an API token, and the settings the samples read |
+| [Run a lab server](learn/lab.md) | A Zabbix server in a codespace, with the SDK and the modules ready, or in three containers on your machine; an API token, and the settings the samples read |
 | [The .NET path](learn/dotnet.md) | Six levels for C# developers: first calls, the API, values, agents, production, and proxies and listeners |
 | [The PowerShell path](learn/powershell.md) | Five levels for administrators: first commands, objects, values, agents and proxies, and unattended scripts |
 | [Getting started (.NET)](GETTING-STARTED.md) | A program built step by step: create a host, send a value, read it back, and run an agent |
