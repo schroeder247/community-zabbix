@@ -22,6 +22,8 @@ output is its module folder:
 `Import-Module src/Zabbix.PowerShell/bin/Debug/net10.0/Community.Zabbix.psd1` (pwsh 7.6+, the first PowerShell on .NET 10); the siblings declare
 `RequiredModules = Community.Zabbix`, pinned to the same version in a release build, and no command is hidden behind an experimental feature. Together the three export 306 cmdlets, each documented in its module's built MAML and in one reference page (built under each project's `obj/`, published by docfx).
 `tools/Stage-ZbxModules.ps1` lays the three out as installed module folders (what the release publishes).
+`src/Zabbix.PowerShell.Otlp` builds the module's OTLP export, which `Community.Zabbix`'s folder carries in `dependencies/`
+and loads in a load context of the module's own ([Assembly isolation](#assembly-isolation)).
 
 ```powershell
 Connect-ZbxServer https://zabbix.example/ -ApiToken (Read-Host -AsSecureString)
@@ -452,13 +454,13 @@ The module's decisions in full are in [docs/design/decisions.md](decisions.md).
 | The pipeline thread drains a `BlockingCollection` | The cmdlet contract is synchronous; a channel reader would need sync-over-async (RS0030) | every command test |
 | One `ILoggerProvider`: Trace→Verbose, Debug→Debug, Information→Information (tagged), Warning→Warning, Error→`ErrorRecord` `ZabbixLog.<event name>`; the resilience pipeline's `Polly` category→Verbose at every level | Every SDK log line reaches the PowerShell stream a user already watches; routed by an `AsyncLocal` to the command that caused the line, in its runspace; a retried call's tries narrate its one result or error record, so they never print as warnings | `Each_log_level_reaches_its_own_stream`, `Sdk_logs_of_two_runspaces_reach_their_own_commands`, `An_unreachable_server_is_one_error_and_its_tries_are_verbose_not_warnings` |
 | Errors: id = `ZabbixApi.<Kind>` or the telemetry's `error.type`; category from the kind | One word names a failure in `$Error`, a span and a metric; never from prose | `An_api_error_is_one_error_record_named_by_its_kind` |
-| OTLP export only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set at import; the OpenTelemetry SDK is never loaded otherwise | Telemetry costs nothing until asked for; an unloaded dependency cannot conflict | `Otlp_export_follows_the_endpoint_set_at_import`, `The_module_imports_in_a_fresh_pwsh_process` |
+| OTLP export only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set at import; the OpenTelemetry SDK is never loaded otherwise, and when it is, it loads with the export in the module's own load context | Telemetry costs nothing until asked for; an unloaded dependency cannot conflict, and a loaded one is the module's own | `Otlp_export_follows_the_endpoint_set_at_import`, `The_module_imports_in_a_fresh_pwsh_process`, `The_OTLP_export_runs_on_the_modules_own_OpenTelemetry_when_another_module_loaded_its_copy_first` |
 | Input binding is a `PSTypeConverter` per record over the SDK's JSON contract, registered by a generated `Community.Zabbix.types.ps1xml` | `LanguagePrimitives` fails on `IReadOnlyList<T>` properties and on `PSCustomObject` → `Hashtable`; PowerShell's JSON writes C# names; a converter needs no call site | `ZabbixRecordConverterTests`, `ZabbixTypesPs1XmlTests` |
 | `-AdditionalProperty` wins over a named parameter; a required field is `Mandatory` in a `New-`'s default set and checked after the merge in its `AdditionalProperty` set | PowerShell asks for what the server requires, and the `-AdditionalProperty`-only idiom keeps a set of its own | `New_ZbxHostGroup_Properties_wins_over_the_named_parameter`, `A_generated_New_makes_a_required_field_Mandatory_unless_AdditionalProperty_is_given` |
 | `-Id` and the New/Set read-back select by the entity's `*ids` option | `template.get` answers `[]` to `filter.templateid` | `Every_generated_entitys_id_selection_uses_its_own_ids_option_when_its_GetParameters_carries_one` |
 | `System.Management.Automation` 7.6 as a reference (`ExcludeAssets=runtime`) | Microsoft Learn, "Choosing the right PowerShell NuGet package": version-specific APIs (`PipelineStopToken`, `ArgumentCompleterFactoryAttribute`) need the version's reference, never shipped | build |
 
-## Assembly isolation — measured, not yet built
+## Assembly isolation
 
 **ASP.NET Core in pwsh.** pwsh ships no ASP.NET Core shared framework. `Zabbix.Proxy` (the
 listeners: passive agent, proxy, trapper) compiles against it, so the module projects reference it with
@@ -487,7 +489,7 @@ shared assembly from `Community.Zabbix`'s folder through `AssemblyLoadContext.Re
 answers only for an assembly of `Community.Zabbix`'s own closure (its `Community.Zabbix.PowerShell.deps.json`, read by
 `AssemblyDependencyResolver`) and only when the file's assembly version is at least the requested one; a stray file in
 the folder, or a reference to a newer version than `Community.Zabbix` ships, gets no answer (`ZabbixModuleDependenciesTests`).
-Isolation in its own load context is still the open step below. Both sibling folders carry the agent library
+Both sibling folders carry the agent library
 (`Community.Zabbix.Agent.dll`), which the proxy library references. An active proxy session never loads it, yet a data
 provider's scriptblock keeps an item's schedule with its `ZabbixIntervalExtensions`, so `Community.Zabbix.Proxy` lists
 it in `RequiredAssemblies` and PowerShell loads it at the import; when `Community.Zabbix.Agent` has loaded its own copy
@@ -495,26 +497,45 @@ first, the runtime answers that load by path with the copy it holds, as the two 
 (`A_proxy_sessions_data_provider_uses_the_agent_library_without_Add_Type`,
 `Both_sibling_modules_import_into_one_session_and_each_runs_its_commands`).
 
-Measured on pwsh 7.6.6 (.NET 10.0.12):
-- pwsh itself ships no `Microsoft.Extensions.*` beyond `ObjectPool` 10.0.0.0 (the same assembly version this module
-  carries), so the module imports cleanly in a fresh process (`The_module_imports_in_a_fresh_pwsh_process`).
-- **The dependency conflict reproduces** when another module loads an older copy first: after
+**The module's own load context** ([ADR 0028](../adr/0028-module-load-context.md)). The OTLP export is an assembly of
+its own, `Community.Zabbix.PowerShell.Otlp` (`src/Zabbix.PowerShell.Otlp`, the `ZabbixOtlpExporters` that
+`ZabbixModuleTelemetry` leases), and the only one that references the OpenTelemetry SDK. The build copies it, and the
+packages only it references (`ZabbixModuleContextPackages` in `../Zabbix.PowerShell.Module.targets`), to `dependencies/`
+beside the module assembly, where neither the default load context nor PowerShell looks. `ZabbixModuleDependencies`
+answers the export, the one `Community.Zabbix.*` name there, from `ZabbixModuleLoadContext`, a context named
+`Community.Zabbix` that binds what the export references to the folder first and shares the rest with the default context.
+The export's members take and return Microsoft.Extensions and BCL types only, so they cross as one type; its namespace,
+`Community.Zabbix.Otlp`, is not under `Community.Zabbix.PowerShell`, since a namespace the module shares with an assembly
+whose internals it sees stops the module's namespace-wide suppressions from applying. Another module's request for the
+OpenTelemetry SDK gets no answer from the handler, so that module loads its own copy. `ModuleShapeTests` holds each module
+folder to the rule: nothing outside `dependencies/` but the module assembly references an assembly in it, every assembly
+in it is referenced from inside, and no name is in both.
+
+Nothing else can move there. A script's type names resolve in the default context only (PowerShell's `ClrFacade`), the
+SDK's types are what scripts name and the commands take, and a reference is bound by the context of the assembly that
+makes it, so what the SDK's assemblies reference is bound in the default context with them: the Microsoft.Extensions
+abstractions on the SDK's surface (`ZabbixClient.Loggers`, `AddZabbixClient`, and the `-Level` of
+`Get-ZbxActiveAgentLog` and the other session logs), Polly and the resilience packages (`ZabbixPipelineOptions.Retry`,
+`ConfigureResilience`), and BouncyCastle, which `Zabbix.Wire` references.
+
+Measured on pwsh 7.6.9 (.NET 10) and 7.7.0 (.NET 11):
+- pwsh 7.6 ships no `Microsoft.Extensions.*` beyond `ObjectPool` 10.0.0.0 (the same assembly version this module
+  carries), so the module imports cleanly in a fresh process (`The_module_imports_in_a_fresh_pwsh_process`). .NET 11
+  ships nine Microsoft.Extensions libraries in its shared framework (Learn, "Some Microsoft.Extensions packages included
+  in shared framework"), so on 7.7 the default context binds every module's reference to one of them to the runtime's
+  11.0.0.0.
+- **The dependency conflict reproduces on 7.6** when another module loads an older copy first: after
   `Add-Type -Path Microsoft.Extensions.Logging.Abstractions 8.0.0`, `Import-Module Community.Zabbix` fails with
   `FileLoadException … 10.0.0.0 … does not match`. The reverse order works only for a reference: an assembly compiled
   against 8.0 binds to the loaded 10.0, but loading the 8.0 file by path (`Add-Type -Path`, a module's
-  `RequiredAssemblies`) fails with `Assembly with same name is already loaded`. The scenarios, siblings and
-  `Remove-Module` included, are tests in `ProcessTests` and a table in `docs/KNOWN-LIMITATIONS.md`.
-- The OpenTelemetry SDK loads inside pwsh 7.6 and exports all three signals over OTLP/HTTP; it is loaded only when the
-  endpoint is set (the JIT loads it with the first method that uses it, and those calls are guarded).
-
-The designated seam (Microsoft Learn, "Resolving PowerShell module assembly dependency conflicts") is a custom
-`AssemblyLoadContext` behind a cmdlet assembly that references only `System.Management.Automation`. It cannot hide
-the conflict measured above by itself: `Microsoft.Extensions.Logging.Abstractions`, `…DependencyInjection.Abstractions`
-and `…Options` are in the SDK's public surface (`ZabbixClient.Loggers`, `AddZabbixClient`), and PowerShell hides types from
-non-default contexts, so the records and the root must stay in the default context. What an ALC can isolate is the
-implementation-only set (Polly, `Microsoft.Extensions.Http.Resilience`, BouncyCastle, OpenTelemetry, the caching
-package): the next step is to move them behind a `Community.Zabbix.PowerShell.Engine` assembly resolved by the module's own
-`AssemblyLoadContext` from a `Dependencies/` folder, with a test that pre-loads an older copy of each and imports.
+  `RequiredAssemblies`) fails with `Assembly with same name is already loaded`. On 7.7 both loads are answered with the
+  runtime's copy. The scenarios, siblings and `Remove-Module` included, are tests in `ProcessTests` and a table in
+  `docs/KNOWN-LIMITATIONS.md`.
+- The OpenTelemetry SDK loads inside pwsh and exports all three signals over OTLP/HTTP; it is loaded only when the
+  endpoint is set (the JIT loads the export with the first method that uses it, and those calls are guarded). Another
+  module's `OpenTelemetry.Api` loaded first, 1.17.0 or 1.21.0, stays that module's and the export runs on the module's own
+  1.19.1; before the export had a context of its own, the older copy made the import refuse and the newer one made the
+  first exporting command fail.
 
 Provided "as is", without warranty of any kind: use at your own risk.
 

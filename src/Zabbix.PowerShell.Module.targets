@@ -82,6 +82,26 @@ fails CI's clean-tree check.
     </ItemGroup>
   </Target>
 
+  <!--
+    The module's own load context (docs/adr/0028-module-load-context.md): the OTLP export (src/Zabbix.PowerShell.Otlp) and
+    the packages only it references are copied to dependencies/ beside the module assembly, where the default load
+    context's own resolution never looks and ZabbixModuleLoadContext does. The list is what the export alone references;
+    ModuleShapeTests holds each module folder to it (nothing outside dependencies/ but the module assembly references an
+    assembly in it, and every assembly in it is referenced from inside). A sibling's output carries the same files at the
+    same paths, which staging leaves out of the sibling (tools/Stage-ZbxModules.ps1).
+  -->
+  <PropertyGroup>
+    <ZabbixModuleContextAssembly>Community.Zabbix.PowerShell.Otlp</ZabbixModuleContextAssembly>
+    <ZabbixModuleContextPackages>;OpenTelemetry;OpenTelemetry.Api;OpenTelemetry.Api.ProviderBuilderExtensions;OpenTelemetry.Exporter.OpenTelemetryProtocol;OpenTelemetry.Extensions.Hosting;Microsoft.Extensions.Configuration.EnvironmentVariables;Microsoft.Extensions.Logging.Configuration;</ZabbixModuleContextPackages>
+  </PropertyGroup>
+  <Target Name="ZabbixModuleContextFiles" AfterTargets="ResolveReferences">
+    <ItemGroup>
+      <ReferenceCopyLocalPaths Condition="$(ZabbixModuleContextPackages.Contains(';%(ReferenceCopyLocalPaths.NuGetPackageId);')) or '%(ReferenceCopyLocalPaths.Filename)' == '$(ZabbixModuleContextAssembly)'">
+        <DestinationSubDirectory>dependencies/</DestinationSubDirectory>
+      </ReferenceCopyLocalPaths>
+    </ItemGroup>
+  </Target>
+
   <ItemGroup>
     <!-- The hand-written format files, copied into the module folder (and, transitively, into a referencing project's
          output — the test project imports all three modules from its own). The manifest template is not copied: the

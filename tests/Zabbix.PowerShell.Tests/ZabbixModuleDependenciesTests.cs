@@ -8,12 +8,15 @@ namespace Community.Zabbix.PowerShell.Tests;
 /// <summary>
 /// The process-wide resolver the module Community.Zabbix lends its folder through: it sees every unresolved reference of every
 /// module in the session, so it answers only for an assembly of its own closure, at a version at least the requested
-/// one. Each test runs it over a copy of the module folder with a stray assembly added, and loads into a collectible
-/// context of its own, so nothing reaches the test process's default context.
+/// one; and it opens the module's own load context to the module's OTLP export, which binds what it references there.
+/// Each test runs it over a copy of the module folder with a stray assembly added, and loads into a collectible context
+/// of its own, so nothing reaches the test process's default context.
 /// </summary>
 public sealed class ZabbixModuleDependenciesTests : IDisposable
 {
     private const string Shared = "Polly.Core";
+
+    private const string Export = "Community.Zabbix.PowerShell.Otlp";
 
     private readonly string _folder = Path.Combine(Path.GetTempPath(), $"zbx-deps-{Guid.NewGuid():N}");
     private readonly AssemblyLoadContext _context = new("zbx-deps", isCollectible: true);
@@ -30,6 +33,10 @@ public sealed class ZabbixModuleDependenciesTests : IDisposable
         foreach (string file in new[] { assembly + ".dll", assembly + ".deps.json", Shared + ".dll" })
             File.Copy(Path.Combine(module, file), Path.Combine(_folder, file));
         File.Copy(ModuleUnderTest.Agent.Assembly.Location, Path.Combine(_folder, ModuleUnderTest.Agent.AssemblyName + ".dll"));
+        // The module's own load context's folder: the export and the OpenTelemetry SDK it alone references.
+        Directory.CreateDirectory(Path.Combine(_folder, ZabbixModuleDependencies.Folder));
+        foreach (string file in new[] { Export + ".dll", "OpenTelemetry.dll", "OpenTelemetry.Api.dll" })
+            File.Copy(Path.Combine(module, ZabbixModuleDependencies.Folder, file), Path.Combine(_folder, ZabbixModuleDependencies.Folder, file));
         _resolver = new ZabbixModuleDependencies(Path.Combine(_folder, assembly + ".dll"));
         _shipped = AssemblyName.GetAssemblyName(Path.Combine(_folder, Shared + ".dll")).Version!;
     }
@@ -67,6 +74,34 @@ public sealed class ZabbixModuleDependenciesTests : IDisposable
     public void A_name_the_folder_does_not_hold_is_not_served()
     {
         Assert.Null(_resolver.Resolve(_context, new AssemblyName("Contoso.Unrelated")));
+    }
+
+    [Fact]
+    public void The_modules_own_assembly_in_the_dependencies_folder_is_served_from_the_modules_own_load_context()
+    {
+        Assembly? served = _resolver.Resolve(_context, new AssemblyName(Export));
+
+        Assert.NotNull(served);
+        Assert.Same(_resolver.Context, AssemblyLoadContext.GetLoadContext(served));
+        Assert.EndsWith(Path.Combine(ZabbixModuleDependencies.Folder, Export + ".dll"), served.Location, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_third_party_assembly_in_the_dependencies_folder_is_not_served_to_another_context()
+    {
+        // Another module's reference to the OpenTelemetry SDK gets no answer, so that module loads its own copy.
+        Assert.Null(_resolver.Resolve(_context, new AssemblyName("OpenTelemetry")));
+    }
+
+    [Fact]
+    public void The_modules_own_load_context_binds_what_the_folder_holds_there_and_shares_the_rest_with_the_default_context()
+    {
+        Assembly held = _resolver.Context.LoadFromAssemblyName(new AssemblyName("OpenTelemetry.Api"));
+        Assembly shared = _resolver.Context.LoadFromAssemblyName(new AssemblyName(Shared));
+
+        Assert.Same(_resolver.Context, AssemblyLoadContext.GetLoadContext(held));
+        Assert.EndsWith(Path.Combine(ZabbixModuleDependencies.Folder, "OpenTelemetry.Api.dll"), held.Location, StringComparison.Ordinal);
+        Assert.Same(AssemblyLoadContext.Default, AssemblyLoadContext.GetLoadContext(shared));
     }
 
     public void Dispose()

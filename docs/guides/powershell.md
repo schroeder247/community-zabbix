@@ -31,8 +31,9 @@ Get-ZbxHost -Name web-01 | Show-ZbxPage                  # the host's page in th
 
 - Importing a sibling imports `Community.Zabbix` first, and both share its connections and sessions.
 - A session that only manages a server never loads the hosting and listener libraries.
-- The modules load `Microsoft.Extensions.*` 10.0 into the default load context, so the import fails if a module loaded an older copy first.
-  [Known limitations](../KNOWN-LIMITATIONS.md#powershell) describes the cases.
+- The SDK's types, and the `Microsoft.Extensions.*` 10.0, Polly and BouncyCastle assemblies they use, load into the
+  default load context that every module shares, so the import fails if a module loaded an older copy first. The OTLP
+  export loads in a context of the module's own. [Known limitations](../KNOWN-LIMITATIONS.md#powershell) describes the cases.
 
 ## Connect to a server
 

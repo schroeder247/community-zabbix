@@ -1,0 +1,34 @@
+<!--
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The OTLP export of the module Community.Zabbix (docs/adr/0028-module-load-context.md): the one assembly the OpenTelemetry
+    SDK is referenced from. The module folder carries it, and what only it references, in dependencies/, and the module
+    loads them in a load context of its own (ZabbixModuleDependencies), so a copy of the OpenTelemetry SDK that another
+    module loaded, older or newer under the one assembly version every 1.x release has, is never what the export binds to.
+    Its members take and return only types the module shares with the default context (Microsoft.Extensions and the BCL),
+    and nothing outside dependencies/ but the module assembly references it (ModuleShapeTests).
+  -->
+  <PropertyGroup>
+    <!-- Not under Community.Zabbix.PowerShell: the module sees this assembly's internal types (InternalsVisibleTo), and a
+         namespace they share would no longer be the module's own, so the module's namespace-wide suppressions
+         (GlobalSuppressions.cs, CA1819 and CA2227 on cmdlet parameters) would stop applying to it. -->
+    <RootNamespace>Community.Zabbix.Otlp</RootNamespace>
+    <AssemblyName>Community.Zabbix.PowerShell.Otlp</AssemblyName>
+    <Description>Zabbix PowerShell module: the OTLP export, which the module loads in a load context of its own.</Description>
+    <!-- Part of a module folder, never a NuGet library; pwsh JIT-compiles it as it does the module (Zabbix.PowerShell.Module.targets). -->
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>false</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Community.Zabbix.PowerShell" />
+    <InternalsVisibleTo Include="Zabbix.PowerShell.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Inside pwsh the module is the application: OTLP export, only when OTEL_EXPORTER_OTLP_ENDPOINT is set. -->
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
+  </ItemGroup>
+</Project>

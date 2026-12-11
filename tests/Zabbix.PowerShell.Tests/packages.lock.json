@@ -895,10 +895,9 @@
       "Community.Zabbix.PowerShell": {
         "type": "Project",
         "dependencies": {
+          "Community.Zabbix.PowerShell.Otlp": "[1.0.0-alpha.1, )",
           "Community.Zabbix.Sdk": "[1.0.0-alpha.1, )",
-          "Community.Zabbix.Wire": "[1.0.0-alpha.1, )",
-          "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.19.1, )",
-          "OpenTelemetry.Extensions.Hosting": "[1.19.1, )"
+          "Community.Zabbix.Wire": "[1.0.0-alpha.1, )"
         }
       },
       "Community.Zabbix.PowerShell.Agent": {
@@ -908,6 +907,13 @@
           "Community.Zabbix.Agent.Plugins": "[1.0.0-alpha.1, )",
           "Community.Zabbix.PowerShell": "[1.0.0-alpha.1, )",
           "Community.Zabbix.Proxy": "[1.0.0-alpha.1, )"
+        }
+      },
+      "Community.Zabbix.PowerShell.Otlp": {
+        "type": "Project",
+        "dependencies": {
+          "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.19.1, )",
+          "OpenTelemetry.Extensions.Hosting": "[1.19.1, )"
         }
       },
       "Community.Zabbix.PowerShell.Proxy": {

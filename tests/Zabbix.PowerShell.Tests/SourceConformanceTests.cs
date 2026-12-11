@@ -16,9 +16,13 @@ namespace Community.Zabbix.PowerShell.Tests;
 [Trait("Scope", "Repository")]
 public sealed partial class SourceConformanceTests
 {
-    /// <summary>Every hand-written C# file of the three module projects, without its comment lines.</summary>
-    private static IReadOnlyList<string> Sources { get; } = [.. ModuleUnderTest.All
-        .SelectMany(module => Directory.EnumerateFiles(module.ProjectDirectory, "*.cs", SearchOption.AllDirectories))
+    /// <summary>
+    /// Every hand-written C# file of the three module projects and of the module's OTLP export (src/Zabbix.PowerShell.Otlp),
+    /// without its comment lines.
+    /// </summary>
+    private static IReadOnlyList<string> Sources { get; } = [.. ModuleUnderTest.All.Select(module => module.ProjectDirectory)
+        .Append(Path.Combine(ModuleUnderTest.RepositoryRoot, "src", "Zabbix.PowerShell.Otlp"))
+        .SelectMany(directory => Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories))
         .Where(path => !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
             && !path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
         .Select(path => Path.GetRelativePath(ModuleUnderTest.RepositoryRoot, path))
@@ -160,10 +164,10 @@ public sealed partial class SourceConformanceTests
     public void File_system_calls_live_in_the_document_file_helper_or_off_the_pipeline_thread()
     {
         // A File.* call on the pipeline thread throws a bare IOException out of ProcessRecord; ZabbixDocumentFile turns
-        // it into an error record. The others: the assembly and native-library resolvers (not a command), the script
-        // runspace's manifest probe, a connector stream read inside TryRun, and a key file read by -Psk's transformation
-        // (a binding: its failure is the engine's ParameterArgumentTransformationError).
-        string[] allowed = ["ZabbixDocumentFile.cs", "ZabbixModuleDependencies.cs", "ZabbixModulePlatformAssemblies.cs", "ZabbixScriptRunspace.cs", "ReadZbxConnectorStreamCommand.cs", "ZabbixPskAttribute.cs"];
+        // it into an error record. The others: the assembly and native-library resolvers and the module's own load context
+        // (not a command), the script runspace's manifest probe, a connector stream read inside TryRun, and a key file read
+        // by -Psk's transformation (a binding: its failure is the engine's ParameterArgumentTransformationError).
+        string[] allowed = ["ZabbixDocumentFile.cs", "ZabbixModuleDependencies.cs", "ZabbixModuleLoadContext.cs", "ZabbixModulePlatformAssemblies.cs", "ZabbixScriptRunspace.cs", "ReadZbxConnectorStreamCommand.cs", "ZabbixPskAttribute.cs"];
         string[] offenders = [.. Sources.Where(source => FileSystemCall().IsMatch(Code(source)) && !allowed.Contains(Path.GetFileName(source)))];
 
         Assert.Empty(offenders);

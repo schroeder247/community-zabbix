@@ -9,9 +9,9 @@ namespace Community.Zabbix.PowerShell;
 /// Manages the module's lifetime in a runspace: <c>Import-Module</c> creates the runspace's <see cref="ZabbixContext"/>
 /// (and with it the telemetry decision, read from the environment at import), <c>Remove-Module</c>
 /// closes it and removes the watch jobs it started. Both run on the importing runspace's pipeline thread, where <see cref="Runspace.DefaultRunspace"/> is
-/// that runspace. Importing also lends this module's folder to the sibling modules that require it
-/// (<see cref="ZabbixModuleDependencies"/>), and refuses a session that already holds an older release of an assembly
-/// this module ships under the same assembly version.
+/// that runspace. Importing also lends this module's folder to the sibling modules that require it and opens the module's
+/// own load context to the module's OTLP export (<see cref="ZabbixModuleDependencies"/>), and refuses a session that
+/// already holds an older release of an assembly this module ships in the default context under the same assembly version.
 /// </summary>
 public sealed class ZabbixModule : IModuleAssemblyInitializer, IModuleAssemblyCleanup
 {

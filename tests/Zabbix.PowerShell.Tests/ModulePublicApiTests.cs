@@ -204,6 +204,7 @@ public sealed class ModulePublicApiTests
         ["Community.Zabbix.PowerShell.ZabbixGetSelection"] = GeneratedCommands,
         ["Community.Zabbix.PowerShell.ZabbixMainInterface"] = "the generated New- commands' interface when -Interface is not given: the host's main one of the type the item needs, as the frontend picks it",
         ["Community.Zabbix.PowerShell.ZabbixModuleDependencies"] = ModuleLoading,
+        ["Community.Zabbix.PowerShell.ZabbixModuleLoadContext"] = ModuleLoading,
         ["Community.Zabbix.PowerShell.ZabbixModulePlatformAssemblies"] = ModuleLoading,
         ["Community.Zabbix.PowerShell.ZabbixNamedValues"] = "the shell's names for two free-text wire fields, map colors and widget types, which a parameter takes",
         ["Community.Zabbix.PowerShell.ZabbixParameterException"] = "a command argument that can't be used, with the error id a script switches on",

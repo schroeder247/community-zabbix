@@ -287,6 +287,12 @@ has is under Removed, with what replaces it.
   (`WithTrapper`), set up from `appsettings.json`.
 - **Tab completes `Show-ZbxWatch -Name`** with the names of the runspace's running watches, as it completes an agent's or a
   proxy's session name, and offers no file names.
+- **The modules' OTLP export loads in a load context of its own** ([ADR 0028](docs/adr/0028-module-load-context.md)).
+  `Community.Zabbix` carries its OTLP export (`Community.Zabbix.PowerShell.Otlp`), the OpenTelemetry SDK and the two
+  Microsoft.Extensions packages only they use in `dependencies/` beside the module, and loads them in a context named
+  `Community.Zabbix`. Another module's OpenTelemetry, older or newer under the one assembly version every 1.x release has,
+  no longer makes `Import-Module Community.Zabbix` refuse or the first exporting command fail; each module keeps its own
+  copy. The export still loads only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set.
 
 ### Changed
 
@@ -607,6 +613,14 @@ has is under Removed, with what replaces it.
   A query grouped by every tag gets a series per endpoint.
 - **Known limitations drop the additions they listed for after 1.0**, which are now built: the key rule verbs, the
   constructors without a transport, the hosted samples, the watch name's completion and the refusals' endpoint tags.
+- **Known limitations no longer list the modules' load context as after 1.0.** ADR 0028 decides what can load apart: only
+  what the module's own code references. The SDK's types, which scripts name and the commands take, and everything the
+  SDK's assemblies reference (Microsoft.Extensions, Polly, BouncyCastle) stay in the default load context, where a script's
+  type names resolve. The measured conflicts on them stand on PowerShell 7.6 and are listed with what to do; on 7.7 the
+  nine Microsoft.Extensions abstractions that .NET 11 ships are the runtime's own and don't conflict.
+- **Troubleshooting has a section for the PowerShell modules**: the `FileLoadException` at `Import-Module` when another
+  module loaded an older copy first, the import's refusal of an older release under the same assembly version, and another
+  module's "Assembly with same name is already loaded".
 
 ### Removed
 

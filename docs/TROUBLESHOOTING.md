@@ -94,6 +94,18 @@ A send can succeed and still report failed values. Check `Failed` on the respons
 | `InvalidOperationException` at the first request or at `StartAsync` | The TLS options don't validate, or a certificate file can't be read. A key must be an even number of hex digits, 32 to 512. | Its message says what's wrong, and the cause is inside. |
 | A listener logs events 6002 or 6003 | A handshake failed, or a peer was refused. Each is logged once an hour per peer. | Check the peer's TLS settings, and `TlsAccept`. |
 
+## The PowerShell modules
+
+The modules share PowerShell's default load context with every other module, for the SDK's types and what they
+reference. A session holds one copy of each assembly there. [Known limitations](KNOWN-LIMITATIONS.md#powershell) lists
+the measured cases.
+
+| What you see | What it means | What to do |
+| --- | --- | --- |
+| `FileLoadException` from `Import-Module Community.Zabbix` that names an assembly at version 10.0.0.0 and says the manifest definition doesn't match | Another module loaded an older copy of an assembly the SDK uses first, and the session can't load a second copy. | Start a new session and import `Community.Zabbix` first, or run the other module's commands in their own process (`pwsh -c`, `Start-Job`). On PowerShell 7.7 the nine Microsoft.Extensions libraries .NET 11 ships come with the runtime and don't conflict. |
+| `FileLoadException` that says the module needs a release "or newer, but the session already loaded" an older one | Another module loaded an older release of an assembly the module ships under the same assembly version, such as BouncyCastle. The module would bind to it and fail later on a member it lacks, so the import stops. | The same: a new session with `Community.Zabbix` imported first, or a process of its own. |
+| Another module's import fails with "Assembly with same name is already loaded" after `Community.Zabbix` | That module loads its own copy, by path, of an assembly `Community.Zabbix` has already loaded. | Import that module first. If it loads an older copy, keep the two in separate sessions. |
+
 ## Report a problem
 
 If you've found a bug, [open an issue](https://github.com/schroeder247/community-zabbix/issues) with the SDK and Zabbix versions, a small

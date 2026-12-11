@@ -194,7 +194,9 @@ jobs:
   # PowerShell 7.7, the newer of the two supported versions (README, "Supported versions"), which runs on .NET 11: the
   # three modules, built on the pinned .NET 10 SDK, are staged and imported in fresh pwsh 7.7 processes (ProcessTests,
   # which starts the first pwsh on PATH): Community.Zabbix connects and runs a command, and the agent and proxy modules,
-  # which carry Kestrel's assemblies, each start a listener on loopback and the agent answers a key. The release's
+  # which carry Kestrel's assemblies, each start a listener on loopback and the agent answers a key. The load-context
+  # tests run there too: the OTLP export beside another module's OpenTelemetry, a script's casts to the SDK's types, and
+  # the shared Microsoft.Extensions cases, which .NET 11 answers with the runtime's own copies (ADR 0028). The release's
   # self-contained Linux build, checked against the release's published hashes, so the runner's own pwsh is untouched.
   # The filtered run sits under the project's test floor, which exits 9; any failure still fails the step, and a failed
   # test prints what pwsh wrote.
@@ -237,6 +239,11 @@ jobs:
           dotnet run --project tests/Zabbix.PowerShell.Tests --configuration Debug --no-build --
           --filter-method "*.ProcessTests.The_module_imports_in_a_fresh_pwsh_process"
           --filter-method "*.ProcessTests.The_listener_modules_start_a_session_in_a_fresh_pwsh_process"
+          --filter-method "*.ProcessTests.The_OTLP_export_runs_on_the_modules_own_OpenTelemetry_when_another_module_loaded_its_copy_first"
+          --filter-method "*.ProcessTests.A_scripts_casts_to_the_SDKs_types_and_the_types_they_take_resolve_in_the_default_context"
+          --filter-method "*.ProcessTests.Import_Module_Zabbix_fails_naming_the_version_when_another_module_loaded_an_older_shared_assembly_first_unless_the_runtime_carries_it"
+          --filter-method "*.ProcessTests.A_module_built_against_an_older_shared_assembly_binds_to_the_copy_loaded_when_Zabbix_loaded_first"
+          --filter-method "*.ProcessTests.Loading_an_older_shared_assembly_by_path_after_Zabbix_fails_as_already_loaded_unless_the_runtime_carries_it"
           --ignore-exit-code 9
 
   # The live smoke: one real server on every push and pull request. Zabbix 8.0 only, created on the runner with podman

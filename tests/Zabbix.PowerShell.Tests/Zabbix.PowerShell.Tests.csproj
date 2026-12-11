@@ -28,6 +28,9 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --hangdump --hangdump-timeout 10m --hangdump-type Mini</TestingPlatformCommandLineArguments>
     <OlderLoggingAbstractionsVersion>8.0.2</OlderLoggingAbstractionsVersion>
     <OlderBouncyCastleVersion>2.4.0</OlderBouncyCastleVersion>
+    <!-- OpenTelemetry.Api releases before and after the one the module carries, all assembly version 1.0.0.0. -->
+    <OlderOpenTelemetryApiVersion>1.17.0</OlderOpenTelemetryApiVersion>
+    <NewerOpenTelemetryApiVersion>1.21.0</NewerOpenTelemetryApiVersion>
     <!-- NuGet writes NuGetPackageRoot as NUGET_PACKAGES spells it, with or without the closing slash. -->
     <ZabbixPackageRoot>$([MSBuild]::EnsureTrailingSlash('$(NuGetPackageRoot)'))</ZabbixPackageRoot>
   </PropertyGroup>
@@ -37,9 +40,12 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <PackageReference Include="Microsoft.Testing.Extensions.HangDump" />
     <PackageDownload Include="Microsoft.Extensions.Logging.Abstractions" Version="[$(OlderLoggingAbstractionsVersion)]" />
     <PackageDownload Include="BouncyCastle.Cryptography" Version="[$(OlderBouncyCastleVersion)]" />
+    <PackageDownload Include="OpenTelemetry.Api" Version="[$(OlderOpenTelemetryApiVersion)];[$(NewerOpenTelemetryApiVersion)]" />
     <ProjectReference Include="../../src/Zabbix.PowerShell/Zabbix.PowerShell.csproj" />
     <ProjectReference Include="../../src/Zabbix.PowerShell.Agent/Zabbix.PowerShell.Agent.csproj" />
     <ProjectReference Include="../../src/Zabbix.PowerShell.Proxy/Zabbix.PowerShell.Proxy.csproj" />
+    <!-- The module's OTLP export, which Community.Zabbix loads in its own load context; its exporters are tested here. -->
+    <ProjectReference Include="../../src/Zabbix.PowerShell.Otlp/Zabbix.PowerShell.Otlp.csproj" />
     <!-- ZabbixTypesPs1XmlTests's own coverage check: Zabbix.Generator's ApiDescription/ZabbixTypesEmitter, called
          directly (a normal reference, not the OutputItemType="Analyzer" ReferenceOutputAssembly="false" shape
          Zabbix.PowerShell.csproj uses to load it as a source generator), the same way Zabbix.Tests's own
@@ -74,6 +80,16 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
       <_Parameter1>OlderBouncyCastle</_Parameter1>
       <_Parameter2>$(ZabbixPackageRoot)bouncycastle.cryptography/$(OlderBouncyCastleVersion)/lib/net6.0/BouncyCastle.Cryptography.dll</_Parameter2>
+    </AssemblyAttribute>
+    <!-- Another module's OpenTelemetry API, older and newer than the module's own (the module's OTLP export loads its own
+         copy in the module's load context, so either may already be in the session). -->
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>OlderOpenTelemetryApi</_Parameter1>
+      <_Parameter2>$(ZabbixPackageRoot)opentelemetry.api/$(OlderOpenTelemetryApiVersion)/lib/net10.0/OpenTelemetry.Api.dll</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>NewerOpenTelemetryApi</_Parameter1>
+      <_Parameter2>$(ZabbixPackageRoot)opentelemetry.api/$(NewerOpenTelemetryApiVersion)/lib/net10.0/OpenTelemetry.Api.dll</_Parameter2>
     </AssemblyAttribute>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
       <_Parameter1>Configuration</_Parameter1>

@@ -1,0 +1,10 @@
+<!--
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+
+The OTLP export is part of the module Community.Zabbix and carries what the modules carry, at the same versions: their
+Directory.Packages.props, the nearest one to this project through this import (Learn, "Central Package Management").
+-->
+<Project>
+  <Import Project="../Zabbix.PowerShell/Directory.Packages.props" />
+</Project>

@@ -62,9 +62,10 @@ foreach ($name in $modules.Keys) {
     Copy-Item -Path $source -Destination $target -Recurse -Confirm:$false
     # An assembly's XML documentation and its symbols, beside it: never loaded by pwsh. The MAML help (en-US/*.xml) and
     # the views (*.ps1xml) are not assembly documentation and stay.
-    Get-ChildItem -Path $target -File -Filter *.pdb | Remove-Item -Confirm:$false
-    Get-ChildItem -Path $target -File -Filter *.xml |
-        Where-Object { Test-Path (Join-Path $target ([IO.Path]::ChangeExtension($_.Name, '.dll'))) } |
+    # The module's own load context's folder (dependencies/) is cleaned the same way.
+    Get-ChildItem -Path $target -File -Filter *.pdb -Recurse | Remove-Item -Confirm:$false
+    Get-ChildItem -Path $target -File -Filter *.xml -Recurse |
+        Where-Object { Test-Path (Join-Path $_.DirectoryName ([IO.Path]::ChangeExtension($_.Name, '.dll'))) } |
         Remove-Item -Confirm:$false
     if ($name -ne 'Community.Zabbix') {
         # A module's licence and notices stay in its own folder: each module is published, and carries them, alone.

@@ -333,6 +333,8 @@ The modules write the SDK's log to PowerShell's streams:
 | Warning, error | Warnings and errors |
 
 To export over OTLP, set `OTEL_EXPORTER_OTLP_ENDPOINT` before `Import-Module`. Otherwise, the OpenTelemetry SDK is never loaded.
+When it is, it loads in a load context of the module's own, so another module's OpenTelemetry, older or newer, doesn't
+conflict with it.
 
 ```powershell
 $env:OTEL_EXPORTER_OTLP_ENDPOINT = 'http://localhost:4317'

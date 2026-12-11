@@ -54,10 +54,11 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
   <ItemGroup>
     <!-- Name completion is cached per context in the platform cache. -->
     <PackageReference Include="Microsoft.Extensions.Caching.Memory" />
-    <!-- Inside pwsh the module is the application: OTLP export, only when OTEL_EXPORTER_OTLP_ENDPOINT
-         is set; the OpenTelemetry SDK is never loaded otherwise (ADR 0003 records the conflict surface this keeps in Community.Zabbix). -->
-    <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
-    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
+    <!-- Inside pwsh the module is the application: OTLP export, only when OTEL_EXPORTER_OTLP_ENDPOINT is set; the export's
+         assembly and the OpenTelemetry SDK are never loaded otherwise, and when they are, they load in the module's own load
+         context from the folder's dependencies/ (docs/adr/0028-module-load-context.md; Zabbix.PowerShell.Module.targets
+         puts them there). This project's code calls the export and never an OpenTelemetry type (ModuleShapeTests). -->
+    <ProjectReference Include="../Zabbix.PowerShell.Otlp/Zabbix.PowerShell.Otlp.csproj" />
     <!-- Zabbix.Sdk and Zabbix.Wire only (and through them Zabbix.Api and Zabbix.Abstractions): the hosts (Zabbix.Agent), the listeners
          (Zabbix.Proxy), EF Core and its providers are the sibling modules' (ModuleShapeTests checks the folder). -->
     <ProjectReference Include="../Zabbix.Sdk/Zabbix.Sdk.csproj" />

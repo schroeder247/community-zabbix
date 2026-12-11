@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Diagnostics.Metrics;
 using System.Globalization;
 using System.Text.Json;
+using Community.Zabbix.Otlp;
 using Community.Zabbix.PowerShell.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
@@ -75,12 +76,12 @@ public sealed class ProcessTests
             Connect-ZbxServer -Uri '{server.Endpoint}' -ErrorAction Stop
             Get-ZbxApiVersion | ForEach-Object ToString
             @([AppDomain]::CurrentDomain.GetAssemblies().GetName().Name -like 'OpenTelemetry*').Count
-            @([AppDomain]::CurrentDomain.GetAssemblies().GetName().Name -match '^Community\.Zabbix\.(Agent|Proxy)$|EntityFrameworkCore').Count
+            @([AppDomain]::CurrentDomain.GetAssemblies().GetName().Name -match '^Community\.Zabbix\.(Agent|Proxy|PowerShell\.Otlp)$|EntityFrameworkCore').Count
             """, environment: []);
 
         Assert.True(exit == 0, output);
         string[] lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        Assert.Equal(["265", "Default", "7.0.31", "0", "0"], lines);   // 265 cmdlets, no alias; no host, listener or EF assembly
+        Assert.Equal(["265", "Default", "7.0.31", "0", "0"], lines);   // 265 cmdlets, no alias; no host, listener, EF or export assembly
     }
 
     [Theory]
@@ -189,14 +190,23 @@ public sealed class ProcessTests
         .GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false).Cast<System.Reflection.AssemblyMetadataAttribute>()
         .Single(attribute => attribute.Key == "OlderLoggingAbstractions").Value!;
 
+    // The script's first line: whether the runtime pwsh runs on carries Microsoft.Extensions.Logging.Abstractions itself.
+    // .NET 11 (pwsh 7.7) has nine Microsoft.Extensions abstractions in its shared framework (Learn, "Some Microsoft.Extensions
+    // packages included in shared framework"), and the default context answers every load of one with the runtime's copy.
+    private const string RuntimeCarriesAbstractions =
+        "[bool](([AppContext]::GetData('TRUSTED_PLATFORM_ASSEMBLIES') -split [IO.Path]::PathSeparator) -match 'Microsoft\\.Extensions\\.Logging\\.Abstractions\\.dll$')";
+
     [Fact]
-    public async Task Import_Module_Zabbix_fails_naming_the_version_when_another_module_loaded_an_older_shared_assembly_first()
+    public async Task Import_Module_Zabbix_fails_naming_the_version_when_another_module_loaded_an_older_shared_assembly_first_unless_the_runtime_carries_it()
     {
-        // The dependency conflict the README's "Assembly isolation" names: the session's default load context
-        // already holds 8.0.0.0, and the module's reference to 10.0.0.0 cannot bind to it or load beside it. This pins the
-        // limitation (docs/KNOWN-LIMITATIONS.md); isolating the module in its own load context is what would turn it green.
+        // The dependency conflict docs/KNOWN-LIMITATIONS.md names: the session's default load context already holds
+        // 8.0.0.0, and the module's reference to 10.0.0.0 cannot bind to it or load beside it. The SDK's public types name
+        // Microsoft.Extensions.Logging.Abstractions, and a script names the SDK's types, so the assembly stays in the default
+        // context with them and no load context of the module's own can take it (docs/adr/0028-module-load-context.md). On
+        // .NET 11 the older copy's load is answered with the runtime's own, which the module binds to as well.
         (int exit, string output) = await PwshAsync($$"""
             $PSStyle.OutputRendering = 'PlainText'
+            {{RuntimeCarriesAbstractions}}
             {{await ModulePathAsync()}}
             Add-Type -Path '{{s_olderLoggingAbstractions}}'
             try { Import-Module Community.Zabbix -ErrorAction Stop; 'imported' } catch { $_.Exception.GetType().FullName; $_.Exception.Message }
@@ -204,8 +214,13 @@ public sealed class ProcessTests
 
         Assert.True(exit == 0, output);
         string[] lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        Assert.Equal("System.IO.FileLoadException", lines[0]);
-        Assert.Contains("Microsoft.Extensions.Logging.Abstractions, Version=10.0.0.0", lines[1], StringComparison.Ordinal);
+        if (lines[0] == "True")
+        {
+            Assert.Equal(["True", "imported"], lines);
+            return;
+        }
+        Assert.Equal("System.IO.FileLoadException", lines[1]);
+        Assert.Contains("Microsoft.Extensions.Logging.Abstractions, Version=10.0.0.0", lines[2], StringComparison.Ordinal);
     }
 
     private static readonly string s_olderBouncyCastle = typeof(ProcessTests).Assembly
@@ -231,11 +246,87 @@ public sealed class ProcessTests
         Assert.Contains("already loaded BouncyCastle.Cryptography 2.4.0", lines[1], StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task A_module_built_against_an_older_shared_assembly_binds_to_Zabbix_s_copy_when_Zabbix_loaded_first()
+    /// <summary>
+    /// <c>OpenTelemetry.Api</c> as another module carries it, a release older or newer than the module's own; every 1.x
+    /// release is assembly version 1.0.0.0.
+    /// </summary>
+    private static string OtherOpenTelemetryApi(string release) => typeof(ProcessTests).Assembly
+        .GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false).Cast<System.Reflection.AssemblyMetadataAttribute>()
+        .Single(attribute => attribute.Key == release + "OpenTelemetryApi").Value!;
+
+    [Theory]
+    [InlineData("Older")]
+    [InlineData("Newer")]
+    public async Task The_OTLP_export_runs_on_the_modules_own_OpenTelemetry_when_another_module_loaded_its_copy_first(string release)
     {
-        // The reverse order, for a reference: the default context answers a request for 8.0.0.0 with the 10.0.0.0 it
-        // already holds. The consumer is compiled in a process of its own, so that compiling it loads nothing here.
+        // The export and the OpenTelemetry SDK load in the module's own load context (docs/adr/0028-module-load-context.md):
+        // the copy another module loaded first, under the same assembly version, is neither refused at the import nor used
+        // by the module, and the other module keeps its own, which a script's type names still find.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        // As the loaded assembly reports its location: MSBuild writes the package root with the system's separator and the
+        // rest with '/', and Windows reports a path with '\' only.
+        string other = Path.GetFullPath(OtherOpenTelemetryApi(release));
+        (int exit, string output) = await PwshAsync($$"""
+            $PSStyle.OutputRendering = 'PlainText'
+            $ErrorActionPreference = 'Stop'
+            {{await ModulePathAsync()}}
+            Add-Type -Path '{{other}}'
+            $null = [OpenTelemetry.Context.Propagation.TraceContextPropagator]::new()
+            Import-Module Community.Zabbix
+            Connect-ZbxServer -Uri '{{server.Endpoint}}' -ApiToken (ConvertTo-SecureString 't' -AsPlainText -Force)
+            Get-ZbxApiVersion | Out-Null
+            Disconnect-ZbxServer
+            $null = [OpenTelemetry.Context.Propagation.TraceContextPropagator]::new()
+            [OpenTelemetry.Context.Propagation.TraceContextPropagator].Assembly.Location
+            [AppDomain]::CurrentDomain.GetAssemblies() | Where-Object { $_.GetName().Name -eq 'OpenTelemetry.Api' } | ForEach-Object { [System.Runtime.Loader.AssemblyLoadContext]::GetLoadContext($_).Name + ' ' + $_.Location } | Sort-Object
+            """, environment: new()
+        {
+            ["OTEL_EXPORTER_OTLP_ENDPOINT"] = server.BaseAddress.ToString().TrimEnd('/'),
+            ["OTEL_EXPORTER_OTLP_PROTOCOL"] = "http/protobuf",
+        });
+
+        Assert.True(exit == 0, output);
+        Assert.Contains("traces", server.OtlpPaths);
+        string[] lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        Assert.True(lines.Length == 3, "pwsh wrote:\n" + output);
+        Assert.Equal(other, lines[0]);
+        Assert.StartsWith("Community.Zabbix ", lines[1], StringComparison.Ordinal);
+        Assert.EndsWith(Path.Combine("Community.Zabbix", "dependencies", "OpenTelemetry.Api.dll"), lines[1], StringComparison.Ordinal);
+        Assert.Equal("Default " + other, lines[2]);
+    }
+
+    [Fact]
+    public async Task A_scripts_casts_to_the_SDKs_types_and_the_types_they_take_resolve_in_the_default_context()
+    {
+        // Only the OTLP export and what it alone references leave the default context (docs/adr/0028-module-load-context.md):
+        // the SDK's types, which a script names and the commands' parameters take, and the third-party types their public
+        // members take, stay where PowerShell resolves a script's type names. A command runs first, so the SDK has loaded
+        // the third-party assemblies it uses.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        (int exit, string output) = await PwshAsync($$"""
+            $PSStyle.OutputRendering = 'PlainText'
+            $ErrorActionPreference = 'Stop'
+            {{await ModulePathAsync()}}
+            Import-Module Community.Zabbix
+            Connect-ZbxServer -Uri '{{server.Endpoint}}' -ApiToken (ConvertTo-SecureString 't' -AsPlainText -Force)
+            Get-ZbxApiVersion | Out-Null
+            $parameters = [Community.Zabbix.Requests.ZabbixHostGetParameters]@{ HostIds = @(10084); Limit = 5 }
+            $parameters.Limit
+            [Community.Zabbix.ZabbixInterval]::Parse('1m').ToString()
+            @($parameters.GetType(), [Community.Zabbix.ZabbixInterval], [Microsoft.Extensions.Logging.LogLevel], [Polly.ResiliencePipelineBuilder], [Microsoft.Extensions.Http.Resilience.HttpStandardResilienceOptions]) | ForEach-Object { [System.Runtime.Loader.AssemblyLoadContext]::GetLoadContext($_.Assembly).Name } | Sort-Object -Unique
+            Disconnect-ZbxServer
+            """, environment: []);
+
+        Assert.True(exit == 0, output);
+        Assert.Equal(["5", "1m", "Default"], output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+    }
+
+    [Fact]
+    public async Task A_module_built_against_an_older_shared_assembly_binds_to_the_copy_loaded_when_Zabbix_loaded_first()
+    {
+        // The reverse order, for a reference: the default context answers a request for 8.0.0.0 with the copy it already
+        // holds, the module's 10.0.0.0, or on .NET 11 the runtime's own 11.0.0.0. The consumer is compiled in a process of its
+        // own, so that compiling it loads nothing here.
         string consumer = Path.Combine(Path.GetTempPath(), $"zbx-older-consumer-{Guid.NewGuid():N}.dll");
         try
         {
@@ -247,6 +338,7 @@ public sealed class ProcessTests
             (int exit, string output) = await PwshAsync($$"""
                 $PSStyle.OutputRendering = 'PlainText'
                 $ErrorActionPreference = 'Stop'
+                {{RuntimeCarriesAbstractions}}
                 {{await ModulePathAsync()}}
                 Import-Module Community.Zabbix
                 Add-Type -Path '{{consumer}}'
@@ -256,7 +348,7 @@ public sealed class ProcessTests
 
             Assert.True(exit == 0, output);
             string[] lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            Assert.Equal(["8.0.0.0", "10.0.0.0"], lines);
+            Assert.Equal([lines[0], "8.0.0.0", lines[0] == "True" ? "11.0.0.0" : "10.0.0.0"], lines);
         }
         finally
         {
@@ -265,7 +357,7 @@ public sealed class ProcessTests
     }
 
     [Fact]
-    public async Task Loading_an_older_shared_assembly_by_path_after_Zabbix_fails_as_already_loaded()
+    public async Task Loading_an_older_shared_assembly_by_path_after_Zabbix_fails_as_already_loaded_unless_the_runtime_carries_it()
     {
         // What a module that lists its own copy in RequiredAssemblies does at its import: a load by path, which the default
         // context refuses once a copy of that name is loaded, whatever the versions. The module's copy is loaded first by
@@ -283,6 +375,7 @@ public sealed class ProcessTests
         {
             (exit, output) = await PwshAsync($$"""
                 $PSStyle.OutputRendering = 'PlainText'
+                {{RuntimeCarriesAbstractions}}
                 {{await ModulePathAsync()}}
                 Import-Module Community.Zabbix -ErrorAction Stop
                 Get-ZbxAgentItem -Agent 127.0.0.1:1 -Key agent.ping -Timeout 1 -ErrorAction SilentlyContinue -WarningAction SilentlyContinue | Out-Null
@@ -297,10 +390,16 @@ public sealed class ProcessTests
 
         Assert.True(exit == 0, output);
         string[] lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        Assert.Equal("10.0.0.0", lines[0]);
-        Assert.Equal("System.IO.FileLoadException", lines[1]);
-        Assert.Contains("Version=8.0.0.0", lines[2], StringComparison.Ordinal);
-        Assert.Contains("Assembly with same name is already loaded", lines[2], StringComparison.Ordinal);
+        if (lines[0] == "True")
+        {
+            // .NET 11: the module bound the runtime's own copy, and the load by path is answered with it.
+            Assert.Equal(["True", "11.0.0.0", "loaded"], lines);
+            return;
+        }
+        Assert.Equal("10.0.0.0", lines[1]);
+        Assert.Equal("System.IO.FileLoadException", lines[2]);
+        Assert.Contains("Version=8.0.0.0", lines[3], StringComparison.Ordinal);
+        Assert.Contains("Assembly with same name is already loaded", lines[3], StringComparison.Ordinal);
     }
 
     [Fact]
@@ -564,11 +663,11 @@ public sealed class ProcessTests
         // wraps is the test's, disposed above. A short deadline: the production one (s_flushDeadline, 10 s) is what the
         // flush would wait out, and the bound, not its length, is what is tested.
 #pragma warning disable CA2000
-        var exporters = new ZabbixModuleTelemetry.Exporters(provider, TimeSpan.FromMilliseconds(200));
+        var exporters = new ZabbixOtlpExporters(provider, TimeSpan.FromMilliseconds(200));
 #pragma warning restore CA2000
 
         await Task.Run(exporters.Flush, TestContext.Current.CancellationToken)
-            .WaitAsync(ZabbixModuleTelemetry.s_flushDeadline * 4, TestContext.Current.CancellationToken);
+            .WaitAsync(ZabbixOtlpExporters.s_flushDeadline * 4, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -585,7 +684,7 @@ public sealed class ProcessTests
         using ServiceProvider provider = services.BuildServiceProvider();
         TimeSpan deadline = TimeSpan.FromSeconds(2);
 #pragma warning disable CA2000 // the container it wraps is the test's, disposed above; its own Dispose would flush again
-        var exporters = new ZabbixModuleTelemetry.Exporters(provider, deadline);
+        var exporters = new ZabbixOtlpExporters(provider, deadline);
 #pragma warning restore CA2000
 
         var elapsed = Stopwatch.StartNew();

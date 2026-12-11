@@ -267,30 +267,35 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   `[pscustomobject]@{ Name = 'h1' }`, or splat the hashtable (`New-ZbxHost @h`).
 - **`-Name` brackets are literal.** `Get-* -Name` takes `*` and `?` wildcards; `[` and `]` match themselves, because
   Zabbix names (item keys, `Proxy [name]` triggers) contain them.
-- **Dependency conflicts with other modules.** The module loads `Microsoft.Extensions.*` 10.0 into the default load
-  context, because those types are part of the SDK's public surface. If another module has already loaded an older copy
-  of one of them in the same session, `Import-Module Community.Zabbix` fails with a `FileLoadException`. Importing `Community.Zabbix` first
-  helps a module that only *references* the older version, not one that loads its own copy by path; see "Shared
-  assemblies across modules, measured" below. Otherwise use a separate session.
-- **The modules' third-party dependencies share the default load context (after 1.0).** Loading the dependencies only the
-  implementation uses in an assembly load context of the module's own would end most conflicts. It splits each module into two
-  assemblies, and the SDK's own types, with the `Microsoft.Extensions.*` types on its surface, must stay in the default context so
-  that a script's type names (`[Community.Zabbix.ZabbixValue]`) resolve, so it's planned for a 1.x release
-  ([decisions](design/decisions.md), "Documented divergences").
+- **Dependency conflicts with other modules.** The SDK's types, which scripts name and the commands take, load into the
+  default load context that PowerShell and every module share, and so does every assembly they reference:
+  `Microsoft.Extensions.*` 10.0, Polly and BouncyCastle among them. If another module has already loaded an older copy
+  of one of them in the same session, `Import-Module Community.Zabbix` fails with a `FileLoadException`, or refuses an
+  older release under the same assembly version, naming both. On PowerShell 7.7 (.NET 11) the nine Microsoft.Extensions
+  libraries that .NET 11 ships in its shared framework are the runtime's own, so those don't conflict there. Importing
+  `Community.Zabbix` first helps a module that only *references* the older version, not one that loads its own copy by
+  path; see "Shared assemblies across modules, measured" below. Otherwise use a separate session
+  ([Troubleshooting](TROUBLESHOOTING.md#the-powershell-modules)).
+- **Only the OTLP export loads in a context of the module's own.** The export and the OpenTelemetry SDK load from the
+  module folder's `dependencies/` in a load context of the module's own, so another module's OpenTelemetry, older or newer,
+  doesn't conflict with them. Nothing else can move there: a script's type names resolve in the default context only, and
+  everything the SDK's types reference is bound where they are ([ADR 0028](adr/0028-module-load-context.md)).
 
 ### Shared assemblies across modules, measured
 
-Measured in `pwsh -NoProfile` 7.6.6 (.NET 10) with the three modules staged by `tools/Stage-ZbxModules.ps1` and found
-through `PSModulePath`; each row is a test in `tests/Zabbix.PowerShell.Tests/ProcessTests.cs`. The older copy is
-`Microsoft.Extensions.Logging.Abstractions` from the 8.0.2 package (assembly version 8.0.0.0); the module carries
-10.0.0.0.
+Measured in `pwsh -NoProfile` 7.6.9 (.NET 10) and 7.7.0 (.NET 11) with the three modules staged by
+`tools/Stage-ZbxModules.ps1` and found through `PSModulePath`; each row is a test in
+`tests/Zabbix.PowerShell.Tests/ProcessTests.cs`. The older copy is `Microsoft.Extensions.Logging.Abstractions` from the
+8.0.2 package (assembly version 8.0.0.0); the module carries 10.0.0.0, and .NET 11 ships 11.0.0.0 with the runtime.
 
 | Scenario | Outcome |
 | --- | --- |
-| The older copy loaded first (`Add-Type -Path`), then `Import-Module Community.Zabbix` | Fails: `FileLoadException: Could not load file or assembly 'Microsoft.Extensions.Logging.Abstractions, Version=10.0.0.0, …'. The located assembly's manifest definition does not match the assembly reference.` Every `Zabbix` command then reports that the module could not be loaded. |
-| `Import-Module Community.Zabbix`, then an assembly compiled against 8.0.0.0 | Works: its reference to 8.0.0.0 binds to the 10.0.0.0 already loaded. |
-| `Import-Module Community.Zabbix`, then the older copy loaded by path (`Add-Type -Path`, as a module's `RequiredAssemblies` does) | Fails: `FileLoadException: … Version=8.0.0.0 …. Assembly with same name is already loaded`. The default load context holds one copy of a name, whatever the versions. |
+| The older copy loaded first (`Add-Type -Path`), then `Import-Module Community.Zabbix` | 7.6 fails: `FileLoadException: Could not load file or assembly 'Microsoft.Extensions.Logging.Abstractions, Version=10.0.0.0, …'. The located assembly's manifest definition does not match the assembly reference.` Every `Zabbix` command then reports that the module could not be loaded. 7.7 works: the older copy's load is answered with the runtime's 11.0.0.0, which the module binds to as well. |
+| `Import-Module Community.Zabbix`, then an assembly compiled against 8.0.0.0 | Works: its reference to 8.0.0.0 binds to the copy already loaded, the module's 10.0.0.0 on 7.6 and the runtime's 11.0.0.0 on 7.7. |
+| `Import-Module Community.Zabbix`, then the older copy loaded by path (`Add-Type -Path`, as a module's `RequiredAssemblies` does) | 7.6 fails: `FileLoadException: … Version=8.0.0.0 …. Assembly with same name is already loaded`. The default load context holds one copy of a name, whatever the versions. 7.7 answers the load with the runtime's copy. |
 | An older BouncyCastle 2.x (2.4.0) loaded first, then `Import-Module Community.Zabbix` | Refused: `FileLoadException: The module needs BouncyCastle.Cryptography 2.7.0 or newer, but the session already loaded BouncyCastle.Cryptography 2.4.0 under the same assembly version 2.0.0.0. …`. Every BouncyCastle 2.x is assembly version 2.0.0.0, so without the check the runtime would bind the module to the older release and fail later on a member it lacks. The import compares file versions of every assembly the module ships that is already loaded under the same assembly version; a patch-level difference is accepted. |
+| Another module's older (1.17.0) or newer (1.21.0) `OpenTelemetry.Api` loaded first, then `Import-Module Community.Zabbix` with `OTEL_EXPORTER_OTLP_ENDPOINT` set, and an exporting command | Works: the export binds the module's own copy in the module's load context, and the other module keeps its copy, which a script's type names still find. Every 1.x release is assembly version 1.0.0.0: before the export had a context of its own, the older copy made the import refuse and the newer one made the first exporting command fail. |
+| A script's casts to the SDK's types after a command (`[Community.Zabbix.Requests.ZabbixHostGetParameters]@{ … }`) | Work: the SDK's types, and the third-party types their public members take (`Microsoft.Extensions.Logging.LogLevel`, `Polly.ResiliencePipelineBuilder`, `HttpStandardResilienceOptions`), are in the default context. |
 | `Import-Module Community.Zabbix.Agent` (or `Community.Zabbix.Proxy`) without importing `Community.Zabbix` | Works: `RequiredModules` imports `Community.Zabbix` first, and the sibling's references to the shared assemblies resolve from the `Zabbix` folder. |
 | `Community.Zabbix.Agent` and `Community.Zabbix.Proxy` in one session | Works: both import over the one `Community.Zabbix`, and each runs its commands. `Community.Zabbix.Proxy` loads the agent library from its own folder at its import (`RequiredAssemblies`, a load by path); when the agent module has loaded its copy first, the same build's file, the runtime answers that load with the loaded copy. |
 | `Remove-Module Community.Zabbix` with a sibling imported | Refused, as a non-terminating error `Modules_ModuleIsRequired`; nothing is removed and the sibling's sessions keep running. |
@@ -298,4 +303,6 @@ through `PSModulePath`; each row is a test in `tests/Zabbix.PowerShell.Tests/Pro
 
 The `Resolving` handler `Community.Zabbix` registers for its siblings is process-wide, so it also sees other modules' unresolved
 references. It answers only for an assembly of its own closure (`Community.Zabbix.PowerShell.deps.json`) and only at a version at
-least the one requested: a module built against a newer copy than `Community.Zabbix` ships is not handed the older one.
+least the one requested: a module built against a newer copy than `Community.Zabbix` ships is not handed the older one. Of the
+`dependencies/` folder it answers only the module's own export; another module's request for the OpenTelemetry SDK gets no
+answer, so that module loads its own copy.

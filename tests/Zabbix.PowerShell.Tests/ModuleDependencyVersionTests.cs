@@ -34,7 +34,7 @@ public sealed class ModuleDependencyVersionTests
         Assert.Contains(carried, package => package.Name == "Microsoft.Extensions.Http.Resilience");
         Assert.Equal([], [.. carried.Where(package => package.Version != pins[package.Name]).Select(package => $"{package.Name} {package.Version}, pinned {pins[package.Name]}")]);
         Assert.Equal([], [.. carried.SelectMany(package => package.Assemblies)
-            .Where(assembly => FileVersionInfo.GetVersionInfo(Path.Combine(under.BuildDirectory, assembly.File)).FileVersion != assembly.FileVersion)
+            .Where(assembly => FileVersionInfo.GetVersionInfo(InFolder(under, assembly.File)).FileVersion != assembly.FileVersion)
             .Select(assembly => $"{assembly.File} is not file version {assembly.FileVersion}")]);
     }
 
@@ -69,6 +69,13 @@ public sealed class ModuleDependencyVersionTests
             .Where(version => floors.TryGetValue(version.Key, out string? floor) && Release(version.Value) < Release(floor))
             .Select(version => $"{version.Key} {version.Value} is below the floor {floors[version.Key]}")]);
     }
+
+    /// <summary>
+    /// Where the module folder holds <paramref name="file"/>: beside the module assembly, or in the folder of the module's
+    /// own load context (docs/adr/0028-module-load-context.md).
+    /// </summary>
+    private static string InFolder(ModuleUnderTest module, string file)
+        => File.Exists(Path.Combine(module.BuildDirectory, file)) ? Path.Combine(module.BuildDirectory, file) : Path.Combine(module.BuildDirectory, "dependencies", file);
 
     /// <summary>The <c>PackageVersion</c> items one file declares itself (not those of a file it imports).</summary>
     private static Dictionary<string, string> Versions(string file)
