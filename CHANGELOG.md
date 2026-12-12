@@ -313,6 +313,12 @@ has is under Removed, with what replaces it.
   the basics to the most advanced, a level at a time: six levels for .NET developers and five for PowerShell administrators,
   each with what to read in order, exercises with a hint or a solution, and a list to check yourself against. Both start from
   a page of Zabbix concepts with no code and a lab server; the PowerShell path sends a reader to no C#.
+- **A codespace for the learning paths** ([ADR 0030](docs/adr/0030-learning-paths.md)). `.devcontainer/` opens the repository in
+  GitHub Codespaces with the .NET SDK, PowerShell 7.6, the three modules installed by name, and a Zabbix 7.0 LTS lab server at
+  `http://localhost:8080/`, the addresses the paths use, with an API token made and `ZABBIX_URL`, `ZABBIX_SERVER` and
+  `ZABBIX_API_TOKEN` set. [Run a lab server](docs/learn/lab.md#use-a-codespace) opens it.
+- **Single-file samples.** `samples/SingleFile/` holds four programs of one C# file each, which `dotnet run` builds with no
+  project: list hosts, send a value, watch a group, and answer a key as an active agent. CI builds each from its own lock file.
 
 ### Changed
 

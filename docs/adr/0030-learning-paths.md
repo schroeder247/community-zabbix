@@ -55,6 +55,15 @@ walk-through only.
    order, as a reader does in one shell, and checks what each does: the hosts it created, the value an agent answered, the
    drift a comparison found. It's `live.sh`'s `learn` suite, so CI's nightly and on-demand `live` job runs it on 7.0, 7.4,
    and 8.0. Every name an exercise creates starts with `lab-` or `Lab`, which the runner gives a `zbx-it-` prefix of its own.
+8. **A codespace is the lab.** `.devcontainer/` defines one environment for both paths: the SDK `global.json` pins, PowerShell
+   7.6 and the three modules installed by name, and a Zabbix 7.0 LTS server, its frontend, and its database, the images
+   `tests/lab/zabbix-7.0.yaml` pins, in the workspace's network namespace. The paths' addresses, `http://localhost:8080/` and
+   `localhost:10051`, work there as written, and the start makes an API token and sets the variables the samples read. The lab
+   page opens it with GitHub's [Codespaces badge](https://docs.github.com/codespaces/setting-up-your-project-for-codespaces/setting-up-your-repository/facilitating-quick-creation-and-resumption-of-codespaces).
+9. **Single-file programs are the first code.** `samples/SingleFile/` holds programs of one file each, which `dotnet run` builds
+   with no project ([file-based apps](https://learn.microsoft.com/dotnet/core/sdk/file-based-apps)), each naming its library with
+   `#:project`. They take the samples' rules through a `Directory.Build.props` of their own, which gives each a lock file named
+   after it, and CI builds every one in locked mode.
 
 ## Rejected
 
@@ -62,6 +71,11 @@ walk-through only.
   would keep both current. One set, with two routes through it, keeps each fact in one place.
 - **Language tabs on every page.** docfx's tabs don't render on GitHub, and a guide that showed every task in both languages would
   double what's tested. Tabs may suit a shared concepts page later; the concepts page has no code, so it needs none.
+- **A codespace for each path.** GitHub documents no link that opens a codespace with a chosen configuration, only a dropdown
+  on the creation page, and both paths need the same SDK, since the modules build from source until a release, and the same
+  server. One configuration, opened by one badge, serves both.
+- **The samples as file-based apps.** The samples are projects in the solution, which the build compiles and the tests read; a
+  single-file program is a way in, and the project samples stay what a reader copies into an application.
 - **Notebooks.** Polyglot Notebooks is [deprecated](https://github.com/dotnet/interactive), and a notebook needs a server CI doesn't
   have.
 - **Time estimates.** How long a level takes depends on how much of Zabbix the reader knows, and an estimate no one measured is

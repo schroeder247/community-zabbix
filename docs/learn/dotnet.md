@@ -37,7 +37,8 @@ Each level has the same parts:
   rest of the path builds on.
 
 There's no release yet: build the packages from source, as [Install](../INSTALL.md#from-source) shows, and reference them as
-[Use your own build](../INSTALL.md#use-your-own-build) shows.
+[Use your own build](../INSTALL.md#use-your-own-build) shows. In [a codespace](lab.md#use-a-codespace), the SDK and a lab server
+are ready, and the [single-file samples](https://github.com/schroeder247/community-zabbix/tree/main/samples/SingleFile) run with `dotnet run` and no project.
 
 ## Level 1: Make your first calls
 
@@ -62,8 +63,10 @@ Run the [GettingStarted](https://github.com/schroeder247/community-zabbix/tree/m
 [QueryApi](https://github.com/schroeder247/community-zabbix/tree/main/samples/QueryApi),
 [SendValues](https://github.com/schroeder247/community-zabbix/tree/main/samples/SendValues), and
 [ReadAgentItem](https://github.com/schroeder247/community-zabbix/tree/main/samples/ReadAgentItem) samples against your lab server.
+For a first program with no project at all, run `dotnet run samples/SingleFile/ListHosts.cs`.
 
-**Exercise 1.1: List only the disabled hosts.** Change QueryApi so it lists the hosts that are disabled, and nothing else.
+**Exercise 1.1: List only the disabled hosts.** Change QueryApi, or the single-file `ListHosts.cs`, so it lists the hosts that are
+disabled, and nothing else.
 
 <details>
 <summary>Hint</summary>
@@ -183,7 +186,8 @@ Each call in a batch reads its own result or error. See
 ### Try it
 
 Run the [WatchValues](https://github.com/schroeder247/community-zabbix/tree/main/samples/WatchValues) and
-[AskServer](https://github.com/schroeder247/community-zabbix/tree/main/samples/AskServer) samples.
+[AskServer](https://github.com/schroeder247/community-zabbix/tree/main/samples/AskServer) samples. The single-file
+`WatchGroup.cs` and `SendValue.cs` do the exercise below with no project.
 
 **Exercise 3.1: Watch what you send.** Run WatchValues on your lab's group in one terminal, and send a value every ten seconds
 from another. Each value should appear once.
@@ -250,7 +254,8 @@ manage that through the API, as in level 2, or in the frontend, apart from the a
 
 ### Try it
 
-Run the [PushAgent](https://github.com/schroeder247/community-zabbix/tree/main/samples/PushAgent),
+The single-file `ActiveAgent.cs` answers a key in the server's active checks: create the item that asks for it on the server
+first, as its [README](https://github.com/schroeder247/community-zabbix/tree/main/samples/SingleFile) says. Then run the [PushAgent](https://github.com/schroeder247/community-zabbix/tree/main/samples/PushAgent),
 [ActiveAgent](https://github.com/schroeder247/community-zabbix/tree/main/samples/ActiveAgent),
 [PassiveAgent](https://github.com/schroeder247/community-zabbix/tree/main/samples/PassiveAgent),
 [AppMetrics](https://github.com/schroeder247/community-zabbix/tree/main/samples/AppMetrics), and

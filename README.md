@@ -87,7 +87,8 @@ Console.WriteLine($"{host.HostName}: {host.Status}");
 
 For a whole program, follow [Getting started](docs/GETTING-STARTED.md), or [Getting started with PowerShell](src/Zabbix.PowerShell/GETTING-STARTED.md).
 To learn step by step, from the basics to the most advanced, follow a learning path: [.NET](docs/learn/dotnet.md) or
-[PowerShell](docs/learn/powershell.md). New to Zabbix? Start with [Zabbix concepts](docs/learn/concepts.md).
+[PowerShell](docs/learn/powershell.md). New to Zabbix? Start with [Zabbix concepts](docs/learn/concepts.md). To try everything in your
+browser, with nothing to install, open [a codespace](docs/learn/lab.md#use-a-codespace): a lab server, the SDK, and the modules.
 
 ### Four ways in
 

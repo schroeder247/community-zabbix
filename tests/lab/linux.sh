@@ -59,7 +59,7 @@ done
 # CI's first gate runs on this machine: the image has no shellcheck, and the scripts are the same files.
 if [[ "$filtered" == 0 ]]; then
   if command -v shellcheck > /dev/null; then
-    (cd "$root" && shellcheck tools/*.sh tests/lab/*.sh)
+    (cd "$root" && shellcheck tools/*.sh tests/lab/*.sh .devcontainer/*.sh)
   else
     echo "linux.sh: shellcheck is not installed here; CI's shellcheck step is left out" >&2
   fi
@@ -101,6 +101,8 @@ step "build (Release, -warnaserror)"
 # it up to date.
 dotnet build src/Zabbix.Sdk/Zabbix.Sdk.csproj --configuration Release --no-restore -warnaserror -m:1
 dotnet build Zabbix.slnx --configuration Release --no-restore -warnaserror "-m:$nodes"
+step "The single-file samples build"
+for program in samples/SingleFile/*.cs; do dotnet build "$program" --configuration Release; done
 # The compiler server and the build nodes would otherwise sit beside the tests, holding the memory they need.
 dotnet build-server shutdown > /dev/null
 if [[ "$filtered" == 0 ]]; then

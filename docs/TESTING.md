@@ -94,7 +94,8 @@ dotnet pack Zabbix.slnx -c Release --no-build -warnaserror -m:1 -p:ZabbixSbom=tr
 - **The locked probes.** `tests/probes/Zabbix.AotSmoke` and `tests/probes/Zabbix.Analyzers.Probe` have lock files and
   are outside `Zabbix.slnx`. When a package or project reference changes, restore each by path with
   `dotnet restore <probe csproj> --force-evaluate` and commit its `packages.lock.json`; CI restores them in locked
-  mode.
+  mode. The single-file samples in `samples/SingleFile` are the same: each program has its own `<Program>.lock.json`, which
+  `dotnet restore samples/SingleFile/<Program>.cs --force-evaluate` rewrites, and CI's build job builds each in locked mode.
 - **The documentation site.** `docfx docfx.json --warningsAsErrors` builds the API reference from the Release build of
   the libraries and the cmdlet reference from the Release build of the modules; build those first, as
   `.github/workflows/docs.yml` does.

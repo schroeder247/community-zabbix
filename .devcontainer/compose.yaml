@@ -1,0 +1,57 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+#
+# The codespace's lab (docs/learn/lab.md): the workspace container, and a Zabbix 7.0.32 LTS server with its PostgreSQL and
+# frontend, the images tests/lab/zabbix-7.0.yaml pins. The three Zabbix containers share the workspace's network namespace,
+# as the lab's pod does, so a program or a script in the workspace reaches the frontend at http://localhost:8080/ and the
+# trapper at localhost:10051, the addresses the learning paths use, and the server reaches an agent the workspace runs.
+#
+# Beyond the image defaults: ZBX_CACHEUPDATEFREQUENCY=1, so an item created through the API takes values within a second
+# rather than ten. The database is a named volume, so the lab keeps its hosts when the codespace stops and starts again; a
+# new codespace starts from an empty server.
+name: community-zabbix-lab
+services:
+  workspace:
+    # mcr.microsoft.com/devcontainers/base:ubuntu-24.04
+    image: mcr.microsoft.com/devcontainers/base@sha256:d94c97dd9cacf183d0a6fd12a8e87b526e9e928307674ae9c94139139c0c6eae
+    command: sleep infinity
+    volumes:
+      - ../..:/workspaces:cached
+  db:
+    # postgres:16-alpine
+    image: docker.io/library/postgres@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
+    network_mode: service:workspace
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: zabbix
+      POSTGRES_DB: zabbix
+    volumes:
+      - zabbix-db:/var/lib/postgresql/data
+  server:
+    # zabbix-server-pgsql:alpine-7.0.32
+    image: docker.io/zabbix/zabbix-server-pgsql@sha256:401dc90cff398aaf6a0fa72625f4b9b57407e61231f94e13e7f4e68aeff0c42c
+    network_mode: service:workspace
+    restart: unless-stopped
+    depends_on: [db]
+    environment:
+      DB_SERVER_HOST: 127.0.0.1
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: zabbix
+      POSTGRES_DB: zabbix
+      ZBX_CACHEUPDATEFREQUENCY: "1"
+  web:
+    # zabbix-web-nginx-pgsql:alpine-7.0.32
+    image: docker.io/zabbix/zabbix-web-nginx-pgsql@sha256:a54ce2e19aaf0a61609e4bbc7ec01c16bef504e6e1c51e3854120ac76d2dbaeb
+    network_mode: service:workspace
+    restart: unless-stopped
+    depends_on: [server]
+    environment:
+      DB_SERVER_HOST: 127.0.0.1
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: zabbix
+      POSTGRES_DB: zabbix
+      ZBX_SERVER_HOST: 127.0.0.1
+      PHP_TZ: UTC
+volumes:
+  zabbix-db:

@@ -104,12 +104,23 @@ jobs:
           # is the disk; the status stays in the log in case an image changes it.
           try { Get-MpComputerStatus | Select-Object AMServiceEnabled, AntivirusEnabled, RealTimeProtectionEnabled, OnAccessProtectionEnabled | Format-List | Out-String }
           catch { "Defender status unavailable: $($_.Exception.Message)" }
-      # The repository's shell scripts (the schema and public-API tools, the lab) under shellcheck; ubuntu-latest has it.
+      # The repository's shell scripts (the schema and public-API tools, the lab, the codespace) under shellcheck;
+      # ubuntu-latest has it.
       - name: shellcheck
         if: runner.os == 'Linux'
-        run: shellcheck tools/*.sh tests/lab/*.sh
+        run: shellcheck tools/*.sh tests/lab/*.sh .devcontainer/*.sh
       - run: dotnet restore Zabbix.slnx
       - run: dotnet build Zabbix.slnx --configuration ${{ env.BUILD_CONFIGURATION }} --no-restore -warnaserror
+      # The single-file programs (samples/SingleFile), which no project or solution names: each builds on its own, from
+      # its committed lock file, with the samples' rules (docs/adr/0030-learning-paths.md). Before the clean-tree gate, so a
+      # program whose lock file is stale fails there too.
+      - name: The single-file samples build
+        shell: pwsh
+        run: |
+          foreach ($program in Get-ChildItem samples/SingleFile/*.cs) {
+            dotnet build $program.FullName --configuration ${{ env.BUILD_CONFIGURATION }}
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
       # Whitespace only: the build already fails on every style and analyzer rule (EnforceCodeStyleInBuild, warnings as
       # errors, Directory.Build.props), so a full `dotnet format` only ran them a second time, two minutes of the leg. The
       # whitespace check reads the sources without compiling them, so it needs no generator output.
