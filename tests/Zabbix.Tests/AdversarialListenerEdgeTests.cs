@@ -144,6 +144,10 @@ public sealed class AdversarialListenerEdgeTests
         var endPoint = (IPEndPoint)listener.LocalEndPoints[0]!;
         for (int i = 0; i < rounds; i++)
         {
+            // The limit is one connection per peer, and a connection holds its slot until the listener has finished it, a
+            // moment after the client sees it close: the round starts when the last one's two connections are done, or its
+            // client takes a slot still held and is refused without an answer.
+            await InFlightAsync(listener, 0);
             using var client = new TcpClient();
             await client.ConnectAsync(endPoint, TestContext.Current.CancellationToken);
             var frame = new ArrayBufferWriter<byte>();
@@ -162,5 +166,15 @@ public sealed class AdversarialListenerEdgeTests
         await listener.OnStopAsync(TestContext.Current.CancellationToken);
         await listener.OnStoppedAsync(TestContext.Current.CancellationToken);
         await listener.DisposeAsync();
+    }
+
+    private static async Task InFlightAsync(ZabbixListener listener, int count)
+    {
+        using var failsafe = new CancellationTokenSource(Failsafe, TimeProvider.System);
+        while (listener.InFlight != count)
+        {
+            failsafe.Token.ThrowIfCancellationRequested();
+            await Task.Yield();
+        }
     }
 }
