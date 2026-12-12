@@ -5,7 +5,7 @@
 # The live matrix, whole: every live suite against every server lab.sh reports answering, then the sweep, then one
 # table of results per version.
 #
-#   live.sh [--no-build] [--versions 7.0,7.4,8.0] [csharp|pester|examples|sweep ...]   (default: all four)
+#   live.sh [--no-build] [--versions 7.0,7.4,8.0] [csharp|pester|examples|learn|sweep ...]   (default: all five)
 #
 # CI runs `live.sh --versions 8.0 csharp pester sweep` on every push and pull request (the live smoke), and every suite
 # against each version nightly and on demand (.github/workflows/ci.yml, jobs smoke and live).
@@ -17,6 +17,8 @@
 #   pester   Zabbix.PowerShell.Pester's Live.Tests.ps1, per server
 #   examples tools/Test-ZbxHelpExamples.ps1 per server: every Get-Help example of the three modules, the help scripts
 #            run whole and each generated example on its own
+#   learn    tools/Test-ZbxLearningPath.ps1 per server: every solution of the PowerShell learning path
+#            (docs/learn/powershell.md), in the path's order, each checked for what it does
 #   sweep    Invoke-LabLeakSweep for zbx-it- (and zbx-doc-ex-, under which every examples run names its
 #            objects) on every server; anything found is a failure
 #
@@ -39,13 +41,13 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --no-build) build=0 ;;
     --versions) versions="$2"; shift ;;
-    csharp | pester | examples | sweep) suites+=("$1") ;;
-    all) suites=(csharp pester examples sweep) ;;
+    csharp | pester | examples | learn | sweep) suites+=("$1") ;;
+    all) suites=(csharp pester examples learn sweep) ;;
     *) echo "live.sh: unknown argument '$1' (see the header)" >&2; exit 2 ;;
   esac
   shift
 done
-[[ ${#suites[@]} -gt 0 ]] || suites=(csharp pester examples sweep)
+[[ ${#suites[@]} -gt 0 ]] || suites=(csharp pester examples learn sweep)
 has() { [[ " ${suites[*]} " == *" $1 "* ]]; }
 
 eval "$("$here/lab.sh" env)"
@@ -120,6 +122,24 @@ if has examples; then
     exit \$failed" >"$results/examples.log" 2>&1 || status=1
 fi
 
+if has learn; then
+  echo "== learn" >&2
+  # One run per server, after the examples: the path's names, under zbx-it-learn-, never meet an example's.
+  pwsh -NoProfile -Command "
+    Import-Module '$root/tests/lab/Lab.psm1'
+    \$failed = 0
+    foreach (\$s in Get-LabServer) {
+      \$tokenFile = \$s.TokenFile
+      if (-not \$tokenFile) { \$tokenFile = '$results/token-' + \$s.Id; Set-Content -Path \$tokenFile -Value (Get-LabServerToken -Server \$s) }
+      \$trapper = \$s.ServerHost + ':' + \$s.ServerPort
+      \$LASTEXITCODE = 0   # the script sets it only when it fails (exit 1)
+      & '$root/tools/Test-ZbxLearningPath.ps1' -Uri \$s.Url -TokenFile \$tokenFile -Trapper \$trapper -Configuration '$configuration' -ResultPath ('$results/learn-' + \$s.Label + '.json')
+      if (\$LASTEXITCODE -ne 0) { \$failed++ }
+      if (-not \$s.TokenFile) { Remove-Item \$tokenFile }
+    }
+    exit \$failed" >"$results/learn.log" 2>&1 || status=1
+fi
+
 if has sweep; then
   echo "== sweep" >&2
   pwsh -NoProfile -Command "
@@ -162,6 +182,11 @@ for v in labels:
             status = t.get("Status") or ("Passed" if t["Passed"] else "Failed")
             name = " ".join(str(t[k]) for k in ("Kind", "Command", "Cmdlet", "File", "Name", "Example", "Index") if t.get(k) is not None)
             add(v, "examples", {"Passed": "passed", "Failed": "failed"}.get(status, "skipped"), name, t.get("Error"))
+for v in labels:
+    p = os.path.join(root, f"learn-{v}.json")
+    if os.path.exists(p):
+        for t in json.load(open(p)) or []:
+            add(v, "learn", "passed" if t["Passed"] else "failed", f"Exercise {t['Exercise']}", t.get("Error"))
 p = os.path.join(root, "sweep.json")
 if os.path.exists(p):
     found = json.load(open(p)) or []

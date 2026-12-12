@@ -6,6 +6,18 @@
   href: README.md
 - name: Install
   href: docs/INSTALL.md
+- name: Learn
+  items:
+  - name: Choose a path
+    href: docs/learn/README.md
+  - name: Zabbix concepts
+    href: docs/learn/concepts.md
+  - name: Run a lab server
+    href: docs/learn/lab.md
+  - name: The .NET path
+    href: docs/learn/dotnet.md
+  - name: The PowerShell path
+    href: docs/learn/powershell.md
 - name: Getting started
   items:
   - name: .NET

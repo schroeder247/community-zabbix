@@ -733,7 +733,7 @@ The `Community.Zabbix.Agent` module runs the active and passive agents as sessio
 ```powershell
 Start-ZbxActiveAgent -Name 'web-agent' -HostName 'web-01' -Server 'zabbix.example:10051'
 Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.health' -ScriptBlock { 'ok' }
-(Get-ZbxActiveAgent -Name 'web-agent').AgentStatus | Select-Object Delivered, Rejected
+(Get-ZbxActiveAgent -Name 'web-agent').AgentStatus | Select-Object DeliveredCount, RejectedCount
 Stop-ZbxActiveAgent -Name 'web-agent'
 ```
 

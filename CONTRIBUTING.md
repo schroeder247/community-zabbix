@@ -102,6 +102,9 @@ and the [Azure SDK README template](https://github.com/Azure/azure-sdk/blob/main
 - **Describe the product as it is.** No "now", "new", "previously", or process ids.
 - **One task per sample.** Every C# sample must compile: `DocumentationTests` compiles them and checks every link and heading. A
   whole program goes in [samples/](samples/README.md), which the solution builds.
+- **Run what the PowerShell path teaches.** Every solution in [the PowerShell path](docs/learn/powershell.md) runs against the
+  lab, in the path's order: `tools/Test-ZbxLearningPath.ps1`, `live.sh`'s `learn` suite. Name what an exercise creates
+  `lab-…` or `Lab…`, which the runner prefixes, and give the runner a check for an exercise that adds one.
 
 ## Source file headers
 
