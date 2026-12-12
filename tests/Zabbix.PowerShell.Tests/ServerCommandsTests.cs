@@ -98,6 +98,67 @@ public sealed class ServerCommandsTests
     }
 
     [Fact]
+    public async Task Get_ZbxQueue_ByProxy_names_each_proxy_and_its_table_shows_the_name_not_the_id()
+    {
+        await using FakeZabbix api = await FakeZabbix.StartAsync();
+        api.On("proxy.get", """[{"proxyid":"11","name":"proxy-eu"}]""");
+        await using FakeTrapper trapper = FakeTrapper.Start();
+        trapper.On("queue.get", """{"response":"success","data":[{"proxyid":0,"delay5":1,"delay10":0,"delay30":0,"delay60":0,"delay300":0,"delay600":0},{"proxyid":11,"delay5":0,"delay10":2,"delay30":0,"delay60":0,"delay300":0,"delay600":0}]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(api, $"-Trapper 127.0.0.1:{trapper.Port}");
+
+        Run run = shell.Invoke("$rows = Get-ZbxQueue -ByProxy; $rows | Out-String -Width 200; $rows[1].Proxy; $rows[1].ProxyId");
+
+        Assert.Empty(run.Errors);
+        string[] lines = [.. run.Output[0].ToString()!.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];
+        Assert.Matches(@"^Proxy\s+5-10s\s+10-30s\s+30-60s\s+1-5m\s+5-10m\s+>10m$", lines[0]);
+        Assert.Matches(@"^\(server\)\s+1\s+0", lines[2]);
+        Assert.Matches(@"^proxy-eu\s+0\s+2", lines[3]);
+        Assert.Equal(["proxy-eu", "11"], run.Output.Skip(1).Select(o => o.ToString()));
+        Assert.Equal([11UL], api.ParamsOf("proxy.get").Select(c => ulong.Parse(c.GetProperty("proxyids")[0].ToString(), System.Globalization.CultureInfo.InvariantCulture)));
+    }
+
+    [Fact]
+    public async Task Get_ZbxQueue_names_each_overdue_item_and_its_host_and_writes_the_rows_when_the_API_does_not_answer()
+    {
+        await using FakeZabbix api = await FakeZabbix.StartAsync();
+        api.On("item.get", """[{"itemid":"501","name":"CPU load","hosts":[{"hostid":"10084","host":"web-01","name":"Web One"}]}]""");
+        await using FakeTrapper trapper = FakeTrapper.Start();
+        trapper.On("queue.get", """{"response":"success","data":[{"itemid":"501","nextcheck":1758000000},{"itemid":"502","nextcheck":1758000001}],"total":2}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(api, $"-Trapper 127.0.0.1:{trapper.Port}");
+
+        Run run = shell.Invoke("$d = Get-ZbxQueue -Details; $d.Items | Out-String -Width 200; $d.Items[0].Item; $d.Items[0].Host; $null -eq $d.Items[1].Item; $d | Format-List | Out-String -Width 200");
+
+        Assert.Empty(run.Errors);
+        string[] lines = [.. run.Output[0].ToString()!.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];
+        Assert.Matches(@"^Host\s+Item\s+Due\s+Overdue$", lines[0]);
+        Assert.StartsWith("Web One", lines[2], StringComparison.Ordinal);
+        Assert.DoesNotContain("501", run.Output[0].ToString(), StringComparison.Ordinal);
+        Assert.Equal(["CPU load", "Web One", "True"], run.Output.Skip(1).Take(3).Select(o => o.ToString()));
+        Assert.Contains("CPU load on Web One", run.Output[4].ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Get_ZbxServerStatus_names_each_proxy_on_its_row()
+    {
+        await using FakeZabbix api = await FakeZabbix.StartAsync();
+        api.On("proxy.get", """[{"proxyid":"11","name":"proxy-eu"}]""");
+        await using FakeTrapper trapper = FakeTrapper.Start();
+        trapper.On("status.get", """{"response":"success","data":{"host stats":[{"attributes":{"proxyid":0,"status":0},"count":3},{"attributes":{"proxyid":11,"status":0},"count":2}],"server stats":{"version":"7.0.31"}}}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(api, $"-Trapper 127.0.0.1:{trapper.Port}");
+
+        Run run = shell.Invoke("$s = Get-ZbxServerStatus; $s.Proxies | Out-String -Width 200; $s.Proxies[0].Proxy");
+
+        Assert.Empty(run.Errors);
+        string[] lines = [.. run.Output[0].ToString()!.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];
+        Assert.Matches(@"^Proxy\s+Hosts\s+Items", lines[0]);
+        Assert.StartsWith("proxy-eu", lines[2], StringComparison.Ordinal);
+        Assert.Equal("proxy-eu", run.Output[1].ToString());
+    }
+
+    [Fact]
     public async Task A_refused_wire_request_is_one_non_terminating_error_named_by_its_kind()
     {
         await using FakeZabbix api = await FakeZabbix.StartAsync();

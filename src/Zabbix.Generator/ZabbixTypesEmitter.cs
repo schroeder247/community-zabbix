@@ -44,7 +44,7 @@ internal static class ZabbixTypesEmitter
             string full = FullName(type, sent);
             if (type.Role is "request" or "nested-request" or "get") bound.Add(full);
             else if (type.Role == "read" && type.ExtensionData) adapted.Add(full);
-            List<XElement> extra = type.Role is "read" or "nested-read" ? ShellMembers(type) : [];
+            List<XElement> extra = type.Role is "read" or "nested-read" ? ShellMembers(type, services) : [];
             if (type.Role == "read" && KeyOf(type, services) is { } key) extra.Add(KeySet(key));
             if (extra.Count > 0) members[full] = extra;
         }
@@ -79,18 +79,19 @@ internal static class ZabbixTypesEmitter
     /// Generates the text of <c>Community.Zabbix.format.ps1xml</c> (loaded by the manifest's <c>FormatsToProcess</c>): a table, a
     /// list and a wide view per read record, derived from the description, so <c>Get-ZbxHost</c> prints a table of the
     /// columns a reader scans (Learn, "Strongly Encouraged Development Guidelines", SC01 "Update Display Information"),
-    /// never the long property dump PowerShell falls back to for a record with more than four properties. The columns are a
-    /// rule over the model, not a list per entity: the entity's own id and name (<see cref="ZabbixCmdletEmitter.EntityIdField"/>,
-    /// <see cref="ZabbixCmdletEmitter.EntityNameField"/>, the same fields the cmdlets select and resolve by), then the
-    /// record's scalar fields whose wire name is in <see cref="SummaryWires"/>, in that order, at most
-    /// <see cref="MaxColumns"/> in all. The list view is the table's columns followed by every other modelled field, in
-    /// the record's order (so <c>Format-List</c> still shows everything the record carries, <c>-Select*</c> collections
-    /// included, but not the <c>AdditionalFields</c> bag, which the adapter already surfaces as properties); the wide view
-    /// is the name. A nested read record gets views only when it has more than four fields (PowerShell already tables
-    /// four or fewer) and the rule finds at least two columns, or when it carries a clock (then the view PowerShell would
-    /// pick, a table of its four or fewer fields or a list, so the clock still shows as a date); a singleton read record
-    /// (no id, no name) gets a list view. Every clock, in every view, shows as a local date and time; the property keeps
-    /// the <c>DateTimeOffset</c>.
+    /// never the long property dump PowerShell falls back to for a record with more than four properties. Every view is for
+    /// a person: no view shows machine data (<see cref="IsMachineData"/>: ids, secrets, uuids, hashes, raw JSON), which
+    /// stays on the record, where <c>Select-Object</c>, <c>Format-List *</c> and a script read it. The columns are a rule
+    /// over the model, not a list per entity: the entity's name (<see cref="ZabbixCmdletEmitter.EntityNameField"/>, the
+    /// field the cmdlets resolve by), then the record's scalar fields whose wire name is in <see cref="SummaryWires"/>, in
+    /// that order, at most <see cref="MaxColumns"/> in all; a record the rule finds fewer than two columns for shows its
+    /// first scalar fields instead. The list view is the table's columns followed by every other field a person reads, in
+    /// the record's order (<c>-Select*</c> collections included, but not the <c>AdditionalFields</c> bag, which the adapter
+    /// already surfaces as properties); the wide view is the name. A nested read record (a host's groups, an item's tags)
+    /// gets the same views, unless it has four or fewer fields and none of them machine data, which PowerShell's own table
+    /// already shows as it should; a singleton read record (no id, no name) gets a list view; a record with nothing but
+    /// machine data gets none. Every clock, in every view, shows as a local date and time; the property keeps the
+    /// <c>DateTimeOffset</c>.
     /// </summary>
     /// <param name="description">The description.</param>
     public static string GenerateFormat(ApiDescription description)
@@ -108,25 +109,25 @@ internal static class ZabbixTypesEmitter
             if (!seen.Add(full)) continue;
             IReadOnlyList<FieldDescription> columns = TableColumns(type, services, type.Role == "read" ? description.CmdletShape.Objects.FirstOrDefault(o => o.Object == type.Object)?.View : null);
             string shortName = full[(full.LastIndexOf('.') + 1)..];
-            if (type.Role == "nested-read" && (type.Fields.Length <= 4 || columns.Count < 2))
-            {
-                // PowerShell's own view of a small record would print a clock as its clock.ns text: one with a clock
-                // gets the view PowerShell would pick (a table of four or fewer fields, else a list), its clocks as dates.
-                if (type.Fields.Any(IsTime)) views.Add(type.Fields.Length <= 4 ? TableView(shortName, full, type.Fields) : ListView(shortName, full, type.Fields));
-                continue;
-            }
-            if (columns.Count == 0)
+            FieldDescription[] human = [.. type.Fields.Where(f => !IsMachineData(f))];
+            // Nothing a person reads: no view, and the record's own members show.
+            if (human.Length == 0) continue;
+            // A small nested record with nothing a person needn't see: PowerShell's own table shows it as it should, unless
+            // it carries a clock, which would print as its clock.ns text.
+            if (type.Role == "nested-read" && type.Fields.Length <= 4 && human.Length == type.Fields.Length && !type.Fields.Any(IsTime)) continue;
+            if (columns.Count == 0 && type.Role == "read" && IsSingleton(type))
             {
                 // A singleton (authentication, housekeeping, settings: one document, no id) is read as a list: every
-                // modelled field, without the AdditionalFields bag.
-                if (type.Role == "read")
-                {
-                    views.Add(new XElement("View",
-                        new XElement("Name", shortName + ".List"),
-                        new XElement("ViewSelectedBy", new XElement("TypeName", full)),
-                        new XElement("ListControl", new XElement("ListEntries", new XElement("ListEntry", new XElement("ListItems",
-                            type.Fields.Select(f => new XElement("ListItem", IsTime(f) ? new XElement("Label", f.Name) : null, Value(f)))))))));
-                }
+                // field a person reads, without the AdditionalFields bag.
+                views.Add(ListView(shortName, full, human));
+                continue;
+            }
+            // A record with no name and one column or none: its first fields a person reads, so its rows can be told apart.
+            if (columns.Count < 2 && ZabbixCmdletEmitter.EntityNameField(type.Role == "read" ? type.Object ?? string.Empty : string.Empty, type) is null)
+                columns = [.. columns.Concat(human.Where(f => Scalar(f) && !columns.Contains(f))).Take(MaxColumns)];
+            if (columns.Count == 0)
+            {
+                views.Add(ListView(shortName, full, human));
                 continue;
             }
             views.Add(new XElement("View",
@@ -140,13 +141,13 @@ internal static class ZabbixTypesEmitter
                 new XElement("Name", shortName + ".List"),
                 new XElement("ViewSelectedBy", new XElement("TypeName", full)),
                 new XElement("ListControl", new XElement("ListEntries", new XElement("ListEntry", new XElement("ListItems",
-                    columns.Concat(type.Fields.Where(f => !columns.Contains(f)))
+                    columns.Concat(human.Where(f => !columns.Contains(f)))
                         .Select(f => new XElement("ListItem", IsTime(f) ? new XElement("Label", f.Name) : null, Value(f)))))))));
             views.Add(new XElement("View",
                 new XElement("Name", shortName + ".Wide"),
                 new XElement("ViewSelectedBy", new XElement("TypeName", full)),
                 new XElement("WideControl", new XElement("WideEntries", new XElement("WideEntry",
-                    new XElement("WideItem", Value(columns.Count > 1 ? columns[1] : columns[0])))))));
+                    new XElement("WideItem", Value(columns.FirstOrDefault(c => !IsTime(c)) ?? columns[0])))))));
         }
         var document = new XDocument(
             new XDeclaration("1.0", "utf-8", null),
@@ -157,21 +158,44 @@ internal static class ZabbixTypesEmitter
         return writer.ToString().Replace("\r\n", "\n") + "\n";
     }
 
-    private static XElement TableView(string shortName, string full, IReadOnlyList<FieldDescription> columns)
-        => new("View",
-            new XElement("Name", shortName + ".Table"),
-            new XElement("ViewSelectedBy", new XElement("TypeName", full)),
-            new XElement("TableControl",
-                new XElement("TableHeaders", columns.Select(c => new XElement("TableColumnHeader", IsTime(c) ? new XElement("Label", c.Name) : null))),
-                new XElement("TableRowEntries", new XElement("TableRowEntry", new XElement("TableColumnItems",
-                    columns.Select(c => new XElement("TableColumnItem", Value(c))))))));
-
     private static XElement ListView(string shortName, string full, IReadOnlyList<FieldDescription> fields)
         => new("View",
             new XElement("Name", shortName + ".List"),
             new XElement("ViewSelectedBy", new XElement("TypeName", full)),
             new XElement("ListControl", new XElement("ListEntries", new XElement("ListEntry", new XElement("ListItems",
                 fields.Select(f => new XElement("ListItem", IsTime(f) ? new XElement("Label", f.Name) : null, Value(f))))))));
+
+    /// <summary>
+    /// Whether <paramref name="field"/> is data for a machine rather than a person, which no view shows: an id or a list of
+    /// ids (<c>hostid</c>, <c>groupids</c>), a secret (a password, key or token), an object's <c>uuid</c> or another unique
+    /// string the server makes (an audit record's <c>auditid</c>, <c>recordsetid</c> and <c>resource_cuid</c>, an HA node's
+    /// <c>ha_nodeid</c>, the server's <c>serverid</c>, a trace's and a span's ids), a hash (<c>*_hash</c>), a clock's
+    /// nanoseconds held apart from it (<c>lastns</c>), a bitmask (<c>flags</c> as a number; as an enum it names what it
+    /// means) and raw JSON. The record keeps every one: <c>$host.HostId</c>, <c>Select-Object HostId</c> and
+    /// <c>Format-List *</c> read it.
+    /// </summary>
+    /// <param name="field">A read record's field.</param>
+    public static bool IsMachineData(FieldDescription field)
+    {
+        if (field is null) throw new ArgumentNullException(nameof(field));
+        return field.Kind is "id" or "list:id" or "json"
+            || field.Secret
+            || field.Wire is "uuid" or "serverid" or "auditid" or "recordsetid" or "ha_nodeid" or "traceid" or "spanid" or "parent_spanid" or "ns" or "lastns"
+            || field.Wire.EndsWith("_hash", StringComparison.Ordinal)
+            || field.Wire.EndsWith("cuid", StringComparison.Ordinal)
+            || (field.Wire == "flags" && field.Kind is "int" or "long");
+    }
+
+    // A field a table column can show in one cell: not a list, a nested record, a select or JSON.
+    private static bool Scalar(FieldDescription f) => !f.Kind.StartsWith("list:", StringComparison.Ordinal)
+        && !f.Kind.StartsWith("object:", StringComparison.Ordinal) && !f.Kind.StartsWith(ZabbixTypedFields.Output, StringComparison.Ordinal) && f.Kind != "json";
+
+    // One document with neither an id of its own (<object>id) nor a name to tell instances apart (authentication,
+    // housekeeping, settings); an id it holds of another object (settings' alert_usrgrpid) is no id of its own.
+    private static bool IsSingleton(TypeDescription type)
+        => type.Object is { } apiObject
+            && !type.Fields.Any(f => f.Kind == "id" && f.Wire == apiObject + "id")
+            && ZabbixCmdletEmitter.EntityNameField(apiObject, type) is null;
 
     // A clock shows as local time; the property itself keeps the instant, so Where-Object/Sort-Object and a script see
     // what the API sent. Zabbix's 0 (never) shows as nothing.
@@ -185,16 +209,16 @@ internal static class ZabbixTypesEmitter
     public const int MaxColumns = 6;
 
     /// <summary>
-    /// The wire names that make a table column after the id and the name, in column order: a second name (a host's or a
-    /// template's visible <c>name</c> beside its technical <c>host</c>), the identifying key of an item or a macro, the host
-    /// it belongs to (items of several hosts are told apart), then what a reader scans a list of monitoring objects for
-    /// (the last value, state, kind, severity, when, the value). A field the description marks as one kind's only is left
-    /// out. One vocabulary
-    /// over every record, so a new record gets a table from its own fields with no line here.
+    /// The wire names that make a table column after the name, in column order: a second name (a host's or a template's
+    /// visible <c>name</c> beside its technical <c>host</c>, an alert's <c>subject</c>), the identifying key of an item or a
+    /// macro, where an interface or a proxy is reached, then what a reader scans a list of monitoring objects for (the last
+    /// value, state, kind, severity, when, the value). A field the
+    /// description marks as one kind's only is left out, and so is machine data (<see cref="IsMachineData"/>). One
+    /// vocabulary over every record, so a new record gets a table from its own fields with no line here.
     /// </summary>
     public static IReadOnlyList<string> SummaryWires { get; } =
     [
-        "name", "key_", "macro", "hostid", "status", "lastvalue", "lastclock", "state", "type", "value_type", "priority",
+        "name", "subject", "key_", "macro", "ip", "dns", "address", "port", "status", "lastvalue", "lastclock", "state", "type", "value_type", "priority",
         "operating_mode", "available", "eventsource", "clock", "value", "severity", "acknowledged", "value_min",
         "value_avg", "value_max", "source",
     ];
@@ -208,26 +232,21 @@ internal static class ZabbixTypesEmitter
     /// <param name="type">A read or nested read record.</param>
     /// <param name="services">The API objects by name.</param>
     /// <param name="view">The object's reviewed columns (<c>cmdlets.objects.&lt;object&gt;.view</c>, wire names in order),
-    /// which win over the rule; <see langword="null"/> or empty when the rule picks them.</param>
+    /// which win over the rule; <see langword="null"/> or empty when the rule picks them. Machine data is left out of it as
+    /// well.</param>
     public static IReadOnlyList<FieldDescription> TableColumns(TypeDescription type, IReadOnlyDictionary<string, ServiceDescription> services, IReadOnlyList<string>? view = null)
     {
         if (type is null) throw new ArgumentNullException(nameof(type));
         if (services is null) throw new ArgumentNullException(nameof(services));
         if (view is { Count: > 0 })
-            return [.. view.Select(wire => type.Fields.FirstOrDefault(f => f.Wire == wire)).Where(f => f is not null).Select(f => f!)];
-        static bool Scalar(FieldDescription f) => !f.Kind.StartsWith("list:", StringComparison.Ordinal)
-            && !f.Kind.StartsWith("object:", StringComparison.Ordinal) && !f.Kind.StartsWith(ZabbixTypedFields.Output, StringComparison.Ordinal) && f.Kind != "json";
-        FieldDescription? id = type.Role == "read" && type.Object is { } apiObject && services.TryGetValue(apiObject, out ServiceDescription? service)
-            ? ZabbixCmdletEmitter.EntityIdField(service, type)
-            : type.Fields.FirstOrDefault(f => f.Kind == "id");
+            return [.. view.Select(wire => type.Fields.FirstOrDefault(f => f.Wire == wire)).Where(f => f is not null && !IsMachineData(f)).Select(f => f!)];
         FieldDescription? name = ZabbixCmdletEmitter.EntityNameField(type.Role == "read" ? type.Object ?? string.Empty : string.Empty, type);
         var columns = new List<FieldDescription>(MaxColumns);
-        if (id is not null) columns.Add(id);
-        if (name is not null && Scalar(name) && !columns.Contains(name)) columns.Add(name);
+        if (name is not null && Scalar(name) && !IsMachineData(name)) columns.Add(name);
         foreach (string wire in SummaryWires)
         {
             if (columns.Count == MaxColumns) break;
-            if (type.Fields.FirstOrDefault(f => f.Wire == wire) is { } field && Scalar(field) && !OneKindOnly(field) && !columns.Contains(field)) columns.Add(field);
+            if (type.Fields.FirstOrDefault(f => f.Wire == wire) is { } field && Scalar(field) && !OneKindOnly(field) && !IsMachineData(field) && !columns.Contains(field)) columns.Add(field);
         }
         return columns;
     }
@@ -236,7 +255,7 @@ internal static class ZabbixTypesEmitter
     // records rather than second model properties — a tag's Name (the records say Tag), a host's or template's
     // DisplayName (VisibleName), a user macro's Name (its bare name: {$NAME} -> NAME). Only where the record has no
     // member of that name already.
-    private static List<XElement> ShellMembers(TypeDescription type)
+    private static List<XElement> ShellMembers(TypeDescription type, Dictionary<string, ServiceDescription> services)
     {
         HashSet<string> names = [.. type.Fields.Select(f => f.Name)];
         string? WireMember(string wire) => type.Fields.FirstOrDefault(f => f.Wire == wire)?.Name;
@@ -249,7 +268,7 @@ internal static class ZabbixTypesEmitter
             extra.Add(new XElement("ScriptProperty",
                 new XElement("Name", "Name"),
                 new XElement("GetScriptBlock", "$this." + macro + " -replace '^\\{\\$(.*)\\}$', '$1'")));
-        if (Shown(type) is { } shown)
+        if (Shown(type, services) is { } shown)
             extra.Add(new XElement("ScriptMethod", new XElement("Name", "ToString"), new XElement("Script", shown)));
         // A clock as a local date beside the instant (Zabbix.PowerShell.ZabbixTimeMembers): a code property, which
         // runs no script, so it works in a constrained language session.
@@ -268,22 +287,39 @@ internal static class ZabbixTypesEmitter
 
     // A record's text where the shell shows it as a value — an item of a host's Groups or Tags in Format-List/-Table,
     // "{Linux servers, Databases}" — rather than the C# record's compiler ToString, which prints every member,
-    // AdditionalFields included: a tag as "tag: value", otherwise the name, else the id.
-    private static string? Shown(TypeDescription type)
+    // AdditionalFields included: a tag as "tag: value", otherwise the name; a record with no name (a host's interface,
+    // an action's operation) as the first fields its table shows that are set ("192.0.2.10 10050"). The id only when
+    // nothing a person reads was read (an output of the id alone) or the record holds nothing else.
+    private static string? Shown(TypeDescription type, Dictionary<string, ServiceDescription> services)
     {
         string? WireMember(string wire) => type.Fields.FirstOrDefault(f => f.Wire == wire)?.Name;
         if (WireMember("tag") is { } tag && WireMember("value") is { } value)
             return "if ($this." + value + ") { '{0}: {1}' -f $this." + tag + ", $this." + value + " } else { [string]$this." + tag + " }";
         FieldDescription? name = ZabbixCmdletEmitter.EntityNameField(type.Role == "read" ? type.Object ?? string.Empty : string.Empty, type);
         FieldDescription? id = type.Fields.FirstOrDefault(f => f.Kind == "id");
+        if (name is null)
+        {
+            // The table's columns, padded with the record's first fields a person reads as its table is when it has fewer than two.
+            List<FieldDescription> columns = [.. TableColumns(type, services, null).Where(f => !IsTime(f))];
+            if (columns.Count < 2) columns.AddRange(type.Fields.Where(f => Scalar(f) && !IsMachineData(f) && !IsTime(f) && !columns.Contains(f)));
+            FieldDescription[] summary = [.. columns.Take(ShownFields)];
+            if (summary.Length > 0)
+            {
+                string text = "(@(" + string.Join(", ", summary.Select(f => "[string]$this." + f.Name)) + ") -ne '') -join ' '";
+                return id is null ? text : "$text = " + text + "; if ($text) { $text } else { [string]$this." + id.Name + " }";
+            }
+        }
         if (name is not null && id is not null && name.Name != id.Name)
             return "if ($null -ne $this." + name.Name + ") { [string]$this." + name.Name + " } else { [string]$this." + id.Name + " }";
         if ((name ?? id) is { } only) return "[string]$this." + only.Name;
         return null;
     }
 
+    // How many fields a nameless record's text joins: enough to tell two apart, short enough for one cell of a list.
+    private const int ShownFields = 3;
+
     // The property a read record is told apart by (about_Types.ps1xml, PSStandardMembers): the name the cmdlets select
-    // and resolve by, or the id where the record has no name, as the table view's first columns are. Without it a bare
+    // and resolve by, or the id where the record has no name (a key for sorting, which no view shows). Without it a bare
     // Sort-Object compares the records' text.
     private static FieldDescription? KeyOf(TypeDescription type, Dictionary<string, ServiceDescription> services)
         => ZabbixCmdletEmitter.EntityNameField(type.Object ?? string.Empty, type)

@@ -8,7 +8,7 @@ The Get-ZbxServerStatus cmdlet asks the server's trapper for the statistics the 
 (status.get): how many hosts, items and triggers are enabled and disabled, how many users are online, and the required
 values per second. It needs a Super admin's connection, whose API token the trapper accepts as the session, and the
 trapper in -Server or the connection's. It writes a ZabbixServerStatus: the whole installation's counts, and each
-proxy's in its Proxies.
+proxy's in its Proxies, which carries the proxy's name as Proxy beside its ProxyId.
 #>
 #region Read the server's statistics
 # The object has the counts of Reports > System information.
@@ -16,6 +16,6 @@ Get-ZbxServerStatus -Server 'zabbix.example:10051'
 #endregion
 
 #region Show what each proxy monitors
-# Proxies lists each proxy's hosts, items and required values per second.
+# Proxies lists each proxy by name, with its hosts, items and required values per second.
 (Get-ZbxServerStatus -Server 'zabbix.example:10051').Proxies | Format-Table
 #endregion

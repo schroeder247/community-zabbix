@@ -84,6 +84,9 @@ Get-ZbxItem -Host web-01 -Search @{ key_ = 'system.cpu' } -CountOutput
 
 - Results are typed records with the SDK's property names. A host's technical name (the API's `host`) is `HostName`, and its visible name
   (`name`) is `VisibleName`. A field the server sends that a record doesn't model still reads as a property.
+- The default table and list show what you read: the name first, then the fields you scan for, such as an item's key and last value.
+  Ids, hashes, and secrets aren't shown, but every record keeps them: `Select-Object HostId, HostName` or `Format-List *` shows
+  them, and the pipeline passes them to the next command.
 - A `Get-` selects by `-Id`, by `-Name` (a name exactly, as Zabbix stores it, or a pattern with `*` or `?`, which ignores case; a backtick escapes `*` and `?`), by a reference such as `-Host` or `-Group` (a name, an id, or
   an object), or by `-Filter`. An item, a discovery rule and their prototypes are also selected by `-Key`, each key exactly.
 - `-Filter` takes the object's whole `.get` parameters, as the typed record or a hashtable keyed by wire or C# names. A key that names a field of the

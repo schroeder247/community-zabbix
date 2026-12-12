@@ -380,8 +380,9 @@ The module implements the verdicts above:
   manifest lists `Community.Zabbix.Api.dll` in `RequiredAssemblies` so the adapter registrations resolve. The same types
   file gives every read record a `DefaultKeyPropertySet` (`PSStandardMembers`), its name, or its id where it has none, so
   a bare `Sort-Object`, `Group-Object` or `Compare-Object` uses it rather than the records' text. A generated
-  `Community.Zabbix.format.ps1xml` gives every read record a table, list and wide view; the one `ScriptProperty`
-  member is a user macro's bare `Name`.
+  `Community.Zabbix.format.ps1xml` gives every read record a table, list and wide view of what a person reads, with no
+  id, hash or secret in any of them ([ADR 0031](../adr/0031-human-centred-views.md)); the one `ScriptProperty` member is
+  a user macro's bare `Name`.
 - **Not used.** Hand-written coercion, `LanguagePrimitives.ConvertTo` as the binder, PowerShell's JSON as the wire
   contract, `ArgumentTransformationAttribute` as the general seam, module-wide `IDynamicParameters`, and a scriptblock
   `-Filter`.

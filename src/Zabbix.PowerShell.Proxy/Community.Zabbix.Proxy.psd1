@@ -38,7 +38,7 @@
     PrivateData          = @{
         PSData = @{
             Prerelease   = 'alpha1'
-            Tags         = @('Zabbix', 'Monitoring', 'Proxy', 'PSEdition_Core', 'Linux', 'Windows', 'MacOS')
+            Tags         = @('Zabbix', 'Monitoring', 'Observability', 'Proxy', 'PSEdition_Core', 'Linux', 'Windows', 'MacOS')
             LicenseUri   = 'https://mozilla.org/MPL/2.0/'
             ProjectUri   = 'https://github.com/schroeder247/community-zabbix'
             IconUri      = 'https://raw.githubusercontent.com/schroeder247/community-zabbix/main/assets/icon.png'

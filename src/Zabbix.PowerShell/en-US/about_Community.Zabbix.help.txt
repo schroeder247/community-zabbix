@@ -61,6 +61,13 @@ LONG DESCRIPTION
         not model still reads as a property (see
         about_Community.Zabbix_Properties).
 
+        The default table and list show what a person reads: the name
+        first, then the fields scanned for. Ids, hashes and secrets are not
+        shown, but the record keeps them for scripts and the pipeline:
+
+            Get-ZbxHost -Name 'web-01' | Select-Object HostId, HostName
+            Get-ZbxHost -Name 'web-01' | Format-List *
+
     Changing objects
         New- creates and writes the created object. Set- and Remove- take
         the objects to change by -Name (exact names), by -Id, or from the

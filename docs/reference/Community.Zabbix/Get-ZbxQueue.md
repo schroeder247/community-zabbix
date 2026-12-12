@@ -21,7 +21,7 @@ Get-ZbxQueue [-Server <DnsEndPoint[]>] -Details [-Limit <int>] [-MaximumRetryCou
 
 ## DESCRIPTION
 
-The Get-ZbxQueue cmdlet asks the server's trapper for its queue (queue.get), the items whose values are late: by default an overview of how many items of each item type are 5, 10, 30 seconds and longer overdue; with -ByProxy the same counts per proxy; with -Details the overdue items themselves, most overdue first. It needs a Super admin's connection, whose API token the trapper accepts as the session, and the trapper in -Server or the connection's.
+The Get-ZbxQueue cmdlet asks the server's trapper for its queue (queue.get), the items whose values are late: by default an overview of how many items of each item type are 5, 10, 30 seconds and longer overdue; with -ByProxy the same counts per proxy; with -Details the overdue items themselves, most overdue first. It needs a Super admin's connection, whose API token the trapper accepts as the session, and the trapper in -Server or the connection's. The trapper keys its rows by id, so the cmdlet puts the names beside them: a row by proxy carries the proxy's name as Proxy beside its ProxyId, and an overdue item its Item and Host names beside its ItemId. The tables show the names; a script reads either.
 
 ## EXAMPLES
 
@@ -33,13 +33,21 @@ Get-ZbxQueue -Server 'zabbix.example:10051'
 
 Each row is one item type; the columns count the items overdue by more than 5, 10, 30, 60 and 300 seconds and 10 minutes.
 
-### Example 2: List the most overdue items
+### Example 2: Show the queue by proxy
+
+```powershell
+Get-ZbxQueue -Server 'zabbix.example:10051' -ByProxy
+```
+
+Each row names its proxy; (server) is the items the server polls itself.
+
+### Example 3: List the most overdue items
 
 ```powershell
 (Get-ZbxQueue -Server 'zabbix.example:10051' -Details -Limit 10).Items
 ```
 
--Details lists the items themselves; -Limit caps the list (100 by default).
+-Details lists the items themselves, each with its host and how long it has been overdue; -Limit caps the list (100 by default).
 
 ## PARAMETERS
 

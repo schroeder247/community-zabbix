@@ -291,12 +291,20 @@ Six `about_` topics ship in `en-US/`: `about_Community.Zabbix` (the module in on
 paragraphs; maintainers' notes go in `<remarks>`. `HelpTests` pins the syntax to the engine's own
 `CommandInfo`, binds every example with `StaticParameterBinder`, and finds every `about_` topic and the online page.
 
-**Views** — `Community.Zabbix.format.ps1xml` is generated beside `Community.Zabbix.types.ps1xml` by the same target
-(`ZabbixTypesEmitter.GenerateFormat`): a table, list and wide view per read record (id and name first, then up to six
-scalar fields; `clock` as local time). `Zabbix.PowerShell.format.ps1xml` is hand-written for the module's own output
-types (connections, the context, sessions, watches, the proxy/server protocol answers). The manifest loads both
-(`FormatsToProcess`); `ZabbixFormatPs1XmlTests` checks the regeneration and that every output type with more than
-four properties has a view.
+**Views** — Every view is for a person, and the object keeps everything else ([ADR 0031](../adr/0031-human-centred-views.md)).
+`Community.Zabbix.format.ps1xml` is generated beside `Community.Zabbix.types.ps1xml` by the same target
+(`ZabbixTypesEmitter.GenerateFormat`): a table, list and wide view per read record, its name first, then up to five
+fields an administrator reads, chosen record by record in the reviewed `view` of `schema/overlay.json` (the description
+where the record has one, and what the frontend's list shows), else by the rule over its fields; `clock` as local time.
+A one-document record such as `Get-ZbxSetting` gets a list view alone. No view shows an id, a list of
+ids, a uuid, a hash, a secret or raw JSON (`ZabbixTypesEmitter.IsMachineData`); `$host.HostId`, `Select-Object HostId`
+and `Format-List *` still read them. A nested record with no name prints, inside its parent's list, as the first fields
+its table shows (`{192.0.2.10 10050}`), not its id. `Zabbix.PowerShell.format.ps1xml` is hand-written for the module's
+own output types (connections, the context, sessions, watches, the server protocol's answers), and each sibling module
+ships its own. Where the server keys a row by id, the command puts the name beside it: `Get-ZbxQueue`'s `Proxy`,
+`Item` and `Host`, `Get-ZbxServerStatus`'s `Proxy`. The manifests load them (`FormatsToProcess`).
+`ZabbixFormatPs1XmlTests` checks the regeneration, that every type a command writes has a view, and that no view, generated or
+hand-written, shows machine data.
 
 ## Terminating or not
 
