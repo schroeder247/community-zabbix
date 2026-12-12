@@ -444,6 +444,122 @@ public sealed class AgentHostCommandsTests
         }
     }
 
+    // The ids an item.delete call was asked to delete.
+    private static string[] DeletedItemIds(FakeZabbix server)
+        => [.. server.ParamsOf("item.delete").SelectMany(call => call.EnumerateArray()).Select(id => id.ToString()).Order(StringComparer.Ordinal)];
+
+    [Fact]
+    public async Task Unpublish_ZbxAgentHost_never_deletes_an_item_the_host_already_had()
+    {
+        // A host linked to "Linux by Zabbix agent active" has agent.ping and agent.version from the template: the server
+        // refuses to delete an inherited item ("cannot delete inherited item"), and an item of the host's own isn't the
+        // session's to delete either. Only the two items Initialize created go.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", parameters => parameters.TryGetProperty("hostids", out _)
+            ? FullHost("100", ("7", "agent.ping"), ("8", "agent.version"), ("20", "agent.hostname"), ("21", "system.uname"))
+            : FullHost("100"));
+        server.On("item.get", """[{"itemid":"7","key_":"agent.ping","hostid":"100"},{"itemid":"8","key_":"agent.version","hostid":"100"}]""");
+        server.On("item.delete", """{"itemids":["20","21"]}""");
+        ScriptItemCreate(server, "20");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+        shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false");
+        try
+        {
+            shell.Invoke("Initialize-ZbxAgentHost probe -Confirm:$false");
+
+            Run run = shell.Invoke("Unpublish-ZbxAgentHost probe -Confirm:$false");
+
+            Assert.Empty(run.Errors);
+            Assert.Equal(["agent.hostname", "system.uname"], CreatedItems(server).Select(item => item.GetProperty("key_").GetString()));
+            Assert.Equal(["20", "21"], DeletedItemIds(server));
+            Assert.DoesNotContain(server.Calls, call => call.Method == "host.delete");
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+        }
+    }
+
+    [Fact]
+    public async Task Unpublish_ZbxAgentHost_Stale_never_deletes_an_item_the_host_already_had()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", parameters => parameters.TryGetProperty("hostids", out _)
+            ? FullHost("100", ("7", "agent.ping"), ("20", "agent.version"), ("21", "agent.hostname"), ("22", "system.uname"))
+            : FullHost("100"));
+        server.On("item.get", """[{"itemid":"7","key_":"agent.ping","hostid":"100"}]""");
+        server.On("item.delete", """{"itemids":[]}""");
+        ScriptItemCreate(server, "20");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+        shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false");
+        try
+        {
+            shell.Invoke("Initialize-ZbxAgentHost probe -Confirm:$false");
+            Assert.True(shell.Context.Sessions.TryGet("probe", out ZabbixAgentSession? session));
+            Assert.True(session!.Handlers.Remove("agent.ping"));
+
+            Run run = shell.Invoke("Unpublish-ZbxAgentHost probe -Stale -Confirm:$false");
+
+            Assert.Empty(run.Errors);
+            Assert.DoesNotContain(server.Calls, call => call.Method == "item.delete");
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+        }
+    }
+
+    [Fact]
+    public async Task Initialize_ZbxAgentHost_run_again_keeps_owning_what_its_first_run_created()
+    {
+        // The second run finds the host and the four items as existing. They're still the session's: Unpublish deletes
+        // the items and the host, as it would after one run.
+        bool hostCreated = false, itemsCreated = false;
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", parameters => parameters.TryGetProperty("hostids", out _)
+            ? FullHost("100", ("1", "agent.ping"), ("2", "agent.version"), ("3", "agent.hostname"), ("4", "system.uname"))
+            : Volatile.Read(ref hostCreated) ? FullHost("100") : "[]");
+        server.On("hostgroup.get", "[]");
+        server.On("hostgroup.create", CreatedGroup);
+        server.On("host.create", _ =>
+        {
+            Volatile.Write(ref hostCreated, true);
+            return CreatedHost;
+        });
+        server.On("hostinterface.get", """[{"interfaceid":"10","hostid":"100","type":1}]""");
+        server.On("item.get", _ => Volatile.Read(ref itemsCreated)
+            ? """[{"itemid":"1","key_":"agent.ping"},{"itemid":"2","key_":"agent.version"},{"itemid":"3","key_":"agent.hostname"},{"itemid":"4","key_":"system.uname"}]"""
+            : "[]");
+        server.On("item.create", _ =>
+        {
+            Volatile.Write(ref itemsCreated, true);
+            return """{"itemids":["1","2","3","4"]}""";
+        });
+        server.On("item.delete", """{"itemids":["1","2","3","4"]}""");
+        server.On("host.delete", """{"hostids":["100"]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+        shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false");
+        try
+        {
+            Assert.Empty(shell.Invoke("Initialize-ZbxAgentHost probe -Confirm:$false").Errors);
+            Assert.Empty(shell.Invoke("Initialize-ZbxAgentHost probe -Confirm:$false").Errors);
+
+            Run run = shell.Invoke("Unpublish-ZbxAgentHost probe -Confirm:$false");
+
+            Assert.Empty(run.Errors);
+            Assert.Single(server.ParamsOf("item.create"));
+            Assert.Equal(["1", "2", "3", "4"], DeletedItemIds(server));
+            Assert.Contains(server.Calls, call => call.Method == "host.delete");
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+        }
+    }
+
     [Fact]
     public async Task Initialize_ZbxAgentHost_of_an_unknown_session_is_one_binding_error()
     {
