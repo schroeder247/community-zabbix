@@ -208,17 +208,32 @@ public sealed class LiveProxyTests
         {
             ZabbixActiveProxy proxy = app.Services.GetRequiredKeyedService<ZabbixActiveProxy>(proxyName);
             await LiveApi.EventuallyAsync(() => Task.FromResult(proxy.Configuration.ConfigurationRevision > 0 ? "configured" : null), "the proxy's first configuration");
-            long clock = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             ulong ruleId = ulong.Parse(druleId, System.Globalization.CultureInfo.InvariantCulture);
             // Upstream's row protocol (proxy.c process_services): the IP's service rows, then one row with dcheck 0 that
             // closes the host; without it the server parks the services in proxy_dhistory and waits.
-            await proxy.DiscoveryStore!.WriteAsync(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(clock), ruleId, dcheckId, System.Net.IPAddress.Parse("192.0.2.10"), "", 10050, "Linux zbx", 0), TestContext.Current.CancellationToken);
-            await proxy.DiscoveryStore!.WriteAsync(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(clock), ruleId, 0UL, System.Net.IPAddress.Parse("192.0.2.10"), "", 0, "", 0), TestContext.Current.CancellationToken);
-
+            async Task UploadAsync()
+            {
+                long clock = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                await proxy.DiscoveryStore!.WriteAsync(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(clock), ruleId, dcheckId, System.Net.IPAddress.Parse("192.0.2.10"), "", 10050, "Linux zbx", 0), TestContext.Current.CancellationToken);
+                await proxy.DiscoveryStore!.WriteAsync(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(clock), ruleId, 0UL, System.Net.IPAddress.Parse("192.0.2.10"), "", 0, "", 0), TestContext.Current.CancellationToken);
+            }
+            // Rows that reach the server before it has loaded the rule, created through the API a moment before, come to
+            // nothing: the proxy's first configuration doesn't say the server's cache holds the rule, and on 8.0.0 rows sent
+            // at once after creating it never became a service in one run of three. So the rows go again every five seconds
+            // until the service shows, as SendWhenKnownAsync sends a value again until the cache knows its item; a row sent
+            // again updates the same service.
+            await UploadAsync();
+            long uploaded = TimeProvider.System.GetTimestamp();
             JsonElement found = await LiveApi.EventuallyAsync<JsonElement?>(async () =>
             {
                 JsonElement rows = await scope.Server.RpcAsync("dservice.get", new { druleids = new[] { druleId }, output = new[] { "ip", "port", "value", "status" } });
-                return rows.GetArrayLength() > 0 ? rows[0] : null;
+                if (rows.GetArrayLength() > 0) return rows[0];
+                if (TimeProvider.System.GetElapsedTime(uploaded) > TimeSpan.FromSeconds(5))
+                {
+                    await UploadAsync();
+                    uploaded = TimeProvider.System.GetTimestamp();
+                }
+                return null;
             }, "the discovered service in dservice.get") ?? default;
 
             Assert.Equal("192.0.2.10", found.GetProperty("ip").GetString());
@@ -264,6 +279,7 @@ public sealed class LiveProxyTests
     }
 
     /// <summary>A proxy on the server: active (it connects in), or passive at <see cref="LiveMatrix.HostFromServer"/>:<paramref name="port"/>.</summary>
+
     private static async Task<(string Name, string Id)> ProxyAsync(LiveScope scope, string what, bool active, int port = 0, string? name = null)
     {
         name ??= scope.Name(what);
