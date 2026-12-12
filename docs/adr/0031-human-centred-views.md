@@ -31,10 +31,13 @@ ids included, and the queue and server-status rows the trapper keys by proxy or 
    makes (an audit record's `auditid`, a trace's ids), no hash, no secret and no raw JSON. `ZabbixTypesEmitter.IsMachineData`
    says which fields of a read record those are, from the description's field kinds and its secret flag. The object keeps every
    one: `$host.HostId`, `Select-Object HostId` and `Format-List *` read it, and so does every command that binds by property.
-2. **A table leads with the name.** A read record's table is its name, then up to five fields a reader scans for: the reviewed
-   `view` in `schema/overlay.json` where the rule over the record doesn't pick them, such as an item's key and last value or an
-   audit record's user and action. A record with no name and fewer than two such fields shows its first fields a person reads,
-   so its rows can be told apart. A one-document record, such as `Get-ZbxSetting`'s, is a list.
+2. **A table leads with the name, and its columns are chosen record by record.** A read record's table is its name, then up
+   to five fields an administrator reads, picked for that record in the reviewed `view` of `schema/overlay.json`: the
+   description where the record has one (a host's, a template's, a trigger's, a proxy's, a token's), and what its list in the
+   frontend shows, such as an item's key, last value and units, a template's vendor and version, or a maintenance's window.
+   A record with no reviewed view takes the rule over its fields. A record with no name and fewer than two such fields shows
+   its first fields a person reads, so its rows can be told apart. A one-document record, such as `Get-ZbxSetting`'s, is a
+   list, and every view's list shows every field a person reads.
 3. **A nested record reads as what it is.** Where PowerShell shows a nested record as a value, in its parent's list, it prints
    its name, a tag as `tag: value`, and a record with no name as the first fields its table shows, such as an interface's
    `192.0.2.10 10050`. It prints its id only when nothing else was read, or it holds nothing else.
@@ -54,6 +57,8 @@ ids included, and the queue and server-status rows the trapper keys by proxy or 
 ## Consequences
 
 - A script that parsed the default table text for an id breaks. Scripts read properties, which are unchanged.
+- A description is its table's last column. PowerShell 7.6's table shows the first line of a value of several lines and
+  ends a cell that doesn't fit with `…`, so a long description costs one line per row; `Format-List` shows all of it.
 - `Get-ZbxQueue` and `Get-ZbxServerStatus` make one more API call when there's anything to name.
 - A new read field that's an id, a hash or a secret stays out of every view without a change here; a new hand-written type
   needs its view before the tests pass.

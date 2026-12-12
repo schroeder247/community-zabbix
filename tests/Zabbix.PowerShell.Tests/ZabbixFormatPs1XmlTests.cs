@@ -111,7 +111,7 @@ public sealed class ZabbixFormatPs1XmlTests
         Assert.Equal(["ZabbixSettingsRecord.List"], Views("ZabbixSettingsRecord"));
         Assert.Equal(["ZabbixAuthenticationSettings.List"], Views("ZabbixAuthenticationSettings"));
         Assert.Equal(["ZabbixHousekeepingSettings.List"], Views("ZabbixHousekeepingSettings"));
-        Assert.Equal(["IP", "Dns", "Port", "Type", "Availability"], Columns("ZabbixHostInterface"));
+        Assert.Equal(["IP", "Dns", "Port", "Type", "Availability", "Error"], Columns("ZabbixHostInterface"));
         Assert.True(Columns("ZabbixGraphItem").Length > 1);
     }
 
@@ -186,7 +186,7 @@ public sealed class ZabbixFormatPs1XmlTests
     public async Task A_host_prints_as_a_table_of_its_summary_columns()
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();
-        server.On("host.get", """[{"hostid":"10084","host":"web-01","name":"Web One","status":"0","ipmi_authtype":"-1"}]""");
+        server.On("host.get", """[{"hostid":"10084","host":"web-01","name":"Web One","status":"0","ipmi_authtype":"-1","description":"Storefront"}]""");
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
@@ -194,8 +194,8 @@ public sealed class ZabbixFormatPs1XmlTests
 
         Assert.Empty(run.Errors);
         string[] lines = [.. Assert.Single(run.Output).ToString()!.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];
-        Assert.Matches(@"^HostName\s+VisibleName\s+Status$", lines[0]);
-        Assert.Matches(@"^web-01\s+Web One\s+Enabled$", lines[2]);
+        Assert.Matches(@"^HostName\s+VisibleName\s+Status\s+ActiveAvailability\s+MaintenanceStatus\s+Description$", lines[0]);
+        Assert.Matches(@"^web-01\s+Web One\s+Enabled\s+.*Storefront$", lines[2]);
         Assert.DoesNotContain(lines, line => line.Contains("10084", StringComparison.Ordinal));
         Assert.DoesNotContain(lines, line => line.Contains("IpmiAuthenticationType", StringComparison.Ordinal));
     }
@@ -215,7 +215,7 @@ public sealed class ZabbixFormatPs1XmlTests
         Run history = shell.Invoke("Get-ZbxHistory -Id 23 | Out-String -Width 200");
 
         Assert.Empty(item.Errors);
-        Assert.Matches(@"^Name\s+Key\s+LastValue\s+LastClock\s+Status$", Assert.Single(item.Output).ToString()!.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)[0]);
+        Assert.Matches(@"^Name\s+Key\s+LastValue\s+Units\s+LastClock\s+Status$", Assert.Single(item.Output).ToString()!.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)[0]);
         string header = Assert.Single(history.Output).ToString()!.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)[0];
         Assert.DoesNotContain("Severity", header, StringComparison.Ordinal);
         Assert.DoesNotContain("Source", header, StringComparison.Ordinal);

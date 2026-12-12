@@ -62801,8 +62801,55 @@
  },
  "cmdlets": {
   "objects": {
+   "alert": {
+    "view": [
+     "clock",
+     "sendto",
+     "subject",
+     "status",
+     "error"
+    ]
+   },
    "apiinfo": {
     "skip": "Get-ZbxApiInfo is hand-written"
+   },
+   "apmlog": {
+    "view": [
+     "timestamp",
+     "service_name",
+     "severity_text",
+     "body"
+    ]
+   },
+   "apmmetric": {
+    "view": [
+     "service_name",
+     "metric_name",
+     "value",
+     "metric_unit",
+     "type",
+     "time_unix"
+    ]
+   },
+   "apmspan": {
+    "view": [
+     "timestamp",
+     "service_name",
+     "span_name",
+     "span_kind",
+     "duration",
+     "status_code"
+    ]
+   },
+   "apmtrace": {
+    "view": [
+     "timestamp",
+     "service_name",
+     "span_name",
+     "span_count",
+     "error_count",
+     "duration"
+    ]
    },
    "auditlog": {
     "view": [
@@ -62820,10 +62867,27 @@
    "autoregistration": {
     "skip": "Get-/Set-ZbxAutoregistration are hand-written on the singleton bases (ZabbixSingletonGetCmdlet, ZabbixSingletonSetCmdlet): the object is one, with no id, no name and no Remove-, the three the generated shape is built on; the Set- base takes -AdditionalProperty as a generated Set- does"
    },
+   "ceprule": {
+    "view": [
+     "name",
+     "status",
+     "window_type",
+     "description",
+     "error"
+    ]
+   },
    "configuration": {
     "skip": "Export-/Import-ZbxConfiguration are hand-written"
    },
    "connector": {
+    "view": [
+     "name",
+     "data_type",
+     "protocol",
+     "url",
+     "status",
+     "description"
+    ],
     "credentials": {
      "Credential": [
       "username",
@@ -62831,12 +62895,40 @@
      ]
     }
    },
+   "correlation": {
+    "view": [
+     "name",
+     "status",
+     "description"
+    ]
+   },
    "dashboard": {
+    "view": [
+     "name",
+     "private",
+     "display_period"
+    ],
     "referenceNames": {
      "userid": "Owner"
     }
    },
+   "device": {
+    "view": [
+     "name",
+     "status",
+     "activated_at",
+     "lastaccess"
+    ]
+   },
    "discoveryrule": {
+    "view": [
+     "name",
+     "key_",
+     "delay",
+     "type",
+     "status",
+     "state"
+    ],
     "credentials": {
      "Credential": [
       "username",
@@ -62845,6 +62937,14 @@
     }
    },
    "discoveryruleprototype": {
+    "view": [
+     "name",
+     "key_",
+     "delay",
+     "type",
+     "status",
+     "description"
+    ],
     "credentials": {
      "Credential": [
       "username",
@@ -62853,11 +62953,44 @@
     }
    },
    "drule": {
+    "view": [
+     "name",
+     "iprange",
+     "delay",
+     "status",
+     "error"
+    ],
     "nestedSecrets": {
      "dchecks": {
       "type": "SnmpV3"
      }
     }
+   },
+   "graph": {
+    "view": [
+     "name",
+     "graphtype",
+     "width",
+     "height"
+    ]
+   },
+   "graphprototype": {
+    "view": [
+     "name",
+     "graphtype",
+     "width",
+     "height",
+     "discover"
+    ]
+   },
+   "hanode": {
+    "view": [
+     "name",
+     "address",
+     "port",
+     "status",
+     "lastaccess"
+    ]
    },
    "history": {
     "manyPerId": "itemid",
@@ -62867,6 +63000,14 @@
     ]
    },
    "host": {
+    "view": [
+     "host",
+     "name",
+     "status",
+     "active_available",
+     "maintenance_status",
+     "description"
+    ],
     "interfaceShorthand": "interfaces",
     "names": {
      "display": "name",
@@ -62879,7 +63020,23 @@
      ]
     }
    },
+   "hostinterface": {
+    "view": [
+     "ip",
+     "dns",
+     "port",
+     "type",
+     "available",
+     "error"
+    ]
+   },
    "hostprototype": {
+    "view": [
+     "host",
+     "name",
+     "status",
+     "discover"
+    ],
     "names": {
      "display": "name",
      "technical": "host"
@@ -62888,11 +63045,26 @@
    "housekeeping": {
     "skip": "Get-/Set-ZbxHousekeeping are hand-written on the singleton bases (ZabbixSingletonGetCmdlet, ZabbixSingletonSetCmdlet): the object is one, with no id, no name and no Remove-, the three the generated shape is built on; the Set- base takes -AdditionalProperty as a generated Set- does"
    },
+   "httptest": {
+    "view": [
+     "name",
+     "delay",
+     "retries",
+     "status"
+    ]
+   },
+   "image": {
+    "view": [
+     "name",
+     "imagetype"
+    ]
+   },
    "item": {
     "view": [
      "name",
      "key_",
      "lastvalue",
+     "units",
      "lastclock",
      "status"
     ],
@@ -62904,6 +63076,14 @@
     }
    },
    "itemprototype": {
+    "view": [
+     "name",
+     "key_",
+     "delay",
+     "type",
+     "value_type",
+     "status"
+    ],
     "credentials": {
      "Credential": [
       "username",
@@ -62911,12 +63091,32 @@
      ]
     }
    },
+   "maintenance": {
+    "view": [
+     "name",
+     "maintenance_type",
+     "active_since",
+     "active_till",
+     "description"
+    ]
+   },
    "map": {
+    "view": [
+     "name",
+     "width",
+     "height"
+    ],
     "referenceNames": {
      "userid": "Owner"
     }
    },
    "mediatype": {
+    "view": [
+     "name",
+     "type",
+     "status",
+     "description"
+    ],
     "credentials": {
      "Credential": [
       "username",
@@ -62932,7 +63132,40 @@
      "acknowledged"
     ]
    },
+   "proxy": {
+    "view": [
+     "name",
+     "operating_mode",
+     "state",
+     "version",
+     "lastaccess",
+     "description"
+    ]
+   },
+   "proxygroup": {
+    "view": [
+     "name",
+     "state",
+     "failover_delay",
+     "min_online",
+     "description"
+    ]
+   },
+   "regexp": {
+    "view": [
+     "name",
+     "description"
+    ]
+   },
    "report": {
+    "view": [
+     "name",
+     "cycle",
+     "period",
+     "lastsent",
+     "status",
+     "description"
+    ],
     "referenceNames": {
      "userid": "Owner"
     }
@@ -62942,7 +63175,8 @@
      "name",
      "type",
      "scope",
-     "execute_on"
+     "execute_on",
+     "description"
     ],
     "credentials": {
      "Credential": [
@@ -62954,31 +63188,73 @@
    "serverinfo": {
     "skip": "Get-ZbxServerInfo is hand-written"
    },
+   "service": {
+    "view": [
+     "name",
+     "status",
+     "algorithm",
+     "description"
+    ]
+   },
    "settings": {
     "skip": "Get-/Set-ZbxSetting are hand-written on the singleton bases (ZabbixSingletonGetCmdlet, ZabbixSingletonSetCmdlet): the object is one, with no id, no name and no Remove-, the three the generated shape is built on; the Set- base takes -AdditionalProperty as a generated Set- does"
    },
+   "sla": {
+    "view": [
+     "name",
+     "slo",
+     "period",
+     "effective_date",
+     "status",
+     "description"
+    ]
+   },
    "template": {
+    "view": [
+     "host",
+     "name",
+     "vendor_name",
+     "vendor_version",
+     "description"
+    ],
     "names": {
      "display": "name",
      "technical": "host"
     }
    },
+   "token": {
+    "view": [
+     "name",
+     "status",
+     "expires_at",
+     "lastaccess",
+     "description"
+    ]
+   },
    "trigger": {
+    "view": [
+     "description",
+     "priority",
+     "value",
+     "status",
+     "lastchange",
+     "comments"
+    ],
     "switches": {
      "manual_close": [
       "Allowed",
       "NotAllowed"
      ]
-    },
+    }
+   },
+   "triggerprototype": {
     "view": [
      "description",
      "priority",
      "status",
-     "value",
-     "lastchange"
-    ]
-   },
-   "triggerprototype": {
+     "type",
+     "comments"
+    ],
     "switches": {
      "manual_close": [
       "Allowed",
@@ -62994,6 +63270,13 @@
     ]
    },
    "userdirectory": {
+    "view": [
+     "name",
+     "idp_type",
+     "host",
+     "port",
+     "description"
+    ],
     "unhide": {
      "host": "LdapHost"
     },
@@ -63004,7 +63287,21 @@
      ]
     }
    },
+   "usergroup": {
+    "view": [
+     "name",
+     "gui_access",
+     "users_status",
+     "debug_mode"
+    ]
+   },
    "usermacro": {
+    "view": [
+     "macro",
+     "value",
+     "type",
+     "description"
+    ],
     "valueForms": {
      "macro": [
       "ZabbixUserMacroName"

@@ -294,8 +294,9 @@ paragraphs; maintainers' notes go in `<remarks>`. `HelpTests` pins the syntax to
 **Views** — Every view is for a person, and the object keeps everything else ([ADR 0031](../adr/0031-human-centred-views.md)).
 `Community.Zabbix.format.ps1xml` is generated beside `Community.Zabbix.types.ps1xml` by the same target
 (`ZabbixTypesEmitter.GenerateFormat`): a table, list and wide view per read record, its name first, then up to five
-fields a reader scans for (the reviewed `view` in `schema/overlay.json` where the rule doesn't pick them; `clock` as
-local time), and a list view alone for a one-document record such as `Get-ZbxSetting`. No view shows an id, a list of
+fields an administrator reads, chosen record by record in the reviewed `view` of `schema/overlay.json` (the description
+where the record has one, and what the frontend's list shows), else by the rule over its fields; `clock` as local time.
+A one-document record such as `Get-ZbxSetting` gets a list view alone. No view shows an id, a list of
 ids, a uuid, a hash, a secret or raw JSON (`ZabbixTypesEmitter.IsMachineData`); `$host.HostId`, `Select-Object HostId`
 and `Format-List *` still read them. A nested record with no name prints, inside its parent's list, as the first fields
 its table shows (`{192.0.2.10 10050}`), not its id. `Zabbix.PowerShell.format.ps1xml` is hand-written for the module's

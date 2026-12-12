@@ -324,9 +324,11 @@ has is under Removed, with what replaces it.
 
 - **The modules' default output is for a person** ([ADR 0031](docs/adr/0031-human-centred-views.md)). No table, list or
   wide view shows an id, a list of ids, a uuid, a hash, a secret or raw JSON; the objects keep them all, for
-  `Select-Object`, `Format-List *` and scripts. A read record's table leads with its name: `Get-ZbxHost` shows `HostName`,
-  `VisibleName` and `Status`, and `Get-ZbxItem` shows `Name`, `Key`, `LastValue`, `LastClock` and `Status`, with no
-  `HostId` or `ItemId`. A connector's, a media type's or a script's list view no longer prints its password or token. A
+  `Select-Object`, `Format-List *` and scripts. A read record's table leads with its name, and its columns are chosen
+  record by record, the description included where the record has one: `Get-ZbxHost` shows `HostName`, `VisibleName`,
+  `Status`, `ActiveAvailability`, `MaintenanceStatus` and `Description`, `Get-ZbxItem` shows `Name`, `Key`, `LastValue`,
+  `Units`, `LastClock` and `Status`, and `Get-ZbxTemplate` shows its vendor, version and description, with no `HostId`,
+  `ItemId` or `TemplateId`. A connector's, a media type's or a script's list view no longer prints its password or token. A
   settings document (`Get-ZbxSetting`, `Get-ZbxAuthentication`, `Get-ZbxHousekeeping`) is a list. A nested record with
   no name prints as the fields its table shows, so a host's interfaces read `{192.0.2.10 10050}`, not their ids.
   `Get-ZbxQueue -ByProxy` and `Get-ZbxServerStatus` name each proxy (`Proxy`), and `Get-ZbxQueue -Details` names each
