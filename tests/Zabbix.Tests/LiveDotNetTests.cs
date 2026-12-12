@@ -22,7 +22,8 @@ namespace Community.Zabbix.Tests;
 /// The ".NET applications by SDK agent" and "ASP.NET Core by SDK agent" templates against every live server
 /// (docs/adr/0016-dotnet-application-monitoring.md, §4): all four committed files import as they are and compare back
 /// unchanged, and an active agent in the test process, linked through both active templates on one host, has its own process
-/// discovered with the items the overrides give a .NET 10 application, the masters' values reaching the dependent items
+/// discovered with the items the overrides give a .NET 9 or later application, as the suite's .NET 10 and .NET 11 runs both
+/// are, its runtime reported as the one it runs on, the masters' values reaching the dependent items
 /// through their JSONPaths and scripts, <c>dotnet.app.running</c> answering 1 for the application and 0 for a name it doesn't
 /// know, and a trigger firing. Two prototypes the test adds prove the JSONPaths further: a filter on a substituted macro with
 /// a comma in the tag's value, and a path that finds nothing, discarded so its item stays supported. The test process serves
@@ -169,8 +170,8 @@ public sealed class LiveDotNetTests
             }));
         try
         {
-            // Discovery gives the test process the prototypes a .NET 10 application gets: the overrides leave out the variants
-            // that read cpu-usage and time-in-gc.
+            // Discovery gives the test process the prototypes a .NET 9 or later application gets, on either of the suite's
+            // runtimes: the overrides leave out the variants that read cpu-usage and time-in-gc.
             // The ASP.NET Core template gives the process its items and each test route its own, the route's braces as they are.
             List<string> expected = [.. DotNetTemplate.For(application, own.Info.RuntimeVersion).Select(item => DotNetTemplate.Discovered(item.Key, application))
                 .Concat([DotNetTemplate.Discovered(gone, application), $"zbxtest.dotnet.sold[{application}]", $"zbxtest.dotnet.none[{application}]"])
@@ -206,7 +207,7 @@ public sealed class LiveDotNetTests
             Assert.True(double.Parse(await FirstAsync(Item(DotNetTemplate.Key("dotnet.process.cpu.time.pct")), ZabbixItemValueType.Float), CultureInfo.InvariantCulture) >= 0);
             Assert.True(long.Parse(await FirstAsync(Item(DotNetTemplate.Key("dotnet.thread_pool.thread.count")), ZabbixItemValueType.Unsigned), CultureInfo.InvariantCulture) >= 0);
             Assert.True(long.Parse(await FirstAsync(Item(DotNetTemplate.Key("dotnet.app.uptime")), ZabbixItemValueType.Unsigned), CultureInfo.InvariantCulture) > 0);
-            Assert.StartsWith("10.", await FirstAsync(Item(DotNetTemplate.Key("dotnet.app.runtime")), ZabbixItemValueType.Character), StringComparison.Ordinal);
+            Assert.StartsWith(System.Environment.Version.Major + ".", await FirstAsync(Item(DotNetTemplate.Key("dotnet.app.runtime")), ZabbixItemValueType.Character), StringComparison.Ordinal);
             Assert.True(await FirstAsync(Item(DotNetTemplate.Key("dotnet.app.gc.server")), ZabbixItemValueType.Unsigned) is "0" or "1");
             Assert.Equal("1", await FirstAsync(Item(DotNetTemplate.RunningKey), ZabbixItemValueType.Unsigned));
             Assert.Equal("0", await FirstAsync(Item(gone), ZabbixItemValueType.Unsigned));
