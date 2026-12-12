@@ -2,15 +2,17 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 extern alias ZabbixGenerator;
 
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using ZabbixGenerator::Community.Zabbix.Generator;
 
 namespace Community.Zabbix.PowerShell.Tests;
 
 /// <summary>
-/// The generated <c>Community.Zabbix.format.ps1xml</c>: a table, list and wide view per
-/// read record, derived from the description by <see cref="ZabbixTypesEmitter.GenerateFormat"/>, loaded by the
-/// manifest's <c>FormatsToProcess</c>, so a <c>Get-</c> prints a table instead of a 56-line property dump.
+/// The modules' views: the generated <c>Community.Zabbix.format.ps1xml</c>, a table, list and wide view per read record
+/// derived from the description by <see cref="ZabbixTypesEmitter.GenerateFormat"/>, and the hand-written views of the
+/// modules' own types, loaded by the manifests' <c>FormatsToProcess</c>, so a <c>Get-</c> prints a table of what a person
+/// reads instead of a 56-line property dump. No view shows an id, a hash or a secret; the object keeps them.
 /// </summary>
 public sealed class ZabbixFormatPs1XmlTests
 {
@@ -37,7 +39,7 @@ public sealed class ZabbixFormatPs1XmlTests
     }
 
     [Fact]
-    public void Every_read_entity_with_an_id_has_a_table_view_that_leads_with_its_id_and_its_name()
+    public void Every_read_entity_with_an_id_has_a_table_view_that_leads_with_its_name_and_shows_no_id()
     {
         ApiDescription description = ApiDescription.Read(File.ReadAllText(SchemaPath));
         XDocument format = XDocument.Load(GeneratedFormatPath);
@@ -52,19 +54,65 @@ public sealed class ZabbixFormatPs1XmlTests
             FieldDescription? id = ZabbixCmdletEmitter.EntityIdField(services[read.Object!], read);
             if (id is null) continue;
             string typeName = FullName(read.Name);
+            FieldDescription? name = ZabbixCmdletEmitter.EntityNameField(read.Object!, read);
             if (!tables.TryGetValue(typeName, out XElement? view))
             {
-                missing.Add(typeName);
+                // A singleton document (settings, authentication, the server's info) is one record: a list, no table.
+                bool singleton = name is null && !read.Fields.Any(f => f.Kind == "id" && f.Wire == read.Object + "id");
+                if (!singleton) missing.Add(typeName);
                 continue;
             }
             string[] columns = [.. view.Descendants("PropertyName").Select(p => p.Value)];
-            Assert.Equal(id.Name, columns[0]);
-            if (ZabbixCmdletEmitter.EntityNameField(read.Object!, read) is { Kind: not ("json" or "output") } name && !name.Kind.StartsWith("list:", StringComparison.Ordinal))
-                Assert.Equal(name.Name, columns[1]);
-            Assert.InRange(columns.Length, 1, ZabbixTypesEmitter.MaxColumns);
+            Assert.DoesNotContain(id.Name, columns);
+            if (name is { Kind: not ("json" or "output") } && !name.Kind.StartsWith("list:", StringComparison.Ordinal))
+                Assert.Equal(name.Name, columns[0]);
+            Assert.InRange(view.Descendants("TableColumnItem").Count(), 1, ZabbixTypesEmitter.MaxColumns);
         }
 
         Assert.Empty(missing);
+    }
+
+    [Fact]
+    public void No_generated_view_shows_machine_data()
+    {
+        // An id, a list of ids, a uuid, a hash, a secret or raw JSON (ZabbixTypesEmitter.IsMachineData) is in no table, list
+        // or wide view, as a property or inside a script block; the record keeps it for Select-Object and Format-List *.
+        ApiDescription description = ApiDescription.Read(File.ReadAllText(SchemaPath));
+        XDocument format = XDocument.Load(GeneratedFormatPath);
+        ILookup<string, XElement> views = format.Descendants("View").ToLookup(v => v.Element("ViewSelectedBy")!.Element("TypeName")!.Value, StringComparer.Ordinal);
+
+        var violations = new List<string>();
+        foreach (TypeDescription type in description.Types.Where(t => t.Role is "read" or "nested-read"))
+        {
+            Dictionary<string, FieldDescription> fields = type.Fields.GroupBy(f => f.Name).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+            foreach (XElement view in views[FullName(type.Name)])
+            {
+                IEnumerable<string> shown = view.Descendants("PropertyName").Select(p => p.Value)
+                    .Concat(view.Descendants("ScriptBlock").SelectMany(s => Regex.Matches(s.Value, @"\$_\.(\w+)").Select(m => m.Groups[1].Value)));
+                foreach (string member in shown.Distinct())
+                {
+                    if (fields.TryGetValue(member, out FieldDescription? field) && ZabbixTypesEmitter.IsMachineData(field))
+                        violations.Add($"{view.Element("Name")!.Value}: {member} ({field.Wire}, {field.Kind})");
+                }
+            }
+        }
+
+        Assert.True(violations.Count == 0, string.Join('\n', violations));
+    }
+
+    [Fact]
+    public void A_singleton_document_is_a_list_and_a_record_with_no_name_still_tells_its_rows_apart()
+    {
+        XDocument format = XDocument.Load(GeneratedFormatPath);
+        string[] Views(string type) => [.. format.Descendants("View").Where(v => v.Element("ViewSelectedBy")!.Element("TypeName")!.Value == "Community.Zabbix." + type).Select(v => v.Element("Name")!.Value)];
+        string[] Columns(string type) => [.. format.Descendants("View").Single(v => v.Element("Name")!.Value == type + ".Table")
+            .Descendants("TableColumnItem").Select(c => c.Element("PropertyName")?.Value ?? "(" + c.Element("ScriptBlock")!.Value + ")")];
+
+        Assert.Equal(["ZabbixSettingsRecord.List"], Views("ZabbixSettingsRecord"));
+        Assert.Equal(["ZabbixAuthenticationSettings.List"], Views("ZabbixAuthenticationSettings"));
+        Assert.Equal(["ZabbixHousekeepingSettings.List"], Views("ZabbixHousekeepingSettings"));
+        Assert.Equal(["IP", "Dns", "Port", "Type", "Availability"], Columns("ZabbixHostInterface"));
+        Assert.True(Columns("ZabbixGraphItem").Length > 1);
     }
 
     [Fact]
@@ -146,16 +194,17 @@ public sealed class ZabbixFormatPs1XmlTests
 
         Assert.Empty(run.Errors);
         string[] lines = [.. Assert.Single(run.Output).ToString()!.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];
-        Assert.Matches(@"^HostId\s+HostName\s+VisibleName\s+Status$", lines[0]);
-        Assert.Matches(@"^10084\s+web-01\s+Web One\s+Enabled$", lines[2]);
+        Assert.Matches(@"^HostName\s+VisibleName\s+Status$", lines[0]);
+        Assert.Matches(@"^web-01\s+Web One\s+Enabled$", lines[2]);
+        Assert.DoesNotContain(lines, line => line.Contains("10084", StringComparison.Ordinal));
         Assert.DoesNotContain(lines, line => line.Contains("IpmiAuthenticationType", StringComparison.Ordinal));
     }
 
     [Fact]
-    public async Task An_item_table_tells_hosts_apart_and_shows_the_last_value_and_history_shows_no_log_only_column()
+    public async Task An_item_table_shows_its_key_and_last_value_but_no_id_and_history_shows_no_log_only_column()
     {
-        // Items of several hosts are told apart, and a numeric value's history shows no empty log-only
-        // Severity and Source columns.
+        // An item reads as its name, key and last value; its id and its host's stay on the record. A numeric value's
+        // history shows no empty log-only Severity and Source columns.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("item.get", """[{"itemid":"23","hostid":"10084","name":"CPU","key_":"system.cpu.load","status":"0","lastvalue":"0.42"}]""");
         server.On("history.get", """[{"itemid":"23","clock":"1790000000","ns":"5","value":"0.42"}]""");
@@ -166,7 +215,7 @@ public sealed class ZabbixFormatPs1XmlTests
         Run history = shell.Invoke("Get-ZbxHistory -Id 23 | Out-String -Width 200");
 
         Assert.Empty(item.Errors);
-        Assert.Matches(@"^ItemId\s+Name\s+Key\s+HostId\s+LastValue\s+LastClock$", Assert.Single(item.Output).ToString()!.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)[0]);
+        Assert.Matches(@"^Name\s+Key\s+LastValue\s+LastClock\s+Status$", Assert.Single(item.Output).ToString()!.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)[0]);
         string header = Assert.Single(history.Output).ToString()!.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)[0];
         Assert.DoesNotContain("Severity", header, StringComparison.Ordinal);
         Assert.DoesNotContain("Source", header, StringComparison.Ordinal);
@@ -189,10 +238,10 @@ public sealed class ZabbixFormatPs1XmlTests
     }
 
     [Fact]
-    public async Task Format_List_shows_the_summary_first_and_every_modelled_field_but_not_the_AdditionalFields_bag()
+    public async Task Format_List_shows_the_summary_first_and_every_field_a_person_reads_but_no_id_and_not_the_AdditionalFields_bag()
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();
-        server.On("host.get", """[{"hostid":"10084","host":"web-01","name":"Web One","status":"0","unmodelled":"x"}]""");
+        server.On("host.get", """[{"hostid":"10084","host":"web-01","name":"Web One","status":"0","unmodelled":"x","interfaces":[{"interfaceid":"5","ip":"192.0.2.10","dns":"","port":"10050"}]}]""");
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
@@ -201,10 +250,15 @@ public sealed class ZabbixFormatPs1XmlTests
         Assert.Empty(run.Errors);
         string[] names = [.. Assert.Single(run.Output).ToString()!.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(line => line.Split(':')[0].Trim())];
-        Assert.Equal(["HostId", "HostName", "VisibleName", "Status"], names.Take(4));
+        Assert.Equal(["HostName", "VisibleName", "Status"], names.Take(3));
         Assert.Contains("IpmiAuthenticationType", names);
         Assert.Contains("HostGroups", names);
+        Assert.DoesNotContain("HostId", names);
+        Assert.DoesNotContain("Uuid", names);
         Assert.DoesNotContain("AdditionalFields", names);
+        // A nested record with no name reads as what its table shows, not its id.
+        string text = Assert.Single(run.Output).ToString()!;
+        Assert.Contains("{192.0.2.10 10050}", text, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -225,21 +279,87 @@ public sealed class ZabbixFormatPs1XmlTests
     }
 
     [Fact]
-    public void Every_output_type_with_more_than_four_properties_has_a_view()
+    public void Every_output_type_has_a_view_and_so_has_every_record_in_one_that_holds_an_id_or_a_secret()
     {
-        // PowerShell tables a type of four or fewer properties by itself; above that it prints a list of every property.
+        // Every type a command declares it writes has a view of its own (an abstract one, each concrete type), so none falls
+        // back to PowerShell's table or list of every property. A type reached through their properties needs one where
+        // that fallback would show an id, a hash or a secret beside what a person reads; a record of ids alone has nothing
+        // for a person, and shows its ids when asked for it.
         using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke("""
-            $types = Get-Command -Module Community.Zabbix, Community.Zabbix.Agent, Community.Zabbix.Proxy | ForEach-Object OutputType | ForEach-Object Type | Where-Object { $_ } | Sort-Object FullName -Unique
-            foreach ($t in $types) {
-                if ($t.IsPrimitive -or $t -in [string], [object], [psobject], [hashtable], [version], [void] -or $t.Namespace -like 'System*') { continue }
-                if (@($t.GetProperties([Reflection.BindingFlags]'Public,Instance')).Count -le 4) { continue }
-                if (-not (Get-FormatData -TypeName $t.FullName)) { $t.FullName }
+        Run run = shell.Invoke(EveryOutputType + $"$machine = '{MachineNames}'; $human = '{string.Join("', '", HumanNamesLikeIds)}'\n" + """
+            foreach ($t in $reached) {
+                if ($t.IsAbstract -or (Get-FormatData -TypeName $t.FullName)) { continue }
+                $names = @($t.GetProperties([Reflection.BindingFlags]'Public,Instance') | Where-Object { $_.GetIndexParameters().Count -eq 0 } | ForEach-Object Name)
+                $ids = @($names | Where-Object { $_ -cmatch $machine -and $_ -notin $human })
+                if ($direct.Contains($t)) { "$($t.FullName): written by a command" }
+                elseif ($ids.Count -gt 0 -and $ids.Count -lt $names.Count) { "$($t.FullName): shows $($ids -join ', ')" }
             }
             """);
 
         Assert.Empty(run.Errors);
-        Assert.Empty(run.Output.Select(o => o.ToString()));
+        Assert.True(run.Output.Count == 0, string.Join('\n', run.Output));
     }
+
+    [Fact]
+    public void No_hand_written_view_shows_an_id_a_hash_or_a_secret()
+    {
+        // The modules' own views, as the generated ones: the one number is a watch job's Id, PowerShell's handle for
+        // Receive-Job, as Get-Job shows it; the by-proxy queue view reads ProxyId only to name proxy 0 the server.
+        string[] files =
+        [
+            Path.Combine(AppContext.BaseDirectory, "Zabbix.PowerShell.format.ps1xml"),
+            Path.Combine(AppContext.BaseDirectory, "Community.Zabbix.Agent.format.ps1xml"),
+            Path.Combine(AppContext.BaseDirectory, "Community.Zabbix.Proxy.format.ps1xml"),
+        ];
+        HashSet<string> allowed = ["ZabbixWatchJob.Table Id", "ZabbixQueueDelays.ByProxy.Table ProxyId", .. HumanNamesLikeIds.Select(n => "* " + n)];
+        var violations = new List<string>();
+        foreach (string file in files)
+        {
+            foreach (XElement view in XDocument.Load(file).Descendants("View"))
+            {
+                string name = view.Element("Name")!.Value;
+                IEnumerable<string> shown = view.Descendants("PropertyName").Select(p => p.Value)
+                    .Concat(view.Descendants("ScriptBlock").SelectMany(s => Regex.Matches(s.Value, @"\$_\.(\w+)").Select(m => m.Groups[1].Value)));
+                foreach (string member in shown.Distinct())
+                {
+                    if (Regex.IsMatch(member, MachineNames) && !allowed.Contains(name + " " + member) && !allowed.Contains("* " + member))
+                        violations.Add($"{Path.GetFileName(file)} {name}: {member}");
+                }
+            }
+        }
+
+        Assert.True(violations.Count == 0, string.Join('\n', violations));
+    }
+
+    // A member name that reads as machine data: an id, a list of ids, a uuid, a hash, a token, a secret, a password, a key.
+    private const string MachineNames = "(Id|Ids|Uuid|Hash|Token|Secret|Password|Psk)$";
+
+    // Names that end like an id and are for a person (ZabbixTypesEmitter.IsMachineData keeps them in views too): a
+    // calculated formula's label (A, B), a Windows event's id (4625), the SAML entity ids and an OAuth client id a person
+    // configures, and whether a SAML name id is encrypted.
+    private static readonly string[] HumanNamesLikeIds = ["FormulaId", "LogEventId", "IdpEntityId", "SPEntityId", "ClientId", "EncryptNameId"];
+
+    // $direct: the types the three modules' commands declare they write; $reached: those and every type in the modules'
+    // assemblies their public properties hold, through lists, an abstract type's concrete ones included. A connection's
+    // client and a command's request types are plumbing, not output.
+    private const string EveryOutputType = """
+        $direct = [Collections.Generic.HashSet[type]]::new()
+        $reached = [Collections.Generic.HashSet[type]]::new()
+        $all = @([AppDomain]::CurrentDomain.GetAssemblies() | Where-Object { $_.GetName().Name -like 'Community.Zabbix*' } | ForEach-Object { $_.GetExportedTypes() })
+        function Ours([type]$t) { $t -and -not ($t.IsPrimitive -or $t.IsEnum -or $t.IsValueType -or $t.IsInterface -or $t.Namespace -notlike 'Community.Zabbix*' -or $t.Namespace -like '*.Requests' -or $t.Name -like 'Zabbix*Client') }
+        $queue = [Collections.Generic.Queue[type]]::new()
+        Get-Command -Module Community.Zabbix, Community.Zabbix.Agent, Community.Zabbix.Proxy | ForEach-Object OutputType | ForEach-Object Type |
+            Where-Object { Ours $_ } | ForEach-Object { [void]$direct.Add($_); $queue.Enqueue($_) }
+        foreach ($t in @($direct)) { if ($t.IsAbstract) { $all | Where-Object { $_.IsSubclassOf($t) -and -not $_.IsAbstract } | ForEach-Object { [void]$direct.Add($_); $queue.Enqueue($_) } } }
+        while ($queue.Count) {
+            $t = $queue.Dequeue()
+            if (-not $reached.Add($t)) { continue }
+            foreach ($p in $t.GetProperties([Reflection.BindingFlags]'Public,Instance')) {
+                $types = @($p.PropertyType) + @($p.PropertyType.GetGenericArguments()) + @($p.PropertyType.GetElementType())
+                foreach ($e in $types) { if (Ours $e) { $queue.Enqueue($e) } }
+            }
+        }
+
+        """;
 }

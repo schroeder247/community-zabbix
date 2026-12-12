@@ -322,6 +322,19 @@ has is under Removed, with what replaces it.
 
 ### Changed
 
+- **The modules' default output is for a person** ([ADR 0031](docs/adr/0031-human-centred-views.md)). No table, list or
+  wide view shows an id, a list of ids, a uuid, a hash, a secret or raw JSON; the objects keep them all, for
+  `Select-Object`, `Format-List *` and scripts. A read record's table leads with its name: `Get-ZbxHost` shows `HostName`,
+  `VisibleName` and `Status`, and `Get-ZbxItem` shows `Name`, `Key`, `LastValue`, `LastClock` and `Status`, with no
+  `HostId` or `ItemId`. A connector's, a media type's or a script's list view no longer prints its password or token. A
+  settings document (`Get-ZbxSetting`, `Get-ZbxAuthentication`, `Get-ZbxHousekeeping`) is a list. A nested record with
+  no name prints as the fields its table shows, so a host's interfaces read `{192.0.2.10 10050}`, not their ids.
+  `Get-ZbxQueue -ByProxy` and `Get-ZbxServerStatus` name each proxy (`Proxy`), and `Get-ZbxQueue -Details` names each
+  overdue item and its host (`Item`, `Host`), beside the ids. Every type the three modules' commands write now has a view,
+  among them `Get-ZbxApiInfo`'s, an agent's answer, an expression's result, a media type test's result, the agent host
+  status, the connector stream's values and events, and the proxy protocol's history, discovery, autoregistration and
+  task rows. Scripts that read properties are unaffected; a script that parsed the default table's text may need a change.
+- **The modules' gallery tags** add `Observability`, and `Community.Zabbix` adds `API`.
 - **Zabbix 7.0.32, 7.4.16 and 8.0.0.** The API model is extracted from the release tags 7.0.32, 7.4.16 and 8.0.0
   (`tools/zabbix-sources.lock`), 8.0 from the 8.0.0 tag instead of 8.0.0rc1, and the live tests run against those three
   releases' images. 7.0.32 and 7.4.16 change nothing in the model. What 8.0.0 changes from 8.0.0rc1:

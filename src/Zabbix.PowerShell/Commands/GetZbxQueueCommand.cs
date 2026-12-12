@@ -9,13 +9,22 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <para type="synopsis">Gets the item queue: how many items are overdue, and by how much (<c>queue.get</c>, super admin only).</para>
 /// <para type="description">An overview grouped by item type (default) or by proxy (<c>-ByProxy</c>); the overdue items themselves with <c>-Details</c>.</para>
 /// </summary>
+/// <remarks>
+/// The trapper keys its rows by id. A row by proxy gets the proxy's name as a <c>Proxy</c> note (proxy 0, the server
+/// itself, none), and an overdue item its <c>Item</c> and <c>Host</c> names, from <c>proxy.get</c> and <c>item.get</c>,
+/// best effort: the views show the names, the ids stay on the rows.
+/// </remarks>
 [Cmdlet(VerbsCommon.Get, "ZbxQueue", DefaultParameterSetName = OverviewSet)]
 [OutputType(typeof(ZabbixQueueDelays), ParameterSetName = new[] { OverviewSet })]
+[OutputType(ByProxyTypeName, ParameterSetName = new[] { OverviewSet })]
 [OutputType(typeof(ZabbixQueueDetails), ParameterSetName = new[] { DetailsSet })]
 public sealed class GetZbxQueueCommand : ZabbixServerWireCmdlet
 {
     private const string OverviewSet = "Overview";
     private const string DetailsSet = "Details";
+
+    /// <summary>The type name the by-proxy rows carry first, so their view names the proxy rather than the item type.</summary>
+    internal const string ByProxyTypeName = "Community.Zabbix.ZabbixQueueDelays#ByProxy";
 
     /// <summary>
     /// The server's trapper: <c>host</c> or <c>host:port</c> (port 10051 when omitted; an IPv6 address with a port is
@@ -47,19 +56,38 @@ public sealed class GetZbxQueueCommand : ZabbixServerWireCmdlet
         {
             if (TryRun(async cancellationToken =>
                 {
-                    return await CallWireAsync(Server, (wire, token) => wire.GetQueueDetailsAsync(Limit ?? 100, token), cancellationToken).ConfigureAwait(false);
-                }, out ZabbixQueueDetails? details, Server is null ? Connected.Name : string.Join(", ", Server.Select(ZabbixEndPoint.Format))))
+                    ZabbixQueueDetails details = await CallWireAsync(Server, (wire, token) => wire.GetQueueDetailsAsync(Limit ?? 100, token), cancellationToken).ConfigureAwait(false);
+                    return (details, await ItemNamesAsync(details.Items.Select(item => item.ItemId), cancellationToken).ConfigureAwait(false));
+                }, out (ZabbixQueueDetails Details, Dictionary<ulong, (string? Item, string? Host)> Names) answer, Server is null ? Connected.Name : string.Join(", ", Server.Select(ZabbixEndPoint.Format))))
             {
-                WriteObject(details);
+                foreach (ZabbixQueuedItem item in answer.Details.Items)
+                {
+                    (string? name, string? host) = answer.Names.GetValueOrDefault(item.ItemId);
+                    Note(item, "Item", name);
+                    Note(item, "Host", host);
+                }
+                WriteObject(answer.Details);
             }
         }
         else if (TryRun(async cancellationToken =>
             {
                 ZabbixQueueOverview overview = ByProxy ? ZabbixQueueOverview.ByProxy : ZabbixQueueOverview.ByItemType;
-                return await CallWireAsync(Server, (wire, token) => wire.GetQueueAsync(overview, token), cancellationToken).ConfigureAwait(false);
-            }, out IReadOnlyList<ZabbixQueueDelays>? rows, Server is null ? Connected.Name : string.Join(", ", Server.Select(ZabbixEndPoint.Format))))
+                IReadOnlyList<ZabbixQueueDelays> rows = await CallWireAsync(Server, (wire, token) => wire.GetQueueAsync(overview, token), cancellationToken).ConfigureAwait(false);
+                return (rows, ByProxy ? await ProxyNamesAsync(rows.Select(row => row.ProxyId ?? 0), cancellationToken).ConfigureAwait(false) : []);
+            }, out (IReadOnlyList<ZabbixQueueDelays> Rows, Dictionary<ulong, string> Names) queue, Server is null ? Connected.Name : string.Join(", ", Server.Select(ZabbixEndPoint.Format))))
         {
-            foreach (ZabbixQueueDelays row in rows) WriteObject(row);
+            foreach (ZabbixQueueDelays row in queue.Rows)
+            {
+                if (!ByProxy)
+                {
+                    WriteObject(row);
+                    continue;
+                }
+                // The by-proxy view (Zabbix.PowerShell.format.ps1xml) names the proxy; proxy 0 is the server itself.
+                PSObject shell = Note(row, "Proxy", row.ProxyId is ulong id && queue.Names.TryGetValue(id, out string? name) ? name : null);
+                shell.TypeNames.Insert(0, ByProxyTypeName);
+                WriteObject(shell);
+            }
         }
     }
 }

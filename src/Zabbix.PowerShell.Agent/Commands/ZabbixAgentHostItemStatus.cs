@@ -13,4 +13,12 @@ public sealed record ZabbixAgentHostItemStatus
 
     /// <summary>Gets whether the session this status was read through answers this key.</summary>
     public required bool HasLocalHandler { get; init; }
+
+    /// <summary>
+    /// The key, marked when no local handler answers it: how the item reads where PowerShell shows it as a value, an
+    /// element of <see cref="ZabbixAgentHostStatus.Items"/> in its table (<c>{agent.ping, app.queue (no handler)}</c>).
+    /// The id stays on the record.
+    /// </summary>
+    /// <returns>The key's text, followed by <c>(no handler)</c> when <see cref="HasLocalHandler"/> is false.</returns>
+    public override string ToString() => HasLocalHandler ? Key.ToString() : Key + " (no handler)";
 }

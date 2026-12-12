@@ -178,6 +178,105 @@ public abstract class ZabbixServerWireCmdlet : ZabbixServerCmdlet, IZabbixTlsPar
         return await call(wire, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// The names of the proxies the trapper's rows key by id (<c>queue.get</c> by proxy, <c>status.get</c>), from
+    /// <c>proxy.get</c>: a view shows a person the name, and the id stays on the row. Best effort: a proxy the API does not
+    /// return (deleted since, or not readable) has no name, and an API that refuses the call, can't be reached or doesn't
+    /// answer in time leaves every row without one.
+    /// Proxy 0, the server itself, is not asked for. Call inside an operation.
+    /// </summary>
+    /// <param name="ids">The proxies' ids.</param>
+    /// <param name="cancellationToken">The operation's token.</param>
+    /// <returns>Each name the API returned, by proxy id.</returns>
+    private protected async Task<Dictionary<ulong, string>> ProxyNamesAsync(IEnumerable<ulong> ids, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        Dictionary<ulong, string> names = [];
+        ulong[] wanted = [.. ids.Where(id => id != 0).Distinct()];
+        if (wanted.Length == 0) return names;
+        try
+        {
+            var parameters = new ZabbixProxyGetParameters { ProxyIds = wanted, Output = [ZabbixProxyFields.ProxyId, ZabbixProxyFields.Name] };
+            foreach (ZabbixProxy proxy in await ZabbixClient.Proxies.GetAsync(parameters, cancellationToken).ConfigureAwait(false))
+            {
+                if (proxy.ProxyId is ulong id && proxy.Name is { } name) names[id] = name;
+            }
+        }
+        catch (ZabbixRefusedException)
+        {
+            // Rows without names: the trapper's answer stands on its own.
+        }
+        catch (HttpRequestException)
+        {
+            // The API unreachable while the trapper answered: rows without names, as above.
+        }
+        catch (TimeoutException)
+        {
+            // The API too slow: rows without names, as above.
+        }
+        return names;
+    }
+
+    /// <summary>
+    /// The names of the items the trapper's rows key by id (<c>queue.get</c>'s details) and of their hosts, from
+    /// <c>item.get</c>: a host's visible name, else its technical name. Best effort, as <see cref="ProxyNamesAsync"/>.
+    /// Call inside an operation.
+    /// </summary>
+    /// <param name="ids">The items' ids.</param>
+    /// <param name="cancellationToken">The operation's token.</param>
+    /// <returns>Each item the API returned, its name and its host's, by item id.</returns>
+    private protected async Task<Dictionary<ulong, (string? Item, string? Host)>> ItemNamesAsync(IEnumerable<ulong> ids, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        Dictionary<ulong, (string? Item, string? Host)> names = [];
+        ulong[] wanted = [.. ids.Distinct()];
+        if (wanted.Length == 0) return names;
+        try
+        {
+            var parameters = new ZabbixItemGetParameters
+            {
+                ItemIds = wanted,
+                Output = [ZabbixItemFields.ItemId, ZabbixItemFields.Name],
+                SelectHosts = [ZabbixHostFields.HostName, ZabbixHostFields.VisibleName],
+            };
+            foreach (ZabbixItem item in await ZabbixClient.Items.GetAsync(parameters, cancellationToken).ConfigureAwait(false))
+            {
+                ZabbixHost? host = item.Hosts is { Count: > 0 } hosts ? hosts[0] : null;
+                if (item.ItemId is ulong id) names[id] = (item.Name, host?.VisibleName ?? host?.HostName);
+            }
+        }
+        catch (ZabbixRefusedException)
+        {
+            // Rows without names, as ProxyNamesAsync.
+        }
+        catch (HttpRequestException)
+        {
+            // As ProxyNamesAsync.
+        }
+        catch (TimeoutException)
+        {
+            // As ProxyNamesAsync.
+        }
+        return names;
+    }
+
+    /// <summary>
+    /// Puts a name a person reads on a row as a note property (<c>Proxy</c>, <c>Item</c>, <c>Host</c>), beside the row's
+    /// own id: the row's views show it. PowerShell keeps a note on the object itself, so it stays on a row reached through
+    /// its parent too (<c>(Get-ZbxServerStatus).Proxies</c>).
+    /// </summary>
+    /// <param name="row">The row.</param>
+    /// <param name="name">The note's name.</param>
+    /// <param name="value">The name it holds; <see langword="null"/> when there is none.</param>
+    /// <returns>The row, wrapped.</returns>
+    private protected static PSObject Note(object row, string name, string? value)
+    {
+        PSObject shell = PSObject.AsPSObject(row);
+        shell.Properties.Remove(name);
+        shell.Properties.Add(new PSNoteProperty(name, value));
+        return shell;
+    }
+
     // The rule of ZabbixWireClientOptions.AllowUnencryptedCredentials, which the client applies too: checked here first, so
     // the refusal names this module's parameters. The token goes unencrypted only to nodes on this machine, unless the
     // connection allows it. Every node is checked, since a failover can reach any of them, before anything is written.

@@ -62804,6 +62804,16 @@
    "apiinfo": {
     "skip": "Get-ZbxApiInfo is hand-written"
    },
+   "auditlog": {
+    "view": [
+     "clock",
+     "username",
+     "action",
+     "resourcetype",
+     "resourcename",
+     "ip"
+    ]
+   },
    "authentication": {
     "skip": "Get-/Set-ZbxAuthentication are hand-written on the singleton bases (ZabbixSingletonGetCmdlet, ZabbixSingletonSetCmdlet): the object is one, with no id, no name and no Remove-, the three the generated shape is built on; the Set- base takes -AdditionalProperty as a generated Set- does"
    },
@@ -62852,7 +62862,6 @@
    "history": {
     "manyPerId": "itemid",
     "view": [
-     "itemid",
      "clock",
      "value"
     ]
@@ -62881,12 +62890,11 @@
    },
    "item": {
     "view": [
-     "itemid",
      "name",
      "key_",
-     "hostid",
      "lastvalue",
-     "lastclock"
+     "lastclock",
+     "status"
     ],
     "credentials": {
      "Credential": [
@@ -62918,7 +62926,6 @@
    },
    "problem": {
     "view": [
-     "eventid",
      "name",
      "severity",
      "clock",
@@ -62931,6 +62938,12 @@
     }
    },
    "script": {
+    "view": [
+     "name",
+     "type",
+     "scope",
+     "execute_on"
+    ],
     "credentials": {
      "Credential": [
       "username",
@@ -62958,7 +62971,6 @@
      ]
     },
     "view": [
-     "triggerid",
      "description",
      "priority",
      "status",
@@ -62973,6 +62985,13 @@
       "NotAllowed"
      ]
     }
+   },
+   "user": {
+    "view": [
+     "username",
+     "name",
+     "surname"
+    ]
    },
    "userdirectory": {
     "unhide": {

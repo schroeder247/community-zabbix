@@ -27,10 +27,13 @@ public sealed class GetZbxServerStatusCommand : ZabbixServerWireCmdlet
     {
         if (TryRun(async cancellationToken =>
             {
-                return await CallWireAsync(Server, (wire, token) => wire.GetStatusAsync(token), cancellationToken).ConfigureAwait(false);
-            }, out ZabbixServerStatus? status, Connected.Name))
+                ZabbixServerStatus status = await CallWireAsync(Server, (wire, token) => wire.GetStatusAsync(token), cancellationToken).ConfigureAwait(false);
+                return (status, await ProxyNamesAsync(status.Proxies.Select(proxy => proxy.ProxyId), cancellationToken).ConfigureAwait(false));
+            }, out (ZabbixServerStatus Status, Dictionary<ulong, string> Names) answer, Connected.Name))
         {
-            WriteObject(status);
+            // Each proxy's row names it (ZabbixProxyLoad's view), its id beside the name.
+            foreach (ZabbixProxyLoad proxy in answer.Status.Proxies) Note(proxy, "Proxy", answer.Names.GetValueOrDefault(proxy.ProxyId));
+            WriteObject(answer.Status);
         }
     }
 }
