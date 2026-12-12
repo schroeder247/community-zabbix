@@ -111,7 +111,15 @@ public sealed class StartZbxActiveProxyCommand : ZabbixWireCmdlet
             {
                 return await ZabbixActiveProxySession.StartAsync(Name, ProxyName, nodes, RefreshInterval, connection, waitForServer: true, time, waiting.Token).ConfigureAwait(false);
             }
+            // Once -Timeout has passed, the wait ended for want of an answer, however it surfaces: the token's cancellation, or
+            // the TimeoutException of the last exchange's own deadline falling at the same moment, which the retry pipeline
+            // returns rather than retry once the start is cancelled. Either is the start timeout the help describes.
             catch (OperationCanceledException) when (timeout.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+            {
+                timedOut = true;
+                return null;
+            }
+            catch (TimeoutException) when (timeout.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
             {
                 timedOut = true;
                 return null;

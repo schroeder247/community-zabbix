@@ -658,6 +658,10 @@ has is under Removed, with what replaces it.
   System.Threading.RateLimiting 10.0.16, dotnet/extensions 11.1.0 (whose .NET 10 build asks for 10.0.16), Polly 8.9.1,
   OpenTelemetry 1.20.0 and the ASP.NET Core runtime packs 10.0.16. OpenTelemetry 1.21.0 isn't taken: its .NET 10 build
   needs .NET 11's System.Diagnostics.DiagnosticSource, which PowerShell 7.6 can't load beside its own.
+- **`Start-ZbxActiveAgent` and `Start-ZbxActiveProxy` end at `-Timeout` with their OperationTimeout error, whatever
+  ended the wait.** When the last exchange's own deadline fell at the same moment as `-Timeout`, as it does with
+  `-Timeout 10` and the connection's 10-second deadline, the retry pipeline returned that exchange's `TimeoutException`
+  and the command wrote it as a non-terminating `Zabbix.Timeout` error. Either one is the start timeout the help describes.
 - **`Unpublish-ZbxAgentHost` deletes only the items the session created.** `Initialize-` and `Publish-ZbxAgentHost` reuse
   an item the host already has for a key, its own or a linked template's, and no longer count it as the session's, so
   `Unpublish-ZbxAgentHost`, with or without `-Stale`, leaves it alone. It deleted an item of the host's own that had one
