@@ -174,7 +174,7 @@ public sealed class BundledItemsTests : IDisposable
         ZabbixSystemItems items = _system;
 
         string lower = await ValueAsync(items, "system.hostname[host,lower]");
-        Assert.Equal(Environment.MachineName, lower, ignoreCase: true);
+        Assert.Equal(System.Net.Dns.GetHostName(), lower, ignoreCase: true);                 // the whole name, as gethostname gives it
         Assert.DoesNotContain(lower, char.IsUpper);
         Assert.DoesNotContain(".", await ValueAsync(items, "system.hostname[shorthost]"), StringComparison.Ordinal);
         if (!OperatingSystem.IsWindows()) Assert.Equal($"Its netbios type is answered on Windows only; this agent runs on {ZabbixPlatform.Running}.", await ErrorAsync(items, "system.hostname[netbios]"));

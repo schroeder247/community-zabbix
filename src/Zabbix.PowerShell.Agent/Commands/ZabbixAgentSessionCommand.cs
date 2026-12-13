@@ -24,10 +24,13 @@ public abstract class ZabbixAgentSessionCommand : ZabbixTlsCmdlet
     [ValidateNotNullOrWhiteSpace]
     public string Name { get; set; } = null!;
 
-    /// <summary>What <c>agent.hostname</c> answers, and (for an active agent) the host the server assigns items to.</summary>
+    /// <summary>
+    /// What <c>agent.hostname</c> answers, and (for an active agent) the host the server assigns items to: the machine's host
+    /// name when omitted, as Zabbix's agent answers it (the whole name on Linux and macOS, the NetBIOS name on Windows).
+    /// </summary>
     [Parameter(Position = 1)]
     [ValidateNotNullOrWhiteSpace]
-    public string HostName { get; set; } = Environment.MachineName;
+    public string HostName { get; set; } = ZabbixLocalHost.Name;
 
     /// <summary>Writes the session to the pipeline.</summary>
     [Parameter]

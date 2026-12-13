@@ -59,6 +59,11 @@ public class ZabbixPassiveProxy : ZabbixComponent
     private readonly ZabbixProxyHistoryIds _ids = new();                                   // the session's history ids, rising
     private ZabbixProxyAdmission _admission = ZabbixProxyAdmission.Empty;
     private ZabbixProxyStores? _stores;
+    private ZabbixProxyTaskRunner? _taskRunner;                                            // runs the server's tasks apart from its pulls
+
+    /// <summary>Completes when every task the server handed back so far has run and its result is stored; for tests.</summary>
+    internal Task TasksIdleAsync() => _taskRunner?.IdleAsync() ?? Task.CompletedTask;
+
     private ZabbixProxyDataSender? _sender;
     private ZabbixListener? _listener;
     // The server pulls one page at a time; a second pull waits for the first, as upstream's LOCK_PROXY_HISTORY makes it.
@@ -214,7 +219,10 @@ public class ZabbixPassiveProxy : ZabbixComponent
         _onQueue = Options.QueueHandler;
         Status = new ZabbixComponentStatus(Name);
         Status.Attach(stores.History);
-        var sender = new ZabbixProxyDataSender(Name, stores, Options.PageSize, () => Configuration, () => providers, () => onTask, _telemetry, _logger, Time, Status);
+        // A remote command runs apart from the pull that brought it: inline, the server connection's deadline would cut it off.
+        var taskRunner = new ZabbixProxyTaskRunner(Name, () => onTask, stores.Tasks, _logger);
+        _taskRunner = taskRunner;
+        var sender = new ZabbixProxyDataSender(Name, stores, Options.PageSize, () => Configuration, () => providers, taskRunner, _telemetry, _logger, Time, Status);
         _sender = sender;
         // The stores are handed to the conversation, never read back from a field that stop may have cleared.
         _listener = new ZabbixListener(Options.Trapper, (conversation, cancellation) => ConverseAsync(stores, sender, conversation, cancellation), _transport ?? ZabbixSocketTransport.Create(Loggers), Loggers,
@@ -237,6 +245,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
     private protected override async Task OnStopAsync(CancellationToken cancellationToken)
     {
         if (_listener is not null) await _listener.OnStopAsync(cancellationToken).ConfigureAwait(false);
+        if (_taskRunner is { } tasks) await tasks.DisposeAsync().ConfigureAwait(false);   // the running task cancelled, the queued dropped
         _stores?.Complete();
     }
 
@@ -254,6 +263,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
         if (IsKept) return;                                          // shared: its container releases it
         await base.DisposeAsyncCore().ConfigureAwait(false);          // stops a running component first, so it drains
         if (Interlocked.Exchange(ref _released, true)) return;
+        if (_taskRunner is not null) await _taskRunner.DisposeAsync().ConfigureAwait(false);
         if (_listener is not null) await _listener.DisposeAsync().ConfigureAwait(false);
         if (_stores is not null) await _stores.DisposeAsync().ConfigureAwait(false);
         await _paging.DisposeAsync().ConfigureAwait(false);

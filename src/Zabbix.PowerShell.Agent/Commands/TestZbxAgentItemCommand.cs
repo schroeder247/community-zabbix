@@ -33,10 +33,10 @@ public sealed class TestZbxAgentItemCommand : ZabbixCmdlet
     [ZabbixValue<ZabbixItemKey>]
     public ZabbixItemKey? Key { get; set; }
 
-    /// <summary>What <c>agent.hostname</c> answers; ignored with <c>-Session</c> (the session's own hostname applies).</summary>
+    /// <summary>What <c>agent.hostname</c> answers, the machine's host name when omitted; ignored with <c>-Session</c> (the session's own hostname applies).</summary>
     [Parameter]
     [ValidateNotNullOrWhiteSpace]
-    public string HostName { get; set; } = Environment.MachineName;
+    public string HostName { get; set; } = ZabbixLocalHost.Name;
 
     /// <summary>
     /// Dispatches through this running agent session's full handler set (scriptblocks, plugins and built-in keys, as its

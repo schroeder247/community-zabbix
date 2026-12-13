@@ -21,7 +21,7 @@
         <ListItem><PropertyName>Key</PropertyName></ListItem>
         <ListItem><PropertyName>Ports</PropertyName></ListItem>
         <ListItem><PropertyName>Unique</PropertyName></ListItem>
-        <ListItem><PropertyName>SnmpCommunity</PropertyName></ListItem>
+        <ListItem><Label>SnmpCommunity</Label><ScriptBlock>if ($null -ne $_.SnmpCommunity) { '********' }</ScriptBlock></ListItem>
         <ListItem><PropertyName>Snmpv3SecurityName</PropertyName></ListItem>
         <ListItem><PropertyName>Snmpv3SecurityLevel</PropertyName></ListItem>
         <ListItem><Label>Snmpv3AuthenticationPassphrase</Label><ScriptBlock>if ($null -ne $_.Snmpv3AuthenticationPassphrase) { '********' }</ScriptBlock></ListItem>

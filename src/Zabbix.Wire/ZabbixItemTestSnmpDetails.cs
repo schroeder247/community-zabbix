@@ -12,7 +12,7 @@ public sealed record ZabbixItemTestSnmpDetails : IJsonOnSerializing
     [JsonPropertyName("version")]
     public int? Version { get; set; }
 
-    /// <summary>The SNMPv1 or SNMPv2c community.</summary>
+    /// <summary>The SNMPv1 or SNMPv2c community: a password in all but name, so the record's text prints it as <c>***</c>.</summary>
     [JsonPropertyName("community")]
     public string? Community { get; set; }
 
@@ -67,7 +67,7 @@ public sealed record ZabbixItemTestSnmpDetails : IJsonOnSerializing
     {
         bool more = false;
         ZabbixRecordText.Member(builder, ref more, nameof(Version), Version);
-        ZabbixRecordText.Member(builder, ref more, nameof(Community), Community);
+        ZabbixRecordText.Secret(builder, ref more, nameof(Community), Community is not null);         // a password in all but name
         ZabbixRecordText.Member(builder, ref more, nameof(MaxRepetitions), MaxRepetitions);
         ZabbixRecordText.Member(builder, ref more, nameof(SecurityName), SecurityName);
         ZabbixRecordText.Member(builder, ref more, nameof(SecurityLevel), SecurityLevel);

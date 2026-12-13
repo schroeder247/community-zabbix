@@ -308,6 +308,8 @@ internal static class CommandSourceParser
                 return argument.Expression.IsKind(SyntaxKind.TrueLiteralExpression) ? "True" : null;
             case MemberAccessExpressionSyntax { Expression: var owner, Name.Identifier.Text: var member }:
                 if (owner is NameSyntax ownerName && Identifier(ownerName) == "Environment") return "[Environment]::" + member;
+                // The machine's host name as Zabbix's agent reads it (ZabbixLocalHost): no type a reader can call.
+                if (owner is NameSyntax localHost && Identifier(localHost) == "ZabbixLocalHost") return "The machine's host name";
                 // An enum member reads as its name (Json, Unsigned); a constant (DefaultPort) has no value here.
                 return member.StartsWith("Default", StringComparison.Ordinal) || member == "Empty" ? null : member;
             default:

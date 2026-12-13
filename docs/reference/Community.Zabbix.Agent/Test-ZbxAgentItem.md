@@ -40,7 +40,7 @@ No session, no network: the built-in keys answer agent.ping, agent.version, agen
 Test-ZbxAgentItem -Key 'agent.hostname' -Hostname 'web-01' -Raw
 ```
 
--Raw writes the answer's value (or its error text) instead of the whole answer; -Hostname sets what agent.hostname answers (the computer name by default).
+-Raw writes the answer's value (or its error text) instead of the whole answer; -Hostname sets what agent.hostname answers (the machine's host name by default).
 
 ### Example 3: Test a running session's own handlers
 
@@ -94,7 +94,7 @@ The item key to dispatch.
 
 ### -HostName
 
-What agent.hostname answers; ignored with -Session (the session's own hostname applies).
+What agent.hostname answers, the machine's host name when omitted; ignored with -Session (the session's own hostname applies).
 
 | | |
 | --- | --- |
@@ -103,7 +103,7 @@ What agent.hostname answers; ignored with -Session (the session's own hostname a
 | Aliases | none |
 | Required | False |
 | Position | Named |
-| Default value | [Environment]::MachineName |
+| Default value | The machine's host name |
 | Pipeline input | False |
 | Wildcards | False |
 

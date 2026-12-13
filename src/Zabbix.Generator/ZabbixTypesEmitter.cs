@@ -168,7 +168,7 @@ internal static class ZabbixTypesEmitter
 
     /// <summary>
     /// Whether <paramref name="field"/> is data for a machine rather than a person, which no view shows: an id or a list of
-    /// ids (<c>hostid</c>, <c>groupids</c>), a secret (a password, key or token), an object's <c>uuid</c> or another unique
+    /// ids (<c>hostid</c>, <c>groupids</c>), a secret (a password, key or token) or an SNMP community (<see cref="IsCommunity"/>), an object's <c>uuid</c> or another unique
     /// string the server makes (an audit record's <c>auditid</c>, <c>recordsetid</c> and <c>resource_cuid</c>, an HA node's
     /// <c>ha_nodeid</c>, the server's <c>serverid</c>, a trace's and a span's ids), a hash (<c>*_hash</c>), a clock's
     /// nanoseconds held apart from it (<c>lastns</c>), a bitmask (<c>flags</c> as a number; as an enum it names what it
@@ -181,10 +181,23 @@ internal static class ZabbixTypesEmitter
         if (field is null) throw new ArgumentNullException(nameof(field));
         return field.Kind is "id" or "list:id" or "json"
             || field.Secret
+            || IsCommunity(field)
             || field.Wire is "uuid" or "serverid" or "auditid" or "recordsetid" or "ha_nodeid" or "traceid" or "spanid" or "parent_spanid" or "ns" or "lastns"
             || field.Wire.EndsWith("_hash", StringComparison.Ordinal)
             || field.Wire.EndsWith("cuid", StringComparison.Ordinal)
             || (field.Wire == "flags" && field.Kind is "int" or "long");
+    }
+
+    /// <summary>
+    /// Whether <paramref name="field"/> is an SNMPv1 or v2c community (an interface's <c>community</c>, a discovery check's
+    /// <c>snmp_community</c>): a password in all but name, so no view shows it and a record's text prints it as
+    /// <c>***</c>, as it does a secret. Its parameters still take text, as the API's own tools do.
+    /// </summary>
+    /// <param name="field">A record's field.</param>
+    public static bool IsCommunity(FieldDescription field)
+    {
+        if (field is null) throw new ArgumentNullException(nameof(field));
+        return field.Wire is "community" or "snmp_community" && field.Kind == "string";
     }
 
     /// <summary>

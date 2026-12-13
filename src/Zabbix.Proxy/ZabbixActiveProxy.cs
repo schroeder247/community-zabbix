@@ -69,6 +69,11 @@ public class ZabbixActiveProxy : ZabbixComponent
     private ZabbixProxyAdmission _admission = ZabbixProxyAdmission.Empty;
     private Running? _running;                                                             // what StartingAsync built; null before it
     private ZabbixProxyStores? _stores;                                                    // the stores until they are disposed
+    private ZabbixProxyTaskRunner? _taskRunner;                                            // runs the server's tasks apart from the uploads
+
+    /// <summary>Completes when every task the server handed back so far has run and its result is stored; for tests.</summary>
+    internal Task TasksIdleAsync() => _taskRunner?.IdleAsync() ?? Task.CompletedTask;
+
     private ZabbixListener? _trapper;                                                      // owned: disposed with the host
     private ZabbixNodeLink? _link;                                                         // the uplink's connection, owned
     // A session per process, as the upstream proxy's token: 32 hex digits, the only length the server accepts.
@@ -243,7 +248,9 @@ public class ZabbixActiveProxy : ZabbixComponent
         // What the builder's AddProvider and OnTask gave, read with the rest of the options at start.
         IReadOnlyList<ZabbixProxyDataCallback> providers = [.. Options.Providers];
         ZabbixProxyTaskCallback? onTask = Options.TaskHandler;
-        var sender = new ZabbixProxyDataSender(Name, stores, Options.PageSize, () => Configuration, () => providers, () => onTask, _telemetry, _logger, Time, Status);
+        var taskRunner = new ZabbixProxyTaskRunner(Name, () => onTask, stores.Tasks, _logger);
+        _taskRunner = taskRunner;
+        var sender = new ZabbixProxyDataSender(Name, stores, Options.PageSize, () => Configuration, () => providers, taskRunner, _telemetry, _logger, Time, Status);
         var running = new Running(stores, uplink, trapper, sender, providers, pipelines.Get(ZabbixConnectionRole.Config), pipelines.Get(ZabbixConnectionRole.Upload));
         _running = running;
         // No call to the server: the trapper binds on the empty admission, which refuses every value until the
@@ -296,6 +303,9 @@ public class ZabbixActiveProxy : ZabbixComponent
     private protected override async Task OnStopAsync(CancellationToken cancellationToken)
     {
         if (_running?.Trapper is { } trapper) await trapper.OnStopAsync(cancellationToken).ConfigureAwait(false);
+        // A task still running is cancelled and the queued ones are dropped, as a stopping proxy's task manager does; what
+        // finished is in the task results store, which the drain below uploads.
+        if (_taskRunner is { } tasks) await tasks.DisposeAsync().ConfigureAwait(false);
         _stores?.Complete();
         try { await _uploading.WaitAsync(Options.DrainTimeout, Time, cancellationToken).ConfigureAwait(false); }
         catch (TimeoutException)
@@ -326,6 +336,7 @@ public class ZabbixActiveProxy : ZabbixComponent
         if (Interlocked.Exchange(ref _released, true)) return;
         await _stoppingConfig.CancelAsync().ConfigureAwait(false);
         await _stoppingUpload.CancelAsync().ConfigureAwait(false);
+        if (_taskRunner is not null) await _taskRunner.DisposeAsync().ConfigureAwait(false);
         if (_trapper is not null) await _trapper.DisposeAsync().ConfigureAwait(false);
         if (_stores is not null) await _stores.DisposeAsync().ConfigureAwait(false);
         Interlocked.Exchange(ref _link, null)?.Dispose();

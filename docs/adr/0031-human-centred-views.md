@@ -28,7 +28,8 @@ ids included, and the queue and server-status rows the trapper keys by proxy or 
 ## Decision
 
 1. **No view shows machine data.** A table, list or wide view shows no id or list of ids, no uuid or other key the server
-   makes (an audit record's `auditid`, a trace's ids), no hash, no secret and no raw JSON. `ZabbixTypesEmitter.IsMachineData`
+   makes (an audit record's `auditid`, a trace's ids), no hash, no secret, no SNMP community (a password in all but
+   name, also printed as `***` by a record's `ToString()`) and no raw JSON. `ZabbixTypesEmitter.IsMachineData`
    says which fields of a read record those are, from the description's field kinds and its secret flag. The object keeps every
    one: `$host.HostId`, `Select-Object HostId` and `Format-List *` read it, and so does every command that binds by property.
 2. **A table leads with the name, and its columns are chosen record by record.** A read record's table is its name, then up

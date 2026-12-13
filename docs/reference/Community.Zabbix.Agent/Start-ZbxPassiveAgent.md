@@ -166,7 +166,7 @@ The name this session is kept under; unique among the runspace's agent sessions,
 
 ### -HostName
 
-What agent.hostname answers, and (for an active agent) the host the server assigns items to.
+What agent.hostname answers, and (for an active agent) the host the server assigns items to: the machine's host name when omitted, as Zabbix's agent answers it (the whole name on Linux and macOS, the NetBIOS name on Windows).
 
 | | |
 | --- | --- |
@@ -175,7 +175,7 @@ What agent.hostname answers, and (for an active agent) the host the server assig
 | Aliases | none |
 | Required | False |
 | Position | 1 |
-| Default value | [Environment]::MachineName |
+| Default value | The machine's host name |
 | Pipeline input | False |
 | Wildcards | False |
 

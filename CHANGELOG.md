@@ -683,6 +683,18 @@ has is under Removed, with what replaces it.
   of the session's keys, and on a host linked to a template with the agent's built-in keys, such as *Linux by Zabbix agent
   active*, it failed: the server refuses with "cannot delete inherited item". A second `Initialize-ZbxAgentHost` of the
   same session keeps owning what the first created, so `Unpublish-ZbxAgentHost` still deletes the host it created.
+- **A proxy runs the server's tasks apart from the exchange that brought them**, as upstream's task manager does: one at a
+  time, in the order they came, under the proxy's stopping token, each result uploaded with a later page or `proxy tasks`
+  pull. A remote command that runs for minutes no longer holds an active proxy's uploads for as long, and a passive
+  proxy's no longer outlasts the server connection's deadline and loses its result. A stopping proxy cancels the task
+  running and drops those queued.
+- **Task results go up while the server holds history.** A proxy whose server answered `upload: disabled` sends its task
+  results with the probe it asks with, as Zabbix's data sender does, so a remote command's result no longer waits for the
+  server's history cache to drain.
+- **Breaking: an agent's default host name is the machine's whole host name**, as Zabbix's agent registers
+  (`system.hostname`): `ZabbixActiveAgentOptions.HostName`, `ZabbixPassiveAgentOptions.HostName` and the agent module's
+  `-HostName` default to `web01.example.com` on Linux and macOS, not `Environment.MachineName`'s `web01`. On Windows it
+  stays the NetBIOS name. A host registered under the short name needs `HostName` set to it.
 
 ### Removed
 
@@ -725,7 +737,11 @@ has is under Removed, with what replaces it.
   (remote commands) reach it. Two values of one item in one trapped frame with no clock (or no `ns`) get distinct
   timestamps, so the server keeps both. A passive proxy's `proxy config` conversation takes up to 600 seconds, as the
   active proxy's does, instead of the listener's 30. A proxy answers `zabbix.stats` for the queue with the count beside
-  `response`, as the server's trapper does.
+  `response`, as the server's trapper does. A passive proxy's `proxy tasks` pull no longer takes the task results of a
+  refused page that is being taken apart, whose acknowledgement settled them before they were sent.
+- **An SNMP community is kept like a secret.** No view shows an interface's or a discovery check's community, and a
+  record's, filter's or search's text form prints it as `***` (`ZabbixItemTestSnmpDetails` too); parameters still take it
+  as text.
 - **The API client.** An event or problem enumeration capped at a multiple of 5,000 no longer ends with a page of
   `limit: 0`, which the server refuses. Logging off a session the server already ended no longer logs in again only to log
   out, and forgets the dead session. The raw `SendAsync` text form takes JSON that holds U+FFFD. The "no value" message

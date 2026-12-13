@@ -72,7 +72,7 @@ For its values, the proxy:
 - Treats only the server's `success` as an acknowledgement. A failed or refused page stays leased and goes again unchanged (events
   7016, 7011), and the server's `last_id` drops what it already has. A failed exchange goes again on the proxy's `Upload`
   pipeline, from 0.5 seconds and doubling up to 30, with jitter. A refused page goes again at the next `DataInterval`.
-- Holds its history while the server answers `upload: disabled` (`IsHeld`, event 7012).
+- Holds its history while the server answers `upload: disabled` (`IsHeld`, event 7012); task results still go up with the probe it asks with.
 - Drops a value whose item has left the configuration (event 7014).
 
 ### Report to an HA cluster
@@ -200,7 +200,7 @@ await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01"
 
 | Verb | On | What it does |
 | --- | --- | --- |
-| `OnTask` | Both | Runs a task the server hands back, and returns the result to upload, or `null` for a task that has none, such as check-now. `ZabbixProxyTaskResult.Completed(task, output)` and `Failed(task, error)` make the result, with the type that answers the task's kind and the task's clock, time to live and parent. Without it, tasks are only logged (event 7015). A handler that throws is logged (event 7018), and a remote command is reported as failed. |
+| `OnTask` | Both | Runs a task the server hands back, and returns the result to upload, or `null` for a task that has none, such as check-now. `ZabbixProxyTaskResult.Completed(task, output)` and `Failed(task, error)` make the result, with the type that answers the task's kind and the task's clock, time to live and parent. Tasks run one at a time, apart from the exchange that brought them, so a long command holds no upload; the handler's token is the proxy's stopping. Without it, tasks are only logged (event 7015). A handler that throws is logged (event 7018), and a remote command is reported as failed. |
 | `AddProvider` | Both | Adds a page of your own values to each upload. A provider that throws is skipped for that turn (event 7017). |
 | `OnConfiguration` | Passive | Can veto a pushed configuration: return `ZabbixProxyConfigurationVerdict.Refuse(reason)`, or `ZabbixProxyConfigurationVerdict.Accepted` to take it. A veto keeps the configuration held, and the server reads the reason (event 7032). A handler that throws keeps it too, and is logged (event 7034). |
 | `OnStatistics` | Both | Answers `zabbix.stats` for the internal statistics: the handler takes the request, a `ZabbixProxyStatisticsRequest`, and returns a `ZabbixServerStatistics`, written as the wire client reads it. Without it, the reply's `data` is empty. |

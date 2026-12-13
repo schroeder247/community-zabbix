@@ -133,16 +133,24 @@ public abstract record ZabbixGetConditions : IReadOnlyDictionary<string, ZabbixF
     /// <inheritdoc/>
     public override int GetHashCode() => Count;
 
-    /// <summary>Writes what is set, for the record's text form.</summary>
+    /// <summary>Writes what is set, for the record's text form; an SNMP community prints as <c>***</c>, as a secret does.</summary>
     /// <param name="builder">Where to write it.</param>
     /// <returns>Whether anything was written.</returns>
     protected virtual bool PrintMembers(StringBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
         bool more = false;
-        foreach (KeyValuePair<string, ZabbixFieldValue> entry in Entries()) ZabbixRecordText.Member(builder, ref more, entry.Key, entry.Value);
+        foreach (KeyValuePair<string, ZabbixFieldValue> entry in Entries())
+        {
+            if (IsCommunity(entry.Key)) ZabbixRecordText.Secret(builder, ref more, entry.Key, set: true);
+            else ZabbixRecordText.Member(builder, ref more, entry.Key, entry.Value);
+        }
         return more;
     }
+
+    // An SNMP community is a password in all but name: a condition on one prints as a secret does, set by its member or by
+    // its wire name (the generator's ZabbixTypesEmitter.IsCommunity names the same fields).
+    private static bool IsCommunity(string wireName) => wireName is "community" or "snmp_community";
 
     /// <summary>Gets the conditions the type's own members hold.</summary>
     /// <returns>Their wire names and values.</returns>

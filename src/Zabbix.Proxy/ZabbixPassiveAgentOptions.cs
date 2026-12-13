@@ -18,10 +18,11 @@ public sealed class ZabbixPassiveAgentOptions : ZabbixListenerOptions, IValidata
     public string? Name { get; set; }
 
     /// <summary>
-    /// What <c>agent.hostname</c> answers: the agent's name in a builder, unless set, and the machine's name for an agent
-    /// constructed directly.
+    /// What <c>agent.hostname</c> answers: the agent's name in a builder, unless set, and the machine's host name for an
+    /// agent constructed directly, as Zabbix's agent answers it (<c>system.hostname</c>: the whole name on Linux and macOS,
+    /// the NetBIOS name on Windows).
     /// </summary>
-    public string HostName { get; set; } = Environment.MachineName;
+    public string HostName { get; set; } = ZabbixLocalHost.Name;
 
     /// <summary>How long one key may take when the request does not say.</summary>
     public TimeSpan CheckTimeout { get; set; } = TimeSpan.FromSeconds(3);

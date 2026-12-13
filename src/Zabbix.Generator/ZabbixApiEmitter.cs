@@ -773,7 +773,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         // a secret is classified, so the redactor sees it wherever the record is logged
         if (field.Secret) code.Append("    [global::Community.Zabbix.ZabbixSecret]\n");
         if (type == "string") code.Append(UrlSuppression(member, "    "));
-        members.Printed.Add((member, field.Kind, field.Secret, field.Deprecated is not null, optional));
+        members.Printed.Add((member, field.Kind, field.Secret || ZabbixTypesEmitter.IsCommunity(field), field.Deprecated is not null, optional));   // a community is printed as a secret is
         members.Compared.Add((member, type + (required ? nullable : optional ? string.Empty : "?"), field.Kind, field.Deprecated is not null));
         string accessors = marksMain
             ? " { get; set => field = global::Community.Zabbix.ZabbixInterface.MarkMain(value); }\n\n"

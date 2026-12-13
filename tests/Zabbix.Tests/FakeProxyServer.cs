@@ -19,8 +19,9 @@ namespace Community.Zabbix.Tests;
 /// <c>{"response":"failed","info":"proxy and server major versions do not match","version":…}</c>; a proxy at the current
 /// revision gets <c>{}</c>; revision 0 gets a full sync, anything else the delta of the hosts changed since;</item>
 /// <item><c>proxy data</c> (<c>recv_proxy_data</c>): a 31-character-or-shorter session is refused; with uploads disabled a
-/// request that carries <c>history data</c> gets <c>{"upload":"disabled","response":"failed"}</c> and one without it
-/// <c>{"upload":"disabled","response":"success"}</c>; otherwise values whose id is above the session's <c>last_id</c> as it
+/// request that carries <c>history data</c> gets <c>{"upload":"disabled","response":"failed"}</c> and one without it is
+/// processed as any other (its task results and other rows are taken) and gets <c>{"upload":"disabled","response":"success"}</c>;
+/// otherwise values whose id is above the session's <c>last_id</c> as it
 /// stood before the message are stored, the session's <c>last_id</c> becomes the message's last row's id unless that is
 /// lower (<c>process_history_data_by_itemids</c>, <c>src/libs/zbxdbwrap/proxy.c</c> 7.0:1247, 1269 and 1280-1293), and the
 /// reply is <c>{"upload":"enabled","response":"success"}</c>. A <c>discovery data</c> row the server cannot
@@ -189,7 +190,7 @@ internal sealed class FakeProxyServer : IAsyncDisposable
             if (RefuseProxy) return """{"response":"failed","info":"proxy \"proxy-01\" not found"}""";
             if (session.Length != 32) return $$"""{"response":"failed","info":"invalid session token length {{session.Length}}"}""";
             bool history = frame.TryGetProperty("history data", out JsonElement rows);
-            if (UploadDisabled) return history ? """{"upload":"disabled","response":"failed"}""" : """{"upload":"disabled","response":"success"}""";
+            if (UploadDisabled && history) return """{"upload":"disabled","response":"failed"}""";
             if (history && session == RefusedSession) return """{"response":"failed","info":"cannot process proxy data"}""";
             if (history && RefusePages > 0)
             {
@@ -226,12 +227,13 @@ internal sealed class FakeProxyServer : IAsyncDisposable
                 StoredAvailability.AddRange(availability.Deserialize(ZabbixProxyJson.Default.IReadOnlyListZabbixProxyAvailabilityItem) ?? []);
             if (frame.TryGetProperty("tasks", out JsonElement tasks))
                 StoredTasks.AddRange(tasks.Deserialize(ZabbixProxyJson.Default.IReadOnlyListZabbixProxyTaskResult) ?? []);
+            string upload = UploadDisabled ? "disabled" : "enabled";
             if (PendingTasksJson is { } pending)
             {
                 PendingTasksJson = null;
-                return $$"""{"upload":"enabled","response":"success","tasks":{{pending}}}""";
+                return $$"""{"upload":"{{upload}}","response":"success","tasks":{{pending}}}""";
             }
-            return """{"upload":"enabled","response":"success"}""";
+            return $$"""{"upload":"{{upload}}","response":"success"}""";
         }
     }
 

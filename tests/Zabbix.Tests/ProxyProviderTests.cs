@@ -96,6 +96,62 @@ public sealed class ProxyProviderTests
     }
 
     [Fact]
+    public async Task A_task_that_runs_long_holds_no_upload_and_its_result_follows_when_it_returns()
+    {
+        // Upstream's task manager runs remote commands apart from the data sender: a command that runs for minutes must
+        // not stop the proxy's uploads for as long, so pages keep going up while the handler is still running.
+        await using FakeProxyServer server = await ServerAsync();
+        server.PendingTasksJson = """[{"type":2,"clock":42,"ttl":0,"command_type":0,"command":"sleep 600","execute_on":1,"parent_taskid":8}]""";
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using Running proxy = await StartAsync(server.Node, builder => builder
+            .OnTask(async ValueTask<ZabbixProxyTaskResult?> (task, cancellationToken) =>
+            {
+                started.TrySetResult();
+                await release.Task.WaitAsync(cancellationToken);
+                return new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 0, "slept", task.ParentTaskId ?? 0UL);
+            })
+            .AddProvider((_, _) => ValueTask.FromResult<ZabbixProxyDataPage?>(
+                new ZabbixProxyDataPage { History = [new ZabbixProxyHistoryItem(1, 100, new ZabbixClock(1_700_000_000, 0), "kick")] })));
+
+        await started.Task.WaitAsync(Guard, TestContext.Current.CancellationToken);
+        server.Drain();
+        JsonElement during = await server.NextAsync("proxy data").WaitAsync(Guard, TestContext.Current.CancellationToken);
+        JsonElement later = await server.NextAsync("proxy data").WaitAsync(Guard, TestContext.Current.CancellationToken);
+        release.TrySetResult();
+        JsonElement resultFrame = await WaitForAsync(server, static frame => frame.TryGetProperty("tasks", out _));
+
+        Assert.False(during.TryGetProperty("tasks", out _));                                  // still running: no result yet
+        Assert.False(later.TryGetProperty("tasks", out _));
+        JsonElement result = Assert.Single(resultFrame.GetProperty("tasks").EnumerateArray());
+        Assert.Equal("slept", result.GetProperty("info").GetString());
+        Assert.Equal(8, result.GetProperty("parent_taskid").GetInt64());
+    }
+
+    [Fact]
+    public async Task Task_results_go_up_while_the_server_holds_the_history()
+    {
+        // A full history cache disables history uploads only: a remote command's result goes up with the held proxy's
+        // probe, rather than waiting for the cache to drain.
+        await using FakeProxyServer server = await ServerAsync();
+        server.UploadDisabled = true;
+        await using Running proxy = await StartAsync(server.Node, builder => builder
+            .AddProvider((_, _) => ValueTask.FromResult<ZabbixProxyDataPage?>(
+                new ZabbixProxyDataPage { History = [new ZabbixProxyHistoryItem(1, 100, new ZabbixClock(1_700_000_000, 0), "kick")] })));
+        await WaitForAsync(server, static frame => !frame.TryGetProperty("history data", out _));   // held: the probe asks without history
+
+        proxy.Proxy.TasksStore!.TryWrite(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, DateTimeOffset.FromUnixTimeSeconds(9), TimeSpan.Zero, status: 0, "done", 3));
+        JsonElement probe = await WaitForAsync(server, static frame => frame.TryGetProperty("tasks", out _));
+        await server.NextAsync("proxy data").WaitAsync(Guard, TestContext.Current.CancellationToken);   // the probe after: the results settled
+
+        Assert.False(probe.TryGetProperty("history data", out _));
+        Assert.Equal(3, Assert.Single(probe.GetProperty("tasks").EnumerateArray()).GetProperty("parent_taskid").GetInt64());
+        Assert.Equal("done", Assert.Single(server.StoredTasks).Info);
+        Assert.Equal(0, proxy.Proxy.TasksStore.Count);
+        Assert.True(proxy.Proxy.IsHeld);
+    }
+
+    [Fact]
     public async Task A_provider_that_throws_is_logged_and_does_not_stop_the_turn()
     {
         await using FakeProxyServer server = await ServerAsync();
@@ -258,6 +314,7 @@ public sealed class ProxyProviderTests
                 new ZabbixProxyDataPage { History = [new ZabbixProxyHistoryItem(1, 100, new ZabbixClock(1_700_000_000, 0), "kick")] })));
 
         await handled.Task.WaitAsync(Guard, TestContext.Current.CancellationToken);
+        await proxy.Proxy.TasksIdleAsync();                                                  // the handler's failure is logged by now
         JsonElement next = await server.NextAsync("proxy data").WaitAsync(Guard, TestContext.Current.CancellationToken);
         JsonElement after = await server.NextAsync("proxy data").WaitAsync(Guard, TestContext.Current.CancellationToken);
 

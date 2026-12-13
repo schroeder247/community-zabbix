@@ -336,10 +336,9 @@ internal static class ZabbixProxyPaging
                     : null;
             }
             if (result is null) continue;                                                  // a task with no result: nothing to upload
-            // TryWrite, not the awaited WriteAsync: this runs on the upload loop's own thread, the store's single
-            // reader — the channel's own WriteAsync path can invoke a blocked reader's continuation before returning,
-            // which deadlocks that same thread against itself on the next turn's TryLease of this same
-            // store. TryWrite applies the same refusal/drop policy synchronously with no such continuation.
+            // TryWrite, not the awaited WriteAsync: a full store's refusal is a dropped result, logged, never a task runner
+            // waiting on the uploads to make room (and the channel's WriteAsync path can run a blocked reader's
+            // continuation, the upload loop's, inline). TryWrite applies the same refusal/drop policy synchronously.
             if (!tasksStore.TryWrite(result)) ProxyLog.ProxyTaskResultDropped(logger, proxy, task.Type);
         }
     }
