@@ -30,7 +30,7 @@ public abstract class ZabbixAgentSessionCommand : ZabbixTlsCmdlet
     /// </summary>
     [Parameter(Position = 1)]
     [ValidateNotNullOrWhiteSpace]
-    public string HostName { get; set; } = ZabbixLocalHost.Name;
+    public string HostName { get; set; } = new ZabbixActiveAgentOptions().HostName;   // the SDK's default, the machine's host name
 
     /// <summary>Writes the session to the pipeline.</summary>
     [Parameter]

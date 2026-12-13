@@ -36,7 +36,7 @@ public sealed class TestZbxAgentItemCommand : ZabbixCmdlet
     /// <summary>What <c>agent.hostname</c> answers, the machine's host name when omitted; ignored with <c>-Session</c> (the session's own hostname applies).</summary>
     [Parameter]
     [ValidateNotNullOrWhiteSpace]
-    public string HostName { get; set; } = ZabbixLocalHost.Name;
+    public string HostName { get; set; } = new ZabbixActiveAgentOptions().HostName;   // the SDK's default, the machine's host name
 
     /// <summary>
     /// Dispatches through this running agent session's full handler set (scriptblocks, plugins and built-in keys, as its
