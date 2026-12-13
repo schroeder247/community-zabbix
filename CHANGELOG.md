@@ -745,6 +745,9 @@ has is under Removed, with what replaces it.
   identifies a problem. A tag written as `@{ Name = 'env'; Value = 'prod' }` is one tag. Every view hides a nested record
   made only of ids (an action operation's message groups), and `Test-ZbxUserDirectory`'s result is named by its user
   name. A generated record's `ToString()` prints a raw JSON member as its kind, not its text, which may hold a password.
+- **The live matrix.** The learning path's runner ends with exit 0 when every exercise passed, and so does the help
+  examples' runner: the `learn` suite read the exit 1 of the exercise whose script must fail, and failed `live.sh` on
+  every server.
 - **Help and documentation.** The generated help no longer offers `-Id` where a command has none (`Get-ZbxAuditLog`), and
   `Get-ZbxHost -Severity` says what it filters. Corrected: the handler runspace's commands, two examples' property names
   (`UploadDisabled`, `HostGroups`), the package count and a local build's version in INSTALL, which `Get-` commands take

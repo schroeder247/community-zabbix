@@ -554,3 +554,5 @@ $results | Group-Object Kind, Status | ForEach-Object { '{0,-24} {1,4}' -f $_.Na
 $how = if ($ThrottleLimit -eq 1) { 'one at a time' } else { '{0} alone in {1:N0} s, the others {2} at a time' -f $alone.Count, $aloneSeconds, $ThrottleLimit }
 '{0} examples in {1:N0} s, {2}' -f $results.Count, $clock.Elapsed.TotalSeconds, $how
 if (@($results | Where-Object { -not $_.Passed }).Count -gt 0) { exit 1 }
+# Said outright: a caller reads $LASTEXITCODE (tests/lab/live.sh), which an example's own native command may have set.
+exit 0

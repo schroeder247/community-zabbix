@@ -215,3 +215,6 @@ if ($ResultPath) { ConvertTo-Json -InputObject @($results) -Depth 3 | Set-Conten
 $results | Format-Table -AutoSize -Wrap | Out-String -Width 200
 '{0} exercises in {1:N0} s against {2}' -f $results.Count, $clock.Elapsed.TotalSeconds, $Uri.Authority
 if (@($results | Where-Object { -not $_.Passed }).Count -gt 0) { exit 1 }
+# Said outright: exercise 3.2 runs a script that must exit 1, and a caller reads $LASTEXITCODE (tests/lab/live.sh), which
+# would still hold that 1 after a run where every exercise passed.
+exit 0
