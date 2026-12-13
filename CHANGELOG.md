@@ -706,21 +706,66 @@ has is under Removed, with what replaces it.
   their base class `ZabbixRegisterAgentHandlerCommand`; and the protected `ZabbixServerCmdlet.ListAsync` and
   `ZabbixCmdlet.WriteAll` members.
 
+### Fixed
+
+- **The wire client.** A sender redirected to a proxy of a proxy group no longer sends the server's own requests
+  (`status.get`, `queue.get`, `item.test`, `alert.send`), which carry the session token, to that proxy: they stay on the
+  configured nodes. A passive check of `system.run` is never retried once the agent may have received it, so a timeout
+  doesn't run the command twice. A check given `CheckTimeout` after a slow connect still has its whole timeout. A failed
+  TLS handshake releases its native context at once. A stale redirect no longer moves the node list, as upstream.
+- **Agents.** A service check (`net.tcp.service`, `net.udp.service`, `net.tcp.port`, `net.dns`) that gets no answer
+  within the check's timeout answers 0, as Zabbix's agent does, instead of not supported: a handler's token now fires a
+  moment before the check's deadline. An active agent numbers its values in the order they reach its buffer, so the
+  server no longer drops values of a busy agent as already seen. A scheduling interval whose next check is more than about
+  49 days away (`md31`) no longer stops the check loop. Disposing a persistent store commits every record written before
+  it, not the first 2048. `system.hostname` and `system.hostname[host]` answer the whole host name on Linux and macOS,
+  not the part before the first dot. `zabbix.stats[…,queue]` answers the queue's count beside `response`, as Zabbix's agent
+  passes the server's reply on.
+- **Proxies.** An idle active proxy sends a page every data interval, empty when it holds nothing, so the server's tasks
+  (remote commands) reach it. Two values of one item in one trapped frame with no clock (or no `ns`) get distinct
+  timestamps, so the server keeps both. A passive proxy's `proxy config` conversation takes up to 600 seconds, as the
+  active proxy's does, instead of the listener's 30. A proxy answers `zabbix.stats` for the queue with the count beside
+  `response`, as the server's trapper does.
+- **The API client.** An event or problem enumeration capped at a multiple of 5,000 no longer ends with a page of
+  `limit: 0`, which the server refuses. Logging off a session the server already ended no longer logs in again only to log
+  out, and forgets the dead session. The raw `SendAsync` text form takes JSON that holds U+FFFD. The "no value" message
+  names the item's key without its parameters, which may hold a secret. A `float` item value is written as the float
+  (`0.1`), not its `double` widening. An interface built from an IPv6 address drops its scope id, which Zabbix refuses. A
+  watcher refuses an interval longer than a timer takes (about 49 days) instead of stopping at its first tick.
+- **The modules.** A `Get-Zbx*` given piped ids or names and a written `-Id`, `-Name` or `-Filter` refuses the
+  combination (`ZabbixTargetConflict`) instead of dropping the written selector. A piped record of another object no
+  longer selects by a same-named id (an item's `TemplateId` as a template's id, a discovery rule's `ItemId` as an item
+  prototype's): a record of a reference filter's own object fills that filter, so `Get-ZbxDiscoveryRule |
+  Get-ZbxItemPrototype` reads the rule's prototypes. `-Limit` counts per piped pattern. `Get-`, `Publish-` and
+  `Unpublish-ZbxAgentHost` refuse a connection other than the one the host was provisioned through, whose ids would name
+  other objects. `Export-ZbxConfiguration` writes nothing when none of the objects of a kind it was given is found,
+  instead of an empty export over `-Path`. `Connect-ZbxServer` ends the command on any failure, as the help says, so a
+  script's `catch` sees it and never goes on against the previous server. An empty CSV cell for a reference parameter is
+  not given, as an empty switch cell is. `Confirm-ZbxProblem` refuses piped text that is not an id, since no name
+  identifies a problem. A tag written as `@{ Name = 'env'; Value = 'prod' }` is one tag. Every view hides a nested record
+  made only of ids (an action operation's message groups), and `Test-ZbxUserDirectory`'s result is named by its user
+  name. A generated record's `ToString()` prints a raw JSON member as its kind, not its text, which may hold a password.
+- **Help and documentation.** The generated help no longer offers `-Id` where a command has none (`Get-ZbxAuditLog`), and
+  `Get-ZbxHost -Severity` says what it filters. Corrected: the handler runspace's commands, two examples' property names
+  (`UploadDisabled`, `HostGroups`), the package count and a local build's version in INSTALL, which `Get-` commands take
+  the common selection parameters, what the agent and proxy modules run, `Register-ZbxAgentHandler -KeyName`, which keys
+  a provisioned host gets items for, and the Unreleased known limitations.
+
 ### Known limitations
+
+The main ones; [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md) lists them all and explains each.
 
 - Zabbix's Windows-only sources (registry, performance counters, services, WMI, event logs), its log file keys and a few
   keys with no source in the framework are not bundled; a template that uses them gets those keys' reasons
   (`docs/guides/bundled-items.md`).
-The main ones; [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md) lists them all and explains each.
-
-- Periods of the week stay seconds (an SLA schedule's periods); Zabbix's `0` for "not
-  yet" reads as `ZabbixClock.UnixEpoch`.
+- Periods of the week stay seconds (an SLA schedule's periods); Zabbix's `0` for "not yet" reads as
+  `DateTimeOffset.UnixEpoch`, not `null`.
 - Eighteen API fields stay untyped `JsonElement?` (free-form JSON whose shape Zabbix does not
   fix, and an entity in `configuration.importcompare`'s answer, a piece of the import format);
   `zabbix.stats`' parts that differ between components and versions are kept as the server sent them.
 - Version gating is at run time only (`ZabbixVersionException`); there is no compile-time version analyzer.
 - The 8.0 emulations of the removed mass-update and host interface methods are not atomic (reads, then a write).
-- The passive proxy answers every `active checks` request in full; agent sessions are in memory and do not survive a
+- The proxy answers every `active checks` request in full; proxy and agent sessions are in memory and do not survive a
   restart.
 - A wire client's call that fails is retried for up to 30 seconds by default; the modules' commands try once unless
   `-MaximumRetryCount` is given, and then retry at a constant interval, without backoff.
@@ -731,7 +776,8 @@ The main ones; [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md) lists them
   source host.
 - The modules' TLS parameters take certificate, key, CA and CRL files only, not an `X509Certificate2` or a
   certificate store.
-- Requires .NET 10 (`net10.0` only) and PowerShell 7.6 or later.
+- Requires .NET 10 or .NET 11 (`net10.0` and `net11.0`; the modules and samples stay on `net10.0`) and PowerShell 7.6
+  or later.
 - The APM objects (`apmlog`, `apmmetric`, `apmspan`, `apmtrace`) have SDK clients and no cmdlets.
 
 ## [1.0.0-alpha.1] - 2026-11-10

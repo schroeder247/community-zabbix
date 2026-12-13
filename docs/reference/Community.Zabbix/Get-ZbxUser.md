@@ -149,7 +149,7 @@ The full selection, as user.get's own parameters (a typed record; a hashtable wi
 
 ### -UserGroup
 
-Filters by usergroup: ids, names, or objects (e.g. from Get-ZbxUserGroup). From the pipeline it takes the UserGroupId of a piped usergroup or of an object that is not a Zabbix record; another Zabbix record's UserGroupId is ignored. Wire field usrgrpids.
+Filters by usergroup: ids, names, or objects (e.g. from Get-ZbxUserGroup). From the pipeline it takes a piped usergroup itself, or the UserGroupId of an object that is not a Zabbix record; another Zabbix record's UserGroupId is ignored. Wire field usrgrpids.
 
 | | |
 | --- | --- |
@@ -179,7 +179,7 @@ Filters by raw mediaids (ids only: the object type these ids refer to varies, so
 
 ### -MediaType
 
-Filters by mediatype: ids, names, or objects (e.g. from Get-ZbxMediaType). From the pipeline it takes the MediaTypeId of a piped mediatype or of an object that is not a Zabbix record; another Zabbix record's MediaTypeId is ignored. Wire field mediatypeids.
+Filters by mediatype: ids, names, or objects (e.g. from Get-ZbxMediaType). From the pipeline it takes a piped mediatype itself, or the MediaTypeId of an object that is not a Zabbix record; another Zabbix record's MediaTypeId is ignored. Wire field mediatypeids.
 
 | | |
 | --- | --- |

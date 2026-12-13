@@ -69,6 +69,10 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     private Dictionary<ulong, Due> _due = [];
     private long _configRevision;
     private long _nextId;
+    private readonly Lock _admitting = new();                                           // an id and its place in the store, together
+
+    // The longest wait the check loop hands a timer at once: a day, far below a timer's limit (about 49.7 days).
+    private static readonly TimeSpan s_longestWait = TimeSpan.FromDays(1);
     private int _uploadPaused;
     // The check loop's own token source, linked to _stoppingLoops. Whoever takes it out from under the gate owns it (the
     // refresh replacing it, a disposal ending it) and is the only one to cancel or dispose it.
@@ -516,6 +520,13 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         while (queue.TryPeek(out _, out DateTimeOffset next))
         {
             TimeSpan wait = next - _time.GetUtcNow();
+            if (wait > s_longestWait)
+            {
+                // A scheduling interval can put the next check months away (md31 in February); a timer takes at most about
+                // 49.7 days, so the loop waits a day at a time until the check is due.
+                await Task.Delay(s_longestWait, _time, stopping).ConfigureAwait(false);
+                continue;
+            }
             if (wait > TimeSpan.Zero) await Task.Delay(wait, _time, stopping).ConfigureAwait(false);
             now = _time.GetUtcNow();                                                     // one clock read per round
             long nowAt = _time.GetTimestamp();
@@ -598,13 +609,17 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
 
     /// <summary>
     /// A value enters the buffer: its id is assigned here, once, and its state travels with it. A refusal by the store's
-    /// policy is the store's to count; a store already completed (the agent stopping) is said here.
+    /// policy is the store's to count; a store already completed (the agent stopping) is said here. The id is taken and
+    /// the value written under one lock: checks collect in parallel, and a value that took its id before another but
+    /// reached the store after it would be sent after it, a lower id the server drops as already seen (id &lt;= last_id).
     /// </summary>
     private void Admit(ulong itemId, string value, bool supported, ZabbixClock clock)
     {
         if (_store is not { } store) return;
-        if (!store.TryWrite(new ZabbixAgentDataItem(Interlocked.Increment(ref _nextId), itemId, value, clock.Seconds, clock.Nanoseconds, supported ? null : 1)) && store.IsCompleted)
-            AgentLog.CollectedAfterClose(_logger, _name, itemId);
+        bool written;
+        lock (_admitting)
+            written = store.TryWrite(new ZabbixAgentDataItem(++_nextId, itemId, value, clock.Seconds, clock.Nanoseconds, supported ? null : 1));
+        if (!written && store.IsCompleted) AgentLog.CollectedAfterClose(_logger, _name, itemId);
     }
 
     // ----- the uploads -----------------------------------------------------------------------------------------

@@ -60,14 +60,14 @@ Get-ZbxMaintenance -Group 'Web servers' | Select-Object Name
 Get-ZbxMaintenance -Name 'Patch window' -SelectHostGroups -SelectHosts -SelectTimePeriods | ForEach-Object {
     [pscustomobject]@{
         Name   = $_.Name
-        Groups = $_.HostGroupsRead.Name -join ', '
+        Groups = $_.HostGroups.Name -join ', '
         Hosts  = $_.Hosts.HostName -join ', '
         Until  = $_.ActiveTill.UtcDateTime
     }
 }
 ```
 
-The -Select* switches add the related objects: the host groups (in HostGroupsRead), hosts and time periods.
+The -Select* switches add the related objects: the host groups (in HostGroups), hosts and time periods.
 
 ### Example 4: List the maintenances that are active right now
 
@@ -157,7 +157,7 @@ The full selection, as maintenance.get's own parameters (a typed record; a hasht
 
 ### -Group
 
-Filters by hostgroup: ids, names, or objects (e.g. from Get-ZbxHostGroup). From the pipeline it takes the GroupId of a piped hostgroup or of an object that is not a Zabbix record; another Zabbix record's GroupId is ignored. Wire field groupids.
+Filters by hostgroup: ids, names, or objects (e.g. from Get-ZbxHostGroup). From the pipeline it takes a piped hostgroup itself, or the GroupId of an object that is not a Zabbix record; another Zabbix record's GroupId is ignored. Wire field groupids.
 
 | | |
 | --- | --- |
@@ -172,7 +172,7 @@ Filters by hostgroup: ids, names, or objects (e.g. from Get-ZbxHostGroup). From 
 
 ### -HostReference
 
-Filters by host: ids, names, or objects (e.g. from Get-ZbxHost). From the pipeline it takes the HostId of a piped host or of an object that is not a Zabbix record; another Zabbix record's HostId is ignored. Wire field hostids.
+Filters by host: ids, names, or objects (e.g. from Get-ZbxHost). From the pipeline it takes a piped host itself, or the HostId of an object that is not a Zabbix record; another Zabbix record's HostId is ignored. Wire field hostids.
 
 | | |
 | --- | --- |
@@ -187,7 +187,7 @@ Filters by host: ids, names, or objects (e.g. from Get-ZbxHost). From the pipeli
 
 ### -Trigger
 
-Filters by trigger: ids, names, or objects (e.g. from Get-ZbxTrigger). From the pipeline it takes the TriggerId of a piped trigger or of an object that is not a Zabbix record; another Zabbix record's TriggerId is ignored. Wire field triggerids.
+Filters by trigger: ids, names, or objects (e.g. from Get-ZbxTrigger). From the pipeline it takes a piped trigger itself, or the TriggerId of an object that is not a Zabbix record; another Zabbix record's TriggerId is ignored. Wire field triggerids.
 
 | | |
 | --- | --- |

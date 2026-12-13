@@ -149,7 +149,7 @@ The full selection, as proxy.get's own parameters (a typed record; a hashtable w
 
 ### -ProxyGroup
 
-Filters by proxygroup: ids, names, or objects (e.g. from Get-ZbxProxyGroup). From the pipeline it takes the ProxyGroupId of a piped proxygroup or of an object that is not a Zabbix record; another Zabbix record's ProxyGroupId is ignored. Wire field proxy_groupids.
+Filters by proxygroup: ids, names, or objects (e.g. from Get-ZbxProxyGroup). From the pipeline it takes a piped proxygroup itself, or the ProxyGroupId of an object that is not a Zabbix record; another Zabbix record's ProxyGroupId is ignored. Wire field proxy_groupids.
 
 | | |
 | --- | --- |

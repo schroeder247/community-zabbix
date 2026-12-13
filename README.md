@@ -16,7 +16,7 @@ Use Community Zabbix to:
 - Manage Zabbix through its API: hosts, templates, items, triggers, users, and every other API object.
 - Send values to Zabbix and read values from agents, as `zabbix_sender` and `zabbix_get` do.
 - Report your application's metrics as a Zabbix agent, and answer item keys with your own code.
-- Run a trapper, a passive agent, or a proxy inside your application or script.
+- Run a trapper, a passive agent, or a proxy inside your application, and an agent or a proxy from a script.
 
 [Learn](docs/learn/README.md) | [Documentation](docs/INDEX.md) | [API reference](https://schroeder247.github.io/community-zabbix/api/) | [Command reference](docs/reference/Community.Zabbix/README.md) | [Samples](samples/README.md) | [Changelog](CHANGELOG.md)
 
@@ -56,8 +56,8 @@ Pick what you need. Each package brings the ones it depends on.
 | --- | --- | --- |
 | Manage and query Zabbix through its API | `Community.Zabbix.Sdk` | `Community.Zabbix` |
 | Send values, read agents, and ask a server for its status | `Community.Zabbix.Wire` | `Community.Zabbix` |
-| Run a push or active agent | `Community.Zabbix.Agent` | `Community.Zabbix.Agent` |
-| Run a passive agent, a proxy, a trapper, or a connector endpoint | `Community.Zabbix.Proxy` | `Community.Zabbix.Agent`, `Community.Zabbix.Proxy` |
+| Run a push or active agent | `Community.Zabbix.Agent` | `Community.Zabbix.Agent` (an active agent) |
+| Run a passive agent, a proxy, a trapper, or a connector endpoint | `Community.Zabbix.Proxy` | `Community.Zabbix.Agent` (a passive agent), `Community.Zabbix.Proxy` (a proxy, and reading a connector's stream) |
 | Keep unsent values in a database across restarts | `Community.Zabbix.Agent.Storage.EntityFrameworkCore` | |
 | Load an agent's item keys from a folder | `Community.Zabbix.Agent.Plugins` | `Community.Zabbix.Agent` |
 | Monitor the other .NET applications on an agent's host, with Zabbix templates for [the runtime](https://github.com/schroeder247/community-zabbix/tree/main/templates/dotnet-applications) and for [ASP.NET Core](https://github.com/schroeder247/community-zabbix/tree/main/templates/aspnetcore) | `Community.Zabbix.Agent.DotNet` | |
@@ -286,7 +286,7 @@ Send-ZbxData -Server zbx-server-01 -HostName web-01 -Key app.requests -Value 42
 
 Import-Module Community.Zabbix.Agent
 Start-ZbxActiveAgent -Name web -HostName web-01 -Server zbx-server-01
-Register-ZbxAgentHandler -Session web -Key app.version -ScriptBlock { '2.4.1' }
+Register-ZbxAgentHandler -Session web -KeyName app.version -ScriptBlock { '2.4.1' }
 ```
 
 See [PowerShell](docs/guides/powershell.md) and the [command reference](docs/reference/Community.Zabbix/README.md).

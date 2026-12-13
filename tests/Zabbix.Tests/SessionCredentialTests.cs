@@ -494,4 +494,23 @@ public sealed class SessionCredentialTests
         Assert.DoesNotContain("person-41", new ZabbixSessionCredential("person-41", Password).ToString(), StringComparison.Ordinal);
         Assert.NotNull(typeof(ZabbixSessionCredential).GetProperty(nameof(ZabbixSessionCredential.UserName))!.GetCustomAttributes(typeof(ZabbixPersonalAttribute), false).SingleOrDefault());
     }
+
+    [Fact]
+    public async Task Logging_off_a_session_the_server_already_ended_logs_in_no_new_one_and_forgets_it()
+    {
+        // user.logout is never renewed: a login only to end the new session would leave the credential holding a dead one.
+        int calls = 0;
+        using var server = new SessionServer
+        {
+            Call = _ => Interlocked.Increment(ref calls) == 1 ? "\"result\":[]" : "\"error\":{\"code\":-32602,\"message\":\"Invalid params.\",\"data\":\"Session terminated, re-login, please.\"}",
+        };
+        var credential = new ZabbixSessionCredential("Admin", "zabbix");
+        using Harness harness = Build(server, credential);
+        await HostGet(harness, TestContext.Current.CancellationToken);
+
+        await Assert.ThrowsAsync<ZabbixApiException>(() => ServerOf(harness).LogOffAsync(TestContext.Current.CancellationToken));
+
+        Assert.Equal(["user.login", "host.get", "user.logout"], server.Methods);
+        Assert.Null(credential.SessionOf(harness.Transport));
+    }
 }

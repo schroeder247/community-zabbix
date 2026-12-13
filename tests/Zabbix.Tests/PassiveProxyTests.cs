@@ -682,7 +682,7 @@ public sealed class PassiveProxyTests
         await server.SendAsync("""{"request":"zabbix.stats","type":"queue","params":{"from":"10m"}}""");
         JsonElement answer = await server.ReceiveAsync();
 
-        Assert.Equal(5, answer.GetProperty("data").GetProperty("queue").GetInt64());
+        Assert.Equal(5, answer.GetProperty("queue").GetInt64());                         // beside response, as the server's trapper answers
         Assert.Equal((ZabbixProxyStatisticsType.Queue, "10m"), (asked!.Type, asked.From?.ToString()));
     }
 
@@ -878,7 +878,7 @@ public sealed class PassiveProxyTests
 
         Assert.Equal("provided", page.GetProperty("history data")[0].GetProperty("value").GetString());
         Assert.Equal(7, statistics.GetProperty("data").GetProperty("hosts").GetInt32());
-        Assert.Equal(5, queue.GetProperty("data").GetProperty("queue").GetInt64());
+        Assert.Equal(5, queue.GetProperty("queue").GetInt64());
         Assert.True(Volatile.Read(ref Counter.Made) - madeBefore >= 4);                           // the configuration, the page, the two requests
     }
 }

@@ -189,7 +189,6 @@ public sealed class ModulePublicApiTests
         ["Community.Zabbix.PowerShell.Commands.ZabbixConfigurationElement"] = ShellForm,
         ["Community.Zabbix.PowerShell.Commands.ZabbixConfigurationText"] = ShellForm,
         ["Community.Zabbix.PowerShell.Commands.ZabbixDocumentSecrets"] = ShellForm + "; a JSON document is redacted by the SDK's ZabbixConfigurationDocument",
-        ["Community.Zabbix.PowerShell.Commands.ZabbixAgentHostRecord"] = "what an agent session provisioned, kept on the session for Get- and Unpublish-ZbxAgentHost",
         ["Community.Zabbix.PowerShell.Commands.ZabbixEndpoint"] = "Connect-ZbxServer's checks of the URL typed, before the SDK's own rule (ZabbixClientOptions.GetApiEndpoint)",
         ["Community.Zabbix.PowerShell.Commands.ZabbixTagCommandText"] = "the tag commands' text for -WhatIf and their messages",
         ["Community.Zabbix.PowerShell.Diagnostics.ZabbixHandlerOperation"] = ShellTelemetry,

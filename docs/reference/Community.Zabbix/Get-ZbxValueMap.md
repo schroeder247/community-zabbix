@@ -51,7 +51,7 @@ Gets the value map named Service state. A * or ? in -Name makes it a search, so 
 Get-ZbxValueMap -Host 'web-01'
 ```
 
-Gets the value maps of the host web-01. -Host takes a name, an id or an object; a host piped from Get-ZbxHost binds to it by its HostId property.
+Gets the value maps of the host web-01. -Host takes a name, an id or an object; a host piped from Get-ZbxHost fills it.
 
 ### Example 3: Search value maps with a filter
 
@@ -140,7 +140,7 @@ The full selection, as valuemap.get's own parameters (a typed record; a hashtabl
 
 ### -HostReference
 
-Filters by host: ids, names, or objects (e.g. from Get-ZbxHost). From the pipeline it takes the HostId of a piped host or of an object that is not a Zabbix record; another Zabbix record's HostId is ignored. Wire field hostids.
+Filters by host: ids, names, or objects (e.g. from Get-ZbxHost). From the pipeline it takes a piped host itself, or the HostId of an object that is not a Zabbix record; another Zabbix record's HostId is ignored. Wire field hostids.
 
 | | |
 | --- | --- |

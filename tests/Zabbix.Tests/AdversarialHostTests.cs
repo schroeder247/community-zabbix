@@ -163,7 +163,8 @@ public sealed class AdversarialHostTests
         return services.BuildValidated();
     }
 
-    private static readonly TimeSpan[] NotACheck = [TimeSpan.FromDays(1), TimeSpan.FromMinutes(7), TimeSpan.FromMinutes(11), Timeout.InfiniteTimeSpan];
+    // The other loops' timers, the check's deadline (CheckTimeout, 11 minutes) and its handler's, a quarter second earlier.
+    private static readonly TimeSpan[] NotACheck = [TimeSpan.FromDays(1), TimeSpan.FromMinutes(7), TimeSpan.FromMinutes(11), TimeSpan.FromMinutes(11) - TimeSpan.FromMilliseconds(250), Timeout.InfiniteTimeSpan];
 
     /// <summary>The next timer the check loop creates (its wait for the next due check), skipping the other loops' timers.</summary>
     private static async Task<TimeSpan> NextCheckWaitAsync(AdversarialSteppedClock clock)

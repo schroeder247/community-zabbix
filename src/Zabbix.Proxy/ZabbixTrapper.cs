@@ -173,13 +173,13 @@ public sealed class ZabbixTrapper
             return s_notATrapperRequest;
         }
 
-        ZabbixClock now = _time.GetUtcNow();
+        var clocks = new FrameClocks(_time.GetUtcNow());
         (int processed, int failed) = await TakeAsync(frame.Data, request, (ZabbixTrapperItem? row, out ZabbixValue? value) =>
         {
             value = null;
             return row is not null                                                        // "data":[null]: upstream cannot open the row either
                    && row.Host is { Length: > 0 } host && row.Key is { Length: > 0 } key && ZabbixItemKey.TryParse(key, out ZabbixItemKey parsed)
-                   && TryRead(row, host, parsed, now, out value);
+                   && TryRead(row, host, parsed, clocks, out value);
         }, cancellationToken).ConfigureAwait(false);
         return Answer("success", processed, failed, started);
     }
@@ -208,7 +208,7 @@ public sealed class ZabbixTrapper
         ZabbixAgentSession? session = frame.Session is { } open ? items.Session(hostId, open) : null;
         long taken = session?.LastId ?? 0;                                                   // last_id moves once, after the frame
         long last = 0;
-        ZabbixClock now = _time.GetUtcNow();
+        var clocks = new FrameClocks(_time.GetUtcNow());
         (int processed, int failed) = await TakeAsync(frame.Data, request, (ZabbixTrapperItem? row, out ZabbixValue? value) =>
         {
             value = null;
@@ -216,21 +216,43 @@ public sealed class ZabbixTrapper
             last = row.Id is > 0 and var id ? id : 0;
             if (!items.TryGetItem(itemId, out string? itemHost, out ZabbixItemKey key)) return false;
             if (session is not null && last != 0 && last <= taken) return false;             // a value this session already delivered
-            return TryRead(row, itemHost, key, now, out value);
+            return TryRead(row, itemHost, key, clocks, out value);
         }, cancellationToken).ConfigureAwait(false);
         if (session is not null && last != 0 && !session.TryAdvance(last, out long held)) ListenerLog.TrapperAgentIdBehind(_logger, host, last, held);
         return Answer("success", processed, failed, started);
     }
 
-    /// <summary>The value half of a row: its clock (arrival when absent), its state, and its text; a not-supported row must carry its reason.</summary>
-    private static bool TryRead(ZabbixTrapperItem row, string host, ZabbixItemKey key, ZabbixClock now, out ZabbixValue? value)
+    /// <summary>The value half of a row: its clock (its own in the frame, <see cref="FrameClocks"/>), its state, and its text; a not-supported row must carry its reason.</summary>
+    private static bool TryRead(ZabbixTrapperItem row, string host, ZabbixItemKey key, FrameClocks clocks, out ZabbixValue? value)
     {
         value = null;
         if (row.Ns is < 0 or >= 1_000_000_000) return false;
         bool supported = row.State != NotSupported;
         if (row.Value is not { } text) return supported;                                     // no value: processed, nothing to write; a not-supported row without a reason is failed (upstream's THIS_SHOULD_NEVER_HAPPEN)
-        value = new ZabbixValue(host, key, text, row.Clock is { } unix ? new ZabbixClock(unix, row.Ns ?? 0) : now) { IsSupported = supported };
+        ZabbixClock clock = row.Clock is { } unix ? new ZabbixClock(unix, row.Ns ?? clocks.Shift()) : clocks.Arrival();
+        value = new ZabbixValue(host, key, text, clock) { IsSupported = supported };
         return true;
+    }
+
+    /// <summary>
+    /// The clocks a frame's rows take when they carry none of their own, so two values of one item in one frame never share
+    /// a timestamp, which the server's history keys by (itemid, clock, ns) and would keep only one of: a row with no
+    /// <c>clock</c> takes the frame's arrival, a nanosecond later than the row before it (<c>zbx_timespec</c> gives each
+    /// call its own), and a row with a <c>clock</c> and no <c>ns</c> takes the frame's next shift as its nanoseconds
+    /// (upstream's <c>unique_shift</c>).
+    /// </summary>
+    private sealed class FrameClocks(ZabbixClock arrived)
+    {
+        private long _arrivals;
+        private int _shift;
+
+        public ZabbixClock Arrival()
+        {
+            long nanoseconds = arrived.Nanoseconds + _arrivals++;
+            return new ZabbixClock(arrived.Seconds + nanoseconds / 1_000_000_000, (int)(nanoseconds % 1_000_000_000));
+        }
+
+        public int Shift() => _shift < 999_999_999 ? _shift++ : _shift;
     }
 
     /// <summary>

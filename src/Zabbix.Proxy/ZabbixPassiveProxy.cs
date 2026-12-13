@@ -314,6 +314,9 @@ public class ZabbixPassiveProxy : ZabbixComponent
             await conversation.WriteAsync(Failed("configuration sync is already in progress"), cancellationToken).ConfigureAwait(false);   // proxyconfigwrite.c's answer
             return;
         }
+        // The server builds and sends a configuration that may be tens of megabytes, and the handler and the name lookups
+        // follow: the conversation takes as long as the active proxy's config exchange, not the connection's timeout.
+        conversation.ExtendDeadline(ZabbixProxyUplink.ConfigurationTimeout);
         ZabbixOperation operation = _telemetry.StartConfig(Name, passive: true, conversation.Request.Peer);
         ZabbixProxyAdmission? unchanged = null;                                             // the rule held, when the server pushed what it holds
         try

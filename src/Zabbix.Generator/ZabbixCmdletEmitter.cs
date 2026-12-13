@@ -80,7 +80,9 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     private CmdletObject? CmdletsOf(string? apiObject) => apiObject is not null && _cmdletObjects.TryGetValue(apiObject, out CmdletObject? found) ? found : null;
 
     // An object left out on purpose (a hand-written command or a singleton covers it, cmdlets.objects.<object>.skip):
-    // it raises no diagnostic; every other object is generated or reported.
+    // it raises no diagnostic. An object with no read record, no queryable .get or no numeric id of its own (the APM logs,
+    // metrics, spans and traces, whose rows are keyed by trace and span ids) gets no generated Get- either, silently
+    // (EntityOf answers null): its records are reachable through the SDK client, and a view is still generated for them.
     private bool IsSkipped(string apiObject) => CmdletsOf(apiObject)?.Skip is not null;
 
     // Whether a field holds a secret (ZabbixSecretNames, the rule the SDK's configuration redaction shares): what a
@@ -189,15 +191,17 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
 
     /// <summary>
     /// The field a user names the object by: <c>host</c> (the technical, unique name of an object in the hosts table)
-    /// before <c>name</c> (a display name that need not be unique; Host and Template carry both). <c>username</c> only names the user object itself:
-    /// many unrelated records (an item's HTTP auth, a media type's SMTP account, a script's run-as account) also carry a
-    /// <c>username</c> field. A user macro is named by its <c>macro</c> (<c>{$NAME}</c>), not its free-text
+    /// before <c>name</c> (a display name that need not be unique; Host and Template carry both). <c>username</c> only names a user:
+    /// the user object itself, and a record of no object of its own that carries a user's <c>name</c> or <c>surname</c>
+    /// beside it (who a login or a user directory test found), whose <c>name</c> is the first name. Many unrelated records
+    /// (an item's HTTP auth, a media type's SMTP account, a script's run-as account) also carry a <c>username</c> field. A user macro is named by its <c>macro</c> (<c>{$NAME}</c>), not its free-text
     /// <c>description</c>, as <c>Get-ZbxUserMacro -Name</c> takes it. Shared with <see cref="ZabbixTypesEmitter.GenerateFormat"/>.
     /// </summary>
     public static FieldDescription? EntityNameField(string apiObject, TypeDescription read)
     {
         if (read is null) throw new ArgumentNullException(nameof(read));
-        FieldDescription? nameField = apiObject == "user" ? read.Fields.FirstOrDefault(f => f.Wire == "username") : null;
+        bool aUser = apiObject == "user" || (apiObject.Length == 0 && read.Fields.Any(f => f.Wire is "name" or "surname"));
+        FieldDescription? nameField = aUser ? read.Fields.FirstOrDefault(f => f.Wire == "username") : null;
         // "host" is the technical name only of the objects in the hosts table (host, template, host prototype); a user
         // directory's "host" is its LDAP server, and userdirectory.get refuses a search on it ('Invalid parameter
         // "/search": unexpected parameter "host"').
@@ -460,7 +464,9 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         }
         foreach ((GetList option, FieldDescription field) in get.Lists)
         {
-            code.Append("    /// <summary>").Append(Doc(option.Summary + " Wire field " + option.Wire + ".", option.Wire)).Append("</summary>\n");
+            // The field's own summary where it has one: -Severity filters problems and events, but a host by its problems'.
+            string summary = field.Summary is { Length: > 0 } own ? own : option.Summary;
+            code.Append("    /// <summary>").Append(Doc(summary + " Wire field " + option.Wire + ".", option.Wire)).Append("</summary>\n");
             code.Append("    [global::System.Management.Automation.Parameter]\n    public global::Community.Zabbix.").Append(Prefixed(field.Kind["list:enum:".Length..])).Append("[]? ").Append(option.Parameter).Append(" { get; set; }\n\n");
         }
     }
@@ -612,11 +618,12 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             string entityType = Qualified(target.Read.Name);
             code.Append("    /// <summary>Filters by ").Append(target.Object).Append(": ids, names, or objects (e.g. from Get-Zbx").Append(target.Noun)
                 .Append(").").Append(required ? " Required." : string.Empty)
-                .Append(" From the pipeline it takes the ").Append(concept).Append("Id of a piped ").Append(target.Object)
-                .Append(" or of an object that is not a Zabbix record; another Zabbix record's ").Append(concept).Append("Id is ignored.")
+                .Append(" From the pipeline it takes a piped ").Append(target.Object).Append(" itself, or the ").Append(concept)
+                .Append("Id of an object that is not a Zabbix record; another Zabbix record's ").Append(concept).Append("Id is ignored.")
                 .Append(" Wire field ").Append(field.Wire).Append(".</summary>\n");
             // What the help says binds is what ZabbixGetCmdlet.DropForeignReferences keeps: the binder matches the property
-            // name alone, and the command unbinds a reference another Zabbix record carried.
+            // name alone, and the command unbinds a reference another Zabbix record carried and gives a record of the
+            // filter's own object to the filter whatever its id property is called (Route: a discovery rule's ItemId).
             // Piped from Get-Zbx<Target> (e.g. Get-ZbxHost | Get-ZbxItem) binds by property name, not by position/value: the
             // <Concept>Id alias below is the property the piped object itself carries (Get-ZbxHost's own HostId), and
             // ValueFromPipelineByPropertyName has to be present too or PowerShell never even looks (an alias alone only

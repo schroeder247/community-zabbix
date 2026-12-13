@@ -149,7 +149,7 @@ The full selection, as host.get's own parameters (a typed record; a hashtable wi
 
 ### -Group
 
-Filters by hostgroup: ids, names, or objects (e.g. from Get-ZbxHostGroup). From the pipeline it takes the GroupId of a piped hostgroup or of an object that is not a Zabbix record; another Zabbix record's GroupId is ignored. Wire field groupids.
+Filters by hostgroup: ids, names, or objects (e.g. from Get-ZbxHostGroup). From the pipeline it takes a piped hostgroup itself, or the GroupId of an object that is not a Zabbix record; another Zabbix record's GroupId is ignored. Wire field groupids.
 
 | | |
 | --- | --- |
@@ -164,7 +164,7 @@ Filters by hostgroup: ids, names, or objects (e.g. from Get-ZbxHostGroup). From 
 
 ### -Proxy
 
-Filters by proxy: ids, names, or objects (e.g. from Get-ZbxProxy). From the pipeline it takes the ProxyId of a piped proxy or of an object that is not a Zabbix record; another Zabbix record's ProxyId is ignored. Wire field proxyids.
+Filters by proxy: ids, names, or objects (e.g. from Get-ZbxProxy). From the pipeline it takes a piped proxy itself, or the ProxyId of an object that is not a Zabbix record; another Zabbix record's ProxyId is ignored. Wire field proxyids.
 
 | | |
 | --- | --- |
@@ -179,7 +179,7 @@ Filters by proxy: ids, names, or objects (e.g. from Get-ZbxProxy). From the pipe
 
 ### -ProxyGroup
 
-Filters by proxygroup: ids, names, or objects (e.g. from Get-ZbxProxyGroup). From the pipeline it takes the ProxyGroupId of a piped proxygroup or of an object that is not a Zabbix record; another Zabbix record's ProxyGroupId is ignored. Wire field proxy_groupids.
+Filters by proxygroup: ids, names, or objects (e.g. from Get-ZbxProxyGroup). From the pipeline it takes a piped proxygroup itself, or the ProxyGroupId of an object that is not a Zabbix record; another Zabbix record's ProxyGroupId is ignored. Wire field proxy_groupids.
 
 | | |
 | --- | --- |
@@ -194,7 +194,7 @@ Filters by proxygroup: ids, names, or objects (e.g. from Get-ZbxProxyGroup). Fro
 
 ### -Template
 
-Filters by template: ids, names, or objects (e.g. from Get-ZbxTemplate). From the pipeline it takes the TemplateId of a piped template or of an object that is not a Zabbix record; another Zabbix record's TemplateId is ignored. Wire field templateids.
+Filters by template: ids, names, or objects (e.g. from Get-ZbxTemplate). From the pipeline it takes a piped template itself, or the TemplateId of an object that is not a Zabbix record; another Zabbix record's TemplateId is ignored. Wire field templateids.
 
 | | |
 | --- | --- |
@@ -209,7 +209,7 @@ Filters by template: ids, names, or objects (e.g. from Get-ZbxTemplate). From th
 
 ### -Interface
 
-Filters by hostinterface: ids, names, or objects (e.g. from Get-ZbxHostInterface). From the pipeline it takes the InterfaceId of a piped hostinterface or of an object that is not a Zabbix record; another Zabbix record's InterfaceId is ignored. Wire field interfaceids.
+Filters by hostinterface: ids, names, or objects (e.g. from Get-ZbxHostInterface). From the pipeline it takes a piped hostinterface itself, or the InterfaceId of an object that is not a Zabbix record; another Zabbix record's InterfaceId is ignored. Wire field interfaceids.
 
 | | |
 | --- | --- |
@@ -224,7 +224,7 @@ Filters by hostinterface: ids, names, or objects (e.g. from Get-ZbxHostInterface
 
 ### -Item
 
-Filters by item: ids, names, or objects (e.g. from Get-ZbxItem). From the pipeline it takes the ItemId of a piped item or of an object that is not a Zabbix record; another Zabbix record's ItemId is ignored. Wire field itemids.
+Filters by item: ids, names, or objects (e.g. from Get-ZbxItem). From the pipeline it takes a piped item itself, or the ItemId of an object that is not a Zabbix record; another Zabbix record's ItemId is ignored. Wire field itemids.
 
 | | |
 | --- | --- |
@@ -239,7 +239,7 @@ Filters by item: ids, names, or objects (e.g. from Get-ZbxItem). From the pipeli
 
 ### -Trigger
 
-Filters by trigger: ids, names, or objects (e.g. from Get-ZbxTrigger). From the pipeline it takes the TriggerId of a piped trigger or of an object that is not a Zabbix record; another Zabbix record's TriggerId is ignored. Wire field triggerids.
+Filters by trigger: ids, names, or objects (e.g. from Get-ZbxTrigger). From the pipeline it takes a piped trigger itself, or the TriggerId of an object that is not a Zabbix record; another Zabbix record's TriggerId is ignored. Wire field triggerids.
 
 | | |
 | --- | --- |
@@ -254,7 +254,7 @@ Filters by trigger: ids, names, or objects (e.g. from Get-ZbxTrigger). From the 
 
 ### -Maintenance
 
-Filters by maintenance: ids, names, or objects (e.g. from Get-ZbxMaintenance). From the pipeline it takes the MaintenanceId of a piped maintenance or of an object that is not a Zabbix record; another Zabbix record's MaintenanceId is ignored. Wire field maintenanceids.
+Filters by maintenance: ids, names, or objects (e.g. from Get-ZbxMaintenance). From the pipeline it takes a piped maintenance itself, or the MaintenanceId of an object that is not a Zabbix record; another Zabbix record's MaintenanceId is ignored. Wire field maintenanceids.
 
 | | |
 | --- | --- |
@@ -269,7 +269,7 @@ Filters by maintenance: ids, names, or objects (e.g. from Get-ZbxMaintenance). F
 
 ### -Graph
 
-Filters by graph: ids, names, or objects (e.g. from Get-ZbxGraph). From the pipeline it takes the GraphId of a piped graph or of an object that is not a Zabbix record; another Zabbix record's GraphId is ignored. Wire field graphids.
+Filters by graph: ids, names, or objects (e.g. from Get-ZbxGraph). From the pipeline it takes a piped graph itself, or the GraphId of an object that is not a Zabbix record; another Zabbix record's GraphId is ignored. Wire field graphids.
 
 | | |
 | --- | --- |
@@ -284,7 +284,7 @@ Filters by graph: ids, names, or objects (e.g. from Get-ZbxGraph). From the pipe
 
 ### -DiscoveredService
 
-Filters by dservice: ids, names, or objects (e.g. from Get-ZbxDiscoveredService). From the pipeline it takes the DiscoveredServiceId of a piped dservice or of an object that is not a Zabbix record; another Zabbix record's DiscoveredServiceId is ignored. Wire field dserviceids.
+Filters by dservice: ids, names, or objects (e.g. from Get-ZbxDiscoveredService). From the pipeline it takes a piped dservice itself, or the DiscoveredServiceId of an object that is not a Zabbix record; another Zabbix record's DiscoveredServiceId is ignored. Wire field dserviceids.
 
 | | |
 | --- | --- |
@@ -614,7 +614,7 @@ Only objects the current user can edit. Wire field editable.
 
 ### -Severity
 
-Only the problems or events of these severities: one or more of NotClassified, Information, Warning, Average, High and Disaster. Wire field severities.
+Return only hosts whose problems are of the given severities. Wire field severities.
 
 | | |
 | --- | --- |

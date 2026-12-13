@@ -247,8 +247,9 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     // Whether the piped record bound a reference filter of its own by property name (an Import-Csv row's HostId, a host
     // piped to Get-ZbxItem): what still narrows the read when the record's ids are 0.
     private bool RecordNarrows() => MyInvocation.BoundParameters.Keys.Any(key => _written?.Contains(key) != true && !_foreign.Contains(key)
-        && GetType().GetProperty(key)?.PropertyType is { IsArray: true } type && type.GetElementType() is { IsGenericType: true } element
-        && element.GetGenericTypeDefinition() == typeof(ZabbixReference<>));
+        && GetType().GetProperty(key) is { PropertyType: { IsArray: true } type } property && type.GetElementType() is { IsGenericType: true } element
+        && element.GetGenericTypeDefinition() == typeof(ZabbixReference<>)
+        && property.GetValue(this) is not null);                                     // an empty cell binds no reference, and narrows nothing
 
     // The parameters written on the command line: what the pipeline binds is what a record adds to them.
     private HashSet<string>? _written;
@@ -302,7 +303,7 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     {
         if (InputObject?.BaseObject is not { } piped || !ZabbixEntities.IsEntity(piped.GetType())) return [];
         HashSet<string> dropped = [];
-        foreach (string key in MyInvocation.BoundParameters.Keys)
+        foreach (string key in MyInvocation.BoundParameters.Keys.ToArray())
         {
             if (_written?.Contains(key) == true) continue;
             PropertyInfo? property = GetType().GetProperty(key);
@@ -313,7 +314,46 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
                 dropped.Add(key);
             }
         }
+        if (piped is TEntity || !Route(piped)) return dropped;
+        // The record selects through its own object's filter, so an -Id it bound by property name is an id of its own
+        // object under another name (an item's TemplateId is the template item it came from, a discovery rule's ItemId is
+        // the rule), never an id of this command's object. A command with no filter of the record's object keeps it: a
+        // history read's -Id takes an item's ItemId.
+        if (_written?.Contains(nameof(Id)) != true && MyInvocation.BoundParameters.ContainsKey(nameof(Id)))
+        {
+            Id = null;
+            dropped.Add(nameof(Id));
+        }
         return dropped;
+    }
+
+    // The reference filter a piped record set by its object rather than by a property name (Route), cleared after the record.
+    private PropertyInfo? _routed;
+
+    /// <summary>
+    /// Whether the command has a reference filter of the piped record's own object, and gives the record to it when no
+    /// property of the record bound it by name: a discovery rule's id is its <c>ItemId</c>, not the <c>-Discovery</c>
+    /// filter's <c>DiscoveryId</c> alias, so <c>Get-ZbxDiscoveryRule | Get-ZbxItemPrototype</c> reads the rule's
+    /// prototypes, as its help says.
+    /// </summary>
+    private bool Route(object piped)
+    {
+        foreach (PropertyInfo property in GetType().GetProperties())
+        {
+            if (property.PropertyType is not { IsArray: true } type || type.GetElementType() is not { IsGenericType: true } element
+                || element.GetGenericTypeDefinition() != typeof(ZabbixReference<>) || element.GetGenericArguments()[0] != piped.GetType()
+                || !property.IsDefined(typeof(ParameterAttribute))) continue;
+            if (MyInvocation.BoundParameters.ContainsKey(property.Name)) return true;                // bound by name already
+            object?[] arguments = [piped, null];
+            if (element.GetMethod("TryFrom", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, arguments) is not true) continue;
+            Array value = Array.CreateInstance(element, 1);
+            value.SetValue(arguments[1], 0);
+            property.SetValue(this, value);
+            MyInvocation.BoundParameters[property.Name] = value;                         // forgotten with the record's other bindings
+            _routed = property;
+            return true;
+        }
+        return false;
     }
 
     /// <summary>
@@ -347,6 +387,7 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
             // A record: what it bound by property name selects. One that bound nothing selects by its Name, unless it is a
             // Zabbix record: a proxy piped to Get-ZbxHost names the proxy, never a host that shares its name.
             if (MyInvocation.BoundParameters.Keys.Any(key => key != nameof(InputObject) && _written?.Contains(key) != true && !_foreign.Contains(key))) return default;
+            RefuseWrittenSelector(shape);
             bool zabbix = ZabbixPipedRecord.IsZabbixRecord(piped);
             text = named && !zabbix ? InputObject!.Properties["Name"]?.Value?.ToString() : null;
             if (text is null)
@@ -360,6 +401,7 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
             }
             return NameSelection(shape, [text]);
         }
+        RefuseWrittenSelector(shape);
         if (ulong.TryParse(text, CultureInfo.InvariantCulture, out ulong parsed))
         {
             return parsed != 0 ? (TParameters)shape.BuildIdSelection([parsed])
@@ -368,6 +410,17 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
         if (!named)
             throw new ParameterBindingException($"'{text}' is not a {shape.Api} id, and a {shape.Api} has no name to select by.");
         return NameSelection(shape, [text]);
+    }
+
+    // A piped id or name selects the objects itself: a -Id, -Name or -Filter written beside it would be dropped without a
+    // word, and an object it filtered out acted on (piped on to Remove-), so the two are refused together, as the target
+    // commands refuse them (ZabbixTargetCmdlet). A filter on piped objects is Where-Object's.
+    private void RefuseWrittenSelector(ZabbixEntityShape<TEntity> shape)
+    {
+        string? selector = _written is null ? null : Array.Find([nameof(Id), nameof(Name), nameof(Filter)], _written.Contains);
+        if (selector is null) return;
+        ThrowTerminatingError(ZabbixErrors.From(new ZabbixParameterException("ZabbixTargetConflict", selector,
+            $"-{selector} and the pipeline both say which {shape.Noun} to get: give one of them, or filter the piped objects with Where-Object."), MyInvocation.BoundParameters.GetValueOrDefault(selector)));
     }
 
     private ZabbixNamePattern[]? _namesHere;
@@ -388,6 +441,7 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     /// </summary>
     private TParameters NameSelection(ZabbixEntityShape<TEntity> shape, string[] names)
     {
+        _admitted = 0;                                                                  // -Limit counts per query, as the server's limit does
         ZabbixNamePattern[] patterns = [.. names.Select(ZabbixNamePattern.Parse)];
         _unfound = [.. names.Zip(patterns).Where(name => !name.Second.HasWildcard)];
         bool callerSearch = Search is { Count: > 0 };
@@ -518,6 +572,11 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
         {
             // The next record's keys are its own (ZabbixPipedRecord.Forget): what a record bound by property name decides
             // what it selects, and a key an earlier record left would make one that bound nothing read every object.
+            if (_routed is { } routed)
+            {
+                routed.SetValue(this, null);
+                _routed = null;
+            }
             ZabbixPipedRecord.Forget(this, _written ?? []);
         }
     }

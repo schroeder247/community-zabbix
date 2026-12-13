@@ -14,8 +14,10 @@ namespace Community.Zabbix.PowerShell;
 /// </summary>
 /// <remarks>
 /// <see cref="ZabbixRecordConverter"/> alone cannot tell "two pairs" from "one pair object with two fields", so a bare
-/// dictionary carrying no name-field key (<c>Tag</c>/<c>Name</c>, case-insensitively) is reshaped into an array of
-/// <c>{name, value}</c> hashtables before <see cref="LanguagePrimitives.ConvertTo(object,Type)"/> runs. Every other
+/// dictionary carrying no key of the record's name field (<c>Tag</c> for tags, <c>Name</c> for headers, variables and
+/// parameters, case-insensitively) is reshaped into an array of <c>{name, value}</c> hashtables before
+/// <see cref="LanguagePrimitives.ConvertTo(object,Type)"/> runs; a tag written with exactly <c>Name</c> and <c>Value</c>,
+/// the names the shell shows a tag by, is one tag. Every other
 /// shape — a hashtable that carries the name key (<c>@{ Tag = 'x'; Value = 'y' }</c>), an array of either shape, or
 /// already-typed <typeparamref name="TRecord"/> instances — is left to the binder. An <c>[ordered]</c> dictionary keeps
 /// its order (headers are sent in the order given).
@@ -45,6 +47,7 @@ internal sealed class ZabbixNameValueListAttribute<TRecord>(string nameField) : 
         IEnumerable<object?> items = topLevel.SelectMany(item =>
         {
             object? unwrapped = item is PSObject { BaseObject: not PSCustomObject } wrappedItem ? wrappedItem.BaseObject : item;
+            if (unwrapped is IDictionary named && NamedPair(named) is { } pair) return [pair];
             return unwrapped is IDictionary table && !HasKey(table, NameField)
                 ? FlattenToPairs(table).Cast<object?>()
                 : (IEnumerable<object?>)[unwrapped];
@@ -77,6 +80,20 @@ internal sealed class ZabbixNameValueListAttribute<TRecord>(string nameField) : 
                 throw Refuse(table, null);
             yield return new Hashtable(StringComparer.OrdinalIgnoreCase) { [NameField] = entry.Key?.ToString(), ["value"] = value };
         }
+    }
+
+    // A tag written as the shell shows a tag (@{ Name = 'env'; Value = 'prod' }: a tag record answers to Name, the alias
+    // the types file gives it): one tag, not the two "Name" and "Value" the flat idiom would make of it.
+    private Hashtable? NamedPair(IDictionary table)
+    {
+        if (NameField == "name" || table.Count != 2 || !HasKey(table, "name") || !HasKey(table, "value")) return null;
+        object? name = null, value = null;
+        foreach (DictionaryEntry entry in table)
+        {
+            if (string.Equals(entry.Key?.ToString(), "name", StringComparison.OrdinalIgnoreCase)) name = entry.Value;
+            else value = entry.Value;
+        }
+        return new Hashtable(StringComparer.OrdinalIgnoreCase) { [NameField] = name, ["value"] = value };
     }
 
     private static bool HasKey(IDictionary table, string key)

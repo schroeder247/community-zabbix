@@ -34,7 +34,7 @@ LONG DESCRIPTION
         @{ env = 'prod'; role = 'web' }, one tag per key.
 
     -Filter: the whole .get grammar
-        Every Get- cmdlet's -Filter takes that object's typed .get
+        An object's generated Get- cmdlet's -Filter takes that object's typed .get
         parameters (ZabbixHostGetParameters for Get-ZbxHost, ...). As a
         hashtable, its keys are the API's own parameter names:
 

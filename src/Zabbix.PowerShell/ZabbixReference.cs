@@ -161,6 +161,9 @@ internal sealed class ZabbixReferenceAttribute<TEntity> : ArgumentTransformation
         // A [pscustomobject] stays wrapped: its members live on the PSObject (TryFrom reads the id from them).
         object? input = inputData is PSObject { BaseObject: not PSCustomObject } wrapped && wrapped.BaseObject is not TEntity ? wrapped.BaseObject : inputData;
         if (input is null) return null;
+        // An empty cell (Import-Csv's "" for a column a row leaves blank) gives no reference, as an empty switch column is
+        // not given (ZabbixPipedRecord.DropEmptyCells): the row is created without it rather than refused.
+        if (input is string blank && string.IsNullOrWhiteSpace(blank)) return null;
         // Id 0 is Zabbix's "none" (a host's templateid/maintenanceid when it has none): never a reference. On
         // 8.0.0 a piped host binds its own TemplateId/MaintenanceId "0" by property name onto
         // Get-ZbxTrigger -Template/-Maintenance, and templateids: [0] empties the result. So a 0 is dropped, and a

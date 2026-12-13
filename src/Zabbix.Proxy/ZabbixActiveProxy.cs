@@ -22,7 +22,8 @@ namespace Community.Zabbix;
 /// the listener's). A proxy constructed directly reads its <see cref="Options"/> when it starts.
 /// <para>A trapped value is admitted by Zabbix's own rules (<see cref="ZabbixProxyAdmission"/>) or refused with "failed". As
 /// upstream's <c>datasender.c</c>, every <see cref="ZabbixProxyOptions.DataInterval"/> (and at once while there is
-/// <c>more</c>) a page is leased from the store and sent with the store's sequences as ids; only <c>success</c>
+/// <c>more</c>) a page is leased from the store and sent with the store's sequences as ids, an empty one when nothing is
+/// waiting, since the server hands its tasks (remote commands) to a proxy in its reply; only <c>success</c>
 /// acknowledges it, so the server's <c>last_id</c> de-duplicates a re-send. Caller rows the server can never read are
 /// dropped, logged and counted; <c>upload: disabled</c> holds the page (back-pressure). The passive
 /// proxy runs the same turn.</para>
@@ -465,6 +466,7 @@ public class ZabbixActiveProxy : ZabbixComponent
         Task<bool>? waiting = null;
         while (true)
         {
+            bool beat = false;                                                          // a page with nothing to upload: for the server's tasks
             if (!sender.AnyLeased && !AnyPending())
             {
                 // The history store's own signal, raced against the data cadence: a proxy that only ever writes the
@@ -476,7 +478,9 @@ public class ZabbixActiveProxy : ZabbixComponent
                 {
                     if (!await tick.ConfigureAwait(false)) return;                          // the timer was disposed: stopping
                     tick = null;
-                    if (!AnyPending() && running.Providers.Count == 0) continue;            // just the cadence; nothing new yet
+                    // Nothing new to upload: an empty page all the same, as datasender.c sends one every interval, since the
+                    // server hands its tasks (remote commands) to a proxy only in its reply to proxy data.
+                    beat = !AnyPending() && running.Providers.Count == 0;
                 }
                 else
                 {
@@ -491,13 +495,14 @@ public class ZabbixActiveProxy : ZabbixComponent
             try
             {
                 // A turn that fails goes again through the Upload pipeline, with the same pages and ids.
-                sendAgainNow = await ZabbixPipelineExecution.ExecuteAsync(running.Upload, ProxyData, token => TurnAsync(sender, upload, token), stopping).ConfigureAwait(false);
+                sendAgainNow = await ZabbixPipelineExecution.ExecuteAsync(running.Upload, ProxyData, token => TurnAsync(sender, upload, beat, token), stopping).ConfigureAwait(false);
             }
             catch (Exception failure)
             {
                 // The retries stopped (a ShouldHandle said so): each turn was logged, and the pages stay leased with their ids.
                 if (!ZabbixProxyPaging.IsTransient(failure, stopping)) throw;
             }
+            if (beat) continue;                                                         // the loop's top waits for the next tick
             if (!sendAgainNow)
             {
                 tick ??= timer.WaitForNextTickAsync(stopping).AsTask();
@@ -509,12 +514,15 @@ public class ZabbixActiveProxy : ZabbixComponent
         bool AnyPending() => running.Stores.AnyPending();
     }
 
-    // One turn: a failure is logged here, once each, and thrown, so the pipeline backs off from it.
-    private async ValueTask<bool> TurnAsync(ZabbixProxyDataSender sender, ZabbixProxyDataSender.Exchange upload, CancellationToken cancellationToken)
+    // One turn (with `beat`, one exchange, sent even when the page is empty): a failure is logged here, once each, and
+    // thrown, so the pipeline backs off from it.
+    private async ValueTask<bool> TurnAsync(ZabbixProxyDataSender sender, ZabbixProxyDataSender.Exchange upload, bool beat, CancellationToken cancellationToken)
     {
         try
         {
-            return await sender.TurnAsync(upload, cancellationToken).ConfigureAwait(false);
+            if (!beat) return await sender.TurnAsync(upload, cancellationToken).ConfigureAwait(false);
+            await sender.PullAsync(upload, cancellationToken).ConfigureAwait(false);
+            return false;
         }
         catch (Exception failure) when (ZabbixProxyPaging.IsTransient(failure, cancellationToken))
         {

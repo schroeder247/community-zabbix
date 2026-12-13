@@ -35,10 +35,13 @@ LONG DESCRIPTION
     dropped.
 
   -SEARCH AND THE COMMON OPTIONS
-    Every Get- also takes -Search (a hashtable of field name to substring),
-    -SearchByAny, -StartSearch, -ExcludeSearch, -SearchWildcardsEnabled,
-    -SortField, -SortOrder and -CountOutput, which fold onto whichever
-    selection is used. -Name together with -Search keeps both conditions.
+    An object's generated Get- also takes -Search (a hashtable of field
+    name to substring), -SearchByAny, -StartSearch, -ExcludeSearch,
+    -SearchWildcardsEnabled, -SortField, -SortOrder and -CountOutput, which
+    fold onto whichever selection is used. -Name together with -Search
+    keeps both conditions. Get-ZbxHttpTest, Get-ZbxTrend, Get-ZbxSli,
+    Get-ZbxGraphItem, Get-ZbxTask and Get-ZbxHANode read something else
+    than an object's .get and take none of these.
 
   -SELECT OPTIONS
     A -SelectX switch asks the server to return the related objects too

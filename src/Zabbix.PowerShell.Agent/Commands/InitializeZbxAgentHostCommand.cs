@@ -107,6 +107,7 @@ public sealed class InitializeZbxAgentHostCommand : ZabbixServerCmdlet
         if (!TryRun(async cancellationToken =>
         {
             ZabbixAgentHostRecord record = await ZabbixAgentHostProvisioning.EnsureHostAsync(ZabbixClient, hostName, HostGroup, address, port, cancellationToken).ConfigureAwait(false);
+            record.Connection = Connected;                                              // its ids are this server's
             // A second run for the session's own host finds what the first created as existing: the session keeps owning it.
             if (session?.HostRecord is { } earlier && earlier.HostId == record.HostId)
             {

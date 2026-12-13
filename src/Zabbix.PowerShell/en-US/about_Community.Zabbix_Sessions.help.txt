@@ -117,10 +117,11 @@ LONG DESCRIPTION
     Handlers and scriptblocks
         A scriptblock handler registered with an agent or proxy session
         (Register-ZbxAgentHandler, Register-Zbx*Proxy*Provider/Handler) runs in the session's own
-        runspace, on the session's thread, not in the caller's: variables
-        of the calling scope are not visible to it, and neither are the
-        Zabbix cmdlets (the runspace starts with PowerShell's default
-        commands only). The runspace lives as long as the session, so $script:
+        runspace, on the session's thread, not in the caller's: variables,
+        functions and connections of the calling scope are not visible to
+        it. The runspace imports Community.Zabbix and the session's own
+        module, so the Zabbix cmdlets are there, with no connection: pass one
+        in with -ArgumentList. The runspace lives as long as the session, so $script:
         variables persist from one call to the next, and the session's
         handlers run one at a time. A handler registered after the session
         started can miss the first check; the server marks that item

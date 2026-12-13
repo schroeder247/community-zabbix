@@ -91,7 +91,9 @@ Get-ZbxItem -Host web-01 -Search @{ key_ = 'system.cpu' } -CountOutput
   an object), or by `-Filter`. An item, a discovery rule and their prototypes are also selected by `-Key`, each key exactly.
 - `-Filter` takes the object's whole `.get` parameters, as the typed record or a hashtable keyed by wire or C# names. A key that names a field of the
   object goes into the API's `filter`. A key the record doesn't know is refused, never dropped.
-- `-Search`, `-SortField`, `-CountOutput`, and the `-Select*` switches work with any selection.
+- `-Search`, `-SortField`, `-CountOutput`, and the `-Select*` switches work with any selection. A few `Get-` commands read
+  something else than an object's `.get` and take none of these, nor `-Filter`: `Get-ZbxHttpTest`, `Get-ZbxTrend`,
+  `Get-ZbxSli`, `Get-ZbxGraphItem`, `Get-ZbxTask` and `Get-ZbxHANode`.
 - A `-Select*` switch asks for every field the select takes. A field list goes through `-Filter`
   (`-Filter @{ SelectParentTemplates = @('templateid', 'name') }`), and a field the select doesn't take is refused before
   anything is sent. Each switch's help lists the fields its select takes.
@@ -254,7 +256,7 @@ removes it. `Test-ZbxAgentItem` answers a key without a server.
 
 ### Provision the host
 
-`Initialize-ZbxAgentHost` creates or reuses the host, its interface, and one item per answered key. `Publish-ZbxAgentHost` adds items for later handlers.
+`Initialize-ZbxAgentHost` creates or reuses the host, its interface, and one item per key the session answers of its own: its built-in keys, its plugins' keys and its scriptblock handlers' keys, not the bundled Zabbix keys, which a template asks for. `Publish-ZbxAgentHost` adds items for later handlers.
 `Unpublish-ZbxAgentHost` deletes only what the session created; with `-Stale`, only the items of keys the session no longer answers, asking for each.
 
 ### Start a proxy

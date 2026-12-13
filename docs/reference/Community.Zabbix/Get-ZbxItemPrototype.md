@@ -51,7 +51,7 @@ Gets the item prototype named Used space on {#FSNAME}. A * or ? in -Name makes i
 Get-ZbxItemPrototype -Host 'web-01'
 ```
 
-Gets the item prototypes of the host web-01. -Host takes a name, an id or an object; a host piped from Get-ZbxHost binds to it by its HostId property.
+Gets the item prototypes of the host web-01. -Host takes a name, an id or an object; a host piped from Get-ZbxHost fills it.
 
 ### Example 3: Search item prototypes with a filter
 
@@ -140,7 +140,7 @@ The full selection, as itemprototype.get's own parameters (a typed record; a has
 
 ### -Template
 
-Filters by template: ids, names, or objects (e.g. from Get-ZbxTemplate). From the pipeline it takes the TemplateId of a piped template or of an object that is not a Zabbix record; another Zabbix record's TemplateId is ignored. Wire field templateids.
+Filters by template: ids, names, or objects (e.g. from Get-ZbxTemplate). From the pipeline it takes a piped template itself, or the TemplateId of an object that is not a Zabbix record; another Zabbix record's TemplateId is ignored. Wire field templateids.
 
 | | |
 | --- | --- |
@@ -155,7 +155,7 @@ Filters by template: ids, names, or objects (e.g. from Get-ZbxTemplate). From th
 
 ### -HostReference
 
-Filters by host: ids, names, or objects (e.g. from Get-ZbxHost). From the pipeline it takes the HostId of a piped host or of an object that is not a Zabbix record; another Zabbix record's HostId is ignored. Wire field hostids.
+Filters by host: ids, names, or objects (e.g. from Get-ZbxHost). From the pipeline it takes a piped host itself, or the HostId of an object that is not a Zabbix record; another Zabbix record's HostId is ignored. Wire field hostids.
 
 | | |
 | --- | --- |
@@ -170,7 +170,7 @@ Filters by host: ids, names, or objects (e.g. from Get-ZbxHost). From the pipeli
 
 ### -Discovery
 
-Filters by discoveryrule: ids, names, or objects (e.g. from Get-ZbxDiscoveryRule). From the pipeline it takes the DiscoveryId of a piped discoveryrule or of an object that is not a Zabbix record; another Zabbix record's DiscoveryId is ignored. Wire field discoveryids.
+Filters by discoveryrule: ids, names, or objects (e.g. from Get-ZbxDiscoveryRule). From the pipeline it takes a piped discoveryrule itself, or the DiscoveryId of an object that is not a Zabbix record; another Zabbix record's DiscoveryId is ignored. Wire field discoveryids.
 
 | | |
 | --- | --- |
@@ -185,7 +185,7 @@ Filters by discoveryrule: ids, names, or objects (e.g. from Get-ZbxDiscoveryRule
 
 ### -Graph
 
-Filters by graph: ids, names, or objects (e.g. from Get-ZbxGraph). From the pipeline it takes the GraphId of a piped graph or of an object that is not a Zabbix record; another Zabbix record's GraphId is ignored. Wire field graphids.
+Filters by graph: ids, names, or objects (e.g. from Get-ZbxGraph). From the pipeline it takes a piped graph itself, or the GraphId of an object that is not a Zabbix record; another Zabbix record's GraphId is ignored. Wire field graphids.
 
 | | |
 | --- | --- |
@@ -200,7 +200,7 @@ Filters by graph: ids, names, or objects (e.g. from Get-ZbxGraph). From the pipe
 
 ### -Trigger
 
-Filters by trigger: ids, names, or objects (e.g. from Get-ZbxTrigger). From the pipeline it takes the TriggerId of a piped trigger or of an object that is not a Zabbix record; another Zabbix record's TriggerId is ignored. Wire field triggerids.
+Filters by trigger: ids, names, or objects (e.g. from Get-ZbxTrigger). From the pipeline it takes a piped trigger itself, or the TriggerId of an object that is not a Zabbix record; another Zabbix record's TriggerId is ignored. Wire field triggerids.
 
 | | |
 | --- | --- |

@@ -393,7 +393,9 @@ public sealed class ZabbixItemDictionary : IDictionary<string, ZabbixItemCallbac
     /// <summary>
     /// Answers <paramref name="key"/> as an agent would, without a server: through its handler, within
     /// <paramref name="timeout"/> on the table's clock, its agent's or the one it was created with. Use it to try a table, and
-    /// the providers an agent composed into it, before a server asks; <c>Test-ZbxAgentItem</c> answers this way.
+    /// the providers an agent composed into it, before a server asks; <c>Test-ZbxAgentItem</c> answers this way. The handler's
+    /// token fires a tenth of the deadline before it (at most a quarter second), so a handler that honours its token answers
+    /// what the deadline means to it in time: a service check that gets no answer is down, 0, not unsupported.
     /// </summary>
     /// <param name="key">The key, its parameters included.</param>
     /// <param name="timeout">The check's deadline, as an agent's item timeout is.</param>
@@ -428,16 +430,21 @@ public sealed class ZabbixItemDictionary : IDictionary<string, ZabbixItemCallbac
             // An instrument's key, answered from the last interval of the agent's metrics listener, after every name held.
             return Meters is { } meters && meters.TryAnswer(key, out ZabbixAgentAnswer? measured) ? measured : ZabbixAgentAnswer.NotSupported(key, "This agent does not answer the key.");
         }
+        // The handler's token fires a moment before the deadline the wait keeps, so a handler that honours it answers what
+        // the deadline means to it in time (a service check's 0: no answer within the check's timeout is down, as
+        // tcp_expect says); one that ignores it is still cut off at the deadline.
         using var expiry = new CancellationTokenSource(timeout, time);
+        using var early = new CancellationTokenSource(HandlerDeadline(timeout), time);
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, expiry.Token);
+        using var handlerDeadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, early.Token, expiry.Token);
         try
         {
             // A handler that ignores its token still answers by the deadline; what it is doing is left to finish on its own.
-            ValueTask<ZabbixAgentAnswer> answering = handler(key, deadline.Token);
+            ValueTask<ZabbixAgentAnswer> answering = handler(key, handlerDeadline.Token);
             ZabbixAgentAnswer? answer = answering.IsCompleted ? await answering.ConfigureAwait(false) : await answering.AsTask().WaitAsync(deadline.Token).ConfigureAwait(false);
             return answer ?? ZabbixAgentAnswer.NotSupported(key, "The key's handler gave no answer.");
         }
-        catch (OperationCanceledException) when (expiry.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException) when ((expiry.IsCancellationRequested || early.IsCancellationRequested) && !cancellationToken.IsCancellationRequested)
         {
             return ZabbixAgentAnswer.NotSupported(key, "The key did not answer before its deadline.");
         }
@@ -448,4 +455,9 @@ public sealed class ZabbixItemDictionary : IDictionary<string, ZabbixItemCallbac
             return ZabbixAgentAnswer.NotSupported(key, failure.Message);
         }
     }
+
+    // When a handler's token fires: a tenth of the deadline before it, at most a quarter second, so the handler's own answer
+    // to its token has time to arrive before the wait gives up on it.
+    private static TimeSpan HandlerDeadline(TimeSpan timeout)
+        => timeout == Timeout.InfiniteTimeSpan ? timeout : timeout - TimeSpan.FromTicks(Math.Min(timeout.Ticks / 10, TimeSpan.FromMilliseconds(250).Ticks));
 }

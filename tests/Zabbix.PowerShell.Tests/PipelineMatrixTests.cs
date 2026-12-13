@@ -341,7 +341,10 @@ public sealed class PipelineMatrixTests
                     TakenElsewhere(p => p.Answers(idMember) || (p.ByValue && p.IsReference && Shape(p.Entity!)?.IdMember == idMember)));
                 yield return Expect("c hashtable", "$piped | " + call, hashtable, bound: false, TakenElsewhere(p => false));
                 yield return Expect("d bare id", "$piped | " + call, PipedId, valueBinds, TakenElsewhere(p => p.ByValue));
-                if (parameter.IsReference && valueBinds && nameMember is not null && nameMember != idMember)
+                // A command whose object no name identifies (no -Name: a problem, an event) refuses a bare name, as
+                // ZabbixTargetCmdlet.Route does; PipedSelectionTests holds that refusal.
+                bool named = type.GetProperty("Name")?.IsDefined(typeof(ParameterAttribute)) == true;
+                if (parameter.IsReference && valueBinds && nameMember is not null && nameMember != idMember && named)
                     yield return new Form("d' bare name", "$piped | " + call, ServerName, (run, calls) => ResolvedByName(run, calls, NameFilterable(parameter.Entity!))) { Outcome = "resolved by name" };
                 // A copy names one copy, so it copies the first piped object and refuses the second
                 // (ZabbixCopyNeedsOneSource): two imports under one -NewName would merge two objects into one copy.

@@ -149,7 +149,7 @@ The full selection, as usergroup.get's own parameters (a typed record; a hashtab
 
 ### -User
 
-Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeline it takes the UserId of a piped user or of an object that is not a Zabbix record; another Zabbix record's UserId is ignored. Wire field userids.
+Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeline it takes a piped user itself, or the UserId of an object that is not a Zabbix record; another Zabbix record's UserId is ignored. Wire field userids.
 
 | | |
 | --- | --- |
@@ -164,7 +164,7 @@ Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeli
 
 ### -Mfa
 
-Filters by mfa: ids, names, or objects (e.g. from Get-ZbxMfa). From the pipeline it takes the MfaId of a piped mfa or of an object that is not a Zabbix record; another Zabbix record's MfaId is ignored. Wire field mfaids.
+Filters by mfa: ids, names, or objects (e.g. from Get-ZbxMfa). From the pipeline it takes a piped mfa itself, or the MfaId of an object that is not a Zabbix record; another Zabbix record's MfaId is ignored. Wire field mfaids.
 
 | | |
 | --- | --- |
@@ -179,7 +179,7 @@ Filters by mfa: ids, names, or objects (e.g. from Get-ZbxMfa). From the pipeline
 
 ### -Proxy
 
-Filters by proxy: ids, names, or objects (e.g. from Get-ZbxProxy). From the pipeline it takes the ProxyId of a piped proxy or of an object that is not a Zabbix record; another Zabbix record's ProxyId is ignored. Wire field proxyids.
+Filters by proxy: ids, names, or objects (e.g. from Get-ZbxProxy). From the pipeline it takes a piped proxy itself, or the ProxyId of an object that is not a Zabbix record; another Zabbix record's ProxyId is ignored. Wire field proxyids.
 
 | | |
 | --- | --- |
@@ -194,7 +194,7 @@ Filters by proxy: ids, names, or objects (e.g. from Get-ZbxProxy). From the pipe
 
 ### -ProxyGroup
 
-Filters by proxygroup: ids, names, or objects (e.g. from Get-ZbxProxyGroup). From the pipeline it takes the ProxyGroupId of a piped proxygroup or of an object that is not a Zabbix record; another Zabbix record's ProxyGroupId is ignored. Wire field proxy_groupids.
+Filters by proxygroup: ids, names, or objects (e.g. from Get-ZbxProxyGroup). From the pipeline it takes a piped proxygroup itself, or the ProxyGroupId of an object that is not a Zabbix record; another Zabbix record's ProxyGroupId is ignored. Wire field proxy_groupids.
 
 | | |
 | --- | --- |

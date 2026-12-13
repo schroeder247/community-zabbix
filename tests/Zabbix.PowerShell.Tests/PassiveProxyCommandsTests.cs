@@ -344,7 +344,7 @@ public sealed class PassiveProxyCommandsTests
             JsonElement statistics = await RequestAsync(bound.Port, """{"request":"zabbix.stats"}""");
 
             Assert.Equal(IPAddress.Loopback, bound.Address);
-            Assert.Equal(5, queue.GetProperty("data").GetProperty("queue").GetInt64());
+            Assert.Equal(5, queue.GetProperty("queue").GetInt64());
             Assert.Equal(2, statistics.GetProperty("data").GetProperty("hosts").GetInt32());
             Assert.Equal(0, session.Configuration.ConfigurationRevision);
         }

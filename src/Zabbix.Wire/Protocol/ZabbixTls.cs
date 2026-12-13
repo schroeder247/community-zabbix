@@ -89,13 +89,21 @@ internal static class ZabbixTls
                 {
                     ZabbixCertificateTrust certificates = trust ?? throw new ArgumentException("Certificate mode needs the trust its owner loaded from the options.", nameof(trust));
                     var tls = new SslStream(connection, leaveInnerStreamOpen: false, certificates.Callback(host, logger));
-                    await tls.AuthenticateAsClientAsync(new SslClientAuthenticationOptions
+                    try
                     {
-                        TargetHost = host,
-                        ClientCertificateContext = certificates.Identity,
-                        CertificateChainPolicy = certificates.Policy,
-                        EnabledSslProtocols = CertificateProtocols,
-                    }, cancellationToken).ConfigureAwait(false);
+                        await tls.AuthenticateAsClientAsync(new SslClientAuthenticationOptions
+                        {
+                            TargetHost = host,
+                            ClientCertificateContext = certificates.Identity,
+                            CertificateChainPolicy = certificates.Policy,
+                            EnabledSslProtocols = CertificateProtocols,
+                        }, cancellationToken).ConfigureAwait(false);
+                    }
+                    catch
+                    {
+                        await tls.DisposeAsync().ConfigureAwait(false);                       // its native context and the peer's certificate, now
+                        throw;
+                    }
                     return tls;
                 }
 
@@ -125,13 +133,21 @@ internal static class ZabbixTls
         ArgumentNullException.ThrowIfNull(trust);
         ArgumentNullException.ThrowIfNull(logger);
         var tls = new SslStream(connection, leaveInnerStreamOpen: false, trust.Callback(peer, logger));
-        await tls.AuthenticateAsServerAsync(new SslServerAuthenticationOptions
+        try
         {
-            ServerCertificateContext = trust.Identity,
-            ClientCertificateRequired = true,
-            CertificateChainPolicy = trust.Policy,
-            EnabledSslProtocols = CertificateProtocols,
-        }, cancellationToken).ConfigureAwait(false);
+            await tls.AuthenticateAsServerAsync(new SslServerAuthenticationOptions
+            {
+                ServerCertificateContext = trust.Identity,
+                ClientCertificateRequired = true,
+                CertificateChainPolicy = trust.Policy,
+                EnabledSslProtocols = CertificateProtocols,
+            }, cancellationToken).ConfigureAwait(false);
+        }
+        catch
+        {
+            await tls.DisposeAsync().ConfigureAwait(false);                                   // as the client's: not left to the finalizer
+            throw;
+        }
         return tls;
     }
 

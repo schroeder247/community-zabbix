@@ -484,4 +484,18 @@ public sealed class TypedItemTests
                 rows.Add(row.Clone());
         return rows;
     }
+
+    [Fact]
+    public void A_float_value_is_written_as_the_float_it_is()
+        => Assert.Equal("0.1", new ZabbixItemKey<float>("a").FormatValue(0.1f));             // not its double's 0.10000000149011612
+
+    [Fact]
+    public void A_last_value_s_not_found_message_names_the_key_but_not_its_parameters()
+    {
+        // A key's parameters may hold a secret (an ODBC item's password), as the item-not-found message already keeps.
+        ZabbixNotFoundException missing = ZabbixNotFoundException.NoValue("db-01", ZabbixItemKey.Parse("db.odbc.select[q,dsn,user,s3cr3t]"));
+
+        Assert.Contains("db.odbc.select", missing.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("s3cr3t", missing.Message, StringComparison.Ordinal);
+    }
 }

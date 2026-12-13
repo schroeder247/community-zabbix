@@ -34,7 +34,7 @@ internal static class ZabbixItemValues
             TimeSpan span => span.TotalSeconds.ToString("R", CultureInfo.InvariantCulture),
             DateTimeOffset time => time.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture),
             double number => Finite(number).ToString("R", CultureInfo.InvariantCulture),
-            float number => Finite(number).ToString("R", CultureInfo.InvariantCulture),
+            float number => Finite(number).ToString("R", CultureInfo.InvariantCulture),    // the float's own shortest form: 0.1f is "0.1", not its double's
             IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
             _ => value.ToString() ?? string.Empty,
         };
@@ -49,4 +49,7 @@ internal static class ZabbixItemValues
 
     private static double Finite(double value)
         => double.IsFinite(value) ? value : throw new ArgumentOutOfRangeException(nameof(value), value, "Zabbix stores no NaN or infinity.");
+
+    private static float Finite(float value)
+        => float.IsFinite(value) ? value : throw new ArgumentOutOfRangeException(nameof(value), value, "Zabbix stores no NaN or infinity.");
 }

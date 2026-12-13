@@ -26,10 +26,23 @@ public abstract class ZabbixAgentHostCommand : ZabbixServerCmdlet
     private protected bool TryGetRecord(ZabbixAgentSession session, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out ZabbixAgentHostRecord? record)
     {
         record = session.HostRecord;
-        if (record is not null) return true;
-        WriteError(new ErrorRecord(
-            new InvalidOperationException($"no agent host has been initialised for session '{session.Name}': run Initialize-ZbxAgentHost or Publish-ZbxAgentHost first"),
-            "ZabbixAgentHostNotInitialized", ErrorCategory.InvalidOperation, session.Name));
-        return false;
+        if (record is null)
+        {
+            WriteError(new ErrorRecord(
+                new InvalidOperationException($"no agent host has been initialised for session '{session.Name}': run Initialize-ZbxAgentHost or Publish-ZbxAgentHost first"),
+                "ZabbixAgentHostNotInitialized", ErrorCategory.InvalidOperation, session.Name));
+            return false;
+        }
+        // The record's ids are the server's it was provisioned on: through another connection they name other objects,
+        // which Unpublish-ZbxAgentHost would delete.
+        if (record.Connection is { } owner && ConnectedOrNull is { } current && !ReferenceEquals(owner, current))
+        {
+            WriteError(new ErrorRecord(
+                new InvalidOperationException($"session '{session.Name}''s host was provisioned on {owner.Name}, and this command's connection is {current.Name}: its ids name other objects there. Pass -Connection for {owner.Name}, or make it current with Set-ZbxContext."),
+                "ZabbixAgentHostOtherServer", ErrorCategory.InvalidOperation, session.Name));
+            record = null;
+            return false;
+        }
+        return true;
     }
 }

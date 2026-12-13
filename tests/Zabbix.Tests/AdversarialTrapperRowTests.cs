@@ -155,4 +155,22 @@ public sealed class AdversarialTrapperRowTests
         Assert.Equal("failed", response);
         Assert.Equal(0, store.Count);
     }
+
+    [Fact]
+    public async Task Two_values_of_one_item_in_one_frame_never_share_a_timestamp()
+    {
+        // The server keys history by (itemid, clock, ns): a row with no clock takes the frame's arrival a nanosecond after the
+        // row before it, and a row with a clock and no ns the frame's next shift (zbx_timespec, unique_shift).
+        await using var store = new ZabbixMemoryStore<ZabbixValue>();
+        var trapper = new ZabbixTrapper(store);
+
+        (string response, _) = await SendAsync(trapper, """{"request":"sender data","data":[{"host":"h","key":"a","value":"1"},{"host":"h","key":"a","value":"2"},{"host":"h","key":"b","value":"3","clock":1700000000},{"host":"h","key":"b","value":"4","clock":1700000000}]}""");
+
+        Assert.Equal("success", response);
+        var clocks = new List<(long, int)>();
+        while (store.TryLease(out ZabbixStoreEntry<ZabbixValue> kept)) clocks.Add((kept.Record.Instant.Seconds, kept.Record.Instant.Nanoseconds));
+        Assert.Equal(4, clocks.Count);
+        Assert.Equal(4, clocks.Distinct().Count());
+        Assert.Equal([(1700000000L, 0), (1700000000L, 1)], clocks.Skip(2));
+    }
 }

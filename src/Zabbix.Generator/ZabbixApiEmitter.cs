@@ -973,7 +973,8 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
     /// empty (<c>MonitoredBy = ,</c>), a list as its type name, and a PSK, a password or a token in clear into an exception
     /// message, a log line, a debugger or PowerShell's default view. Every record writes its own <c>PrintMembers</c> (the
     /// hook the compiler's <c>ToString()</c> calls, C# records spec) over <c>ZabbixRecordText</c>: a member that is set, a
-    /// list or dictionary as how many it holds, a secret as <c>***</c>, the bag as how many fields it keeps.
+    /// list or dictionary as how many it holds, a secret as <c>***</c>, raw JSON as its kind (its text may hold a secret
+    /// the record's members hide), the bag as how many fields it keeps.
     /// </summary>
     private static void EmitPrintMembers(StringBuilder code, List<(string Member, string Kind, bool Secret, bool Obsolete, bool Optional)> printed, bool bag)
     {
@@ -988,6 +989,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
             string label = Lit(kind == "conditions" ? member[..^"Fields".Length].TrimStart('@') : member.TrimStart('@'));
             code.Append("        ").Append(Text).Append(
                 secret ? ".Secret(builder, ref more, " + label + ", " + member + " is not null);\n"
+                : kind == "json" ? ".Json(builder, ref more, " + label + ", " + (optional ? member + ".IsSent ? " + member + " : null" : member) + ");\n"
                 : Counted(kind) ? ".Count(builder, ref more, " + label + ", " + member + ");\n"
                 : optional ? ".Member(builder, ref more, " + label + ", " + member + ".IsSent ? " + member + " : null);\n"
                 : ".Member(builder, ref more, " + label + ", " + member + ");\n");

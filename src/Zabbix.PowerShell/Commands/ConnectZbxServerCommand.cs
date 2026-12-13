@@ -159,15 +159,17 @@ public sealed class ConnectZbxServerCommand : ZabbixCmdlet, IZabbixTlsParameters
         => kind is ZabbixApiErrorKind.NotAuthorized or ZabbixApiErrorKind.SessionTerminated or ZabbixApiErrorKind.TokenExpired or ZabbixApiErrorKind.LoginFailed;
 
     /// <summary>
-    /// A credential the server refused ends the command: nothing is added to the context, and the record says which
-    /// credential was refused by which server. Its id stays the API's (<c>ZabbixApi.SessionTerminated</c>,
-    /// <c>ZabbixApi.LoginFailed</c>, …), its category <c>AuthenticationError</c>.
+    /// Every failure ends the command, as about_Community.Zabbix_ErrorHandling says: nothing is added to the context, the
+    /// server that was current stays current, and a script's try/catch sees it without -ErrorAction Stop, so it never goes
+    /// on against the previous server. A credential the server refused says which credential was refused by which server;
+    /// its id stays the API's (<c>ZabbixApi.SessionTerminated</c>, <c>ZabbixApi.LoginFailed</c>, …), its category
+    /// <c>AuthenticationError</c>. Any other failure (unreachable, an HTTP error) keeps its own record.
     /// </summary>
     /// <param name="failure">The operation's failure.</param>
     /// <param name="target">The endpoint.</param>
     private protected override ErrorRecord? Terminating(Exception failure, object? target)
     {
-        if (failure is not ZabbixApiException refused || !IsRefusal(refused.Kind) || ParameterSetName == Anonymous) return null;
+        if (failure is not ZabbixApiException refused || !IsRefusal(refused.Kind) || ParameterSetName == Anonymous) return ZabbixErrors.From(failure, target);
         string server = target is Uri endpoint ? ZabbixEndpoint.Shown(endpoint) : "the server";
         string answered = refused.Detail ?? refused.ServerMessage ?? refused.Message;
         (string message, string action) = (ParameterSetName, refused.Kind) switch

@@ -51,7 +51,7 @@ Gets the media type named Mail relay. A * or ? in -Name makes it a search, so -N
 Get-ZbxMediaType -User 'jdoe'
 ```
 
-Gets the media types of the user jdoe. -User takes a name, an id or an object; a user piped from Get-ZbxUser binds to it by its UserId property.
+Gets the media types of the user jdoe. -User takes a name, an id or an object; a user piped from Get-ZbxUser fills it.
 
 ### Example 3: Search media types with a filter
 
@@ -155,7 +155,7 @@ Filters by raw mediaids (ids only: the object type these ids refer to varies, so
 
 ### -User
 
-Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeline it takes the UserId of a piped user or of an object that is not a Zabbix record; another Zabbix record's UserId is ignored. Wire field userids.
+Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeline it takes a piped user itself, or the UserId of an object that is not a Zabbix record; another Zabbix record's UserId is ignored. Wire field userids.
 
 | | |
 | --- | --- |

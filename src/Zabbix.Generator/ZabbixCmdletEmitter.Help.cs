@@ -86,9 +86,11 @@ internal sealed partial class ZabbixCmdletEmitter
         ];
         var description = new List<string>();
         if (SummarySentence(service) is { } summary) description.Add(summary);
+        // -Id exists only where the id is a number (an audit record's is a CUID string: no -Id, nothing to pipe by id).
         description.Add("The " + command + " cmdlet reads them with " + service.Object + ".get: all of them up to -Limit"
             + (entity.NameField is null ? string.Empty : ", by name with -Name (* and ? are wildcards)")
-            + ", by id with -Id or from the pipeline, or with the whole " + service.Object + ".get selection in -Filter.");
+            + (entity.IdKind == "id" ? ", by id with -Id or from the pipeline," : string.Empty)
+            + (entity.IdKind == "id" ? " or" : ", or") + " with the whole " + service.Object + ".get selection in -Filter.");
         // A filter the API requires is in every call (Get-ZbxHostDashboard -Host).
         List<(FieldDescription Field, string Concept, EntityInfo? Target)> requiredFilters = [.. filters.Where(f => f.Target is not null && f.Field.Required)];
         if (requiredFilters.Count > 0)
@@ -126,7 +128,7 @@ internal sealed partial class ZabbixCmdletEmitter
         {
             examples.Add(("Get the " + help.Nouns + " of " + targetHelp.WithArticle, command + required + " -" + scope.Parameter + " '" + sample + "'",
                 "Gets the " + help.Nouns + " of the " + targetHelp.Noun + " " + sample + ". -" + scope.Parameter + " takes a name, an id or an object; a "
-                + targetHelp.Noun + " piped from Get-Zbx" + scope.Target.Noun + " binds to it by its " + scope.Parameter + "Id property."));
+                + targetHelp.Noun + " piped from Get-Zbx" + scope.Target.Noun + " fills it."));
         }
         else if (requiredFilters.FirstOrDefault(f => HelpOf(f.Target!.Object)?.Sample is not null) is { Target: { } owner } first)
         {

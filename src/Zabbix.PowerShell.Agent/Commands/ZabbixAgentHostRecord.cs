@@ -22,6 +22,12 @@ internal sealed class ZabbixAgentHostRecord
     /// <summary>The host's id.</summary>
     public ulong HostId { get; }
 
+    /// <summary>
+    /// The connection the host and its items were provisioned through: their ids are that server's, so the other
+    /// agent-host commands act through it alone (<see cref="ZabbixAgentHostCommand"/>'s check).
+    /// </summary>
+    public ZabbixConnection? Connection { get; set; }
+
     /// <summary>The host's technical name.</summary>
     public string HostName { get; }
 

@@ -558,9 +558,20 @@ public partial class ZabbixClient : IDisposable, IAsyncDisposable
     }
 
     // Past the disposal check: DisposeAsync marks the client disposed before it logs the session out.
+    // A session the server says is over already (expired, or ended elsewhere) is forgotten all the same, so the next request
+    // logs in again rather than send it, and the refusal still reaches the caller (DisposeAsync logs it). The transport
+    // never renews a session for user.logout: it would log in only to end the new session.
     private async Task EndSessionAsync(ZabbixSessionCredential login, [ZabbixSecret] string session, CancellationToken cancellationToken)
     {
-        await Built(_api).Users.LogOffAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await Built(_api).Users.LogOffAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (ZabbixApiException ended) when (ended.Kind is ZabbixApiErrorKind.SessionTerminated or ZabbixApiErrorKind.NotAuthorized)
+        {
+            login.Forget(session);
+            throw;
+        }
         login.Forget(session);
         ApiLog.LoggedOut(_logger, Name);
     }

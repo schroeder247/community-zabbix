@@ -10,11 +10,12 @@ namespace Community.Zabbix;
 // the host methods still take interfaces: host.massadd and host.massremove hand theirs to the internal massAdd and
 // massRemove (CHost.php 8.0:863, 1143), and host.update replaces each host's interfaces, updating each it names by
 // interfaceid, creating those without one and deleting the rest (CHostInterface.php 8.0:676-748). Those answer with the
-// hosts' ids, so the interfaces' ids are read around the write. A batch goes to the server at once, which checks it
-// whole (one default interface of each type) as the removed method checked its batch. The reads and the write are
-// separate calls, not one transaction as the removed method was: a create and a mass add attribute the interfaces a host
-// gained to what they asked for by type, address and port (Attribute), and fail alike, after the write, where another
-// writer's change makes that ambiguous.
+// hosts' ids, so the interfaces' ids are read around the write. Each host's interfaces go to the server at once, which
+// checks them whole (one default interface of each type) as the removed method checked its batch; a batch for several
+// hosts is one call per host, so a host refused after another leaves the earlier hosts' interfaces created, where the
+// removed method created none. The reads and the writes are separate calls, not one transaction as the removed method
+// was: a create and a mass add attribute the interfaces a host gained to what they asked for by type, address and port
+// (Attribute), and fail alike, after the write, where another writer's change makes that ambiguous.
 public partial class ZabbixHostInterfaceClient
 {
     private const string InterfaceGet = "hostinterface.get";

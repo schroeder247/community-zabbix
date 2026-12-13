@@ -70,6 +70,14 @@ internal static class ZabbixRequestJson
     private static void RefuseReplaced<TParameters>(ReadOnlySpan<byte> written, TParameters parameters, JsonTypeInfo<TParameters> parametersInfo)
     {
         if (written.IndexOf("\\uFFFD"u8) < 0 && written.IndexOf("\uFFFD"u8) < 0) return;
+        // The raw door's text is the caller's own: its lone surrogates are found in it, since its writer is a converter the
+        // options' resolver does not know, and a U+FFFD the text holds is a character like any other (Zabbix stores one where
+        // it read invalid UTF-8).
+        if (parameters is ZabbixRawJson raw)
+        {
+            ZabbixText.ThrowIfLoneSurrogate(raw.Text, nameof(parameters));
+            return;
+        }
         using var nowhere = new Utf8JsonWriter(Stream.Null);
         JsonSerializer.Serialize(nowhere, parameters, s_strict.GetValue(parametersInfo, static info => Refusing(info)));
     }

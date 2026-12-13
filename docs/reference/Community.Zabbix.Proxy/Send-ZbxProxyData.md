@@ -22,7 +22,7 @@ The Send-ZbxProxyData cmdlet sends the history values in -History to the server'
 ```powershell
 $item = Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.requests'
 $entry = New-ZbxProxyHistoryItem -ItemId $item.ItemId -Value 42
-Send-ZbxProxyData -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -History $entry | Select-Object Response, Info, Upload
+Send-ZbxProxyData -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -History $entry | Select-Object Response, Info, UploadDisabled
 ```
 
 One 'proxy data' request on its own connection, no session. The server takes values only for items of hosts the proxy monitors. Zabbix 7.0 answers 'failed' (current proxy version is not supported): this cmdlet announces 7.4.0.
@@ -46,10 +46,10 @@ The piped entries are gathered and sent as one page in one request. -Clock stamp
 $item = Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.requests'
 $page = 1..3 | ForEach-Object { New-ZbxProxyHistoryItem -ItemId $item.ItemId -Value $_ }
 Send-ZbxProxyData -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -History $page -More -ProxyDelay 120 |
-    Select-Object Response, Upload
+    Select-Object Response, UploadDisabled
 ```
 
--More tells the server another page follows at once; -ProxyDelay is how old, in seconds, the oldest value still held is. Both are what a proxy that fell behind reports; the response's Upload says whether the server wants more.
+-More tells the server another page follows at once; -ProxyDelay is how old, in seconds, the oldest value still held is. Both are what a proxy that fell behind reports; the response's UploadDisabled says the server wants no more for now.
 
 ## PARAMETERS
 

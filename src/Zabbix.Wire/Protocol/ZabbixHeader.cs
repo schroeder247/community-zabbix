@@ -420,7 +420,12 @@ internal static class ZabbixHeader
             {
                 while (arrived < needed)
                 {
-                    Memory<byte> into = frame.Writer.GetMemory((int)Math.Min(needed - arrived, ReadSegment));
+                    // The current segment's room, and a large segment only when that room is small: a size hint larger than
+                    // the room starts a new segment, so asking for one on every read would cost a whole segment per read
+                    // of a peer that trickles a frame a few bytes at a time; never asking would read a large frame 4 KiB at a time.
+                    long left = needed - arrived;
+                    Memory<byte> into = frame.Writer.GetMemory();
+                    if (into.Length < Math.Min(left, ReadSegment) / 2) into = frame.Writer.GetMemory((int)Math.Min(left, ReadSegment));
                     int read = await stream.ReadAsync(into[..(int)Math.Min(into.Length, needed - arrived)], cancellationToken).ConfigureAwait(false);
                     if (read == 0) throw arrived == 0 ? NoReply() : new InvalidDataException("The connection ended before a whole frame arrived.");
                     frame.Writer.Advance(read);

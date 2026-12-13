@@ -80,7 +80,7 @@ internal static class ZabbixTypesEmitter
     /// list and a wide view per read record, derived from the description, so <c>Get-ZbxHost</c> prints a table of the
     /// columns a reader scans (Learn, "Strongly Encouraged Development Guidelines", SC01 "Update Display Information"),
     /// never the long property dump PowerShell falls back to for a record with more than four properties. Every view is for
-    /// a person: no view shows machine data (<see cref="IsMachineData"/>: ids, secrets, uuids, hashes, raw JSON), which
+    /// a person: no view shows machine data (<see cref="IsMachineData(FieldDescription)"/>: ids, secrets, uuids, hashes, raw JSON), which
     /// stays on the record, where <c>Select-Object</c>, <c>Format-List *</c> and a script read it. The columns are a rule
     /// over the model, not a list per entity: the entity's name (<see cref="ZabbixCmdletEmitter.EntityNameField"/>, the
     /// field the cmdlets resolve by), then the record's scalar fields whose wire name is in <see cref="SummaryWires"/>, in
@@ -103,13 +103,14 @@ internal static class ZabbixTypesEmitter
             .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
         var views = new List<XElement>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
+        Dictionary<string, TypeDescription> types = TypesByName(description);
         foreach (TypeDescription type in description.Types.Where(t => t.IsRead).OrderBy(t => t.Name, StringComparer.Ordinal))
         {
             string full = FullName(type, sent);
             if (!seen.Add(full)) continue;
             IReadOnlyList<FieldDescription> columns = TableColumns(type, services, type.Role == "read" ? description.CmdletShape.Objects.FirstOrDefault(o => o.Object == type.Object)?.View : null);
             string shortName = full[(full.LastIndexOf('.') + 1)..];
-            FieldDescription[] human = [.. type.Fields.Where(f => !IsMachineData(f))];
+            FieldDescription[] human = [.. type.Fields.Where(f => !IsMachineData(f, types))];
             // Nothing a person reads: no view, and the record's own members show.
             if (human.Length == 0) continue;
             // A small nested record with nothing a person needn't see: PowerShell's own table shows it as it should, unless
@@ -186,6 +187,33 @@ internal static class ZabbixTypesEmitter
             || (field.Wire == "flags" && field.Kind is "int" or "long");
     }
 
+    /// <summary>
+    /// As <see cref="IsMachineData(FieldDescription)"/>, and also a field that holds records (one or a list) with nothing
+    /// but machine data in them: an action operation's <c>opmessage_grp</c> rows (their own id, the operation's and the
+    /// user group's), a host prototype's group links. Their records print as ids, so no list view shows the field.
+    /// </summary>
+    /// <param name="field">A read record's field.</param>
+    /// <param name="types">The description's types by name (<see cref="TypesByName"/>).</param>
+    public static bool IsMachineData(FieldDescription field, IReadOnlyDictionary<string, TypeDescription> types)
+    {
+        if (field is null) throw new ArgumentNullException(nameof(field));
+        if (types is null) throw new ArgumentNullException(nameof(types));
+        if (IsMachineData(field)) return true;
+        string kind = field.Kind.StartsWith("list:", StringComparison.Ordinal) ? field.Kind["list:".Length..] : field.Kind;
+        return kind.StartsWith("object:", StringComparison.Ordinal) && types.TryGetValue(kind["object:".Length..], out TypeDescription? nested)
+            && nested.Fields.Length > 0 && nested.Fields.All(IsMachineData);
+    }
+
+    /// <summary>The description's types by name, the first of a name where two roles share it.</summary>
+    /// <param name="description">The description.</param>
+    public static Dictionary<string, TypeDescription> TypesByName(ApiDescription description)
+    {
+        if (description is null) throw new ArgumentNullException(nameof(description));
+        var types = new Dictionary<string, TypeDescription>(StringComparer.Ordinal);
+        foreach (TypeDescription type in description.Types) if (!types.ContainsKey(type.Name)) types[type.Name] = type;
+        return types;
+    }
+
     // A field a table column can show in one cell: not a list, a nested record, a select or JSON.
     private static bool Scalar(FieldDescription f) => !f.Kind.StartsWith("list:", StringComparison.Ordinal)
         && !f.Kind.StartsWith("object:", StringComparison.Ordinal) && !f.Kind.StartsWith(ZabbixTypedFields.Output, StringComparison.Ordinal) && f.Kind != "json";
@@ -213,7 +241,7 @@ internal static class ZabbixTypesEmitter
     /// visible <c>name</c> beside its technical <c>host</c>, an alert's <c>subject</c>), the identifying key of an item or a
     /// macro, where an interface or a proxy is reached, then what a reader scans a list of monitoring objects for (the last
     /// value, state, kind, severity, when, the value). A field the
-    /// description marks as one kind's only is left out, and so is machine data (<see cref="IsMachineData"/>). One
+    /// description marks as one kind's only is left out, and so is machine data (<see cref="IsMachineData(FieldDescription)"/>). One
     /// vocabulary over every record, so a new record gets a table from its own fields with no line here.
     /// </summary>
     public static IReadOnlyList<string> SummaryWires { get; } =

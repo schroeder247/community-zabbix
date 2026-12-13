@@ -150,7 +150,7 @@ The full selection, as action.get's own parameters (a typed record; a hashtable 
 
 ### -Group
 
-Filters by hostgroup: ids, names, or objects (e.g. from Get-ZbxHostGroup). From the pipeline it takes the GroupId of a piped hostgroup or of an object that is not a Zabbix record; another Zabbix record's GroupId is ignored. Wire field groupids.
+Filters by hostgroup: ids, names, or objects (e.g. from Get-ZbxHostGroup). From the pipeline it takes a piped hostgroup itself, or the GroupId of an object that is not a Zabbix record; another Zabbix record's GroupId is ignored. Wire field groupids.
 
 | | |
 | --- | --- |
@@ -165,7 +165,7 @@ Filters by hostgroup: ids, names, or objects (e.g. from Get-ZbxHostGroup). From 
 
 ### -HostReference
 
-Filters by host: ids, names, or objects (e.g. from Get-ZbxHost). From the pipeline it takes the HostId of a piped host or of an object that is not a Zabbix record; another Zabbix record's HostId is ignored. Wire field hostids.
+Filters by host: ids, names, or objects (e.g. from Get-ZbxHost). From the pipeline it takes a piped host itself, or the HostId of an object that is not a Zabbix record; another Zabbix record's HostId is ignored. Wire field hostids.
 
 | | |
 | --- | --- |
@@ -180,7 +180,7 @@ Filters by host: ids, names, or objects (e.g. from Get-ZbxHost). From the pipeli
 
 ### -Trigger
 
-Filters by trigger: ids, names, or objects (e.g. from Get-ZbxTrigger). From the pipeline it takes the TriggerId of a piped trigger or of an object that is not a Zabbix record; another Zabbix record's TriggerId is ignored. Wire field triggerids.
+Filters by trigger: ids, names, or objects (e.g. from Get-ZbxTrigger). From the pipeline it takes a piped trigger itself, or the TriggerId of an object that is not a Zabbix record; another Zabbix record's TriggerId is ignored. Wire field triggerids.
 
 | | |
 | --- | --- |
@@ -195,7 +195,7 @@ Filters by trigger: ids, names, or objects (e.g. from Get-ZbxTrigger). From the 
 
 ### -MediaType
 
-Filters by mediatype: ids, names, or objects (e.g. from Get-ZbxMediaType). From the pipeline it takes the MediaTypeId of a piped mediatype or of an object that is not a Zabbix record; another Zabbix record's MediaTypeId is ignored. Wire field mediatypeids.
+Filters by mediatype: ids, names, or objects (e.g. from Get-ZbxMediaType). From the pipeline it takes a piped mediatype itself, or the MediaTypeId of an object that is not a Zabbix record; another Zabbix record's MediaTypeId is ignored. Wire field mediatypeids.
 
 | | |
 | --- | --- |
@@ -210,7 +210,7 @@ Filters by mediatype: ids, names, or objects (e.g. from Get-ZbxMediaType). From 
 
 ### -UserGroup
 
-Filters by usergroup: ids, names, or objects (e.g. from Get-ZbxUserGroup). From the pipeline it takes the UserGroupId of a piped usergroup or of an object that is not a Zabbix record; another Zabbix record's UserGroupId is ignored. Wire field usrgrpids.
+Filters by usergroup: ids, names, or objects (e.g. from Get-ZbxUserGroup). From the pipeline it takes a piped usergroup itself, or the UserGroupId of an object that is not a Zabbix record; another Zabbix record's UserGroupId is ignored. Wire field usrgrpids.
 
 | | |
 | --- | --- |
@@ -225,7 +225,7 @@ Filters by usergroup: ids, names, or objects (e.g. from Get-ZbxUserGroup). From 
 
 ### -User
 
-Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeline it takes the UserId of a piped user or of an object that is not a Zabbix record; another Zabbix record's UserId is ignored. Wire field userids.
+Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeline it takes a piped user itself, or the UserId of an object that is not a Zabbix record; another Zabbix record's UserId is ignored. Wire field userids.
 
 | | |
 | --- | --- |
@@ -240,7 +240,7 @@ Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeli
 
 ### -Script
 
-Filters by script: ids, names, or objects (e.g. from Get-ZbxScript). From the pipeline it takes the ScriptId of a piped script or of an object that is not a Zabbix record; another Zabbix record's ScriptId is ignored. Wire field scriptids.
+Filters by script: ids, names, or objects (e.g. from Get-ZbxScript). From the pipeline it takes a piped script itself, or the ScriptId of an object that is not a Zabbix record; another Zabbix record's ScriptId is ignored. Wire field scriptids.
 
 | | |
 | --- | --- |

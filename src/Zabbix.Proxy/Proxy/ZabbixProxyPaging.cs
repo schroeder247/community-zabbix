@@ -177,7 +177,8 @@ internal static class ZabbixProxyPaging
     /// <summary>
     /// Answers <c>zabbix.stats</c> (<c>zbxtrapper/trapper.c</c>'s stats family): the internal statistics the builder's
     /// <c>OnStatistics</c> answers, written as the wire client reads them (<see cref="ZabbixWireJson"/>), or for
-    /// <c>"type":"queue"</c> the count its <c>OnQueue</c> answers, as <c>{"queue":N}</c>. This SDK keeps no internal counters
+    /// <c>"type":"queue"</c> the count its <c>OnQueue</c> answers, beside <c>response</c> at the reply's root
+    /// (<c>{"response":"success","queue":N}</c>), as the server's trapper writes it. This SDK keeps no internal counters
     /// of its own to report — unlike the upstream C proxy, whose <c>zbx_zabbix_stats_get</c> reads process-table gauges this
     /// managed host has no equivalent of — so with no handler, or one that answers <see langword="null"/>, the proxy still
     /// answers <c>success</c> with an empty <c>data</c>, as a real proxy does for a permitted caller it has nothing to say to.
@@ -213,16 +214,19 @@ internal static class ZabbixProxyPaging
         {
             writer.WriteStartObject();
             writer.WriteString("response"u8, "success"u8);
-            writer.WritePropertyName("data"u8);
-            if (statistics is not null)
+            if (queue is { } count)
             {
-                JsonSerializer.Serialize(writer, statistics, ZabbixServerWireJson.Default.ZabbixServerStatistics);   // its additional fields beside its members
+                writer.WriteNumber("queue"u8, count);                                       // at the root, as trapper.c answers a queue
             }
             else
             {
-                writer.WriteStartObject();
-                if (queue is { } count) writer.WriteNumber("queue"u8, count);
-                writer.WriteEndObject();
+                writer.WritePropertyName("data"u8);
+                if (statistics is not null) JsonSerializer.Serialize(writer, statistics, ZabbixServerWireJson.Default.ZabbixServerStatistics);   // its additional fields beside its members
+                else
+                {
+                    writer.WriteStartObject();
+                    writer.WriteEndObject();
+                }
             }
             writer.WriteEndObject();
         }

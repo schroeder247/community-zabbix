@@ -51,7 +51,7 @@ Gets the host prototype named {#VM.NAME}. A * or ? in -Name makes it a search.
 Get-ZbxHostPrototype -Discovery 'Mounted filesystems'
 ```
 
-Gets the host prototypes of the discovery rule Mounted filesystems. -Discovery takes a name, an id or an object; a discovery rule piped from Get-ZbxDiscoveryRule binds to it by its DiscoveryId property.
+Gets the host prototypes of the discovery rule Mounted filesystems. -Discovery takes a name, an id or an object; a discovery rule piped from Get-ZbxDiscoveryRule fills it.
 
 ### Example 3: Count host prototypes
 
@@ -140,7 +140,7 @@ The full selection, as hostprototype.get's own parameters (a typed record; a has
 
 ### -Discovery
 
-Filters by discoveryrule: ids, names, or objects (e.g. from Get-ZbxDiscoveryRule). From the pipeline it takes the DiscoveryId of a piped discoveryrule or of an object that is not a Zabbix record; another Zabbix record's DiscoveryId is ignored. Wire field discoveryids.
+Filters by discoveryrule: ids, names, or objects (e.g. from Get-ZbxDiscoveryRule). From the pipeline it takes a piped discoveryrule itself, or the DiscoveryId of an object that is not a Zabbix record; another Zabbix record's DiscoveryId is ignored. Wire field discoveryids.
 
 | | |
 | --- | --- |

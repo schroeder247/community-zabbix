@@ -139,12 +139,13 @@ public sealed class HelpTests(HelpFixture fixture) : IClassFixture<HelpFixture>
     [Fact]
     public void A_Get_reference_filter_s_help_says_which_piped_records_it_binds()
     {
-        // The engine's "Accept pipeline input: True (ByPropertyName)" names the property only; the command keeps it
-        // from a record of the filter's own object or a non-Zabbix object and unbinds it from any other Zabbix record.
+        // The engine's "Accept pipeline input: True (ByPropertyName)" names the property only; the command takes a record
+        // of the filter's own object whatever its id is called, keeps the property from a non-Zabbix object, and unbinds
+        // it from any other Zabbix record.
         Run run = fixture.Shell.Invoke("(Get-Help Get-ZbxItem -Parameter Template).description.Text");
 
         string text = Assert.IsType<string>(Assert.Single(run.Output).BaseObject);
-        Assert.Contains("From the pipeline it takes the TemplateId of a piped template or of an object that is not a Zabbix record; another Zabbix record's TemplateId is ignored.", text, StringComparison.Ordinal);
+        Assert.Contains("From the pipeline it takes a piped template itself, or the TemplateId of an object that is not a Zabbix record; another Zabbix record's TemplateId is ignored.", text, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -51,7 +51,7 @@ Gets the template dashboard named Web App overview. A * or ? in -Name makes it a
 Get-ZbxTemplateDashboard -Template 'Web App'
 ```
 
-Gets the template dashboards of the template Web App. -Template takes a name, an id or an object; a template piped from Get-ZbxTemplate binds to it by its TemplateId property.
+Gets the template dashboards of the template Web App. -Template takes a name, an id or an object; a template piped from Get-ZbxTemplate fills it.
 
 ### Example 3: Search template dashboards with a filter
 
@@ -140,7 +140,7 @@ The full selection, as templatedashboard.get's own parameters (a typed record; a
 
 ### -Template
 
-Filters by template: ids, names, or objects (e.g. from Get-ZbxTemplate). From the pipeline it takes the TemplateId of a piped template or of an object that is not a Zabbix record; another Zabbix record's TemplateId is ignored. Wire field templateids.
+Filters by template: ids, names, or objects (e.g. from Get-ZbxTemplate). From the pipeline it takes a piped template itself, or the TemplateId of an object that is not a Zabbix record; another Zabbix record's TemplateId is ignored. Wire field templateids.
 
 | | |
 | --- | --- |
