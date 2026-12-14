@@ -153,6 +153,35 @@ public sealed class ConfigurationDocumentTests
     }
 
     [Fact]
+    public void A_renamed_template_s_trigger_names_its_items_keys_as_they_are()
+    {
+        // "/nginx/" is also a path in the item's key: only an item query's host is the template's name, so the copy's
+        // trigger must still name vfs.file.exists[/etc/nginx/nginx.conf], the key its item keeps.
+        ZabbixConfigurationDocument document = ZabbixConfigurationDocument.Parse("""
+            {"zabbix_export":{"version":"7.0","templates":[{"uuid":"aaaa","template":"nginx","name":"nginx","groups":[{"name":"Templates"}],
+             "items":[{"uuid":"bbbb","name":"conf present","type":"ZABBIX_PASSIVE","key":"vfs.file.exists[/etc/nginx/nginx.conf]",
+              "triggers":[{"uuid":"cccc","expression":"last(/nginx/vfs.file.exists[/etc/nginx/nginx.conf])=0","name":"nginx.conf missing"}]}]}]}}
+            """);
+
+        using JsonDocument renamed = JsonDocument.Parse(document.RenameTemplate("nginx", "nginx-copy").ToString());
+
+        JsonElement item = renamed.RootElement.GetProperty("zabbix_export").GetProperty("templates")[0].GetProperty("items")[0];
+        Assert.Equal("vfs.file.exists[/etc/nginx/nginx.conf]", item.GetProperty("key").GetString());
+        Assert.Equal("last(/nginx-copy/vfs.file.exists[/etc/nginx/nginx.conf])=0", item.GetProperty("triggers")[0].GetProperty("expression").GetString());
+    }
+
+    [Theory]
+    [InlineData("last(/web/k)=0", "last(/copy/k)=0")]
+    [InlineData("last( /web/k,#3)>avg(/web/k2, 5m)", "last( /copy/k,#3)>avg(/copy/k2, 5m)")]                             // after "(" or ",", and white space
+    [InlineData("last(/web/k)/last(//k)", "last(/copy/k)/last(//k)")]                                                    // a division is not a query
+    [InlineData("find(/web/log[\"/web/x\",/web/,[a,/web/]],,\"like\",\"(/web/\")=1", "find(/copy/log[\"/web/x\",/web/,[a,/web/]],,\"like\",\"(/web/\")=1")] // key parameters, quoted or not, and a string
+    [InlineData("find(/web/k[\"a\\\"],(/web/\"],,\"like\",\"\\\"(/web/\")=1", "find(/copy/k[\"a\\\"],(/web/\"],,\"like\",\"\\\"(/web/\")=1")] // an escaped quote inside either
+    [InlineData("count(last_foreach(/web/k?[group=\"x],(/web/\"]))>0", "count(last_foreach(/copy/k?[group=\"x],(/web/\"]))>0")] // a query's filter
+    [InlineData("last(/web-01/k)=0", "last(/web-01/k)=0")]                                                               // another host
+    public void An_expression_s_item_queries_are_renamed_and_the_same_text_elsewhere_is_not(string expression, string renamed)
+        => Assert.Equal(renamed, ZabbixExportRename.RenameInExpression(expression, "web", "copy"));
+
+    [Fact]
     public void RenameTemplate_gives_every_part_but_the_groups_a_new_uuid()
     {
         ZabbixConfigurationDocument document = ZabbixConfigurationDocument.Parse("""
