@@ -39,7 +39,7 @@ TlsAccept is a set of flags: Unencrypted, Psk, or both.
 
 ### -Connection
 
-The server to talk to: a connection name from Get-ZbxContext, or the connection object. The current server when omitted.
+The server to talk to: a connection name from Get-ZbxContext, or the connection object. The current server when omitted. A $null given (a Connect-ZbxServer -PassThru that failed, a misspelt variable) is refused, never taken as the current server: a command meant for one server must not reach another.
 
 | | |
 | --- | --- |
