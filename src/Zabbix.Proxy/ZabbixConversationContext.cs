@@ -42,12 +42,12 @@ public sealed class ZabbixConversationContext
     internal Action<TimeSpan>? Lengthen { get; init; }
 
     /// <summary>
-    /// Gives the rest of the conversation <paramref name="timeout"/> from now, past the listener's own deadline, for one
-    /// that takes longer by nature: a passive proxy's <c>proxy config</c>, whose configuration may be tens of megabytes
-    /// (upstream's trapper takes it under <c>TrapperTimeout</c>, not the connection's timeout). A deadline already passed
-    /// stays passed.
+    /// Gives the rest of the conversation at least <paramref name="timeout"/> from now, past the listener's own deadline, for
+    /// one that takes longer by nature: a passive proxy's <c>proxy config</c>, whose configuration may be tens of megabytes
+    /// (upstream's trapper takes it under <c>TrapperTimeout</c>, not the connection's timeout), or a passive check whose key
+    /// has a timeout of its own. A deadline later than that stays, and a deadline already passed stays passed.
     /// </summary>
-    /// <param name="timeout">How long the rest of the conversation may take.</param>
+    /// <param name="timeout">How long the rest of the conversation may take, at least.</param>
     internal void ExtendDeadline(TimeSpan timeout) => Lengthen?.Invoke(timeout);
 
     /// <summary>Bytes of payload written so far.</summary>

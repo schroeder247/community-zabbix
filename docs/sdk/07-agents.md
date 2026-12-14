@@ -458,7 +458,8 @@ await agent.StartAsync();
   [rules every key follows](08-custom-items.md#the-rules-every-key-follows) apply.
 - **What it understands.** Both forms a server uses: the JSON `passive checks` request, each key with its own timeout (1 to 600
   seconds), and the classic one key per connection that a server before 7.0 and `zabbix_get -P plaintext` send. `CheckTimeout`
-  bounds a key whose request names no timeout.
+  bounds a key whose request names no timeout. The connection stays open for as long as each key's timeout needs, past the
+  listener's `Timeout`, so a key with a 45-second timeout that answers at 35 seconds is answered.
 - **Live keys.** `Items` is live, so a key you add while the agent runs is answered from the next request on.
 
 | `ZabbixPassiveAgentOptions` | Default | Meaning |

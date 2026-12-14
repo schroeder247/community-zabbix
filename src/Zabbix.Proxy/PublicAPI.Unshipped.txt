@@ -129,6 +129,7 @@ Community.Zabbix.ZabbixListenerBuilder.UseTimeProvider(System.TimeProvider! time
 Community.Zabbix.ZabbixListenerBuilder.ZabbixListenerBuilder() -> void
 Community.Zabbix.ZabbixPassiveCheckResponder
 Community.Zabbix.ZabbixPassiveCheckResponder.CheckTimeout.get -> System.TimeSpan
+Community.Zabbix.ZabbixPassiveCheckResponder.Conversation.get -> System.Func<Community.Zabbix.ZabbixConversationContext!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>!
 Community.Zabbix.ZabbixPassiveCheckResponder.Handler.get -> System.Func<Community.Zabbix.ZabbixRequest, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>!
 Community.Zabbix.ZabbixPassiveCheckResponder.ZabbixPassiveCheckResponder(Community.Zabbix.ZabbixItemDictionary! items) -> void
 Community.Zabbix.ZabbixPassiveCheckResponder.ZabbixPassiveCheckResponder(Community.Zabbix.ZabbixItemDictionary! items, Community.Zabbix.ZabbixPassiveAgentOptions? options, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time) -> void
