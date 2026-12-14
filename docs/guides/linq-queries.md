@@ -7,7 +7,8 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 Every `get` in the API can be written as a query with LINQ's method names: `Where`, `OrderBy`, `Take`, `Select`, and
 `ToListAsync`. The query becomes the get's own parameters, one request, and the compiler refuses what Zabbix can't send.
 It is not `IQueryable`: there is no expression tree to translate at run time and nothing that falls back to reading
-everything ([ADR 0032](../adr/0032-typed-linq-query.md)).
+everything ([ADR 0032](../adr/0032-typed-linq-query.md)). [How queries work](how-queries-work.md) maps each LINQ
+operator onto the SDK.
 
 ```csharp
 using Community.Zabbix;

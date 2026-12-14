@@ -208,7 +208,7 @@ await zabbix.Items[itemId].DeleteAsync();
 | Method | What it does | What it returns |
 | --- | --- | --- |
 | `GetAsync` | Reads the objects its parameters select. Pass a lambda that sets them, a `*GetParameters` record, or nothing for every object. | The records |
-| `FindAsync` | Reads one object by id, on a client whose objects have an id of their own: history and trends, whose rows share their item's id, have none. For an event, see below. | The record, or `null` when there's none you may read |
+| `FindAsync` | Reads one object by id, on a client whose objects have an id of their own: history and trends, whose rows share their item's id, have none. For an event, see [Find one object by a name or id](api-client-reads.md#find-one-object-by-a-name-or-id). | The record, or `null` when there's none you may read |
 | `CountAsync` | Counts objects, with the same parameters (`countOutput`) | The count |
 | `CreateAsync`, `UpdateAsync` | Changes one object or several | The ids the server answered |
 | `DeleteAsync` | Deletes one object or several | For several, the ids the server answered. For one, nothing. |
@@ -223,10 +223,6 @@ To write the same reads as a query, `zabbix.Hosts.Where(h => h.Status == ZabbixH
   their ids and give the same node. Each node reads, finds, updates, and deletes its object, a host's reaches its items,
   `Hosts["web-01"].Items["system.uptime"]`, and a group's its hosts, `HostGroups["Linux servers"].Hosts["web-01"]`. See
   [The tree and the watcher](tree-and-watcher.md).
-- `Templates["Linux by Zabbix agent"]` takes a template's technical name, `Proxies["edge-01"]` and `ProxyGroups["site-a"]` a name,
-  and `Users["Admin"]` a username. Each gives the node its id gives. The first read is one get filtered by the name. A missing
-  name throws `ZabbixNotFoundException` there, and `ExistsAsync` returns `false`. The node's `Name` is the name, and its `Id` is
-  `null`.
 - A `Get…Async` throws `ZabbixNotFoundException` when there's nothing to return, and its `Find…Async` returns `null`.
 - Every method takes an optional `CancellationToken` last, on every form: `await zabbix.Hosts.GetAsync(cancellationToken)`,
   `await zabbix.Hosts.GetAsync(q => q.Limit = 10, cancellationToken)`.
@@ -253,36 +249,12 @@ var hosts = await zabbix.Hosts.GetAsync(q =>
 
 - `Output`, each `Select*`, and `Sort` take the fields of the record they return, a `ZabbixField<TRecord>`, so a host's field
   doesn't compile in an item's query. `ZabbixOutput.Extend` fits any output or select.
-- Most selects take fewer fields than their record has. A host's `SelectParentTemplates` takes a template's id, technical name,
-  visible name, description, UUID and link type, and the server refuses any other. So a list with another field throws
-  `ArgumentException` before anything is sent, naming the field and the ones the select takes. Where the list differs between
-  versions, the server's version is read first. Each `Select*` member lists its fields in its documentation, and
-  `ZabbixApiMethods.TryGetOutputFields(method, option, version, out fields)` returns them.
-- A get's reply is always its records. The parameters leave out what would change its shape (`countOutput`, `groupCount`, `groupBy`,
-  `preservekeys`, and a select's `count`): `CountAsync` counts.
 - `Sort` is one list: the API's `sortfield` and `sortorder`, a direction for each field.
 - `Filter` and `Search` are never `null`, and only what you set is sent.
-- A filter field set to an empty list throws `ArgumentException` before anything is sent. Zabbix 7.0 reads it as no condition and
-  returns everything; 7.4 and 8.0 match nothing. Leave the field unset, or don't call when there's nothing to look for. A `Limit`
-  below 1 throws `ArgumentOutOfRangeException` for the same reason: 7.x reads it as no limit, and its stricter gets refuse it.
-- Some switches, such as `MonitoredHosts`, `WithItems` and a trigger's `ExpandDescription`, are read by the server as there or
-  not: it switches one on for any value but null, `false` too. They're sent only when `true`, so `false` means the same as
-  unset, on every version. Their documentation says so.
-- `event.get` reads trigger events unless it's told a source and an object. `Events.FindAsync(id)` and `Events[id]` find an event
-  of any source: they ask for each source and object in turn until one has it. A trigger event costs one call, an internal one two
-  to four, and an id that no event has eight. `Events.FindAsync(id, source, objectType)` costs one.
-- For a field the SDK doesn't name yet, use the wire name: `q.Filter["a_new_field"] = "x"`, and
-  `q.Output = [new ZabbixField<ZabbixHost>("a_new_field")]`. A parameter the SDK doesn't name goes in `AdditionalFields`, which
-  refuses the ones that would change the reply's shape.
-- A reply is read whole, up to `ZabbixClientOptions.MaxResponseContentBytes` (1 GiB). The API has no paging, so narrow a large read with the
-  parameters, or read events, problems, alerts and the audit log with `EnumerateAsync`.
-- A field the server sends that a record doesn't model is kept in its `AdditionalFields` (`IZabbixAdditionalFields`).
-- For a method the clients don't name, `zabbix.SendAsync(method, parameters, cancellationToken)` sends raw JSON and returns the raw
-  `result`. The parameters are a `JsonElement`, or the JSON text itself, which the client checks and writes as it is, with no
-  document to dispose:
-  `await zabbix.SendAsync(ZabbixApiMethod.HostGet, """{"output":["hostid","host"]}""")`. The result owns its memory.
-- `ZabbixJson.Options`, and its `TypeInfoResolver`, are the contract the SDK reads and writes the API with: ids as strings and enums as
-  their numbers. `JsonSerializer.Serialize(host, ZabbixJson.Options)` writes a record as the API takes it.
+
+[Read objects: the details](api-client-reads.md) covers the rest: finding by a name, the fields each select takes, the
+conditions Zabbix's versions read differently (an empty filter, a `false` switch), events of any source, and what to do
+for a field, parameter or method the SDK doesn't name.
 
 ### Read events and the audit log page by page
 

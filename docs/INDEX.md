@@ -32,7 +32,9 @@ Each guide starts with the piece on its own and, where it registers in a host, e
 | Guide | What it covers |
 | --- | --- |
 | [The API client](guides/api-client.md) | `ZabbixClient`: credentials, the generated clients, errors, retries, version gating, and frontend links |
+| [Read objects: the details](guides/api-client-reads.md) | Finding by a name, what each select takes, what the versions read differently, and what the SDK doesn't name |
 | [Query with LINQ](guides/linq-queries.md) | `Where`, `OrderBy`, `Take` and `Select` on every get, what each condition sends, and what doesn't compile |
+| [How queries work](guides/how-queries-work.md) | From a `Where` lambda to one request, and each LINQ operator mapped onto the SDK and Zabbix |
 | [The tree and the watcher](guides/tree-and-watcher.md) | Latest values and history by host and item, and watching them |
 | [The wire client](guides/wire-client.md) | `ZabbixWireClient`: sending values, reading an agent's items, and asking a server for its status and queue |
 | [Agents](guides/zabbix-agents.md) | The push, active, and passive agents, and their lifetime, status, and health |
