@@ -117,13 +117,17 @@ using System.Net;
 
 await using ZabbixPassiveProxy proxy = ZabbixPassiveProxy.CreateBuilder("dmz-proxy")
     .WithVersion("7.4")                                           // the server's major.minor
-    .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))                     // the server, and the agents and senders that report here
+    .AllowServer(IPAddress.Parse("10.0.0.5"))                     // the server: only it pushes configuration and pulls data
+    .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))                     // the agents and senders that report here
     .Build();
 await proxy.StartAsync();
 ```
 
 One listener answers the server, the agents, and the senders:
 
+- Only the server, the addresses `AllowServer` names (Zabbix's `Server=` line for a passive proxy), may push the
+  configuration and pull data and tasks. Anyone else asking is answered `failed` (event 7035): an agent or sender could
+  otherwise take history the server never saw, or push a configuration that empties the proxy.
 - The server pushes `proxy config`. The proxy merges it and answers `success`.
 - The server pulls `proxy data`, one page per visit, and `proxy tasks`.
 - Only the server's `success` acknowledges a page. An unacknowledged page is the next pull's, with the same ids.
@@ -375,12 +379,14 @@ passive proxy, with a database for its values and a service from the container f
 The `Community.Zabbix.Proxy` module runs a proxy as a session, kept under its `-Name`:
 
 ```powershell
-Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedPeer '10.0.0.0/24' -Version '7.4'
+Start-ZbxPassiveProxy -Name 'dmz-proxy' -Server '10.0.0.0/24' -Version '7.4'
 Get-ZbxPassiveProxy -Name 'dmz-proxy'
 Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 ```
 
-- `Start-ZbxPassiveProxy` listens on `-Port` (10051), and requires `-AllowedPeer` and `-Version`. `Write-ZbxPassiveProxyHistory`
+- `Start-ZbxPassiveProxy` listens on `-Port` (10051), and requires `-Server` (the addresses the server connects from;
+  only they may push the configuration and pull history and tasks) and `-Version`. `-AllowedPeer` admits the agents and
+  senders that report to it. `Write-ZbxPassiveProxyHistory`
   queues values for the server to pull.
 - `Start-ZbxActiveProxy` runs a `ZabbixActiveProxy` with no trapper (`UseTrapper` off). It pulls the configuration every
   `-RefreshInterval` (60 s), which `Set-ZbxActiveProxy` changes from the next pull, and uploads what

@@ -61,6 +61,38 @@ public sealed class ConfigurationMergeTests
     }
 
     [Fact]
+    public void A_literal_block_s_empty_line_stays_in_its_element()
+    {
+        // Symfony writes an empty row of a | block as a bare newline: the merge must keep it, or every multi-paragraph
+        // description and script in a batched export loses its paragraph breaks.
+        const string withBlock = """
+            zabbix_export:
+              version: '7.0'
+              templates:
+                - template: t1
+                  description: |
+                    First paragraph.
+
+                    Second paragraph.
+                  name: T1
+
+            """;
+        const string other = """
+            zabbix_export:
+              version: '7.0'
+              templates:
+                - template: t2
+                  name: T2
+
+            """;
+
+        string merged = ZabbixConfigurationText.Merge([withBlock, other], ZabbixConfigurationFormat.Yaml).ToText();
+
+        Assert.Contains("        First paragraph.\n\n        Second paragraph.\n", merged.Replace("\r", string.Empty, StringComparison.Ordinal), StringComparison.Ordinal);
+        Assert.Contains("- template: t2", merged, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_modules_batch_is_the_sdks()
         => Assert.Equal(ZabbixConfigurationClient.DefaultExportBatchSize, ExportZbxConfigurationCommand.DefaultBatchSize);
 

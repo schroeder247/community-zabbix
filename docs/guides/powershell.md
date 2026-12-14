@@ -264,7 +264,7 @@ removes it. `Test-ZbxAgentItem` answers a key without a server.
 - `Start-ZbxActiveProxy` runs the SDK's active proxy without a trapper. It pulls the configuration every `-RefreshInterval` (60 s), and uploads what
   `Register-ZbxActiveProxyDataProvider` scriptblocks return, every second, retrying both as the SDK does; a server that disables uploads holds
   them. `Register-ZbxActiveProxyTaskHandler` runs the server's tasks. `Set-ZbxActiveProxy` changes the interval from the next pull.
-- `Start-ZbxPassiveProxy` listens for the server, and requires `-AllowedPeer` and `-Version` (the server's major.minor). `Write-ZbxPassiveProxyHistory` queues values
+- `Start-ZbxPassiveProxy` listens for the server, and requires `-Server` (the addresses it connects from; only they may push the configuration and pull history and tasks) and `-Version` (the server's major.minor); `-AllowedPeer` admits the agents and senders that report to it. `Write-ZbxPassiveProxyHistory` queues values
   for it to pull.
 - `Receive-ZbxProxyConfig` and `Send-ZbxProxyData` speak the protocol once, with no session. `New-ZbxProxyHistoryItem` and `New-ZbxProxyData`
   build what they send.

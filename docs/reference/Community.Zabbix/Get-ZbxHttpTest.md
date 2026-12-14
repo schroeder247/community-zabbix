@@ -16,7 +16,7 @@ Get-ZbxHttpTest [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Limit <int>] 
 ### ById
 
 ```
-Get-ZbxHttpTest [-Id] <ulong[]> [-Connection <ZabbixConnection>] [<CommonParameters>]
+Get-ZbxHttpTest -Id <ulong[]> [-Connection <ZabbixConnection>] [<CommonParameters>]
 ```
 
 ### ByName
@@ -51,17 +51,17 @@ Each step is one request: its order, name, URL and the status codes it expects.
 
 ### -Id
 
-The web scenario ids.
+The web scenario ids; a piped id, or a piped object carrying HttpTestId, binds here. Not by position: -Name is.
 
 | | |
 | --- | --- |
 | Type | `ulong[]` |
 | Parameter sets | ById |
-| Aliases | none |
+| Aliases | HttpTestId |
 | Required | True |
-| Position | 0 |
+| Position | Named |
 | Default value | None |
-| Pipeline input | True (ByPropertyName) |
+| Pipeline input | True (ByValue, ByPropertyName) |
 | Wildcards | False |
 
 ### -Name
@@ -130,7 +130,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ulong[]`: Bound to -Id (ByValue, ByPropertyName).
 - `ZabbixReference<ZabbixHost>[]`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 
 ## OUTPUTS

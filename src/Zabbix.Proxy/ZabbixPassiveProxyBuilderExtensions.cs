@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.CodeAnalysis;
+using System.Net;
 using Community.Zabbix.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -20,6 +21,50 @@ public static class ZabbixPassiveProxyBuilderExtensions
 {
     extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPassiveProxyBuilder
     {
+        /// <summary>
+        /// Makes the addresses of <paramref name="network"/> the proxy's server, as a CIDR block on a passive proxy's
+        /// <c>Server=</c> line: only the server may push <c>proxy config</c> and pull <c>proxy data</c> and <c>proxy tasks</c>,
+        /// and the trapper admits it beside its allowed peers. A passive proxy needs at least one; each call adds one.
+        /// </summary>
+        /// <param name="network">The network the server connects from: <c>IPNetwork.Parse("10.0.0.0/24")</c>.</param>
+        /// <returns>The builder.</returns>
+        public TBuilder AllowServer(IPNetwork network) => builder.AllowServerText(ZabbixPeer.FromIPNetwork(network).ToString());
+
+        /// <summary>Makes <paramref name="address"/> the proxy's server, as an address on a passive proxy's <c>Server=</c> line; otherwise as <c>AllowServer(IPNetwork)</c>.</summary>
+        /// <param name="address">The server's address. An IPv4 address also matches its IPv4-mapped IPv6 form.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="address"/> is <see langword="null"/>.</exception>
+        public TBuilder AllowServer(IPAddress address)
+        {
+            ArgumentNullException.ThrowIfNull(address);
+            return builder.AllowServerText(ZabbixPeer.FromIPAddress(address).ToString());
+        }
+
+        /// <summary>
+        /// Makes the addresses <paramref name="hostName"/> resolves to the proxy's server, as a DNS name on a passive proxy's
+        /// <c>Server=</c> line; otherwise as <c>AllowServer(IPNetwork)</c>. The name is resolved at each request, and one that
+        /// doesn't resolve matches nothing.
+        /// </summary>
+        /// <param name="hostName">The server's DNS name: <c>zbx-server-01.example</c>.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentException"><paramref name="hostName"/> isn't a DNS name: pass an <see cref="IPAddress"/> or an <see cref="IPNetwork"/> for an address.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="hostName"/> is <see langword="null"/>.</exception>
+        public TBuilder AllowServer(string hostName)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(hostName);
+            if (!ZabbixPeer.TryParse(hostName, out ZabbixPeer peer) || peer.HostName is not { } name)
+                throw new ArgumentException($"\"{hostName}\" isn't a DNS name: pass an IPAddress or an IPNetwork for an address.", nameof(hostName));
+            return builder.AllowServerText(name);
+        }
+
+        // One entry of the passive proxy's Server= line, appended to the ones before it.
+        private TBuilder AllowServerText(string server)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            builder.Services.Configure<ZabbixProxyOptions>(builder.Name, options => options.Server = string.IsNullOrWhiteSpace(options.Server) ? server : options.Server + "," + server);
+            return builder;
+        }
+
         /// <summary>
         /// Shows each configuration the server pushes to <paramref name="handler"/> before it replaces the one held, which it
         /// may refuse: <see cref="ZabbixProxyConfigurationVerdict.Refuse"/> keeps the one held, and the server reads the reason in

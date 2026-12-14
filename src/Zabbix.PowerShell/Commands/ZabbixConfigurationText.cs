@@ -103,7 +103,7 @@ internal sealed class ZabbixConfigurationText
         StringBuilder? current = null;
         void Flush()
         {
-            if (current is not null) elements.Add(current.ToString());
+            if (current is not null) elements.Add(Element(current));
             current = null;
             if (section is not null) List(section, elements);
             elements = [];
@@ -122,15 +122,26 @@ internal sealed class ZabbixConfigurationText
             }
             else if (section is not null && line.StartsWith("    - ", StringComparison.Ordinal))
             {
-                if (current is not null) elements.Add(current.ToString());
+                if (current is not null) elements.Add(Element(current));
                 current = new StringBuilder().Append(line).Append('\n');
             }
-            else if (current is not null && line.Length > 0)
+            else if (current is not null)
             {
+                // An empty line inside an element is a literal block's empty row ("First paragraph.\n\nSecond."), which
+                // Symfony writes as a bare newline: it is the element's, not a break between elements.
                 current.Append(line).Append('\n');
             }
         }
         Flush();
+
+        // An element's lines, without the empty lines after its last one (the blank line before the next section).
+        static string Element(StringBuilder lines)
+        {
+            string element = lines.ToString();
+            int end = element.Length;
+            while (end > 1 && element[end - 1] == '\n' && element[end - 2] == '\n') end--;
+            return element[..end];
+        }
     }
 
     private string WriteYaml()

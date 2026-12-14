@@ -253,8 +253,8 @@ public sealed class LiveProxyTests
         string proxyName = scope.Name("passive-proxy");
         IHost app = await LiveHosting.StartAsync(services => services.AddZabbixPassiveProxy(proxyName)
             .Listen(IPAddress.Parse(LiveHosting.ListenAddress), 0)
-            .AllowPeer(System.Net.IPNetwork.Parse("0.0.0.0/0"))
-            .AllowPeer(System.Net.IPNetwork.Parse("::/0"))
+            .AllowServer(System.Net.IPNetwork.Parse("0.0.0.0/0"))                         // the lab's server reaches it through its container's gateway
+            .AllowServer(System.Net.IPNetwork.Parse("::/0"))
             .WithVersion(version));                                                            // the server's major.minor: it never tells a passive proxy
         try
         {

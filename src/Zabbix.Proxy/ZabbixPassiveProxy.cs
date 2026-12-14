@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.Metrics;
+using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading.RateLimiting;
@@ -39,6 +40,7 @@ namespace Community.Zabbix;
 /// <code language="csharp">
 /// await using ZabbixPassiveProxy proxy = ZabbixPassiveProxy.CreateBuilder("proxy-dmz")
 ///     .WithVersion("7.4")
+///     .AllowServer(IPAddress.Parse("10.0.0.5"))
 ///     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
 ///     .Build();
 /// await proxy.StartAsync();
@@ -59,6 +61,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
     private readonly ZabbixProxyHistoryIds _ids = new();                                   // the session's history ids, rising
     private ZabbixProxyAdmission _admission = ZabbixProxyAdmission.Empty;
     private ZabbixProxyStores? _stores;
+    private ZabbixAllowedPeers? _servers;                                                 // who may send the server's requests (Options.Server)
     private ZabbixProxyTaskRunner? _taskRunner;                                            // runs the server's tasks apart from its pulls
 
     /// <summary>Completes when every task the server handed back so far has run and its result is stored; for tests.</summary>
@@ -146,6 +149,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
     /// <code language="csharp">
     /// await using ZabbixPassiveProxy proxy = ZabbixPassiveProxy.CreateBuilder("proxy-dmz")
     ///     .WithVersion("7.4")
+    ///     .AllowServer(IPAddress.Parse("10.0.0.5"))
     ///     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
     ///     .WithPsk("proxy-dmz", key)
     ///     .Build();
@@ -208,6 +212,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
     private async Task<ZabbixListener> PrepareAsync(CancellationToken cancellationToken)
     {
         if (_listener is { } prepared) return prepared;
+        _servers = ZabbixAllowedPeers.Parse(Options.Server!, null);                          // validated in CheckReady
         ZabbixStorePolicy<ZabbixValue> policy = Options.StoragePolicy(value => Admission.Knows(value));
         ZabbixProxyStores stores = ZabbixProxyStores.Create(Name, Options, _history, policy, Loggers, _meters, Time);
         _stores = stores;
@@ -289,6 +294,15 @@ public class ZabbixPassiveProxy : ZabbixComponent
     private async ValueTask ConverseAsync(ZabbixProxyStores stores, ZabbixProxyDataSender sender, ZabbixConversationContext conversation, CancellationToken cancellationToken)
     {
         string kind = ZabbixProxyPaging.KindOf(conversation.Request.Payload);
+        // The server's own requests come from its addresses only, as upstream's passive proxy checks them against its
+        // Server= line (check_access_passive_proxy): an agent or a sender the trapper admits could otherwise take the
+        // history the server never saw, or push a configuration that empties the proxy.
+        if (kind is "proxy config" or "proxy data" or "proxy tasks" && !await FromServerAsync(conversation.Request.Peer, cancellationToken).ConfigureAwait(false))
+        {
+            ProxyLog.ProxyServerRequestRefused(_logger, Name, kind, conversation.Request.Peer?.ToString() ?? ListenerLog.UnknownPeer);
+            await conversation.WriteAsync(Failed($"{kind} is answered to the proxy's server only"), cancellationToken).ConfigureAwait(false);
+            return;
+        }
         switch (kind)
         {
             case "proxy config":
@@ -415,6 +429,10 @@ public class ZabbixPassiveProxy : ZabbixComponent
         if (unchanged is not null)
             Interlocked.CompareExchange(ref _admission, await unchanged.NextAsync(unchanged.Configuration, ProtocolVersion, Options.Resolve, cancellationToken).ConfigureAwait(false), unchanged);
     }
+
+    // Whether the peer is one of the proxy's servers (Options.Server, parsed at start).
+    private ValueTask<bool> FromServerAsync(EndPoint? peer, CancellationToken cancellationToken)
+        => peer is IPEndPoint { Address: var address } && _servers is { } servers ? servers.ContainsAsync(address, cancellationToken) : ValueTask.FromResult(false);
 
     private static byte[] Failed(string info) => JsonSerializer.SerializeToUtf8Bytes(new ZabbixProxyResponse("failed", info, uploadDisabled: false, null, null), ZabbixProxyJson.Default.ZabbixProxyResponse);
 

@@ -107,6 +107,10 @@ internal static partial class ProxyLog
     [LoggerMessage(EventId = 7022, Level = LogLevel.Warning, Message = "Proxy {Proxy}: the server sent {Count} task(s) as the proxy stopped; they were not run")]
     public static partial void ProxyTasksDroppedAtStop(ILogger logger, string proxy, int count);
 
+    /// <summary>A peer that is not one of a passive proxy's servers sent one of the server's requests; it was answered <c>failed</c>.</summary>
+    [LoggerMessage(EventId = 7035, Level = LogLevel.Warning, Message = "Proxy {Proxy} refused {Request} from {Peer}: it is not one of the proxy's servers")]
+    public static partial void ProxyServerRequestRefused(ILogger logger, string proxy, string request, string peer);
+
     [LoggerMessage(EventId = 7020, Level = LogLevel.Warning, Message = "Proxy {Proxy} cannot process item \"{Key}\" on host \"{Host}\" from {Peer}: {Reason}")]
     public static partial void ProxyValueRefused(ILogger logger, string proxy, string host, [ZabbixItemKeyData] string key, string peer, string reason);
 

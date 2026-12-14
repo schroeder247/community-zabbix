@@ -89,7 +89,9 @@ internal sealed partial class ZabbixCmdletEmitter
         // -Id exists only where the id is a number (an audit record's is a CUID string: no -Id, nothing to pipe by id).
         description.Add("The " + command + " cmdlet reads them with " + service.Object + ".get: all of them up to -Limit"
             + (entity.NameField is null ? string.Empty : ", by name with -Name (* and ? are wildcards)")
-            + (entity.IdKind == "id" ? ", by id with -Id or from the pipeline," : string.Empty)
+            + (entity.IdKind != "id" ? string.Empty
+                : LimitsById(service.Object, entity) && CmdletsOf(service.Object)?.ManyPerId is { } many ? ", by " + Prose(many.EndsWith("id", StringComparison.Ordinal) ? many[..^2] : many) + " with -Id (its id) or from the pipeline,"
+                : ", by id with -Id or from the pipeline,")
             + (entity.IdKind == "id" ? " or" : ", or") + " with the whole " + service.Object + ".get selection in -Filter.");
         // A filter the API requires is in every call (Get-ZbxHostDashboard -Host).
         List<(FieldDescription Field, string Concept, EntityInfo? Target)> requiredFilters = [.. filters.Where(f => f.Target is not null && f.Field.Required)];

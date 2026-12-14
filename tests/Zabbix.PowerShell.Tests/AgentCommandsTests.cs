@@ -333,19 +333,19 @@ public sealed class AgentCommandsTests
     }
 
     [Theory]
-    [InlineData("Start-ZbxPassiveAgent probe web-01 -Port 0 -Confirm:$false -PassThru")]
-    [InlineData("Start-ZbxPassiveProxy probe -Version 7.4 -Port 0 -Confirm:$false -PassThru")]
-    public void A_listener_started_without_AllowedPeer_starts_nothing(string start)
+    [InlineData("Start-ZbxPassiveAgent probe web-01 -Port 0 -Confirm:$false -PassThru", "AllowedPeer")]
+    [InlineData("Start-ZbxPassiveProxy probe -Version 7.4 -Port 0 -Confirm:$false -PassThru", "Server")]
+    public void A_listener_started_without_AllowedPeer_starts_nothing(string start, string required)
     {
-        // Zabbix's agent doesn't start without Server=, and the cmdlet has no default for it, loopback included: who may
-        // connect is always said, by the passive agent as by the passive proxy.
+        // Zabbix's agent and passive proxy don't start without Server=, and the cmdlets have no default for it, loopback
+        // included: who may connect is always said, by the passive agent (-AllowedPeer) as by the passive proxy (-Server).
         using Shell shell = Shell.Open();
         try
         {
             Run started = shell.Invoke(start);
 
             Assert.StartsWith("MissingMandatoryParameter,", Assert.Single(started.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
-            Assert.Contains("AllowedPeer", started.Errors[0].Exception.Message, StringComparison.Ordinal);
+            Assert.Contains(required, started.Errors[0].Exception.Message, StringComparison.Ordinal);
             Assert.Empty(started.Output);
             Assert.Empty(shell.Context.Sessions.OfType<IZabbixSession>());
         }

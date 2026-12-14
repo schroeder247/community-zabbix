@@ -152,6 +152,78 @@ public sealed class ProxyProviderTests
     }
 
     [Fact]
+    public async Task An_idle_proxy_whose_providers_give_nothing_still_asks_and_gets_the_server_s_tasks()
+    {
+        // The server hands tasks only in its reply to proxy data: an idle proxy sends an empty page every data interval,
+        // and a registered provider that gives nothing must not stop that (every PowerShell active proxy session has one).
+        await using FakeProxyServer server = await ServerAsync();
+        server.PendingTasksJson = """[{"type":2,"clock":42,"ttl":0,"command_type":0,"command":"echo idle","execute_on":1,"parent_taskid":11}]""";
+        var seen = new TaskCompletionSource<ZabbixProxyTask>(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using Running proxy = await StartAsync(server.Node, builder => builder
+            .OnTask((task, _) =>
+            {
+                seen.TrySetResult(task);
+                return ValueTask.FromResult<ZabbixProxyTaskResult?>(ZabbixProxyTaskResult.Completed(task, "ran"));
+            })
+            .AddProvider((_, _) => ValueTask.FromResult<ZabbixProxyDataPage?>(null)));
+
+        ZabbixProxyTask task = await seen.Task.WaitAsync(Guard, TestContext.Current.CancellationToken);
+        JsonElement result = await WaitForAsync(server, static frame => frame.TryGetProperty("tasks", out _));
+
+        Assert.Equal("echo idle", task.Command);
+        Assert.Equal("ran", result.GetProperty("tasks")[0].GetProperty("info").GetString());
+    }
+
+    [Fact]
+    public async Task A_remote_command_past_its_time_to_live_is_reported_expired_without_running()
+    {
+        // Queued behind a long command, one the server has stopped waiting for is not run, as upstream's task manager
+        // answers it.
+        await using FakeProxyServer server = await ServerAsync();
+        server.PendingTasksJson = """[{"type":2,"clock":1700000000,"ttl":60,"command_type":0,"command":"echo late","execute_on":1,"parent_taskid":12}]""";
+        int ran = 0;
+        await using Running proxy = await StartAsync(server.Node, builder => builder.OnTask((task, _) =>
+        {
+            Interlocked.Increment(ref ran);
+            return ValueTask.FromResult<ZabbixProxyTaskResult?>(ZabbixProxyTaskResult.Completed(task, "ran"));
+        }));
+
+        JsonElement frame = await WaitForAsync(server, static frame => frame.TryGetProperty("tasks", out _));
+
+        JsonElement result = frame.GetProperty("tasks")[0];
+        Assert.Equal(1, result.GetProperty("status").GetInt32());
+        Assert.Equal("The remote command has been expired.", result.GetProperty("info").GetString());
+        Assert.Equal(0, Volatile.Read(ref ran));
+        Assert.Contains(proxy.Logs.GetSnapshot(), record => record.Id.Id == 7021);
+    }
+
+    [Fact]
+    public async Task Dispose_cancels_a_task_that_is_running()
+    {
+        // The synchronous Dispose stops the task runner as DisposeAsync does: the handler's token is the proxy's stopping.
+        await using FakeProxyServer server = await ServerAsync();
+        server.PendingTasksJson = """[{"type":2,"clock":42,"ttl":0,"command_type":0,"command":"sleep 600","execute_on":1,"parent_taskid":13}]""";
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var cancelled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01").WithServer(server.Node.ToDnsEndPoint())
+            .Configure(options => options.DataInterval = TimeSpan.FromMilliseconds(200))
+            .OnTask(async ValueTask<ZabbixProxyTaskResult?> (task, cancellationToken) =>
+            {
+                using CancellationTokenRegistration registration = cancellationToken.Register(() => cancelled.TrySetResult());
+                started.TrySetResult();
+                await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+                return null;
+            })
+            .Build();
+        await proxy.StartAsync(TestContext.Current.CancellationToken);
+        await started.Task.WaitAsync(Guard, TestContext.Current.CancellationToken);
+
+        proxy.Dispose();
+
+        await cancelled.Task.WaitAsync(Guard, TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
     public async Task A_provider_that_throws_is_logged_and_does_not_stop_the_turn()
     {
         await using FakeProxyServer server = await ServerAsync();

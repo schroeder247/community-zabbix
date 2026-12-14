@@ -26,6 +26,7 @@ public sealed class ZabbixActiveProxySession : IZabbixSessionKind<ZabbixActivePr
     private readonly Registered _registered;
     private readonly Lock _bridgeGate = new();
     private ZabbixScriptRunspace? _bridge;
+    private ZabbixScriptRunspace? _taskBridge;                                              // the task handler's own: a long command holds no provider
     private bool _stopped;
 
     private ZabbixActiveProxySession(string name, DateTimeOffset started, ZabbixSessionHost session, ZabbixActiveProxy host, Registered registered)
@@ -95,10 +96,23 @@ public sealed class ZabbixActiveProxySession : IZabbixSessionKind<ZabbixActivePr
     {
         lock (_bridgeGate)
         {
-            return _bridge ??= new ZabbixScriptRunspace(telemetry: _session.Telemetry, handlerKind: "active-proxy", sessionContext: _session.SessionContext, module: ZabbixScriptRunspace.Manifest(typeof(ZabbixActiveProxySession), "Community.Zabbix.Proxy"),
-                log: _session.Loggers.CreateLogger("Community.Zabbix.PowerShell.Sessions.ActiveProxyHandler"));
+            return _bridge ??= NewRunspace();
         }
     }
+
+    // The task handler runs on a runspace of its own: a runspace runs one scriptblock at a time, and a remote command that
+    // runs for minutes would otherwise hold every provider, and so every upload, for as long.
+    private ZabbixScriptRunspace TaskBridge()
+    {
+        lock (_bridgeGate)
+        {
+            return _taskBridge ??= NewRunspace();
+        }
+    }
+
+    private ZabbixScriptRunspace NewRunspace()
+        => new(telemetry: _session.Telemetry, handlerKind: "active-proxy", sessionContext: _session.SessionContext, module: ZabbixScriptRunspace.Manifest(typeof(ZabbixActiveProxySession), "Community.Zabbix.Proxy"),
+            log: _session.Loggers.CreateLogger("Community.Zabbix.PowerShell.Sessions.ActiveProxyHandler"));
 
     /// <summary>
     /// Registers <paramref name="scriptBlock"/> as one more of the providers the proxy asks before each upload, on this
@@ -121,7 +135,8 @@ public sealed class ZabbixActiveProxySession : IZabbixSessionKind<ZabbixActivePr
 
     /// <summary>
     /// Registers <paramref name="scriptBlock"/> as the handler for a task the server hands back in an upload's
-    /// acknowledgement, on this session's own runspace: invoked with the task, then <paramref name="arguments"/>; for a remote
+    /// acknowledgement, on a runspace of its own (the providers' is another, so a long command holds no upload): invoked
+    /// with the task, then <paramref name="arguments"/>; for a remote
     /// command its last output becomes the result's <c>info</c> text (success unless the scriptblock throws, in which case
     /// the failure's message is the result and its status is failure). A task with no result in Zabbix's protocol, such as
     /// check-now, runs the scriptblock and reports nothing; its failure is logged. A later registration replaces it.
@@ -130,7 +145,7 @@ public sealed class ZabbixActiveProxySession : IZabbixSessionKind<ZabbixActivePr
     {
         ArgumentNullException.ThrowIfNull(scriptBlock);
         ArgumentNullException.ThrowIfNull(arguments);
-        ZabbixScriptRunspace bridge = Bridge();
+        ZabbixScriptRunspace bridge = TaskBridge();
         string scriptText = scriptBlock.ToString();
         ILogger log = _session.Loggers.CreateLogger("Community.Zabbix.PowerShell.Sessions.ActiveProxy");
         _registered.Handler = async (task, cancellationToken) =>
@@ -200,6 +215,7 @@ public sealed class ZabbixActiveProxySession : IZabbixSessionKind<ZabbixActivePr
         finally
         {
             if (_bridge is not null) await _bridge.DisposeAsync().ConfigureAwait(false);
+            if (_taskBridge is not null) await _taskBridge.DisposeAsync().ConfigureAwait(false);
         }
     }
 

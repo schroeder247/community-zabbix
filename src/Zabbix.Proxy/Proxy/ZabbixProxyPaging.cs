@@ -158,13 +158,15 @@ internal static class ZabbixProxyPaging
         {
             if (item.Type == ZabbixItemType.ZabbixActive && item.Status == ZabbixItemStatus.Active)
             {
-                // Delay and timeout with the host's user macros resolved, as zbx_dc_expand_user_and_func_macros does; an
-                // item without its own timeout carries the proxy's agent timeout (dbconfig.c timeout_orig), and none is
-                // sent only while the server has sent none (the agent's own Timeout then applies).
+                // Key, delay and timeout with the host's user macros resolved, as zbx_dc_expand_user_and_func_macros does
+                // (the protocol's "key": "item key with expanded macros"), {HOST.HOST} and {HOST.NAME} too; an item without
+                // its own timeout carries the proxy's agent timeout (dbconfig.c timeout_orig), and none is sent only while
+                // the server has sent none (the agent's own Timeout then applies).
                 ZabbixInterval delay = ZabbixInterval.FromReply(ZabbixProxyAdmission.ResolveMacros(item.Delay.ToString(), found, config));
                 ZabbixDuration? held = item.Timeout ?? config.AgentTimeout;
                 ZabbixDuration? timeout = held is { } text ? ZabbixDuration.FromReply(ZabbixProxyAdmission.ResolveMacros(text.ToString(), found, config)) : null;
-                assignments.Add(new ZabbixItemAssignment(item.ItemId, ZabbixItemKey.FromReply(item.Key), delay, timeout));
+                ZabbixItemKey key = ZabbixItemKey.FromReply(ZabbixProxyAdmission.ResolveMacros(item.Key.ToString(), found, config));
+                assignments.Add(new ZabbixItemAssignment(item.ItemId, key, delay, timeout));
             }
         }
         var response = new ZabbixActiveChecksResponse("success", assignments, config.ConfigurationRevision, null);
