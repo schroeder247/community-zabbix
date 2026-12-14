@@ -272,7 +272,45 @@ public sealed class DotNetKeyTests
         ZabbixAgentAnswer forgotten = await harness.AskAsync("dotnet.app.running[orders-api]");
 
         Assert.Equal(("1", "0", "0"), (running.Value, exited.Value, forgotten.Value));
-        Assert.Equal(scans, scansAfterExit);                                      // the tombstone answers: no scan
+        Assert.Equal(scans, scansAfterExit);                                      // a scan ran this interval: the tombstone answers
+    }
+
+    [Fact]
+    public async Task An_application_that_exited_and_started_again_is_1_once_the_next_scan_finds_its_new_process()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create();
+        ZabbixDotNetEndpoint first = harness.Process(1234, serviceName: "orders-api");
+        FakeSession session = await harness.AttachAsync("dotnet.app.metrics[orders-api]");
+        harness.Probe.Live(first, ZabbixDotNetLiveness.Exited);
+        harness.Endpoints.Remove(first);
+        session.End();
+        await harness.Logs.EventAsync(logged => logged.Id.Id == 8101);
+        harness.Process(5678, serviceName: "orders-api");                        // its service manager starts it again
+
+        ZabbixAgentAnswer exited = await harness.AskAsync("dotnet.app.running[orders-api]");
+        harness.Time.Advance(TimeSpan.FromSeconds(10));
+        ZabbixAgentAnswer restarted = await harness.AskAsync("dotnet.app.running[orders-api]");
+
+        // The tombstone answers until the next scan, at most once an interval: an hour of 0 would fire "is not running".
+        Assert.Equal(("0", "1"), (exited.Value, restarted.Value));
+    }
+
+    [Fact]
+    public async Task An_application_the_filter_by_name_leaves_out_is_1_while_it_runs_and_0_once_its_port_refuses()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create(options => options.Applications.Add("orders-*"));
+        ZabbixDotNetEndpoint billing = harness.Process(200, serviceName: "billing");
+        await harness.AskAsync("dotnet.app.discovery");
+
+        ZabbixAgentAnswer running = await harness.AskAsync("dotnet.app.running[billing]");
+        ZabbixAgentAnswer metrics = await harness.AskAsync("dotnet.app.metrics[billing]");
+        harness.Probe.Live(billing, ZabbixDotNetLiveness.Exited);               // a crashed process's socket stays listed
+        ZabbixAgentAnswer crashed = await harness.AskAsync("dotnet.app.running[billing]");
+
+        // The filter says what the agent reads, not what runs on the host: running answers for it, the other keys say why not.
+        Assert.Equal(("1", "0"), (running.Value, crashed.Value));
+        Assert.Equal("billing is left out by the agent's filter by name (Applications), so the agent doesn't read it.", metrics.Error);
+        Assert.Empty(harness.Sessions.All);
     }
 
     [Fact]

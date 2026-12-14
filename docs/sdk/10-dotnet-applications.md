@@ -228,11 +228,13 @@ agent gives them the names of the .NET 9 instruments, so one set of items reads 
   waits up to 2 seconds for the ports it hasn't asked yet, and answers no value if they haven't all answered by then. They finish in
   the background, for the next check.
 - **A key of an unknown application** is not supported, and the message lists the names the agent sees. One that exited in the
-  last hour is not supported with the time it exited.
+  last hour is not supported with the time it exited, until a scan, at most once an interval, finds an application of that name
+  again, as when its service manager starts it again. One that runs and that the `Applications` filter leaves out is not
+  supported, and the message says so.
 - **`dotnet.app.running` answers a value where the other keys aren't supported**: `0` for an application that exited or that a
-  scan doesn't find, as `proc.num` answers for a process, so a template reads the disappearance from a value. It starts no
-  session; an application without one is asked at its port, since a Unix socket a crashed process left behind stays listed. An
-  empty name is the agent's own process.
+  scan doesn't find, as `proc.num` answers for a process, so a template reads the disappearance from a value; `1` for one that
+  runs and that the `Applications` filter or `MaxApplications` leaves out. It starts no session; an application without one is
+  asked at its port, since a Unix socket a crashed process left behind stays listed. An empty name is the agent's own process.
 - **A key of a known application answers no value until its first values**, while its session starts or reconnects, so Zabbix
   keeps the item supported. The first values come one interval after the first key named it. `zabbix_get` prints no value as
   `ZBX_NODATA`. Asked in the classic form (`-P plaintext`), which has no way to say no value, the passive agent answers not

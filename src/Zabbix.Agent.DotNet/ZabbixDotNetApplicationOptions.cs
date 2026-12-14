@@ -35,7 +35,8 @@ public sealed class ZabbixDotNetApplicationOptions : IValidatableObject
 
     /// <summary>
     /// Gets the applications the agent answers for, by name: a name, ignoring case, or a pattern with one <c>*</c> for any
-    /// text. Empty: every application.
+    /// text. Empty: every application. One the filter leaves out is never read: <c>dotnet.app.running</c> still answers
+    /// <c>1</c> while it runs, and its other keys say the filter leaves it out.
     /// </summary>
     public IList<string> Applications { get; } = [];
 
