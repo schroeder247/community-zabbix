@@ -30,7 +30,8 @@ public sealed class ZabbixResilienceOptions : IValidatableObject
 {
     /// <summary>
     /// Gets or sets the pipeline of the wire client's calls: three retries, from 2 seconds with exponential backoff and jitter,
-    /// within 30 seconds in all. The gate retries a request no node received, and a read the server may have received
+    /// within 30 seconds in all; a read from an agent gets at least what one read may take with the client's
+    /// <see cref="ZabbixWireClientOptions.CheckTimeout"/> (the connect, the check's timeout and a second). The gate retries a request no node received, and a read the server may have received
     /// (<c>status.get</c>, <c>queue.get</c>, <c>zabbix.stats</c>, <c>expressions.evaluate</c>, an agent's item); never a
     /// committed <c>sender data</c>, <c>alert.send</c>, <c>report.test</c>, <c>item.test</c> or a request it doesn't know,
     /// never the server's refusal, and never a TLS handshake either end refused (a certificate, a pin or a pre-shared key that

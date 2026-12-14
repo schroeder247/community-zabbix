@@ -97,6 +97,9 @@ internal sealed class ZabbixNodeLink : IDisposable
         get { lock (_gate) return [.. _entries.Select(entry => (entry.Node, entry.Revision))]; }
     }
 
+    /// <summary>The deadline of one node's connect and exchange, unless an exchange was given longer once connected.</summary>
+    public TimeSpan Timeout => _options.Timeout;
+
     /// <summary>What certificate mode trusts and presents; <see langword="null"/> in any other mode.</summary>
     internal ZabbixCertificateTrust? Trust => _trust;
 

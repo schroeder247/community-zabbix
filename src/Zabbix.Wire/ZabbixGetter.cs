@@ -126,7 +126,8 @@ internal sealed class ZabbixGetter : IDisposable
     /// The check's timeout the JSON request carries: whole seconds, 1 to 600, as the agent validates it
     /// (<c>zbx_validate_item_timeout</c>); 3 s, the agent's own default, unless said otherwise. Over the getter's own
     /// connection, the request and its reply may take this and a second more once connected, past the connection's
-    /// deadline, as <c>zabbix_get</c> gives them: a slow check is not cut short and asked again.
+    /// deadline, as <c>zabbix_get</c> gives them: a slow check is not cut short and asked again. A <see cref="Pipeline"/>'s
+    /// total timeout stretches to what one such read may take (the connect, this and the second) when it is shorter.
     /// </summary>
     public TimeSpan CheckTimeout { get; init; } = TimeSpan.FromSeconds(3);
 
@@ -151,7 +152,7 @@ internal sealed class ZabbixGetter : IDisposable
         try
         {
             answer = Pipeline is { } pipeline
-                ? await ZabbixPipelineExecution.ExecuteAsync(pipeline, ZabbixRequestTable.PassiveCheck(key.Name), token => AskOnceAsync(key, token), cancellationToken).ConfigureAwait(false)
+                ? await ZabbixPipelineExecution.ExecuteAsync(pipeline, ZabbixRequestTable.PassiveCheck(key.Name), token => AskOnceAsync(key, token), cancellationToken, leastTotal: OneRead).ConfigureAwait(false)
                 : await AskOnceAsync(key, cancellationToken).ConfigureAwait(false);
         }
         catch (ZabbixAgentRefusedException refused)
@@ -221,6 +222,10 @@ internal sealed class ZabbixGetter : IDisposable
             return new ZabbixAgentAnswer(key, value.ValueKind == JsonValueKind.Null ? null : TextOf(value), null);
         }
     }
+
+    // The longest one read may take: over the getter's own connection, the connect under the link's deadline and then the
+    // check's timeout and the margin (ExchangeAsync); over a given exchange, the check's timeout and the margin.
+    private TimeSpan OneRead => (_link?.Timeout ?? TimeSpan.Zero) + CheckTimeout + s_answerMargin;
 
     // Over its own connection, the agent was told CheckTimeout, so the read may take that and the margin once connected
     // (ADR 0014 section 6, as proxy config does); a given exchange keeps its own deadline.
