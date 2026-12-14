@@ -14,12 +14,13 @@ namespace Community.Zabbix;
 /// a field by its API name, so the set covers what <c>CConfigurationExportBuilder.php</c> (7.0–8.0) writes: a host's
 /// <c>ipmi_password</c>, an item's or a discovery rule's <c>password</c> and <c>ssl_key_password</c>, a web scenario's
 /// <c>http_password</c> and <c>ssl_key_password</c>, a media type's password (written as <c>password</c>) and
-/// <c>client_secret</c>, and an SNMPv3 interface's <c>details</c> (<c>authpassphrase</c>, <c>privpassphrase</c>).
+/// <c>client_secret</c>, and an SNMP interface's <c>details</c> (<c>community</c>, <c>authpassphrase</c>, <c>privpassphrase</c>).
 /// </summary>
 /// <remarks>
 /// The document is read with <see cref="Utf8JsonReader"/>, never matched as text: a secret's value goes whole wherever the
 /// field is and however it is written (escaped, a structure, a key given twice), and the rest of the document is kept byte
-/// for byte. A value that is null or empty is not a finding: an unset secret discloses nothing.
+/// for byte. A value that is null or empty is not a finding: an unset secret discloses nothing; nor is one that is a user
+/// macro (<see cref="IsUserMacro"/>), whose value is kept apart.
 /// </remarks>
 internal static partial class ZabbixConfigurationSecrets
 {
@@ -50,6 +51,7 @@ internal static partial class ZabbixConfigurationSecrets
             {
                 case JsonTokenType.Null:
                 case JsonTokenType.String when reader.ValueSpan.IsEmpty:
+                case JsonTokenType.String when IsUserMacro(reader.GetString()!):
                     break;
                 case JsonTokenType.String:
                     values.Add((start, start + reader.ValueSpan.Length + 2));
@@ -65,6 +67,17 @@ internal static partial class ZabbixConfigurationSecrets
         }
         return values;
     }
+
+    /// <summary>
+    /// Whether <paramref name="value"/> is one user macro and nothing else (<c>{$SNMP_COMMUNITY}</c>, <c>{$PASS:"db"}</c>): the
+    /// macro's name discloses nothing, its value is the macro's (a secret macro's is never exported), and an import needs it.
+    /// </summary>
+    /// <param name="value">A secret field's value.</param>
+    internal static bool IsUserMacro(string value) => UserMacro().IsMatch(value);
+
+    // A user macro, with a context or none (the proxy's admission reads the same syntax, ZabbixProxyAdmission).
+    [System.Text.RegularExpressions.GeneratedRegex(@"^\{\$[A-Z0-9_.]+(?::(?:""(?:[^""\\]|\\.)*""|[^""}]*))?\}$", System.Text.RegularExpressions.RegexOptions.CultureInvariant, 1000)]
+    private static partial System.Text.RegularExpressions.Regex UserMacro();
 
     /// <summary><paramref name="json"/> with each of <paramref name="values"/> replaced by the placeholder, as a JSON string.</summary>
     /// <param name="json">The document.</param>

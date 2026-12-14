@@ -71,17 +71,27 @@ internal sealed record CmdletDescription(EquatableArray<CmdletObject> Objects, E
             ? new(parameter, wires[0].GetString()!, wires[1].GetString()!)
             : throw new InvalidOperationException("the credential " + parameter + " does not name its user name and password fields");
 
-    // { "dchecks": { "type": "SnmpV3" } }: the elements whose type is SnmpV3 take the secrets; {} names every element.
+    // { "dchecks": {} }: every element takes every secret. { "dchecks": { "type": "SnmpV3" } }: the elements whose type is
+    // SnmpV3 take every secret. { "dchecks": { "type": { "SnmpV2c": ["snmp_community"], "SnmpV3": ["snmpv3_authpassphrase"] } } }:
+    // the elements whose type is a member listed take the secrets listed under it.
     private static NestedSecretList NestedSecrets(string wire, JsonElement when)
     {
         if (when.ValueKind != JsonValueKind.Object) throw new InvalidOperationException("the nested secrets of " + wire + " do not say which elements take them");
         JsonProperty[] conditions = [.. when.EnumerateObject()];
-        return conditions.Length switch
+        if (conditions.Length == 0) return new(wire, null, default);
+        if (conditions.Length > 1) throw new InvalidOperationException("the nested secrets of " + wire + " name more than one condition");
+        JsonElement members = conditions[0].Value;
+        if (members.ValueKind == JsonValueKind.String)
+            return new(wire, conditions[0].Name, new EquatableArray<NestedSecretTaker>([new(members.GetString()!, null)]));
+        if (members.ValueKind != JsonValueKind.Object) throw new InvalidOperationException("the nested secrets of " + wire + " name no enum member");
+        List<NestedSecretTaker> takers = [];
+        foreach (JsonProperty member in members.EnumerateObject())
         {
-            0 => new(wire, null, null),
-            1 => new(wire, conditions[0].Name, conditions[0].Value.GetString() ?? throw new InvalidOperationException("the nested secrets of " + wire + " name no enum member")),
-            _ => throw new InvalidOperationException("the nested secrets of " + wire + " name more than one condition"),
-        };
+            if (member.Value.ValueKind != JsonValueKind.Array || member.Value.GetArrayLength() == 0)
+                throw new InvalidOperationException("the nested secrets of " + wire + " give " + member.Name + " no secret");
+            takers.AddRange(member.Value.EnumerateArray().Select(secret => new NestedSecretTaker(member.Name, secret.GetString() ?? throw new InvalidOperationException("the nested secrets of " + wire + " name a secret that is not a wire name"))));
+        }
+        return new(wire, conditions[0].Name, new EquatableArray<NestedSecretTaker>([.. takers]));
     }
 
     private static BuilderDescription ReadBuilder(JsonElement entry) => new(

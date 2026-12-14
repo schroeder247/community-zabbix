@@ -4,7 +4,8 @@
 $null = New-ZbxNetworkDiscoveryRule -Name 'Local network' -IPRange '192.0.2.1-254' -Status Disabled `
     -Check (New-ZbxNetworkDiscoveryCheck -Type Icmp), (New-ZbxNetworkDiscoveryCheck -Type ZabbixAgent -CheckKey 'system.hostname' -Unique 1)
 $null = New-ZbxNetworkDiscoveryRule -Name 'Office printers' -IPRange '192.0.2.100-120' -Status Disabled `
-    -Check (New-ZbxNetworkDiscoveryCheck -Type SnmpV2c -CheckKey '1.3.6.1.2.1.1.1.0' -SnmpCommunity 'public' -Ports 161)
+    -Check (New-ZbxNetworkDiscoveryCheck -Type SnmpV2c -CheckKey '1.3.6.1.2.1.1.1.0' -Ports 161) `
+    -SnmpCommunity (ConvertTo-SecureString 'public' -AsPlainText -Force)
 
 #region Get a discovery rule by name
 # -Name matches the rule's name exactly; the result is a ZabbixNetworkDiscoveryRule record.

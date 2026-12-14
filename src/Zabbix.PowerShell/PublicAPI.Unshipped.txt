@@ -2534,8 +2534,6 @@ Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.NameSour
 Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.NewZbxNetworkDiscoveryCheckCommand() -> void
 Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.Ports.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.Ports.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.SnmpCommunity.get -> string?
-Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.SnmpCommunity.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.Snmpv3AuthenticationProtocol.get -> Community.Zabbix.ZabbixSnmpAuthenticationProtocol?
 Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.Snmpv3AuthenticationProtocol.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryCheckCommand.Snmpv3ContextName.get -> string?
@@ -2566,6 +2564,8 @@ Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryRuleCommand.Name.set 
 Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryRuleCommand.NewZbxNetworkDiscoveryRuleCommand() -> void
 Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryRuleCommand.Proxy.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixProxy!>?
 Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryRuleCommand.Proxy.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryRuleCommand.SnmpCommunity.get -> System.Security.SecureString?
+Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryRuleCommand.SnmpCommunity.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryRuleCommand.Snmpv3AuthenticationPassphrase.get -> System.Security.SecureString?
 Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryRuleCommand.Snmpv3AuthenticationPassphrase.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxNetworkDiscoveryRuleCommand.Snmpv3PrivacyPassphrase.get -> System.Security.SecureString?
@@ -4282,6 +4282,8 @@ Community.Zabbix.PowerShell.Commands.SetZbxNetworkDiscoveryRuleCommand.NewName.s
 Community.Zabbix.PowerShell.Commands.SetZbxNetworkDiscoveryRuleCommand.Proxy.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixProxy!>?
 Community.Zabbix.PowerShell.Commands.SetZbxNetworkDiscoveryRuleCommand.Proxy.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxNetworkDiscoveryRuleCommand.SetZbxNetworkDiscoveryRuleCommand() -> void
+Community.Zabbix.PowerShell.Commands.SetZbxNetworkDiscoveryRuleCommand.SnmpCommunity.get -> System.Security.SecureString?
+Community.Zabbix.PowerShell.Commands.SetZbxNetworkDiscoveryRuleCommand.SnmpCommunity.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxNetworkDiscoveryRuleCommand.Snmpv3AuthenticationPassphrase.get -> System.Security.SecureString?
 Community.Zabbix.PowerShell.Commands.SetZbxNetworkDiscoveryRuleCommand.Snmpv3AuthenticationPassphrase.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxNetworkDiscoveryRuleCommand.Snmpv3PrivacyPassphrase.get -> System.Security.SecureString?

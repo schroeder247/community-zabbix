@@ -20,7 +20,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <para>
 /// A document is read, never matched as text: XML with <see cref="XDocument"/>. A secret's value goes whole wherever the
 /// field is and however it is written, and the rest of the document is kept as written. A value that is null or empty is
-/// not a finding: an unset secret discloses nothing.
+/// not a finding: an unset secret discloses nothing; nor is one that is a user macro, whose value is kept apart.
 /// </para>
 /// <para>
 /// The module carries no YAML parser, so YAML is read by its block structure (<see cref="Yaml"/>), which is how Symfony's
@@ -30,7 +30,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// collection (<c>{password: x}</c>), or one whose value is an alias of a node elsewhere.
 /// </para>
 /// </remarks>
-internal static class ZabbixDocumentSecrets
+internal static partial class ZabbixDocumentSecrets
 {
     private const string Placeholder = "***REDACTED***";
 
@@ -112,7 +112,7 @@ internal static class ZabbixDocumentSecrets
         }
         List<XElement> secrets = [.. document.Descendants().Where(element => IsSecret(element)
             && !element.Ancestors().Any(IsSecret)
-            && (element.HasElements || element.Value.Length > 0))];
+            && (element.HasElements || (element.Value.Length > 0 && !IsUserMacro(element.Value))))];
         if (!write || secrets.Count == 0) return (text, secrets.Count);
 
         foreach (XElement secret in secrets) secret.ReplaceNodes(Placeholder);
@@ -165,7 +165,7 @@ internal static class ZabbixDocumentSecrets
             // A block scalar's or a nested node's value is the lines it owns; any other is on its line, and may go on.
             bool content = nested || IsBlockIndicator(node.Value)
                 ? HasContent(lines, index + 1, end)
-                : !IsNullOrEmptyScalar(node.Value) || HasContent(lines, index + 1, end);
+                : HasContent(lines, index + 1, end) || !(IsNullOrEmptyScalar(node.Value) || IsUserMacro(Unquoted(node.Value)));
             if (content)
             {
                 count++;
@@ -328,4 +328,18 @@ internal static class ZabbixDocumentSecrets
         => value.Length > 0 && value[0] is '|' or '>' && value.AsSpan(1).TrimStart("+-0123456789").IsEmpty;
 
     private static bool IsNullOrEmptyScalar(string value) => value is "''" or "\"\"" or "~" or "null" or "Null" or "NULL";
+
+    // A scalar written on its line, without its quotes: a single-quoted one's '' read as '; a double-quoted one as it is
+    // between them, which is all a user macro needs; a plain one as it is.
+    private static string Unquoted(string value)
+        => value.Length >= 2 && value[0] == '\'' && value[^1] == '\'' ? value[1..^1].Replace("''", "'", StringComparison.Ordinal)
+            : value.Length >= 2 && value[0] == '"' && value[^1] == '"' ? value[1..^1]
+            : value;
+
+    // One user macro and nothing else ({$SNMP_COMMUNITY}): not a finding, as the SDK's JSON redaction reads it
+    // (ZabbixConfigurationSecrets.IsUserMacro): its name discloses nothing, and an import needs it.
+    private static bool IsUserMacro(string value) => UserMacro().IsMatch(value);
+
+    [GeneratedRegex(@"^\{\$[A-Z0-9_.]+(?::(?:""(?:[^""\\]|\\.)*""|[^""}]*))?\}$", RegexOptions.CultureInvariant, 1000)]
+    private static partial Regex UserMacro();
 }

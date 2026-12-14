@@ -10,6 +10,11 @@ namespace Community.Zabbix.Generator;
 /// on every element that takes it and sets none of its own.
 /// </summary>
 /// <param name="Wire">The list field of the object's create and update requests (<c>dchecks</c>).</param>
-/// <param name="WhenField">The element field that says which elements take the secrets (<c>type</c>); <see langword="null"/> when every element does.</param>
-/// <param name="WhenMember">The member of <see cref="WhenField"/>'s enum those elements hold (<c>SnmpV3</c>).</param>
-internal sealed record NestedSecretList(string Wire, string? WhenField, string? WhenMember);
+/// <param name="WhenField">The element field that says which elements take each secret (<c>type</c>); <see langword="null"/> when every element takes every secret.</param>
+/// <param name="Takers">Which members of <see cref="WhenField"/>'s enum take which secret: an SNMPv1 or SNMPv2c check its community, an SNMPv3 check its passphrases.</param>
+internal sealed record NestedSecretList(string Wire, string? WhenField, EquatableArray<NestedSecretTaker> Takers);
+
+/// <summary>The elements that hold <paramref name="Member"/> take <paramref name="Secret"/>, or every secret of theirs when it is <see langword="null"/>.</summary>
+/// <param name="Member">A member of the list's <see cref="NestedSecretList.WhenField"/> enum (<c>SnmpV2c</c>).</param>
+/// <param name="Secret">The wire name of the element's secret field those elements take (<c>snmp_community</c>); <see langword="null"/> for all of them.</param>
+internal sealed record NestedSecretTaker(string Member, string? Secret);

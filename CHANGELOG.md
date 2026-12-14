@@ -100,7 +100,8 @@ has is under Removed, with what replaces it.
   `Find…Async` beside it returns `null`. `ZabbixItemNode` has `UpdateAsync` and `DeleteAsync`.
   `ZabbixWatcher.LastPollFailure` keeps the exception the latest tick failed with.
 - **Copies and configuration documents.** `ZabbixConfigurationDocument` is a JSON configuration export kept as its text:
-  `Parse`, `Merge`, `Redact` (every password, passphrase, key and token, with `SecretCount` and `SecretFields`),
+  `Parse`, `Merge`, `Redact` (every password, passphrase, key, token and SNMP community, with `SecretCount` and
+  `SecretFields`; a value that is only a user macro is kept),
   `RenameHost` and `RenameTemplate` (the object, its references and, for a template, its parts' UUIDs).
   `ZabbixConfigurationClient.ExportDocumentAsync` exports hosts and templates in batches into one document, and
   `ImportDocumentAsync` imports one, creating what is missing and updating what exists, or under the rules given.
@@ -580,8 +581,9 @@ has is under Removed, with what replaces it.
   `-TrapperHosts` `ZabbixPeer[]`), bound from the text as the script wrote it; `-Tls` is a `ZabbixTlsConnectMode`. The
   days and months parameters take names or the number. `-SPPrivateKey` takes a `SecureString`. `-SortOrder` takes
   `ListSortDirection` in place of `ZabbixSortOrder`. `New-ZbxNetworkDiscoveryCheck` writes a hashtable that `-Check`
-  takes, its `-Key` and `-SnmpOid` are one `-CheckKey`, its `-Snmp…` parameters are `-Snmpv3…`, and the SNMPv3
-  passphrases are `New-` and `Set-ZbxNetworkDiscoveryRule`'s `SecureString` parameters, not the check's.
+  takes, its `-Key` and `-SnmpOid` are one `-CheckKey`, its `-Snmp…` parameters are `-Snmpv3…`, and the SNMP
+  community and the SNMPv3 passphrases are `New-` and `Set-ZbxNetworkDiscoveryRule`'s `SecureString` parameters, not
+  the check's: `-SnmpCommunity` goes to the rule's SNMPv1 and SNMPv2c checks, the passphrases to its SNMPv3 checks.
 - **Breaking: the modules' commands that were renamed.** `Watch-ZbxItem` is `Start-ZbxWatch`, which writes a
   `ZabbixWatchJob`, a `Job2` that `Get-Job`, `Receive-Job`, `Stop-Job` and `Remove-Job` act on, with `-Host` and
   `-HostGroup` in place of `-HostName` and `-Group`. `Get-ZbxHaNode` is spelled `Get-ZbxHANode`. In the agent module,
@@ -739,9 +741,10 @@ has is under Removed, with what replaces it.
   active proxy's does, instead of the listener's 30. A proxy answers `zabbix.stats` for the queue with the count beside
   `response`, as the server's trapper does. A passive proxy's `proxy tasks` pull no longer takes the task results of a
   refused page that is being taken apart, whose acknowledgement settled them before they were sent.
-- **An SNMP community is kept like a secret.** No view shows an interface's or a discovery check's community, and a
-  record's, filter's or search's text form prints it as `***` (`ZabbixItemTestSnmpDetails` too); parameters still take it
-  as text.
+- **An SNMP community is kept like a secret.** No view shows an interface's or a discovery check's community, a
+  record's, filter's or search's text form prints it as `***` (`ZabbixItemTestSnmpDetails` too), and a configuration
+  export redacts it unless `-Unredacted`. A secret whose value is only a user macro (`{$SNMP_COMMUNITY}`) is no longer
+  redacted: the macro's name discloses nothing, and an import needs it.
 - **The API client.** An event or problem enumeration capped at a multiple of 5,000 no longer ends with a page of
   `limit: 0`, which the server refuses. Logging off a session the server already ended no longer logs in again only to log
   out, and forgets the dead session. The raw `SendAsync` text form takes JSON that holds U+FFFD. The "no value" message

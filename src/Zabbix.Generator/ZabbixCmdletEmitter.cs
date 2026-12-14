@@ -860,12 +860,16 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     }
 
     // A list of records whose secrets the owner's New- and Set- take (cmdlets.objects.<object>.nestedSecrets): the list's
-    // field and parameter, its element record, the element's secret fields (IsSecretName, the rule every SecureString
-    // parameter follows), and the enum member that picks the elements which take them (none: every element).
-    private sealed record NestedSecrets(FieldDescription List, string ListParameter, TypeDescription Element, List<FieldDescription> Secrets, FieldDescription? WhenField, string? WhenType, string? WhenMember);
+    // field and parameter, its element record, each of the element's secret fields (IsSecretName, the rule every
+    // SecureString parameter follows) with the enum members that pick the elements which take it (none: every element).
+    private sealed record NestedSecrets(FieldDescription List, string ListParameter, TypeDescription Element, List<NestedSecret> Secrets, FieldDescription? WhenField, string? WhenType);
+
+    // One secret of a list's elements, and the members of the list's WhenField enum whose elements take it.
+    private sealed record NestedSecret(FieldDescription Field, List<string> Members);
 
     // The object's nested secret lists its request carries; an entry that names no list of records, a record with no secret,
-    // or an enum member the element's field does not have is reported once, where the parameters would be declared.
+    // an enum member the element's field does not have, a secret the element does not have or a secret no element takes is
+    // reported once, where the parameters would be declared.
     private List<NestedSecrets> NestedSecretsOf(string serviceObject, List<(FieldDescription Field, ParamInfo Info)> parameters, HashSet<string> siblingNames, bool update, bool report = false)
     {
         var found = new List<NestedSecrets>();
@@ -877,8 +881,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
                 if (report) _problems.Add(new(ZabbixDiagnostics.Malformed, "the nested secrets name " + entry.Wire + ", which is not a list of records of the request", serviceObject, entry.Wire));
                 continue;
             }
-            List<FieldDescription> secrets = [.. element.Fields.Where(f => IsSecretName(f) && f.Kind == "string")];
-            if (secrets.Count == 0 || secrets.Any(secret => siblingNames.Contains(secret.Name)))
+            List<FieldDescription> fields = [.. element.Fields.Where(f => IsSecretName(f) && f.Kind == "string")];
+            if (fields.Count == 0 || fields.Any(secret => siblingNames.Contains(secret.Name)))
             {
                 if (report) _problems.Add(new(ZabbixDiagnostics.Malformed, "the nested secrets of " + entry.Wire + " name a record with no secret field, or with one a field of the request is named as", serviceObject, entry.Wire));
                 continue;
@@ -889,20 +893,35 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             {
                 when = element.Fields.FirstOrDefault(f => f.Wire == whenWire);
                 string? enumName = when is not null && when.Kind.StartsWith("enum:", StringComparison.Ordinal) ? when.Kind[5..] : null;
-                if (enumName is null || !api.Enums.Any(e => e.Name == enumName && e.Members.Any(m => m.Name == entry.WhenMember)))
+                EnumDescription? choices = enumName is null ? null : api.Enums.FirstOrDefault(e => e.Name == enumName);
+                NestedSecretTaker? stray = entry.Takers.FirstOrDefault(taker => choices is null || !choices.Members.Any(m => m.Name == taker.Member) || (taker.Secret is { } wire && !fields.Exists(f => f.Wire == wire)));
+                if (choices is null || entry.Takers.IsEmpty || stray is not null)
                 {
-                    if (report) _problems.Add(new(ZabbixDiagnostics.Malformed, "the nested secrets of " + entry.Wire + " go to the elements whose " + whenWire + " is " + entry.WhenMember + ", which is not a member of that field's enum", serviceObject, entry.Wire));
+                    if (report) _problems.Add(new(ZabbixDiagnostics.Malformed, "the nested secrets of " + entry.Wire + " go to the elements whose " + whenWire + " is " + (stray?.Member ?? "unnamed") + (stray?.Secret is { } named ? " (" + named + ")" : string.Empty) + ", which is not a member of that field's enum or a secret of the element", serviceObject, entry.Wire));
                     continue;
                 }
-                whenType = Qualified(enumName);
+                whenType = Qualified(enumName!);
             }
-            found.Add(new(list, CmdletPropertyName(serviceObject, list, update), element, secrets, when, whenType, entry.WhenMember));
+            List<NestedSecret> secrets = [.. fields.Select(field => new NestedSecret(field, [.. entry.Takers.Where(taker => taker.Secret is null || taker.Secret == field.Wire).Select(taker => taker.Member).Distinct(StringComparer.Ordinal)]))];
+            if (when is not null && secrets.FirstOrDefault(secret => secret.Members.Count == 0) is { } untaken)
+            {
+                if (report) _problems.Add(new(ZabbixDiagnostics.Malformed, "the nested secrets of " + entry.Wire + " give " + untaken.Field.Wire + " to no element", serviceObject, entry.Wire));
+                continue;
+            }
+            found.Add(new(list, CmdletPropertyName(serviceObject, list, update), element, secrets, when, whenType));
         }
         return found;
     }
 
-    // Which elements of the list take its secrets, as the help says it: " whose Type is SnmpV3", or nothing for every element.
-    private static string Takers(NestedSecrets list) => list.WhenField is null ? string.Empty : " whose " + list.WhenField.Name + " is " + list.WhenMember;
+    // Which elements of the list take a secret, as the help says it: " whose Type is SnmpV1 or SnmpV2c", or nothing for
+    // every element.
+    private static string Takers(NestedSecrets list, NestedSecret secret)
+        => list.WhenField is null ? string.Empty : " whose " + list.WhenField.Name + " is " + string.Join(" or ", secret.Members);
+
+    // Whether an element takes a secret, as the code tests it: element.Type == T.SnmpV1 || element.Type == T.SnmpV2c; true
+    // for every element.
+    private static string TakesTest(NestedSecrets list, NestedSecret secret)
+        => list.WhenField is null ? "true" : string.Join(" || ", secret.Members.Select(member => "element." + list.WhenField.Name + " == " + list.WhenType + "." + member));
 
     // Each secret of a list's elements as the owner's SecureString parameter, never positional and never taken from a piped
     // object, as no secret is (decisions.md, "secrets are SecureString").
@@ -910,43 +929,49 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     {
         foreach (NestedSecrets list in nested)
         {
-            foreach (FieldDescription secret in list.Secrets)
+            foreach (NestedSecret secret in list.Secrets)
             {
-                code.Append("    /// <summary>").Append(Doc(secret.Summary, secret.Wire)).Append(" Set on every element of -").Append(list.ListParameter).Append(Takers(list))
+                code.Append("    /// <summary>").Append(Doc(secret.Field.Summary, secret.Field.Wire)).Append(" Set on every element of -").Append(list.ListParameter).Append(Takers(list, secret))
                     .Append(" that sets none of its own, and decoded only when the request is built: no builder's output carries it.</summary>\n");
                 code.Append("    [global::System.Management.Automation.Parameter]\n");
-                code.Append("    public global::System.Security.SecureString? ").Append(secret.Name).Append(" { get; set; }\n\n");
+                code.Append("    public global::System.Security.SecureString? ").Append(secret.Field.Name).Append(" { get; set; }\n\n");
             }
         }
     }
 
-    // The list's elements with its secrets set, decoded here, as the request is built, on every element that takes them and
-    // sets none of its own. Given when the list holds no such element, they are refused rather than dropped. Each method
-    // follows the member before it after a blank line.
+    // The list's elements with its secrets set, decoded here, as the request is built, on every element that takes each and
+    // sets none of its own. A secret given when the list holds no element that takes it is refused rather than dropped.
+    // Each method follows the member before it after a blank line.
     private void EmitNestedSecretsMethods(StringBuilder code, List<NestedSecrets> nested)
     {
         foreach (NestedSecrets list in nested)
         {
             string elementType = Qualified(list.Element.Name);
-            string names = string.Join(" and ", list.Secrets.Select(secret => "-" + secret.Name));
-            string field = list.WhenField is null ? string.Empty : "element." + list.WhenField.Name;
-            string member = list.WhenType + "." + list.WhenMember;
-            code.Append("\n    // ").Append(names).Append(" on the elements of -").Append(list.ListParameter).Append(Takers(list))
-                .Append(", decoded here, as the request is built; an element that sets its own keeps it.\n");
+            string names = string.Join(" and ", list.Secrets.Select(secret => "-" + secret.Field.Name));
+            code.Append("\n    // ").Append(names).Append(" on the elements of -").Append(list.ListParameter)
+                .Append(" that take them, decoded here, as the request is built; an element that sets its own keeps it.\n");
             code.Append("    private ").Append(elementType).Append("[]? With").Append(list.ListParameter).Append("Secrets(").Append(elementType).Append("[]? elements)\n    {\n");
-            code.Append("        if (").Append(string.Join(" && ", list.Secrets.Select(secret => secret.Name + " is null"))).Append(") return elements;\n");
-            code.Append("        if (elements is null").Append(list.WhenField is null ? string.Empty : " || !global::System.Linq.Enumerable.Any(elements, element => " + field + " == " + member + ")").Append(")\n");
-            code.Append("            throw new global::Community.Zabbix.PowerShell.ZabbixParameterException(\"ZabbixSecretUnused\", ").Append(GivenName(list.Secrets)).Append(", ")
-                .Append(Lit(names + " set the secrets of the elements of -" + list.ListParameter + Takers(list) + ", and -" + list.ListParameter + " gives none: give those elements with -" + list.ListParameter + " too."))
-                .Append(");\n");
-            foreach (FieldDescription secret in list.Secrets)
+            code.Append("        if (").Append(string.Join(" && ", list.Secrets.Select(secret => secret.Field.Name + " is null"))).Append(") return elements;\n");
+            foreach (NestedSecret secret in list.Secrets)
             {
-                code.Append("        string? ").Append(Local(secret.Name)).Append(" = ").Append(secret.Name).Append(" is null ? null : new global::System.Net.NetworkCredential(string.Empty, ")
-                    .Append(secret.Name).Append(").Password;\n");
+                code.Append("        if (").Append(secret.Field.Name).Append(" is not null && (elements is null").Append(list.WhenField is null ? string.Empty : " || !global::System.Linq.Enumerable.Any(elements, element => " + TakesTest(list, secret) + ")").Append("))\n");
+                code.Append("            throw new global::Community.Zabbix.PowerShell.ZabbixParameterException(\"ZabbixSecretUnused\", nameof(").Append(secret.Field.Name).Append("), ")
+                    .Append(Lit("-" + secret.Field.Name + " sets the secret of the elements of -" + list.ListParameter + Takers(list, secret) + ", and -" + list.ListParameter + " gives none: give those elements with -" + list.ListParameter + " too."))
+                    .Append(");\n");
             }
-            code.Append("        return [.. global::System.Linq.Enumerable.Select(elements, element => ").Append(list.WhenField is null ? string.Empty : field + " != " + member + " ? element : ").Append("element with\n        {\n");
-            foreach (FieldDescription secret in list.Secrets)
-                code.Append("            ").Append(secret.Name).Append(" = element.").Append(secret.Name).Append(" ?? ").Append(Local(secret.Name)).Append(",\n");
+            code.Append("        if (elements is null) return elements;\n");
+            foreach (NestedSecret secret in list.Secrets)
+            {
+                code.Append("        string? ").Append(Local(secret.Field.Name)).Append(" = ").Append(secret.Field.Name).Append(" is null ? null : new global::System.Net.NetworkCredential(string.Empty, ")
+                    .Append(secret.Field.Name).Append(").Password;\n");
+            }
+            code.Append("        return [.. global::System.Linq.Enumerable.Select(elements, element => element with\n        {\n");
+            foreach (NestedSecret secret in list.Secrets)
+            {
+                string taken = "element." + secret.Field.Name + " ?? " + Local(secret.Field.Name);
+                code.Append("            ").Append(secret.Field.Name).Append(" = ")
+                    .Append(list.WhenField is null ? taken : "(" + TakesTest(list, secret) + ") ? " + taken + " : element." + secret.Field.Name).Append(",\n");
+            }
             code.Append("        })];\n    }\n");
         }
     }
@@ -954,10 +979,6 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     // The list's elements with its secrets, where the request takes the list (CreateAsync, BuildRequest).
     private static string NestedSecretsAware(List<NestedSecrets> nested, FieldDescription field, string assigned)
         => nested.FirstOrDefault(list => list.List == field) is { } owner ? "With" + owner.ListParameter + "Secrets(" + assigned + ")" : assigned;
-
-    // The refusal's parameter: the first of the secrets given (nameof(A), else nameof(B) when A is not given, ...).
-    private static string GivenName(List<FieldDescription> secrets)
-        => secrets.Count == 1 ? "nameof(" + secrets[0].Name + ")" : secrets[0].Name + " is not null ? nameof(" + secrets[0].Name + ") : " + GivenName([.. secrets.Skip(1)]);
 
     // A parameter's name as a local variable's: its first letter in lower case.
     private static string Local(string name) => char.ToLowerInvariant(name[0]) + name[1..];

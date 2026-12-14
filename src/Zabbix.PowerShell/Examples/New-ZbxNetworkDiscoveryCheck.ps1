@@ -13,9 +13,9 @@ New-ZbxNetworkDiscoveryCheck -Type ZabbixAgent -CheckKey 'system.hostname' -Port
 #endregion
 
 #region Build an SNMPv2c check and a TCP port check
-# An SNMP check's -CheckKey is the OID it reads, and -SnmpCommunity its community (a macro works as well as a literal);
-# -Ports on a TCP check lists the ports to probe.
-New-ZbxNetworkDiscoveryCheck -Type SnmpV2c -CheckKey '1.3.6.1.2.1.1.5.0' -SnmpCommunity '{$SNMP_COMMUNITY}' -Ports 161
+# An SNMP check's -CheckKey is the OID it reads. Its community is not part of it, as no secret is: New-ZbxNetworkDiscoveryRule
+# and Set-ZbxNetworkDiscoveryRule take it as -SnmpCommunity, a SecureString. -Ports on a TCP check lists the ports to probe.
+New-ZbxNetworkDiscoveryCheck -Type SnmpV2c -CheckKey '1.3.6.1.2.1.1.5.0' -Ports 161
 New-ZbxNetworkDiscoveryCheck -Type Tcp -Ports '22,80,443'
 #endregion
 

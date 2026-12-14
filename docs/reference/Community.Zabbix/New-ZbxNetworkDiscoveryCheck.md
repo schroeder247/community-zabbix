@@ -8,12 +8,12 @@ Builds a network discovery check for the -Check of New-ZbxNetworkDiscoveryRule a
 ## SYNTAX
 
 ```
-New-ZbxNetworkDiscoveryCheck [-Type] <ZabbixNetworkDiscoveryCheckType> [-CheckKey <string>] [-SnmpCommunity <string>] [-Ports <string>] [-Snmpv3SecurityName <string>] [-Snmpv3SecurityLevel <ZabbixSnmpSecurityLevel>] [-Unique <int>] [-Snmpv3AuthenticationProtocol <ZabbixSnmpAuthenticationProtocol>] [-Snmpv3PrivacyProtocol <ZabbixSnmpPrivacyProtocol>] [-Snmpv3ContextName <string>] [-HostSource <int>] [-NameSource <int>] [-AllowRedirect <int>] [<CommonParameters>]
+New-ZbxNetworkDiscoveryCheck [-Type] <ZabbixNetworkDiscoveryCheckType> [-CheckKey <string>] [-Ports <string>] [-Snmpv3SecurityName <string>] [-Snmpv3SecurityLevel <ZabbixSnmpSecurityLevel>] [-Unique <int>] [-Snmpv3AuthenticationProtocol <ZabbixSnmpAuthenticationProtocol>] [-Snmpv3PrivacyProtocol <ZabbixSnmpPrivacyProtocol>] [-Snmpv3ContextName <string>] [-HostSource <int>] [-NameSource <int>] [-AllowRedirect <int>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A check is one probe a network discovery rule runs on each address: ICMP ping, a service port such as SSH or HTTP, a Zabbix agent key or an SNMP OID. An SNMPv3 check's passphrases are not part of it: the rule's own command takes them. The New-ZbxNetworkDiscoveryCheck cmdlet writes it as a hashtable keyed by the API's field names, which the -Check of New-ZbxNetworkDiscoveryRule and Set-ZbxNetworkDiscoveryRule take as it is, alone or in an array. -Type is positional. Nothing is sent to the server, so the command needs no connection.
+A check is one probe a network discovery rule runs on each address: ICMP ping, a service port such as SSH or HTTP, a Zabbix agent key or an SNMP OID. An SNMP check's community and an SNMPv3 check's passphrases are not part of it: the rule's own command takes them, as SecureStrings. The New-ZbxNetworkDiscoveryCheck cmdlet writes it as a hashtable keyed by the API's field names, which the -Check of New-ZbxNetworkDiscoveryRule and Set-ZbxNetworkDiscoveryRule take as it is, alone or in an array. -Type is positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 
@@ -36,11 +36,11 @@ New-ZbxNetworkDiscoveryCheck -Type ZabbixAgent -CheckKey 'system.hostname' -Port
 ### Example 3: Build an SNMPv2c check and a TCP port check
 
 ```powershell
-New-ZbxNetworkDiscoveryCheck -Type SnmpV2c -CheckKey '1.3.6.1.2.1.1.5.0' -SnmpCommunity '{$SNMP_COMMUNITY}' -Ports 161
+New-ZbxNetworkDiscoveryCheck -Type SnmpV2c -CheckKey '1.3.6.1.2.1.1.5.0' -Ports 161
 New-ZbxNetworkDiscoveryCheck -Type Tcp -Ports '22,80,443'
 ```
 
-An SNMP check's -CheckKey is the OID it reads, and -SnmpCommunity its community (a macro works as well as a literal); -Ports on a TCP check lists the ports to probe.
+An SNMP check's -CheckKey is the OID it reads. Its community is not part of it, as no secret is: New-ZbxNetworkDiscoveryRule and Set-ZbxNetworkDiscoveryRule take it as -SnmpCommunity, a SecureString. -Ports on a TCP check lists the ports to probe.
 
 ### Example 4: Build an SNMPv3 check
 
@@ -85,21 +85,6 @@ The kind of service that the check probes.
 ### -CheckKey
 
 The item key queried by Zabbix agent checks, or the OID queried by SNMP checks.
-
-| | |
-| --- | --- |
-| Type | `string` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SnmpCommunity
-
-The SNMP community string; required for SNMPv1 and SNMPv2c checks.
 
 | | |
 | --- | --- |

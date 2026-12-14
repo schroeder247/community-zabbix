@@ -10,13 +10,13 @@ Creates a network discovery rule.
 ### Fields (Default)
 
 ```
-New-ZbxNetworkDiscoveryRule [-Name] <string> [-IPRange] <string> [-Proxy <ZabbixReference<ZabbixProxy>>] [-Delay <ZabbixDuration>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-Snmpv3AuthenticationPassphrase <SecureString>] [-Snmpv3PrivacyPassphrase <SecureString>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxNetworkDiscoveryRule [-Name] <string> [-IPRange] <string> [-Proxy <ZabbixReference<ZabbixProxy>>] [-Delay <ZabbixDuration>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-SnmpCommunity <SecureString>] [-Snmpv3AuthenticationPassphrase <SecureString>] [-Snmpv3PrivacyPassphrase <SecureString>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxNetworkDiscoveryRule [[-Name] <string>] [[-IPRange] <string>] [-Proxy <ZabbixReference<ZabbixProxy>>] [-Delay <ZabbixDuration>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-Snmpv3AuthenticationPassphrase <SecureString>] [-Snmpv3PrivacyPassphrase <SecureString>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxNetworkDiscoveryRule [[-Name] <string>] [[-IPRange] <string>] [-Proxy <ZabbixReference<ZabbixProxy>>] [-Delay <ZabbixDuration>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-SnmpCommunity <SecureString>] [-Snmpv3AuthenticationPassphrase <SecureString>] [-Snmpv3PrivacyPassphrase <SecureString>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -55,12 +55,13 @@ Each check is one kind of probe; -Unique 1 on one of them decides when two devic
 
 ```powershell
 $null = New-ZbxProxy -Name 'proxy-01' -OperatingMode Active
+$community = ConvertTo-SecureString '{$SNMP_COMMUNITY}' -AsPlainText -Force
 New-ZbxNetworkDiscoveryRule -Name 'Office printers' -IPRange '192.0.2.100-120' -Proxy 'proxy-01' -Status Disabled `
-    -Check (New-ZbxNetworkDiscoveryCheck -Type SnmpV2c -CheckKey '1.3.6.1.2.1.1.1.0' -SnmpCommunity '{$SNMP_COMMUNITY}' -Ports 161) |
+    -Check (New-ZbxNetworkDiscoveryCheck -Type SnmpV2c -CheckKey '1.3.6.1.2.1.1.1.0' -Ports 161) -SnmpCommunity $community |
     Select-Object Name, IPRange, ProxyId
 ```
 
--Proxy takes the proxy's name, id or object: the proxy scans its own network and reports what it finds to the server.
+-Proxy takes the proxy's name, id or object: the proxy scans its own network and reports what it finds to the server. -SnmpCommunity is a SecureString, set on every SNMPv1 and SNMPv2c check of -Check that sets none of its own; a macro works as well as a literal.
 
 ### Example 4: Give the SNMPv3 checks their passphrases
 
@@ -181,6 +182,21 @@ Checks the rule performs on each address.
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
+| Wildcards | False |
+
+### -SnmpCommunity
+
+The SNMP community string; required for SNMPv1 and SNMPv2c checks. Set on every element of -Check whose Type is SnmpV1 or SnmpV2c that sets none of its own, and decoded only when the request is built: no builder's output carries it.
+
+| | |
+| --- | --- |
+| Type | `SecureString` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Snmpv3AuthenticationPassphrase
