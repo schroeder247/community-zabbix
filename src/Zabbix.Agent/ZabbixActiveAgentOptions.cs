@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.ComponentModel.DataAnnotations;
+using System.Net;
 using System.Threading.Channels;
 using Community.Zabbix.Hosting;
 using Community.Zabbix.Protocol;
@@ -39,6 +40,21 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
     /// server (<see cref="WaitForServerAtStart"/>) fails instead.
     /// </summary>
     public string? HostMetadataItem { get; set; }
+
+    /// <summary>
+    /// The IP address the host's passive agent listens on, Zabbix's first <c>ListenIP</c>, which the agent sends with
+    /// <c>active checks</c>: autoregistration gives the host's agent interface that address. None by default: the server
+    /// takes the address the request comes from.
+    /// </summary>
+    public string? ListenAddress { get; set; }
+
+    /// <summary>
+    /// The port the host's passive agent listens on, Zabbix's <c>ListenPort</c>, which the agent sends with
+    /// <c>active checks</c> when it isn't 10050, as Zabbix's agent does: autoregistration gives the host's agent interface
+    /// that port. None by default: 10050.
+    /// </summary>
+    [Range(1, 65_535)]
+    public int? ListenPort { get; set; }
 
     /// <summary>
     /// Where the agent talks to, in Zabbix's <c>ServerActive</c> grammar: <c>zbx1;zbx2</c>
@@ -139,7 +155,10 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
             ZabbixOptionsRanges.Duration(HeartbeatInterval, nameof(HeartbeatInterval), zeroAllowed: true, longest: TimeSpan.FromHours(1)),
             ZabbixOptionsRanges.Duration(CheckTimeout, nameof(CheckTimeout)),
             ZabbixOptionsRanges.KeyRules(KeyRules, nameof(KeyRules)),
-            HostMetadataItemFailure());
+            HostMetadataItemFailure(),
+            ListenAddress is { } address && !IPAddress.TryParse(address, out _)
+                ? new ValidationResult($"{nameof(ListenAddress)} \"{address}\" is not an IP address: it is the first address of Zabbix's ListenIP, which active checks sends.", [nameof(ListenAddress)])
+                : null);
 
     // An item key, and not agent.hostmetadata, which answers HostMetadataItem itself and so would ask itself without end.
     private ValidationResult? HostMetadataItemFailure()

@@ -386,7 +386,12 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     private async ValueTask<ZabbixActiveChecksResponse> AskAsync(CancellationToken cancellationToken)
     {
         string? metadata = _options.HostMetadata ?? (_options.GetHostMetadataItemKey() is { } item ? await HostMetadataAsync(item, cancellationToken).ConfigureAwait(false) : null);
-        var request = new ZabbixActiveChecksRequest(ActiveChecks, _options.HostName, metadata, ZabbixWire.AgentVersion, ZabbixWire.AgentVariant, Volatile.Read(ref _configRevision), Session);
+        // Where the host's passive agent listens, as Zabbix's agent sends it: ListenIP's first address, and a ListenPort other than 10050.
+        var request = new ZabbixActiveChecksRequest(ActiveChecks, _options.HostName, metadata, ZabbixWire.AgentVersion, ZabbixWire.AgentVariant, Volatile.Read(ref _configRevision), Session)
+        {
+            IP = _options.ListenAddress,
+            Port = _options.ListenPort is { } port && port != ZabbixWireClient.DefaultAgentPort ? port : null,
+        };
         ZabbixOperation exchange = _telemetry.StartExchange(_name, request.Request);
         ZabbixActiveChecksResponse? response;
         try
