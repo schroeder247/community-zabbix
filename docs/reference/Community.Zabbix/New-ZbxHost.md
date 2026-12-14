@@ -570,7 +570,7 @@ The shorthand interface's DNS name.
 
 ### -InterfacePort
 
-The shorthand interface's port. Default 10050 (161 for -InterfaceType Snmp).
+The shorthand interface's port. Default 10050, or the port Zabbix fills in for the type: 161 for Snmp, 623 for Ipmi, 12345 for Jmx. An Snmp interface is SNMPv2c with the community {$SNMP_COMMUNITY}, as Zabbix's frontend fills it in; pass -Interface with its details for another.
 
 | | |
 | --- | --- |
