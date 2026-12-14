@@ -372,9 +372,9 @@ has is under Removed, with what replaces it.
 ### Changed
 
 - **Clearer documentation.** The API reference has a landing page that finds the right type by task, and explains how API
-  objects map to types. Three new samples cover everyday API work: [ProvisionHosts](samples/ProvisionHosts/README.md) creates
-  hosts from a CSV file, [MaintenanceWindow](samples/MaintenanceWindow/README.md) puts a group in maintenance, and
-  [TriageProblems](samples/TriageProblems/README.md) lists and acknowledges problems. Every sample has a README that says what it
+  objects map to types. Three new [samples](samples/README.md) cover everyday API work: `ProvisionHosts` creates
+  hosts from a CSV file, `MaintenanceWindow` puts a group in maintenance, and
+  `TriageProblems` lists and acknowledges problems. Every sample has a README that says what it
   shows, how to run it, and what to read next. The .NET learning path has a solution for each exercise of levels 1 to 3
   and for exercise 5.3. A [glossary](docs/learn/glossary.md) defines the Zabbix, SDK and module terms; the agents,
   stores and proxies guides have diagrams; the Zabbix concepts link the Zabbix manual; and the README shows the warranty
