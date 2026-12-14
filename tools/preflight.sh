@@ -4,7 +4,8 @@
 #
 # The gates of CI's Linux build that fail most often, run before a push: restore in locked mode, the whole solution
 # under -warnaserror (every analyzer and style rule), the whitespace check, the clean-tree gate, and shellcheck when it
-# is installed. Most red CI runs on 2026-12-14 were one of these, each found twenty minutes after its push.
+# is installed, then the Scope=Repository tests, which read the tree (comment rules, docs samples and links). Each of
+# these, missed locally, is found by CI twenty minutes after the push.
 # With a test filter, also runs those tests (an MTP filter, for example --filter-class '*CancellationTests').
 #   tools/preflight.sh
 #   tools/preflight.sh --filter-class '*ZabbixClientTests'
@@ -33,6 +34,8 @@ if command -v shellcheck >/dev/null; then
   step shellcheck
   shellcheck tools/*.sh tests/lab/*.sh .devcontainer/*.sh .claude/hooks/*.sh
 fi
+step "repository tests (Scope=Repository)"
+dotnet test --solution Zabbix.slnx --configuration Release --no-build -- --ignore-exit-code "8;9" --filter-trait "Scope=Repository"
 if [ "$#" -gt 0 ]; then
   step "tests $*"
   # A filtered run sits under each project's test floor (exit 9) and some projects match nothing (exit 8); a failed test

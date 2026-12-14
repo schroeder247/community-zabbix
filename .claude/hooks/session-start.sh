@@ -30,13 +30,21 @@ if ! sha256sum --check --status "$hashes" 2>/dev/null; then
   bash "$script" --runtime dotnet --version "$runtime" --install-dir "$root" --no-path >&2
   bash "$script" --runtime aspnetcore --version "$runtime" --install-dir "$root" --no-path >&2
   rm -f "$script"
+  # PowerShell 7.7 (the modules' tests and the tools' scripts start pwsh), from the release CI's powershell-7-7 job also
+  # takes; the dotnet global tool aborts on Linux at start.
+  pwsh_root="$root/powershell"
+  rm -rf "$pwsh_root"
+  mkdir -p "$pwsh_root"
+  curl --fail --silent --show-error --location --retry 3 \
+    https://github.com/PowerShell/PowerShell/releases/download/v7.7.0/powershell-7.7.0-linux-x64.tar.gz | tar -xz -C "$pwsh_root"
+  chmod +x "$pwsh_root/pwsh"
   sha256sum .claude/hooks/session-start.sh global.json > "$hashes" || rm -f "$hashes"
 fi
 
 if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
   {
     echo "export DOTNET_ROOT=\"$root\""
-    echo "export PATH=\"$root:\$HOME/.dotnet/tools:\$PATH\""
+    echo "export PATH=\"$root:$root/powershell:\$HOME/.dotnet/tools:\$PATH\""
     echo "export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1"
   } >> "$CLAUDE_ENV_FILE"
 fi
