@@ -89,8 +89,11 @@ internal sealed partial class JsonRpcTransport
                 asking = false;
                 refused = await SendBatchOnceAsync(calls, body, token, cancellationToken).ConfigureAwait(false);
                 // Every call refused for its session: none of them ran (8.0 authenticates the batch once, 7.x each call before
-                // its method), so a credential that can renews the session once, as for a call sent alone.
-                if (attempt == 0 && token is { Length: > 0 } && SessionRefusal(calls) is { } refusal && credential.Invalidate(token, refusal))
+                // its method), so a credential that can renews the session once, as for a call sent alone; and as for one,
+                // never when the batch holds user.logout, whose new session it would end: the session is forgotten, and each
+                // call ends with its refusal.
+                if (attempt == 0 && token is { Length: > 0 } && SessionRefusal(calls) is { } refusal && credential.Invalidate(token, refusal)
+                    && !Array.Exists(calls, call => IsLogout(call.Method)))
                 {
                     for (int i = 0; i < calls.Length; i++)
                     {

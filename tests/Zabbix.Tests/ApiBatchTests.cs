@@ -330,6 +330,45 @@ public sealed class ApiBatchTests
     }
 
     [Fact]
+    public async Task A_batch_that_holds_a_logout_is_not_sent_again_after_a_new_login_when_its_session_was_refused()
+    {
+        // As for a logout sent alone: a new login would only be ended by the logout it was made for. Each call ends with
+        // its refusal, and the session the server says is over is forgotten, so the next request logs in afresh rather
+        // than send it again.
+        int logins = 0;
+        var bearers = new ConcurrentQueue<string?>();
+        using var server = new ScriptedServer((body, bearer) =>
+        {
+            JsonElement request = JsonElement.Parse(body);
+            long id = request.ValueKind == JsonValueKind.Object ? request.GetProperty("id").GetInt64() : 0;
+            if (request.ValueKind == JsonValueKind.Object && request.GetProperty("method").GetString() == "user.login")
+                return Json($$"""{"jsonrpc":"2.0","result":{"userid":"1","username":"Admin","roleid":"3","mfaid":0,"sessionid":"session-{{Interlocked.Increment(ref logins)}}","debug_mode":0},"id":{{id}}}""");
+            bearers.Enqueue(bearer);
+            if (request.ValueKind == JsonValueKind.Object) return Json($$"""{"jsonrpc":"2.0","result":[],"id":{{id}}}""");
+            return Json(EachAnswered(request, bearer == "session-1"
+                ? "\"error\":{\"code\":-32602,\"message\":\"Invalid params.\",\"data\":\"Session terminated, re-login, please.\"}"
+                : "\"result\":true"));
+        });
+        (ServiceProvider provider, ZabbixClient zabbix) = Over(server, credential: ZabbixCredential.FromLogin("Admin", "secret"));
+        using (provider)
+        {
+            ZabbixBatch batch = zabbix.CreateBatch();
+            var hosts = batch.Add(z => z.Hosts.GetAsync(Cancel));
+            var logout = batch.Add(z => z.Users.LogOffAsync(Cancel));
+            await batch.SendAsync(Cancel);
+
+            Assert.Equal(ZabbixApiErrorKind.SessionTerminated, Assert.IsType<ZabbixApiException>(hosts.Exception).Kind);
+            Assert.Equal(ZabbixApiErrorKind.SessionTerminated, Assert.IsType<ZabbixApiException>(logout.Exception).Kind);
+            Assert.Equal(1, logins);
+
+            await zabbix.Hosts.GetAsync(Cancel);
+
+            Assert.Equal(2, logins);
+            Assert.Equal(["session-1", "session-2"], bearers);
+        }
+    }
+
+    [Fact]
     public async Task Each_call_is_a_span_and_a_duration_sample_of_its_own_as_when_sent_alone()
     {
         var api = new FakeZabbixApi().Reply(ZabbixApiMethod.HostGroupGet, s_groups);
