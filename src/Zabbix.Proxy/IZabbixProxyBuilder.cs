@@ -24,8 +24,12 @@ public interface IZabbixProxyBuilder : IZabbixStoreBuilder, IZabbixPeersBuilder,
     // A proxy keeps its history store in its named options, built at start.
     [SuppressMessage("Design", "CA1033:Interface methods should be callable by child types",
         Justification = "The member is internal: the shared verbs call it to reach this builder's options, and a type that implements the interface has no use for it.")]
-    void IZabbixStoreBuilder.SetStore(ZabbixStoreFactory? create)
-        => Services.Configure<ZabbixProxyOptions>(Name, options => options.Storage = create);
+    void IZabbixStoreBuilder.SetStore(ZabbixStoreFactory? create, bool refusesDropNewest)
+        => Services.Configure<ZabbixProxyOptions>(Name, options =>
+        {
+            options.Storage = create;
+            options.StorageRefusesDropNewest = refusesDropNewest;
+        });
 
     // A proxy's listener is its trapper.
     [SuppressMessage("Design", "CA1033:Interface methods should be callable by child types",

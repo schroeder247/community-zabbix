@@ -110,7 +110,8 @@ ZabbixHostGetParameters get = call.ParametersAs<ZabbixHostGetParameters>();    /
   `ReplyError(method, code, message, data)` writes any other error. A method you gave no answer is answered `-32601`, as a
   server answers a method it doesn't have.
 - `ReplyStatus(method, status)` answers with an HTTP status and no body, as a proxy in front of the frontend does. The client
-  retries a read on `503` and sends a write once.
+  retries a read on `503` and sends a write once. A batch that holds a call of that method gets the status, and `Calls` records
+  every call in it.
 - `call.Parameters` is the `params` the client wrote, as JSON. `call.ParametersAs<T>()` reads them as the request record,
   through `ZabbixJson.Options`, so a test compares typed fields.
 - `apiinfo.version` answers the newest version the SDK describes. `new FakeZabbixApi(new Version(7, 0, 32))` answers that one,
@@ -214,8 +215,11 @@ await agent.StartAsync();
   and `Received` holds it by host and key.
 - `Received` is a copy, read when you read it. Wait for the agent's own signal, such as its delivered count below, before you
   read it.
-- `Refuse("web-01")` refuses that host from then on, as a server refuses a host it doesn't know: its values, its agent's data
-  and its checks get `"response":"failed"`, and nothing it sends is taken.
+- `Refuse("web-01")` makes that host one the server doesn't know, from then on, and answers it as a server does: a sender's values of
+  that host fail, counted in `failed` beside the frame's other values; its agent's data is answered `success` with nothing taken,
+  so the agent doesn't send it again; and its active checks get `"response":"failed"`. Those two answers name the host in their
+  `info`, in the fake's own words. An agent's value names its item by the id the checks gave it, whichever host that item is of,
+  as the server takes it.
 - `new FakeZabbixServer(time)` stamps a value that carries no clock, and measures the trapper's "seconds spent", on the
   `TimeProvider` you give it. Without one it uses the system's clock.
 - A proxy's side of the server, `proxy config` and `proxy data`, isn't answered.

@@ -19,6 +19,9 @@ namespace Community.Zabbix;
     Justification = "The extension block is C# 14 syntax for extension members; the type the compiler emits for it is not one a caller names.")]
 public static class ZabbixStoreBuilderExtensions
 {
+    /// <summary>Why a component's options are refused when its chosen store is durable and its <c>FullMode</c> is <c>DropNewest</c>.</summary>
+    internal const string DropNewestRefused = "FullMode cannot be DropNewest on a durable store, such as the Entity Framework store: it sheds the oldest (DropOldest) or refuses the incoming (DropWrite).";
+
     extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixStoreBuilder
     {
         /// <summary>
@@ -48,7 +51,7 @@ public static class ZabbixStoreBuilderExtensions
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(create);
-            builder.SetStore((provider, policy, loggers, time, meters) => create(provider, policy, loggers, time, meters));
+            builder.SetStore((provider, policy, loggers, time, meters) => create(provider, policy, loggers, time, meters), refusesDropNewest: false);
             return builder;
         }
 
@@ -60,7 +63,7 @@ public static class ZabbixStoreBuilderExtensions
         public TBuilder UseMemoryStore()
         {
             ArgumentNullException.ThrowIfNull(builder);
-            builder.SetStore(null);
+            builder.SetStore(null, refusesDropNewest: false);
             return builder;
         }
     }

@@ -40,8 +40,8 @@ await agent.StartAsync();
 // server.Received holds each value the agent delivered
 ```
 
-An active agent gets the checks `server.AddItem("web-01", key, delay)` gave its host, and `server.Refuse("web-01")` refuses
-that host as a server refuses one it doesn't know. `new FakeZabbixServer(timeProvider)` runs the server on your clock. A
+An active agent gets the checks `server.AddItem("web-01", key, delay)` gave its host, and `server.Refuse("web-01")` answers
+that host as a server answers one it doesn't know: nothing it sends is taken, and its active checks fail. `new FakeZabbixServer(timeProvider)` runs the server on your clock. A
 proxy's side of the server isn't answered. `api.ReplyError(method, kind)` answers with the error the server writes for a
 `ZabbixApiErrorKind`, `api.ReplyStatus(method, status)` with an HTTP status, and `call.ParametersAs<T>()` reads a recorded
 call's parameters as the request record. [The testing guide](https://github.com/schroeder247/community-zabbix/blob/main/docs/guides/testing.md) shows the

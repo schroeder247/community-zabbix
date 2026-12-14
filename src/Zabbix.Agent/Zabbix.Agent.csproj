@@ -46,6 +46,9 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <InternalsVisibleTo Include="Community.Zabbix.Proxy" />
     <!-- The .NET applications package reads its applications' instruments with the agent's own meter naming and listener. -->
     <InternalsVisibleTo Include="Community.Zabbix.Agent.DotNet" />
+    <!-- The Entity Framework store's verb chooses its store as a durable one, which the agent's and the proxy's options
+         refuse DropNewest for while it's the store chosen (IZabbixStoreBuilder.SetStore). -->
+    <InternalsVisibleTo Include="Community.Zabbix.Agent.Storage.EntityFrameworkCore" />
     <!-- Not the PowerShell modules: they program against the public API, as an application does (ModulePublicApiTests). -->
     <InternalsVisibleTo Include="Zabbix.Tests" />
   </ItemGroup>

@@ -21,6 +21,11 @@ internal static class ZabbixPluginLoader
     /// <param name="settings">Where each plugin's settings are, the subsection named after it; none when <see langword="null"/>.</param>
     internal static void Load(IZabbixItemsBuilder builder, ZabbixPluginOptions options, IConfiguration? settings)
     {
+        // A configuration binder leaves a comma-separated Assemblies out, as it does any list given as one value: options it
+        // filled from such a section list nothing, and loading nothing would hide the plugins the section names.
+        if (options.Assemblies.Count == 0 && settings?["Assemblies"] is { } list && !string.IsNullOrWhiteSpace(list))
+            throw new InvalidOperationException(
+                $"The agent '{builder.Name}' was given options that list no plugins beside settings whose Assemblies is '{list}', a comma-separated list a configuration binder leaves out: list them as an array, or pass the section alone to AddPlugins(section).");
         if (options.Assemblies.Count == 0)
             return;
         if (string.IsNullOrWhiteSpace(options.Path))
@@ -82,23 +87,56 @@ internal static class ZabbixPluginLoader
     }
 
     // A plugin runs with the agent's account: a file another account can write is code that account chooses, and so is a
-    // folder it can replace, which a writable folder above lets it do unless that folder's sticky bit stops it. The rule
-    // is the file mode's, so Windows, whose access lists say who may write, is left to them.
+    // folder it can replace, which a writable folder above lets it do unless that folder's sticky bit stops it. The owner
+    // can always change a file's mode, so on Linux and macOS every file of the plugin, its folder and each folder above it
+    // up to the root must also be root's or the agent's own, as OpenSSH's StrictModes asks of the files it trusts. The rules
+    // are the file mode's and owner's, so Windows, whose access lists say who may write, is left to them.
     private static void RefuseWritableByOthers(string name, string folder)
     {
         if (OperatingSystem.IsWindows())
             return;
+        uint? agent = null;
+        if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
+            agent = ZabbixPluginUnixCalls.EffectiveUserId();
         foreach (string path in Directory.EnumerateFileSystemEntries(folder, "*", SearchOption.AllDirectories).Prepend(folder))
+        {
             if ((File.GetUnixFileMode(path) & (UnixFileMode.GroupWrite | UnixFileMode.OtherWrite)) != 0)
                 throw new InvalidOperationException(
                     $"The plugin '{name}' is not loaded: {path} is writable by accounts other than its owner (chmod -R go-w {folder}).");
+            if (OwnedByAnother(name, path, agent) is { } owner)
+                throw new InvalidOperationException(
+                    $"The plugin '{name}' is not loaded: {path} is owned by another account, uid {owner}, which can change it (chown -R root {folder}, or the agent's own account).");
+        }
         for (DirectoryInfo? above = Directory.GetParent(folder); above is not null; above = above.Parent)
         {
             UnixFileMode mode = File.GetUnixFileMode(above.FullName);
             if ((mode & UnixFileMode.StickyBit) == 0 && (mode & (UnixFileMode.GroupWrite | UnixFileMode.OtherWrite)) != 0)
                 throw new InvalidOperationException(
                     $"The plugin '{name}' is not loaded: {above.FullName}, a folder above it, is writable by accounts other than its owner, who could replace the plugin (chmod go-w {above.FullName}).");
+            if (OwnedByAnother(name, above.FullName, agent) is { } owner)
+                throw new InvalidOperationException(
+                    $"The plugin '{name}' is not loaded: {above.FullName}, a folder above it, is owned by another account, uid {owner}, who could replace the plugin (chown root {above.FullName}, or the agent's own account).");
         }
+    }
+
+    // The owner of a path that is neither root nor the agent's account; none where owners aren't read. An owner that can't
+    // be read refuses the plugin, as one that can't be trusted.
+    private static uint? OwnedByAnother(string name, string path, uint? agent)
+    {
+        if (agent is not { } self)
+            return null;
+        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS())
+            return null;
+        uint owner;
+        try
+        {
+            owner = ZabbixPluginUnixCalls.OwnerOf(path);
+        }
+        catch (IOException unread)
+        {
+            throw new InvalidOperationException($"The plugin '{name}' is not loaded: {unread.Message}", unread);
+        }
+        return owner == 0 || owner == self ? null : owner;
     }
 
     // Read from the plugin's references, before any of its code runs: a plugin built against a later major version of

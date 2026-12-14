@@ -103,8 +103,8 @@ internal sealed class ZabbixDotNetKeys(ZabbixDotNetApplicationRegistry registry)
         }).ToString());
     }
 
-    // 1 while an application of that name runs, read or not; 0 once it has exited or when no scan finds one; no value while
-    // the scan goes on. No session starts: whether an application runs is no measure, and asking it costs the application
+    // 1 while an application of that name runs, read or not (the filter by name and MaxApplications only say what the agent
+    // reads); 0 once it has exited or when no scan finds one; no value while the scan for a name it knows nothing of goes on. No session starts: whether an application runs is no measure, and asking it costs the application
     // nothing.
     private async Task<ZabbixAgentAnswer> RunningAsync(ZabbixItemKey key, CancellationToken cancellationToken)
     {
@@ -166,13 +166,16 @@ internal sealed class ZabbixDotNetKeys(ZabbixDotNetApplicationRegistry registry)
         return _patterns.GetOrAdd(text, built);
     }
 
-    // A name that finds no application the agent reads: exited, past the limit, still being looked for, or unknown.
+    // A name that finds no application the agent reads: exited, past the limit, left out by the filter, still being looked
+    // for, or unknown.
     private ZabbixAgentAnswer Absent(ZabbixItemKey key, string name, ZabbixDotNetLookup found)
     {
         if (found.Exited is { } exited)
             return ZabbixAgentAnswer.NotSupported(key, string.Create(CultureInfo.InvariantCulture, $"{name} (process {exited.ProcessId}) exited at {exited.At.UtcDateTime:yyyy'-'MM'-'dd'T'HH':'mm':'ss'Z'}."));
         if (found.Limit is { } limit)
             return ZabbixAgentAnswer.NotSupported(key, string.Create(CultureInfo.InvariantCulture, $"{name} is past the {limit} applications the agent reads at once (MaxApplications), so the agent doesn't read it."));
+        if (found.FilteredOut)
+            return ZabbixAgentAnswer.NotSupported(key, $"{name} is left out by the agent's filter by name (Applications), so the agent doesn't read it.");
         if (found.Pending) return ZabbixAgentAnswer.Supported(key, null);
         IReadOnlyList<string> names = found.Names ?? [];
         string seen = names.Count == 0 ? "none" : string.Join(", ", names.Take(MaxNamesListed)) + (names.Count > MaxNamesListed ? ", …" : string.Empty);
