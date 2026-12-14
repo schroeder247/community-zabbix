@@ -105,13 +105,6 @@ public sealed class ZabbixQuery<TRecord, TWhere, TSort, TParameters> : IZabbixPr
         return new(_source, _condition, _order, _limit is { } limit ? Math.Min(limit, count) : count, _configure);
     }
 
-    /// <summary>Unsupported: Zabbix's get has no offset.</summary>
-    /// <param name="count">The records to skip.</param>
-    /// <returns>Never returns.</returns>
-    [Obsolete("Zabbix's get has no offset: sort by an id and filter past the last one read, or use Take.", error: true)]
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    public ZabbixQuery<TRecord, TWhere, TSort, TParameters> Skip(int count) => throw new NotSupportedException();
-
     /// <summary>
     /// Sets what the query doesn't model on the get's parameters, after the query has filled them: an option
     /// (<c>selectInterfaces</c>, <c>editable</c>, <c>limitSelects</c>) or a parameter a newer Zabbix takes. Several
@@ -133,13 +126,48 @@ public sealed class ZabbixQuery<TRecord, TWhere, TSort, TParameters> : IZabbixPr
     /// <typeparam name="TResult">What each record becomes.</typeparam>
     /// <param name="selector">Shapes a record.</param>
     /// <returns>The projected query.</returns>
-    /// <exception cref="NotSupportedException">The body reads a property that <c>output</c> doesn't return (one a
-    /// <c>select</c> option fills): set the option with <see cref="Configure"/>, and select the whole record.</exception>
+    /// <remarks>A property a <c>select</c> option fills, such as a host's <c>HostGroups</c>, sets that option to
+    /// <c>extend</c>, as <see cref="Include"/> does.</remarks>
+    /// <exception cref="NotSupportedException">The body reads a property that neither <c>output</c> nor a <c>select</c>
+    /// option returns.</exception>
     public ZabbixProjection<TRecord, TParameters, TResult> Select<TResult>(Expression<Func<TRecord, TResult>> selector)
     {
         ArgumentNullException.ThrowIfNull(selector);
-        IReadOnlyList<string>? output = OutputOf(selector);
-        return new(this, output, selector.Compile(preferInterpretation: !RuntimeFeature.IsDynamicCodeCompiled), null);
+        var reads = new FieldReads(selector.Parameters[0]);
+        reads.Visit(selector.Body);
+        ZabbixQuery<TRecord, TWhere, TSort, TParameters> query = this;
+        List<string>? output = reads.Whole ? null : [];
+        foreach (string property in reads.Read)
+        {
+            if (_source.WireOf(property) is { } wire) output?.Add(wire);
+            else query = query.Including(property);
+        }
+        return new(query, output, selector.Compile(preferInterpretation: !RuntimeFeature.IsDynamicCodeCompiled), null);
+    }
+
+    /// <summary>
+    /// Reads a property a <c>select</c> option fills along with each record, every field of it: <c>Include(h =&gt;
+    /// h.HostGroups)</c> sets <c>selectHostGroups</c> to <c>extend</c>. For fewer fields, or a count, set the option with
+    /// <see cref="Configure"/>.
+    /// </summary>
+    /// <param name="property">The property, such as <c>h =&gt; h.HostGroups</c>.</param>
+    /// <returns>The query with the option set.</returns>
+    /// <exception cref="ArgumentException"><paramref name="property"/> isn't a property of the record that a <c>select</c>
+    /// option of the get fills.</exception>
+    public ZabbixQuery<TRecord, TWhere, TSort, TParameters> Include(Expression<Func<TRecord, object?>> property)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        Expression body = property.Body is UnaryExpression { NodeType: ExpressionType.Convert } convert ? convert.Operand : property.Body;
+        if (body is not MemberExpression member || member.Expression != property.Parameters[0])
+            throw new ArgumentException("Name one property of the record, such as h => h.HostGroups.", nameof(property));
+        try
+        {
+            return Including(member.Member.Name);
+        }
+        catch (NotSupportedException unsupported)
+        {
+            throw new ArgumentException(unsupported.Message, nameof(property), unsupported);
+        }
     }
 
     /// <summary>The parameters this query sends, for a test or a log.</summary>
@@ -260,27 +288,21 @@ public sealed class ZabbixQuery<TRecord, TWhere, TSort, TParameters> : IZabbixPr
         return parameters;
     }
 
+    // the query with a select option for the property; refused now, so the exception points at the call that asked
+    private ZabbixQuery<TRecord, TWhere, TSort, TParameters> Including(string property)
+    {
+        if (!_source.Include(_source.Create(), property))
+            throw new NotSupportedException($"{typeof(TRecord).Name}.{property} isn't a field the get's output or a select option returns.");
+        Func<TParameters, string, bool> include = _source.Include;
+        return new(_source, _condition, _order, _limit, [.. _configure, parameters => include(parameters, property)]);
+    }
+
     private ZabbixQuery<TRecord, TWhere, TSort, TParameters> Order(Func<TSort, ZabbixField<TRecord>> field, ListSortDirection direction, bool then)
     {
         ArgumentNullException.ThrowIfNull(field);
         if (then && _order.Count == 0) throw new InvalidOperationException("ThenBy follows an OrderBy.");
         var next = new ZabbixSort<TRecord>(field(_source.Sort), direction);
         return new(_source, _condition, then ? [.. _order, next] : [next], _limit, _configure);
-    }
-
-    // the record's properties the selector reads, as wire names; null (extend) when it uses the record as a whole
-    private List<string>? OutputOf<TResult>(Expression<Func<TRecord, TResult>> selector)
-    {
-        var reads = new FieldReads(selector.Parameters[0]);
-        reads.Visit(selector.Body);
-        if (reads.Whole) return null;
-        var wires = new List<string>();
-        foreach (string property in reads.Read)
-        {
-            wires.Add(_source.WireOf(property)
-                ?? throw new NotSupportedException($"{typeof(TRecord).Name}.{property} isn't a field the get's output returns: a select option fills it. Set the option with Configure(q => ...), and select the whole record."));
-        }
-        return wires;
     }
 
     private sealed class FieldReads(ParameterExpression record) : ExpressionVisitor
@@ -326,6 +348,7 @@ internal sealed record ZabbixQuerySource<TRecord, TWhere, TSort, TParameters>(
     TSort Sort,
     Action<TParameters, ZabbixQueryParameters> Apply,
     Func<string, string?> WireOf,
+    Func<TParameters, string, bool> Include,
     Func<TParameters, CancellationToken, Task<IReadOnlyList<TRecord>>> Get,
     Func<TParameters, CancellationToken, Task<long>>? Count)
     where TParameters : class, IZabbixGetParameters<TRecord>;

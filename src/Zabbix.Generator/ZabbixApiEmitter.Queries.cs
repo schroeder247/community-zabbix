@@ -100,14 +100,32 @@ internal sealed partial class ZabbixApiEmitter
             if (NestedRecord(field.Kind) is not null || field.Kind.StartsWith("list:object:", StringComparison.Ordinal) || !seen.Add(property)) continue;
             code.Append("        ").Append(Lit(property)).Append(" => ").Append(Lit(field.Wire)).Append(",\n");
         }
-        code.Append("        _ => null,\n    };\n");
+        code.Append("        _ => null,\n    };\n\n");
+
+        // property name to the select option that fills it, for Include and for Select reading it
+        code.Append("    /// <summary>Asks for a property of <see cref=\"").Append(Prefixed(model.Name)).Append("\"/> a <c>select</c> option fills, every field of it (<c>extend</c>); false for any other property.</summary>\n");
+        code.Append("    /// <param name=\"parameters\">The get's record.</param>\n    /// <param name=\"property\">The property's name.</param>\n");
+        code.Append("    /// <returns>Whether a select option fills the property.</returns>\n");
+        code.Append("    internal static bool Include(").Append(parameters).Append(" parameters, string property)\n    {\n        switch (property)\n        {\n");
+        var included = new HashSet<string>(StringComparer.Ordinal);
+        foreach (FieldDescription field in model.Fields)
+        {
+            if (field.Removed is not null) continue;
+            string property = Member(field.Name).TrimStart('@');
+            FieldDescription? option = get.Fields.FirstOrDefault(f => f.Kind.StartsWith("output", StringComparison.Ordinal) && f.Wire != "output" && f.Removed is null && f.Deprecated is null
+                && string.Equals(f.Wire, "select" + field.Wire, StringComparison.OrdinalIgnoreCase));
+            if (option is null || !included.Add(property)) continue;
+            code.Append("            case ").Append(Lit(property)).Append(":\n                parameters.").Append(Member(option.Name))
+                .Append(" = global::Community.Zabbix.ZabbixOutput.Extend;\n                return true;\n");
+        }
+        code.Append("            default:\n                return false;\n        }\n    }\n");
         return code.Append("}\n").ToString();
     }
 
     private List<WhereMember> WhereMembers(TypeDescription get, TypeDescription model, string record, string name)
     {
         var members = new List<WhereMember>();
-        var names = new HashSet<string>(StringComparer.Ordinal) { name, "Instance", "Apply", "WireOf", "ToString", "Equals", "GetHashCode", "GetType" };
+        var names = new HashSet<string>(StringComparer.Ordinal) { name, "Instance", "Apply", "WireOf", "Include", "ToString", "Equals", "GetHashCode", "GetType" };
 
         // ranges first: a range states == too, so where a filter field has the range's name the range wins
         var ranges = new Dictionary<string, (FieldDescription? From, FieldDescription? Till)>(StringComparer.Ordinal);
@@ -324,6 +342,17 @@ internal sealed partial class ZabbixApiEmitter
                 EmitQueryMethods(code, service, m, q);
             }
         }
+
+        // Skip: the offset where the get has one (the APM gets, on 8.0), and a compile error everywhere else, which the
+        // closed overloads above beat wherever they apply
+        code.Append("\n    /// <summary>Unsupported: this get has no offset.</summary>\n");
+        code.Append("    /// <typeparam name=\"TRecord\">The record.</typeparam>\n    /// <typeparam name=\"TWhere\">The get's where view.</typeparam>\n");
+        code.Append("    /// <typeparam name=\"TSort\">The get's sort view.</typeparam>\n    /// <typeparam name=\"TParameters\">The get's parameters.</typeparam>\n");
+        code.Append("    /// <param name=\"query\">The query.</param>\n    /// <param name=\"count\">The records to skip.</param>\n    /// <returns>Never returns.</returns>\n");
+        code.Append("    [global::System.Obsolete(\"Zabbix's get has no offset: sort by an id and filter past the last one read, or use Take.\", error: true)]\n");
+        code.Append("    [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]\n");
+        code.Append("    public static global::Community.Zabbix.ZabbixQuery<TRecord, TWhere, TSort, TParameters> Skip<TRecord, TWhere, TSort, TParameters>(this global::Community.Zabbix.ZabbixQuery<TRecord, TWhere, TSort, TParameters> query, int count)\n");
+        code.Append("        where TParameters : class, global::Community.Zabbix.IZabbixGetParameters<TRecord>\n        => throw new global::System.NotSupportedException();\n");
         return code.Append("}\n").ToString();
     }
 
@@ -343,7 +372,7 @@ internal sealed partial class ZabbixApiEmitter
         code.Append("    public static ").Append(query).Append(" AsQuery(this ").Append(client).Append(" client)\n    {\n");
         code.Append("        global::System.ArgumentNullException.ThrowIfNull(client);\n");
         code.Append("        return new(new ").Append(source).Append('(').Append(where).Append(".Create, ").Append(where).Append(".Instance, ").Append(sort).Append(".Instance, ")
-            .Append(where).Append(".Apply, ").Append(where).Append(".WireOf, client.GetAsync, ").Append(m.Count ? "client.CountAsync" : "null").Append("));\n    }\n\n");
+            .Append(where).Append(".Apply, ").Append(where).Append(".WireOf, ").Append(where).Append(".Include, client.GetAsync, ").Append(m.Count ? "client.CountAsync" : "null").Append("));\n    }\n\n");
         code.Append("    /// <summary>Starts a typed query of <c>").Append(api).Append("</c> with the records <paramref name=\"predicate\"/> states: <c>from x in client where ... select ...</c> binds here.</summary>\n");
         code.Append(ClientDoc).Append("    /// <param name=\"predicate\">The condition, over what the get can filter, search and select by.</param>\n");
         code.Append("    /// <returns>The query; nothing is sent until it's read.</returns>\n");
@@ -365,5 +394,14 @@ internal sealed partial class ZabbixApiEmitter
         code.Append("    /// <exception cref=\"global::System.NotSupportedException\">The body reads a property a <c>select</c> option fills.</exception>\n");
         code.Append("    public static global::Community.Zabbix.ZabbixProjection<").Append(model).Append(", ").Append(parameters).Append(", TResult> Select<TResult>(this ").Append(client).Append(" client, global::System.Linq.Expressions.Expression<global::System.Func<")
             .Append(model).Append(", TResult>> selector) => client.AsQuery().Select(selector);\n");
+        if (q.Get.Fields.FirstOrDefault(f => f.Wire == "offset" && f.Removed is null) is { } offset)
+        {
+            code.Append("\n    /// <summary>Skips <paramref name=\"count\"/> records: <c>offset</c>").Append(offset.Since is { } since ? ", which Zabbix " + since + " and later take" : string.Empty).Append(".</summary>\n");
+            code.Append("    /// <param name=\"query\">The query.</param>\n    /// <param name=\"count\">The records to skip; 0 or more.</param>\n    /// <returns>The query with the offset.</returns>\n");
+            code.Append("    /// <exception cref=\"global::System.ArgumentOutOfRangeException\"><paramref name=\"count\"/> is negative.</exception>\n");
+            code.Append("    public static ").Append(query).Append(" Skip(this ").Append(query).Append(" query, int count)\n    {\n");
+            code.Append("        global::System.ArgumentNullException.ThrowIfNull(query);\n        global::System.ArgumentOutOfRangeException.ThrowIfNegative(count);\n");
+            code.Append("        return query.Configure(parameters => parameters.").Append(Member(offset.Name)).Append(" = count);\n    }\n");
+        }
     }
 }

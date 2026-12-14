@@ -143,6 +143,32 @@ public sealed class TypedQueryTests
     }
 
     [Fact]
+    public async Task Include_and_a_select_that_reads_a_select_option_s_property_set_the_option()
+    {
+        JsonElement included = await SentAsync(ZabbixApiMethod.HostGet, zabbix => zabbix.Hosts
+            .Where(h => h.Status == ZabbixHostStatus.Enabled)
+            .Include(h => h.HostGroups)
+            .ToListAsync(Cancel));
+        JsonElement selected = await SentAsync(ZabbixApiMethod.HostGet, zabbix => zabbix.Hosts
+            .Select(h => new { h.HostName, Groups = h.HostGroups!.Select(g => g.Name).ToList() })
+            .ToListAsync(Cancel));
+
+        Assert.Equal("\"extend\"", Json(included, "selectHostGroups"));
+        Assert.Equal("\"extend\"", Json(selected, "selectHostGroups"));
+        Assert.Equal("""["host"]""", Json(selected, "output"));
+    }
+
+    [Fact]
+    public async Task Include_refuses_a_property_no_select_option_fills()
+    {
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(new FakeZabbixApi()).WithToken("tok").Build();
+
+        ArgumentException refused = Assert.Throws<ArgumentException>(() => zabbix.Hosts.AsQuery().Include(h => h.HostName));
+
+        Assert.Contains("HostName", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Count_asks_for_the_count_only()
     {
         JsonElement sent = await SentAsync(ZabbixApiMethod.HostGet, async zabbix =>

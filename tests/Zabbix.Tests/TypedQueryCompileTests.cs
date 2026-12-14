@@ -43,6 +43,8 @@ public sealed class TypedQueryCompileTests
                 .Where(h => (h.HostName == "web-01" || h.Status == ZabbixHostStatus.Disabled) && h.GroupId.In(4UL))
                 .Where(h => h.VisibleName.Contains("web") || h.VisibleName.StartsWith("db"))
                 .Select(h => new { h.HostId, h.HostName });
+            var traces = zabbix.ApmTraces.Where(t => t.Timestamp >= since && t.Timestamp < DateTimeOffset.UtcNow).Skip(100).Take(100);
+            var withGroups = zabbix.Hosts.AsQuery().Include(h => h.HostGroups);
             var count = zabbix.Items.Where(i => i.Key.Like("system.cpu.*") && i.Status == ZabbixItemStatus.Active).CountAsync();
             """));
 

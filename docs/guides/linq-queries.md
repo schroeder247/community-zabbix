@@ -81,7 +81,8 @@ var severe = zabbix.Triggers.Where(t => t.MinSeverity >= ZabbixSeverity.High);  
 
 `OrderBy` and `OrderByDescending` take one of the fields the get sorts by (`sortfield`); `ThenBy` and `ThenByDescending`
 add more. `Take(n)` sets `limit`. `Select` sets `output` to the fields the projection reads, and runs the projection on
-each record.
+each record. A property that a `select` option fills, such as a host's `HostGroups`, sets that option to `extend`.
+`Include` asks for one with the whole record.
 
 ```csharp
 var names = await zabbix.Hosts
@@ -90,7 +91,15 @@ var names = await zabbix.Hosts
     .Take(100)
     .Select(h => new { h.HostId, h.HostName })
     .ToListAsync();
+
+var withGroups = await zabbix.Hosts
+    .Where(h => h.VisibleName.StartsWith("web"))
+    .Include(h => h.HostGroups)                     // selectHostGroups: extend
+    .ToListAsync();
 ```
+
+The APM gets take an offset on Zabbix 8.0, so `Skip(n)` sets `offset` there. Every other get has none, and `Skip` doesn't
+compile.
 
 ## Read the results
 
@@ -114,7 +123,7 @@ What a get can't send is a compile error (`CS0619`) whose message says what to w
 | `h.Description == "x"` | Zabbix can search this field but not filter by it: use `Contains`, `StartsWith` or `Like`. |
 | `h.HostName == "a" \|\| h.Description.Contains("b")` | `\|\|` joins two filters, two searches or two tag conditions, never two different parts. |
 | `e.EventId != 5UL` | A range parameter can't exclude one value. |
-| `.Skip(10)` | Zabbix's get has no offset: sort by an id and filter past the last one read, or use `Take`. |
+| `.Skip(10)`, except on the APM gets | Zabbix's get has no offset: sort by an id and filter past the last one read, or use `Take`. |
 
 A member that isn't in the view, because the get can't select by it, is `CS1061`. For anything else, read the records and
 use LINQ to Objects on them.
@@ -122,7 +131,7 @@ use LINQ to Objects on them.
 ## Reach a parameter the query doesn't model
 
 `Configure` sets the get's parameters record directly, after the query has set its own, for what the query doesn't model:
-`select*` options, `groupBy`, the APM attribute filters, and the like. `ToParameters` returns the record the query would
+a `select*` option with fewer fields or a count, `groupBy`, the APM attribute filters, and the like. `ToParameters` returns the record the query would
 send, for a test or a log, or `null` when no record can match.
 
 ```csharp
