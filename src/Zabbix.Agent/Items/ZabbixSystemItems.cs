@@ -525,26 +525,30 @@ public sealed partial class ZabbixSystemItems : ZabbixItemProvider, IDisposable
         ZabbixItemSet.AtMost(key, 2);
         bool names = ZabbixItemSet.Mode(key, 1, "full", "short") == "full";
         Regex? filter = ZabbixItemSet.Parameter(key, 0) == "all" ? null : ZabbixItemSet.Pattern(key, 0);
-        var addresses = new List<string>();
+        var adapters = new List<(string Name, string Address)>();
         foreach (NetworkInterface adapter in NetworkInterface.GetAllNetworkInterfaces())
         {
             if (adapter.NetworkInterfaceType == NetworkInterfaceType.Loopback || (filter is not null && !filter.IsMatch(adapter.Name))) continue;
             byte[] bytes = adapter.GetPhysicalAddress().GetAddressBytes();
             if (bytes.Length != 6) continue;
-            string address = string.Join(':', bytes.Select(b => b.ToString("x2", CultureInfo.InvariantCulture)));
-            string entry = names ? $"[{adapter.Name}  {address}" : address;
-            if (!names && addresses.Contains(entry)) continue;
-            addresses.Add(entry);
+            adapters.Add((adapter.Name, string.Join(':', bytes.Select(b => b.ToString("x2", CultureInfo.InvariantCulture)))));
         }
-        addresses.Sort(StringComparer.Ordinal);
-        return string.Join(", ", addresses.Select(entry => names ? ReplaceFirst(entry, ' ', ']') : entry));
-
-        static string ReplaceFirst(string text, char from, char to)
-        {
-            int at = text.IndexOf(from, StringComparison.Ordinal);
-            return at < 0 ? text : string.Concat(text.AsSpan(0, at), to.ToString(), text.AsSpan(at + 1));
-        }
+        return MacAddressList(adapters, names);
     }
+
+    /// <summary>
+    /// The interfaces' MAC addresses as <c>system_hw_macaddr</c> lists them: each "[name] address", sorted by name and then
+    /// address, or with <paramref name="names"/> off each distinct address once, sorted. A name is kept whole, a space in it
+    /// included ("Ethernet 2" on Windows).
+    /// </summary>
+    /// <param name="adapters">Each interface's name and address.</param>
+    /// <param name="names">Whether the names are listed: the key's <c>full</c> format.</param>
+    /// <returns>The list, ", "-separated.</returns>
+    internal static string MacAddressList(IEnumerable<(string Name, string Address)> adapters, bool names)
+        => names
+            ? string.Join(", ", adapters.OrderBy(adapter => adapter.Name, StringComparer.Ordinal).ThenBy(adapter => adapter.Address, StringComparer.Ordinal)
+                .Select(adapter => $"[{adapter.Name}] {adapter.Address}"))
+            : string.Join(", ", adapters.Select(adapter => adapter.Address).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal));
 
     // system_hw_cpu (linux/hardware.c): /proc/cpuinfo's vendor, model and MHz per processor, with cpufreq's maximum.
     private string HardwareCpu(ZabbixItemKey key)
