@@ -67,7 +67,7 @@ the feeds receive:
 | `Community.Zabbix.<package>.<version>.nupkg` | The ten NuGet packages |
 | `Community.Zabbix.<package>.<version>.snupkg` | Their symbol packages, for debugging into the SDK |
 | `Community.Zabbix.<package>.<version>.spdx.json` | Each package's software bill of materials (SPDX 2.2) |
-| `template_*.yaml` | The Zabbix templates whose keys the SDK's agents answer, to import into the server ([ASP.NET Core](../templates/aspnetcore/README.md), [.NET applications](../templates/dotnet-applications/README.md)) |
+| `template_*.yaml` | The Zabbix templates whose keys the SDK's agents answer, to import into the server ([ASP.NET Core](https://github.com/schroeder247/community-zabbix/tree/main/templates/aspnetcore), [.NET applications](https://github.com/schroeder247/community-zabbix/tree/main/templates/dotnet-applications)) |
 
 **The modules.** Download the zips and extract them into your user modules folder, the first folder on
 `$env:PSModulePath`. On Windows, unblock each zip first: Windows marks a downloaded file as coming from the internet,
