@@ -513,4 +513,23 @@ public sealed class SessionCredentialTests
         Assert.Equal(["user.login", "host.get", "user.logout"], server.Methods);
         Assert.Null(credential.SessionOf(harness.Transport));
     }
+
+    [Fact]
+    public async Task A_generated_logout_of_a_session_the_server_already_ended_forgets_it_as_the_clients_own_does()
+    {
+        // The transport, not only ZabbixClient.LogOffAsync, forgets the session the server says is over, so the next request
+        // logs in afresh whichever call made the logout, a batch's too, rather than send the dead session again.
+        int calls = 0;
+        using var server = new SessionServer { Call = bearer => bearer == "session-1" && Interlocked.Increment(ref calls) > 1 ? Terminated : "\"result\":[]" };
+        var credential = new ZabbixSessionCredential("Admin", "zabbix");
+        using Harness harness = Build(server, credential);
+        await HostGet(harness, TestContext.Current.CancellationToken);
+
+        await Assert.ThrowsAsync<ZabbixApiException>(() => ServerOf(harness).Users.LogOffAsync(TestContext.Current.CancellationToken));
+        Assert.Null(credential.SessionOf(harness.Transport));
+        await HostGet(harness, TestContext.Current.CancellationToken);
+
+        Assert.Equal(["user.login", "host.get", "user.logout", "user.login", "host.get"], server.Methods);
+        Assert.Equal(["session-1", "session-1", "session-2"], server.Bearers);
+    }
 }
