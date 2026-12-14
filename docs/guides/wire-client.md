@@ -140,8 +140,8 @@ backoff and jitter, within 30 seconds in all. Whether a call is sent again depen
 | Request | Sent again after a failed attempt |
 | --- | --- |
 | Any request no node received, because the connect failed or the peer broke off the TLS handshake on every node | Yes |
-| A read: `status.get`, `queue.get`, `zabbix.stats`, `expressions.evaluate`, and an agent's item | Yes, even after the request was written |
-| A write: `sender data`, `alert.send`, `report.test`, `item.test`, `history.push`, and a request the client doesn't model | Never, once the request was written |
+| A read: `status.get`, `queue.get`, `zabbix.stats`, `expressions.evaluate`, and an agent's item other than `system.run` | Yes, even after the request was written |
+| A write: `sender data`, `alert.send`, `report.test`, `item.test`, `history.push`, an agent's `system.run` item, which runs a command, and a request the client doesn't model | Never, once the request was written |
 | Any request whose TLS handshake either end refused: a certificate, a pin, or a pre-shared key that doesn't match | Never |
 
 The server's refusal and your cancellation are never retried. A refused handshake throws `AuthenticationException` at once:
