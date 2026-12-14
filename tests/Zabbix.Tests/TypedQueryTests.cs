@@ -217,11 +217,11 @@ public sealed class TypedQueryTests
             .Reply(ZabbixApiMethod.ItemUpdate, JsonElement.Parse("""{"itemids":["7","8"]}"""));
         await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
 
-        IReadOnlyList<ulong> updated = await zabbix.Items
+        IReadOnlyList<ZabbixItemId> updated = await zabbix.Items
             .Where(i => i.HostId == 10084UL && i.Key.StartsWith("vfs.fs."))
             .UpdateAsync(i => i.Status = ZabbixItemStatus.Disabled, Cancel);
 
-        Assert.Equal([7UL, 8UL], updated);
+        Assert.Equal([new ZabbixItemId(7), new ZabbixItemId(8)], updated);
         Assert.Equal("""["itemid"]""", Json(Assert.Single(api.Calls, call => call.Method == ZabbixApiMethod.ItemGet).Parameters, "output"));
         Assert.Equal("""[{"itemid":"7","status":1},{"itemid":"8","status":1}]""", Assert.Single(api.Calls, call => call.Method == ZabbixApiMethod.ItemUpdate).Parameters.GetRawText());
     }

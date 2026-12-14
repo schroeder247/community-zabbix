@@ -475,14 +475,15 @@ internal sealed partial class ZabbixApiEmitter
             code.Append("    /// <param name=\"cancellationToken\">Cancels the calls.</param>\n");
             code.Append("    /// <returns>The ids the server answered; empty when the query selects nothing, and then only the read is sent.</returns>\n");
             code.Append("    /// <exception cref=\"global::System.InvalidOperationException\">The query states no condition, so it would change every record: pass the requests to <c>UpdateAsync</c> instead.</exception>\n");
-            code.Append("    public static async global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<ulong>> UpdateAsync(this ").Append(query)
+            string updatedId = update.Result.StartsWith("ids:", StringComparison.Ordinal) ? AnsweredId(service, update.Result[4..]) : "ulong";
+            code.Append("    public static async global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<").Append(updatedId).Append(">> UpdateAsync(this ").Append(query)
                 .Append(" query, global::System.Action<").Append(element).Append("> set, global::System.Threading.CancellationToken cancellationToken = default)\n    {\n");
             code.Append("        global::System.ArgumentNullException.ThrowIfNull(query);\n        global::System.ArgumentNullException.ThrowIfNull(set);\n");
             code.Append("        if (!query.Conditioned) throw new global::System.InvalidOperationException(").Append(Lit(update.Api + " on a query with no Where would change every record: state a condition, or pass the requests.")).Append(");\n");
-            code.Append("        global::System.Collections.Generic.IReadOnlyList<ulong> ids = await query.Select(static record => global::Community.Zabbix.ZabbixQueryIds.Of(record.").Append(Member(updated.Name)).Append(")).ToListAsync(cancellationToken).ConfigureAwait(false);\n");
+            code.Append("        global::System.Collections.Generic.IReadOnlyList<").Append(OwnId(service)).Append("> ids = await query.Select(static record => global::Community.Zabbix.ZabbixQueryIds.Of(record.").Append(Member(updated.Name)).Append(")).ToListAsync(cancellationToken).ConfigureAwait(false);\n");
             code.Append("        if (ids.Count == 0) return [];\n");
             code.Append("        var requests = new global::System.Collections.Generic.List<").Append(element).Append(">(ids.Count);\n");
-            code.Append("        foreach (ulong id in ids)\n        {\n            var request = new ").Append(element).Append(" { ").Append(Member(key.Name)).Append(" = id };\n            set(request);\n            requests.Add(request);\n        }\n");
+            code.Append("        foreach (var id in ids)\n        {\n            var request = new ").Append(element).Append(" { ").Append(Member(key.Name)).Append(" = id };\n            set(request);\n            requests.Add(request);\n        }\n");
             code.Append("        return await ((").Append(client).Append(")query.Client).UpdateAsync(requests, cancellationToken).ConfigureAwait(false);\n    }\n");
         }
         // event.acknowledge for the events or problems a query selects (ZabbixProblemClient.AcknowledgeAsync is hand-written)
