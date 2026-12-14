@@ -62,7 +62,10 @@ testResults.xml
 
 ## AI assistant context (local development only)
 CLAUDE.md
-.claude/
+.claude/*
+# The cloud session's setup is shared: it installs .NET so a session can build before it pushes.
+!.claude/settings.json
+!.claude/hooks/
 
 # DocFX
 _site/
