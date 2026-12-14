@@ -107,7 +107,7 @@
               },
               "HostName": {
                 "type": "string",
-                "description": "The host name as the server knows it: the agent's name in a builder, unless set, and the machine's name for an agent constructed directly."
+                "description": "The host name as the server knows it: the agent's name in a builder, unless set, and the machine's host name for an agent constructed directly, as Zabbix's agent registers by it (system.hostname: the whole name on Linux and macOS, the NetBIOS name on Windows)."
               },
               "IncludeBundledItems": {
                 "type": "boolean",

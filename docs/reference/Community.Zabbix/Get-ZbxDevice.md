@@ -51,7 +51,7 @@ Gets the device named jdoe phone. A * or ? in -Name makes it a search, so -Name 
 Get-ZbxDevice -User 'jdoe'
 ```
 
-Gets the devices of the user jdoe. -User takes a name, an id or an object; a user piped from Get-ZbxUser binds to it by its UserId property.
+Gets the devices of the user jdoe. -User takes a name, an id or an object; a user piped from Get-ZbxUser fills it.
 
 ### Example 3: Search devices with a filter
 
@@ -140,7 +140,7 @@ The full selection, as device.get's own parameters (a typed record; a hashtable 
 
 ### -Role
 
-Filters by role: ids, names, or objects (e.g. from Get-ZbxRole). From the pipeline it takes the RoleId of a piped role or of an object that is not a Zabbix record; another Zabbix record's RoleId is ignored. Wire field roleids.
+Filters by role: ids, names, or objects (e.g. from Get-ZbxRole). From the pipeline it takes a piped role itself, or the RoleId of an object that is not a Zabbix record; another Zabbix record's RoleId is ignored. Wire field roleids.
 
 | | |
 | --- | --- |
@@ -155,7 +155,7 @@ Filters by role: ids, names, or objects (e.g. from Get-ZbxRole). From the pipeli
 
 ### -User
 
-Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeline it takes the UserId of a piped user or of an object that is not a Zabbix record; another Zabbix record's UserId is ignored. Wire field userids.
+Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeline it takes a piped user itself, or the UserId of an object that is not a Zabbix record; another Zabbix record's UserId is ignored. Wire field userids.
 
 | | |
 | --- | --- |
@@ -170,7 +170,7 @@ Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeli
 
 ### -UserGroup
 
-Filters by usergroup: ids, names, or objects (e.g. from Get-ZbxUserGroup). From the pipeline it takes the UserGroupId of a piped usergroup or of an object that is not a Zabbix record; another Zabbix record's UserGroupId is ignored. Wire field usrgrpids.
+Filters by usergroup: ids, names, or objects (e.g. from Get-ZbxUserGroup). From the pipeline it takes a piped usergroup itself, or the UserGroupId of an object that is not a Zabbix record; another Zabbix record's UserGroupId is ignored. Wire field usrgrpids.
 
 | | |
 | --- | --- |

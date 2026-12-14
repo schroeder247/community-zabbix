@@ -162,6 +162,13 @@ public abstract class ZabbixTargetCmdlet<TEntity> : ZabbixServerCmdlet
         }
         if ((ZabbixReference<TEntity>.TryFrom(item, out ZabbixReference<TEntity>? reference) ? reference : Equivalent(value)) is { } found)
         {
+            // A command whose object no name identifies (a problem, an event) takes no name from the pipeline either: piped
+            // text that is not an id would otherwise resolve as a name, and act on whatever object has it.
+            if (found.Id is null && !_named)
+            {
+                why = $"'{found.Name}' is not {Article(shape.Noun)} id, and no name identifies {Article(shape.Noun)}";
+                return null;
+            }
             if (found.Id is not 0) return found;
             why = $"0 is Zabbix's id for no {shape.Noun}";
             return null;

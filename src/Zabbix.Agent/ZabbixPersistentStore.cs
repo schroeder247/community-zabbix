@@ -528,8 +528,10 @@ public abstract class ZabbixPersistentStore<T> : ZabbixStore<T>
     private async Task LoopAsync()
     {
         await Task.Yield();                                                             // off the kicking thread before any backend call
-        while (await _work.Reader.WaitToReadAsync().ConfigureAwait(false))
+        bool again = false;                                                             // disposed with records still to commit: no signal comes
+        while (again || await _work.Reader.WaitToReadAsync().ConfigureAwait(false))
         {
+            again = false;
             _work.Reader.TryRead(out _);
             lock (_gate)
             {
@@ -557,7 +559,11 @@ public abstract class ZabbixPersistentStore<T> : ZabbixStore<T>
             }
             if (more)
             {
-                lock (_gate) _turns.AddRange(turns);                                     // not done yet: told after the next turn
+                lock (_gate)
+                {
+                    _turns.AddRange(turns);                                              // not done yet: told after the next turn
+                    again = _disposed;                                                   // the signal channel is completed: turn again without one
+                }
                 Kick();
             }
             else

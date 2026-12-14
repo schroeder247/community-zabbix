@@ -51,7 +51,7 @@ Gets the API token named Inventory script. A * or ? in -Name makes it a search, 
 Get-ZbxToken -User 'jdoe'
 ```
 
-Gets the API tokens of the user jdoe. -User takes a name, an id or an object; a user piped from Get-ZbxUser binds to it by its UserId property.
+Gets the API tokens of the user jdoe. -User takes a name, an id or an object; a user piped from Get-ZbxUser fills it.
 
 ### Example 3: Search API tokens with a filter
 
@@ -140,7 +140,7 @@ The full selection, as token.get's own parameters (a typed record; a hashtable w
 
 ### -User
 
-Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeline it takes the UserId of a piped user or of an object that is not a Zabbix record; another Zabbix record's UserId is ignored. Wire field userids.
+Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeline it takes a piped user itself, or the UserId of an object that is not a Zabbix record; another Zabbix record's UserId is ignored. Wire field userids.
 
 | | |
 | --- | --- |

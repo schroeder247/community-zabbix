@@ -332,7 +332,7 @@ On the server, `web-01` must have items of type "Zabbix agent (active)" with the
 
 | `ZabbixActiveAgentOptions` | Default | Meaning |
 | --- | --- | --- |
-| `HostName` | The builder's name | The Zabbix host. An agent you construct has the machine's name. |
+| `HostName` | The builder's name | The Zabbix host. An agent you construct has the machine's host name, as Zabbix's agent: the whole name on Linux and macOS, the NetBIOS name on Windows. |
 | `Name` | `HostName` | The agent's name in logs, metrics, and status, for an agent you construct. A builder's name takes its place. |
 | `HostMetadata` | None | What autoregistration matches on. |
 | `RefreshInterval` | 5 s | How often the item list is refreshed. Zabbix's `RefreshActiveChecks`. |
@@ -410,7 +410,7 @@ await agent.StartAsync();
 
 | `ZabbixPassiveAgentOptions` | Default | Meaning |
 | --- | --- | --- |
-| `HostName` | The builder's name | What `agent.hostname` answers. An agent you construct has the machine's name. |
+| `HostName` | The builder's name | What `agent.hostname` answers. An agent you construct has the machine's host name, as Zabbix's agent. |
 | `Name` | `HostName` | The agent's name in logs, metrics, and status, for an agent you construct. A builder's name takes its place. |
 | `AllowedPeers` | None (required) | Who may poll this agent, as Zabbix's `Server=` text, which `AllowPeer` adds to. |
 | `Address`, `Port` | `0.0.0.0`, 10050 | Where to bind without a `Listen` verb, as Zabbix's `ListenIP` and `ListenPort`: `Address` is one address or a comma-delimited list. Port `0` lets the platform pick, and `agent.Listener.LocalEndPoints` then names it. |

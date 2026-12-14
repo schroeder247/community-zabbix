@@ -340,24 +340,24 @@ public sealed class SingletonAndUnfilteredCommandsTests
         Run run = shell.Invoke("""
             $icmp = New-ZbxNetworkDiscoveryCheck Icmp
             ($icmp.Keys -join ','), [string]$icmp.type
-            $snmp = New-ZbxNetworkDiscoveryCheck SnmpV2c -CheckKey sysDescr.0 -SnmpCommunity public -Ports 161 -Unique 1
-            (@($snmp.Keys | Sort-Object) -join ','), [string]$snmp.type, $snmp.key_, $snmp.snmp_community, $snmp.ports, [string]$snmp.uniq
+            $snmp = New-ZbxNetworkDiscoveryCheck SnmpV2c -CheckKey sysDescr.0 -Ports 161 -Unique 1
+            (@($snmp.Keys | Sort-Object) -join ','), [string]$snmp.type, $snmp.key_, $snmp.ports, [string]$snmp.uniq
             """);
 
         Assert.Empty(run.Errors);
-        Assert.Equal(["type", "12", "key_,ports,snmp_community,type,uniq", "11", "sysDescr.0", "public", "161", "1"], run.Output.Select(o => o.ToString()));
+        Assert.Equal(["type", "12", "key_,ports,type,uniq", "11", "sysDescr.0", "161", "1"], run.Output.Select(o => o.ToString()));
     }
 
     [Fact]
-    public void New_ZbxNetworkDiscoveryCheck_takes_no_passphrase_so_no_check_holds_one()
+    public void New_ZbxNetworkDiscoveryCheck_takes_no_passphrase_or_community_so_no_check_holds_one()
     {
-        // A check is a plain value a script keeps, prints and pipes, so a passphrase it took was there in clear: the
-        // rule's New- and Set- take the SNMPv3 passphrases instead, as SecureStrings.
+        // A check is a plain value a script keeps, prints and pipes, so a passphrase or community it took was there in
+        // clear: the rule's New- and Set- take the SNMP community and the SNMPv3 passphrases instead, as SecureStrings.
         using Shell shell = Shell.Open();
 
         Run run = shell.Invoke("""
             (Get-Command New-ZbxNetworkDiscoveryCheck).Parameters.Values |
-                Where-Object { $_.ParameterType -eq [securestring] -or $_.Name -like '*Passphrase*' } | ForEach-Object Name
+                Where-Object { $_.ParameterType -eq [securestring] -or $_.Name -like '*Passphrase*' -or $_.Name -like '*Community*' } | ForEach-Object Name
             """);
 
         Assert.Empty(run.Errors);
@@ -395,6 +395,57 @@ public sealed class SingletonAndUnfilteredCommandsTests
         Assert.Equal("priv-hush", checks[1].GetProperty("snmpv3_privpassphrase").GetString());
         Assert.False(checks[2].TryGetProperty("snmpv3_authpassphrase", out _));
         Assert.False(checks[2].TryGetProperty("snmpv3_privpassphrase", out _));
+    }
+
+    [Fact]
+    public async Task New_ZbxNetworkDiscoveryRule_sets_the_community_on_its_SNMPv1_and_SNMPv2c_checks_only()
+    {
+        // The community is a password in all but name: a SecureString of the rule's, decoded when the request is built, on
+        // the checks that read one; an SNMPv3 check, an agent check and a check that sets its own take none of it.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("drule.create", """{"druleids":["3"]}""");
+        server.On("drule.get", """[{"druleid":"3","name":"switches"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("""
+            $community = ConvertTo-SecureString 'community-hush' -AsPlainText -Force
+            $v1 = New-ZbxNetworkDiscoveryCheck SnmpV1 -CheckKey sysName.0 -Ports 161
+            $v2 = New-ZbxNetworkDiscoveryCheck SnmpV2c -CheckKey sysDescr.0 -Ports 161
+            $own = @{ type = 11; key_ = 'sysLocation.0'; ports = '161'; snmp_community = '{$SNMP_COMMUNITY}' }
+            $v3 = New-ZbxNetworkDiscoveryCheck SnmpV3 -CheckKey sysName.0 -Ports 161 -Snmpv3SecurityName monitor
+            $agent = New-ZbxNetworkDiscoveryCheck ZabbixAgent -CheckKey system.uname -Ports 10050
+            New-ZbxNetworkDiscoveryRule -Name switches -IPRange 10.0.0.1-10 -Check $v1, $v2, $own, $v3, $agent -SnmpCommunity $community -Confirm:$false | Out-Null
+            $v1, $v2 | ConvertTo-Json -Compress
+            """);
+
+        Assert.Empty(run.Errors);
+        Assert.DoesNotContain("hush", Assert.Single(run.Output).ToString(), StringComparison.Ordinal);
+        JsonElement[] checks = [.. Assert.Single(server.ParamsOf("drule.create")).GetProperty("dchecks").EnumerateArray()];
+        Assert.Equal(5, checks.Length);
+        Assert.Equal("community-hush", checks[0].GetProperty("snmp_community").GetString());
+        Assert.Equal("community-hush", checks[1].GetProperty("snmp_community").GetString());
+        Assert.Equal("{$SNMP_COMMUNITY}", checks[2].GetProperty("snmp_community").GetString());
+        Assert.False(checks[3].TryGetProperty("snmp_community", out _));
+        Assert.False(checks[4].TryGetProperty("snmp_community", out _));
+    }
+
+    [Fact]
+    public async Task New_ZbxNetworkDiscoveryRule_refuses_a_community_that_no_check_takes()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("drule.create", """{"druleids":["3"]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("""
+            $community = ConvertTo-SecureString 'community-hush' -AsPlainText -Force
+            New-ZbxNetworkDiscoveryRule -Name next-rule -IPRange 10.0.0.1-10 -Check (New-ZbxNetworkDiscoveryCheck SnmpV3 -CheckKey sysName.0) -SnmpCommunity $community -Confirm:$false
+            """);
+
+        Assert.StartsWith("ZabbixSecretUnused,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Contains("SnmpV1 or SnmpV2c", run.Errors[0].Exception.Message, StringComparison.Ordinal);
+        Assert.Empty(server.ParamsOf("drule.create"));
     }
 
     [Fact]

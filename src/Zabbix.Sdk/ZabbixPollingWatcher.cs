@@ -25,6 +25,9 @@ namespace Community.Zabbix;
 /// </remarks>
 internal sealed class ZabbixPollingWatcher : ZabbixWatcher
 {
+    // The longest interval a PeriodicTimer takes: uint.MaxValue - 1 milliseconds.
+    private static readonly TimeSpan s_longestInterval = TimeSpan.FromMilliseconds(uint.MaxValue - 1);
+
     private readonly ZabbixNode _node;
     private readonly ZabbixTreeTelemetry _telemetry;
     private readonly TimeProvider _time;
@@ -68,6 +71,8 @@ internal sealed class ZabbixPollingWatcher : ZabbixWatcher
         // Each check names the parameter the caller passed, the plan, not the member or a local (FDG: ParamName).
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(plan.Interval, TimeSpan.Zero, nameof(plan));
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(plan.RefreshInterval, TimeSpan.Zero, nameof(plan));
+        // A periodic timer takes at most uint.MaxValue - 1 milliseconds (about 49.7 days); a longer interval would stop the poll at its first tick.
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(plan.Interval, s_longestInterval, nameof(plan));
         if (plan.AllowedLateness is { } late) ArgumentOutOfRangeException.ThrowIfLessThan(late, TimeSpan.Zero, nameof(plan));
         ZabbixClient client = node.Client;
         _serverStopping = client.Stopping;

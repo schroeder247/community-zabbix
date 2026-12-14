@@ -249,7 +249,7 @@ The module implements the verdicts above:
   transformation attribute and then bound by the converter. `-AdditionalProperty` merges last, over the named parameters,
   because a merge onto a built request is not a value conversion; two `-AdditionalProperty` keys that resolve to one wire field
   with different values are refused.
-- **Untyped JSON fields.** A field whose shape Zabbix does not fix (schema kind `json`: `New-ZbxModule -Config`,
+- **Untyped JSON fields.** A field whose shape Zabbix does not fix (schema kind `json`: `New-ZbxModule -Configuration`,
   `New-ZbxHttpTestStep -Posts`) is a `JsonElement` parameter, to which PowerShell has
   no conversion. The generator puts `ZabbixJsonAttribute`, a transformation, on every such parameter: a hashtable, an
   `[ordered]` dictionary, a `[pscustomobject]` or an array of them is walked by `ZabbixJsonShape`, a string is read as

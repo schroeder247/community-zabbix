@@ -20,10 +20,11 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
     public string? Name { get; set; }
 
     /// <summary>
-    /// The host name as the server knows it: the agent's name in a builder, unless set, and the machine's name for an agent
-    /// constructed directly.
+    /// The host name as the server knows it: the agent's name in a builder, unless set, and the machine's host name for an
+    /// agent constructed directly, as Zabbix's agent registers by it (<c>system.hostname</c>: the whole name on Linux and
+    /// macOS, the NetBIOS name on Windows).
     /// </summary>
-    public string HostName { get; set; } = Environment.MachineName;
+    public string HostName { get; set; } = ZabbixLocalHost.Name;
 
     /// <summary>What the server auto-registers the host by, when it does.</summary>
     public string? HostMetadata { get; set; }

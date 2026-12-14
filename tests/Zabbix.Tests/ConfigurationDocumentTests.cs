@@ -93,11 +93,27 @@ public sealed class ConfigurationDocumentTests
     }
 
     [Fact]
+    public void A_community_is_a_secret_and_a_secret_that_is_only_a_user_macro_is_kept()
+    {
+        // An SNMP interface's community is a password in all but name. A value that is one user macro discloses nothing (the
+        // macro's value is kept apart, a secret macro's never exported) and an import needs it, so it stays; a value that
+        // only starts with one does not.
+        const string json = """{"details":{"community":"public","authpassphrase":"{$SNMP_AUTH}"},"snmp_community":"{$SNMP_COMMUNITY:\"core\"}","password":"{$PASS}x"}""";
+
+        ZabbixConfigurationDocument document = ZabbixConfigurationDocument.Parse(json);
+
+        Assert.Equal(2, document.SecretCount);
+        Assert.Equal(
+            """{"details":{"community":"***REDACTED***","authpassphrase":"{$SNMP_AUTH}"},"snmp_community":"{$SNMP_COMMUNITY:\"core\"}","password":"***REDACTED***"}""",
+            document.Redact().ToString());
+    }
+
+    [Fact]
     public void The_secret_fields_are_every_one_an_export_writes_and_no_public_label()
     {
         IReadOnlySet<string> fields = ZabbixConfigurationDocument.SecretFields;
 
-        Assert.Superset(new HashSet<string>(StringComparer.Ordinal) { "password", "ipmi_password", "ssl_key_password", "http_password", "client_secret", "authpassphrase", "privpassphrase" }, new HashSet<string>(fields, StringComparer.Ordinal));
+        Assert.Superset(new HashSet<string>(StringComparer.Ordinal) { "password", "ipmi_password", "ssl_key_password", "http_password", "client_secret", "authpassphrase", "privpassphrase", "community" }, new HashSet<string>(fields, StringComparer.Ordinal));
         Assert.DoesNotContain("tls_psk_identity", fields);
         Assert.DoesNotContain("token_url", fields);
     }

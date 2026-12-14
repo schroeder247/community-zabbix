@@ -97,8 +97,10 @@ LONG DESCRIPTION
     Provisioning the host
         Initialize-ZbxAgentHost -Session creates (or reuses, by host name)
         the host the session answers as, one agent interface, and one item
-        per key the session answers: Zabbix agent items, polled on the
-        interface, for a passive session; active checks for an active one.
+        per key the session answers of its own (its built-in keys, its
+        plugins' keys and its scriptblock handlers' keys, not the bundled
+        Zabbix keys, which a template asks for): Zabbix agent items, polled on
+        the interface, for a passive session; active checks for an active one.
         The built-in keys get the value types Zabbix's own agent templates
         give them (agent.ping Unsigned; agent.version, agent.hostname and
         system.uname Character); every other key gets -ValueType, Text unless

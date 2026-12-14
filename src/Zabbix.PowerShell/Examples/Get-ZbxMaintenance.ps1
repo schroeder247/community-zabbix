@@ -16,11 +16,11 @@ Get-ZbxMaintenance -Group 'Web servers' | Select-Object Name
 #endregion
 
 #region Show what a maintenance covers and when
-# The -Select* switches add the related objects: the host groups (in HostGroupsRead), hosts and time periods.
+# The -Select* switches add the related objects: the host groups (in HostGroups), hosts and time periods.
 Get-ZbxMaintenance -Name 'Patch window' -SelectHostGroups -SelectHosts -SelectTimePeriods | ForEach-Object {
     [pscustomobject]@{
         Name   = $_.Name
-        Groups = $_.HostGroupsRead.Name -join ', '
+        Groups = $_.HostGroups.Name -join ', '
         Hosts  = $_.Hosts.HostName -join ', '
         Until  = $_.ActiveTill.UtcDateTime
     }

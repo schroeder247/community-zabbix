@@ -224,6 +224,21 @@ public sealed class ConfigurationCommandsTests
         }
     }
 
+    [Theory]
+    [InlineData("json", """{"zabbix_export":{"hosts":[{"interfaces":[{"details":{"version":"SNMPV2","community":"public-hush","authpassphrase":"{$SNMP_AUTH}"}}]}]}}""")]
+    [InlineData("xml", """<zabbix_export><hosts><host><interfaces><interface><details><community>public-hush</community><authpassphrase>{$SNMP_AUTH}</authpassphrase></details></interface></interfaces></host></hosts></zabbix_export>""")]
+    [InlineData("yaml", "zabbix_export:\n  hosts:\n    - interfaces:\n        - details:\n            community: public-hush\n            authpassphrase: '{$SNMP_AUTH}'\n")]
+    public void ZabbixDocumentSecrets_redacts_a_community_and_keeps_a_secret_that_is_only_a_user_macro(string format, string document)
+    {
+        // The community of an SNMPv1 or SNMPv2c interface is redacted as a passphrase is; {$SNMP_AUTH} is the macro's name,
+        // not its value, and an import needs it.
+        (string redacted, int count) = ZabbixDocumentSecrets.Redact(document, format);
+
+        Assert.Equal(1, count);
+        Assert.DoesNotContain("hush", redacted, StringComparison.Ordinal);
+        Assert.Contains("{$SNMP_AUTH}", redacted, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void ZabbixDocumentSecrets_redacts_a_json_secret_whole_however_it_is_written()
     {

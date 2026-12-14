@@ -51,7 +51,7 @@ Gets the proxy group named proxy-group-01. A * or ? in -Name makes it a search, 
 Get-ZbxProxyGroup -Proxy 'proxy-01'
 ```
 
-Gets the proxy groups of the proxy proxy-01. -Proxy takes a name, an id or an object; a proxy piped from Get-ZbxProxy binds to it by its ProxyId property.
+Gets the proxy groups of the proxy proxy-01. -Proxy takes a name, an id or an object; a proxy piped from Get-ZbxProxy fills it.
 
 ### Example 3: Search proxy groups with a filter
 
@@ -140,7 +140,7 @@ The full selection, as proxygroup.get's own parameters (a typed record; a hashta
 
 ### -Proxy
 
-Filters by proxy: ids, names, or objects (e.g. from Get-ZbxProxy). From the pipeline it takes the ProxyId of a piped proxy or of an object that is not a Zabbix record; another Zabbix record's ProxyId is ignored. Wire field proxyids.
+Filters by proxy: ids, names, or objects (e.g. from Get-ZbxProxy). From the pipeline it takes a piped proxy itself, or the ProxyId of an object that is not a Zabbix record; another Zabbix record's ProxyId is ignored. Wire field proxyids.
 
 | | |
 | --- | --- |

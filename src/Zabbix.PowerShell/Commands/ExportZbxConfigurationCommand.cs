@@ -237,6 +237,7 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
             file = resolved;
         }
         ZabbixConfigurationFormat exported = format ?? ZabbixConfigurationFormat.Json;
+        _unresolved = false;
         if (!TryRun(async cancellationToken =>
         {
             IReadOnlyList<ulong>? hostGroups = await IdsAsync(nameof(HostGroup), HostGroup, _hostGroups, cancellationToken).ConfigureAwait(false);
@@ -255,13 +256,16 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
                 Images = await IdsAsync(nameof(Image), Image, _images, cancellationToken).ConfigureAwait(false),
                 GlobalRegexes = await IdsAsync(nameof(RegExp), RegExp, _regExps, cancellationToken).ConfigureAwait(false),
             };
+            // Objects named and none of one kind found (each a not-found error already): an export of the rest would leave
+            // out what was asked for, and one of nothing would replace -Path with an empty document.
+            if (_unresolved) return null;
             return await ExportAsync(ZabbixClient, exported, options, BatchSize, cancellationToken).ConfigureAwait(false);
-        }, out string? text, Connected.Name))
+        }, out string? text, Connected.Name) || text is null)
         {
             return;
         }
 
-        Emit(this, text!, exported.ToWire(), file, Unredacted, NoClobber);
+        Emit(this, text, exported.ToWire(), file, Unredacted, NoClobber);
     }
 
     // The ids a parameter names: the command line's value and what every piped record named, each once; null (the option
@@ -271,8 +275,14 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
     {
         ZabbixReference<TEntity>[]? written = _written.Contains(parameter) ? value : null;
         if (written is null && piped.Count == 0) return null;
-        return [.. (await ResolveAsync([.. written ?? [], .. piped], cancellationToken).ConfigureAwait(false)).Distinct()];
+        ZabbixReference<TEntity>[] named = [.. written ?? [], .. piped];
+        IReadOnlyList<ulong> ids = [.. (await ResolveAsync(named, cancellationToken).ConfigureAwait(false)).Distinct()];
+        if (ids.Count == 0 && named.Length > 0) _unresolved = true;
+        return ids;
     }
+
+    // Whether a kind of object was named and none of it found: the export is not written (Write's check).
+    private bool _unresolved;
 
     // What a piped object names, kept by ZabbixPipedRecord's rule: a Zabbix record exports only its own object, and a
     // template group, whose GroupId is -HostGroup's alias as a host group's is, is put in -TemplateGroup. False, with the

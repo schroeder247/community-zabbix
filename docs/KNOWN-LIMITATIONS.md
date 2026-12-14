@@ -87,7 +87,7 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   are one `host.massadd` for each host, and a mass add or a mass remove is one `host.massadd` or `host.massremove`,
   between reads of the hosts' interface ids; a create fails, after its write, when another change to the host's
   interfaces lands between those reads. A batch is checked whole, as 7.x checks it, except that creates on several hosts
-  are separate writes.
+  are separate writes: a host the server refuses leaves the interfaces of the hosts before it created.
 - **The tree has no trends read.** `ZabbixHostNode` and `ZabbixItemNode` read latest values and history, not trends;
   call `client.Trends.GetAsync` directly. There are no template or proxy nodes.
 - **Certificate files are read once.** A wire client reads its CA, certificate, key and CRL files at its first request to

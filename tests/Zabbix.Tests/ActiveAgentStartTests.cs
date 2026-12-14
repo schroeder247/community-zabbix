@@ -234,6 +234,18 @@ public sealed class ActiveAgentStartTests
     }
 
     [Fact]
+    public void An_agent_s_host_name_defaults_to_the_machine_s_whole_host_name_as_zabbix_s_own_agent_registers()
+    {
+        // Zabbix's agent defaults Hostname to system.hostname: gethostname on Linux and macOS (dots and all), the NetBIOS
+        // name on Windows. Environment.MachineName stops at the first dot, so a dotted host would register as another.
+        string expected = OperatingSystem.IsWindows() ? Environment.MachineName : Dns.GetHostName();
+
+        Assert.Equal(expected, ZabbixLocalHost.Name);
+        Assert.Equal(expected, new ZabbixActiveAgentOptions().HostName);
+        Assert.Equal(expected, new ZabbixPassiveAgentOptions().HostName);
+    }
+
+    [Fact]
     public async Task The_health_check_is_degraded_until_the_first_item_list_and_then_is_not()
     {
         await using HoldingServer server = await HoldingServer.StartAsync(ActiveAgentTests.Items);

@@ -38,6 +38,18 @@ public sealed class ZabbixConversationContext
     /// <summary>The first frame, and who sent it.</summary>
     public ZabbixRequest Request { get; }
 
+    /// <summary>What lengthens the connection's deadline, the listener's; none outside a listener.</summary>
+    internal Action<TimeSpan>? Lengthen { get; init; }
+
+    /// <summary>
+    /// Gives the rest of the conversation <paramref name="timeout"/> from now, past the listener's own deadline, for one
+    /// that takes longer by nature: a passive proxy's <c>proxy config</c>, whose configuration may be tens of megabytes
+    /// (upstream's trapper takes it under <c>TrapperTimeout</c>, not the connection's timeout). A deadline already passed
+    /// stays passed.
+    /// </summary>
+    /// <param name="timeout">How long the rest of the conversation may take.</param>
+    internal void ExtendDeadline(TimeSpan timeout) => Lengthen?.Invoke(timeout);
+
     /// <summary>Bytes of payload written so far.</summary>
     public long BytesWritten { get; private set; }
 

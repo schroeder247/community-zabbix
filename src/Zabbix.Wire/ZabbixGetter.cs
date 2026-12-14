@@ -132,7 +132,8 @@ internal sealed class ZabbixGetter : IDisposable
 
     /// <summary>
     /// The pipeline each read runs through, the wire client's <see cref="ZabbixConnectionRole.Request"/>; none unless given.
-    /// A read changes nothing on the agent, so its gate asks again whether or not the agent received the request.
+    /// A read changes nothing on the agent, so its gate asks again whether or not the agent received the request. A check of
+    /// <c>system.run</c> runs a command, so it is asked again only when the agent cannot have received it.
     /// </summary>
     internal ResiliencePipeline? Pipeline { get; init; }
 
@@ -150,7 +151,7 @@ internal sealed class ZabbixGetter : IDisposable
         try
         {
             answer = Pipeline is { } pipeline
-                ? await ZabbixPipelineExecution.ExecuteAsync(pipeline, ZabbixRequestTable.PassiveChecks, token => AskOnceAsync(key, token), cancellationToken).ConfigureAwait(false)
+                ? await ZabbixPipelineExecution.ExecuteAsync(pipeline, ZabbixRequestTable.PassiveCheck(key.Name), token => AskOnceAsync(key, token), cancellationToken).ConfigureAwait(false)
                 : await AskOnceAsync(key, cancellationToken).ConfigureAwait(false);
         }
         catch (ZabbixAgentRefusedException refused)

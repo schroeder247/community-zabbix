@@ -44,7 +44,8 @@ public readonly record struct ZabbixItemKey<T>
     /// <summary>The same item with these parameters: <c>new ZabbixItemKey&lt;long&gt;("app.disk.free").With("/")</c> is <c>app.disk.free[/]</c>.</summary>
     /// <param name="parameters">The key's parameters.</param>
     /// <returns>The item with these parameters in place of any it has.</returns>
-    /// <exception cref="ArgumentException">A parameter can't be written in a key.</exception>
+    /// <exception cref="FormatException">A parameter can't be written in a key: it needs quotes and ends with a backslash,
+    /// which upstream cannot quote either (<see cref="ZabbixItemKey.Create"/>).</exception>
     public ZabbixItemKey<T> With([ZabbixItemKeyData] params ReadOnlySpan<string> parameters) => new(ZabbixItemKey.Create(Key.Name, parameters));
 
     /// <summary>

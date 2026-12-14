@@ -54,7 +54,7 @@ Reference `Community.Zabbix.Abstractions` with `ExcludeAssets="runtime"`, so the
 is ignored.
 
 ```xml
-<PackageReference Include="Community.Zabbix.Abstractions" Version="1.0.0" ExcludeAssets="runtime" />
+<PackageReference Include="Community.Zabbix.Abstractions" Version="1.0.0-alpha.1" ExcludeAssets="runtime" />
 ```
 
 Then publish to a subfolder named after the plugin:

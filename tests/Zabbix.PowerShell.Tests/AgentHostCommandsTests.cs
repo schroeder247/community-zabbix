@@ -726,4 +726,38 @@ public sealed class AgentHostCommandsTests
         Assert.Equal(ConfirmImpact.Medium, publish.ConfirmImpact);
         Assert.Null(typeof(PublishZbxAgentHostCommand).GetProperty("RemoveStale"));
     }
+
+    [Fact]
+    public async Task An_agent_host_provisioned_on_one_server_is_refused_through_another_and_nothing_is_deleted_there()
+    {
+        // The record's ids are the first server's: through the second they name other objects, which Unpublish would delete.
+        await using FakeZabbix first = await FakeZabbix.StartAsync();
+        first.On("host.get", parameters => parameters.TryGetProperty("hostids", out _)
+            ? FullHost("100", ("1", "agent.ping"), ("2", "agent.version"), ("3", "agent.hostname"), ("4", "system.uname"))
+            : "[]");
+        first.On("hostgroup.get", "[]");
+        first.On("hostgroup.create", CreatedGroup);
+        first.On("host.create", CreatedHost);
+        first.On("hostinterface.get", """[{"interfaceid":"10","hostid":"100","type":1}]""");
+        first.On("item.get", "[]");
+        ScriptItemCreate(first, "1");
+        await using FakeZabbix second = await FakeZabbix.StartAsync();
+        using Shell shell = Shell.Open();
+        shell.Connect(first);
+        shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false");
+        try
+        {
+            Assert.Empty(shell.Invoke("Initialize-ZbxAgentHost probe -Confirm:$false").Errors);
+            shell.Connect(second);                                                        // the second server is current now
+
+            Run run = shell.Invoke("Unpublish-ZbxAgentHost probe -Force");
+
+            Assert.StartsWith("ZabbixAgentHostOtherServer", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+            Assert.DoesNotContain(second.Calls, call => call.Method is "item.delete" or "host.delete");
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+        }
+    }
 }

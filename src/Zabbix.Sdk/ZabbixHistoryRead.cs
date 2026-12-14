@@ -178,6 +178,7 @@ internal static class ZabbixHistoryRead
                 yielded++;
             }
             if (rows.Count < limit || limit < PageSize || last is not { } through || through == ulong.MaxValue) yield break;
+            if (cap is { } reached && yielded >= reached) yield break;                // a cap of whole pages: no page of limit 0, which the API refuses
             cursor = through + 1;
         }
     }

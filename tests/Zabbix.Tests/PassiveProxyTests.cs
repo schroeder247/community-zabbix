@@ -350,6 +350,7 @@ public sealed class PassiveProxyTests
         await using Running proxy = await StartAsync();
 
         await PullAsync(proxy, """{"response":"success","tasks":[{"type":2,"clock":1,"ttl":0,"command_type":0,"command":"echo","execute_on":1}]}""");
+        await proxy.Proxy.TasksIdleAsync();   // tasks run apart from the exchange (ZabbixProxyTaskRunner)
 
         Assert.Contains(proxy.Logs.GetSnapshot(), record => record.Id.Id == 7015 && record.Level == LogLevel.Warning);
     }
@@ -682,7 +683,7 @@ public sealed class PassiveProxyTests
         await server.SendAsync("""{"request":"zabbix.stats","type":"queue","params":{"from":"10m"}}""");
         JsonElement answer = await server.ReceiveAsync();
 
-        Assert.Equal(5, answer.GetProperty("data").GetProperty("queue").GetInt64());
+        Assert.Equal(5, answer.GetProperty("queue").GetInt64());                         // beside response, as the server's trapper answers
         Assert.Equal((ZabbixProxyStatisticsType.Queue, "10m"), (asked!.Type, asked.From?.ToString()));
     }
 
@@ -712,12 +713,86 @@ public sealed class PassiveProxyTests
 
         await PullAsync(proxy, """{"response":"success","tasks":[{"type":2,"clock":9,"ttl":0,"command_type":0,"command":"ls","execute_on":1,"parent_taskid":3}]}""");
         ZabbixProxyTask task = await seen.Task.WaitAsync(TestContext.Current.CancellationToken);
+        await proxy.Proxy.TasksIdleAsync();                                                  // the handler has returned and its result is stored
         Assert.Equal("ls", task.Command);
 
         JsonElement next = await PullAsync(proxy, """{"response":"success"}""");
         JsonElement result = Assert.Single(next.GetProperty("tasks").EnumerateArray());
         Assert.Equal("done", result.GetProperty("info").GetString());
         Assert.Equal(3, result.GetProperty("parent_taskid").GetInt64());
+    }
+
+    [Fact]
+    public async Task A_task_that_runs_long_holds_neither_the_pull_that_brought_it_nor_the_next()
+    {
+        // Run inline, a long command would hold the server's connection past its deadline and the result would be lost:
+        // the pull that brought it is answered at once, and the result goes with a pull after the handler returns.
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using Running proxy = await StartAsync(builder => builder.OnTask(async ValueTask<ZabbixProxyTaskResult?> (task, cancellationToken) =>
+        {
+            started.TrySetResult();
+            await release.Task.WaitAsync(cancellationToken);
+            return new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, status: 0, "slept", task.ParentTaskId ?? 0UL);
+        }));
+
+        await PullAsync(proxy, """{"response":"success","tasks":[{"type":2,"clock":9,"ttl":0,"command_type":0,"command":"sleep 600","execute_on":1,"parent_taskid":5}]}""")
+            .WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+        JsonElement during = await PullAsync(proxy, """{"response":"success"}""").WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+        release.TrySetResult();
+        await proxy.Proxy.TasksIdleAsync();
+        JsonElement after = await PullAsync(proxy, """{"response":"success"}""");
+
+        Assert.False(during.TryGetProperty("tasks", out _));
+        JsonElement result = Assert.Single(after.GetProperty("tasks").EnumerateArray());
+        Assert.Equal("slept", result.GetProperty("info").GetString());
+        Assert.Equal(5, result.GetProperty("parent_taskid").GetInt64());
+    }
+
+    [Fact]
+    public async Task Task_results_go_up_with_the_probe_while_uploads_are_disabled()
+    {
+        await using Running proxy = await StartAsync();
+        await ConfigureAsync(proxy);
+        using ZabbixSender sender = new ZabbixSender([proxy.Node]);
+        await sender.SendAsync([new ZabbixValue("web-01", "cpu", "1", DateTimeOffset.UnixEpoch)], TestContext.Current.CancellationToken);
+        await PullAsync(proxy, """{"response":"failed","upload":"disabled","info":"history upload is disabled"}""");
+        proxy.Proxy.TasksStore!.TryWrite(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, DateTimeOffset.FromUnixTimeSeconds(9), TimeSpan.Zero, status: 0, "done", 3));
+
+        JsonElement probe = await PullAsync(proxy, """{"response":"success","upload":"disabled"}""");
+
+        Assert.Empty(Ids(probe));                                                                 // the history stays held
+        Assert.Equal("done", Assert.Single(probe.GetProperty("tasks").EnumerateArray()).GetProperty("info").GetString());
+        Assert.Equal(0, proxy.Proxy.TasksStore.Count);                                            // taken: they left their store
+        Assert.True(proxy.Proxy.IsHeld);
+    }
+
+    [Fact]
+    public async Task A_proxy_tasks_pull_takes_no_task_result_from_a_refused_page_being_taken_apart()
+    {
+        // The refused page's task results are the isolation's to send and settle: a proxy tasks pull in between that took
+        // them too would have them settled by its acknowledgement before the isolation sent them.
+        await using Running proxy = await StartAsync();
+        await ConfigureAsync(proxy);
+        const string Unreadable = """{"response":"failed","info":"cannot find pair with name \"ip\""}""";
+        proxy.Proxy.DiscoveryStore!.TryWrite(new ZabbixProxyDiscoveryItem(DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), networkDiscoveryRuleId: 5, networkDiscoveryCheckId: 6, ip: null!, dns: null, port: 22, value: "ssh", status: 0));
+        proxy.Proxy.TasksStore!.TryWrite(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, DateTimeOffset.FromUnixTimeSeconds(9), TimeSpan.Zero, status: 0, "done", 3));
+        using ZabbixSender sender = new ZabbixSender([proxy.Node]);
+        await sender.SendAsync([new ZabbixValue("web-01", "cpu", "1", DateTimeOffset.UnixEpoch)], TestContext.Current.CancellationToken);
+
+        JsonElement refused = await PullAsync(proxy, Unreadable);
+        JsonElement between = await TasksAsync(proxy, """{"response":"success"}""");
+        JsonElement control = await PullAsync(proxy, """{"response":"success"}""");
+        JsonElement discovery = await PullAsync(proxy, Unreadable);
+        JsonElement tasks = await PullAsync(proxy, """{"response":"success"}""");
+
+        Assert.Equal(1, refused.GetProperty("tasks").GetArrayLength());
+        Assert.False(between.TryGetProperty("tasks", out _));
+        Assert.False(control.TryGetProperty("tasks", out _));
+        Assert.False(discovery.TryGetProperty("tasks", out _));
+        Assert.Equal("done", Assert.Single(tasks.GetProperty("tasks").EnumerateArray()).GetProperty("info").GetString());
+        Assert.Equal(0, proxy.Proxy.TasksStore.Count);
     }
 
     // ----- proxy tasks: the server's first question to a passive proxy (proxypoller.c proxy_get_tasks) -------------------
@@ -777,6 +852,7 @@ public sealed class PassiveProxyTests
 
         await TasksAsync(proxy, """{"response":"success","tasks":[{"type":2,"clock":9,"ttl":0,"command_type":0,"command":"uptime","execute_on":1,"parent_taskid":4}]}""");
         ZabbixProxyTask task = await seen.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+        await proxy.Proxy.TasksIdleAsync();
         JsonElement next = await TasksAsync(proxy, """{"response":"success"}""");
 
         Assert.Equal("uptime", task.Command);
@@ -826,6 +902,7 @@ public sealed class PassiveProxyTests
 
         await TasksAsync(proxy, """{"response":"success","tasks":[{"type":2,"clock":9,"ttl":0,"command_type":0,"command":"uptime","execute_on":1,"parent_taskid":4}]}""");
         ScopedRunner runner = await seen.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+        await proxy.Proxy.TasksIdleAsync();
         JsonElement next = await TasksAsync(proxy, """{"response":"success"}""");
 
         Assert.Equal("from the scope", Assert.Single(next.GetProperty("tasks").EnumerateArray()).GetProperty("info").GetString());
@@ -878,7 +955,7 @@ public sealed class PassiveProxyTests
 
         Assert.Equal("provided", page.GetProperty("history data")[0].GetProperty("value").GetString());
         Assert.Equal(7, statistics.GetProperty("data").GetProperty("hosts").GetInt32());
-        Assert.Equal(5, queue.GetProperty("data").GetProperty("queue").GetInt64());
+        Assert.Equal(5, queue.GetProperty("queue").GetInt64());
         Assert.True(Volatile.Read(ref Counter.Made) - madeBefore >= 4);                           // the configuration, the page, the two requests
     }
 }

@@ -15,7 +15,7 @@ namespace Community.Zabbix.PowerShell;
 /// <remarks>
 /// A transformation cannot leave a parameter unbound (a refusal is a binding error for the record, and the binder then
 /// binds the cell as present), so an empty cell binds as <see langword="false"/> here, and the command's base unbinds it
-/// before it reads the record (<see cref="ZabbixPipedRecord.DropEmptySwitches"/>). Any other text is refused, the
+/// before it reads the record (<see cref="ZabbixPipedRecord.DropEmptyCells"/>). Any other text is refused, the
 /// record's binding error.
 /// </remarks>
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field, AllowMultiple = false)]

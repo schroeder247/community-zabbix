@@ -18,9 +18,20 @@ internal static class ZabbixRequestTable
     /// </summary>
     public const string PassiveChecks = "passive checks";
 
+    /// <summary>
+    /// The operation key of a passive check of <c>system.run</c>, which runs a command on the agent: no read, so not in the
+    /// table, and a write is never asked again once the agent may have received it.
+    /// </summary>
+    public const string PassiveCommand = "passive checks: system.run";
+
+    /// <summary>The operation key of a passive check of <paramref name="keyName"/>: <see cref="PassiveCommand"/> for <c>system.run</c>, else <see cref="PassiveChecks"/>.</summary>
+    /// <param name="keyName">The item key's name, without its parameters.</param>
+    /// <returns>The operation key.</returns>
+    public static string PassiveCheck(string keyName) => string.Equals(keyName, "system.run", StringComparison.Ordinal) ? PassiveCommand : PassiveChecks;
+
     private static readonly FrozenDictionary<string, ZabbixRequestKind> s_kinds = new Dictionary<string, ZabbixRequestKind>(StringComparer.Ordinal)
     {
-        // Reads: the server, the proxy or the agent answers what it holds.
+        // Reads: the server, the proxy or the agent answers what it holds (an agent's system.run is the exception, PassiveCommand).
         ["active checks"] = ZabbixRequestKind.Read,
         ["proxy config"] = ZabbixRequestKind.Read,
         ["status.get"] = ZabbixRequestKind.Read,

@@ -36,6 +36,7 @@ public sealed class HelpGenTests
     [InlineData("TimeSpan.FromMinutes(2)", "2 minutes")]
     [InlineData("ZabbixConfigurationFormat.Json", "Json")]
     [InlineData("Environment.MachineName", "[Environment]::MachineName")]
+    [InlineData("new ZabbixActiveAgentOptions().HostName", "The machine's host name")]
     [InlineData("[\"127.0.0.1\", \"::1\"]", "127.0.0.1, ::1")]
     [InlineData("new global::System.Management.Automation.SwitchParameter(true)", "True")]
     [InlineData("null!", null)]

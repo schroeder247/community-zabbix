@@ -154,7 +154,7 @@ The full selection, as service.get's own parameters (a typed record; a hashtable
 
 ### -Parent
 
-Filters by service: ids, names, or objects (e.g. from Get-ZbxService). From the pipeline it takes the ParentId of a piped service or of an object that is not a Zabbix record; another Zabbix record's ParentId is ignored. Wire field parentids.
+Filters by service: ids, names, or objects (e.g. from Get-ZbxService). From the pipeline it takes a piped service itself, or the ParentId of an object that is not a Zabbix record; another Zabbix record's ParentId is ignored. Wire field parentids.
 
 | | |
 | --- | --- |
@@ -169,7 +169,7 @@ Filters by service: ids, names, or objects (e.g. from Get-ZbxService). From the 
 
 ### -Child
 
-Filters by service: ids, names, or objects (e.g. from Get-ZbxService). From the pipeline it takes the ChildId of a piped service or of an object that is not a Zabbix record; another Zabbix record's ChildId is ignored. Wire field childids.
+Filters by service: ids, names, or objects (e.g. from Get-ZbxService). From the pipeline it takes a piped service itself, or the ChildId of an object that is not a Zabbix record; another Zabbix record's ChildId is ignored. Wire field childids.
 
 | | |
 | --- | --- |
@@ -184,7 +184,7 @@ Filters by service: ids, names, or objects (e.g. from Get-ZbxService). From the 
 
 ### -Sla
 
-Filters by sla: ids, names, or objects (e.g. from Get-ZbxSla). From the pipeline it takes the SlaId of a piped sla or of an object that is not a Zabbix record; another Zabbix record's SlaId is ignored. Wire field slaids.
+Filters by sla: ids, names, or objects (e.g. from Get-ZbxSla). From the pipeline it takes a piped sla itself, or the SlaId of an object that is not a Zabbix record; another Zabbix record's SlaId is ignored. Wire field slaids.
 
 | | |
 | --- | --- |

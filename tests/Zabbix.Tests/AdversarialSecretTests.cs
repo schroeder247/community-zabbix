@@ -174,7 +174,7 @@ public sealed class AdversarialSecretTests
         => type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
             .Where(property => property.PropertyType == typeof(string) && property.SetMethod is not null && SecretNames.IsMatch(property.Name));
 
-    private static readonly System.Text.RegularExpressions.Regex SecretNames = new("(password|passwd|passphrase|psk|secret|accesstoken|refreshtoken)$|^token$", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+    private static readonly System.Text.RegularExpressions.Regex SecretNames = new("(password|passwd|passphrase|psk|secret|accesstoken|refreshtoken|community)$|^token$", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     /// <summary>An instance of <paramref name="type"/> with every secret-named string property set to <see cref="Secret"/>.</summary>
     private static object CreateWithSecrets(Type type)

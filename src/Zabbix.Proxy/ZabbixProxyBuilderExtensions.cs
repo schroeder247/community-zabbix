@@ -63,8 +63,10 @@ public static class ZabbixProxyBuilderExtensions
         /// <summary>
         /// Runs each task the server hands back, a remote command among them, with <paramref name="handler"/>, and uploads the
         /// result it returns, or nothing when it returns <see langword="null"/>: a check-now task has no result in Zabbix's
-        /// protocol. Without it, the proxy logs a task and leaves it unrun. A handler that throws is logged, and a remote
-        /// command is reported as failed. A later <c>OnTask</c> replaces it.
+        /// protocol. The tasks run one at a time, in the order they arrived, apart from the exchange that brought them, as
+        /// Zabbix's task manager runs them: a long command holds neither the uploads nor the server's connection, and the
+        /// handler's token is the proxy's stopping. Without it, the proxy logs a task and leaves it unrun. A handler that
+        /// throws is logged, and a remote command is reported as failed. A later <c>OnTask</c> replaces it.
         /// </summary>
         /// <param name="handler">Runs one task and returns its result, or <see langword="null"/> for a task that has none:
         /// <c>(task, ct) =&gt; tasks.RunAsync(task, ct)</c>.</param>

@@ -56,6 +56,27 @@ internal static class ZabbixRecordText
         builder.Append("***");
     }
 
+    /// <summary>
+    /// Appends <paramref name="name"/> and what kind of JSON <paramref name="value"/> is, when it is set: never the text,
+    /// which may carry what the record's secret members hide (a configuration change's <c>before</c> and <c>after</c>
+    /// hold an item's password as the server stored it).
+    /// </summary>
+    /// <param name="builder">The text so far.</param>
+    /// <param name="more">Whether a member was already written.</param>
+    /// <param name="name">The member's name.</param>
+    /// <param name="value">The JSON value.</param>
+    public static void Json(StringBuilder builder, ref bool more, string name, object? value)
+    {
+        if (value is null || value is System.Text.Json.JsonElement { ValueKind: System.Text.Json.JsonValueKind.Undefined }) return;
+        Start(builder, ref more, name);
+        builder.Append(value switch
+        {
+            System.Text.Json.JsonElement { ValueKind: System.Text.Json.JsonValueKind.Object } => "[JSON object]",
+            System.Text.Json.JsonElement { ValueKind: System.Text.Json.JsonValueKind.Array } element => $"[JSON array, {element.GetArrayLength().ToString(CultureInfo.InvariantCulture)} items]",
+            _ => "[JSON]",
+        });
+    }
+
     private static void Start(StringBuilder builder, ref bool more, string name)
     {
         if (more) builder.Append(", ");

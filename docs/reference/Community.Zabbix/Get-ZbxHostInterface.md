@@ -37,7 +37,7 @@ A host interface is an address a host is polled on: a Zabbix agent, SNMP, IPMI o
 Get-ZbxHostInterface -Host 'web-01'
 ```
 
-Gets the host interfaces of the host web-01. -Host takes a name, an id or an object; a host piped from Get-ZbxHost binds to it by its HostId property.
+Gets the host interfaces of the host web-01. -Host takes a name, an id or an object; a host piped from Get-ZbxHost fills it.
 
 ### Example 2: Count host interfaces
 
@@ -111,7 +111,7 @@ The full selection, as hostinterface.get's own parameters (a typed record; a has
 
 ### -HostReference
 
-Filters by host: ids, names, or objects (e.g. from Get-ZbxHost). From the pipeline it takes the HostId of a piped host or of an object that is not a Zabbix record; another Zabbix record's HostId is ignored. Wire field hostids.
+Filters by host: ids, names, or objects (e.g. from Get-ZbxHost). From the pipeline it takes a piped host itself, or the HostId of an object that is not a Zabbix record; another Zabbix record's HostId is ignored. Wire field hostids.
 
 | | |
 | --- | --- |
@@ -126,7 +126,7 @@ Filters by host: ids, names, or objects (e.g. from Get-ZbxHost). From the pipeli
 
 ### -Item
 
-Filters by item: ids, names, or objects (e.g. from Get-ZbxItem). From the pipeline it takes the ItemId of a piped item or of an object that is not a Zabbix record; another Zabbix record's ItemId is ignored. Wire field itemids.
+Filters by item: ids, names, or objects (e.g. from Get-ZbxItem). From the pipeline it takes a piped item itself, or the ItemId of an object that is not a Zabbix record; another Zabbix record's ItemId is ignored. Wire field itemids.
 
 | | |
 | --- | --- |
@@ -141,7 +141,7 @@ Filters by item: ids, names, or objects (e.g. from Get-ZbxItem). From the pipeli
 
 ### -Trigger
 
-Filters by trigger: ids, names, or objects (e.g. from Get-ZbxTrigger). From the pipeline it takes the TriggerId of a piped trigger or of an object that is not a Zabbix record; another Zabbix record's TriggerId is ignored. Wire field triggerids.
+Filters by trigger: ids, names, or objects (e.g. from Get-ZbxTrigger). From the pipeline it takes a piped trigger itself, or the TriggerId of an object that is not a Zabbix record; another Zabbix record's TriggerId is ignored. Wire field triggerids.
 
 | | |
 | --- | --- |

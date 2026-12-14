@@ -122,7 +122,7 @@ The full selection, as alert.get's own parameters (a typed record; a hashtable w
 
 ### -Group
 
-Filters by hostgroup: ids, names, or objects (e.g. from Get-ZbxHostGroup). From the pipeline it takes the GroupId of a piped hostgroup or of an object that is not a Zabbix record; another Zabbix record's GroupId is ignored. Wire field groupids.
+Filters by hostgroup: ids, names, or objects (e.g. from Get-ZbxHostGroup). From the pipeline it takes a piped hostgroup itself, or the GroupId of an object that is not a Zabbix record; another Zabbix record's GroupId is ignored. Wire field groupids.
 
 | | |
 | --- | --- |
@@ -137,7 +137,7 @@ Filters by hostgroup: ids, names, or objects (e.g. from Get-ZbxHostGroup). From 
 
 ### -HostReference
 
-Filters by host: ids, names, or objects (e.g. from Get-ZbxHost). From the pipeline it takes the HostId of a piped host or of an object that is not a Zabbix record; another Zabbix record's HostId is ignored. Wire field hostids.
+Filters by host: ids, names, or objects (e.g. from Get-ZbxHost). From the pipeline it takes a piped host itself, or the HostId of an object that is not a Zabbix record; another Zabbix record's HostId is ignored. Wire field hostids.
 
 | | |
 | --- | --- |
@@ -167,7 +167,7 @@ Filters by raw objectids (ids only: the object type these ids refer to varies, s
 
 ### -Action
 
-Filters by action: ids, names, or objects (e.g. from Get-ZbxAction). From the pipeline it takes the ActionId of a piped action or of an object that is not a Zabbix record; another Zabbix record's ActionId is ignored. Wire field actionids.
+Filters by action: ids, names, or objects (e.g. from Get-ZbxAction). From the pipeline it takes a piped action itself, or the ActionId of an object that is not a Zabbix record; another Zabbix record's ActionId is ignored. Wire field actionids.
 
 | | |
 | --- | --- |
@@ -182,7 +182,7 @@ Filters by action: ids, names, or objects (e.g. from Get-ZbxAction). From the pi
 
 ### -Event
 
-Filters by event: ids, names, or objects (e.g. from Get-ZbxEvent). From the pipeline it takes the EventId of a piped event or of an object that is not a Zabbix record; another Zabbix record's EventId is ignored. Wire field eventids.
+Filters by event: ids, names, or objects (e.g. from Get-ZbxEvent). From the pipeline it takes a piped event itself, or the EventId of an object that is not a Zabbix record; another Zabbix record's EventId is ignored. Wire field eventids.
 
 | | |
 | --- | --- |
@@ -197,7 +197,7 @@ Filters by event: ids, names, or objects (e.g. from Get-ZbxEvent). From the pipe
 
 ### -MediaType
 
-Filters by mediatype: ids, names, or objects (e.g. from Get-ZbxMediaType). From the pipeline it takes the MediaTypeId of a piped mediatype or of an object that is not a Zabbix record; another Zabbix record's MediaTypeId is ignored. Wire field mediatypeids.
+Filters by mediatype: ids, names, or objects (e.g. from Get-ZbxMediaType). From the pipeline it takes a piped mediatype itself, or the MediaTypeId of an object that is not a Zabbix record; another Zabbix record's MediaTypeId is ignored. Wire field mediatypeids.
 
 | | |
 | --- | --- |
@@ -212,7 +212,7 @@ Filters by mediatype: ids, names, or objects (e.g. from Get-ZbxMediaType). From 
 
 ### -User
 
-Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeline it takes the UserId of a piped user or of an object that is not a Zabbix record; another Zabbix record's UserId is ignored. Wire field userids.
+Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeline it takes a piped user itself, or the UserId of an object that is not a Zabbix record; another Zabbix record's UserId is ignored. Wire field userids.
 
 | | |
 | --- | --- |

@@ -62962,7 +62962,18 @@
     ],
     "nestedSecrets": {
      "dchecks": {
-      "type": "SnmpV3"
+      "type": {
+       "SnmpV1": [
+        "snmp_community"
+       ],
+       "SnmpV2c": [
+        "snmp_community"
+       ],
+       "SnmpV3": [
+        "snmpv3_authpassphrase",
+        "snmpv3_privpassphrase"
+       ]
+      }
      }
     }
    },
@@ -63513,7 +63524,7 @@
     ],
     "noun": "network discovery check",
     "use": "the -Check of New-ZbxNetworkDiscoveryRule and Set-ZbxNetworkDiscoveryRule",
-    "what": "A check is one probe a network discovery rule runs on each address: ICMP ping, a service port such as SSH or HTTP, a Zabbix agent key or an SNMP OID. An SNMPv3 check's passphrases are not part of it: the rule's own command takes them.",
+    "what": "A check is one probe a network discovery rule runs on each address: ICMP ping, a service port such as SSH or HTTP, a Zabbix agent key or an SNMP OID. An SNMP check's community and an SNMPv3 check's passphrases are not part of it: the rule's own command takes them, as SecureStrings.",
     "parameterNames": {
      "key_": "CheckKey"
     }

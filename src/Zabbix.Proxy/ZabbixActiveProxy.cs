@@ -22,7 +22,8 @@ namespace Community.Zabbix;
 /// the listener's). A proxy constructed directly reads its <see cref="Options"/> when it starts.
 /// <para>A trapped value is admitted by Zabbix's own rules (<see cref="ZabbixProxyAdmission"/>) or refused with "failed". As
 /// upstream's <c>datasender.c</c>, every <see cref="ZabbixProxyOptions.DataInterval"/> (and at once while there is
-/// <c>more</c>) a page is leased from the store and sent with the store's sequences as ids; only <c>success</c>
+/// <c>more</c>) a page is leased from the store and sent with the store's sequences as ids, an empty one when nothing is
+/// waiting, since the server hands its tasks (remote commands) to a proxy in its reply; only <c>success</c>
 /// acknowledges it, so the server's <c>last_id</c> de-duplicates a re-send. Caller rows the server can never read are
 /// dropped, logged and counted; <c>upload: disabled</c> holds the page (back-pressure). The passive
 /// proxy runs the same turn.</para>
@@ -68,6 +69,11 @@ public class ZabbixActiveProxy : ZabbixComponent
     private ZabbixProxyAdmission _admission = ZabbixProxyAdmission.Empty;
     private Running? _running;                                                             // what StartingAsync built; null before it
     private ZabbixProxyStores? _stores;                                                    // the stores until they are disposed
+    private ZabbixProxyTaskRunner? _taskRunner;                                            // runs the server's tasks apart from the uploads
+
+    /// <summary>Completes when every task the server handed back so far has run and its result is stored; for tests.</summary>
+    internal Task TasksIdleAsync() => _taskRunner?.IdleAsync() ?? Task.CompletedTask;
+
     private ZabbixListener? _trapper;                                                      // owned: disposed with the host
     private ZabbixNodeLink? _link;                                                         // the uplink's connection, owned
     // A session per process, as the upstream proxy's token: 32 hex digits, the only length the server accepts.
@@ -242,7 +248,9 @@ public class ZabbixActiveProxy : ZabbixComponent
         // What the builder's AddProvider and OnTask gave, read with the rest of the options at start.
         IReadOnlyList<ZabbixProxyDataCallback> providers = [.. Options.Providers];
         ZabbixProxyTaskCallback? onTask = Options.TaskHandler;
-        var sender = new ZabbixProxyDataSender(Name, stores, Options.PageSize, () => Configuration, () => providers, () => onTask, _telemetry, _logger, Time, Status);
+        var taskRunner = new ZabbixProxyTaskRunner(Name, () => onTask, stores.Tasks, _logger);
+        _taskRunner = taskRunner;
+        var sender = new ZabbixProxyDataSender(Name, stores, Options.PageSize, () => Configuration, () => providers, taskRunner, _telemetry, _logger, Time, Status);
         var running = new Running(stores, uplink, trapper, sender, providers, pipelines.Get(ZabbixConnectionRole.Config), pipelines.Get(ZabbixConnectionRole.Upload));
         _running = running;
         // No call to the server: the trapper binds on the empty admission, which refuses every value until the
@@ -295,6 +303,9 @@ public class ZabbixActiveProxy : ZabbixComponent
     private protected override async Task OnStopAsync(CancellationToken cancellationToken)
     {
         if (_running?.Trapper is { } trapper) await trapper.OnStopAsync(cancellationToken).ConfigureAwait(false);
+        // A task still running is cancelled and the queued ones are dropped, as a stopping proxy's task manager does; what
+        // finished is in the task results store, which the drain below uploads.
+        if (_taskRunner is { } tasks) await tasks.DisposeAsync().ConfigureAwait(false);
         _stores?.Complete();
         try { await _uploading.WaitAsync(Options.DrainTimeout, Time, cancellationToken).ConfigureAwait(false); }
         catch (TimeoutException)
@@ -325,6 +336,7 @@ public class ZabbixActiveProxy : ZabbixComponent
         if (Interlocked.Exchange(ref _released, true)) return;
         await _stoppingConfig.CancelAsync().ConfigureAwait(false);
         await _stoppingUpload.CancelAsync().ConfigureAwait(false);
+        if (_taskRunner is not null) await _taskRunner.DisposeAsync().ConfigureAwait(false);
         if (_trapper is not null) await _trapper.DisposeAsync().ConfigureAwait(false);
         if (_stores is not null) await _stores.DisposeAsync().ConfigureAwait(false);
         Interlocked.Exchange(ref _link, null)?.Dispose();
@@ -465,6 +477,7 @@ public class ZabbixActiveProxy : ZabbixComponent
         Task<bool>? waiting = null;
         while (true)
         {
+            bool beat = false;                                                          // a page with nothing to upload: for the server's tasks
             if (!sender.AnyLeased && !AnyPending())
             {
                 // The history store's own signal, raced against the data cadence: a proxy that only ever writes the
@@ -476,7 +489,9 @@ public class ZabbixActiveProxy : ZabbixComponent
                 {
                     if (!await tick.ConfigureAwait(false)) return;                          // the timer was disposed: stopping
                     tick = null;
-                    if (!AnyPending() && running.Providers.Count == 0) continue;            // just the cadence; nothing new yet
+                    // Nothing new to upload: an empty page all the same, as datasender.c sends one every interval, since the
+                    // server hands its tasks (remote commands) to a proxy only in its reply to proxy data.
+                    beat = !AnyPending() && running.Providers.Count == 0;
                 }
                 else
                 {
@@ -491,13 +506,14 @@ public class ZabbixActiveProxy : ZabbixComponent
             try
             {
                 // A turn that fails goes again through the Upload pipeline, with the same pages and ids.
-                sendAgainNow = await ZabbixPipelineExecution.ExecuteAsync(running.Upload, ProxyData, token => TurnAsync(sender, upload, token), stopping).ConfigureAwait(false);
+                sendAgainNow = await ZabbixPipelineExecution.ExecuteAsync(running.Upload, ProxyData, token => TurnAsync(sender, upload, beat, token), stopping).ConfigureAwait(false);
             }
             catch (Exception failure)
             {
                 // The retries stopped (a ShouldHandle said so): each turn was logged, and the pages stay leased with their ids.
                 if (!ZabbixProxyPaging.IsTransient(failure, stopping)) throw;
             }
+            if (beat) continue;                                                         // the loop's top waits for the next tick
             if (!sendAgainNow)
             {
                 tick ??= timer.WaitForNextTickAsync(stopping).AsTask();
@@ -509,12 +525,15 @@ public class ZabbixActiveProxy : ZabbixComponent
         bool AnyPending() => running.Stores.AnyPending();
     }
 
-    // One turn: a failure is logged here, once each, and thrown, so the pipeline backs off from it.
-    private async ValueTask<bool> TurnAsync(ZabbixProxyDataSender sender, ZabbixProxyDataSender.Exchange upload, CancellationToken cancellationToken)
+    // One turn (with `beat`, one exchange, sent even when the page is empty): a failure is logged here, once each, and
+    // thrown, so the pipeline backs off from it.
+    private async ValueTask<bool> TurnAsync(ZabbixProxyDataSender sender, ZabbixProxyDataSender.Exchange upload, bool beat, CancellationToken cancellationToken)
     {
         try
         {
-            return await sender.TurnAsync(upload, cancellationToken).ConfigureAwait(false);
+            if (!beat) return await sender.TurnAsync(upload, cancellationToken).ConfigureAwait(false);
+            await sender.PullAsync(upload, cancellationToken).ConfigureAwait(false);
+            return false;
         }
         catch (Exception failure) when (ZabbixProxyPaging.IsTransient(failure, cancellationToken))
         {

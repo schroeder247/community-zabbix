@@ -615,16 +615,13 @@ public sealed partial class ZabbixNetworkItems : ZabbixItemProvider
         using var wire = new ZabbixServerWire(new ZabbixServerNode(host, port));
         try
         {
-            string data;
+            // The server's reply as Zabbix's agent passes it on: a queue's count beside response, the statistics under data.
             if (queue)
             {
                 long size = await wire.GetQueueSizeAsync(from, to, cancellationToken).ConfigureAwait(false);
-                data = string.Create(CultureInfo.InvariantCulture, $$"""{"queue":{{size}}}""");
+                return string.Create(CultureInfo.InvariantCulture, $$"""{"response":"success","queue":{{size}}}""");
             }
-            else
-            {
-                data = (await wire.GetStatisticsDocumentAsync(cancellationToken).ConfigureAwait(false)).GetRawText();
-            }
+            string data = (await wire.GetStatisticsDocumentAsync(cancellationToken).ConfigureAwait(false)).GetRawText();
             return $$"""{"response":"success","data":{{data}}}""";
         }
         catch (ZabbixServerRefusedException refused)

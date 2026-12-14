@@ -13,7 +13,7 @@ Test-ZbxAgentItem -Key 'vfs.fs.size[/,pfree]' -Raw
 
 #region Get the bare value with -Raw
 # -Raw writes the answer's value (or its error text) instead of the whole answer; -Hostname sets what
-# agent.hostname answers (the computer name by default).
+# agent.hostname answers (the machine's host name by default).
 Test-ZbxAgentItem -Key 'agent.hostname' -Hostname 'web-01' -Raw
 #endregion
 

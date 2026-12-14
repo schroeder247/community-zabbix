@@ -100,14 +100,15 @@ public sealed partial class ZabbixSystemItems : ZabbixItemProvider, IDisposable
     {
         ZabbixItemSet.AtMost(key, 2);
         string type = ZabbixItemSet.Parameter(key, 0);
-        string name = Environment.MachineName;
         if (type.Length == 0) type = OperatingSystem.IsWindows() ? "netbios" : "host";
-        name = type switch
+        // The host name whole, as uname's nodename and gethostname give it (Dns.GetHostName); Environment.MachineName cuts
+        // it at the first dot on Unix, which is shorthost's job, and is the NetBIOS name on Windows.
+        string name = type switch
         {
-            "host" => OperatingSystem.IsWindows() ? Dns.GetHostName() : name,
-            "shorthost" => (OperatingSystem.IsWindows() ? Dns.GetHostName() : name).Split('.')[0],
+            "host" => Dns.GetHostName(),
+            "shorthost" => Dns.GetHostName().Split('.')[0],
             "fqdn" => Dns.GetHostEntry(Dns.GetHostName()).HostName,
-            "netbios" when OperatingSystem.IsWindows() => name,
+            "netbios" when OperatingSystem.IsWindows() => Environment.MachineName,
             "netbios" => throw ZabbixItemException.NotOnThisSystem("Windows", "Its netbios type is"),
             _ => throw ZabbixItemException.InvalidParameter(0),
         };

@@ -37,7 +37,7 @@ A discovered service is a service network discovery found on a discovered host: 
 Get-ZbxDiscoveredService -NetworkDiscoveryRule 'Local network'
 ```
 
-Gets the discovered services of the network discovery rule Local network. -NetworkDiscoveryRule takes a name, an id or an object; a network discovery rule piped from Get-ZbxNetworkDiscoveryRule binds to it by its NetworkDiscoveryRuleId property.
+Gets the discovered services of the network discovery rule Local network. -NetworkDiscoveryRule takes a name, an id or an object; a network discovery rule piped from Get-ZbxNetworkDiscoveryRule fills it.
 
 ### Example 2: Count discovered services
 
@@ -111,7 +111,7 @@ The full selection, as dservice.get's own parameters (a typed record; a hashtabl
 
 ### -DiscoveredHost
 
-Filters by dhost: ids, names, or objects (e.g. from Get-ZbxDiscoveredHost). From the pipeline it takes the DiscoveredHostId of a piped dhost or of an object that is not a Zabbix record; another Zabbix record's DiscoveredHostId is ignored. Wire field dhostids.
+Filters by dhost: ids, names, or objects (e.g. from Get-ZbxDiscoveredHost). From the pipeline it takes a piped dhost itself, or the DiscoveredHostId of an object that is not a Zabbix record; another Zabbix record's DiscoveredHostId is ignored. Wire field dhostids.
 
 | | |
 | --- | --- |
@@ -126,7 +126,7 @@ Filters by dhost: ids, names, or objects (e.g. from Get-ZbxDiscoveredHost). From
 
 ### -NetworkDiscoveryCheck
 
-Filters by dcheck: ids, names, or objects (e.g. from Get-ZbxNetworkDiscoveryCheck). From the pipeline it takes the NetworkDiscoveryCheckId of a piped dcheck or of an object that is not a Zabbix record; another Zabbix record's NetworkDiscoveryCheckId is ignored. Wire field dcheckids.
+Filters by dcheck: ids, names, or objects (e.g. from Get-ZbxNetworkDiscoveryCheck). From the pipeline it takes a piped dcheck itself, or the NetworkDiscoveryCheckId of an object that is not a Zabbix record; another Zabbix record's NetworkDiscoveryCheckId is ignored. Wire field dcheckids.
 
 | | |
 | --- | --- |
@@ -141,7 +141,7 @@ Filters by dcheck: ids, names, or objects (e.g. from Get-ZbxNetworkDiscoveryChec
 
 ### -NetworkDiscoveryRule
 
-Filters by drule: ids, names, or objects (e.g. from Get-ZbxNetworkDiscoveryRule). From the pipeline it takes the NetworkDiscoveryRuleId of a piped drule or of an object that is not a Zabbix record; another Zabbix record's NetworkDiscoveryRuleId is ignored. Wire field druleids.
+Filters by drule: ids, names, or objects (e.g. from Get-ZbxNetworkDiscoveryRule). From the pipeline it takes a piped drule itself, or the NetworkDiscoveryRuleId of an object that is not a Zabbix record; another Zabbix record's NetworkDiscoveryRuleId is ignored. Wire field druleids.
 
 | | |
 | --- | --- |

@@ -258,4 +258,31 @@ public sealed class RedirectTests
         Assert.True(target.Frames.Reader.TryRead(out string? first));
         Assert.Contains("\"active checks\"", first, StringComparison.Ordinal);              // then, maybe, the agent data the loops sent there too
     }
+
+    [Fact]
+    public async Task A_send_s_redirect_leaves_the_server_s_own_requests_on_the_configured_nodes()
+    {
+        // A proxy group's redirect is for what follows one (sender data, an agent's): the server's own requests, which carry
+        // its session token, share the node list and never start at the redirect's target.
+        await using var target = Success();
+        await using var server = Answering(call => call == 1 ? RedirectTo(target.Node, 1) : Encoding.UTF8.GetBytes(MockTrapper.Success(1, 0)));
+        using var link = new ZabbixNodeLink([server.Node], null, null, null, null);
+        ZabbixExchangeCallback sending = link.Exchange(followRedirects: true);
+        ZabbixExchangeCallback asking = link.Exchange(followRedirects: false);
+
+        await sending("{}"u8.ToArray(), TestContext.Current.CancellationToken);
+        await asking("{}"u8.ToArray(), TestContext.Current.CancellationToken);
+        await sending("{}"u8.ToArray(), TestContext.Current.CancellationToken);
+
+        Assert.Equal(2, server.Frames.Reader.Count);                                      // the redirect, then the server's own request
+        Assert.Equal(2, target.Frames.Reader.Count);                                      // both sends, the target first
+    }
+
+    [Fact]
+    public void A_passive_check_of_system_run_is_never_asked_again_once_the_agent_may_have_it()
+    {
+        // system.run runs a command on the agent: a retry after the request was written would run it twice.
+        Assert.False(ZabbixRequestTable.MayRepeat(ZabbixRequestTable.PassiveCheck("system.run")));
+        Assert.True(ZabbixRequestTable.MayRepeat(ZabbixRequestTable.PassiveCheck("agent.ping")));
+    }
 }

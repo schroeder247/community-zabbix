@@ -51,7 +51,7 @@ Gets the SLA named Business hours SLA. A * or ? in -Name makes it a search, so -
 Get-ZbxSla -Service 'Web shop'
 ```
 
-Gets the SLAs of the service Web shop. -Service takes a name, an id or an object; a service piped from Get-ZbxService binds to it by its ServiceId property.
+Gets the SLAs of the service Web shop. -Service takes a name, an id or an object; a service piped from Get-ZbxService fills it.
 
 ### Example 3: Search SLAs with a filter
 
@@ -140,7 +140,7 @@ The full selection, as sla.get's own parameters (a typed record; a hashtable wit
 
 ### -Service
 
-Filters by service: ids, names, or objects (e.g. from Get-ZbxService). From the pipeline it takes the ServiceId of a piped service or of an object that is not a Zabbix record; another Zabbix record's ServiceId is ignored. Wire field serviceids.
+Filters by service: ids, names, or objects (e.g. from Get-ZbxService). From the pipeline it takes a piped service itself, or the ServiceId of an object that is not a Zabbix record; another Zabbix record's ServiceId is ignored. Wire field serviceids.
 
 | | |
 | --- | --- |

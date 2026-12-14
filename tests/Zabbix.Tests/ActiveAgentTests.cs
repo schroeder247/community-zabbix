@@ -531,4 +531,29 @@ public sealed class ActiveAgentTests
         ActivitySource.AddActivityListener(listener);
         return listener;
     }
+
+    [Fact]
+    public async Task A_handler_that_answers_its_own_deadline_is_heard_before_the_check_s()
+    {
+        // net.tcp.service's "no answer within the check's timeout is down": the handler's token fires a moment before the
+        // check's deadline, so its 0 is the answer rather than a timed-out check.
+        var time = new FakeTimeProvider();
+        ZabbixItemDictionary handlers = new ZabbixItemDictionary(time).Add("svc", async (key, token) =>
+        {
+            try
+            {
+                await Task.Delay(Timeout.InfiniteTimeSpan, time, token);
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
+            {
+            }
+            return ZabbixAgentAnswer.Supported(key, "0");
+        });
+
+        Task<ZabbixAgentAnswer> answering = handlers.AnswerAsync(ZabbixItemKey.Parse("svc"), TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken).AsTask();
+        time.Advance(TimeSpan.FromSeconds(2.75));
+        ZabbixAgentAnswer answer = await answering.WaitAsync(Guard, TestContext.Current.CancellationToken);
+
+        Assert.Equal(("0", null), (answer.Value, answer.Error));
+    }
 }

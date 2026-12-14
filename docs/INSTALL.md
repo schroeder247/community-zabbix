@@ -64,9 +64,10 @@ the feeds receive:
 | File | What it is |
 | --- | --- |
 | `Community.Zabbix-<version>.zip`, `Community.Zabbix.Agent-<version>.zip`, `Community.Zabbix.Proxy-<version>.zip` | The three modules, each as its module folder |
-| `Community.Zabbix.<package>.<version>.nupkg` | The eight NuGet packages |
+| `Community.Zabbix.<package>.<version>.nupkg` | The ten NuGet packages |
 | `Community.Zabbix.<package>.<version>.snupkg` | Their symbol packages, for debugging into the SDK |
 | `Community.Zabbix.<package>.<version>.spdx.json` | Each package's software bill of materials (SPDX 2.2) |
+| `template_*.yaml` | The Zabbix templates whose keys the SDK's agents answer, to import into the server ([ASP.NET Core](https://github.com/schroeder247/community-zabbix/tree/main/templates/aspnetcore), [.NET applications](https://github.com/schroeder247/community-zabbix/tree/main/templates/dotnet-applications)) |
 
 **The modules.** Download the zips and extract them into your user modules folder, the first folder on
 `$env:PSModulePath`. On Windows, unblock each zip first: Windows marks a downloaded file as coming from the internet,
@@ -89,7 +90,7 @@ Take only the zips you need, but always `Community.Zabbix`: the agent and proxy 
 and each requires the `Community.Zabbix` of its own version. To update, delete the three module folders first, then
 extract the new release: extracting over an older one can leave its files behind.
 
-**The packages.** Download the `.nupkg` files into a folder and add it as a package source. Download all eight: a
+**The packages.** Download the `.nupkg` files into a folder and add it as a package source. Download all ten: a
 package depends on its siblings at exactly its own version. Its other dependencies still come from nuget.org.
 
 ```bash
@@ -153,8 +154,8 @@ dotnet pack community-zabbix/Zabbix.slnx -c Release -o zabbix-packages
 dotnet new nugetconfig -o Hello                         # nuget.org, for the packages' dependencies
 dotnet nuget add source "$PWD/zabbix-packages" --name zabbix-local --configfile Hello/nuget.config
 export NUGET_PACKAGES="$PWD/zabbix-packages-cache"      # a private package cache; keep it set for later builds
-dotnet add Hello package Community.Zabbix.Sdk --version 1.0.0
-dotnet add Hello package Community.Zabbix.Wire --version 1.0.0
+dotnet add Hello package Community.Zabbix.Sdk --version 1.0.0-alpha.1   # the version the pack wrote: Directory.Build.props
+dotnet add Hello package Community.Zabbix.Wire --version 1.0.0-alpha.1
 ```
 
 NuGet caches a package by its id and version in `~/.nuget/packages`, and never reads that version from a source again. So without the

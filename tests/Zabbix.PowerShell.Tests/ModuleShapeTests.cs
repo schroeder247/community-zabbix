@@ -292,11 +292,11 @@ public sealed partial class ModuleShapeTests
         _ => [],
     };
 
-    // A name that ends in what it holds, in either Zabbix spelling (passwd), or a private key with its owner in front
-    // (SPPrivateKey: the PEM content Zabbix calls sp_private_key); TlsPskIdentity (a public label), TokenUrl (a URL) and an
+    // A name that ends in what it holds, in either Zabbix spelling (passwd), a private key with its owner in front
+    // (SPPrivateKey: the PEM content Zabbix calls sp_private_key), or an SNMP community (SnmpCommunity); TlsPskIdentity (a public label), TokenUrl (a URL) and an
     // SSH check's bare PrivateKey (the name of its key file, privatekey) are not secrets (ZabbixCmdletEmitter.SecretName
     // is the same rule over the wire names).
-    [GeneratedRegex(@"(password|passwd|passphrase|secret|apikey|psk|token|.privatekey)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(password|passwd|passphrase|secret|apikey|psk|token|.privatekey|community)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SecretName();
 
     [Fact]

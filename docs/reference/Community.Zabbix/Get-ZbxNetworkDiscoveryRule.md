@@ -151,7 +151,7 @@ The full selection, as drule.get's own parameters (a typed record; a hashtable w
 
 ### -DiscoveredHost
 
-Filters by dhost: ids, names, or objects (e.g. from Get-ZbxDiscoveredHost). From the pipeline it takes the DiscoveredHostId of a piped dhost or of an object that is not a Zabbix record; another Zabbix record's DiscoveredHostId is ignored. Wire field dhostids.
+Filters by dhost: ids, names, or objects (e.g. from Get-ZbxDiscoveredHost). From the pipeline it takes a piped dhost itself, or the DiscoveredHostId of an object that is not a Zabbix record; another Zabbix record's DiscoveredHostId is ignored. Wire field dhostids.
 
 | | |
 | --- | --- |
@@ -166,7 +166,7 @@ Filters by dhost: ids, names, or objects (e.g. from Get-ZbxDiscoveredHost). From
 
 ### -DiscoveredService
 
-Filters by dservice: ids, names, or objects (e.g. from Get-ZbxDiscoveredService). From the pipeline it takes the DiscoveredServiceId of a piped dservice or of an object that is not a Zabbix record; another Zabbix record's DiscoveredServiceId is ignored. Wire field dserviceids.
+Filters by dservice: ids, names, or objects (e.g. from Get-ZbxDiscoveredService). From the pipeline it takes a piped dservice itself, or the DiscoveredServiceId of an object that is not a Zabbix record; another Zabbix record's DiscoveredServiceId is ignored. Wire field dserviceids.
 
 | | |
 | --- | --- |

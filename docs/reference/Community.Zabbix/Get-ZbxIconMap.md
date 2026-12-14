@@ -132,7 +132,7 @@ The full selection, as iconmap.get's own parameters (a typed record; a hashtable
 
 ### -Map
 
-Filters by map: ids, names, or objects (e.g. from Get-ZbxMap). From the pipeline it takes the MapId of a piped map or of an object that is not a Zabbix record; another Zabbix record's MapId is ignored. Wire field sysmapids.
+Filters by map: ids, names, or objects (e.g. from Get-ZbxMap). From the pipeline it takes a piped map itself, or the MapId of an object that is not a Zabbix record; another Zabbix record's MapId is ignored. Wire field sysmapids.
 
 | | |
 | --- | --- |

@@ -21,7 +21,7 @@ Get-ZbxAuditLog [-SortField <string[]>] -Filter <ZabbixAuditLogGetParameters> [-
 
 ## DESCRIPTION
 
-An audit log record says who changed what and when: the user, the action, the object and the old and new values. The Get-ZbxAuditLog cmdlet reads them with auditlog.get: all of them up to -Limit, by id with -Id or from the pipeline, or with the whole auditlog.get selection in -Filter. -User narrows the result to the audit log records of the given users, each a name, an id or a piped object. It writes ZabbixAuditLogRecord objects or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+An audit log record says who changed what and when: the user, the action, the object and the old and new values. The Get-ZbxAuditLog cmdlet reads them with auditlog.get: all of them up to -Limit, or with the whole auditlog.get selection in -Filter. -User narrows the result to the audit log records of the given users, each a name, an id or a piped object. It writes ZabbixAuditLogRecord objects or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -101,7 +101,7 @@ The full selection, as auditlog.get's own parameters (a typed record; a hashtabl
 
 ### -User
 
-Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeline it takes the UserId of a piped user or of an object that is not a Zabbix record; another Zabbix record's UserId is ignored. Wire field userids.
+Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeline it takes a piped user itself, or the UserId of an object that is not a Zabbix record; another Zabbix record's UserId is ignored. Wire field userids.
 
 | | |
 | --- | --- |

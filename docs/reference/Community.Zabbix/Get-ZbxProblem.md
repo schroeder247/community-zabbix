@@ -160,7 +160,7 @@ The full selection, as problem.get's own parameters (a typed record; a hashtable
 
 ### -Group
 
-Filters by hostgroup: ids, names, or objects (e.g. from Get-ZbxHostGroup). From the pipeline it takes the GroupId of a piped hostgroup or of an object that is not a Zabbix record; another Zabbix record's GroupId is ignored. Wire field groupids.
+Filters by hostgroup: ids, names, or objects (e.g. from Get-ZbxHostGroup). From the pipeline it takes a piped hostgroup itself, or the GroupId of an object that is not a Zabbix record; another Zabbix record's GroupId is ignored. Wire field groupids.
 
 | | |
 | --- | --- |
@@ -175,7 +175,7 @@ Filters by hostgroup: ids, names, or objects (e.g. from Get-ZbxHostGroup). From 
 
 ### -HostReference
 
-Filters by host: ids, names, or objects (e.g. from Get-ZbxHost). From the pipeline it takes the HostId of a piped host or of an object that is not a Zabbix record; another Zabbix record's HostId is ignored. Wire field hostids.
+Filters by host: ids, names, or objects (e.g. from Get-ZbxHost). From the pipeline it takes a piped host itself, or the HostId of an object that is not a Zabbix record; another Zabbix record's HostId is ignored. Wire field hostids.
 
 | | |
 | --- | --- |
@@ -205,7 +205,7 @@ Filters by raw objectids (ids only: the object type these ids refer to varies, s
 
 ### -ActionUser
 
-Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeline it takes the ActionUserId of a piped user or of an object that is not a Zabbix record; another Zabbix record's ActionUserId is ignored. Wire field action_userids.
+Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeline it takes a piped user itself, or the ActionUserId of an object that is not a Zabbix record; another Zabbix record's ActionUserId is ignored. Wire field action_userids.
 
 | | |
 | --- | --- |
@@ -295,7 +295,7 @@ Also include recently resolved problems. Wire field recent.
 
 ### -Severity
 
-Only the problems or events of these severities: one or more of NotClassified, Information, Warning, Average, High and Disaster. Wire field severities.
+Keeps problems whose severity is in the list; trigger problems only. Wire field severities.
 
 | | |
 | --- | --- |

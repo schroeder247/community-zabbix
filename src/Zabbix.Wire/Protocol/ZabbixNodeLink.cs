@@ -68,7 +68,8 @@ internal sealed class ZabbixNodeLink : IDisposable
         if (nodes.Any(node => node.Port == 0)) throw new ArgumentException("The node list holds an empty (default) node.", nameof(nodes));
         _entries = [.. nodes.Select(node => new Entry(node, 0))];
         _options = options ?? new ZabbixConnectionOptions();
-        if (_options.Timeout <= TimeSpan.Zero) throw new ArgumentException("Timeout must be positive.", nameof(options));
+        if (_options.Timeout <= TimeSpan.Zero || _options.Timeout > TimeSpan.FromMilliseconds(int.MaxValue))
+            throw new ArgumentException($"Timeout must be more than zero and at most {TimeSpan.FromMilliseconds(int.MaxValue)}, the longest deadline a timer takes.", nameof(options));
         if (_options.MaxPayloadBytes is <= 0) throw new ArgumentException("MaxPayloadBytes must be positive.", nameof(options));
         if (_options.Tls is { } tls) ZabbixTls.Validate(tls);
         _tls = _options.Tls?.Mode ?? ZabbixTlsConnectMode.Unencrypted;
@@ -118,7 +119,9 @@ internal sealed class ZabbixNodeLink : IDisposable
         bool written = false;                                                            // a byte of the request may have left
         try
         {
-            attempt = await ConnectAsync(operation, only: null, cancellationToken).ConfigureAwait(false);
+            // A redirect's target is a proxy of a proxy group, for the requests that follow one (sender data, an agent's):
+            // an exchange that doesn't follow redirects (the server's own requests, which carry the session) never starts there.
+            attempt = await ConnectAsync(operation, only: null, cancellationToken, configuredOnly: !followRedirects).ConfigureAwait(false);
             while (true)
             {
                 if (exchangeTimeout is { } longer) attempt.Extend(longer);
@@ -299,6 +302,7 @@ internal sealed class ZabbixNodeLink : IDisposable
             if (_entries.Any(entry => entry.Revision > redirect.Revision))
             {
                 WireLog.RedirectRefused(_logger, attempt.Node, redirect, StaleRedirect);
+                attempt.KeepList = true;                                                    // ZBX_REDIRECT_NONE: upstream skips zbx_addrs_failover
                 throw new ZabbixRedirectException(StaleRedirect, redirect);
             }
             int held = _entries.FindIndex(entry => entry.Revision != 0);
@@ -312,13 +316,17 @@ internal sealed class ZabbixNodeLink : IDisposable
 
     // The connect phase: TCP, then TLS. A node that fails here is logged and the next is tried, in order from the node
     // that last answered; the first node moves past the failed one. The last node's failure is the caller's. With `only`,
-    // that one entry is tried and nothing else (a redirect's target, "without failover logic"), and the list stays.
-    private async ValueTask<Attempt> ConnectAsync(ZabbixOperation operation, Entry? only, CancellationToken cancellationToken)
+    // that one entry is tried and nothing else (a redirect's target, "without failover logic"), and the list stays. With
+    // `configuredOnly`, the nodes the options name, in the list's order, and no redirect's target.
+    private async ValueTask<Attempt> ConnectAsync(ZabbixOperation operation, Entry? only, CancellationToken cancellationToken, bool configuredOnly = false)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         Entry[] order;
         if (only is not null) order = [only];
-        else lock (_gate) order = [.. _entries];
+        else
+        {
+            lock (_gate) order = configuredOnly ? [.. _entries.Where(entry => entry.Revision == 0)] : [.. _entries];
+        }
         for (int step = 0; ; step++)
         {
             Entry entry = order[step];
@@ -422,11 +430,15 @@ internal sealed class ZabbixNodeLink : IDisposable
     {
         private readonly CancellationTokenSource _expiry;
         private readonly CancellationTokenRegistration _close;
+        private readonly TimeProvider _time;
+        private readonly long _started;
 
         public Attempt(Entry entry, TimeSpan timeout, TimeProvider time, CancellationToken cancellationToken)
         {
             Entry = entry;
             Budget = timeout;
+            _time = time;
+            _started = time.GetTimestamp();
             _expiry = new CancellationTokenSource(timeout, time);                           // the deadline, on the injected clock
             Deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _expiry.Token);
             Socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
@@ -437,13 +449,16 @@ internal sealed class ZabbixNodeLink : IDisposable
         public TimeSpan Budget { get; private set; }
 
         /// <summary>
-        /// Gives the request and its reply <paramref name="timeout"/> from now, once the node is connected; one no longer than
-        /// the options' timeout leaves the deadline as it is.
+        /// Gives the request and its reply <paramref name="timeout"/> from now, once the node is connected; a deadline that
+        /// already leaves that long stays as it is. What the connect took counts against the deadline, not against the
+        /// extension: a check given 4 s after a 2 s connect still has its 4 s.
         /// </summary>
         public void Extend(TimeSpan timeout)
         {
-            if (timeout <= Budget || _expiry.IsCancellationRequested) return;
-            Budget = timeout;
+            if (_expiry.IsCancellationRequested) return;
+            TimeSpan elapsed = _time.GetElapsedTime(_started);
+            if (elapsed + timeout <= Budget) return;
+            Budget = elapsed + timeout;
             _expiry.CancelAfter(timeout);                                                    // the timer is the injected clock's
         }
 

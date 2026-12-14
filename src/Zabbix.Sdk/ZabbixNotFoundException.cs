@@ -78,7 +78,7 @@ public sealed class ZabbixNotFoundException : KeyNotFoundException, IZabbixError
     /// <param name="host">The host, as it was asked for: its technical name, or its id.</param>
     /// <param name="key">The item's key.</param>
     internal static ZabbixNotFoundException NoValue(string host, ZabbixItemKey key)
-        => new($"The item '{key}' on the Zabbix host {host} has no value in its history.", "item", key.ToString(), null);
+        => new($"The item with a key named '{key.Name}' on the Zabbix host {host} has no value in its history.", "item", key.ToString(), null);   // the key's name: its parameters may hold a secret, as NoItem's
 
     /// <summary>A host that is not in the host group a node reached it through: it is in other groups, or absent.</summary>
     /// <param name="host">The host, as it was asked for: its technical name, or its id.</param>

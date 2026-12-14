@@ -37,7 +37,7 @@ A discovered host is an address network discovery found, with when it was last u
 Get-ZbxDiscoveredHost -NetworkDiscoveryRule 'Local network'
 ```
 
-Gets the discovered hosts of the network discovery rule Local network. -NetworkDiscoveryRule takes a name, an id or an object; a network discovery rule piped from Get-ZbxNetworkDiscoveryRule binds to it by its NetworkDiscoveryRuleId property.
+Gets the discovered hosts of the network discovery rule Local network. -NetworkDiscoveryRule takes a name, an id or an object; a network discovery rule piped from Get-ZbxNetworkDiscoveryRule fills it.
 
 ### Example 2: Count discovered hosts
 
@@ -111,7 +111,7 @@ The full selection, as dhost.get's own parameters (a typed record; a hashtable w
 
 ### -NetworkDiscoveryRule
 
-Filters by drule: ids, names, or objects (e.g. from Get-ZbxNetworkDiscoveryRule). From the pipeline it takes the NetworkDiscoveryRuleId of a piped drule or of an object that is not a Zabbix record; another Zabbix record's NetworkDiscoveryRuleId is ignored. Wire field druleids.
+Filters by drule: ids, names, or objects (e.g. from Get-ZbxNetworkDiscoveryRule). From the pipeline it takes a piped drule itself, or the NetworkDiscoveryRuleId of an object that is not a Zabbix record; another Zabbix record's NetworkDiscoveryRuleId is ignored. Wire field druleids.
 
 | | |
 | --- | --- |
@@ -126,7 +126,7 @@ Filters by drule: ids, names, or objects (e.g. from Get-ZbxNetworkDiscoveryRule)
 
 ### -DiscoveredService
 
-Filters by dservice: ids, names, or objects (e.g. from Get-ZbxDiscoveredService). From the pipeline it takes the DiscoveredServiceId of a piped dservice or of an object that is not a Zabbix record; another Zabbix record's DiscoveredServiceId is ignored. Wire field dserviceids.
+Filters by dservice: ids, names, or objects (e.g. from Get-ZbxDiscoveredService). From the pipeline it takes a piped dservice itself, or the DiscoveredServiceId of an object that is not a Zabbix record; another Zabbix record's DiscoveredServiceId is ignored. Wire field dserviceids.
 
 | | |
 | --- | --- |

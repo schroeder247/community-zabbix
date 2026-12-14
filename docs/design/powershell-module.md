@@ -148,8 +148,8 @@ takes the host's main interface of the type the item's type needs (`ZabbixMainIn
 across hosts (`-ValueMapId`, `-MasterItemId`), a builder's id, and a field whose reference name another of its request's
 fields takes stay ids, unless the description names the reference (`cmdlets.objects.<object>.referenceNames`: a dashboard's, a map's
 and a report's owner is `-Owner`, the frontend's label, beside the `-User` they are shared with); a secret — a name
-ending in `password`, `passwd`, `passphrase`, `secret`, `apikey`, `psk`, `token` or `private_key`, so not a PSK
-identity, a token URL or an SSH check's key file name (`privatekey`) — → `SecureString`; and a user name and password
+ending in `password`, `passwd`, `passphrase`, `secret`, `apikey`, `psk`, `token`, `private_key` or `community` (an
+SNMP community), so not a PSK identity, a token URL or an SSH check's key file name (`privatekey`) — → `SecureString`; and a user name and password
 pair (`cmdlets.objects.<object>.credentials`) is also one `PSCredential` with `[Credential]` (`-Credential`,
 `-IpmiCredential`, `-BindCredential`), given instead of the pair, never beside either half (`ZabbixCredentialConflict`),
 the pair staying for a change of one of the two.

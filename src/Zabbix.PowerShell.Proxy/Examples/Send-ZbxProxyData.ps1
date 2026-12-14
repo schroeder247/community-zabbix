@@ -39,7 +39,7 @@ Stop-ZbxActiveProxy -Name 'cache-wait' -WarningAction SilentlyContinue
 # proxy monitors. Zabbix 7.0 answers 'failed' (current proxy version is not supported): this cmdlet announces 7.4.0.
 $item = Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.requests'
 $entry = New-ZbxProxyHistoryItem -ItemId $item.ItemId -Value 42
-Send-ZbxProxyData -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -History $entry | Select-Object Response, Info, Upload
+Send-ZbxProxyData -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -History $entry | Select-Object Response, Info, UploadDisabled
 #endregion
 
 #region Push several values through the pipeline
@@ -55,9 +55,9 @@ Get-ZbxHistory -Id $item.ItemId -SortField clock | Select-Object Clock, Value
 
 #region Say that more is held behind this page
 # -More tells the server another page follows at once; -ProxyDelay is how old, in seconds, the oldest value still
-# held is. Both are what a proxy that fell behind reports; the response's Upload says whether the server wants more.
+# held is. Both are what a proxy that fell behind reports; the response's UploadDisabled says the server wants no more for now.
 $item = Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.requests'
 $page = 1..3 | ForEach-Object { New-ZbxProxyHistoryItem -ItemId $item.ItemId -Value $_ }
 Send-ZbxProxyData -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -History $page -More -ProxyDelay 120 |
-    Select-Object Response, Upload
+    Select-Object Response, UploadDisabled
 #endregion

@@ -36,7 +36,7 @@ internal sealed class ZabbixProxyDataSender
     private readonly int _pageSize;
     private readonly Func<ZabbixProxyConfiguration> _config;
     private readonly Func<IReadOnlyList<ZabbixProxyDataCallback>> _providers;
-    private readonly Func<ZabbixProxyTaskCallback?> _taskHandler;
+    private readonly ZabbixProxyTaskRunner _taskRunner;
     private readonly ZabbixProxyTelemetry _telemetry;
     private readonly ILogger _logger;
     private readonly TimeProvider _time;
@@ -58,14 +58,14 @@ internal sealed class ZabbixProxyDataSender
     public delegate Task<ZabbixProxyResponse> Exchange(ZabbixProxyDataPage page, bool more, long delay, CancellationToken cancellationToken);
 
     public ZabbixProxyDataSender(string proxy, ZabbixProxyStores stores, int pageSize, Func<ZabbixProxyConfiguration> config, Func<IReadOnlyList<ZabbixProxyDataCallback>> providers,
-        Func<ZabbixProxyTaskCallback?> taskHandler, ZabbixProxyTelemetry telemetry, ILogger logger, TimeProvider time, ZabbixComponentStatus? status)
+        ZabbixProxyTaskRunner taskRunner, ZabbixProxyTelemetry telemetry, ILogger logger, TimeProvider time, ZabbixComponentStatus? status)
     {
         _proxy = proxy;
         _stores = stores;
         _pageSize = pageSize;
         _config = config;
         _providers = providers;
-        _taskHandler = taskHandler;
+        _taskRunner = taskRunner;
         _telemetry = telemetry;
         _logger = logger;
         _time = time;
@@ -111,11 +111,14 @@ internal sealed class ZabbixProxyDataSender
     /// <returns>The server's acknowledgement.</returns>
     public async Task<ZabbixProxyResponse> TaskResultsAsync(Func<IReadOnlyList<ZabbixProxyTaskResult>?, CancellationToken, Task<ZabbixProxyResponse>> exchange, CancellationToken cancellationToken)
     {
-        List<ZabbixProxyTaskResult> tasks = ZabbixProxyPaging.FillSimple(_tasks, _pageSize, _stores.Tasks, static x => x);
+        // While a refused page is taken apart, the task results it leased are the isolation's to send and settle: this pull
+        // leases none, or its acknowledgement would settle results the isolation has not sent yet.
+        bool isolating = _isolating is not null;
+        List<ZabbixProxyTaskResult> tasks = isolating ? [] : ZabbixProxyPaging.FillSimple(_tasks, _pageSize, _stores.Tasks, static x => x);
         ZabbixProxyResponse response = await exchange(tasks.Count > 0 ? tasks : null, cancellationToken).ConfigureAwait(false);
         if (!response.IsSuccess) return response;
-        Settle(_stores.Tasks, _tasks, tasks.Count, ZabbixProxyTelemetry.Tasks);
-        await HandleTasksAsync(response, cancellationToken).ConfigureAwait(false);
+        if (!isolating) Settle(_stores.Tasks, _tasks, tasks.Count, ZabbixProxyTelemetry.Tasks);
+        HandleTasks(response);
         return response;
     }
 
@@ -127,8 +130,13 @@ internal sealed class ZabbixProxyDataSender
     {
         if (IsHeld)
         {
-            ZabbixProxyResponse probe = await exchange(ZabbixProxyDataPage.Empty, more: false, delay: 0, cancellationToken).ConfigureAwait(false);
-            await HandleTasksAsync(probe, cancellationToken).ConfigureAwait(false);
+            // The server's hold is on history: task results still go out, as datasender.c sends them whatever the upload
+            // state, so a remote command's result does not wait for the server's history cache to drain.
+            List<ZabbixProxyTaskResult> results = _isolating is null ? ZabbixProxyPaging.FillSimple(_tasks, _pageSize, _stores.Tasks, static x => x) : [];
+            ZabbixProxyDataPage probing = results.Count > 0 ? new ZabbixProxyDataPage { Tasks = results } : ZabbixProxyDataPage.Empty;
+            ZabbixProxyResponse probe = await exchange(probing, more: false, delay: 0, cancellationToken).ConfigureAwait(false);
+            if (probe.IsSuccess && results.Count > 0) Settle(_stores.Tasks, _tasks, results.Count, ZabbixProxyTelemetry.Tasks);
+            HandleTasks(probe);
             if (!probe.IsSuccess || probe.UploadDisabled) return (true, false);
             Volatile.Write(ref _held, false);
             ProxyLog.ProxyUploadResumed(_logger, _proxy);
@@ -181,7 +189,7 @@ internal sealed class ZabbixProxyDataSender
             Settle(stores.Autoregistration, _autoregistration, autoregistration.Count, ZabbixProxyTelemetry.Autoregistration);
             Settle(stores.Availability, _availability, availability.Count, ZabbixProxyTelemetry.Availability);
             Settle(stores.Tasks, _tasks, tasks.Count, ZabbixProxyTelemetry.Tasks);
-            await HandleTasksAsync(response, cancellationToken).ConfigureAwait(false);
+            HandleTasks(response);
             if (response.UploadDisabled) Hold(response, history.Count);
             return (true, more && !IsHeld);
         }
@@ -222,7 +230,7 @@ internal sealed class ZabbixProxyDataSender
             return (true, false);
         }
         if (_history.Count > 0) SettleHistory(_history.Count - _unmapped);
-        await HandleTasksAsync(control, cancellationToken).ConfigureAwait(false);
+        HandleTasks(control);
         if (control.UploadDisabled) Hold(control, values);
         return NextKind(isolation with { ControlTaken = true, Kind = -1 });
     }
@@ -239,14 +247,13 @@ internal sealed class ZabbixProxyDataSender
             _ => new ZabbixProxyDataPage { Tasks = refused.Tasks },
         };
         ZabbixProxyResponse response = await exchange(alone, more: false, delay: 0, cancellationToken).ConfigureAwait(false);
-        Task settled = isolation.Kind switch
+        switch (isolation.Kind)
         {
-            0 => AloneAsync(response, _stores.Discovery, _discovery, refused.Discovery?.Count ?? 0, ZabbixProxyTelemetry.Discovery, cancellationToken),
-            1 => AloneAsync(response, _stores.Autoregistration, _autoregistration, refused.Autoregistration?.Count ?? 0, ZabbixProxyTelemetry.Autoregistration, cancellationToken),
-            2 => AloneAsync(response, _stores.Availability, _availability, refused.Availability?.Count ?? 0, ZabbixProxyTelemetry.Availability, cancellationToken),
-            _ => AloneAsync(response, _stores.Tasks, _tasks, refused.Tasks?.Count ?? 0, ZabbixProxyTelemetry.Tasks, cancellationToken),
-        };
-        await settled.ConfigureAwait(false);
+            case 0: Alone(response, _stores.Discovery, _discovery, refused.Discovery?.Count ?? 0, ZabbixProxyTelemetry.Discovery); break;
+            case 1: Alone(response, _stores.Autoregistration, _autoregistration, refused.Autoregistration?.Count ?? 0, ZabbixProxyTelemetry.Autoregistration); break;
+            case 2: Alone(response, _stores.Availability, _availability, refused.Availability?.Count ?? 0, ZabbixProxyTelemetry.Availability); break;
+            default: Alone(response, _stores.Tasks, _tasks, refused.Tasks?.Count ?? 0, ZabbixProxyTelemetry.Tasks); break;
+        }
         return NextKind(isolation);
     }
 
@@ -267,12 +274,12 @@ internal sealed class ZabbixProxyDataSender
 
     // One caller kind on its own, after the server took the proxy's control message: taken, it leaves its store; refused,
     // the server cannot read it and never will, so it is dropped, logged and counted rather than kept for ever.
-    private async Task AloneAsync<T>(ZabbixProxyResponse response, ZabbixStore<T> store, List<ZabbixStoreEntry<T>> page, int rows, string kind, CancellationToken cancellationToken)
+    private void Alone<T>(ZabbixProxyResponse response, ZabbixStore<T> store, List<ZabbixStoreEntry<T>> page, int rows, string kind)
     {
         if (response.IsSuccess)
         {
             Settle(store, page, page.Count, kind);
-            await HandleTasksAsync(response, cancellationToken).ConfigureAwait(false);
+            HandleTasks(response);
             return;
         }
         if (page.Count > 0) store.Acknowledge(page[^1].Sequence);
@@ -285,8 +292,8 @@ internal sealed class ZabbixProxyDataSender
     private static bool CarriesCallerRows(ZabbixProxyDataPage page)
         => page.Discovery is { Count: > 0 } || page.Autoregistration is { Count: > 0 } || page.Availability is { Count: > 0 } || page.Tasks is { Count: > 0 };
 
-    private Task HandleTasksAsync(ZabbixProxyResponse response, CancellationToken cancellationToken)
-        => ZabbixProxyPaging.HandleTasksAsync(response, _taskHandler(), _stores.Tasks, _logger, _proxy, cancellationToken);
+    // The reply's tasks go to the task runner, which runs them apart from this exchange (ZabbixProxyTaskRunner).
+    private void HandleTasks(ZabbixProxyResponse response) => _taskRunner.Enqueue(response);
 
     private void Hold(ZabbixProxyResponse response, int values)
     {

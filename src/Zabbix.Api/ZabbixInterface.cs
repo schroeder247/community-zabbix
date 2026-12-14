@@ -232,7 +232,9 @@ public static class ZabbixInterface
     private static ZabbixHostInterfaceRequest At(ZabbixInterfaceType type, IPAddress address, int port)
     {
         ArgumentNullException.ThrowIfNull(address);
-        return new() { Type = type, UseIP = ZabbixHostInterfaceUseIP.IP, IP = address.ToString(), Dns = string.Empty, Port = Port(port) };
+        // Without an IPv6 scope id (fe80::1%2): it names a link on this machine, not the host's address, and Zabbix refuses it.
+        IPAddress unscoped = address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6 && address.ScopeId != 0 ? new IPAddress(address.GetAddressBytes()) : address;
+        return new() { Type = type, UseIP = ZabbixHostInterfaceUseIP.IP, IP = unscoped.ToString(), Dns = string.Empty, Port = Port(port) };
     }
 
     private static ZabbixHostInterfaceRequest At(ZabbixInterfaceType type, string dnsName, int port)
