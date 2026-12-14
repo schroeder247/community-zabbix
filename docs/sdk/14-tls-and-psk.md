@@ -147,7 +147,7 @@ be allowed.
 | `CaFile` | `TLSCAFile` | `-CertificateAuthority` | Certificate mode, required unless `WithCertificate` gives the authorities as certificates. PEM. The only trust anchor. |
 | `CertificateFile` | `TLSCertFile` | `-Certificate` | Certificate mode, required unless `WithCertificate` gives a certificate object. PEM. It may carry its chain after the certificate. |
 | `KeyFile` | `TLSKeyFile` | `-CertificateKey` | Certificate mode, required beside `CertificateFile`. PEM. |
-| `CrlFile` | `TLSCRLFile` | `-CertificateRevocationList` | Certificate mode, optional. PEM. |
+| `CrlFile` | `TLSCRLFile` | `-CertificateRevocationList` | Certificate mode, optional. PEM. Of one issuer's lists, the newest current one counts, and a delta list counts for nothing, as in Zabbix. |
 | `PeerCertificateIssuer` | `TLSServerCertIssuer` | `-ServerIssuer` | Certificate mode, optional. RFC 2253 form, as OpenSSL prints it. |
 | `PeerCertificateSubject` | `TLSServerCertSubject` | `-ServerSubject` | Certificate mode, optional. RFC 2253 form, as OpenSSL prints it. |
 

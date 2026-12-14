@@ -57,7 +57,7 @@
                     },
                     "CrlFile": {
                       "type": "string",
-                      "description": "Certificate revocation lists, PEM (TLSCRLFile). When set, every certificate in the peer's chain below the CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked, as upstream checks only against this file."
+                      "description": "Certificate revocation lists, PEM (TLSCRLFile). When set, every certificate in the peer's chain below the CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked, as upstream checks only against this file. Of an issuer's lists, the one current now with the latest thisUpdate counts, as OpenSSL chooses it, and a delta list counts for nothing."
                     },
                     "KeyFile": {
                       "type": "string",
@@ -328,7 +328,7 @@
                       },
                       "CrlFile": {
                         "type": "string",
-                        "description": "Certificate revocation lists, PEM (TLSCRLFile). When set, every certificate in the peer's chain below the CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked, as upstream checks only against this file."
+                        "description": "Certificate revocation lists, PEM (TLSCRLFile). When set, every certificate in the peer's chain below the CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked, as upstream checks only against this file. Of an issuer's lists, the one current now with the latest thisUpdate counts, as OpenSSL chooses it, and a delta list counts for nothing."
                       },
                       "KeyFile": {
                         "type": "string",
