@@ -102,6 +102,25 @@ public sealed class PluginLoaderTests : IDisposable
     }
 
     [Fact]
+    public void Options_a_binder_filled_from_a_comma_separated_list_are_refused_rather_than_loading_nothing()
+    {
+        Plugin("Alpha", "plugin.alpha", dependencyVersion: 1);
+        IConfiguration section = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Path"] = _root.FullName,
+            ["Assemblies"] = "Alpha,Beta",                                             // a comma-separated list, one value
+        }).Build();
+        var bound = new ZabbixPluginOptions();
+        section.Bind(bound);
+
+        InvalidOperationException failure = Assert.Throws<InvalidOperationException>(() => new Agent().AddPlugins(bound, section));
+
+        // A binder fills a list from its children alone: the options list nothing, which must not pass for "load nothing".
+        Assert.Empty(bound.Assemblies);
+        Assert.Contains("'Alpha,Beta', a comma-separated list a configuration binder leaves out", failure.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Options_given_in_code_take_each_plugin_s_settings_from_its_subsection_of_the_settings()
     {
         Plugin("Alpha", "plugin.alpha", dependencyVersion: 1);

@@ -74,7 +74,9 @@ public static class ZabbixPluginBuilderExtensions
         /// <param name="options">The folder and the names.</param>
         /// <param name="configuration">Where each plugin's settings are, one subsection per plugin.</param>
         /// <returns>The builder.</returns>
-        /// <exception cref="InvalidOperationException">A listed plugin cannot be loaded, or its entry fails to register.</exception>
+        /// <exception cref="InvalidOperationException">A listed plugin cannot be loaded, or its entry fails to register; or
+        /// <paramref name="options"/> list none and <paramref name="configuration"/>'s <c>Assemblies</c> is a comma-separated list,
+        /// which a configuration binder leaves out of the options it fills.</exception>
         [RequiresUnreferencedCode(Reason)]
         [RequiresDynamicCode(Reason)]
         public TBuilder AddPlugins(ZabbixPluginOptions options, IConfiguration configuration)

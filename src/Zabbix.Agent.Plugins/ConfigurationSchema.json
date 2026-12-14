@@ -11,7 +11,7 @@
             "properties": {
               "Plugins": {
                 "type": "object",
-                "description": "Which plugins an agent loads, and from where: Zabbix's LoadModulePath and LoadModule lines, or agent 2's Plugins.<Name>.System.Path. Only the plugins Assemblies names are loaded; a file in the folder that nothing lists is never opened. A configuration binder fills it from a section's Path and Assemblies; each plugin's own settings go to AddPlugins beside it.",
+                "description": "Which plugins an agent loads, and from where: Zabbix's LoadModulePath and LoadModule lines, or agent 2's Plugins.<Name>.System.Path. Only the plugins Assemblies names are loaded; a file in the folder that nothing lists is never opened. A configuration binder fills it from a section's Path and Assemblies, an array: a binder leaves a comma-separated list out, which AddPlugins(options, configuration) refuses when its section holds one. Each plugin's own settings go to AddPlugins beside it.",
                 "properties": {
                   "Assemblies": {
                     "type": "array",
@@ -36,7 +36,7 @@
             "properties": {
               "Plugins": {
                 "type": "object",
-                "description": "Which plugins an agent loads, and from where: Zabbix's LoadModulePath and LoadModule lines, or agent 2's Plugins.<Name>.System.Path. Only the plugins Assemblies names are loaded; a file in the folder that nothing lists is never opened. A configuration binder fills it from a section's Path and Assemblies; each plugin's own settings go to AddPlugins beside it.",
+                "description": "Which plugins an agent loads, and from where: Zabbix's LoadModulePath and LoadModule lines, or agent 2's Plugins.<Name>.System.Path. Only the plugins Assemblies names are loaded; a file in the folder that nothing lists is never opened. A configuration binder fills it from a section's Path and Assemblies, an array: a binder leaves a comma-separated list out, which AddPlugins(options, configuration) refuses when its section holds one. Each plugin's own settings go to AddPlugins beside it.",
                 "properties": {
                   "Assemblies": {
                     "type": "array",
