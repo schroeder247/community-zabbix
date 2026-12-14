@@ -6,8 +6,8 @@ using Microsoft.Extensions.Options;
 namespace Community.Zabbix.Hosting;
 
 /// <summary>
-/// <c>ServerActive</c> must parse, and a typed poll or a meter needs a host to report for — checked at start, so a typo
-/// stops the host rather than the first send.
+/// <c>ServerActive</c> must parse, a typed poll or a meter needs a host to report for, and the store chosen must take the
+/// full mode — checked at start, so a typo stops the host rather than the first send.
 /// </summary>
 internal sealed class ZabbixPushAgentServersValidator : IValidateOptions<ZabbixPushAgentOptions>
 {
@@ -16,6 +16,7 @@ internal sealed class ZabbixPushAgentServersValidator : IValidateOptions<ZabbixP
         ArgumentNullException.ThrowIfNull(options);
         // An agent's sources run on a cadence: a slow sender must cost counted drops, never a late poll.
         if (options.FullMode == BoundedChannelFullMode.Wait) return ValidateOptionsResult.Fail("FullMode cannot be Wait for an agent: its sources are on a schedule; use DropOldest or DropWrite.");
+        if (options.FullMode == BoundedChannelFullMode.DropNewest && options.StorageRefusesDropNewest) return ValidateOptionsResult.Fail(ZabbixStoreBuilderExtensions.DropNewestRefused);
         if ((options.ReportsForHost || options.Meters.Added) && string.IsNullOrWhiteSpace(options.HostName))
             return ValidateOptionsResult.Fail("HostName is required: the agent's typed polls and meters report for it.");
         return ZabbixServerActiveValidation.Validate(options.ServerActive);
