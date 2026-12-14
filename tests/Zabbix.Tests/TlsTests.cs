@@ -285,6 +285,33 @@ public sealed class TlsTests : IDisposable
         Assert.Equal("CN=Zabbix proxy,UID=7+OU=Dev,O=Zabbix SIA,ST=Riga,C=LV", ZabbixCertificateName.Format(new X500DistinguishedName(writer.Encode())));
     }
 
+    [Fact]
+    public void Attributes_openssl_names_print_by_their_names_not_as_an_oid_and_hex()
+    {
+        // `openssl req -utf8 -subj "/CN=t/telephoneNumber=15551234/unstructuredName=foo/postalAddress=PO 1/
+        // x500UniqueIdentifier=abc/role=admin/houseIdentifier=12/dmdName=d/unstructuredAddress=ua/challengePassword=cp/
+        // postOfficeBox=7/mail=a@b.c/uid=u-1"`, printed by OpenSSL 3.0.13 with `-nameopt RFC2253,-esc_msb` as the expected
+        // string below: a pin copied from that output must match, so none of these may print as 2.5.4.20=#0C08….
+        var builder = new X500DistinguishedNameBuilder();                                 // encodes the last one added first, as -subj's first
+        builder.Add("0.9.2342.19200300.100.1.44", "u-1");
+        builder.Add("0.9.2342.19200300.100.1.3", "a@b.c", System.Formats.Asn1.UniversalTagNumber.IA5String);
+        builder.Add("2.5.4.18", "7");
+        builder.Add("1.2.840.113549.1.9.7", "cp");
+        builder.Add("1.2.840.113549.1.9.8", "ua");
+        builder.Add("2.5.4.54", "d");
+        builder.Add("2.5.4.51", "12");
+        builder.Add("2.5.4.72", "admin");
+        builder.Add("2.5.4.45", "abc");
+        builder.Add("2.5.4.16", "PO 1");
+        builder.Add("1.2.840.113549.1.9.2", "foo");
+        builder.Add("2.5.4.20", "15551234");
+        builder.AddCommonName("t");
+
+        string printed = ZabbixCertificateName.Format(builder.Build());
+
+        Assert.Equal("uid=u-1,mail=a@b.c,postOfficeBox=7,challengePassword=cp,unstructuredAddress=ua,dmdName=d,houseIdentifier=12,role=admin,x500UniqueIdentifier=abc,postalAddress=PO 1,unstructuredName=foo,telephoneNumber=15551234,CN=t", printed);
+    }
+
     // ----- revocation (TLSCRLFile) ----------------------------------------------------------------------------
 
     private static X509Chain Chain(X509Certificate2 ca, X509Certificate2 leaf)
