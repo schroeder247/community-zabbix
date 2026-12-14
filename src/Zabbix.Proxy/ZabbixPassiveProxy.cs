@@ -220,7 +220,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
         Status = new ZabbixComponentStatus(Name);
         Status.Attach(stores.History);
         // A remote command runs apart from the pull that brought it: inline, the server connection's deadline would cut it off.
-        var taskRunner = new ZabbixProxyTaskRunner(Name, () => onTask, stores.Tasks, _logger);
+        var taskRunner = new ZabbixProxyTaskRunner(Name, () => onTask, stores.Tasks, _logger, Time);
         _taskRunner = taskRunner;
         var sender = new ZabbixProxyDataSender(Name, stores, Options.PageSize, () => Configuration, () => providers, taskRunner, _telemetry, _logger, Time, Status);
         _sender = sender;
@@ -276,6 +276,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
         if (IsKept) return;                                          // shared: its container releases it
         if (disposing && !Interlocked.Exchange(ref _released, true))
         {
+            _taskRunner?.Dispose();                                                     // cancels a running task; the queued ones are dropped
             _listener?.Dispose();
             _stores?.Dispose();
             _paging.Dispose();

@@ -14,24 +14,26 @@ namespace Community.Zabbix.Proxy;
 /// </summary>
 /// <remarks>Its loop starts with the first reply that carries a task; disposing it cancels the running task and drops the
 /// queued ones, as a stopping proxy's task manager does.</remarks>
-internal sealed class ZabbixProxyTaskRunner : IAsyncDisposable
+internal sealed class ZabbixProxyTaskRunner : IAsyncDisposable, IDisposable
 {
     private readonly string _proxy;
     private readonly Func<ZabbixProxyTaskCallback?> _handler;
     private readonly ZabbixStore<ZabbixProxyTaskResult> _results;
     private readonly ILogger _logger;
+    private readonly TimeProvider _time;
     private readonly Channel<ZabbixProxyResponse> _queue = Channel.CreateUnbounded<ZabbixProxyResponse>(new UnboundedChannelOptions { SingleReader = true });
     private readonly CancellationTokenSource _stopping = new();
     private readonly Lock _gate = new();
     private Task? _loop;
     private bool _disposed;
 
-    public ZabbixProxyTaskRunner(string proxy, Func<ZabbixProxyTaskCallback?> handler, ZabbixStore<ZabbixProxyTaskResult> results, ILogger logger)
+    public ZabbixProxyTaskRunner(string proxy, Func<ZabbixProxyTaskCallback?> handler, ZabbixStore<ZabbixProxyTaskResult> results, ILogger logger, TimeProvider time)
     {
         _proxy = proxy;
         _handler = handler;
         _results = results;
         _logger = logger;
+        _time = time;
     }
 
     /// <summary>Queues the tasks of <paramref name="response"/> to run after the ones before them; returns at once.</summary>
@@ -42,7 +44,12 @@ internal sealed class ZabbixProxyTaskRunner : IAsyncDisposable
         if (response.TaskCount == 0) return;
         lock (_gate)
         {
-            if (_disposed || !_queue.Writer.TryWrite(response)) return;              // stopping: the task manager runs no more
+            if (_disposed || !_queue.Writer.TryWrite(response))
+            {
+                // Stopping: the task manager runs no more, and the server waits for these until their time to live.
+                ProxyLog.ProxyTasksDroppedAtStop(_logger, _proxy, response.TaskCount);
+                return;
+            }
             if (_pending++ == 0) _idle = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _loop ??= ZabbixProxyPaging.RunAsync("tasks", RunAsync, _logger, _proxy, _stopping.Token);
         }
@@ -73,7 +80,7 @@ internal sealed class ZabbixProxyTaskRunner : IAsyncDisposable
             {
                 try
                 {
-                    await ZabbixProxyPaging.HandleTasksAsync(response, _handler(), _results, _logger, _proxy, stopping).ConfigureAwait(false);
+                    await ZabbixProxyPaging.HandleTasksAsync(response, _handler(), _results, _logger, _proxy, stopping, _time).ConfigureAwait(false);
                 }
                 finally
                 {
@@ -84,6 +91,23 @@ internal sealed class ZabbixProxyTaskRunner : IAsyncDisposable
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Stops the runner without waiting for it, as a synchronous <c>Dispose</c> of its proxy must: the running task's token
+    /// is cancelled and the queued ones are dropped; the loop ends on its own.
+    /// </summary>
+    public void Dispose()
+    {
+        lock (_gate)
+        {
+            if (_disposed) return;
+            _disposed = true;
+            _ = _queue.Writer.TryComplete();                                         // false: completed already
+            _idle.TrySetResult();                                                      // the queued tasks were dropped
+        }
+        _stopping.Cancel();                                                             // the loop holds the cancelled token, not the source
+        _stopping.Dispose();
     }
 
     public async ValueTask DisposeAsync()

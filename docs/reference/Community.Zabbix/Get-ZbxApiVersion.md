@@ -37,7 +37,7 @@ A [version] compares as a version, so 7.4 is newer than 7.0 and 7.10 newer than 
 
 ### -Connection
 
-The server to talk to: a connection name from Get-ZbxContext, or the connection object. The current server when omitted.
+The server to talk to: a connection name from Get-ZbxContext, or the connection object. The current server when omitted. A $null given (a Connect-ZbxServer -PassThru that failed, a misspelt variable) is refused, never taken as the current server: a command meant for one server must not reach another.
 
 | | |
 | --- | --- |
