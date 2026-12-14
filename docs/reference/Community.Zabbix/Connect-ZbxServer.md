@@ -10,19 +10,90 @@ Connects the session to a Zabbix server with an endpoint and a credential.
 ### Anonymous (Default)
 
 ```
-Connect-ZbxServer [-Uri] <Uri> [-Name <string>] [-Trapper <DnsEndPoint[]>] [-FrontendUri <Uri>] [-SkipCertificateCheck] [-AllowUnencryptedCredential] [-TimeoutSec <int>] [-MaximumRetryCount <int>] [-RetryIntervalSec <int>] [-Proxy <Uri>] [-ProxyCredential <PSCredential>] [-NoDefault] [-PassThru] [-TrapperTls <ZabbixTlsConnectMode>] [-TrapperPskIdentity <string>] [-TrapperPsk <SecureString>] [-TrapperCertificate <string>] [-TrapperCertificateKey <string>] [-TrapperCertificateAuthority <string>] [-TrapperCertificateRevocationList <string>] [-TrapperServerIssuer <string>] [-TrapperServerSubject <string>] [<CommonParameters>]
+Connect-ZbxServer
+   [-Uri] <Uri>
+   [-Name <string>]
+   [-Trapper <DnsEndPoint[]>]
+   [-FrontendUri <Uri>]
+   [-SkipCertificateCheck]
+   [-AllowUnencryptedCredential]
+   [-TimeoutSec <int>]
+   [-MaximumRetryCount <int>]
+   [-RetryIntervalSec <int>]
+   [-Proxy <Uri>]
+   [-ProxyCredential <PSCredential>]
+   [-NoDefault]
+   [-PassThru]
+   [-TrapperTls <ZabbixTlsConnectMode>]
+   [-TrapperPskIdentity <string>]
+   [-TrapperPsk <SecureString>]
+   [-TrapperCertificate <string>]
+   [-TrapperCertificateKey <string>]
+   [-TrapperCertificateAuthority <string>]
+   [-TrapperCertificateRevocationList <string>]
+   [-TrapperServerIssuer <string>]
+   [-TrapperServerSubject <string>]
+   [<CommonParameters>]
 ```
 
 ### ApiToken
 
 ```
-Connect-ZbxServer [-Uri] <Uri> -ApiToken <SecureString> [-Name <string>] [-Trapper <DnsEndPoint[]>] [-FrontendUri <Uri>] [-SkipCertificateCheck] [-AllowUnencryptedCredential] [-TimeoutSec <int>] [-MaximumRetryCount <int>] [-RetryIntervalSec <int>] [-Proxy <Uri>] [-ProxyCredential <PSCredential>] [-NoDefault] [-PassThru] [-TrapperTls <ZabbixTlsConnectMode>] [-TrapperPskIdentity <string>] [-TrapperPsk <SecureString>] [-TrapperCertificate <string>] [-TrapperCertificateKey <string>] [-TrapperCertificateAuthority <string>] [-TrapperCertificateRevocationList <string>] [-TrapperServerIssuer <string>] [-TrapperServerSubject <string>] [<CommonParameters>]
+Connect-ZbxServer
+   [-Uri] <Uri>
+   -ApiToken <SecureString>
+   [-Name <string>]
+   [-Trapper <DnsEndPoint[]>]
+   [-FrontendUri <Uri>]
+   [-SkipCertificateCheck]
+   [-AllowUnencryptedCredential]
+   [-TimeoutSec <int>]
+   [-MaximumRetryCount <int>]
+   [-RetryIntervalSec <int>]
+   [-Proxy <Uri>]
+   [-ProxyCredential <PSCredential>]
+   [-NoDefault]
+   [-PassThru]
+   [-TrapperTls <ZabbixTlsConnectMode>]
+   [-TrapperPskIdentity <string>]
+   [-TrapperPsk <SecureString>]
+   [-TrapperCertificate <string>]
+   [-TrapperCertificateKey <string>]
+   [-TrapperCertificateAuthority <string>]
+   [-TrapperCertificateRevocationList <string>]
+   [-TrapperServerIssuer <string>]
+   [-TrapperServerSubject <string>]
+   [<CommonParameters>]
 ```
 
 ### Credential
 
 ```
-Connect-ZbxServer [-Uri] <Uri> -Credential <PSCredential> [-Name <string>] [-Trapper <DnsEndPoint[]>] [-FrontendUri <Uri>] [-SkipCertificateCheck] [-AllowUnencryptedCredential] [-TimeoutSec <int>] [-MaximumRetryCount <int>] [-RetryIntervalSec <int>] [-Proxy <Uri>] [-ProxyCredential <PSCredential>] [-NoDefault] [-PassThru] [-TrapperTls <ZabbixTlsConnectMode>] [-TrapperPskIdentity <string>] [-TrapperPsk <SecureString>] [-TrapperCertificate <string>] [-TrapperCertificateKey <string>] [-TrapperCertificateAuthority <string>] [-TrapperCertificateRevocationList <string>] [-TrapperServerIssuer <string>] [-TrapperServerSubject <string>] [<CommonParameters>]
+Connect-ZbxServer
+   [-Uri] <Uri>
+   -Credential <PSCredential>
+   [-Name <string>]
+   [-Trapper <DnsEndPoint[]>]
+   [-FrontendUri <Uri>]
+   [-SkipCertificateCheck]
+   [-AllowUnencryptedCredential]
+   [-TimeoutSec <int>]
+   [-MaximumRetryCount <int>]
+   [-RetryIntervalSec <int>]
+   [-Proxy <Uri>]
+   [-ProxyCredential <PSCredential>]
+   [-NoDefault]
+   [-PassThru]
+   [-TrapperTls <ZabbixTlsConnectMode>]
+   [-TrapperPskIdentity <string>]
+   [-TrapperPsk <SecureString>]
+   [-TrapperCertificate <string>]
+   [-TrapperCertificateKey <string>]
+   [-TrapperCertificateAuthority <string>]
+   [-TrapperCertificateRevocationList <string>]
+   [-TrapperServerIssuer <string>]
+   [-TrapperServerSubject <string>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

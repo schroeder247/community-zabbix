@@ -10,13 +10,38 @@ Creates an MFA method.
 ### Fields (Default)
 
 ```
-New-ZbxMfa [-Name] <string> [-Type] <ZabbixMfaType> [-HashFunction <ZabbixMfaHashFunction>] [-CodeLength <ZabbixMfaCodeLength>] [-ApiHostName <string>] [-ClientId <string>] [-ClientSecret <SecureString>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxMfa
+   [-Name] <string>
+   [-Type] <ZabbixMfaType>
+   [-HashFunction <ZabbixMfaHashFunction>]
+   [-CodeLength <ZabbixMfaCodeLength>]
+   [-ApiHostName <string>]
+   [-ClientId <string>]
+   [-ClientSecret <SecureString>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxMfa [[-Name] <string>] [[-Type] <ZabbixMfaType>] [-HashFunction <ZabbixMfaHashFunction>] [-CodeLength <ZabbixMfaCodeLength>] [-ApiHostName <string>] [-ClientId <string>] [-ClientSecret <SecureString>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxMfa
+   [[-Name] <string>]
+   [[-Type] <ZabbixMfaType>]
+   [-HashFunction <ZabbixMfaHashFunction>]
+   [-CodeLength <ZabbixMfaCodeLength>]
+   [-ApiHostName <string>]
+   [-ClientId <string>]
+   [-ClientSecret <SecureString>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

@@ -8,7 +8,22 @@ Pulls an active proxy's configuration once, with no session.
 ## SYNTAX
 
 ```
-Receive-ZbxProxyConfig [-ProxyName] <string> [-Server] <DnsEndPoint[]> [-Held <ZabbixProxyConfiguration>] [-MaximumRetryCount <int>] [-RetryIntervalSec <int>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [<CommonParameters>]
+Receive-ZbxProxyConfig
+   [-ProxyName] <string>
+   [-Server] <DnsEndPoint[]>
+   [-Held <ZabbixProxyConfiguration>]
+   [-MaximumRetryCount <int>]
+   [-RetryIntervalSec <int>]
+   [-Tls <ZabbixTlsConnectMode>]
+   [-PskIdentity <string>]
+   [-Psk <SecureString>]
+   [-Certificate <string>]
+   [-CertificateKey <string>]
+   [-CertificateAuthority <string>]
+   [-CertificateRevocationList <string>]
+   [-ServerIssuer <string>]
+   [-ServerSubject <string>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

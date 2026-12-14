@@ -8,7 +8,10 @@ Finds the trapper a host's values must be sent to.
 ## SYNTAX
 
 ```
-Resolve-ZbxTrapperEndpoint [-HostReference] <ZabbixReference<ZabbixHost>[]> [-Connection <ZabbixConnection>] [<CommonParameters>]
+Resolve-ZbxTrapperEndpoint
+   [-HostReference] <ZabbixReference<ZabbixHost>[]>
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

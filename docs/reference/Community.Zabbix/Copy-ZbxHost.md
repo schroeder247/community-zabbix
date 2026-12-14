@@ -10,19 +10,42 @@ Copies a host to a new name on the same server.
 ### Pipeline (Default)
 
 ```
-Copy-ZbxHost [-NewName] <string> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Copy-ZbxHost
+   [-NewName] <string>
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Copy-ZbxHost [-Name] <string[]> [-NewName] <string> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Copy-ZbxHost
+   [-Name] <string[]>
+   [-NewName] <string>
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Copy-ZbxHost [-NewName] <string> -Id <ulong[]> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Copy-ZbxHost
+   [-NewName] <string>
+   -Id <ulong[]>
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

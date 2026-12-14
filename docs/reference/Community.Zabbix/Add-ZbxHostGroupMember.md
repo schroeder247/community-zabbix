@@ -8,7 +8,15 @@ Adds hosts to a host group.
 ## SYNTAX
 
 ```
-Add-ZbxHostGroupMember [-Member] <ZabbixReference<ZabbixHost>[]> [-Group] <ZabbixReference<ZabbixHostGroup>> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Add-ZbxHostGroupMember
+   [-Member] <ZabbixReference<ZabbixHost>[]>
+   [-Group] <ZabbixReference<ZabbixHostGroup>>
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

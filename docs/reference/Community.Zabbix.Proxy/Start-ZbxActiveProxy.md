@@ -10,13 +10,49 @@ Starts an active proxy as a session: it pulls the server's configuration on a ca
 ### Wait (Default)
 
 ```
-Start-ZbxActiveProxy [-Name] <string> [-ProxyName] <string> [-Server] <DnsEndPoint[]> [-RefreshInterval <TimeSpan>] [-Timeout <TimeSpan>] [-PassThru] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxActiveProxy
+   [-Name] <string>
+   [-ProxyName] <string>
+   [-Server] <DnsEndPoint[]>
+   [-RefreshInterval <TimeSpan>]
+   [-Timeout <TimeSpan>]
+   [-PassThru]
+   [-Tls <ZabbixTlsConnectMode>]
+   [-PskIdentity <string>]
+   [-Psk <SecureString>]
+   [-Certificate <string>]
+   [-CertificateKey <string>]
+   [-CertificateAuthority <string>]
+   [-CertificateRevocationList <string>]
+   [-ServerIssuer <string>]
+   [-ServerSubject <string>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### NoWait
 
 ```
-Start-ZbxActiveProxy [-Name] <string> [-ProxyName] <string> [-Server] <DnsEndPoint[]> [-RefreshInterval <TimeSpan>] -NoWait [-PassThru] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxActiveProxy
+   [-Name] <string>
+   [-ProxyName] <string>
+   [-Server] <DnsEndPoint[]>
+   [-RefreshInterval <TimeSpan>]
+   -NoWait
+   [-PassThru]
+   [-Tls <ZabbixTlsConnectMode>]
+   [-PskIdentity <string>]
+   [-Psk <SecureString>]
+   [-Certificate <string>]
+   [-CertificateKey <string>]
+   [-CertificateAuthority <string>]
+   [-CertificateRevocationList <string>]
+   [-ServerIssuer <string>]
+   [-ServerSubject <string>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

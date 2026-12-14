@@ -10,25 +10,99 @@ Gets the dashboards of the Zabbix frontend.
 ### All (Default)
 
 ```
-Get-ZbxDashboard [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-SelectUsers] [-SelectUserGroups] [-SelectPages] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxDashboard
+   [-Limit <int>]
+   [-SortField <string[]>]
+   [-Id <ulong[]>]
+   [-SelectUsers]
+   [-SelectUserGroups]
+   [-SelectPages]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxDashboard [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-SelectUsers] [-SelectUserGroups] [-SelectPages] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxDashboard
+   [-Name] <string[]>
+   [-Limit <int>]
+   [-SortField <string[]>]
+   [-SelectUsers]
+   [-SelectUserGroups]
+   [-SelectPages]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxDashboard [-SortField <string[]>] -Id <ulong[]> [-SelectUsers] [-SelectUserGroups] [-SelectPages] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxDashboard
+   [-SortField <string[]>]
+   -Id <ulong[]>
+   [-SelectUsers]
+   [-SelectUserGroups]
+   [-SelectPages]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxDashboard [-SortField <string[]>] -Filter <ZabbixDashboardGetParameters> [-SelectUsers] [-SelectUserGroups] [-SelectPages] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxDashboard
+   [-SortField <string[]>]
+   -Filter <ZabbixDashboardGetParameters>
+   [-SelectUsers]
+   [-SelectUserGroups]
+   [-SelectPages]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

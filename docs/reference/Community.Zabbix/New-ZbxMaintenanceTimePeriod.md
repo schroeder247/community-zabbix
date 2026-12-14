@@ -8,7 +8,16 @@ Builds a maintenance time period for the -TimePeriod of New-ZbxMaintenance and S
 ## SYNTAX
 
 ```
-New-ZbxMaintenanceTimePeriod [[-TimePeriodType] <ZabbixTimePeriodType>] [-Period <ZabbixDuration>] [-StartDate <DateTimeOffset>] [-StartTime <TimeOnly>] [-Every <int>] [-Day <int>] [-DayOfWeek <ZabbixWeekdays>] [-Month <ZabbixMonths>] [<CommonParameters>]
+New-ZbxMaintenanceTimePeriod
+   [[-TimePeriodType] <ZabbixTimePeriodType>]
+   [-Period <ZabbixDuration>]
+   [-StartDate <DateTimeOffset>]
+   [-StartTime <TimeOnly>]
+   [-Every <int>]
+   [-Day <int>]
+   [-DayOfWeek <ZabbixWeekdays>]
+   [-Month <ZabbixMonths>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

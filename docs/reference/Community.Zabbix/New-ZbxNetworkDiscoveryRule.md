@@ -10,13 +10,44 @@ Creates a network discovery rule.
 ### Fields (Default)
 
 ```
-New-ZbxNetworkDiscoveryRule [-Name] <string> [-IPRange] <string> [-Proxy <ZabbixReference<ZabbixProxy>>] [-Delay <ZabbixDuration>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-SnmpCommunity <SecureString>] [-Snmpv3AuthenticationPassphrase <SecureString>] [-Snmpv3PrivacyPassphrase <SecureString>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxNetworkDiscoveryRule
+   [-Name] <string>
+   [-IPRange] <string>
+   [-Proxy <ZabbixReference<ZabbixProxy>>]
+   [-Delay <ZabbixDuration>]
+   [-Status <ZabbixNetworkDiscoveryRuleStatus>]
+   [-ConcurrencyMax <int>]
+   [-Check <ZabbixNetworkDiscoveryCheckRequest[]>]
+   [-SnmpCommunity <SecureString>]
+   [-Snmpv3AuthenticationPassphrase <SecureString>]
+   [-Snmpv3PrivacyPassphrase <SecureString>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxNetworkDiscoveryRule [[-Name] <string>] [[-IPRange] <string>] [-Proxy <ZabbixReference<ZabbixProxy>>] [-Delay <ZabbixDuration>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-SnmpCommunity <SecureString>] [-Snmpv3AuthenticationPassphrase <SecureString>] [-Snmpv3PrivacyPassphrase <SecureString>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxNetworkDiscoveryRule
+   [[-Name] <string>]
+   [[-IPRange] <string>]
+   [-Proxy <ZabbixReference<ZabbixProxy>>]
+   [-Delay <ZabbixDuration>]
+   [-Status <ZabbixNetworkDiscoveryRuleStatus>]
+   [-ConcurrencyMax <int>]
+   [-Check <ZabbixNetworkDiscoveryCheckRequest[]>]
+   [-SnmpCommunity <SecureString>]
+   [-Snmpv3AuthenticationPassphrase <SecureString>]
+   [-Snmpv3PrivacyPassphrase <SecureString>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

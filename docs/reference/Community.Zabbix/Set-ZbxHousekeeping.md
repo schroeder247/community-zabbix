@@ -8,7 +8,34 @@ Changes how long the server keeps history, trends, events and records.
 ## SYNTAX
 
 ```
-Set-ZbxHousekeeping [-HousekeepingEventsMode <bool>] [-HousekeepingEventsTrigger <ZabbixDuration>] [-HousekeepingEventsService <ZabbixDuration>] [-HousekeepingEventsInternal <ZabbixDuration>] [-HousekeepingEventsDiscovery <ZabbixDuration>] [-HousekeepingEventsAutoregistration <ZabbixDuration>] [-HousekeepingServicesMode <bool>] [-HousekeepingServices <ZabbixDuration>] [-HousekeepingAuditMode <bool>] [-HousekeepingAudit <ZabbixDuration>] [-HousekeepingSessionsMode <bool>] [-HousekeepingSessions <ZabbixDuration>] [-HousekeepingHistoryMode <bool>] [-HousekeepingHistoryGlobal <bool>] [-HousekeepingHistory <ZabbixDuration>] [-HousekeepingTrendsMode <bool>] [-HousekeepingTrendsGlobal <bool>] [-HousekeepingTrends <ZabbixDuration>] [-CompressionStatus <bool>] [-CompressOlder <ZabbixDuration>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxHousekeeping
+   [-HousekeepingEventsMode <bool>]
+   [-HousekeepingEventsTrigger <ZabbixDuration>]
+   [-HousekeepingEventsService <ZabbixDuration>]
+   [-HousekeepingEventsInternal <ZabbixDuration>]
+   [-HousekeepingEventsDiscovery <ZabbixDuration>]
+   [-HousekeepingEventsAutoregistration <ZabbixDuration>]
+   [-HousekeepingServicesMode <bool>]
+   [-HousekeepingServices <ZabbixDuration>]
+   [-HousekeepingAuditMode <bool>]
+   [-HousekeepingAudit <ZabbixDuration>]
+   [-HousekeepingSessionsMode <bool>]
+   [-HousekeepingSessions <ZabbixDuration>]
+   [-HousekeepingHistoryMode <bool>]
+   [-HousekeepingHistoryGlobal <bool>]
+   [-HousekeepingHistory <ZabbixDuration>]
+   [-HousekeepingTrendsMode <bool>]
+   [-HousekeepingTrendsGlobal <bool>]
+   [-HousekeepingTrends <ZabbixDuration>]
+   [-CompressionStatus <bool>]
+   [-CompressOlder <ZabbixDuration>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

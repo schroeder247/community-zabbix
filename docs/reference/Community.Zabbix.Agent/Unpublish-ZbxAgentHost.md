@@ -8,7 +8,14 @@ Deletes what an agent session provisioned on the server.
 ## SYNTAX
 
 ```
-Unpublish-ZbxAgentHost [-Session] <ZabbixAgentSession> [-Force] [-Stale] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Unpublish-ZbxAgentHost
+   [-Session] <ZabbixAgentSession>
+   [-Force]
+   [-Stale]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

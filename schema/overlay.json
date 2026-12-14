@@ -25730,7 +25730,15 @@
   },
   "ZBX_HTTP_AUTH": {
    "name": "HttpAuthentication",
-   "summary": "The HTTP authentication a request uses."
+   "summary": "The HTTP authentication a request uses.",
+   "memberSummaries": {
+    "NONE": "No authentication.",
+    "BASIC": "Basic authentication.",
+    "NTLM": "NTLM.",
+    "KERBEROS": "Kerberos.",
+    "DIGEST": "Digest authentication.",
+    "BEARER": "A bearer token."
+   }
   },
   "MAINTENANCE_TAG_EVAL_TYPE": {
    "name": "EvalType",
@@ -25813,7 +25821,13 @@
   },
   "HTTPCHECK_REQUEST": {
    "name": "HttpRequestMethod",
-   "summary": "The HTTP method of an HTTP agent item's request."
+   "summary": "The HTTP method of an HTTP agent item's request.",
+   "memberSummaries": {
+    "GET": "GET.",
+    "POST": "POST.",
+    "PUT": "PUT.",
+    "HEAD": "HEAD."
+   }
   },
   "HTTPCHECK_STORE": {
    "name": "ItemHttpOutputFormat",
@@ -25825,7 +25839,39 @@
   },
   "ZBX_PREPROC": {
    "name": "PreprocessingType",
-   "summary": "What a preprocessing step does to a value before it is stored."
+   "summary": "What a preprocessing step does to a value before it is stored.",
+   "memberSummaries": {
+    "MULTIPLIER": "Multiplies the value by a number.",
+    "RTRIM": "Removes characters from the end.",
+    "LTRIM": "Removes characters from the start.",
+    "TRIM": "Removes characters from both ends.",
+    "REGSUB": "Replaces the value with a regular expression's match, rewritten by a template.",
+    "BOOL2DEC": "Turns a true or false word into 1 or 0.",
+    "OCT2DEC": "Turns an octal number into a decimal one.",
+    "HEX2DEC": "Turns a hexadecimal number into a decimal one.",
+    "DELTA_VALUE": "Keeps the change since the last value.",
+    "DELTA_SPEED": "Keeps the change per second since the last value.",
+    "XPATH": "Takes a part of an XML document.",
+    "JSONPATH": "Takes a part of a JSON document.",
+    "VALIDATE_RANGE": "Fails a value outside a range.",
+    "VALIDATE_REGEX": "Fails a value that does not match a regular expression.",
+    "VALIDATE_NOT_REGEX": "Fails a value that matches a regular expression.",
+    "ERROR_FIELD_JSON": "Fails with the error a JSON field holds, when it holds one.",
+    "ERROR_FIELD_XML": "Fails with the error an XML element holds, when it holds one.",
+    "ERROR_FIELD_REGEX": "Fails with the error a regular expression finds, when it finds one.",
+    "THROTTLE_VALUE": "Drops a value that equals the last one.",
+    "THROTTLE_TIMED_VALUE": "Drops a value that equals the last one, unless a set time has passed.",
+    "SCRIPT": "Runs JavaScript over the value.",
+    "PROMETHEUS_PATTERN": "Takes one metric from Prometheus text.",
+    "PROMETHEUS_TO_JSON": "Turns Prometheus text into JSON.",
+    "CSV_TO_JSON": "Turns CSV into JSON.",
+    "STR_REPLACE": "Replaces a text with another.",
+    "VALIDATE_NOT_SUPPORTED": "Handles an item that could not be collected.",
+    "XML_TO_JSON": "Turns XML into JSON.",
+    "SNMP_WALK_VALUE": "Takes one value from SNMP walk output.",
+    "SNMP_WALK_TO_JSON": "Turns SNMP walk output into JSON.",
+    "SNMP_GET_VALUE": "Formats an SNMP value, such as a MAC address or a text."
+   }
   },
   "ZBX_PREPROC_FAIL": {
    "name": "PreprocessingErrorHandler",
@@ -25862,11 +25908,26 @@
   },
   "IPMI_AUTHTYPE": {
    "name": "IpmiAuthType",
-   "summary": "The authentication an IPMI interface uses."
+   "summary": "The authentication an IPMI interface uses.",
+   "memberSummaries": {
+    "NONE": "No authentication.",
+    "MD2": "MD2.",
+    "MD5": "MD5.",
+    "STRAIGHT": "A plain password.",
+    "OEM": "A vendor-specific (OEM) method.",
+    "RMCP_PLUS": "RMCP+."
+   }
   },
   "IPMI_PRIVILEGE": {
    "name": "IpmiPrivilege",
-   "summary": "The privilege level an IPMI session asks for."
+   "summary": "The privilege level an IPMI session asks for.",
+   "memberSummaries": {
+    "CALLBACK": "Callback: the lowest level.",
+    "USER": "User: read-only commands.",
+    "OPERATOR": "Operator: most commands, but no configuration changes.",
+    "ADMIN": "Administrator: every command.",
+    "OEM": "A vendor-specific (OEM) level."
+   }
   },
   "MAINTENANCE_TYPE": {
    "name": "MaintenanceDataCollectionType",
@@ -25944,11 +26005,24 @@
   },
   "MAP_LABEL_TYPE": {
    "name": "MapLabelType",
-   "summary": "What a map element's label shows."
+   "summary": "What a map element's label shows.",
+   "memberSummaries": {
+    "LABEL": "The element's label.",
+    "IP": "The IP address of the host.",
+    "NAME": "The element's name.",
+    "STATUS": "The element's status.",
+    "NOTHING": "Nothing.",
+    "CUSTOM": "A custom text."
+   }
   },
   "MAP_SHOW_LABEL": {
    "name": "MapShowElementLabel",
-   "summary": "When a map shows labels."
+   "summary": "When a map shows labels.",
+   "memberSummaries": {
+    "DEFAULT": "As the map's setting says.",
+    "AUTO_HIDE": "Only when the mouse is over the element.",
+    "ALWAYS": "Always."
+   }
   },
   "MEDIA_TYPE": {
    "name": "MediaTypeKind",
@@ -25996,7 +26070,12 @@
   },
   "TOTP_HASH": {
    "name": "MfaHashFunction",
-   "summary": "The hash function of time-based one-time passwords."
+   "summary": "The hash function of time-based one-time passwords.",
+   "memberSummaries": {
+    "SHA1": "SHA-1.",
+    "SHA256": "SHA-256.",
+    "SHA512": "SHA-512."
+   }
   },
   "TOTP_CODE_LENGTH": {
    "name": "MfaCodeLength",
@@ -26137,7 +26216,16 @@
   },
   "ZBX_SEVERITY+TRIGGER_SEVERITY": {
    "name": "ServiceStatus",
-   "summary": "A service status: <c>ZBX_SEVERITY_OK</c> (-1) or the severity of the problem it is in (<c>TRIGGER_SEVERITY_*</c>), which is what <c>CService.php</c> stores and propagates (7.0:1102-1130); not <c>SERVICE_STATUS_*</c>, which only the frontend's filter uses."
+   "summary": "A service status: <c>ZBX_SEVERITY_OK</c> (-1) or the severity of the problem it is in (<c>TRIGGER_SEVERITY_*</c>), which is what <c>CService.php</c> stores and propagates (7.0:1102-1130); not <c>SERVICE_STATUS_*</c>, which only the frontend's filter uses.",
+   "memberSummaries": {
+    "OK": "OK: the service has no problem.",
+    "NOT_CLASSIFIED": "A problem of no set severity.",
+    "INFORMATION": "A problem of Information severity.",
+    "WARNING": "A problem of Warning severity.",
+    "AVERAGE": "A problem of Average severity.",
+    "HIGH": "A problem of High severity.",
+    "DISASTER": "A problem of Disaster severity."
+   }
   },
   "ZBX_VAULT_TYPE": {
    "name": "VaultProvider",
@@ -26240,16 +26328,42 @@
     "NONE": "Unencrypted",
     "PSK": "Psk",
     "CERTIFICATE": "Certificate"
+   },
+   "memberSummaries": {
+    "NONE": "Unencrypted connections.",
+    "PSK": "Connections encrypted with a pre-shared key.",
+    "CERTIFICATE": "Connections encrypted with a certificate."
    }
   },
   "PASSWD_CHECK#flags": {
    "name": "PasswordCheckRules",
    "none": "No rule: any password the minimum length allows (<c>passwd_check_rules</c> 0, <c>CAuthentication.php</c>).",
-   "summary": "The rules a new password must follow."
+   "summary": "The rules a new password must follow.",
+   "memberSummaries": {
+    "CASE": "Both upper- and lower-case letters.",
+    "DIGITS": "At least one digit.",
+    "SPECIAL": "At least one special character.",
+    "SIMPLE": "Not a common password, and not built from the user's name."
+   }
   },
   "ZBX_PROBLEM_UPDATE#flags": {
    "name": "EventActions",
-   "summary": "What a problem update did: a set of <c>ZBX_PROBLEM_UPDATE_*</c> bits."
+   "summary": "What a problem update did: a set of <c>ZBX_PROBLEM_UPDATE_*</c> bits.",
+   "memberSummaries": {
+    "NONE": "Nothing.",
+    "CLOSE": "Closed the problem.",
+    "ACKNOWLEDGE": "Acknowledged the problem.",
+    "MESSAGE": "Added a message.",
+    "SEVERITY": "Changed the severity.",
+    "UNACKNOWLEDGE": "Took the acknowledgement back.",
+    "SUPPRESS": "Suppressed the problem.",
+    "UNSUPPRESS": "Lifted the suppression.",
+    "RANK_TO_CAUSE": "Made the problem a cause.",
+    "RANK_TO_SYMPTOM": "Made the problem a symptom of another.",
+    "MAINTENANCE_SUPPRESS": "Maintenance suppressed the problem.",
+    "MAINTENANCE_UNSUPPRESS": "Maintenance lifted its suppression.",
+    "CEP": "An event processing rule acted on the problem."
+   }
   },
   "ZBX_FLAG_DISCOVERY": {
    "name": "DiscoveryKinds",
@@ -26258,7 +26372,17 @@
     "NORMAL": "None"
    },
    "flags": true,
-   "summary": "What discovery made of an object: the <c>ZBX_FLAG_DISCOVERY_*</c> bits (<c>defines.inc.php</c>): a discovery rule (1), a prototype (2), created by discovery (4); from 7.4 also their combinations, a rule prototype (3), a discovered rule (5), a discovered prototype (6) and a discovered rule prototype (7)."
+   "summary": "What discovery made of an object: the <c>ZBX_FLAG_DISCOVERY_*</c> bits (<c>defines.inc.php</c>): a discovery rule (1), a prototype (2), created by discovery (4); from 7.4 also their combinations, a rule prototype (3), a discovered rule (5), a discovered prototype (6) and a discovered rule prototype (7).",
+   "memberSummaries": {
+    "NORMAL": "Made by hand: not discovered and not a discovery object.",
+    "RULE": "A discovery rule.",
+    "PROTOTYPE": "A prototype.",
+    "RULE_PROTOTYPE": "A discovery rule prototype.",
+    "CREATED": "Created by discovery.",
+    "RULE_CREATED": "A discovery rule created by discovery.",
+    "PROTOTYPE_CREATED": "A prototype created by discovery.",
+    "RULE_PROTOTYPE_CREATED": "A discovery rule prototype created by discovery."
+   }
   },
   "EXTACK_OPTION": {
    "name": "MapShowUnacknowledged",
@@ -26271,7 +26395,13 @@
   },
   "MAP_LABEL_LOC": {
    "name": "MapLabelLocation",
-   "summary": "Where a map element's label is placed."
+   "summary": "Where a map element's label is placed.",
+   "memberSummaries": {
+    "BOTTOM": "Below the element.",
+    "LEFT": "Left of the element.",
+    "RIGHT": "Right of the element.",
+    "TOP": "Above the element."
+   }
   },
   "INTERFACE_TYPE": {
    "name": "InterfaceType",
@@ -26301,7 +26431,19 @@
     "3D": "Pie3D",
     "3D_EXPLODED": "Exploded3D"
    },
-   "summary": "How a graph draws its items."
+   "summary": "How a graph draws its items.",
+   "memberSummaries": {
+    "NORMAL": "Lines, one per item.",
+    "STACKED": "Areas stacked on each other.",
+    "PIE": "A pie chart.",
+    "EXPLODED": "A pie chart with its slices pulled apart.",
+    "3D": "A three-dimensional pie chart.",
+    "3D_EXPLODED": "A three-dimensional pie chart with its slices pulled apart.",
+    "BAR": "Horizontal bars.",
+    "COLUMN": "Vertical columns.",
+    "BAR_STACKED": "Horizontal bars stacked on each other.",
+    "COLUMN_STACKED": "Vertical columns stacked on each other."
+   }
   },
   "ZBX_NODE_STATUS": {
    "name": "HaNodeStatus",
@@ -26322,15 +26464,49 @@
     "ICMPPING": "Icmp",
     "SNMPv3": "SnmpV3"
    },
-   "summary": "The service a network discovery check looks for."
+   "summary": "The service a network discovery check looks for.",
+   "memberSummaries": {
+    "SSH": "SSH.",
+    "LDAP": "LDAP.",
+    "SMTP": "SMTP.",
+    "FTP": "FTP.",
+    "HTTP": "HTTP.",
+    "POP": "POP.",
+    "NNTP": "NNTP.",
+    "IMAP": "IMAP.",
+    "TCP": "A TCP port that accepts connections.",
+    "AGENT": "A Zabbix agent, reading an item.",
+    "SNMPv1": "An SNMPv1 agent.",
+    "SNMPv2c": "An SNMPv2c agent.",
+    "ICMPPING": "An ICMP ping.",
+    "SNMPv3": "An SNMPv3 agent.",
+    "HTTPS": "HTTPS.",
+    "TELNET": "Telnet."
+   }
   },
   "ITEM_SNMPV3_AUTHPROTOCOL": {
    "name": "SnmpAuthProtocol",
-   "summary": "The SNMPv3 authentication protocol."
+   "summary": "The SNMPv3 authentication protocol.",
+   "memberSummaries": {
+    "MD5": "MD5.",
+    "SHA1": "SHA-1.",
+    "SHA224": "SHA-224.",
+    "SHA256": "SHA-256.",
+    "SHA384": "SHA-384.",
+    "SHA512": "SHA-512."
+   }
   },
   "ITEM_SNMPV3_PRIVPROTOCOL": {
    "name": "SnmpPrivProtocol",
-   "summary": "The SNMPv3 privacy (encryption) protocol."
+   "summary": "The SNMPv3 privacy (encryption) protocol.",
+   "memberSummaries": {
+    "DES": "DES.",
+    "AES128": "AES with a 128-bit key.",
+    "AES192": "AES with a 192-bit key.",
+    "AES256": "AES with a 256-bit key.",
+    "AES192C": "AES with a 192-bit key, Cisco's key extension.",
+    "AES256C": "AES with a 256-bit key, Cisco's key extension."
+   }
   },
   "ITEM_SNMPV3_SECURITYLEVEL": {
    "name": "SnmpSecurityLevel",
@@ -26394,7 +26570,12 @@
   },
   "SYSMAP": {
    "name": "MapExpandProblem",
-   "summary": "How a map shows the problems of an element."
+   "summary": "How a map shows the problems of an element.",
+   "memberSummaries": {
+    "PROBLEMS_NUMBER": "How many problems there are.",
+    "SINGLE_PROBLEM": "The name of the problem, when there is one.",
+    "PROBLEMS_NUMBER_CRITICAL": "How many problems there are, and the name of the most severe one."
+   }
   },
   "ACTION": {
    "name": "ActionOperationPhase",
@@ -26431,7 +26612,13 @@
   },
   "ZBX_WIZARD_FIELD": {
    "name": "MacroWizardFieldType",
-   "summary": "How the host wizard shows a macro."
+   "summary": "How the host wizard shows a macro.",
+   "memberSummaries": {
+    "NOCONF": "Not shown: the wizard leaves the macro as it is.",
+    "TEXT": "A text box.",
+    "LIST": "A list to pick from.",
+    "CHECKBOX": "A checkbox."
+   }
   },
   "ZBX_WIZARD_FIELD#2": {
    "name": "MacroWizardRequirement",
@@ -26463,11 +26650,56 @@
     "DOBJECT": "DObject"
    },
    "_source": "the shipped module's ActionConditionType names (src/Zabbix.Client/Models/Common/Enums/ActionEnums.cs) for the discovery condition types",
-   "summary": "What an action condition compares."
+   "summary": "What an action condition compares.",
+   "memberSummaries": {
+    "HOST_GROUP": "The host group.",
+    "HOST": "The host.",
+    "TRIGGER": "The trigger.",
+    "EVENT_NAME": "The event name.",
+    "TRIGGER_SEVERITY": "The trigger severity.",
+    "TIME_PERIOD": "When the event happened.",
+    "DHOST_IP": "The discovered host's IP address.",
+    "DSERVICE_TYPE": "The discovered service's type.",
+    "DSERVICE_PORT": "The discovered service's port.",
+    "DSTATUS": "Whether the discovered host or service is up, down, found or lost.",
+    "DUPTIME": "How long the discovered host or service has been up or down.",
+    "DVALUE": "The value the discovery check got.",
+    "TEMPLATE": "A template the host is linked to.",
+    "EVENT_ACKNOWLEDGED": "Whether the problem is acknowledged.",
+    "SUPPRESSED": "Whether the problem is suppressed by maintenance.",
+    "DRULE": "The network discovery rule.",
+    "DCHECK": "The network discovery check.",
+    "PROXY": "The proxy.",
+    "DOBJECT": "Whether a host or a service was discovered.",
+    "HOST_NAME": "The name of the host registering itself.",
+    "EVENT_TYPE": "The kind of internal event.",
+    "HOST_METADATA": "The metadata the registering host sends.",
+    "EVENT_TAG": "An event tag's name.",
+    "EVENT_TAG_VALUE": "An event tag's value.",
+    "SERVICE": "The service.",
+    "SERVICE_NAME": "The service's name.",
+    "PROXY_GROUP": "The proxy group.",
+    "EVENT_OPEN": "Whether the problem is still open.",
+    "EVENT_FIRST": "Whether it is the first event.",
+    "EVENT_LAST": "Whether it is the latest event.",
+    "EVENT_SYMPTOM": "Whether the problem is a symptom of another.",
+    "EVENT_COPIED": "Whether the event was copied.",
+    "EVENT_SUPPRESSED": "Whether the event is suppressed.",
+    "HOST_VISIBLE_NAME": "The host's visible name.",
+    "HOST_GROUP_NAME": "The host group's name."
+   }
   },
   "ZBX_CORR_CONDITION": {
    "name": "CorrelationConditionType",
-   "summary": "What an event correlation condition compares."
+   "summary": "What an event correlation condition compares.",
+   "memberSummaries": {
+    "OLD_EVENT_TAG": "A tag of the earlier event.",
+    "NEW_EVENT_TAG": "A tag of the new event.",
+    "NEW_EVENT_HOSTGROUP": "A host group of the new event's host.",
+    "EVENT_TAG_PAIR": "A tag value both events share.",
+    "OLD_EVENT_TAG_VALUE": "The value of a tag of the earlier event.",
+    "NEW_EVENT_TAG_VALUE": "The value of a tag of the new event."
+   }
   },
   "ZBX_CORR_OPERATION_CLOSE": {
    "name": "CorrelationOperationType",
@@ -26511,7 +26743,16 @@
   },
   "DRAWTYPE": {
    "name": "DrawType",
-   "summary": "How a graph item is drawn."
+   "summary": "How a graph item is drawn.",
+   "memberSummaries": {
+    "LINE": "A line.",
+    "FILLED_REGION": "A filled area under the line.",
+    "BOLD_LINE": "A thick line.",
+    "DOT": "Dots.",
+    "DASHED_LINE": "A dashed line.",
+    "GRADIENT_LINE": "A line with a gradient fill under it.",
+    "BOLD_DOT": "Large dots."
+   }
   },
   "CALC_FNC": {
    "name": "GraphItemCalcFunction",
@@ -26536,7 +26777,17 @@
     "WP_L": "WeightLessThanPercentWithStatusOrBelow"
    },
    "name": "ServiceStatusRuleType",
-   "summary": "The condition of a service status rule."
+   "summary": "The condition of a service status rule.",
+   "memberSummaries": {
+    "N_GE": "At least N child services have a status of at least the one given.",
+    "NP_GE": "At least N% of child services have a status of at least the one given.",
+    "N_L": "Fewer than N child services have a status of at most the one given.",
+    "NP_L": "Fewer than N% of child services have a status of at most the one given.",
+    "W_GE": "Child services with a status of at least the one given weigh at least W in total.",
+    "WP_GE": "Child services with a status of at least the one given weigh at least N% of the total.",
+    "W_L": "Child services with a status of at most the one given weigh less than W in total.",
+    "WP_L": "Child services with a status of at most the one given weigh less than N% of the total."
+   }
   },
   "CCepRuleHelper::WINDOW": {
    "name": "CepRuleWindowType",
@@ -26550,7 +26801,14 @@
    }
   },
   "CItemTypeTelemetryQuery::METRICS_POINT": {
-   "name": "TelemetryMetricPointType"
+   "name": "TelemetryMetricPointType",
+   "summary": "The kind of data point a telemetry metric holds.",
+   "memberSummaries": {
+    "SUM": "A sum: a running or per-interval total.",
+    "GAUGE": "A gauge: a value read at one moment.",
+    "HISTOGRAM": "A histogram: counts of values in fixed buckets.",
+    "EXPONENTIAL_HISTOGRAM": "A histogram whose buckets grow exponentially."
+   }
   },
   "CItemTypeTelemetryQuery::SIGNAL_TYPE": {
    "name": "TelemetrySignalType",
@@ -26561,7 +26819,15 @@
    }
   },
   "CMediatypeHelper::EMAIL_PROVIDER": {
-   "name": "MediaTypeEmailProvider"
+   "name": "MediaTypeEmailProvider",
+   "summary": "Which mail service an email media type is set up for.",
+   "memberSummaries": {
+    "SMTP": "Any SMTP server, with its settings entered by hand.",
+    "GMAIL": "Gmail, signing in to the account.",
+    "GMAIL_RELAY": "Gmail as a relay for a Google Workspace domain.",
+    "OFFICE365": "Microsoft 365, signing in to the account.",
+    "OFFICE365_RELAY": "Microsoft 365 as a relay for its domain."
+   }
   },
   "ZBX_SCRIPT_MANUALINPUT_TYPE": {
    "name": "ScriptManualInputType",
@@ -26801,7 +27067,18 @@
   },
   "AGGREGATE": {
    "name": "Aggregate",
-   "summary": "The function an aggregate check applies to the values of a set of items."
+   "summary": "The function an aggregate check applies to the values of a set of items.",
+   "memberSummaries": {
+    "NONE": "No function: the values are used as they are.",
+    "MIN": "The smallest value.",
+    "MAX": "The largest value.",
+    "AVG": "The average of the values.",
+    "COUNT": "How many values there are.",
+    "SUM": "The values added up.",
+    "FIRST": "The earliest value.",
+    "LAST": "The latest value.",
+    "PERCENTILE": "A percentile of the values."
+   }
   },
   "TRIGGER_STATUS": {
    "name": "TriggerStatus",
@@ -26868,7 +27145,23 @@
   },
   "CONDITION_OPERATOR": {
    "name": "ConditionOperator",
-   "summary": "How a condition compares its value."
+   "summary": "How a condition compares its value.",
+   "memberSummaries": {
+    "EQUAL": "Equals the value.",
+    "NOT_EQUAL": "Does not equal the value.",
+    "LIKE": "Contains the value.",
+    "NOT_LIKE": "Does not contain the value.",
+    "IN": "Is one of the values.",
+    "MORE_EQUAL": "Is greater than or equal to the value.",
+    "LESS_EQUAL": "Is less than or equal to the value.",
+    "NOT_IN": "Is none of the values.",
+    "REGEXP": "Matches the regular expression.",
+    "NOT_REGEXP": "Does not match the regular expression.",
+    "YES": "Is true.",
+    "NO": "Is false.",
+    "EXISTS": "Is present.",
+    "NOT_EXISTS": "Is absent."
+   }
   },
   "GROUP_STATUS": {
    "name": "GroupStatus",
@@ -26988,7 +27281,14 @@
   },
   "OPERATION_OBJECT": {
    "name": "OperationObject",
-   "summary": "The kind of object a discovery rule override changes."
+   "summary": "The kind of object a discovery rule override changes.",
+   "memberSummaries": {
+    "ITEM_PROTOTYPE": "Item prototypes.",
+    "TRIGGER_PROTOTYPE": "Trigger prototypes.",
+    "GRAPH_PROTOTYPE": "Graph prototypes.",
+    "HOST_PROTOTYPE": "Host prototypes.",
+    "LLD_RULE_PROTOTYPE": "Discovery rule prototypes."
+   }
   },
   "TIMEPERIOD_TYPE": {
    "name": "TimeperiodType",
@@ -27030,7 +27330,15 @@
   },
   "TAG_OPERATOR": {
    "name": "TagOperator",
-   "summary": "How a tag condition compares."
+   "summary": "How a tag condition compares.",
+   "memberSummaries": {
+    "LIKE": "The tag's value contains the text.",
+    "EQUAL": "The tag's value equals the text.",
+    "NOT_LIKE": "The tag's value does not contain the text.",
+    "NOT_EQUAL": "The tag's value does not equal the text.",
+    "EXISTS": "The tag is present.",
+    "NOT_EXISTS": "The tag is absent."
+   }
   },
   "MEDIA_TYPE_STATUS": {
    "name": "MediaTypeStatus",
@@ -27138,11 +27446,26 @@
   },
   "EXPRESSION_TYPE": {
    "name": "ExpressionType",
-   "summary": "How a global regular expression's rule matches."
+   "summary": "How a global regular expression's rule matches.",
+   "memberSummaries": {
+    "CONTAINS_STRING": "The text contains the string.",
+    "CONTAINS_ANY_SUBSTRING": "The text contains any of the strings in a delimited list.",
+    "NOT_CONTAINS_STRING": "The text does not contain the string.",
+    "MATCHES_REGEX": "The text matches the regular expression.",
+    "NOT_MATCHES_REGEX": "The text does not match the regular expression."
+   }
   },
   "VALUEMAP_MAPPING_TYPE": {
    "name": "ValuemapMappingType",
-   "summary": "How a value map entry matches a value."
+   "summary": "How a value map entry matches a value.",
+   "memberSummaries": {
+    "EQUAL": "The value equals the entry's value.",
+    "GREATER_EQUAL": "The value is greater than or equal to the entry's value.",
+    "LESS_EQUAL": "The value is less than or equal to the entry's value.",
+    "IN_RANGE": "The value is in one of the entry's ranges.",
+    "REGEXP": "The value matches the entry's regular expression.",
+    "DEFAULT": "Any value no other entry matched."
+   }
   },
   "ZBX_WIZARD": {
    "name": "TemplateWizardReady",
@@ -27227,7 +27550,23 @@
   },
   "ZBX_WIDGET_FIELD_TYPE": {
    "name": "WidgetFieldType",
-   "summary": "The kind of value a dashboard widget field holds."
+   "summary": "The kind of value a dashboard widget field holds.",
+   "memberSummaries": {
+    "INT32": "A whole number.",
+    "STR": "A text.",
+    "GROUP": "A host group.",
+    "HOST": "A host.",
+    "ITEM": "An item.",
+    "ITEM_PROTOTYPE": "An item prototype.",
+    "GRAPH": "A graph.",
+    "GRAPH_PROTOTYPE": "A graph prototype.",
+    "MAP": "A map.",
+    "SERVICE": "A service.",
+    "SLA": "An SLA.",
+    "USER": "A user.",
+    "ACTION": "An action.",
+    "MEDIA_TYPE": "A media type."
+   }
   },
   "ZBX_WIDGET_VIEW_MODE": {
    "name": "WidgetViewMode",
@@ -27249,6 +27588,90 @@
    "memberSummaries": {
     "CONTINUE": "Go on to the next rule.",
     "STOP": "Stop after this rule."
+   }
+  },
+  "CAudit::ACTION": {
+   "name": "AuditAction",
+   "summary": "What a user or process did, as an audit log entry records it.",
+   "memberSummaries": {
+    "ADD": "An object was created.",
+    "UPDATE": "An object was changed.",
+    "DELETE": "An object was deleted.",
+    "LOGOUT": "A user signed out.",
+    "EXECUTE": "A script was run.",
+    "LOGIN_SUCCESS": "A user signed in.",
+    "LOGIN_FAILED": "A sign-in attempt failed.",
+    "HISTORY_CLEAR": "An item's history and trends were cleared.",
+    "CONFIG_REFRESH": "The configuration cache was reloaded.",
+    "PUSH": "Values were pushed to items through the API."
+   }
+  },
+  "CAudit::RESOURCE": {
+   "name": "AuditResource",
+   "summary": "The kind of object an audit log entry is about.",
+   "memberSummaries": {
+    "USER": "The entry is about a user.",
+    "MEDIA_TYPE": "The entry is about a media type.",
+    "HOST": "The entry is about a host.",
+    "ACTION": "The entry is about an action.",
+    "GRAPH": "The entry is about a graph.",
+    "USER_GROUP": "The entry is about a user group.",
+    "TRIGGER": "The entry is about a trigger.",
+    "HOST_GROUP": "The entry is about a host group.",
+    "ITEM": "The entry is about an item.",
+    "IMAGE": "The entry is about an image.",
+    "VALUE_MAP": "The entry is about a value map.",
+    "IT_SERVICE": "The entry is about a service.",
+    "MAP": "The entry is about a map.",
+    "SCENARIO": "The entry is about a web scenario.",
+    "DISCOVERY_RULE": "The entry is about a network discovery rule.",
+    "SCRIPT": "The entry is about a script.",
+    "PROXY": "The entry is about a proxy.",
+    "MAINTENANCE": "The entry is about a maintenance period.",
+    "REGEXP": "The entry is about a global regular expression.",
+    "MACRO": "The entry is about a global macro.",
+    "TEMPLATE": "The entry is about a template.",
+    "TRIGGER_PROTOTYPE": "The entry is about a trigger prototype.",
+    "ICON_MAP": "The entry is about an icon map.",
+    "DASHBOARD": "The entry is about a dashboard.",
+    "CORRELATION": "The entry is about an event correlation.",
+    "GRAPH_PROTOTYPE": "The entry is about a graph prototype.",
+    "ITEM_PROTOTYPE": "The entry is about an item prototype.",
+    "HOST_PROTOTYPE": "The entry is about a host prototype.",
+    "AUTOREGISTRATION": "The entry is about the autoregistration settings.",
+    "MODULE": "The entry is about a frontend module.",
+    "SETTINGS": "The entry is about the global settings.",
+    "HOUSEKEEPING": "The entry is about the housekeeping settings.",
+    "AUTHENTICATION": "The entry is about the authentication settings.",
+    "TEMPLATE_DASHBOARD": "The entry is about a template dashboard.",
+    "USER_ROLE": "The entry is about a user role.",
+    "AUTH_TOKEN": "The entry is about an API token.",
+    "SCHEDULED_REPORT": "The entry is about a scheduled report.",
+    "HA_NODE": "The entry is about a high availability node.",
+    "SLA": "The entry is about an SLA.",
+    "USERDIRECTORY": "The entry is about a user directory.",
+    "TEMPLATE_GROUP": "The entry is about a template group.",
+    "CONNECTOR": "The entry is about a connector.",
+    "LLD_RULE": "The entry is about a low-level discovery rule.",
+    "HISTORY": "The entry is about item history.",
+    "MFA": "The entry is about a multi-factor authentication method.",
+    "PROXY_GROUP": "The entry is about a proxy group.",
+    "LLD_RULE_PROTOTYPE": "The entry is about a low-level discovery rule prototype.",
+    "DEVICE": "The entry is about a device.",
+    "CEP_RULE": "The entry is about an event processing rule."
+   }
+  },
+  "CCepRuleHelper::CONDITION": {
+   "name": "CepRuleCondition",
+   "summary": "What a condition of an event processing rule compares.",
+   "memberSummaries": {
+    "EVENT_NAME": "The event's name.",
+    "SEVERITY": "The event's severity.",
+    "TIME_PERIOD": "When the event happened.",
+    "TAG": "Whether the event has a tag.",
+    "TAG_VALUE": "The value of one of the event's tags.",
+    "HOST_VISIBLE_NAME": "The visible name of the event's host.",
+    "HOST_GROUP_NAME": "The name of a group the event's host is in."
    }
   }
  },

@@ -10,19 +10,40 @@ Creates or updates a dashboard from a document.
 ### Path (Default)
 
 ```
-Publish-ZbxDashboard [-Path] <string[]> [-PassThru] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Publish-ZbxDashboard
+   [-Path] <string[]>
+   [-PassThru]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### Text
 
 ```
-Publish-ZbxDashboard -Document <object> [-PassThru] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Publish-ZbxDashboard
+   -Document <object>
+   [-PassThru]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### LiteralPath
 
 ```
-Publish-ZbxDashboard -LiteralPath <string[]> [-PassThru] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Publish-ZbxDashboard
+   -LiteralPath <string[]>
+   [-PassThru]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

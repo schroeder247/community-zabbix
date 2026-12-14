@@ -10,13 +10,44 @@ Changes a host interface.
 ### Pipeline (Default)
 
 ```
-Set-ZbxHostInterface [-HostReference <ZabbixReference<ZabbixHost>>] [-Type <ZabbixInterfaceType>] [-IP <string>] [-Dns <string>] [-Port <ZabbixPort>] [-UseIP <ZabbixHostInterfaceUseIP>] [-Main <ZabbixInterfacePriority>] [-Details <ZabbixHostInterfaceDetailRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxHostInterface
+   [-HostReference <ZabbixReference<ZabbixHost>>]
+   [-Type <ZabbixInterfaceType>]
+   [-IP <string>]
+   [-Dns <string>]
+   [-Port <ZabbixPort>]
+   [-UseIP <ZabbixHostInterfaceUseIP>]
+   [-Main <ZabbixInterfacePriority>]
+   [-Details <ZabbixHostInterfaceDetailRequest>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxHostInterface [-Id] <ulong[]> [-HostReference <ZabbixReference<ZabbixHost>>] [-Type <ZabbixInterfaceType>] [-IP <string>] [-Dns <string>] [-Port <ZabbixPort>] [-UseIP <ZabbixHostInterfaceUseIP>] [-Main <ZabbixInterfacePriority>] [-Details <ZabbixHostInterfaceDetailRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxHostInterface
+   [-Id] <ulong[]>
+   [-HostReference <ZabbixReference<ZabbixHost>>]
+   [-Type <ZabbixInterfaceType>]
+   [-IP <string>]
+   [-Dns <string>]
+   [-Port <ZabbixPort>]
+   [-UseIP <ZabbixHostInterfaceUseIP>]
+   [-Main <ZabbixInterfacePriority>]
+   [-Details <ZabbixHostInterfaceDetailRequest>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

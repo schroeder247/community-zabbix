@@ -10,13 +10,30 @@ Creates an image.
 ### Fields (Default)
 
 ```
-New-ZbxImage [-Name] <string> [-ImageType] <ZabbixImageType> -ImageData <string> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxImage
+   [-Name] <string>
+   [-ImageType] <ZabbixImageType>
+   -ImageData <string>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxImage [[-Name] <string>] [[-ImageType] <ZabbixImageType>] [-ImageData <string>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxImage
+   [[-Name] <string>]
+   [[-ImageType] <ZabbixImageType>]
+   [-ImageData <string>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

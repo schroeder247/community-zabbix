@@ -10,19 +10,80 @@ Gets the host interfaces that hosts are polled on.
 ### All (Default)
 
 ```
-Get-ZbxHostInterface [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Item <ZabbixReference<ZabbixItem>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-SelectHosts] [-SelectItems] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHostInterface
+   [-Limit <int>]
+   [-SortField <string[]>]
+   [-Id <ulong[]>]
+   [-HostReference <ZabbixReference<ZabbixHost>[]>]
+   [-Item <ZabbixReference<ZabbixItem>[]>]
+   [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
+   [-SelectHosts]
+   [-SelectItems]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxHostInterface [-SortField <string[]>] -Id <ulong[]> [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Item <ZabbixReference<ZabbixItem>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-SelectHosts] [-SelectItems] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHostInterface
+   [-SortField <string[]>]
+   -Id <ulong[]>
+   [-HostReference <ZabbixReference<ZabbixHost>[]>]
+   [-Item <ZabbixReference<ZabbixItem>[]>]
+   [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
+   [-SelectHosts]
+   [-SelectItems]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxHostInterface [-SortField <string[]>] -Filter <ZabbixHostInterfaceGetParameters> [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Item <ZabbixReference<ZabbixItem>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-SelectHosts] [-SelectItems] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHostInterface
+   [-SortField <string[]>]
+   -Filter <ZabbixHostInterfaceGetParameters>
+   [-HostReference <ZabbixReference<ZabbixHost>[]>]
+   [-Item <ZabbixReference<ZabbixItem>[]>]
+   [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
+   [-SelectHosts]
+   [-SelectItems]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

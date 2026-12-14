@@ -1842,7 +1842,7 @@ public sealed class GeneratedApiTests
 
     private const int FieldsWithoutASentence = 0;
 
-    private const int EnumMembersWithoutASentence = 337;
+    private const int EnumMembersWithoutASentence = 0;
 
     private const int EnumsWithoutASentence = 0;
 

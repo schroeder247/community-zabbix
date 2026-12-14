@@ -8,7 +8,9 @@ Builds a correlation operation for the -Operation of New-ZbxCorrelation and Set-
 ## SYNTAX
 
 ```
-New-ZbxCorrelationOperation [-Type] <ZabbixCorrelationOperationType> [<CommonParameters>]
+New-ZbxCorrelationOperation
+   [-Type] <ZabbixCorrelationOperationType>
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

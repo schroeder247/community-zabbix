@@ -8,7 +8,9 @@ Gets what a connection talks to: the server's API version, the connection's name
 ## SYNTAX
 
 ```
-Get-ZbxApiInfo [-Connection <ZabbixConnection>] [<CommonParameters>]
+Get-ZbxApiInfo
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

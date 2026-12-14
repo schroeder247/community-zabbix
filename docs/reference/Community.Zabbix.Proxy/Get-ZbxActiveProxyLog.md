@@ -8,7 +8,11 @@ Gets the recent log entries of a running active proxy session.
 ## SYNTAX
 
 ```
-Get-ZbxActiveProxyLog [-Name] <string> [-Tail <int>] [-Level <LogLevel>] [<CommonParameters>]
+Get-ZbxActiveProxyLog
+   [-Name] <string>
+   [-Tail <int>]
+   [-Level <LogLevel>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

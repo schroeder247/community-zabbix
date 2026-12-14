@@ -10,13 +10,32 @@ Changes a frontend module.
 ### Pipeline (Default)
 
 ```
-Set-ZbxModule [-Status <ZabbixModuleStatus>] [-Configuration <JsonElement>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxModule
+   [-Status <ZabbixModuleStatus>]
+   [-Configuration <JsonElement>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxModule [-Id] <ulong[]> [-Status <ZabbixModuleStatus>] [-Configuration <JsonElement>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxModule
+   [-Id] <ulong[]>
+   [-Status <ZabbixModuleStatus>]
+   [-Configuration <JsonElement>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

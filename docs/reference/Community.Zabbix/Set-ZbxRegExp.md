@@ -10,19 +10,54 @@ Changes a global regular expression.
 ### Pipeline (Default)
 
 ```
-Set-ZbxRegExp [-NewName <string>] [-TestString <string>] [-Expression <ZabbixRegExpExpressionRequest[]>] [-Description <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxRegExp
+   [-NewName <string>]
+   [-TestString <string>]
+   [-Expression <ZabbixRegExpExpressionRequest[]>]
+   [-Description <string>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxRegExp [-Name] <string[]> [-NewName <string>] [-TestString <string>] [-Expression <ZabbixRegExpExpressionRequest[]>] [-Description <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxRegExp
+   [-Name] <string[]>
+   [-NewName <string>]
+   [-TestString <string>]
+   [-Expression <ZabbixRegExpExpressionRequest[]>]
+   [-Description <string>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxRegExp -Id <ulong[]> [-NewName <string>] [-TestString <string>] [-Expression <ZabbixRegExpExpressionRequest[]>] [-Description <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxRegExp
+   -Id <ulong[]>
+   [-NewName <string>]
+   [-TestString <string>]
+   [-Expression <ZabbixRegExpExpressionRequest[]>]
+   [-Description <string>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

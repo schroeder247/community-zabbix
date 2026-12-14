@@ -8,7 +8,11 @@ Builds a dashboard page for the -Page of New-ZbxDashboard and Set-ZbxDashboard.
 ## SYNTAX
 
 ```
-New-ZbxDashboardPage [[-Name] <string>] [-DisplayPeriod <int>] [-Widget <ZabbixDashboardPageWidgetRequest[]>] [<CommonParameters>]
+New-ZbxDashboardPage
+   [[-Name] <string>]
+   [-DisplayPeriod <int>]
+   [-Widget <ZabbixDashboardPageWidgetRequest[]>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

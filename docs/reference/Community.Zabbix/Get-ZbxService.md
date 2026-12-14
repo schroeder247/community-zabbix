@@ -10,25 +10,123 @@ Gets the services that model business services.
 ### All (Default)
 
 ```
-Get-ZbxService [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-Parent <ZabbixReference<ZabbixService>[]>] [-Child <ZabbixReference<ZabbixService>[]>] [-Sla <ZabbixReference<ZabbixSla>[]>] [-SelectParents] [-SelectChildren] [-SelectTags] [-SelectProblemTags] [-SelectProblemEvents] [-SelectStatusRules] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxService
+   [-Limit <int>]
+   [-SortField <string[]>]
+   [-Id <ulong[]>]
+   [-Parent <ZabbixReference<ZabbixService>[]>]
+   [-Child <ZabbixReference<ZabbixService>[]>]
+   [-Sla <ZabbixReference<ZabbixSla>[]>]
+   [-SelectParents]
+   [-SelectChildren]
+   [-SelectTags]
+   [-SelectProblemTags]
+   [-SelectProblemEvents]
+   [-SelectStatusRules]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxService [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-Parent <ZabbixReference<ZabbixService>[]>] [-Child <ZabbixReference<ZabbixService>[]>] [-Sla <ZabbixReference<ZabbixSla>[]>] [-SelectParents] [-SelectChildren] [-SelectTags] [-SelectProblemTags] [-SelectProblemEvents] [-SelectStatusRules] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxService
+   [-Name] <string[]>
+   [-Limit <int>]
+   [-SortField <string[]>]
+   [-Parent <ZabbixReference<ZabbixService>[]>]
+   [-Child <ZabbixReference<ZabbixService>[]>]
+   [-Sla <ZabbixReference<ZabbixSla>[]>]
+   [-SelectParents]
+   [-SelectChildren]
+   [-SelectTags]
+   [-SelectProblemTags]
+   [-SelectProblemEvents]
+   [-SelectStatusRules]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxService [-SortField <string[]>] -Id <ulong[]> [-Parent <ZabbixReference<ZabbixService>[]>] [-Child <ZabbixReference<ZabbixService>[]>] [-Sla <ZabbixReference<ZabbixSla>[]>] [-SelectParents] [-SelectChildren] [-SelectTags] [-SelectProblemTags] [-SelectProblemEvents] [-SelectStatusRules] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxService
+   [-SortField <string[]>]
+   -Id <ulong[]>
+   [-Parent <ZabbixReference<ZabbixService>[]>]
+   [-Child <ZabbixReference<ZabbixService>[]>]
+   [-Sla <ZabbixReference<ZabbixSla>[]>]
+   [-SelectParents]
+   [-SelectChildren]
+   [-SelectTags]
+   [-SelectProblemTags]
+   [-SelectProblemEvents]
+   [-SelectStatusRules]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxService [-SortField <string[]>] -Filter <ZabbixServiceGetParameters> [-Parent <ZabbixReference<ZabbixService>[]>] [-Child <ZabbixReference<ZabbixService>[]>] [-Sla <ZabbixReference<ZabbixSla>[]>] [-SelectParents] [-SelectChildren] [-SelectTags] [-SelectProblemTags] [-SelectProblemEvents] [-SelectStatusRules] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxService
+   [-SortField <string[]>]
+   -Filter <ZabbixServiceGetParameters>
+   [-Parent <ZabbixReference<ZabbixService>[]>]
+   [-Child <ZabbixReference<ZabbixService>[]>]
+   [-Sla <ZabbixReference<ZabbixSla>[]>]
+   [-SelectParents]
+   [-SelectChildren]
+   [-SelectTags]
+   [-SelectProblemTags]
+   [-SelectProblemEvents]
+   [-SelectStatusRules]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

@@ -10,13 +10,22 @@ Waits until a host exists on the server.
 ### Pipeline (Default)
 
 ```
-Wait-ZbxHost [-Timeout <TimeSpan>] [-Interval <TimeSpan>] [-Connection <ZabbixConnection>] [<CommonParameters>]
+Wait-ZbxHost
+   [-Timeout <TimeSpan>]
+   [-Interval <TimeSpan>]
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Wait-ZbxHost [-Name] <string> [-Timeout <TimeSpan>] [-Interval <TimeSpan>] [-Connection <ZabbixConnection>] [<CommonParameters>]
+Wait-ZbxHost
+   [-Name] <string>
+   [-Timeout <TimeSpan>]
+   [-Interval <TimeSpan>]
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

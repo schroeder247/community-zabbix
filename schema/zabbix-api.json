@@ -90,47 +90,56 @@
     {
      "name": "None",
      "value": 0,
-     "define": "AGGREGATE_NONE"
+     "define": "AGGREGATE_NONE",
+     "summary": "No function: the values are used as they are."
     },
     {
      "name": "Min",
      "value": 1,
-     "define": "AGGREGATE_MIN"
+     "define": "AGGREGATE_MIN",
+     "summary": "The smallest value."
     },
     {
      "name": "Max",
      "value": 2,
-     "define": "AGGREGATE_MAX"
+     "define": "AGGREGATE_MAX",
+     "summary": "The largest value."
     },
     {
      "name": "Avg",
      "value": 3,
-     "define": "AGGREGATE_AVG"
+     "define": "AGGREGATE_AVG",
+     "summary": "The average of the values."
     },
     {
      "name": "Count",
      "value": 4,
-     "define": "AGGREGATE_COUNT"
+     "define": "AGGREGATE_COUNT",
+     "summary": "How many values there are."
     },
     {
      "name": "Sum",
      "value": 5,
-     "define": "AGGREGATE_SUM"
+     "define": "AGGREGATE_SUM",
+     "summary": "The values added up."
     },
     {
      "name": "First",
      "value": 6,
-     "define": "AGGREGATE_FIRST"
+     "define": "AGGREGATE_FIRST",
+     "summary": "The earliest value."
     },
     {
      "name": "Last",
      "value": 7,
-     "define": "AGGREGATE_LAST"
+     "define": "AGGREGATE_LAST",
+     "summary": "The latest value."
     },
     {
      "name": "Percentile",
      "value": 8,
      "define": "AGGREGATE_PERCENTILE",
+     "summary": "A percentile of the values.",
      "since": "8.0"
     }
    ]
@@ -331,7 +340,7 @@
    "name": "AuditAction",
    "family": "CAudit::ACTION",
    "flags": false,
-   "summary": "<c>CAudit::ACTION_*</c> (<c>defines.inc.php</c>).",
+   "summary": "What a user or process did, as an audit log entry records it.",
    "fields": [
     "auditlog.action"
    ],
@@ -339,52 +348,62 @@
     {
      "name": "Add",
      "value": 0,
-     "define": "CAudit::ACTION_ADD"
+     "define": "CAudit::ACTION_ADD",
+     "summary": "An object was created."
     },
     {
      "name": "Update",
      "value": 1,
-     "define": "CAudit::ACTION_UPDATE"
+     "define": "CAudit::ACTION_UPDATE",
+     "summary": "An object was changed."
     },
     {
      "name": "Delete",
      "value": 2,
-     "define": "CAudit::ACTION_DELETE"
+     "define": "CAudit::ACTION_DELETE",
+     "summary": "An object was deleted."
     },
     {
      "name": "Logout",
      "value": 4,
-     "define": "CAudit::ACTION_LOGOUT"
+     "define": "CAudit::ACTION_LOGOUT",
+     "summary": "A user signed out."
     },
     {
      "name": "Execute",
      "value": 7,
-     "define": "CAudit::ACTION_EXECUTE"
+     "define": "CAudit::ACTION_EXECUTE",
+     "summary": "A script was run."
     },
     {
      "name": "LoginSuccess",
      "value": 8,
-     "define": "CAudit::ACTION_LOGIN_SUCCESS"
+     "define": "CAudit::ACTION_LOGIN_SUCCESS",
+     "summary": "A user signed in."
     },
     {
      "name": "LoginFailed",
      "value": 9,
-     "define": "CAudit::ACTION_LOGIN_FAILED"
+     "define": "CAudit::ACTION_LOGIN_FAILED",
+     "summary": "A sign-in attempt failed."
     },
     {
      "name": "HistoryClear",
      "value": 10,
-     "define": "CAudit::ACTION_HISTORY_CLEAR"
+     "define": "CAudit::ACTION_HISTORY_CLEAR",
+     "summary": "An item's history and trends were cleared."
     },
     {
      "name": "ConfigRefresh",
      "value": 11,
-     "define": "CAudit::ACTION_CONFIG_REFRESH"
+     "define": "CAudit::ACTION_CONFIG_REFRESH",
+     "summary": "The configuration cache was reloaded."
     },
     {
      "name": "Push",
      "value": 12,
-     "define": "CAudit::ACTION_PUSH"
+     "define": "CAudit::ACTION_PUSH",
+     "summary": "Values were pushed to items through the API."
     }
    ]
   },
@@ -392,7 +411,7 @@
    "name": "AuditResource",
    "family": "CAudit::RESOURCE",
    "flags": false,
-   "summary": "<c>CAudit::RESOURCE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The kind of object an audit log entry is about.",
    "fields": [
     "auditlog.resourcetype"
    ],
@@ -400,249 +419,298 @@
     {
      "name": "User",
      "value": 0,
-     "define": "CAudit::RESOURCE_USER"
+     "define": "CAudit::RESOURCE_USER",
+     "summary": "The entry is about a user."
     },
     {
      "name": "MediaType",
      "value": 3,
-     "define": "CAudit::RESOURCE_MEDIA_TYPE"
+     "define": "CAudit::RESOURCE_MEDIA_TYPE",
+     "summary": "The entry is about a media type."
     },
     {
      "name": "Host",
      "value": 4,
-     "define": "CAudit::RESOURCE_HOST"
+     "define": "CAudit::RESOURCE_HOST",
+     "summary": "The entry is about a host."
     },
     {
      "name": "Action",
      "value": 5,
-     "define": "CAudit::RESOURCE_ACTION"
+     "define": "CAudit::RESOURCE_ACTION",
+     "summary": "The entry is about an action."
     },
     {
      "name": "Graph",
      "value": 6,
-     "define": "CAudit::RESOURCE_GRAPH"
+     "define": "CAudit::RESOURCE_GRAPH",
+     "summary": "The entry is about a graph."
     },
     {
      "name": "UserGroup",
      "value": 11,
-     "define": "CAudit::RESOURCE_USER_GROUP"
+     "define": "CAudit::RESOURCE_USER_GROUP",
+     "summary": "The entry is about a user group."
     },
     {
      "name": "Trigger",
      "value": 13,
-     "define": "CAudit::RESOURCE_TRIGGER"
+     "define": "CAudit::RESOURCE_TRIGGER",
+     "summary": "The entry is about a trigger."
     },
     {
      "name": "HostGroup",
      "value": 14,
-     "define": "CAudit::RESOURCE_HOST_GROUP"
+     "define": "CAudit::RESOURCE_HOST_GROUP",
+     "summary": "The entry is about a host group."
     },
     {
      "name": "Item",
      "value": 15,
-     "define": "CAudit::RESOURCE_ITEM"
+     "define": "CAudit::RESOURCE_ITEM",
+     "summary": "The entry is about an item."
     },
     {
      "name": "Image",
      "value": 16,
-     "define": "CAudit::RESOURCE_IMAGE"
+     "define": "CAudit::RESOURCE_IMAGE",
+     "summary": "The entry is about an image."
     },
     {
      "name": "ValueMap",
      "value": 17,
-     "define": "CAudit::RESOURCE_VALUE_MAP"
+     "define": "CAudit::RESOURCE_VALUE_MAP",
+     "summary": "The entry is about a value map."
     },
     {
      "name": "ItService",
      "value": 18,
-     "define": "CAudit::RESOURCE_IT_SERVICE"
+     "define": "CAudit::RESOURCE_IT_SERVICE",
+     "summary": "The entry is about a service."
     },
     {
      "name": "Map",
      "value": 19,
-     "define": "CAudit::RESOURCE_MAP"
+     "define": "CAudit::RESOURCE_MAP",
+     "summary": "The entry is about a map."
     },
     {
      "name": "Scenario",
      "value": 22,
-     "define": "CAudit::RESOURCE_SCENARIO"
+     "define": "CAudit::RESOURCE_SCENARIO",
+     "summary": "The entry is about a web scenario."
     },
     {
      "name": "DiscoveryRule",
      "value": 23,
-     "define": "CAudit::RESOURCE_DISCOVERY_RULE"
+     "define": "CAudit::RESOURCE_DISCOVERY_RULE",
+     "summary": "The entry is about a network discovery rule."
     },
     {
      "name": "Script",
      "value": 25,
-     "define": "CAudit::RESOURCE_SCRIPT"
+     "define": "CAudit::RESOURCE_SCRIPT",
+     "summary": "The entry is about a script."
     },
     {
      "name": "Proxy",
      "value": 26,
-     "define": "CAudit::RESOURCE_PROXY"
+     "define": "CAudit::RESOURCE_PROXY",
+     "summary": "The entry is about a proxy."
     },
     {
      "name": "Maintenance",
      "value": 27,
-     "define": "CAudit::RESOURCE_MAINTENANCE"
+     "define": "CAudit::RESOURCE_MAINTENANCE",
+     "summary": "The entry is about a maintenance period."
     },
     {
      "name": "Regexp",
      "value": 28,
-     "define": "CAudit::RESOURCE_REGEXP"
+     "define": "CAudit::RESOURCE_REGEXP",
+     "summary": "The entry is about a global regular expression."
     },
     {
      "name": "Macro",
      "value": 29,
-     "define": "CAudit::RESOURCE_MACRO"
+     "define": "CAudit::RESOURCE_MACRO",
+     "summary": "The entry is about a global macro."
     },
     {
      "name": "Template",
      "value": 30,
-     "define": "CAudit::RESOURCE_TEMPLATE"
+     "define": "CAudit::RESOURCE_TEMPLATE",
+     "summary": "The entry is about a template."
     },
     {
      "name": "TriggerPrototype",
      "value": 31,
-     "define": "CAudit::RESOURCE_TRIGGER_PROTOTYPE"
+     "define": "CAudit::RESOURCE_TRIGGER_PROTOTYPE",
+     "summary": "The entry is about a trigger prototype."
     },
     {
      "name": "IconMap",
      "value": 32,
-     "define": "CAudit::RESOURCE_ICON_MAP"
+     "define": "CAudit::RESOURCE_ICON_MAP",
+     "summary": "The entry is about an icon map."
     },
     {
      "name": "Dashboard",
      "value": 33,
-     "define": "CAudit::RESOURCE_DASHBOARD"
+     "define": "CAudit::RESOURCE_DASHBOARD",
+     "summary": "The entry is about a dashboard."
     },
     {
      "name": "Correlation",
      "value": 34,
-     "define": "CAudit::RESOURCE_CORRELATION"
+     "define": "CAudit::RESOURCE_CORRELATION",
+     "summary": "The entry is about an event correlation."
     },
     {
      "name": "GraphPrototype",
      "value": 35,
-     "define": "CAudit::RESOURCE_GRAPH_PROTOTYPE"
+     "define": "CAudit::RESOURCE_GRAPH_PROTOTYPE",
+     "summary": "The entry is about a graph prototype."
     },
     {
      "name": "ItemPrototype",
      "value": 36,
-     "define": "CAudit::RESOURCE_ITEM_PROTOTYPE"
+     "define": "CAudit::RESOURCE_ITEM_PROTOTYPE",
+     "summary": "The entry is about an item prototype."
     },
     {
      "name": "HostPrototype",
      "value": 37,
-     "define": "CAudit::RESOURCE_HOST_PROTOTYPE"
+     "define": "CAudit::RESOURCE_HOST_PROTOTYPE",
+     "summary": "The entry is about a host prototype."
     },
     {
      "name": "Autoregistration",
      "value": 38,
-     "define": "CAudit::RESOURCE_AUTOREGISTRATION"
+     "define": "CAudit::RESOURCE_AUTOREGISTRATION",
+     "summary": "The entry is about the autoregistration settings."
     },
     {
      "name": "Module",
      "value": 39,
-     "define": "CAudit::RESOURCE_MODULE"
+     "define": "CAudit::RESOURCE_MODULE",
+     "summary": "The entry is about a frontend module."
     },
     {
      "name": "Settings",
      "value": 40,
-     "define": "CAudit::RESOURCE_SETTINGS"
+     "define": "CAudit::RESOURCE_SETTINGS",
+     "summary": "The entry is about the global settings."
     },
     {
      "name": "Housekeeping",
      "value": 41,
-     "define": "CAudit::RESOURCE_HOUSEKEEPING"
+     "define": "CAudit::RESOURCE_HOUSEKEEPING",
+     "summary": "The entry is about the housekeeping settings."
     },
     {
      "name": "Authentication",
      "value": 42,
-     "define": "CAudit::RESOURCE_AUTHENTICATION"
+     "define": "CAudit::RESOURCE_AUTHENTICATION",
+     "summary": "The entry is about the authentication settings."
     },
     {
      "name": "TemplateDashboard",
      "value": 43,
-     "define": "CAudit::RESOURCE_TEMPLATE_DASHBOARD"
+     "define": "CAudit::RESOURCE_TEMPLATE_DASHBOARD",
+     "summary": "The entry is about a template dashboard."
     },
     {
      "name": "UserRole",
      "value": 44,
-     "define": "CAudit::RESOURCE_USER_ROLE"
+     "define": "CAudit::RESOURCE_USER_ROLE",
+     "summary": "The entry is about a user role."
     },
     {
      "name": "AuthToken",
      "value": 45,
-     "define": "CAudit::RESOURCE_AUTH_TOKEN"
+     "define": "CAudit::RESOURCE_AUTH_TOKEN",
+     "summary": "The entry is about an API token."
     },
     {
      "name": "ScheduledReport",
      "value": 46,
-     "define": "CAudit::RESOURCE_SCHEDULED_REPORT"
+     "define": "CAudit::RESOURCE_SCHEDULED_REPORT",
+     "summary": "The entry is about a scheduled report."
     },
     {
      "name": "HaNode",
      "value": 47,
-     "define": "CAudit::RESOURCE_HA_NODE"
+     "define": "CAudit::RESOURCE_HA_NODE",
+     "summary": "The entry is about a high availability node."
     },
     {
      "name": "Sla",
      "value": 48,
-     "define": "CAudit::RESOURCE_SLA"
+     "define": "CAudit::RESOURCE_SLA",
+     "summary": "The entry is about an SLA."
     },
     {
      "name": "Userdirectory",
      "value": 49,
-     "define": "CAudit::RESOURCE_USERDIRECTORY"
+     "define": "CAudit::RESOURCE_USERDIRECTORY",
+     "summary": "The entry is about a user directory."
     },
     {
      "name": "TemplateGroup",
      "value": 50,
-     "define": "CAudit::RESOURCE_TEMPLATE_GROUP"
+     "define": "CAudit::RESOURCE_TEMPLATE_GROUP",
+     "summary": "The entry is about a template group."
     },
     {
      "name": "Connector",
      "value": 51,
-     "define": "CAudit::RESOURCE_CONNECTOR"
+     "define": "CAudit::RESOURCE_CONNECTOR",
+     "summary": "The entry is about a connector."
     },
     {
      "name": "LldRule",
      "value": 52,
-     "define": "CAudit::RESOURCE_LLD_RULE"
+     "define": "CAudit::RESOURCE_LLD_RULE",
+     "summary": "The entry is about a low-level discovery rule."
     },
     {
      "name": "History",
      "value": 53,
-     "define": "CAudit::RESOURCE_HISTORY"
+     "define": "CAudit::RESOURCE_HISTORY",
+     "summary": "The entry is about item history."
     },
     {
      "name": "Mfa",
      "value": 54,
-     "define": "CAudit::RESOURCE_MFA"
+     "define": "CAudit::RESOURCE_MFA",
+     "summary": "The entry is about a multi-factor authentication method."
     },
     {
      "name": "ProxyGroup",
      "value": 55,
-     "define": "CAudit::RESOURCE_PROXY_GROUP"
+     "define": "CAudit::RESOURCE_PROXY_GROUP",
+     "summary": "The entry is about a proxy group."
     },
     {
      "name": "LldRulePrototype",
      "value": 56,
      "define": "CAudit::RESOURCE_LLD_RULE_PROTOTYPE",
+     "summary": "The entry is about a low-level discovery rule prototype.",
      "since": "7.4"
     },
     {
      "name": "Device",
      "value": 57,
      "define": "CAudit::RESOURCE_DEVICE",
+     "summary": "The entry is about a device.",
      "since": "8.0"
     },
     {
      "name": "CepRule",
      "value": 58,
      "define": "CAudit::RESOURCE_CEP_RULE",
+     "summary": "The entry is about an event processing rule.",
      "since": "8.0"
     }
    ]
@@ -651,7 +719,7 @@
    "name": "CepRuleCondition",
    "family": "CCepRuleHelper::CONDITION",
    "flags": false,
-   "summary": "<c>CCepRuleHelper::CONDITION_*</c> (<c>defines.inc.php</c>).",
+   "summary": "What a condition of an event processing rule compares.",
    "fields": [
     "ceprule.type"
    ],
@@ -660,42 +728,49 @@
      "name": "EventName",
      "value": 3,
      "define": "CCepRuleHelper::CONDITION_EVENT_NAME",
+     "summary": "The event's name.",
      "since": "8.0"
     },
     {
      "name": "Severity",
      "value": 4,
      "define": "CCepRuleHelper::CONDITION_SEVERITY",
+     "summary": "The event's severity.",
      "since": "8.0"
     },
     {
      "name": "TimePeriod",
      "value": 6,
      "define": "CCepRuleHelper::CONDITION_TIME_PERIOD",
+     "summary": "When the event happened.",
      "since": "8.0"
     },
     {
      "name": "Tag",
      "value": 25,
      "define": "CCepRuleHelper::CONDITION_TAG",
+     "summary": "Whether the event has a tag.",
      "since": "8.0"
     },
     {
      "name": "TagValue",
      "value": 26,
      "define": "CCepRuleHelper::CONDITION_TAG_VALUE",
+     "summary": "The value of one of the event's tags.",
      "since": "8.0"
     },
     {
      "name": "HostVisibleName",
      "value": 36,
      "define": "CCepRuleHelper::CONDITION_HOST_VISIBLE_NAME",
+     "summary": "The visible name of the event's host.",
      "since": "8.0"
     },
     {
      "name": "HostGroupName",
      "value": 37,
      "define": "CCepRuleHelper::CONDITION_HOST_GROUP_NAME",
+     "summary": "The name of a group the event's host is in.",
      "since": "8.0"
     }
    ]
@@ -832,7 +907,7 @@
    "name": "TelemetryMetricPointType",
    "family": "CItemTypeTelemetryQuery::METRICS_POINT",
    "flags": false,
-   "summary": "<c>CItemTypeTelemetryQuery::METRICS_POINT_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The kind of data point a telemetry metric holds.",
    "fields": [
     "discoveryrule.metric_point_type",
     "discoveryruleprototype.metric_point_type",
@@ -844,24 +919,28 @@
      "name": "Sum",
      "value": 0,
      "define": "CItemTypeTelemetryQuery::METRICS_POINT_SUM",
+     "summary": "A sum: a running or per-interval total.",
      "since": "8.0"
     },
     {
      "name": "Gauge",
      "value": 1,
      "define": "CItemTypeTelemetryQuery::METRICS_POINT_GAUGE",
+     "summary": "A gauge: a value read at one moment.",
      "since": "8.0"
     },
     {
      "name": "Histogram",
      "value": 2,
      "define": "CItemTypeTelemetryQuery::METRICS_POINT_HISTOGRAM",
+     "summary": "A histogram: counts of values in fixed buckets.",
      "since": "8.0"
     },
     {
      "name": "ExponentialHistogram",
      "value": 3,
      "define": "CItemTypeTelemetryQuery::METRICS_POINT_EXPONENTIAL_HISTOGRAM",
+     "summary": "A histogram whose buckets grow exponentially.",
      "since": "8.0"
     }
    ]
@@ -906,7 +985,7 @@
    "name": "MediaTypeEmailProvider",
    "family": "CMediatypeHelper::EMAIL_PROVIDER",
    "flags": false,
-   "summary": "<c>CMediatypeHelper::EMAIL_PROVIDER_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Which mail service an email media type is set up for.",
    "fields": [
     "mediatype.provider"
    ],
@@ -914,27 +993,32 @@
     {
      "name": "Smtp",
      "value": 0,
-     "define": "CMediatypeHelper::EMAIL_PROVIDER_SMTP"
+     "define": "CMediatypeHelper::EMAIL_PROVIDER_SMTP",
+     "summary": "Any SMTP server, with its settings entered by hand."
     },
     {
      "name": "Gmail",
      "value": 1,
-     "define": "CMediatypeHelper::EMAIL_PROVIDER_GMAIL"
+     "define": "CMediatypeHelper::EMAIL_PROVIDER_GMAIL",
+     "summary": "Gmail, signing in to the account."
     },
     {
      "name": "GmailRelay",
      "value": 2,
-     "define": "CMediatypeHelper::EMAIL_PROVIDER_GMAIL_RELAY"
+     "define": "CMediatypeHelper::EMAIL_PROVIDER_GMAIL_RELAY",
+     "summary": "Gmail as a relay for a Google Workspace domain."
     },
     {
      "name": "Office365",
      "value": 3,
-     "define": "CMediatypeHelper::EMAIL_PROVIDER_OFFICE365"
+     "define": "CMediatypeHelper::EMAIL_PROVIDER_OFFICE365",
+     "summary": "Microsoft 365, signing in to the account."
     },
     {
      "name": "Office365Relay",
      "value": 4,
-     "define": "CMediatypeHelper::EMAIL_PROVIDER_OFFICE365_RELAY"
+     "define": "CMediatypeHelper::EMAIL_PROVIDER_OFFICE365_RELAY",
+     "summary": "Microsoft 365 as a relay for its domain."
     }
    ]
   },
@@ -1000,72 +1084,86 @@
     {
      "name": "Equal",
      "value": 0,
-     "define": "CONDITION_OPERATOR_EQUAL"
+     "define": "CONDITION_OPERATOR_EQUAL",
+     "summary": "Equals the value."
     },
     {
      "name": "NotEqual",
      "value": 1,
-     "define": "CONDITION_OPERATOR_NOT_EQUAL"
+     "define": "CONDITION_OPERATOR_NOT_EQUAL",
+     "summary": "Does not equal the value."
     },
     {
      "name": "Like",
      "value": 2,
-     "define": "CONDITION_OPERATOR_LIKE"
+     "define": "CONDITION_OPERATOR_LIKE",
+     "summary": "Contains the value."
     },
     {
      "name": "NotLike",
      "value": 3,
-     "define": "CONDITION_OPERATOR_NOT_LIKE"
+     "define": "CONDITION_OPERATOR_NOT_LIKE",
+     "summary": "Does not contain the value."
     },
     {
      "name": "In",
      "value": 4,
-     "define": "CONDITION_OPERATOR_IN"
+     "define": "CONDITION_OPERATOR_IN",
+     "summary": "Is one of the values."
     },
     {
      "name": "MoreEqual",
      "value": 5,
-     "define": "CONDITION_OPERATOR_MORE_EQUAL"
+     "define": "CONDITION_OPERATOR_MORE_EQUAL",
+     "summary": "Is greater than or equal to the value."
     },
     {
      "name": "LessEqual",
      "value": 6,
-     "define": "CONDITION_OPERATOR_LESS_EQUAL"
+     "define": "CONDITION_OPERATOR_LESS_EQUAL",
+     "summary": "Is less than or equal to the value."
     },
     {
      "name": "NotIn",
      "value": 7,
-     "define": "CONDITION_OPERATOR_NOT_IN"
+     "define": "CONDITION_OPERATOR_NOT_IN",
+     "summary": "Is none of the values."
     },
     {
      "name": "Regexp",
      "value": 8,
-     "define": "CONDITION_OPERATOR_REGEXP"
+     "define": "CONDITION_OPERATOR_REGEXP",
+     "summary": "Matches the regular expression."
     },
     {
      "name": "NotRegexp",
      "value": 9,
-     "define": "CONDITION_OPERATOR_NOT_REGEXP"
+     "define": "CONDITION_OPERATOR_NOT_REGEXP",
+     "summary": "Does not match the regular expression."
     },
     {
      "name": "Yes",
      "value": 10,
-     "define": "CONDITION_OPERATOR_YES"
+     "define": "CONDITION_OPERATOR_YES",
+     "summary": "Is true."
     },
     {
      "name": "No",
      "value": 11,
-     "define": "CONDITION_OPERATOR_NO"
+     "define": "CONDITION_OPERATOR_NO",
+     "summary": "Is false."
     },
     {
      "name": "Exists",
      "value": 12,
-     "define": "CONDITION_OPERATOR_EXISTS"
+     "define": "CONDITION_OPERATOR_EXISTS",
+     "summary": "Is present."
     },
     {
      "name": "NotExists",
      "value": 13,
-     "define": "CONDITION_OPERATOR_NOT_EXISTS"
+     "define": "CONDITION_OPERATOR_NOT_EXISTS",
+     "summary": "Is absent."
     }
    ]
   },
@@ -1140,42 +1238,49 @@
      "name": "Line",
      "value": 0,
      "define": "DRAWTYPE_LINE",
+     "summary": "A line.",
      "since": "7.4"
     },
     {
      "name": "FilledRegion",
      "value": 1,
      "define": "DRAWTYPE_FILLED_REGION",
+     "summary": "A filled area under the line.",
      "since": "7.4"
     },
     {
      "name": "BoldLine",
      "value": 2,
      "define": "DRAWTYPE_BOLD_LINE",
+     "summary": "A thick line.",
      "since": "7.4"
     },
     {
      "name": "Dot",
      "value": 3,
      "define": "DRAWTYPE_DOT",
+     "summary": "Dots.",
      "since": "7.4"
     },
     {
      "name": "DashedLine",
      "value": 4,
      "define": "DRAWTYPE_DASHED_LINE",
+     "summary": "A dashed line.",
      "since": "7.4"
     },
     {
      "name": "GradientLine",
      "value": 5,
      "define": "DRAWTYPE_GRADIENT_LINE",
+     "summary": "A line with a gradient fill under it.",
      "since": "7.4"
     },
     {
      "name": "BoldDot",
      "value": 6,
      "define": "DRAWTYPE_BOLD_DOT",
+     "summary": "Large dots.",
      "since": "7.4"
     }
    ]
@@ -1339,6 +1444,7 @@
      "name": "ContainsString",
      "value": 0,
      "define": "REGEX_TYPE_CONTAINS_STRING",
+     "summary": "The text contains the string.",
      "aliases": [
       "EXPRESSION_TYPE_INCLUDED"
      ]
@@ -1347,6 +1453,7 @@
      "name": "ContainsAnySubstring",
      "value": 1,
      "define": "REGEX_TYPE_CONTAINS_ANY_SUBSTRING",
+     "summary": "The text contains any of the strings in a delimited list.",
      "aliases": [
       "EXPRESSION_TYPE_ANY_INCLUDED"
      ]
@@ -1355,6 +1462,7 @@
      "name": "NotContainsString",
      "value": 2,
      "define": "REGEX_TYPE_NOT_CONTAINS_STRING",
+     "summary": "The text does not contain the string.",
      "aliases": [
       "EXPRESSION_TYPE_NOT_INCLUDED"
      ]
@@ -1363,6 +1471,7 @@
      "name": "MatchesRegex",
      "value": 3,
      "define": "REGEX_TYPE_MATCHES_REGEX",
+     "summary": "The text matches the regular expression.",
      "aliases": [
       "EXPRESSION_TYPE_TRUE"
      ]
@@ -1371,6 +1480,7 @@
      "name": "NotMatchesRegex",
      "value": 4,
      "define": "REGEX_TYPE_NOT_MATCHES_REGEX",
+     "summary": "The text does not match the regular expression.",
      "aliases": [
       "EXPRESSION_TYPE_FALSE"
      ]
@@ -1445,54 +1555,64 @@
     {
      "name": "Normal",
      "value": 0,
-     "define": "GRAPH_TYPE_NORMAL"
+     "define": "GRAPH_TYPE_NORMAL",
+     "summary": "Lines, one per item."
     },
     {
      "name": "Stacked",
      "value": 1,
-     "define": "GRAPH_TYPE_STACKED"
+     "define": "GRAPH_TYPE_STACKED",
+     "summary": "Areas stacked on each other."
     },
     {
      "name": "Pie",
      "value": 2,
-     "define": "GRAPH_TYPE_PIE"
+     "define": "GRAPH_TYPE_PIE",
+     "summary": "A pie chart."
     },
     {
      "name": "Exploded",
      "value": 3,
-     "define": "GRAPH_TYPE_EXPLODED"
+     "define": "GRAPH_TYPE_EXPLODED",
+     "summary": "A pie chart with its slices pulled apart."
     },
     {
      "name": "Pie3D",
      "value": 4,
-     "define": "GRAPH_TYPE_3D"
+     "define": "GRAPH_TYPE_3D",
+     "summary": "A three-dimensional pie chart."
     },
     {
      "name": "Exploded3D",
      "value": 5,
-     "define": "GRAPH_TYPE_3D_EXPLODED"
+     "define": "GRAPH_TYPE_3D_EXPLODED",
+     "summary": "A three-dimensional pie chart with its slices pulled apart."
     },
     {
      "name": "Bar",
      "value": 6,
-     "define": "GRAPH_TYPE_BAR"
+     "define": "GRAPH_TYPE_BAR",
+     "summary": "Horizontal bars."
     },
     {
      "name": "Column",
      "value": 7,
      "define": "GRAPH_TYPE_COLUMN",
+     "summary": "Vertical columns.",
      "removed": "8.0"
     },
     {
      "name": "BarStacked",
      "value": 8,
      "define": "GRAPH_TYPE_BAR_STACKED",
+     "summary": "Horizontal bars stacked on each other.",
      "removed": "8.0"
     },
     {
      "name": "ColumnStacked",
      "value": 9,
      "define": "GRAPH_TYPE_COLUMN_STACKED",
+     "summary": "Vertical columns stacked on each other.",
      "removed": "8.0"
     }
    ]
@@ -1658,17 +1778,20 @@
     {
      "name": "Unencrypted",
      "value": 1,
-     "define": "HOST_ENCRYPTION_NONE"
+     "define": "HOST_ENCRYPTION_NONE",
+     "summary": "Unencrypted connections."
     },
     {
      "name": "Psk",
      "value": 2,
-     "define": "HOST_ENCRYPTION_PSK"
+     "define": "HOST_ENCRYPTION_PSK",
+     "summary": "Connections encrypted with a pre-shared key."
     },
     {
      "name": "Certificate",
      "value": 4,
-     "define": "HOST_ENCRYPTION_CERTIFICATE"
+     "define": "HOST_ENCRYPTION_CERTIFICATE",
+     "summary": "Connections encrypted with a certificate."
     }
    ]
   },
@@ -1797,22 +1920,26 @@
     {
      "name": "Get",
      "value": 0,
-     "define": "HTTPCHECK_REQUEST_GET"
+     "define": "HTTPCHECK_REQUEST_GET",
+     "summary": "GET."
     },
     {
      "name": "Post",
      "value": 1,
-     "define": "HTTPCHECK_REQUEST_POST"
+     "define": "HTTPCHECK_REQUEST_POST",
+     "summary": "POST."
     },
     {
      "name": "Put",
      "value": 2,
-     "define": "HTTPCHECK_REQUEST_PUT"
+     "define": "HTTPCHECK_REQUEST_PUT",
+     "summary": "PUT."
     },
     {
      "name": "Head",
      "value": 3,
-     "define": "HTTPCHECK_REQUEST_HEAD"
+     "define": "HTTPCHECK_REQUEST_HEAD",
+     "summary": "HEAD."
     }
    ]
   },
@@ -2111,32 +2238,38 @@
     {
      "name": "None",
      "value": 0,
-     "define": "IPMI_AUTHTYPE_NONE"
+     "define": "IPMI_AUTHTYPE_NONE",
+     "summary": "No authentication."
     },
     {
      "name": "Md2",
      "value": 1,
-     "define": "IPMI_AUTHTYPE_MD2"
+     "define": "IPMI_AUTHTYPE_MD2",
+     "summary": "MD2."
     },
     {
      "name": "Md5",
      "value": 2,
-     "define": "IPMI_AUTHTYPE_MD5"
+     "define": "IPMI_AUTHTYPE_MD5",
+     "summary": "MD5."
     },
     {
      "name": "Straight",
      "value": 4,
-     "define": "IPMI_AUTHTYPE_STRAIGHT"
+     "define": "IPMI_AUTHTYPE_STRAIGHT",
+     "summary": "A plain password."
     },
     {
      "name": "Oem",
      "value": 5,
-     "define": "IPMI_AUTHTYPE_OEM"
+     "define": "IPMI_AUTHTYPE_OEM",
+     "summary": "A vendor-specific (OEM) method."
     },
     {
      "name": "RmcpPlus",
      "value": 6,
-     "define": "IPMI_AUTHTYPE_RMCP_PLUS"
+     "define": "IPMI_AUTHTYPE_RMCP_PLUS",
+     "summary": "RMCP+."
     }
    ]
   },
@@ -2152,27 +2285,32 @@
     {
      "name": "Callback",
      "value": 1,
-     "define": "IPMI_PRIVILEGE_CALLBACK"
+     "define": "IPMI_PRIVILEGE_CALLBACK",
+     "summary": "Callback: the lowest level."
     },
     {
      "name": "User",
      "value": 2,
-     "define": "IPMI_PRIVILEGE_USER"
+     "define": "IPMI_PRIVILEGE_USER",
+     "summary": "User: read-only commands."
     },
     {
      "name": "Operator",
      "value": 3,
-     "define": "IPMI_PRIVILEGE_OPERATOR"
+     "define": "IPMI_PRIVILEGE_OPERATOR",
+     "summary": "Operator: most commands, but no configuration changes."
     },
     {
      "name": "Admin",
      "value": 4,
-     "define": "IPMI_PRIVILEGE_ADMIN"
+     "define": "IPMI_PRIVILEGE_ADMIN",
+     "summary": "Administrator: every command."
     },
     {
      "name": "Oem",
      "value": 5,
-     "define": "IPMI_PRIVILEGE_OEM"
+     "define": "IPMI_PRIVILEGE_OEM",
+     "summary": "A vendor-specific (OEM) level."
     }
    ]
   },
@@ -2239,32 +2377,38 @@
     {
      "name": "Md5",
      "value": 0,
-     "define": "ITEM_SNMPV3_AUTHPROTOCOL_MD5"
+     "define": "ITEM_SNMPV3_AUTHPROTOCOL_MD5",
+     "summary": "MD5."
     },
     {
      "name": "Sha1",
      "value": 1,
-     "define": "ITEM_SNMPV3_AUTHPROTOCOL_SHA1"
+     "define": "ITEM_SNMPV3_AUTHPROTOCOL_SHA1",
+     "summary": "SHA-1."
     },
     {
      "name": "Sha224",
      "value": 2,
-     "define": "ITEM_SNMPV3_AUTHPROTOCOL_SHA224"
+     "define": "ITEM_SNMPV3_AUTHPROTOCOL_SHA224",
+     "summary": "SHA-224."
     },
     {
      "name": "Sha256",
      "value": 3,
-     "define": "ITEM_SNMPV3_AUTHPROTOCOL_SHA256"
+     "define": "ITEM_SNMPV3_AUTHPROTOCOL_SHA256",
+     "summary": "SHA-256."
     },
     {
      "name": "Sha384",
      "value": 4,
-     "define": "ITEM_SNMPV3_AUTHPROTOCOL_SHA384"
+     "define": "ITEM_SNMPV3_AUTHPROTOCOL_SHA384",
+     "summary": "SHA-384."
     },
     {
      "name": "Sha512",
      "value": 5,
-     "define": "ITEM_SNMPV3_AUTHPROTOCOL_SHA512"
+     "define": "ITEM_SNMPV3_AUTHPROTOCOL_SHA512",
+     "summary": "SHA-512."
     }
    ]
   },
@@ -2284,32 +2428,38 @@
     {
      "name": "Des",
      "value": 0,
-     "define": "ITEM_SNMPV3_PRIVPROTOCOL_DES"
+     "define": "ITEM_SNMPV3_PRIVPROTOCOL_DES",
+     "summary": "DES."
     },
     {
      "name": "Aes128",
      "value": 1,
-     "define": "ITEM_SNMPV3_PRIVPROTOCOL_AES128"
+     "define": "ITEM_SNMPV3_PRIVPROTOCOL_AES128",
+     "summary": "AES with a 128-bit key."
     },
     {
      "name": "Aes192",
      "value": 2,
-     "define": "ITEM_SNMPV3_PRIVPROTOCOL_AES192"
+     "define": "ITEM_SNMPV3_PRIVPROTOCOL_AES192",
+     "summary": "AES with a 192-bit key."
     },
     {
      "name": "Aes256",
      "value": 3,
-     "define": "ITEM_SNMPV3_PRIVPROTOCOL_AES256"
+     "define": "ITEM_SNMPV3_PRIVPROTOCOL_AES256",
+     "summary": "AES with a 256-bit key."
     },
     {
      "name": "Aes192c",
      "value": 4,
-     "define": "ITEM_SNMPV3_PRIVPROTOCOL_AES192C"
+     "define": "ITEM_SNMPV3_PRIVPROTOCOL_AES192C",
+     "summary": "AES with a 192-bit key, Cisco's key extension."
     },
     {
      "name": "Aes256c",
      "value": 5,
-     "define": "ITEM_SNMPV3_PRIVPROTOCOL_AES256C"
+     "define": "ITEM_SNMPV3_PRIVPROTOCOL_AES256C",
+     "summary": "AES with a 256-bit key, Cisco's key extension."
     }
    ]
   },
@@ -2753,22 +2903,26 @@
     {
      "name": "Bottom",
      "value": 0,
-     "define": "MAP_LABEL_LOC_BOTTOM"
+     "define": "MAP_LABEL_LOC_BOTTOM",
+     "summary": "Below the element."
     },
     {
      "name": "Left",
      "value": 1,
-     "define": "MAP_LABEL_LOC_LEFT"
+     "define": "MAP_LABEL_LOC_LEFT",
+     "summary": "Left of the element."
     },
     {
      "name": "Right",
      "value": 2,
-     "define": "MAP_LABEL_LOC_RIGHT"
+     "define": "MAP_LABEL_LOC_RIGHT",
+     "summary": "Right of the element."
     },
     {
      "name": "Top",
      "value": 3,
-     "define": "MAP_LABEL_LOC_TOP"
+     "define": "MAP_LABEL_LOC_TOP",
+     "summary": "Above the element."
     }
    ]
   },
@@ -2789,32 +2943,38 @@
     {
      "name": "Label",
      "value": 0,
-     "define": "MAP_LABEL_TYPE_LABEL"
+     "define": "MAP_LABEL_TYPE_LABEL",
+     "summary": "The element's label."
     },
     {
      "name": "Ip",
      "value": 1,
-     "define": "MAP_LABEL_TYPE_IP"
+     "define": "MAP_LABEL_TYPE_IP",
+     "summary": "The IP address of the host."
     },
     {
      "name": "Name",
      "value": 2,
-     "define": "MAP_LABEL_TYPE_NAME"
+     "define": "MAP_LABEL_TYPE_NAME",
+     "summary": "The element's name."
     },
     {
      "name": "Status",
      "value": 3,
-     "define": "MAP_LABEL_TYPE_STATUS"
+     "define": "MAP_LABEL_TYPE_STATUS",
+     "summary": "The element's status."
     },
     {
      "name": "Nothing",
      "value": 4,
-     "define": "MAP_LABEL_TYPE_NOTHING"
+     "define": "MAP_LABEL_TYPE_NOTHING",
+     "summary": "Nothing."
     },
     {
      "name": "Custom",
      "value": 5,
-     "define": "MAP_LABEL_TYPE_CUSTOM"
+     "define": "MAP_LABEL_TYPE_CUSTOM",
+     "summary": "A custom text."
     }
    ]
   },
@@ -2833,18 +2993,21 @@
      "name": "Default",
      "value": -1,
      "define": "MAP_SHOW_LABEL_DEFAULT",
+     "summary": "As the map's setting says.",
      "since": "7.4"
     },
     {
      "name": "AutoHide",
      "value": 0,
      "define": "MAP_SHOW_LABEL_AUTO_HIDE",
+     "summary": "Only when the mouse is over the element.",
      "since": "7.4"
     },
     {
      "name": "Always",
      "value": 1,
      "define": "MAP_SHOW_LABEL_ALWAYS",
+     "summary": "Always.",
      "since": "7.4"
     }
    ]
@@ -3067,27 +3230,32 @@
     {
      "name": "ItemPrototype",
      "value": 0,
-     "define": "OPERATION_OBJECT_ITEM_PROTOTYPE"
+     "define": "OPERATION_OBJECT_ITEM_PROTOTYPE",
+     "summary": "Item prototypes."
     },
     {
      "name": "TriggerPrototype",
      "value": 1,
-     "define": "OPERATION_OBJECT_TRIGGER_PROTOTYPE"
+     "define": "OPERATION_OBJECT_TRIGGER_PROTOTYPE",
+     "summary": "Trigger prototypes."
     },
     {
      "name": "GraphPrototype",
      "value": 2,
-     "define": "OPERATION_OBJECT_GRAPH_PROTOTYPE"
+     "define": "OPERATION_OBJECT_GRAPH_PROTOTYPE",
+     "summary": "Graph prototypes."
     },
     {
      "name": "HostPrototype",
      "value": 3,
-     "define": "OPERATION_OBJECT_HOST_PROTOTYPE"
+     "define": "OPERATION_OBJECT_HOST_PROTOTYPE",
+     "summary": "Host prototypes."
     },
     {
      "name": "LldRulePrototype",
      "value": 4,
      "define": "OPERATION_OBJECT_LLD_RULE_PROTOTYPE",
+     "summary": "Discovery rule prototypes.",
      "since": "7.4"
     }
    ]
@@ -3210,22 +3378,26 @@
     {
      "name": "Case",
      "value": 1,
-     "define": "PASSWD_CHECK_CASE"
+     "define": "PASSWD_CHECK_CASE",
+     "summary": "Both upper- and lower-case letters."
     },
     {
      "name": "Digits",
      "value": 2,
-     "define": "PASSWD_CHECK_DIGITS"
+     "define": "PASSWD_CHECK_DIGITS",
+     "summary": "At least one digit."
     },
     {
      "name": "Special",
      "value": 4,
-     "define": "PASSWD_CHECK_SPECIAL"
+     "define": "PASSWD_CHECK_SPECIAL",
+     "summary": "At least one special character."
     },
     {
      "name": "Simple",
      "value": 8,
-     "define": "PASSWD_CHECK_SIMPLE"
+     "define": "PASSWD_CHECK_SIMPLE",
+     "summary": "Not a common password, and not built from the user's name."
     }
    ]
   },
@@ -3485,82 +3657,98 @@
     {
      "name": "Ssh",
      "value": 0,
-     "define": "SVC_SSH"
+     "define": "SVC_SSH",
+     "summary": "SSH."
     },
     {
      "name": "Ldap",
      "value": 1,
-     "define": "SVC_LDAP"
+     "define": "SVC_LDAP",
+     "summary": "LDAP."
     },
     {
      "name": "Smtp",
      "value": 2,
-     "define": "SVC_SMTP"
+     "define": "SVC_SMTP",
+     "summary": "SMTP."
     },
     {
      "name": "Ftp",
      "value": 3,
-     "define": "SVC_FTP"
+     "define": "SVC_FTP",
+     "summary": "FTP."
     },
     {
      "name": "Http",
      "value": 4,
-     "define": "SVC_HTTP"
+     "define": "SVC_HTTP",
+     "summary": "HTTP."
     },
     {
      "name": "Pop",
      "value": 5,
-     "define": "SVC_POP"
+     "define": "SVC_POP",
+     "summary": "POP."
     },
     {
      "name": "Nntp",
      "value": 6,
-     "define": "SVC_NNTP"
+     "define": "SVC_NNTP",
+     "summary": "NNTP."
     },
     {
      "name": "Imap",
      "value": 7,
-     "define": "SVC_IMAP"
+     "define": "SVC_IMAP",
+     "summary": "IMAP."
     },
     {
      "name": "Tcp",
      "value": 8,
-     "define": "SVC_TCP"
+     "define": "SVC_TCP",
+     "summary": "A TCP port that accepts connections."
     },
     {
      "name": "ZabbixAgent",
      "value": 9,
-     "define": "SVC_AGENT"
+     "define": "SVC_AGENT",
+     "summary": "A Zabbix agent, reading an item."
     },
     {
      "name": "SnmpV1",
      "value": 10,
-     "define": "SVC_SNMPv1"
+     "define": "SVC_SNMPv1",
+     "summary": "An SNMPv1 agent."
     },
     {
      "name": "SnmpV2c",
      "value": 11,
-     "define": "SVC_SNMPv2c"
+     "define": "SVC_SNMPv2c",
+     "summary": "An SNMPv2c agent."
     },
     {
      "name": "Icmp",
      "value": 12,
-     "define": "SVC_ICMPPING"
+     "define": "SVC_ICMPPING",
+     "summary": "An ICMP ping."
     },
     {
      "name": "SnmpV3",
      "value": 13,
-     "define": "SVC_SNMPv3"
+     "define": "SVC_SNMPv3",
+     "summary": "An SNMPv3 agent."
     },
     {
      "name": "Https",
      "value": 14,
-     "define": "SVC_HTTPS"
+     "define": "SVC_HTTPS",
+     "summary": "HTTPS."
     },
     {
      "name": "Telnet",
      "value": 15,
-     "define": "SVC_TELNET"
+     "define": "SVC_TELNET",
+     "summary": "Telnet."
     }
    ]
   },
@@ -3576,17 +3764,20 @@
     {
      "name": "ProblemsNumber",
      "value": 0,
-     "define": "SYSMAP_PROBLEMS_NUMBER"
+     "define": "SYSMAP_PROBLEMS_NUMBER",
+     "summary": "How many problems there are."
     },
     {
      "name": "SingleProblem",
      "value": 1,
-     "define": "SYSMAP_SINGLE_PROBLEM"
+     "define": "SYSMAP_SINGLE_PROBLEM",
+     "summary": "The name of the problem, when there is one."
     },
     {
      "name": "ProblemsNumberCritical",
      "value": 2,
-     "define": "SYSMAP_PROBLEMS_NUMBER_CRITICAL"
+     "define": "SYSMAP_PROBLEMS_NUMBER_CRITICAL",
+     "summary": "How many problems there are, and the name of the most severe one."
     }
    ]
   },
@@ -3892,32 +4083,38 @@
     {
      "name": "Like",
      "value": 0,
-     "define": "TAG_OPERATOR_LIKE"
+     "define": "TAG_OPERATOR_LIKE",
+     "summary": "The tag's value contains the text."
     },
     {
      "name": "Equal",
      "value": 1,
-     "define": "TAG_OPERATOR_EQUAL"
+     "define": "TAG_OPERATOR_EQUAL",
+     "summary": "The tag's value equals the text."
     },
     {
      "name": "NotLike",
      "value": 2,
-     "define": "TAG_OPERATOR_NOT_LIKE"
+     "define": "TAG_OPERATOR_NOT_LIKE",
+     "summary": "The tag's value does not contain the text."
     },
     {
      "name": "NotEqual",
      "value": 3,
-     "define": "TAG_OPERATOR_NOT_EQUAL"
+     "define": "TAG_OPERATOR_NOT_EQUAL",
+     "summary": "The tag's value does not equal the text."
     },
     {
      "name": "Exists",
      "value": 4,
-     "define": "TAG_OPERATOR_EXISTS"
+     "define": "TAG_OPERATOR_EXISTS",
+     "summary": "The tag is present."
     },
     {
      "name": "NotExists",
      "value": 5,
-     "define": "TAG_OPERATOR_NOT_EXISTS"
+     "define": "TAG_OPERATOR_NOT_EXISTS",
+     "summary": "The tag is absent."
     }
    ]
   },
@@ -4027,17 +4224,20 @@
     {
      "name": "Sha1",
      "value": 1,
-     "define": "TOTP_HASH_SHA1"
+     "define": "TOTP_HASH_SHA1",
+     "summary": "SHA-1."
     },
     {
      "name": "Sha256",
      "value": 2,
-     "define": "TOTP_HASH_SHA256"
+     "define": "TOTP_HASH_SHA256",
+     "summary": "SHA-256."
     },
     {
      "name": "Sha512",
      "value": 3,
-     "define": "TOTP_HASH_SHA512"
+     "define": "TOTP_HASH_SHA512",
+     "summary": "SHA-512."
     }
    ]
   },
@@ -4264,32 +4464,38 @@
     {
      "name": "Equal",
      "value": 0,
-     "define": "VALUEMAP_MAPPING_TYPE_EQUAL"
+     "define": "VALUEMAP_MAPPING_TYPE_EQUAL",
+     "summary": "The value equals the entry's value."
     },
     {
      "name": "GreaterEqual",
      "value": 1,
-     "define": "VALUEMAP_MAPPING_TYPE_GREATER_EQUAL"
+     "define": "VALUEMAP_MAPPING_TYPE_GREATER_EQUAL",
+     "summary": "The value is greater than or equal to the entry's value."
     },
     {
      "name": "LessEqual",
      "value": 2,
-     "define": "VALUEMAP_MAPPING_TYPE_LESS_EQUAL"
+     "define": "VALUEMAP_MAPPING_TYPE_LESS_EQUAL",
+     "summary": "The value is less than or equal to the entry's value."
     },
     {
      "name": "InRange",
      "value": 3,
-     "define": "VALUEMAP_MAPPING_TYPE_IN_RANGE"
+     "define": "VALUEMAP_MAPPING_TYPE_IN_RANGE",
+     "summary": "The value is in one of the entry's ranges."
     },
     {
      "name": "Regexp",
      "value": 4,
-     "define": "VALUEMAP_MAPPING_TYPE_REGEXP"
+     "define": "VALUEMAP_MAPPING_TYPE_REGEXP",
+     "summary": "The value matches the entry's regular expression."
     },
     {
      "name": "Default",
      "value": 5,
-     "define": "VALUEMAP_MAPPING_TYPE_DEFAULT"
+     "define": "VALUEMAP_MAPPING_TYPE_DEFAULT",
+     "summary": "Any value no other entry matched."
     }
    ]
   },
@@ -4454,185 +4660,220 @@
     {
      "name": "HostGroup",
      "value": 0,
-     "define": "ZBX_CONDITION_TYPE_HOST_GROUP"
+     "define": "ZBX_CONDITION_TYPE_HOST_GROUP",
+     "summary": "The host group."
     },
     {
      "name": "Host",
      "value": 1,
-     "define": "ZBX_CONDITION_TYPE_HOST"
+     "define": "ZBX_CONDITION_TYPE_HOST",
+     "summary": "The host."
     },
     {
      "name": "Trigger",
      "value": 2,
-     "define": "ZBX_CONDITION_TYPE_TRIGGER"
+     "define": "ZBX_CONDITION_TYPE_TRIGGER",
+     "summary": "The trigger."
     },
     {
      "name": "EventName",
      "value": 3,
-     "define": "ZBX_CONDITION_TYPE_EVENT_NAME"
+     "define": "ZBX_CONDITION_TYPE_EVENT_NAME",
+     "summary": "The event name."
     },
     {
      "name": "TriggerSeverity",
      "value": 4,
-     "define": "ZBX_CONDITION_TYPE_TRIGGER_SEVERITY"
+     "define": "ZBX_CONDITION_TYPE_TRIGGER_SEVERITY",
+     "summary": "The trigger severity."
     },
     {
      "name": "TimePeriod",
      "value": 6,
-     "define": "ZBX_CONDITION_TYPE_TIME_PERIOD"
+     "define": "ZBX_CONDITION_TYPE_TIME_PERIOD",
+     "summary": "When the event happened."
     },
     {
      "name": "DHostIp",
      "value": 7,
-     "define": "ZBX_CONDITION_TYPE_DHOST_IP"
+     "define": "ZBX_CONDITION_TYPE_DHOST_IP",
+     "summary": "The discovered host's IP address."
     },
     {
      "name": "DServiceType",
      "value": 8,
-     "define": "ZBX_CONDITION_TYPE_DSERVICE_TYPE"
+     "define": "ZBX_CONDITION_TYPE_DSERVICE_TYPE",
+     "summary": "The discovered service's type."
     },
     {
      "name": "DServicePort",
      "value": 9,
-     "define": "ZBX_CONDITION_TYPE_DSERVICE_PORT"
+     "define": "ZBX_CONDITION_TYPE_DSERVICE_PORT",
+     "summary": "The discovered service's port."
     },
     {
      "name": "DStatus",
      "value": 10,
-     "define": "ZBX_CONDITION_TYPE_DSTATUS"
+     "define": "ZBX_CONDITION_TYPE_DSTATUS",
+     "summary": "Whether the discovered host or service is up, down, found or lost."
     },
     {
      "name": "DUptime",
      "value": 11,
-     "define": "ZBX_CONDITION_TYPE_DUPTIME"
+     "define": "ZBX_CONDITION_TYPE_DUPTIME",
+     "summary": "How long the discovered host or service has been up or down."
     },
     {
      "name": "DValue",
      "value": 12,
-     "define": "ZBX_CONDITION_TYPE_DVALUE"
+     "define": "ZBX_CONDITION_TYPE_DVALUE",
+     "summary": "The value the discovery check got."
     },
     {
      "name": "Template",
      "value": 13,
-     "define": "ZBX_CONDITION_TYPE_TEMPLATE"
+     "define": "ZBX_CONDITION_TYPE_TEMPLATE",
+     "summary": "A template the host is linked to."
     },
     {
      "name": "EventAcknowledged",
      "value": 14,
-     "define": "ZBX_CONDITION_TYPE_EVENT_ACKNOWLEDGED"
+     "define": "ZBX_CONDITION_TYPE_EVENT_ACKNOWLEDGED",
+     "summary": "Whether the problem is acknowledged."
     },
     {
      "name": "Suppressed",
      "value": 16,
-     "define": "ZBX_CONDITION_TYPE_SUPPRESSED"
+     "define": "ZBX_CONDITION_TYPE_SUPPRESSED",
+     "summary": "Whether the problem is suppressed by maintenance."
     },
     {
      "name": "DRule",
      "value": 18,
-     "define": "ZBX_CONDITION_TYPE_DRULE"
+     "define": "ZBX_CONDITION_TYPE_DRULE",
+     "summary": "The network discovery rule."
     },
     {
      "name": "DCheck",
      "value": 19,
-     "define": "ZBX_CONDITION_TYPE_DCHECK"
+     "define": "ZBX_CONDITION_TYPE_DCHECK",
+     "summary": "The network discovery check."
     },
     {
      "name": "Proxy",
      "value": 20,
-     "define": "ZBX_CONDITION_TYPE_PROXY"
+     "define": "ZBX_CONDITION_TYPE_PROXY",
+     "summary": "The proxy."
     },
     {
      "name": "DObject",
      "value": 21,
-     "define": "ZBX_CONDITION_TYPE_DOBJECT"
+     "define": "ZBX_CONDITION_TYPE_DOBJECT",
+     "summary": "Whether a host or a service was discovered."
     },
     {
      "name": "HostName",
      "value": 22,
-     "define": "ZBX_CONDITION_TYPE_HOST_NAME"
+     "define": "ZBX_CONDITION_TYPE_HOST_NAME",
+     "summary": "The name of the host registering itself."
     },
     {
      "name": "EventType",
      "value": 23,
-     "define": "ZBX_CONDITION_TYPE_EVENT_TYPE"
+     "define": "ZBX_CONDITION_TYPE_EVENT_TYPE",
+     "summary": "The kind of internal event."
     },
     {
      "name": "HostMetadata",
      "value": 24,
-     "define": "ZBX_CONDITION_TYPE_HOST_METADATA"
+     "define": "ZBX_CONDITION_TYPE_HOST_METADATA",
+     "summary": "The metadata the registering host sends."
     },
     {
      "name": "EventTag",
      "value": 25,
-     "define": "ZBX_CONDITION_TYPE_EVENT_TAG"
+     "define": "ZBX_CONDITION_TYPE_EVENT_TAG",
+     "summary": "An event tag's name."
     },
     {
      "name": "EventTagValue",
      "value": 26,
-     "define": "ZBX_CONDITION_TYPE_EVENT_TAG_VALUE"
+     "define": "ZBX_CONDITION_TYPE_EVENT_TAG_VALUE",
+     "summary": "An event tag's value."
     },
     {
      "name": "Service",
      "value": 27,
-     "define": "ZBX_CONDITION_TYPE_SERVICE"
+     "define": "ZBX_CONDITION_TYPE_SERVICE",
+     "summary": "The service."
     },
     {
      "name": "ServiceName",
      "value": 28,
-     "define": "ZBX_CONDITION_TYPE_SERVICE_NAME"
+     "define": "ZBX_CONDITION_TYPE_SERVICE_NAME",
+     "summary": "The service's name."
     },
     {
      "name": "ProxyGroup",
      "value": 29,
      "define": "ZBX_CONDITION_TYPE_PROXY_GROUP",
+     "summary": "The proxy group.",
      "since": "8.0"
     },
     {
      "name": "EventOpen",
      "value": 30,
      "define": "ZBX_CONDITION_TYPE_EVENT_OPEN",
+     "summary": "Whether the problem is still open.",
      "since": "8.0"
     },
     {
      "name": "EventFirst",
      "value": 31,
      "define": "ZBX_CONDITION_TYPE_EVENT_FIRST",
+     "summary": "Whether it is the first event.",
      "since": "8.0"
     },
     {
      "name": "EventLast",
      "value": 32,
      "define": "ZBX_CONDITION_TYPE_EVENT_LAST",
+     "summary": "Whether it is the latest event.",
      "since": "8.0"
     },
     {
      "name": "EventSymptom",
      "value": 33,
      "define": "ZBX_CONDITION_TYPE_EVENT_SYMPTOM",
+     "summary": "Whether the problem is a symptom of another.",
      "since": "8.0"
     },
     {
      "name": "EventCopied",
      "value": 34,
      "define": "ZBX_CONDITION_TYPE_EVENT_COPIED",
+     "summary": "Whether the event was copied.",
      "since": "8.0"
     },
     {
      "name": "EventSuppressed",
      "value": 35,
      "define": "ZBX_CONDITION_TYPE_EVENT_SUPPRESSED",
+     "summary": "Whether the event is suppressed.",
      "since": "8.0"
     },
     {
      "name": "HostVisibleName",
      "value": 36,
      "define": "ZBX_CONDITION_TYPE_HOST_VISIBLE_NAME",
+     "summary": "The host's visible name.",
      "since": "8.0"
     },
     {
      "name": "HostGroupName",
      "value": 37,
      "define": "ZBX_CONDITION_TYPE_HOST_GROUP_NAME",
+     "summary": "The host group's name.",
      "since": "8.0"
     }
    ]
@@ -4718,32 +4959,38 @@
     {
      "name": "OldEventTag",
      "value": 0,
-     "define": "ZBX_CORR_CONDITION_OLD_EVENT_TAG"
+     "define": "ZBX_CORR_CONDITION_OLD_EVENT_TAG",
+     "summary": "A tag of the earlier event."
     },
     {
      "name": "NewEventTag",
      "value": 1,
-     "define": "ZBX_CORR_CONDITION_NEW_EVENT_TAG"
+     "define": "ZBX_CORR_CONDITION_NEW_EVENT_TAG",
+     "summary": "A tag of the new event."
     },
     {
      "name": "NewEventHostgroup",
      "value": 2,
-     "define": "ZBX_CORR_CONDITION_NEW_EVENT_HOSTGROUP"
+     "define": "ZBX_CORR_CONDITION_NEW_EVENT_HOSTGROUP",
+     "summary": "A host group of the new event's host."
     },
     {
      "name": "EventTagPair",
      "value": 3,
-     "define": "ZBX_CORR_CONDITION_EVENT_TAG_PAIR"
+     "define": "ZBX_CORR_CONDITION_EVENT_TAG_PAIR",
+     "summary": "A tag value both events share."
     },
     {
      "name": "OldEventTagValue",
      "value": 4,
-     "define": "ZBX_CORR_CONDITION_OLD_EVENT_TAG_VALUE"
+     "define": "ZBX_CORR_CONDITION_OLD_EVENT_TAG_VALUE",
+     "summary": "The value of a tag of the earlier event."
     },
     {
      "name": "NewEventTagValue",
      "value": 5,
-     "define": "ZBX_CORR_CONDITION_NEW_EVENT_TAG_VALUE"
+     "define": "ZBX_CORR_CONDITION_NEW_EVENT_TAG_VALUE",
+     "summary": "The value of a tag of the new event."
     }
    ]
   },
@@ -4899,45 +5146,53 @@
     {
      "name": "None",
      "value": 0,
-     "define": "ZBX_FLAG_DISCOVERY_NORMAL"
+     "define": "ZBX_FLAG_DISCOVERY_NORMAL",
+     "summary": "Made by hand: not discovered and not a discovery object."
     },
     {
      "name": "Rule",
      "value": 1,
-     "define": "ZBX_FLAG_DISCOVERY_RULE"
+     "define": "ZBX_FLAG_DISCOVERY_RULE",
+     "summary": "A discovery rule."
     },
     {
      "name": "Prototype",
      "value": 2,
-     "define": "ZBX_FLAG_DISCOVERY_PROTOTYPE"
+     "define": "ZBX_FLAG_DISCOVERY_PROTOTYPE",
+     "summary": "A prototype."
     },
     {
      "name": "RulePrototype",
      "value": 3,
      "define": "ZBX_FLAG_DISCOVERY_RULE_PROTOTYPE",
+     "summary": "A discovery rule prototype.",
      "since": "7.4"
     },
     {
      "name": "Discovered",
      "value": 4,
-     "define": "ZBX_FLAG_DISCOVERY_CREATED"
+     "define": "ZBX_FLAG_DISCOVERY_CREATED",
+     "summary": "Created by discovery."
     },
     {
      "name": "RuleCreated",
      "value": 5,
      "define": "ZBX_FLAG_DISCOVERY_RULE_CREATED",
+     "summary": "A discovery rule created by discovery.",
      "since": "7.4"
     },
     {
      "name": "PrototypeCreated",
      "value": 6,
      "define": "ZBX_FLAG_DISCOVERY_PROTOTYPE_CREATED",
+     "summary": "A prototype created by discovery.",
      "since": "7.4"
     },
     {
      "name": "RulePrototypeCreated",
      "value": 7,
      "define": "ZBX_FLAG_DISCOVERY_RULE_PROTOTYPE_CREATED",
+     "summary": "A discovery rule prototype created by discovery.",
      "since": "7.4"
     }
    ]
@@ -4955,32 +5210,38 @@
     {
      "name": "None",
      "value": 0,
-     "define": "ZBX_HTTP_AUTH_NONE"
+     "define": "ZBX_HTTP_AUTH_NONE",
+     "summary": "No authentication."
     },
     {
      "name": "Basic",
      "value": 1,
-     "define": "ZBX_HTTP_AUTH_BASIC"
+     "define": "ZBX_HTTP_AUTH_BASIC",
+     "summary": "Basic authentication."
     },
     {
      "name": "Ntlm",
      "value": 2,
-     "define": "ZBX_HTTP_AUTH_NTLM"
+     "define": "ZBX_HTTP_AUTH_NTLM",
+     "summary": "NTLM."
     },
     {
      "name": "Kerberos",
      "value": 3,
-     "define": "ZBX_HTTP_AUTH_KERBEROS"
+     "define": "ZBX_HTTP_AUTH_KERBEROS",
+     "summary": "Kerberos."
     },
     {
      "name": "Digest",
      "value": 4,
-     "define": "ZBX_HTTP_AUTH_DIGEST"
+     "define": "ZBX_HTTP_AUTH_DIGEST",
+     "summary": "Digest authentication."
     },
     {
      "name": "Bearer",
      "value": 5,
-     "define": "ZBX_HTTP_AUTH_BEARER"
+     "define": "ZBX_HTTP_AUTH_BEARER",
+     "summary": "A bearer token."
     }
    ]
   },
@@ -5246,152 +5507,182 @@
     {
      "name": "Multiplier",
      "value": 1,
-     "define": "ZBX_PREPROC_MULTIPLIER"
+     "define": "ZBX_PREPROC_MULTIPLIER",
+     "summary": "Multiplies the value by a number."
     },
     {
      "name": "Rtrim",
      "value": 2,
-     "define": "ZBX_PREPROC_RTRIM"
+     "define": "ZBX_PREPROC_RTRIM",
+     "summary": "Removes characters from the end."
     },
     {
      "name": "Ltrim",
      "value": 3,
-     "define": "ZBX_PREPROC_LTRIM"
+     "define": "ZBX_PREPROC_LTRIM",
+     "summary": "Removes characters from the start."
     },
     {
      "name": "Trim",
      "value": 4,
-     "define": "ZBX_PREPROC_TRIM"
+     "define": "ZBX_PREPROC_TRIM",
+     "summary": "Removes characters from both ends."
     },
     {
      "name": "Regsub",
      "value": 5,
-     "define": "ZBX_PREPROC_REGSUB"
+     "define": "ZBX_PREPROC_REGSUB",
+     "summary": "Replaces the value with a regular expression's match, rewritten by a template."
     },
     {
      "name": "Bool2dec",
      "value": 6,
-     "define": "ZBX_PREPROC_BOOL2DEC"
+     "define": "ZBX_PREPROC_BOOL2DEC",
+     "summary": "Turns a true or false word into 1 or 0."
     },
     {
      "name": "Oct2dec",
      "value": 7,
-     "define": "ZBX_PREPROC_OCT2DEC"
+     "define": "ZBX_PREPROC_OCT2DEC",
+     "summary": "Turns an octal number into a decimal one."
     },
     {
      "name": "Hex2dec",
      "value": 8,
-     "define": "ZBX_PREPROC_HEX2DEC"
+     "define": "ZBX_PREPROC_HEX2DEC",
+     "summary": "Turns a hexadecimal number into a decimal one."
     },
     {
      "name": "DeltaValue",
      "value": 9,
-     "define": "ZBX_PREPROC_DELTA_VALUE"
+     "define": "ZBX_PREPROC_DELTA_VALUE",
+     "summary": "Keeps the change since the last value."
     },
     {
      "name": "DeltaSpeed",
      "value": 10,
-     "define": "ZBX_PREPROC_DELTA_SPEED"
+     "define": "ZBX_PREPROC_DELTA_SPEED",
+     "summary": "Keeps the change per second since the last value."
     },
     {
      "name": "Xpath",
      "value": 11,
-     "define": "ZBX_PREPROC_XPATH"
+     "define": "ZBX_PREPROC_XPATH",
+     "summary": "Takes a part of an XML document."
     },
     {
      "name": "Jsonpath",
      "value": 12,
-     "define": "ZBX_PREPROC_JSONPATH"
+     "define": "ZBX_PREPROC_JSONPATH",
+     "summary": "Takes a part of a JSON document."
     },
     {
      "name": "ValidateRange",
      "value": 13,
-     "define": "ZBX_PREPROC_VALIDATE_RANGE"
+     "define": "ZBX_PREPROC_VALIDATE_RANGE",
+     "summary": "Fails a value outside a range."
     },
     {
      "name": "ValidateRegex",
      "value": 14,
-     "define": "ZBX_PREPROC_VALIDATE_REGEX"
+     "define": "ZBX_PREPROC_VALIDATE_REGEX",
+     "summary": "Fails a value that does not match a regular expression."
     },
     {
      "name": "ValidateNotRegex",
      "value": 15,
-     "define": "ZBX_PREPROC_VALIDATE_NOT_REGEX"
+     "define": "ZBX_PREPROC_VALIDATE_NOT_REGEX",
+     "summary": "Fails a value that matches a regular expression."
     },
     {
      "name": "ErrorFieldJson",
      "value": 16,
-     "define": "ZBX_PREPROC_ERROR_FIELD_JSON"
+     "define": "ZBX_PREPROC_ERROR_FIELD_JSON",
+     "summary": "Fails with the error a JSON field holds, when it holds one."
     },
     {
      "name": "ErrorFieldXml",
      "value": 17,
-     "define": "ZBX_PREPROC_ERROR_FIELD_XML"
+     "define": "ZBX_PREPROC_ERROR_FIELD_XML",
+     "summary": "Fails with the error an XML element holds, when it holds one."
     },
     {
      "name": "ErrorFieldRegex",
      "value": 18,
-     "define": "ZBX_PREPROC_ERROR_FIELD_REGEX"
+     "define": "ZBX_PREPROC_ERROR_FIELD_REGEX",
+     "summary": "Fails with the error a regular expression finds, when it finds one."
     },
     {
      "name": "ThrottleValue",
      "value": 19,
-     "define": "ZBX_PREPROC_THROTTLE_VALUE"
+     "define": "ZBX_PREPROC_THROTTLE_VALUE",
+     "summary": "Drops a value that equals the last one."
     },
     {
      "name": "ThrottleTimedValue",
      "value": 20,
-     "define": "ZBX_PREPROC_THROTTLE_TIMED_VALUE"
+     "define": "ZBX_PREPROC_THROTTLE_TIMED_VALUE",
+     "summary": "Drops a value that equals the last one, unless a set time has passed."
     },
     {
      "name": "Script",
      "value": 21,
-     "define": "ZBX_PREPROC_SCRIPT"
+     "define": "ZBX_PREPROC_SCRIPT",
+     "summary": "Runs JavaScript over the value."
     },
     {
      "name": "PrometheusPattern",
      "value": 22,
-     "define": "ZBX_PREPROC_PROMETHEUS_PATTERN"
+     "define": "ZBX_PREPROC_PROMETHEUS_PATTERN",
+     "summary": "Takes one metric from Prometheus text."
     },
     {
      "name": "PrometheusToJson",
      "value": 23,
-     "define": "ZBX_PREPROC_PROMETHEUS_TO_JSON"
+     "define": "ZBX_PREPROC_PROMETHEUS_TO_JSON",
+     "summary": "Turns Prometheus text into JSON."
     },
     {
      "name": "CsvToJson",
      "value": 24,
-     "define": "ZBX_PREPROC_CSV_TO_JSON"
+     "define": "ZBX_PREPROC_CSV_TO_JSON",
+     "summary": "Turns CSV into JSON."
     },
     {
      "name": "StrReplace",
      "value": 25,
-     "define": "ZBX_PREPROC_STR_REPLACE"
+     "define": "ZBX_PREPROC_STR_REPLACE",
+     "summary": "Replaces a text with another."
     },
     {
      "name": "ValidateNotSupported",
      "value": 26,
-     "define": "ZBX_PREPROC_VALIDATE_NOT_SUPPORTED"
+     "define": "ZBX_PREPROC_VALIDATE_NOT_SUPPORTED",
+     "summary": "Handles an item that could not be collected."
     },
     {
      "name": "XmlToJson",
      "value": 27,
-     "define": "ZBX_PREPROC_XML_TO_JSON"
+     "define": "ZBX_PREPROC_XML_TO_JSON",
+     "summary": "Turns XML into JSON."
     },
     {
      "name": "SnmpWalkValue",
      "value": 28,
-     "define": "ZBX_PREPROC_SNMP_WALK_VALUE"
+     "define": "ZBX_PREPROC_SNMP_WALK_VALUE",
+     "summary": "Takes one value from SNMP walk output."
     },
     {
      "name": "SnmpWalkToJson",
      "value": 29,
-     "define": "ZBX_PREPROC_SNMP_WALK_TO_JSON"
+     "define": "ZBX_PREPROC_SNMP_WALK_TO_JSON",
+     "summary": "Turns SNMP walk output into JSON."
     },
     {
      "name": "SnmpGetValue",
      "value": 30,
-     "define": "ZBX_PREPROC_SNMP_GET_VALUE"
+     "define": "ZBX_PREPROC_SNMP_GET_VALUE",
+     "summary": "Formats an SNMP value, such as a MAC address or a text."
     }
    ]
   },
@@ -5445,69 +5736,82 @@
     {
      "name": "None",
      "value": 0,
-     "define": "ZBX_PROBLEM_UPDATE_NONE"
+     "define": "ZBX_PROBLEM_UPDATE_NONE",
+     "summary": "Nothing."
     },
     {
      "name": "Close",
      "value": 1,
-     "define": "ZBX_PROBLEM_UPDATE_CLOSE"
+     "define": "ZBX_PROBLEM_UPDATE_CLOSE",
+     "summary": "Closed the problem."
     },
     {
      "name": "Acknowledge",
      "value": 2,
-     "define": "ZBX_PROBLEM_UPDATE_ACKNOWLEDGE"
+     "define": "ZBX_PROBLEM_UPDATE_ACKNOWLEDGE",
+     "summary": "Acknowledged the problem."
     },
     {
      "name": "Message",
      "value": 4,
-     "define": "ZBX_PROBLEM_UPDATE_MESSAGE"
+     "define": "ZBX_PROBLEM_UPDATE_MESSAGE",
+     "summary": "Added a message."
     },
     {
      "name": "Severity",
      "value": 8,
-     "define": "ZBX_PROBLEM_UPDATE_SEVERITY"
+     "define": "ZBX_PROBLEM_UPDATE_SEVERITY",
+     "summary": "Changed the severity."
     },
     {
      "name": "Unacknowledge",
      "value": 16,
-     "define": "ZBX_PROBLEM_UPDATE_UNACKNOWLEDGE"
+     "define": "ZBX_PROBLEM_UPDATE_UNACKNOWLEDGE",
+     "summary": "Took the acknowledgement back."
     },
     {
      "name": "Suppress",
      "value": 32,
-     "define": "ZBX_PROBLEM_UPDATE_SUPPRESS"
+     "define": "ZBX_PROBLEM_UPDATE_SUPPRESS",
+     "summary": "Suppressed the problem."
     },
     {
      "name": "Unsuppress",
      "value": 64,
-     "define": "ZBX_PROBLEM_UPDATE_UNSUPPRESS"
+     "define": "ZBX_PROBLEM_UPDATE_UNSUPPRESS",
+     "summary": "Lifted the suppression."
     },
     {
      "name": "RankToCause",
      "value": 128,
-     "define": "ZBX_PROBLEM_UPDATE_RANK_TO_CAUSE"
+     "define": "ZBX_PROBLEM_UPDATE_RANK_TO_CAUSE",
+     "summary": "Made the problem a cause."
     },
     {
      "name": "RankToSymptom",
      "value": 256,
-     "define": "ZBX_PROBLEM_UPDATE_RANK_TO_SYMPTOM"
+     "define": "ZBX_PROBLEM_UPDATE_RANK_TO_SYMPTOM",
+     "summary": "Made the problem a symptom of another."
     },
     {
      "name": "MaintenanceSuppress",
      "value": 512,
      "define": "ZBX_PROBLEM_UPDATE_MAINTENANCE_SUPPRESS",
+     "summary": "Maintenance suppressed the problem.",
      "since": "8.0"
     },
     {
      "name": "MaintenanceUnsuppress",
      "value": 1024,
      "define": "ZBX_PROBLEM_UPDATE_MAINTENANCE_UNSUPPRESS",
+     "summary": "Maintenance lifted its suppression.",
      "since": "8.0"
     },
     {
      "name": "Cep",
      "value": 2048,
      "define": "ZBX_PROBLEM_UPDATE_CEP",
+     "summary": "An event processing rule acted on the problem.",
      "since": "8.0"
     }
    ]
@@ -6142,42 +6446,50 @@
     {
      "name": "AtLeastNWithStatusOrAbove",
      "value": 0,
-     "define": "ZBX_SERVICE_STATUS_RULE_TYPE_N_GE"
+     "define": "ZBX_SERVICE_STATUS_RULE_TYPE_N_GE",
+     "summary": "At least N child services have a status of at least the one given."
     },
     {
      "name": "AtLeastPercentWithStatusOrAbove",
      "value": 1,
-     "define": "ZBX_SERVICE_STATUS_RULE_TYPE_NP_GE"
+     "define": "ZBX_SERVICE_STATUS_RULE_TYPE_NP_GE",
+     "summary": "At least N% of child services have a status of at least the one given."
     },
     {
      "name": "LessThanNWithStatusOrBelow",
      "value": 2,
-     "define": "ZBX_SERVICE_STATUS_RULE_TYPE_N_L"
+     "define": "ZBX_SERVICE_STATUS_RULE_TYPE_N_L",
+     "summary": "Fewer than N child services have a status of at most the one given."
     },
     {
      "name": "LessThanPercentWithStatusOrBelow",
      "value": 3,
-     "define": "ZBX_SERVICE_STATUS_RULE_TYPE_NP_L"
+     "define": "ZBX_SERVICE_STATUS_RULE_TYPE_NP_L",
+     "summary": "Fewer than N% of child services have a status of at most the one given."
     },
     {
      "name": "WeightAtLeastWithStatusOrAbove",
      "value": 4,
-     "define": "ZBX_SERVICE_STATUS_RULE_TYPE_W_GE"
+     "define": "ZBX_SERVICE_STATUS_RULE_TYPE_W_GE",
+     "summary": "Child services with a status of at least the one given weigh at least W in total."
     },
     {
      "name": "WeightAtLeastPercentWithStatusOrAbove",
      "value": 5,
-     "define": "ZBX_SERVICE_STATUS_RULE_TYPE_WP_GE"
+     "define": "ZBX_SERVICE_STATUS_RULE_TYPE_WP_GE",
+     "summary": "Child services with a status of at least the one given weigh at least N% of the total."
     },
     {
      "name": "WeightLessThanWithStatusOrBelow",
      "value": 6,
-     "define": "ZBX_SERVICE_STATUS_RULE_TYPE_W_L"
+     "define": "ZBX_SERVICE_STATUS_RULE_TYPE_W_L",
+     "summary": "Child services with a status of at most the one given weigh less than W in total."
     },
     {
      "name": "WeightLessThanPercentWithStatusOrBelow",
      "value": 7,
-     "define": "ZBX_SERVICE_STATUS_RULE_TYPE_WP_L"
+     "define": "ZBX_SERVICE_STATUS_RULE_TYPE_WP_L",
+     "summary": "Child services with a status of at most the one given weigh less than N% of the total."
     }
    ]
   },
@@ -6194,37 +6506,44 @@
     {
      "name": "Ok",
      "value": -1,
-     "define": "ZBX_SEVERITY_OK"
+     "define": "ZBX_SEVERITY_OK",
+     "summary": "OK: the service has no problem."
     },
     {
      "name": "NotClassified",
      "value": 0,
-     "define": "TRIGGER_SEVERITY_NOT_CLASSIFIED"
+     "define": "TRIGGER_SEVERITY_NOT_CLASSIFIED",
+     "summary": "A problem of no set severity."
     },
     {
      "name": "Information",
      "value": 1,
-     "define": "TRIGGER_SEVERITY_INFORMATION"
+     "define": "TRIGGER_SEVERITY_INFORMATION",
+     "summary": "A problem of Information severity."
     },
     {
      "name": "Warning",
      "value": 2,
-     "define": "TRIGGER_SEVERITY_WARNING"
+     "define": "TRIGGER_SEVERITY_WARNING",
+     "summary": "A problem of Warning severity."
     },
     {
      "name": "Average",
      "value": 3,
-     "define": "TRIGGER_SEVERITY_AVERAGE"
+     "define": "TRIGGER_SEVERITY_AVERAGE",
+     "summary": "A problem of Average severity."
     },
     {
      "name": "High",
      "value": 4,
-     "define": "TRIGGER_SEVERITY_HIGH"
+     "define": "TRIGGER_SEVERITY_HIGH",
+     "summary": "A problem of High severity."
     },
     {
      "name": "Disaster",
      "value": 5,
-     "define": "TRIGGER_SEVERITY_DISASTER"
+     "define": "TRIGGER_SEVERITY_DISASTER",
+     "summary": "A problem of Disaster severity."
     }
    ]
   },
@@ -6527,72 +6846,86 @@
     {
      "name": "Int32",
      "value": 0,
-     "define": "ZBX_WIDGET_FIELD_TYPE_INT32"
+     "define": "ZBX_WIDGET_FIELD_TYPE_INT32",
+     "summary": "A whole number."
     },
     {
      "name": "Str",
      "value": 1,
-     "define": "ZBX_WIDGET_FIELD_TYPE_STR"
+     "define": "ZBX_WIDGET_FIELD_TYPE_STR",
+     "summary": "A text."
     },
     {
      "name": "Group",
      "value": 2,
-     "define": "ZBX_WIDGET_FIELD_TYPE_GROUP"
+     "define": "ZBX_WIDGET_FIELD_TYPE_GROUP",
+     "summary": "A host group."
     },
     {
      "name": "Host",
      "value": 3,
-     "define": "ZBX_WIDGET_FIELD_TYPE_HOST"
+     "define": "ZBX_WIDGET_FIELD_TYPE_HOST",
+     "summary": "A host."
     },
     {
      "name": "Item",
      "value": 4,
-     "define": "ZBX_WIDGET_FIELD_TYPE_ITEM"
+     "define": "ZBX_WIDGET_FIELD_TYPE_ITEM",
+     "summary": "An item."
     },
     {
      "name": "ItemPrototype",
      "value": 5,
-     "define": "ZBX_WIDGET_FIELD_TYPE_ITEM_PROTOTYPE"
+     "define": "ZBX_WIDGET_FIELD_TYPE_ITEM_PROTOTYPE",
+     "summary": "An item prototype."
     },
     {
      "name": "Graph",
      "value": 6,
-     "define": "ZBX_WIDGET_FIELD_TYPE_GRAPH"
+     "define": "ZBX_WIDGET_FIELD_TYPE_GRAPH",
+     "summary": "A graph."
     },
     {
      "name": "GraphPrototype",
      "value": 7,
-     "define": "ZBX_WIDGET_FIELD_TYPE_GRAPH_PROTOTYPE"
+     "define": "ZBX_WIDGET_FIELD_TYPE_GRAPH_PROTOTYPE",
+     "summary": "A graph prototype."
     },
     {
      "name": "Map",
      "value": 8,
-     "define": "ZBX_WIDGET_FIELD_TYPE_MAP"
+     "define": "ZBX_WIDGET_FIELD_TYPE_MAP",
+     "summary": "A map."
     },
     {
      "name": "Service",
      "value": 9,
-     "define": "ZBX_WIDGET_FIELD_TYPE_SERVICE"
+     "define": "ZBX_WIDGET_FIELD_TYPE_SERVICE",
+     "summary": "A service."
     },
     {
      "name": "Sla",
      "value": 10,
-     "define": "ZBX_WIDGET_FIELD_TYPE_SLA"
+     "define": "ZBX_WIDGET_FIELD_TYPE_SLA",
+     "summary": "An SLA."
     },
     {
      "name": "User",
      "value": 11,
-     "define": "ZBX_WIDGET_FIELD_TYPE_USER"
+     "define": "ZBX_WIDGET_FIELD_TYPE_USER",
+     "summary": "A user."
     },
     {
      "name": "Action",
      "value": 12,
-     "define": "ZBX_WIDGET_FIELD_TYPE_ACTION"
+     "define": "ZBX_WIDGET_FIELD_TYPE_ACTION",
+     "summary": "An action."
     },
     {
      "name": "MediaType",
      "value": 13,
-     "define": "ZBX_WIDGET_FIELD_TYPE_MEDIA_TYPE"
+     "define": "ZBX_WIDGET_FIELD_TYPE_MEDIA_TYPE",
+     "summary": "A media type."
     }
    ]
   },
@@ -6659,24 +6992,28 @@
      "name": "Noconf",
      "value": 0,
      "define": "ZBX_WIZARD_FIELD_NOCONF",
+     "summary": "Not shown: the wizard leaves the macro as it is.",
      "since": "7.4"
     },
     {
      "name": "Text",
      "value": 1,
      "define": "ZBX_WIZARD_FIELD_TEXT",
+     "summary": "A text box.",
      "since": "7.4"
     },
     {
      "name": "List",
      "value": 2,
      "define": "ZBX_WIZARD_FIELD_LIST",
+     "summary": "A list to pick from.",
      "since": "7.4"
     },
     {
      "name": "Checkbox",
      "value": 3,
      "define": "ZBX_WIZARD_FIELD_CHECKBOX",
+     "summary": "A checkbox.",
      "since": "7.4"
     }
    ]

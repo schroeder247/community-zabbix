@@ -10,19 +10,39 @@ Resets users' one-time password secrets.
 ### Pipeline (Default)
 
 ```
-Reset-ZbxUserTotp [-PassThru] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Reset-ZbxUserTotp
+   [-PassThru]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Reset-ZbxUserTotp [-Name] <string[]> [-PassThru] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Reset-ZbxUserTotp
+   [-Name] <string[]>
+   [-PassThru]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Reset-ZbxUserTotp -Id <ulong[]> [-PassThru] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Reset-ZbxUserTotp
+   -Id <ulong[]>
+   [-PassThru]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

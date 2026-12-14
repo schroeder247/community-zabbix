@@ -10,19 +10,54 @@ Changes a proxy group.
 ### Pipeline (Default)
 
 ```
-Set-ZbxProxyGroup [-NewName <string>] [-FailoverDelay <ZabbixDuration>] [-MinOnline <string>] [-Description <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxProxyGroup
+   [-NewName <string>]
+   [-FailoverDelay <ZabbixDuration>]
+   [-MinOnline <string>]
+   [-Description <string>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxProxyGroup [-Name] <string[]> [-NewName <string>] [-FailoverDelay <ZabbixDuration>] [-MinOnline <string>] [-Description <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxProxyGroup
+   [-Name] <string[]>
+   [-NewName <string>]
+   [-FailoverDelay <ZabbixDuration>]
+   [-MinOnline <string>]
+   [-Description <string>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxProxyGroup -Id <ulong[]> [-NewName <string>] [-FailoverDelay <ZabbixDuration>] [-MinOnline <string>] [-Description <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxProxyGroup
+   -Id <ulong[]>
+   [-NewName <string>]
+   [-FailoverDelay <ZabbixDuration>]
+   [-MinOnline <string>]
+   [-Description <string>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

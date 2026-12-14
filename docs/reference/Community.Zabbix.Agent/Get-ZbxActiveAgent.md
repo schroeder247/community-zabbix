@@ -8,7 +8,9 @@ Gets the running active agent sessions.
 ## SYNTAX
 
 ```
-Get-ZbxActiveAgent [[-Name] <string[]>] [<CommonParameters>]
+Get-ZbxActiveAgent
+   [[-Name] <string[]>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

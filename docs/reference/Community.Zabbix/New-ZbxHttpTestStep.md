@@ -8,7 +8,20 @@ Builds a web scenario step for the -Step of New-ZbxHttpTest and Set-ZbxHttpTest.
 ## SYNTAX
 
 ```
-New-ZbxHttpTestStep [-Name] <string> [-Url] <string> [-StepNumber <int>] [-QueryField <ZabbixHttpTestStepQueryFieldRequest[]>] [-Posts <JsonElement>] [-Variable <ZabbixHttpTestStepVariableRequest[]>] [-Header <ZabbixHttpTestStepHeaderRequest[]>] [-FollowRedirects <bool>] [-RetrieveMode <ZabbixHttpTestRetrieveMode>] [-Timeout <ZabbixDuration>] [-Required <string>] [-StatusCodes <string>] [<CommonParameters>]
+New-ZbxHttpTestStep
+   [-Name] <string>
+   [-Url] <string>
+   [-StepNumber <int>]
+   [-QueryField <ZabbixHttpTestStepQueryFieldRequest[]>]
+   [-Posts <JsonElement>]
+   [-Variable <ZabbixHttpTestStepVariableRequest[]>]
+   [-Header <ZabbixHttpTestStepHeaderRequest[]>]
+   [-FollowRedirects <bool>]
+   [-RetrieveMode <ZabbixHttpTestRetrieveMode>]
+   [-Timeout <ZabbixDuration>]
+   [-Required <string>]
+   [-StatusCodes <string>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

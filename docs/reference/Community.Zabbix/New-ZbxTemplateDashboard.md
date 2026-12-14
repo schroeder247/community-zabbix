@@ -10,13 +10,36 @@ Creates a template dashboard.
 ### Fields (Default)
 
 ```
-New-ZbxTemplateDashboard [-Name] <string> [-Uuid <string>] -Template <ZabbixReference<ZabbixTemplate>> [-DisplayPeriod <int>] [-AutoStart <bool>] -Page <ZabbixTemplateDashboardPageRequest[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxTemplateDashboard
+   [-Name] <string>
+   [-Uuid <string>]
+   -Template <ZabbixReference<ZabbixTemplate>>
+   [-DisplayPeriod <int>]
+   [-AutoStart <bool>]
+   -Page <ZabbixTemplateDashboardPageRequest[]>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxTemplateDashboard [[-Name] <string>] [-Uuid <string>] [-Template <ZabbixReference<ZabbixTemplate>>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixTemplateDashboardPageRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxTemplateDashboard
+   [[-Name] <string>]
+   [-Uuid <string>]
+   [-Template <ZabbixReference<ZabbixTemplate>>]
+   [-DisplayPeriod <int>]
+   [-AutoStart <bool>]
+   [-Page <ZabbixTemplateDashboardPageRequest[]>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

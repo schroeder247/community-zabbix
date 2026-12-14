@@ -8,7 +8,11 @@ Stops a passive agent session.
 ## SYNTAX
 
 ```
-Stop-ZbxPassiveAgent [-Name] <string> [-WhatIf] [-Confirm] [<CommonParameters>]
+Stop-ZbxPassiveAgent
+   [-Name] <string>
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

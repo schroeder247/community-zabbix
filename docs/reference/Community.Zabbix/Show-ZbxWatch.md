@@ -8,7 +8,11 @@ Draws a watch's current values as a table in the console.
 ## SYNTAX
 
 ```
-Show-ZbxWatch [-Name] <string> [-Live] [-Interval <TimeSpan>] [<CommonParameters>]
+Show-ZbxWatch
+   [-Name] <string>
+   [-Live]
+   [-Interval <TimeSpan>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION
