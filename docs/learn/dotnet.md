@@ -76,6 +76,26 @@ disabled, and nothing else.
 
 </details>
 
+<details>
+<summary>Solution</summary>
+
+```csharp
+await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+
+var disabled = await zabbix.Hosts.GetAsync(q =>
+{
+    q.Filter.Status = [ZabbixHostStatus.Disabled];
+    q.Output = [ZabbixHostFields.HostName, ZabbixHostFields.VisibleName];
+});
+foreach (ZabbixHost host in disabled)
+    Console.WriteLine($"{host.HostName} ({host.VisibleName})");
+```
+
+`Filter` matches exactly, so `Status = [Disabled]` returns disabled hosts and nothing else. Naming the fields in `Output`
+keeps the reply small.
+
+</details>
+
 **Exercise 1.2: Send a number with a fraction.** Create a trapper item that keeps floats, and send it `0.5`.
 
 <details>
@@ -83,6 +103,30 @@ disabled, and nothing else.
 
 The type you give `ZabbixItemKey<T>` decides the item's value type, and what a send of that key accepts. See
 [Create a host and an item](../GETTING-STARTED.md#create-a-host-and-an-item).
+
+</details>
+
+<details>
+<summary>Solution</summary>
+
+```csharp
+using System.Net;
+
+await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+
+ZabbixItemKey<double> ratio = new("app.ratio");                     // double: a float item
+ZabbixHost host = await zabbix.Hosts["gs-web-01"].GetAsync();
+await zabbix.Items.CreateAsync(host.HostId!.Value, ratio, ZabbixItemType.Trapper, item =>
+    item.TrapperHosts = [IPNetwork.Parse("0.0.0.0/0")]);            // a lab only: anyone may send
+
+await using var wire = new ZabbixWireClient("zabbix.example:10051");
+ZabbixSenderResponse sent = await wire.SendAsync("gs-web-01", ratio, 0.5);
+Console.WriteLine($"processed={sent.Processed} failed={sent.Failed}");
+```
+
+`ZabbixItemKey<double>` makes the item a float item, and a send of the key takes a `double`. If `failed=1`, the server
+doesn't know the new item yet: send again after its next configuration refresh, as
+[Send a value](../GETTING-STARTED.md#send-a-value) does.
 
 </details>
 
@@ -130,12 +174,62 @@ Read the hosts with their tags, then update each one through the client's indexe
 
 </details>
 
+<details>
+<summary>Solution</summary>
+
+```csharp
+using Community.Zabbix.Requests;
+
+await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+
+var lab = await zabbix.Hosts.GetAsync(q =>
+{
+    q.Tags = [new ZabbixTagFilter("env") { Operator = ZabbixTagOperator.Equal, Value = "lab" }];
+    q.Output = [ZabbixHostFields.HostId, ZabbixHostFields.HostName];
+});
+
+foreach (ZabbixHost host in lab)
+    await zabbix.Hosts[host.HostId!.Value].UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled);
+Console.WriteLine($"disabled {lab.Count}");
+
+foreach (ZabbixHost host in lab)
+    await zabbix.Hosts[host.HostId!.Value].UpdateAsync(h => h.Status = ZabbixHostStatus.Enabled);
+Console.WriteLine($"enabled {lab.Count}");
+```
+
+A node by id, `Hosts[id]`, sends the update without reading the host first. The lambda sets only `Status`, so nothing else
+changes.
+
+</details>
+
 **Exercise 2.2: Copy a host.** Export a host, and import it under another name.
 
 <details>
 <summary>Hint</summary>
 
 See [Export, copy and import configuration](../guides/api-client.md#export-copy-and-import-configuration).
+
+</details>
+
+<details>
+<summary>Solution</summary>
+
+```csharp
+using Community.Zabbix.Requests;
+
+await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+
+ZabbixHost source = await zabbix.Hosts["web-01"].GetAsync();
+ZabbixConfigurationDocument export = await zabbix.Configuration.ExportDocumentAsync(
+    new ZabbixConfigurationExportOptionRequest { Hosts = [source.HostId!.Value] });
+
+await zabbix.Configuration.ImportDocumentAsync(export.RenameHost("web-01", "web-01-copy"));
+ZabbixHost copy = await zabbix.Hosts["web-01-copy"].GetAsync();
+Console.WriteLine($"copied to {copy.HostName} ({copy.HostId})");
+```
+
+`RenameHost` renames the host and its references inside the document, so the import creates a new host. The node's
+`CopyAsync("web-01-copy")` does the same three steps in one call.
 
 </details>
 
@@ -146,6 +240,27 @@ See [Export, copy and import configuration](../guides/api-client.md#export-copy-
 
 Each call in a batch reads its own result or error. See
 [Send several calls in one request](../guides/api-client.md#send-several-calls-in-one-request).
+
+</details>
+
+<details>
+<summary>Solution</summary>
+
+```csharp
+await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+
+await using ZabbixBatch batch = zabbix.CreateBatch();
+batch.Add(z => z.HostGroups.CreateAsync("Batch A"));
+batch.Add(z => z.HostGroups.CreateAsync("Batch B"));
+batch.Add(z => z.HostGroups.CreateAsync("Zabbix servers"));        // exists on every server, so this one fails
+await batch.SendAsync();
+
+foreach (ZabbixBatchCall call in batch.Calls)
+    Console.WriteLine(call.Exception is { } failure ? $"failed: {failure.Message}" : "created");
+```
+
+The three creates go in one request. Each call has its own outcome, and the failed one doesn't undo the others: a batch
+saves round trips, but it isn't a transaction.
 
 </details>
 
@@ -199,6 +314,25 @@ See [Send a value](../guides/wire-client.md#send-a-value) and [Watch values](../
 
 </details>
 
+<details>
+<summary>Solution</summary>
+
+Run each in its own terminal, from the repository root:
+
+```bash
+dotnet run --project samples/WatchValues -- "Getting started"
+```
+
+```bash
+export ZABBIX_SERVER=zabbix.example
+while true; do dotnet run --project samples/SendValues; sleep 10; done
+```
+
+The watcher reads the history written since the newest clock it has seen, so each value shows once, even when two sends
+land in the same poll.
+
+</details>
+
 **Exercise 3.2: Backfill an hour.** Write sixty values to a trapper item, one for each minute of the last hour, and read them back
 as history.
 
@@ -207,6 +341,30 @@ as history.
 
 The API's `history.push` stores values with the clocks you give them. See
 [Store values with their own clocks](../guides/api-client.md#store-values-with-their-own-clocks).
+
+</details>
+
+<details>
+<summary>Solution</summary>
+
+```csharp
+await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+
+ZabbixItemKey<ulong> requests = new("app.requests");
+DateTimeOffset now = DateTimeOffset.UtcNow;
+List<ZabbixValue> values = [.. Enumerable.Range(1, 60).Select(minute =>
+    new ZabbixValue("gs-web-01", "app.requests", 100 + minute, now.AddMinutes(minute - 61)))];
+
+ZabbixHistoryPushResult result = await zabbix.History.PushAsync(values);
+int refused = (result.Values ?? []).Count(row => row.Error is not null);
+Console.WriteLine($"stored {values.Count - refused}, refused {refused}");
+
+await foreach (ZabbixSample<ulong> sample in zabbix.Hosts["gs-web-01"].GetHistoryAsync(requests, TimeSpan.FromHours(1)))
+    Console.WriteLine($"{sample.Clock:u} {sample.Value}");
+```
+
+`history.push` stores each value at the clock you give it, which a send over the Zabbix protocol can't. A refused value
+doesn't throw: its row in `Values` holds the error, and the others are stored.
 
 </details>
 
@@ -365,6 +523,36 @@ See [Answer the API client from a fake API](../guides/testing.md#answer-the-api-
 <summary>Hint</summary>
 
 See [Connect with a pre-shared key](../guides/tls-and-psk.md#connect-with-a-pre-shared-key).
+
+</details>
+
+<details>
+<summary>Solution</summary>
+
+```csharp
+using System.Security.Cryptography;
+
+await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+
+byte[] key = RandomNumberGenerator.GetBytes(32);
+await zabbix.Hosts["gs-web-01"].UpdateAsync(h =>
+{
+    h.TlsAccept = ZabbixTlsAcceptModes.Psk;
+    h.TlsPskIdentity = "gs-web-01";
+    h.TlsPsk = Convert.ToHexString(key);
+});
+
+await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
+    .WithServer("zabbix.example")
+    .WithPsk("gs-web-01", key)
+    .Build();
+ZabbixItemKey<ulong> requests = new("app.requests");
+ZabbixSenderResponse sent = await wire.SendAsync("gs-web-01", requests, 42UL);
+Console.WriteLine($"processed={sent.Processed}");
+```
+
+The host now accepts only PSK connections, so a send without the key fails. Keep the key in a secret store, not in a file
+next to the program.
 
 </details>
 

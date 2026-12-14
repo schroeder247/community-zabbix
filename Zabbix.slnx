@@ -25,6 +25,9 @@
   <Folder Name="/samples/">
     <Project Path="samples/GettingStarted/GettingStarted.csproj" />
     <Project Path="samples/QueryApi/QueryApi.csproj" />
+    <Project Path="samples/ProvisionHosts/ProvisionHosts.csproj" />
+    <Project Path="samples/MaintenanceWindow/MaintenanceWindow.csproj" />
+    <Project Path="samples/TriageProblems/TriageProblems.csproj" />
     <Project Path="samples/WatchValues/WatchValues.csproj" />
     <Project Path="samples/SendValues/SendValues.csproj" />
     <Project Path="samples/ReadAgentItem/ReadAgentItem.csproj" />
