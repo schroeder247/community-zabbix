@@ -407,6 +407,19 @@ internal sealed partial class ZabbixApiEmitter
         return code.Append("}\n").ToString();
     }
 
+    // await foreach over a query pages through the client's EnumerateAsync where it reads the query's record (ADR 0033); a
+    // cursor's EnumerateAsync owns the sort, so a query that orders reads one .get there
+    private string QueryEnumerate(ServiceDescription service, MethodDescription m, TypeDescription model)
+    {
+        if (m.Result != "list:object:" + model.Name) return string.Empty;
+        return Paging(service) switch
+        {
+            ZabbixPaging.ByIds => ", client.EnumerateAsync",
+            ZabbixPaging.Cursor => ", (parameters, token) => parameters.Sort is null ? client.EnumerateAsync(parameters, token) : null",
+            _ => string.Empty,
+        };
+    }
+
     private void EmitQueryMethods(StringBuilder code, ServiceDescription service, MethodDescription m, (string Stem, TypeDescription Get, TypeDescription Model) q)
     {
         string parameters = ZabbixNames.Global(Prefixed(q.Get.Name), _sent);
@@ -423,7 +436,7 @@ internal sealed partial class ZabbixApiEmitter
         code.Append("    public static ").Append(query).Append(" AsQuery(this ").Append(client).Append(" client)\n    {\n");
         code.Append("        global::System.ArgumentNullException.ThrowIfNull(client);\n");
         code.Append("        return new(new ").Append(source).Append('(').Append(where).Append(".Create, ").Append(where).Append(".Instance, ").Append(sort).Append(".Instance, ")
-            .Append(where).Append(".Apply, ").Append(where).Append(".WireOf, ").Append(where).Append(".Include, client.GetAsync, ").Append(m.Count ? "client.CountAsync" : "null").Append(", client));\n    }\n\n");
+            .Append(where).Append(".Apply, ").Append(where).Append(".WireOf, ").Append(where).Append(".Include, client.GetAsync, ").Append(m.Count ? "client.CountAsync" : "null").Append(", client").Append(QueryEnumerate(service, m, q.Model)).Append("));\n    }\n\n");
         code.Append("    /// <summary>Starts a typed query of <c>").Append(api).Append("</c> with the records <paramref name=\"predicate\"/> states: <c>from x in client where ... select ...</c> binds here.</summary>\n");
         code.Append(ClientDoc).Append("    /// <param name=\"predicate\">The condition, over what the get can filter, search and select by.</param>\n");
         code.Append("    /// <returns>The query; nothing is sent until it's read.</returns>\n");

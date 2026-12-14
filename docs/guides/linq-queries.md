@@ -112,7 +112,21 @@ compile.
 | `SingleOrDefaultAsync`, `SingleAsync` | the get with `limit: 2` | one record, or an exception when there are two |
 | `CountAsync` | the get with `countOutput` | the count |
 | `AnyAsync` | the get with `limit: 1` | whether a record matches |
-| `AsAsyncEnumerable`, `await foreach` | the get | the records, one at a time |
+| `AsAsyncEnumerable`, `await foreach` | the get, page by page | the records, one at a time, as each page arrives |
+
+`await foreach` reads through the client's `EnumerateAsync` ([ADR 0033](../adr/0033-enumerate-by-ids.md)). A result of
+5,000 or fewer is one get, as `ToListAsync` sends. A larger one comes 5,000 at a time in the query's order, so memory
+holds a page, and leaving the loop early sends nothing more. On events, problems, alerts and the audit log the pages
+follow the API's own cursor, which sets the sort, so a query there that orders with `OrderBy` reads one get instead.
+
+```csharp
+await foreach (var item in zabbix.Items
+    .Where(i => i.Status == ZabbixItemStatus.Active)
+    .Select(i => new { i.ItemId, i.Name, i.LastValue }))
+{
+    // the next 5,000 are read when the loop reaches them
+}
+```
 
 ## Act on what a query selects
 
