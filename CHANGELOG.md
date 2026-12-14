@@ -18,6 +18,9 @@ has is under Removed, with what replaces it.
 
 ### Added
 
+- **`EnumerateAsync` on every list get with ids** ([ADR 0033](docs/adr/0033-enumerate-by-ids.md)). 48 more clients
+  (items, triggers, hosts, templates and the rest) read page by page as `IAsyncEnumerable<T>`: the ids the parameters
+  select first, in their sort and limit, then the objects 5,000 ids a page, in the ids' order.
 - **A door on the host builder for every component** ([ADR 0017](docs/adr/0017-host-entry-points.md)).
   `builder.AddZabbixClient("prod")`, `AddZabbixWireClient`, `AddZabbixPushAgent`, `AddZabbixActiveAgent`,
   `AddZabbixPassiveAgent`, `AddZabbixActiveProxy`, `AddZabbixPassiveProxy`, `AddZabbixListener` and `AddZabbixConnector`
