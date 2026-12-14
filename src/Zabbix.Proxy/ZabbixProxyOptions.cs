@@ -147,9 +147,6 @@ public sealed class ZabbixProxyOptions : IValidatableObject
     /// <summary>Why a passive proxy without <see cref="Server"/> is refused, as the validator and the host say it.</summary>
     internal const string PassiveServerRequired = "Server is required for a passive proxy: set it to the addresses, CIDR blocks or DNS names its Zabbix server connects from (AllowServer), as Zabbix's Server= line for a passive proxy. Only they may push the configuration and pull data and tasks.";
 
-    /// <summary>Why a passive proxy whose <see cref="Server"/> reads as no list of peers is refused.</summary>
-    internal const string PassiveServerUnreadable = "Server is not a list of addresses, CIDR blocks or DNS names, as a passive proxy's Server= line writes them.";
-
     /// <summary>Why a passive proxy without <see cref="Version"/> is refused, as the validator and the host say it.</summary>
     internal const string PassiveVersionRequired = "Version is required for a passive proxy: set it to the server's version (major.minor[.patch]). The server never tells a passive proxy its own, and one of another major.minor is never configured.";
 
