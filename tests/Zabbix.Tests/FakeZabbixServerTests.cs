@@ -1,5 +1,9 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Net.Sockets;
+using System.Text;
+using System.Text.Json;
+using Community.Zabbix.Protocol;
 using Community.Zabbix.Testing;
 
 namespace Community.Zabbix.Tests;
@@ -85,20 +89,67 @@ public sealed class FakeZabbixServerTests
     }
 
     [Fact]
-    public async Task A_refused_host_s_values_are_refused_as_the_trapper_refuses_an_unknown_host()
+    public async Task A_refused_host_s_values_fail_beside_the_others_as_the_trapper_counts_an_unknown_host_s()
     {
         await using var server = new FakeZabbixServer();
         server.Refuse("web-01");
         await server.StartAsync(TestContext.Current.CancellationToken);
         using var sender = new ZabbixSender(server.EndPoint.Host, server.EndPoint.Port);
 
-        ZabbixTrapperRefusedException refused = await Assert.ThrowsAsync<ZabbixTrapperRefusedException>(
-            () => sender.SendAsync([new ZabbixValue("web-01", "app.busy", "1", DateTimeOffset.UnixEpoch)], TestContext.Current.CancellationToken));
-        ZabbixSenderResponse taken = await sender.SendAsync([new ZabbixValue("web-02", "app.busy", "1", DateTimeOffset.UnixEpoch)], TestContext.Current.CancellationToken);
+        ZabbixSenderResponse taken = await sender.SendAsync(
+            [new ZabbixValue("web-01", "app.busy", "1", DateTimeOffset.UnixEpoch), new ZabbixValue("web-02", "app.busy", "1", DateTimeOffset.UnixEpoch)],
+            TestContext.Current.CancellationToken);
 
-        Assert.Equal(("failed", "The fake server refuses the host web-01."), (refused.Response, refused.Info));
-        Assert.Equal(1, taken.Processed);
+        // The server answers a sender success and counts each value whose host it doesn't know as failed.
+        Assert.Equal((1, 1, 2), (taken.Processed, taken.Failed, taken.Total));
         Assert.Equal(["web-02"], server.Received.Select(value => value.HostName));
+    }
+
+    [Fact]
+    public async Task A_refused_host_s_agent_data_is_answered_success_with_nothing_taken_and_its_active_checks_fail()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        await using var server = new FakeZabbixServer();
+        server.AddItem("web-01", ZabbixItemKey.Parse("app.queue[orders]"), TimeSpan.FromSeconds(1)).Refuse("web-01");
+        await server.StartAsync(cancellationToken);
+
+        JsonElement checks = await ExchangeAsync(server, """{"request":"active checks","host":"web-01","version":"7.4.15","variant":1}""", cancellationToken);
+        JsonElement data = await ExchangeAsync(server,
+            """{"request":"agent data","session":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","host":"web-01","version":"7.4.15","variant":1,"data":[{"id":1,"itemid":1,"value":"7","clock":1,"ns":0}]}""",
+            cancellationToken);
+
+        // As the server answers a host it doesn't know: no checks, and an agent told its data is done with, so it doesn't send it again.
+        Assert.Equal(("failed", "The fake server doesn't know the host web-01."), (checks.GetProperty("response").GetString(), checks.GetProperty("info").GetString()));
+        Assert.Equal(("success", "The fake server doesn't know the host web-01."), (data.GetProperty("response").GetString(), data.GetProperty("info").GetString()));
+        Assert.Empty(server.Received);
+    }
+
+    [Fact]
+    public async Task An_agent_s_value_is_taken_by_its_item_id_whichever_host_the_item_is_of()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        await using var server = new FakeZabbixServer();
+        server.AddItem("web-01", ZabbixItemKey.Parse("app.queue[orders]"), TimeSpan.FromSeconds(1));
+        await server.StartAsync(cancellationToken);
+
+        JsonElement data = await ExchangeAsync(server,
+            """{"request":"agent data","session":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","host":"web-02","version":"7.4.15","variant":1,"data":[{"id":1,"itemid":1,"value":"7","clock":1,"ns":0}]}""",
+            cancellationToken);
+
+        // The server finds the item by its id and doesn't compare the item's host with the frame's.
+        Assert.StartsWith("processed: 1; failed: 0; total: 1;", data.GetProperty("info").GetString(), StringComparison.Ordinal);
+        Assert.Equal([("web-01", "app.queue[orders]")], server.Received.Select(value => (value.HostName, value.Key.ToString())));
+    }
+
+    // One frame to the server and its reply, as an agent exchanges it.
+    private static async Task<JsonElement> ExchangeAsync(FakeZabbixServer server, string json, CancellationToken cancellationToken)
+    {
+        using var client = new TcpClient();
+        await client.ConnectAsync(server.EndPoint.Host, server.EndPoint.Port, cancellationToken);
+        await using NetworkStream stream = client.GetStream();
+        await ZabbixHeader.WriteAsync(stream, Encoding.UTF8.GetBytes(json), cancellationToken);
+        using JsonDocument reply = JsonDocument.Parse(await ZabbixHeader.ReadAsync(stream, cancellationToken));
+        return reply.RootElement.Clone();
     }
 
     [Fact]
