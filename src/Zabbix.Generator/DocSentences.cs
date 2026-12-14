@@ -39,6 +39,11 @@ internal static class DocSentences
         return rest.Length == 0 ? generated : rest.StartsWith("Left out", StringComparison.Ordinal) ? generated + " " + rest : rest;
     }
 
+    /// <summary>A field's own sentence with the mechanical <c>Wire field x.</c> taken out, or empty when it has none.</summary>
+    /// <param name="summary">The description's sentence.</param>
+    public static string OwnSentence(string? summary)
+        => IsFallback(summary) ? string.Empty : s_wirePhrase.Replace(summary!, string.Empty).Trim();
+
     private static readonly Regex s_wirePhrase = new(@"Wire field (<c>)?[^ <]+(</c>)?( on [^.]*)?\.\s*", RegexOptions.CultureInvariant);
 
     /// <summary>An enum member's documentation: its own sentence, or <c>{Words} (&lt;c&gt;{DEFINE}&lt;/c&gt;).</c></summary>

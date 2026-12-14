@@ -80,6 +80,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
                 files.Add(new(Prefixed(t.Name) + ".g.cs", EmitRecord(t)));
             }
             files.AddRange(EmitFieldGrammar());
+            files.AddRange(EmitQueries());
             files.Add(new("ZabbixApiMethods.g.cs", EmitCapabilities()));
             files.Add(new("ZabbixApiMethod.g.cs", EmitMethodNames()));
             files.Add(new("ZabbixApiSuppressions.g.cs", EmitSuppressions()));
@@ -92,6 +93,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
                 files.Add(new(service.Client + ".g.cs", EmitClient(service)));
             }
             files.Add(new("ZabbixApi.g.cs", EmitAggregate(api.Services)));
+            files.Add(new("ZabbixQueryExtensions.g.cs", EmitQueryExtensions()));
             files.Add(new("ZabbixClient.Clients.g.cs", EmitClientProperties(api.Services)));
             files.Add(new("ZabbixConfigurationSecrets.g.cs", EmitSecretFields()));
         }

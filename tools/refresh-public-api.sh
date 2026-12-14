@@ -64,6 +64,7 @@ libraries=(
   Zabbix.PowerShell
   Zabbix.PowerShell.Agent
   Zabbix.PowerShell.Proxy
+  Zabbix.PowerShell.Otlp
 )
 
 tracked=()

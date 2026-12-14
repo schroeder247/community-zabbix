@@ -1,0 +1,407 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Text;
+
+namespace Community.Zabbix.Generator;
+
+/// <summary>
+/// The typed query over a <c>.get</c> (ADR 0032). For each get whose object has a read record, the models get
+/// <c>Zabbix{Object}Where</c>, what the get can state in a <c>where</c> (its filter and search fields, typed as the
+/// record types them, and its own parameters: ranges, lists, values, flags, switches and tags), and
+/// <c>Zabbix{Object}Sort</c>, what it sorts by; with an internal <c>Zabbix{Object}Query</c> that puts the parameters a
+/// query sets into the get's record and names the record's fields by wire. The client gets the query's first methods,
+/// <c>Where</c>, <c>OrderBy</c>, <c>OrderByDescending</c>, <c>Take</c> and <c>Select</c>, so <c>from h in zabbix.Hosts</c>
+/// binds with no step between.
+/// </summary>
+internal sealed partial class ZabbixApiEmitter
+{
+    // The get grammar's own options, which the query states with its methods (filter, search, sort, limit, output).
+    private static readonly HashSet<string> s_queryGrammar = new(StringComparer.Ordinal)
+    {
+        "output", "filter", "search", "searchByAny", "startSearch", "excludeSearch", "searchWildcardsEnabled", "sortfield",
+        "sortorder", "limit", "countOutput", "groupCount", "searchInventory", "preservekeys",
+    };
+
+    private const string QueryNamespace = "global::Community.Zabbix.";
+
+    /// <summary>One member of a get's <c>Where</c> view: its declaration's type and initializer, and how the record takes it.</summary>
+    private sealed record WhereMember(string Name, string Type, string Initializer, string Doc, string? Apply);
+
+    /// <summary>The query's types for one get, or nothing when the get has no typed query.</summary>
+    private (string Stem, TypeDescription Get, TypeDescription Model)? Queried(TypeDescription get)
+    {
+        if (get.Role != "get" || !get.GetParameters || !get.Name.EndsWith("GetParameters", StringComparison.Ordinal)) return null;
+        if (ModelOf(get) is not { } model) return null;
+        // a required option (the APM gets' time_from and time_till, hostdashboard.get's hostids) must be one the Where view
+        // states, and a query that leaves it unstated throws before any call
+        if (get.Fields.Any(f => f.Required && f.Query is not { Range: not null } && !f.Kind.StartsWith("list:", StringComparison.Ordinal))) return null;
+        if (!api.Services.Any(s => s.Object == get.Object && s.Methods.Any(m => m.Api == get.Method && m.Shape == "get-list"))) return null;
+        return (Prefixed(get.Name[..^"GetParameters".Length]), get, model);
+    }
+
+    private IEnumerable<GeneratedSource> EmitQueries()
+    {
+        foreach (TypeDescription get in api.Types)
+        {
+            if (Queried(get) is not { } q) continue;
+            yield return new(q.Stem + "Where.g.cs", EmitWhere(q.Stem, q.Get, q.Model));
+            yield return new(q.Stem + "Sort.g.cs", EmitSortView(q.Stem, q.Get, q.Model));
+        }
+    }
+
+    // ----- the where view ----------------------------------------------------------------------------------
+
+    private string EmitWhere(string stem, TypeDescription get, TypeDescription model)
+    {
+        string record = ZabbixNames.Global(Prefixed(model.Name), _sent);
+        string parameters = ZabbixNames.Global(Prefixed(get.Name), _sent);
+        string name = stem + "Where";
+        string method = get.Method ?? get.Name;
+        List<WhereMember> members = WhereMembers(get, model, record, name);
+        var code = new StringBuilder(Header(api.Range,
+            "What <c>" + method + "</c> can state in a typed query's <c>where</c> (ADR 0032): the fields its <c>filter</c> and <c>search</c> take, and its own parameters. "
+            + "A member exists only for what the get can send, and each takes only the operators Zabbix has a meaning for: <c>==</c> and <c>In</c> for a filter, "
+            + "<c>Contains</c>, <c>StartsWith</c> and <c>Like</c> for a search, the comparisons for a range."));
+        code.Append("/// <remarks>The parameter of <c>Where</c> on <c>").Append(Prefixed(get.Object ?? stem)).Append("</c>'s client; a query reaches it, never a caller.</remarks>\n");
+        code.Append("public sealed class ").Append(name).Append("\n{\n");
+        code.Append("    private ").Append(name).Append("()\n    {\n    }\n\n");
+        code.Append("    /// <summary>The one view, which every query of the get shares.</summary>\n");
+        code.Append("    internal static ").Append(name).Append(" Instance { get; } = new();\n\n");
+        foreach (WhereMember member in members)
+        {
+            code.Append("    /// <summary>").Append(member.Doc).Append("</summary>\n");
+            code.Append("    public ").Append(member.Type).Append(' ').Append(member.Name).Append(" { get; } = ").Append(member.Initializer).Append(";\n\n");
+        }
+
+        // a record to fill: a required member starts empty, and Apply throws if the query leaves it so
+        string required = string.Join(", ", get.Fields.Where(f => f.Required).Select(f => Member(f.Name) + " = " + (f.Kind.StartsWith("list:", StringComparison.Ordinal) ? "[]" : "default")));
+        code.Append("    /// <summary>A record for a query to fill.</summary>\n");
+        code.Append("    internal static ").Append(parameters).Append(" Create() => new()").Append(required.Length == 0 ? string.Empty : " { " + required + " }").Append(";\n\n");
+
+        // the record's parameters the query sets, each in its own typed member
+        code.Append("    /// <summary>Puts the parameters a query sets, besides its filter and search, in the get's record.</summary>\n");
+        code.Append("    /// <param name=\"parameters\">The get's record.</param>\n    /// <param name=\"query\">The parameters the query sets.</param>\n");
+        code.Append("    internal static void Apply(").Append(parameters).Append(" parameters, global::Community.Zabbix.ZabbixQueryParameters query)\n    {\n");
+        foreach (WhereMember member in members)
+        {
+            if (member.Apply is null) continue;
+            code.Append(member.Apply);
+        }
+        code.Append("    }\n\n");
+
+        // property name to wire name, for Select's output
+        code.Append("    /// <summary>The wire name of a property of <see cref=\"").Append(Prefixed(model.Name)).Append("\"/> the get's <c>output</c> returns, for a query's <c>Select</c>; null for one a <c>select</c> option fills.</summary>\n");
+        code.Append("    /// <param name=\"property\">The property's name.</param>\n");
+        code.Append("    internal static string? WireOf(string property) => property switch\n    {\n");
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (FieldDescription field in model.Fields)
+        {
+            string property = Member(field.Name).TrimStart('@');
+            if (NestedRecord(field.Kind) is not null || field.Kind.StartsWith("list:object:", StringComparison.Ordinal) || !seen.Add(property)) continue;
+            code.Append("        ").Append(Lit(property)).Append(" => ").Append(Lit(field.Wire)).Append(",\n");
+        }
+        code.Append("        _ => null,\n    };\n\n");
+
+        // property name to the select option that fills it, for Include and for Select reading it
+        code.Append("    /// <summary>Asks for a property of <see cref=\"").Append(Prefixed(model.Name)).Append("\"/> a <c>select</c> option fills, every field of it (<c>extend</c>); false for any other property.</summary>\n");
+        code.Append("    /// <param name=\"parameters\">The get's record.</param>\n    /// <param name=\"property\">The property's name.</param>\n");
+        code.Append("    /// <returns>Whether a select option fills the property.</returns>\n");
+        code.Append("    internal static bool Include(").Append(parameters).Append(" parameters, string property)\n    {\n        switch (property)\n        {\n");
+        var included = new HashSet<string>(StringComparer.Ordinal);
+        foreach (FieldDescription field in model.Fields)
+        {
+            if (field.Removed is not null) continue;
+            string property = Member(field.Name).TrimStart('@');
+            FieldDescription? option = get.Fields.FirstOrDefault(f => f.Kind.StartsWith("output", StringComparison.Ordinal) && f.Wire != "output" && f.Removed is null && f.Deprecated is null
+                && string.Equals(f.Wire, "select" + field.Wire, StringComparison.OrdinalIgnoreCase));
+            if (option is null || !included.Add(property)) continue;
+            code.Append("            case ").Append(Lit(property)).Append(":\n                parameters.").Append(Member(option.Name))
+                .Append(" = global::Community.Zabbix.ZabbixOutput.Extend;\n                return true;\n");
+        }
+        code.Append("            default:\n                return false;\n        }\n    }\n");
+        return code.Append("}\n").ToString();
+    }
+
+    private List<WhereMember> WhereMembers(TypeDescription get, TypeDescription model, string record, string name)
+    {
+        var members = new List<WhereMember>();
+        var names = new HashSet<string>(StringComparer.Ordinal) { name, "Instance", "Apply", "WireOf", "Include", "ToString", "Equals", "GetHashCode", "GetType" };
+
+        // ranges first: a range states == too, so where a filter field has the range's name the range wins
+        var ranges = new Dictionary<string, (FieldDescription? From, FieldDescription? Till)>(StringComparer.Ordinal);
+        foreach (FieldDescription field in get.Fields)
+        {
+            if (field.Query is { Range: { } role, Member: { } rangeMember })
+            {
+                ranges.TryGetValue(rangeMember, out (FieldDescription? From, FieldDescription? Till) pair);
+                ranges[rangeMember] = role == "from" ? (field, pair.Till) : (pair.From, field);
+            }
+        }
+        foreach (KeyValuePair<string, (FieldDescription? From, FieldDescription? Till)> range in ranges)
+        {
+            string rangeMember = range.Key;
+            (FieldDescription? from, FieldDescription? till) = range.Value;
+            if (!names.Add(rangeMember)) continue;
+            FieldDescription any = from ?? till!;
+            string? type = RangeValueType(any);
+            if (type is null || from is null) continue;
+            var apply = new StringBuilder(BoundApply(from, get.Method ?? get.Name));
+            if (till is not null) apply.Append(BoundApply(till, get.Method ?? get.Name));
+            string compared = "<c>" + from.Wire + "</c> " + Escaped(from.Query!.Compare) + (till is null ? string.Empty : ", <c>" + till.Wire + "</c> " + Escaped(till.Query!.Compare));
+            if (till is null)
+            {
+                members.Add(new(rangeMember, QueryNamespace + "ZabbixLowerBoundField<" + record + ", " + type + ">",
+                    "new(" + Lit(from.Wire) + ", " + (from.Query!.Inclusive ? "true" : "false") + ")",
+                    "A lower bound only: <c>&gt;=</c> and <c>&gt;</c>, sent as " + compared + "." + Sentence(from.Summary), apply.ToString()));
+            }
+            else
+            {
+                members.Add(new(rangeMember, QueryNamespace + "ZabbixRangeField<" + record + ", " + type + ">",
+                    "new(" + Lit(from.Wire) + ", " + (from.Query!.Inclusive ? "true" : "false") + ", " + Lit(till.Wire) + ", " + (till.Query!.Inclusive ? "true" : "false") + ")",
+                    "A range: every comparison, sent exactly whatever the service's own bounds are (it compares " + compared + ")." + Sentence(from.Summary), apply.ToString()));
+            }
+        }
+
+        // switches next: one reads both ways, where a filter on the same field takes only ==
+        foreach (FieldDescription field in get.Fields)
+        {
+            if (field.Query is not { Switch: true } || field.Deprecated is not null || field.Removed is not null) continue;
+            string property = Member(field.Name);
+            if (!names.Add(property)) continue;
+            members.Add(new(property, QueryNamespace + "ZabbixSwitch<" + record + ">", "new(" + Lit(field.Wire) + ")",
+                "<c>" + field.Wire + "</c>, a switch Zabbix reads both ways: on, or <c>!</c> off." + Sentence(field.Summary),
+                "        if (query.Value(" + Lit(field.Wire) + ") is bool " + Local(property) + ") parameters." + property + " = " + Local(property) + ";\n"));
+        }
+
+        // filter and search, merged by wire: a field in both is a text field
+        var emittedFilters = new HashSet<string>(StringComparer.Ordinal);
+        var filters = new Dictionary<string, (string Member, string Element, FieldDescription Field)>(StringComparer.Ordinal);
+        foreach ((string member, string wire, _, _, _, FieldDescription field, _) in ConditionMembers(get, model, name, search: false))
+        {
+            if (FilterShape(field.Kind, member) is { } shape && field.Deprecated is null) filters[wire] = (member, shape.Element, field);
+        }
+        var searches = new Dictionary<string, (string Member, FieldDescription Field)>(StringComparer.Ordinal);
+        foreach ((string member, string wire, _, _, _, FieldDescription field, _) in ConditionMembers(get, model, name, search: true))
+        {
+            if (field.Deprecated is null) searches[wire] = (member, field);
+        }
+        foreach (string wire in filters.Keys.Concat(searches.Keys).Distinct(StringComparer.Ordinal))
+        {
+            bool filtered = filters.TryGetValue(wire, out (string Member, string Element, FieldDescription Field) filter);
+            bool searched = searches.TryGetValue(wire, out (string Member, FieldDescription Field) search);
+            string member = filtered ? filter.Member : search.Member;
+            FieldDescription field = filtered ? filter.Field : search.Field;
+            if (!names.Add(member)) continue;
+            if (filtered) emittedFilters.Add(wire);
+            string type = filtered && searched
+                ? QueryNamespace + "ZabbixTextField<" + record + ", " + filter.Element + ">"
+                : filtered ? QueryNamespace + "ZabbixFilterField<" + record + ", " + filter.Element + ">"
+                : QueryNamespace + "ZabbixSearchField<" + record + ">";
+            string what = filtered && searched ? "filter and search" : filtered ? "filter" : "search only, the get doesn't filter by it";
+            string caseNote = searched ? " A search ignores case." : string.Empty;
+            members.Add(new(member, type, "new(" + Lit(wire) + ")", "<c>" + Doc(wire, wire) + "</c>: " + what + "." + caseNote + Sentence(field.Summary), null));
+        }
+
+        // the get's own parameters, each an SQL condition Zabbix ANDs with the rest
+        string ownIds = (get.Object ?? string.Empty) + "ids";
+        foreach (FieldDescription field in get.Fields)
+        {
+            string wire = field.Wire;
+            if (s_queryGrammar.Contains(wire) || field.Kind.StartsWith("output", StringComparison.Ordinal) || wire.StartsWith("select", StringComparison.Ordinal)) continue;
+            if (field.Query is { Option: true } or { Range: not null } or { Switch: true } || field.Deprecated is not null || field.Removed is not null) continue;
+            string property = Member(field.Name);
+            string local = Local(property);
+            string set = "parameters." + property;
+            WhereMember? member = null;
+            if (field.Kind == "list:object:TagFilter")
+            {
+                FieldDescription? evaluation = get.Fields.FirstOrDefault(f => f.Wire == "evaltype" && f.Kind.StartsWith("enum:", StringComparison.Ordinal));
+                if (evaluation is null) continue;
+                string tags = "        if (query.Tags(" + Lit(wire) + ") is { } " + local + ") " + set + " = [.. global::System.Linq.Enumerable.Select(" + local
+                    + ", static term => new " + ZabbixNames.Global("ZabbixTagFilter", _sent) + " { Tag = term.Tag, Operator = (" + Qualified("TagOperator") + ")term.Operator, Value = term.Value })];\n";
+                string evaluated = "        if (query.Evaluation(" + Lit(evaluation.Wire) + ") is { } evaluation) parameters." + Member(evaluation.Name) + " = (" + ClrType(evaluation.Kind, get.Name, evaluation.Wire) + ")evaluation;\n";
+                // two tag filters of one get share its evaltype: set it once
+                bool first = !members.Exists(m => m.Type.StartsWith(QueryNamespace + "ZabbixTagsField<", StringComparison.Ordinal));
+                member = new(property, QueryNamespace + "ZabbixTagsField<" + record + ">", "new(" + Lit(wire) + ", " + Lit(evaluation.Wire) + ")",
+                    "<c>" + wire + "</c> with <c>" + evaluation.Wire + "</c>: <c>Tags[\"name\"] == \"value\"</c>, <c>!=</c>, <c>Contains</c>, <c>Exists()</c> and their kin; they OR and AND in the shapes Zabbix's tag filter has." + Sentence(field.Summary),
+                    tags + (first ? evaluated : string.Empty));
+            }
+            else if (field.Kind is "apibool" or "bool")
+            {
+                bool both = field.Query is { Switch: true };
+                member = new(property, QueryNamespace + (both ? "ZabbixSwitch<" : "ZabbixFlag<") + record + ">", "new(" + Lit(wire) + ")",
+                    "<c>" + wire + "</c>, " + (both ? "a switch Zabbix reads both ways: on, or <c>!</c> off." : "a flag Zabbix reads only as on, so it has no <c>!</c>.") + Sentence(field.Summary),
+                    "        if (query.Value(" + Lit(wire) + ") is bool " + local + ") " + set + " = " + local + ";\n");
+            }
+            else if (field.Kind.StartsWith("list:", StringComparison.Ordinal))
+            {
+                if (wire == ownIds && emittedFilters.Contains(wire[..^1])) continue;
+                if (ScalarType(field.Kind[5..]) is not { } element) continue;
+                string listMember = property.EndsWith("Ids", StringComparison.Ordinal) ? property[..^1] : property;
+                member = new(listMember, QueryNamespace + "ZabbixListField<" + record + ", " + element + ">", "new(" + Lit(wire) + ")",
+                    "<c>" + wire + "</c>: <c>==</c> one value, or <c>In</c> several; two conditions intersect." + Sentence(field.Summary),
+                    "        if (query.List<" + element + ">(" + Lit(wire) + ") is { } " + local + ") " + set + " = " + local + Required(field, get.Method ?? get.Name, listMember) + ";\n");
+            }
+            else if (ScalarType(field.Kind) is { } scalar)
+            {
+                if (wire.EndsWith("evaltype", StringComparison.Ordinal)) continue;
+                member = new(property, QueryNamespace + "ZabbixValueField<" + record + ", " + scalar + ">", "new(" + Lit(wire) + ")",
+                    "<c>" + wire + "</c>: <c>==</c> one value." + Sentence(field.Summary),
+                    "        if (query.Value(" + Lit(wire) + ") is " + scalar + " " + local + ") " + set + " = " + local + ";\n");
+            }
+            if (member is not null && names.Add(member.Name)) members.Add(member);
+        }
+        return members;
+    }
+
+    // a scalar a list or value parameter holds, as C# types it; null for what isn't a scalar
+    private string? ScalarType(string kind) => kind switch
+    {
+        "string" => "string",
+        "id" or "ulong" => "ulong",
+        "int" => "int",
+        "long" => "long",
+        "clock" => "global::System.DateTimeOffset",
+        _ when kind.StartsWith("enum:", StringComparison.Ordinal) && _enums.ContainsKey(kind[5..]) => ClrType(kind, "query", null),
+        _ => null,
+    };
+
+    // the type a range's value takes in a query: the reviewed kind, else the parameter's own
+    private string? RangeValueType(FieldDescription field) => ScalarType(field.Query?.Kind ?? field.Kind);
+
+    // one bound: the whole value the query lowered it to, as the parameter's member types it
+    private static string BoundApply(FieldDescription field, string method)
+    {
+        string property = Member(field.Name);
+        string local = Local(property);
+        string value = field.Kind switch
+        {
+            "clock" => "global::Community.Zabbix.ZabbixQueryParameters.Time(" + local + ")",
+            "id" or "ulong" => "checked((ulong)" + local + ")",
+            "int" => "checked((int)" + local + ")",
+            _ => local,
+        };
+        return "        if (query.Bound(" + Lit(field.Wire) + ") is { } " + local + ") parameters." + property + " = " + value + Required(field, method, field.Query?.Member ?? property) + ";\n";
+    }
+
+    // a required option the query leaves unstated: thrown when the query is lowered, before any call
+    private static string Required(FieldDescription field, string method, string member) => field.Required
+        ? ";\n        else throw new global::System.InvalidOperationException(" + Lit(method + " requires " + field.Wire + ": state " + member + " in the query's Where.") + ")"
+        : string.Empty;
+
+    private static string Escaped(string? compare) => (compare ?? string.Empty).Replace("<", "&lt;").Replace(">", "&gt;");
+
+    private static string Sentence(string? summary) => DocSentences.OwnSentence(summary) is { Length: > 0 } own ? " " + Doc(own, string.Empty) : string.Empty;
+
+    // ----- the sort view -----------------------------------------------------------------------------------
+
+    private string EmitSortView(string stem, TypeDescription get, TypeDescription model)
+    {
+        string recordName = Prefixed(model.Name);
+        string record = ZabbixNames.Global(recordName, _sent);
+        string name = stem + "Sort";
+        string method = get.Method ?? get.Name;
+        var code = new StringBuilder(Header(api.Range, "What <c>" + method + "</c> can sort by (<c>sortfield</c>), for a typed query's <c>orderby</c> (ADR 0032)."));
+        code.Append("/// <remarks>The parameter of <c>OrderBy</c> and <c>ThenBy</c> on a query of the get; a query reaches it, never a caller.</remarks>\n");
+        code.Append("public sealed class ").Append(name).Append("\n{\n");
+        code.Append("    private ").Append(name).Append("()\n    {\n    }\n\n");
+        code.Append("    /// <summary>The one view, which every query of the get shares.</summary>\n");
+        code.Append("    internal static ").Append(name).Append(" Instance { get; } = new();\n");
+        var seen = new HashSet<string>(StringComparer.Ordinal) { name, "Instance" };
+        foreach (string wire in get.Sortable)
+        {
+            if (FieldOf(model, wire) is not ({ } owner, { } field) || owner != model) continue;
+            string member = Member(field.Name);
+            if (!seen.Add(member)) continue;
+            code.Append("\n    /// <summary>Sorts by <see cref=\"").Append(recordName).Append('.').Append(member.TrimStart('@')).Append("\"/> (<c>").Append(Doc(wire, wire)).Append("</c>).</summary>\n");
+            code.Append("    public global::Community.Zabbix.ZabbixField<").Append(record).Append("> ").Append(member).Append(" { get; } = new(").Append(Lit(wire)).Append(");\n");
+        }
+        return code.Append("}\n").ToString();
+    }
+
+    // ----- the clients' query methods ---------------------------------------------------------------------
+
+    // Extension methods, not members: a client's every member is virtual for a test to substitute it, and a query is
+    // built over the client's own virtual reads, so a substituted client's queries call its overrides.
+    private string EmitQueryExtensions()
+    {
+        var code = new StringBuilder(Header(api.Range,
+            "Starts a typed query (ADR 0032) on each client with a <c>.get</c>: <c>Where</c>, <c>OrderBy</c>, <c>OrderByDescending</c>, <c>Take</c>, <c>Select</c> and <c>AsQuery</c>, so <c>from h in zabbix.Hosts where ... select ...</c> binds with no step between."));
+        code.Append("/// <remarks>Each query runs through the client's own <c>GetAsync</c> and <c>CountAsync</c>, so a client a test substitutes answers its queries too.</remarks>\n");
+        code.Append("public static class ZabbixQueryExtensions\n{\n");
+        bool first = true;
+        foreach (ServiceDescription service in api.Services)
+        {
+            foreach (MethodDescription m in service.Methods)
+            {
+                if (m.Shape != "get-list") continue;
+                string recordName = m.Parameters.StartsWith("object:", StringComparison.Ordinal) ? m.Parameters[7..] : m.Parameters;
+                if (!_types.TryGetValue(recordName, out TypeDescription? get) || Queried(get) is not { } q) continue;
+                if (!first) code.Append('\n');
+                first = false;
+                EmitQueryMethods(code, service, m, q);
+            }
+        }
+
+        // Skip: the offset where the get has one (the APM gets, on 8.0), and a compile error everywhere else, which the
+        // closed overloads above beat wherever they apply
+        code.Append("\n    /// <summary>Unsupported: this get has no offset.</summary>\n");
+        code.Append("    /// <typeparam name=\"TRecord\">The record.</typeparam>\n    /// <typeparam name=\"TWhere\">The get's where view.</typeparam>\n");
+        code.Append("    /// <typeparam name=\"TSort\">The get's sort view.</typeparam>\n    /// <typeparam name=\"TParameters\">The get's parameters.</typeparam>\n");
+        code.Append("    /// <param name=\"query\">The query.</param>\n    /// <param name=\"count\">The records to skip.</param>\n    /// <returns>Never returns.</returns>\n");
+        code.Append("    [global::System.Obsolete(\"Zabbix's get has no offset: sort by an id and filter past the last one read, or use Take.\", error: true)]\n");
+        code.Append("    [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]\n");
+        code.Append("    public static global::Community.Zabbix.ZabbixQuery<TRecord, TWhere, TSort, TParameters> Skip<TRecord, TWhere, TSort, TParameters>(this global::Community.Zabbix.ZabbixQuery<TRecord, TWhere, TSort, TParameters> query, int count)\n");
+        code.Append("        where TParameters : class, global::Community.Zabbix.IZabbixGetParameters<TRecord>\n        => throw new global::System.NotSupportedException();\n");
+        return code.Append("}\n").ToString();
+    }
+
+    private void EmitQueryMethods(StringBuilder code, ServiceDescription service, MethodDescription m, (string Stem, TypeDescription Get, TypeDescription Model) q)
+    {
+        string parameters = ZabbixNames.Global(Prefixed(q.Get.Name), _sent);
+        string client = "global::Community.Zabbix." + service.Client;
+        string model = ZabbixNames.Global(Prefixed(q.Model.Name), _sent);
+        string where = QueryNamespace + q.Stem + "Where";
+        string sort = QueryNamespace + q.Stem + "Sort";
+        string query = "global::Community.Zabbix.ZabbixQuery<" + model + ", " + where + ", " + sort + ", " + parameters + ">";
+        string source = "global::Community.Zabbix.ZabbixQuerySource<" + model + ", " + where + ", " + sort + ", " + parameters + ">";
+        string api = m.Api;
+        const string ClientDoc = "    /// <param name=\"client\">The client whose reads the query runs through.</param>\n";
+        code.Append("    /// <summary>Starts a typed query of <c>").Append(api).Append("</c> over every record, for what the other starts don't begin with (<c>Configure</c>, <c>CountAsync</c>, <c>await foreach</c>).</summary>\n");
+        code.Append(ClientDoc).Append("    /// <returns>The query; nothing is sent until it's read.</returns>\n");
+        code.Append("    public static ").Append(query).Append(" AsQuery(this ").Append(client).Append(" client)\n    {\n");
+        code.Append("        global::System.ArgumentNullException.ThrowIfNull(client);\n");
+        code.Append("        return new(new ").Append(source).Append('(').Append(where).Append(".Create, ").Append(where).Append(".Instance, ").Append(sort).Append(".Instance, ")
+            .Append(where).Append(".Apply, ").Append(where).Append(".WireOf, ").Append(where).Append(".Include, client.GetAsync, ").Append(m.Count ? "client.CountAsync" : "null").Append("));\n    }\n\n");
+        code.Append("    /// <summary>Starts a typed query of <c>").Append(api).Append("</c> with the records <paramref name=\"predicate\"/> states: <c>from x in client where ... select ...</c> binds here.</summary>\n");
+        code.Append(ClientDoc).Append("    /// <param name=\"predicate\">The condition, over what the get can filter, search and select by.</param>\n");
+        code.Append("    /// <returns>The query; nothing is sent until it's read.</returns>\n");
+        code.Append("    /// <exception cref=\"global::System.ArgumentException\">The condition mixes AND and OR in a way one get can't send.</exception>\n");
+        code.Append("    public static ").Append(query).Append(" Where(this ").Append(client).Append(" client, global::System.Func<").Append(where).Append(", global::Community.Zabbix.ZabbixCondition<").Append(model).Append(">> predicate) => client.AsQuery().Where(predicate);\n\n");
+        code.Append("    /// <summary>Starts a typed query of <c>").Append(api).Append("</c> sorted by a field, lowest first.</summary>\n");
+        code.Append(ClientDoc).Append("    /// <param name=\"field\">The field, of those the get sorts by.</param>\n    /// <returns>The query; nothing is sent until it's read.</returns>\n");
+        code.Append("    public static ").Append(query).Append(" OrderBy(this ").Append(client).Append(" client, global::System.Func<").Append(sort).Append(", global::Community.Zabbix.ZabbixField<").Append(model).Append(">> field) => client.AsQuery().OrderBy(field);\n\n");
+        code.Append("    /// <summary>Starts a typed query of <c>").Append(api).Append("</c> sorted by a field, highest first.</summary>\n");
+        code.Append(ClientDoc).Append("    /// <param name=\"field\">The field, of those the get sorts by.</param>\n    /// <returns>The query; nothing is sent until it's read.</returns>\n");
+        code.Append("    public static ").Append(query).Append(" OrderByDescending(this ").Append(client).Append(" client, global::System.Func<").Append(sort).Append(", global::Community.Zabbix.ZabbixField<").Append(model).Append(">> field) => client.AsQuery().OrderByDescending(field);\n\n");
+        code.Append("    /// <summary>Starts a typed query of <c>").Append(api).Append("</c> that reads at most <paramref name=\"count\"/> records.</summary>\n");
+        code.Append(ClientDoc).Append("    /// <param name=\"count\">The most records to read; at least 1.</param>\n    /// <returns>The query; nothing is sent until it's read.</returns>\n");
+        code.Append("    /// <exception cref=\"global::System.ArgumentOutOfRangeException\"><paramref name=\"count\"/> is below 1.</exception>\n");
+        code.Append("    public static ").Append(query).Append(" Take(this ").Append(client).Append(" client, int count) => client.AsQuery().Take(count);\n\n");
+        code.Append("    /// <summary>Starts a typed query of <c>").Append(api).Append("</c> that reads only the fields <paramref name=\"selector\"/> uses (<c>output</c>).</summary>\n");
+        code.Append("    /// <typeparam name=\"TResult\">What each record becomes.</typeparam>\n");
+        code.Append(ClientDoc).Append("    /// <param name=\"selector\">Shapes a record; only its reads of the record's properties are sent.</param>\n    /// <returns>The query; nothing is sent until it's read.</returns>\n");
+        code.Append("    /// <exception cref=\"global::System.NotSupportedException\">The body reads a property a <c>select</c> option fills.</exception>\n");
+        code.Append("    public static global::Community.Zabbix.ZabbixProjection<").Append(model).Append(", ").Append(parameters).Append(", TResult> Select<TResult>(this ").Append(client).Append(" client, global::System.Linq.Expressions.Expression<global::System.Func<")
+            .Append(model).Append(", TResult>> selector) => client.AsQuery().Select(selector);\n");
+        if (q.Get.Fields.FirstOrDefault(f => f.Wire == "offset" && f.Removed is null) is { } offset)
+        {
+            code.Append("\n    /// <summary>Skips <paramref name=\"count\"/> records: <c>offset</c>").Append(offset.Since is { } since ? ", which Zabbix " + since + " and later take" : string.Empty).Append(".</summary>\n");
+            code.Append("    /// <param name=\"query\">The query.</param>\n    /// <param name=\"count\">The records to skip; 0 or more.</param>\n    /// <returns>The query with the offset.</returns>\n");
+            code.Append("    /// <exception cref=\"global::System.ArgumentOutOfRangeException\"><paramref name=\"count\"/> is negative.</exception>\n");
+            code.Append("    public static ").Append(query).Append(" Skip(this ").Append(query).Append(" query, int count)\n    {\n");
+            code.Append("        global::System.ArgumentNullException.ThrowIfNull(query);\n        global::System.ArgumentOutOfRangeException.ThrowIfNegative(count);\n");
+            code.Append("        return query.Configure(parameters => parameters.").Append(Member(offset.Name)).Append(" = count);\n    }\n");
+        }
+    }
+}
