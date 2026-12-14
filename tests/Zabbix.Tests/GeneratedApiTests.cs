@@ -65,8 +65,8 @@ public sealed class GeneratedApiTests
         """;
 
     /// <summary>
-    /// A list read has no paged form, and each one says why where a caller looks for it: the API's <c>.get</c> has a
-    /// limit but no offset or cursor, so the reply is read whole within the response bound.
+    /// A list read is one reply, and each says where its paged form is: on the API's moving filter (ADR 0018, section 6),
+    /// by its ids (ADR 0033), or, for a get that has neither, that there is none and why.
     /// </summary>
     [Fact]
     public void Every_list_read_says_it_is_one_reply_and_why()
@@ -80,19 +80,23 @@ public sealed class GeneratedApiTests
         // where the API has a moving filter the remarks name EnumerateAsync instead (ADR 0018, section 6)
         string[] paged = [.. reads.Where(read => read.Element("remarks")!.Descendants("see").Any(see => ((string?)see.Attribute("cref"))?.Contains(".EnumerateAsync(", StringComparison.Ordinal) == true))
             .Select(read => ((string)read.Attribute("name")!)[2..].Split('.')[2]).Distinct().Order(StringComparer.Ordinal)];
-        Assert.Equal(["ZabbixAlertClient", "ZabbixAuditLogClient", "ZabbixEventClient", "ZabbixProblemClient"], paged);
+        string[] cursors = [.. paged.Where(client => reads.Any(read => ((string)read.Attribute("name")!).Contains("." + client + ".", StringComparison.Ordinal) && read.Element("remarks")!.Value.Contains("moving filter", StringComparison.Ordinal)))];
+        Assert.Equal(["ZabbixAlertClient", "ZabbixAuditLogClient", "ZabbixEventClient", "ZabbixProblemClient"], cursors);
+        Assert.Contains("ZabbixHostClient", paged);
+        Assert.Contains("ZabbixItemClient", paged);
+        Assert.True(paged.Length > 40, $"{paged.Length} paged list reads");
         Assert.All(reads.Where(read => !paged.Contains(((string)read.Attribute("name")!)[2..].Split('.')[2])),
             read => Assert.Contains("there is no paged form", read.Element("remarks")?.Value ?? "", StringComparison.Ordinal));
         Assert.All(reads, read => Assert.Contains(read.Element("remarks")!.Descendants("see"), see => (string?)see.Attribute("cref") == "P:Community.Zabbix.ZabbixClientOptions.MaxResponseContentBytes"));
     }
 
     /// <summary>
-    /// <c>EnumerateAsync</c> is on the four clients whose <c>.get</c> has a moving filter and a sort that makes it a
-    /// cursor (ADR 0018, section 6), and on no other: the generator emits it only where the parameters' sortable fields
-    /// hold the cursor's sort field, so a client loses it when the description stops listing that field.
+    /// <c>EnumerateAsync</c> pages on a cursor on the four clients whose <c>.get</c> has a moving filter and a sort that
+    /// makes it one (ADR 0018, section 6): the generator emits that form only where the parameters' sortable fields hold
+    /// the cursor's sort field. A client that loses it falls back to paging by its ids (ADR 0033).
     /// </summary>
     [Fact]
-    public void EnumerateAsync_is_where_the_get_sorts_by_its_moving_filter_and_nowhere_else()
+    public void EnumerateAsync_pages_on_the_moving_filter_where_the_get_sorts_by_it()
     {
         Dictionary<string, string> expected = new(StringComparer.Ordinal)
         {
@@ -103,9 +107,9 @@ public sealed class GeneratedApiTests
         };
         // The lambda form of each EnumerateAsync; its parameters form beside it takes the same parameters type.
         static MethodInfo? Lambda(Type type) => type.GetMethods().SingleOrDefault(method => method.Name == "EnumerateAsync" && method.GetParameters()[0].ParameterType.IsGenericType);
-        Type[] clients = [.. typeof(ZabbixHostClient).Assembly.GetExportedTypes().Where(type => Lambda(type) is not null)];
+        Type[] clients = [.. expected.Keys.Select(name => typeof(ZabbixHostClient).Assembly.GetType("Community.Zabbix." + name)!)];
 
-        Assert.Equal(expected.Keys.Order(StringComparer.Ordinal), clients.Select(type => type.Name).Order(StringComparer.Ordinal));
+        Assert.All(clients, client => Assert.NotNull(Lambda(client)));
         foreach (Type client in clients)
         {
             Type parameters = Lambda(client)!.GetParameters()[0].ParameterType.GetGenericArguments()[0];
@@ -120,8 +124,9 @@ public sealed class GeneratedApiTests
         GeneratorDriverRunResult run = Run(description.ToJsonString(), "Clients");
         string Client(string name) => run.GeneratedTrees.Single(tree => Path.GetFileName(tree.FilePath) == name).GetText(TestContext.Current.CancellationToken).ToString();
 
-        Assert.DoesNotContain("EnumerateAsync(", Client("ZabbixProblemClient.g.cs"), StringComparison.Ordinal);
-        Assert.Contains("EnumerateAsync(", Client("ZabbixEventClient.g.cs"), StringComparison.Ordinal);
+        Assert.DoesNotContain("EventIdFrom = cursor", Client("ZabbixProblemClient.g.cs"), StringComparison.Ordinal);
+        Assert.Contains("ZabbixIdRead.ByIdsAsync", Client("ZabbixProblemClient.g.cs"), StringComparison.Ordinal);
+        Assert.Contains("EventIdFrom = cursor", Client("ZabbixEventClient.g.cs"), StringComparison.Ordinal);
     }
 
     [Fact]

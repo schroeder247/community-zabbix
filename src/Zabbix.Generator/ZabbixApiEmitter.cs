@@ -1690,7 +1690,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
     /// The remarks of a generated call: the emulation where the server no longer has the method, and the Zabbix frontend
     /// class that implements it, named without a line number (a line moves with every Zabbix release).
     /// </summary>
-    private static string Remarks(MethodDescription m, bool emulated, bool paged = false, string? enumeratedBy = null, string? enumeratedWith = null)
+    private static string Remarks(MethodDescription m, bool emulated, bool paged = false, string? enumeratedBy = null, string? enumeratedWith = null, string? byIds = null)
     {
         string? implementation = m.Source is { } source ? source.Split(':')[0] : null;
         implementation = implementation?[(implementation.LastIndexOf('/') + 1)..];
@@ -1698,14 +1698,14 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         if (emulated)
             sentences.Add("Where the server no longer has <c>" + m.Api + "</c>, the change is made with the methods it has, in calls that are not one "
                 + "transaction: a change someone else makes between them can be undone, or can fail this call after it wrote (the SDK's known limitations, Behaviour).");
-        if (paged) sentences.Add(enumeratedBy is null || enumeratedWith is null ? OnePage : EnumeratedPage(enumeratedBy, enumeratedWith));
+        if (paged) sentences.Add(enumeratedWith is null ? OnePage : enumeratedBy is not null ? EnumeratedPage(enumeratedBy, enumeratedWith) : byIds is not null ? EnumeratedByIdsPage(byIds, enumeratedWith) : OnePage);
         if (implementation is not null) sentences.Add("The Zabbix frontend implements <c>" + m.Api + "</c> in <c>" + implementation + "</c>.");
         return sentences.Count == 0 ? string.Empty : "    /// <remarks>" + string.Join(" ", sentences) + "</remarks>\n";
     }
 
     /// <summary>
     /// Why a list read is one reply and not a pageable sequence: the <c>.get</c> grammar has <c>limit</c> but no offset
-    /// and no comparison operator, so no cursor can be built over it (decisions.md, "A list read is one reply").
+    /// and no comparison operator, so no cursor can be built over it (decisions.md, "A list read is one reply"); EnumeratedByIdsPage names the paged form a get with ids has (ADR 0033).
     /// </summary>
     internal const string OnePage = "The reply is read whole, bounded by <see cref=\"global::Community.Zabbix.ZabbixClientOptions.MaxResponseContentBytes\"/>; "
         + "there is no paged form, because the API's <c>.get</c> has a <c>limit</c> but no offset or cursor to continue from. "
@@ -1737,6 +1737,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         // refuse it, CEvent.php 8.0:106)
         bool filtered = described is not null && described.Fields.Any(f => f.Wire == "filter" && f.Kind == "filter");
         PagedRead? enumerated = m.Shape == "get-list" ? Enumerated(service, m, described) : null;
+        IdPagedRead? byIds = enumerated is null ? EnumeratedByIds(service, m, described) : null;
         FieldDescription? limit = described?.Fields.FirstOrDefault(f => f.Wire == "limit" && f.Kind == "int");
         string checks = (filtered ? "        global::Community.Zabbix.ZabbixGetConditions.ThrowIfEmptyList(parameters.Filter, nameof(parameters));\n" : string.Empty)
             + (limit is not null ? "        if (parameters." + Member(limit.Name) + " is < 1) throw new global::System.ArgumentOutOfRangeException(nameof(parameters), parameters." + Member(limit.Name) + ", \"A limit is at least 1: Zabbix 7.x reads a lower one as no limit and its stricter gets refuse it; leave it unset for no limit.\");\n" : string.Empty);
@@ -1753,6 +1754,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         var body = new StringBuilder(checks).Append(gate);
         EmitFieldGate(body, Method(service, m), refused, "parameters", null, null, nullable: false);
         EmitOutputChecks(body, Method(service, m), selects);
+        string validation = body.ToString();
         body.Append("        return await Transport.SendAsync(").Append(Lit(m.Api)).Append(", parameters, ").Append(Root(parameters)).Append(", ").Append(Root(result)).Append(", cancellationToken).ConfigureAwait(false);\n");
         (string noun, string nouns, _) = Nouns(service);
         string client = "zabbix." + service.Property;
@@ -1766,13 +1768,14 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
             Configured: (one ? "Reads the " + noun + "." : "Reads the " + nouns + " that the parameters select, as one reply.") + " Calls <c>" + m.Api + "</c> with the parameters <paramref name=\"configure\"/> fills" + Traits(m),
             ParametersDoc: "What to select and what to return.",
             Returns: selected,
-            Details: checksDoc + Throws(m.Api, gated, refused) + Remarks(m, emulated: false, paged: m.Shape == "get-list", enumeratedBy: enumerated?.From.Wire, enumeratedWith: parameters) + Manual(m),
+            Details: checksDoc + Throws(m.Api, gated, refused) + Remarks(m, emulated: false, paged: m.Shape == "get-list", enumeratedBy: enumerated?.From.Wire, enumeratedWith: parameters, byIds: byIds?.Ids.Wire) + Manual(m),
             Attributes: Versioning(m.Since, m.Removed, m.Replacement, "    "),
             EverythingExample: Example("var " + found + " = await " + client + ".GetAsync();"),
             ConfiguredExample: limit is null ? string.Empty : Example("// at most 10, with every field", "var " + found + " = await " + client + ".GetAsync(q =>", "{", "    q.Output = ZabbixOutput.Extend;", "    q." + Member(limit.Name) + " = 10;", "});")), body.ToString());
         if (m.Shape != "get-list" || !_types.ContainsKey(record)) return;
         if (!required) EmitGetById(code, service, m, record, parameters, result);
         if (enumerated is not null) EmitEnumerate(code, service, m, enumerated, parameters, Throws(m.Api, gated, refused));
+        else if (byIds is not null) EmitEnumerateByIds(code, service, m, byIds, parameters, validation, argumentDoc + Throws(m.Api, gated, refused));
         if (m.Count)
         {
             var count = new StringBuilder(filtered ? "        global::Community.Zabbix.ZabbixGetConditions.ThrowIfEmptyList(parameters.Filter, nameof(parameters));\n" : string.Empty).Append(gate);

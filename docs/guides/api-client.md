@@ -214,7 +214,7 @@ await zabbix.Items[itemId].DeleteAsync();
 | `DeleteAsync` | Deletes one object or several | For several, the ids the server answered. For one, nothing. |
 | `this[id]` | One object: `GetAsync`, `FindAsync`, and `UpdateAsync` and `DeleteAsync` where the API changes and deletes it. It makes no call until you ask. | A node |
 | `this[name]` | The same node, by a name unique to the object, on hosts, host groups, templates, proxies, proxy groups and users | A node |
-| `EnumerateAsync` | Reads what its parameters select page by page, on events, problems, alerts and the audit log. See below. | The records, one at a time |
+| `EnumerateAsync` | Reads what its parameters select page by page, on every list read that has ids or a cursor. See below. | The records, one at a time |
 
 To write the same reads as a query, `zabbix.Hosts.Where(h => h.Status == ZabbixHostStatus.Enabled).ToListAsync()`, see
 [Query with LINQ](linq-queries.md).
@@ -274,8 +274,8 @@ var hosts = await zabbix.Hosts.GetAsync(q =>
 - For a field the SDK doesn't name yet, use the wire name: `q.Filter["a_new_field"] = "x"`, and
   `q.Output = [new ZabbixField<ZabbixHost>("a_new_field")]`. A parameter the SDK doesn't name goes in `AdditionalFields`, which
   refuses the ones that would change the reply's shape.
-- A reply is read whole, up to `ZabbixClientOptions.MaxResponseContentBytes` (1 GiB). The API has no paging, so narrow a large read with the
-  parameters, or read events, problems, alerts and the audit log with `EnumerateAsync`.
+- `GetAsync` reads one reply whole, up to `ZabbixClientOptions.MaxResponseContentBytes` (1 GiB). For a large read, use
+  `EnumerateAsync`, which reads page by page.
 - A field the server sends that a record doesn't model is kept in its `AdditionalFields` (`IZabbixAdditionalFields`).
 - For a method the clients don't name, `zabbix.SendAsync(method, parameters, cancellationToken)` sends raw JSON and returns the raw
   `result`. The parameters are a `JsonElement`, or the JSON text itself, which the client checks and writes as it is, with no
@@ -284,11 +284,31 @@ var hosts = await zabbix.Hosts.GetAsync(q =>
 - `ZabbixJson.Options`, and its `TypeInfoResolver`, are the contract the SDK reads and writes the API with: ids as strings and enums as
   their numbers. `JsonSerializer.Serialize(host, ZabbixJson.Options)` writes a record as the API takes it.
 
-### Read events and the audit log page by page
+### Read large results page by page
 
-Events, problems, alerts and the audit log can be too many for one reply. `EnumerateAsync` reads them 5,000 at a time and
-returns each record as it comes. It takes the same lambda as `GetAsync`, or the parameters themselves, so a stored query
-enumerates as a written one.
+Items, triggers, events and the audit log can be too many for one reply. `EnumerateAsync` reads them 5,000 at a time and
+returns each record as it comes, as `Directory.EnumerateFiles` is the lazy twin of `GetFiles`. It takes the same lambda as
+`GetAsync`, or the parameters themselves, so a stored query enumerates as a written one. It returns `IAsyncEnumerable<T>`,
+so `await foreach` reads it and .NET's own `System.Linq.AsyncEnumerable` operators (`Where`, `Select`, `Take`) compose
+over it on the client.
+
+```csharp
+await foreach (ZabbixItem item in zabbix.Items.EnumerateAsync(q =>
+{
+    q.Output = [ZabbixItemFields.ItemId, ZabbixItemFields.Name, ZabbixItemFields.LastValue];
+    q.Monitored = true;
+}))
+    Console.WriteLine($"{item.Name}: {item.LastValue}");
+```
+
+Most reads have no cursor, so `EnumerateAsync` pages them by their ids:
+
+- The first call reads only the ids the parameters select, with no selects: a few bytes an object. Then each page is the
+  same `.get` with the next 5,000 of those ids, and comes back in the ids' order.
+- `Sort` and `Limit` apply to the ids, so they decide what is read and in what order. With no `Sort`, the order is by id.
+- An object deleted between the two calls is skipped, and one created after the first call isn't read.
+
+Events, problems, alerts and the audit log have a cursor of their own, so they page on it instead:
 
 ```csharp
 DateTimeOffset since = DateTimeOffset.UtcNow.AddDays(-1);
@@ -300,16 +320,17 @@ await foreach (ZabbixEvent e in zabbix.Events.EnumerateAsync(q => q.Severities =
     Console.WriteLine(e.Name);
 ```
 
-- The API has no cursor. Events and problems continue from the event id after the last one read, in `eventid` order. Alerts and
+- Events and problems continue from the event id after the last one read, in `eventid` order. Alerts and
   the audit log continue from the second after the last one read, in `clock` order. A second that a page ends inside is read
   again whole, so records that share it are neither lost nor read twice.
-- The method sets the sort. Setting `Sort` throws `ArgumentException`, which names it.
+- On these four, the method sets the sort. Setting `Sort` throws `ArgumentException`, which names it.
 - A lower bound on the cursor's field starts the read there: `EventIdFrom` for events and problems, `TimeFrom` for alerts and
   the audit log. No page goes back before it. An upper bound, `EventIdTo` or `TimeTo`, is sent on every page and ends the read.
 - `Limit` caps the total, and the last page asks only for the rest.
 - A page is read when the loop reaches it. Cancelling stops the next request.
 - An `Output` that names fields gets the cursor's field added.
-- Trends have no sort, so they have no `EnumerateAsync`. Read them in time windows with `TimeFrom` and `TimeTo`.
+- Trends have neither a sort nor ids of their own, so they have no `EnumerateAsync`. Read them in time windows with `TimeFrom`
+  and `TimeTo`.
 
 ## Create and update objects
 
