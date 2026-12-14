@@ -339,7 +339,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 - `ulong[]`: Bound to -Id (ByPropertyName).
 - `ZabbixReference<ZabbixHost>[]`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `ZabbixItemValueType`: Bound to -ValueType (ByPropertyName). The item value type values: ITEM_VALUE_TYPE_* in defines.inc.php.
+- `ZabbixItemValueType`: Bound to -ValueType (ByPropertyName). The type of an item's values, which decides where its history is kept.
 
 ## OUTPUTS
 

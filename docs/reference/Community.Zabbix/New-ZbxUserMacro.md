@@ -230,7 +230,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixReference<ZabbixHost>`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixTemplate>`: Bound to -Template (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `string`: Bound to -Macro (ByPropertyName), -Value (ByPropertyName), -Description (ByPropertyName). Text.
-- `ZabbixMacroType`: Bound to -Type (ByPropertyName). The macro type values: ZBX_MACRO_TYPE_* in defines.inc.php.
+- `ZabbixMacroType`: Bound to -Type (ByPropertyName). How a user macro's value is kept.
 - `ZabbixUserMacroConfigurationRequest`: Bound to -Configuration (ByPropertyName). config of a ZabbixUserMacroCreateRequest.
 
 ## OUTPUTS

@@ -552,17 +552,17 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixReference<ZabbixTemplate>[]`: Bound to -Template (ByPropertyName), -TemplatesClear (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixTagRequest[]`: Bound to -Tag (ByPropertyName). A tag to set on an object: a name with an optional value, such as env=prod.
 - `ZabbixHostUpdateMacroRequest[]`: Bound to -Macro (ByPropertyName). macros of a ZabbixHostUpdateRequest.
-- `ZabbixMonitoredBy`: Bound to -MonitoredBy (ByPropertyName). The monitored by values: ZBX_MONITORED_BY_* in defines.inc.php.
+- `ZabbixMonitoredBy`: Bound to -MonitoredBy (ByPropertyName). What collects a host's data: the server, a proxy, or a proxy group.
 - `ZabbixReference<ZabbixProxy>`: Bound to -Proxy (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixProxyGroup>`: Bound to -ProxyGroup (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixTlsConnectMode`: Bound to -TlsConnect (ByPropertyName). How a connection is protected: Zabbix's TLSConnect, which an agent, a proxy and the wire client connect with, and the tls_connect of a host or proxy in the API.
 - `ZabbixTlsAcceptModes`: Bound to -TlsAccept (ByPropertyName). The connections a host or proxy accepts: a set of HOST_ENCRYPTION_* bits.
 - `string`: Bound to -TlsPskIdentity (ByPropertyName), -TlsIssuer (ByPropertyName), -TlsSubject (ByPropertyName), -NewName (ByPropertyName), -IpmiUserName (ByPropertyName), -DisplayName (ByPropertyName), -Description (ByPropertyName). Text.
 - `ZabbixReference<ZabbixHostGroup>[]`: Bound to -Group (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `ZabbixHostStatus`: Bound to -Status (ByPropertyName). The host status values: HOST_STATUS_* in defines.inc.php.
-- `ZabbixHostInventoryMode`: Bound to -InventoryMode (ByPropertyName). The host inventory mode values: HOST_INVENTORY_* in defines.inc.php.
-- `ZabbixIpmiAuthenticationType`: Bound to -IpmiAuthenticationType (ByPropertyName). The IPMI authentication type values: IPMI_AUTHTYPE_* in defines.inc.php.
-- `ZabbixIpmiPrivilege`: Bound to -IpmiPrivilege (ByPropertyName). The IPMI privilege values: IPMI_PRIVILEGE_* in defines.inc.php.
+- `ZabbixHostStatus`: Bound to -Status (ByPropertyName). Whether a host is monitored.
+- `ZabbixHostInventoryMode`: Bound to -InventoryMode (ByPropertyName). How a host's inventory is filled in.
+- `ZabbixIpmiAuthenticationType`: Bound to -IpmiAuthenticationType (ByPropertyName). The authentication an IPMI interface uses.
+- `ZabbixIpmiPrivilege`: Bound to -IpmiPrivilege (ByPropertyName). The privilege level an IPMI session asks for.
 - `ZabbixHostInterfaceRequest[]`: Bound to -Interface (ByPropertyName). interfaces of a ZabbixHostCreateRequest.
 
 ## OUTPUTS

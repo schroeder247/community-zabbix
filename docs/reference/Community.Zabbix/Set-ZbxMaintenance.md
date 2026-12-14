@@ -347,9 +347,9 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `string`: Bound to -NewName (ByPropertyName), -Description (ByPropertyName). Text.
-- `ZabbixMaintenanceDataCollectionType`: Bound to -MaintenanceType (ByPropertyName). The maintenance data collection type values: MAINTENANCE_TYPE_* in defines.inc.php.
+- `ZabbixMaintenanceDataCollectionType`: Bound to -MaintenanceType (ByPropertyName). What happens to data collection during a maintenance period.
 - `DateTimeOffset`: Bound to -ActiveSince (ByPropertyName), -ActiveTill (ByPropertyName).
-- `ZabbixEvaluationType`: Bound to -TagsEvaluationType (ByPropertyName). The evaluation type values: MAINTENANCE_TAG_EVAL_TYPE_* in defines.inc.php.
+- `ZabbixEvaluationType`: Bound to -TagsEvaluationType (ByPropertyName). How a maintenance's problem tags combine.
 - `ZabbixMaintenanceTagRequest[]`: Bound to -Tag (ByPropertyName). tags of a ZabbixMaintenanceCreateRequest.
 - `ZabbixReference<ZabbixHostGroup>[]`: Bound to -Group (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixHost>[]`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.

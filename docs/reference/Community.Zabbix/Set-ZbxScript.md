@@ -559,18 +559,18 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `string`: Bound to -NewName (ByPropertyName), -Description (ByPropertyName), -MenuPath (ByPropertyName), -Confirmation (ByPropertyName), -Command (ByPropertyName), -PublicKey (ByPropertyName), -PrivateKey (ByPropertyName), -UserName (ByPropertyName), -Url (ByPropertyName), -ManualInputPrompt (ByPropertyName), -ManualInputValidator (ByPropertyName), -ManualInputDefaultValue (ByPropertyName). Text.
-- `ZabbixScriptScope`: Bound to -Scope (ByPropertyName). The script scope values: ZBX_SCRIPT_SCOPE_* in defines.inc.php.
-- `ZabbixScriptType`: Bound to -Type (ByPropertyName). The script type values: ZBX_SCRIPT_TYPE_* in defines.inc.php.
+- `ZabbixScriptScope`: Bound to -Scope (ByPropertyName). Where a script can be used.
+- `ZabbixScriptType`: Bound to -Type (ByPropertyName). What a script runs.
 - `ZabbixReference<ZabbixHostGroup>`: Bound to -Group (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixUserGroup>`: Bound to -UserGroup (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixPermissionLevel`: Bound to -HostAccess (ByPropertyName). An access level: what a user group has to a host or template group, what a user or user group has to a shared dashboard or map, and the host permission a script needs.
-- `ZabbixScriptExecuteOn`: Bound to -ExecuteOn (ByPropertyName). The script execute on values: ZBX_SCRIPT_EXECUTE_ON_* in defines.inc.php.
+- `ZabbixScriptExecuteOn`: Bound to -ExecuteOn (ByPropertyName). Where a command script runs.
 - `ZabbixPort`: Bound to -Port (ByPropertyName). Represents a port as Zabbix takes it: a number from 0 to 65535, or a macro that holds one, where the field takes a macro.
-- `ZabbixItemAuthenticationType`: Bound to -AuthenticationType (ByPropertyName). The item authentication type values: ITEM_AUTHTYPE_* in defines.inc.php.
+- `ZabbixItemAuthenticationType`: Bound to -AuthenticationType (ByPropertyName). How an SSH script logs on.
 - `ZabbixDuration`: Bound to -Timeout (ByPropertyName). Represents a length of time as Zabbix spells it: how long an item's history and trends are kept, how long a check or a script may take, how long an escalation step or a session lasts.
 - `ZabbixScriptParameterRequest[]`: Bound to -Parameter (ByPropertyName). parameters of a ZabbixScriptCreateRequest.
 - `bool`: Bound to -NewWindow (ByPropertyName), -ManualInput (ByPropertyName). True or false.
-- `ZabbixScriptManualInputType`: Bound to -ManualInputValidatorType (ByPropertyName). The script manual input type values: ZBX_SCRIPT_MANUALINPUT_TYPE_* in defines.inc.php.
+- `ZabbixScriptManualInputType`: Bound to -ManualInputValidatorType (ByPropertyName). How a script checks what a user types before it runs.
 
 ## OUTPUTS
 

@@ -304,7 +304,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixReference<ZabbixTemplate>[]`: Bound to -LinkedTemplate (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixTagRequest[]`: Bound to -Tag (ByPropertyName). A tag to set on an object: a name with an optional value, such as env=prod.
 - `ZabbixTemplateMacroRequest[]`: Bound to -Macro (ByPropertyName). macros of a ZabbixTemplateCreateRequest.
-- `ZabbixTemplateWizardReady`: Bound to -WizardReady (ByPropertyName). The template wizard ready values: ZBX_WIZARD_* in defines.inc.php.
+- `ZabbixTemplateWizardReady`: Bound to -WizardReady (ByPropertyName). Whether a template is ready for the host wizard.
 
 ## OUTPUTS
 

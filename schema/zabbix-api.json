@@ -27,7 +27,7 @@
    "name": "ActionOperationPhase",
    "family": "ACTION",
    "flags": false,
-   "summary": "<c>ACTION_*</c> (<c>defines.inc.php</c>).",
+   "summary": "When an action operation runs: on the problem, on its recovery, or on an update.",
    "fields": [
     "mediatype.recovery"
    ],
@@ -35,17 +35,20 @@
     {
      "name": "Operation",
      "value": 0,
-     "define": "ACTION_OPERATION"
+     "define": "ACTION_OPERATION",
+     "summary": "When the problem starts."
     },
     {
      "name": "RecoveryOperation",
      "value": 1,
-     "define": "ACTION_RECOVERY_OPERATION"
+     "define": "ACTION_RECOVERY_OPERATION",
+     "summary": "When the problem is resolved."
     },
     {
      "name": "UpdateOperation",
      "value": 2,
-     "define": "ACTION_UPDATE_OPERATION"
+     "define": "ACTION_UPDATE_OPERATION",
+     "summary": "When someone updates the problem."
     }
    ]
   },
@@ -53,7 +56,7 @@
    "name": "ActionStatus",
    "family": "ACTION_STATUS",
    "flags": false,
-   "summary": "<c>ACTION_STATUS_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether an action runs.",
    "fields": [
     "action.status"
    ],
@@ -61,12 +64,14 @@
     {
      "name": "Enabled",
      "value": 0,
-     "define": "ACTION_STATUS_ENABLED"
+     "define": "ACTION_STATUS_ENABLED",
+     "summary": "The action runs."
     },
     {
      "name": "Disabled",
      "value": 1,
-     "define": "ACTION_STATUS_DISABLED"
+     "define": "ACTION_STATUS_DISABLED",
+     "summary": "The action does not run."
     }
    ]
   },
@@ -74,7 +79,7 @@
    "name": "Aggregate",
    "family": "AGGREGATE",
    "flags": false,
-   "summary": "<c>AGGREGATE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The function an aggregate check applies to the values of a set of items.",
    "fields": [
     "discoveryrule.function",
     "discoveryruleprototype.function",
@@ -134,7 +139,7 @@
    "name": "AlertStatus",
    "family": "ALERT_STATUS",
    "flags": false,
-   "summary": "<c>ALERT_STATUS_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Where a notification or a remote command is.",
    "fields": [
     "alert.status"
    ],
@@ -142,22 +147,26 @@
     {
      "name": "NotSent",
      "value": 0,
-     "define": "ALERT_STATUS_NOT_SENT"
+     "define": "ALERT_STATUS_NOT_SENT",
+     "summary": "Not sent yet."
     },
     {
      "name": "Sent",
      "value": 1,
-     "define": "ALERT_STATUS_SENT"
+     "define": "ALERT_STATUS_SENT",
+     "summary": "Sent, or run."
     },
     {
      "name": "Failed",
      "value": 2,
-     "define": "ALERT_STATUS_FAILED"
+     "define": "ALERT_STATUS_FAILED",
+     "summary": "Failed after its retries."
     },
     {
      "name": "New",
      "value": 3,
-     "define": "ALERT_STATUS_NEW"
+     "define": "ALERT_STATUS_NEW",
+     "summary": "Waiting to be sent."
     }
    ]
   },
@@ -165,7 +174,7 @@
    "name": "AlertType",
    "family": "ALERT_TYPE",
    "flags": false,
-   "summary": "<c>ALERT_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "What an alert is.",
    "fields": [
     "alert.alerttype"
    ],
@@ -173,12 +182,14 @@
     {
      "name": "Message",
      "value": 0,
-     "define": "ALERT_TYPE_MESSAGE"
+     "define": "ALERT_TYPE_MESSAGE",
+     "summary": "A notification."
     },
     {
      "name": "Command",
      "value": 1,
-     "define": "ALERT_TYPE_COMMAND"
+     "define": "ALERT_TYPE_COMMAND",
+     "summary": "A remote command."
     }
    ]
   },
@@ -275,7 +286,7 @@
    "name": "GraphItemCalcFunction",
    "family": "CALC_FNC",
    "flags": false,
-   "summary": "<c>CALC_FNC_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Which value a graph item draws when several fall in one point.",
    "fields": [
     "GraphGitemRequest.calc_fnc",
     "GraphPrototypeGitemRequest.calc_fnc",
@@ -287,27 +298,32 @@
     {
      "name": "Min",
      "value": 1,
-     "define": "CALC_FNC_MIN"
+     "define": "CALC_FNC_MIN",
+     "summary": "The smallest."
     },
     {
      "name": "Avg",
      "value": 2,
-     "define": "CALC_FNC_AVG"
+     "define": "CALC_FNC_AVG",
+     "summary": "The average."
     },
     {
      "name": "Max",
      "value": 4,
-     "define": "CALC_FNC_MAX"
+     "define": "CALC_FNC_MAX",
+     "summary": "The largest."
     },
     {
      "name": "All",
      "value": 7,
-     "define": "CALC_FNC_ALL"
+     "define": "CALC_FNC_ALL",
+     "summary": "The smallest, average and largest."
     },
     {
      "name": "Lst",
      "value": 9,
-     "define": "CALC_FNC_LST"
+     "define": "CALC_FNC_LST",
+     "summary": "The last."
     }
    ]
   },
@@ -697,12 +713,14 @@
      "name": "Continue",
      "value": 0,
      "define": "CCepRuleHelper::EXECUTION_CONTINUE",
+     "summary": "Go on to the next rule.",
      "since": "8.0"
     },
     {
      "name": "Stop",
      "value": 1,
      "define": "CCepRuleHelper::EXECUTION_STOP",
+     "summary": "Stop after this rule.",
      "since": "8.0"
     }
    ]
@@ -752,12 +770,14 @@
      "name": "Enabled",
      "value": 0,
      "define": "CCepRuleHelper::STATUS_ENABLED",
+     "summary": "The rule runs.",
      "since": "8.0"
     },
     {
      "name": "Disabled",
      "value": 1,
      "define": "CCepRuleHelper::STATUS_DISABLED",
+     "summary": "The rule does not run.",
      "since": "8.0"
     }
    ]
@@ -863,18 +883,21 @@
      "name": "Traces",
      "value": 0,
      "define": "CItemTypeTelemetryQuery::SIGNAL_TYPE_TRACES",
+     "summary": "Traces.",
      "since": "8.0"
     },
     {
      "name": "Metrics",
      "value": 1,
      "define": "CItemTypeTelemetryQuery::SIGNAL_TYPE_METRICS",
+     "summary": "Metrics.",
      "since": "8.0"
     },
     {
      "name": "Logs",
      "value": 2,
      "define": "CItemTypeTelemetryQuery::SIGNAL_TYPE_LOGS",
+     "summary": "Logs.",
      "since": "8.0"
     }
    ]
@@ -919,7 +942,7 @@
    "name": "ConditionEvalType",
    "family": "CONDITION_EVAL_TYPE",
    "flags": false,
-   "summary": "<c>CONDITION_EVAL_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a set of conditions combines.",
    "fields": [
     "action.evaltype",
     "ceprule.evaltype",
@@ -935,22 +958,26 @@
     {
      "name": "AndOr",
      "value": 0,
-     "define": "CONDITION_EVAL_TYPE_AND_OR"
+     "define": "CONDITION_EVAL_TYPE_AND_OR",
+     "summary": "Conditions of different types must all hold; of conditions of the same type, any one."
     },
     {
      "name": "And",
      "value": 1,
-     "define": "CONDITION_EVAL_TYPE_AND"
+     "define": "CONDITION_EVAL_TYPE_AND",
+     "summary": "All conditions."
     },
     {
      "name": "Or",
      "value": 2,
-     "define": "CONDITION_EVAL_TYPE_OR"
+     "define": "CONDITION_EVAL_TYPE_OR",
+     "summary": "Any condition."
     },
     {
      "name": "Expression",
      "value": 3,
-     "define": "CONDITION_EVAL_TYPE_EXPRESSION"
+     "define": "CONDITION_EVAL_TYPE_EXPRESSION",
+     "summary": "The formula the filter sets."
     }
    ]
   },
@@ -958,7 +985,7 @@
    "name": "ConditionOperator",
    "family": "CONDITION_OPERATOR",
    "flags": false,
-   "summary": "<c>CONDITION_OPERATOR_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a condition compares its value.",
    "fields": [
     "action.operator",
     "ceprule.operator",
@@ -1076,7 +1103,7 @@
    "name": "DhostStatus",
    "family": "DHOST_STATUS",
    "flags": false,
-   "summary": "<c>DHOST_STATUS_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a discovered host answered the last discovery.",
    "fields": [
     "dhost.status"
    ],
@@ -1084,12 +1111,14 @@
     {
      "name": "Active",
      "value": 0,
-     "define": "DHOST_STATUS_ACTIVE"
+     "define": "DHOST_STATUS_ACTIVE",
+     "summary": "It answered."
     },
     {
      "name": "Disabled",
      "value": 1,
-     "define": "DHOST_STATUS_DISABLED"
+     "define": "DHOST_STATUS_DISABLED",
+     "summary": "It did not answer."
     }
    ]
   },
@@ -1097,7 +1126,7 @@
    "name": "DrawType",
    "family": "DRAWTYPE",
    "flags": false,
-   "summary": "<c>DRAWTYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a graph item is drawn.",
    "fields": [
     "GraphGitemRequest.drawtype",
     "GraphPrototypeGitemRequest.drawtype",
@@ -1155,7 +1184,7 @@
    "name": "DruleStatus",
    "family": "DRULE_STATUS",
    "flags": false,
-   "summary": "<c>DRULE_STATUS_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a network discovery rule runs.",
    "fields": [
     "drule.status"
    ],
@@ -1163,12 +1192,14 @@
     {
      "name": "Active",
      "value": 0,
-     "define": "DRULE_STATUS_ACTIVE"
+     "define": "DRULE_STATUS_ACTIVE",
+     "summary": "It runs."
     },
     {
      "name": "Disabled",
      "value": 1,
-     "define": "DRULE_STATUS_DISABLED"
+     "define": "DRULE_STATUS_DISABLED",
+     "summary": "It does not run."
     }
    ]
   },
@@ -1176,7 +1207,7 @@
    "name": "DsvcStatus",
    "family": "DSVC_STATUS",
    "flags": false,
-   "summary": "<c>DSVC_STATUS_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a discovered service answered the last discovery.",
    "fields": [
     "dservice.status"
    ],
@@ -1184,12 +1215,14 @@
     {
      "name": "Active",
      "value": 0,
-     "define": "DSVC_STATUS_ACTIVE"
+     "define": "DSVC_STATUS_ACTIVE",
+     "summary": "It answered."
     },
     {
      "name": "Disabled",
      "value": 1,
-     "define": "DSVC_STATUS_DISABLED"
+     "define": "DSVC_STATUS_DISABLED",
+     "summary": "It did not answer."
     }
    ]
   },
@@ -1197,7 +1230,7 @@
    "name": "EventObject",
    "family": "EVENT_OBJECT",
    "flags": false,
-   "summary": "<c>EVENT_OBJECT_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The kind of object an event is about.",
    "fields": [
     "alert.eventobject",
     "event.object",
@@ -1207,37 +1240,44 @@
     {
      "name": "Trigger",
      "value": 0,
-     "define": "EVENT_OBJECT_TRIGGER"
+     "define": "EVENT_OBJECT_TRIGGER",
+     "summary": "A trigger."
     },
     {
      "name": "Dhost",
      "value": 1,
-     "define": "EVENT_OBJECT_DHOST"
+     "define": "EVENT_OBJECT_DHOST",
+     "summary": "A discovered host."
     },
     {
      "name": "Dservice",
      "value": 2,
-     "define": "EVENT_OBJECT_DSERVICE"
+     "define": "EVENT_OBJECT_DSERVICE",
+     "summary": "A discovered service."
     },
     {
      "name": "Autoreghost",
      "value": 3,
-     "define": "EVENT_OBJECT_AUTOREGHOST"
+     "define": "EVENT_OBJECT_AUTOREGHOST",
+     "summary": "An autoregistered host."
     },
     {
      "name": "Item",
      "value": 4,
-     "define": "EVENT_OBJECT_ITEM"
+     "define": "EVENT_OBJECT_ITEM",
+     "summary": "An item."
     },
     {
      "name": "Lldrule",
      "value": 5,
-     "define": "EVENT_OBJECT_LLDRULE"
+     "define": "EVENT_OBJECT_LLDRULE",
+     "summary": "A discovery rule."
     },
     {
      "name": "Service",
      "value": 6,
-     "define": "EVENT_OBJECT_SERVICE"
+     "define": "EVENT_OBJECT_SERVICE",
+     "summary": "A service."
     }
    ]
   },
@@ -1245,7 +1285,7 @@
    "name": "EventSource",
    "family": "EVENT_SOURCE",
    "flags": false,
-   "summary": "<c>EVENT_SOURCE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "What made an event.",
    "fields": [
     "action.eventsource",
     "alert.eventsource",
@@ -1257,27 +1297,32 @@
     {
      "name": "Triggers",
      "value": 0,
-     "define": "EVENT_SOURCE_TRIGGERS"
+     "define": "EVENT_SOURCE_TRIGGERS",
+     "summary": "A trigger."
     },
     {
      "name": "Discovery",
      "value": 1,
-     "define": "EVENT_SOURCE_DISCOVERY"
+     "define": "EVENT_SOURCE_DISCOVERY",
+     "summary": "Network discovery."
     },
     {
      "name": "Autoregistration",
      "value": 2,
-     "define": "EVENT_SOURCE_AUTOREGISTRATION"
+     "define": "EVENT_SOURCE_AUTOREGISTRATION",
+     "summary": "An active agent registering itself."
     },
     {
      "name": "Internal",
      "value": 3,
-     "define": "EVENT_SOURCE_INTERNAL"
+     "define": "EVENT_SOURCE_INTERNAL",
+     "summary": "Zabbix itself: an item, trigger or discovery rule changing state."
     },
     {
      "name": "Service",
      "value": 4,
-     "define": "EVENT_SOURCE_SERVICE"
+     "define": "EVENT_SOURCE_SERVICE",
+     "summary": "A service changing status."
     }
    ]
   },
@@ -1285,7 +1330,7 @@
    "name": "ExpressionType",
    "family": "EXPRESSION_TYPE",
    "flags": false,
-   "summary": "<c>EXPRESSION_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a global regular expression's rule matches.",
    "fields": [
     "regexp.expression_type"
    ],
@@ -1336,7 +1381,7 @@
    "name": "MapShowUnacknowledged",
    "family": "EXTACK_OPTION",
    "flags": false,
-   "summary": "<c>EXTACK_OPTION_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Which problems a map shows by acknowledgement.",
    "fields": [
     "map.show_unack"
    ],
@@ -1344,17 +1389,20 @@
     {
      "name": "All",
      "value": 0,
-     "define": "EXTACK_OPTION_ALL"
+     "define": "EXTACK_OPTION_ALL",
+     "summary": "All problems."
     },
     {
      "name": "Unack",
      "value": 1,
-     "define": "EXTACK_OPTION_UNACK"
+     "define": "EXTACK_OPTION_UNACK",
+     "summary": "Unacknowledged problems only."
     },
     {
      "name": "Both",
      "value": 2,
-     "define": "EXTACK_OPTION_BOTH"
+     "define": "EXTACK_OPTION_BOTH",
+     "summary": "All problems, marking the unacknowledged ones."
     }
    ]
   },
@@ -1388,7 +1436,7 @@
    "name": "GraphType",
    "family": "GRAPH_TYPE",
    "flags": false,
-   "summary": "<c>GRAPH_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a graph draws its items.",
    "fields": [
     "graph.graphtype",
     "graphprototype.graphtype"
@@ -1511,7 +1559,7 @@
    "name": "GuiAccess",
    "family": "GROUP_GUI_ACCESS",
    "flags": false,
-   "summary": "<c>GROUP_GUI_ACCESS_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a user group's members log on to the frontend.",
    "fields": [
     "usergroup.gui_access"
    ],
@@ -1519,22 +1567,26 @@
     {
      "name": "System",
      "value": 0,
-     "define": "GROUP_GUI_ACCESS_SYSTEM"
+     "define": "GROUP_GUI_ACCESS_SYSTEM",
+     "summary": "The system default authentication."
     },
     {
      "name": "Internal",
      "value": 1,
-     "define": "GROUP_GUI_ACCESS_INTERNAL"
+     "define": "GROUP_GUI_ACCESS_INTERNAL",
+     "summary": "Zabbix's own passwords."
     },
     {
      "name": "Ldap",
      "value": 2,
-     "define": "GROUP_GUI_ACCESS_LDAP"
+     "define": "GROUP_GUI_ACCESS_LDAP",
+     "summary": "LDAP."
     },
     {
      "name": "Disabled",
      "value": 3,
-     "define": "GROUP_GUI_ACCESS_DISABLED"
+     "define": "GROUP_GUI_ACCESS_DISABLED",
+     "summary": "They may not log on to the frontend."
     }
    ]
   },
@@ -1542,7 +1594,7 @@
    "name": "GroupStatus",
    "family": "GROUP_STATUS",
    "flags": false,
-   "summary": "<c>GROUP_STATUS_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a user group's members are enabled.",
    "fields": [
     "usergroup.users_status"
    ],
@@ -1550,12 +1602,14 @@
     {
      "name": "Enabled",
      "value": 0,
-     "define": "GROUP_STATUS_ENABLED"
+     "define": "GROUP_STATUS_ENABLED",
+     "summary": "Enabled."
     },
     {
      "name": "Disabled",
      "value": 1,
-     "define": "GROUP_STATUS_DISABLED"
+     "define": "GROUP_STATUS_DISABLED",
+     "summary": "Disabled: they cannot log on."
     }
    ]
   },
@@ -1563,7 +1617,7 @@
    "name": "TlsConnectMode",
    "family": "HOST_ENCRYPTION",
    "flags": false,
-   "summary": "<c>HOST_ENCRYPTION_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How connections to or from a host or proxy are encrypted.",
    "fields": [
     "autoregistration.tls_accept",
     "host.tls_accept",
@@ -1575,17 +1629,20 @@
     {
      "name": "Unencrypted",
      "value": 1,
-     "define": "HOST_ENCRYPTION_NONE"
+     "define": "HOST_ENCRYPTION_NONE",
+     "summary": "No encryption."
     },
     {
      "name": "Psk",
      "value": 2,
-     "define": "HOST_ENCRYPTION_PSK"
+     "define": "HOST_ENCRYPTION_PSK",
+     "summary": "Encrypted with a pre-shared key."
     },
     {
      "name": "Certificate",
      "value": 4,
-     "define": "HOST_ENCRYPTION_CERTIFICATE"
+     "define": "HOST_ENCRYPTION_CERTIFICATE",
+     "summary": "Encrypted with a certificate."
     }
    ]
   },
@@ -1619,7 +1676,7 @@
    "name": "HostInventoryMode",
    "family": "HOST_INVENTORY",
    "flags": false,
-   "summary": "<c>HOST_INVENTORY_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a host's inventory is filled in.",
    "fields": [
     "action.inventory_mode",
     "discoveryrule.inventory_mode",
@@ -1632,17 +1689,20 @@
     {
      "name": "Disabled",
      "value": -1,
-     "define": "HOST_INVENTORY_DISABLED"
+     "define": "HOST_INVENTORY_DISABLED",
+     "summary": "The host has no inventory."
     },
     {
      "name": "Manual",
      "value": 0,
-     "define": "HOST_INVENTORY_MANUAL"
+     "define": "HOST_INVENTORY_MANUAL",
+     "summary": "The inventory is entered by hand."
     },
     {
      "name": "Automatic",
      "value": 1,
-     "define": "HOST_INVENTORY_AUTOMATIC"
+     "define": "HOST_INVENTORY_AUTOMATIC",
+     "summary": "Items that name an inventory field fill it in, and the other fields can be entered by hand."
     }
    ]
   },
@@ -1650,7 +1710,7 @@
    "name": "HostMaintenanceStatus",
    "family": "HOST_MAINTENANCE_STATUS",
    "flags": false,
-   "summary": "<c>HOST_MAINTENANCE_STATUS_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a host is in a maintenance period now.",
    "fields": [
     "host.maintenance_status"
    ],
@@ -1658,12 +1718,14 @@
     {
      "name": "Off",
      "value": 0,
-     "define": "HOST_MAINTENANCE_STATUS_OFF"
+     "define": "HOST_MAINTENANCE_STATUS_OFF",
+     "summary": "The host is not in maintenance."
     },
     {
      "name": "On",
      "value": 1,
-     "define": "HOST_MAINTENANCE_STATUS_ON"
+     "define": "HOST_MAINTENANCE_STATUS_ON",
+     "summary": "The host is in maintenance."
     }
    ]
   },
@@ -1671,7 +1733,7 @@
    "name": "HostPrototypeInterfaceMode",
    "family": "HOST_PROT_INTERFACES",
    "flags": false,
-   "summary": "<c>HOST_PROT_INTERFACES_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Where a host prototype's discovered hosts get their interfaces.",
    "fields": [
     "hostprototype.custom_interfaces"
    ],
@@ -1679,12 +1741,14 @@
     {
      "name": "Inherit",
      "value": 0,
-     "define": "HOST_PROT_INTERFACES_INHERIT"
+     "define": "HOST_PROT_INTERFACES_INHERIT",
+     "summary": "From the host the discovery rule belongs to."
     },
     {
      "name": "Custom",
      "value": 1,
-     "define": "HOST_PROT_INTERFACES_CUSTOM"
+     "define": "HOST_PROT_INTERFACES_CUSTOM",
+     "summary": "From the interfaces the prototype lists."
     }
    ]
   },
@@ -1692,7 +1756,7 @@
    "name": "HostStatus",
    "family": "HOST_STATUS",
    "flags": false,
-   "summary": "<c>HOST_STATUS_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a host is monitored. A template is stored as a host with its own status, so this also tells the two apart.",
    "fields": [
     "host.status",
     "hostprototype.status"
@@ -1701,17 +1765,20 @@
     {
      "name": "Enabled",
      "value": 0,
-     "define": "HOST_STATUS_MONITORED"
+     "define": "HOST_STATUS_MONITORED",
+     "summary": "The host is monitored: its items are collected and its triggers evaluated."
     },
     {
      "name": "Disabled",
      "value": 1,
-     "define": "HOST_STATUS_NOT_MONITORED"
+     "define": "HOST_STATUS_NOT_MONITORED",
+     "summary": "The host is not monitored. Nothing is collected from it."
     },
     {
      "name": "Template",
      "value": 3,
-     "define": "HOST_STATUS_TEMPLATE"
+     "define": "HOST_STATUS_TEMPLATE",
+     "summary": "The object is a template, not a host."
     }
    ]
   },
@@ -1719,7 +1786,7 @@
    "name": "HttpRequestMethod",
    "family": "HTTPCHECK_REQUEST",
    "flags": false,
-   "summary": "<c>HTTPCHECK_REQUEST_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The HTTP method of an HTTP agent item's request.",
    "fields": [
     "discoveryrule.request_method",
     "discoveryruleprototype.request_method",
@@ -1753,7 +1820,7 @@
    "name": "ItemHttpOutputFormat",
    "family": "HTTPCHECK_STORE",
    "flags": false,
-   "summary": "<c>HTTPCHECK_STORE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How an HTTP agent item stores the response.",
    "fields": [
     "discoveryrule.output_format",
     "discoveryruleprototype.output_format",
@@ -1764,12 +1831,14 @@
     {
      "name": "Raw",
      "value": 0,
-     "define": "HTTPCHECK_STORE_RAW"
+     "define": "HTTPCHECK_STORE_RAW",
+     "summary": "The body, as it came."
     },
     {
      "name": "Json",
      "value": 1,
-     "define": "HTTPCHECK_STORE_JSON"
+     "define": "HTTPCHECK_STORE_JSON",
+     "summary": "The headers and the body, as one JSON document."
     }
    ]
   },
@@ -1777,7 +1846,7 @@
    "name": "HttptestStatus",
    "family": "HTTPTEST_STATUS",
    "flags": false,
-   "summary": "<c>HTTPTEST_STATUS_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a web scenario runs.",
    "fields": [
     "httptest.status"
    ],
@@ -1785,12 +1854,14 @@
     {
      "name": "Active",
      "value": 0,
-     "define": "HTTPTEST_STATUS_ACTIVE"
+     "define": "HTTPTEST_STATUS_ACTIVE",
+     "summary": "It runs."
     },
     {
      "name": "Disabled",
      "value": 1,
-     "define": "HTTPTEST_STATUS_DISABLED"
+     "define": "HTTPTEST_STATUS_DISABLED",
+     "summary": "It does not run."
     }
    ]
   },
@@ -1798,7 +1869,7 @@
    "name": "HttpTestRetrieveMode",
    "family": "HTTPTEST_STEP_RETRIEVE_MODE",
    "flags": false,
-   "summary": "<c>HTTPTEST_STEP_RETRIEVE_MODE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "What part of an HTTP response is kept.",
    "fields": [
     "HttpTestStep.retrieve_mode",
     "discoveryrule.retrieve_mode",
@@ -1811,17 +1882,20 @@
     {
      "name": "Content",
      "value": 0,
-     "define": "HTTPTEST_STEP_RETRIEVE_MODE_CONTENT"
+     "define": "HTTPTEST_STEP_RETRIEVE_MODE_CONTENT",
+     "summary": "The body."
     },
     {
      "name": "Headers",
      "value": 1,
-     "define": "HTTPTEST_STEP_RETRIEVE_MODE_HEADERS"
+     "define": "HTTPTEST_STEP_RETRIEVE_MODE_HEADERS",
+     "summary": "The headers."
     },
     {
      "name": "Both",
      "value": 2,
-     "define": "HTTPTEST_STEP_RETRIEVE_MODE_BOTH"
+     "define": "HTTPTEST_STEP_RETRIEVE_MODE_BOTH",
+     "summary": "The headers and the body."
     }
    ]
   },
@@ -1829,7 +1903,7 @@
    "name": "IdpType",
    "family": "IDP_TYPE",
    "flags": false,
-   "summary": "<c>IDP_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The kind of identity provider a user directory is.",
    "fields": [
     "userdirectory.idp_type"
    ],
@@ -1837,12 +1911,14 @@
     {
      "name": "Ldap",
      "value": 1,
-     "define": "IDP_TYPE_LDAP"
+     "define": "IDP_TYPE_LDAP",
+     "summary": "An LDAP server."
     },
     {
      "name": "Saml",
      "value": 2,
-     "define": "IDP_TYPE_SAML"
+     "define": "IDP_TYPE_SAML",
+     "summary": "A SAML identity provider."
     }
    ]
   },
@@ -1850,7 +1926,7 @@
    "name": "ImageType",
    "family": "IMAGE_TYPE",
    "flags": false,
-   "summary": "<c>IMAGE_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "What an image is for.",
    "fields": [
     "image.imagetype"
    ],
@@ -1858,12 +1934,14 @@
     {
      "name": "Icon",
      "value": 1,
-     "define": "IMAGE_TYPE_ICON"
+     "define": "IMAGE_TYPE_ICON",
+     "summary": "An icon on a map."
     },
     {
      "name": "Background",
      "value": 2,
-     "define": "IMAGE_TYPE_BACKGROUND"
+     "define": "IMAGE_TYPE_BACKGROUND",
+     "summary": "A map background."
     }
    ]
   },
@@ -1871,7 +1949,7 @@
    "name": "InterfacePriority",
    "family": "INTERFACE",
    "flags": false,
-   "summary": "<c>INTERFACE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether an interface is the host's main (default) interface of its type.",
    "fields": [
     "HostInterfaceRequest.main",
     "HostMassAddInterfaceRequest.main",
@@ -1883,12 +1961,14 @@
     {
      "name": "Secondary",
      "value": 0,
-     "define": "INTERFACE_SECONDARY"
+     "define": "INTERFACE_SECONDARY",
+     "summary": "Not the main interface of its type."
     },
     {
      "name": "Primary",
      "value": 1,
-     "define": "INTERFACE_PRIMARY"
+     "define": "INTERFACE_PRIMARY",
+     "summary": "The main interface of its type, used by items that name none."
     }
    ]
   },
@@ -1896,7 +1976,7 @@
    "name": "Availability",
    "family": "INTERFACE_AVAILABLE",
    "flags": false,
-   "summary": "<c>INTERFACE_AVAILABLE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether the interfaces of a type answer: the server's view, updated as it polls them.",
    "fields": [
     "host.active_available",
     "hostinterface.available"
@@ -1905,22 +1985,26 @@
     {
      "name": "Unknown",
      "value": 0,
-     "define": "INTERFACE_AVAILABLE_UNKNOWN"
+     "define": "INTERFACE_AVAILABLE_UNKNOWN",
+     "summary": "Not yet known: the interface has not been checked."
     },
     {
      "name": "True",
      "value": 1,
-     "define": "INTERFACE_AVAILABLE_TRUE"
+     "define": "INTERFACE_AVAILABLE_TRUE",
+     "summary": "Available: the last checks succeeded."
     },
     {
      "name": "False",
      "value": 2,
-     "define": "INTERFACE_AVAILABLE_FALSE"
+     "define": "INTERFACE_AVAILABLE_FALSE",
+     "summary": "Unavailable: the checks are failing."
     },
     {
      "name": "Mixed",
      "value": 3,
-     "define": "INTERFACE_AVAILABLE_MIXED"
+     "define": "INTERFACE_AVAILABLE_MIXED",
+     "summary": "Some interfaces of the type are available and some are not."
     }
    ]
   },
@@ -1928,7 +2012,7 @@
    "name": "InterfaceType",
    "family": "INTERFACE_TYPE",
    "flags": false,
-   "summary": "<c>INTERFACE_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The kind of interface a host is polled on.",
    "fields": [
     "HostInterfaceRequest.type",
     "HostMassAddInterfaceRequest.type",
@@ -1940,43 +2024,51 @@
     {
      "name": "Opt",
      "value": -2,
-     "define": "INTERFACE_TYPE_OPT"
+     "define": "INTERFACE_TYPE_OPT",
+     "summary": "Internal: an item type that takes an interface optionally. Never set on an interface."
     },
     {
      "name": "Any",
      "value": -1,
      "define": "INTERFACE_TYPE_ANY",
+     "summary": "Internal: any interface type. Never set on an interface.",
      "removed": "7.4"
     },
     {
      "name": "Unknown",
      "value": 0,
-     "define": "INTERFACE_TYPE_UNKNOWN"
+     "define": "INTERFACE_TYPE_UNKNOWN",
+     "summary": "No known type."
     },
     {
      "name": "Agent",
      "value": 1,
-     "define": "INTERFACE_TYPE_AGENT"
+     "define": "INTERFACE_TYPE_AGENT",
+     "summary": "A Zabbix agent interface, for passive checks."
     },
     {
      "name": "Snmp",
      "value": 2,
-     "define": "INTERFACE_TYPE_SNMP"
+     "define": "INTERFACE_TYPE_SNMP",
+     "summary": "An SNMP interface."
     },
     {
      "name": "Ipmi",
      "value": 3,
-     "define": "INTERFACE_TYPE_IPMI"
+     "define": "INTERFACE_TYPE_IPMI",
+     "summary": "An IPMI interface."
     },
     {
      "name": "Jmx",
      "value": 4,
-     "define": "INTERFACE_TYPE_JMX"
+     "define": "INTERFACE_TYPE_JMX",
+     "summary": "A JMX interface."
     },
     {
      "name": "AgentActive",
      "value": 5,
-     "define": "INTERFACE_TYPE_AGENT_ACTIVE"
+     "define": "INTERFACE_TYPE_AGENT_ACTIVE",
+     "summary": "An active agent: not a pollable interface, only its availability."
     }
    ]
   },
@@ -1984,7 +2076,7 @@
    "name": "HostInterfaceUseIp",
    "family": "INTERFACE_USE",
    "flags": false,
-   "summary": "<c>INTERFACE_USE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether an interface is reached by its IP address or its DNS name.",
    "fields": [
     "HostInterfaceRequest.useip",
     "HostMassAddInterfaceRequest.useip",
@@ -1996,12 +2088,14 @@
     {
      "name": "Dns",
      "value": 0,
-     "define": "INTERFACE_USE_DNS"
+     "define": "INTERFACE_USE_DNS",
+     "summary": "Connect by DNS name."
     },
     {
      "name": "Ip",
      "value": 1,
-     "define": "INTERFACE_USE_IP"
+     "define": "INTERFACE_USE_IP",
+     "summary": "Connect by IP address."
     }
    ]
   },
@@ -2009,7 +2103,7 @@
    "name": "IpmiAuthType",
    "family": "IPMI_AUTHTYPE",
    "flags": false,
-   "summary": "<c>IPMI_AUTHTYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The authentication an IPMI interface uses.",
    "fields": [
     "host.ipmi_authtype"
    ],
@@ -2050,7 +2144,7 @@
    "name": "IpmiPrivilege",
    "family": "IPMI_PRIVILEGE",
    "flags": false,
-   "summary": "<c>IPMI_PRIVILEGE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The privilege level an IPMI session asks for.",
    "fields": [
     "host.ipmi_privilege"
    ],
@@ -2086,7 +2180,7 @@
    "name": "ItemDiscoverMode",
    "family": "ITEM",
    "flags": false,
-   "summary": "<c>ITEM_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a prototype creates objects when its discovery rule runs.",
    "fields": [
     "discoveryruleprototype.discover",
     "itemprototype.discover"
@@ -2095,12 +2189,14 @@
     {
      "name": "Discover",
      "value": 0,
-     "define": "ITEM_DISCOVER"
+     "define": "ITEM_DISCOVER",
+     "summary": "Create objects from the prototype."
     },
     {
      "name": "NoDiscover",
      "value": 1,
-     "define": "ITEM_NO_DISCOVER"
+     "define": "ITEM_NO_DISCOVER",
+     "summary": "Do not create objects from it."
     }
    ]
   },
@@ -2108,7 +2204,7 @@
    "name": "ItemAuthtype",
    "family": "ITEM_AUTHTYPE",
    "flags": false,
-   "summary": "<c>ITEM_AUTHTYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How an SSH script logs on.",
    "fields": [
     "script.authtype"
    ],
@@ -2116,12 +2212,14 @@
     {
      "name": "Password",
      "value": 0,
-     "define": "ITEM_AUTHTYPE_PASSWORD"
+     "define": "ITEM_AUTHTYPE_PASSWORD",
+     "summary": "With a password."
     },
     {
      "name": "Publickey",
      "value": 1,
-     "define": "ITEM_AUTHTYPE_PUBLICKEY"
+     "define": "ITEM_AUTHTYPE_PUBLICKEY",
+     "summary": "With a key pair."
     }
    ]
   },
@@ -2129,7 +2227,7 @@
    "name": "SnmpAuthProtocol",
    "family": "ITEM_SNMPV3_AUTHPROTOCOL",
    "flags": false,
-   "summary": "<c>ITEM_SNMPV3_AUTHPROTOCOL_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The SNMPv3 authentication protocol.",
    "fields": [
     "dcheck.snmpv3_authprotocol",
     "drule.snmpv3_authprotocol",
@@ -2174,7 +2272,7 @@
    "name": "SnmpPrivProtocol",
    "family": "ITEM_SNMPV3_PRIVPROTOCOL",
    "flags": false,
-   "summary": "<c>ITEM_SNMPV3_PRIVPROTOCOL_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The SNMPv3 privacy (encryption) protocol.",
    "fields": [
     "dcheck.snmpv3_privprotocol",
     "drule.snmpv3_privprotocol",
@@ -2219,7 +2317,7 @@
    "name": "SnmpSecurityLevel",
    "family": "ITEM_SNMPV3_SECURITYLEVEL",
    "flags": false,
-   "summary": "<c>ITEM_SNMPV3_SECURITYLEVEL_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The SNMPv3 security level.",
    "fields": [
     "dcheck.snmpv3_securitylevel",
     "drule.snmpv3_securitylevel",
@@ -2231,17 +2329,20 @@
     {
      "name": "Noauthnopriv",
      "value": 0,
-     "define": "ITEM_SNMPV3_SECURITYLEVEL_NOAUTHNOPRIV"
+     "define": "ITEM_SNMPV3_SECURITYLEVEL_NOAUTHNOPRIV",
+     "summary": "No authentication and no privacy."
     },
     {
      "name": "Authnopriv",
      "value": 1,
-     "define": "ITEM_SNMPV3_SECURITYLEVEL_AUTHNOPRIV"
+     "define": "ITEM_SNMPV3_SECURITYLEVEL_AUTHNOPRIV",
+     "summary": "Authentication without privacy."
     },
     {
      "name": "Authpriv",
      "value": 2,
-     "define": "ITEM_SNMPV3_SECURITYLEVEL_AUTHPRIV"
+     "define": "ITEM_SNMPV3_SECURITYLEVEL_AUTHPRIV",
+     "summary": "Authentication and privacy."
     }
    ]
   },
@@ -2249,7 +2350,7 @@
    "name": "ItemState",
    "family": "ITEM_STATE",
    "flags": false,
-   "summary": "<c>ITEM_STATE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether an item's last check worked.",
    "fields": [
     "discoveryrule.state",
     "item.state"
@@ -2258,12 +2359,14 @@
     {
      "name": "Normal",
      "value": 0,
-     "define": "ITEM_STATE_NORMAL"
+     "define": "ITEM_STATE_NORMAL",
+     "summary": "The item is collected normally."
     },
     {
      "name": "Notsupported",
      "value": 1,
-     "define": "ITEM_STATE_NOTSUPPORTED"
+     "define": "ITEM_STATE_NOTSUPPORTED",
+     "summary": "The item is not supported: its last check failed."
     }
    ]
   },
@@ -2271,7 +2374,7 @@
    "name": "ItemStatus",
    "family": "ITEM_STATUS",
    "flags": false,
-   "summary": "<c>ITEM_STATUS_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether an item is collected.",
    "fields": [
     "discoveryrule.status",
     "discoveryruleprototype.status",
@@ -2282,17 +2385,20 @@
     {
      "name": "Active",
      "value": 0,
-     "define": "ITEM_STATUS_ACTIVE"
+     "define": "ITEM_STATUS_ACTIVE",
+     "summary": "The item is collected."
     },
     {
      "name": "Disabled",
      "value": 1,
-     "define": "ITEM_STATUS_DISABLED"
+     "define": "ITEM_STATUS_DISABLED",
+     "summary": "The item is not collected."
     },
     {
      "name": "NotSupported",
      "value": 3,
-     "define": "ITEM_STATUS_NOTSUPPORTED"
+     "define": "ITEM_STATUS_NOTSUPPORTED",
+     "summary": "The item could not be collected: its key or settings do not work on the host."
     }
    ]
   },
@@ -2300,7 +2406,7 @@
    "name": "ItemType",
    "family": "ITEM_TYPE",
    "flags": false,
-   "summary": "<c>ITEM_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How an item gets its values: which process collects them, and from where.",
    "fields": [
     "discoveryrule.type",
     "discoveryruleprototype.type",
@@ -2311,27 +2417,32 @@
     {
      "name": "Zabbix",
      "value": 0,
-     "define": "ITEM_TYPE_ZABBIX"
+     "define": "ITEM_TYPE_ZABBIX",
+     "summary": "A passive check: the server or proxy polls the Zabbix agent."
     },
     {
      "name": "Trapper",
      "value": 2,
-     "define": "ITEM_TYPE_TRAPPER"
+     "define": "ITEM_TYPE_TRAPPER",
+     "summary": "Values are sent to the server, as zabbix_sender does; nothing polls for them."
     },
     {
      "name": "Simple",
      "value": 3,
-     "define": "ITEM_TYPE_SIMPLE"
+     "define": "ITEM_TYPE_SIMPLE",
+     "summary": "A check the server or proxy runs itself, such as a ping or a port check."
     },
     {
      "name": "Internal",
      "value": 5,
-     "define": "ITEM_TYPE_INTERNAL"
+     "define": "ITEM_TYPE_INTERNAL",
+     "summary": "A value about Zabbix itself."
     },
     {
      "name": "ZabbixActive",
      "value": 7,
-     "define": "ITEM_TYPE_ZABBIX_ACTIVE"
+     "define": "ITEM_TYPE_ZABBIX_ACTIVE",
+     "summary": "An active check: the agent asks for its items and sends the values."
     },
     {
      "name": "Httptest",
@@ -2342,78 +2453,93 @@
     {
      "name": "External",
      "value": 10,
-     "define": "ITEM_TYPE_EXTERNAL"
+     "define": "ITEM_TYPE_EXTERNAL",
+     "summary": "A script on the server or proxy."
     },
     {
      "name": "DbMonitor",
      "value": 11,
-     "define": "ITEM_TYPE_DB_MONITOR"
+     "define": "ITEM_TYPE_DB_MONITOR",
+     "summary": "A database query, through ODBC."
     },
     {
      "name": "Ipmi",
      "value": 12,
-     "define": "ITEM_TYPE_IPMI"
+     "define": "ITEM_TYPE_IPMI",
+     "summary": "An IPMI sensor."
     },
     {
      "name": "Ssh",
      "value": 13,
-     "define": "ITEM_TYPE_SSH"
+     "define": "ITEM_TYPE_SSH",
+     "summary": "A command run over SSH."
     },
     {
      "name": "Telnet",
      "value": 14,
-     "define": "ITEM_TYPE_TELNET"
+     "define": "ITEM_TYPE_TELNET",
+     "summary": "A command run over Telnet."
     },
     {
      "name": "Calculated",
      "value": 15,
-     "define": "ITEM_TYPE_CALCULATED"
+     "define": "ITEM_TYPE_CALCULATED",
+     "summary": "A formula over other items' values."
     },
     {
      "name": "Jmx",
      "value": 16,
-     "define": "ITEM_TYPE_JMX"
+     "define": "ITEM_TYPE_JMX",
+     "summary": "A JMX attribute, through the Java gateway."
     },
     {
      "name": "Snmptrap",
      "value": 17,
-     "define": "ITEM_TYPE_SNMPTRAP"
+     "define": "ITEM_TYPE_SNMPTRAP",
+     "summary": "SNMP traps the server receives."
     },
     {
      "name": "Dependent",
      "value": 18,
-     "define": "ITEM_TYPE_DEPENDENT"
+     "define": "ITEM_TYPE_DEPENDENT",
+     "summary": "A value taken from another item's value (its master item), usually with preprocessing."
     },
     {
      "name": "Httpagent",
      "value": 19,
-     "define": "ITEM_TYPE_HTTPAGENT"
+     "define": "ITEM_TYPE_HTTPAGENT",
+     "summary": "An HTTP request the server or proxy makes."
     },
     {
      "name": "Snmp",
      "value": 20,
-     "define": "ITEM_TYPE_SNMP"
+     "define": "ITEM_TYPE_SNMP",
+     "summary": "An SNMP query."
     },
     {
      "name": "Script",
      "value": 21,
-     "define": "ITEM_TYPE_SCRIPT"
+     "define": "ITEM_TYPE_SCRIPT",
+     "summary": "JavaScript the server or proxy runs."
     },
     {
      "name": "Browser",
      "value": 22,
-     "define": "ITEM_TYPE_BROWSER"
+     "define": "ITEM_TYPE_BROWSER",
+     "summary": "A browser session the server or proxy scripts."
     },
     {
      "name": "Nested",
      "value": 23,
      "define": "ITEM_TYPE_NESTED",
+     "summary": "An item nested in another.",
      "since": "7.4"
     },
     {
      "name": "TelemetryQuery",
      "value": 24,
      "define": "ITEM_TYPE_TELEMETRY_QUERY",
+     "summary": "A query over telemetry data.",
      "since": "8.0"
     }
    ]
@@ -2422,7 +2548,7 @@
    "name": "ItemValueType",
    "family": "ITEM_VALUE_TYPE",
    "flags": false,
-   "summary": "<c>ITEM_VALUE_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The type of an item's values, which decides where its history is kept.",
    "fields": [
     "history.history",
     "item.value_type",
@@ -2432,37 +2558,44 @@
     {
      "name": "Float",
      "value": 0,
-     "define": "ITEM_VALUE_TYPE_FLOAT"
+     "define": "ITEM_VALUE_TYPE_FLOAT",
+     "summary": "A number with a fraction."
     },
     {
      "name": "Character",
      "value": 1,
-     "define": "ITEM_VALUE_TYPE_STR"
+     "define": "ITEM_VALUE_TYPE_STR",
+     "summary": "A short text."
     },
     {
      "name": "Log",
      "value": 2,
-     "define": "ITEM_VALUE_TYPE_LOG"
+     "define": "ITEM_VALUE_TYPE_LOG",
+     "summary": "A log line, with its time, source and severity."
     },
     {
      "name": "Unsigned",
      "value": 3,
-     "define": "ITEM_VALUE_TYPE_UINT64"
+     "define": "ITEM_VALUE_TYPE_UINT64",
+     "summary": "A whole number, 0 or more."
     },
     {
      "name": "Text",
      "value": 4,
-     "define": "ITEM_VALUE_TYPE_TEXT"
+     "define": "ITEM_VALUE_TYPE_TEXT",
+     "summary": "A long text."
     },
     {
      "name": "Binary",
      "value": 5,
-     "define": "ITEM_VALUE_TYPE_BINARY"
+     "define": "ITEM_VALUE_TYPE_BINARY",
+     "summary": "Binary data."
     },
     {
      "name": "Json",
      "value": 6,
      "define": "ITEM_VALUE_TYPE_JSON",
+     "summary": "A JSON document.",
      "since": "8.0"
     }
    ]
@@ -2471,7 +2604,7 @@
    "name": "MaintenanceEventNameOperator",
    "family": "MAINTENANCE_EVENT_NAME_OPERATOR",
    "flags": false,
-   "summary": "<c>MAINTENANCE_EVENT_NAME_OPERATOR_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a maintenance matches event names.",
    "fields": [
     "maintenance.operator"
    ],
@@ -2480,12 +2613,14 @@
      "name": "Like",
      "value": 2,
      "define": "MAINTENANCE_EVENT_NAME_OPERATOR_LIKE",
+     "summary": "The name contains the text.",
      "since": "8.0"
     },
     {
      "name": "NotLike",
      "value": 3,
      "define": "MAINTENANCE_EVENT_NAME_OPERATOR_NOT_LIKE",
+     "summary": "The name does not contain it.",
      "since": "8.0"
     }
    ]
@@ -2494,7 +2629,7 @@
    "name": "EvalType",
    "family": "MAINTENANCE_TAG_EVAL_TYPE",
    "flags": false,
-   "summary": "<c>MAINTENANCE_TAG_EVAL_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a maintenance's problem tags combine.",
    "fields": [
     "maintenance.tags_evaltype"
    ],
@@ -2502,12 +2637,14 @@
     {
      "name": "AndOr",
      "value": 0,
-     "define": "MAINTENANCE_TAG_EVAL_TYPE_AND_OR"
+     "define": "MAINTENANCE_TAG_EVAL_TYPE_AND_OR",
+     "summary": "Different tags must all match; of the values of one tag, any one."
     },
     {
      "name": "Or",
      "value": 2,
-     "define": "MAINTENANCE_TAG_EVAL_TYPE_OR"
+     "define": "MAINTENANCE_TAG_EVAL_TYPE_OR",
+     "summary": "Any tag."
     }
    ]
   },
@@ -2515,7 +2652,7 @@
    "name": "MaintenanceTagOperator",
    "family": "MAINTENANCE_TAG_OPERATOR",
    "flags": false,
-   "summary": "<c>MAINTENANCE_TAG_OPERATOR_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a maintenance's problem tag is matched.",
    "fields": [
     "maintenance.operator"
    ],
@@ -2523,23 +2660,27 @@
     {
      "name": "Equal",
      "value": 0,
-     "define": "MAINTENANCE_TAG_OPERATOR_EQUAL"
+     "define": "MAINTENANCE_TAG_OPERATOR_EQUAL",
+     "summary": "The value equals."
     },
     {
      "name": "NotEqual",
      "value": 1,
      "define": "MAINTENANCE_TAG_OPERATOR_NOT_EQUAL",
+     "summary": "The value does not equal.",
      "since": "8.0"
     },
     {
      "name": "Like",
      "value": 2,
-     "define": "MAINTENANCE_TAG_OPERATOR_LIKE"
+     "define": "MAINTENANCE_TAG_OPERATOR_LIKE",
+     "summary": "The value contains."
     },
     {
      "name": "NotLike",
      "value": 3,
      "define": "MAINTENANCE_TAG_OPERATOR_NOT_LIKE",
+     "summary": "The value does not contain.",
      "since": "8.0"
     }
    ]
@@ -2548,7 +2689,7 @@
    "name": "MaintenanceDataCollectionType",
    "family": "MAINTENANCE_TYPE",
    "flags": false,
-   "summary": "<c>MAINTENANCE_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "What happens to data collection during a maintenance period.",
    "fields": [
     "host.maintenance_type",
     "maintenance.maintenance_type"
@@ -2557,12 +2698,14 @@
     {
      "name": "Normal",
      "value": 0,
-     "define": "MAINTENANCE_TYPE_NORMAL"
+     "define": "MAINTENANCE_TYPE_NORMAL",
+     "summary": "Data is collected as usual; only problem notifications are suppressed."
     },
     {
      "name": "Nodata",
      "value": 1,
-     "define": "MAINTENANCE_TYPE_NODATA"
+     "define": "MAINTENANCE_TYPE_NODATA",
+     "summary": "No data is collected while the maintenance is active."
     }
    ]
   },
@@ -2570,7 +2713,7 @@
    "name": "MapIndicatorType",
    "family": "MAP_INDICATOR_TYPE",
    "flags": false,
-   "summary": "<c>MAP_INDICATOR_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "What colours a map link.",
    "fields": [
     "map.indicator_type"
    ],
@@ -2579,18 +2722,21 @@
      "name": "StaticLink",
      "value": 0,
      "define": "MAP_INDICATOR_TYPE_STATIC_LINK",
+     "summary": "Nothing: the link keeps its colour.",
      "since": "7.4"
     },
     {
      "name": "Trigger",
      "value": 1,
      "define": "MAP_INDICATOR_TYPE_TRIGGER",
+     "summary": "The triggers it names.",
      "since": "7.4"
     },
     {
      "name": "ItemValue",
      "value": 2,
      "define": "MAP_INDICATOR_TYPE_ITEM_VALUE",
+     "summary": "An item's value.",
      "since": "7.4"
     }
    ]
@@ -2599,7 +2745,7 @@
    "name": "MapLabelLocation",
    "family": "MAP_LABEL_LOC",
    "flags": false,
-   "summary": "<c>MAP_LABEL_LOC_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Where a map element's label is placed.",
    "fields": [
     "map.label_location"
    ],
@@ -2630,7 +2776,7 @@
    "name": "MapLabelType",
    "family": "MAP_LABEL_TYPE",
    "flags": false,
-   "summary": "<c>MAP_LABEL_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "What a map element's label shows.",
    "fields": [
     "map.label_type",
     "map.label_type_host",
@@ -2676,7 +2822,7 @@
    "name": "MapShowElementLabel",
    "family": "MAP_SHOW_LABEL",
    "flags": false,
-   "summary": "<c>MAP_SHOW_LABEL_*</c> (<c>defines.inc.php</c>).",
+   "summary": "When a map shows labels.",
    "fields": [
     "map.show_element_label",
     "map.show_label",
@@ -2707,7 +2853,7 @@
    "name": "MediaStatus",
    "family": "MEDIA_STATUS",
    "flags": false,
-   "summary": "<c>MEDIA_STATUS_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a user's media entry or a user directory is in use.",
    "fields": [
     "user.active",
     "userdirectory.active"
@@ -2716,12 +2862,14 @@
     {
      "name": "Active",
      "value": 0,
-     "define": "MEDIA_STATUS_ACTIVE"
+     "define": "MEDIA_STATUS_ACTIVE",
+     "summary": "In use."
     },
     {
      "name": "Disabled",
      "value": 1,
-     "define": "MEDIA_STATUS_DISABLED"
+     "define": "MEDIA_STATUS_DISABLED",
+     "summary": "Not in use."
     }
    ]
   },
@@ -2729,7 +2877,7 @@
    "name": "MediaTypeKind",
    "family": "MEDIA_TYPE",
    "flags": false,
-   "summary": "<c>MEDIA_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a media type delivers notifications.",
    "fields": [
     "mediatype.type"
    ],
@@ -2737,22 +2885,26 @@
     {
      "name": "Email",
      "value": 0,
-     "define": "MEDIA_TYPE_EMAIL"
+     "define": "MEDIA_TYPE_EMAIL",
+     "summary": "By email."
     },
     {
      "name": "Exec",
      "value": 1,
-     "define": "MEDIA_TYPE_EXEC"
+     "define": "MEDIA_TYPE_EXEC",
+     "summary": "By running a script."
     },
     {
      "name": "Sms",
      "value": 2,
-     "define": "MEDIA_TYPE_SMS"
+     "define": "MEDIA_TYPE_SMS",
+     "summary": "By SMS, through a modem."
     },
     {
      "name": "Webhook",
      "value": 4,
-     "define": "MEDIA_TYPE_WEBHOOK"
+     "define": "MEDIA_TYPE_WEBHOOK",
+     "summary": "By JavaScript that calls a web service."
     }
    ]
   },
@@ -2760,7 +2912,7 @@
    "name": "MediaTypeStatus",
    "family": "MEDIA_TYPE_STATUS",
    "flags": false,
-   "summary": "<c>MEDIA_TYPE_STATUS_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a media type is in use.",
    "fields": [
     "mediatype.status"
    ],
@@ -2768,12 +2920,14 @@
     {
      "name": "Active",
      "value": 0,
-     "define": "MEDIA_TYPE_STATUS_ACTIVE"
+     "define": "MEDIA_TYPE_STATUS_ACTIVE",
+     "summary": "In use."
     },
     {
      "name": "Disabled",
      "value": 1,
-     "define": "MEDIA_TYPE_STATUS_DISABLED"
+     "define": "MEDIA_TYPE_STATUS_DISABLED",
+     "summary": "Not in use."
     }
    ]
   },
@@ -2781,7 +2935,7 @@
    "name": "MfaType",
    "family": "MFA_TYPE",
    "flags": false,
-   "summary": "<c>MFA_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The kind of multi-factor authentication.",
    "fields": [
     "mfa.type"
    ],
@@ -2789,12 +2943,14 @@
     {
      "name": "Totp",
      "value": 1,
-     "define": "MFA_TYPE_TOTP"
+     "define": "MFA_TYPE_TOTP",
+     "summary": "Time-based one-time passwords."
     },
     {
      "name": "Duo",
      "value": 2,
-     "define": "MFA_TYPE_DUO"
+     "define": "MFA_TYPE_DUO",
+     "summary": "Duo."
     }
    ]
   },
@@ -2802,7 +2958,7 @@
    "name": "ModuleStatus",
    "family": "MODULE_STATUS",
    "flags": false,
-   "summary": "<c>MODULE_STATUS_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a frontend module is on.",
    "fields": [
     "module.status"
    ],
@@ -2810,12 +2966,14 @@
     {
      "name": "Disabled",
      "value": 0,
-     "define": "MODULE_STATUS_DISABLED"
+     "define": "MODULE_STATUS_DISABLED",
+     "summary": "Off."
     },
     {
      "name": "Enabled",
      "value": 1,
-     "define": "MODULE_STATUS_ENABLED"
+     "define": "MODULE_STATUS_ENABLED",
+     "summary": "On."
     }
    ]
   },
@@ -2900,7 +3058,7 @@
    "name": "OperationObject",
    "family": "OPERATION_OBJECT",
    "flags": false,
-   "summary": "<c>OPERATION_OBJECT_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The kind of object a discovery rule override changes.",
    "fields": [
     "discoveryrule.operationobject",
     "discoveryruleprototype.operationobject"
@@ -2938,7 +3096,7 @@
    "name": "OperationType",
    "family": "OPERATION_TYPE",
    "flags": false,
-   "summary": "<c>OPERATION_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "What an action operation does.",
    "fields": [
     "action.operationtype"
    ],
@@ -2946,77 +3104,92 @@
     {
      "name": "Message",
      "value": 0,
-     "define": "OPERATION_TYPE_MESSAGE"
+     "define": "OPERATION_TYPE_MESSAGE",
+     "summary": "Sends a notification."
     },
     {
      "name": "Command",
      "value": 1,
-     "define": "OPERATION_TYPE_COMMAND"
+     "define": "OPERATION_TYPE_COMMAND",
+     "summary": "Runs a remote command."
     },
     {
      "name": "HostAdd",
      "value": 2,
-     "define": "OPERATION_TYPE_HOST_ADD"
+     "define": "OPERATION_TYPE_HOST_ADD",
+     "summary": "Adds the host."
     },
     {
      "name": "HostRemove",
      "value": 3,
-     "define": "OPERATION_TYPE_HOST_REMOVE"
+     "define": "OPERATION_TYPE_HOST_REMOVE",
+     "summary": "Removes the host."
     },
     {
      "name": "GroupAdd",
      "value": 4,
-     "define": "OPERATION_TYPE_GROUP_ADD"
+     "define": "OPERATION_TYPE_GROUP_ADD",
+     "summary": "Adds the host to host groups."
     },
     {
      "name": "GroupRemove",
      "value": 5,
-     "define": "OPERATION_TYPE_GROUP_REMOVE"
+     "define": "OPERATION_TYPE_GROUP_REMOVE",
+     "summary": "Removes the host from host groups."
     },
     {
      "name": "TemplateAdd",
      "value": 6,
-     "define": "OPERATION_TYPE_TEMPLATE_ADD"
+     "define": "OPERATION_TYPE_TEMPLATE_ADD",
+     "summary": "Links templates to the host."
     },
     {
      "name": "TemplateRemove",
      "value": 7,
-     "define": "OPERATION_TYPE_TEMPLATE_REMOVE"
+     "define": "OPERATION_TYPE_TEMPLATE_REMOVE",
+     "summary": "Unlinks templates from the host."
     },
     {
      "name": "HostEnable",
      "value": 8,
-     "define": "OPERATION_TYPE_HOST_ENABLE"
+     "define": "OPERATION_TYPE_HOST_ENABLE",
+     "summary": "Enables the host."
     },
     {
      "name": "HostDisable",
      "value": 9,
-     "define": "OPERATION_TYPE_HOST_DISABLE"
+     "define": "OPERATION_TYPE_HOST_DISABLE",
+     "summary": "Disables the host."
     },
     {
      "name": "HostInventory",
      "value": 10,
-     "define": "OPERATION_TYPE_HOST_INVENTORY"
+     "define": "OPERATION_TYPE_HOST_INVENTORY",
+     "summary": "Sets the host's inventory mode."
     },
     {
      "name": "RecoveryMessage",
      "value": 11,
-     "define": "OPERATION_TYPE_RECOVERY_MESSAGE"
+     "define": "OPERATION_TYPE_RECOVERY_MESSAGE",
+     "summary": "Notifies everyone who was notified about the problem."
     },
     {
      "name": "UpdateMessage",
      "value": 12,
-     "define": "OPERATION_TYPE_UPDATE_MESSAGE"
+     "define": "OPERATION_TYPE_UPDATE_MESSAGE",
+     "summary": "Notifies everyone who was notified about the problem of the update."
     },
     {
      "name": "HostTagsAdd",
      "value": 13,
-     "define": "OPERATION_TYPE_HOST_TAGS_ADD"
+     "define": "OPERATION_TYPE_HOST_TAGS_ADD",
+     "summary": "Adds tags to the host."
     },
     {
      "name": "HostTagsRemove",
      "value": 14,
-     "define": "OPERATION_TYPE_HOST_TAGS_REMOVE"
+     "define": "OPERATION_TYPE_HOST_TAGS_REMOVE",
+     "summary": "Removes tags from the host."
     }
    ]
   },
@@ -3024,7 +3197,7 @@
    "name": "PasswordCheckRules",
    "family": "PASSWD_CHECK",
    "flags": true,
-   "summary": "<c>PASSWD_CHECK_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The rules a new password must follow.",
    "fields": [
     "authentication.passwd_check_rules"
    ],
@@ -3071,22 +3244,26 @@
     {
      "name": "None",
      "value": -1,
-     "define": "PERM_NONE"
+     "define": "PERM_NONE",
+     "summary": "No permission set."
     },
     {
      "name": "Deny",
      "value": 0,
-     "define": "PERM_DENY"
+     "define": "PERM_DENY",
+     "summary": "Access denied."
     },
     {
      "name": "Read",
      "value": 2,
-     "define": "PERM_READ"
+     "define": "PERM_READ",
+     "summary": "Read only."
     },
     {
      "name": "ReadWrite",
      "value": 3,
-     "define": "PERM_READ_WRITE"
+     "define": "PERM_READ_WRITE",
+     "summary": "Read and write."
     }
    ]
   },
@@ -3094,7 +3271,7 @@
    "name": "ProxyGroupMode",
    "family": "PROXY_GROUP_MODE",
    "flags": false,
-   "summary": "<c>PROXY_GROUP_MODE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a user group's rule allows or denies proxy groups.",
    "fields": [
     "usergroup.proxy_group_mode"
    ],
@@ -3103,12 +3280,14 @@
      "name": "Deny",
      "value": 0,
      "define": "PROXY_GROUP_MODE_DENY",
+     "summary": "Denies.",
      "since": "8.0"
     },
     {
      "name": "Allow",
      "value": 1,
      "define": "PROXY_GROUP_MODE_ALLOW",
+     "summary": "Allows.",
      "since": "8.0"
     }
    ]
@@ -3117,7 +3296,7 @@
    "name": "ProxyMode",
    "family": "PROXY_MODE",
    "flags": false,
-   "summary": "<c>PROXY_MODE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a user group's rule allows or denies proxies.",
    "fields": [
     "usergroup.proxy_mode"
    ],
@@ -3126,12 +3305,14 @@
      "name": "Deny",
      "value": 0,
      "define": "PROXY_MODE_DENY",
+     "summary": "Denies.",
      "since": "8.0"
     },
     {
      "name": "Allow",
      "value": 1,
      "define": "PROXY_MODE_ALLOW",
+     "summary": "Allows.",
      "since": "8.0"
     }
    ]
@@ -3140,7 +3321,7 @@
    "name": "ProxyOperatingMode",
    "family": "PROXY_OPERATING_MODE",
    "flags": false,
-   "summary": "<c>PROXY_OPERATING_MODE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Which side opens a proxy's connections.",
    "fields": [
     "proxy.operating_mode"
    ],
@@ -3148,12 +3329,14 @@
     {
      "name": "Active",
      "value": 0,
-     "define": "PROXY_OPERATING_MODE_ACTIVE"
+     "define": "PROXY_OPERATING_MODE_ACTIVE",
+     "summary": "Active: the proxy connects to the server."
     },
     {
      "name": "Passive",
      "value": 1,
-     "define": "PROXY_OPERATING_MODE_PASSIVE"
+     "define": "PROXY_OPERATING_MODE_PASSIVE",
+     "summary": "Passive: the server connects to the proxy."
     }
    ]
   },
@@ -3200,7 +3383,7 @@
    "name": "SmtpAuthentication",
    "family": "SMTP_AUTHENTICATION",
    "flags": false,
-   "summary": "<c>SMTP_AUTHENTICATION_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How an email media type logs on to the SMTP server.",
    "fields": [
     "mediatype.smtp_authentication"
    ],
@@ -3208,12 +3391,14 @@
     {
      "name": "None",
      "value": 0,
-     "define": "SMTP_AUTHENTICATION_NONE"
+     "define": "SMTP_AUTHENTICATION_NONE",
+     "summary": "It does not."
     },
     {
      "name": "Password",
      "value": 1,
      "define": "SMTP_AUTHENTICATION_PASSWORD",
+     "summary": "With a user name and password.",
      "aliases": [
       "SMTP_AUTHENTICATION_NORMAL"
      ]
@@ -3222,6 +3407,7 @@
      "name": "Oauth",
      "value": 2,
      "define": "SMTP_AUTHENTICATION_OAUTH",
+     "summary": "With OAuth.",
      "since": "7.4"
     }
    ]
@@ -3230,7 +3416,7 @@
    "name": "SmtpSecurity",
    "family": "SMTP_SECURITY",
    "flags": false,
-   "summary": "<c>SMTP_SECURITY_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How an email media type secures its SMTP connection.",
    "fields": [
     "mediatype.smtp_security"
    ],
@@ -3238,17 +3424,20 @@
     {
      "name": "None",
      "value": 0,
-     "define": "SMTP_SECURITY_NONE"
+     "define": "SMTP_SECURITY_NONE",
+     "summary": "No security."
     },
     {
      "name": "Starttls",
      "value": 1,
-     "define": "SMTP_SECURITY_STARTTLS"
+     "define": "SMTP_SECURITY_STARTTLS",
+     "summary": "STARTTLS."
     },
     {
      "name": "Ssl",
      "value": 2,
-     "define": "SMTP_SECURITY_SSL"
+     "define": "SMTP_SECURITY_SSL",
+     "summary": "SSL or TLS from the start."
     }
    ]
   },
@@ -3287,7 +3476,7 @@
    "name": "NetworkDiscoveryCheckType",
    "family": "SVC",
    "flags": false,
-   "summary": "<c>SVC_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The service a network discovery check looks for.",
    "fields": [
     "dcheck.type",
     "drule.type"
@@ -3379,7 +3568,7 @@
    "name": "MapExpandProblem",
    "family": "SYSMAP",
    "flags": false,
-   "summary": "<c>SYSMAP_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a map shows the problems of an element.",
    "fields": [
     "map.expandproblem"
    ],
@@ -3405,7 +3594,7 @@
    "name": "SysmapBackgroundScale",
    "family": "SYSMAP_BACKGROUND_SCALE",
    "flags": false,
-   "summary": "<c>SYSMAP_BACKGROUND_SCALE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a map's background image is sized.",
    "fields": [
     "map.background_scale"
    ],
@@ -3414,12 +3603,14 @@
      "name": "None",
      "value": 0,
      "define": "SYSMAP_BACKGROUND_SCALE_NONE",
+     "summary": "As it is.",
      "since": "7.4"
     },
     {
      "name": "Cover",
      "value": 1,
      "define": "SYSMAP_BACKGROUND_SCALE_COVER",
+     "summary": "Scaled to cover the map.",
      "since": "7.4"
     }
    ]
@@ -3476,7 +3667,7 @@
    "name": "SysmapElementType",
    "family": "SYSMAP_ELEMENT_TYPE",
    "flags": false,
-   "summary": "<c>SYSMAP_ELEMENT_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The kind of object a map element is.",
    "fields": [
     "map.elementtype"
    ],
@@ -3484,27 +3675,32 @@
     {
      "name": "Host",
      "value": 0,
-     "define": "SYSMAP_ELEMENT_TYPE_HOST"
+     "define": "SYSMAP_ELEMENT_TYPE_HOST",
+     "summary": "A host."
     },
     {
      "name": "Map",
      "value": 1,
-     "define": "SYSMAP_ELEMENT_TYPE_MAP"
+     "define": "SYSMAP_ELEMENT_TYPE_MAP",
+     "summary": "A map."
     },
     {
      "name": "Trigger",
      "value": 2,
-     "define": "SYSMAP_ELEMENT_TYPE_TRIGGER"
+     "define": "SYSMAP_ELEMENT_TYPE_TRIGGER",
+     "summary": "A trigger."
     },
     {
      "name": "HostGroup",
      "value": 3,
-     "define": "SYSMAP_ELEMENT_TYPE_HOST_GROUP"
+     "define": "SYSMAP_ELEMENT_TYPE_HOST_GROUP",
+     "summary": "A host group."
     },
     {
      "name": "Image",
      "value": 4,
-     "define": "SYSMAP_ELEMENT_TYPE_IMAGE"
+     "define": "SYSMAP_ELEMENT_TYPE_IMAGE",
+     "summary": "An image."
     }
    ]
   },
@@ -3512,7 +3708,7 @@
    "name": "SysmapShapeBorderType",
    "family": "SYSMAP_SHAPE_BORDER_TYPE",
    "flags": false,
-   "summary": "<c>SYSMAP_SHAPE_BORDER_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a map shape's border or line is drawn.",
    "fields": [
     "map.border_type",
     "map.line_type"
@@ -3521,22 +3717,26 @@
     {
      "name": "None",
      "value": 0,
-     "define": "SYSMAP_SHAPE_BORDER_TYPE_NONE"
+     "define": "SYSMAP_SHAPE_BORDER_TYPE_NONE",
+     "summary": "Not at all."
     },
     {
      "name": "Solid",
      "value": 1,
-     "define": "SYSMAP_SHAPE_BORDER_TYPE_SOLID"
+     "define": "SYSMAP_SHAPE_BORDER_TYPE_SOLID",
+     "summary": "Solid."
     },
     {
      "name": "Dotted",
      "value": 2,
-     "define": "SYSMAP_SHAPE_BORDER_TYPE_DOTTED"
+     "define": "SYSMAP_SHAPE_BORDER_TYPE_DOTTED",
+     "summary": "Dotted."
     },
     {
      "name": "Dashed",
      "value": 3,
-     "define": "SYSMAP_SHAPE_BORDER_TYPE_DASHED"
+     "define": "SYSMAP_SHAPE_BORDER_TYPE_DASHED",
+     "summary": "Dashed."
     }
    ]
   },
@@ -3544,7 +3744,7 @@
    "name": "SysmapShapeLabelHalign",
    "family": "SYSMAP_SHAPE_LABEL_HALIGN",
    "flags": false,
-   "summary": "<c>SYSMAP_SHAPE_LABEL_HALIGN_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a map shape's text is aligned across.",
    "fields": [
     "map.text_halign"
    ],
@@ -3552,17 +3752,20 @@
     {
      "name": "Center",
      "value": 0,
-     "define": "SYSMAP_SHAPE_LABEL_HALIGN_CENTER"
+     "define": "SYSMAP_SHAPE_LABEL_HALIGN_CENTER",
+     "summary": "Centred."
     },
     {
      "name": "Left",
      "value": 1,
-     "define": "SYSMAP_SHAPE_LABEL_HALIGN_LEFT"
+     "define": "SYSMAP_SHAPE_LABEL_HALIGN_LEFT",
+     "summary": "Left."
     },
     {
      "name": "Right",
      "value": 2,
-     "define": "SYSMAP_SHAPE_LABEL_HALIGN_RIGHT"
+     "define": "SYSMAP_SHAPE_LABEL_HALIGN_RIGHT",
+     "summary": "Right."
     }
    ]
   },
@@ -3570,7 +3773,7 @@
    "name": "SysmapShapeLabelValign",
    "family": "SYSMAP_SHAPE_LABEL_VALIGN",
    "flags": false,
-   "summary": "<c>SYSMAP_SHAPE_LABEL_VALIGN_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a map shape's text is aligned up and down.",
    "fields": [
     "map.text_valign"
    ],
@@ -3578,17 +3781,20 @@
     {
      "name": "Middle",
      "value": 0,
-     "define": "SYSMAP_SHAPE_LABEL_VALIGN_MIDDLE"
+     "define": "SYSMAP_SHAPE_LABEL_VALIGN_MIDDLE",
+     "summary": "Middle."
     },
     {
      "name": "Top",
      "value": 1,
-     "define": "SYSMAP_SHAPE_LABEL_VALIGN_TOP"
+     "define": "SYSMAP_SHAPE_LABEL_VALIGN_TOP",
+     "summary": "Top."
     },
     {
      "name": "Bottom",
      "value": 2,
-     "define": "SYSMAP_SHAPE_LABEL_VALIGN_BOTTOM"
+     "define": "SYSMAP_SHAPE_LABEL_VALIGN_BOTTOM",
+     "summary": "Bottom."
     }
    ]
   },
@@ -3596,7 +3802,7 @@
    "name": "SysmapShapeType",
    "family": "SYSMAP_SHAPE_TYPE",
    "flags": false,
-   "summary": "<c>SYSMAP_SHAPE_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The kind of shape on a map.",
    "fields": [
     "map.type"
    ],
@@ -3604,17 +3810,20 @@
     {
      "name": "Rectangle",
      "value": 0,
-     "define": "SYSMAP_SHAPE_TYPE_RECTANGLE"
+     "define": "SYSMAP_SHAPE_TYPE_RECTANGLE",
+     "summary": "A rectangle."
     },
     {
      "name": "Ellipse",
      "value": 1,
-     "define": "SYSMAP_SHAPE_TYPE_ELLIPSE"
+     "define": "SYSMAP_SHAPE_TYPE_ELLIPSE",
+     "summary": "An ellipse."
     },
     {
      "name": "Line",
      "value": 2,
-     "define": "SYSMAP_SHAPE_TYPE_LINE"
+     "define": "SYSMAP_SHAPE_TYPE_LINE",
+     "summary": "A line."
     }
    ]
   },
@@ -3622,7 +3831,7 @@
    "name": "TagEvalType",
    "family": "TAG_EVAL_TYPE",
    "flags": false,
-   "summary": "<c>TAG_EVAL_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a set of tag conditions combines.",
    "fields": [
     "apmlog.log_attributes_evaltype",
     "apmlog.resource_attributes_evaltype",
@@ -3648,12 +3857,14 @@
     {
      "name": "AndOr",
      "value": 0,
-     "define": "TAG_EVAL_TYPE_AND_OR"
+     "define": "TAG_EVAL_TYPE_AND_OR",
+     "summary": "Different tags must all match; of the values of one tag, any one."
     },
     {
      "name": "Or",
      "value": 2,
-     "define": "TAG_EVAL_TYPE_OR"
+     "define": "TAG_EVAL_TYPE_OR",
+     "summary": "Any condition."
     }
    ]
   },
@@ -3661,7 +3872,7 @@
    "name": "TagOperator",
    "family": "TAG_OPERATOR",
    "flags": false,
-   "summary": "<c>TAG_OPERATOR_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a tag condition compares.",
    "fields": [
     "apmlog.operator",
     "apmmetric.operator",
@@ -3737,7 +3948,7 @@
    "name": "TimeperiodType",
    "family": "TIMEPERIOD_TYPE",
    "flags": false,
-   "summary": "<c>TIMEPERIOD_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a maintenance time period repeats.",
    "fields": [
     "MaintenanceRecordTimeperiod.timeperiod_type",
     "maintenance.timeperiod_type"
@@ -3746,32 +3957,38 @@
     {
      "name": "Onetime",
      "value": 0,
-     "define": "TIMEPERIOD_TYPE_ONETIME"
+     "define": "TIMEPERIOD_TYPE_ONETIME",
+     "summary": "Once."
     },
     {
      "name": "Hourly",
      "value": 1,
-     "define": "TIMEPERIOD_TYPE_HOURLY"
+     "define": "TIMEPERIOD_TYPE_HOURLY",
+     "summary": "Every hour."
     },
     {
      "name": "Daily",
      "value": 2,
-     "define": "TIMEPERIOD_TYPE_DAILY"
+     "define": "TIMEPERIOD_TYPE_DAILY",
+     "summary": "Every day, or every few days."
     },
     {
      "name": "Weekly",
      "value": 3,
-     "define": "TIMEPERIOD_TYPE_WEEKLY"
+     "define": "TIMEPERIOD_TYPE_WEEKLY",
+     "summary": "On given days of the week."
     },
     {
      "name": "Monthly",
      "value": 4,
-     "define": "TIMEPERIOD_TYPE_MONTHLY"
+     "define": "TIMEPERIOD_TYPE_MONTHLY",
+     "summary": "On given days of given months."
     },
     {
      "name": "Yearly",
      "value": 5,
-     "define": "TIMEPERIOD_TYPE_YEARLY"
+     "define": "TIMEPERIOD_TYPE_YEARLY",
+     "summary": "Every year."
     }
    ]
   },
@@ -3779,7 +3996,7 @@
    "name": "MfaCodeLength",
    "family": "TOTP_CODE_LENGTH",
    "flags": false,
-   "summary": "<c>TOTP_CODE_LENGTH_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How many digits a one-time password has.",
    "fields": [
     "mfa.code_length"
    ],
@@ -3787,12 +4004,14 @@
     {
      "name": "Six",
      "value": 6,
-     "define": "TOTP_CODE_LENGTH_6"
+     "define": "TOTP_CODE_LENGTH_6",
+     "summary": "Six digits."
     },
     {
      "name": "Eight",
      "value": 8,
-     "define": "TOTP_CODE_LENGTH_8"
+     "define": "TOTP_CODE_LENGTH_8",
+     "summary": "Eight digits."
     }
    ]
   },
@@ -3800,7 +4019,7 @@
    "name": "MfaHashFunction",
    "family": "TOTP_HASH",
    "flags": false,
-   "summary": "<c>TOTP_HASH_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The hash function of time-based one-time passwords.",
    "fields": [
     "mfa.hash_function"
    ],
@@ -3826,7 +4045,7 @@
    "name": "TriggerDiscoverMode",
    "family": "TRIGGER",
    "flags": false,
-   "summary": "<c>TRIGGER_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a trigger prototype creates triggers when its discovery rule runs.",
    "fields": [
     "triggerprototype.discover"
    ],
@@ -3834,12 +4053,14 @@
     {
      "name": "Discover",
      "value": 0,
-     "define": "TRIGGER_DISCOVER"
+     "define": "TRIGGER_DISCOVER",
+     "summary": "Create triggers from the prototype."
     },
     {
      "name": "NoDiscover",
      "value": 1,
-     "define": "TRIGGER_NO_DISCOVER"
+     "define": "TRIGGER_NO_DISCOVER",
+     "summary": "Do not create triggers from it."
     }
    ]
   },
@@ -3847,7 +4068,7 @@
    "name": "TriggerType",
    "family": "TRIGGER_MULT_EVENT",
    "flags": false,
-   "summary": "<c>TRIGGER_MULT_EVENT_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a trigger makes one problem event or one each time it is evaluated as a problem.",
    "fields": [
     "trigger.type",
     "triggerprototype.type"
@@ -3856,12 +4077,14 @@
     {
      "name": "Single",
      "value": 0,
-     "define": "TRIGGER_MULT_EVENT_DISABLED"
+     "define": "TRIGGER_MULT_EVENT_DISABLED",
+     "summary": "One problem event until the problem is resolved."
     },
     {
      "name": "Multiple",
      "value": 1,
-     "define": "TRIGGER_MULT_EVENT_ENABLED"
+     "define": "TRIGGER_MULT_EVENT_ENABLED",
+     "summary": "A problem event each time the expression is true."
     }
    ]
   },
@@ -3894,32 +4117,38 @@
     {
      "name": "NotClassified",
      "value": 0,
-     "define": "TRIGGER_SEVERITY_NOT_CLASSIFIED"
+     "define": "TRIGGER_SEVERITY_NOT_CLASSIFIED",
+     "summary": "Not classified."
     },
     {
      "name": "Information",
      "value": 1,
-     "define": "TRIGGER_SEVERITY_INFORMATION"
+     "define": "TRIGGER_SEVERITY_INFORMATION",
+     "summary": "Information."
     },
     {
      "name": "Warning",
      "value": 2,
-     "define": "TRIGGER_SEVERITY_WARNING"
+     "define": "TRIGGER_SEVERITY_WARNING",
+     "summary": "Warning."
     },
     {
      "name": "Average",
      "value": 3,
-     "define": "TRIGGER_SEVERITY_AVERAGE"
+     "define": "TRIGGER_SEVERITY_AVERAGE",
+     "summary": "Average."
     },
     {
      "name": "High",
      "value": 4,
-     "define": "TRIGGER_SEVERITY_HIGH"
+     "define": "TRIGGER_SEVERITY_HIGH",
+     "summary": "High."
     },
     {
      "name": "Disaster",
      "value": 5,
-     "define": "TRIGGER_SEVERITY_DISASTER"
+     "define": "TRIGGER_SEVERITY_DISASTER",
+     "summary": "Disaster: the most severe."
     }
    ]
   },
@@ -3927,7 +4156,7 @@
    "name": "TriggerState",
    "family": "TRIGGER_STATE",
    "flags": false,
-   "summary": "<c>TRIGGER_STATE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a trigger's expression can be evaluated.",
    "fields": [
     "trigger.state"
    ],
@@ -3935,12 +4164,14 @@
     {
      "name": "Normal",
      "value": 0,
-     "define": "TRIGGER_STATE_NORMAL"
+     "define": "TRIGGER_STATE_NORMAL",
+     "summary": "The expression can be evaluated."
     },
     {
      "name": "Unknown",
      "value": 1,
-     "define": "TRIGGER_STATE_UNKNOWN"
+     "define": "TRIGGER_STATE_UNKNOWN",
+     "summary": "The expression cannot be evaluated, such as when an item it uses is not supported."
     }
    ]
   },
@@ -3948,7 +4179,7 @@
    "name": "TriggerStatus",
    "family": "TRIGGER_STATUS",
    "flags": false,
-   "summary": "<c>TRIGGER_STATUS_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a trigger is evaluated.",
    "fields": [
     "trigger.status",
     "triggerprototype.status"
@@ -3957,12 +4188,14 @@
     {
      "name": "Enabled",
      "value": 0,
-     "define": "TRIGGER_STATUS_ENABLED"
+     "define": "TRIGGER_STATUS_ENABLED",
+     "summary": "The trigger is evaluated."
     },
     {
      "name": "Disabled",
      "value": 1,
-     "define": "TRIGGER_STATUS_DISABLED"
+     "define": "TRIGGER_STATUS_DISABLED",
+     "summary": "The trigger is not evaluated."
     }
    ]
   },
@@ -3970,7 +4203,7 @@
    "name": "TriggerValue",
    "family": "TRIGGER_VALUE",
    "flags": false,
-   "summary": "<c>TRIGGER_VALUE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a trigger, or the event it made, is a problem.",
    "fields": [
     "event.value",
     "trigger.value"
@@ -3979,12 +4212,14 @@
     {
      "name": "Ok",
      "value": 0,
-     "define": "TRIGGER_VALUE_FALSE"
+     "define": "TRIGGER_VALUE_FALSE",
+     "summary": "OK: no problem."
     },
     {
      "name": "Problem",
      "value": 1,
-     "define": "TRIGGER_VALUE_TRUE"
+     "define": "TRIGGER_VALUE_TRUE",
+     "summary": "A problem."
     }
    ]
   },
@@ -3992,7 +4227,7 @@
    "name": "RoleType",
    "family": "USER_TYPE",
    "flags": false,
-   "summary": "<c>USER_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The user type a role grants, which sets what the role can allow.",
    "fields": [
     "role.type"
    ],
@@ -4000,17 +4235,20 @@
     {
      "name": "User",
      "value": 1,
-     "define": "USER_TYPE_ZABBIX_USER"
+     "define": "USER_TYPE_ZABBIX_USER",
+     "summary": "A user: monitoring sections only."
     },
     {
      "name": "Admin",
      "value": 2,
-     "define": "USER_TYPE_ZABBIX_ADMIN"
+     "define": "USER_TYPE_ZABBIX_ADMIN",
+     "summary": "An admin: configuration too."
     },
     {
      "name": "SuperAdmin",
      "value": 3,
-     "define": "USER_TYPE_SUPER_ADMIN"
+     "define": "USER_TYPE_SUPER_ADMIN",
+     "summary": "A super admin: everything, administration included."
     }
    ]
   },
@@ -4018,7 +4256,7 @@
    "name": "ValuemapMappingType",
    "family": "VALUEMAP_MAPPING_TYPE",
    "flags": false,
-   "summary": "<c>VALUEMAP_MAPPING_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a value map entry matches a value.",
    "fields": [
     "valuemap.type"
    ],
@@ -4114,7 +4352,7 @@
    "name": "AuthenticationType",
    "family": "ZBX_AUTH",
    "flags": false,
-   "summary": "<c>ZBX_AUTH_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The default authentication for logging on.",
    "fields": [
     "authentication.authentication_type"
    ],
@@ -4122,12 +4360,14 @@
     {
      "name": "Internal",
      "value": 0,
-     "define": "ZBX_AUTH_INTERNAL"
+     "define": "ZBX_AUTH_INTERNAL",
+     "summary": "Zabbix's own passwords."
     },
     {
      "name": "Ldap",
      "value": 1,
-     "define": "ZBX_AUTH_LDAP"
+     "define": "ZBX_AUTH_LDAP",
+     "summary": "LDAP."
     }
    ]
   },
@@ -4135,7 +4375,7 @@
    "name": "AuthCase",
    "family": "ZBX_AUTH_CASE",
    "flags": false,
-   "summary": "<c>ZBX_AUTH_CASE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether user names are matched case-sensitively.",
    "fields": [
     "authentication.http_case_sensitive",
     "authentication.ldap_case_sensitive",
@@ -4145,12 +4385,14 @@
     {
      "name": "Insensitive",
      "value": 0,
-     "define": "ZBX_AUTH_CASE_INSENSITIVE"
+     "define": "ZBX_AUTH_CASE_INSENSITIVE",
+     "summary": "Case is ignored."
     },
     {
      "name": "Sensitive",
      "value": 1,
-     "define": "ZBX_AUTH_CASE_SENSITIVE"
+     "define": "ZBX_AUTH_CASE_SENSITIVE",
+     "summary": "Case must match."
     }
    ]
   },
@@ -4158,7 +4400,7 @@
    "name": "HttpLoginForm",
    "family": "ZBX_AUTH_FORM",
    "flags": false,
-   "summary": "<c>ZBX_AUTH_FORM_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The form the frontend shows first when HTTP authentication is on.",
    "fields": [
     "authentication.http_login_form"
    ],
@@ -4166,12 +4408,14 @@
     {
      "name": "Zabbix",
      "value": 0,
-     "define": "ZBX_AUTH_FORM_ZABBIX"
+     "define": "ZBX_AUTH_FORM_ZABBIX",
+     "summary": "The Zabbix logon form."
     },
     {
      "name": "Http",
      "value": 1,
-     "define": "ZBX_AUTH_FORM_HTTP"
+     "define": "ZBX_AUTH_FORM_HTTP",
+     "summary": "HTTP authentication."
     }
    ]
   },
@@ -4179,7 +4423,7 @@
    "name": "AuthToken",
    "family": "ZBX_AUTH_TOKEN",
    "flags": false,
-   "summary": "<c>ZBX_AUTH_TOKEN_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether an API token may be used.",
    "fields": [
     "token.status"
    ],
@@ -4187,12 +4431,14 @@
     {
      "name": "Enabled",
      "value": 0,
-     "define": "ZBX_AUTH_TOKEN_ENABLED"
+     "define": "ZBX_AUTH_TOKEN_ENABLED",
+     "summary": "It may."
     },
     {
      "name": "Disabled",
      "value": 1,
-     "define": "ZBX_AUTH_TOKEN_DISABLED"
+     "define": "ZBX_AUTH_TOKEN_DISABLED",
+     "summary": "It may not."
     }
    ]
   },
@@ -4200,7 +4446,7 @@
    "name": "ActionConditionType",
    "family": "ZBX_CONDITION_TYPE",
    "flags": false,
-   "summary": "<c>ZBX_CONDITION_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "What an action condition compares.",
    "fields": [
     "action.conditiontype"
    ],
@@ -4395,7 +4641,7 @@
    "name": "ConnectorDataType",
    "family": "ZBX_CONNECTOR_DATA_TYPE",
    "flags": false,
-   "summary": "<c>ZBX_CONNECTOR_DATA_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "What a connector streams.",
    "fields": [
     "connector.data_type"
    ],
@@ -4403,12 +4649,14 @@
     {
      "name": "ItemValues",
      "value": 0,
-     "define": "ZBX_CONNECTOR_DATA_TYPE_ITEM_VALUES"
+     "define": "ZBX_CONNECTOR_DATA_TYPE_ITEM_VALUES",
+     "summary": "Item values."
     },
     {
      "name": "Events",
      "value": 1,
-     "define": "ZBX_CONNECTOR_DATA_TYPE_EVENTS"
+     "define": "ZBX_CONNECTOR_DATA_TYPE_EVENTS",
+     "summary": "Events."
     }
    ]
   },
@@ -4416,7 +4664,7 @@
    "name": "ConnectorStatus",
    "family": "ZBX_CONNECTOR_STATUS",
    "flags": false,
-   "summary": "<c>ZBX_CONNECTOR_STATUS_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a connector streams data.",
    "fields": [
     "connector.status"
    ],
@@ -4424,12 +4672,14 @@
     {
      "name": "Disabled",
      "value": 0,
-     "define": "ZBX_CONNECTOR_STATUS_DISABLED"
+     "define": "ZBX_CONNECTOR_STATUS_DISABLED",
+     "summary": "It does not."
     },
     {
      "name": "Enabled",
      "value": 1,
-     "define": "ZBX_CONNECTOR_STATUS_ENABLED"
+     "define": "ZBX_CONNECTOR_STATUS_ENABLED",
+     "summary": "It does."
     }
    ]
   },
@@ -4437,7 +4687,7 @@
    "name": "CorrelationStatus",
    "family": "ZBX_CORRELATION",
    "flags": false,
-   "summary": "<c>ZBX_CORRELATION_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether an event correlation runs.",
    "fields": [
     "correlation.status"
    ],
@@ -4445,12 +4695,14 @@
     {
      "name": "Enabled",
      "value": 0,
-     "define": "ZBX_CORRELATION_ENABLED"
+     "define": "ZBX_CORRELATION_ENABLED",
+     "summary": "It runs."
     },
     {
      "name": "Disabled",
      "value": 1,
-     "define": "ZBX_CORRELATION_DISABLED"
+     "define": "ZBX_CORRELATION_DISABLED",
+     "summary": "It does not run."
     }
    ]
   },
@@ -4458,7 +4710,7 @@
    "name": "CorrelationConditionType",
    "family": "ZBX_CORR_CONDITION",
    "flags": false,
-   "summary": "<c>ZBX_CORR_CONDITION_*</c> (<c>defines.inc.php</c>).",
+   "summary": "What an event correlation condition compares.",
    "fields": [
     "correlation.type"
    ],
@@ -4499,7 +4751,7 @@
    "name": "CorrelationOperationType",
    "family": "ZBX_CORR_OPERATION_CLOSE",
    "flags": false,
-   "summary": "<c>ZBX_CORR_OPERATION_CLOSE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Which events an event correlation closes.",
    "fields": [
     "correlation.type"
    ],
@@ -4507,12 +4759,14 @@
     {
      "name": "Old",
      "value": 0,
-     "define": "ZBX_CORR_OPERATION_CLOSE_OLD"
+     "define": "ZBX_CORR_OPERATION_CLOSE_OLD",
+     "summary": "The old events."
     },
     {
      "name": "New",
      "value": 1,
-     "define": "ZBX_CORR_OPERATION_CLOSE_NEW"
+     "define": "ZBX_CORR_OPERATION_CLOSE_NEW",
+     "summary": "The new event."
     }
    ]
   },
@@ -4520,7 +4774,7 @@
    "name": "DeviceStatus",
    "family": "ZBX_DEVICE_STATUS",
    "flags": false,
-   "summary": "<c>ZBX_DEVICE_STATUS_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Where a device is in onboarding.",
    "fields": [
     "device.status"
    ],
@@ -4529,18 +4783,21 @@
      "name": "New",
      "value": 0,
      "define": "ZBX_DEVICE_STATUS_NEW",
+     "summary": "Not set up yet.",
      "since": "8.0"
     },
     {
      "name": "Activated",
      "value": 1,
      "define": "ZBX_DEVICE_STATUS_ACTIVATED",
+     "summary": "Activated.",
      "since": "8.0"
     },
     {
      "name": "Unassigned",
      "value": 2,
      "define": "ZBX_DEVICE_STATUS_UNASSIGNED",
+     "summary": "Not assigned.",
      "since": "8.0"
     }
    ]
@@ -4601,7 +4858,7 @@
    "name": "EventMenu",
    "family": "ZBX_EVENT_MENU",
    "flags": false,
-   "summary": "<c>ZBX_EVENT_MENU_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a webhook's link shows in the event menu.",
    "fields": [
     "mediatype.show_event_menu"
    ],
@@ -4609,12 +4866,14 @@
     {
      "name": "Hide",
      "value": 0,
-     "define": "ZBX_EVENT_MENU_HIDE"
+     "define": "ZBX_EVENT_MENU_HIDE",
+     "summary": "Hidden."
     },
     {
      "name": "Show",
      "value": 1,
-     "define": "ZBX_EVENT_MENU_SHOW"
+     "define": "ZBX_EVENT_MENU_SHOW",
+     "summary": "Shown."
     }
    ]
   },
@@ -4687,7 +4946,7 @@
    "name": "HttpAuthentication",
    "family": "ZBX_HTTP_AUTH",
    "flags": false,
-   "summary": "<c>ZBX_HTTP_AUTH_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The HTTP authentication a request uses.",
    "fields": [
     "connector.authtype",
     "httptest.authentication"
@@ -4729,7 +4988,7 @@
    "name": "LldLifetimeType",
    "family": "ZBX_LLD_DELETE",
    "flags": false,
-   "summary": "<c>ZBX_LLD_DELETE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "When a discovered object that discovery no longer finds is deleted.",
    "fields": [
     "discoveryrule.lifetime_type",
     "discoveryruleprototype.lifetime_type"
@@ -4738,17 +4997,20 @@
     {
      "name": "After",
      "value": 0,
-     "define": "ZBX_LLD_DELETE_AFTER"
+     "define": "ZBX_LLD_DELETE_AFTER",
+     "summary": "After the lifetime the rule sets."
     },
     {
      "name": "Never",
      "value": 1,
-     "define": "ZBX_LLD_DELETE_NEVER"
+     "define": "ZBX_LLD_DELETE_NEVER",
+     "summary": "Never."
     },
     {
      "name": "Immediately",
      "value": 2,
-     "define": "ZBX_LLD_DELETE_IMMEDIATELY"
+     "define": "ZBX_LLD_DELETE_IMMEDIATELY",
+     "summary": "At once."
     }
    ]
   },
@@ -4756,7 +5018,7 @@
    "name": "LldEnabledLifetimeType",
    "family": "ZBX_LLD_DISABLE",
    "flags": false,
-   "summary": "<c>ZBX_LLD_DISABLE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "When a discovered object that discovery no longer finds is disabled.",
    "fields": [
     "discoveryrule.enabled_lifetime_type",
     "discoveryruleprototype.enabled_lifetime_type"
@@ -4765,17 +5027,20 @@
     {
      "name": "After",
      "value": 0,
-     "define": "ZBX_LLD_DISABLE_AFTER"
+     "define": "ZBX_LLD_DISABLE_AFTER",
+     "summary": "After the lifetime the rule sets."
     },
     {
      "name": "Never",
      "value": 1,
-     "define": "ZBX_LLD_DISABLE_NEVER"
+     "define": "ZBX_LLD_DISABLE_NEVER",
+     "summary": "Never."
     },
     {
      "name": "Immediately",
      "value": 2,
-     "define": "ZBX_LLD_DISABLE_IMMEDIATELY"
+     "define": "ZBX_LLD_DISABLE_IMMEDIATELY",
+     "summary": "At once."
     }
    ]
   },
@@ -4806,7 +5071,7 @@
    "name": "MacroType",
    "family": "ZBX_MACRO_TYPE",
    "flags": false,
-   "summary": "<c>ZBX_MACRO_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a user macro's value is kept.",
    "fields": [
     "host.type",
     "hostprototype.type",
@@ -4817,17 +5082,20 @@
     {
      "name": "Text",
      "value": 0,
-     "define": "ZBX_MACRO_TYPE_TEXT"
+     "define": "ZBX_MACRO_TYPE_TEXT",
+     "summary": "As plain text, which anyone who can read the macro sees."
     },
     {
      "name": "Secret",
      "value": 1,
-     "define": "ZBX_MACRO_TYPE_SECRET"
+     "define": "ZBX_MACRO_TYPE_SECRET",
+     "summary": "As a secret: the API never returns its value."
     },
     {
      "name": "Vault",
      "value": 2,
-     "define": "ZBX_MACRO_TYPE_VAULT"
+     "define": "ZBX_MACRO_TYPE_VAULT",
+     "summary": "As a path to a secret in a vault, which the server reads."
     }
    ]
   },
@@ -4835,7 +5103,7 @@
    "name": "MediaMessageFormat",
    "family": "ZBX_MEDIA_MESSAGE_FORMAT",
    "flags": false,
-   "summary": "<c>ZBX_MEDIA_MESSAGE_FORMAT_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The format of an email notification.",
    "fields": [
     "mediatype.message_format"
    ],
@@ -4843,12 +5111,14 @@
     {
      "name": "Text",
      "value": 0,
-     "define": "ZBX_MEDIA_MESSAGE_FORMAT_TEXT"
+     "define": "ZBX_MEDIA_MESSAGE_FORMAT_TEXT",
+     "summary": "Plain text."
     },
     {
      "name": "Html",
      "value": 1,
-     "define": "ZBX_MEDIA_MESSAGE_FORMAT_HTML"
+     "define": "ZBX_MEDIA_MESSAGE_FORMAT_HTML",
+     "summary": "HTML."
     }
    ]
   },
@@ -4856,7 +5126,7 @@
    "name": "MonitoredBy",
    "family": "ZBX_MONITORED_BY",
    "flags": false,
-   "summary": "<c>ZBX_MONITORED_BY_*</c> (<c>defines.inc.php</c>).",
+   "summary": "What collects a host's data: the server, a proxy, or a proxy group.",
    "fields": [
     "host.monitored_by"
    ],
@@ -4864,22 +5134,26 @@
     {
      "name": "Any",
      "value": -1,
-     "define": "ZBX_MONITORED_BY_ANY"
+     "define": "ZBX_MONITORED_BY_ANY",
+     "summary": "Any of them; a filter value only."
     },
     {
      "name": "Server",
      "value": 0,
-     "define": "ZBX_MONITORED_BY_SERVER"
+     "define": "ZBX_MONITORED_BY_SERVER",
+     "summary": "The Zabbix server."
     },
     {
      "name": "Proxy",
      "value": 1,
-     "define": "ZBX_MONITORED_BY_PROXY"
+     "define": "ZBX_MONITORED_BY_PROXY",
+     "summary": "The proxy the host names."
     },
     {
      "name": "ProxyGroup",
      "value": 2,
-     "define": "ZBX_MONITORED_BY_PROXY_GROUP"
+     "define": "ZBX_MONITORED_BY_PROXY_GROUP",
+     "summary": "A proxy of the proxy group the host names."
     }
    ]
   },
@@ -4887,7 +5161,7 @@
    "name": "HaNodeStatus",
    "family": "ZBX_NODE_STATUS",
    "flags": false,
-   "summary": "<c>ZBX_NODE_STATUS_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The status of a server node in a high-availability cluster.",
    "fields": [
     "hanode.status"
    ],
@@ -4895,22 +5169,26 @@
     {
      "name": "Standby",
      "value": 0,
-     "define": "ZBX_NODE_STATUS_STANDBY"
+     "define": "ZBX_NODE_STATUS_STANDBY",
+     "summary": "Standing by."
     },
     {
      "name": "Stopped",
      "value": 1,
-     "define": "ZBX_NODE_STATUS_STOPPED"
+     "define": "ZBX_NODE_STATUS_STOPPED",
+     "summary": "Stopped."
     },
     {
      "name": "Unavailable",
      "value": 2,
-     "define": "ZBX_NODE_STATUS_UNAVAILABLE"
+     "define": "ZBX_NODE_STATUS_UNAVAILABLE",
+     "summary": "Unavailable."
     },
     {
      "name": "Active",
      "value": 3,
-     "define": "ZBX_NODE_STATUS_ACTIVE"
+     "define": "ZBX_NODE_STATUS_ACTIVE",
+     "summary": "Active: the node doing the work."
     }
    ]
   },
@@ -4918,7 +5196,7 @@
    "name": "ItemPostType",
    "family": "ZBX_POSTTYPE",
    "flags": false,
-   "summary": "<c>ZBX_POSTTYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How the body of an HTTP request is written.",
    "fields": [
     "HttpTestStep.post_type",
     "discoveryrule.post_type",
@@ -4930,22 +5208,26 @@
     {
      "name": "Raw",
      "value": 0,
-     "define": "ZBX_POSTTYPE_RAW"
+     "define": "ZBX_POSTTYPE_RAW",
+     "summary": "As written."
     },
     {
      "name": "Form",
      "value": 1,
-     "define": "ZBX_POSTTYPE_FORM"
+     "define": "ZBX_POSTTYPE_FORM",
+     "summary": "As form fields."
     },
     {
      "name": "Json",
      "value": 2,
-     "define": "ZBX_POSTTYPE_JSON"
+     "define": "ZBX_POSTTYPE_JSON",
+     "summary": "As JSON."
     },
     {
      "name": "Xml",
      "value": 3,
-     "define": "ZBX_POSTTYPE_XML"
+     "define": "ZBX_POSTTYPE_XML",
+     "summary": "As XML."
     }
    ]
   },
@@ -4953,7 +5235,7 @@
    "name": "PreprocessingType",
    "family": "ZBX_PREPROC",
    "flags": false,
-   "summary": "<c>ZBX_PREPROC_*</c> (<c>defines.inc.php</c>).",
+   "summary": "What a preprocessing step does to a value before it is stored.",
    "fields": [
     "discoveryrule.type",
     "discoveryruleprototype.type",
@@ -5117,7 +5399,7 @@
    "name": "PreprocessingErrorHandler",
    "family": "ZBX_PREPROC_FAIL",
    "flags": false,
-   "summary": "<c>ZBX_PREPROC_FAIL_*</c> (<c>defines.inc.php</c>).",
+   "summary": "What happens when a preprocessing step fails.",
    "fields": [
     "discoveryrule.error_handler",
     "discoveryruleprototype.error_handler",
@@ -5128,22 +5410,26 @@
     {
      "name": "Default",
      "value": 0,
-     "define": "ZBX_PREPROC_FAIL_DEFAULT"
+     "define": "ZBX_PREPROC_FAIL_DEFAULT",
+     "summary": "The item becomes not supported, with the step's error."
     },
     {
      "name": "DiscardValue",
      "value": 1,
-     "define": "ZBX_PREPROC_FAIL_DISCARD_VALUE"
+     "define": "ZBX_PREPROC_FAIL_DISCARD_VALUE",
+     "summary": "The value is dropped."
     },
     {
      "name": "SetValue",
      "value": 2,
-     "define": "ZBX_PREPROC_FAIL_SET_VALUE"
+     "define": "ZBX_PREPROC_FAIL_SET_VALUE",
+     "summary": "The value is replaced with the one the step names."
     },
     {
      "name": "SetError",
      "value": 3,
-     "define": "ZBX_PREPROC_FAIL_SET_ERROR"
+     "define": "ZBX_PREPROC_FAIL_SET_ERROR",
+     "summary": "The item becomes not supported, with the error the step names."
     }
    ]
   },
@@ -5230,7 +5516,7 @@
    "name": "DiscoverMode",
    "family": "ZBX_PROTOTYPE",
    "flags": false,
-   "summary": "<c>ZBX_PROTOTYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a prototype creates objects when its discovery rule runs.",
    "fields": [
     "discoveryrule.discover",
     "discoveryruleprototype.discover",
@@ -5241,12 +5527,14 @@
     {
      "name": "Discover",
      "value": 0,
-     "define": "ZBX_PROTOTYPE_DISCOVER"
+     "define": "ZBX_PROTOTYPE_DISCOVER",
+     "summary": "Create objects from the prototype."
     },
     {
      "name": "NoDiscover",
      "value": 1,
-     "define": "ZBX_PROTOTYPE_NO_DISCOVER"
+     "define": "ZBX_PROTOTYPE_NO_DISCOVER",
+     "summary": "Do not create objects from it."
     }
    ]
   },
@@ -5254,7 +5542,7 @@
    "name": "PrototypeStatus",
    "family": "ZBX_PROTOTYPE_STATUS",
    "flags": false,
-   "summary": "<c>ZBX_PROTOTYPE_STATUS_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether the objects a prototype creates are enabled.",
    "fields": [
     "discoveryrule.status",
     "discoveryruleprototype.status"
@@ -5263,12 +5551,14 @@
     {
      "name": "Enabled",
      "value": 0,
-     "define": "ZBX_PROTOTYPE_STATUS_ENABLED"
+     "define": "ZBX_PROTOTYPE_STATUS_ENABLED",
+     "summary": "Created enabled."
     },
     {
      "name": "Disabled",
      "value": 1,
-     "define": "ZBX_PROTOTYPE_STATUS_DISABLED"
+     "define": "ZBX_PROTOTYPE_STATUS_DISABLED",
+     "summary": "Created disabled."
     }
    ]
   },
@@ -5276,7 +5566,7 @@
    "name": "ProxygroupState",
    "family": "ZBX_PROXYGROUP_STATE",
    "flags": false,
-   "summary": "<c>ZBX_PROXYGROUP_STATE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The state of a proxy group.",
    "fields": [
     "proxygroup.state"
    ],
@@ -5284,27 +5574,32 @@
     {
      "name": "Unknown",
      "value": 0,
-     "define": "ZBX_PROXYGROUP_STATE_UNKNOWN"
+     "define": "ZBX_PROXYGROUP_STATE_UNKNOWN",
+     "summary": "Not known yet."
     },
     {
      "name": "Offline",
      "value": 1,
-     "define": "ZBX_PROXYGROUP_STATE_OFFLINE"
+     "define": "ZBX_PROXYGROUP_STATE_OFFLINE",
+     "summary": "Offline: too few proxies are online."
     },
     {
      "name": "Recovering",
      "value": 2,
-     "define": "ZBX_PROXYGROUP_STATE_RECOVERING"
+     "define": "ZBX_PROXYGROUP_STATE_RECOVERING",
+     "summary": "Recovering: proxies are coming back."
     },
     {
      "name": "Online",
      "value": 3,
-     "define": "ZBX_PROXYGROUP_STATE_ONLINE"
+     "define": "ZBX_PROXYGROUP_STATE_ONLINE",
+     "summary": "Online."
     },
     {
      "name": "Degrading",
      "value": 4,
-     "define": "ZBX_PROXYGROUP_STATE_DEGRADING"
+     "define": "ZBX_PROXYGROUP_STATE_DEGRADING",
+     "summary": "Degrading: proxies are going offline."
     }
    ]
   },
@@ -5312,7 +5607,7 @@
    "name": "ProxySecretsProvider",
    "family": "ZBX_PROXY_SECRETS_PROVIDER",
    "flags": false,
-   "summary": "<c>ZBX_PROXY_SECRETS_PROVIDER_*</c> (<c>defines.inc.php</c>).",
+   "summary": "What reads vault secrets for the hosts a proxy monitors.",
    "fields": [
     "settings.proxy_secrets_provider"
    ],
@@ -5321,12 +5616,14 @@
      "name": "Server",
      "value": 0,
      "define": "ZBX_PROXY_SECRETS_PROVIDER_SERVER",
+     "summary": "The server.",
      "since": "7.4"
     },
     {
      "name": "Proxy",
      "value": 1,
      "define": "ZBX_PROXY_SECRETS_PROVIDER_PROXY",
+     "summary": "The proxy.",
      "since": "7.4"
     }
    ]
@@ -5335,7 +5632,7 @@
    "name": "ProxyState",
    "family": "ZBX_PROXY_STATE",
    "flags": false,
-   "summary": "<c>ZBX_PROXY_STATE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether the server hears from a proxy.",
    "fields": [
     "proxy.state"
    ],
@@ -5343,17 +5640,20 @@
     {
      "name": "Unknown",
      "value": 0,
-     "define": "ZBX_PROXY_STATE_UNKNOWN"
+     "define": "ZBX_PROXY_STATE_UNKNOWN",
+     "summary": "Not known yet."
     },
     {
      "name": "Offline",
      "value": 1,
-     "define": "ZBX_PROXY_STATE_OFFLINE"
+     "define": "ZBX_PROXY_STATE_OFFLINE",
+     "summary": "Offline."
     },
     {
      "name": "Online",
      "value": 2,
-     "define": "ZBX_PROXY_STATE_ONLINE"
+     "define": "ZBX_PROXY_STATE_ONLINE",
+     "summary": "Online."
     }
    ]
   },
@@ -5361,7 +5661,7 @@
    "name": "ProxyCompatibility",
    "family": "ZBX_PROXY_VERSION",
    "flags": false,
-   "summary": "<c>ZBX_PROXY_VERSION_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a proxy's version works with the server.",
    "fields": [
     "proxy.compatibility"
    ],
@@ -5369,27 +5669,32 @@
     {
      "name": "AnyOutdated",
      "value": -2,
-     "define": "ZBX_PROXY_VERSION_ANY_OUTDATED"
+     "define": "ZBX_PROXY_VERSION_ANY_OUTDATED",
+     "summary": "Outdated or unsupported; a filter value only."
     },
     {
      "name": "Undefined",
      "value": 0,
-     "define": "ZBX_PROXY_VERSION_UNDEFINED"
+     "define": "ZBX_PROXY_VERSION_UNDEFINED",
+     "summary": "Not known yet."
     },
     {
      "name": "Current",
      "value": 1,
-     "define": "ZBX_PROXY_VERSION_CURRENT"
+     "define": "ZBX_PROXY_VERSION_CURRENT",
+     "summary": "The same major version as the server."
     },
     {
      "name": "Outdated",
      "value": 2,
-     "define": "ZBX_PROXY_VERSION_OUTDATED"
+     "define": "ZBX_PROXY_VERSION_OUTDATED",
+     "summary": "An older version that still works, with limits."
     },
     {
      "name": "Unsupported",
      "value": 3,
-     "define": "ZBX_PROXY_VERSION_UNSUPPORTED"
+     "define": "ZBX_PROXY_VERSION_UNSUPPORTED",
+     "summary": "A version the server no longer works with."
     }
    ]
   },
@@ -5397,7 +5702,7 @@
    "name": "RecoveryMode",
    "family": "ZBX_RECOVERY_MODE",
    "flags": false,
-   "summary": "<c>ZBX_RECOVERY_MODE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a trigger's problem is resolved.",
    "fields": [
     "trigger.recovery_mode",
     "triggerprototype.recovery_mode"
@@ -5406,17 +5711,20 @@
     {
      "name": "Expression",
      "value": 0,
-     "define": "ZBX_RECOVERY_MODE_EXPRESSION"
+     "define": "ZBX_RECOVERY_MODE_EXPRESSION",
+     "summary": "When the problem expression is false."
     },
     {
      "name": "RecoveryExpression",
      "value": 1,
-     "define": "ZBX_RECOVERY_MODE_RECOVERY_EXPRESSION"
+     "define": "ZBX_RECOVERY_MODE_RECOVERY_EXPRESSION",
+     "summary": "When the recovery expression is true."
     },
     {
      "name": "None",
      "value": 2,
-     "define": "ZBX_RECOVERY_MODE_NONE"
+     "define": "ZBX_RECOVERY_MODE_NONE",
+     "summary": "Never by the trigger: only by a person or an event correlation."
     }
    ]
   },
@@ -5424,7 +5732,7 @@
    "name": "ReportCycle",
    "family": "ZBX_REPORT_CYCLE",
    "flags": false,
-   "summary": "<c>ZBX_REPORT_CYCLE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How often a scheduled report is sent.",
    "fields": [
     "report.cycle"
    ],
@@ -5432,22 +5740,26 @@
     {
      "name": "Daily",
      "value": 0,
-     "define": "ZBX_REPORT_CYCLE_DAILY"
+     "define": "ZBX_REPORT_CYCLE_DAILY",
+     "summary": "Every day."
     },
     {
      "name": "Weekly",
      "value": 1,
-     "define": "ZBX_REPORT_CYCLE_WEEKLY"
+     "define": "ZBX_REPORT_CYCLE_WEEKLY",
+     "summary": "Every week."
     },
     {
      "name": "Monthly",
      "value": 2,
-     "define": "ZBX_REPORT_CYCLE_MONTHLY"
+     "define": "ZBX_REPORT_CYCLE_MONTHLY",
+     "summary": "Every month."
     },
     {
      "name": "Yearly",
      "value": 3,
-     "define": "ZBX_REPORT_CYCLE_YEARLY"
+     "define": "ZBX_REPORT_CYCLE_YEARLY",
+     "summary": "Every year."
     }
    ]
   },
@@ -5455,7 +5767,7 @@
    "name": "ReportPeriod",
    "family": "ZBX_REPORT_PERIOD",
    "flags": false,
-   "summary": "<c>ZBX_REPORT_PERIOD_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The time a scheduled report covers.",
    "fields": [
     "report.period"
    ],
@@ -5463,22 +5775,26 @@
     {
      "name": "Day",
      "value": 0,
-     "define": "ZBX_REPORT_PERIOD_DAY"
+     "define": "ZBX_REPORT_PERIOD_DAY",
+     "summary": "The previous day."
     },
     {
      "name": "Week",
      "value": 1,
-     "define": "ZBX_REPORT_PERIOD_WEEK"
+     "define": "ZBX_REPORT_PERIOD_WEEK",
+     "summary": "The previous week."
     },
     {
      "name": "Month",
      "value": 2,
-     "define": "ZBX_REPORT_PERIOD_MONTH"
+     "define": "ZBX_REPORT_PERIOD_MONTH",
+     "summary": "The previous month."
     },
     {
      "name": "Year",
      "value": 3,
-     "define": "ZBX_REPORT_PERIOD_YEAR"
+     "define": "ZBX_REPORT_PERIOD_YEAR",
+     "summary": "The previous year."
     }
    ]
   },
@@ -5486,7 +5802,7 @@
    "name": "ReportState",
    "family": "ZBX_REPORT_STATE",
    "flags": false,
-   "summary": "<c>ZBX_REPORT_STATE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The result of a scheduled report's last run.",
    "fields": [
     "report.state"
    ],
@@ -5494,22 +5810,26 @@
     {
      "name": "Unknown",
      "value": 0,
-     "define": "ZBX_REPORT_STATE_UNKNOWN"
+     "define": "ZBX_REPORT_STATE_UNKNOWN",
+     "summary": "Not run yet."
     },
     {
      "name": "Sent",
      "value": 1,
-     "define": "ZBX_REPORT_STATE_SENT"
+     "define": "ZBX_REPORT_STATE_SENT",
+     "summary": "Sent."
     },
     {
      "name": "Error",
      "value": 2,
-     "define": "ZBX_REPORT_STATE_ERROR"
+     "define": "ZBX_REPORT_STATE_ERROR",
+     "summary": "Failed."
     },
     {
      "name": "SuccessInfo",
      "value": 3,
-     "define": "ZBX_REPORT_STATE_SUCCESS_INFO"
+     "define": "ZBX_REPORT_STATE_SUCCESS_INFO",
+     "summary": "Sent, with a note."
     }
    ]
   },
@@ -5517,7 +5837,7 @@
    "name": "ReportStatus",
    "family": "ZBX_REPORT_STATUS",
    "flags": false,
-   "summary": "<c>ZBX_REPORT_STATUS_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a scheduled report is sent.",
    "fields": [
     "report.status"
    ],
@@ -5525,17 +5845,20 @@
     {
      "name": "Enabled",
      "value": 0,
-     "define": "ZBX_REPORT_STATUS_ENABLED"
+     "define": "ZBX_REPORT_STATUS_ENABLED",
+     "summary": "It is sent."
     },
     {
      "name": "Disabled",
      "value": 1,
-     "define": "ZBX_REPORT_STATUS_DISABLED"
+     "define": "ZBX_REPORT_STATUS_DISABLED",
+     "summary": "It is not sent."
     },
     {
      "name": "Expired",
      "value": 2,
-     "define": "ZBX_REPORT_STATUS_EXPIRED"
+     "define": "ZBX_REPORT_STATUS_EXPIRED",
+     "summary": "Its end date has passed."
     }
    ]
   },
@@ -5543,7 +5866,7 @@
    "name": "RoleRuleApiMode",
    "family": "ZBX_ROLE_RULE_API_MODE",
    "flags": false,
-   "summary": "<c>ZBX_ROLE_RULE_API_MODE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a role's list of API methods is allowed or denied.",
    "fields": [
     "role.api.mode"
    ],
@@ -5551,12 +5874,14 @@
     {
      "name": "Deny",
      "value": 0,
-     "define": "ZBX_ROLE_RULE_API_MODE_DENY"
+     "define": "ZBX_ROLE_RULE_API_MODE_DENY",
+     "summary": "The listed methods are denied."
     },
     {
      "name": "Allow",
      "value": 1,
-     "define": "ZBX_ROLE_RULE_API_MODE_ALLOW"
+     "define": "ZBX_ROLE_RULE_API_MODE_ALLOW",
+     "summary": "Only the listed methods are allowed."
     }
    ]
   },
@@ -5564,7 +5889,7 @@
    "name": "RoleRuleServicesAccess",
    "family": "ZBX_ROLE_RULE_SERVICES_ACCESS",
    "flags": false,
-   "summary": "<c>ZBX_ROLE_RULE_SERVICES_ACCESS_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Which services a role reaches.",
    "fields": [
     "role.services.read.mode",
     "role.services.write.mode"
@@ -5573,12 +5898,14 @@
     {
      "name": "Custom",
      "value": 0,
-     "define": "ZBX_ROLE_RULE_SERVICES_ACCESS_CUSTOM"
+     "define": "ZBX_ROLE_RULE_SERVICES_ACCESS_CUSTOM",
+     "summary": "The services its rules list."
     },
     {
      "name": "All",
      "value": 1,
-     "define": "ZBX_ROLE_RULE_SERVICES_ACCESS_ALL"
+     "define": "ZBX_ROLE_RULE_SERVICES_ACCESS_ALL",
+     "summary": "Every service."
     }
    ]
   },
@@ -5586,7 +5913,7 @@
    "name": "ScriptExecuteOn",
    "family": "ZBX_SCRIPT_EXECUTE_ON",
    "flags": false,
-   "summary": "<c>ZBX_SCRIPT_EXECUTE_ON_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Where a command script runs.",
    "fields": [
     "script.execute_on"
    ],
@@ -5594,17 +5921,20 @@
     {
      "name": "Agent",
      "value": 0,
-     "define": "ZBX_SCRIPT_EXECUTE_ON_AGENT"
+     "define": "ZBX_SCRIPT_EXECUTE_ON_AGENT",
+     "summary": "On the host, through its Zabbix agent."
     },
     {
      "name": "Server",
      "value": 1,
-     "define": "ZBX_SCRIPT_EXECUTE_ON_SERVER"
+     "define": "ZBX_SCRIPT_EXECUTE_ON_SERVER",
+     "summary": "On the server."
     },
     {
      "name": "Proxy",
      "value": 2,
-     "define": "ZBX_SCRIPT_EXECUTE_ON_PROXY"
+     "define": "ZBX_SCRIPT_EXECUTE_ON_PROXY",
+     "summary": "On the server or the proxy that monitors the host."
     }
    ]
   },
@@ -5612,7 +5942,7 @@
    "name": "ScriptManualInputType",
    "family": "ZBX_SCRIPT_MANUALINPUT_TYPE",
    "flags": false,
-   "summary": "<c>ZBX_SCRIPT_MANUALINPUT_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a script checks what a user types before it runs.",
    "fields": [
     "script.manualinput_validator_type"
    ],
@@ -5620,12 +5950,14 @@
     {
      "name": "String",
      "value": 0,
-     "define": "ZBX_SCRIPT_MANUALINPUT_TYPE_STRING"
+     "define": "ZBX_SCRIPT_MANUALINPUT_TYPE_STRING",
+     "summary": "Against a regular expression."
     },
     {
      "name": "List",
      "value": 1,
-     "define": "ZBX_SCRIPT_MANUALINPUT_TYPE_LIST"
+     "define": "ZBX_SCRIPT_MANUALINPUT_TYPE_LIST",
+     "summary": "Against a list of choices."
     }
    ]
   },
@@ -5633,7 +5965,7 @@
    "name": "ScriptScope",
    "family": "ZBX_SCRIPT_SCOPE",
    "flags": false,
-   "summary": "<c>ZBX_SCRIPT_SCOPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Where a script can be used.",
    "fields": [
     "script.scope"
    ],
@@ -5641,17 +5973,20 @@
     {
      "name": "Action",
      "value": 1,
-     "define": "ZBX_SCRIPT_SCOPE_ACTION"
+     "define": "ZBX_SCRIPT_SCOPE_ACTION",
+     "summary": "In action operations."
     },
     {
      "name": "ManualHost",
      "value": 2,
-     "define": "ZBX_SCRIPT_SCOPE_HOST"
+     "define": "ZBX_SCRIPT_SCOPE_HOST",
+     "summary": "From a host's menu."
     },
     {
      "name": "ManualEvent",
      "value": 4,
-     "define": "ZBX_SCRIPT_SCOPE_EVENT"
+     "define": "ZBX_SCRIPT_SCOPE_EVENT",
+     "summary": "From an event's menu."
     }
    ]
   },
@@ -5659,7 +5994,7 @@
    "name": "ScriptType",
    "family": "ZBX_SCRIPT_TYPE",
    "flags": false,
-   "summary": "<c>ZBX_SCRIPT_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "What a script runs.",
    "fields": [
     "script.type"
    ],
@@ -5667,32 +6002,38 @@
     {
      "name": "Script",
      "value": 0,
-     "define": "ZBX_SCRIPT_TYPE_CUSTOM_SCRIPT"
+     "define": "ZBX_SCRIPT_TYPE_CUSTOM_SCRIPT",
+     "summary": "A command."
     },
     {
      "name": "Ipmi",
      "value": 1,
-     "define": "ZBX_SCRIPT_TYPE_IPMI"
+     "define": "ZBX_SCRIPT_TYPE_IPMI",
+     "summary": "An IPMI command."
     },
     {
      "name": "Ssh",
      "value": 2,
-     "define": "ZBX_SCRIPT_TYPE_SSH"
+     "define": "ZBX_SCRIPT_TYPE_SSH",
+     "summary": "A command over SSH."
     },
     {
      "name": "Telnet",
      "value": 3,
-     "define": "ZBX_SCRIPT_TYPE_TELNET"
+     "define": "ZBX_SCRIPT_TYPE_TELNET",
+     "summary": "A command over Telnet."
     },
     {
      "name": "Webhook",
      "value": 5,
-     "define": "ZBX_SCRIPT_TYPE_WEBHOOK"
+     "define": "ZBX_SCRIPT_TYPE_WEBHOOK",
+     "summary": "JavaScript."
     },
     {
      "name": "Url",
      "value": 6,
-     "define": "ZBX_SCRIPT_TYPE_URL"
+     "define": "ZBX_SCRIPT_TYPE_URL",
+     "summary": "A link the frontend opens."
     }
    ]
   },
@@ -5700,7 +6041,7 @@
    "name": "ServiceProblemTagOperator",
    "family": "ZBX_SERVICE_PROBLEM_TAG_OPERATOR",
    "flags": false,
-   "summary": "<c>ZBX_SERVICE_PROBLEM_TAG_OPERATOR_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a service matches problem tags.",
    "fields": [
     "service.operator"
    ],
@@ -5708,12 +6049,14 @@
     {
      "name": "Equal",
      "value": 0,
-     "define": "ZBX_SERVICE_PROBLEM_TAG_OPERATOR_EQUAL"
+     "define": "ZBX_SERVICE_PROBLEM_TAG_OPERATOR_EQUAL",
+     "summary": "The value equals."
     },
     {
      "name": "Like",
      "value": 2,
-     "define": "ZBX_SERVICE_PROBLEM_TAG_OPERATOR_LIKE"
+     "define": "ZBX_SERVICE_PROBLEM_TAG_OPERATOR_LIKE",
+     "summary": "The value contains."
     }
    ]
   },
@@ -5721,7 +6064,7 @@
    "name": "ServiceStatusCalc",
    "family": "ZBX_SERVICE_STATUS_CALC",
    "flags": false,
-   "summary": "<c>ZBX_SERVICE_STATUS_CALC_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a service's status comes from its children.",
    "fields": [
     "service.algorithm"
    ],
@@ -5729,17 +6072,20 @@
     {
      "name": "SetOk",
      "value": 0,
-     "define": "ZBX_SERVICE_STATUS_CALC_SET_OK"
+     "define": "ZBX_SERVICE_STATUS_CALC_SET_OK",
+     "summary": "It is always OK."
     },
     {
      "name": "MostCriticalIfAllChildren",
      "value": 1,
-     "define": "ZBX_SERVICE_STATUS_CALC_MOST_CRITICAL_ALL"
+     "define": "ZBX_SERVICE_STATUS_CALC_MOST_CRITICAL_ALL",
+     "summary": "The most critical status, only when every child has a problem."
     },
     {
      "name": "MostCritical",
      "value": 2,
-     "define": "ZBX_SERVICE_STATUS_CALC_MOST_CRITICAL_ONE"
+     "define": "ZBX_SERVICE_STATUS_CALC_MOST_CRITICAL_ONE",
+     "summary": "The most critical status of its children."
     }
    ]
   },
@@ -5747,7 +6093,7 @@
    "name": "ServiceStatusPropagation",
    "family": "ZBX_SERVICE_STATUS_PROPAGATION",
    "flags": false,
-   "summary": "<c>ZBX_SERVICE_STATUS_PROPAGATION_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How a service passes its status to its parent.",
    "fields": [
     "service.propagation_rule"
    ],
@@ -5755,27 +6101,32 @@
     {
      "name": "AsIs",
      "value": 0,
-     "define": "ZBX_SERVICE_STATUS_PROPAGATION_AS_IS"
+     "define": "ZBX_SERVICE_STATUS_PROPAGATION_AS_IS",
+     "summary": "As it is."
     },
     {
      "name": "Increase",
      "value": 1,
-     "define": "ZBX_SERVICE_STATUS_PROPAGATION_INCREASE"
+     "define": "ZBX_SERVICE_STATUS_PROPAGATION_INCREASE",
+     "summary": "Raised by the given number of levels."
     },
     {
      "name": "Decrease",
      "value": 2,
-     "define": "ZBX_SERVICE_STATUS_PROPAGATION_DECREASE"
+     "define": "ZBX_SERVICE_STATUS_PROPAGATION_DECREASE",
+     "summary": "Lowered by the given number of levels."
     },
     {
      "name": "Ignore",
      "value": 3,
-     "define": "ZBX_SERVICE_STATUS_PROPAGATION_IGNORE"
+     "define": "ZBX_SERVICE_STATUS_PROPAGATION_IGNORE",
+     "summary": "Not at all."
     },
     {
      "name": "Fixed",
      "value": 4,
-     "define": "ZBX_SERVICE_STATUS_PROPAGATION_FIXED"
+     "define": "ZBX_SERVICE_STATUS_PROPAGATION_FIXED",
+     "summary": "As a fixed status."
     }
    ]
   },
@@ -5783,7 +6134,7 @@
    "name": "ServiceStatusRuleType",
    "family": "ZBX_SERVICE_STATUS_RULE_TYPE",
    "flags": false,
-   "summary": "<c>ZBX_SERVICE_STATUS_RULE_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The condition of a service status rule.",
    "fields": [
     "service.type"
    ],
@@ -5881,7 +6232,7 @@
    "name": "SlaPeriod",
    "family": "ZBX_SLA_PERIOD",
    "flags": false,
-   "summary": "<c>ZBX_SLA_PERIOD_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The reporting period of an SLA.",
    "fields": [
     "sla.period"
    ],
@@ -5889,27 +6240,32 @@
     {
      "name": "Daily",
      "value": 0,
-     "define": "ZBX_SLA_PERIOD_DAILY"
+     "define": "ZBX_SLA_PERIOD_DAILY",
+     "summary": "Daily."
     },
     {
      "name": "Weekly",
      "value": 1,
-     "define": "ZBX_SLA_PERIOD_WEEKLY"
+     "define": "ZBX_SLA_PERIOD_WEEKLY",
+     "summary": "Weekly."
     },
     {
      "name": "Monthly",
      "value": 2,
-     "define": "ZBX_SLA_PERIOD_MONTHLY"
+     "define": "ZBX_SLA_PERIOD_MONTHLY",
+     "summary": "Monthly."
     },
     {
      "name": "Quarterly",
      "value": 3,
-     "define": "ZBX_SLA_PERIOD_QUARTERLY"
+     "define": "ZBX_SLA_PERIOD_QUARTERLY",
+     "summary": "Quarterly."
     },
     {
      "name": "Annually",
      "value": 4,
-     "define": "ZBX_SLA_PERIOD_ANNUALLY"
+     "define": "ZBX_SLA_PERIOD_ANNUALLY",
+     "summary": "Yearly."
     }
    ]
   },
@@ -5917,7 +6273,7 @@
    "name": "SlaServiceTagOperator",
    "family": "ZBX_SLA_SERVICE_TAG_OPERATOR",
    "flags": false,
-   "summary": "<c>ZBX_SLA_SERVICE_TAG_OPERATOR_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How an SLA matches service tags.",
    "fields": [
     "sla.operator"
    ],
@@ -5925,12 +6281,14 @@
     {
      "name": "Equal",
      "value": 0,
-     "define": "ZBX_SLA_SERVICE_TAG_OPERATOR_EQUAL"
+     "define": "ZBX_SLA_SERVICE_TAG_OPERATOR_EQUAL",
+     "summary": "The value equals."
     },
     {
      "name": "Like",
      "value": 2,
-     "define": "ZBX_SLA_SERVICE_TAG_OPERATOR_LIKE"
+     "define": "ZBX_SLA_SERVICE_TAG_OPERATOR_LIKE",
+     "summary": "The value contains."
     }
    ]
   },
@@ -5938,7 +6296,7 @@
    "name": "SlaStatus",
    "family": "ZBX_SLA_STATUS",
    "flags": false,
-   "summary": "<c>ZBX_SLA_STATUS_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether an SLA is calculated.",
    "fields": [
     "sla.status"
    ],
@@ -5946,12 +6304,14 @@
     {
      "name": "Disabled",
      "value": 0,
-     "define": "ZBX_SLA_STATUS_DISABLED"
+     "define": "ZBX_SLA_STATUS_DISABLED",
+     "summary": "It is not."
     },
     {
      "name": "Enabled",
      "value": 1,
-     "define": "ZBX_SLA_STATUS_ENABLED"
+     "define": "ZBX_SLA_STATUS_ENABLED",
+     "summary": "It is."
     }
    ]
   },
@@ -5959,7 +6319,7 @@
    "name": "ConnectorProtocol",
    "family": "ZBX_STREAMING_PROTOCOL",
    "flags": false,
-   "summary": "<c>ZBX_STREAMING_PROTOCOL_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The streaming protocol a connector speaks.",
    "fields": [
     "connector.protocol"
    ],
@@ -5967,7 +6327,8 @@
     {
      "name": "V1",
      "value": 0,
-     "define": "ZBX_STREAMING_PROTOCOL_V1"
+     "define": "ZBX_STREAMING_PROTOCOL_V1",
+     "summary": "Version 1 of Zabbix's streaming protocol."
     }
    ]
   },
@@ -6033,7 +6394,7 @@
    "name": "TaskStatus",
    "family": "ZBX_TM_STATUS",
    "flags": false,
-   "summary": "<c>ZBX_TM_STATUS_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Where a task is.",
    "fields": [
     "task.status"
    ],
@@ -6041,12 +6402,14 @@
     {
      "name": "New",
      "value": 1,
-     "define": "ZBX_TM_STATUS_NEW"
+     "define": "ZBX_TM_STATUS_NEW",
+     "summary": "Waiting."
     },
     {
      "name": "Inprogress",
      "value": 2,
-     "define": "ZBX_TM_STATUS_INPROGRESS"
+     "define": "ZBX_TM_STATUS_INPROGRESS",
+     "summary": "Running."
     }
    ]
   },
@@ -6054,7 +6417,7 @@
    "name": "CorrelationMode",
    "family": "ZBX_TRIGGER_CORRELATION",
    "flags": false,
-   "summary": "<c>ZBX_TRIGGER_CORRELATION_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Which problems an OK event of a trigger resolves.",
    "fields": [
     "trigger.correlation_mode",
     "triggerprototype.correlation_mode"
@@ -6063,12 +6426,14 @@
     {
      "name": "None",
      "value": 0,
-     "define": "ZBX_TRIGGER_CORRELATION_NONE"
+     "define": "ZBX_TRIGGER_CORRELATION_NONE",
+     "summary": "All of the trigger's problems."
     },
     {
      "name": "Tag",
      "value": 1,
-     "define": "ZBX_TRIGGER_CORRELATION_TAG"
+     "define": "ZBX_TRIGGER_CORRELATION_TAG",
+     "summary": "Only the problems whose tag matches."
     }
    ]
   },
@@ -6076,7 +6441,7 @@
    "name": "TriggerManualClose",
    "family": "ZBX_TRIGGER_MANUAL_CLOSE",
    "flags": false,
-   "summary": "<c>ZBX_TRIGGER_MANUAL_CLOSE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a person may close a trigger's problems.",
    "fields": [
     "trigger.manual_close",
     "triggerprototype.manual_close"
@@ -6085,12 +6450,14 @@
     {
      "name": "NotAllowed",
      "value": 0,
-     "define": "ZBX_TRIGGER_MANUAL_CLOSE_NOT_ALLOWED"
+     "define": "ZBX_TRIGGER_MANUAL_CLOSE_NOT_ALLOWED",
+     "summary": "They may not."
     },
     {
      "name": "Allowed",
      "value": 1,
-     "define": "ZBX_TRIGGER_MANUAL_CLOSE_ALLOWED"
+     "define": "ZBX_TRIGGER_MANUAL_CLOSE_ALLOWED",
+     "summary": "They may."
     }
    ]
   },
@@ -6098,7 +6465,7 @@
    "name": "MacroOrigin",
    "family": "ZBX_USERMACRO",
    "flags": false,
-   "summary": "<c>ZBX_USERMACRO_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a host macro was created by hand or by discovery.",
    "fields": [
     "host.automatic",
     "usermacro.automatic"
@@ -6107,12 +6474,14 @@
     {
      "name": "Manual",
      "value": 0,
-     "define": "ZBX_USERMACRO_MANUAL"
+     "define": "ZBX_USERMACRO_MANUAL",
+     "summary": "Created or changed by hand."
     },
     {
      "name": "Automatic",
      "value": 1,
-     "define": "ZBX_USERMACRO_AUTOMATIC"
+     "define": "ZBX_USERMACRO_AUTOMATIC",
+     "summary": "Created by discovery."
     }
    ]
   },
@@ -6120,7 +6489,7 @@
    "name": "VaultProvider",
    "family": "ZBX_VAULT_TYPE",
    "flags": false,
-   "summary": "<c>ZBX_VAULT_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The vault that holds secrets.",
    "fields": [
     "settings.vault_provider"
    ],
@@ -6128,17 +6497,20 @@
     {
      "name": "Unknown",
      "value": -1,
-     "define": "ZBX_VAULT_TYPE_UNKNOWN"
+     "define": "ZBX_VAULT_TYPE_UNKNOWN",
+     "summary": "None set."
     },
     {
      "name": "Hashicorp",
      "value": 0,
-     "define": "ZBX_VAULT_TYPE_HASHICORP"
+     "define": "ZBX_VAULT_TYPE_HASHICORP",
+     "summary": "HashiCorp Vault."
     },
     {
      "name": "Cyberark",
      "value": 1,
-     "define": "ZBX_VAULT_TYPE_CYBERARK"
+     "define": "ZBX_VAULT_TYPE_CYBERARK",
+     "summary": "CyberArk."
     }
    ]
   },
@@ -6146,7 +6518,7 @@
    "name": "WidgetFieldType",
    "family": "ZBX_WIDGET_FIELD_TYPE",
    "flags": false,
-   "summary": "<c>ZBX_WIDGET_FIELD_TYPE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "The kind of value a dashboard widget field holds.",
    "fields": [
     "dashboard.type",
     "templatedashboard.type"
@@ -6228,7 +6600,7 @@
    "name": "WidgetViewMode",
    "family": "ZBX_WIDGET_VIEW_MODE",
    "flags": false,
-   "summary": "<c>ZBX_WIDGET_VIEW_MODE_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a dashboard widget shows its header.",
    "fields": [
     "dashboard.view_mode",
     "templatedashboard.view_mode"
@@ -6237,12 +6609,14 @@
     {
      "name": "Normal",
      "value": 0,
-     "define": "ZBX_WIDGET_VIEW_MODE_NORMAL"
+     "define": "ZBX_WIDGET_VIEW_MODE_NORMAL",
+     "summary": "It shows it."
     },
     {
      "name": "HiddenHeader",
      "value": 1,
-     "define": "ZBX_WIDGET_VIEW_MODE_HIDDEN_HEADER"
+     "define": "ZBX_WIDGET_VIEW_MODE_HIDDEN_HEADER",
+     "summary": "It hides it."
     }
    ]
   },
@@ -6250,7 +6624,7 @@
    "name": "TemplateWizardReady",
    "family": "ZBX_WIZARD",
    "flags": false,
-   "summary": "<c>ZBX_WIZARD_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether a template is ready for the host wizard.",
    "fields": [
     "template.wizard_ready"
    ],
@@ -6259,12 +6633,14 @@
      "name": "NotReady",
      "value": 0,
      "define": "ZBX_WIZARD_NOT_READY",
+     "summary": "Not ready.",
      "since": "7.4"
     },
     {
      "name": "Ready",
      "value": 1,
      "define": "ZBX_WIZARD_READY",
+     "summary": "Ready.",
      "since": "7.4"
     }
    ]
@@ -6273,7 +6649,7 @@
    "name": "MacroWizardFieldType",
    "family": "ZBX_WIZARD_FIELD",
    "flags": false,
-   "summary": "<c>ZBX_WIZARD_FIELD_*</c> (<c>defines.inc.php</c>).",
+   "summary": "How the host wizard shows a macro.",
    "fields": [
     "template.type",
     "usermacro.type"
@@ -6309,7 +6685,7 @@
    "name": "MacroWizardRequirement",
    "family": "ZBX_WIZARD_FIELD",
    "flags": false,
-   "summary": "<c>ZBX_WIZARD_FIELD_*</c> (<c>defines.inc.php</c>).",
+   "summary": "Whether the host wizard requires a macro.",
    "fields": [
     "template.required",
     "usermacro.required"
@@ -6319,12 +6695,14 @@
      "name": "NotRequired",
      "value": 0,
      "define": "ZBX_WIZARD_FIELD_NOT_REQUIRED",
+     "summary": "It is optional.",
      "since": "7.4"
     },
     {
      "name": "Required",
      "value": 1,
      "define": "ZBX_WIZARD_FIELD_REQUIRED",
+     "summary": "It is required.",
      "since": "7.4"
     }
    ]

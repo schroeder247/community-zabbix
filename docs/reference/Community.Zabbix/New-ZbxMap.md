@@ -696,7 +696,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 - `string`: Bound to -Name (ByPropertyName), -LabelStringHost (ByPropertyName), -LabelStringHostGroup (ByPropertyName), -LabelStringTrigger (ByPropertyName), -LabelStringMap (ByPropertyName), -LabelStringImage (ByPropertyName). Text.
 - `bool`: Bound to -Private (ByPropertyName), -ShowSuppressed (ByPropertyName), -Highlight (ByPropertyName), -GridShow (ByPropertyName), -GridAlign (ByPropertyName), -LabelFormat (ByPropertyName), -ExpandMacros (ByPropertyName). True or false.
-- `ZabbixMapExpandProblem`: Bound to -ExpandProblem (ByPropertyName). The map expand problem values: SYSMAP_* in defines.inc.php.
+- `ZabbixMapExpandProblem`: Bound to -ExpandProblem (ByPropertyName). How a map shows the problems of an element.
 - `ZabbixMapShapeRequest[]`: Bound to -Shape (ByPropertyName). shapes of a ZabbixMapCreateRequest.
 - `ZabbixMapLineRequest[]`: Bound to -Line (ByPropertyName). lines of a ZabbixMapCreateRequest.
 - `ZabbixMapElementRequest[]`: Bound to -Element (ByPropertyName). selements of a ZabbixMapCreateRequest.
@@ -704,12 +704,12 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixMapUserGroupRequest[]`: Bound to -UserGroup (ByPropertyName). userGroups of a ZabbixMapCreateRequest.
 - `int`: Bound to -Width (ByPropertyName), -Height (ByPropertyName), -MarkElements (ByPropertyName), -GridSize (ByPropertyName). A number.
 - `ZabbixMapLinkRequest[]`: Bound to -Link (ByPropertyName). links of a ZabbixMapCreateRequest.
-- `ZabbixMapBackgroundScale`: Bound to -BackgroundScale (ByPropertyName). The map background scale values: SYSMAP_BACKGROUND_SCALE_* in defines.inc.php.
-- `ZabbixMapShowElementLabel`: Bound to -ShowElementLabel (ByPropertyName), -ShowLinkLabel (ByPropertyName). The map show element label values: MAP_SHOW_LABEL_* in defines.inc.php.
+- `ZabbixMapBackgroundScale`: Bound to -BackgroundScale (ByPropertyName). How a map's background image is sized.
+- `ZabbixMapShowElementLabel`: Bound to -ShowElementLabel (ByPropertyName), -ShowLinkLabel (ByPropertyName). When a map shows labels.
 - `ZabbixReference<ZabbixImage>`: Bound to -Background (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `ZabbixMapLabelType`: Bound to -LabelType (ByPropertyName), -LabelTypeHost (ByPropertyName), -LabelTypeHostGroup (ByPropertyName), -LabelTypeTrigger (ByPropertyName), -LabelTypeMap (ByPropertyName), -LabelTypeImage (ByPropertyName). The map label type values: MAP_LABEL_TYPE_* in defines.inc.php.
-- `ZabbixMapLabelLocation`: Bound to -LabelLocation (ByPropertyName). The map label location values: MAP_LABEL_LOC_* in defines.inc.php.
-- `ZabbixMapShowUnacknowledged`: Bound to -ShowUnacknowledged (ByPropertyName). The map show unacknowledged values: EXTACK_OPTION_* in defines.inc.php.
+- `ZabbixMapLabelType`: Bound to -LabelType (ByPropertyName), -LabelTypeHost (ByPropertyName), -LabelTypeHostGroup (ByPropertyName), -LabelTypeTrigger (ByPropertyName), -LabelTypeMap (ByPropertyName), -LabelTypeImage (ByPropertyName). What a map element's label shows.
+- `ZabbixMapLabelLocation`: Bound to -LabelLocation (ByPropertyName). Where a map element's label is placed.
+- `ZabbixMapShowUnacknowledged`: Bound to -ShowUnacknowledged (ByPropertyName). Which problems a map shows by acknowledgement.
 - `ZabbixReference<ZabbixIconMap>`: Bound to -IconMap (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixSeverity`: Bound to -SeverityMin (ByPropertyName). A trigger or problem severity.
 - `ZabbixReference<ZabbixUser>`: Bound to -Owner (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.

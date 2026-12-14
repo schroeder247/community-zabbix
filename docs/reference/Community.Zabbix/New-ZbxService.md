@@ -311,9 +311,9 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `string`: Bound to -Uuid (ByPropertyName), -Name (ByPropertyName), -Description (ByPropertyName). Text.
-- `ZabbixServiceStatusCalculation`: Bound to -Algorithm (ByPropertyName). The service status calculation values: ZBX_SERVICE_STATUS_CALC_* in defines.inc.php.
+- `ZabbixServiceStatusCalculation`: Bound to -Algorithm (ByPropertyName). How a service's status comes from its children.
 - `int`: Bound to -Position (ByPropertyName), -Weight (ByPropertyName), -PropagationValue (ByPropertyName). A number.
-- `ZabbixServiceStatusPropagation`: Bound to -PropagationRule (ByPropertyName). The service status propagation values: ZBX_SERVICE_STATUS_PROPAGATION_* in defines.inc.php.
+- `ZabbixServiceStatusPropagation`: Bound to -PropagationRule (ByPropertyName). How a service passes its status to its parent.
 - `ZabbixTagRequest[]`: Bound to -Tag (ByPropertyName). A tag to set on an object: a name with an optional value, such as env=prod.
 - `ZabbixServiceProblemTagRequest[]`: Bound to -ProblemTag (ByPropertyName). problem_tags of a ZabbixServiceCreateRequest.
 - `ZabbixReference<ZabbixServiceRecord>[]`: Bound to -Parent (ByPropertyName), -Child (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.

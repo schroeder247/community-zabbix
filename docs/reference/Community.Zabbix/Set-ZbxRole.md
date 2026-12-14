@@ -199,7 +199,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `string`: Bound to -NewName (ByPropertyName). Text.
-- `ZabbixRoleType`: Bound to -Type (ByPropertyName). The role type values: USER_TYPE_* in defines.inc.php.
+- `ZabbixRoleType`: Bound to -Type (ByPropertyName). The user type a role grants, which sets what the role can allow.
 - `ZabbixRoleRuleRequest`: Bound to -Rules (ByPropertyName). rules of a ZabbixRoleCreateRequest.
 
 ## OUTPUTS

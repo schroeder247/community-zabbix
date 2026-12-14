@@ -244,8 +244,8 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `string`: Bound to -NewName (ByPropertyName), -Value (ByPropertyName), -Description (ByPropertyName). Text.
-- `ZabbixMacroType`: Bound to -Type (ByPropertyName). The macro type values: ZBX_MACRO_TYPE_* in defines.inc.php.
-- `ZabbixMacroOrigin`: Bound to -Origin (ByPropertyName). The macro origin values: ZBX_USERMACRO_* in defines.inc.php.
+- `ZabbixMacroType`: Bound to -Type (ByPropertyName). How a user macro's value is kept.
+- `ZabbixMacroOrigin`: Bound to -Origin (ByPropertyName). Whether a host macro was created by hand or by discovery.
 - `ZabbixUserMacroConfigurationRequest`: Bound to -Configuration (ByPropertyName). config of a ZabbixUserMacroCreateRequest.
 
 ## OUTPUTS

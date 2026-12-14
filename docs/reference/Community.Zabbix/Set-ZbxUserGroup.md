@@ -410,8 +410,8 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 - `string`: Bound to -NewName (ByPropertyName). Text.
 - `bool`: Bound to -DebugMode (ByPropertyName), -MfaStatus (ByPropertyName). True or false.
-- `ZabbixGuiAccess`: Bound to -GuiAccess (ByPropertyName). The GUI access values: GROUP_GUI_ACCESS_* in defines.inc.php.
-- `ZabbixGroupStatus`: Bound to -UsersStatus (ByPropertyName). The group status values: GROUP_STATUS_* in defines.inc.php.
+- `ZabbixGuiAccess`: Bound to -GuiAccess (ByPropertyName). How a user group's members log on to the frontend.
+- `ZabbixGroupStatus`: Bound to -UsersStatus (ByPropertyName). Whether a user group's members are enabled.
 - `ZabbixReference<ZabbixUserDirectory>`: Bound to -UserDirectory (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixMfaRecord>`: Bound to -Mfa (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixUserGroupRightRequest[]`: Bound to -Right (ByPropertyName). rights of a ZabbixUserGroupCreateRequest.
@@ -422,8 +422,8 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixUserGroupApmFilterRequest[]`: Bound to -ApmFilter (ByPropertyName). apm_filters of a ZabbixUserGroupCreateRequest.
 - `ZabbixReference<ZabbixProxy>[]`: Bound to -Proxy (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixProxyGroup>[]`: Bound to -ProxyGroup (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `ZabbixProxyMode`: Bound to -ProxyMode (ByPropertyName). The proxy mode values: PROXY_MODE_* in defines.inc.php.
-- `ZabbixProxyGroupMode`: Bound to -ProxyGroupMode (ByPropertyName). The proxy group mode values: PROXY_GROUP_MODE_* in defines.inc.php.
+- `ZabbixProxyMode`: Bound to -ProxyMode (ByPropertyName). Whether a user group's rule allows or denies proxies.
+- `ZabbixProxyGroupMode`: Bound to -ProxyGroupMode (ByPropertyName). Whether a user group's rule allows or denies proxy groups.
 
 ## OUTPUTS
 

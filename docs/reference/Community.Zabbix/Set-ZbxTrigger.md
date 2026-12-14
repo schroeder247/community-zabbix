@@ -434,10 +434,10 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 - `string`: Bound to -NewName (ByPropertyName), -Expression (ByPropertyName), -EventName (ByPropertyName), -OperationalData (ByPropertyName), -Description (ByPropertyName), -UrlName (ByPropertyName), -Url (ByPropertyName), -RecoveryExpression (ByPropertyName), -CorrelationTag (ByPropertyName), -Uuid (ByPropertyName). Text.
 - `ZabbixSeverity`: Bound to -Severity (ByPropertyName). A trigger or problem severity.
-- `ZabbixTriggerStatus`: Bound to -Status (ByPropertyName). The trigger status values: TRIGGER_STATUS_* in defines.inc.php.
-- `ZabbixTriggerType`: Bound to -Type (ByPropertyName). The trigger type values: TRIGGER_MULT_EVENT_* in defines.inc.php.
-- `ZabbixRecoveryMode`: Bound to -RecoveryMode (ByPropertyName). The recovery mode values: ZBX_RECOVERY_MODE_* in defines.inc.php.
-- `ZabbixCorrelationMode`: Bound to -CorrelationMode (ByPropertyName). The correlation mode values: ZBX_TRIGGER_CORRELATION_* in defines.inc.php.
+- `ZabbixTriggerStatus`: Bound to -Status (ByPropertyName). Whether a trigger is evaluated.
+- `ZabbixTriggerType`: Bound to -Type (ByPropertyName). Whether a trigger makes one problem event or one each time it is evaluated as a problem.
+- `ZabbixRecoveryMode`: Bound to -RecoveryMode (ByPropertyName). How a trigger's problem is resolved.
+- `ZabbixCorrelationMode`: Bound to -CorrelationMode (ByPropertyName). Which problems an OK event of a trigger resolves.
 - `SwitchParameter`: Bound to -ManualClose (ByPropertyName). A switch.
 - `ZabbixTagRequest[]`: Bound to -Tag (ByPropertyName). A tag to set on an object: a name with an optional value, such as env=prod.
 - `ZabbixReference<ZabbixTrigger>[]`: Bound to -Dependency (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.

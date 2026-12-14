@@ -529,14 +529,14 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `string`: Bound to -NewName (ByPropertyName), -Url (ByPropertyName), -UserName (ByPropertyName), -HttpProxy (ByPropertyName), -SslCertificateFile (ByPropertyName), -SslKeyFile (ByPropertyName), -Description (ByPropertyName). Text.
-- `ZabbixConnectorProtocol`: Bound to -Protocol (ByPropertyName). The connector protocol values: ZBX_STREAMING_PROTOCOL_* in defines.inc.php.
-- `ZabbixConnectorDataType`: Bound to -DataType (ByPropertyName). The connector data type values: ZBX_CONNECTOR_DATA_TYPE_* in defines.inc.php.
+- `ZabbixConnectorProtocol`: Bound to -Protocol (ByPropertyName). The streaming protocol a connector speaks.
+- `ZabbixConnectorDataType`: Bound to -DataType (ByPropertyName). What a connector streams.
 - `int`: Bound to -ItemValueType (ByPropertyName), -MaxRecords (ByPropertyName), -MaxSenders (ByPropertyName), -MaxAttempts (ByPropertyName). A number.
-- `ZabbixHttpAuthentication`: Bound to -AuthenticationType (ByPropertyName). The HTTP authentication values: ZBX_HTTP_AUTH_* in defines.inc.php.
+- `ZabbixHttpAuthentication`: Bound to -AuthenticationType (ByPropertyName). The HTTP authentication a request uses.
 - `ZabbixDuration`: Bound to -AttemptInterval (ByPropertyName), -Timeout (ByPropertyName). Represents a length of time as Zabbix spells it: how long an item's history and trends are kept, how long a check or a script may take, how long an escalation step or a session lasts.
 - `bool`: Bound to -VerifyPeer (ByPropertyName), -VerifyHost (ByPropertyName). True or false.
-- `ZabbixConnectorStatus`: Bound to -Status (ByPropertyName). The connector status values: ZBX_CONNECTOR_STATUS_* in defines.inc.php.
-- `ZabbixConditionEvaluationType`: Bound to -TagsEvaluationType (ByPropertyName). The condition evaluation type values: CONDITION_EVAL_TYPE_* in defines.inc.php.
+- `ZabbixConnectorStatus`: Bound to -Status (ByPropertyName). Whether a connector streams data.
+- `ZabbixConditionEvaluationType`: Bound to -TagsEvaluationType (ByPropertyName). How a set of conditions combines.
 - `ZabbixConnectorTagRequest[]`: Bound to -Tag (ByPropertyName). tags of a ZabbixConnectorCreateRequest.
 
 ## OUTPUTS

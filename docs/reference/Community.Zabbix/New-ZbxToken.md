@@ -197,7 +197,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 - `string`: Bound to -Name (ByPropertyName), -Description (ByPropertyName). Text.
 - `ZabbixReference<ZabbixUser>`: Bound to -User (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `ZabbixAuthenticationToken`: Bound to -Status (ByPropertyName). The authentication token values: ZBX_AUTH_TOKEN_* in defines.inc.php.
+- `ZabbixAuthenticationToken`: Bound to -Status (ByPropertyName). Whether an API token may be used.
 - `DateTimeOffset`: Bound to -ExpiresAt (ByPropertyName).
 
 ## OUTPUTS
