@@ -276,13 +276,12 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
         {
             if (value is not null || !MyInvocation.MyCommand.Parameters.TryGetValue(key, out ParameterMetadata? parameter) || !IsReference(parameter.ParameterType)) continue;
             ThrowTerminatingError(ZabbixErrors.From(new ZabbixParameterException("ZabbixReferenceEmpty", key,
-                $"-{key} was given $null, an empty name or 0, which names no {Concept(key)}: reading without it would read every {ZabbixEntities.Of<TEntity>().Noun}. Leave -{key} out to read them all."), null));
+                $"-{key} was given $null, an empty name or 0, which names nothing: reading without it would read every {ZabbixEntities.Of<TEntity>().Noun}. Leave -{key} out to read them all."), null));
         }
 
         static bool IsReference(Type type) => (type.IsArray ? type.GetElementType()! : type) is { IsGenericType: true } element
             && element.GetGenericTypeDefinition() == typeof(ZabbixReference<>);
 
-        static string Concept(string parameter) => parameter.ToLowerInvariant();
     }
 
     // The objects -Skip still passes over.
