@@ -121,8 +121,16 @@ public class ZabbixListenerOptions : IValidatableObject
     /// <exception cref="FormatException">The list is empty, or an entry is neither an address, a CIDR block nor a DNS name.</exception>
     public IReadOnlyList<ZabbixPeer> ParseAllowedPeers() => Allowed().Peers;
 
-    // The list the listener matches a peer against.
-    internal ZabbixAllowedPeers Allowed() => ZabbixAllowedPeers.Parse(string.Join(',', AllowedPeers), null);
+    // The list the listener matches a peer against: the allowed peers and, on a passive proxy's trapper, its servers.
+    internal ZabbixAllowedPeers Allowed() => ZabbixAllowedPeers.Parse(AllowedText(), null);
+
+    /// <summary>
+    /// A passive proxy's <see cref="ZabbixProxyOptions.Server"/>, admitted beside <see cref="AllowedPeers"/>; code only, set
+    /// by the proxy's validator. A passive proxy that serves only its server needs no allowed peer of its own.
+    /// </summary>
+    internal string? Servers { get; set; }
+
+    private string AllowedText() => string.Join(',', string.IsNullOrWhiteSpace(Servers) ? AllowedPeers : AllowedPeers.Append(Servers));
 
     /// <summary>
     /// What answers a connection of a listener <c>AddZabbixListener</c> registered, which its <c>OnRequest</c> or <c>OnConnection</c> sets; code
@@ -147,7 +155,7 @@ public class ZabbixListenerOptions : IValidatableObject
             yield return new ValidationResult($"Address \"{wrong}\" is not an IP address: Address is a comma-delimited list of them, as Zabbix's ListenIP is.", [nameof(Address)]);
         if (EndPoints.Any(endPoint => endPoint is null))
             yield return new ValidationResult("EndPoints holds a null endpoint.", [nameof(EndPoints)]);
-        if (!ZabbixAllowedPeers.TryParse(string.Join(',', AllowedPeers), out _, out string? peers))
+        if (!ZabbixAllowedPeers.TryParse(AllowedText(), out _, out string? peers))
             yield return new ValidationResult(peers, [nameof(AllowedPeers)]);                  // the validator names the member
     }
 

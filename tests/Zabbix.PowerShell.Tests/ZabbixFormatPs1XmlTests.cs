@@ -302,6 +302,45 @@ public sealed class ZabbixFormatPs1XmlTests
     }
 
     [Fact]
+    public void Every_hand_written_view_column_names_a_member_its_type_has()
+    {
+        // A column naming a member the type lacks prints empty, with no error: the value table's Host, renamed HostName.
+        string folder = AppContext.BaseDirectory;
+        string[] files = ["Zabbix.PowerShell.format.ps1xml", "Community.Zabbix.Agent.format.ps1xml", "Community.Zabbix.Proxy.format.ps1xml"];
+        ILookup<string, string> typed = XDocument.Load(Path.Combine(folder, "Community.Zabbix.types.ps1xml")).Descendants("Type")
+            .SelectMany(type => type.Element("Members")?.Elements().Select(member => (Type: type.Element("Name")!.Value, Member: member.Element("Name")?.Value ?? string.Empty)) ?? [])
+            .ToLookup(entry => entry.Type, entry => entry.Member);
+        Type[] types = [.. Directory.EnumerateFiles(folder, "Community.Zabbix*.dll").SelectMany(ExportedTypes)];
+        var missing = new List<string>();
+        foreach (string file in files)
+        {
+            foreach (XElement view in XDocument.Load(Path.Combine(folder, file)).Descendants("View"))
+            {
+                string typeName = view.Element("ViewSelectedBy")?.Element("TypeName")?.Value ?? string.Empty;
+                if (Array.Find(types, type => type.FullName == typeName) is not { } type) continue;
+                foreach (string member in view.Descendants("PropertyName").Select(p => p.Value).Distinct())
+                {
+                    if (type.GetProperty(member) is null && !typed[typeName].Contains(member)) missing.Add($"{file} {view.Element("Name")!.Value}: {member}");
+                }
+            }
+        }
+
+        Assert.True(missing.Count == 0, string.Join('\n', missing));
+
+        static IEnumerable<Type> ExportedTypes(string path)
+        {
+            try
+            {
+                return System.Reflection.Assembly.Load(System.Reflection.AssemblyName.GetAssemblyName(path)).GetExportedTypes();
+            }
+            catch (Exception failure) when (failure is BadImageFormatException or FileLoadException or FileNotFoundException or System.Reflection.ReflectionTypeLoadException)
+            {
+                return [];                                                                  // not a library the views name
+            }
+        }
+    }
+
+    [Fact]
     public void No_hand_written_view_shows_an_id_a_hash_or_a_secret()
     {
         // The modules' own views, as the generated ones: the one number is a watch job's Id, PowerShell's handle for

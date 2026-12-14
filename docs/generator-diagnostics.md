@@ -70,7 +70,10 @@ client. The later method is left out. The message names the method's entry in `s
 **A cmdlet, parameter or nested-record builder the cmdlet generator could not emit** (warning). The PowerShell
 generator left out a shape it cannot express (a non-string field whose name reads as a secret, a builder whose record
 is not described); the SDK type is still generated. The objects the description's `cmdlets` section leaves out on
-purpose (`skip`) raise no diagnostic, so under `-warnaserror` a new omission fails the build.
+purpose (`skip`) raise no diagnostic, so under `-warnaserror` a new omission fails the build. Neither does an object
+whose `get` record is not queryable (no `getParameters`: `graphitem`, `hanode`, `httptest`, `task` and `trend`): it gets
+no generated cmdlet at all, its commands being hand-written, so a new object of that shape needs its commands written
+too.
 
 ## ZBX0008
 

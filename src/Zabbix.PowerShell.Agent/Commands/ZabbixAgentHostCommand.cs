@@ -35,7 +35,9 @@ public abstract class ZabbixAgentHostCommand : ZabbixServerCmdlet
         }
         // The record's ids are the server's it was provisioned on: through another connection they name other objects,
         // which Unpublish-ZbxAgentHost would delete.
-        if (record.Connection is { } owner && ConnectedOrNull is { } current && !ReferenceEquals(owner, current))
+        // The same server reached again (Connect-ZbxServer once more makes a new connection to the same endpoint) is still
+        // the server the ids are from.
+        if (record.Connection is { } owner && ConnectedOrNull is { } current && !ReferenceEquals(owner, current) && owner.Endpoint != current.Endpoint)
         {
             WriteError(new ErrorRecord(
                 new InvalidOperationException($"session '{session.Name}''s host was provisioned on {owner.Name}, and this command's connection is {current.Name}: its ids name other objects there. Pass -Connection for {owner.Name}, or make it current with Set-ZbxContext."),

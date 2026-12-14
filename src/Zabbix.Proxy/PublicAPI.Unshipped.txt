@@ -620,6 +620,9 @@ Community.Zabbix.ZabbixPassiveProxyBuilder.UseTimeProvider(System.TimeProvider! 
 Community.Zabbix.ZabbixPassiveProxyBuilder.ZabbixPassiveProxyBuilder(string! name) -> void
 Community.Zabbix.ZabbixPassiveProxyBuilderExtensions
 Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.extension<TBuilder>(TBuilder)
+Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.extension<TBuilder>(TBuilder).AllowServer(System.Net.IPAddress! address) -> TBuilder
+Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.extension<TBuilder>(TBuilder).AllowServer(System.Net.IPNetwork network) -> TBuilder
+Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.extension<TBuilder>(TBuilder).AllowServer(string! hostName) -> TBuilder
 Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.extension<TBuilder>(TBuilder).OnConfiguration(System.Func<Community.Zabbix.ZabbixProxyConfiguration!, Community.Zabbix.ZabbixProxyConfiguration!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.ZabbixProxyConfigurationVerdict>>! handler) -> TBuilder
 Community.Zabbix.ZabbixPassiveProxyServiceCollectionExtensions
 Community.Zabbix.ZabbixPeersBuilderExtensions
@@ -840,6 +843,9 @@ static Community.Zabbix.ZabbixPassiveAgentBuilderExtensions.DenyKey<TBuilder>(th
 static Community.Zabbix.ZabbixPassiveAgentBuilderExtensions.Configure<TBuilder>(this TBuilder builder, System.Action<Community.Zabbix.ZabbixPassiveAgentOptions!>! configure) -> TBuilder
 static Community.Zabbix.ZabbixPassiveAgentServiceCollectionExtensions.AddZabbixPassiveAgent(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! name) -> Community.Zabbix.IZabbixPassiveAgentBuilder!
 static Community.Zabbix.ZabbixPassiveProxy.CreateBuilder(string! name) -> Community.Zabbix.ZabbixPassiveProxyBuilder!
+static Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.AllowServer<TBuilder>(this TBuilder builder, System.Net.IPAddress! address) -> TBuilder
+static Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.AllowServer<TBuilder>(this TBuilder builder, System.Net.IPNetwork network) -> TBuilder
+static Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.AllowServer<TBuilder>(this TBuilder builder, string! hostName) -> TBuilder
 static Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.OnConfiguration<TBuilder, TService>(this TBuilder builder, System.Func<TService, Community.Zabbix.ZabbixProxyConfiguration!, Community.Zabbix.ZabbixProxyConfiguration!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.ZabbixProxyConfigurationVerdict>>! handler) -> TBuilder
 static Community.Zabbix.ZabbixPassiveProxyBuilderExtensions.OnConfiguration<TBuilder>(this TBuilder builder, System.Func<Community.Zabbix.ZabbixProxyConfiguration!, Community.Zabbix.ZabbixProxyConfiguration!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.ZabbixProxyConfigurationVerdict>>! handler) -> TBuilder
 static Community.Zabbix.ZabbixPassiveProxyServiceCollectionExtensions.AddZabbixPassiveProxy(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! name) -> Community.Zabbix.IZabbixPassiveProxyBuilder!

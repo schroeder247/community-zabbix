@@ -47,6 +47,18 @@ public sealed class ProxyAdmissionTests
     }
 
     [Fact]
+    public async Task A_name_the_resolver_refuses_outright_admits_no_one_and_fails_nothing_else()
+    {
+        // Dns.GetHostAddressesAsync throws ArgumentOutOfRangeException for a name past 255 characters, as a macro that held
+        // a list resolves to: the rule must still be made (it was the configuration loop's end), and the name admits no one.
+        string name = new('a', 300);
+        ZabbixProxyAdmission rule = await RuleAsync(Config($$"""[100,2,10,"k",0,"{{name}}",0]"""),
+            resolve: (host, _) => host.Length > 255 ? throw new ArgumentOutOfRangeException(nameof(host)) : ValueTask.FromResult<IReadOnlyList<IPAddress>>([IPAddress.Loopback]));
+
+        Assert.StartsWith("the peer 127.0.0.1 is not one of the item's allowed hosts", rule.GetRefusalReason(Value("k"), ZabbixProxyTrapRequest.SenderData, IPAddress.Loopback), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Agent_data_is_taken_only_by_an_active_agent_item()
     {
         ZabbixProxyAdmission rule = await RuleAsync(Config("""[100,7,10,"active",0,"",0],[101,2,10,"trap",0,"",0]"""));

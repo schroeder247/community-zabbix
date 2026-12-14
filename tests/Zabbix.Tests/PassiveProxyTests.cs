@@ -61,14 +61,15 @@ public sealed class PassiveProxyTests
         }
     }
 
-    private static async Task<Running> StartAsync(Action<IZabbixPassiveProxyBuilder>? compose = null, Action<IServiceCollection>? register = null)
+    private static async Task<Running> StartAsync(Action<IZabbixPassiveProxyBuilder>? compose = null, Action<IServiceCollection>? register = null, IPAddress? server = null)
     {
         var services = new ServiceCollection();
         register?.Invoke(services);
         services.AddLogging(logging => logging.AddFakeLogging().SetMinimumLevel(LogLevel.Debug));
         IZabbixPassiveProxyBuilder proxy = services.AddZabbixPassiveProxy("proxy-02")
             .Listen(IPAddress.Loopback, 0)
-            .AllowPeer(IPAddress.Loopback)
+            .AllowServer(server ?? IPAddress.Loopback)                                     // the server's requests come from here only
+            .AllowPeer(IPAddress.Loopback)                                                 // and the agents and senders from here
             .WithVersion("7.4.0")
             .Configure(o => o.PageSize = 2);
         compose?.Invoke(proxy);
@@ -420,6 +421,28 @@ public sealed class PassiveProxyTests
         Assert.Equal("30s", item.GetProperty("delay").GetString());
     }
 
+    // agent-04's keys carry a host macro and {HOST.HOST}, as active templates' keys do (net.tcp.service[http,,{$HTTP.PORT}]).
+    private const string ActiveMacroKeyConfig = """
+        {"full_sync":1,"config_revision":13,"data":{"hosts":{"fields":["hostid","host","status","name"],"data":[[40,"agent-04",0,"Agent 04"]]},
+         "items":{"fields":["itemid","type","hostid","key_","status","trapper_hosts","allow_traps","delay"],
+          "data":[[400,7,40,"net.tcp.service[http,,{$HTTP.PORT}]",0,"",0,"1m"],[401,7,40,"web.page.get[{HOST.HOST}]",0,"",0,"1m"]]},
+         "hostmacro":{"fields":["hostmacroid","hostid","macro","value","type","automatic"],"data":[[1,40,"{$HTTP.PORT}","8080",0,0]]}}}
+        """;
+
+    [Fact]
+    public async Task Active_checks_sends_each_key_with_its_macros_expanded()
+    {
+        // The protocol's key is "item key with expanded macros": an agent given {$HTTP.PORT} as written checks no port.
+        await using Running proxy = await StartAsync();
+        await ConfigureAsync(proxy, ActiveMacroKeyConfig);
+        await using ServerSide agent = await ServerSide.ConnectAsync(proxy.Node);
+
+        await agent.SendAsync("""{"request":"active checks","host":"agent-04"}""");
+        JsonElement answer = await agent.ReceiveAsync();
+
+        Assert.Equal(["net.tcp.service[http,,8080]", "web.page.get[agent-04]"], answer.GetProperty("data").EnumerateArray().Select(item => item.GetProperty("key").GetString()).Order(StringComparer.Ordinal));
+    }
+
     // agent-03's items carry a timeout column, one delay a host macro (active.c send_list_of_active_checks_json).
     private const string ActiveTimeoutConfig = """
         {"full_sync":1,"config_revision":12,"data":{"hosts":{"fields":["hostid","host","status"],"data":[[30,"agent-03",0]]},
@@ -730,6 +753,39 @@ public sealed class PassiveProxyTests
         JsonElement result = Assert.Single(next.GetProperty("tasks").EnumerateArray());
         Assert.Equal("done", result.GetProperty("info").GetString());
         Assert.Equal(3, result.GetProperty("parent_taskid").GetInt64());
+    }
+
+    [Fact]
+    public async Task The_server_s_requests_from_a_peer_that_is_not_its_server_are_answered_failed_and_change_nothing()
+    {
+        // Upstream's passive proxy takes proxy config, proxy data and proxy tasks from its Server= line only. A sender the
+        // trapper admits that pulled proxy data and answered success would delete history the server never saw; one that
+        // pushed an empty full sync would empty the configuration.
+        await using Running proxy = await StartAsync(server: IPAddress.Parse("192.0.2.10"));   // the peers here are loopback, a sender's
+        using ZabbixSender sender = new ZabbixSender([proxy.Node]);
+        await sender.SendAsync([new ZabbixValue("web-01", "cpu", "1", DateTimeOffset.UnixEpoch)], TestContext.Current.CancellationToken);
+        int held = proxy.Proxy.Store!.Count;
+
+        JsonElement pull = await PullAsync(proxy, """{"response":"success"}""");
+        JsonElement tasks = await TasksAsync(proxy, """{"response":"success"}""");
+        await using ServerSide config = await ServerSide.ConnectAsync(proxy.Node);
+        await config.SendAsync("""{"request":"proxy config"}""");
+        JsonElement configured = await config.ReceiveAsync();
+
+        Assert.Equal(["failed", "failed", "failed"], new[] { pull, tasks, configured }.Select(answer => answer.GetProperty("response").GetString()));
+        Assert.Equal(held, proxy.Proxy.Store.Count);                                            // nothing was taken
+        Assert.Equal(3, proxy.Logs.GetSnapshot().Count(record => record.Id.Id == 7035 && record.Level == LogLevel.Warning));
+    }
+
+    [Fact]
+    public async Task A_passive_proxy_without_its_server_does_not_start()
+    {
+        // Upstream's passive proxy requires Server= too: without it, no one could act as the server, or everyone could.
+        await using ZabbixPassiveProxy proxy = ZabbixPassiveProxy.CreateBuilder("proxy-02").Listen(IPAddress.Loopback, 0).AllowPeer(IPAddress.Loopback).WithVersion("7.4.0").Build();
+
+        Exception refused = await Assert.ThrowsAnyAsync<Exception>(() => proxy.StartAsync(TestContext.Current.CancellationToken));
+
+        Assert.Contains("Server is required for a passive proxy", refused.Message, StringComparison.Ordinal);
     }
 
     [Fact]

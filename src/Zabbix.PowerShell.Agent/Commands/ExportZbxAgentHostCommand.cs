@@ -10,8 +10,9 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <para type="description">
 /// The host must already have been provisioned on the session by <c>Initialize-ZbxAgentHost</c>. The export is a
 /// host export (its <c>hosts</c> section), not a <c>templates</c> document, exactly as the server would import it
-/// back with <c>Import-ZbxConfiguration</c>. <c>-Format</c> is <c>Json</c> (default), <c>Xml</c> or <c>Yaml</c>; the
-/// text is written to the pipeline, or to <c>-Path</c>. Plaintext secrets are redacted unless <c>-Unredacted</c> is
+/// back with <c>Import-ZbxConfiguration</c>. <c>-Format</c> is <c>Json</c>, <c>Xml</c> or <c>Yaml</c>; when omitted, a file's
+/// extension names it, else <c>Json</c>, as <c>Export-ZbxConfiguration</c> does. The text is written to the pipeline, or to
+/// <c>-Path</c>. Plaintext secrets are redacted unless <c>-Unredacted</c> is
 /// given, and an export whose secrets cannot be found is not written.
 /// </para>
 /// </summary>
@@ -24,9 +25,13 @@ namespace Community.Zabbix.PowerShell.Commands;
 [OutputType(typeof(string))]
 public sealed class ExportZbxAgentHostCommand : ZabbixAgentHostCommand
 {
-    /// <summary>Export format: <c>Json</c> (default), <c>Xml</c> or <c>Yaml</c>.</summary>
+    /// <summary>
+    /// Export format: <c>Json</c>, <c>Xml</c> or <c>Yaml</c>. When omitted, a file's extension names it (<c>.json</c>,
+    /// <c>.xml</c>, <c>.yaml</c>/<c>.yml</c>), else <c>Json</c>; given with a file whose extension names another format, it is
+    /// refused (<c>ZabbixConfigurationFormatMismatch</c>), so <c>Import-ZbxConfiguration</c> reads the file back as written.
+    /// </summary>
     [Parameter]
-    public ZabbixConfigurationFormat Format { get; set; } = ZabbixConfigurationFormat.Json;
+    public ZabbixConfigurationFormat? Format { get; set; }
 
     /// <summary>
     /// Writes the export to this file instead of the pipeline; replaced unless <c>-NoClobber</c>. Wildcards that match
@@ -58,6 +63,7 @@ public sealed class ExportZbxAgentHostCommand : ZabbixAgentHostCommand
         ZabbixAgentSession session = Session;
         if (!TryGetRecord(session, out ZabbixAgentHostRecord? record)) return;
         string? file = null;
+        ZabbixConfigurationFormat? format = Format;
         if ((Path ?? LiteralPath) is { } written)
         {
             if (ZabbixDocumentFile.ResolveOutput(this, written, literal: Path is null, out string resolved) is { } ambiguous)
@@ -65,17 +71,23 @@ public sealed class ExportZbxAgentHostCommand : ZabbixAgentHostCommand
                 WriteError(ambiguous);
                 return;
             }
+            if (ZabbixConfigurationFormatWire.Resolve(Format, resolved, out format) is { } mismatch)
+            {
+                WriteError(mismatch);
+                return;
+            }
             if (!ShouldProcess(resolved, "Write agent host export")) return;
             file = resolved;
         }
+        ZabbixConfigurationFormat exported = format ?? ZabbixConfigurationFormat.Json;
 
         if (!TryRun(cancellationToken => ZabbixClient.Configuration.ExportAsync(
-            new ZabbixConfigurationExportRequest { Format = Format, Options = new ZabbixConfigurationExportOptionRequest { Hosts = [record.HostId] } },
+            new ZabbixConfigurationExportRequest { Format = exported, Options = new ZabbixConfigurationExportOptionRequest { Hosts = [record.HostId] } },
             cancellationToken), out string? text, record.HostName))
         {
             return;
         }
 
-        ExportZbxConfigurationCommand.Emit(this, text!, Format.ToWire(), file, Unredacted, NoClobber);
+        ExportZbxConfigurationCommand.Emit(this, text!, exported.ToWire(), file, Unredacted, NoClobber);
     }
 }

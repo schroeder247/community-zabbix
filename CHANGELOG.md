@@ -893,6 +893,13 @@ has is under Removed, with what replaces it.
 - **Task results go up while the server holds history.** A proxy whose server answered `upload: disabled` sends its task
   results with the probe it asks with, as Zabbix's data sender does, so a remote command's result no longer waits for the
   server's history cache to drain.
+- **Breaking: a passive proxy takes the server's requests from its server only.** `proxy config`, `proxy data` and
+  `proxy tasks` are answered to the addresses `ZabbixProxyOptions.Server` names (Zabbix's `Server=` line for a passive
+  proxy), which a passive proxy now requires: the builders' `AllowServer` adds one, `Start-ZbxPassiveProxy` takes them as
+  `-Server` (mandatory, position 1), and the listener admits them beside its allowed peers. Anyone else asking is
+  answered `failed` (event 7035). An agent or sender the trapper admitted could pull the history and answer `success`,
+  deleting it before the server saw it, or push an empty configuration. `-AllowedPeer` is now optional: the agents and
+  senders that report to the proxy.
 - **Breaking: an agent's default host name is the machine's whole host name**, as Zabbix's agent registers
   (`system.hostname`): `ZabbixActiveAgentOptions.HostName`, `ZabbixPassiveAgentOptions.HostName` and the agent module's
   `-HostName` default to `web01.example.com` on Linux and macOS, not `Environment.MachineName`'s `web01`. On Windows it
@@ -998,7 +1005,15 @@ has is under Removed, with what replaces it.
   timestamps, so the server keeps both. A passive proxy's `proxy config` conversation takes up to 600 seconds, as the
   active proxy's does, instead of the listener's 30. A proxy answers `zabbix.stats` for the queue with the count beside
   `response`, as the server's trapper does. A passive proxy's `proxy tasks` pull no longer takes the task results of a
-  refused page that is being taken apart, whose acknowledgement settled them before they were sent.
+  refused page that is being taken apart, whose acknowledgement settled them before they were sent. An idle active proxy
+  with a provider registered (every PowerShell session has one) still sends its page every data interval, so the
+  server's tasks reach it. The active checks it answers carry each key with its macros expanded (user macros,
+  `{HOST.HOST}`, `{HOST.NAME}`), as the protocol defines the key. A `trapper_hosts` entry the resolver refuses outright
+  (longer than 255 characters, as a macro holding a list resolves to) admits no one instead of ending the configuration
+  loop. A trapped row whose clock is outside Zabbix's uint31 range fails alone, as the server fails it. A synchronous
+  `Dispose()` cancels a running task as `DisposeAsync()` does; a remote command past its time to live is reported
+  expired without running (event 7021); tasks the server sends as the proxy stops are logged (event 7022). In a
+  PowerShell active proxy session, the task handler runs on a runspace of its own, so a long command holds no provider.
 - **An SNMP community is kept like a secret.** No view shows an interface's or a discovery check's community, a
   record's, filter's or search's text form prints it as `***` (`ZabbixItemTestSnmpDetails` too), and a configuration
   export redacts it unless `-Unredacted`. A secret whose value is only a user macro (`{$SNMP_COMMUNITY}`) is no longer
@@ -1022,6 +1037,18 @@ has is under Removed, with what replaces it.
   identifies a problem. A tag written as `@{ Name = 'env'; Value = 'prod' }` is one tag. Every view hides a nested record
   made only of ids (an action operation's message groups), and `Test-ZbxUserDirectory`'s result is named by its user
   name. A generated record's `ToString()` prints a raw JSON member as its kind, not its text, which may hold a password.
+  `-Connection $null` is refused instead of taken as the current server. A reference filter written with `$null`, an
+  empty name or `0` (`Get-ZbxItem -Host $h.HostId` for a host that was not found) is refused (`ZabbixReferenceEmpty`)
+  instead of read as no filter, which read every object; `Get-ZbxTrend` and `Get-ZbxHttpTest` refuse a piped row whose
+  id names nothing. A `Set-` sends a scalar reference given `0` (`Set-ZbxProxy -ProxyGroup 0`, `-Proxy 0` for the
+  server, `-IconMap 0`), which clears it, instead of dropping it. An agent host stays usable after `Connect-ZbxServer`
+  reaches its server again. A batched YAML export keeps the empty lines of a literal block. The value table's `Host`
+  column shows the host. `Get-ZbxHttpTest` takes `-Name` by position and a piped id or `HttpTestId`. An empty Clock cell
+  in a row piped to `Send-ZbxData` stamps the value now. `Export-ZbxAgentHost` takes its format from `-Path`'s
+  extension unless `-Format` names it, and refuses a mismatch, as `Export-ZbxConfiguration` does. `New-ZbxHost`'s
+  interface shorthand gives an SNMP interface its SNMPv2c details (`{$SNMP_COMMUNITY}`), which Zabbix requires, and an
+  IPMI or JMX interface its own default port (623, 12345). `Compare-ZbxConfiguration`'s missing objects are named by
+  their name again, not an empty user name.
 - **The live matrix.** The learning path's runner ends with exit 0 when every exercise passed, and so does the help
   examples' runner: the `learn` suite read the exit 1 of the exercise whose script must fail, and failed `live.sh` on
   every server.
@@ -1046,7 +1073,7 @@ The main ones; [docs/KNOWN-LIMITATIONS.md](docs/reference/known-limitations.md) 
 - Version gating is at run time only (`ZabbixVersionException`); there is no compile-time version analyzer.
 - The 8.0 emulations of the removed mass-update and host interface methods are not atomic (reads, then a write).
 - The proxy answers every `active checks` request in full; proxy and agent sessions are in memory and do not survive a
-  restart.
+  restart. A proxy in a proxy group doesn't redirect an agent or a sender to the group's proxy for its host.
 - A wire client's call that fails is retried for up to 30 seconds by default; the modules' commands try once unless
   `-MaximumRetryCount` is given, and then retry at a constant interval, without backoff.
 - A durable store's `TryWrite` is accepted, not committed: `WriteAsync` waits for the commit, which the store's own loop

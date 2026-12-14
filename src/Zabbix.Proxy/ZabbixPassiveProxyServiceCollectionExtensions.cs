@@ -33,13 +33,15 @@ public static class ZabbixPassiveProxyServiceCollectionExtensions
     /// <exception cref="ArgumentNullException"><paramref name="services"/> or <paramref name="name"/> is <see langword="null"/>.</exception>
     /// <remarks>
     /// You must set the server's version with <c>WithVersion</c>, since no server message tells a passive proxy its own, and
-    /// name who may reach it with <c>AllowPeer</c>: a proxy without them doesn't start. This method binds no configuration:
+    /// the server's addresses with <c>AllowServer</c>, the only ones that may push the configuration and pull data and
+    /// tasks: a proxy without them doesn't start. <c>AllowPeer</c> admits the agents and senders that report to it. This method binds no configuration:
     /// <c>Bind</c> does, and <c>AddZabbixProxies</c> binds each <c>Proxies:{name}</c> row of a document.
     /// </remarks>
     /// <example>
     /// <code language="csharp">
     /// builder.Services.AddZabbixPassiveProxy("proxy-dmz")
     ///     .WithVersion("7.4")
+    ///     .AllowServer(IPAddress.Parse("10.0.0.5"))
     ///     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
     ///     .OnTask((task, ct) =&gt; tasks.RunAsync(task, ct));
     /// </code>

@@ -10,12 +10,12 @@ held. -WhatIf shows which session it would stop. It writes nothing.
 #>
 #region Stop a passive proxy
 # -Name (position 0) is the name Start-ZbxPassiveProxy gave the session.
-Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedPeer '127.0.0.1' -Version '7.0' -Port 30160
+Start-ZbxPassiveProxy -Name 'dmz-proxy' -Server '127.0.0.1' -Version '7.0' -Port 30160
 Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 #endregion
 
 #region Stop every passive proxy session of this runspace
 # Each session piped from Get-ZbxPassiveProxy binds -Name.
-Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedPeer '127.0.0.1' -Version '7.0' -Port 30160
+Start-ZbxPassiveProxy -Name 'dmz-proxy' -Server '127.0.0.1' -Version '7.0' -Port 30160
 Get-ZbxPassiveProxy | Stop-ZbxPassiveProxy
 #endregion
