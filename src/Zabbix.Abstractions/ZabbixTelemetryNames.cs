@@ -161,6 +161,12 @@ public static class ZabbixTelemetryNames
         /// <summary>An API error reply's kind: <c>validation</c>, <c>session_terminated</c>, <c>transient</c>, and others.</summary>
         public const string ApiErrorKind = "zabbix.api.error.kind";
 
+        /// <summary>
+        /// How many calls a batch's one request carried (<c>ZabbixBatch</c>), on the span of each of its calls only: a batched
+        /// call's duration is the whole batch's.
+        /// </summary>
+        public const string ApiBatchSize = "zabbix.api.batch.size";
+
         /// <summary>How a wire exchange is protected: <c>unencrypted</c>, <c>psk</c> or <c>cert</c>.</summary>
         public const string TlsMode = "zabbix.tls.mode";
 

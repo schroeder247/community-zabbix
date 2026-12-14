@@ -53,6 +53,10 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
 - **No database view.** The SDK reads Zabbix through the API and the wire only. A read-only database model
   (`Community.Zabbix.Data`, generated from the server's schema) is designed and not built
   ([ADR 0006](adr/0006-protocol-split.md)).
+- **A maintenance period is written field by field.** `ZabbixMaintenanceTimePeriodRequest` has no factories for the common
+  windows, as `ZabbixInterface` has for interfaces: a one-time window sets `TimePeriodType`, `StartDate` and `Period`, and a
+  weekly one `TimePeriodType`, `DayOfWeek`, `StartTime` and `Period`. Factories that make each kind of window in one call
+  are an addition that changes no existing call.
 - **A record is only as immutable as its lists.** The generated records compare their lists, dictionaries and JSON by
   content, and their list members are `IReadOnlyList<T>`: a record built over a list its caller keeps and changes
   (`HostGroups = groups`, then `groups.Add(…)`) changes with it, its equality and hash included. Build a record over a
@@ -89,7 +93,13 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   interfaces lands between those reads. A batch is checked whole, as 7.x checks it, except that creates on several hosts
   are separate writes: a host the server refuses leaves the interfaces of the hosts before it created.
 - **The tree has no trends read.** `ZabbixHostNode` and `ZabbixItemNode` read latest values and history, not trends;
-  call `client.Trends.GetAsync` directly. There are no template or proxy nodes.
+  call `client.Trends.GetAsync` directly. There are no template or proxy nodes. A typed read beside
+  `GetHistoryAsync<T>` needs a sample of its own (an hour's count, least, average and greatest value) and holds only for
+  numeric items; it is an addition that changes no call.
+- **A batch can't see a call made on another client.** `ZabbixBatch.Add` hands its lambda the client to call on. A call made
+  on another, such as `batch.Add(_ => zabbix.Hosts.GetAsync())` with the outer client, compiles and is sent on its own at
+  once, and the batch sends one call fewer. A warning at compile time needs an analyzer shipped in the package, which the SDK
+  doesn't have ([ADR 0027](adr/0027-json-rpc-batch.md)).
 - **Certificate files are read once.** A wire client reads its CA, certificate, key and CRL files at its first request to
   each peer, and a listener, an agent or a proxy when it starts, as upstream reads them at start; a renewed certificate or
   CRL needs a new one. The private key

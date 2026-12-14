@@ -65,16 +65,19 @@ internal sealed partial class JsonRpcTransport
         if (calls.Length == 0) return;
 
         // A span and a duration sample for each call, as when it's sent alone: siblings under the caller's span, as the HTTP
-        // request is too.
+        // request is too. A call's duration is the whole batch's, so its span says how many calls the request carried; the
+        // duration sample doesn't, so a batch adds no series.
         Activity? caller = Activity.Current;
         var operations = new ZabbixOperation[calls.Length];
         for (int i = 0; i < calls.Length; i++)
         {
             operations[i] = telemetry.Start(calls[i].Method, endpoint, calls[i].Id);
+            operations[i].Activity?.SetTag(ZabbixTelemetryNames.Tags.ApiBatchSize, calls.Length);
             Activity.Current = caller;
             ApiLog.Requesting(logger, calls[i].Method, calls[i].Id);
         }
         ReadOnlyMemory<byte> body = Joined(calls);
+        IReadOnlyList<ZabbixApiMethod> methods = Array.AsReadOnly(Array.ConvertAll(calls, call => ZabbixApiMethod.FromWire(call.Method)));
 
         Exception? whole = null;                                       // the batch's failure as a whole, every call's
         string? wholeType = null;
@@ -87,7 +90,7 @@ internal sealed partial class JsonRpcTransport
                 asking = true;
                 string? token = await credential.GetTokenAsync(new ZabbixTokenRequestContext(this, calls[0].Method, time), cancellationToken).ConfigureAwait(false);
                 asking = false;
-                refused = await SendBatchOnceAsync(calls, body, token, cancellationToken).ConfigureAwait(false);
+                refused = await SendBatchOnceAsync(calls, methods, body, token, cancellationToken).ConfigureAwait(false);
                 // Every call refused for its session: none of them ran (8.0 authenticates the batch once, 7.x each call before
                 // its method), so a credential that can renews the session once, as for a call sent alone.
                 if (attempt == 0 && token is { Length: > 0 } && SessionRefusal(calls) is { } refusal && credential.Invalidate(token, refusal))
@@ -171,16 +174,18 @@ internal sealed partial class JsonRpcTransport
 
     // One attempt: the batch's request and its reply, each call's answer read into it. Answers whether the server refused the
     // array as a whole, each call then holding its error; throws when the batch failed as a whole.
-    private async Task<bool> SendBatchOnceAsync(BatchRequest[] calls, ReadOnlyMemory<byte> body, string? token, CancellationToken cancellationToken)
+    private async Task<bool> SendBatchOnceAsync(
+        BatchRequest[] calls, IReadOnlyList<ZabbixApiMethod> methods, ReadOnlyMemory<byte> body, string? token, CancellationToken cancellationToken)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, endpoint)
         {
             Content = new ReadOnlyMemoryContent(body) { Headers = { ContentType = s_jsonRpc } },
         };
         // The retry gate reads one method: a write's when the batch holds one, so a batch that holds a write is never sent
-        // again once it may have reached the server, and a batch of reads is retried as a read is.
+        // again once it may have reached the server, and a batch of reads is retried as a read is. A handler reads them all.
         BatchRequest decisive = Array.Find(calls, call => !ZabbixApiMethods.IsIdempotent(ZabbixApiMethod.FromWire(call.Method))) ?? calls[0];
         request.Options.Set(ZabbixHttp.Method, ZabbixApiMethod.FromWire(decisive.Method));
+        request.Options.Set(ZabbixHttp.BatchMethods, methods);
         SetDeadline(request, calls);
         if (token is { Length: > 0 }) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
@@ -316,18 +321,21 @@ internal sealed partial class JsonRpcTransport
             ? first
             : null;
 
-    // The batch waits for its slowest call: the longest deadline its calls' methods name in ZabbixClientOptions.Timeouts. When
-    // some name none, the configured deadlines still stand where they're longer.
+    // Zabbix runs a batch's calls one after another in its one request (CJsonRpc::execute, 7.0 to 8.0), so the batch may
+    // take what they would take one after another: the sum of their deadlines. A method ZabbixClientOptions.Timeouts names
+    // brings its own; each other call brings the configured attempt and total timeouts, which only the pipeline knows, so
+    // the request carries their count and the pipeline adds them.
     private void SetDeadline(HttpRequestMessage request, BatchRequest[] calls)
     {
-        TimeSpan? longest = null;
-        bool every = true;
+        TimeSpan named = TimeSpan.Zero;
+        int unnamed = 0;
         foreach (BatchRequest call in calls)
         {
-            if (_timeouts.TryGetValue(call.Method, out TimeSpan deadline)) longest = longest > deadline ? longest : deadline;
-            else every = false;
+            if (_timeouts.TryGetValue(call.Method, out TimeSpan deadline)) named = ZabbixHttp.Plus(named, deadline, 1);
+            else unnamed++;
         }
-        if (longest is { } named) request.Options.Set(every ? ZabbixHttp.Deadline : ZabbixHttp.LongestDeadline, named);
+        if (unnamed == 0) request.Options.Set(ZabbixHttp.Deadline, named);
+        else request.Options.Set(ZabbixHttp.BatchDeadline, (named, unnamed));
     }
 
     // The array the requests make: each envelope as it was written, in the order the calls made them.

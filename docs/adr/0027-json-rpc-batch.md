@@ -142,3 +142,38 @@ every result until the reply. The need measured, lookups before a create, is a p
   that exists changes.
 - `FakeZabbixApi` answers an array.
 - The API client's guide gains a section on batches, and the known limitation is removed.
+
+## Amendment: the deadline, disposal, a failed version read, and what a batch shows
+
+A review of the batch against the sources above found two defects and a shape gap. What changes:
+
+- **The deadline is the sum of the calls' deadlines, not the longest** (§5). Zabbix runs a batch's calls one after another
+  in one request (`CJsonRpc::execute()` at the three pinned releases), so ten reads that each answer inside the configured
+  timeout could time out together, contrary to §3, and a batch of reads that timed out was run again whole. Each call
+  brings the deadline `ZabbixClientOptions.Timeouts` names for its method, or the configured attempt and total timeouts;
+  a batch whose every method is named carries the sum as `ZabbixHttp.Deadline`. A sum stops at the longest a timer runs
+  (`int.MaxValue` milliseconds). `SendAsync` gets no deadline of its own: `WithTimeout(method, …)` sets a method's share,
+  and the caller's token a shorter bound.
+- **A batch is disposable** (§2). Until it's sent it holds each call's request, and a registration on the call's token,
+  and nothing released them for a batch dropped before `SendAsync`: a worker's long-lived `stoppingToken` kept them as long
+  as it lived. Disposing a batch not sent sends nothing, ends each call as cancelled, and releases the registrations;
+  disposing one sent changes nothing. `Add` and `SendAsync` after it throw `ObjectDisposedException`. Azure's
+  [`BlobBatch`](https://learn.microsoft.com/dotnet/api/azure.storage.blobs.specialized.blobbatch), whose delayed responses §2
+  follows, is `IDisposable` too. `ZabbixBatch` is `IDisposable` and `IAsyncDisposable`, with the
+  [dispose pattern](https://learn.microsoft.com/dotnet/standard/design-guidelines/dispose-pattern)'s protected virtual
+  `Dispose(bool)` and `DisposeAsyncCore()` for an unsealed class, as `ZabbixClient` has: it holds the client, which is
+  `IAsyncDisposable`, and the repository's rule holds such a type to both. `DisposeAsync` returns once every call has its
+  outcome, which `Dispose` can't promise, since a cancelled call ends on the thread pool. Adding the interfaces after 1.0
+  would have made every caller's batch a missing `using`.
+- **A read of the version that fails fails the batch as a whole** (§4, §6). `SendAsync` returned normally when the calls
+  waited on the version and its read failed, and sent the calls that didn't wait to the server that had just not
+  answered. Now the batch isn't sent: every call fails with the read's exception, and `SendAsync` throws it.
+- **What a batch shows** (§2, §5, §7). `ZabbixBatch.Calls` lists the calls in the order they were added, as Azure's batch
+  counts its requests and Graph's content holds its steps. `ZabbixHttp.BatchMethods` carries a batch's methods, in order,
+  on a batch's request only, so a handler or a strategy tells a batch from a single call. A batched call's span carries
+  `zabbix.api.batch.size`, how many calls the request carried, because its duration is the whole batch's; the duration
+  sample doesn't, so batching adds no series.
+- **Not built: a warning for a call made on another client.** `batch.Add(_ => zabbix.Hosts.GetAsync())` compiles and
+  sends the call on its own, at once. A compile-time rule needs an analyzer shipped in the package, which the SDK doesn't
+  have; `ZBX1001` and `ZBX1002` are ids of generated `[Obsolete]` members, not analyzer rules
+  ([known limitations](../KNOWN-LIMITATIONS.md#behaviour)).

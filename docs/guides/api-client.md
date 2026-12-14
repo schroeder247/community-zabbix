@@ -395,7 +395,7 @@ A batch sends calls that don't depend on each other in one request, as one JSON-
 lambda is given, then send the batch:
 
 ```csharp
-ZabbixBatch batch = zabbix.CreateBatch();
+await using ZabbixBatch batch = zabbix.CreateBatch();
 ZabbixBatchCall<IReadOnlyList<ZabbixHostGroup>> groups = batch.Add(z => z.HostGroups.GetAsync(q => q.Filter.Name = ["Linux servers"]));
 ZabbixBatchCall<IReadOnlyList<ZabbixTemplate>> templates = batch.Add(z => z.Templates.GetAsync(q => q.Filter.HostName = ["Linux by Zabbix agent"]));
 await batch.SendAsync();
@@ -405,7 +405,8 @@ ulong hostId = await zabbix.Hosts.CreateAsync("web-03", [groups.Value[0].GroupId
 ```
 
 - `Add` runs the lambda at once. The call's arguments are checked then, as when it's sent alone, and its request is held.
-  Nothing is sent before `SendAsync`. A call that depends on the server's version waits for it: when the client hasn't read the
+  Nothing is sent before `SendAsync`. A call made on another client than the one the lambda is given, such as the `zabbix`
+  outside it, is sent on its own at once, and nothing warns ([known limitations](../KNOWN-LIMITATIONS.md#behaviour)). A call that depends on the server's version waits for it: when the client hasn't read the
   version yet, `SendAsync` reads it first.
 - After `SendAsync`, each call has the outcome it would have had alone. `Value` is its result, or throws what the call threw,
   such as the `ZabbixApiException` of its error object. `Exception` is that exception, or `null`. Read before the call has its
@@ -415,17 +416,27 @@ ulong hostId = await zabbix.Hosts.CreateAsync("web-03", [groups.Value[0].GroupId
   saves round trips and isn't a transaction: a call that fails rolls back only itself, and the calls after it still run.
 - Each answer is matched to its call by its id. The server may answer in any order: Zabbix 8.0 answers the calls it refuses
   first.
-- `SendAsync` throws only when the batch fails as a whole: an HTTP failure, a deadline, a reply that isn't the batch's, or the
-  server refusing the array. Every call fails with the same exception. An empty reply means the frontend stopped while it ran
-  the calls, so those before the failure may have run.
+- `SendAsync` throws only when the batch fails as a whole: an HTTP failure, a deadline, a reply that isn't the batch's, the
+  server refusing the array, or a read of the server's version that failed, which the calls waited for, so the batch isn't
+  sent. Every call fails with the same exception. An empty reply means the frontend stopped while it ran the calls, so those
+  before the failure may have run.
+- `batch.Calls` lists the calls in the order you added them, so one loop reads every outcome:
+  `foreach (ZabbixBatchCall call in batch.Calls) if (call.Exception is { } e) …`.
 - Every call works in a batch. A call that makes more than one request, such as `host.massupdate`, which the SDK emulates on 8.0,
   sends its first request in the batch and the others on their own. `apiinfo.version`, `user.login` and
   `user.checkAuthentication` are sent on their own, at once: they're sent without an `Authorization` header, and the batch
   carries one.
 - A batch that holds a write is never sent again once it may have reached the server, as a write sent alone isn't. A batch of
-  reads is retried as a read is. Its deadline is the longest of its calls' deadlines.
+  reads is retried as a read is. Zabbix runs the calls one after another, so the batch's deadline is the sum of its calls':
+  the one `WithTimeout(method, timeout)` gives a call's method, or the configured one. A handler in the pipeline reads a
+  batch's methods, in order, from its `ZabbixHttp.BatchMethods` option.
 - A batch is sent once: `Add` and `SendAsync` after it throw `InvalidOperationException`.
-- Each call has its own span, duration sample and log events, as when it's sent alone.
+- Dispose a batch, as `await using` does. Until it's sent, it holds each call's request and a registration on the call's
+  token, so a batch you drop unsent would keep them as long as a long-lived token, such as a worker's `stoppingToken`, lives.
+  Disposed before it's sent, it sends nothing, and each call it holds ends with an `OperationCanceledException`; disposed
+  after, it changes nothing. `DisposeAsync` returns once every call has its outcome.
+- Each call has its own span, duration sample and log events, as when it's sent alone. Its duration is the whole batch's,
+  and its span carries `zabbix.api.batch.size`, the number of calls the request carried.
 - The whole batch runs in one PHP request, under the frontend's `memory_limit` and `max_execution_time`. Keep a batch to calls
   that each answer quickly.
 
@@ -625,7 +636,8 @@ when it never left: its server's name didn't resolve, or the connection or its T
 may still have happened, so it isn't sent again.
 
 - A read is a method the model marks as safe to send twice (`ZabbixApiMethods.IsIdempotent(method)`). A method the model doesn't know
-  isn't retried. A handler you add reads a request's method from its `ZabbixHttp.Method` option.
+  isn't retried. A handler you add reads a request's method from its `ZabbixHttp.Method` option, and a batch's methods from its
+  `ZabbixHttp.BatchMethods` option, which a single call's request doesn't carry.
 - A transient failure is the standard handler's (a 5xx, 408, or 429 status, a connection failure, or an attempt timeout) or the API's
   `-32603` answer (`ZabbixApiException.IsTransient`).
 - A request that never left fails with an `HttpRequestException` whose `HttpRequestError` is `NameResolutionError`,

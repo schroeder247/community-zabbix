@@ -382,6 +382,7 @@ static Community.Zabbix.ZabbixConfigurationDocument.Merge(System.Collections.Gen
 static Community.Zabbix.ZabbixConfigurationDocument.Parse(string! json) -> Community.Zabbix.ZabbixConfigurationDocument!
 static Community.Zabbix.ZabbixConfigurationDocument.SecretFields.get -> System.Collections.Generic.IReadOnlySet<string!>!
 static Community.Zabbix.ZabbixFrontend.ViewsOf(Community.Zabbix.ZabbixPageKind kind) -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixPageView>!
+static Community.Zabbix.ZabbixHttp.BatchMethods.get -> System.Net.Http.HttpRequestOptionsKey<System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixApiMethod>!>
 static Community.Zabbix.ZabbixHttp.Deadline.get -> System.Net.Http.HttpRequestOptionsKey<System.TimeSpan>
 static Community.Zabbix.ZabbixHttp.Method.get -> System.Net.Http.HttpRequestOptionsKey<Community.Zabbix.ZabbixApiMethod>
 static Community.Zabbix.ZabbixJson.Options.get -> System.Text.Json.JsonSerializerOptions!
@@ -1327,11 +1328,16 @@ virtual Community.Zabbix.ZabbixTemplateClient.CopyAsync(ulong templateId, string
 virtual Community.Zabbix.ZabbixTemplateClient.CopyAsync(ulong templateId, string! newName, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixTemplate!>!
 Community.Zabbix.ZabbixBatch
 Community.Zabbix.ZabbixBatch.ZabbixBatch() -> void
+Community.Zabbix.ZabbixBatch.Dispose() -> void
+Community.Zabbix.ZabbixBatch.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Community.Zabbix.ZabbixBatchCall
 Community.Zabbix.ZabbixBatchCall.ZabbixBatchCall() -> void
 Community.Zabbix.ZabbixBatchCall<TResult>
 Community.Zabbix.ZabbixBatchCall<TResult>.ZabbixBatchCall() -> void
 virtual Community.Zabbix.ZabbixBatch.Add(System.Func<Community.Zabbix.ZabbixClient!, System.Threading.Tasks.Task!>! apiCall) -> Community.Zabbix.ZabbixBatchCall!
+virtual Community.Zabbix.ZabbixBatch.Calls.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixBatchCall!>!
+virtual Community.Zabbix.ZabbixBatch.Dispose(bool disposing) -> void
+virtual Community.Zabbix.ZabbixBatch.DisposeAsyncCore() -> System.Threading.Tasks.ValueTask
 virtual Community.Zabbix.ZabbixBatch.Add<TResult>(System.Func<Community.Zabbix.ZabbixClient!, System.Threading.Tasks.Task<TResult>!>! apiCall) -> Community.Zabbix.ZabbixBatchCall<TResult>!
 virtual Community.Zabbix.ZabbixBatch.SendAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 virtual Community.Zabbix.ZabbixBatchCall.Exception.get -> System.Exception?

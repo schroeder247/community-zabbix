@@ -18,13 +18,15 @@ namespace Community.Zabbix;
 /// answer them in any order (Zabbix 8.0 answers those it refuses first), and each answer is matched to its call by its id.
 /// </para>
 /// <para>
-/// A batch is sent once, and holds nothing to dispose. A client whose transport isn't the SDK's, such as a subclass that
-/// replaces it in a test, gives a batch whose calls run on the client itself, at once.
+/// A batch is sent once. Until then it holds each call's request, and a registration on the call's cancellation token, so
+/// dispose it, as <c>await using</c> does: a batch disposed before it was sent sends nothing, and its calls end as
+/// cancelled. A client whose transport isn't the SDK's, such as a subclass that replaces it in a test, gives a batch whose
+/// calls run on the client itself, at once.
 /// </para>
 /// </remarks>
 /// <example>
 /// <code language="csharp">
-/// ZabbixBatch batch = zabbix.CreateBatch();
+/// await using ZabbixBatch batch = zabbix.CreateBatch();
 /// var groups = batch.Add(z =&gt; z.HostGroups.GetAsync(q =&gt; q.Filter.Name = ["Linux servers"]));
 /// var templates = batch.Add(z =&gt; z.Templates.GetAsync(q =&gt; q.Filter.HostName = ["Linux by Zabbix agent"]));
 /// await batch.SendAsync();
@@ -33,17 +35,22 @@ namespace Community.Zabbix;
 /// </code>
 /// </example>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
-public class ZabbixBatch
+public class ZabbixBatch : IDisposable, IAsyncDisposable
 {
+    // The token a request of a batch disposed before it was sent ends with.
+    private static readonly CancellationToken s_dropped = new(canceled: true);
+
     private readonly ZabbixClient? _client;
     private readonly JsonRpcTransport? _transport;                      // null: the client can't send a batch, so each call runs on it
     private readonly Lock _gate = new();
     private readonly List<ZabbixBatchCall> _calls = [];
     private readonly List<JsonRpcTransport.BatchRequest> _held = [];
+    private ZabbixBatchCall[]? _listed;                                  // what Calls last gave, until a call is added
     private ZabbixClient? _batched;                                      // the client the calls are made on, made at the first
     private TaskCompletionSource<Version>? _version;                    // the version calls wait for, when the client hasn't read it
     private CancellationToken _sending;
     private State _state;
+    private bool _disposed;
 
     private enum State
     {
@@ -56,7 +63,7 @@ public class ZabbixBatch
     {
         get
         {
-            lock (_gate) return $"batch of {_calls.Count} calls, {(_state == State.Open ? "not sent" : "sent")}";
+            lock (_gate) return $"batch of {_calls.Count} calls, {(_state != State.Open ? "sent" : _disposed ? "disposed" : "not sent")}";
         }
     }
 
@@ -82,7 +89,7 @@ public class ZabbixBatch
     /// <returns>The call, which has its outcome once the batch was sent.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="apiCall"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">The batch was sent, or the lambda returned no task.</exception>
-    /// <exception cref="ObjectDisposedException">The client was disposed.</exception>
+    /// <exception cref="ObjectDisposedException">The client or the batch was disposed.</exception>
     /// <remarks>What the lambda throws before it returns its task, Add throws; a failure inside the task is the call's outcome.</remarks>
     public virtual ZabbixBatchCall Add(Func<ZabbixClient, Task> apiCall)
     {
@@ -102,7 +109,7 @@ public class ZabbixBatch
     /// <returns>The call, which has its result or its error once the batch was sent.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="apiCall"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">The batch was sent, or the lambda returned no task.</exception>
-    /// <exception cref="ObjectDisposedException">The client was disposed.</exception>
+    /// <exception cref="ObjectDisposedException">The client or the batch was disposed.</exception>
     /// <remarks>
     /// <para>What the lambda throws before it returns its task, Add throws; a failure inside the task is the call's outcome.</para>
     /// <para>
@@ -119,6 +126,23 @@ public class ZabbixBatch
         return Keep(new ZabbixBatchCall<TResult>(made));
     }
 
+    /// <summary>Gets the calls added to the batch, in the order they were added, so their outcomes can be read in one loop.</summary>
+    /// <value>The calls as they are now: one added afterwards isn't in the list.</value>
+    /// <example>
+    /// <code language="csharp">
+    /// await batch.SendAsync();
+    /// foreach (ZabbixBatchCall call in batch.Calls)
+    ///     if (call.Exception is { } failure) Console.WriteLine(failure.Message);
+    /// </code>
+    /// </example>
+    public virtual IReadOnlyList<ZabbixBatchCall> Calls
+    {
+        get
+        {
+            lock (_gate) return _listed ??= [.. _calls];
+        }
+    }
+
     /// <summary>
     /// Sends the requests the calls made, as one JSON-RPC batch in one request, and returns when every call has its outcome.
     /// When a call waits on the server's version and the client hasn't read it yet, the version is read first.
@@ -126,14 +150,20 @@ public class ZabbixBatch
     /// <param name="cancellationToken">Cancels the request and every call still waiting on it, and the requests the calls make on their own after it.</param>
     /// <returns>A task that completes when every call has its outcome.</returns>
     /// <exception cref="InvalidOperationException">The batch was sent already: a batch is sent once.</exception>
-    /// <exception cref="ObjectDisposedException">The client was disposed.</exception>
-    /// <exception cref="HttpRequestException">The batch could not be sent, or the server answered it with an HTTP failure status. Every call fails with it.</exception>
-    /// <exception cref="TimeoutException">The reply did not arrive within the batch's deadline, the longest of its calls'. Every call fails with it.</exception>
+    /// <exception cref="ObjectDisposedException">The client or the batch was disposed.</exception>
+    /// <exception cref="HttpRequestException">The batch, or the read of the server's version before it, could not be sent, or the server answered it with an HTTP failure status. Every call fails with it.</exception>
+    /// <exception cref="TimeoutException">The reply did not arrive within the batch's deadline, the sum of its calls' deadlines, since Zabbix runs them one after another. Every call fails with it.</exception>
     /// <exception cref="InvalidDataException">The reply is not the answer to the batch, or it's empty because the frontend stopped while it ran the calls. Every call fails with it.</exception>
     /// <exception cref="ZabbixApiException">The server refused the batch as a whole: every call fails with its error, and this is the first call's.</exception>
     /// <remarks>
+    /// <para>
     /// A call's own error doesn't make this throw: each call's <see cref="ZabbixBatchCall{TResult}.Value"/> throws its own.
     /// A batch with nothing to send sends nothing.
+    /// </para>
+    /// <para>
+    /// A read of the version that fails fails the batch as a whole: nothing more is sent, every call fails with what the
+    /// read threw, and so does this.
+    /// </para>
     /// </remarks>
     public virtual Task SendAsync(CancellationToken cancellationToken = default)
     {
@@ -141,6 +171,7 @@ public class ZabbixBatch
         client.ThrowIfDisposed();
         lock (_gate)
         {
+            ObjectDisposedException.ThrowIf(_disposed, this);
             if (_state != State.Open) throw new InvalidOperationException("The batch was sent already: a batch is sent once, so create another with CreateBatch.");
             _state = State.Sending;
             _sending = cancellationToken;
@@ -152,7 +183,9 @@ public class ZabbixBatch
     {
         TaskCompletionSource<Version>? version;
         lock (_gate) version = _version;
-        if (version is not null) await ReadVersionAsync(client, version, cancellationToken).ConfigureAwait(false);
+        // A read of the version that failed is the batch's failure as a whole: the calls waiting on it fail with it, and the
+        // others aren't sent to a server that just didn't answer.
+        Exception? unread = version is null ? null : await ReadVersionAsync(client, version, cancellationToken).ConfigureAwait(false);
 
         JsonRpcTransport.BatchRequest[] held;
         ZabbixBatchCall[] calls;
@@ -164,10 +197,12 @@ public class ZabbixBatch
             calls = [.. _calls];
             version = _version;
         }
-        Task sending = held.Length > 0 && _transport is not null ? _transport.SendBatchAsync(held, cancellationToken) : Task.CompletedTask;
+        Task sending = unread is not null ? Task.FromException(unread)
+            : held.Length > 0 && _transport is not null ? _transport.SendBatchAsync(held, cancellationToken)
+            : Task.CompletedTask;
         // A call that asked for the version after it was read, as the batch was being sealed, gets the client's own read,
         // and sends its request on its own.
-        if (version is { Task.IsCompleted: false }) await ReadVersionAsync(client, version, cancellationToken).ConfigureAwait(false);
+        if (version is { Task.IsCompleted: false }) _ = await ReadVersionAsync(client, version, cancellationToken).ConfigureAwait(false);
         await sending.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         // The exchange ends every call it sent; were it to fail before it could, no call may be left waiting for ever.
         if (!sending.IsCompletedSuccessfully)
@@ -190,12 +225,18 @@ public class ZabbixBatch
     }
 
     // The calls that wait on the server's version write their requests into the batch when it arrives: the source runs
-    // their continuations inline, here, before the batch is sealed.
-    private static async Task ReadVersionAsync(ZabbixClient client, TaskCompletionSource<Version> version, CancellationToken cancellationToken)
+    // their continuations inline, here, before the batch is sealed. Answers what the read failed with, unless the batch's
+    // own token stopped it, which then stops the batch's request too.
+    private static async Task<Exception?> ReadVersionAsync(ZabbixClient client, TaskCompletionSource<Version> version, CancellationToken cancellationToken)
     {
-        Task<Version> read = client.GetApiVersionAsync(cancellationToken);
+        Task<Version> read = AskAsync(client, cancellationToken);
         await ((Task)read).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         version.TrySetFromTask(read);
+        return read.IsCompletedSuccessfully || cancellationToken.IsCancellationRequested ? null : read.Exception?.InnerException ?? new TaskCanceledException(read);
+
+        // What the client throws before it returns its task is the read's failure too.
+        static async Task<Version> AskAsync(ZabbixClient client, CancellationToken cancellationToken)
+            => await client.GetApiVersionAsync(cancellationToken).ConfigureAwait(false);
     }
 
     // The client a call is made on: this batch's, over the transport that holds its requests, or the client itself when it
@@ -206,6 +247,7 @@ public class ZabbixBatch
         client.ThrowIfDisposed();
         lock (_gate)
         {
+            ObjectDisposedException.ThrowIf(_disposed, this);
             if (_state != State.Open) throw new InvalidOperationException("The batch was sent already: add calls to another, from CreateBatch.");
             if (_transport is null) return client;
             return _batched ??= new BatchedClient(client, new Holder(this, _transport), VersionAsync);
@@ -214,7 +256,11 @@ public class ZabbixBatch
 
     private TCall Keep<TCall>(TCall call) where TCall : ZabbixBatchCall
     {
-        lock (_gate) _calls.Add(call);
+        lock (_gate)
+        {
+            _calls.Add(call);
+            _listed = null;
+        }
         return call;
     }
 
@@ -241,22 +287,33 @@ public class ZabbixBatch
         lock (_gate) return _state != State.Sent;
     }
 
-    // Holds the request, unless the batch was sealed since Holds said it would.
+    // Holds the request, unless the batch was sealed since Holds said it would. A batch disposed before it was sent takes
+    // nothing more, and sends nothing: the request ends as cancelled.
     private bool Hold(JsonRpcTransport.BatchRequest request)
     {
         lock (_gate)
         {
             if (_state == State.Sent) return false;
-            _held.Add(request);
-            return true;
+            if (!Dropped)
+            {
+                _held.Add(request);
+                return true;
+            }
         }
+        request.Cancel(CancellationToken.None);
+        return true;
     }
 
-    // A request that isn't held is sent on its own, under the batch's token once the batch is being sent, and its own.
+    // A request that isn't held is sent on its own, under the batch's token once the batch is being sent, and its own; a
+    // batch disposed before it was sent sends nothing more.
     private Task<T> PassAsync<T>(Func<CancellationToken, Task<T>> send, CancellationToken own)
     {
         CancellationToken sending;
-        lock (_gate) sending = _state == State.Open ? CancellationToken.None : _sending;
+        lock (_gate)
+        {
+            if (Dropped) return Task.FromCanceled<T>(s_dropped);
+            sending = _state == State.Open ? CancellationToken.None : _sending;
+        }
         if (!sending.CanBeCanceled) return send(own);
         return own.CanBeCanceled ? SendLinkedAsync(send, own, sending) : send(sending);
     }
@@ -265,6 +322,71 @@ public class ZabbixBatch
     {
         using var either = CancellationTokenSource.CreateLinkedTokenSource(own, sending);
         return await send(either.Token).ConfigureAwait(false);
+    }
+
+    // Disposed before it was sent: read under the gate.
+    private bool Dropped => _disposed && _state == State.Open;
+
+    /// <summary>
+    /// Releases the batch. A batch that wasn't sent sends nothing: each call it holds ends as cancelled and lets go of its
+    /// cancellation token, so a long-lived token, such as a worker's <c>stoppingToken</c>, keeps nothing of it; a call ends
+    /// on the thread pool, just after this returns. Once <see cref="SendAsync"/> was called, it gives every call its
+    /// outcome, and this changes nothing.
+    /// </summary>
+    public void Dispose()
+    {
+        Dispose(disposing: true);
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>
+    /// Releases the batch as <see cref="Dispose()"/> does, and returns once every call has its outcome, so after
+    /// <c>await using</c> each call's <see cref="ZabbixBatchCall.IsCompleted"/> is <see langword="true"/>.
+    /// </summary>
+    /// <returns>When every call has its outcome.</returns>
+    public async ValueTask DisposeAsync()
+    {
+        await DisposeAsyncCore().ConfigureAwait(false);
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>Releases what the batch holds; see <see cref="Dispose()"/>.</summary>
+    /// <param name="disposing">Whether this is <see cref="Dispose()"/>.</param>
+    protected virtual void Dispose(bool disposing)
+    {
+        if (disposing) Release();
+    }
+
+    /// <summary>Releases what the batch holds and waits for every call's outcome; see <see cref="DisposeAsync"/>.</summary>
+    /// <returns>When every call has its outcome.</returns>
+    protected virtual ValueTask DisposeAsyncCore() => ReleaseAsync();
+
+    private async ValueTask ReleaseAsync()
+    {
+        Release();
+        ZabbixBatchCall[] calls;
+        lock (_gate) calls = [.. _calls];
+        foreach (ZabbixBatchCall call in calls) await (call.Completion ?? Task.CompletedTask).ConfigureAwait(false);
+    }
+
+    // Marks the batch disposed. One not sent yet sends nothing: each request it holds ends as cancelled and lets go of its
+    // token, and a call waiting on the version stops waiting.
+    private void Release()
+    {
+        JsonRpcTransport.BatchRequest[] held;
+        TaskCompletionSource<Version>? version;
+        lock (_gate)
+        {
+            if (_disposed) return;
+            _disposed = true;
+            if (_state != State.Open) return;                            // being sent, or sent: SendAsync ends every call
+            held = [.. _held];
+            _held.Clear();
+            version = _version;
+        }
+        // Holding no lock: a call waiting on the version goes on here, as when SendAsync reads it, and ends cancelled.
+        foreach (JsonRpcTransport.BatchRequest request in held) request.Cancel(CancellationToken.None);
+        version?.TrySetCanceled();
     }
 
     private static InvalidOperationException Mocked() => new("The batch was built for mocking, and this member is not overridden.");

@@ -349,6 +349,16 @@ has is under Removed, with what replaces it.
   generic host at 10.0.0. Each must run on .NET's shared framework alone with every dependency at the version the packages
   ask for, and runs on each target: on `net10.0` every Microsoft.Extensions assembly comes from its package at the floor, on
   `net11.0` the nine .NET 11 carries come from the runtime ([ADR 0029](docs/adr/0029-target-frameworks.md), amendment).
+- **A batch is disposable, lists its calls, and shows what it carries.** `ZabbixBatch` implements `IDisposable` and
+  `IAsyncDisposable` (`await using`): a batch disposed before it was sent sends nothing, ends each of its calls as
+  cancelled, and releases their registrations on their tokens, which a batch dropped unsent kept for as long as a
+  long-lived token such as a worker's `stoppingToken` lived; `DisposeAsync` returns once every call has its outcome.
+  Disposed after `SendAsync`, it changes nothing, and `Add` and `SendAsync` after disposal throw `ObjectDisposedException`.
+  `ZabbixBatch.Calls` lists the calls in the order they were added, so one loop reads every outcome. `ZabbixHttp.BatchMethods`
+  carries a batch's methods, in order, on a batch's request only, for a handler or a resilience strategy. A batched call's
+  span carries `zabbix.api.batch.size` (`ZabbixTelemetryNames.Tags.ApiBatchSize`), the number of calls its request carried,
+  since its duration is the whole batch's; the duration sample doesn't, so batching adds no series
+  ([ADR 0027](docs/adr/0027-json-rpc-batch.md), amendment).
 
 ### Changed
 
@@ -751,6 +761,17 @@ has is under Removed, with what replaces it.
   .NET 11 that takes it anywhere binds the store's `net11.0` build to it: `Zabbix.Tests` takes EF Core's SQLite provider
   11.0.1 and Npgsql's 11.0.0 on that target, and the store's SQLite and PostgreSQL tests pass there and on EF Core 10 on
   `net10.0`. The store's floor stays EF Core 10.0.0.
+- **A batch's deadline is the sum of its calls' deadlines.** Zabbix runs a batch's calls one after another, so each call
+  brings the deadline `WithTimeout(method, …)` gives its method, or the configured attempt and total timeouts, and a batch
+  whose every method has one carries the sum as `ZabbixHttp.Deadline`. It was the longest of them, so a batch of reads could
+  time out, and be sent again whole, where each read alone answered in time ([ADR 0027](docs/adr/0027-json-rpc-batch.md),
+  amendment).
+- **A batch whose version read fails isn't sent.** When its calls wait on the server's version and reading it fails,
+  every call fails with that exception and `SendAsync` throws it. `SendAsync` returned normally before, and sent the calls
+  that didn't wait to the server that had just not answered.
+- **Known limitations say what the batch, maintenance periods and the tree leave out:** a call made on another client inside
+  `ZabbixBatch.Add` is sent on its own at once, and nothing warns at compile time; a maintenance period has no factories;
+  a typed trends read on the tree needs a sample type of its own.
 
 ### Removed
 

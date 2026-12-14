@@ -235,11 +235,11 @@ public partial class ZabbixClient : IDisposable, IAsyncDisposable
     /// Starts a batch of calls to send to the server together, as one JSON-RPC batch in one request. Nothing is sent until
     /// its <see cref="ZabbixBatch.SendAsync"/>; each call then has the outcome it would have had sent on its own.
     /// </summary>
-    /// <returns>An empty batch.</returns>
+    /// <returns>An empty batch, which the caller disposes.</returns>
     /// <exception cref="ObjectDisposedException">The client was disposed.</exception>
     /// <example>
     /// <code language="csharp">
-    /// ZabbixBatch batch = zabbix.CreateBatch();
+    /// await using ZabbixBatch batch = zabbix.CreateBatch();
     /// var groups = batch.Add(z =&gt; z.HostGroups.GetAsync(q =&gt; q.Filter.Name = ["Linux servers"]));
     /// var proxies = batch.Add(z =&gt; z.Proxies.GetAsync(q =&gt; q.Filter.Name = ["edge-01"]));
     /// await batch.SendAsync();

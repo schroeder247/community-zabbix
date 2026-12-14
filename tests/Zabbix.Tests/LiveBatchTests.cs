@@ -24,7 +24,7 @@ public sealed class LiveBatchTests
         using var seen = new Replies();
         await using ZabbixClient zabbix = Connect(scope.Target, seen);
 
-        ZabbixBatch batch = zabbix.CreateBatch();
+        await using ZabbixBatch batch = zabbix.CreateBatch();
         var groups = batch.Add(z => z.HostGroups.GetAsync(q => q.GroupIds = [group], Cancel));
         var unknown = batch.Add(z => z.SendAsync(new ZabbixApiMethod("probe.nothing"), "{}", Cancel));
         var templates = batch.Add(z => z.Templates.GetAsync(q => q.Filter.HostName = ["Linux by Zabbix agent"], Cancel));
@@ -54,7 +54,7 @@ public sealed class LiveBatchTests
         using var seen = new Replies();
         await using ZabbixClient zabbix = Connect(scope.Target, seen);
 
-        ZabbixBatch creating = zabbix.CreateBatch();
+        await using ZabbixBatch creating = zabbix.CreateBatch();
         var first = creating.Add(z => z.HostGroups.CreateAsync(scope.Name("first"), Cancel));
         var duplicate = creating.Add(z => z.HostGroups.CreateAsync(taken, Cancel));      // the name is taken
         var second = creating.Add(z => z.HostGroups.CreateAsync(scope.Name("second"), Cancel));
@@ -66,7 +66,7 @@ public sealed class LiveBatchTests
         IReadOnlyList<ZabbixHostGroup> created = await scope.Server.HostGroups.GetAsync(q => q.GroupIds = [first.Value, second.Value, existing], Cancel);
         Assert.Equal([existing, first.Value, second.Value], created.Select(made => made.GroupId!.Value).Order());
 
-        ZabbixBatch deleting = zabbix.CreateBatch();
+        await using ZabbixBatch deleting = zabbix.CreateBatch();
         ZabbixBatchCall deletedFirst = deleting.Add(z => z.HostGroups.DeleteAsync(first.Value, Cancel));
         ZabbixBatchCall missing = deleting.Add(z => z.HostGroups.DeleteAsync(first.Value, Cancel));   // deleted by the call before it
         ZabbixBatchCall deletedSecond = deleting.Add(z => z.HostGroups.DeleteAsync(second.Value, Cancel));

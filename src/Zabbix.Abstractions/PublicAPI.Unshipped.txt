@@ -1001,6 +1001,7 @@ const Community.Zabbix.ZabbixTelemetryNames.Tags.AgentMeterReason = "zabbix.agen
 const Community.Zabbix.ZabbixTelemetryNames.Tags.AgentName = "zabbix.agent.name" -> string!
 const Community.Zabbix.ZabbixTelemetryNames.Tags.AgentRequest = "zabbix.agent.request" -> string!
 const Community.Zabbix.ZabbixTelemetryNames.Tags.ApiErrorCode = "zabbix.api.error.code" -> string!
+const Community.Zabbix.ZabbixTelemetryNames.Tags.ApiBatchSize = "zabbix.api.batch.size" -> string!
 const Community.Zabbix.ZabbixTelemetryNames.Tags.ApiErrorKind = "zabbix.api.error.kind" -> string!
 const Community.Zabbix.ZabbixTelemetryNames.Tags.ListenerRejection = "zabbix.listener.rejection" -> string!
 const Community.Zabbix.ZabbixTelemetryNames.Tags.ListenerTrapperOutcome = "zabbix.listener.trapper.outcome" -> string!

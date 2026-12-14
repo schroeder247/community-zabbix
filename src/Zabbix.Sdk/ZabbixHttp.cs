@@ -47,21 +47,44 @@ public static class ZabbixHttp
     /// <summary>
     /// The JSON-RPC method a request carries, so the retry gate can tell a read from a write. A batch
     /// (<see cref="ZabbixBatch"/>) carries the method of a write when it holds one, and its first method otherwise, so
-    /// <see cref="ZabbixApiMethods.IsIdempotent(ZabbixApiMethod)"/> tells whether the whole batch may be sent again.
+    /// <see cref="ZabbixApiMethods.IsIdempotent(ZabbixApiMethod)"/> tells whether the whole batch may be sent again;
+    /// <see cref="BatchMethods"/> carries every method it holds.
     /// </summary>
     public static HttpRequestOptionsKey<ZabbixApiMethod> Method { get; } = new("Zabbix.Method");
 
     /// <summary>
+    /// The methods of a batch's calls (<see cref="ZabbixBatch"/>), in the order its request carries them. Only a batch's
+    /// request has it, so a handler or a strategy tells a batch from a single call, and sees what it holds.
+    /// </summary>
+    public static HttpRequestOptionsKey<IReadOnlyList<ZabbixApiMethod>> BatchMethods { get; } = new("Zabbix.BatchMethods");
+
+    /// <summary>
     /// The deadline a request carries when <see cref="ZabbixClientOptions.Timeouts"/> names its method: it replaces the attempt
-    /// and total timeouts. A batch whose every method is named there carries the longest of their deadlines.
+    /// and total timeouts. Zabbix runs a batch's calls one after another, so a batch whose every method is named there
+    /// carries the sum of their deadlines. A batch that holds other methods carries none: each of its other calls adds the
+    /// configured timeouts to the sum.
     /// </summary>
     public static HttpRequestOptionsKey<TimeSpan> Deadline { get; } = new("Zabbix.Deadline");
 
     /// <summary>
-    /// The longest deadline of a batch's methods that <see cref="ZabbixClientOptions.Timeouts"/> names, when it also holds
-    /// methods it doesn't: the attempt and total timeouts stand where they're longer, so the batch waits for its slowest call.
+    /// The deadline of a batch that holds methods <see cref="ZabbixClientOptions.Timeouts"/> doesn't name: the sum of the
+    /// deadlines it names, and how many calls are of the other methods, each of which adds the configured timeout.
     /// </summary>
-    internal static HttpRequestOptionsKey<TimeSpan> LongestDeadline { get; } = new("Zabbix.LongestDeadline");
+    internal static HttpRequestOptionsKey<(TimeSpan Named, int Unnamed)> BatchDeadline { get; } = new("Zabbix.BatchDeadline");
+
+    /// <summary>
+    /// <paramref name="deadline"/> and <paramref name="count"/> times <paramref name="each"/>, a batch's calls one after
+    /// another, up to the longest a timer runs on every runtime (<see cref="int.MaxValue"/> milliseconds, about 24 days):
+    /// a batch past it waits that long, rather than fail on a deadline the pipeline can't set.
+    /// </summary>
+    /// <param name="deadline">The deadline so far.</param>
+    /// <param name="each">One call's deadline.</param>
+    /// <param name="count">How many calls bring it.</param>
+    // In double, so no sum of ticks overflows before it's bounded.
+    internal static TimeSpan Plus(TimeSpan deadline, TimeSpan each, int count)
+        => TimeSpan.FromTicks((long)Math.Min(deadline.Ticks + ((double)each.Ticks * count), s_longestDeadline.Ticks));
+
+    private static readonly TimeSpan s_longestDeadline = TimeSpan.FromMilliseconds(int.MaxValue);
 
     /// <summary>
     /// The SDK's product and comment in a <c>User-Agent</c>: <c>Community.Zabbix/1.0.0 (.NET 10.0.1; Linux)</c>, the version

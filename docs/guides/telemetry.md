@@ -128,9 +128,15 @@ v1.45.0. The JSON-RPC page is in Development there, so a later version can renam
 | `rpc.status_code` | The JSON-RPC error code, as a string (`-32602`), on an error reply | The same |
 | `error.type` | On failure: the JSON-RPC code for an error reply, otherwise a name such as `timeout` | The same |
 | `zabbix.api.error.code`, `zabbix.api.error.kind` | On an error reply: the code as a number, and its kind (`validation`, `session_terminated`, `transient`, and others) | The same |
+| `zabbix.api.batch.size` | For a call sent in a batch: how many calls the batch's one request carried | Not set |
 | `server.address`, `server.port` | The API's host and port | The same |
 
 `_OTHER` keeps a raw call to a mistyped method from adding a series to the histogram. The span keeps the caller's name.
+
+A call sent in a batch (`ZabbixBatch`) is a span and a duration sample of its own, but they measure the batch's one request:
+twenty calls of 50 ms in a batch are twenty samples of about one second. A method's percentiles move when a caller starts
+batching it. The span's `zabbix.api.batch.size` tells a batched call from one sent alone; the duration sample doesn't carry
+it, so batching adds no series.
 
 Earlier builds wrote names that v1.45.0 changed. A dashboard or alert that reads them changes too:
 

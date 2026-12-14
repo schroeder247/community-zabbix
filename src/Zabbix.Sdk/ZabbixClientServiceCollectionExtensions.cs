@@ -274,12 +274,12 @@ public static class ZabbixClientServiceCollectionExtensions
     // The builder over the application's container: the verbs write there, and the container builds the client.
     private sealed record Registration(string Name, IServiceCollection Services) : IZabbixClientBuilder;
 
-    // A request's own deadline, else the configured one; a batch that holds methods with a deadline and methods without
-    // waits for the longer.
+    // A request's own deadline, else the configured one. A batch that holds methods without a deadline of their own waits
+    // for its calls one after another: the deadlines its methods name, and the configured one for each other call.
     private static TimeSpan DeadlineOf(ResilienceContext context, TimeSpan configured)
     {
         if (context.GetRequestMessage() is not { } request) return configured;
         if (request.Options.TryGetValue(ZabbixHttp.Deadline, out TimeSpan deadline)) return deadline;
-        return request.Options.TryGetValue(ZabbixHttp.LongestDeadline, out TimeSpan longest) && longest > configured ? longest : configured;
+        return request.Options.TryGetValue(ZabbixHttp.BatchDeadline, out (TimeSpan Named, int Unnamed) batch) ? ZabbixHttp.Plus(batch.Named, configured, batch.Unnamed) : configured;
     }
 }

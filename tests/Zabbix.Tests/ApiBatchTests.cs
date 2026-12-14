@@ -4,10 +4,16 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
 using System.Net;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using Community.Zabbix.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Http.Resilience;
+using Microsoft.Extensions.Options;
+using Polly;
+using Polly.Timeout;
 
 namespace Community.Zabbix.Tests;
 
@@ -29,7 +35,7 @@ public sealed class ApiBatchTests
         using var seen = new Exchanges();
         await using ZabbixClient zabbix = Fake(api, seen);
 
-        ZabbixBatch batch = zabbix.CreateBatch();
+        await using ZabbixBatch batch = zabbix.CreateBatch();
         ZabbixBatchCall<IReadOnlyList<ZabbixHostGroup>> groups = batch.Add(z => z.HostGroups.GetAsync(q => q.Filter.Name = ["Linux servers"], Cancel));
         ZabbixBatchCall<IReadOnlyList<ZabbixHost>> hosts = batch.Add(z => z.Hosts.GetAsync(q => q.Filter.HostName = ["web-01"], Cancel));
         ZabbixBatchCall<JsonElement> raw = batch.Add(z => z.SendAsync(ZabbixApiMethod.HostGet, """{"output":["hostid"]}""", Cancel));
@@ -57,7 +63,7 @@ public sealed class ApiBatchTests
         using var seen = new Exchanges();
         await using ZabbixClient zabbix = Fake(api, seen);
 
-        ZabbixBatch batch = zabbix.CreateBatch();
+        await using ZabbixBatch batch = zabbix.CreateBatch();
         var groups = batch.Add(z => z.HostGroups.GetAsync(Cancel));
         var unknown = batch.Add(z => z.SendAsync(new ZabbixApiMethod("probe.nothing"), "{}", Cancel));
         var hosts = batch.Add(z => z.Hosts.GetAsync(Cancel));
@@ -84,7 +90,7 @@ public sealed class ApiBatchTests
         using var seen = new Exchanges();
         await using ZabbixClient zabbix = Fake(api, seen, retries: true);
 
-        ZabbixBatch batch = zabbix.CreateBatch();
+        await using ZabbixBatch batch = zabbix.CreateBatch();
         var groups = batch.Add(z => z.HostGroups.GetAsync(Cancel));
         var hosts = batch.Add(z => z.Hosts.GetAsync(Cancel));
         ZabbixBatchCall<ulong>? created = write ? batch.Add(z => z.HostGroups.CreateAsync("web servers", Cancel)) : null;
@@ -105,7 +111,7 @@ public sealed class ApiBatchTests
         (ServiceProvider provider, ZabbixClient zabbix) = Over(server);
         using (provider)
         {
-            ZabbixBatch batch = zabbix.CreateBatch();
+            await using ZabbixBatch batch = zabbix.CreateBatch();
             var groups = batch.Add(z => z.HostGroups.GetAsync(Cancel));
             var hosts = batch.Add(z => z.Hosts.GetAsync(Cancel));
             ZabbixApiException thrown = await Assert.ThrowsAsync<ZabbixApiException>(() => batch.SendAsync(Cancel));
@@ -124,7 +130,7 @@ public sealed class ApiBatchTests
         (ServiceProvider provider, ZabbixClient zabbix) = Over(server);
         using (provider)
         {
-            ZabbixBatch batch = zabbix.CreateBatch();
+            await using ZabbixBatch batch = zabbix.CreateBatch();
             var created = batch.Add(z => z.HostGroups.CreateAsync("web servers", Cancel));
             var hosts = batch.Add(z => z.Hosts.GetAsync(Cancel));
             InvalidDataException thrown = await Assert.ThrowsAsync<InvalidDataException>(() => batch.SendAsync(Cancel));
@@ -148,7 +154,7 @@ public sealed class ApiBatchTests
         (ServiceProvider provider, ZabbixClient zabbix) = Over(server);
         using (provider)
         {
-            ZabbixBatch batch = zabbix.CreateBatch();
+            await using ZabbixBatch batch = zabbix.CreateBatch();
             var groups = batch.Add(z => z.HostGroups.GetAsync(Cancel));
             var hosts = batch.Add(z => z.Hosts.GetAsync(Cancel));
             await batch.SendAsync(Cancel);
@@ -166,7 +172,7 @@ public sealed class ApiBatchTests
         (ServiceProvider provider, ZabbixClient zabbix) = Over(server);
         using (provider)
         {
-            ZabbixBatch batch = zabbix.CreateBatch();
+            await using ZabbixBatch batch = zabbix.CreateBatch();
             var groups = batch.Add(z => z.HostGroups.GetAsync(Cancel));
             InvalidDataException thrown = await Assert.ThrowsAsync<InvalidDataException>(() => batch.SendAsync(Cancel));
 
@@ -181,7 +187,7 @@ public sealed class ApiBatchTests
         using var seen = new Exchanges();
         await using ZabbixClient zabbix = Fake(api, seen);
 
-        ZabbixBatch batch = zabbix.CreateBatch();
+        await using ZabbixBatch batch = zabbix.CreateBatch();
         var groups = batch.Add(z => z.HostGroups.GetAsync(Cancel));
         ZabbixBatchCall deleted = batch.Add(z => z.HostGroups.DeleteAsync(5, Cancel));
 
@@ -194,8 +200,130 @@ public sealed class ApiBatchTests
         Assert.IsType<ZabbixApiException>(deleted.Exception);                         // the fake has no hostgroup.delete
         Assert.Throws<InvalidOperationException>(() => batch.Add(z => z.HostGroups.GetAsync(Cancel)));
         Assert.Throws<InvalidOperationException>(() => { _ = batch.SendAsync(Cancel); });
-        await zabbix.CreateBatch().SendAsync(Cancel);                                 // nothing to send: nothing sent
+        await batch.DisposeAsync();                                                   // sent: the calls keep their outcomes
+        Assert.Single(groups.Value);
+        Assert.Throws<ObjectDisposedException>(() => batch.Add(z => z.HostGroups.GetAsync(Cancel)));
+        await using ZabbixBatch empty = zabbix.CreateBatch();
+        await empty.SendAsync(Cancel);                                                // nothing to send: nothing sent
         Assert.Single(api.Calls, call => call.Method == ZabbixApiMethod.HostGroupGet);
+    }
+
+    [Fact]
+    public async Task A_batch_disposed_before_it_was_sent_sends_nothing_cancels_its_calls_and_lets_go_of_their_token()
+    {
+        var api = new FakeZabbixApi(new Version(8, 0, 0)).Reply(ZabbixApiMethod.HostGroupGet, s_groups);
+        using var seen = new Exchanges();
+        await using ZabbixClient zabbix = Fake(api, seen);
+        using var stopping = new CancellationTokenSource();                           // a worker's token, which outlives the batch
+
+        WeakReference[] dropped = await DisposedUnsentAsync(zabbix, stopping.Token);
+        // The frames that ended the calls may still be unwinding for a moment; what the token holds, it holds for good.
+        for (int tries = 0; tries < 100 && dropped.Any(reference => reference.IsAlive); tries++)
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(10), TimeProvider.System, Cancel);
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+        }
+
+        Assert.Equal(2, dropped.Length);                                              // the batch and the one request it held
+        Assert.All(dropped, reference => Assert.False(reference.IsAlive));            // the token holds nothing of either
+
+        // Dispose does the same; its calls end just after it returns.
+        ZabbixBatchCall<IReadOnlyList<ZabbixHostGroup>> groups;
+        using (ZabbixBatch batch = zabbix.CreateBatch())
+            groups = batch.Add(z => z.HostGroups.GetAsync(stopping.Token));
+        await groups.Completion!.WaitAsync(TimeSpan.FromSeconds(10), Cancel);
+        Assert.IsAssignableFrom<OperationCanceledException>(groups.Exception);
+        Assert.Empty(seen.All);                                                       // not a batch, nor the version one waited for
+    }
+
+    // A batch with a call held for it and one waiting on the version, under a long-lived token, disposed unsent. What it
+    // returns refers weakly to the batch and to each request it held, the state of that request's registration on the
+    // token, so the caller can see whether anything still holds them.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static async Task<WeakReference[]> DisposedUnsentAsync(ZabbixClient zabbix, CancellationToken stopping)
+    {
+        await using ZabbixBatch batch = zabbix.CreateBatch();
+        var groups = batch.Add(z => z.HostGroups.GetAsync(stopping));
+        var prototypes = batch.Add(z => z.DiscoveryRulePrototypes.GetAsync(stopping));   // waits on the version
+        var held = (System.Collections.IEnumerable)typeof(ZabbixBatch).GetField("_held", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(batch)!;
+        WeakReference[] references = [new(batch), .. held.Cast<object>().Select(request => new WeakReference(request))];
+        await batch.DisposeAsync();
+
+        Assert.True(groups.IsCompleted && prototypes.IsCompleted);                    // DisposeAsync returns once each has its outcome
+        Assert.IsAssignableFrom<OperationCanceledException>(groups.Exception);
+        Assert.IsAssignableFrom<OperationCanceledException>(prototypes.Exception);
+        Assert.Throws<ObjectDisposedException>(() => batch.Add(z => z.HostGroups.GetAsync(Cancel)));
+        Assert.Throws<ObjectDisposedException>(() => { _ = batch.SendAsync(Cancel); });
+        return references;
+    }
+
+    [Fact]
+    public async Task A_batch_whose_version_read_failed_is_not_sent_and_every_call_and_SendAsync_fail_with_the_read_s_failure()
+    {
+        var methods = new ConcurrentQueue<string>();
+        using var server = new ScriptedServer((body, _) =>
+        {
+            JsonElement request = JsonElement.Parse(body);
+            methods.Enqueue(request.ValueKind == JsonValueKind.Array ? "a batch" : request.GetProperty("method").GetString()!);
+            throw new HttpRequestException(HttpRequestError.ConnectionError, "Connection refused.");
+        });
+        var services = new ServiceCollection();
+        services.AddZabbixClient().WithEndpoint("https://zabbix.example/").WithToken("tok")
+            .ConfigureHttpClientBuilder(http => http.ConfigurePrimaryHttpMessageHandler(() => server))
+            .ConfigureResilience(options => options.Retry.Delay = TimeSpan.FromMilliseconds(1));
+        using ServiceProvider provider = services.BuildValidated();
+        ZabbixClient zabbix = provider.GetRequiredService<ZabbixClient>();
+
+        await using ZabbixBatch batch = zabbix.CreateBatch();
+        var prototypes = batch.Add(z => z.DiscoveryRulePrototypes.GetAsync(Cancel));  // waits on the version
+        var groups = batch.Add(z => z.HostGroups.GetAsync(Cancel));                   // doesn't
+        HttpRequestException thrown = await Assert.ThrowsAsync<HttpRequestException>(() => batch.SendAsync(Cancel));
+
+        Assert.Equal(HttpRequestError.ConnectionError, thrown.HttpRequestError);
+        Assert.Same(thrown, prototypes.Exception);
+        Assert.Same(thrown, groups.Exception);
+        Assert.NotEmpty(methods);
+        Assert.All(methods, method => Assert.Equal("apiinfo.version", method));      // the batch never went to that server
+    }
+
+    [Fact]
+    public async Task A_batch_lists_its_calls_in_the_order_they_were_added()
+    {
+        var api = new FakeZabbixApi().Reply(ZabbixApiMethod.HostGroupGet, s_groups).Reply(ZabbixApiMethod.HostGet, s_hosts);
+        using var seen = new Exchanges();
+        await using ZabbixClient zabbix = Fake(api, seen);
+
+        await using ZabbixBatch batch = zabbix.CreateBatch();
+        var groups = batch.Add(z => z.HostGroups.GetAsync(Cancel));
+        var unknown = batch.Add(z => z.SendAsync(new ZabbixApiMethod("probe.nothing"), "{}", Cancel));
+        IReadOnlyList<ZabbixBatchCall> two = batch.Calls;
+        var hosts = batch.Add(z => z.Hosts.GetAsync(Cancel));
+        await batch.SendAsync(Cancel);
+
+        Assert.Equal<ZabbixBatchCall>([groups, unknown, hosts], batch.Calls);
+        Assert.Equal<ZabbixBatchCall>([groups, unknown], two);                        // a snapshot: a call added after isn't in it
+        Assert.Same(unknown, Assert.Single(batch.Calls, call => call.Exception is not null));
+    }
+
+    [Fact]
+    public async Task A_handler_reads_a_batch_s_methods_in_order_and_finds_none_on_a_call_sent_alone()
+    {
+        var api = new FakeZabbixApi().Reply(ZabbixApiMethod.HostGroupGet, s_groups);
+        using var seen = new Exchanges();
+        await using ZabbixClient zabbix = Fake(api, seen);
+
+        await using ZabbixBatch batch = zabbix.CreateBatch();
+        batch.Add(z => z.HostGroups.GetAsync(Cancel));
+        batch.Add(z => z.HostGroups.CreateAsync("web servers", Cancel));
+        await batch.SendAsync(Cancel);
+        await zabbix.HostGroups.GetAsync(Cancel);
+
+        Assert.Equal([ZabbixApiMethod.HostGroupGet, ZabbixApiMethod.HostGroupCreate], seen.All[0].BatchMethods);
+        Assert.Equal(ZabbixApiMethod.HostGroupCreate, seen.All[0].Method);            // the write decides whether it's sent again
+        Assert.Null(seen.All[1].BatchMethods);
+        Assert.Equal(ZabbixApiMethod.HostGroupGet, seen.All[1].Method);
     }
 
     [Fact]
@@ -205,7 +333,7 @@ public sealed class ApiBatchTests
         using var seen = new Exchanges();
         await using ZabbixClient zabbix = Fake(api, seen);
 
-        ZabbixBatch batch = zabbix.CreateBatch();
+        await using ZabbixBatch batch = zabbix.CreateBatch();
         var refused = batch.Add(z => z.HostGroups.GetAsync(q => q.Limit = 0, Cancel));
         var hosts = batch.Add(z => z.Hosts.GetAsync(Cancel));
         Assert.True(refused.IsCompleted);
@@ -224,7 +352,7 @@ public sealed class ApiBatchTests
         using var seen = new Exchanges();
         await using ZabbixClient zabbix = Fake(api, seen);
 
-        ZabbixBatch batch = zabbix.CreateBatch();
+        await using ZabbixBatch batch = zabbix.CreateBatch();
         var prototypes = batch.Add(z => z.DiscoveryRulePrototypes.GetAsync(Cancel));
         var groups = batch.Add(z => z.HostGroups.GetAsync(Cancel));
         await batch.SendAsync(Cancel);
@@ -244,7 +372,7 @@ public sealed class ApiBatchTests
         await using ZabbixClient zabbix = Fake(api, seen);
         await zabbix.GetApiVersionAsync(Cancel);
 
-        ZabbixBatch batch = zabbix.CreateBatch();
+        await using ZabbixBatch batch = zabbix.CreateBatch();
         var prototypes = batch.Add(z => z.DiscoveryRulePrototypes.GetAsync(Cancel));
         var groups = batch.Add(z => z.HostGroups.GetAsync(Cancel));
         Assert.IsType<ZabbixVersionException>(prototypes.Exception);                  // the version was known: at once
@@ -263,7 +391,7 @@ public sealed class ApiBatchTests
         using var seen = new Exchanges();
         await using ZabbixClient zabbix = Fake(api, seen);
 
-        ZabbixBatch batch = zabbix.CreateBatch();
+        await using ZabbixBatch batch = zabbix.CreateBatch();
         ZabbixBatchCall<ZabbixEvent?> found = batch.Add(z => z.Events.FindAsync(77, Cancel));
         var groups = batch.Add(z => z.HostGroups.GetAsync(Cancel));
         await batch.SendAsync(Cancel);
@@ -282,7 +410,7 @@ public sealed class ApiBatchTests
         using var seen = new Exchanges();
         await using ZabbixClient zabbix = Fake(api, seen);
 
-        ZabbixBatch batch = zabbix.CreateBatch();
+        await using ZabbixBatch batch = zabbix.CreateBatch();
         var version = batch.Add(z => z.ApiInfo.GetVersionAsync(Cancel));
         var groups = batch.Add(z => z.HostGroups.GetAsync(Cancel));
         await batch.SendAsync(Cancel);
@@ -317,7 +445,7 @@ public sealed class ApiBatchTests
         (ServiceProvider provider, ZabbixClient zabbix) = Over(server, credential: ZabbixCredential.FromLogin("Admin", "secret"));
         using (provider)
         {
-            ZabbixBatch batch = zabbix.CreateBatch();
+            await using ZabbixBatch batch = zabbix.CreateBatch();
             var groups = batch.Add(z => z.HostGroups.GetAsync(Cancel));
             var hosts = batch.Add(z => z.Hosts.GetAsync(Cancel));
             await batch.SendAsync(Cancel);
@@ -339,7 +467,7 @@ public sealed class ApiBatchTests
         using var capture = new ApiTelemetryCapture(provider);
         ZabbixClient zabbix = provider.GetRequiredService<ZabbixClient>();
 
-        ZabbixBatch batch = zabbix.CreateBatch();
+        await using ZabbixBatch batch = zabbix.CreateBatch();
         batch.Add(z => z.HostGroups.GetAsync(Cancel));
         batch.Add(z => z.SendAsync(new ZabbixApiMethod("probe.nothing"), "{}", Cancel));
         await batch.SendAsync(Cancel);
@@ -351,7 +479,12 @@ public sealed class ApiBatchTests
         Activity refused = Assert.Single(spans, span => span.GetTagItem("rpc.method") is "_OTHER");
         Assert.Equal("-32601", refused.GetTagItem("error.type"));
         Assert.Equal("hostgroup.get", Assert.Single(spans, span => span.GetTagItem("error.type") is null).DisplayName);
-        Assert.Equal(2, capture.Durations.GetMeasurementSnapshot().Count);
+        Assert.All(spans, span => Assert.Equal(2, span.GetTagItem(ZabbixTelemetryNames.Tags.ApiBatchSize)));   // its duration is the batch's
+
+        await zabbix.HostGroups.GetAsync(Cancel);
+        Assert.Null(Assert.Single(capture.Spans.Except(spans)).GetTagItem(ZabbixTelemetryNames.Tags.ApiBatchSize));   // a call sent alone
+        Assert.Equal(3, capture.Durations.GetMeasurementSnapshot().Count);
+        Assert.All(capture.Durations.GetMeasurementSnapshot(), sample => Assert.False(sample.Tags.ContainsKey(ZabbixTelemetryNames.Tags.ApiBatchSize)));
     }
 
     [Fact]
@@ -359,7 +492,7 @@ public sealed class ApiBatchTests
     {
         using var zabbix = new Replaced(new Groups(s_groups));
 
-        ZabbixBatch batch = zabbix.CreateBatch();
+        await using ZabbixBatch batch = zabbix.CreateBatch();
         var groups = batch.Add(z => z.HostGroups.GetAsync(q => q.Filter.Name = ["Linux servers"], Cancel));
         await batch.SendAsync(Cancel);
 
@@ -374,7 +507,7 @@ public sealed class ApiBatchTests
         await using ZabbixClient zabbix = Fake(api, seen);
         using var own = new CancellationTokenSource();
 
-        ZabbixBatch batch = zabbix.CreateBatch();
+        await using ZabbixBatch batch = zabbix.CreateBatch();
         var groups = batch.Add(z => z.HostGroups.GetAsync(own.Token));
         var hosts = batch.Add(z => z.Hosts.GetAsync(Cancel));
         await own.CancelAsync();
@@ -399,7 +532,7 @@ public sealed class ApiBatchTests
         using (provider)
         {
             using var stop = CancellationTokenSource.CreateLinkedTokenSource(Cancel);
-            ZabbixBatch batch = zabbix.CreateBatch();
+            await using ZabbixBatch batch = zabbix.CreateBatch();
             var groups = batch.Add(z => z.HostGroups.GetAsync(Cancel));
             var hosts = batch.Add(z => z.Hosts.GetAsync(Cancel));
             Task sending = batch.SendAsync(stop.Token);
@@ -413,29 +546,64 @@ public sealed class ApiBatchTests
     }
 
     [Fact]
-    public async Task A_batch_waits_for_its_slowest_call_s_deadline()
+    public async Task A_batch_s_deadline_is_the_sum_of_its_calls_deadlines_since_Zabbix_runs_them_one_after_another()
     {
-        var api = new FakeZabbixApi().Reply(ZabbixApiMethod.HostGroupGet, s_groups).Reply(ZabbixApiMethod.HostGet, s_hosts);
+        var api = new FakeZabbixApi().Reply(ZabbixApiMethod.HostGroupGet, s_groups).Reply(ZabbixApiMethod.HostGet, s_hosts)
+            .Reply(ZabbixApiMethod.TemplateGet, Array.Empty<ZabbixTemplate>()).Reply(ZabbixApiMethod.ProxyGet, Array.Empty<ZabbixProxy>());
         using var seen = new Exchanges();
-        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok")
+        var services = new ServiceCollection();
+        services.AddZabbixClient().UseFakeApi(api).WithToken("tok")
             .WithTimeout(ZabbixApiMethod.HostGroupGet, TimeSpan.FromMinutes(5))
             .WithTimeout(ZabbixApiMethod.HostGet, TimeSpan.FromMinutes(2))
-            .ConfigureHttpClientBuilder(http => http.AddHttpMessageHandler(() => seen))
-            .Build();
+            .ConfigureHttpClientBuilder(http => http.AddHttpMessageHandler(() => seen));
+        using ServiceProvider provider = services.BuildValidated();
+        ZabbixClient zabbix = provider.GetRequiredService<ZabbixClient>();
+        HttpStandardResilienceOptions resilience = provider.GetRequiredService<IOptionsMonitor<HttpStandardResilienceOptions>>().Get(ZabbixHttp.GetResilienceName());
+        (TimeSpan attempt, TimeSpan total) = (resilience.AttemptTimeout.Timeout, resilience.TotalRequestTimeout.Timeout);
 
-        ZabbixBatch named = zabbix.CreateBatch();
+        await using ZabbixBatch named = zabbix.CreateBatch();
         named.Add(z => z.HostGroups.GetAsync(Cancel));
         named.Add(z => z.Hosts.GetAsync(Cancel));
         await named.SendAsync(Cancel);
-        ZabbixBatch mixed = zabbix.CreateBatch();
+        await using ZabbixBatch mixed = zabbix.CreateBatch();
         mixed.Add(z => z.HostGroups.GetAsync(Cancel));
         mixed.Add(z => z.Templates.GetAsync(Cancel));
+        mixed.Add(z => z.Proxies.GetAsync(Cancel));
         await mixed.SendAsync(Cancel);
+        await zabbix.Templates.GetAsync(Cancel);
 
-        Assert.Equal(TimeSpan.FromMinutes(5), seen.All[0].Deadline);                  // every method names one: the longest
-        Assert.Null(seen.All[0].Longest);
-        Assert.Null(seen.All[1].Deadline);                                            // one doesn't: the configured ones stand where longer
-        Assert.Equal(TimeSpan.FromMinutes(5), seen.All[1].Longest);
+        Assert.Equal(TimeSpan.FromMinutes(7), seen.All[0].Deadline);                  // every method names one: their sum
+        Assert.Equal((TimeSpan.FromMinutes(7), TimeSpan.FromMinutes(7)), await DeadlinesAsync(resilience, seen.All[0].Message));
+        Assert.Null(seen.All[1].Deadline);                                            // the other calls bring the configured ones
+        Assert.Equal((TimeSpan.FromMinutes(5) + (2 * attempt), TimeSpan.FromMinutes(5) + (2 * total)), await DeadlinesAsync(resilience, seen.All[1].Message));
+        Assert.Equal((attempt, total), await DeadlinesAsync(resilience, seen.All[2].Message));   // a call sent alone
+    }
+
+    [Fact]
+    public void A_summed_deadline_stops_at_the_longest_a_timer_runs()
+    {
+        TimeSpan longest = TimeSpan.FromMilliseconds(int.MaxValue);
+
+        Assert.Equal(TimeSpan.FromMinutes(25), ZabbixHttp.Plus(TimeSpan.FromMinutes(5), TimeSpan.FromSeconds(10), 120));
+        Assert.Equal(TimeSpan.FromMinutes(5), ZabbixHttp.Plus(TimeSpan.FromMinutes(5), TimeSpan.FromSeconds(10), 0));
+        Assert.Equal(longest, ZabbixHttp.Plus(TimeSpan.FromDays(20), TimeSpan.FromDays(1), 10_000));
+        Assert.Equal(longest, ZabbixHttp.Plus(TimeSpan.MaxValue, TimeSpan.MaxValue, int.MaxValue));
+    }
+
+    // The attempt and total timeouts the client's pipeline gives a request, from the deadlines the request carries.
+    private static async Task<(TimeSpan Attempt, TimeSpan Total)> DeadlinesAsync(HttpStandardResilienceOptions resilience, HttpRequestMessage request)
+    {
+        ResilienceContext context = ResilienceContextPool.Shared.Get(Cancel);
+        try
+        {
+            context.SetRequestMessage(request);
+            return (await resilience.AttemptTimeout.TimeoutGenerator!(new TimeoutGeneratorArguments(context)),
+                await resilience.TotalRequestTimeout.TimeoutGenerator!(new TimeoutGeneratorArguments(context)));
+        }
+        finally
+        {
+            ResilienceContextPool.Shared.Return(context);
+        }
     }
 
     private const int Retries = 2;
@@ -477,7 +645,8 @@ public sealed class ApiBatchTests
             "{\"jsonrpc\":\"2.0\"," + member + ",\"id\":" + request.GetProperty("id").GetInt64().ToString(CultureInfo.InvariantCulture) + "}")) + "]";
 
     /// <summary>One attempt the client's pipeline sent: the request, its bearer and options, and the reply.</summary>
-    private sealed record Exchange(JsonElement Request, string? Bearer, JsonElement Reply, ZabbixApiMethod? Method, TimeSpan? Deadline, TimeSpan? Longest);
+    private sealed record Exchange(
+        JsonElement Request, string? Bearer, JsonElement Reply, ZabbixApiMethod? Method, TimeSpan? Deadline, IReadOnlyList<ZabbixApiMethod>? BatchMethods, HttpRequestMessage Message);
 
     /// <summary>Records every attempt, innermost in the client's pipeline, above the fake.</summary>
     private sealed class Exchanges : DelegatingHandler
@@ -498,7 +667,8 @@ public sealed class ApiBatchTests
                 reply.Length == 0 ? default : JsonElement.Parse(reply),
                 request.Options.TryGetValue(ZabbixHttp.Method, out ZabbixApiMethod method) ? method : null,
                 request.Options.TryGetValue(ZabbixHttp.Deadline, out TimeSpan deadline) ? deadline : null,
-                request.Options.TryGetValue(ZabbixHttp.LongestDeadline, out TimeSpan longest) ? longest : null));
+                request.Options.TryGetValue(ZabbixHttp.BatchMethods, out IReadOnlyList<ZabbixApiMethod>? methods) ? methods : null,
+                request));
             return response;
         }
     }

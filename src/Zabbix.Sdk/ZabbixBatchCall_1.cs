@@ -9,7 +9,7 @@ namespace Community.Zabbix;
 /// <typeparam name="TResult">The call's result, as the client's method returns it: <c>IReadOnlyList&lt;ZabbixHost&gt;</c> for <c>Hosts.GetAsync</c>.</typeparam>
 /// <example>
 /// <code language="csharp">
-/// ZabbixBatch batch = zabbix.CreateBatch();
+/// await using ZabbixBatch batch = zabbix.CreateBatch();
 /// ZabbixBatchCall&lt;IReadOnlyList&lt;ZabbixHostGroup&gt;&gt; groups = batch.Add(z =&gt; z.HostGroups.GetAsync(q =&gt; q.Filter.Name = ["Linux servers"]));
 /// await batch.SendAsync();
 /// ulong groupId = groups.Value[0].GroupId!.Value;

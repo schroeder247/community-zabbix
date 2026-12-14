@@ -574,12 +574,14 @@ await using (Microsoft.AspNetCore.Builder.WebApplication host = doors.Build())
     }
     Console.WriteLine("api doors: connection string, unnamed row, every row, Bind(path), health check");
 
-    // A batch: two typed calls in one request, each read with its own type information, one refused alone.
-    ZabbixBatch batch = host.Services.GetRequiredKeyedService<ZabbixClient>("faked").CreateBatch();
+    // A batch: two typed calls in one request, each read with its own type information, one refused alone; the batch lists
+    // both, and is disposed.
+    await using ZabbixBatch batch = host.Services.GetRequiredKeyedService<ZabbixClient>("faked").CreateBatch();
     ZabbixBatchCall<IReadOnlyList<ZabbixHostGroup>> groups = batch.Add(z => z.HostGroups.GetAsync(q => q.Filter.Name = ["smoke"]));
     ZabbixBatchCall<JsonElement> unknown = batch.Add(z => z.SendAsync(new ZabbixApiMethod("probe.nothing"), "{}"));
     await batch.SendAsync().ConfigureAwait(false);
-    if (groups.Value.Count != 1 || groups.Value[0].Name != "smoke" || unknown.Exception is not ZabbixApiException { Kind: ZabbixApiErrorKind.MethodNotFound })
+    if (groups.Value.Count != 1 || groups.Value[0].Name != "smoke" || unknown.Exception is not ZabbixApiException { Kind: ZabbixApiErrorKind.MethodNotFound }
+        || batch.Calls.Count(call => call.Exception is not null) != 1)
     {
         Console.WriteLine($"aot smoke: the batch read {groups.Value.Count} group(s), and its refused call ended with {unknown.Exception?.GetType().Name ?? "no failure"}");
         return 1;
