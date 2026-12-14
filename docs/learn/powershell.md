@@ -371,7 +371,7 @@ sample. Its `-Setup` step is configuration: it creates the proxy and what it mon
    [Retry a failed call](../guides/powershell.md#retry-a-failed-call).
 3. The help for [Invoke-ZbxApi](../reference/Community.Zabbix/Invoke-ZbxApi.md) and [Get-ZbxError](../reference/Community.Zabbix/Get-ZbxError.md).
 4. The PowerShell section of [Telemetry](../guides/telemetry.md#use-it-from-powershell).
-5. [Troubleshooting: Turn on logging](../TROUBLESHOOTING.md#turn-on-logging) and [Known limitations: PowerShell](../KNOWN-LIMITATIONS.md#powershell).
+5. [Troubleshooting: The PowerShell modules](../TROUBLESHOOTING.md#the-powershell-modules) and [Known limitations: PowerShell](../KNOWN-LIMITATIONS.md#powershell).
 
 ### Try it
 

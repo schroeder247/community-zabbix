@@ -7,13 +7,15 @@ SHORT DESCRIPTION
 
 LONG DESCRIPTION
   -NAME
-    -Name is a PowerShell wildcard pattern, matched case-insensitively
-    against the object's name (a host's and a template's technical name, a
-    user's username, a user macro's macro, a trigger's description):
+    -Name is a PowerShell wildcard pattern, matched against the object's
+    name (a host's and a template's technical name, a user's username, a
+    user macro's macro, a trigger's description). A name with no wildcard
+    is matched exactly, as Zabbix stores it, case included; a pattern with
+    * or ? ignores case:
 
-        Get-ZbxHost 'web*'          # starts with web
+        Get-ZbxHost 'web*'          # starts with web, in any case
         Get-ZbxHost 'web0?'         # web0 and one more character
-        Get-ZbxHost 'Zabbix server' # exactly that name, in any case
+        Get-ZbxHost 'Zabbix server' # exactly that name, in that case
 
     Square brackets are literal, not a character set, because Zabbix names
     carry them (item keys, 'Proxy [name]' triggers). A backtick escapes * and ?.

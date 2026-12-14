@@ -177,9 +177,9 @@ Processed Failed Total TimeSpent        HasFailures
 --------- ------ ----- ---------        -----------
 1         0      1     00:00:00.0000470 False
 
-ItemId Clock                Value
------- -----                -----
-54301  9/28/2026 2:33:57 PM 42
+Clock                Value
+-----                -----
+9/28/2026 2:33:57 PM 42
 ```
 
 - The first loop sends until the value is processed. The server learns about a new item at its next configuration-cache refresh, so the first

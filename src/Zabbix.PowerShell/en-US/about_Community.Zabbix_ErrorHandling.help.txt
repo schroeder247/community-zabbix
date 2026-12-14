@@ -25,8 +25,9 @@ LONG DESCRIPTION
       ZabbixCredentialConflict    a credential (-Credential) given beside the
                                   user name or password it stands for
       ZabbixSecretUnused          a secret for a list's elements given with no
-                                  element to take it (an SNMPv3 passphrase
-                                  with no SNMPv3 check in -Check)
+                                  element to take it (-SnmpCommunity with no
+                                  SNMPv1 or SNMPv2c check in -Check, or an
+                                  SNMPv3 passphrase with no SNMPv3 check)
       ZabbixConfigurationUnredactable
                                   an export whose secrets cannot be found
                                   (a document that cannot be read), so it is
@@ -45,9 +46,14 @@ LONG DESCRIPTION
 
     Most failures are non-terminating: -ErrorAction Continue writes them and
     carries on with the next object; -ErrorAction Stop turns the first one
-    into a terminating error that try/catch sees. What ends a command by
-    itself: no connection (ZabbixNotConnected), a parameter the binder or the
-    command refuses before anything is sent (ZabbixTargetConflict,
+    into a terminating error that try/catch sees. A value a command refuses
+    before it sends an object's request is one of them
+    (ZabbixRequiredFieldMissing, ZabbixCredentialConflict,
+    ZabbixSecretUnused): it is the error of that object, the next piped
+    object goes on, and without -ErrorAction Stop a script's try/catch does
+    not see it. What ends a command by itself: no connection
+    (ZabbixNotConnected), a parameter the binder refuses, a command told
+    which objects to act on twice or not at all (ZabbixTargetConflict,
     ZabbixTargetMissing), and Connect-ZbxServer failing.
 
         try { Get-ZbxHost -Name 'no-such-host' -ErrorAction Stop }

@@ -159,7 +159,9 @@ A call is tried once, so a server that's down is reported after that one try. `-
 - Neither retries a request the server refused, or a TLS handshake either end refused: the same certificate, pin, or key would meet the
   same refusal.
 - `-Verbose` shows each try and each retry.
-- Agent and proxy sessions keep retrying on the SDK's own policies until you stop them. See [Agents](zabbix-agents.md#tune-how-an-agent-retries).
+- Active agent and proxy sessions (`Start-ZbxActiveAgent`, `Start-ZbxActiveProxy`) keep retrying until you stop them, and no parameter
+  changes how: a session asks again for its configuration 2 to 60 seconds apart, and sends its values again 0.5 to 30 seconds apart, the
+  wait growing after each failure, with jitter. See [Known limitations](../KNOWN-LIMITATIONS.md#powershell).
 
 ## Run other API methods and admin tasks
 
