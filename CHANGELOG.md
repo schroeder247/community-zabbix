@@ -18,6 +18,9 @@ has is under Removed, with what replaces it.
 
 ### Added
 
+- **`await foreach` over a typed query pages** ([ADR 0033](docs/adr/0033-enumerate-by-ids.md)). A query's
+  `await foreach`, `AsAsyncEnumerable` and a projection's read go through the client's `EnumerateAsync`: one get for
+  5,000 or fewer, page by page past that, and nothing more once the loop is left.
 - **A typed LINQ query on every get** ([ADR 0032](docs/adr/0032-typed-linq-query.md), [Query with
   LINQ](docs/guides/linq-queries.md)). `zabbix.Problems.Where(p => p.Severity.In(...) && !p.Acknowledged).OrderBy(...)
   .Take(50).ToListAsync()` sends one get with the parameters each condition stands for: filter, search, ranges, id

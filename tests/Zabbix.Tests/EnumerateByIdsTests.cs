@@ -186,4 +186,49 @@ public sealed class EnumerateByIdsTests
         Assert.Throws<JsonException>(() => JsonSerializer.Deserialize("""[{"itemid":-1}]""", ids));
         Assert.Throws<JsonException>(() => JsonSerializer.Deserialize("""{"itemid":"1"}""", ids));
     }
+
+    [Fact]
+    public async Task A_query_read_with_await_foreach_pages_as_EnumerateAsync_does()
+    {
+        using Api api = Build(script => script.On("host.get", parameters => Hosts(parameters, 12_000)));
+
+        List<ulong> ids = [];
+        await foreach (ZabbixHost host in api.Zabbix.Hosts.Where(h => h.Status == ZabbixHostStatus.Enabled).AsAsyncEnumerable(Cancel))
+            ids.Add(host.HostId!.Value);
+
+        Assert.Equal(Enumerable.Range(1, 12_000).Select(id => (ulong)id), ids);
+        JsonElement[] calls = [.. api.Script.ParamsOf("host.get")];
+        Assert.Equal(4, calls.Length);
+        Assert.All(calls, call => Assert.True(call.TryGetProperty("filter", out JsonElement filter) && filter.TryGetProperty("status", out _)));
+    }
+
+    [Fact]
+    public async Task A_projection_read_with_await_foreach_pages_and_shapes_each_record()
+    {
+        using Api api = Build(script => script.On("host.get", parameters => Hosts(parameters, 6_000)));
+
+        int count = 0;
+        await foreach (var host in api.Zabbix.Hosts.OrderBy(h => h.VisibleName).Select(h => new { h.HostId, h.VisibleName }).AsAsyncEnumerable(Cancel))
+        {
+            Assert.NotNull(host.VisibleName);
+            count++;
+        }
+
+        Assert.Equal(6_000, count);
+        Assert.Equal(3, api.Script.ParamsOf("host.get").Count());
+    }
+
+    [Fact]
+    public async Task A_query_that_fits_in_a_page_is_one_get_and_leaving_the_loop_sends_nothing_more()
+    {
+        using Api api = Build(script => script.On("host.get", parameters => Hosts(parameters, 12_000)));
+
+        await foreach (ZabbixHost _ in api.Zabbix.Hosts.Take(10).AsAsyncEnumerable(Cancel)) { }
+        await foreach (ZabbixHost _ in api.Zabbix.Hosts.AsQuery().AsAsyncEnumerable(Cancel)) break;
+
+        JsonElement[] calls = [.. api.Script.ParamsOf("host.get")];
+        Assert.Equal(2, calls.Length);
+        Assert.Equal(10, calls[0].GetProperty("limit").GetInt32());
+        Assert.Equal(5_000, calls[1].GetProperty("limit").GetInt32());
+    }
 }

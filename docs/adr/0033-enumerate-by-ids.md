@@ -73,8 +73,10 @@ object's own id. The runtime is `ZabbixIdRead`, beside `ZabbixHistoryRead`.
 - **Reading the ids into records** (`GetAsync` with `output: ["itemid"]`). Correct, but a record with 70 nullable
   members per id costs about 100 times the memory of the id. A client built for mocking, which has no transport, does
   read its ids this way, through its own `GetAsync`.
-- **Implementing `IAsyncEnumerable<T>` on the typed query** (ADR 0032). Its `await foreach` stays one `.get`; a query
-  that pages is a later change to the query, on top of this method.
+- **Implementing `IAsyncEnumerable<T>` on the typed query** (ADR 0032). The query stays off the interface, as 0032
+  decided; its `await foreach`, `AsAsyncEnumerable` and a projection's read through this method instead, so a query
+  pages exactly where its client does (a cursor get that the query orders reads one `.get`, since the cursor owns the
+  sort).
 - **An `AsPages()` view.** As in 0018: a page has no continuation token to hand back.
 
 ## Consequences
