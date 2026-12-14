@@ -10,13 +10,48 @@ Creates a template.
 ### Fields (Default)
 
 ```
-New-ZbxTemplate [-Name] <string> [-Uuid <string>] [-DisplayName <string>] [-Description <string>] [-VendorName <string>] [-VendorVersion <string>] -Group <ZabbixReference<ZabbixTemplateGroup>[]> [-LinkedTemplate <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixTemplateMacroRequest[]>] [-WizardReady <ZabbixTemplateWizardReady>] [-Readme <string>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxTemplate
+   [-Name] <string>
+   [-Uuid <string>]
+   [-DisplayName <string>]
+   [-Description <string>]
+   [-VendorName <string>]
+   [-VendorVersion <string>]
+   -Group <ZabbixReference<ZabbixTemplateGroup>[]>
+   [-LinkedTemplate <ZabbixReference<ZabbixTemplate>[]>]
+   [-Tag <ZabbixTagRequest[]>]
+   [-Macro <ZabbixTemplateMacroRequest[]>]
+   [-WizardReady <ZabbixTemplateWizardReady>]
+   [-Readme <string>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxTemplate [[-Name] <string>] [-Uuid <string>] [-DisplayName <string>] [-Description <string>] [-VendorName <string>] [-VendorVersion <string>] [-Group <ZabbixReference<ZabbixTemplateGroup>[]>] [-LinkedTemplate <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixTemplateMacroRequest[]>] [-WizardReady <ZabbixTemplateWizardReady>] [-Readme <string>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxTemplate
+   [[-Name] <string>]
+   [-Uuid <string>]
+   [-DisplayName <string>]
+   [-Description <string>]
+   [-VendorName <string>]
+   [-VendorVersion <string>]
+   [-Group <ZabbixReference<ZabbixTemplateGroup>[]>]
+   [-LinkedTemplate <ZabbixReference<ZabbixTemplate>[]>]
+   [-Tag <ZabbixTagRequest[]>]
+   [-Macro <ZabbixTemplateMacroRequest[]>]
+   [-WizardReady <ZabbixTemplateWizardReady>]
+   [-Readme <string>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

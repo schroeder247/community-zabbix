@@ -10,25 +10,103 @@ Gets the SLAs that set the uptime services should reach.
 ### All (Default)
 
 ```
-Get-ZbxSla [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-Service <ZabbixReference<ZabbixService>[]>] [-SelectServiceTags] [-SelectSchedule] [-SelectExcludedDowntimes] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxSla
+   [-Limit <int>]
+   [-SortField <string[]>]
+   [-Id <ulong[]>]
+   [-Service <ZabbixReference<ZabbixService>[]>]
+   [-SelectServiceTags]
+   [-SelectSchedule]
+   [-SelectExcludedDowntimes]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxSla [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-Service <ZabbixReference<ZabbixService>[]>] [-SelectServiceTags] [-SelectSchedule] [-SelectExcludedDowntimes] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxSla
+   [-Name] <string[]>
+   [-Limit <int>]
+   [-SortField <string[]>]
+   [-Service <ZabbixReference<ZabbixService>[]>]
+   [-SelectServiceTags]
+   [-SelectSchedule]
+   [-SelectExcludedDowntimes]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxSla [-SortField <string[]>] -Id <ulong[]> [-Service <ZabbixReference<ZabbixService>[]>] [-SelectServiceTags] [-SelectSchedule] [-SelectExcludedDowntimes] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxSla
+   [-SortField <string[]>]
+   -Id <ulong[]>
+   [-Service <ZabbixReference<ZabbixService>[]>]
+   [-SelectServiceTags]
+   [-SelectSchedule]
+   [-SelectExcludedDowntimes]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxSla [-SortField <string[]>] -Filter <ZabbixSlaGetParameters> [-Service <ZabbixReference<ZabbixService>[]>] [-SelectServiceTags] [-SelectSchedule] [-SelectExcludedDowntimes] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxSla
+   [-SortField <string[]>]
+   -Filter <ZabbixSlaGetParameters>
+   [-Service <ZabbixReference<ZabbixService>[]>]
+   [-SelectServiceTags]
+   [-SelectSchedule]
+   [-SelectExcludedDowntimes]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

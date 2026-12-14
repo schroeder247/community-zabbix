@@ -8,7 +8,11 @@ Builds a service problem tag for the -ProblemTag of New-ZbxService and Set-ZbxSe
 ## SYNTAX
 
 ```
-New-ZbxServiceProblemTag [-Tag] <string> [-Operator <ZabbixServiceProblemTagOperator>] [-Value <string>] [<CommonParameters>]
+New-ZbxServiceProblemTag
+   [-Tag] <string>
+   [-Operator <ZabbixServiceProblemTagOperator>]
+   [-Value <string>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

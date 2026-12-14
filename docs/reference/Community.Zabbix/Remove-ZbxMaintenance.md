@@ -10,19 +10,36 @@ Removes maintenance periods.
 ### Pipeline (Default)
 
 ```
-Remove-ZbxMaintenance [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Remove-ZbxMaintenance
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Remove-ZbxMaintenance [-Name] <string[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Remove-ZbxMaintenance
+   [-Name] <string[]>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Remove-ZbxMaintenance -Id <ulong[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Remove-ZbxMaintenance
+   -Id <ulong[]>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

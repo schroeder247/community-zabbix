@@ -10,25 +10,107 @@ Gets the proxies that collect data for the server.
 ### All (Default)
 
 ```
-Get-ZbxProxy [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-SelectAssignedHosts] [-SelectHosts] [-SelectProxyGroup] [-SelectApm] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxProxy
+   [-Limit <int>]
+   [-SortField <string[]>]
+   [-Id <ulong[]>]
+   [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>]
+   [-SelectAssignedHosts]
+   [-SelectHosts]
+   [-SelectProxyGroup]
+   [-SelectApm]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxProxy [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-SelectAssignedHosts] [-SelectHosts] [-SelectProxyGroup] [-SelectApm] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxProxy
+   [-Name] <string[]>
+   [-Limit <int>]
+   [-SortField <string[]>]
+   [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>]
+   [-SelectAssignedHosts]
+   [-SelectHosts]
+   [-SelectProxyGroup]
+   [-SelectApm]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxProxy [-SortField <string[]>] -Id <ulong[]> [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-SelectAssignedHosts] [-SelectHosts] [-SelectProxyGroup] [-SelectApm] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxProxy
+   [-SortField <string[]>]
+   -Id <ulong[]>
+   [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>]
+   [-SelectAssignedHosts]
+   [-SelectHosts]
+   [-SelectProxyGroup]
+   [-SelectApm]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxProxy [-SortField <string[]>] -Filter <ZabbixProxyGetParameters> [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-SelectAssignedHosts] [-SelectHosts] [-SelectProxyGroup] [-SelectApm] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxProxy
+   [-SortField <string[]>]
+   -Filter <ZabbixProxyGetParameters>
+   [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>]
+   [-SelectAssignedHosts]
+   [-SelectHosts]
+   [-SelectProxyGroup]
+   [-SelectApm]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

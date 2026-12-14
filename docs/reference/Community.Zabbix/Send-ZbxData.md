@@ -8,7 +8,29 @@ Sends values to a server's or proxy's trapper, as zabbix_sender does.
 ## SYNTAX
 
 ```
-Send-ZbxData [-HostName] <string> [-Key] <ZabbixItemKey> [-Value] <string> [-Clock <DateTimeOffset>] [-Ns <int>] [-Server <DnsEndPoint[]>] [-Force] [-MaximumRetryCount <int>] [-RetryIntervalSec <int>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Send-ZbxData
+   [-HostName] <string>
+   [-Key] <ZabbixItemKey>
+   [-Value] <string>
+   [-Clock <DateTimeOffset>]
+   [-Ns <int>]
+   [-Server <DnsEndPoint[]>]
+   [-Force]
+   [-MaximumRetryCount <int>]
+   [-RetryIntervalSec <int>]
+   [-Tls <ZabbixTlsConnectMode>]
+   [-PskIdentity <string>]
+   [-Psk <SecureString>]
+   [-Certificate <string>]
+   [-CertificateKey <string>]
+   [-CertificateAuthority <string>]
+   [-CertificateRevocationList <string>]
+   [-ServerIssuer <string>]
+   [-ServerSubject <string>]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

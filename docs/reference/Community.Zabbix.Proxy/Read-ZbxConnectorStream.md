@@ -10,19 +10,33 @@ Reads the newline-delimited JSON a Zabbix connector sends and hands each record 
 ### Pipeline (Default)
 
 ```
-Read-ZbxConnectorStream [[-InputObject] <string[]>] [-ItemHandler <ScriptBlock>] [-EventHandler <ScriptBlock>] [<CommonParameters>]
+Read-ZbxConnectorStream
+   [[-InputObject] <string[]>]
+   [-ItemHandler <ScriptBlock>]
+   [-EventHandler <ScriptBlock>]
+   [<CommonParameters>]
 ```
 
 ### Path
 
 ```
-Read-ZbxConnectorStream [[-InputObject] <string[]>] -Path <string> [-ItemHandler <ScriptBlock>] [-EventHandler <ScriptBlock>] [<CommonParameters>]
+Read-ZbxConnectorStream
+   [[-InputObject] <string[]>]
+   -Path <string>
+   [-ItemHandler <ScriptBlock>]
+   [-EventHandler <ScriptBlock>]
+   [<CommonParameters>]
 ```
 
 ### LiteralPath
 
 ```
-Read-ZbxConnectorStream [[-InputObject] <string[]>] -LiteralPath <string> [-ItemHandler <ScriptBlock>] [-EventHandler <ScriptBlock>] [<CommonParameters>]
+Read-ZbxConnectorStream
+   [[-InputObject] <string[]>]
+   -LiteralPath <string>
+   [-ItemHandler <ScriptBlock>]
+   [-EventHandler <ScriptBlock>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

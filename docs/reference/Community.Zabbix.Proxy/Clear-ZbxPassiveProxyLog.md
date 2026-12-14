@@ -8,7 +8,11 @@ Empties the log buffer of a running passive proxy session.
 ## SYNTAX
 
 ```
-Clear-ZbxPassiveProxyLog [-Name] <string> [-WhatIf] [-Confirm] [<CommonParameters>]
+Clear-ZbxPassiveProxyLog
+   [-Name] <string>
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

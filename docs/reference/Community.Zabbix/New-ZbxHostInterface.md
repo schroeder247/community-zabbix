@@ -10,13 +10,42 @@ Creates a host interface.
 ### Fields (Default)
 
 ```
-New-ZbxHostInterface [-HostReference] <ZabbixReference<ZabbixHost>> -Type <ZabbixInterfaceType> [-IP <string>] [-Dns <string>] -Port <ZabbixPort> -UseIP <ZabbixHostInterfaceUseIP> -Main <ZabbixInterfacePriority> [-Details <ZabbixHostInterfaceDetailRequest>] [-InterfaceId <ulong>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxHostInterface
+   [-HostReference] <ZabbixReference<ZabbixHost>>
+   -Type <ZabbixInterfaceType>
+   [-IP <string>]
+   [-Dns <string>]
+   -Port <ZabbixPort>
+   -UseIP <ZabbixHostInterfaceUseIP>
+   -Main <ZabbixInterfacePriority>
+   [-Details <ZabbixHostInterfaceDetailRequest>]
+   [-InterfaceId <ulong>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxHostInterface [[-HostReference] <ZabbixReference<ZabbixHost>>] [-Type <ZabbixInterfaceType>] [-IP <string>] [-Dns <string>] [-Port <ZabbixPort>] [-UseIP <ZabbixHostInterfaceUseIP>] [-Main <ZabbixInterfacePriority>] [-Details <ZabbixHostInterfaceDetailRequest>] [-InterfaceId <ulong>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxHostInterface
+   [[-HostReference] <ZabbixReference<ZabbixHost>>]
+   [-Type <ZabbixInterfaceType>]
+   [-IP <string>]
+   [-Dns <string>]
+   [-Port <ZabbixPort>]
+   [-UseIP <ZabbixHostInterfaceUseIP>]
+   [-Main <ZabbixInterfacePriority>]
+   [-Details <ZabbixHostInterfaceDetailRequest>]
+   [-InterfaceId <ulong>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

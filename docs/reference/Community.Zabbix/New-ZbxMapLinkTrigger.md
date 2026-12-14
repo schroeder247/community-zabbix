@@ -8,7 +8,11 @@ Builds a map link trigger for the -LinkTrigger of New-ZbxMapLink.
 ## SYNTAX
 
 ```
-New-ZbxMapLinkTrigger [-TriggerId] <ulong> [-DrawType <ZabbixDrawType>] [-Color <string>] [<CommonParameters>]
+New-ZbxMapLinkTrigger
+   [-TriggerId] <ulong>
+   [-DrawType <ZabbixDrawType>]
+   [-Color <string>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

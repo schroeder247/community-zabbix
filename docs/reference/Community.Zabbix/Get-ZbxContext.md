@@ -8,7 +8,8 @@ Gets the session's connections and the current one.
 ## SYNTAX
 
 ```
-Get-ZbxContext [<CommonParameters>]
+Get-ZbxContext
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

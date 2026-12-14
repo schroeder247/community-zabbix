@@ -8,7 +8,9 @@ Gets the frontend's global settings.
 ## SYNTAX
 
 ```
-Get-ZbxSetting [-Connection <ZabbixConnection>] [<CommonParameters>]
+Get-ZbxSetting
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

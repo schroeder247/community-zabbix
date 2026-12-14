@@ -8,7 +8,10 @@ Gets the tasks the server still tracks.
 ## SYNTAX
 
 ```
-Get-ZbxTask [[-Id] <ulong[]>] [-Connection <ZabbixConnection>] [<CommonParameters>]
+Get-ZbxTask
+   [[-Id] <ulong[]>]
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

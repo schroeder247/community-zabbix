@@ -10,13 +10,78 @@ Creates a script.
 ### Fields (Default)
 
 ```
-New-ZbxScript [-Name] <string> [-Scope] <ZabbixScriptScope> [-Type <ZabbixScriptType>] [-Group <ZabbixReference<ZabbixHostGroup>>] [-Description <string>] [-MenuPath <string>] [-UserGroup <ZabbixReference<ZabbixUserGroup>>] [-HostAccess <ZabbixPermissionLevel>] [-Confirmation <string>] [-Command <string>] [-ExecuteOn <ZabbixScriptExecuteOn>] [-Port <ZabbixPort>] [-AuthenticationType <ZabbixItemAuthenticationType>] [-PublicKey <string>] [-PrivateKey <string>] [-UserName <string>] [-Password <SecureString>] [-Timeout <ZabbixDuration>] [-Parameter <ZabbixScriptParameterRequest[]>] [-Url <string>] [-NewWindow <bool>] [-ManualInput <bool>] [-ManualInputPrompt <string>] [-ManualInputValidatorType <ZabbixScriptManualInputType>] [-ManualInputValidator <string>] [-ManualInputDefaultValue <string>] [-Credential <PSCredential>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxScript
+   [-Name] <string>
+   [-Scope] <ZabbixScriptScope>
+   [-Type <ZabbixScriptType>]
+   [-Group <ZabbixReference<ZabbixHostGroup>>]
+   [-Description <string>]
+   [-MenuPath <string>]
+   [-UserGroup <ZabbixReference<ZabbixUserGroup>>]
+   [-HostAccess <ZabbixPermissionLevel>]
+   [-Confirmation <string>]
+   [-Command <string>]
+   [-ExecuteOn <ZabbixScriptExecuteOn>]
+   [-Port <ZabbixPort>]
+   [-AuthenticationType <ZabbixItemAuthenticationType>]
+   [-PublicKey <string>]
+   [-PrivateKey <string>]
+   [-UserName <string>]
+   [-Password <SecureString>]
+   [-Timeout <ZabbixDuration>]
+   [-Parameter <ZabbixScriptParameterRequest[]>]
+   [-Url <string>]
+   [-NewWindow <bool>]
+   [-ManualInput <bool>]
+   [-ManualInputPrompt <string>]
+   [-ManualInputValidatorType <ZabbixScriptManualInputType>]
+   [-ManualInputValidator <string>]
+   [-ManualInputDefaultValue <string>]
+   [-Credential <PSCredential>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxScript [[-Name] <string>] [[-Scope] <ZabbixScriptScope>] [-Type <ZabbixScriptType>] [-Group <ZabbixReference<ZabbixHostGroup>>] [-Description <string>] [-MenuPath <string>] [-UserGroup <ZabbixReference<ZabbixUserGroup>>] [-HostAccess <ZabbixPermissionLevel>] [-Confirmation <string>] [-Command <string>] [-ExecuteOn <ZabbixScriptExecuteOn>] [-Port <ZabbixPort>] [-AuthenticationType <ZabbixItemAuthenticationType>] [-PublicKey <string>] [-PrivateKey <string>] [-UserName <string>] [-Password <SecureString>] [-Timeout <ZabbixDuration>] [-Parameter <ZabbixScriptParameterRequest[]>] [-Url <string>] [-NewWindow <bool>] [-ManualInput <bool>] [-ManualInputPrompt <string>] [-ManualInputValidatorType <ZabbixScriptManualInputType>] [-ManualInputValidator <string>] [-ManualInputDefaultValue <string>] [-Credential <PSCredential>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxScript
+   [[-Name] <string>]
+   [[-Scope] <ZabbixScriptScope>]
+   [-Type <ZabbixScriptType>]
+   [-Group <ZabbixReference<ZabbixHostGroup>>]
+   [-Description <string>]
+   [-MenuPath <string>]
+   [-UserGroup <ZabbixReference<ZabbixUserGroup>>]
+   [-HostAccess <ZabbixPermissionLevel>]
+   [-Confirmation <string>]
+   [-Command <string>]
+   [-ExecuteOn <ZabbixScriptExecuteOn>]
+   [-Port <ZabbixPort>]
+   [-AuthenticationType <ZabbixItemAuthenticationType>]
+   [-PublicKey <string>]
+   [-PrivateKey <string>]
+   [-UserName <string>]
+   [-Password <SecureString>]
+   [-Timeout <ZabbixDuration>]
+   [-Parameter <ZabbixScriptParameterRequest[]>]
+   [-Url <string>]
+   [-NewWindow <bool>]
+   [-ManualInput <bool>]
+   [-ManualInputPrompt <string>]
+   [-ManualInputValidatorType <ZabbixScriptManualInputType>]
+   [-ManualInputValidator <string>]
+   [-ManualInputDefaultValue <string>]
+   [-Credential <PSCredential>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

@@ -8,7 +8,9 @@ Gets the server's housekeeping settings.
 ## SYNTAX
 
 ```
-Get-ZbxHousekeeping [-Connection <ZabbixConnection>] [<CommonParameters>]
+Get-ZbxHousekeeping
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

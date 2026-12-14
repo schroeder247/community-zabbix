@@ -10,19 +10,66 @@ Changes a dashboard.
 ### Pipeline (Default)
 
 ```
-Set-ZbxDashboard [-NewName <string>] [-Owner <ZabbixReference<ZabbixUser>>] [-Private <bool>] [-User <ZabbixDashboardUserRequest[]>] [-UserGroup <ZabbixDashboardUserGroupRequest[]>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixDashboardUpdatePageRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxDashboard
+   [-NewName <string>]
+   [-Owner <ZabbixReference<ZabbixUser>>]
+   [-Private <bool>]
+   [-User <ZabbixDashboardUserRequest[]>]
+   [-UserGroup <ZabbixDashboardUserGroupRequest[]>]
+   [-DisplayPeriod <int>]
+   [-AutoStart <bool>]
+   [-Page <ZabbixDashboardUpdatePageRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxDashboard [-Name] <string[]> [-NewName <string>] [-Owner <ZabbixReference<ZabbixUser>>] [-Private <bool>] [-User <ZabbixDashboardUserRequest[]>] [-UserGroup <ZabbixDashboardUserGroupRequest[]>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixDashboardUpdatePageRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxDashboard
+   [-Name] <string[]>
+   [-NewName <string>]
+   [-Owner <ZabbixReference<ZabbixUser>>]
+   [-Private <bool>]
+   [-User <ZabbixDashboardUserRequest[]>]
+   [-UserGroup <ZabbixDashboardUserGroupRequest[]>]
+   [-DisplayPeriod <int>]
+   [-AutoStart <bool>]
+   [-Page <ZabbixDashboardUpdatePageRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxDashboard -Id <ulong[]> [-NewName <string>] [-Owner <ZabbixReference<ZabbixUser>>] [-Private <bool>] [-User <ZabbixDashboardUserRequest[]>] [-UserGroup <ZabbixDashboardUserGroupRequest[]>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixDashboardUpdatePageRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxDashboard
+   -Id <ulong[]>
+   [-NewName <string>]
+   [-Owner <ZabbixReference<ZabbixUser>>]
+   [-Private <bool>]
+   [-User <ZabbixDashboardUserRequest[]>]
+   [-UserGroup <ZabbixDashboardUserGroupRequest[]>]
+   [-DisplayPeriod <int>]
+   [-AutoStart <bool>]
+   [-Page <ZabbixDashboardUpdatePageRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

@@ -10,19 +10,57 @@ Changes a template dashboard.
 ### Pipeline (Default)
 
 ```
-Set-ZbxTemplateDashboard [-Uuid <string>] [-NewName <string>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixTemplateDashboardUpdatePageRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxTemplateDashboard
+   [-Uuid <string>]
+   [-NewName <string>]
+   [-DisplayPeriod <int>]
+   [-AutoStart <bool>]
+   [-Page <ZabbixTemplateDashboardUpdatePageRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxTemplateDashboard [-Name] <string[]> [-Uuid <string>] [-NewName <string>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixTemplateDashboardUpdatePageRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxTemplateDashboard
+   [-Name] <string[]>
+   [-Uuid <string>]
+   [-NewName <string>]
+   [-DisplayPeriod <int>]
+   [-AutoStart <bool>]
+   [-Page <ZabbixTemplateDashboardUpdatePageRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxTemplateDashboard -Id <ulong[]> [-Uuid <string>] [-NewName <string>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixTemplateDashboardUpdatePageRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxTemplateDashboard
+   -Id <ulong[]>
+   [-Uuid <string>]
+   [-NewName <string>]
+   [-DisplayPeriod <int>]
+   [-AutoStart <bool>]
+   [-Page <ZabbixTemplateDashboardUpdatePageRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

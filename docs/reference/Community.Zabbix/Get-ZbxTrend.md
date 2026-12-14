@@ -8,7 +8,13 @@ Gets the hourly trends of items.
 ## SYNTAX
 
 ```
-Get-ZbxTrend [[-Item] <ZabbixReference<ZabbixItem>[]>] [-From <DateTimeOffset>] [-Till <DateTimeOffset>] [-Limit <int>] [-Connection <ZabbixConnection>] [<CommonParameters>]
+Get-ZbxTrend
+   [[-Item] <ZabbixReference<ZabbixItem>[]>]
+   [-From <DateTimeOffset>]
+   [-Till <DateTimeOffset>]
+   [-Limit <int>]
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

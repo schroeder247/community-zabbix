@@ -10,19 +10,54 @@ Changes an API token.
 ### Pipeline (Default)
 
 ```
-Set-ZbxToken [-NewName <string>] [-Description <string>] [-Status <ZabbixAuthenticationToken>] [-ExpiresAt <DateTimeOffset>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxToken
+   [-NewName <string>]
+   [-Description <string>]
+   [-Status <ZabbixAuthenticationToken>]
+   [-ExpiresAt <DateTimeOffset>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxToken [-Name] <string[]> [-NewName <string>] [-Description <string>] [-Status <ZabbixAuthenticationToken>] [-ExpiresAt <DateTimeOffset>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxToken
+   [-Name] <string[]>
+   [-NewName <string>]
+   [-Description <string>]
+   [-Status <ZabbixAuthenticationToken>]
+   [-ExpiresAt <DateTimeOffset>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxToken -Id <ulong[]> [-NewName <string>] [-Description <string>] [-Status <ZabbixAuthenticationToken>] [-ExpiresAt <DateTimeOffset>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxToken
+   -Id <ulong[]>
+   [-NewName <string>]
+   [-Description <string>]
+   [-Status <ZabbixAuthenticationToken>]
+   [-ExpiresAt <DateTimeOffset>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

@@ -8,7 +8,30 @@ Builds a map element for the -Element of New-ZbxMap and Set-ZbxMap.
 ## SYNTAX
 
 ```
-New-ZbxMapElement [-EvaluationType <ZabbixConditionEvaluationType>] [-Tag <ZabbixMapElementTagRequest[]>] [-MapElementId <ulong>] [-ShowLabel <ZabbixMapShowElementLabel>] [-ZIndex <int>] [-ElementType <ZabbixMapElementType>] [-IconIdOff <ulong>] [-IconIdOn <ulong>] [-Label <string>] [-LabelLocation <ZabbixMapLabelLocation>] [-X <int>] [-Y <int>] [-IconIdDisabled <ulong>] [-IconIdMaintenance <ulong>] [-ElementSubType <ZabbixMapElementSubType>] [-AreaType <ZabbixMapElementAreaType>] [-Width <int>] [-Height <int>] [-ViewType <int>] [-UseIconMap <bool>] [-Element <ZabbixMapElementElementRequest[]>] [-Url <ZabbixMapElementUrlRequest[]>] [<CommonParameters>]
+New-ZbxMapElement
+   [-EvaluationType <ZabbixConditionEvaluationType>]
+   [-Tag <ZabbixMapElementTagRequest[]>]
+   [-MapElementId <ulong>]
+   [-ShowLabel <ZabbixMapShowElementLabel>]
+   [-ZIndex <int>]
+   [-ElementType <ZabbixMapElementType>]
+   [-IconIdOff <ulong>]
+   [-IconIdOn <ulong>]
+   [-Label <string>]
+   [-LabelLocation <ZabbixMapLabelLocation>]
+   [-X <int>]
+   [-Y <int>]
+   [-IconIdDisabled <ulong>]
+   [-IconIdMaintenance <ulong>]
+   [-ElementSubType <ZabbixMapElementSubType>]
+   [-AreaType <ZabbixMapElementAreaType>]
+   [-Width <int>]
+   [-Height <int>]
+   [-ViewType <int>]
+   [-UseIconMap <bool>]
+   [-Element <ZabbixMapElementElementRequest[]>]
+   [-Url <ZabbixMapElementUrlRequest[]>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

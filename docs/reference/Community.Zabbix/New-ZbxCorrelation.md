@@ -10,13 +10,34 @@ Creates an event correlation.
 ### Fields (Default)
 
 ```
-New-ZbxCorrelation [-Name] <string> [-Description <string>] [-Status <ZabbixCorrelationStatus>] -Filter <ZabbixCorrelationFilterRequest> -Operation <ZabbixCorrelationOperationRequest[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxCorrelation
+   [-Name] <string>
+   [-Description <string>]
+   [-Status <ZabbixCorrelationStatus>]
+   -Filter <ZabbixCorrelationFilterRequest>
+   -Operation <ZabbixCorrelationOperationRequest[]>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxCorrelation [[-Name] <string>] [-Description <string>] [-Status <ZabbixCorrelationStatus>] [-Filter <ZabbixCorrelationFilterRequest>] [-Operation <ZabbixCorrelationOperationRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxCorrelation
+   [[-Name] <string>]
+   [-Description <string>]
+   [-Status <ZabbixCorrelationStatus>]
+   [-Filter <ZabbixCorrelationFilterRequest>]
+   [-Operation <ZabbixCorrelationOperationRequest[]>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

@@ -8,7 +8,9 @@ Gets the running active proxy sessions.
 ## SYNTAX
 
 ```
-Get-ZbxActiveProxy [[-Name] <string[]>] [<CommonParameters>]
+Get-ZbxActiveProxy
+   [[-Name] <string[]>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

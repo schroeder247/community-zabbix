@@ -10,13 +10,35 @@ Creates the host, interface and items an agent session answers, or reuses those 
 ### Session (Default)
 
 ```
-Initialize-ZbxAgentHost [-Session] <ZabbixAgentSession> [[-HostName] <string>] [-HostGroup <string>] [-InterfaceAddress <string>] [-InterfacePort <int>] [-ValueType <ZabbixItemValueType>] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Initialize-ZbxAgentHost
+   [-Session] <ZabbixAgentSession>
+   [[-HostName] <string>]
+   [-HostGroup <string>]
+   [-InterfaceAddress <string>]
+   [-InterfacePort <int>]
+   [-ValueType <ZabbixItemValueType>]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### Spec
 
 ```
-Initialize-ZbxAgentHost [[-HostName] <string>] -Key <ZabbixItemKey[]> [-HostGroup <string>] [-InterfaceAddress <string>] [-InterfacePort <int>] [-ValueType <ZabbixItemValueType>] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Initialize-ZbxAgentHost
+   [[-HostName] <string>]
+   -Key <ZabbixItemKey[]>
+   [-HostGroup <string>]
+   [-InterfaceAddress <string>]
+   [-InterfacePort <int>]
+   [-ValueType <ZabbixItemValueType>]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

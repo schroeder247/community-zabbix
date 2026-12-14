@@ -10,13 +10,54 @@ Creates a scheduled report.
 ### Fields (Default)
 
 ```
-New-ZbxReport [-Name] <string> [-Owner <ZabbixReference<ZabbixUser>>] [-Description <string>] [-Status <ZabbixReportStatus>] -Dashboard <ZabbixReference<ZabbixDashboard>> [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <ZabbixWeekdays>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxReport
+   [-Name] <string>
+   [-Owner <ZabbixReference<ZabbixUser>>]
+   [-Description <string>]
+   [-Status <ZabbixReportStatus>]
+   -Dashboard <ZabbixReference<ZabbixDashboard>>
+   [-Period <ZabbixReportPeriod>]
+   [-Cycle <ZabbixReportCycle>]
+   [-Weekdays <ZabbixWeekdays>]
+   [-StartTime <TimeOnly>]
+   [-ActiveSince <DateOnly>]
+   [-ActiveTill <DateOnly>]
+   [-Subject <string>]
+   [-Message <string>]
+   [-User <ZabbixReportUserRequest[]>]
+   [-UserGroup <ZabbixReportUserGroupRequest[]>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxReport [[-Name] <string>] [-Owner <ZabbixReference<ZabbixUser>>] [-Description <string>] [-Status <ZabbixReportStatus>] [-Dashboard <ZabbixReference<ZabbixDashboard>>] [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <ZabbixWeekdays>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxReport
+   [[-Name] <string>]
+   [-Owner <ZabbixReference<ZabbixUser>>]
+   [-Description <string>]
+   [-Status <ZabbixReportStatus>]
+   [-Dashboard <ZabbixReference<ZabbixDashboard>>]
+   [-Period <ZabbixReportPeriod>]
+   [-Cycle <ZabbixReportCycle>]
+   [-Weekdays <ZabbixWeekdays>]
+   [-StartTime <TimeOnly>]
+   [-ActiveSince <DateOnly>]
+   [-ActiveTill <DateOnly>]
+   [-Subject <string>]
+   [-Message <string>]
+   [-User <ZabbixReportUserRequest[]>]
+   [-UserGroup <ZabbixReportUserGroupRequest[]>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

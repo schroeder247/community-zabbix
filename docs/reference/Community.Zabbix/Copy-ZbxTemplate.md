@@ -10,19 +10,42 @@ Copies a template to a new name on the same server.
 ### Pipeline (Default)
 
 ```
-Copy-ZbxTemplate [-NewName] <string> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Copy-ZbxTemplate
+   [-NewName] <string>
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Copy-ZbxTemplate [-Name] <string[]> [-NewName] <string> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Copy-ZbxTemplate
+   [-Name] <string[]>
+   [-NewName] <string>
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Copy-ZbxTemplate [-NewName] <string> -Id <ulong[]> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Copy-ZbxTemplate
+   [-NewName] <string>
+   -Id <ulong[]>
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

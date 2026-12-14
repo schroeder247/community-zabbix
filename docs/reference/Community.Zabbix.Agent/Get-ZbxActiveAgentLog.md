@@ -8,7 +8,11 @@ Gets the recent log entries of a running active agent session.
 ## SYNTAX
 
 ```
-Get-ZbxActiveAgentLog [-Name] <string> [-Tail <int>] [-Level <LogLevel>] [<CommonParameters>]
+Get-ZbxActiveAgentLog
+   [-Name] <string>
+   [-Tail <int>]
+   [-Level <LogLevel>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

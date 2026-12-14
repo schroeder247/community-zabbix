@@ -10,19 +10,60 @@ Changes a user macro.
 ### Pipeline (Default)
 
 ```
-Set-ZbxUserMacro [-NewName <string>] [-Type <ZabbixMacroType>] [-Value <string>] [-Description <string>] [-Origin <ZabbixMacroOrigin>] [-Configuration <ZabbixUserMacroConfigurationRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxUserMacro
+   [-NewName <string>]
+   [-Type <ZabbixMacroType>]
+   [-Value <string>]
+   [-Description <string>]
+   [-Origin <ZabbixMacroOrigin>]
+   [-Configuration <ZabbixUserMacroConfigurationRequest>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxUserMacro [-Name] <string[]> [-NewName <string>] [-Type <ZabbixMacroType>] [-Value <string>] [-Description <string>] [-Origin <ZabbixMacroOrigin>] [-Configuration <ZabbixUserMacroConfigurationRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxUserMacro
+   [-Name] <string[]>
+   [-NewName <string>]
+   [-Type <ZabbixMacroType>]
+   [-Value <string>]
+   [-Description <string>]
+   [-Origin <ZabbixMacroOrigin>]
+   [-Configuration <ZabbixUserMacroConfigurationRequest>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxUserMacro -Id <ulong[]> [-NewName <string>] [-Type <ZabbixMacroType>] [-Value <string>] [-Description <string>] [-Origin <ZabbixMacroOrigin>] [-Configuration <ZabbixUserMacroConfigurationRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxUserMacro
+   -Id <ulong[]>
+   [-NewName <string>]
+   [-Type <ZabbixMacroType>]
+   [-Value <string>]
+   [-Description <string>]
+   [-Origin <ZabbixMacroOrigin>]
+   [-Configuration <ZabbixUserMacroConfigurationRequest>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

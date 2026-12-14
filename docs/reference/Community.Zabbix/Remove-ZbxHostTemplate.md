@@ -8,7 +8,15 @@ Unlinks templates from hosts.
 ## SYNTAX
 
 ```
-Remove-ZbxHostTemplate [-HostReference] <ZabbixReference<ZabbixHost>[]> [-Template] <ZabbixReference<ZabbixTemplate>> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Remove-ZbxHostTemplate
+   [-HostReference] <ZabbixReference<ZabbixHost>[]>
+   [-Template] <ZabbixReference<ZabbixTemplate>>
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

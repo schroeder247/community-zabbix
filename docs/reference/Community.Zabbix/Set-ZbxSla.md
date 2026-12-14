@@ -10,19 +10,72 @@ Changes an SLA.
 ### Pipeline (Default)
 
 ```
-Set-ZbxSla [-NewName <string>] [-Period <ZabbixSlaPeriod>] [-Slo <double>] [-EffectiveDate <DateTimeOffset>] [-Timezone <string>] [-Status <ZabbixSlaStatus>] [-Description <string>] [-ServiceTag <ZabbixSlaServiceTagRequest[]>] [-Schedule <ZabbixSlaScheduleRequest[]>] [-ExcludedDowntime <ZabbixSlaExcludedDowntimeRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxSla
+   [-NewName <string>]
+   [-Period <ZabbixSlaPeriod>]
+   [-Slo <double>]
+   [-EffectiveDate <DateTimeOffset>]
+   [-Timezone <string>]
+   [-Status <ZabbixSlaStatus>]
+   [-Description <string>]
+   [-ServiceTag <ZabbixSlaServiceTagRequest[]>]
+   [-Schedule <ZabbixSlaScheduleRequest[]>]
+   [-ExcludedDowntime <ZabbixSlaExcludedDowntimeRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxSla [-Name] <string[]> [-NewName <string>] [-Period <ZabbixSlaPeriod>] [-Slo <double>] [-EffectiveDate <DateTimeOffset>] [-Timezone <string>] [-Status <ZabbixSlaStatus>] [-Description <string>] [-ServiceTag <ZabbixSlaServiceTagRequest[]>] [-Schedule <ZabbixSlaScheduleRequest[]>] [-ExcludedDowntime <ZabbixSlaExcludedDowntimeRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxSla
+   [-Name] <string[]>
+   [-NewName <string>]
+   [-Period <ZabbixSlaPeriod>]
+   [-Slo <double>]
+   [-EffectiveDate <DateTimeOffset>]
+   [-Timezone <string>]
+   [-Status <ZabbixSlaStatus>]
+   [-Description <string>]
+   [-ServiceTag <ZabbixSlaServiceTagRequest[]>]
+   [-Schedule <ZabbixSlaScheduleRequest[]>]
+   [-ExcludedDowntime <ZabbixSlaExcludedDowntimeRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxSla -Id <ulong[]> [-NewName <string>] [-Period <ZabbixSlaPeriod>] [-Slo <double>] [-EffectiveDate <DateTimeOffset>] [-Timezone <string>] [-Status <ZabbixSlaStatus>] [-Description <string>] [-ServiceTag <ZabbixSlaServiceTagRequest[]>] [-Schedule <ZabbixSlaScheduleRequest[]>] [-ExcludedDowntime <ZabbixSlaExcludedDowntimeRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxSla
+   -Id <ulong[]>
+   [-NewName <string>]
+   [-Period <ZabbixSlaPeriod>]
+   [-Slo <double>]
+   [-EffectiveDate <DateTimeOffset>]
+   [-Timezone <string>]
+   [-Status <ZabbixSlaStatus>]
+   [-Description <string>]
+   [-ServiceTag <ZabbixSlaServiceTagRequest[]>]
+   [-Schedule <ZabbixSlaScheduleRequest[]>]
+   [-ExcludedDowntime <ZabbixSlaExcludedDowntimeRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

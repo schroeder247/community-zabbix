@@ -8,7 +8,9 @@ Gets the version of the Zabbix API a server runs.
 ## SYNTAX
 
 ```
-Get-ZbxApiVersion [-Connection <ZabbixConnection>] [<CommonParameters>]
+Get-ZbxApiVersion
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

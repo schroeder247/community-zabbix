@@ -8,7 +8,10 @@ Tests the connection to an LDAP directory and a user's login through it.
 ## SYNTAX
 
 ```
-Test-ZbxUserDirectory [-Request] <ZabbixUserDirectoryTestRequest> [-Connection <ZabbixConnection>] [<CommonParameters>]
+Test-ZbxUserDirectory
+   [-Request] <ZabbixUserDirectoryTestRequest>
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

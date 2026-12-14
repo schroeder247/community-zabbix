@@ -8,7 +8,17 @@ Writes values with past clocks into items through the API.
 ## SYNTAX
 
 ```
-Send-ZbxHistory [-HostName] <string> [-Key] <ZabbixItemKey> [-Value] <object> -Clock <DateTimeOffset> [-Ns <int>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Send-ZbxHistory
+   [-HostName] <string>
+   [-Key] <ZabbixItemKey>
+   [-Value] <object>
+   -Clock <DateTimeOffset>
+   [-Ns <int>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

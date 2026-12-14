@@ -8,7 +8,10 @@ Gets the host an agent session created on the server, and which of its items the
 ## SYNTAX
 
 ```
-Get-ZbxAgentHost [-Session] <ZabbixAgentSession> [-Connection <ZabbixConnection>] [<CommonParameters>]
+Get-ZbxAgentHost
+   [-Session] <ZabbixAgentSession>
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

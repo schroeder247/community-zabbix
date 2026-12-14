@@ -8,7 +8,13 @@ Opens an object's page in the Zabbix web frontend.
 ## SYNTAX
 
 ```
-Show-ZbxPage [-InputObject] <PSObject> [-Kind <ZabbixPageKind>] [-View <ZabbixPageView>] [-PassThru] [-Connection <ZabbixConnection>] [<CommonParameters>]
+Show-ZbxPage
+   [-InputObject] <PSObject>
+   [-Kind <ZabbixPageKind>]
+   [-View <ZabbixPageView>]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

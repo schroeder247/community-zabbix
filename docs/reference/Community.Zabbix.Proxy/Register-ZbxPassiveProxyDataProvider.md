@@ -8,7 +8,12 @@ Registers a scriptblock that supplies values each time the server pulls a passiv
 ## SYNTAX
 
 ```
-Register-ZbxPassiveProxyDataProvider [-Session] <ZabbixPassiveProxySession> [-ScriptBlock] <ScriptBlock> [-ArgumentList <object[]>] [-PassThru] [<CommonParameters>]
+Register-ZbxPassiveProxyDataProvider
+   [-Session] <ZabbixPassiveProxySession>
+   [-ScriptBlock] <ScriptBlock>
+   [-ArgumentList <object[]>]
+   [-PassThru]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION
