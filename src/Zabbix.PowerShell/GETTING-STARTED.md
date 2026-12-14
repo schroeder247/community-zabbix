@@ -22,20 +22,20 @@ the ids, and the clock.
 - A user that may create hosts. Its user name and password are enough to start. An API token works too: in the frontend, go to
   *Users > API tokens > Create API token*, and copy the secret, which it shows once.
 
-Install the module from the PowerShell Gallery:
-
-```powershell
-Install-PSResource Community.Zabbix
-```
-
-Or build it from the repository with the .NET 11 SDK, and import the built manifest. [Install](../../docs/INSTALL.md) has the other ways, including
-how to import the modules by name.
+There's no release yet: the module isn't on the PowerShell Gallery. Build it from the repository with the .NET 11 SDK, and import the
+built manifest. [Install](../../docs/INSTALL.md) has the other ways, including how to import the modules by name.
 
 ```powershell
 git clone https://github.com/schroeder247/community-zabbix
 cd community-zabbix
 dotnet build Zabbix.slnx
 Import-Module ./src/Zabbix.PowerShell/bin/Debug/net10.0/Community.Zabbix.psd1
+```
+
+Once there's a release, install it from the PowerShell Gallery instead:
+
+```powershell
+Install-PSResource Community.Zabbix
 ```
 
 ## 1. Connect

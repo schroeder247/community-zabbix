@@ -7,6 +7,9 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 Three PowerShell modules, for 7.6 and 7.7, put the SDK in a shell. This guide is the overview. To learn them step by step, follow
 [Get started with the PowerShell module](../../src/Zabbix.PowerShell/GETTING-STARTED.md) first.
 
+There's no release yet: the modules aren't on the PowerShell Gallery. Build them from source, and import them as
+[Install](../INSTALL.md#from-source) shows. The `Install-PSResource` lines are how you'll install a release.
+
 ```powershell
 Install-PSResource Community.Zabbix
 Install-PSResource Community.Zabbix.Agent      # agent sessions (optional)
