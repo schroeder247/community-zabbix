@@ -43,9 +43,13 @@ internal sealed record ZabbixSenderItem(
     [JsonPropertyName("ns")]
     internal int ClockNanoseconds { get => Exact.Nanoseconds; init => Exact = ZabbixClockFields.WithNanoseconds(Exact, value, "ns"); }
 
-    /// <summary>The value this item carries, for a caller to send again.</summary>
+    /// <summary>
+    /// The value this item carries, for a caller to send again. Its key is <see cref="Key"/>'s text as it is, not read again
+    /// with the key grammar: a key kept from a server's reply, or the default key, went on the wire as text and comes
+    /// back the same, so an incomplete send hands back what it was given.
+    /// </summary>
     /// <returns>The value.</returns>
-    public ZabbixValue ToValue() => new(Host, Key, Value, Exact) { IsSupported = State is null };
+    public ZabbixValue ToValue() => new(Host, ZabbixItemKey.FromReply(Key), Value, Exact) { IsSupported = State is null };
 
     /// <summary>The wire form of a sample.</summary>
     /// <param name="value">The sample.</param>
