@@ -9,10 +9,12 @@ public partial class ZabbixTemplateGroupClient
 {
     /// <remarks>
     /// Not atomic against a concurrent membership edit — the same shape as <see cref="ZabbixHostGroupClient"/>'s own
-    /// mass update: two <c>template.get</c> reads (<see cref="ZabbixEmulation.ReplaceMembershipAsync"/>) then one batched
-    /// <c>template.update</c>, where the removed <c>templategroup.massupdate</c> was one server call. A template moved in
-    /// or out of the group between the reads and the write is not seen, and the groupless refusal is checked against the
-    /// read, so it does not catch a removal that happens after it.
+    /// mass update: a <c>templategroup.get</c> and two <c>template.get</c> reads
+    /// (<see cref="ZabbixEmulation.ReplaceMembershipAsync"/>) then one batched <c>template.update</c>, where the removed
+    /// <c>templategroup.massupdate</c> was one server call. A group or a named template that is not there (or not editable)
+    /// is refused as the removed method refused it, before any write. A template moved in or out of the group between the
+    /// reads and the write is not seen, and the groupless refusal is checked against the read, so it does not catch a
+    /// removal that happens after it.
     /// </remarks>
     private partial async Task<IReadOnlyList<ulong>> MassUpdateEmulatedAsync(ZabbixTemplateGroupMassUpdateRequest request, Version server, CancellationToken cancellationToken)
     {

@@ -54,36 +54,55 @@ internal static class ZabbixEmulation
 
     /// <summary>
     /// hostgroup/templategroup.massupdate {groups: G, hosts: H}: every target in H ends in G (plus its other groups); every
-    /// current member of G not in H leaves G. A target that would be left without a group is refused before anything is
-    /// sent — the whole method sends nothing until every target's next membership is known to be non-empty. Two reads (the
-    /// named targets' groups, then the group's current members) and no write in between: not atomic against a membership
-    /// change that lands on the server between the reads and the caller's own write. The refusal is the one the native
-    /// method gives (<c>CHostGroup.php</c>, <c>CTemplateGroup.php</c> 7.0): a <see cref="ZabbixApiException"/> of kind
-    /// <see cref="ZabbixApiErrorKind.Validation"/>, so a caller handles a 7.0 server and an 8.0 server alike.
+    /// current member of G not in H leaves G. A discovered host is not affected, in H or in G, as the removed method's own
+    /// page says ("Discovered hosts will not be affected"). A group of G or a target of H that does not exist, or that the
+    /// caller may not change, is refused as the removed method refused it (<see cref="NoPermissions"/>), and a target that
+    /// would be left without a group as it refused that (<c>CHostGroup.php</c>, <c>CTemplateGroup.php</c> 7.0: a
+    /// <see cref="ZabbixApiException"/> of kind <see cref="ZabbixApiErrorKind.Validation"/>), so a caller handles a 7.0
+    /// server and an 8.0 server alike. The whole method sends nothing until every refusal has been ruled out. Three reads
+    /// (the groups, the named targets with their groups, then the groups' current members) and no write in between: not
+    /// atomic against a membership change that lands on the server between the reads and the caller's own write.
     /// </summary>
     public static async Task<JsonArray> ReplaceMembershipAsync(IZabbixTransport transport, string target, string idField, string groupsField,
         IReadOnlyList<string> groups, IReadOnlyList<string> members, CancellationToken cancellationToken)
     {
+        string massUpdate = groupsField[..^1] + ".massupdate";
+        string method = target + ".get";
         var wanted = new HashSet<string>(groups, StringComparer.Ordinal);
         var keep = new HashSet<string>(members, StringComparer.Ordinal);
-        string selectGroups = target == "host" ? "selectHostGroups" : "selectTemplateGroups";
+        bool hosts = target == "host";
+        string selectGroups = hosts ? "selectHostGroups" : "selectTemplateGroups";
+        JsonArray output = hosts ? new JsonArray(idField, "host", "flags") : new JsonArray(idField, "host");
+
+        // The groups and the named targets, as the removed method checked them before it changed anything: each one there
+        // and editable by the caller.
+        string groupGet = groupsField[..^1] + ".get";
+        var groupQuery = new JsonObject { ["groupids"] = new JsonArray([.. groups.Distinct(StringComparer.Ordinal).Select(id => (JsonNode)id)]), ["output"] = new JsonArray("groupid"), ["editable"] = true };
+        JsonElement foundGroups = await SendAsync(transport, groupGet, groupQuery, cancellationToken).ConfigureAwait(false);
+        if (!wanted.SetEquals(Rows(foundGroups, groupGet).Select(group => Text(group, "groupid", groupGet)))) throw NoPermissions(massUpdate);
+
         var current = new Dictionary<string, List<string>>(StringComparer.Ordinal);
         var names = new Dictionary<string, string>(StringComparer.Ordinal);
+        var named = new HashSet<string>(StringComparer.Ordinal);
         foreach (JsonObject query in new[]
         {
-            new JsonObject { [idField + "s"] = new JsonArray([.. members.Select(id => (JsonNode)id)]), ["output"] = new JsonArray(idField, "host"), [selectGroups] = new JsonArray("groupid") },
-            new JsonObject { ["groupids"] = new JsonArray([.. groups.Select(id => (JsonNode)id)]), ["output"] = new JsonArray(idField, "host"), [selectGroups] = new JsonArray("groupid") },
+            new JsonObject { [idField + "s"] = new JsonArray([.. members.Distinct(StringComparer.Ordinal).Select(id => (JsonNode)id)]), ["output"] = output.DeepClone(), [selectGroups] = new JsonArray("groupid"), ["editable"] = true },
+            new JsonObject { ["groupids"] = new JsonArray([.. groups.Distinct(StringComparer.Ordinal).Select(id => (JsonNode)id)]), ["output"] = output.DeepClone(), [selectGroups] = new JsonArray("groupid") },
         })
         {
-            if (members.Count == 0 && query.ContainsKey(idField + "s")) continue;
-            JsonElement found = await SendAsync(transport, target + ".get", query, cancellationToken).ConfigureAwait(false);
-            string method = target + ".get";
+            bool byMember = query.ContainsKey(idField + "s");
+            if (keep.Count == 0 && byMember) continue;
+            JsonElement found = await SendAsync(transport, method, query, cancellationToken).ConfigureAwait(false);
             foreach (JsonElement item in Rows(found, method))
             {
                 string id = Text(item, idField, method);
+                if (byMember) named.Add(id);
+                // ZBX_FLAG_DISCOVERY_CREATED: the host prototype owns its groups.
+                if (hosts && Text(item, "flags", method) == "4") continue;
                 current[id] = [.. Rows(Member(item, groupsField, method), method).Select(g => Text(g, "groupid", method))];
                 if (item.TryGetProperty("host", out JsonElement name) && name.GetString() is { } host) names[id] = host;
             }
+            if (byMember && !keep.SetEquals(named)) throw NoPermissions(massUpdate);
         }
         var updates = new JsonArray();
         foreach ((string id, List<string> now) in current)
@@ -92,14 +111,23 @@ internal static class ZabbixEmulation
             if (next.Count == 0)
             {
                 // Upstream's own words and code (ZBX_API_ERROR_PARAMETERS), named by the technical name as upstream names it.
-                string noun = target == "host" ? "Host" : "Template";
-                throw new ZabbixApiException(-32602, "Invalid params.", $"{noun} \"{names.GetValueOrDefault(id, id)}\" cannot be without {target} group.", groupsField[..^1] + ".massupdate");
+                string noun = hosts ? "Host" : "Template";
+                throw new ZabbixApiException(-32602, "Invalid params.", $"{noun} \"{names.GetValueOrDefault(id, id)}\" cannot be without {target} group.", massUpdate);
             }
             if (next.Count == now.Count && next.All(now.Contains)) continue;
             updates.Add((JsonNode)new JsonObject { [idField] = id, ["groups"] = new JsonArray([.. next.Select(g => (JsonNode)new JsonObject { ["groupid"] = g })]) });
         }
         return updates;
     }
+
+    /// <summary>
+    /// What a removed method answered for an object the caller may not change or that does not exist, as the server answers
+    /// it (ZBX_API_ERROR_PERMISSIONS: -32500, measured on 7.0.31 and 8.0.0rc1), so a caller handles a server that has the
+    /// method and one where the SDK stands in for it alike.
+    /// </summary>
+    /// <param name="method">The removed method.</param>
+    public static ZabbixApiException NoPermissions(string method)
+        => new(-32500, "Application error.", "No permissions to referred object or it does not exist!", method);
 
     /// <summary>Sends <paramref name="parameters"/> as they are: the node is written straight into the request.</summary>
     public static Task<JsonElement> SendAsync(IZabbixTransport transport, string method, JsonNode parameters, CancellationToken cancellationToken)

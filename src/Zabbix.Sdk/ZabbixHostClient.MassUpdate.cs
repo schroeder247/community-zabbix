@@ -15,7 +15,7 @@ namespace Community.Zabbix;
 // "As atomic as the removed method was" holds for host.update/template.update themselves (one call, one server-side
 // transaction per target list) but not for the two compositions that must first read what they are about to change —
 // the macro-id attachment (host.get/template.get before the update) and the hostgroup/templategroup membership merge
-// (ReplaceMembershipAsync, two get calls before the update): a read-then-write is never atomic against a write that
+// (ReplaceMembershipAsync, three get calls before the update): a read-then-write is never atomic against a write that
 // lands on the server in between, where the removed single-call method was. Each such composition says so on its own
 // member below.
 
