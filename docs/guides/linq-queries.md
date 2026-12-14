@@ -7,7 +7,8 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 Every `get` in the API can be written as a query with LINQ's method names: `Where`, `OrderBy`, `Take`, `Select`, and
 `ToListAsync`. The query becomes the get's own parameters, one request, and the compiler refuses what Zabbix can't send.
 It is not `IQueryable`: there is no expression tree to translate at run time and nothing that falls back to reading
-everything ([ADR 0032](../adr/0032-typed-linq-query.md)).
+everything ([ADR 0032](../adr/0032-typed-linq-query.md)). [How queries work](how-queries-work.md) maps each LINQ
+operator onto the SDK.
 
 ```csharp
 using Community.Zabbix;
@@ -53,6 +54,7 @@ only what Zabbix accepts.
 | A flag | `h.WithTriggers`, `p.Recent` | `with_triggers: true` (a flag has no `!`) |
 | A value | `e.Action == ZabbixEventActions.Close` | the parameter itself |
 | Tags | `h.Tags["env"] == "prod"`, `!=`, `.Contains`, `.DoesNotContain`, `.Exists()`, `.DoesNotExist()` | `tags` and `evaltype` |
+| APM attributes | `t.ResourceAttributes["service.name"] == "checkout"`, `t.SpanAttributes["http.route"].Exists()` | `resource_attributes` and `resource_attributes_evaltype`, and their kin |
 
 Combine conditions with `&&`, `||` and `!`, within the shapes one get can send:
 
@@ -112,6 +114,38 @@ compile.
 | `AnyAsync` | the get with `limit: 1` | whether a record matches |
 | `AsAsyncEnumerable`, `await foreach` | the get | the records, one at a time |
 
+## Act on what a query selects
+
+A query can feed the calls that take a list of ids: it reads the ids of the records it selects, then sends them in one call.
+An action on a query with no `Where` throws before anything is sent, so it can't reach every record by accident.
+
+```csharp
+IReadOnlyList<ulong> deleted = await zabbix.Hosts
+    .Where(h => h.VisibleName.StartsWith("tmp-") && h.Status == ZabbixHostStatus.Disabled)
+    .DeleteAsync();
+
+await zabbix.Problems
+    .Where(p => p.Tags["team"] == "web" && !p.Acknowledged)
+    .AcknowledgeAsync(ZabbixEventActions.Acknowledge | ZabbixEventActions.Message, r => r.Message = "on it");
+
+IReadOnlyDictionary<ulong, long> perTrigger = await zabbix.Events
+    .Where(e => e.Severity == ZabbixSeverity.High)
+    .CountByObjectAsync();                          // countOutput with groupBy: ["objectid"]
+```
+
+| Method | On | Sends |
+| --- | --- | --- |
+| `DeleteAsync` | every get whose object can be deleted | the get, then `*.delete` |
+| `UnblockAsync`, `ProvisionAsync`, `ResetTotpAsync` | users | the get, then `user.unblock`, `user.provision`, `user.resettotp` |
+| `AcknowledgeAsync` | events and problems | the get, then `event.acknowledge` |
+| `CountByObjectAsync` | events | one `event.get` with `countOutput` and `groupBy` |
+
+## Gets with fewer parameters
+
+Every get has a query, including those without `filter` or `search`, such as `trend.get`, `task.get` and
+`graphitem.get`. Their `Where` view holds only what they take: `zabbix.Trends.Where(t => t.ItemId.In(23296UL) &&
+t.Clock >= since)` sends `itemids` and `time_from`. A sort or limit the get doesn't take throws when the query is read.
+
 ## What doesn't compile, and what to write instead
 
 What a get can't send is a compile error (`CS0619`) whose message says what to write:
@@ -131,7 +165,7 @@ use LINQ to Objects on them.
 ## Reach a parameter the query doesn't model
 
 `Configure` sets the get's parameters record directly, after the query has set its own, for what the query doesn't model:
-a `select*` option with fewer fields or a count, `groupBy`, the APM attribute filters, and the like. `ToParameters` returns the record the query would
+a `select*` option with fewer fields or a count, and the like. `ToParameters` returns the record the query would
 send, for a test or a log, or `null` when no record can match.
 
 ```csharp

@@ -336,6 +336,13 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
         => answer is { IsSupported: true, Value: { } value } ? key.ParseValue(value) : throw ZabbixItemNotSupportedException.ForKey(key.Key, answer.Error);
 
     /// <summary>
+    /// The server's queue of overdue items as a query: <c>Queue.Where(q =&gt; q.Delay &gt;= TimeSpan.FromMinutes(5)).CountAsync()</c>,
+    /// <c>Queue.Take(20).ToListAsync()</c>, <c>Queue.CountByAsync(q =&gt; q.Proxy)</c>. It runs through this client's queue
+    /// methods, so a client a test substitutes answers it too.
+    /// </summary>
+    public virtual ZabbixQueue Queue => new(this);
+
+    /// <summary>
     /// <c>zabbix.stats</c>: the internal statistics of the server or proxy, the values of its <c>zabbix[...]</c> items
     /// (<c>StatsAllowedIP</c> must admit this address).
     /// </summary>

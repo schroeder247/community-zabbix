@@ -1041,3 +1041,23 @@ static Community.Zabbix.ZabbixWireClientBuilderExtensions.WithServer<TBuilder>(t
 static Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions.AddZabbixWireClient(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Community.Zabbix.IZabbixWireClientBuilder!
 Community.Zabbix.ZabbixWireClient.ZabbixWireClient(params System.ReadOnlySpan<System.Net.DnsEndPoint!> nodes) -> void
 Community.Zabbix.ZabbixWireClient.ZabbixWireClient(params System.ReadOnlySpan<System.Net.EndPoint!> nodes) -> void
+Community.Zabbix.ZabbixQueue
+Community.Zabbix.ZabbixQueue.CountAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<long>!
+Community.Zabbix.ZabbixQueue.CountByAsync(System.Func<Community.Zabbix.ZabbixQueueGrouping!, Community.Zabbix.ZabbixQueueOverview>! key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixQueueDelays!>!>!
+Community.Zabbix.ZabbixQueue.Take(int count) -> Community.Zabbix.ZabbixQueue!
+Community.Zabbix.ZabbixQueue.ToDetailsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixQueueDetails!>!
+Community.Zabbix.ZabbixQueue.ToListAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixQueuedItem!>!>!
+Community.Zabbix.ZabbixQueue.Where(System.Func<Community.Zabbix.ZabbixQueueWhere!, Community.Zabbix.ZabbixCondition<Community.Zabbix.ZabbixQueuedItem!>!>! predicate) -> Community.Zabbix.ZabbixQueueRange!
+Community.Zabbix.ZabbixQueue.ZabbixQueue(Community.Zabbix.ZabbixWireClient! client) -> void
+Community.Zabbix.ZabbixQueueGrouping
+Community.Zabbix.ZabbixQueueGrouping.ItemType.get -> Community.Zabbix.ZabbixQueueOverview
+Community.Zabbix.ZabbixQueueGrouping.Proxy.get -> Community.Zabbix.ZabbixQueueOverview
+Community.Zabbix.ZabbixQueueRange
+Community.Zabbix.ZabbixQueueRange.AnyAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Community.Zabbix.ZabbixQueueRange.CountAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<long>!
+Community.Zabbix.ZabbixQueueRange.ToListAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixQueuedItem!>!>!
+Community.Zabbix.ZabbixQueueRange.Where(System.Func<Community.Zabbix.ZabbixQueueWhere!, Community.Zabbix.ZabbixCondition<Community.Zabbix.ZabbixQueuedItem!>!>! predicate) -> Community.Zabbix.ZabbixQueueRange!
+Community.Zabbix.ZabbixQueueWhere
+Community.Zabbix.ZabbixQueueWhere.Delay.get -> Community.Zabbix.ZabbixRangeField<Community.Zabbix.ZabbixQueuedItem!, System.TimeSpan>!
+override Community.Zabbix.ZabbixQueueRange.ToString() -> string!
+virtual Community.Zabbix.ZabbixWireClient.Queue.get -> Community.Zabbix.ZabbixQueue!

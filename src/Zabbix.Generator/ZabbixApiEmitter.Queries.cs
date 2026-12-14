@@ -30,7 +30,7 @@ internal sealed partial class ZabbixApiEmitter
     /// <summary>The query's types for one get, or nothing when the get has no typed query.</summary>
     private (string Stem, TypeDescription Get, TypeDescription Model)? Queried(TypeDescription get)
     {
-        if (get.Role != "get" || !get.GetParameters || !get.Name.EndsWith("GetParameters", StringComparison.Ordinal)) return null;
+        if (get.Role != "get" || !get.Name.EndsWith("GetParameters", StringComparison.Ordinal) || !get.Fields.Any(f => f.Wire == "output")) return null;
         if (ModelOf(get) is not { } model) return null;
         // a required option (the APM gets' time_from and time_till, hostdashboard.get's hostids) must be one the Where view
         // states, and a query that leaves it unstated throws before any call
@@ -79,9 +79,13 @@ internal sealed partial class ZabbixApiEmitter
         code.Append("    internal static ").Append(parameters).Append(" Create() => new()").Append(required.Length == 0 ? string.Empty : " { " + required + " }").Append(";\n\n");
 
         // the record's parameters the query sets, each in its own typed member
-        code.Append("    /// <summary>Puts the parameters a query sets, besides its filter and search, in the get's record.</summary>\n");
-        code.Append("    /// <param name=\"parameters\">The get's record.</param>\n    /// <param name=\"query\">The parameters the query sets.</param>\n");
-        code.Append("    internal static void Apply(").Append(parameters).Append(" parameters, global::Community.Zabbix.ZabbixQueryParameters query)\n    {\n");
+        code.Append("    /// <summary>Puts what a query states in the get's record: its filter, search and their flags, its own parameters, its sort, limit and output.</summary>\n");
+        code.Append("    /// <param name=\"parameters\">The get's record.</param>\n    /// <param name=\"lowered\">The query's condition, in the get's grammar.</param>\n");
+        code.Append("    /// <param name=\"order\">The query's sort, in order; empty for none.</param>\n    /// <param name=\"limit\">The most records to read; null for no limit.</param>\n    /// <param name=\"output\">The fields to return; null for the get's default.</param>\n");
+        code.Append("    internal static void Apply(").Append(parameters).Append(" parameters, global::Community.Zabbix.ZabbixLoweredQuery lowered, global::System.Collections.Generic.IReadOnlyList<global::Community.Zabbix.ZabbixSort<").Append(record)
+            .Append(">> order, int? limit, global::System.Collections.Generic.IReadOnlyList<global::Community.Zabbix.ZabbixField<").Append(record).Append(">>? output)\n    {\n");
+        code.Append(GrammarApply(get, method));
+        code.Append("        global::Community.Zabbix.ZabbixQueryParameters query = lowered.Parameters;\n");
         foreach (WhereMember member in members)
         {
             if (member.Apply is null) continue;
@@ -176,12 +180,14 @@ internal sealed partial class ZabbixApiEmitter
         // filter and search, merged by wire: a field in both is a text field
         var emittedFilters = new HashSet<string>(StringComparer.Ordinal);
         var filters = new Dictionary<string, (string Member, string Element, FieldDescription Field)>(StringComparer.Ordinal);
-        foreach ((string member, string wire, _, _, _, FieldDescription field, _) in ConditionMembers(get, model, name, search: false))
+        // a get without filter or search (trend.get, task.get) takes neither
+        bool filterable = get.Fields.Any(f => f.Wire == "filter"), searchable = get.Fields.Any(f => f.Wire == "search");
+        foreach ((string member, string wire, _, _, _, FieldDescription field, _) in filterable ? ConditionMembers(get, model, name, search: false) : [])
         {
             if (FilterShape(field.Kind, member) is { } shape && field.Deprecated is null) filters[wire] = (member, shape.Element, field);
         }
         var searches = new Dictionary<string, (string Member, FieldDescription Field)>(StringComparer.Ordinal);
-        foreach ((string member, string wire, _, _, _, FieldDescription field, _) in ConditionMembers(get, model, name, search: true))
+        foreach ((string member, string wire, _, _, _, FieldDescription field, _) in searchable ? ConditionMembers(get, model, name, search: true) : [])
         {
             if (field.Deprecated is null) searches[wire] = (member, field);
         }
@@ -213,17 +219,24 @@ internal sealed partial class ZabbixApiEmitter
             string local = Local(property);
             string set = "parameters." + property;
             WhereMember? member = null;
-            if (field.Kind == "list:object:TagFilter")
+            if (TagShape(field) is { } shape)
             {
-                FieldDescription? evaluation = get.Fields.FirstOrDefault(f => f.Wire == "evaltype" && f.Kind.StartsWith("enum:", StringComparison.Ordinal));
+                // a tag filter (tags, problem_tags, ...) or an APM attribute filter: the same terms, keyed by tag or by key,
+                // with their own evaltype (resource_attributes_evaltype) or the get's
+                FieldDescription? evaluation = get.Fields.FirstOrDefault(f => f.Wire == wire + "_evaltype" && f.Kind.StartsWith("enum:", StringComparison.Ordinal))
+                    ?? get.Fields.FirstOrDefault(f => f.Wire == "evaltype" && f.Kind.StartsWith("enum:", StringComparison.Ordinal));
                 if (evaluation is null) continue;
+                string evaluationLocal = Local(Member(evaluation.Name));
                 string tags = "        if (query.Tags(" + Lit(wire) + ") is { } " + local + ") " + set + " = [.. global::System.Linq.Enumerable.Select(" + local
-                    + ", static term => new " + ZabbixNames.Global("ZabbixTagFilter", _sent) + " { Tag = term.Tag, Operator = (" + Qualified("TagOperator") + ")term.Operator, Value = term.Value })];\n";
-                string evaluated = "        if (query.Evaluation(" + Lit(evaluation.Wire) + ") is { } evaluation) parameters." + Member(evaluation.Name) + " = (" + ClrType(evaluation.Kind, get.Name, evaluation.Wire) + ")evaluation;\n";
-                // two tag filters of one get share its evaltype: set it once
-                bool first = !members.Exists(m => m.Type.StartsWith(QueryNamespace + "ZabbixTagsField<", StringComparison.Ordinal));
+                    + ", static term => new " + shape.Element + " { " + shape.Key + " = term.Tag, " + shape.Operator + " = (" + shape.OperatorType + ")term.Operator, " + shape.Value + " = term.Value })];\n";
+                string evaluated = "        if (query.Evaluation(" + Lit(evaluation.Wire) + ") is { } " + evaluationLocal + ") parameters." + Member(evaluation.Name) + " = (" + ClrType(evaluation.Kind, get.Name, evaluation.Wire) + ")" + evaluationLocal + ";\n";
+                // two filters that share the get's evaltype set it once
+                bool first = !members.Exists(m => m.Apply?.Contains("query.Evaluation(" + Lit(evaluation.Wire) + ")") == true);
+                string example = shape.Key == "Tag"
+                    ? "<c>Tags[\"name\"] == \"value\"</c>, <c>!=</c>, <c>Contains</c>, <c>Exists()</c> and their kin; they OR and AND in the shapes Zabbix's tag filter has."
+                    : "<c>" + property + "[\"key\"] == \"value\"</c>, <c>!=</c>, <c>Contains</c>, <c>Exists()</c> and their kin; they OR and AND as a tag filter's do.";
                 member = new(property, QueryNamespace + "ZabbixTagsField<" + record + ">", "new(" + Lit(wire) + ", " + Lit(evaluation.Wire) + ")",
-                    "<c>" + wire + "</c> with <c>" + evaluation.Wire + "</c>: <c>Tags[\"name\"] == \"value\"</c>, <c>!=</c>, <c>Contains</c>, <c>Exists()</c> and their kin; they OR and AND in the shapes Zabbix's tag filter has." + Sentence(field.Summary),
+                    "<c>" + wire + "</c> with <c>" + evaluation.Wire + "</c>: " + example + Sentence(field.Summary),
                     tags + (first ? evaluated : string.Empty));
             }
             else if (field.Kind is "apibool" or "bool")
@@ -291,6 +304,43 @@ internal sealed partial class ZabbixApiEmitter
 
     private static string Escaped(string? compare) => (compare ?? string.Empty).Replace("<", "&lt;").Replace(">", "&gt;");
 
+    // the id methods a query can feed: each acts on the records the query selects (history.clear and usermacro.deleteglobal
+    // take ids of another kind than the get's records, and token.generate answers tokens, not ids: they stay out)
+    private static readonly HashSet<string> s_queryActions = new(StringComparer.Ordinal) { "DeleteAsync", "UnblockAsync", "ProvisionAsync", "ResetTotpAsync" };
+
+    // the get's own spelling of the common grammar: what it has is set, and what a query asks of what it lacks throws
+    private static string GrammarApply(TypeDescription get, string method)
+    {
+        bool Has(string wire) => get.Fields.Any(f => f.Wire == wire && f.Removed is null);
+        string Lacks(string what) => "throw new global::System.NotSupportedException(" + Lit(method + " has no " + what + ".") + ")";
+        var code = new StringBuilder();
+        foreach ((string part, string wire) in new[] { ("Filter", "filter"), ("Search", "search") })
+        {
+            if (Has(wire)) code.Append("        foreach (global::System.Collections.Generic.KeyValuePair<string, global::Community.Zabbix.ZabbixFieldValue> pair in lowered.").Append(part).Append(") parameters.").Append(part).Append("[pair.Key] = pair.Value;\n");
+            else code.Append("        if (lowered.").Append(part).Append(".Count > 0) ").Append(Lacks(wire)).Append(";\n");
+        }
+        foreach ((string property, string wire) in new[] { ("SearchByAny", "searchByAny"), ("StartSearch", "startSearch"), ("ExcludeSearch", "excludeSearch"), ("SearchWildcardsEnabled", "searchWildcardsEnabled") })
+        {
+            if (Has(wire)) code.Append("        parameters.").Append(property).Append(" = lowered.").Append(property).Append(";\n");
+            else code.Append("        if (lowered.").Append(property).Append(" == true) ").Append(Lacks(wire)).Append(";\n");
+        }
+        code.Append("        if (order.Count > 0) ").Append(Has("sortfield") ? "parameters.Sort = order" : Lacks("sortfield")).Append(";\n");
+        code.Append("        if (limit is { } taken) ").Append(Has("limit") ? "parameters.Limit = taken" : Lacks("limit")).Append(";\n");
+        if (Has("output")) code.Append("        if (output is not null) parameters.Output = global::Community.Zabbix.ZabbixOutput.Of([.. output]);\n");
+        return code.ToString();
+    }
+
+    // a list of {tag|key, operator, value} terms Zabbix reads as a tag filter (CApiTagHelper): its element, member names and operator type
+    private (string Element, string Key, string Operator, string OperatorType, string Value)? TagShape(FieldDescription field)
+    {
+        if (!field.Kind.StartsWith("list:object:", StringComparison.Ordinal) || !_types.TryGetValue(field.Kind["list:object:".Length..], out TypeDescription? element)) return null;
+        FieldDescription? key = element.Fields.FirstOrDefault(f => f.Wire is "tag" or "key" && f.Kind == "string");
+        FieldDescription? op = element.Fields.FirstOrDefault(f => f.Wire == "operator" && f.Kind.StartsWith("enum:", StringComparison.Ordinal));
+        FieldDescription? value = element.Fields.FirstOrDefault(f => f.Wire == "value" && f.Kind == "string");
+        if (key is null || op is null || value is null || element.Fields.Count != 3) return null;
+        return (ZabbixNames.Global(Prefixed(element.Name), _sent), Member(key.Name), Member(op.Name), ClrType(op.Kind, element.Name, op.Wire) ?? "int", Member(value.Name));
+    }
+
     private static string Sentence(string? summary) => DocSentences.OwnSentence(summary) is { Length: > 0 } own ? " " + Doc(own, string.Empty) : string.Empty;
 
     // ----- the sort view -----------------------------------------------------------------------------------
@@ -348,11 +398,11 @@ internal sealed partial class ZabbixApiEmitter
         code.Append("\n    /// <summary>Unsupported: this get has no offset.</summary>\n");
         code.Append("    /// <typeparam name=\"TRecord\">The record.</typeparam>\n    /// <typeparam name=\"TWhere\">The get's where view.</typeparam>\n");
         code.Append("    /// <typeparam name=\"TSort\">The get's sort view.</typeparam>\n    /// <typeparam name=\"TParameters\">The get's parameters.</typeparam>\n");
-        code.Append("    /// <param name=\"query\">The query.</param>\n    /// <param name=\"count\">The records to skip.</param>\n    /// <returns>Never returns.</returns>\n");
+        code.Append("    /// <param name=\"query\">The query to read from.</param>\n    /// <param name=\"count\">The records to skip.</param>\n    /// <returns>Never returns.</returns>\n");
         code.Append("    [global::System.Obsolete(\"Zabbix's get has no offset: sort by an id and filter past the last one read, or use Take.\", error: true)]\n");
         code.Append("    [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]\n");
         code.Append("    public static global::Community.Zabbix.ZabbixQuery<TRecord, TWhere, TSort, TParameters> Skip<TRecord, TWhere, TSort, TParameters>(this global::Community.Zabbix.ZabbixQuery<TRecord, TWhere, TSort, TParameters> query, int count)\n");
-        code.Append("        where TParameters : class, global::Community.Zabbix.IZabbixGetParameters<TRecord>\n        => throw new global::System.NotSupportedException();\n");
+        code.Append("        where TParameters : class\n        => throw new global::System.NotSupportedException();\n");
         return code.Append("}\n").ToString();
     }
 
@@ -372,7 +422,7 @@ internal sealed partial class ZabbixApiEmitter
         code.Append("    public static ").Append(query).Append(" AsQuery(this ").Append(client).Append(" client)\n    {\n");
         code.Append("        global::System.ArgumentNullException.ThrowIfNull(client);\n");
         code.Append("        return new(new ").Append(source).Append('(').Append(where).Append(".Create, ").Append(where).Append(".Instance, ").Append(sort).Append(".Instance, ")
-            .Append(where).Append(".Apply, ").Append(where).Append(".WireOf, ").Append(where).Append(".Include, client.GetAsync, ").Append(m.Count ? "client.CountAsync" : "null").Append("));\n    }\n\n");
+            .Append(where).Append(".Apply, ").Append(where).Append(".WireOf, ").Append(where).Append(".Include, client.GetAsync, ").Append(m.Count ? "client.CountAsync" : "null").Append(", client));\n    }\n\n");
         code.Append("    /// <summary>Starts a typed query of <c>").Append(api).Append("</c> with the records <paramref name=\"predicate\"/> states: <c>from x in client where ... select ...</c> binds here.</summary>\n");
         code.Append(ClientDoc).Append("    /// <param name=\"predicate\">The condition, over what the get can filter, search and select by.</param>\n");
         code.Append("    /// <returns>The query; nothing is sent until it's read.</returns>\n");
@@ -394,10 +444,65 @@ internal sealed partial class ZabbixApiEmitter
         code.Append("    /// <exception cref=\"global::System.NotSupportedException\">The body reads a property a <c>select</c> option fills.</exception>\n");
         code.Append("    public static global::Community.Zabbix.ZabbixProjection<").Append(model).Append(", ").Append(parameters).Append(", TResult> Select<TResult>(this ").Append(client).Append(" client, global::System.Linq.Expressions.Expression<global::System.Func<")
             .Append(model).Append(", TResult>> selector) => client.AsQuery().Select(selector);\n");
+        // what the service does to a list of its ids, done to the records a query selects
+        if (ZabbixCmdletEmitter.EntityIdField(service, q.Model) is { Kind: "id" } id)
+        {
+            foreach (MethodDescription action in service.Methods.Where(a => a.Shape == "ids" && a.Parameters == "list:id" && s_queryActions.Contains(a.Name)))
+            {
+                code.Append("\n    /// <summary><c>").Append(action.Api).Append("</c> for every record the query selects: reads their ids (<c>").Append(id.Wire).Append("</c>), then sends them in one call.</summary>\n");
+                code.Append("    /// <param name=\"query\">The query; it must state a condition.</param>\n    /// <param name=\"cancellationToken\">Cancels the calls.</param>\n");
+                code.Append("    /// <returns>The ids the server answered; empty when the query selects nothing, and then only the read is sent.</returns>\n");
+                code.Append("    /// <exception cref=\"global::System.InvalidOperationException\">The query states no condition, so it would act on every record: pass the ids to <c>").Append(action.Name).Append("</c> instead.</exception>\n");
+                code.Append("    public static async global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<ulong>> ").Append(action.Name).Append("(this ").Append(query).Append(" query, global::System.Threading.CancellationToken cancellationToken = default)\n    {\n");
+                code.Append("        global::System.ArgumentNullException.ThrowIfNull(query);\n");
+                code.Append("        if (!query.Conditioned) throw new global::System.InvalidOperationException(").Append(Lit(action.Api + " on a query with no Where would act on every record: state a condition, or pass the ids.")).Append(");\n");
+                code.Append("        global::System.Collections.Generic.IReadOnlyList<ulong> ids = await query.Select(static record => global::Community.Zabbix.ZabbixQueryIds.Of(record.").Append(Member(id.Name)).Append(")).ToListAsync(cancellationToken).ConfigureAwait(false);\n");
+                code.Append("        return ids.Count == 0 ? [] : await ((").Append(client).Append(")query.Client).").Append(action.Name).Append("(ids, cancellationToken).ConfigureAwait(false);\n    }\n");
+            }
+        }
+        // event.acknowledge for the events or problems a query selects (ZabbixProblemClient.AcknowledgeAsync is hand-written)
+        if (service.Object is "event" or "problem")
+        {
+            string request = ZabbixNames.Global("ZabbixEventAcknowledgeRequest", _sent);
+            code.Append("\n    /// <summary><c>event.acknowledge</c> for every ").Append(service.Object).Append(" the query selects: reads their event ids, then acts on them in one call.</summary>\n");
+            code.Append("    /// <param name=\"query\">The query; it must state a condition.</param>\n");
+            code.Append("    /// <param name=\"action\">What to do: acknowledge, close, add a message, change the severity, suppress, and their kin, combined as flags.</param>\n");
+            code.Append("    /// <param name=\"configure\">Sets the rest of the request: the message, the severity, how long to suppress.</param>\n");
+            code.Append("    /// <param name=\"cancellationToken\">Cancels the calls.</param>\n");
+            code.Append("    /// <returns>The ids of the events the server acted on; empty when the query selects nothing, and then only the read is sent.</returns>\n");
+            code.Append("    /// <exception cref=\"global::System.InvalidOperationException\">The query states no condition, so it would act on every event.</exception>\n");
+            code.Append("    public static async global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<ulong>> AcknowledgeAsync(this ").Append(query)
+                .Append(" query, global::Community.Zabbix.ZabbixEventActions action, global::System.Action<").Append(request).Append("> configure, global::System.Threading.CancellationToken cancellationToken = default)\n    {\n");
+            code.Append("        global::System.ArgumentNullException.ThrowIfNull(query);\n        global::System.ArgumentNullException.ThrowIfNull(configure);\n");
+            code.Append("        if (!query.Conditioned) throw new global::System.InvalidOperationException(\"event.acknowledge on a query with no Where would act on every event: state a condition.\");\n");
+            code.Append("        global::System.Collections.Generic.IReadOnlyList<ulong> ids = await query.Select(static record => global::Community.Zabbix.ZabbixQueryIds.Of(record.EventId)).ToListAsync(cancellationToken).ConfigureAwait(false);\n");
+            code.Append("        if (ids.Count == 0) return [];\n");
+            code.Append("        var request = new ").Append(request).Append("(action, ids);\n        configure(request);\n");
+            code.Append("        return await ((").Append(client).Append(")query.Client).AcknowledgeAsync(request, cancellationToken).ConfigureAwait(false);\n    }\n");
+            code.Append("\n    /// <summary><c>event.acknowledge</c> for every ").Append(service.Object).Append(" the query selects, with no message, severity or suppression time.</summary>\n");
+            code.Append("    /// <param name=\"query\">The query; it must state a condition.</param>\n");
+            code.Append("    /// <param name=\"action\">What to do: acknowledge, close, unacknowledge, unsuppress, and their kin, combined as flags.</param>\n");
+            code.Append("    /// <param name=\"cancellationToken\">Cancels the calls.</param>\n");
+            code.Append("    /// <returns>The ids of the events the server acted on; empty when the query selects nothing, and then only the read is sent.</returns>\n");
+            code.Append("    /// <exception cref=\"global::System.InvalidOperationException\">The query states no condition, so it would act on every event.</exception>\n");
+            code.Append("    public static global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<ulong>> AcknowledgeAsync(this ").Append(query)
+                .Append(" query, global::Community.Zabbix.ZabbixEventActions action, global::System.Threading.CancellationToken cancellationToken = default)\n");
+            code.Append("        => query.AcknowledgeAsync(action, static _ => { }, cancellationToken);\n");
+        }
+        if (q.Get.Fields.Any(f => f.Wire == "groupBy" && f.Removed is null) && service.Client == "ZabbixEventClient")
+        {
+            code.Append("\n    /// <summary>Counts the events the query selects for each object (a trigger's id, for trigger events): <c>countOutput</c> with <c>groupBy: [\"objectid\"]</c>.</summary>\n");
+            code.Append("    /// <param name=\"query\">The query to read from.</param>\n    /// <param name=\"cancellationToken\">Cancels the call.</param>\n");
+            code.Append("    /// <returns>The count of each object's events, by the object's id; empty when the query can't match anything, and then no call is made.</returns>\n");
+            code.Append("    public static async global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyDictionary<ulong, long>> CountByObjectAsync(this ").Append(query).Append(" query, global::System.Threading.CancellationToken cancellationToken = default)\n    {\n");
+            code.Append("        global::System.ArgumentNullException.ThrowIfNull(query);\n");
+            code.Append("        return query.ToParameters() is { } parameters\n            ? await ((").Append(client).Append(")query.Client).CountByObjectAsync(parameters, cancellationToken).ConfigureAwait(false)\n");
+            code.Append("            : new global::System.Collections.Generic.Dictionary<ulong, long>();\n    }\n");
+        }
         if (q.Get.Fields.FirstOrDefault(f => f.Wire == "offset" && f.Removed is null) is { } offset)
         {
             code.Append("\n    /// <summary>Skips <paramref name=\"count\"/> records: <c>offset</c>").Append(offset.Since is { } since ? ", which Zabbix " + since + " and later take" : string.Empty).Append(".</summary>\n");
-            code.Append("    /// <param name=\"query\">The query.</param>\n    /// <param name=\"count\">The records to skip; 0 or more.</param>\n    /// <returns>The query with the offset.</returns>\n");
+            code.Append("    /// <param name=\"query\">The query to read from.</param>\n    /// <param name=\"count\">The records to skip; 0 or more.</param>\n    /// <returns>The query with the offset.</returns>\n");
             code.Append("    /// <exception cref=\"global::System.ArgumentOutOfRangeException\"><paramref name=\"count\"/> is negative.</exception>\n");
             code.Append("    public static ").Append(query).Append(" Skip(this ").Append(query).Append(" query, int count)\n    {\n");
             code.Append("        global::System.ArgumentNullException.ThrowIfNull(query);\n        global::System.ArgumentOutOfRangeException.ThrowIfNegative(count);\n");

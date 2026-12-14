@@ -172,7 +172,13 @@ internal sealed class ZabbixConditionState
 
     public static ZabbixConditionState JoinTags(ZabbixConditionState left, ZabbixConditionState right, bool any)
     {
-        // a tag condition holds one tag filter until it is ANDed with something else
+        // two tag filters of one get (tags and inheritedTags; an APM get's resource_attributes and span_attributes) are
+        // ANDed as Zabbix ANDs them, and can't be ORed
+        if (left.Tags.Count != 1 || right.Tags.Count != 1 || left.Tags.Keys.Single() != right.Tags.Keys.Single())
+        {
+            if (!any) return And(left, right);
+            throw new ArgumentException($"'{string.Join("', '", left.Tags.Keys.Union(right.Tags.Keys))}' are separate tag filters, which Zabbix ANDs: they can't be joined with '||'.");
+        }
         ZabbixTagGroup joined = ZabbixTagGroup.Join(left.Tags.Values.Single(), right.Tags.Values.Single(), any ? ZabbixGlue.Any : ZabbixGlue.All);
         return new() { Tags = new Dictionary<string, ZabbixTagGroup>(StringComparer.Ordinal) { [joined.Wire] = joined } };
     }
@@ -489,6 +495,16 @@ internal static class ZabbixQueryValues
                 {
                     long ticks = time.UtcTicks - DateTimeOffset.UnixEpoch.UtcTicks;
                     long floor = Math.DivRem(ticks, TimeSpan.TicksPerSecond, out long rest);
+                    if (rest < 0)
+                    {
+                        floor--;
+                        rest += TimeSpan.TicksPerSecond;
+                    }
+                    return (floor, rest == 0 ? floor : floor + 1);
+                }
+            case TimeSpan span:
+                {
+                    long floor = Math.DivRem(span.Ticks, TimeSpan.TicksPerSecond, out long rest);
                     if (rest < 0)
                     {
                         floor--;

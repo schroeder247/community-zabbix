@@ -42,9 +42,15 @@ namespace Community.Zabbix;
 /// </example>
 [SuppressMessage("Naming", "CA1711:Identifiers should not have incorrect suffix", Justification = "Not a collection: the query's name is what it is.")]
 public sealed class ZabbixQuery<TRecord, TWhere, TSort, TParameters> : IZabbixProjectionSource<TRecord, TParameters>
-    where TParameters : class, IZabbixGetParameters<TRecord>
+    where TParameters : class
 {
     private readonly ZabbixQuerySource<TRecord, TWhere, TSort, TParameters> _source;
+
+    /// <summary>The client the query reads through, for a generated read the get alone has (<c>CountByObjectAsync</c>).</summary>
+    internal object Client => _source.Client;
+
+    /// <summary>Whether the query states a condition, for a generated action that must not reach every record.</summary>
+    internal bool Conditioned => _condition is not null;
     private readonly ZabbixConditionState? _condition;
     private readonly IReadOnlyList<ZabbixSort<TRecord>> _order;
     private readonly int? _limit;
@@ -224,8 +230,8 @@ public sealed class ZabbixQuery<TRecord, TWhere, TSort, TParameters> : IZabbixPr
     public async Task<long> CountAsync(CancellationToken cancellationToken = default)
     {
         Func<TParameters, CancellationToken, Task<long>> count = _source.Count ?? throw new NotSupportedException("This get can't count (it has no countOutput).");
-        if (ToParameters() is not { } parameters) return 0;
-        parameters.Limit = null;
+        // a count reads every match: the query's limit doesn't apply
+        if (new ZabbixQuery<TRecord, TWhere, TSort, TParameters>(_source, _condition, _order, null, _configure).ToParameters() is not { } parameters) return 0;
         return await count(parameters, cancellationToken).ConfigureAwait(false);
     }
 
@@ -270,20 +276,12 @@ public sealed class ZabbixQuery<TRecord, TWhere, TSort, TParameters> : IZabbixPr
         ZabbixLoweredQuery? lowered = _condition is null ? ZabbixLoweredQuery.None : ZabbixLoweredQuery.Lower(_condition);
         if (lowered is null) return null;
         TParameters parameters = _source.Create();
-        foreach ((string field, ZabbixFieldValue value) in lowered.Filter) parameters.Filter[field] = value;
-        foreach ((string field, ZabbixFieldValue value) in lowered.Search) parameters.Search[field] = value;
-        parameters.SearchByAny = lowered.SearchByAny;
-        parameters.StartSearch = lowered.StartSearch;
-        parameters.ExcludeSearch = lowered.ExcludeSearch;
-        parameters.SearchWildcardsEnabled = lowered.SearchWildcardsEnabled;
-        _source.Apply(parameters, lowered.Parameters);
-        if (_order.Count > 0) parameters.Sort = _order;
-        parameters.Limit = (_limit, limit) switch
+        int? taken = (_limit, limit) switch
         {
             ({ } a, { } b) => Math.Min(a, b),
             (var a, var b) => a ?? b,
         };
-        if (output is not null) parameters.Output = ZabbixOutput.Of<TRecord>([.. output.Select(static wire => new ZabbixField<TRecord>(wire))]);
+        _source.Apply(parameters, lowered, _order, taken, output is null ? null : [.. output.Select(static wire => new ZabbixField<TRecord>(wire))]);
         foreach (Action<TParameters> configure in _configure) configure(parameters);
         return parameters;
     }
@@ -346,9 +344,18 @@ internal sealed record ZabbixQuerySource<TRecord, TWhere, TSort, TParameters>(
     Func<TParameters> Create,
     TWhere Where,
     TSort Sort,
-    Action<TParameters, ZabbixQueryParameters> Apply,
+    Action<TParameters, ZabbixLoweredQuery, IReadOnlyList<ZabbixSort<TRecord>>, int?, IReadOnlyList<ZabbixField<TRecord>>?> Apply,
     Func<string, string?> WireOf,
     Func<TParameters, string, bool> Include,
     Func<TParameters, CancellationToken, Task<IReadOnlyList<TRecord>>> Get,
-    Func<TParameters, CancellationToken, Task<long>>? Count)
-    where TParameters : class, IZabbixGetParameters<TRecord>;
+    Func<TParameters, CancellationToken, Task<long>>? Count,
+    object Client)
+    where TParameters : class;
+
+/// <summary>A record's id, as a query's action reads it: the reply always carries it, so a missing one is a broken reply.</summary>
+internal static class ZabbixQueryIds
+{
+    public static ulong Of(ulong id) => id;
+
+    public static ulong Of(ulong? id) => id ?? throw new InvalidDataException("A record the query read has no id, which every reply of the get carries.");
+}

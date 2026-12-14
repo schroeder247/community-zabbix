@@ -32,8 +32,12 @@
   items:
   - name: The API client
     href: docs/guides/api-client.md
+  - name: "Read objects: the details"
+    href: docs/guides/api-client-reads.md
   - name: Query with LINQ
     href: docs/guides/linq-queries.md
+  - name: How queries work
+    href: docs/guides/how-queries-work.md
   - name: The tree and the watcher
     href: docs/guides/tree-and-watcher.md
   - name: The wire client

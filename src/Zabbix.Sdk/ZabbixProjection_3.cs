@@ -12,7 +12,7 @@ namespace Community.Zabbix;
 /// <typeparam name="TParameters">The get's parameters.</typeparam>
 /// <typeparam name="TResult">What each record becomes.</typeparam>
 public sealed class ZabbixProjection<TRecord, TParameters, TResult>
-    where TParameters : class, IZabbixGetParameters<TRecord>
+    where TParameters : class
 {
     private readonly IZabbixProjectionSource<TRecord, TParameters> _query;
     private readonly IReadOnlyList<string>? _output;
