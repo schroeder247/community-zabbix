@@ -162,7 +162,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixModuleStatus`: Bound to -Status (ByPropertyName). The module status values: MODULE_STATUS_* in defines.inc.php.
+- `ZabbixModuleStatus`: Bound to -Status (ByPropertyName). Whether a frontend module is on.
 - `JsonElement`: Bound to -Configuration (ByPropertyName).
 
 ## OUTPUTS

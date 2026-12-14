@@ -371,6 +371,13 @@ has is under Removed, with what replaces it.
 
 ### Changed
 
+- **The generated API reference says what each call does.** Every generated client method's summary now starts with
+  what it does to which objects ("Reads the hosts that the parameters select, as one reply."), then names the API method
+  it calls. Each call links its page in the Zabbix manual, for the newest version that has the method, and `GetAsync`,
+  `CountAsync`, `FindAsync`, `EnumerateAsync` and the one-id `DeleteAsync` carry a short example. Every enum has a
+  sentence of its own in place of a pointer to `defines.inc.php`, and 383 more enum values have one, which the
+  modules' help pages show too.
+
 - **The modules' default output is for a person** ([ADR 0031](docs/adr/0031-human-centred-views.md)). No table, list or
   wide view shows an id, a list of ids, a uuid, a hash, a secret or raw JSON; the objects keep them all, for
   `Select-Object`, `Format-List *` and scripts. A read record's table leads with its name, and its columns are chosen

@@ -250,11 +250,11 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `ZabbixReference<ZabbixHost>`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `ZabbixInterfaceType`: Bound to -Type (ByPropertyName). The interface type values: INTERFACE_TYPE_* in defines.inc.php.
+- `ZabbixInterfaceType`: Bound to -Type (ByPropertyName). The kind of interface a host is polled on.
 - `string`: Bound to -IP (ByPropertyName), -Dns (ByPropertyName). Text.
 - `ZabbixPort`: Bound to -Port (ByPropertyName). Represents a port as Zabbix takes it: a number from 0 to 65535, or a macro that holds one, where the field takes a macro.
-- `ZabbixHostInterfaceUseIP`: Bound to -UseIP (ByPropertyName). The host interface use IP values: INTERFACE_USE_* in defines.inc.php.
-- `ZabbixInterfacePriority`: Bound to -Main (ByPropertyName). The interface priority values: INTERFACE_* in defines.inc.php.
+- `ZabbixHostInterfaceUseIP`: Bound to -UseIP (ByPropertyName). Whether an interface is reached by its IP address or its DNS name.
+- `ZabbixInterfacePriority`: Bound to -Main (ByPropertyName). Whether an interface is the host's main interface of its type.
 - `ZabbixHostInterfaceDetailRequest`: Bound to -Details (ByPropertyName). details of a ZabbixHostInterfaceRequest.
 - `ulong`: Bound to -InterfaceId (ByPropertyName).
 

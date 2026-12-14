@@ -306,7 +306,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixReference<ZabbixProxy>`: Bound to -Proxy (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `string`: Bound to -NewName (ByPropertyName), -IPRange (ByPropertyName). Text.
 - `ZabbixDuration`: Bound to -Delay (ByPropertyName). Represents a length of time as Zabbix spells it: how long an item's history and trends are kept, how long a check or a script may take, how long an escalation step or a session lasts.
-- `ZabbixNetworkDiscoveryRuleStatus`: Bound to -Status (ByPropertyName). The network discovery rule status values: DRULE_STATUS_* in defines.inc.php.
+- `ZabbixNetworkDiscoveryRuleStatus`: Bound to -Status (ByPropertyName). Whether a network discovery rule runs.
 - `int`: Bound to -ConcurrencyMax (ByPropertyName). A number.
 - `ZabbixNetworkDiscoveryCheckRequest[]`: Bound to -Check (ByPropertyName). Network discovery check request class.
 

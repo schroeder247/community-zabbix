@@ -25680,25 +25680,61 @@
  },
  "enums": {
   "EVENT_SOURCE": {
-   "name": "EventSource"
+   "name": "EventSource",
+   "summary": "What made an event.",
+   "memberSummaries": {
+    "TRIGGERS": "A trigger.",
+    "DISCOVERY": "Network discovery.",
+    "AUTOREGISTRATION": "An active agent registering itself.",
+    "INTERNAL": "Zabbix itself: an item, trigger or discovery rule changing state.",
+    "SERVICE": "A service changing status."
+   }
   },
   "ALERT_STATUS": {
-   "name": "AlertStatus"
+   "name": "AlertStatus",
+   "summary": "Where a notification or a remote command is.",
+   "memberSummaries": {
+    "NOT_SENT": "Not sent yet.",
+    "SENT": "Sent, or run.",
+    "FAILED": "Failed after its retries.",
+    "NEW": "Waiting to be sent."
+   }
   },
   "ZBX_AUTH": {
-   "name": "AuthenticationType"
+   "name": "AuthenticationType",
+   "summary": "The default authentication for logging on.",
+   "memberSummaries": {
+    "INTERNAL": "Zabbix's own passwords.",
+    "LDAP": "LDAP."
+   }
   },
   "ZBX_AUTH_FORM": {
-   "name": "HttpLoginForm"
+   "name": "HttpLoginForm",
+   "summary": "The form the frontend shows first when HTTP authentication is on.",
+   "memberSummaries": {
+    "ZABBIX": "The Zabbix logon form.",
+    "HTTP": "HTTP authentication."
+   }
   },
   "ZBX_CONNECTOR_DATA_TYPE": {
-   "name": "ConnectorDataType"
+   "name": "ConnectorDataType",
+   "summary": "What a connector streams.",
+   "memberSummaries": {
+    "ITEM_VALUES": "Item values.",
+    "EVENTS": "Events."
+   }
   },
   "ZBX_HTTP_AUTH": {
-   "name": "HttpAuthentication"
+   "name": "HttpAuthentication",
+   "summary": "The HTTP authentication a request uses."
   },
   "MAINTENANCE_TAG_EVAL_TYPE": {
-   "name": "EvalType"
+   "name": "EvalType",
+   "summary": "How a maintenance's problem tags combine.",
+   "memberSummaries": {
+    "AND_OR": "Different tags must all match; of the values of one tag, any one.",
+    "OR": "Any tag."
+   }
   },
   "ITEM_TYPE": {
    "name": "ItemType",
@@ -25710,47 +25746,131 @@
     "AGGREGATE"
    ],
    "memberSummaries": {
-    "HTTPTEST": "A web scenario's item: the server creates it with its web scenario, and <c>item.get</c> returns it only when asked for web items; it is never created or changed through <c>item.create</c> or <c>item.update</c>."
-   }
+    "HTTPTEST": "A web scenario's item: the server creates it with its web scenario, and <c>item.get</c> returns it only when asked for web items; it is never created or changed through <c>item.create</c> or <c>item.update</c>.",
+    "ZABBIX": "A passive check: the server or proxy polls the Zabbix agent.",
+    "TRAPPER": "Values are sent to the server, as zabbix_sender does; nothing polls for them.",
+    "SIMPLE": "A check the server or proxy runs itself, such as a ping or a port check.",
+    "INTERNAL": "A value about Zabbix itself.",
+    "ZABBIX_ACTIVE": "An active check: the agent asks for its items and sends the values.",
+    "EXTERNAL": "A script on the server or proxy.",
+    "DB_MONITOR": "A database query, through ODBC.",
+    "IPMI": "An IPMI sensor.",
+    "SSH": "A command run over SSH.",
+    "TELNET": "A command run over Telnet.",
+    "CALCULATED": "A formula over other items' values.",
+    "JMX": "A JMX attribute, through the Java gateway.",
+    "SNMPTRAP": "SNMP traps the server receives.",
+    "DEPENDENT": "A value taken from another item's value (its master item), usually with preprocessing.",
+    "HTTPAGENT": "An HTTP request the server or proxy makes.",
+    "SNMP": "An SNMP query.",
+    "SCRIPT": "JavaScript the server or proxy runs.",
+    "BROWSER": "A browser session the server or proxy scripts.",
+    "NESTED": "An item nested in another.",
+    "TELEMETRY_QUERY": "A query over telemetry data."
+   },
+   "summary": "How an item gets its values: which process collects them, and from where."
   },
   "ZBX_LLD_DELETE": {
-   "name": "LldLifetimeType"
+   "name": "LldLifetimeType",
+   "summary": "When a discovered object that discovery no longer finds is deleted.",
+   "memberSummaries": {
+    "AFTER": "After the lifetime the rule sets.",
+    "NEVER": "Never.",
+    "IMMEDIATELY": "At once."
+   }
   },
   "ZBX_LLD_DISABLE": {
-   "name": "LldEnabledLifetimeType"
+   "name": "LldEnabledLifetimeType",
+   "summary": "When a discovered object that discovery no longer finds is disabled.",
+   "memberSummaries": {
+    "AFTER": "After the lifetime the rule sets.",
+    "NEVER": "Never.",
+    "IMMEDIATELY": "At once."
+   }
   },
   "ZBX_POSTTYPE": {
-   "name": "ItemPostType"
+   "name": "ItemPostType",
+   "summary": "How the body of an HTTP request is written.",
+   "memberSummaries": {
+    "RAW": "As written.",
+    "FORM": "As form fields.",
+    "JSON": "As JSON.",
+    "XML": "As XML."
+   }
   },
   "HTTPTEST_STEP_RETRIEVE_MODE": {
-   "name": "HttpTestRetrieveMode"
+   "name": "HttpTestRetrieveMode",
+   "summary": "What part of an HTTP response is kept.",
+   "memberSummaries": {
+    "CONTENT": "The body.",
+    "HEADERS": "The headers.",
+    "BOTH": "The headers and the body."
+   }
   },
   "HTTPCHECK_REQUEST": {
-   "name": "HttpRequestMethod"
+   "name": "HttpRequestMethod",
+   "summary": "The HTTP method of an HTTP agent item's request."
   },
   "HTTPCHECK_STORE": {
-   "name": "ItemHttpOutputFormat"
+   "name": "ItemHttpOutputFormat",
+   "summary": "How an HTTP agent item stores the response.",
+   "memberSummaries": {
+    "RAW": "The body, as it came.",
+    "JSON": "The headers and the body, as one JSON document."
+   }
   },
   "ZBX_PREPROC": {
-   "name": "PreprocessingType"
+   "name": "PreprocessingType",
+   "summary": "What a preprocessing step does to a value before it is stored."
   },
   "ZBX_PREPROC_FAIL": {
-   "name": "PreprocessingErrorHandler"
+   "name": "PreprocessingErrorHandler",
+   "summary": "What happens when a preprocessing step fails.",
+   "memberSummaries": {
+    "DEFAULT": "The item becomes not supported, with the step's error.",
+    "DISCARD_VALUE": "The value is dropped.",
+    "SET_VALUE": "The value is replaced with the one the step names.",
+    "SET_ERROR": "The item becomes not supported, with the error the step names."
+   }
   },
   "EVENT_OBJECT": {
-   "name": "EventObject"
+   "name": "EventObject",
+   "summary": "The kind of object an event is about.",
+   "memberSummaries": {
+    "TRIGGER": "A trigger.",
+    "DHOST": "A discovered host.",
+    "DSERVICE": "A discovered service.",
+    "AUTOREGHOST": "An autoregistered host.",
+    "ITEM": "An item.",
+    "LLDRULE": "A discovery rule.",
+    "SERVICE": "A service."
+   }
   },
   "ZBX_MONITORED_BY": {
-   "name": "MonitoredBy"
+   "name": "MonitoredBy",
+   "summary": "What collects a host's data: the server, a proxy, or a proxy group.",
+   "memberSummaries": {
+    "ANY": "Any of them; a filter value only.",
+    "SERVER": "The Zabbix server.",
+    "PROXY": "The proxy the host names.",
+    "PROXY_GROUP": "A proxy of the proxy group the host names."
+   }
   },
   "IPMI_AUTHTYPE": {
-   "name": "IpmiAuthType"
+   "name": "IpmiAuthType",
+   "summary": "The authentication an IPMI interface uses."
   },
   "IPMI_PRIVILEGE": {
-   "name": "IpmiPrivilege"
+   "name": "IpmiPrivilege",
+   "summary": "The privilege level an IPMI session asks for."
   },
   "MAINTENANCE_TYPE": {
-   "name": "MaintenanceDataCollectionType"
+   "name": "MaintenanceDataCollectionType",
+   "summary": "What happens to data collection during a maintenance period.",
+   "memberSummaries": {
+    "NORMAL": "Data is collected as usual; only problem notifications are suppressed.",
+    "NODATA": "No data is collected while the maintenance is active."
+   }
   },
   "HOST_ENCRYPTION": {
    "name": "TlsConnectMode",
@@ -25758,19 +25878,47 @@
     "NONE": "Unencrypted",
     "PSK": "Psk",
     "CERTIFICATE": "Certificate"
+   },
+   "summary": "How connections to or from a host or proxy are encrypted.",
+   "memberSummaries": {
+    "NONE": "No encryption.",
+    "PSK": "Encrypted with a pre-shared key.",
+    "CERTIFICATE": "Encrypted with a certificate."
    }
   },
   "HOST_INVENTORY": {
-   "name": "HostInventoryMode"
+   "name": "HostInventoryMode",
+   "summary": "How a host's inventory is filled in.",
+   "memberSummaries": {
+    "DISABLED": "The host has no inventory.",
+    "MANUAL": "The inventory is entered by hand.",
+    "AUTOMATIC": "Items that name an inventory field fill it in, and the other fields can be entered by hand."
+   }
   },
   "ZBX_MACRO_TYPE": {
-   "name": "MacroType"
+   "name": "MacroType",
+   "summary": "How a user macro's value is kept.",
+   "memberSummaries": {
+    "TEXT": "As plain text, which anyone who can read the macro sees.",
+    "SECRET": "As a secret: the API never returns its value.",
+    "VAULT": "As a path to a secret in a vault, which the server reads."
+   }
   },
   "HOST_PROT_INTERFACES": {
-   "name": "HostPrototypeInterfaceMode"
+   "name": "HostPrototypeInterfaceMode",
+   "summary": "Where a host prototype's discovered hosts get their interfaces.",
+   "memberSummaries": {
+    "INHERIT": "From the host the discovery rule belongs to.",
+    "CUSTOM": "From the interfaces the prototype lists."
+   }
   },
   "IMAGE_TYPE": {
-   "name": "ImageType"
+   "name": "ImageType",
+   "summary": "What an image is for.",
+   "memberSummaries": {
+    "ICON": "An icon on a map.",
+    "BACKGROUND": "A map background."
+   }
   },
   "ITEM_VALUE_TYPE": {
    "name": "ItemValueType",
@@ -25778,50 +25926,123 @@
     "STR": "Character",
     "UINT64": "Unsigned"
    },
-   "_source": "the frontend's value type list (item.php) labels STR as character data and UINT64 as unsigned numeric"
+   "_source": "the frontend's value type list (item.php) labels STR as character data and UINT64 as unsigned numeric",
+   "summary": "The type of an item's values, which decides where its history is kept.",
+   "memberSummaries": {
+    "FLOAT": "A number with a fraction.",
+    "STR": "A short text.",
+    "LOG": "A log line, with its time, source and severity.",
+    "UINT64": "A whole number, 0 or more.",
+    "TEXT": "A long text.",
+    "BINARY": "Binary data.",
+    "JSON": "A JSON document."
+   }
   },
   "MAP_LABEL_TYPE": {
-   "name": "MapLabelType"
+   "name": "MapLabelType",
+   "summary": "What a map element's label shows."
   },
   "MAP_SHOW_LABEL": {
-   "name": "MapShowElementLabel"
+   "name": "MapShowElementLabel",
+   "summary": "When a map shows labels."
   },
   "MEDIA_TYPE": {
-   "name": "MediaTypeKind"
+   "name": "MediaTypeKind",
+   "summary": "How a media type delivers notifications.",
+   "memberSummaries": {
+    "EMAIL": "By email.",
+    "EXEC": "By running a script.",
+    "SMS": "By SMS, through a modem.",
+    "WEBHOOK": "By JavaScript that calls a web service."
+   }
   },
   "SMTP_SECURITY": {
-   "name": "SmtpSecurity"
+   "name": "SmtpSecurity",
+   "summary": "How an email media type secures its SMTP connection.",
+   "memberSummaries": {
+    "NONE": "No security.",
+    "STARTTLS": "STARTTLS.",
+    "SSL": "SSL or TLS from the start."
+   }
   },
   "SMTP_AUTHENTICATION": {
-   "name": "SmtpAuthentication"
+   "name": "SmtpAuthentication",
+   "summary": "How an email media type logs on to the SMTP server.",
+   "memberSummaries": {
+    "NONE": "It does not.",
+    "PASSWORD": "With a user name and password.",
+    "OAUTH": "With OAuth."
+   }
   },
   "ZBX_MEDIA_MESSAGE_FORMAT": {
-   "name": "MediaMessageFormat"
+   "name": "MediaMessageFormat",
+   "summary": "The format of an email notification.",
+   "memberSummaries": {
+    "TEXT": "Plain text.",
+    "HTML": "HTML."
+   }
   },
   "MFA_TYPE": {
-   "name": "MfaType"
+   "name": "MfaType",
+   "summary": "The kind of multi-factor authentication.",
+   "memberSummaries": {
+    "TOTP": "Time-based one-time passwords.",
+    "DUO": "Duo."
+   }
   },
   "TOTP_HASH": {
-   "name": "MfaHashFunction"
+   "name": "MfaHashFunction",
+   "summary": "The hash function of time-based one-time passwords."
   },
   "TOTP_CODE_LENGTH": {
    "name": "MfaCodeLength",
    "members": {
     "6": "Six",
     "8": "Eight"
+   },
+   "summary": "How many digits a one-time password has.",
+   "memberSummaries": {
+    "6": "Six digits.",
+    "8": "Eight digits."
    }
   },
   "PROXY_OPERATING_MODE": {
-   "name": "ProxyOperatingMode"
+   "name": "ProxyOperatingMode",
+   "summary": "Which side opens a proxy's connections.",
+   "memberSummaries": {
+    "ACTIVE": "Active: the proxy connects to the server.",
+    "PASSIVE": "Passive: the server connects to the proxy."
+   }
   },
   "ZBX_REPORT_PERIOD": {
-   "name": "ReportPeriod"
+   "name": "ReportPeriod",
+   "summary": "The time a scheduled report covers.",
+   "memberSummaries": {
+    "DAY": "The previous day.",
+    "WEEK": "The previous week.",
+    "MONTH": "The previous month.",
+    "YEAR": "The previous year."
+   }
   },
   "ZBX_REPORT_CYCLE": {
-   "name": "ReportCycle"
+   "name": "ReportCycle",
+   "summary": "How often a scheduled report is sent.",
+   "memberSummaries": {
+    "DAILY": "Every day.",
+    "WEEKLY": "Every week.",
+    "MONTHLY": "Every month.",
+    "YEARLY": "Every year."
+   }
   },
   "ZBX_REPORT_STATE": {
-   "name": "ReportState"
+   "name": "ReportState",
+   "summary": "The result of a scheduled report's last run.",
+   "memberSummaries": {
+    "UNKNOWN": "Not run yet.",
+    "SENT": "Sent.",
+    "ERROR": "Failed.",
+    "SUCCESS_INFO": "Sent, with a note."
+   }
   },
   "USER_TYPE": {
    "name": "RoleType",
@@ -25829,26 +26050,59 @@
     "ZABBIX_USER": "User",
     "ZABBIX_ADMIN": "Admin",
     "SUPER_ADMIN": "SuperAdmin"
+   },
+   "summary": "The user type a role grants, which sets what the role can allow.",
+   "memberSummaries": {
+    "ZABBIX_USER": "A user: monitoring sections only.",
+    "ZABBIX_ADMIN": "An admin: configuration too.",
+    "SUPER_ADMIN": "A super admin: everything, administration included."
    }
   },
   "PERM": {
    "name": "PermissionLevel",
-   "summary": "An access level (<c>PERM_*</c>, <c>defines.inc.php</c>): what a user group has to a host or template group, what a user or user group has to a shared dashboard or map, and the host permission a script needs."
+   "summary": "An access level (<c>PERM_*</c>, <c>defines.inc.php</c>): what a user group has to a host or template group, what a user or user group has to a shared dashboard or map, and the host permission a script needs.",
+   "memberSummaries": {
+    "NONE": "No permission set.",
+    "DENY": "Access denied.",
+    "READ": "Read only.",
+    "READ_WRITE": "Read and write."
+   }
   },
   "ZBX_SCRIPT_TYPE": {
    "name": "ScriptType",
    "members": {
     "CUSTOM_SCRIPT": "Script"
+   },
+   "summary": "What a script runs.",
+   "memberSummaries": {
+    "CUSTOM_SCRIPT": "A command.",
+    "IPMI": "An IPMI command.",
+    "SSH": "A command over SSH.",
+    "TELNET": "A command over Telnet.",
+    "WEBHOOK": "JavaScript.",
+    "URL": "A link the frontend opens."
    }
   },
   "ZBX_SCRIPT_EXECUTE_ON": {
-   "name": "ScriptExecuteOn"
+   "name": "ScriptExecuteOn",
+   "summary": "Where a command script runs.",
+   "memberSummaries": {
+    "AGENT": "On the host, through its Zabbix agent.",
+    "SERVER": "On the server.",
+    "PROXY": "On the server or the proxy that monitors the host."
+   }
   },
   "ZBX_SCRIPT_SCOPE": {
    "name": "ScriptScope",
    "members": {
     "HOST": "ManualHost",
     "EVENT": "ManualEvent"
+   },
+   "summary": "Where a script can be used.",
+   "memberSummaries": {
+    "ACTION": "In action operations.",
+    "HOST": "From a host's menu.",
+    "EVENT": "From an event's menu."
    }
   },
   "HOST_STATUS": {
@@ -25856,6 +26110,12 @@
    "members": {
     "MONITORED": "Enabled",
     "NOT_MONITORED": "Disabled"
+   },
+   "summary": "Whether a host is monitored. A template is stored as a host with its own status, so this also tells the two apart.",
+   "memberSummaries": {
+    "MONITORED": "The host is monitored: its items are collected and its triggers evaluated.",
+    "NOT_MONITORED": "The host is not monitored. Nothing is collected from it.",
+    "TEMPLATE": "The object is a template, not a host."
    }
   },
   "ZBX_SERVICE_STATUS_CALC": {
@@ -25863,6 +26123,12 @@
    "members": {
     "MOST_CRITICAL_ALL": "MostCriticalIfAllChildren",
     "MOST_CRITICAL_ONE": "MostCritical"
+   },
+   "summary": "How a service's status comes from its children.",
+   "memberSummaries": {
+    "SET_OK": "It is always OK.",
+    "MOST_CRITICAL_ALL": "The most critical status, only when every child has a problem.",
+    "MOST_CRITICAL_ONE": "The most critical status of its children."
    }
   },
   "ZBX_SEVERITY+TRIGGER_SEVERITY": {
@@ -25870,7 +26136,13 @@
    "summary": "A service status: <c>ZBX_SEVERITY_OK</c> (-1) or the severity of the problem it is in (<c>TRIGGER_SEVERITY_*</c>), which is what <c>CService.php</c> stores and propagates (7.0:1102-1130); not <c>SERVICE_STATUS_*</c>, which only the frontend's filter uses."
   },
   "ZBX_VAULT_TYPE": {
-   "name": "VaultProvider"
+   "name": "VaultProvider",
+   "summary": "The vault that holds secrets.",
+   "memberSummaries": {
+    "UNKNOWN": "None set.",
+    "HASHICORP": "HashiCorp Vault.",
+    "CYBERARK": "CyberArk."
+   }
   },
   "ZBX_TM": {
    "name": "TaskType",
@@ -25893,26 +26165,69 @@
    "members": {
     "DISABLED": "Single",
     "ENABLED": "Multiple"
+   },
+   "summary": "Whether a trigger makes one problem event or one each time it is evaluated as a problem.",
+   "memberSummaries": {
+    "DISABLED": "One problem event until the problem is resolved.",
+    "ENABLED": "A problem event each time the expression is true."
    }
   },
   "ZBX_RECOVERY_MODE": {
-   "name": "RecoveryMode"
+   "name": "RecoveryMode",
+   "summary": "How a trigger's problem is resolved.",
+   "memberSummaries": {
+    "EXPRESSION": "When the problem expression is false.",
+    "RECOVERY_EXPRESSION": "When the recovery expression is true.",
+    "NONE": "Never by the trigger: only by a person or an event correlation."
+   }
   },
   "ZBX_TRIGGER_CORRELATION": {
-   "name": "CorrelationMode"
+   "name": "CorrelationMode",
+   "summary": "Which problems an OK event of a trigger resolves.",
+   "memberSummaries": {
+    "NONE": "All of the trigger's problems.",
+    "TAG": "Only the problems whose tag matches."
+   }
   },
   "IDP_TYPE": {
-   "name": "IdpType"
+   "name": "IdpType",
+   "summary": "The kind of identity provider a user directory is.",
+   "memberSummaries": {
+    "LDAP": "An LDAP server.",
+    "SAML": "A SAML identity provider."
+   }
   },
   "GROUP_GUI_ACCESS": {
-   "name": "GuiAccess"
+   "name": "GuiAccess",
+   "summary": "How a user group's members log on to the frontend.",
+   "memberSummaries": {
+    "SYSTEM": "The system default authentication.",
+    "INTERNAL": "Zabbix's own passwords.",
+    "LDAP": "LDAP.",
+    "DISABLED": "They may not log on to the frontend."
+   }
   },
   "TRIGGER_SEVERITY": {
    "name": "Severity",
-   "summary": "A trigger or problem severity (<c>TRIGGER_SEVERITY_*</c>)."
+   "summary": "A trigger or problem severity (<c>TRIGGER_SEVERITY_*</c>).",
+   "memberSummaries": {
+    "NOT_CLASSIFIED": "Not classified.",
+    "INFORMATION": "Information.",
+    "WARNING": "Warning.",
+    "AVERAGE": "Average.",
+    "HIGH": "High.",
+    "DISASTER": "Disaster: the most severe."
+   }
   },
   "INTERFACE_AVAILABLE": {
-   "name": "Availability"
+   "name": "Availability",
+   "summary": "Whether the interfaces of a type answer: the server's view, updated as it polls them.",
+   "memberSummaries": {
+    "UNKNOWN": "Not yet known: the interface has not been checked.",
+    "TRUE": "Available: the last checks succeeded.",
+    "FALSE": "Unavailable: the checks are failing.",
+    "MIXED": "Some interfaces of the type are available and some are not."
+   }
   },
   "HOST_ENCRYPTION#flags": {
    "name": "TlsAcceptModes",
@@ -25925,7 +26240,8 @@
   },
   "PASSWD_CHECK#flags": {
    "name": "PasswordCheckRules",
-   "none": "No rule: any password the minimum length allows (<c>passwd_check_rules</c> 0, <c>CAuthentication.php</c>)."
+   "none": "No rule: any password the minimum length allows (<c>passwd_check_rules</c> 0, <c>CAuthentication.php</c>).",
+   "summary": "The rules a new password must follow."
   },
   "ZBX_PROBLEM_UPDATE#flags": {
    "name": "EventActions",
@@ -25941,26 +26257,57 @@
    "summary": "What discovery made of an object: the <c>ZBX_FLAG_DISCOVERY_*</c> bits (<c>defines.inc.php</c>): a discovery rule (1), a prototype (2), created by discovery (4); from 7.4 also their combinations, a rule prototype (3), a discovered rule (5), a discovered prototype (6) and a discovered rule prototype (7)."
   },
   "EXTACK_OPTION": {
-   "name": "MapShowUnacknowledged"
+   "name": "MapShowUnacknowledged",
+   "summary": "Which problems a map shows by acknowledgement.",
+   "memberSummaries": {
+    "ALL": "All problems.",
+    "UNACK": "Unacknowledged problems only.",
+    "BOTH": "All problems, marking the unacknowledged ones."
+   }
   },
   "MAP_LABEL_LOC": {
-   "name": "MapLabelLocation"
+   "name": "MapLabelLocation",
+   "summary": "Where a map element's label is placed."
   },
   "INTERFACE_TYPE": {
-   "name": "InterfaceType"
+   "name": "InterfaceType",
+   "summary": "The kind of interface a host is polled on.",
+   "memberSummaries": {
+    "OPT": "Internal: an item type that takes an interface optionally. Never set on an interface.",
+    "ANY": "Internal: any interface type. Never set on an interface.",
+    "UNKNOWN": "No known type.",
+    "AGENT": "A Zabbix agent interface, for passive checks.",
+    "SNMP": "An SNMP interface.",
+    "IPMI": "An IPMI interface.",
+    "JMX": "A JMX interface.",
+    "AGENT_ACTIVE": "An active agent: not a pollable interface, only its availability."
+   }
   },
   "INTERFACE_USE": {
-   "name": "HostInterfaceUseIp"
+   "name": "HostInterfaceUseIp",
+   "summary": "Whether an interface is reached by its IP address or its DNS name.",
+   "memberSummaries": {
+    "DNS": "Connect by DNS name.",
+    "IP": "Connect by IP address."
+   }
   },
   "GRAPH_TYPE": {
    "name": "GraphType",
    "members": {
     "3D": "Pie3D",
     "3D_EXPLODED": "Exploded3D"
-   }
+   },
+   "summary": "How a graph draws its items."
   },
   "ZBX_NODE_STATUS": {
-   "name": "HaNodeStatus"
+   "name": "HaNodeStatus",
+   "summary": "The status of a server node in a high-availability cluster.",
+   "memberSummaries": {
+    "STANDBY": "Standing by.",
+    "STOPPED": "Stopped.",
+    "UNAVAILABLE": "Unavailable.",
+    "ACTIVE": "Active: the node doing the work."
+   }
   },
   "SVC": {
    "name": "NetworkDiscoveryCheckType",
@@ -25970,62 +26317,133 @@
     "SNMPv2c": "SnmpV2c",
     "ICMPPING": "Icmp",
     "SNMPv3": "SnmpV3"
-   }
+   },
+   "summary": "The service a network discovery check looks for."
   },
   "ITEM_SNMPV3_AUTHPROTOCOL": {
-   "name": "SnmpAuthProtocol"
+   "name": "SnmpAuthProtocol",
+   "summary": "The SNMPv3 authentication protocol."
   },
   "ITEM_SNMPV3_PRIVPROTOCOL": {
-   "name": "SnmpPrivProtocol"
+   "name": "SnmpPrivProtocol",
+   "summary": "The SNMPv3 privacy (encryption) protocol."
   },
   "ITEM_SNMPV3_SECURITYLEVEL": {
-   "name": "SnmpSecurityLevel"
+   "name": "SnmpSecurityLevel",
+   "summary": "The SNMPv3 security level.",
+   "memberSummaries": {
+    "NOAUTHNOPRIV": "No authentication and no privacy.",
+    "AUTHNOPRIV": "Authentication without privacy.",
+    "AUTHPRIV": "Authentication and privacy."
+   }
   },
   "ZBX_TM_STATUS": {
-   "name": "TaskStatus"
+   "name": "TaskStatus",
+   "summary": "Where a task is.",
+   "memberSummaries": {
+    "NEW": "Waiting.",
+    "INPROGRESS": "Running."
+   }
   },
   "ZBX_PROXY_VERSION": {
-   "name": "ProxyCompatibility"
+   "name": "ProxyCompatibility",
+   "summary": "Whether a proxy's version works with the server.",
+   "memberSummaries": {
+    "ANY_OUTDATED": "Outdated or unsupported; a filter value only.",
+    "UNDEFINED": "Not known yet.",
+    "CURRENT": "The same major version as the server.",
+    "OUTDATED": "An older version that still works, with limits.",
+    "UNSUPPORTED": "A version the server no longer works with."
+   }
   },
   "ALERT_TYPE": {
-   "name": "AlertType"
+   "name": "AlertType",
+   "summary": "What an alert is.",
+   "memberSummaries": {
+    "MESSAGE": "A notification.",
+    "COMMAND": "A remote command."
+   }
   },
   "TRIGGER_VALUE": {
    "name": "TriggerValue",
    "members": {
     "FALSE": "Ok",
     "TRUE": "Problem"
+   },
+   "summary": "Whether a trigger, or the event it made, is a problem.",
+   "memberSummaries": {
+    "FALSE": "OK: no problem.",
+    "TRUE": "A problem."
    }
   },
   "ITEM_STATUS": {
    "name": "ItemStatus",
    "members": {
     "NOTSUPPORTED": "NotSupported"
+   },
+   "summary": "Whether an item is collected.",
+   "memberSummaries": {
+    "ACTIVE": "The item is collected.",
+    "DISABLED": "The item is not collected.",
+    "NOTSUPPORTED": "The item could not be collected: its key or settings do not work on the host."
    }
   },
   "SYSMAP": {
-   "name": "MapExpandProblem"
+   "name": "MapExpandProblem",
+   "summary": "How a map shows the problems of an element."
   },
   "ACTION": {
-   "name": "ActionOperationPhase"
+   "name": "ActionOperationPhase",
+   "summary": "When an action operation runs: on the problem, on its recovery, or on an update.",
+   "memberSummaries": {
+    "OPERATION": "When the problem starts.",
+    "RECOVERY_OPERATION": "When the problem is resolved.",
+    "UPDATE_OPERATION": "When someone updates the problem."
+   }
   },
   "ZBX_PROTOTYPE": {
-   "name": "DiscoverMode"
+   "name": "DiscoverMode",
+   "summary": "Whether a prototype creates objects when its discovery rule runs.",
+   "memberSummaries": {
+    "DISCOVER": "Create objects from the prototype.",
+    "NO_DISCOVER": "Do not create objects from it."
+   }
   },
   "ITEM": {
-   "name": "ItemDiscoverMode"
+   "name": "ItemDiscoverMode",
+   "summary": "Whether a prototype creates objects when its discovery rule runs.",
+   "memberSummaries": {
+    "DISCOVER": "Create objects from the prototype.",
+    "NO_DISCOVER": "Do not create objects from it."
+   }
   },
   "TRIGGER": {
-   "name": "TriggerDiscoverMode"
+   "name": "TriggerDiscoverMode",
+   "summary": "Whether a trigger prototype creates triggers when its discovery rule runs.",
+   "memberSummaries": {
+    "DISCOVER": "Create triggers from the prototype.",
+    "NO_DISCOVER": "Do not create triggers from it."
+   }
   },
   "ZBX_WIZARD_FIELD": {
-   "name": "MacroWizardFieldType"
+   "name": "MacroWizardFieldType",
+   "summary": "How the host wizard shows a macro."
   },
   "ZBX_WIZARD_FIELD#2": {
-   "name": "MacroWizardRequirement"
+   "name": "MacroWizardRequirement",
+   "summary": "Whether the host wizard requires a macro.",
+   "memberSummaries": {
+    "NOT_REQUIRED": "It is optional.",
+    "REQUIRED": "It is required."
+   }
   },
   "ZBX_USERMACRO": {
-   "name": "MacroOrigin"
+   "name": "MacroOrigin",
+   "summary": "Whether a host macro was created by hand or by discovery.",
+   "memberSummaries": {
+    "MANUAL": "Created or changed by hand.",
+    "AUTOMATIC": "Created by discovery."
+   }
   },
   "ZBX_CONDITION_TYPE": {
    "name": "ActionConditionType",
@@ -26040,19 +26458,36 @@
     "DCHECK": "DCheck",
     "DOBJECT": "DObject"
    },
-   "_source": "the shipped module's ActionConditionType names (src/Zabbix.Client/Models/Common/Enums/ActionEnums.cs) for the discovery condition types"
+   "_source": "the shipped module's ActionConditionType names (src/Zabbix.Client/Models/Common/Enums/ActionEnums.cs) for the discovery condition types",
+   "summary": "What an action condition compares."
   },
   "ZBX_CORR_CONDITION": {
-   "name": "CorrelationConditionType"
+   "name": "CorrelationConditionType",
+   "summary": "What an event correlation condition compares."
   },
   "ZBX_CORR_OPERATION_CLOSE": {
-   "name": "CorrelationOperationType"
+   "name": "CorrelationOperationType",
+   "summary": "Which events an event correlation closes.",
+   "memberSummaries": {
+    "OLD": "The old events.",
+    "NEW": "The new event."
+   }
   },
   "ZBX_CORRELATION": {
-   "name": "CorrelationStatus"
+   "name": "CorrelationStatus",
+   "summary": "Whether an event correlation runs.",
+   "memberSummaries": {
+    "ENABLED": "It runs.",
+    "DISABLED": "It does not run."
+   }
   },
   "INTERFACE": {
-   "name": "InterfacePriority"
+   "name": "InterfacePriority",
+   "summary": "Whether an interface is the host's main (default) interface of its type.",
+   "memberSummaries": {
+    "SECONDARY": "Not the main interface of its type.",
+    "PRIMARY": "The main interface of its type, used by items that name none."
+   }
   },
   "SNMP": {
    "name": "SnmpVersion",
@@ -26064,13 +26499,26 @@
    }
   },
   "ZBX_STREAMING_PROTOCOL": {
-   "name": "ConnectorProtocol"
+   "name": "ConnectorProtocol",
+   "summary": "The streaming protocol a connector speaks.",
+   "memberSummaries": {
+    "V1": "Version 1 of Zabbix's streaming protocol."
+   }
   },
   "DRAWTYPE": {
-   "name": "DrawType"
+   "name": "DrawType",
+   "summary": "How a graph item is drawn."
   },
   "CALC_FNC": {
-   "name": "GraphItemCalcFunction"
+   "name": "GraphItemCalcFunction",
+   "summary": "Which value a graph item draws when several fall in one point.",
+   "memberSummaries": {
+    "MIN": "The smallest.",
+    "AVG": "The average.",
+    "MAX": "The largest.",
+    "ALL": "The smallest, average and largest.",
+    "LST": "The last."
+   }
   },
   "ZBX_SERVICE_STATUS_RULE_TYPE": {
    "members": {
@@ -26082,7 +26530,9 @@
     "WP_GE": "WeightAtLeastPercentWithStatusOrAbove",
     "W_L": "WeightLessThanWithStatusOrBelow",
     "WP_L": "WeightLessThanPercentWithStatusOrBelow"
-   }
+   },
+   "name": "ServiceStatusRuleType",
+   "summary": "The condition of a service status rule."
   },
   "CCepRuleHelper::WINDOW": {
    "name": "CepRuleWindowType",
@@ -26099,13 +26549,23 @@
    "name": "TelemetryMetricPointType"
   },
   "CItemTypeTelemetryQuery::SIGNAL_TYPE": {
-   "name": "TelemetrySignalType"
+   "name": "TelemetrySignalType",
+   "memberSummaries": {
+    "TRACES": "Traces.",
+    "METRICS": "Metrics.",
+    "LOGS": "Logs."
+   }
   },
   "CMediatypeHelper::EMAIL_PROVIDER": {
    "name": "MediaTypeEmailProvider"
   },
   "ZBX_SCRIPT_MANUALINPUT_TYPE": {
-   "name": "ScriptManualInputType"
+   "name": "ScriptManualInputType",
+   "summary": "How a script checks what a user types before it runs.",
+   "memberSummaries": {
+    "STRING": "Against a regular expression.",
+    "LIST": "Against a list of choices."
+   }
   },
   "APM_GLOBAL_DB_AUTHTYPE": {
    "name": "ApmDatabaseAuthentication",
@@ -26310,6 +26770,482 @@
     "YAML": "YAML (<c>yaml</c>)."
    },
    "_source": "the strings CConfiguration.php 7.0-8.0 validates format against: CExportWriterFactory::YAML, XML and JSON for configuration.export, which also takes RAW (8.0:138), and CImportReaderFactory::YAML, XML and JSON for configuration.import and importcompare (8.0:213); the merge checks each string against every version's rule"
+  },
+  "HOST_MAINTENANCE_STATUS": {
+   "name": "HostMaintenanceStatus",
+   "summary": "Whether a host is in a maintenance period now.",
+   "memberSummaries": {
+    "OFF": "The host is not in maintenance.",
+    "ON": "The host is in maintenance."
+   }
+  },
+  "ITEM_STATE": {
+   "name": "ItemState",
+   "summary": "Whether an item's last check worked.",
+   "memberSummaries": {
+    "NORMAL": "The item is collected normally.",
+    "NOTSUPPORTED": "The item is not supported: its last check failed."
+   }
+  },
+  "ZBX_PROTOTYPE_STATUS": {
+   "name": "PrototypeStatus",
+   "summary": "Whether the objects a prototype creates are enabled.",
+   "memberSummaries": {
+    "ENABLED": "Created enabled.",
+    "DISABLED": "Created disabled."
+   }
+  },
+  "AGGREGATE": {
+   "name": "Aggregate",
+   "summary": "The function an aggregate check applies to the values of a set of items."
+  },
+  "TRIGGER_STATUS": {
+   "name": "TriggerStatus",
+   "summary": "Whether a trigger is evaluated.",
+   "memberSummaries": {
+    "ENABLED": "The trigger is evaluated.",
+    "DISABLED": "The trigger is not evaluated."
+   }
+  },
+  "TRIGGER_STATE": {
+   "name": "TriggerState",
+   "summary": "Whether a trigger's expression can be evaluated.",
+   "memberSummaries": {
+    "NORMAL": "The expression can be evaluated.",
+    "UNKNOWN": "The expression cannot be evaluated, such as when an item it uses is not supported."
+   }
+  },
+  "ZBX_TRIGGER_MANUAL_CLOSE": {
+   "name": "TriggerManualClose",
+   "summary": "Whether a person may close a trigger's problems.",
+   "memberSummaries": {
+    "NOT_ALLOWED": "They may not.",
+    "ALLOWED": "They may."
+   }
+  },
+  "ACTION_STATUS": {
+   "name": "ActionStatus",
+   "summary": "Whether an action runs.",
+   "memberSummaries": {
+    "ENABLED": "The action runs.",
+    "DISABLED": "The action does not run."
+   }
+  },
+  "OPERATION_TYPE": {
+   "name": "OperationType",
+   "summary": "What an action operation does.",
+   "memberSummaries": {
+    "MESSAGE": "Sends a notification.",
+    "COMMAND": "Runs a remote command.",
+    "HOST_ADD": "Adds the host.",
+    "HOST_REMOVE": "Removes the host.",
+    "GROUP_ADD": "Adds the host to host groups.",
+    "GROUP_REMOVE": "Removes the host from host groups.",
+    "TEMPLATE_ADD": "Links templates to the host.",
+    "TEMPLATE_REMOVE": "Unlinks templates from the host.",
+    "HOST_ENABLE": "Enables the host.",
+    "HOST_DISABLE": "Disables the host.",
+    "HOST_INVENTORY": "Sets the host's inventory mode.",
+    "RECOVERY_MESSAGE": "Notifies everyone who was notified about the problem.",
+    "UPDATE_MESSAGE": "Notifies everyone who was notified about the problem of the update.",
+    "HOST_TAGS_ADD": "Adds tags to the host.",
+    "HOST_TAGS_REMOVE": "Removes tags from the host."
+   }
+  },
+  "CONDITION_EVAL_TYPE": {
+   "name": "ConditionEvalType",
+   "summary": "How a set of conditions combines.",
+   "memberSummaries": {
+    "AND_OR": "Conditions of different types must all hold; of conditions of the same type, any one.",
+    "AND": "All conditions.",
+    "OR": "Any condition.",
+    "EXPRESSION": "The formula the filter sets."
+   }
+  },
+  "CONDITION_OPERATOR": {
+   "name": "ConditionOperator",
+   "summary": "How a condition compares its value."
+  },
+  "GROUP_STATUS": {
+   "name": "GroupStatus",
+   "summary": "Whether a user group's members are enabled.",
+   "memberSummaries": {
+    "ENABLED": "Enabled.",
+    "DISABLED": "Disabled: they cannot log on."
+   }
+  },
+  "MEDIA_STATUS": {
+   "name": "MediaStatus",
+   "summary": "Whether a user's media entry or a user directory is in use.",
+   "memberSummaries": {
+    "ACTIVE": "In use.",
+    "DISABLED": "Not in use."
+   }
+  },
+  "ZBX_AUTH_CASE": {
+   "name": "AuthCase",
+   "summary": "Whether user names are matched case-sensitively.",
+   "memberSummaries": {
+    "INSENSITIVE": "Case is ignored.",
+    "SENSITIVE": "Case must match."
+   }
+  },
+  "ZBX_AUTH_TOKEN": {
+   "name": "AuthToken",
+   "summary": "Whether an API token may be used.",
+   "memberSummaries": {
+    "ENABLED": "It may.",
+    "DISABLED": "It may not."
+   }
+  },
+  "PROXY_MODE": {
+   "name": "ProxyMode",
+   "summary": "Whether a user group's rule allows or denies proxies.",
+   "memberSummaries": {
+    "DENY": "Denies.",
+    "ALLOW": "Allows."
+   }
+  },
+  "PROXY_GROUP_MODE": {
+   "name": "ProxyGroupMode",
+   "summary": "Whether a user group's rule allows or denies proxy groups.",
+   "memberSummaries": {
+    "DENY": "Denies.",
+    "ALLOW": "Allows."
+   }
+  },
+  "ZBX_ROLE_RULE_API_MODE": {
+   "name": "RoleRuleApiMode",
+   "summary": "Whether a role's list of API methods is allowed or denied.",
+   "memberSummaries": {
+    "DENY": "The listed methods are denied.",
+    "ALLOW": "Only the listed methods are allowed."
+   }
+  },
+  "ZBX_ROLE_RULE_SERVICES_ACCESS": {
+   "name": "RoleRuleServicesAccess",
+   "summary": "Which services a role reaches.",
+   "memberSummaries": {
+    "CUSTOM": "The services its rules list.",
+    "ALL": "Every service."
+   }
+  },
+  "ZBX_PROXY_STATE": {
+   "name": "ProxyState",
+   "summary": "Whether the server hears from a proxy.",
+   "memberSummaries": {
+    "UNKNOWN": "Not known yet.",
+    "OFFLINE": "Offline.",
+    "ONLINE": "Online."
+   }
+  },
+  "ZBX_PROXYGROUP_STATE": {
+   "name": "ProxygroupState",
+   "summary": "The state of a proxy group.",
+   "memberSummaries": {
+    "UNKNOWN": "Not known yet.",
+    "OFFLINE": "Offline: too few proxies are online.",
+    "RECOVERING": "Recovering: proxies are coming back.",
+    "ONLINE": "Online.",
+    "DEGRADING": "Degrading: proxies are going offline."
+   }
+  },
+  "ZBX_PROXY_SECRETS_PROVIDER": {
+   "name": "ProxySecretsProvider",
+   "summary": "What reads vault secrets for the hosts a proxy monitors.",
+   "memberSummaries": {
+    "SERVER": "The server.",
+    "PROXY": "The proxy."
+   }
+  },
+  "DRULE_STATUS": {
+   "name": "DruleStatus",
+   "summary": "Whether a network discovery rule runs.",
+   "memberSummaries": {
+    "ACTIVE": "It runs.",
+    "DISABLED": "It does not run."
+   }
+  },
+  "DHOST_STATUS": {
+   "name": "DhostStatus",
+   "summary": "Whether a discovered host answered the last discovery.",
+   "memberSummaries": {
+    "ACTIVE": "It answered.",
+    "DISABLED": "It did not answer."
+   }
+  },
+  "DSVC_STATUS": {
+   "name": "DsvcStatus",
+   "summary": "Whether a discovered service answered the last discovery.",
+   "memberSummaries": {
+    "ACTIVE": "It answered.",
+    "DISABLED": "It did not answer."
+   }
+  },
+  "OPERATION_OBJECT": {
+   "name": "OperationObject",
+   "summary": "The kind of object a discovery rule override changes."
+  },
+  "TIMEPERIOD_TYPE": {
+   "name": "TimeperiodType",
+   "summary": "How a maintenance time period repeats.",
+   "memberSummaries": {
+    "ONETIME": "Once.",
+    "HOURLY": "Every hour.",
+    "DAILY": "Every day, or every few days.",
+    "WEEKLY": "On given days of the week.",
+    "MONTHLY": "On given days of given months.",
+    "YEARLY": "Every year."
+   }
+  },
+  "MAINTENANCE_TAG_OPERATOR": {
+   "name": "MaintenanceTagOperator",
+   "summary": "How a maintenance's problem tag is matched.",
+   "memberSummaries": {
+    "EQUAL": "The value equals.",
+    "NOT_EQUAL": "The value does not equal.",
+    "LIKE": "The value contains.",
+    "NOT_LIKE": "The value does not contain."
+   }
+  },
+  "MAINTENANCE_EVENT_NAME_OPERATOR": {
+   "name": "MaintenanceEventNameOperator",
+   "summary": "How a maintenance matches event names.",
+   "memberSummaries": {
+    "LIKE": "The name contains the text.",
+    "NOT_LIKE": "The name does not contain it."
+   }
+  },
+  "TAG_EVAL_TYPE": {
+   "name": "TagEvalType",
+   "summary": "How a set of tag conditions combines.",
+   "memberSummaries": {
+    "AND_OR": "Different tags must all match; of the values of one tag, any one.",
+    "OR": "Any condition."
+   }
+  },
+  "TAG_OPERATOR": {
+   "name": "TagOperator",
+   "summary": "How a tag condition compares."
+  },
+  "MEDIA_TYPE_STATUS": {
+   "name": "MediaTypeStatus",
+   "summary": "Whether a media type is in use.",
+   "memberSummaries": {
+    "ACTIVE": "In use.",
+    "DISABLED": "Not in use."
+   }
+  },
+  "ZBX_EVENT_MENU": {
+   "name": "EventMenu",
+   "summary": "Whether a webhook's link shows in the event menu.",
+   "memberSummaries": {
+    "HIDE": "Hidden.",
+    "SHOW": "Shown."
+   }
+  },
+  "ITEM_AUTHTYPE": {
+   "name": "ItemAuthtype",
+   "summary": "How an SSH script logs on.",
+   "memberSummaries": {
+    "PASSWORD": "With a password.",
+    "PUBLICKEY": "With a key pair."
+   }
+  },
+  "ZBX_REPORT_STATUS": {
+   "name": "ReportStatus",
+   "summary": "Whether a scheduled report is sent.",
+   "memberSummaries": {
+    "ENABLED": "It is sent.",
+    "DISABLED": "It is not sent.",
+    "EXPIRED": "Its end date has passed."
+   }
+  },
+  "ZBX_SERVICE_STATUS_PROPAGATION": {
+   "name": "ServiceStatusPropagation",
+   "summary": "How a service passes its status to its parent.",
+   "memberSummaries": {
+    "AS_IS": "As it is.",
+    "INCREASE": "Raised by the given number of levels.",
+    "DECREASE": "Lowered by the given number of levels.",
+    "IGNORE": "Not at all.",
+    "FIXED": "As a fixed status."
+   }
+  },
+  "ZBX_SERVICE_PROBLEM_TAG_OPERATOR": {
+   "name": "ServiceProblemTagOperator",
+   "summary": "How a service matches problem tags.",
+   "memberSummaries": {
+    "EQUAL": "The value equals.",
+    "LIKE": "The value contains."
+   }
+  },
+  "ZBX_SLA_PERIOD": {
+   "name": "SlaPeriod",
+   "summary": "The reporting period of an SLA.",
+   "memberSummaries": {
+    "DAILY": "Daily.",
+    "WEEKLY": "Weekly.",
+    "MONTHLY": "Monthly.",
+    "QUARTERLY": "Quarterly.",
+    "ANNUALLY": "Yearly."
+   }
+  },
+  "ZBX_SLA_SERVICE_TAG_OPERATOR": {
+   "name": "SlaServiceTagOperator",
+   "summary": "How an SLA matches service tags.",
+   "memberSummaries": {
+    "EQUAL": "The value equals.",
+    "LIKE": "The value contains."
+   }
+  },
+  "ZBX_SLA_STATUS": {
+   "name": "SlaStatus",
+   "summary": "Whether an SLA is calculated.",
+   "memberSummaries": {
+    "DISABLED": "It is not.",
+    "ENABLED": "It is."
+   }
+  },
+  "ZBX_CONNECTOR_STATUS": {
+   "name": "ConnectorStatus",
+   "summary": "Whether a connector streams data.",
+   "memberSummaries": {
+    "DISABLED": "It does not.",
+    "ENABLED": "It does."
+   }
+  },
+  "MODULE_STATUS": {
+   "name": "ModuleStatus",
+   "summary": "Whether a frontend module is on.",
+   "memberSummaries": {
+    "DISABLED": "Off.",
+    "ENABLED": "On."
+   }
+  },
+  "ZBX_DEVICE_STATUS": {
+   "name": "DeviceStatus",
+   "summary": "Where a device is in onboarding.",
+   "memberSummaries": {
+    "NEW": "Not set up yet.",
+    "ACTIVATED": "Activated.",
+    "UNASSIGNED": "Not assigned."
+   }
+  },
+  "EXPRESSION_TYPE": {
+   "name": "ExpressionType",
+   "summary": "How a global regular expression's rule matches."
+  },
+  "VALUEMAP_MAPPING_TYPE": {
+   "name": "ValuemapMappingType",
+   "summary": "How a value map entry matches a value."
+  },
+  "ZBX_WIZARD": {
+   "name": "TemplateWizardReady",
+   "summary": "Whether a template is ready for the host wizard.",
+   "memberSummaries": {
+    "NOT_READY": "Not ready.",
+    "READY": "Ready."
+   }
+  },
+  "HTTPTEST_STATUS": {
+   "name": "HttptestStatus",
+   "summary": "Whether a web scenario runs.",
+   "memberSummaries": {
+    "ACTIVE": "It runs.",
+    "DISABLED": "It does not run."
+   }
+  },
+  "MAP_INDICATOR_TYPE": {
+   "name": "MapIndicatorType",
+   "summary": "What colours a map link.",
+   "memberSummaries": {
+    "STATIC_LINK": "Nothing: the link keeps its colour.",
+    "TRIGGER": "The triggers it names.",
+    "ITEM_VALUE": "An item's value."
+   }
+  },
+  "SYSMAP_BACKGROUND_SCALE": {
+   "name": "SysmapBackgroundScale",
+   "summary": "How a map's background image is sized.",
+   "memberSummaries": {
+    "NONE": "As it is.",
+    "COVER": "Scaled to cover the map."
+   }
+  },
+  "SYSMAP_ELEMENT_TYPE": {
+   "name": "SysmapElementType",
+   "summary": "The kind of object a map element is.",
+   "memberSummaries": {
+    "HOST": "A host.",
+    "MAP": "A map.",
+    "TRIGGER": "A trigger.",
+    "HOST_GROUP": "A host group.",
+    "IMAGE": "An image."
+   }
+  },
+  "SYSMAP_SHAPE_TYPE": {
+   "name": "SysmapShapeType",
+   "summary": "The kind of shape on a map.",
+   "memberSummaries": {
+    "RECTANGLE": "A rectangle.",
+    "ELLIPSE": "An ellipse.",
+    "LINE": "A line."
+   }
+  },
+  "SYSMAP_SHAPE_BORDER_TYPE": {
+   "name": "SysmapShapeBorderType",
+   "summary": "How a map shape's border or line is drawn.",
+   "memberSummaries": {
+    "NONE": "Not at all.",
+    "SOLID": "Solid.",
+    "DOTTED": "Dotted.",
+    "DASHED": "Dashed."
+   }
+  },
+  "SYSMAP_SHAPE_LABEL_HALIGN": {
+   "name": "SysmapShapeLabelHalign",
+   "summary": "How a map shape's text is aligned across.",
+   "memberSummaries": {
+    "CENTER": "Centred.",
+    "LEFT": "Left.",
+    "RIGHT": "Right."
+   }
+  },
+  "SYSMAP_SHAPE_LABEL_VALIGN": {
+   "name": "SysmapShapeLabelValign",
+   "summary": "How a map shape's text is aligned up and down.",
+   "memberSummaries": {
+    "MIDDLE": "Middle.",
+    "TOP": "Top.",
+    "BOTTOM": "Bottom."
+   }
+  },
+  "ZBX_WIDGET_FIELD_TYPE": {
+   "name": "WidgetFieldType",
+   "summary": "The kind of value a dashboard widget field holds."
+  },
+  "ZBX_WIDGET_VIEW_MODE": {
+   "name": "WidgetViewMode",
+   "summary": "Whether a dashboard widget shows its header.",
+   "memberSummaries": {
+    "NORMAL": "It shows it.",
+    "HIDDEN_HEADER": "It hides it."
+   }
+  },
+  "CCepRuleHelper::STATUS": {
+   "name": "CepRuleStatus",
+   "memberSummaries": {
+    "ENABLED": "The rule runs.",
+    "DISABLED": "The rule does not run."
+   }
+  },
+  "CCepRuleHelper::EXECUTION": {
+   "name": "CepRuleExecution",
+   "memberSummaries": {
+    "CONTINUE": "Go on to the next rule.",
+    "STOP": "Stop after this rule."
+   }
   }
  },
  "fieldEnums": {

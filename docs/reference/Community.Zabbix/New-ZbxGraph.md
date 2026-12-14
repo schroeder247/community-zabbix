@@ -371,7 +371,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `int`: Bound to -Width (ByPropertyName), -Height (ByPropertyName). A number.
 - `double`: Bound to -YAxisMin (ByPropertyName), -YAxisMax (ByPropertyName), -PercentLeft (ByPropertyName), -PercentRight (ByPropertyName).
 - `bool`: Bound to -ShowWorkPeriod (ByPropertyName), -ShowTriggers (ByPropertyName), -ShowLegend (ByPropertyName), -Show3d (ByPropertyName). True or false.
-- `ZabbixGraphType`: Bound to -GraphType (ByPropertyName). The graph type values: GRAPH_TYPE_* in defines.inc.php.
+- `ZabbixGraphType`: Bound to -GraphType (ByPropertyName). How a graph draws its items.
 - `ZabbixGraphYAxisType`: Bound to -YMinType (ByPropertyName), -YMaxType (ByPropertyName). How a graph sets the minimum or maximum of its Y axis.
 
 ## OUTPUTS

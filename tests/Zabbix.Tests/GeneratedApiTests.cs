@@ -1837,9 +1837,9 @@ public sealed class GeneratedApiTests
 
     private const int FieldsWithoutASentence = 0;
 
-    private const int EnumMembersWithoutASentence = 720;
+    private const int EnumMembersWithoutASentence = 337;
 
-    private const int EnumsWithoutASentence = 144;
+    private const int EnumsWithoutASentence = 0;
 
     /// <summary>
     /// The namespace goes by role (ADR 0021 §2): every record a method takes as its request or parameters, the filter and

@@ -140,7 +140,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixImageType`: Bound to -ImageType (ByPropertyName). The image type values: IMAGE_TYPE_* in defines.inc.php.
+- `ZabbixImageType`: Bound to -ImageType (ByPropertyName). What an image is for.
 - `string`: Bound to -Name (ByPropertyName), -ImageData (ByPropertyName). Text.
 
 ## OUTPUTS

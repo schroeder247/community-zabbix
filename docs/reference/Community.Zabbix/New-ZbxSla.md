@@ -245,10 +245,10 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `string`: Bound to -Name (ByPropertyName), -Timezone (ByPropertyName), -Description (ByPropertyName). Text.
-- `ZabbixSlaPeriod`: Bound to -Period (ByPropertyName). The SLA period values: ZBX_SLA_PERIOD_* in defines.inc.php.
+- `ZabbixSlaPeriod`: Bound to -Period (ByPropertyName). The reporting period of an SLA.
 - `double`: Bound to -Slo (ByPropertyName).
 - `DateTimeOffset`: Bound to -EffectiveDate (ByPropertyName).
-- `ZabbixSlaStatus`: Bound to -Status (ByPropertyName). The SLA status values: ZBX_SLA_STATUS_* in defines.inc.php.
+- `ZabbixSlaStatus`: Bound to -Status (ByPropertyName). Whether an SLA is calculated.
 - `ZabbixSlaServiceTagRequest[]`: Bound to -ServiceTag (ByPropertyName). service_tags of a ZabbixSlaCreateRequest.
 - `ZabbixSlaScheduleRequest[]`: Bound to -Schedule (ByPropertyName). schedule of a ZabbixSlaCreateRequest.
 - `ZabbixSlaExcludedDowntimeRequest[]`: Bound to -ExcludedDowntime (ByPropertyName). excluded_downtimes of a ZabbixSlaCreateRequest.

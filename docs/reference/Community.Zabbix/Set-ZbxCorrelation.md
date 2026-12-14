@@ -229,7 +229,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `string`: Bound to -NewName (ByPropertyName), -Description (ByPropertyName). Text.
-- `ZabbixCorrelationStatus`: Bound to -Status (ByPropertyName). The correlation status values: ZBX_CORRELATION_* in defines.inc.php.
+- `ZabbixCorrelationStatus`: Bound to -Status (ByPropertyName). Whether an event correlation runs.
 - `ZabbixCorrelationFilterRequest`: Bound to -Filter (ByPropertyName). filter of a ZabbixCorrelationCreateRequest.
 - `ZabbixCorrelationOperationRequest[]`: Bound to -Operation (ByPropertyName). operations of a ZabbixCorrelationCreateRequest.
 

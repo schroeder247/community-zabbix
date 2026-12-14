@@ -380,10 +380,10 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 - `ZabbixReference<ZabbixUser>`: Bound to -Owner (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `string`: Bound to -NewName (ByPropertyName), -Description (ByPropertyName), -Subject (ByPropertyName), -Message (ByPropertyName). Text.
-- `ZabbixReportStatus`: Bound to -Status (ByPropertyName). The report status values: ZBX_REPORT_STATUS_* in defines.inc.php.
+- `ZabbixReportStatus`: Bound to -Status (ByPropertyName). Whether a scheduled report is sent.
 - `ZabbixReference<ZabbixDashboard>`: Bound to -Dashboard (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `ZabbixReportPeriod`: Bound to -Period (ByPropertyName). The report period values: ZBX_REPORT_PERIOD_* in defines.inc.php.
-- `ZabbixReportCycle`: Bound to -Cycle (ByPropertyName). The report cycle values: ZBX_REPORT_CYCLE_* in defines.inc.php.
+- `ZabbixReportPeriod`: Bound to -Period (ByPropertyName). The time a scheduled report covers.
+- `ZabbixReportCycle`: Bound to -Cycle (ByPropertyName). How often a scheduled report is sent.
 - `ZabbixWeekdays`: Bound to -Weekdays (ByPropertyName). A set of days of the week: the days a weekly or monthly maintenance period, or a weekly report, runs on.
 - `TimeOnly`: Bound to -StartTime (ByPropertyName).
 - `DateOnly`: Bound to -ActiveSince (ByPropertyName), -ActiveTill (ByPropertyName).

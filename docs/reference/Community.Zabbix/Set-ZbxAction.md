@@ -332,8 +332,8 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `string`: Bound to -NewName (ByPropertyName). Text.
-- `ZabbixEventSource`: Bound to -EventSource (ByPropertyName). The event source values: EVENT_SOURCE_* in defines.inc.php.
-- `ZabbixActionStatus`: Bound to -Status (ByPropertyName). The action status values: ACTION_STATUS_* in defines.inc.php.
+- `ZabbixEventSource`: Bound to -EventSource (ByPropertyName). What made an event.
+- `ZabbixActionStatus`: Bound to -Status (ByPropertyName). Whether an action runs.
 - `ZabbixDuration`: Bound to -EscalationPeriod (ByPropertyName). Represents a length of time as Zabbix spells it: how long an item's history and trends are kept, how long a check or a script may take, how long an escalation step or a session lasts.
 - `bool`: Bound to -PauseSymptoms (ByPropertyName), -PauseSuppressed (ByPropertyName), -NotifyIfCanceled (ByPropertyName). True or false.
 - `ZabbixActionFilterRequest`: Bound to -Filter (ByPropertyName). filter of a ZabbixActionCreateRequest.

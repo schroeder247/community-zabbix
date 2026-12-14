@@ -561,7 +561,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `string`: Bound to -Name (ByPropertyName), -LocalAddress (ByPropertyName), -Description (ByPropertyName), -AllowedAddresses (ByPropertyName), -Address (ByPropertyName), -TlsPskIdentity (ByPropertyName), -TlsIssuer (ByPropertyName), -TlsSubject (ByPropertyName). Text.
 - `ZabbixReference<ZabbixProxyGroup>`: Bound to -ProxyGroup (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixPort`: Bound to -LocalPort (ByPropertyName), -Port (ByPropertyName). Represents a port as Zabbix takes it: a number from 0 to 65535, or a macro that holds one, where the field takes a macro.
-- `ZabbixProxyOperatingMode`: Bound to -OperatingMode (ByPropertyName). The proxy operating mode values: PROXY_OPERATING_MODE_* in defines.inc.php.
+- `ZabbixProxyOperatingMode`: Bound to -OperatingMode (ByPropertyName). Which side opens a proxy's connections.
 - `ZabbixTlsConnectMode`: Bound to -TlsConnect (ByPropertyName). How a connection is protected: Zabbix's TLSConnect, which an agent, a proxy and the wire client connect with, and the tls_connect of a host or proxy in the API.
 - `ZabbixTlsAcceptModes`: Bound to -TlsAccept (ByPropertyName). The connections a host or proxy accepts: a set of HOST_ENCRYPTION_* bits.
 - `bool`: Bound to -CustomTimeouts (ByPropertyName). True or false.

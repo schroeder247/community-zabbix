@@ -214,7 +214,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `string`: Bound to -NewName (ByPropertyName), -Description (ByPropertyName). Text.
-- `ZabbixAuthenticationToken`: Bound to -Status (ByPropertyName). The authentication token values: ZBX_AUTH_TOKEN_* in defines.inc.php.
+- `ZabbixAuthenticationToken`: Bound to -Status (ByPropertyName). Whether an API token may be used.
 - `DateTimeOffset`: Bound to -ExpiresAt (ByPropertyName).
 
 ## OUTPUTS

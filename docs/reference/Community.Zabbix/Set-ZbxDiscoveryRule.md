@@ -918,13 +918,13 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixLowLevelDiscoveryLifetimeType`: Bound to -LifetimeType (ByPropertyName). The low level discovery lifetime type values: ZBX_LLD_DELETE_* in defines.inc.php.
+- `ZabbixLowLevelDiscoveryLifetimeType`: Bound to -LifetimeType (ByPropertyName). When a discovered object that discovery no longer finds is deleted.
 - `string`: Bound to -Uuid (ByPropertyName), -NewName (ByPropertyName), -Description (ByPropertyName), -TypeParameters (ByPropertyName), -UserName (ByPropertyName), -Url (ByPropertyName), -Posts (ByPropertyName), -StatusCodes (ByPropertyName), -HttpProxy (ByPropertyName), -SslCertificateFile (ByPropertyName), -SslKeyFile (ByPropertyName), -IpmiSensor (ByPropertyName), -JmxEndpoint (ByPropertyName), -SnmpOid (ByPropertyName), -PublicKey (ByPropertyName), -PrivateKey (ByPropertyName). Text.
-- `ZabbixItemType`: Bound to -Type (ByPropertyName). The item type values: ITEM_TYPE_* in defines.inc.php.
+- `ZabbixItemType`: Bound to -Type (ByPropertyName). How an item gets its values: which process collects them, and from where.
 - `ZabbixItemKey`: Bound to -Key (ByPropertyName). Represents a Zabbix item key: its text, verbatim, with a parsed view of its name and parameters.
 - `ZabbixDuration`: Bound to -Lifetime (ByPropertyName), -EnabledLifetime (ByPropertyName), -Timeout (ByPropertyName), -TimeShift (ByPropertyName), -LookbackLimit (ByPropertyName), -Granularity (ByPropertyName). Represents a length of time as Zabbix spells it: how long an item's history and trends are kept, how long a check or a script may take, how long an escalation step or a session lasts.
-- `ZabbixLowLevelDiscoveryEnabledLifetimeType`: Bound to -EnabledLifetimeType (ByPropertyName). The low level discovery enabled lifetime type values: ZBX_LLD_DISABLE_* in defines.inc.php.
-- `ZabbixItemStatus`: Bound to -Status (ByPropertyName). The item status values: ITEM_STATUS_* in defines.inc.php.
+- `ZabbixLowLevelDiscoveryEnabledLifetimeType`: Bound to -EnabledLifetimeType (ByPropertyName). When a discovered object that discovery no longer finds is disabled.
+- `ZabbixItemStatus`: Bound to -Status (ByPropertyName). Whether an item is collected.
 - `ZabbixPreprocessingStepRequest[]`: Bound to -Preprocessing (ByPropertyName). A preprocessing step to set on an item, an item prototype or a discovery rule.
 - `ZabbixDiscoveryRuleLowLevelDiscoveryMacroPathRequest[]`: Bound to -LowLevelDiscoveryMacroPath (ByPropertyName). lld_macro_paths of a ZabbixDiscoveryRuleCreateRequest.
 - `ZabbixDiscoveryRuleFilterRequest`: Bound to -Filter (ByPropertyName). filter of a ZabbixDiscoveryRuleCreateRequest.
@@ -934,12 +934,12 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ulong`: Bound to -MasterItemId (ByPropertyName).
 - `ZabbixReference<ZabbixHostInterface>`: Bound to -Interface (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixDiscoveryRuleQueryFieldRequest[]`: Bound to -QueryField (ByPropertyName). query_fields of a ZabbixDiscoveryRuleCreateRequest.
-- `ZabbixHttpRequestMethod`: Bound to -RequestMethod (ByPropertyName). The HTTP request method values: HTTPCHECK_REQUEST_* in defines.inc.php.
-- `ZabbixItemPostType`: Bound to -PostType (ByPropertyName). The item post type values: ZBX_POSTTYPE_* in defines.inc.php.
+- `ZabbixHttpRequestMethod`: Bound to -RequestMethod (ByPropertyName). The HTTP method of an HTTP agent item's request.
+- `ZabbixItemPostType`: Bound to -PostType (ByPropertyName). How the body of an HTTP request is written.
 - `ZabbixDiscoveryRuleHeaderRequest[]`: Bound to -Header (ByPropertyName). headers of a ZabbixDiscoveryRuleCreateRequest.
 - `bool`: Bound to -FollowRedirects (ByPropertyName), -VerifyPeer (ByPropertyName), -VerifyHost (ByPropertyName), -AllowTraps (ByPropertyName). True or false.
-- `ZabbixHttpTestRetrieveMode`: Bound to -RetrieveMode (ByPropertyName). The HTTP test retrieve mode values: HTTPTEST_STEP_RETRIEVE_MODE_* in defines.inc.php.
-- `ZabbixItemHttpOutputFormat`: Bound to -OutputFormat (ByPropertyName). The item HTTP output format values: HTTPCHECK_STORE_* in defines.inc.php.
+- `ZabbixHttpTestRetrieveMode`: Bound to -RetrieveMode (ByPropertyName). What part of an HTTP response is kept.
+- `ZabbixItemHttpOutputFormat`: Bound to -OutputFormat (ByPropertyName). How an HTTP agent item stores the response.
 - `int`: Bound to -AuthenticationType (ByPropertyName). A number.
 - `ZabbixPeer[]`: Bound to -TrapperHosts (ByPropertyName). Represents a host that may connect, as one entry of Zabbix's list of them: an address, a block of addresses, a DNS name or a macro.
 - `ZabbixDiscoveryRuleQueryRequest`: Bound to -Query (ByPropertyName). query of a ZabbixDiscoveryRuleCreateRequest.

@@ -199,10 +199,10 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixMfaType`: Bound to -Type (ByPropertyName). The MFA type values: MFA_TYPE_* in defines.inc.php.
+- `ZabbixMfaType`: Bound to -Type (ByPropertyName). The kind of multi-factor authentication.
 - `string`: Bound to -Name (ByPropertyName), -ApiHostName (ByPropertyName), -ClientId (ByPropertyName). Text.
-- `ZabbixMfaHashFunction`: Bound to -HashFunction (ByPropertyName). The MFA hash function values: TOTP_HASH_* in defines.inc.php.
-- `ZabbixMfaCodeLength`: Bound to -CodeLength (ByPropertyName). The MFA code length values: TOTP_CODE_LENGTH_* in defines.inc.php.
+- `ZabbixMfaHashFunction`: Bound to -HashFunction (ByPropertyName). The hash function of time-based one-time passwords.
+- `ZabbixMfaCodeLength`: Bound to -CodeLength (ByPropertyName). How many digits a one-time password has.
 
 ## OUTPUTS
 

@@ -350,15 +350,15 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 - `ZabbixHostPrototypeUpdateGroupPrototypeRequest[]`: Bound to -GroupPrototype (ByPropertyName). groupPrototypes of a ZabbixHostPrototypeUpdateRequest.
 - `string`: Bound to -Uuid (ByPropertyName), -NewName (ByPropertyName), -DisplayName (ByPropertyName). Text.
-- `ZabbixHostPrototypeInterfaceMode`: Bound to -CustomInterfaces (ByPropertyName). The host prototype interface mode values: HOST_PROT_INTERFACES_* in defines.inc.php.
-- `ZabbixHostStatus`: Bound to -Status (ByPropertyName). The host status values: HOST_STATUS_* in defines.inc.php.
-- `ZabbixDiscoverMode`: Bound to -Discover (ByPropertyName). The discover mode values: ZBX_PROTOTYPE_* in defines.inc.php.
+- `ZabbixHostPrototypeInterfaceMode`: Bound to -CustomInterfaces (ByPropertyName). Where a host prototype's discovered hosts get their interfaces.
+- `ZabbixHostStatus`: Bound to -Status (ByPropertyName). Whether a host is monitored.
+- `ZabbixDiscoverMode`: Bound to -Discover (ByPropertyName). Whether a prototype creates objects when its discovery rule runs.
 - `ZabbixHostPrototypeInterfaceRequest[]`: Bound to -Interface (ByPropertyName). interfaces of a ZabbixHostPrototypeCreateRequest.
 - `ZabbixReference<ZabbixHostGroup>[]`: Bound to -GroupLink (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixTemplate>[]`: Bound to -Template (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixTagRequest[]`: Bound to -Tag (ByPropertyName). A tag to set on an object: a name with an optional value, such as env=prod.
 - `ZabbixHostPrototypeUpdateMacroRequest[]`: Bound to -Macro (ByPropertyName). macros of a ZabbixHostPrototypeUpdateRequest.
-- `ZabbixHostInventoryMode`: Bound to -InventoryMode (ByPropertyName). The host inventory mode values: HOST_INVENTORY_* in defines.inc.php.
+- `ZabbixHostInventoryMode`: Bound to -InventoryMode (ByPropertyName). How a host's inventory is filled in.
 
 ## OUTPUTS
 

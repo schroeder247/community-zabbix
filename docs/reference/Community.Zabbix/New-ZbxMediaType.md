@@ -735,18 +735,18 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixMediaTypeKind`: Bound to -Type (ByPropertyName). The media type kind values: MEDIA_TYPE_* in defines.inc.php.
+- `ZabbixMediaTypeKind`: Bound to -Type (ByPropertyName). How a media type delivers notifications.
 - `string`: Bound to -Name (ByPropertyName), -SmtpServer (ByPropertyName), -SmtpHelo (ByPropertyName), -SmtpEmail (ByPropertyName), -ScriptName (ByPropertyName), -GsmModem (ByPropertyName), -UserName (ByPropertyName), -ScriptParameters (ByPropertyName), -Script (ByPropertyName), -EventMenuUrl (ByPropertyName), -EventMenuName (ByPropertyName), -Description (ByPropertyName), -RedirectionUrl (ByPropertyName), -ClientId (ByPropertyName), -AuthorizationUrl (ByPropertyName), -TokenUrl (ByPropertyName). Text.
-- `ZabbixMediaTypeStatus`: Bound to -Status (ByPropertyName). The media type status values: MEDIA_TYPE_STATUS_* in defines.inc.php.
+- `ZabbixMediaTypeStatus`: Bound to -Status (ByPropertyName). Whether a media type is in use.
 - `ZabbixPort`: Bound to -SmtpPort (ByPropertyName). Represents a port as Zabbix takes it: a number from 0 to 65535, or a macro that holds one, where the field takes a macro.
-- `ZabbixSmtpSecurity`: Bound to -SmtpSecurity (ByPropertyName). The SMTP security values: SMTP_SECURITY_* in defines.inc.php.
+- `ZabbixSmtpSecurity`: Bound to -SmtpSecurity (ByPropertyName). How an email media type secures its SMTP connection.
 - `bool`: Bound to -SmtpVerifyPeer (ByPropertyName), -SmtpVerifyHost (ByPropertyName), -ProcessTags (ByPropertyName). True or false.
-- `ZabbixSmtpAuthentication`: Bound to -SmtpAuthentication (ByPropertyName). The SMTP authentication values: SMTP_AUTHENTICATION_* in defines.inc.php.
+- `ZabbixSmtpAuthentication`: Bound to -SmtpAuthentication (ByPropertyName). How an email media type logs on to the SMTP server.
 - `ZabbixMediaTypeEmailProvider`: Bound to -Provider (ByPropertyName). CMediatypeHelper::EMAIL_PROVIDER_*.
 - `int`: Bound to -MaxSessions (ByPropertyName), -MaxAttempts (ByPropertyName), -TokensStatus (ByPropertyName), -AccessExpiresIn (ByPropertyName). A number.
 - `ZabbixDuration`: Bound to -AttemptInterval (ByPropertyName), -Timeout (ByPropertyName). Represents a length of time as Zabbix spells it: how long an item's history and trends are kept, how long a check or a script may take, how long an escalation step or a session lasts.
-- `ZabbixMediaMessageFormat`: Bound to -ContentType (ByPropertyName), -MessageFormat (ByPropertyName). The media message format values: ZBX_MEDIA_MESSAGE_FORMAT_* in defines.inc.php.
-- `ZabbixEventMenu`: Bound to -ShowEventMenu (ByPropertyName). The event menu values: ZBX_EVENT_MENU_* in defines.inc.php.
+- `ZabbixMediaMessageFormat`: Bound to -ContentType (ByPropertyName), -MessageFormat (ByPropertyName). The format of an email notification.
+- `ZabbixEventMenu`: Bound to -ShowEventMenu (ByPropertyName). Whether a webhook's link shows in the event menu.
 - `ZabbixMediaTypeParameterRequest[]`: Bound to -Parameter (ByPropertyName). parameters of a ZabbixMediaTypeCreateRequest.
 - `ZabbixMediaTypeMessageTemplateRequest[]`: Bound to -MessageTemplate (ByPropertyName). message_templates of a ZabbixMediaTypeCreateRequest.
 - `DateTimeOffset`: Bound to -AccessTokenUpdated (ByPropertyName).
