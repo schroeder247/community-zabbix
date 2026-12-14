@@ -354,7 +354,7 @@ public sealed class HealthCheckTests
     public async Task A_stopped_passive_proxy_reports_the_failure_status_its_registration_names()
     {
         var services = new ServiceCollection();
-        services.AddZabbixPassiveProxy("proxy-dmz").WithVersion("7.4").Listen(IPAddress.Loopback, 0).AllowPeer(IPAddress.Loopback);
+        services.AddZabbixPassiveProxy("proxy-dmz").WithVersion("7.4").Listen(IPAddress.Loopback, 0).AllowServer(IPAddress.Loopback).AllowPeer(IPAddress.Loopback);
         services.AddHealthChecks().AddZabbixPassiveProxy("proxy-dmz", failureStatus: HealthStatus.Degraded);
         using ServiceProvider provider = services.BuildValidated();
         ZabbixPassiveProxy proxy = provider.GetRequiredKeyedService<ZabbixPassiveProxy>("proxy-dmz");
