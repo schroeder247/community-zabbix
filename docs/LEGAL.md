@@ -1,6 +1,9 @@
 <!--
 This Source Code Form is subject to the terms of the Mozilla Public
-License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
 -->
 # License, trademark, and warranty
 
@@ -9,7 +12,11 @@ Provided "as is", without warranty of any kind: use at your own risk.
 
 ## License
 
-This project is licensed under the **[Mozilla Public License Version 2.0 (MPL-2.0)](../LICENSE)**.
+This project is licensed under the **[Mozilla Public License Version 2.0 (MPL-2.0)](../LICENSE)**. Every source file
+carries the license's notice (its Exhibit A) and SPDX tags; files that cannot hold a comment are covered by
+[REUSE.toml](../REUSE.toml), and `reuse lint` ([REUSE 3.3](https://reuse.software/spec-3.3/)) checks in CI that every
+file states its license and copyright. The Zabbix logo and the code of conduct are under their own terms, which
+`REUSE.toml` and `LICENSES/` record.
 
 In plain English:
 

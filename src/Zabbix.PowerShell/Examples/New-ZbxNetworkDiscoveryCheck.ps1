@@ -1,5 +1,8 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+# SPDX-License-Identifier: MPL-2.0
 #region Build an ICMP ping check
 # A check is a hashtable of the dcheck's wire fields (type, key_, ports, uniq...); nothing is sent until a discovery
 # rule is created or changed with it.

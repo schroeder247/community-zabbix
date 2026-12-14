@@ -1,5 +1,8 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+# SPDX-License-Identifier: MPL-2.0
 # The store takes a value only for an item the server's configuration gives the proxy, so the setup has the server give
 # one: a passive proxy at this machine, which monitors web-01, and a session that announces the server's own version.
 # The session lets every peer in, because the address the server connects from depends on the network between them.

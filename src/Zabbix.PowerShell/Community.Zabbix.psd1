@@ -1,5 +1,8 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+# SPDX-License-Identifier: MPL-2.0
 #
 # The module manifest. CmdletsToExport lists exactly the [Cmdlet] types the assembly compiles and AliasesToExport exactly
 # their [Alias]es (ModuleShapeTests.The_manifest_exports_exactly_the_compiled_cmdlets); never a wildcard, so command
@@ -49,7 +52,7 @@
         PSData = @{
             Prerelease   = 'alpha1'
             Tags         = @('Zabbix', 'Monitoring', 'Observability', 'API', 'PSEdition_Core', 'Linux', 'Windows', 'MacOS')
-            LicenseUri   = 'https://mozilla.org/MPL/2.0/'
+            LicenseUri   = 'https://github.com/schroeder247/community-zabbix/blob/main/LICENSE'
             ProjectUri   = 'https://github.com/schroeder247/community-zabbix'
             IconUri      = 'https://raw.githubusercontent.com/schroeder247/community-zabbix/main/assets/icon.png'
             ReleaseNotes = 'https://github.com/schroeder247/community-zabbix/blob/main/CHANGELOG.md'

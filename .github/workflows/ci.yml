@@ -1,5 +1,8 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+# SPDX-License-Identifier: MPL-2.0
 name: CI
 
 # The tiers (docs/TESTING.md, "The tiers"): every push and pull request builds and tests on three systems, publishes the
@@ -109,8 +112,17 @@ jobs:
       - name: shellcheck
         if: runner.os == 'Linux'
         run: shellcheck tools/*.sh tests/lab/*.sh .devcontainer/*.sh
+      # Every tracked file states its licence and copyright, in its header or in REUSE.toml (REUSE 3.3,
+      # https://reuse.software); ubuntu-latest has pipx, and the tool is pinned here.
+      - name: REUSE
+        if: runner.os == 'Linux'
+        run: pipx run --spec reuse==6.3.0 reuse lint
       - run: dotnet restore Zabbix.slnx
       - run: dotnet build Zabbix.slnx --configuration ${{ env.BUILD_CONFIGURATION }} --no-restore -warnaserror
+      # The notices reproduce the licences and notices of every package the module folders carry, read from this build.
+      - name: The third-party notices match what the module folders carry
+        if: runner.os == 'Linux'
+        run: python3 -I tools/update-notices.py --check --configuration ${{ env.BUILD_CONFIGURATION }}
       # The single-file programs (samples/SingleFile), which no project or solution names: each builds on its own, from
       # its committed lock file, with the samples' rules (docs/adr/0030-learning-paths.md). Before the clean-tree gate, so a
       # program whose lock file is stale fails there too.

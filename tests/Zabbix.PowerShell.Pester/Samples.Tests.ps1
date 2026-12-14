@@ -1,5 +1,8 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+# SPDX-License-Identifier: MPL-2.0
 #
 # The samples that are PowerShell scripts, against every live server of the matrix, as Live.Tests.ps1 runs (its header
 # says how): samples/PowerShellProxy/CustomProxy.ps1 creates its proxy, host and rule through the module, then runs its

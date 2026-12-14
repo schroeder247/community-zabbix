@@ -1,5 +1,8 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+// SPDX-License-Identifier: MPL-2.0
 //
 // A codespace for both learning paths (docs/learn/lab.md): the .NET SDK global.json pins, PowerShell 7.6 with the three
 // modules installed by name, and a Zabbix 7.0 lab server (compose.yaml) at http://localhost:8080/, user Admin, password

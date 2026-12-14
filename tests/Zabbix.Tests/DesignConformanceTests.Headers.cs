@@ -1,5 +1,8 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+// SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics;
 
 namespace Community.Zabbix.Tests;
@@ -23,12 +26,23 @@ public sealed class DesignConformanceHeaderTests
 {
     private static readonly string[] HeaderedExtensions = [".cs", ".ps1", ".psm1", ".psd1", ".sh", ".py", ".yml", ".yaml", ".csproj", ".props", ".targets"];
 
-    /// <summary>The header's two lines; each is checked without its comment marker, which differs by file kind.</summary>
-    private const string FirstLine = "This Source Code Form is subject to the terms of the Mozilla Public";
-    private const string SecondLine = "License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0";
+    /// <summary>
+    /// The header's lines, each checked without its comment marker, which differs by file kind: the MPL-2.0's Exhibit A
+    /// notice word for word, then the REUSE tags (https://reuse.software/spec-3.3/) that `reuse lint` reads.
+    /// </summary>
+    // REUSE-IgnoreStart
+    private static readonly string[] HeaderLines =
+    [
+        "This Source Code Form is subject to the terms of the Mozilla Public",
+        "License, v. 2.0. If a copy of the MPL was not distributed with this",
+        "file, You can obtain one at https://mozilla.org/MPL/2.0/.",
+        "SPDX-FileCopyrightText: 2026 Community Zabbix contributors",
+        "SPDX-License-Identifier: MPL-2.0",
+    ];
+    // REUSE-IgnoreEnd
 
     /// <summary>How far down the header may start: after a <c>#!</c> line, a project's opening tag, or a comment opener.</summary>
-    private const int HeaderWindow = 6;
+    private const int HeaderWindow = 9;
 
     // Runs git ls-files.
     [Trait("Category", "Process")]
@@ -45,11 +59,12 @@ public sealed class DesignConformanceHeaderTests
     [Fact]
     public void The_header_rule_finds_a_file_without_the_header_and_accepts_each_comment_syntax()
     {
-        Assert.True(HasHeader(["// " + FirstLine, "// " + SecondLine]));
-        Assert.True(HasHeader(["#!/usr/bin/env bash", "# " + FirstLine, "# " + SecondLine]));
-        Assert.True(HasHeader(["<Project Sdk=\"Microsoft.NET.Sdk\">", "  <!--", "  " + FirstLine, "  " + SecondLine]));
+        Assert.True(HasHeader([.. HeaderLines.Select(line => "// " + line)]));
+        Assert.True(HasHeader(["#!/usr/bin/env bash", .. HeaderLines.Select(line => "# " + line)]));
+        Assert.True(HasHeader(["<Project Sdk=\"Microsoft.NET.Sdk\">", "  <!--", .. HeaderLines.Select(line => "  " + line)]));
         Assert.False(HasHeader(["#region Get a host", "Get-ZbxHost -Name 'web-01'", "#endregion"]));
-        Assert.False(HasHeader(["// " + FirstLine]));
+        Assert.False(HasHeader(["// " + HeaderLines[0]]));
+        Assert.False(HasHeader([.. HeaderLines[..^1].Select(line => "// " + line)]));
 
         Assert.True(IsHeadered("src/Zabbix.PowerShell/Examples/Get-ZbxHost.ps1"));
         Assert.True(IsHeadered("docs/design/architecture.md"));
@@ -81,8 +96,8 @@ public sealed class DesignConformanceHeaderTests
     private static bool HasHeader(IEnumerable<string> lines)
     {
         List<string> head = [.. lines.Select(line => line.Trim().TrimStart('/', '#').Trim())];
-        int first = head.IndexOf(FirstLine);
-        return first >= 0 && first + 1 < head.Count && head[first + 1] == SecondLine;
+        int first = head.IndexOf(HeaderLines[0]);
+        return first >= 0 && first + HeaderLines.Length <= head.Count && head.Skip(first).Take(HeaderLines.Length).SequenceEqual(HeaderLines);
     }
 
     /// <summary>The files git tracks, relative to the repository root with forward slashes.</summary>

@@ -1,6 +1,9 @@
 <!--
 This Source Code Form is subject to the terms of the Mozilla Public
-License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
 -->
 # Community Zabbix
 
@@ -369,5 +372,8 @@ vulnerability, follow [SECURITY.md](SECURITY.md) and don't open a public issue. 
 
 ## License
 
-Community Zabbix is licensed under the [Mozilla Public License 2.0](LICENSE). The license, the trademark notice, and the
-disclaimer of warranty are explained in [License, trademark, and warranty](docs/LEGAL.md).
+Community Zabbix is licensed under the [Mozilla Public License 2.0](LICENSE): every file states its license and
+copyright, and `reuse lint` checks it ([REUSE 3.3](https://reuse.software/spec-3.3/)). The PowerShell modules carry
+third-party assemblies under their own licenses, reproduced with their notices in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The license, the trademark notice, and the disclaimer of warranty are
+explained in [License, trademark, and warranty](docs/LEGAL.md).

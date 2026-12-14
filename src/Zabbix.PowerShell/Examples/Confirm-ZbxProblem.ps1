@@ -1,5 +1,8 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+# SPDX-License-Identifier: MPL-2.0
 # Let the problems of the trigger 'Too many requests on web-01' be closed by hand, then fire it (last(/web-01/app.requests)>100). Values arrive
 # once the server's configuration cache knows the new item (up to a minute).
 Set-ZbxTrigger -Name 'Too many requests on web-01' -ManualClose

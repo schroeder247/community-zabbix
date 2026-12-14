@@ -1,6 +1,9 @@
 <!--
 This Source Code Form is subject to the terms of the Mozilla Public
-License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
 -->
 # Design decisions
 
@@ -989,7 +992,9 @@ through <https://www.zabbix.com/forms/legal_request>.
   are taken from the sources and the public API reference, and no documentation text is reproduced.
 - *The credits.* [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md) credits the Zabbix sources and reproduces the
   licences of the components the modules redistribute (BouncyCastle and the Microsoft libraries under MIT, OpenTelemetry
-  under Apache-2.0, Polly under BSD-3-Clause). It also credits dotnet/diagnostics and TraceEvent (MIT), which
+  under Apache-2.0, Polly under BSD-3-Clause), lists every package each module folder carries at its version, and
+  reproduces in full the notices those packages carry for the code they include (`THIRD-PARTY-NOTICES.TXT`), which
+  `tools/update-notices.py` renders from the module folders' build and CI holds to it. It also credits dotnet/diagnostics and TraceEvent (MIT), which
   `Community.Zabbix.Agent.DotNet` references, and whose protocol document and event parsing its own code follows. Every
   package and every module folder carries it.
 

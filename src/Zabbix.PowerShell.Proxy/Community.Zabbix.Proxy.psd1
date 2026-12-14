@@ -1,5 +1,8 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+# SPDX-License-Identifier: MPL-2.0
 #
 # The module manifest of Community.Zabbix.Proxy (docs/adr/0003-powershell-module-split.md). It requires the module Community.Zabbix, whose
 # connection, context and sessions its commands use; Import-Module Community.Zabbix.Proxy imports Community.Zabbix first.
@@ -39,7 +42,7 @@
         PSData = @{
             Prerelease   = 'alpha1'
             Tags         = @('Zabbix', 'Monitoring', 'Observability', 'Proxy', 'PSEdition_Core', 'Linux', 'Windows', 'MacOS')
-            LicenseUri   = 'https://mozilla.org/MPL/2.0/'
+            LicenseUri   = 'https://github.com/schroeder247/community-zabbix/blob/main/LICENSE'
             ProjectUri   = 'https://github.com/schroeder247/community-zabbix'
             IconUri      = 'https://raw.githubusercontent.com/schroeder247/community-zabbix/main/assets/icon.png'
             ReleaseNotes = 'https://github.com/schroeder247/community-zabbix/blob/main/CHANGELOG.md'
