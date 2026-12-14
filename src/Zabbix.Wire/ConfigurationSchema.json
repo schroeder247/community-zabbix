@@ -20,7 +20,7 @@
             },
             "CheckTimeout": {
               "type": "string",
-              "description": "How long a read from an agent may take, which the request carries: whole seconds, 1 to 600; 3 seconds, Zabbix's default. Once connected, the read may take this and a second more, past Timeout, as zabbix_get allows, so a slow check isn't cut short and asked again. The request pipeline's TotalTimeout still bounds the call, and over a given exchange its own deadline rules.",
+              "description": "How long a read from an agent may take, which the request carries: whole seconds, 1 to 600; 3 seconds, Zabbix's default. Once connected, the read may take this and a second more, past Timeout, as zabbix_get allows, so a slow check isn't cut short and asked again. The request pipeline's TotalTimeout bounds the call, but never to less than one such read (the connect, this and the second), and over a given exchange its own deadline rules.",
               "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
               "default": "00:00:03"
             },
@@ -57,7 +57,7 @@
                     },
                     "CrlFile": {
                       "type": "string",
-                      "description": "Certificate revocation lists, PEM (TLSCRLFile). When set, every certificate in the peer's chain below the CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked, as upstream checks only against this file."
+                      "description": "Certificate revocation lists, PEM (TLSCRLFile). When set, every certificate in the peer's chain below the CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked, as upstream checks only against this file. Of an issuer's lists, the one current now with the latest thisUpdate counts, as OpenSSL chooses it, and a delta list counts for nothing."
                     },
                     "KeyFile": {
                       "type": "string",
@@ -87,7 +87,7 @@
                     },
                     "PskIdentity": {
                       "type": "string",
-                      "description": "The PSK identity (TLSPSKIdentity), at most 512 bytes of UTF-8."
+                      "description": "The PSK identity (TLSPSKIdentity), at most 128 characters, as Zabbix documents it, and 512 bytes of UTF-8."
                     }
                   }
                 }
@@ -157,7 +157,7 @@
                 },
                 "Request": {
                   "type": "object",
-                  "description": "Gets or sets the pipeline of the wire client's calls: three retries, from 2 seconds with exponential backoff and jitter, within 30 seconds in all. The gate retries a request no node received, and a read the server may have received (status.get, queue.get, zabbix.stats, expressions.evaluate, an agent's item); never a committed sender data, alert.send, report.test, item.test or a request it doesn't know, never the server's refusal, and never a TLS handshake either end refused (a certificate, a pin or a pre-shared key that doesn't match, an AuthenticationException), which no retry can change.",
+                  "description": "Gets or sets the pipeline of the wire client's calls: three retries, from 2 seconds with exponential backoff and jitter, within 30 seconds in all; a read from an agent gets at least what one read may take with the client's CheckTimeout (the connect, the check's timeout and a second). The gate retries a request no node received, and a read the server may have received (status.get, queue.get, zabbix.stats, expressions.evaluate, an agent's item); never a committed sender data, alert.send, report.test, item.test or a request it doesn't know, never the server's refusal, and never a TLS handshake either end refused (a certificate, a pin or a pre-shared key that doesn't match, an AuthenticationException), which no retry can change.",
                   "properties": {
                     "Retry": {
                       "type": "object",
@@ -291,7 +291,7 @@
               },
               "CheckTimeout": {
                 "type": "string",
-                "description": "How long a read from an agent may take, which the request carries: whole seconds, 1 to 600; 3 seconds, Zabbix's default. Once connected, the read may take this and a second more, past Timeout, as zabbix_get allows, so a slow check isn't cut short and asked again. The request pipeline's TotalTimeout still bounds the call, and over a given exchange its own deadline rules.",
+                "description": "How long a read from an agent may take, which the request carries: whole seconds, 1 to 600; 3 seconds, Zabbix's default. Once connected, the read may take this and a second more, past Timeout, as zabbix_get allows, so a slow check isn't cut short and asked again. The request pipeline's TotalTimeout bounds the call, but never to less than one such read (the connect, this and the second), and over a given exchange its own deadline rules.",
                 "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
                 "default": "00:00:03"
               },
@@ -328,7 +328,7 @@
                       },
                       "CrlFile": {
                         "type": "string",
-                        "description": "Certificate revocation lists, PEM (TLSCRLFile). When set, every certificate in the peer's chain below the CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked, as upstream checks only against this file."
+                        "description": "Certificate revocation lists, PEM (TLSCRLFile). When set, every certificate in the peer's chain below the CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked, as upstream checks only against this file. Of an issuer's lists, the one current now with the latest thisUpdate counts, as OpenSSL chooses it, and a delta list counts for nothing."
                       },
                       "KeyFile": {
                         "type": "string",
@@ -358,7 +358,7 @@
                       },
                       "PskIdentity": {
                         "type": "string",
-                        "description": "The PSK identity (TLSPSKIdentity), at most 512 bytes of UTF-8."
+                        "description": "The PSK identity (TLSPSKIdentity), at most 128 characters, as Zabbix documents it, and 512 bytes of UTF-8."
                       }
                     }
                   }
@@ -428,7 +428,7 @@
                   },
                   "Request": {
                     "type": "object",
-                    "description": "Gets or sets the pipeline of the wire client's calls: three retries, from 2 seconds with exponential backoff and jitter, within 30 seconds in all. The gate retries a request no node received, and a read the server may have received (status.get, queue.get, zabbix.stats, expressions.evaluate, an agent's item); never a committed sender data, alert.send, report.test, item.test or a request it doesn't know, never the server's refusal, and never a TLS handshake either end refused (a certificate, a pin or a pre-shared key that doesn't match, an AuthenticationException), which no retry can change.",
+                    "description": "Gets or sets the pipeline of the wire client's calls: three retries, from 2 seconds with exponential backoff and jitter, within 30 seconds in all; a read from an agent gets at least what one read may take with the client's CheckTimeout (the connect, the check's timeout and a second). The gate retries a request no node received, and a read the server may have received (status.get, queue.get, zabbix.stats, expressions.evaluate, an agent's item); never a committed sender data, alert.send, report.test, item.test or a request it doesn't know, never the server's refusal, and never a TLS handshake either end refused (a certificate, a pin or a pre-shared key that doesn't match, an AuthenticationException), which no retry can change.",
                     "properties": {
                       "Retry": {
                         "type": "object",

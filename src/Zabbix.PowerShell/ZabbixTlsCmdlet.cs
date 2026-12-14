@@ -27,8 +27,8 @@ public abstract class ZabbixTlsCmdlet : ZabbixCmdlet, IZabbixTlsParameters
     }
 
     /// <summary>
-    /// The pre-shared-key identity (Zabbix's <c>TLSPSKIdentity</c>), at most 512 bytes of UTF-8. With <c>-Psk</c>, TLS
-    /// with a pre-shared key.
+    /// The pre-shared-key identity (Zabbix's <c>TLSPSKIdentity</c>), at most 128 characters, as Zabbix documents it. With
+    /// <c>-Psk</c>, TLS with a pre-shared key.
     /// </summary>
     [Parameter]
     [ValidateNotNullOrEmpty]

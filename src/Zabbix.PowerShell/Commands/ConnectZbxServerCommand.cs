@@ -201,7 +201,7 @@ public sealed class ConnectZbxServerCommand : ZabbixCmdlet, IZabbixTlsParameters
     [ZabbixTlsMode]
     public ZabbixTlsConnectMode? TrapperTls { get; set; }
 
-    /// <summary>The trapper's pre-shared-key identity (Zabbix's <c>TLSPSKIdentity</c>), at most 512 bytes of UTF-8.</summary>
+    /// <summary>The trapper's pre-shared-key identity (Zabbix's <c>TLSPSKIdentity</c>), at most 128 characters, as Zabbix documents it.</summary>
     [Parameter]
     [ValidateNotNullOrEmpty]
     public string? TrapperPskIdentity { get; set; }

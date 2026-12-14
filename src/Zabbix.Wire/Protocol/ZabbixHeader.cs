@@ -223,18 +223,29 @@ internal static class ZabbixHeader
         using var source = CompressedBody.Over(body);
         using (var zlib = new ZLibStream(source, CompressionMode.Decompress, leaveOpen: true))
         {
-            while (true)
+            try
             {
-                if (written == reserved)
+                while (true)
                 {
-                    Span<byte> past = stackalloc byte[1];
-                    if (zlib.Read(past) != 0) throw new InvalidDataException($"The frame inflates past its declared {reserved} bytes.");
-                    break;
+                    if (written == reserved)
+                    {
+                        Span<byte> past = stackalloc byte[1];
+                        if (zlib.Read(past) != 0) throw new InvalidDataException($"The frame inflates past its declared {reserved} bytes.");
+                        break;
+                    }
+                    if (written == inflated.Length) Array.Resize(ref inflated, (int)Math.Min(4L * inflated.Length, reserved));
+                    int read = zlib.Read(inflated.AsSpan(written));
+                    if (read == 0) break;
+                    written += read;
                 }
-                if (written == inflated.Length) Array.Resize(ref inflated, (int)Math.Min(4L * inflated.Length, reserved));
-                int read = zlib.Read(inflated.AsSpan(written));
-                if (read == 0) break;
-                written += read;
+            }
+            catch (IOException refused)
+            {
+                // What inflate answers outside its data errors, a stream that asks for a preset dictionary (Z_NEED_DICT)
+                // among them, is ZLibStream's own ZLibException, an IOException the reference assemblies do not expose; the
+                // body is read from memory, so no other IOException comes from here. uncompress() refuses such a stream
+                // as data, and so does .NET 11's decoder, so the frame is refused as InvalidDataException in its words.
+                throw new InvalidDataException("The frame's compressed body is not a zlib stream.", refused);
             }
         }
         // uncompress() answers Z_DATA_ERROR for a stream that ends before its end (its last block or its Adler-32 trailer);

@@ -25,14 +25,18 @@ internal static class ZabbixPipelineExecution
     /// first attempt's outcome, so its first real attempt waits for the first delay instead of asking again at once.
     /// </param>
     /// <param name="observer">Told of each retry, when given.</param>
+    /// <param name="leastTotal">
+    /// What one attempt may take, when given: the pipeline's total timeout is never shorter (<see cref="ZabbixPipelineFactory.LeastTotal"/>).
+    /// </param>
     /// <returns>What the successful attempt returned.</returns>
     /// <exception cref="TimeoutException">A timeout of the pipeline (its total, or an attempt's a caller added) passed.</exception>
     /// <exception cref="IOException">Another strategy a caller added refused to run an attempt, such as an open circuit.</exception>
     public static async ValueTask<T> ExecuteAsync<T>(ResiliencePipeline pipeline, string? request, Func<CancellationToken, ValueTask<T>> attempt, CancellationToken cancellationToken,
-        Exception? replay = null, IZabbixRetryObserver? observer = null)
+        Exception? replay = null, IZabbixRetryObserver? observer = null, TimeSpan? leastTotal = null)
     {
         ResilienceContext context = ResilienceContextPool.Shared.Get(request, cancellationToken);
         if (observer is not null) context.Properties.Set(ZabbixPipelineFactory.Observer, observer);
+        if (leastTotal is { } least) context.Properties.Set(ZabbixPipelineFactory.LeastTotal, least);
         try
         {
             return await pipeline.ExecuteAsync(static (context, state) => state.NextAsync(context.CancellationToken), context, new Attempts<T>(attempt, replay)).ConfigureAwait(false);
