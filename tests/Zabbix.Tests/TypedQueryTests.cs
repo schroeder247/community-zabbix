@@ -210,6 +210,34 @@ public sealed class TypedQueryTests
     }
 
     [Fact]
+    public async Task Update_on_a_query_sends_the_same_change_for_every_record_in_one_call()
+    {
+        var api = new FakeZabbixApi()
+            .Reply(ZabbixApiMethod.ItemGet, JsonElement.Parse("""[{"itemid":"7"},{"itemid":"8"}]"""))
+            .Reply(ZabbixApiMethod.ItemUpdate, JsonElement.Parse("""{"itemids":["7","8"]}"""));
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
+
+        IReadOnlyList<ulong> updated = await zabbix.Items
+            .Where(i => i.HostId == 10084UL && i.Key.StartsWith("vfs.fs."))
+            .UpdateAsync(i => i.Status = ZabbixItemStatus.Disabled, Cancel);
+
+        Assert.Equal([7UL, 8UL], updated);
+        Assert.Equal("""["itemid"]""", Json(Assert.Single(api.Calls, call => call.Method == ZabbixApiMethod.ItemGet).Parameters, "output"));
+        Assert.Equal("""[{"itemid":"7","status":1},{"itemid":"8","status":1}]""", Assert.Single(api.Calls, call => call.Method == ZabbixApiMethod.ItemUpdate).Parameters.GetRawText());
+    }
+
+    [Fact]
+    public async Task An_update_on_a_query_that_selects_nothing_sends_only_the_read()
+    {
+        var api = new FakeZabbixApi().Reply(ZabbixApiMethod.HostGet, JsonElement.Parse("[]"));
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
+
+        Assert.Empty(await zabbix.Hosts.Where(h => h.VisibleName.StartsWith("tmp-")).UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled, Cancel));
+        Assert.DoesNotContain(api.Calls, call => call.Method == ZabbixApiMethod.HostUpdate);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => zabbix.Hosts.AsQuery().UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled, Cancel));
+    }
+
+    [Fact]
     public async Task An_action_on_a_query_with_no_condition_is_refused_before_any_call()
     {
         var api = new FakeZabbixApi();
