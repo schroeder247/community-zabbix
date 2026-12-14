@@ -10,7 +10,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <summary>
 /// <para type="synopsis">Starts a passive proxy's listener as a session: the server pushes configuration and pulls history until stopped.</para>
 /// <para type="description">
-/// <c>-Server</c> is required: the addresses the server connects from, as a passive proxy's <c>Server=</c> line names
+/// <c>-AllowedServer</c> is required: the addresses the server connects from, as a passive proxy's <c>Server=</c> line names
 /// them; only they may push the configuration and pull history and tasks. <c>-AllowedPeer</c> adds the agents and
 /// senders that report to the proxy, which the listener then admits too; anyone else is refused. <c>-Version</c> is required: the server's major.minor, which it
 /// never tells a passive proxy and without which it never configures one. Write history for the server to pull with
@@ -19,7 +19,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// the listener then accepts those kinds only, unless <c>-TlsAccept</c> says otherwise.
 /// </para>
 /// </summary>
-/// <remarks><c>-Server</c> and <c>-Version</c> are required, as the SDK's passive proxy requires them (a server never says
+/// <remarks><c>-AllowedServer</c> and <c>-Version</c> are required, as the SDK's passive proxy requires them (a server never says
 /// its own version).</remarks>
 [Cmdlet(VerbsLifecycle.Start, "ZbxPassiveProxy", SupportsShouldProcess = true)]
 [OutputType(typeof(ZabbixPassiveProxySession))]
@@ -36,7 +36,7 @@ public sealed class StartZbxPassiveProxyCommand : ZabbixTlsCmdlet
     /// </summary>
     [Parameter(Mandatory = true, Position = 1)]
     [ValidateNotNullOrEmpty]
-    public string[] Server { get; set; } = null!;
+    public string[] AllowedServer { get; set; } = null!;
 
     /// <summary>
     /// The agents and senders that report to the proxy: IP addresses, CIDR blocks and DNS names the listener admits beside
@@ -102,7 +102,7 @@ public sealed class StartZbxPassiveProxyCommand : ZabbixTlsCmdlet
             options.Version = Version.ToString();
             options.Trapper.Address = string.Join(',', Address.Select(address => address.ToString()));
             options.Trapper.Port = Port;
-            options.Server = string.Join(',', Server);
+            options.Server = string.Join(',', AllowedServer);
             foreach (string peer in AllowedPeer ?? []) options.Trapper.AllowedPeers.Add(peer);
             (options.Trapper.TlsAccept, options.Trapper.Tls) = (accept, tls);
         }

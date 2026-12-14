@@ -334,11 +334,11 @@ public sealed class AgentCommandsTests
 
     [Theory]
     [InlineData("Start-ZbxPassiveAgent probe web-01 -Port 0 -Confirm:$false -PassThru", "AllowedPeer")]
-    [InlineData("Start-ZbxPassiveProxy probe -Version 7.4 -Port 0 -Confirm:$false -PassThru", "Server")]
+    [InlineData("Start-ZbxPassiveProxy probe -Version 7.4 -Port 0 -Confirm:$false -PassThru", "AllowedServer")]
     public void A_listener_started_without_AllowedPeer_starts_nothing(string start, string required)
     {
         // Zabbix's agent and passive proxy don't start without Server=, and the cmdlets have no default for it, loopback
-        // included: who may connect is always said, by the passive agent (-AllowedPeer) as by the passive proxy (-Server).
+        // included: who may connect is always said, by the passive agent (-AllowedPeer) as by the passive proxy (-AllowedServer).
         using Shell shell = Shell.Open();
         try
         {

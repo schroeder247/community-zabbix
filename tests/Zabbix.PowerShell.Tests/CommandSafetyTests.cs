@@ -64,18 +64,18 @@ public sealed class CommandSafetyTests
     }
 
     [Fact]
-    public async Task A_piped_web_scenario_id_selects_by_that_id()
+    public async Task A_web_scenario_name_given_by_position_is_its_name_and_never_ambiguous()
     {
+        // -Id and -Name both took position 0, so Get-ZbxHttpTest 42 was refused as an ambiguous parameter set.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
-        server.On("httptest.get", """[{"httptestid":"42","name":"Login"}]""");
+        server.On("httptest.get", """[{"httptestid":"7","name":"42"}]""");
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("'42' | Get-ZbxHttpTest; [pscustomobject]@{ HttpTestId = 42 } | Get-ZbxHttpTest");
+        Run run = shell.Invoke("Get-ZbxHttpTest 42 | ForEach-Object Name; Get-ZbxHttpTest -Id 7 | ForEach-Object Name");
 
         Assert.Empty(run.Errors);
-        Assert.All(server.ParamsOf("httptest.get"), asked => Assert.Equal("42", asked.GetProperty("httptestids")[0].ToString()));
-        Assert.Equal(2, server.ParamsOf("httptest.get").Count());
+        Assert.Equal(["42", "42"], run.Output.Select(o => o.ToString()));
     }
 
     [Fact]

@@ -120,8 +120,8 @@ Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.Address.get -> 
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.Address.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.AllowedPeer.get -> string![]?
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.AllowedPeer.set -> void
-Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.Server.get -> string![]!
-Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.Server.set -> void
+Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.AllowedServer.get -> string![]!
+Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.AllowedServer.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.Name.get -> string!
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.Name.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.PassThru.get -> System.Management.Automation.SwitchParameter

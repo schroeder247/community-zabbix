@@ -920,7 +920,7 @@ has is under Removed, with what replaces it.
 - **Breaking: a passive proxy takes the server's requests from its server only.** `proxy config`, `proxy data` and
   `proxy tasks` are answered to the addresses `ZabbixProxyOptions.Server` names (Zabbix's `Server=` line for a passive
   proxy), which a passive proxy now requires: the builders' `AllowServer` adds one, `Start-ZbxPassiveProxy` takes them as
-  `-Server` (mandatory, position 1), and the listener admits them beside its allowed peers. Anyone else asking is
+  `-AllowedServer` (mandatory, position 1), and the listener admits them beside its allowed peers. Anyone else asking is
   answered `failed` (event 7035). An agent or sender the trapper admitted could pull the history and answer `success`,
   deleting it before the server saw it, or push an empty configuration. `-AllowedPeer` is now optional: the agents and
   senders that report to the proxy.

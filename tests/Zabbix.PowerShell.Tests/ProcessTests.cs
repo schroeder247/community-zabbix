@@ -115,7 +115,7 @@ public sealed class ProcessTests
             {{await ModulePathAsync()}}
             Import-Module Community.Zabbix.Agent, Community.Zabbix.Proxy
             Start-ZbxPassiveAgent -Name zbx-agent -AllowedPeer '127.0.0.1' -Address '127.0.0.1' -Port {{agentPort}} -Confirm:$false
-            Start-ZbxPassiveProxy -Name zbx-proxy -Server '127.0.0.1' -Version '7.0' -Address '127.0.0.1' -Port {{proxyPort}} -Confirm:$false
+            Start-ZbxPassiveProxy -Name zbx-proxy -AllowedServer '127.0.0.1' -Version '7.0' -Address '127.0.0.1' -Port {{proxyPort}} -Confirm:$false
             (Get-ZbxAgentItem -Agent '127.0.0.1:{{agentPort}}' -Key 'agent.ping').Value
             [bool](Get-ZbxPassiveProxy -Name zbx-proxy).Started
             Stop-ZbxPassiveAgent -Name zbx-agent -Confirm:$false
