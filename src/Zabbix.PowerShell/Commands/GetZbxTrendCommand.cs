@@ -52,10 +52,13 @@ public sealed class GetZbxTrendCommand : ZabbixServerCmdlet
         // cell is empty, a variable that held no item) names none, and reading without it would read every trend.
         if (Item is null && (MyInvocation.ExpectingInput || MyInvocation.BoundParameters.ContainsKey(nameof(Item))))
         {
-            WriteError(new ErrorRecord(new ParameterBindingException(MyInvocation.ExpectingInput
-                    ? "The input object cannot be bound to any parameter of the command: it names no item."
-                    : "-Item was given $null, an empty name or 0, which names no item: leave -Item out to read every item's trends."),
-                MyInvocation.ExpectingInput ? ZabbixPipedRecord.EngineInputNotBound : "ZabbixReferenceEmpty", ErrorCategory.InvalidArgument, null));
+            if (!MyInvocation.ExpectingInput)
+            {
+                ThrowTerminatingError(ZabbixErrors.From(new ZabbixParameterException("ZabbixReferenceEmpty", nameof(Item),
+                    "-Item was given $null, an empty name or 0, which names no item: leave -Item out to read every item's trends."), null));
+            }
+            WriteError(new ErrorRecord(new ParameterBindingException("The input object cannot be bound to any parameter of the command: it names no item."),
+                ZabbixPipedRecord.EngineInputNotBound, ErrorCategory.InvalidArgument, null));
             return;
         }
         TryRun(async cancellationToken =>
