@@ -142,7 +142,8 @@ public sealed class NamePatternTests
         Assert.Equal(["web01"], run.Output.Select(o => ((ZabbixHostGroup)o.BaseObject).Name));
         JsonElement sent = Assert.Single(server.ParamsOf("hostgroup.get"));
         Assert.Equal("""["web0*"]""", sent.GetProperty("search").GetProperty("name").GetRawText());
-        Assert.False(sent.TryGetProperty("limit", out _));
+        // the server's limit is a page of the read (ADR 0033), never the caller's -Limit, which counts matches here
+        Assert.Equal(5_000, sent.GetProperty("limit").GetInt32());
     }
 
     [Fact]
