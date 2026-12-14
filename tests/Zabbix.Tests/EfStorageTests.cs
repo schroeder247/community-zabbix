@@ -197,6 +197,35 @@ public sealed class EfStorageTests
 
     [Theory]
     [MemberData(nameof(Providers))]
+    public async Task One_record_written_twice_in_one_commit_is_two_rows_each_with_its_own_sequence_after_a_restart_too(string provider)
+    {
+        await using Database database = await Database.OpenAsync(provider);
+        string name = UniqueName();
+        ZabbixValue value = Value(1);
+        var before = new List<long>();
+        await using (ZabbixEntityFrameworkStore<ZabbixValue> first = database.Store(name))
+        {
+            // The store opens its table before its first commit, so both writes are one commit of one instance, which EF
+            // tracks by reference.
+            Assert.True(first.TryWrite(value));
+            Assert.True(first.TryWrite(value));
+            Assert.True(await first.WaitToLeaseAsync(TestContext.Current.CancellationToken));
+            while (first.TryLease(out ZabbixStoreEntry<ZabbixValue> entry)) before.Add(entry.Sequence);
+        }
+
+        await using ZabbixEntityFrameworkStore<ZabbixValue> restarted = database.Store(name);
+        Assert.True(await restarted.WaitToLeaseAsync(TestContext.Current.CancellationToken));
+        var after = new List<ZabbixStoreEntry<ZabbixValue>>();
+        while (restarted.TryLease(out ZabbixStoreEntry<ZabbixValue> entry)) after.Add(entry);
+
+        Assert.Equal(2, before.Distinct().Count());                                     // every sequence exceeds the one before
+        Assert.Equal(before, after.Select(entry => entry.Sequence));                    // and the restart loses neither
+        Assert.All(after, entry => Assert.Equal(value, entry.Record));
+        Assert.Equal(2, restarted.Count);
+    }
+
+    [Theory]
+    [MemberData(nameof(Providers))]
     public async Task Sequences_continue_above_every_id_after_the_table_empties_and_the_process_restarts(string provider)
     {
         await using Database database = await Database.OpenAsync(provider);

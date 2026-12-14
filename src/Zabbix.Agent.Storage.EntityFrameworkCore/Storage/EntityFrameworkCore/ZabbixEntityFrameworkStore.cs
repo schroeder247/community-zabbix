@@ -22,7 +22,8 @@ namespace Community.Zabbix.Storage.EntityFrameworkCore;
 /// process continues above every id it ever handed out. The stored time is <c>__stored</c> (UTC ticks).</para>
 /// <para>Every database call is EF's asynchronous form, made by the store's own loop (<see cref="ZabbixPersistentStore{T}"/>),
 /// never on a writer's or a reader's thread: what was written while a commit was under way goes in the next one, one
-/// <c>SaveChangesAsync</c>; an acknowledgement is one <c>DELETE … WHERE __seq &lt;= n</c>; records are loaded
+/// <c>SaveChangesAsync</c>, a row for each write, one record written twice included; an acknowledgement is one
+/// <c>DELETE … WHERE __seq &lt;= n</c>; records are loaded
 /// <see cref="ZabbixPersistentStore{T}.ReadAhead"/> at a time. A leased record stays in the table until it is acknowledged, so a
 /// batch in flight when the process stops is leased again, with the same sequences, after the restart.</para>
 /// <para>The table's name is <c>zbx_store_</c>, the store's name folded to lower-case letters, digits and <c>_</c>, and a
@@ -156,9 +157,14 @@ public sealed class ZabbixEntityFrameworkStore<T> : ZabbixPersistentStore<T> whe
         RecordContext<T> context = Context();
         await using System.Runtime.CompilerServices.ConfiguredAsyncDisposable closing = context.ConfigureAwait(false);
         var entries = new Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry<T>[records.Count];
+        var added = new HashSet<T>(ReferenceEqualityComparer.Instance);
         for (int i = 0; i < records.Count; i++)
         {
-            entries[i] = context.Records.Add(records[i].Record);
+            T record = records[i].Record;
+            // EF tracks an entity by reference, so one instance written twice before a commit would be one row under two
+            // writes, both answered its sequence: a repeat goes in as a copy of its mapped values, what a load reads back.
+            if (!added.Add(record)) record = (T)context.Entry(record).CurrentValues.ToObject();
+            entries[i] = context.Records.Add(record);
             entries[i].Property<long>(RecordContext<T>.StoredKey).CurrentValue = records[i].Timestamp.UtcTicks;
         }
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

@@ -202,7 +202,8 @@ until it's acknowledged, so:
 For a backend of your own, subclass `ZabbixPersistentStore<T>` and supply `OpenAsync`, `AppendAsync`, `LoadAfterAsync`, and
 `RemoveAsync`. A backend that holds a connection or a file overrides `DisposeAsyncCore`, calls the base first, which commits what
 was written through the backend, and then releases it. `AppendAsync` must commit all or nothing, and every
-sequence it returns must exceed every sequence the backend ever gave.
+sequence it returns must exceed every sequence the backend ever gave. A batch can hold one record instance twice, when it was
+written twice: each is a row of its own.
 
 ## Use the EF Core store
 
@@ -222,8 +223,8 @@ The constructor takes EF Core's own options builder, so the provider is your cho
 - The table, `Table`, is `zbx_store_` followed by the store's name folded to lower-case letters, digits, and `_`, and a short hash of
   the name. It's created at first use, not in the constructor.
 - Its key, `__seq`, is the database's identity column, so a sequence is never reused, even after the table empties.
-- Every database call is asynchronous and made by the store's loop: one `SaveChangesAsync` per commit, and one `DELETE` per
-  acknowledgement.
+- Every database call is asynchronous and made by the store's loop: one `SaveChangesAsync` per commit, with a row for each write,
+  one record written twice included, and one `DELETE` per acknowledgement.
 - **A table belongs to one store.** Two stores or two processes on one table lease the same rows, and one's acknowledgement removes
   rows the other still holds. Give each store its own name.
 - **An existing table must match the record.** A table left by another record type, or by an earlier shape of the same one, fails the
