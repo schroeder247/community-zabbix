@@ -143,7 +143,7 @@ Every line compiles to an error in the prototype (`SHOW_ERRORS`), with these mes
 | `h.VisibleName.Length > 3` | CS1061 | ...does not contain a definition for 'Length' |
 | `h => true`, `h => h.Name.ToString() == "x"` | CS0029 | Cannot implicitly convert type 'bool' to 'ZabbixCondition<ZabbixHost>' |
 | `orderby h.Description` (not sortable) | CS1061 | 'ZabbixHostSort' does not contain a definition for 'Description' |
-| `.Skip(10)` | CS0619 | Zabbix's get has no offset: sort by an id and filter past the last one read, or use Take. |
+| `.Skip(10)`, except on the APM gets | CS0619 | Zabbix's get has no offset: sort by an id and filter past the last one read, or use Take. |
 | `!h.WithItems` (a presence flag) | CS0619 | Zabbix has no 'without' for this flag: sending false is read as true. |
 | `h.WithItems \|\| h.Status == x`, `e.Clock >= t \|\| ...` | CS0619 | Zabbix ANDs the parts of a get (filter, search, tags, ranges, lists, flags): '\|\|' joins two filters, two searches or two tag conditions... |
 | `h.GroupId != id`, `e.Clock != t` | CS0619 | Zabbix's list parameters have no 'not in'. / A range parameter can't exclude one value... |
@@ -170,8 +170,9 @@ A Roslyn analyzer could move the first two to compile time later; they're rare e
 `Select` takes an `Expression<Func<TRecord, TResult>>`, finds the record properties the body reads and sends them as
 `output`, then runs the compiled selector on each record in .NET. The body may call anything, because only its reads
 of the record reach the server. A body that uses the record as a whole (`new { Host = h }`) sends `extend`. A body
-that reads a nested record (`h.Interfaces`) throws `NotSupportedException` for now; its `select*` goes through
-`Configure`. After
+that reads a property a `select*` option fills (`h.Interfaces`) sets that option to `extend`.
+`Include(h => h.HostGroups)` does the same without a projection, as EF Core's `Include` does: it sets
+`selectHostGroups: "extend"`. After
 `Select`, only `Take` and the terminal methods follow, so `where` after `select` doesn't compile.
 
 ### 7. It lowers to the parameters record, and nothing else runs it
@@ -179,7 +180,7 @@ that reads a nested record (`h.Interfaces`) throws `NotSupportedException` for n
 A query's terminal methods build the generated `*GetParameters` and call the client's own `GetAsync`, so retry,
 telemetry, batching (0027) and testing (0022) see an ordinary get. `ToParameters()` returns that record, typed, for a
 test or a log, and `null` when no record can match and no call will be made. What the query doesn't model (nested
-`select*`, the options, and the parameters §9 leaves out) is one escape hatch away, typed by the get's own record:
+fields of a `select*`, the options, and the parameters §9 leaves out) is one escape hatch away, typed by the get's own record:
 
 ```csharp
 zabbix.Hosts.Where(h => h.VisibleName.Contains("web")).Configure(q => q.SelectInterfaces = ZabbixOutput.Extend);
@@ -221,10 +222,12 @@ Tags OR as well as AND, but only in the shapes `CApiTagHelper` builds. `||` is a
 matches; `&&` across names, and over one name's `!=` and not-contains. Anything else (`env != "a" || team == "b"`,
 `(a || b) && c` over names, Exists beside another condition on its name) throws at `Where`.
 
-Not modelled yet, and reached through `Configure`: the APM attribute filters, `offset` (so `Skip` doesn't compile on
-any get), `event.get`'s `groupBy`, and nested `select*`. Each is a later addition that breaks nothing: a planned
-`Skip(n)` on the four APM gets, `CountByAsync(e => e.Field)` for `groupBy`, and `h.Interfaces.Select(i => i.Ip)`
-sending `selectInterfaces: ["ip"]`.
+`Skip(n)` is an extension method that sets `offset` on the four APM gets, which take one from Zabbix 8.0; on every
+other get it is still CS0619 (§4).
+
+Not modelled yet, and reached through `Configure`: the APM attribute filters, `event.get`'s `groupBy` (7.4 and
+later, by `objectid` only), and the fields of a `select*`. Each is a later addition that breaks nothing, such as
+`h.Interfaces.Select(i => i.Ip)` sending `selectInterfaces: ["ip"]`.
 
 The facts the schema didn't hold, a range's bounds and whether a boolean is read both ways, live in
 `schema/overlay.json` under `queries`, reviewed as the `view` entries are. The merge writes a `query` fact on each
