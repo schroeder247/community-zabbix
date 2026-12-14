@@ -107,7 +107,7 @@ The connect/read timeout, 1 to 300 seconds; 10 seconds by default. Takes Zabbix'
 
 ### -MaximumRetryCount
 
-How many times a key is asked again after the agent could not answer, as Invoke-RestMethod -MaximumRetryCount retries; none when omitted, so a failure is reported at once. A read changes nothing, so it goes again whatever failed: the connection, the exchange or the deadline; an agent that refused the TLS handshake, or answered that it can't read the key, is reported at once.
+How many times a key is asked again after the agent could not answer, as Invoke-RestMethod -MaximumRetryCount retries; none when omitted, so a failure is reported at once. A read changes nothing, so it goes again whatever failed: the connection, the exchange or the deadline. A system.run key runs a command on the agent, so it goes again only when the agent cannot have received it: the connection failed, or the agent broke off the TLS handshake. An agent that refused the TLS handshake, or answered that it can't read the key, is reported at once.
 
 | | |
 | --- | --- |
