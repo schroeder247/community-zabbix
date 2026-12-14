@@ -194,7 +194,7 @@ public sealed class EnumerateByIdsTests
 
         List<ulong> ids = [];
         await foreach (ZabbixHost host in api.Zabbix.Hosts.Where(h => h.Status == ZabbixHostStatus.Enabled).AsAsyncEnumerable(Cancel))
-            ids.Add(host.HostId!.Value);
+            ids.Add(host.HostId!.Value.Value);
 
         Assert.Equal(Enumerable.Range(1, 12_000).Select(id => (ulong)id), ids);
         JsonElement[] calls = [.. api.Script.ParamsOf("host.get")];
