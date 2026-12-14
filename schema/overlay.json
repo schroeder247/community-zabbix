@@ -29733,5 +29733,254 @@
    "userdirectory",
    "usergroup"
   ]
+ },
+ "queries": {
+  "_source": "A typed query's Where view (ADR 0032, section 9): what the PHP says about a get's own parameters that the extraction can't. ranges: each pair of bound parameters (or a lone lower bound), the comparison the service makes with each (alert.get's clock > and <, event.get's >= and <=, the APM gets' >= and <), the Where member that states it, and the kind its value takes there when it isn't the parameter's own; read from Zabbix 8.0.0's services and checked against 7.0.32. switches: booleans each version reads both ways (true and false are two requests; every other boolean is a flag, which only 'true' can state). options: parameters that shape the reply or widen the read, never a condition, so the Where view leaves them to Configure. The merge copies each onto its get field as 'query'.",
+  "ranges": {
+   "alert.get": [
+    {
+     "from": "time_from",
+     "till": "time_till",
+     "lower": ">",
+     "upper": "<",
+     "member": "Clock",
+     "source": "CAlert.php 8.0:324, 329"
+    }
+   ],
+   "apmlog.get": [
+    {
+     "from": "time_from",
+     "till": "time_till",
+     "lower": ">=",
+     "upper": "<",
+     "member": "Timestamp",
+     "source": "CApmLog.php 8.0:134, 135"
+    }
+   ],
+   "apmmetric.get": [
+    {
+     "from": "time_from",
+     "till": "time_till",
+     "lower": ">=",
+     "upper": "<",
+     "member": "Timestamp",
+     "source": "CApmMetric.php 8.0:236, 239 (guess: same as logs)"
+    }
+   ],
+   "apmspan.get": [
+    {
+     "from": "time_from",
+     "till": "time_till",
+     "lower": ">=",
+     "upper": "<",
+     "member": "Timestamp",
+     "source": "CApmSpan.php 8.0:135, 136"
+    },
+    {
+     "from": "min_duration",
+     "till": "max_duration",
+     "lower": ">=",
+     "upper": "<=",
+     "member": "Duration",
+     "source": "CApmSpan.php 8.0:179, 185"
+    }
+   ],
+   "apmtrace.get": [
+    {
+     "from": "time_from",
+     "till": "time_till",
+     "lower": ">=",
+     "upper": "<",
+     "member": "Timestamp",
+     "source": "CApmTrace.php 8.0:144, 145 (guess: same as spans)"
+    },
+    {
+     "from": "min_duration",
+     "till": "max_duration",
+     "lower": ">=",
+     "upper": "<=",
+     "member": "Duration",
+     "source": "CApmTrace.php 8.0:167"
+    }
+   ],
+   "auditlog.get": [
+    {
+     "from": "time_from",
+     "till": "time_till",
+     "lower": ">=",
+     "upper": "<=",
+     "member": "Clock",
+     "source": "CAuditLog.php 8.0:119, 123"
+    }
+   ],
+   "event.get": [
+    {
+     "from": "time_from",
+     "till": "time_till",
+     "lower": ">=",
+     "upper": "<=",
+     "member": "Clock",
+     "source": "CEvent.php 8.0:441, 446"
+    },
+    {
+     "from": "eventid_from",
+     "till": "eventid_till",
+     "lower": ">=",
+     "upper": "<=",
+     "member": "EventId",
+     "source": "CEvent.php 8.0:451, 456"
+    }
+   ],
+   "history.get": [
+    {
+     "from": "time_from",
+     "till": "time_till",
+     "lower": ">=",
+     "upper": "<=",
+     "member": "Clock",
+     "source": "CHistory.php 8.0:268, 272; time_from is raised to the housekeeping limit (179)"
+    }
+   ],
+   "problem.get": [
+    {
+     "from": "time_from",
+     "till": "time_till",
+     "lower": ">=",
+     "upper": "<=",
+     "member": "Clock",
+     "source": "CProblem.php 8.0:270, 275"
+    },
+    {
+     "from": "eventid_from",
+     "till": "eventid_till",
+     "lower": ">=",
+     "upper": "<=",
+     "member": "EventId",
+     "source": "CProblem.php 8.0:280, 285"
+    }
+   ],
+   "trend.get": [
+    {
+     "from": "time_from",
+     "till": "time_till",
+     "lower": ">=",
+     "upper": "<=",
+     "member": "Clock",
+     "source": "CTrend.php 8.0:132, 136; rounded out to whole hours (244-258)"
+    }
+   ],
+   "trigger.get": [
+    {
+     "from": "lastChangeSince",
+     "till": "lastChangeTill",
+     "lower": ">",
+     "upper": "<",
+     "member": "LastChange",
+     "source": "CTrigger.php 8.0:280, 286"
+    },
+    {
+     "from": "min_severity",
+     "lower": ">=",
+     "member": "MinSeverity",
+     "kind": "enum:Severity",
+     "source": "CTrigger.php 8.0:446"
+    }
+   ],
+   "triggerprototype.get": [
+    {
+     "from": "min_severity",
+     "lower": ">=",
+     "member": "MinSeverity",
+     "kind": "enum:Severity",
+     "source": "CTriggerPrototype.php 8.0:334"
+    }
+   ]
+  },
+  "switches": {
+   "discoveryrule.get": [
+    "inherited",
+    "templated",
+    "monitored"
+   ],
+   "discoveryruleprototype.get": [
+    "inherited",
+    "templated",
+    "monitored"
+   ],
+   "event.get": [
+    "acknowledged",
+    "suppressed",
+    "symptom"
+   ],
+   "graph.get": [
+    "templated",
+    "inherited"
+   ],
+   "graphprototype.get": [
+    "templated",
+    "inherited"
+   ],
+   "host.get": [
+    "withProblemsSuppressed"
+   ],
+   "hostprototype.get": [
+    "inherited"
+   ],
+   "item.get": [
+    "inherited",
+    "templated",
+    "monitored",
+    "with_triggers"
+   ],
+   "itemprototype.get": [
+    "inherited",
+    "templated",
+    "monitored"
+   ],
+   "problem.get": [
+    "acknowledged",
+    "suppressed",
+    "symptom"
+   ],
+   "report.get": [
+    "expired"
+   ],
+   "trigger.get": [
+    "inherited",
+    "dependent",
+    "templated",
+    "maintenance"
+   ],
+   "triggerprototype.get": [
+    "inherited",
+    "templated",
+    "maintenance"
+   ],
+   "usergroup.get": [
+    "mfa_status"
+   ],
+   "usermacro.get": [
+    "inherited"
+   ]
+  },
+  "options": [
+   "current",
+   "deep_parentids",
+   "editable",
+   "expandComment",
+   "expandDescription",
+   "expandExpression",
+   "expandUrls",
+   "getAccess",
+   "groupBy",
+   "inheritedTags",
+   "limitSelects",
+   "maxValueSize",
+   "nopermissions",
+   "offset",
+   "preservekeys",
+   "selectStatusTimeline",
+   "webitems"
+  ]
  }
 }

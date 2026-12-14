@@ -6692,7 +6692,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the result as an object keyed by action ID instead of an array."
+     "summary": "When true, return the result as an object keyed by action ID instead of an array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -8094,13 +8097,25 @@
      "name": "TimeFrom",
      "wire": "time_from",
      "kind": "clock",
-     "summary": "Return only alerts generated strictly after the given Unix timestamp."
+     "summary": "Return only alerts generated strictly after the given Unix timestamp.",
+     "query": {
+      "range": "from",
+      "compare": ">",
+      "member": "Clock",
+      "pair": "time_till"
+     }
     },
     {
      "name": "TimeTo",
      "wire": "time_till",
      "kind": "clock",
-     "summary": "Return only alerts generated strictly before the given Unix timestamp."
+     "summary": "Return only alerts generated strictly before the given Unix timestamp.",
+     "query": {
+      "range": "till",
+      "compare": "<",
+      "member": "Clock",
+      "pair": "time_from"
+     }
     },
     {
      "name": "Output",
@@ -8322,13 +8337,19 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "If true, return only alerts the user has write permission to. Defaults to false."
+     "summary": "If true, return only alerts the user has write permission to. Defaults to false.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "If true, key the result by object ID instead of returning a plain array."
+     "summary": "If true, key the result by object ID instead of returning a plain array.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -8505,7 +8526,13 @@
      "kind": "clock",
      "required": true,
      "since": "8.0",
-     "summary": "Return only log records at or after the given Unix time. Required."
+     "summary": "Return only log records at or after the given Unix time. Required.",
+     "query": {
+      "range": "from",
+      "compare": ">=",
+      "member": "Timestamp",
+      "pair": "time_till"
+     }
     },
     {
      "name": "TimeTo",
@@ -8513,7 +8540,13 @@
      "kind": "clock",
      "required": true,
      "since": "8.0",
-     "summary": "Return only log records before the given Unix time. Required."
+     "summary": "Return only log records before the given Unix time. Required.",
+     "query": {
+      "range": "till",
+      "compare": "<",
+      "member": "Timestamp",
+      "pair": "time_from"
+     }
     },
     {
      "name": "TraceIds",
@@ -8674,7 +8707,10 @@
      "wire": "offset",
      "kind": "int",
      "since": "8.0",
-     "summary": "Number of matching records to skip before the first one returned."
+     "summary": "Number of matching records to skip before the first one returned.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -9109,7 +9145,13 @@
      "kind": "clock",
      "required": true,
      "since": "8.0",
-     "summary": "Return only data points at or after the given Unix time. Required."
+     "summary": "Return only data points at or after the given Unix time. Required.",
+     "query": {
+      "range": "from",
+      "compare": ">=",
+      "member": "Timestamp",
+      "pair": "time_till"
+     }
     },
     {
      "name": "TimeTo",
@@ -9117,7 +9159,13 @@
      "kind": "clock",
      "required": true,
      "since": "8.0",
-     "summary": "Return only data points before the given Unix time. Required."
+     "summary": "Return only data points before the given Unix time. Required.",
+     "query": {
+      "range": "till",
+      "compare": "<",
+      "member": "Timestamp",
+      "pair": "time_from"
+     }
     },
     {
      "name": "Types",
@@ -9264,7 +9312,10 @@
      "wire": "offset",
      "kind": "int",
      "since": "8.0",
-     "summary": "Number of matching records to skip before the first one returned."
+     "summary": "Number of matching records to skip before the first one returned.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -9533,7 +9584,13 @@
      "kind": "clock",
      "required": true,
      "since": "8.0",
-     "summary": "Keeps spans starting no earlier than the given Unix time. Required."
+     "summary": "Keeps spans starting no earlier than the given Unix time. Required.",
+     "query": {
+      "range": "from",
+      "compare": ">=",
+      "member": "Timestamp",
+      "pair": "time_till"
+     }
     },
     {
      "name": "TimeTo",
@@ -9541,7 +9598,13 @@
      "kind": "clock",
      "required": true,
      "since": "8.0",
-     "summary": "Return only spans before the given Unix time. Required."
+     "summary": "Return only spans before the given Unix time. Required.",
+     "query": {
+      "range": "till",
+      "compare": "<",
+      "member": "Timestamp",
+      "pair": "time_from"
+     }
     },
     {
      "name": "TraceIds",
@@ -9597,14 +9660,26 @@
      "wire": "min_duration",
      "kind": "ulong",
      "since": "8.0",
-     "summary": "Return only spans that lasted at least the given number of nanoseconds."
+     "summary": "Return only spans that lasted at least the given number of nanoseconds.",
+     "query": {
+      "range": "from",
+      "compare": ">=",
+      "member": "Duration",
+      "pair": "max_duration"
+     }
     },
     {
      "name": "MaxDuration",
      "wire": "max_duration",
      "kind": "ulong",
      "since": "8.0",
-     "summary": "Return only spans that lasted at most the given number of nanoseconds."
+     "summary": "Return only spans that lasted at most the given number of nanoseconds.",
+     "query": {
+      "range": "till",
+      "compare": "<=",
+      "member": "Duration",
+      "pair": "min_duration"
+     }
     },
     {
      "name": "Filter",
@@ -9688,7 +9763,10 @@
      "wire": "offset",
      "kind": "int",
      "since": "8.0",
-     "summary": "Number of matching records to skip before the first one returned."
+     "summary": "Number of matching records to skip before the first one returned.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -10005,7 +10083,13 @@
      "kind": "clock",
      "required": true,
      "since": "8.0",
-     "summary": "Return only traces at or after the given Unix time. Required."
+     "summary": "Return only traces at or after the given Unix time. Required.",
+     "query": {
+      "range": "from",
+      "compare": ">=",
+      "member": "Timestamp",
+      "pair": "time_till"
+     }
     },
     {
      "name": "TimeTo",
@@ -10013,7 +10097,13 @@
      "kind": "clock",
      "required": true,
      "since": "8.0",
-     "summary": "Return only traces before the given Unix time. Required."
+     "summary": "Return only traces before the given Unix time. Required.",
+     "query": {
+      "range": "till",
+      "compare": "<",
+      "member": "Timestamp",
+      "pair": "time_from"
+     }
     },
     {
      "name": "TraceIds",
@@ -10055,14 +10145,26 @@
      "wire": "min_duration",
      "kind": "ulong",
      "since": "8.0",
-     "summary": "Return only traces whose root span lasted at least the given number of nanoseconds."
+     "summary": "Return only traces whose root span lasted at least the given number of nanoseconds.",
+     "query": {
+      "range": "from",
+      "compare": ">=",
+      "member": "Duration",
+      "pair": "max_duration"
+     }
     },
     {
      "name": "MaxDuration",
      "wire": "max_duration",
      "kind": "ulong",
      "since": "8.0",
-     "summary": "Return only traces whose root span lasted at most the given number of nanoseconds."
+     "summary": "Return only traces whose root span lasted at most the given number of nanoseconds.",
+     "query": {
+      "range": "till",
+      "compare": "<=",
+      "member": "Duration",
+      "pair": "min_duration"
+     }
     },
     {
      "name": "Filter",
@@ -10146,7 +10248,10 @@
      "wire": "offset",
      "kind": "int",
      "since": "8.0",
-     "summary": "Number of matching records to skip before the first one returned."
+     "summary": "Number of matching records to skip before the first one returned.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -10302,13 +10407,25 @@
      "name": "TimeFrom",
      "wire": "time_from",
      "kind": "clock",
-     "summary": "Keeps records whose creation time, a Unix timestamp, is not earlier than this value."
+     "summary": "Keeps records whose creation time, a Unix timestamp, is not earlier than this value.",
+     "query": {
+      "range": "from",
+      "compare": ">=",
+      "member": "Clock",
+      "pair": "time_till"
+     }
     },
     {
      "name": "TimeTo",
      "wire": "time_till",
      "kind": "clock",
-     "summary": "Keeps records whose creation time is no later than this Unix timestamp."
+     "summary": "Keeps records whose creation time is no later than this Unix timestamp.",
+     "query": {
+      "range": "till",
+      "compare": "<=",
+      "member": "Clock",
+      "pair": "time_from"
+     }
     },
     {
      "name": "SearchByAny",
@@ -10368,7 +10485,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the results as an object keyed by ID instead of an array."
+     "summary": "When true, return the results as an object keyed by ID instead of an array.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -11417,14 +11537,20 @@
      "wire": "editable",
      "kind": "apibool",
      "since": "8.0",
-     "summary": "When true, return only rules the calling user may modify; only Super admins may modify them."
+     "summary": "When true, return only rules the calling user may modify; only Super admins may modify them.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Preservekeys",
      "wire": "preservekeys",
      "kind": "apibool",
      "since": "8.0",
-     "summary": "When true, return the results as an object keyed by ID instead of an array."
+     "summary": "When true, return the results as an object keyed by ID instead of an array.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -13359,7 +13485,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the result as an object keyed by connector ID instead of an array."
+     "summary": "When true, return the result as an object keyed by connector ID instead of an array.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -13783,7 +13912,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the results as an object keyed by ID instead of an array."
+     "summary": "When true, return the results as an object keyed by ID instead of an array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Limit",
@@ -13813,7 +13945,10 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "When true, return only correlations the calling user may modify; only Super admins may modify them."
+     "summary": "When true, return only correlations the calling user may modify; only Super admins may modify them.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -14306,13 +14441,19 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "When true, return only dashboards that the user has write permission on."
+     "summary": "When true, return only dashboards that the user has write permission on.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the result as an object keyed by ID instead of an array."
+     "summary": "When true, return the result as an object keyed by ID instead of an array.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -14954,7 +15095,10 @@
      "wire": "preservekeys",
      "kind": "apibool",
      "since": "8.0",
-     "summary": "Whether the result is keyed by object ID instead of being returned as a plain array."
+     "summary": "Whether the result is keyed by object ID instead of being returned as a plain array.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -15342,7 +15486,10 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "When true, return only discovered hosts that the user has write permission on."
+     "summary": "When true, return only discovered hosts that the user has write permission on.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Filter",
@@ -15414,7 +15561,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the result as an object keyed by ID instead of an array."
+     "summary": "When true, return the result as an object keyed by ID instead of an array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -15438,7 +15588,10 @@
      "name": "LimitSelects",
      "wire": "limitSelects",
      "kind": "int",
-     "summary": "Maximum number of records returned by the selectDServices subselect."
+     "summary": "Maximum number of records returned by the selectDServices subselect.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -15571,7 +15724,10 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "When true, return only discovered services that the user has write permission on."
+     "summary": "When true, return only discovered services that the user has write permission on.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Filter",
@@ -15649,7 +15805,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the result as an object keyed by ID instead of an array."
+     "summary": "When true, return the result as an object keyed by ID instead of an array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -15673,7 +15832,10 @@
      "name": "LimitSelects",
      "wire": "limitSelects",
      "kind": "int",
-     "summary": "Maximum number of records returned by the selectHosts subselect."
+     "summary": "Maximum number of records returned by the selectHosts subselect.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -16563,25 +16725,37 @@
      "name": "Inherited",
      "wire": "inherited",
      "kind": "apibool",
-     "summary": "When true, return only discovery rules inherited from a template; when false, only rules that are not inherited."
+     "summary": "When true, return only discovery rules inherited from a template; when false, only rules that are not inherited.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Templated",
      "wire": "templated",
      "kind": "apibool",
-     "summary": "When true, return only discovery rules that belong to templates; when false, only rules on hosts."
+     "summary": "When true, return only discovery rules that belong to templates; when false, only rules on hosts.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Monitored",
      "wire": "monitored",
      "kind": "apibool",
-     "summary": "When true, return only enabled discovery rules on monitored hosts; when false, only rules that are disabled or on unmonitored hosts."
+     "summary": "When true, return only enabled discovery rules on monitored hosts; when false, only rules that are disabled or on unmonitored hosts.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "When true, return only objects the calling user has write permission to."
+     "summary": "When true, return only objects the calling user has write permission to.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Filter",
@@ -16695,7 +16869,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the results as an object keyed by ID instead of an array."
+     "summary": "When true, return the results as an object keyed by ID instead of an array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -16719,7 +16896,10 @@
      "name": "LimitSelects",
      "wire": "limitSelects",
      "kind": "int",
-     "summary": "Maximum number of records returned by each related-object select parameter."
+     "summary": "Maximum number of records returned by each related-object select parameter.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SelectDiscoveryRule",
@@ -18587,7 +18767,10 @@
      "wire": "limitSelects",
      "kind": "int",
      "since": "7.4",
-     "summary": "Maximum number of records returned by the selectItems, selectGraphs and selectTriggers subselects."
+     "summary": "Maximum number of records returned by the selectItems, selectGraphs and selectTriggers subselects.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "GroupIds",
@@ -18636,28 +18819,40 @@
      "wire": "inherited",
      "kind": "apibool",
      "since": "7.4",
-     "summary": "When true, return only LLD rule prototypes inherited from a template; when false, only those that are not inherited."
+     "summary": "When true, return only LLD rule prototypes inherited from a template; when false, only those that are not inherited.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Templated",
      "wire": "templated",
      "kind": "apibool",
      "since": "7.4",
-     "summary": "When true, return only LLD rule prototypes that belong to templates; when false, only those on hosts."
+     "summary": "When true, return only LLD rule prototypes that belong to templates; when false, only those on hosts.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Monitored",
      "wire": "monitored",
      "kind": "apibool",
      "since": "7.4",
-     "summary": "When true, return only enabled LLD rule prototypes on monitored hosts; when false, only the others."
+     "summary": "When true, return only enabled LLD rule prototypes on monitored hosts; when false, only the others.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
      "since": "7.4",
-     "summary": "When true, return only LLD rule prototypes that the user has write permission on."
+     "summary": "When true, return only LLD rule prototypes that the user has write permission on.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Filter",
@@ -18790,7 +18985,10 @@
      "wire": "preservekeys",
      "kind": "apibool",
      "since": "7.4",
-     "summary": "When true, return the result as an object keyed by ID instead of an array."
+     "summary": "When true, return the result as an object keyed by ID instead of an array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -21281,25 +21479,49 @@
      "name": "EventIdFrom",
      "wire": "eventid_from",
      "kind": "id",
-     "summary": "Return only events whose ID is greater than or equal to the given ID."
+     "summary": "Return only events whose ID is greater than or equal to the given ID.",
+     "query": {
+      "range": "from",
+      "compare": ">=",
+      "member": "EventId",
+      "pair": "eventid_till"
+     }
     },
     {
      "name": "EventIdTo",
      "wire": "eventid_till",
      "kind": "id",
-     "summary": "Return only events whose ID is less than or equal to the given ID."
+     "summary": "Return only events whose ID is less than or equal to the given ID.",
+     "query": {
+      "range": "till",
+      "compare": "<=",
+      "member": "EventId",
+      "pair": "eventid_from"
+     }
     },
     {
      "name": "TimeFrom",
      "wire": "time_from",
      "kind": "clock",
-     "summary": "Keeps events whose creation time is no earlier than this Unix time."
+     "summary": "Keeps events whose creation time is no earlier than this Unix time.",
+     "query": {
+      "range": "from",
+      "compare": ">=",
+      "member": "Clock",
+      "pair": "time_till"
+     }
     },
     {
      "name": "TimeTo",
      "wire": "time_till",
      "kind": "clock",
-     "summary": "Keeps events whose creation time is no later than the given Unix time."
+     "summary": "Keeps events whose creation time is no later than the given Unix time.",
+     "query": {
+      "range": "till",
+      "compare": "<=",
+      "member": "Clock",
+      "pair": "time_from"
+     }
     },
     {
      "name": "ProblemTimeFrom",
@@ -21317,7 +21539,10 @@
      "name": "Acknowledged",
      "wire": "acknowledged",
      "kind": "apibool",
-     "summary": "When true, return only acknowledged events; when false, only unacknowledged ones."
+     "summary": "When true, return only acknowledged events; when false, only unacknowledged ones.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Action",
@@ -21335,13 +21560,19 @@
      "name": "Suppressed",
      "wire": "suppressed",
      "kind": "apibool",
-     "summary": "When true, return only suppressed events; when false, only events that are not suppressed."
+     "summary": "When true, return only suppressed events; when false, only events that are not suppressed.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Symptom",
      "wire": "symptom",
      "kind": "apibool",
-     "summary": "When true, return only symptom events; when false, only cause events."
+     "summary": "When true, return only symptom events; when false, only cause events.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "EvalType",
@@ -21407,7 +21638,10 @@
      "name": "GroupBy",
      "wire": "groupBy",
      "kind": "list:string",
-     "summary": "Properties to group the result by, which are then returned in each row; objectid is the only supported value."
+     "summary": "Properties to group the result by, which are then returned in each row; objectid is the only supported value.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SelectAcknowledgesAlias",
@@ -21600,13 +21834,19 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "When true, return only events that the user has write permission on."
+     "summary": "When true, return only events that the user has write permission on.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the result as an object keyed by ID instead of an array."
+     "summary": "When true, return the result as an object keyed by ID instead of an array.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -22078,19 +22318,28 @@
      "name": "Templated",
      "wire": "templated",
      "kind": "apibool",
-     "summary": "When true, return only graphs that belong to templates; when false, only graphs on hosts."
+     "summary": "When true, return only graphs that belong to templates; when false, only graphs on hosts.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Inherited",
      "wire": "inherited",
      "kind": "apibool",
-     "summary": "When true, return only graphs inherited from a template; when false, only graphs that are not inherited."
+     "summary": "When true, return only graphs inherited from a template; when false, only graphs that are not inherited.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "When true, return only objects the calling user has write permission to."
+     "summary": "When true, return only objects the calling user has write permission to.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Filter",
@@ -22282,7 +22531,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the results as an object keyed by ID instead of an array."
+     "summary": "When true, return the results as an object keyed by ID instead of an array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -22495,7 +22747,10 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "Whether to return only graph items that the current user is allowed to change."
+     "summary": "Whether to return only graph items that the current user is allowed to change.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SelectGraphs",
@@ -22519,7 +22774,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "Whether the result is keyed by object ID instead of being returned as a plain array."
+     "summary": "Whether the result is keyed by object ID instead of being returned as a plain array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -22920,19 +23178,28 @@
      "name": "Templated",
      "wire": "templated",
      "kind": "apibool",
-     "summary": "When true, return only graph prototypes that belong to templates; when false, only those that belong to hosts."
+     "summary": "When true, return only graph prototypes that belong to templates; when false, only those that belong to hosts.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Inherited",
      "wire": "inherited",
      "kind": "apibool",
-     "summary": "When true, return only graph prototypes inherited from a template; when false, only those that are not inherited."
+     "summary": "When true, return only graph prototypes inherited from a template; when false, only those that are not inherited.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "Whether to return only graph prototypes that the current user is allowed to change."
+     "summary": "Whether to return only graph prototypes that the current user is allowed to change.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Filter",
@@ -23111,7 +23378,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "Whether the result is keyed by object ID instead of being returned as a plain array."
+     "summary": "Whether the result is keyed by object ID instead of being returned as a plain array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -23745,7 +24015,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the result as an object keyed by node ID instead of an array."
+     "summary": "When true, return the result as an object keyed by node ID instead of an array.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -23784,13 +24057,25 @@
      "name": "TimeFrom",
      "wire": "time_from",
      "kind": "clock",
-     "summary": "Return only values received at or after the given Unix timestamp."
+     "summary": "Return only values received at or after the given Unix timestamp.",
+     "query": {
+      "range": "from",
+      "compare": ">=",
+      "member": "Clock",
+      "pair": "time_till"
+     }
     },
     {
      "name": "TimeTo",
      "wire": "time_till",
      "kind": "clock",
-     "summary": "Return only values received at or before the given Unix timestamp."
+     "summary": "Return only values received at or before the given Unix timestamp.",
+     "query": {
+      "range": "till",
+      "compare": "<=",
+      "member": "Clock",
+      "pair": "time_from"
+     }
     },
     {
      "name": "Filter",
@@ -23862,7 +24147,10 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "If true, return only history of items the user has write permission to. Defaults to false."
+     "summary": "If true, return only history of items the user has write permission to. Defaults to false.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "MaxValueSize",
@@ -23870,7 +24158,10 @@
      "kind": "int",
      "since": "8.0",
      "summary": "8.0, binary and JSON history only (any other value type is refused): the length at which a value is cut, 1 to 128 MiB, 64 KiB when absent; <c>ZabbixOptional&lt;int&gt;.Null</c> asks for the whole value (<c>CHistory.php</c>).",
-     "nullable": true
+     "nullable": true,
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -24622,7 +24913,10 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "If true, consider only hosts the user has write permission to. Defaults to false."
+     "summary": "If true, consider only hosts the user has write permission to. Defaults to false.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -24859,7 +25153,10 @@
      "name": "InheritedTags",
      "wire": "inheritedTags",
      "kind": "apibool",
-     "summary": "If true, a host matches the tag filter only when the given tags are also present on all of its linked templates. Defaults to false."
+     "summary": "If true, a host matches the tag filter only when the given tags are also present on all of its linked templates. Defaults to false.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SelectInheritedTags",
@@ -24890,7 +25187,10 @@
      "name": "WithProblemsSuppressed",
      "wire": "withProblemsSuppressed",
      "kind": "apibool",
-     "summary": "If true, return only hosts with suppressed problems; if false, only hosts with unsuppressed problems. Omit it to ignore suppression."
+     "summary": "If true, return only hosts with suppressed problems; if false, only hosts with unsuppressed problems. Omit it to ignore suppression.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "SelectTags",
@@ -25107,7 +25407,10 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "If true, return only hosts the user has write permission to. Defaults to false."
+     "summary": "If true, return only hosts the user has write permission to. Defaults to false.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "EvalType",
@@ -25406,7 +25709,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "If true, key the result by object ID instead of returning a plain array."
+     "summary": "If true, key the result by object ID instead of returning a plain array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -25430,7 +25736,10 @@
      "name": "LimitSelects",
      "wire": "limitSelects",
      "kind": "int",
-     "summary": "Maximum number of records each subselect returns; applies to parent templates, interfaces, items, discovery rules, triggers, graphs and dashboards."
+     "summary": "Maximum number of records each subselect returns; applies to parent templates, interfaces, items, discovery rules, triggers, graphs and dashboards.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SelectDiscoveryData",
@@ -26011,19 +26320,28 @@
      "name": "LimitSelects",
      "wire": "limitSelects",
      "kind": "int",
-     "summary": "Maximum number of records returned by each related-object select parameter."
+     "summary": "Maximum number of records returned by each related-object select parameter.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "When true, return only objects the calling user has write permission to."
+     "summary": "When true, return only objects the calling user has write permission to.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the results as an object keyed by ID instead of an array."
+     "summary": "When true, return the results as an object keyed by ID instead of an array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SelectDiscoveryData",
@@ -26718,7 +27036,10 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "When true, return only host interfaces the caller has write permission for."
+     "summary": "When true, return only host interfaces the caller has write permission for.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Filter",
@@ -26790,7 +27111,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the result as an object keyed by host interface ID instead of an array."
+     "summary": "When true, return the result as an object keyed by host interface ID instead of an array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -26814,7 +27138,10 @@
      "name": "LimitSelects",
      "wire": "limitSelects",
      "kind": "int",
-     "summary": "The maximum number of records each related-object selection returns."
+     "summary": "The maximum number of records each related-object selection returns.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -28947,19 +29274,28 @@
      "name": "Inherited",
      "wire": "inherited",
      "kind": "apibool",
-     "summary": "If true, return only host prototypes inherited from a template."
+     "summary": "If true, return only host prototypes inherited from a template.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "If true, return only host prototypes the user has write permission to. Defaults to false."
+     "summary": "If true, return only host prototypes the user has write permission to. Defaults to false.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "If true, key the result by object ID instead of returning a plain array."
+     "summary": "If true, key the result by object ID instead of returning a plain array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SelectDiscoveryRulePrototype",
@@ -30386,7 +30722,10 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "When true, return only web scenarios that the user has write permission on."
+     "summary": "When true, return only web scenarios that the user has write permission on.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Inherited",
@@ -30507,7 +30846,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the result as an object keyed by ID instead of an array."
+     "summary": "When true, return the result as an object keyed by ID instead of an array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -30532,7 +30874,10 @@
      "wire": "inheritedTags",
      "kind": "apibool",
      "since": "8.0",
-     "summary": "When true, a web scenario matches the tag conditions only if its template, host or linked templates also carry the tags; by default those tags are ignored."
+     "summary": "When true, a web scenario matches the tag conditions only if its template, host or linked templates also carry the tags; by default those tags are ignored.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SelectInheritedTags",
@@ -31155,7 +31500,10 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "Whether to return only icon maps that the current user is allowed to change."
+     "summary": "Whether to return only icon maps that the current user is allowed to change.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Filter",
@@ -31215,7 +31563,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "Whether the result is keyed by object ID instead of being returned as a plain array."
+     "summary": "Whether the result is keyed by object ID instead of being returned as a plain array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -31485,7 +31836,10 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "When true, return an empty result for users below the Zabbix admin type; other users receive every matching image."
+     "summary": "When true, return an empty result for users below the Zabbix admin type; other users receive every matching image.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "CountOutput",
@@ -31497,7 +31851,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the result as an object keyed by image ID instead of an array."
+     "summary": "When true, return the result as an object keyed by image ID instead of an array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -32509,31 +32866,46 @@
      "wire": "webitems",
      "kind": "apibool",
      "summary": "When true, include the items of web scenarios, which are excluded by default.",
-     "presence": true
+     "presence": true,
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Inherited",
      "wire": "inherited",
      "kind": "apibool",
-     "summary": "When true, return only items inherited from a template; when false, return only items that are not inherited."
+     "summary": "When true, return only items inherited from a template; when false, return only items that are not inherited.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Templated",
      "wire": "templated",
      "kind": "apibool",
-     "summary": "When true, return only items that belong to templates; when false, return only items that belong to hosts."
+     "summary": "When true, return only items that belong to templates; when false, return only items that belong to hosts.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Monitored",
      "wire": "monitored",
      "kind": "apibool",
-     "summary": "When true, return only enabled items on monitored hosts; when false, return only items that are disabled or belong to hosts that are not monitored."
+     "summary": "When true, return only enabled items on monitored hosts; when false, return only items that are disabled or belong to hosts that are not monitored.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "When true, return only items the caller has write permission for."
+     "summary": "When true, return only items the caller has write permission for.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Group",
@@ -32551,7 +32923,10 @@
      "name": "WithTriggers",
      "wire": "with_triggers",
      "kind": "apibool",
-     "summary": "When true, return only items used in triggers."
+     "summary": "When true, return only items used in triggers.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Tags",
@@ -32750,7 +33125,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the result as an object keyed by item ID instead of an array."
+     "summary": "When true, return the result as an object keyed by item ID instead of an array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -32774,7 +33152,10 @@
      "name": "LimitSelects",
      "wire": "limitSelects",
      "kind": "int",
-     "summary": "The maximum number of records each related-object selection returns."
+     "summary": "The maximum number of records each related-object selection returns.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SelectDiscoveryData",
@@ -32796,7 +33177,10 @@
      "wire": "inheritedTags",
      "kind": "apibool",
      "since": "8.0",
-     "summary": "When true, the tag filter also matches tags that the item inherits from its host, template or linked templates."
+     "summary": "When true, the tag filter also matches tags that the item inherits from its host, template or linked templates.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SelectInheritedTags",
@@ -33769,25 +34153,37 @@
      "name": "Inherited",
      "wire": "inherited",
      "kind": "apibool",
-     "summary": "When true, keeps item prototypes that came from a template."
+     "summary": "When true, keeps item prototypes that came from a template.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Templated",
      "wire": "templated",
      "kind": "apibool",
-     "summary": "When true, keeps only item prototypes owned by templates."
+     "summary": "When true, keeps only item prototypes owned by templates.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Monitored",
      "wire": "monitored",
      "kind": "apibool",
-     "summary": "When true, keeps only enabled item prototypes on monitored hosts."
+     "summary": "When true, keeps only enabled item prototypes on monitored hosts.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "If true, return only item prototypes the user has write permission to. Defaults to false."
+     "summary": "If true, return only item prototypes the user has write permission to. Defaults to false.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Filter",
@@ -33958,7 +34354,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "If true, key the result by object ID instead of returning a plain array."
+     "summary": "If true, key the result by object ID instead of returning a plain array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -33982,7 +34381,10 @@
      "name": "LimitSelects",
      "wire": "limitSelects",
      "kind": "int",
-     "summary": "Maximum number of records each subselect returns; applies to the graph and trigger subselects."
+     "summary": "Maximum number of records each subselect returns; applies to the graph and trigger subselects.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SelectDiscoveryRulePrototype",
@@ -36022,7 +36424,10 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "Whether to return only maintenances that the current user is allowed to change."
+     "summary": "Whether to return only maintenances that the current user is allowed to change.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Filter",
@@ -36113,7 +36518,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "Whether the result is keyed by object ID instead of being returned as a plain array."
+     "summary": "Whether the result is keyed by object ID instead of being returned as a plain array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -37190,7 +37598,10 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "If true, return only maps the user has write permission to. Defaults to false."
+     "summary": "If true, return only maps the user has write permission to. Defaults to false.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Filter",
@@ -37293,13 +37704,19 @@
      "wire": "expandUrls",
      "kind": "apibool",
      "summary": "If set, add the map-wide URLs to the matching map elements and expand macros in all element URLs.",
-     "presence": true
+     "presence": true,
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "If true, key the result by object ID instead of returning a plain array."
+     "summary": "If true, key the result by object ID instead of returning a plain array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -39624,7 +40041,10 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "When true, return only media types the caller has write permission for."
+     "summary": "When true, return only media types the caller has write permission for.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Filter",
@@ -39722,7 +40142,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the result as an object keyed by media type ID instead of an array."
+     "summary": "When true, return the result as an object keyed by media type ID instead of an array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -40348,7 +40771,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "Whether the result is keyed by object ID instead of being returned as a plain array."
+     "summary": "Whether the result is keyed by object ID instead of being returned as a plain array.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -40706,7 +41132,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "Whether the result is keyed by object ID instead of being returned as a plain array."
+     "summary": "Whether the result is keyed by object ID instead of being returned as a plain array.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -40893,7 +41322,10 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "When true, return only discovery checks the caller has write permission for."
+     "summary": "When true, return only discovery checks the caller has write permission for.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Filter",
@@ -40959,7 +41391,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the result as an object keyed by discovery check ID instead of an array."
+     "summary": "When true, return the result as an object keyed by discovery check ID instead of an array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -40983,7 +41418,10 @@
      "name": "LimitSelects",
      "wire": "limitSelects",
      "kind": "int",
-     "summary": "The maximum number of records each related-object selection returns."
+     "summary": "The maximum number of records each related-object selection returns.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -41244,7 +41682,10 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "When true, return only objects the calling user has write permission to."
+     "summary": "When true, return only objects the calling user has write permission to.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SelectDHosts",
@@ -41316,7 +41757,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the results as an object keyed by ID instead of an array."
+     "summary": "When true, return the results as an object keyed by ID instead of an array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -41340,7 +41784,10 @@
      "name": "LimitSelects",
      "wire": "limitSelects",
      "kind": "int",
-     "summary": "Maximum number of records returned by each related-object select parameter."
+     "summary": "Maximum number of records returned by each related-object select parameter.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -41785,31 +42232,58 @@
      "name": "EventIdFrom",
      "wire": "eventid_from",
      "kind": "id",
-     "summary": "Return only problems whose event ID is greater than or equal to the given ID."
+     "summary": "Return only problems whose event ID is greater than or equal to the given ID.",
+     "query": {
+      "range": "from",
+      "compare": ">=",
+      "member": "EventId",
+      "pair": "eventid_till"
+     }
     },
     {
      "name": "EventIdTo",
      "wire": "eventid_till",
      "kind": "id",
-     "summary": "Return only problems whose event ID is less than or equal to the given ID."
+     "summary": "Return only problems whose event ID is less than or equal to the given ID.",
+     "query": {
+      "range": "till",
+      "compare": "<=",
+      "member": "EventId",
+      "pair": "eventid_from"
+     }
     },
     {
      "name": "TimeFrom",
      "wire": "time_from",
      "kind": "clock",
-     "summary": "Keeps problems whose creation time is no earlier than this Unix time."
+     "summary": "Keeps problems whose creation time is no earlier than this Unix time.",
+     "query": {
+      "range": "from",
+      "compare": ">=",
+      "member": "Clock",
+      "pair": "time_till"
+     }
     },
     {
      "name": "TimeTo",
      "wire": "time_till",
      "kind": "clock",
-     "summary": "Keeps problems whose creation time is no later than the given Unix time."
+     "summary": "Keeps problems whose creation time is no later than the given Unix time.",
+     "query": {
+      "range": "till",
+      "compare": "<=",
+      "member": "Clock",
+      "pair": "time_from"
+     }
     },
     {
      "name": "Acknowledged",
      "wire": "acknowledged",
      "kind": "apibool",
-     "summary": "When true, return only acknowledged problems; when false, only unacknowledged ones."
+     "summary": "When true, return only acknowledged problems; when false, only unacknowledged ones.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Action",
@@ -41827,13 +42301,19 @@
      "name": "Suppressed",
      "wire": "suppressed",
      "kind": "apibool",
-     "summary": "When true, return only suppressed problems; when false, only problems that are not suppressed."
+     "summary": "When true, return only suppressed problems; when false, only problems that are not suppressed.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Symptom",
      "wire": "symptom",
      "kind": "apibool",
-     "summary": "When true, return only symptom problems; when false, only cause problems."
+     "summary": "When true, return only symptom problems; when false, only cause problems.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Recent",
@@ -41977,13 +42457,19 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "Whether to return only problems that the current user is allowed to change."
+     "summary": "Whether to return only problems that the current user is allowed to change.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "Whether the result is keyed by object ID instead of being returned as a plain array."
+     "summary": "Whether the result is keyed by object ID instead of being returned as a plain array.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -42920,13 +43406,19 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "When true, return only objects the calling user has write permission to."
+     "summary": "When true, return only objects the calling user has write permission to.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the results as an object keyed by ID instead of an array."
+     "summary": "When true, return the results as an object keyed by ID instead of an array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SelectApm",
@@ -43179,13 +43671,19 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "If true, return only proxy groups the user may change; only Super admins get results. Defaults to false."
+     "summary": "If true, return only proxy groups the user may change; only Super admins get results. Defaults to false.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "If true, key the result by object ID instead of returning a plain array."
+     "summary": "If true, key the result by object ID instead of returning a plain array.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -43696,7 +44194,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the result as an object keyed by ID instead of an array."
+     "summary": "When true, return the result as an object keyed by ID instead of an array.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -44009,7 +44510,10 @@
      "name": "Expired",
      "wire": "expired",
      "kind": "apibool",
-     "summary": "When true, return only reports whose end date has passed; when false, only reports that have not expired."
+     "summary": "When true, return only reports whose end date has passed; when false, only reports that have not expired.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Filter",
@@ -44102,7 +44606,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the results as an object keyed by ID instead of an array."
+     "summary": "When true, return the results as an object keyed by ID instead of an array.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -44555,20 +45062,29 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "When true, return only roles the calling user may modify; only Super admins may modify them."
+     "summary": "When true, return only roles the calling user may modify; only Super admins may modify them.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the results as an object keyed by ID instead of an array."
+     "summary": "When true, return the results as an object keyed by ID instead of an array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Current",
      "wire": "current",
      "kind": "apibool",
      "since": "8.0",
-     "summary": "When true, return only the role of the calling user. Users other than Super admins always receive only their own role."
+     "summary": "When true, return only the role of the calling user. Users other than Super admins always receive only their own role.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -45613,13 +46129,19 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "When true, return only scripts that the user has write permission on."
+     "summary": "When true, return only scripts that the user has write permission on.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the result as an object keyed by ID instead of an array."
+     "summary": "When true, return the result as an object keyed by ID instead of an array.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -46127,7 +46649,10 @@
      "name": "DeepParentIds",
      "wire": "deep_parentids",
      "kind": "apibool",
-     "summary": "If set together with parent IDs, return all direct and indirect descendants of the given parents."
+     "summary": "If set together with parent IDs, return all direct and indirect descendants of the given parents.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "ChildIds",
@@ -46301,7 +46826,10 @@
      "name": "SelectStatusTimeline",
      "wire": "selectStatusTimeline",
      "kind": "list:object:ServiceSelectStatusTimelineFilter",
-     "summary": "Periods for which to return a status_timeline property; each period has an inclusive start and exclusive end Unix timestamp, and the result gives the starting status and the state changes within it."
+     "summary": "Periods for which to return a status_timeline property; each period has an inclusive start and exclusive end Unix timestamp, and the result gives the starting status and the state changes within it.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -46325,13 +46853,19 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "If true, return only services the user has write permission to. Defaults to false."
+     "summary": "If true, return only services the user has write permission to. Defaults to false.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "If true, key the result by object ID instead of returning a plain array."
+     "summary": "If true, key the result by object ID instead of returning a plain array.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -48122,13 +48656,19 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "When true, return only SLAs that the user has write permission on."
+     "summary": "When true, return only SLAs that the user has write permission on.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the result as an object keyed by ID instead of an array."
+     "summary": "When true, return the result as an object keyed by ID instead of an array.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -48658,7 +49198,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the results as an object keyed by ID instead of an array."
+     "summary": "When true, return the results as an object keyed by ID instead of an array.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -49612,13 +50155,19 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "If true, return only template dashboards the user has write permission to. Defaults to false."
+     "summary": "If true, return only template dashboards the user has write permission to. Defaults to false.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "If true, key the result by object ID instead of returning a plain array."
+     "summary": "If true, key the result by object ID instead of returning a plain array.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -50121,7 +50670,10 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "When true, return only templates that the user has write permission on."
+     "summary": "When true, return only templates that the user has write permission on.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "EvalType",
@@ -50335,7 +50887,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the result as an object keyed by ID instead of an array."
+     "summary": "When true, return the result as an object keyed by ID instead of an array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -50359,7 +50914,10 @@
      "name": "LimitSelects",
      "wire": "limitSelects",
      "kind": "int",
-     "summary": "Maximum number of records returned by the selectTemplates, selectHosts, selectParentTemplates, selectItems, selectDiscoveryRules, selectTriggers, selectGraphs and selectDashboards subselects."
+     "summary": "Maximum number of records returned by the selectTemplates, selectHosts, selectParentTemplates, selectItems, selectDiscoveryRules, selectTriggers, selectGraphs and selectDashboards subselects.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SelectDiscoveryRules",
@@ -50437,7 +50995,10 @@
      "wire": "inheritedTags",
      "kind": "apibool",
      "since": "8.0",
-     "summary": "When true, a template matches the tag conditions only if its linked templates also carry the tags; by default tags on linked templates are ignored."
+     "summary": "When true, a template matches the tag conditions only if its linked templates also carry the tags; by default tags on linked templates are ignored.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SelectInheritedTags",
@@ -50692,19 +51253,28 @@
      "name": "LimitSelects",
      "wire": "limitSelects",
      "kind": "int",
-     "summary": "Maximum number of records returned by the selectTemplates subselect."
+     "summary": "Maximum number of records returned by the selectTemplates subselect.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "When true, return only template groups that the user has write permission on."
+     "summary": "When true, return only template groups that the user has write permission on.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the result as an object keyed by ID instead of an array."
+     "summary": "When true, return the result as an object keyed by ID instead of an array.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -51992,7 +52562,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the result as an object keyed by token ID instead of an array."
+     "summary": "When true, return the result as an object keyed by token ID instead of an array.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -52056,13 +52629,25 @@
      "name": "TimeFrom",
      "wire": "time_from",
      "kind": "clock",
-     "summary": "Return only trends for hours starting at or after the given Unix time."
+     "summary": "Return only trends for hours starting at or after the given Unix time.",
+     "query": {
+      "range": "from",
+      "compare": ">=",
+      "member": "Clock",
+      "pair": "time_till"
+     }
     },
     {
      "name": "TimeTo",
      "wire": "time_till",
      "kind": "clock",
-     "summary": "Return only trends for hours starting at or before the given Unix time."
+     "summary": "Return only trends for hours starting at or before the given Unix time.",
+     "query": {
+      "range": "till",
+      "compare": "<=",
+      "member": "Clock",
+      "pair": "time_from"
+     }
     },
     {
      "name": "Output",
@@ -52629,19 +53214,28 @@
      "name": "Inherited",
      "wire": "inherited",
      "kind": "apibool",
-     "summary": "When true, return only triggers inherited from a template; when false, only triggers that are not inherited."
+     "summary": "When true, return only triggers inherited from a template; when false, only triggers that are not inherited.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Dependent",
      "wire": "dependent",
      "kind": "apibool",
-     "summary": "When true, return only triggers that depend on other triggers; when false, only triggers without dependencies."
+     "summary": "When true, return only triggers that depend on other triggers; when false, only triggers without dependencies.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Templated",
      "wire": "templated",
      "kind": "apibool",
-     "summary": "When true, return only triggers that belong to templates; when false, only triggers on hosts."
+     "summary": "When true, return only triggers that belong to templates; when false, only triggers on hosts.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Monitored",
@@ -52661,7 +53255,10 @@
      "name": "Maintenance",
      "wire": "maintenance",
      "kind": "apibool",
-     "summary": "When true, return only enabled triggers on hosts in maintenance; when false, only enabled triggers on hosts not in maintenance."
+     "summary": "When true, return only enabled triggers on hosts in maintenance; when false, only enabled triggers on hosts not in maintenance.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "WithUnacknowledgedEvents",
@@ -52695,19 +53292,34 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "When true, return only objects the calling user has write permission to."
+     "summary": "When true, return only objects the calling user has write permission to.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "LastChangeSince",
      "wire": "lastChangeSince",
      "kind": "clock",
-     "summary": "Keeps triggers whose state changed later than the given Unix timestamp."
+     "summary": "Keeps triggers whose state changed later than the given Unix timestamp.",
+     "query": {
+      "range": "from",
+      "compare": ">",
+      "member": "LastChange",
+      "pair": "lastChangeTill"
+     }
     },
     {
      "name": "LastChangeTill",
      "wire": "lastChangeTill",
      "kind": "clock",
-     "summary": "Keeps triggers whose last state change, a Unix timestamp, is earlier than this value."
+     "summary": "Keeps triggers whose last state change, a Unix timestamp, is earlier than this value.",
+     "query": {
+      "range": "till",
+      "compare": "<",
+      "member": "LastChange",
+      "pair": "lastChangeSince"
+     }
     },
     {
      "name": "Group",
@@ -52732,7 +53344,13 @@
      "name": "MinSeverity",
      "wire": "min_severity",
      "kind": "int",
-     "summary": "Return only triggers with a severity equal to or higher than the given one (0 not classified to 5 disaster)."
+     "summary": "Return only triggers with a severity equal to or higher than the given one (0 not classified to 5 disaster).",
+     "query": {
+      "range": "from",
+      "compare": ">=",
+      "member": "MinSeverity",
+      "kind": "enum:Severity"
+     }
     },
     {
      "name": "EvalType",
@@ -52787,21 +53405,30 @@
      "wire": "expandDescription",
      "kind": "apibool",
      "summary": "When true, expand the macros in the trigger name.",
-     "presence": true
+     "presence": true,
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "ExpandComment",
      "wire": "expandComment",
      "kind": "apibool",
      "summary": "Set to true to resolve macros in the description.",
-     "presence": true
+     "presence": true,
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "ExpandExpression",
      "wire": "expandExpression",
      "kind": "apibool",
      "summary": "When true, return the trigger expressions with item references in place of function IDs.",
-     "presence": true
+     "presence": true,
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Output",
@@ -52977,7 +53604,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the results as an object keyed by ID instead of an array."
+     "summary": "When true, return the results as an object keyed by ID instead of an array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -53001,7 +53631,10 @@
      "name": "LimitSelects",
      "wire": "limitSelects",
      "kind": "int",
-     "summary": "Maximum number of records returned by each related-object select parameter."
+     "summary": "Maximum number of records returned by each related-object select parameter.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SelectDiscoveryData",
@@ -53029,7 +53662,10 @@
      "wire": "inheritedTags",
      "kind": "apibool",
      "since": "8.0",
-     "summary": "When true, the Tags conditions also match tags inherited from the trigger's items, hosts and templates."
+     "summary": "When true, the Tags conditions also match tags inherited from the trigger's items, hosts and templates.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SelectInheritedTags",
@@ -53569,13 +54205,19 @@
      "name": "Inherited",
      "wire": "inherited",
      "kind": "apibool",
-     "summary": "When true, return only trigger prototypes inherited from a template; when false, only those that are not inherited."
+     "summary": "When true, return only trigger prototypes inherited from a template; when false, only those that are not inherited.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Templated",
      "wire": "templated",
      "kind": "apibool",
-     "summary": "When true, return only trigger prototypes that belong to templates; when false, only those that belong to hosts."
+     "summary": "When true, return only trigger prototypes that belong to templates; when false, only those that belong to hosts.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Monitored",
@@ -53595,13 +54237,19 @@
      "name": "Maintenance",
      "wire": "maintenance",
      "kind": "apibool",
-     "summary": "When true, return only enabled trigger prototypes of hosts in maintenance; when false, only those of hosts not in maintenance."
+     "summary": "When true, return only enabled trigger prototypes of hosts in maintenance; when false, only those of hosts not in maintenance.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "Whether to return only trigger prototypes that the current user is allowed to change."
+     "summary": "Whether to return only trigger prototypes that the current user is allowed to change.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Group",
@@ -53619,7 +54267,13 @@
      "name": "MinSeverity",
      "wire": "min_severity",
      "kind": "int",
-     "summary": "Return only trigger prototypes whose severity is at least the given value, from 0 (not classified) to 5 (disaster)."
+     "summary": "Return only trigger prototypes whose severity is at least the given value, from 0 (not classified) to 5 (disaster).",
+     "query": {
+      "range": "from",
+      "compare": ">=",
+      "member": "MinSeverity",
+      "kind": "enum:Severity"
+     }
     },
     {
      "name": "Filter",
@@ -53662,7 +54316,10 @@
      "wire": "expandExpression",
      "kind": "apibool",
      "summary": "Whether function references and macros in the returned expressions are expanded.",
-     "presence": true
+     "presence": true,
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Output",
@@ -53816,7 +54473,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "Whether the result is keyed by object ID instead of being returned as a plain array."
+     "summary": "Whether the result is keyed by object ID instead of being returned as a plain array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -53840,7 +54500,10 @@
      "name": "LimitSelects",
      "wire": "limitSelects",
      "kind": "int",
-     "summary": "The maximum number of records returned by each subselect, such as selectHosts."
+     "summary": "The maximum number of records returned by each subselect, such as selectHosts.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SelectDiscoveryRulePrototype",
@@ -55204,7 +55867,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "Whether the result is keyed by object ID instead of being returned as a plain array."
+     "summary": "Whether the result is keyed by object ID instead of being returned as a plain array.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -56228,7 +56894,10 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "If true, a user who is not a Super admin gets only their own record. Defaults to false."
+     "summary": "If true, a user who is not a Super admin gets only their own record. Defaults to false.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SelectUserGroups",
@@ -56338,7 +57007,10 @@
      "wire": "getAccess",
      "kind": "apibool",
      "summary": "If set, add each user's frontend access method, debug mode and disabled status to the result.",
-     "presence": true
+     "presence": true,
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "CountOutput",
@@ -56350,7 +57022,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "If true, key the result by object ID instead of returning a plain array."
+     "summary": "If true, key the result by object ID instead of returning a plain array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -56375,7 +57050,10 @@
      "wire": "current",
      "kind": "apibool",
      "since": "8.0",
-     "summary": "If true, return only the user that makes the request. Defaults to false."
+     "summary": "If true, return only the user that makes the request. Defaults to false.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },
@@ -56746,7 +57424,10 @@
      "name": "MfaStatus",
      "wire": "mfa_status",
      "kind": "bool",
-     "summary": "Return only user groups with the given multi-factor authentication status: 0 disabled, 1 enabled."
+     "summary": "Return only user groups with the given multi-factor authentication status: 0 disabled, 1 enabled.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Filter",
@@ -56788,7 +57469,10 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "When true, return only user groups the caller has write permission for."
+     "summary": "When true, return only user groups the caller has write permission for.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Output",
@@ -56863,7 +57547,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the result as an object keyed by user group ID instead of an array."
+     "summary": "When true, return the result as an object keyed by user group ID instead of an array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -57753,13 +58440,19 @@
      "name": "Inherited",
      "wire": "inherited",
      "kind": "apibool",
-     "summary": "When true, return only macros of host prototypes inherited from a template; when false, only macros of objects that are not inherited."
+     "summary": "When true, return only macros of host prototypes inherited from a template; when false, only macros of objects that are not inherited.",
+     "query": {
+      "switch": true
+     }
     },
     {
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "Whether to return only macros that the current user is allowed to change."
+     "summary": "Whether to return only macros that the current user is allowed to change.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "Filter",
@@ -57844,7 +58537,10 @@
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "Whether the result is keyed by object ID instead of being returned as a plain array."
+     "summary": "Whether the result is keyed by object ID instead of being returned as a plain array.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "SortField",
@@ -58439,13 +59135,19 @@
      "name": "Editable",
      "wire": "editable",
      "kind": "apibool",
-     "summary": "When true, return only value maps the caller has write permission for."
+     "summary": "When true, return only value maps the caller has write permission for.",
+     "query": {
+      "option": true
+     }
     },
     {
      "name": "PreserveKeys",
      "wire": "preservekeys",
      "kind": "apibool",
-     "summary": "When true, return the result as an object keyed by value map ID instead of an array."
+     "summary": "When true, return the result as an object keyed by value map ID instead of an array.",
+     "query": {
+      "option": true
+     }
     }
    ]
   },

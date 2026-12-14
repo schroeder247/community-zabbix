@@ -513,6 +513,7 @@ class Field:
         self.secret = False                # a password, key or token (Merger.mark_secrets)
         self.nullable = False              # null is a request of its own (overlay nullMeaningful)
         self.presence = False              # a get option the code reads as present or not: false is never sent
+        self.query: dict | None = None     # what a typed query's Where view makes of a get option (overlay queries)
         self.output_fields: list | None = None   # a select's accepted fields (its API_OUTPUT rule's 'in'), Merger.output_fields
         self.output_since: str | None = None     # the first version whose rule has that list, when an older one has none
 
@@ -543,6 +544,8 @@ class Field:
             out['nullable'] = True
         if self.presence:
             out['presence'] = True
+        if self.query:
+            out['query'] = self.query
         if self.output_fields:
             out['outputFields'] = self.output_fields
             if self.output_since:
@@ -1070,6 +1073,7 @@ class Merger:
         self.field_kinds()
         self.mark_secrets()
         self.mark_nullable()
+        self.mark_queries()
         self.required_records()
         self.note_defaults()
         # records no method signature reaches are not emitted (dead vocabulary)
@@ -1267,6 +1271,50 @@ class Merger:
                 self.problems.append(f'nullMeaningful {key}: no such request field')
             for record in records:
                 record.fields[wire].nullable = True
+
+    def mark_queries(self) -> None:
+        """What a typed query's Where view makes of a get's own options (``overlay.json`` ``queries``, ADR 0032 section 9):
+        a bound of a range, with the comparison the service makes and its pair; a switch, read both ways; an option, never
+        a condition. Each lands on the get field as ``query``."""
+        spec = self.overlay.get('queries') or {}
+        gets = {r.method: r for r in self.records.values() if r.role == 'get' and r.method}
+
+        def field(api: str, wire: str, what: str) -> Field | None:
+            record = gets.get(api)
+            if record is None or wire not in record.fields:
+                self.problems.append(f'queries {what} {api}.{wire}: no such get field')
+                return None
+            return record.fields[wire]
+
+        for api, ranges in (spec.get('ranges') or {}).items():
+            for entry in ranges:
+                till = entry.get('till')
+                lower = field(api, entry['from'], 'ranges')
+                if lower is not None:
+                    lower.query = {'range': 'from', 'compare': entry['lower'], 'member': entry['member']}
+                    if till:
+                        lower.query['pair'] = till
+                    if entry.get('kind'):
+                        lower.query['kind'] = entry['kind']
+                if till:
+                    upper = field(api, till, 'ranges')
+                    if upper is not None:
+                        upper.query = {'range': 'till', 'compare': entry['upper'], 'member': entry['member'], 'pair': entry['from']}
+                        if entry.get('kind'):
+                            upper.query['kind'] = entry['kind']
+        for api, wires in (spec.get('switches') or {}).items():
+            for wire in wires:
+                f = field(api, wire, 'switches')
+                if f is None:
+                    continue
+                if f.kind not in ('apibool', 'bool') or f.presence:
+                    self.problems.append(f'queries switches {api}.{wire}: a switch is a boolean read both ways, not {f.kind}{" (presence)" if f.presence else ""}')
+                f.query = {'switch': True}
+        options = set(spec.get('options') or [])
+        for record in gets.values():
+            for wire, f in record.fields.items():
+                if wire in options and f.query is None:
+                    f.query = {'option': True}
 
     def resolve_likes(self) -> None:
         for name, wire, like in self._likes:

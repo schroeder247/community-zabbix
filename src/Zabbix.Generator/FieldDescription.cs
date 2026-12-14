@@ -36,7 +36,8 @@ internal sealed record FieldDescription(
     string? Nanoseconds = null,
     bool Presence = false,
     EquatableArray<OutputField> OutputFields = default,
-    string? OutputFieldsSince = null)
+    string? OutputFieldsSince = null,
+    QueryFact? Query = null)
 {
     public static FieldDescription Read(JsonElement element) => new(
         element.GetProperty("name").GetString()!,
@@ -57,7 +58,8 @@ internal sealed record FieldDescription(
         ApiDescription.Flag(element, "nullable"),
         Presence: ApiDescription.Flag(element, "presence"),
         OutputFields: ReadOutputFields(element),
-        OutputFieldsSince: ApiDescription.Text(element, "outputFieldsSince"));
+        OutputFieldsSince: ApiDescription.Text(element, "outputFieldsSince"),
+        Query: QueryFact.Read(element));
 
     // a plain name is taken by every version with a list; an object names the versions that take it
     private static EquatableArray<OutputField> ReadOutputFields(JsonElement element)
