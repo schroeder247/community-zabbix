@@ -200,6 +200,8 @@ await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
 of the node that takes the values, and the frame goes there, with the same TLS settings. That address can be outside your list:
 read [What the wire's TLS checks](../../SECURITY.md#what-the-wires-tls-checks-and-what-it-does-not) before you rely on
 redirects across a network you don't trust. If a redirect can't be followed, the call throws `IOException` and nothing was taken.
+The server's own requests never go to a redirect's target: they keep to your nodes, and a node that fails one moves behind your
+other nodes while the redirect stays first for the sends.
 
 ## Retry a call
 
