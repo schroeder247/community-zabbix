@@ -384,7 +384,7 @@ each module's compiled metadata, generated code included, and holds it to that.
   destinations, each sent every value); a list given there is one HA cluster too. `Get-ZbxAgentItem -Agent` is an
   agent, a `DnsEndPoint` whose port is 10050 when the text names none.
 - **Objects the operation needs** (not the pipeline): `await ZabbixClient.X.GetAsync(p, ct)`, the list a read answers in
-  one reply ([decisions.md](decisions.md), "A list read is one reply").
+  one reply ([decisions.md](decisions.md), "A list read is one reply"); `EnumerateAsync` reads it page by page (ADR 0033).
 - **References** resolve with `ResolveAsync` inside the operation: one `.get` for all names; a name that matches nothing
   is `ZabbixReferenceNotFound`, a name that matches several (item names repeat across hosts) `ZabbixReferenceAmbiguous`
   — a name never picks one of several objects to change. Shapes for the entities the commands refer to are in

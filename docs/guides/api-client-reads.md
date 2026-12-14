@@ -54,5 +54,5 @@ Zabbix 7.0, 7.4 and 8.0 don't all read the same parameters the same way. The cli
 
 ## Large replies
 
-A reply is read whole, up to `ZabbixClientOptions.MaxResponseContentBytes` (1 GiB). The API has no paging, so narrow a large read with the
-parameters, or read events, problems, alerts and the audit log with `EnumerateAsync`.
+`GetAsync` reads one reply whole, up to `ZabbixClientOptions.MaxResponseContentBytes` (1 GiB). For a large read, use
+`EnumerateAsync`, which reads page by page ([Read large results page by page](api-client.md#read-large-results-page-by-page)).
