@@ -38,6 +38,10 @@ dotnet_diagnostic.CA2264.severity = error
 dotnet_diagnostic.CA1062.severity = error
 dotnet_code_quality.CA1062.null_check_validation_methods = ThrowIfNull
 
+# ids: an indexer takes its object's id type (zabbix.Hosts[hostId]), a struct that names the object, which CA1043's
+# integral-or-string rule can't see (docs/adr/0034-typed-ids.md).
+dotnet_diagnostic.CA1043.severity = none
+
 # catching: no catch (Exception); `throw;` not `throw ex;`
 dotnet_diagnostic.CA1031.severity = error
 dotnet_code_quality.CA1031.disallowed_symbol_names = T:System.Exception|T:System.SystemException

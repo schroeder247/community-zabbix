@@ -175,7 +175,7 @@ internal sealed class LiveScope : IAsyncDisposable
     /// <summary>Deletes <paramref name="ids"/> with <c>{type}.delete</c> when the scope ends.</summary>
     public void Delete<TId>(string type, params IReadOnlyList<TId> ids)
         where TId : struct, IZabbixId<TId>
-        => Delete(type, [.. ids.Select(id => id.ToString())]);
+        => Delete(type, [.. ids.Select(id => id.Value.ToString(CultureInfo.InvariantCulture))]);
 
     /// <summary>Runs <paramref name="cleanup"/> when the scope ends.</summary>
     public void Defer(Func<Task> cleanup) => _cleanup.Add(cleanup);

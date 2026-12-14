@@ -439,7 +439,10 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         if (required[0].Type is { } idType && idType != "ulong")
         {
             code.Append("    /// <summary>Converts an id to the request that names it.</summary>\n    /// <param name=\"id\">The id to name.</param>\n    /// <returns>The request.</returns>\n");
-            code.Append("    public static implicit operator ").Append(name).Append('(').Append(idType).Append(" id) => new(id);\n\n");
+            string from = "From" + idType[(idType.LastIndexOf('.') + 1)..];
+            code.Append("    public static implicit operator ").Append(name).Append('(').Append(idType).Append(" id) => ").Append(from).Append("(id);\n\n");
+            code.Append("    /// <summary>The request that names an id.</summary>\n    /// <param name=\"id\">The id to name.</param>\n    /// <returns>The request.</returns>\n");
+            code.Append("    public static ").Append(name).Append(' ').Append(from).Append('(').Append(idType).Append(" id) => new(id);\n\n");
         }
     }
 
@@ -2026,6 +2029,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         string node = "global::Community.Zabbix." + (update is not null ? "ZabbixUpdatableObjectNode<" + element + ", " + own + ", " + update + ">" : "ZabbixObjectNode<" + element + ", " + own + ">");
         code.Append("\n    /// <summary>One <c>").Append(service.Object).Append("</c>, by its id; no call is made until it's asked.</summary>\n");
         code.Append("    /// <param name=\"id\">The object's id.</param>\n    /// <returns>The object's node.</returns>\n");
+        code.Append("    [global::System.Diagnostics.CodeAnalysis.SuppressMessage(\"Design\", \"CA1043:Use Integral Or String Argument For Indexers\", Justification = \"The index is the object's id type (docs/adr/0034-typed-ids.md).\")]\n");
         code.Append("    public virtual ").Append(node).Append(" this[").Append(own).Append(" id] => new(id, ").Append(Lit(service.Object)).Append(", FindAsync");
         // the node fills in its id and sends the request through UpdateAsync, so a test double that overrides it serves the node too
         if (update is not null) code.Append(", DeleteAsync, static objectId => new ").Append(update).Append("(objectId), UpdateAsync");
