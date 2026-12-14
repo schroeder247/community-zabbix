@@ -21,6 +21,11 @@ internal static class ZabbixPluginLoader
     /// <param name="settings">Where each plugin's settings are, the subsection named after it; none when <see langword="null"/>.</param>
     internal static void Load(IZabbixItemsBuilder builder, ZabbixPluginOptions options, IConfiguration? settings)
     {
+        // A configuration binder leaves a comma-separated Assemblies out, as it does any list given as one value: options it
+        // filled from such a section list nothing, and loading nothing would hide the plugins the section names.
+        if (options.Assemblies.Count == 0 && settings?["Assemblies"] is { } list && !string.IsNullOrWhiteSpace(list))
+            throw new InvalidOperationException(
+                $"The agent '{builder.Name}' was given options that list no plugins beside settings whose Assemblies is '{list}', a comma-separated list a configuration binder leaves out: list them as an array, or pass the section alone to AddPlugins(section).");
         if (options.Assemblies.Count == 0)
             return;
         if (string.IsNullOrWhiteSpace(options.Path))

@@ -8,7 +8,8 @@ namespace Community.Zabbix;
 /// Which plugins an agent loads, and from where: Zabbix's <c>LoadModulePath</c> and <c>LoadModule</c> lines, or agent
 /// 2's <c>Plugins.&lt;Name&gt;.System.Path</c>. Only the plugins <see cref="Assemblies"/> names are loaded; a file in the
 /// folder that nothing lists is never opened. A configuration binder fills it from a section's <c>Path</c> and
-/// <c>Assemblies</c>; each plugin's own settings go to <c>AddPlugins</c> beside it.
+/// <c>Assemblies</c>, an array: a binder leaves a comma-separated list out, which <c>AddPlugins(options, configuration)</c>
+/// refuses when its section holds one. Each plugin's own settings go to <c>AddPlugins</c> beside it.
 /// </summary>
 public sealed class ZabbixPluginOptions
 {

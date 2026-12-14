@@ -73,15 +73,17 @@ assembly `<Name>.dll` among it.
 | `Path` | None | The folder the plugins are in. Required when `Assemblies` names a plugin. |
 | `Assemblies` | Empty | The plugins to load, each by its assembly's name, in order. A file in the folder that nothing lists is never opened. |
 
-A configuration binder fills the options from a section's `Path` and `Assemblies`. Each plugin's settings go to `AddPlugins` beside
-them: `AddPlugins(options, configuration)` gives each plugin the subsection of `configuration` named after it, and `AddPlugins(options)` gives
-each an empty one. `AddPlugins(configuration)` reads the list and the settings from one section. A running agent loads plugins through
-its `Items`: `agent.Items.Register(items => items.AddPlugins(section))`, which returns `Items`.
+A configuration binder fills the options from a section's `Path` and `Assemblies`, as an array: a binder leaves a comma-separated
+list out, so `AddPlugins(options, configuration)` refuses options that list nothing beside a section whose `Assemblies` is one. Each
+plugin's settings go to `AddPlugins` beside them: `AddPlugins(options, configuration)` gives each plugin the subsection of
+`configuration` named after it, and `AddPlugins(options)` gives each an empty one. `AddPlugins(configuration)` reads the list and
+the settings from one section. A running agent loads plugins through its `Items`:
+`agent.Items.Register(items => items.AddPlugins(section))`, which returns `Items`.
 
 ## In an application with a host
 
-A section of the configuration holds the list and the settings. `Assemblies` is an array or a comma-separated list, and each
-plugin's settings are the subsection named after it:
+A section of the configuration holds the list and the settings. `AddPlugins(section)` reads `Assemblies` as an array or a
+comma-separated list, and each plugin's settings are the subsection named after it:
 
 ```json
 {
@@ -118,6 +120,7 @@ the agent doesn't start, when:
 - A listed plugin is missing, doesn't load, or names no entry.
 - A plugin was built against a later major version of `Community.Zabbix.Abstractions`.
 - `Assemblies` names plugins and `Path` isn't set, or `Assemblies` lists a plugin twice or holds a name that isn't a folder name.
+- The options list no plugins, and the section beside them lists `Assemblies` as a comma-separated list, which a binder leaves out.
 - A plugin's entry can't be created, or its `Register` fails.
 - On Linux or macOS, other accounts can write to a plugin's files, or to a folder above it whose sticky bit doesn't stop them
   replacing the plugin.
