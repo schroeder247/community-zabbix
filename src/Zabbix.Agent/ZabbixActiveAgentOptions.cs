@@ -30,6 +30,17 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
     public string? HostMetadata { get; set; }
 
     /// <summary>
+    /// The key of one of the agent's own items whose value is its host metadata when <see cref="HostMetadata"/> is unset,
+    /// Zabbix's <c>HostMetadataItem</c>: <c>system.uname</c>, or a key the application answers. The agent asks it before each
+    /// <c>active checks</c> request, as Zabbix's agent does, and <c>agent.hostmetadata</c> answers it; the key rules don't
+    /// screen it, since the agent asks it of itself. A value longer than 65,535 characters is cut there. While the item gives
+    /// no value the agent doesn't ask for its checks, as Zabbix's agent 2 doesn't, rather than register the host by other
+    /// metadata: its refresh loop faults, naming the item, and asks again at the next refresh; a start that waits for the
+    /// server (<see cref="WaitForServerAtStart"/>) fails instead.
+    /// </summary>
+    public string? HostMetadataItem { get; set; }
+
+    /// <summary>
     /// Where the agent talks to, in Zabbix's <c>ServerActive</c> grammar: <c>zbx1;zbx2</c>
     /// is one HA destination, <c>zbx1,proxy-b</c> two independent destinations, each with its own item list, session,
     /// buffer and heartbeat — upstream starts one active-checks thread per destination. A builder's <c>AddServer</c> adds one
@@ -115,12 +126,28 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
     [ValidateObjectMembers(typeof(ZabbixMeterOptionsValidator))]
     public ZabbixMeterOptions Meters { get; set; } = new();
 
+    /// <summary>The key <see cref="HostMetadataItem"/> names, when it names one; the options' validation refuses text that isn't a key.</summary>
+    internal ZabbixItemKey? HostMetadataItemKey
+        => !string.IsNullOrEmpty(HostMetadataItem) && ZabbixItemKey.TryParse(HostMetadataItem, out ZabbixItemKey key) ? key : null;
+
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
         => ZabbixOptionsRanges.Failures(
             ZabbixOptionsRanges.Duration(RefreshInterval, nameof(RefreshInterval)),
             ZabbixOptionsRanges.Duration(HeartbeatInterval, nameof(HeartbeatInterval), zeroAllowed: true, longest: TimeSpan.FromHours(1)),
             ZabbixOptionsRanges.Duration(CheckTimeout, nameof(CheckTimeout)),
-            ZabbixOptionsRanges.KeyRules(KeyRules, nameof(KeyRules)));
+            ZabbixOptionsRanges.KeyRules(KeyRules, nameof(KeyRules)),
+            HostMetadataItemFailure());
+
+    // An item key, and not agent.hostmetadata, which answers HostMetadataItem itself and so would ask itself without end.
+    private ValidationResult? HostMetadataItemFailure()
+    {
+        if (string.IsNullOrEmpty(HostMetadataItem)) return null;
+        if (HostMetadataItemKey is not { } key)
+            return new ValidationResult("HostMetadataItem is not an item key.", [nameof(HostMetadataItem)]);
+        return key.Name == "agent.hostmetadata"
+            ? new ValidationResult("HostMetadataItem can't be agent.hostmetadata, which answers with the HostMetadataItem's value.", [nameof(HostMetadataItem)])
+            : null;
+    }
 }
 
 /// <summary>The generated validator for <see cref="ZabbixActiveAgentOptions"/>.</summary>

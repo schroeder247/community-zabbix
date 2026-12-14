@@ -49,6 +49,21 @@ public sealed partial class DesignConformanceTests
     }
 
     /// <summary>
+    /// One public constant per name: a <c>const</c> is compiled into its callers, so a second home for a telemetry name could
+    /// never be removed after a release. No public constant whose value starts with <c>zabbix.</c> is declared outside
+    /// <see cref="ZabbixTelemetryNames"/>.
+    /// </summary>
+    [Fact]
+    public void Every_public_constant_holding_a_zabbix_name_is_one_of_the_telemetry_names()
+    {
+        AssertNone(Libraries.PublicTypes
+            .Where(type => type != typeof(ZabbixTelemetryNames) && type.DeclaringType != typeof(ZabbixTelemetryNames))
+            .SelectMany(type => type.GetFields(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            .Where(field => field.IsLiteral && field.GetRawConstantValue() is string text && text.StartsWith("zabbix.", StringComparison.Ordinal))
+            .Select(field => $"{field.DeclaringType!.FullName}.{field.Name} = \"{field.GetRawConstantValue()}\" is a second home for a name of ZabbixTelemetryNames"));
+    }
+
+    /// <summary>
     /// The instruments each layer creates are exactly <see cref="ZabbixTelemetryNames.Instruments"/>: a
     /// <see cref="MeterListener"/> on one meter factory sees every instrument of every layer built on it (each concrete
     /// <see cref="ZabbixLayerTelemetry"/> the libraries hold, the store's and the trapper's), and every meter it sees

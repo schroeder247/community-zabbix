@@ -576,3 +576,7 @@ static Community.Zabbix.ZabbixAgentFileConfigurationExtensions.AddZabbixAgentFil
 static Community.Zabbix.ZabbixAgentFileConfigurationExtensions.AddZabbixAgentFile(this Microsoft.Extensions.Configuration.IConfigurationBuilder! builder, string! path, string! name, bool optional) -> Microsoft.Extensions.Configuration.IConfigurationBuilder!
 static Community.Zabbix.ZabbixAgentFileConfigurationExtensions.AddZabbixAgentFile(this Microsoft.Extensions.Configuration.IConfigurationBuilder! builder, string! path, string! name, bool optional, bool reloadOnChange) -> Microsoft.Extensions.Configuration.IConfigurationBuilder!
 static Community.Zabbix.ZabbixAgentFileConfigurationExtensions.AddZabbixAgentStream(this Microsoft.Extensions.Configuration.IConfigurationBuilder! builder, System.IO.Stream! stream, string! name) -> Microsoft.Extensions.Configuration.IConfigurationBuilder!
+Community.Zabbix.ZabbixActiveAgentBuilderExtensions.extension<TBuilder>(TBuilder).WithHostMetadataItem(Community.Zabbix.ZabbixItemKey key) -> TBuilder
+Community.Zabbix.ZabbixActiveAgentOptions.HostMetadataItem.get -> string?
+Community.Zabbix.ZabbixActiveAgentOptions.HostMetadataItem.set -> void
+static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.WithHostMetadataItem<TBuilder>(this TBuilder builder, Community.Zabbix.ZabbixItemKey key) -> TBuilder

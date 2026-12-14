@@ -105,6 +105,10 @@
                 "type": "string",
                 "description": "What the server auto-registers the host by, when it does."
               },
+              "HostMetadataItem": {
+                "type": "string",
+                "description": "The key of one of the agent's own items whose value is its host metadata when HostMetadata is unset, Zabbix's HostMetadataItem: system.uname, or a key the application answers. The agent asks it before each active checks request, as Zabbix's agent does, and agent.hostmetadata answers it; the key rules don't screen it, since the agent asks it of itself. A value longer than 65,535 characters is cut there. While the item gives no value the agent doesn't ask for its checks, as Zabbix's agent 2 doesn't, rather than register the host by other metadata: its refresh loop faults, naming the item, and asks again at the next refresh; a start that waits for the server (WaitForServerAtStart) fails instead."
+              },
               "HostName": {
                 "type": "string",
                 "description": "The host name as the server knows it: the agent's name in a builder, unless set, and the machine's host name for an agent constructed directly, as Zabbix's agent registers by it (system.hostname: the whole name on Linux and macOS, the NetBIOS name on Windows)."

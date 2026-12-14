@@ -106,3 +106,26 @@ included file alone is read at the next change to the main file.
 - The list of parameter names is the union of 7.0 to 8.0. A parameter a later Zabbix adds is refused until the list
   grows, as an older agent refuses it.
 - The live suite proves that an active agent configured by the file alone registers and delivers on 7.0, 7.4 and 8.0.
+
+## Amendment: the host name and the metadata an item gives
+
+§3 passed over `HostnameItem` and `HostMetadataItem`, and an unset `Hostname` left the rows' name as the host. Zabbix's
+agents do otherwise. They compute an unset `Hostname` once, at their start, from `HostnameItem`, `system.hostname` by
+default, and they ask `HostMetadataItem` before each `active checks` request when `HostMetadata` is unset: `set_defaults`
+in `src/zabbix_agent/zabbix_agentd.c` and `process_config_item` in `src/zabbix_agent/active_checks/active_checks.c`;
+`updateHostname` in agent 2's `src/go/cmd/zabbix_agent2/config.go` and `processConfigItem` in its
+`src/go/internal/agent/serverconnector/serverconnector.go`; the same at the 7.0.32, 7.4.16 and 8.0.0 tags; and the
+[manual](https://www.zabbix.com/documentation/7.0/en/manual/appendix/config/zabbix_agentd)'s `Hostname` ("Set by
+HostnameItem"). A host that moved to the SDK with the file it had, one without `Hostname` as hosts provisioned from one image
+have, asked the server for another host's checks, and the autoregistration actions that match on its metadata stopped
+matching, which the Consequences' "with the file it has" didn't allow.
+
+- With `Hostname` unset, both rows' `HostName` is what `HostnameItem` answers. The source answers `system.hostname` and its
+  parameters as the bundled item does, when the configuration loads, and cuts the name at 128 characters as both agents cut
+  it. Any other item is refused, as §3 refuses a rule the SDK can't hold: only the agent's own items could answer it, and
+  they don't exist while the file is read.
+- With `HostMetadata` unset, `HostMetadataItem` goes to the active row's `HostMetadataItem`, a new option of the active agent
+  with a `WithHostMetadataItem(ZabbixItemKey)` verb. The agent asks the item of its own items before each request, which its
+  key rules don't screen, as upstream's `ZBX_PROCESS_LOCAL_COMMAND` passes over the access rules, and `agent.hostmetadata`
+  answers it. While the item gives no value the agent doesn't ask for its checks, as agent 2's refresh fails without it,
+  rather than register the host by other metadata; its refresh loop's fault names the item.

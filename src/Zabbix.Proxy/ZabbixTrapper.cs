@@ -81,8 +81,9 @@ internal sealed partial class ZabbixTrapperJson : JsonSerializerContext
 /// other writer is offered each value without waiting, and its <see cref="ChannelWriter{T}.TryWrite"/> answer is taken as
 /// it is, so a channel in a drop mode (whose <c>TryWrite</c> answers <see langword="true"/> for a value it drops) must
 /// not be handed to a trapper: give it a channel in <see cref="BoundedChannelFullMode.Wait"/> mode. A
-/// <see cref="ChannelWriter{T}"/> does not expose its full mode, so the trapper cannot refuse one in a drop mode. The counts are the <see cref="ValuesInstrument"/> counter (by
-/// <see cref="OutcomeTag"/>); <see cref="ReceivedCount"/>/<see cref="FailedCount"/> read the same totals atomically.
+/// <see cref="ChannelWriter{T}"/> does not expose its full mode, so the trapper cannot refuse one in a drop mode. The counts are the
+/// <see cref="ZabbixTelemetryNames.Instruments.ListenerTrapperValues"/> counter (by <see cref="ZabbixTelemetryNames.Tags.ListenerTrapperOutcome"/>);
+/// <see cref="ReceivedCount"/>/<see cref="FailedCount"/> read the same totals atomically.
 /// <para>A row's <c>state</c> 1 is a not-supported value (<see cref="ZabbixValue.IsSupported"/>); a row without a value
 /// is processed but writes nothing, as <see cref="ZabbixValue"/> has no value-less form. A 4.4 or later agent names its
 /// items by id, which only a receiver holding the configuration resolves (<see cref="Proxy.ZabbixProxyAdmission"/>); this
@@ -91,12 +92,6 @@ internal sealed partial class ZabbixTrapperJson : JsonSerializerContext
 public sealed class ZabbixTrapper
 {
     private static readonly ReadOnlyMemory<byte> s_notATrapperRequest = """{"response":"failed","info":"the request is not sender data"}"""u8.ToArray();
-
-    /// <summary>The counter of values a trapper took or refused, tagged <see cref="OutcomeTag"/>.</summary>
-    public const string ValuesInstrument = ZabbixTelemetryNames.Instruments.ListenerTrapperValues;
-
-    /// <summary>The value's outcome: <c>processed</c> or <c>failed</c>.</summary>
-    public const string OutcomeTag = ZabbixTelemetryNames.Tags.ListenerTrapperOutcome;
 
     private readonly ChannelWriter<ZabbixValue> _values;
     private readonly TimeProvider _time;
@@ -128,7 +123,7 @@ public sealed class ZabbixTrapper
         _time = time ?? TimeProvider.System;
         _logger = (ILogger?)loggers?.CreateLogger<ZabbixTrapper>() ?? NullLogger<ZabbixTrapper>.Instance;
         _meter = meters?.Create(ZabbixListenerTelemetry.Scope);                            // the listener's own meter, version and all
-        _counted = _meter?.CreateCounter<long>(ValuesInstrument, unit: "{value}", description: "Values a Zabbix trapper took (processed) or refused (failed).");
+        _counted = _meter?.CreateCounter<long>(ZabbixTelemetryNames.Instruments.ListenerTrapperValues, unit: "{value}", description: "Values a Zabbix trapper took (processed) or refused (failed).");
     }
 
     /// <summary>A trapper that also resolves <c>agent data</c> by item id, through <paramref name="agentItems"/> (a proxy's configuration and sessions).</summary>
@@ -294,8 +289,8 @@ public sealed class ZabbixTrapper
         if (fault is not null) ListenerLog.TrapperWriteFaulted(_logger, request.Peer?.ToString() ?? ListenerLog.UnknownPeer, faulted, fault);
         Interlocked.Add(ref _received, processed);
         Interlocked.Add(ref _failed, failed);
-        if (processed > 0) _counted?.Add(processed, new KeyValuePair<string, object?>(OutcomeTag, "processed"));
-        if (failed > 0) _counted?.Add(failed, new KeyValuePair<string, object?>(OutcomeTag, "failed"));
+        if (processed > 0) _counted?.Add(processed, new KeyValuePair<string, object?>(ZabbixTelemetryNames.Tags.ListenerTrapperOutcome, "processed"));
+        if (failed > 0) _counted?.Add(failed, new KeyValuePair<string, object?>(ZabbixTelemetryNames.Tags.ListenerTrapperOutcome, "failed"));
         if (_logger.IsEnabled(LogLevel.Debug))
         {
             string peer = request.Peer?.ToString() ?? ListenerLog.UnknownPeer;

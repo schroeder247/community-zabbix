@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.CodeAnalysis;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -42,6 +43,33 @@ public static class ZabbixPassiveAgentHostApplicationBuilderExtensions
         IZabbixPassiveAgentBuilder component = builder.Services.AddZabbixPassiveAgent(name)
             .Bind(builder.Configuration.GetSection(ZabbixHostBuilderDoor.SectionPath(ZabbixConfigurationSections.PassiveAgents, name)));
         return component;
+    }
+
+    /// <summary>
+    /// Registers a passive agent for every row of <c>Zabbix:PassiveAgents</c> in the host's configuration, each as
+    /// <see cref="AddZabbixPassiveAgent(IHostApplicationBuilder, string)"/> registers it. Beside <c>Zabbix.Agent</c>'s
+    /// <c>AddZabbixAgents</c>, which starts the agents of the active rows, it starts the agents of the passive ones, so a
+    /// configuration that declares no passive agent, such as an agent's file without <c>Server</c>, starts none. The names are
+    /// read once, here, so a name a reload adds isn't registered. <c>AddZabbixProxies</c> calls it.
+    /// </summary>
+    /// <param name="builder">The host's builder.</param>
+    /// <returns>The host's builder, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="builder"/> is <see langword="null"/>.</exception>
+    /// <example>
+    /// <code language="csharp">
+    /// builder.Configuration.AddZabbixAgentFile("/etc/zabbix/zabbix_agentd.conf", "web-01");
+    /// builder.AddZabbixAgents();                 // the active agent, when the file sets ServerActive
+    /// builder.AddZabbixPassiveAgents();          // the passive agent, when it sets Server
+    /// </code>
+    /// </example>
+    public static IHostApplicationBuilder AddZabbixPassiveAgents(this IHostApplicationBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+
+        foreach (IConfigurationSection agent in builder.Configuration.GetSection(ConfigurationPath.Combine(ZabbixConfigurationSections.Section, ZabbixConfigurationSections.PassiveAgents)).GetChildren())
+            builder.AddZabbixPassiveAgent(agent.Key);
+
+        return builder;
     }
 
     extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPassiveAgentBuilder

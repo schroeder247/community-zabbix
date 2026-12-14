@@ -323,6 +323,38 @@ public sealed class AgentFileConfigurationTests : IDisposable
         Assert.Equal("zbx-01", active["Zabbix:ActiveAgents:web-01:ServerActive"]);
     }
 
+    /// <summary>
+    /// One program for every host: <c>AddZabbixAgents</c> and <c>AddZabbixPassiveAgents</c> start the agents of the rows the file
+    /// wrote, and only those, so a file without <c>Server</c> registers no passive agent to fail its validation.
+    /// </summary>
+    [Theory]
+    [InlineData("Server=127.0.0.1\nServerActive=127.0.0.1\n", true, true)]
+    [InlineData("ServerActive=127.0.0.1\n", true, false)]
+    [InlineData("Server=127.0.0.1\n", false, true)]
+    [InlineData("Server=127.0.0.1\nServerActive=127.0.0.1\nStartAgents=0\n", true, false)]
+    public void One_program_starts_the_agents_the_file_turns_on_and_no_other(string file, bool active, bool passive)
+    {
+        string path = Write("zabbix_agentd.conf", file + "Hostname=web-01\n");
+        HostApplicationBuilder builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
+        builder.Configuration.AddZabbixAgentFile(path, "web-01");
+        builder.AddZabbixAgents();
+        builder.AddZabbixPassiveAgents();
+        var services = new ServiceCollection();
+        IConfiguration document = new ConfigurationBuilder().AddZabbixAgentFile(path, "web-01").Build();
+        services.AddZabbixAgents(document).AddZabbixPassiveAgents(document);
+
+        using IHost host = builder.Build();
+        using ServiceProvider provider = services.BuildServiceProvider();
+
+        foreach (IServiceProvider registered in new IServiceProvider[] { host.Services, provider })
+        {
+            Assert.Equal(active, registered.GetKeyedService<ZabbixActiveAgent>("web-01") is not null);
+            Assert.Equal(passive, registered.GetKeyedService<ZabbixPassiveAgent>("web-01") is not null);
+            Assert.Equal((active ? 1 : 0) + (passive ? 1 : 0), registered.GetServices<IHostedService>().Count());
+            registered.GetRequiredService<IStartupValidator>().Validate();                         // what the start checks first
+        }
+    }
+
     [Fact]
     public void Include_reads_a_file_a_folder_and_a_wildcard_relative_to_the_file_and_rules_keep_their_order()
     {
@@ -401,6 +433,57 @@ public sealed class AgentFileConfigurationTests : IDisposable
         string path = Write("zabbix_agentd.conf", "ServerActive=zbx-01\n" + line + "\n");
 
         Assert.Equal(Refuses + string.Format(System.Globalization.CultureInfo.InvariantCulture, message, path), Refusal(path));
+    }
+
+    [Fact]
+    public void Without_a_hostname_both_rows_take_the_machines_host_name_as_zabbixs_agent_computes_it()
+    {
+        string path = Write("zabbix_agentd.conf", "Server=zbx-01\nServerActive=zbx-01\n");
+
+        (ZabbixActiveAgentOptions? active, ZabbixPassiveAgentOptions? passive) = Bind(configuration => configuration.AddZabbixAgentFile(path, "edge"), "edge");
+
+        // HostnameItem's default, system.hostname: the whole name on Linux and macOS, the NetBIOS name on Windows; not the rows' name.
+        string machine = OperatingSystem.IsWindows() ? Environment.MachineName : System.Net.Dns.GetHostName();
+        Assert.Equal(machine, active?.HostName);
+        Assert.Equal(machine, passive?.HostName);
+    }
+
+    [Fact]
+    public void A_hostname_item_of_system_hostname_is_answered_as_the_bundled_item_answers_it()
+    {
+        string path = Write("zabbix_agentd.conf", "ServerActive=zbx-01\nHostnameItem=system.hostname[shorthost,lower]\n");
+
+        // Zabbix's "lower" transform lowercases the name; nothing is normalized for comparison.
+#pragma warning disable CA1308
+        Assert.Equal(System.Net.Dns.GetHostName().Split('.')[0].ToLowerInvariant(), Read(path)["Zabbix:ActiveAgents:web-01:HostName"]);
+#pragma warning restore CA1308
+    }
+
+    [Fact]
+    public void A_hostname_item_the_sdk_cannot_answer_is_refused_naming_it_unless_a_hostname_is_set()
+    {
+        string refused = Write("refused.conf", "ServerActive=zbx-01\nHostnameItem=system.run[hostname -s]\n");
+        string named = Write("named.conf", "ServerActive=zbx-01\nHostname=web-01.example\nHostnameItem=system.run[hostname -s]\n");
+
+        string message = Refusal(refused);
+
+        Assert.Contains("HostnameItem", message, StringComparison.Ordinal);
+        Assert.Contains("set Hostname", message, StringComparison.Ordinal);
+        Assert.EndsWith($"in config file \"{refused}\", line 2", message, StringComparison.Ordinal);
+        Assert.Equal("web-01.example", Read(named)["Zabbix:ActiveAgents:web-01:HostName"]);         // Hostname wins, as upstream's does
+    }
+
+    [Fact]
+    public void A_host_metadata_item_is_written_when_the_file_sets_no_host_metadata_and_left_out_when_it_does()
+    {
+        string item = Write("item.conf", "ServerActive=zbx-01\nHostMetadataItem=system.uname\n");
+        string both = Write("both.conf", "ServerActive=zbx-01\nHostMetadata=Linux web\nHostMetadataItem=system.uname\n");
+
+        (ZabbixActiveAgentOptions? fromItem, _) = Bind(configuration => configuration.AddZabbixAgentFile(item, "web-01"));
+        (ZabbixActiveAgentOptions? fromBoth, _) = Bind(configuration => configuration.AddZabbixAgentFile(both, "web-01"));
+
+        Assert.Equal((null, "system.uname"), (fromItem?.HostMetadata, fromItem?.HostMetadataItem));
+        Assert.Equal(("Linux web", null), (fromBoth?.HostMetadata, fromBoth?.HostMetadataItem));
     }
 
     [Fact]

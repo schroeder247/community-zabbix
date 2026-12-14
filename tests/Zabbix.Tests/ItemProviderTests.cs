@@ -38,7 +38,7 @@ public sealed class ItemProviderTests
         var items = new ZabbixItemDictionary();
 
         items.Compose([new ZabbixItemDictionary().Add("app.added", added)], [new FixedItems("provided", "app.added", "app.provided", "agent.ping")]);
-        items.AddDefaults("edge-01", null, bundled: true, s_collector);
+        items.AddDefaults("edge-01", null, hostMetadataItem: null, bundled: true, s_collector);
 
         Assert.Same(added, items["app.added"]);                                          // an AddItem set
         Assert.Equal("provided", (await items["app.provided"](ZabbixItemKey.Parse("app.provided"), Ct)).Value);

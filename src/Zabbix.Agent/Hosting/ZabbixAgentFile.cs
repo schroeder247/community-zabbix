@@ -207,7 +207,6 @@ internal static partial class ZabbixAgentFile
         }
 
         Line? Get(string parameter) => last.GetValueOrDefault(parameter);
-        string? hostName = Get("Hostname") is { } hostname ? HostName(hostname) : null;
         string? timeout = Seconds(Get("Timeout"), 1, 30);
         string? refresh = Seconds(Get("RefreshActiveChecks"), 1, 86_400);
         string? heartbeat = Seconds(Get("HeartbeatFrequency"), 0, 3_600);
@@ -217,14 +216,22 @@ internal static partial class ZabbixAgentFile
         long? startAgents = Get("StartAgents") is { } start ? Number(start, 0, 100) : null;
         string? connect = Get("TLSConnect") is { } tlsConnect ? Connect(tlsConnect) : null;
         IReadOnlyList<string>? accept = Get("TLSAccept") is { } tlsAccept ? Accept(tlsAccept) : null;
+        Line? serverActive = Get("ServerActive");
+        Line? server = startAgents != 0 ? Get("Server") : null;
+        // Both rows answer for the same host, and a file that writes neither needs no name.
+        string? hostName = Get("Hostname") is { } hostname ? HostName(hostname)
+            : serverActive is not null || server is not null ? HostNameOfItem(Get("HostnameItem"))
+            : null;
 
         var data = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
-        if (Get("ServerActive") is { } serverActive)
+        if (serverActive is not null)
         {
             string row = $"{ZabbixConfigurationSections.Section}:{ZabbixConfigurationSections.ActiveAgents}:{name}:";
             data[row + nameof(ZabbixActiveAgentOptions.ServerActive)] = List(serverActive.Value, ",;");
             Set(data, row + nameof(ZabbixActiveAgentOptions.HostName), hostName);
             Set(data, row + nameof(ZabbixActiveAgentOptions.HostMetadata), Get("HostMetadata")?.Value);
+            // Zabbix's agents ask HostMetadataItem only when HostMetadata is unset; the agent asks it at each registration.
+            if (Get("HostMetadata") is null) Set(data, row + nameof(ZabbixActiveAgentOptions.HostMetadataItem), Get("HostMetadataItem")?.Value);
             Set(data, row + nameof(ZabbixActiveAgentOptions.RefreshInterval), refresh);
             Set(data, row + nameof(ZabbixActiveAgentOptions.HeartbeatInterval), heartbeat);
             Set(data, row + nameof(ZabbixActiveAgentOptions.CheckTimeout), timeout);
@@ -240,7 +247,7 @@ internal static partial class ZabbixAgentFile
             }
         }
 
-        if (Get("Server") is { } server && startAgents != 0)
+        if (server is not null)
         {
             string row = $"{ZabbixConfigurationSections.Section}:{ZabbixConfigurationSections.PassiveAgents}:{name}:";
             data[row + "AllowedPeers:0"] = List(server.Value, ",");
@@ -308,6 +315,31 @@ internal static partial class ZabbixAgentFile
         return names.Length == 1 ? names[0]
             : throw new FormatException($"Hostname in config file \"{line.File}\", line {line.Number} lists {names.Length} host names, and an agent of the SDK answers for one host: give each host its own row.");
     }
+
+    // Hostname unset: what HostnameItem answers, system.hostname when it is unset too, as Zabbix's agents compute the name once,
+    // at their start (zabbix_agentd.c's set_defaults, agent 2's updateHostname in config.go), and cut to ZBX_MAX_HOSTNAME_LEN
+    // as both cut it. The source answers system.hostname as the bundled item does. Any other item is one only the agent's own
+    // items could answer, and they don't exist while the file is read; leaving it out would change which host the agent
+    // answers for, so it is refused, as a regular-expression key rule is.
+    private static string HostNameOfItem(Line? item)
+    {
+        string text = item?.Value ?? "system.hostname";
+        if (!ZabbixItemKey.TryParse(text, out ZabbixItemKey key) || key.Name != "system.hostname")
+            throw new FormatException($"The SDK answers HostnameItem only when it is system.hostname, and leaving it out would change which host the agent answers for, so this item is refused; set Hostname to the host's name: HostnameItem in config file \"{item?.File}\", line {item?.Number}");
+        try
+        {
+            string name = Items.ZabbixSystemItems.HostName(key);
+            return name.Length > MaxHostNameLength ? name[..MaxHostNameLength] : name;
+        }
+        catch (Exception failure) when (failure is Items.ZabbixItemException or System.Net.Sockets.SocketException)
+        {
+            string where = item is null ? "system.hostname, the default HostnameItem," : $"HostnameItem in config file \"{item.File}\", line {item.Number},";
+            throw new FormatException($"Hostname is unset, and {where} gives no host name: {failure.Message}", failure);
+        }
+    }
+
+    // ZBX_MAX_HOSTNAME_LEN, agent 2's HostNameLen.
+    private const int MaxHostNameLength = 128;
 
     // A list's blanks around its separators go, as zbx_trim_str_list removes them ("Spaces are allowed").
     private static string List(string value, string separators)

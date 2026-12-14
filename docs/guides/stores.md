@@ -208,6 +208,9 @@ builder.Services.AddZabbixPushAgent("edge-01")
     .UseEntityFrameworkStore(db => db.UseNpgsql(builder.Configuration.GetConnectionString("buffer")));
 ```
 
+What the database needs from the container, such as a data source or an interceptor, comes through the form that takes the
+container first, as EF Core's `AddDbContext` does: `.UseEntityFrameworkStore((provider, db) => db.UseNpgsql(provider.GetRequiredService<NpgsqlDataSource>()))`.
+
 The builder `AddZabbixPushAgent` returns has the verbs `CreateBuilder` has. See
 [Agents](zabbix-agents.md#in-an-application-with-a-host).
 

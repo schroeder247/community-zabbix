@@ -104,14 +104,14 @@ public sealed class TrapperTests
     {
         using ServiceProvider metrics = new ServiceCollection().AddMetrics().BuildServiceProvider();
         IMeterFactory meters = metrics.GetRequiredService<IMeterFactory>();
-        using var values = new MetricCollector<long>(meters, ZabbixListenerTelemetry.Name, ZabbixTrapper.ValuesInstrument);
+        using var values = new MetricCollector<long>(meters, ZabbixListenerTelemetry.Name, ZabbixTelemetryNames.Instruments.ListenerTrapperValues);
         Channel<ZabbixValue> edge = Channel.CreateBounded<ZabbixValue>(1);
         var trapper = new ZabbixTrapper(edge.Writer, loggers: null, time: null, meters);
 
         await trapper.Handler(new ZabbixRequest(TwoValues, null), TestContext.Current.CancellationToken);                   // room for one: one processed, one failed
 
-        Assert.Equal(1, values.GetMeasurementSnapshot().Single(m => (string?)m.Tags[ZabbixTrapper.OutcomeTag] == "processed").Value);
-        Assert.Equal(1, values.GetMeasurementSnapshot().Single(m => (string?)m.Tags[ZabbixTrapper.OutcomeTag] == "failed").Value);
+        Assert.Equal(1, values.GetMeasurementSnapshot().Single(m => (string?)m.Tags[ZabbixTelemetryNames.Tags.ListenerTrapperOutcome] == "processed").Value);
+        Assert.Equal(1, values.GetMeasurementSnapshot().Single(m => (string?)m.Tags[ZabbixTelemetryNames.Tags.ListenerTrapperOutcome] == "failed").Value);
         Assert.Equal((1, 1), (trapper.ReceivedCount, trapper.FailedCount));
     }
 

@@ -124,6 +124,35 @@ public sealed class HostingStoreTests
     }
 
     [Fact]
+    public async Task The_entity_framework_store_takes_its_database_from_the_components_container()
+    {
+        string file = Path.Combine(Path.GetTempPath(), $"zbx-agent-store-{Guid.NewGuid():N}.db");
+        try
+        {
+            var services = new ServiceCollection();
+            services.AddSingleton(new StoreDatabase($"Data Source={file};Pooling=False"));
+            services.AddZabbixPushAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", 10061))
+                .UseEntityFrameworkStore((provider, db) => db.UseSqlite(provider.GetRequiredService<StoreDatabase>().ConnectionString));
+            await using ServiceProvider provider = services.BuildServiceProvider();
+            ZabbixPushAgentOptions options = provider.GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<ZabbixPushAgentOptions>>().Get("edge");
+
+            await using (ZabbixStore<ZabbixValue> store = options.Storage!(provider, new ZabbixStorePolicy<ZabbixValue> { Name = "edge" }, Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance, TimeProvider.System, null))
+                await store.WriteAsync(new ZabbixValue("edge", "app.ping", "1", DateTimeOffset.UnixEpoch), TestContext.Current.CancellationToken);
+            await using (ZabbixEntityFrameworkStore<ZabbixValue> reopened = new(db => db.UseSqlite($"Data Source={file};Pooling=False"), new ZabbixStorePolicy<ZabbixValue> { Name = "edge" }))
+            {
+                reopened.Complete();
+                Assert.Equal(["app.ping"], (await reopened.ToListAsync(TestContext.Current.CancellationToken)).Select(value => value.Key.ToString()));
+            }
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
+    private sealed record StoreDatabase(string ConnectionString);
+
+    [Fact]
     public async Task An_agent_s_default_store_counts_on_the_host_s_meter_factory()
     {
         var services = new ServiceCollection();

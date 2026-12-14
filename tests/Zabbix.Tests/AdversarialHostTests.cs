@@ -540,6 +540,43 @@ public sealed class AdversarialHostTests
         Assert.Equal(10, delivered);
     }
 
+    /// <summary>
+    /// The trapper starts after its agent and stops before it by registration order; a host that starts and stops its
+    /// services at once has no order, and the edge between them must still carry every value the trapper acknowledged to
+    /// the server at the stop.
+    /// </summary>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public async Task Values_a_trapper_acknowledged_are_delivered_however_the_host_orders_its_start_and_stop(bool startConcurrently, bool stopConcurrently)
+    {
+        static string Taken(JsonElement frame) => MockTrapper.Success(frame.GetProperty("data").GetArrayLength(), 0);
+        await using AdversarialScriptedServer destination = await AdversarialScriptedServer.StartAsync((_, _, frame) => Task.FromResult(Taken(frame)));
+        var builder = new HostApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true });
+        builder.Services.Configure<HostOptions>(o =>
+        {
+            o.ServicesStartConcurrently = startConcurrently;
+            o.ServicesStopConcurrently = stopConcurrently;
+        });
+        builder.Services.AddZabbixPushAgent("concurrent")
+            .WithTrapper(t => t.Listen(IPAddress.Loopback, 0).AllowPeer(IPAddress.Loopback))
+            .AddServer(new DnsEndPoint(destination.Node.Host, destination.Node.Port))
+            .Configure(o => { o.Send.BatchSize = 1; o.Send.DrainTimeout = TimeSpan.FromSeconds(10); });
+        using IHost host = builder.Build();
+        await host.StartAsync(TestContext.Current.CancellationToken);
+        var bound = (IPEndPoint)host.Services.GetRequiredKeyedService<ZabbixTrapperSource>(new ZabbixTrapperKey("concurrent")).Listener.LocalEndPoints[0]!;
+        using ZabbixSender sender = new ZabbixSender(bound.Address.ToString(), bound.Port);
+        ZabbixSenderResponse taken = await sender.SendAsync(Values(0, 10), TestContext.Current.CancellationToken);
+
+        await host.StopAsync(CancellationToken.None).WaitAsync(Failsafe, TestContext.Current.CancellationToken);
+
+        int delivered = 0;
+        while (destination.Frames("sender data").TryRead(out JsonElement frame)) delivered += frame.GetProperty("data").GetArrayLength();
+        Assert.Equal((10, 10), (taken.Processed, delivered));
+    }
+
     // ----- a store fault in the middle of a trapped frame ---------------------------------------------------------------
 
     /// <summary>A writer whose backend fails on the <paramref name="failAt"/>-th write (a disk that fills mid-frame).</summary>

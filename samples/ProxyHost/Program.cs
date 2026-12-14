@@ -22,17 +22,15 @@ builder.Services.AddHealthChecks()
 
 await builder.Build().RunAsync();
 
-/// <summary>Sends what the intake listener took to the server, up to 250 values a frame.</summary>
-internal sealed class Forwarder(ChannelReader<ZabbixValue> intake, [FromKeyedServices("upstream")] ZabbixWireClient upstream) : BackgroundService
+/// <summary>
+/// Sends what the intake listener took on to the server through the SDK's send loop: up to 250 values a frame, a batch the
+/// server didn't answer sent again until it does, a value the server refused counted and logged without losing the rest.
+/// </summary>
+internal sealed class Forwarder(ChannelReader<ZabbixValue> intake, [FromKeyedServices("upstream")] ZabbixWireClient upstream, ILogger<Forwarder> logger)
+    : BackgroundService
 {
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-    {
-        List<ZabbixValue> batch = [];
-        while (await intake.WaitToReadAsync(stoppingToken))
-        {
-            while (batch.Count < 250 && intake.TryRead(out ZabbixValue? value)) batch.Add(value);
-            await upstream.SendAsync(batch, stoppingToken);
-            batch.Clear();
-        }
-    }
+    // The loop ends the reading itself when the host stops, after it takes what the channel already holds, so the stream
+    // gets no token of its own.
+    protected override Task ExecuteAsync(CancellationToken stoppingToken)
+        => upstream.DrainAsync(intake.ReadAllAsync(CancellationToken.None), new ZabbixSendLoopContext { Logger = logger }, stoppingToken);
 }

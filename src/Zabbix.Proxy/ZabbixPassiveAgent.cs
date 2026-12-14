@@ -165,7 +165,7 @@ public class ZabbixPassiveAgent : ZabbixComponent
             ZabbixItemCollector? collector = _containerCollector;
             if (collector is null && Options.IncludeBundledItems) collector = _collector = new ZabbixItemCollector(ZabbixHostFiles.Host, Time);
             Items.KeyRules = ZabbixKeyRules.Parse(Options.KeyRules);
-            Items.AddDefaults(Options.HostName, null, Options.IncludeBundledItems, collector);
+            Items.AddDefaults(Options.HostName, hostMetadata: null, hostMetadataItem: null, Options.IncludeBundledItems, collector);
         }
         var responder = new ZabbixPassiveCheckResponder(Items, Options, Loggers, Time);
         var listener = new ZabbixListener(Options, responder.Handler, _transport ?? ZabbixSocketTransport.Create(Loggers), Loggers, Time, _meters);

@@ -45,7 +45,7 @@ public sealed class AgentItemsTests
         ZabbixItemCallback own = (key, _) => ValueTask.FromResult(new ZabbixAgentAnswer(key, "own", null));
         var items = new ZabbixItemDictionary().Add("agent.hostname", own);
 
-        items.AddDefaults("edge-01", null, bundled: true, s_collector);
+        items.AddDefaults("edge-01", null, hostMetadataItem: null, bundled: true, s_collector);
 
         Assert.Same(own, items["agent.hostname"]);
         Assert.True(items.ContainsKey("agent.ping"));

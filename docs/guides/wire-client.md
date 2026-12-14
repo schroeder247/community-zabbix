@@ -107,7 +107,9 @@ To batch, retry, and survive restarts, drain a store into the client with `Drain
 ## HA nodes and redirects
 
 Name the nodes of an HA cluster, or a proxy and its fallback, in order of preference: joined with `;`, as Zabbix spells them, or as
-`DnsEndPoint` nodes. The constructor takes them too: `new ZabbixWireClient("zbx-server-01;zbx-server-02")`.
+`DnsEndPoint` nodes. The constructors take them too: `new ZabbixWireClient("zbx-server-01;zbx-server-02")`, or
+`new ZabbixWireClient(new DnsEndPoint("zbx-server-01", 10051), new DnsEndPoint("zbx-server-02", 10051))`, which also takes an
+`IPEndPoint`, such as a listener's `LocalEndPoints[0]`.
 
 ```csharp
 await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()

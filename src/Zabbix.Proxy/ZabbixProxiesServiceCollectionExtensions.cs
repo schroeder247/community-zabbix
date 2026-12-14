@@ -48,8 +48,7 @@ public static class ZabbixProxiesServiceCollectionExtensions
             if (trapper.Exists()) services.AddZabbixPushAgent(agent.Key).WithTrapper(trapper);
         }
 
-        foreach (IConfigurationSection agent in document.GetSection(ZabbixConfigurationSections.PassiveAgents).GetChildren())
-            services.AddZabbixPassiveAgent(agent.Key).Bind(agent);
+        services.AddZabbixPassiveAgents(document);
 
         foreach (IConfigurationSection proxy in document.GetSection(ZabbixConfigurationSections.Proxies).GetChildren())
         {

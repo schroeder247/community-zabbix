@@ -172,7 +172,7 @@ public class ZabbixActiveAgent : ZabbixComponent
         ZabbixItemCollector? collector = _containerCollector;
         if (collector is null && Options.IncludeBundledItems) collector = _collector = new ZabbixItemCollector(ZabbixHostFiles.Host, Time);
         Items.KeyRules = ZabbixKeyRules.Parse(Options.KeyRules);
-        Items.AddDefaults(Options.HostName, Options.HostMetadata, Options.IncludeBundledItems, collector);
+        Items.AddDefaults(Options.HostName, Options.HostMetadata, Options.HostMetadataItemKey, Options.IncludeBundledItems, collector);
         ZabbixAgentTelemetry telemetry = _containerTelemetry ?? (_telemetry = new ZabbixAgentTelemetry(_meters, Time));
         ZabbixWireTelemetry wire = _wire ?? (_ownWire ??= new ZabbixWireTelemetry(_meters, Time));
         int count = Math.Max(ZabbixServerActiveValidation.Parse(Options.ServerActive).Count, 1);

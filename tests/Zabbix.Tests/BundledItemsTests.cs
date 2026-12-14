@@ -574,9 +574,9 @@ public sealed class BundledItemsTests : IDisposable
     public async Task A_provider_s_key_replaces_a_bundled_one_and_the_bundled_set_can_be_left_out()
     {
         ZabbixItemDictionary with = new ZabbixItemDictionary().Add(new FixedSize());
-        with.AddDefaults("edge-01", "linux web", bundled: true, _collector);
+        with.AddDefaults("edge-01", "linux web", hostMetadataItem: null, bundled: true, _collector);
         var without = new ZabbixItemDictionary();
-        without.AddDefaults("edge-01", null, bundled: false, _collector);
+        without.AddDefaults("edge-01", null, hostMetadataItem: null, bundled: false, _collector);
 
         Assert.Equal("42", (await with.AnswerAsync(Key("vfs.fs.size[/]"), TimeSpan.FromSeconds(3), Ct)).Value);
         Assert.Equal("linux web", (await with.AnswerAsync(Key("agent.hostmetadata"), TimeSpan.FromSeconds(3), Ct)).Value);

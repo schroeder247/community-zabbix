@@ -199,6 +199,110 @@ public sealed class ActiveAgentTests
         Assert.Contains(logs.Events, entry => entry.Id == 3201 && entry.Level == LogLevel.Warning);
     }
 
+    /// <summary>
+    /// <c>HostMetadataItem</c>, as Zabbix's agents read it: the item is asked of the agent's own items before the request,
+    /// whatever its key rules say of a server's asks, and its value is the registration's metadata and what
+    /// <c>agent.hostmetadata</c> answers.
+    /// </summary>
+    [Fact]
+    public async Task The_host_metadata_item_s_value_registers_the_host_whatever_the_key_rules_say()
+    {
+        await using FakeServer server = await FakeServer.StartAsync(Script);
+        var time = new WatchedClock();
+        using var logs = new LogProbe();
+        using ServiceProvider provider = Agent("metadata", server.Node, time, logs, o =>
+        {
+            o.HostMetadataItem = "custom.fast";
+            o.KeyRules.Add("DenyKey=custom.*");                                       // a server's ask for it is refused
+            o.WaitForServerAtStart = true;
+        });
+        var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();
+
+        await hosted.StartingAsync(TestContext.Current.CancellationToken);
+        await hosted.StartAsync(TestContext.Current.CancellationToken);
+        JsonElement checks = await server.NextAsync("active checks").WaitAsync(Guard, TestContext.Current.CancellationToken);
+        ZabbixItemDictionary items = provider.GetRequiredKeyedService<ZabbixActiveAgent>("metadata").Items;
+        ZabbixAgentAnswer metadata = await items.AnswerAsync(ZabbixItemKey.Parse("agent.hostmetadata"), TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken);
+        ZabbixAgentAnswer asked = await items.AnswerAsync(ZabbixItemKey.Parse("custom.fast"), TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken);
+        await StopAsync(hosted);
+
+        Assert.Equal("42", checks.GetProperty("host_metadata").GetString());
+        Assert.Equal("42", metadata.Value);
+        Assert.Equal("This agent does not answer the key.", asked.Error);
+    }
+
+    [Fact]
+    public async Task Host_metadata_wins_over_the_host_metadata_item_as_in_zabbixs_agents()
+    {
+        await using FakeServer server = await FakeServer.StartAsync(Script);
+        var time = new WatchedClock();
+        using var logs = new LogProbe();
+        using ServiceProvider provider = Agent("both", server.Node, time, logs, o =>
+        {
+            o.HostMetadata = "Linux web";
+            o.HostMetadataItem = "no.such.item";                                         // never asked
+            o.WaitForServerAtStart = true;
+        });
+        var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();
+
+        await hosted.StartingAsync(TestContext.Current.CancellationToken);
+        await hosted.StartAsync(TestContext.Current.CancellationToken);
+        JsonElement checks = await server.NextAsync("active checks").WaitAsync(Guard, TestContext.Current.CancellationToken);
+        await StopAsync(hosted);
+
+        Assert.Equal("Linux web", checks.GetProperty("host_metadata").GetString());
+        Assert.DoesNotContain(logs.Events, entry => entry.Id == 3003);
+    }
+
+    /// <summary>
+    /// An item that gives no value keeps the agent from asking, as agent 2's refresh fails without it, rather than register
+    /// the host by other metadata; the refresh loop's fault names the item, and its health says so.
+    /// </summary>
+    [Fact]
+    public async Task A_host_metadata_item_without_a_value_keeps_the_agent_from_asking_and_its_fault_names_the_item()
+    {
+        await using FakeServer server = await FakeServer.StartAsync(Script);
+        var time = new WatchedClock();
+        using var logs = new LogProbe();
+        using ServiceProvider provider = Agent("no-metadata", server.Node, time, logs, o => o.HostMetadataItem = "app.role");
+        var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();
+
+        await hosted.StartingAsync(TestContext.Current.CancellationToken);
+        ZabbixActiveAgent agent = provider.GetRequiredKeyedService<ZabbixActiveAgent>("no-metadata");
+        await hosted.StartAsync(TestContext.Current.CancellationToken);
+        await logs.WaitForAsync(3003).WaitAsync(Guard, TestContext.Current.CancellationToken);
+        Exception? fault = agent.Status.Fault;
+        await StopAsync(hosted);
+
+        Assert.DoesNotContain("active checks", server.Order);
+        Assert.Contains("app.role", fault?.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("app.role[", "is not an item key")]
+    [InlineData("agent.hostmetadata", "can't be agent.hostmetadata")]
+    public void A_host_metadata_item_that_is_not_a_key_or_would_ask_itself_is_refused(string item, string reason)
+    {
+        var services = new ServiceCollection();
+        services.AddZabbixActiveAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.HostMetadataItem = item);
+        using ServiceProvider provider = services.BuildServiceProvider();
+
+        OptionsValidationException refused = Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptionsMonitor<ZabbixActiveAgentOptions>>().Get("edge"));
+        Assert.Contains(reason, refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void With_host_metadata_item_writes_the_keys_text_and_refuses_the_empty_key_and_agent_hostmetadata()
+    {
+        var services = new ServiceCollection();
+        IZabbixActiveAgentBuilder builder = services.AddZabbixActiveAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", 10051)).WithHostMetadataItem(ZabbixItemKey.Parse("system.uname"));
+        using ServiceProvider provider = services.BuildServiceProvider();
+
+        Assert.Equal("system.uname", provider.GetRequiredService<IOptionsMonitor<ZabbixActiveAgentOptions>>().Get("edge").HostMetadataItem);
+        Assert.Throws<ArgumentException>(() => builder.WithHostMetadataItem(default));
+        Assert.Throws<ArgumentException>(() => builder.WithHostMetadataItem(ZabbixItemKeys.Agent.HostMetadata.Key));
+    }
+
     [Fact]
     public async Task An_item_list_that_repeats_an_item_id_is_taken_last_row_wins_and_warned_about()
     {

@@ -89,14 +89,15 @@ builder.AddZabbixPushAgent("web-01").AddMeter("Orders");    // Zabbix:PushAgents
   guide says which options it applies while it runs.
 - A component that connects to a server and has none fails when the host starts. The message names the row's key and the
   connection string, the two places the door looked.
-- `AddZabbixClients()`, `AddZabbixWireClients()`, `AddZabbixAgents()` and `AddZabbixProxies()` register every row of their
-  sections, each through its door, so each row's connection string applies too. `AddZabbixClients()` also registers the unnamed
-  client when the document has a `Zabbix:Client` row:
+- `AddZabbixClients()`, `AddZabbixWireClients()`, `AddZabbixAgents()`, `AddZabbixPassiveAgents()` and `AddZabbixProxies()`
+  register every row of their sections, each through its door, so each row's connection string applies too.
+  `AddZabbixClients()` also registers the unnamed client when the document has a `Zabbix:Client` row:
 
   ```csharp
   builder.AddZabbixClients();        // every row of Zabbix:Clients, and Zabbix:Client
   builder.AddZabbixWireClients();    // every row of Zabbix:WireClients, and Zabbix:WireClient
   builder.AddZabbixAgents();         // every row of Zabbix:PushAgents and Zabbix:ActiveAgents
+  builder.AddZabbixPassiveAgents();  // every row of Zabbix:PassiveAgents, from Community.Zabbix.Proxy
   ```
 
 - A door adds no health check, traces or metrics. Add them where you add your others, for example
@@ -119,7 +120,7 @@ Every section is a map from a name to one row of options. A row's keys are the o
 | `Zabbix:PushAgents:{name}` | `AddZabbixAgents`, `AddZabbixProxies` | `ZabbixPushAgentOptions` |
 | `Zabbix:PushAgents:{name}:Trapper` | `AddZabbixProxies` only | `ZabbixListenerOptions`: the agent's trapper listener |
 | `Zabbix:ActiveAgents:{name}` | `AddZabbixAgents` only | `ZabbixActiveAgentOptions` |
-| `Zabbix:PassiveAgents:{name}` | `AddZabbixProxies` only | `ZabbixPassiveAgentOptions` |
+| `Zabbix:PassiveAgents:{name}` | `AddZabbixPassiveAgents`, `AddZabbixProxies` | `ZabbixPassiveAgentOptions` |
 | `Zabbix:ActiveAgents:{name}:Plugins`, `Zabbix:PassiveAgents:{name}:Plugins` | `AddPlugins(section)` on the agent's builder, from `Community.Zabbix.Agent.Plugins`. No document root calls it. | `Path`, `Assemblies`, and each plugin's settings under its name ([Plugins](plugins.md)) |
 | `Zabbix:ActiveAgents:{name}:DotNetApplications`, `Zabbix:PassiveAgents:{name}:DotNetApplications` | `AddDotNetApplications(section)` on the agent's builder, from `Community.Zabbix.Agent.DotNet`. No document root calls it. | `ZabbixDotNetApplicationOptions`: `Applications`, `MaxApplications`, `MaxHistograms`, `MaxTimeSeries`, `IncludeDefaultMeters`, `MeterNames`, a `Meters` subsection, and `IncludeCommandLine` ([.NET applications](dotnet-applications.md#configure-it)) |
 | `Zabbix:Proxies:{name}` | `AddZabbixProxies` only | `ZabbixProxyOptions`. `Mode` picks an active (the default) or a passive proxy. |
@@ -203,6 +204,13 @@ builder.Services.AddZabbixAgents(builder.Configuration);    // PushAgents and Ac
 builder.Services.AddZabbixProxies(builder.Configuration);   // PushAgents with their Trapper, PassiveAgents, and Proxies
 ```
 
+A process that hosts passive agents and no proxy binds the passive rows alone:
+
+```csharp
+builder.Services.AddZabbixAgents(builder.Configuration);           // PushAgents and ActiveAgents
+builder.Services.AddZabbixPassiveAgents(builder.Configuration);    // PassiveAgents, from Community.Zabbix.Proxy
+```
+
 - **A row's name.** It's the agent's name, and its host name unless the row sets `HostName`, which binds from Zabbix's spelling,
   `Hostname`, too.
 - **`ServerActive`.** `;` separates the nodes of one high-availability destination, and `,` separates one destination from another.
@@ -255,6 +263,13 @@ builder.Services.AddZabbixPushAgent("edge-01")                         // edge-0
 
 - Each binding and each verb is one step on the same named options, run in the order you registered them. For a value both set,
   the later step wins. A row's name is the agent's host name unless a step sets `HostName`.
+- Because the steps are named options, `ConfigureAll` sets an option of every component of one kind, whatever its name, as one step
+  in its place among the others, and `PostConfigureAll` sets it after every row and verb:
+
+  ```csharp
+  builder.Services.PostConfigureAll<ZabbixPushAgentOptions>(o => o.Send.FlushInterval = TimeSpan.FromSeconds(5));
+  ```
+
 - A credential given in code and an `ApiToken` or a login in the row are two credentials for one client, and validation refuses the pair.
 - The unnamed client, which is also injected as plain `ZabbixClient`, has its own row, `Zabbix:Client`, beside the map of named ones.
 
@@ -267,12 +282,15 @@ rows, which the doors and the roots bind as any other row:
 ```csharp
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 builder.Configuration.AddZabbixAgentFile("/etc/zabbix/zabbix_agentd.conf", "web-01", optional: false, reloadOnChange: true);
-builder.AddZabbixAgents();
+builder.AddZabbixAgents();                  // the active row
+builder.AddZabbixPassiveAgents();           // the passive row, from Community.Zabbix.Proxy
 ```
 
 - The overloads are `AddIniFile`'s, each with the rows' name after the path, and `AddZabbixAgentStream(stream, name)` reads a stream.
 - The active row is written when the file sets `ServerActive`, and the passive row when it sets `Server` and doesn't set
-  `StartAgents=0`.
+  `StartAgents=0`. Each door starts an agent only for a row that is there.
+- Without `Hostname`, the rows' host is what `HostnameItem` gives, `system.hostname` by default: the machine's host name, as
+  Zabbix's agent computes it.
 - Sources added after it override its keys: `Zabbix__ActiveAgents__web-01__HostName` in the environment wins over the file's
   `Hostname`.
 - A file Zabbix's agent refuses fails to load with the agent's own message.

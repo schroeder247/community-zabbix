@@ -377,7 +377,8 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     // backs off from them; a refusal is the server's answer, a ZabbixServerRefusedException.
     private async ValueTask<ZabbixActiveChecksResponse> AskAsync(CancellationToken cancellationToken)
     {
-        var request = new ZabbixActiveChecksRequest(ActiveChecks, _options.HostName, _options.HostMetadata, ZabbixWire.AgentVersion, ZabbixWire.AgentVariant, Volatile.Read(ref _configRevision), Session);
+        string? metadata = _options.HostMetadata ?? (_options.HostMetadataItemKey is { } item ? await HostMetadataAsync(item, cancellationToken).ConfigureAwait(false) : null);
+        var request = new ZabbixActiveChecksRequest(ActiveChecks, _options.HostName, metadata, ZabbixWire.AgentVersion, ZabbixWire.AgentVariant, Volatile.Read(ref _configRevision), Session);
         ZabbixOperation exchange = _telemetry.StartExchange(_name, request.Request);
         ZabbixActiveChecksResponse? response;
         try
@@ -401,6 +402,32 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         }
         _telemetry.Finish(exchange);
         return response;
+    }
+
+    // The HostMetadataItem's value, asked before each request as Zabbix's agents ask it (active_checks.c's process_config_item,
+    // agent 2's processConfigItem): a check the agent makes of itself, which the key rules don't screen, on the agent's check
+    // timeout, and cut to HOST_METADATA_LEN characters. An item that gives no value fails the request, as agent 2's
+    // refreshActiveChecks does, rather than register the host by other metadata than its own; the failure isn't the
+    // exchange's, so the refresh loop shows it as its fault, naming the item, and the next refresh asks again.
+    private async ValueTask<string> HostMetadataAsync(ZabbixItemKey item, CancellationToken cancellationToken)
+    {
+        ZabbixAgentAnswer answer = await _handlers.AnswerOwnAsync(item, _options.CheckTimeout, _time, _logger, cancellationToken).ConfigureAwait(false);
+        if (answer is not { IsSupported: true, Value: { } value })
+            throw new InvalidOperationException($"The agent's HostMetadataItem, {item.Name}, gave no value, so the agent doesn't ask the server for its checks: {answer.Error ?? "the item gave none."}");
+        return Characters(value, HostMetadataLength);
+    }
+
+    // HOST_METADATA_LEN, in characters as upstream counts them (UTF-8 code points, so a surrogate pair is one).
+    private const int HostMetadataLength = 65_535;
+
+    // The first `count` characters of `text`, a surrogate pair counted as one and never split.
+    private static string Characters(string text, int count)
+    {
+        if (text.Length <= count) return text;
+        int end = 0;
+        for (int taken = 0; taken < count && end < text.Length; taken++)
+            end += char.IsSurrogatePair(text, end) ? 2 : 1;
+        return text[..end];
     }
 
     // A failure an ask logged: the exchange's, or the server's refusal. Anything else is a defect, PassAsync's to log.

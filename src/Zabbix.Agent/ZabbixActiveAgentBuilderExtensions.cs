@@ -165,6 +165,29 @@ public static class ZabbixActiveAgentBuilderExtensions
             return builder;
         }
 
+        /// <summary>
+        /// Registers the host by the value of one of the agent's own items when it sets no <c>HostMetadata</c>, Zabbix's
+        /// <c>HostMetadataItem</c>: the agent asks the item before each <c>active checks</c> request, and
+        /// <c>agent.hostmetadata</c> answers it (<see cref="ZabbixActiveAgentOptions.HostMetadataItem"/>).
+        /// </summary>
+        /// <param name="key">The item: one of <see cref="ZabbixItemKeys"/>' (its <c>Key</c>), a bundled key such as <c>system.uname</c>, or one the application answers.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentException"><paramref name="key"/> is the empty <c>default</c> key, or <c>agent.hostmetadata</c>, which answers with this item's value.</exception>
+        /// <example>
+        /// <code language="csharp">
+        /// builder.WithHostMetadataItem(ZabbixItemKey.Parse("system.uname"));
+        /// </code>
+        /// </example>
+        public TBuilder WithHostMetadataItem(ZabbixItemKey key)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            string text = key.ToString();
+            if (text.Length == 0) throw new ArgumentException("The key is the empty default key.", nameof(key));
+            if (key.Name == "agent.hostmetadata") throw new ArgumentException("The key can't be agent.hostmetadata, which answers with the HostMetadataItem's value.", nameof(key));
+            builder.Services.Configure<ZabbixActiveAgentOptions>(builder.Name, options => options.HostMetadataItem = text);
+            return builder;
+        }
+
         /// <summary>Sets any of the agent's options, in order with the other verbs.</summary>
         /// <param name="configure">Sets the options.</param>
         /// <returns>The builder.</returns>

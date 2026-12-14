@@ -682,8 +682,6 @@ Community.Zabbix.ZabbixTrapperAgentBuilderExtensions.extension<TBuilder>(TBuilde
 Community.Zabbix.ZabbixTrapperAgentBuilderExtensions.extension<TBuilder>(TBuilder).WithTrapper(int port) -> TBuilder
 Community.Zabbix.ZabbixTrapperAgentBuilderExtensions.extension<TBuilder>(TBuilder).WithTrapper(Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
 const Community.Zabbix.ZabbixListener.TransportKey = "Zabbix" -> string!
-const Community.Zabbix.ZabbixTrapper.OutcomeTag = "zabbix.listener.trapper.outcome" -> string!
-const Community.Zabbix.ZabbixTrapper.ValuesInstrument = "zabbix.listener.trapper.values" -> string!
 override Community.Zabbix.Connector.ZabbixConnectorError.Equals(object? obj) -> bool
 override Community.Zabbix.Connector.ZabbixConnectorError.GetHashCode() -> int
 override Community.Zabbix.Connector.ZabbixConnectorError.ToString() -> string!
@@ -926,3 +924,5 @@ static Community.Zabbix.ZabbixListenerBuilderExtensions.OnConnection<TBuilder, T
 static Community.Zabbix.ZabbixListenerBuilderExtensions.OnConnection<TBuilder>(this TBuilder builder, System.Func<Community.Zabbix.ZabbixConversationContext!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! conversation) -> TBuilder
 static Community.Zabbix.ZabbixProxyTaskResult.Completed(Community.Zabbix.ZabbixProxyTask! task, string? output) -> Community.Zabbix.ZabbixProxyTaskResult!
 static Community.Zabbix.ZabbixProxyTaskResult.Failed(Community.Zabbix.ZabbixProxyTask! task, string! error) -> Community.Zabbix.ZabbixProxyTaskResult!
+static Community.Zabbix.ZabbixPassiveAgentHostApplicationBuilderExtensions.AddZabbixPassiveAgents(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static Community.Zabbix.ZabbixPassiveAgentServiceCollectionExtensions.AddZabbixPassiveAgents(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

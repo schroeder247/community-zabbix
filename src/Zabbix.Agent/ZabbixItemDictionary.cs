@@ -58,7 +58,7 @@ public sealed class ZabbixItemDictionary : IDictionary<string, ZabbixItemCallbac
         var handlers = new ZabbixItemDictionary();
         handlers.AddFour(hostName);
         // Nothing owns this table's collector: it stops sampling once the table is out of reach.
-        Items.ZabbixBundledItems.AddTo(handlers, hostMetadata: null, new Items.ZabbixItemCollector(Items.ZabbixHostFiles.Host));
+        Items.ZabbixBundledItems.AddTo(handlers, hostMetadata: null, hostMetadataItem: null, new Items.ZabbixItemCollector(Items.ZabbixHostFiles.Host));
         return handlers;
     }
 
@@ -112,14 +112,15 @@ public sealed class ZabbixItemDictionary : IDictionary<string, ZabbixItemCallbac
     /// they are on, the bundled items, under every name left free.
     /// </summary>
     /// <param name="hostName">What <c>agent.hostname</c> answers.</param>
-    /// <param name="hostMetadata">What <c>agent.hostmetadata</c> answers; empty when <see langword="null"/>.</param>
+    /// <param name="hostMetadata">What <c>agent.hostmetadata</c> answers; the value of <paramref name="hostMetadataItem"/> when <see langword="null"/>, and empty when that is unset too.</param>
+    /// <param name="hostMetadataItem">The item whose value <c>agent.hostmetadata</c> answers when <paramref name="hostMetadata"/> is unset.</param>
     /// <param name="bundled">Whether the bundled items join the built-in four.</param>
     /// <param name="collector">The agent's collector, on the agent's clock, which the bundled items read; <see langword="null"/> when they are off.</param>
-    internal void AddDefaults(string hostName, string? hostMetadata, bool bundled, Items.ZabbixItemCollector? collector)
+    internal void AddDefaults(string hostName, string? hostMetadata, ZabbixItemKey? hostMetadataItem, bool bundled, Items.ZabbixItemCollector? collector)
     {
         AddFour(hostName);
         if (Meters is { } meters) TryAdd(ZabbixMeterNaming.DiscoveryKeyName, (key, _) => ValueTask.FromResult(meters.Discover(key)));
-        if (bundled && collector is not null) Items.ZabbixBundledItems.AddTo(this, hostMetadata, collector);
+        if (bundled && collector is not null) Items.ZabbixBundledItems.AddTo(this, hostMetadata, hostMetadataItem, collector);
     }
 
     /// <summary>
@@ -421,10 +422,19 @@ public sealed class ZabbixItemDictionary : IDictionary<string, ZabbixItemCallbac
     }
 
     /// <summary>As <see cref="AnswerAsync(ZabbixItemKey, TimeSpan, CancellationToken)"/>, on <paramref name="time"/>; a handler's throw is logged (3211, Warning, with the exception, or a refusal's classified words) the first time each key name throws.</summary>
-    internal async ValueTask<ZabbixAgentAnswer> AnswerLoggedAsync(ZabbixItemKey key, TimeSpan timeout, TimeProvider time, Microsoft.Extensions.Logging.ILogger? logger, CancellationToken cancellationToken)
+    internal ValueTask<ZabbixAgentAnswer> AnswerLoggedAsync(ZabbixItemKey key, TimeSpan timeout, TimeProvider time, Microsoft.Extensions.Logging.ILogger? logger, CancellationToken cancellationToken)
+        => KeyRules.Allows(key)
+            ? AnswerOwnAsync(key, timeout, time, logger, cancellationToken)
+            : ValueTask.FromResult(ZabbixAgentAnswer.NotSupported(key, "This agent does not answer the key."));
+
+    /// <summary>
+    /// As <see cref="AnswerLoggedAsync"/>, for a key the agent asks of itself, such as its <c>HostMetadataItem</c>: the key rules
+    /// decide what a server may ask, and don't screen it, as upstream runs such a check with <c>ZBX_PROCESS_LOCAL_COMMAND</c>,
+    /// which passes over the access rules (<c>zbx_execute_agent_check</c>, <c>src/libs/zbxsysinfo/sysinfo.c</c>).
+    /// </summary>
+    internal async ValueTask<ZabbixAgentAnswer> AnswerOwnAsync(ZabbixItemKey key, TimeSpan timeout, TimeProvider time, Microsoft.Extensions.Logging.ILogger? logger, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(time);
-        if (!KeyRules.Allows(key)) return ZabbixAgentAnswer.NotSupported(key, "This agent does not answer the key.");
         if (!_handlers.TryGetValue(key.Name, out ZabbixItemCallback? handler))
         {
             // An instrument's key, answered from the last interval of the agent's metrics listener, after every name held.

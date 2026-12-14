@@ -36,9 +36,30 @@ public static class ZabbixEntityFrameworkStoreBuilderExtensions
         public TBuilder UseEntityFrameworkStore(Action<DbContextOptionsBuilder> configureDatabase)
         {
             ArgumentNullException.ThrowIfNull(configureDatabase);
+            return builder.UseEntityFrameworkStore((_, database) => configureDatabase(database));
+        }
+
+        /// <summary>
+        /// Uses a durable store on the database <paramref name="configureDatabase"/> describes from the component's container,
+        /// as <c>UseEntityFrameworkStore(Action&lt;DbContextOptionsBuilder&gt;)</c> does: for a connection string, a data source or
+        /// an interceptor the container holds. EF Core's <c>AddDbContext</c> takes the provider first in the same way.
+        /// </summary>
+        /// <param name="configureDatabase">EF Core's options builder, with the container: <c>(provider, db) =&gt; db.UseNpgsql(provider.GetRequiredService&lt;NpgsqlDataSource&gt;())</c>.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="configureDatabase"/> is <see langword="null"/>.</exception>
+        /// <example>
+        /// <code language="csharp">
+        /// builder.AddZabbixActiveProxy("proxy-01")
+        ///     .UseEntityFrameworkStore((provider, db) =&gt; db.UseSqlite(provider.GetRequiredService&lt;IConfiguration&gt;().GetConnectionString("buffer")));
+        /// </code>
+        /// </example>
+        public TBuilder UseEntityFrameworkStore(Action<IServiceProvider, DbContextOptionsBuilder> configureDatabase)
+        {
+            ArgumentNullException.ThrowIfNull(configureDatabase);
             if (builder is IZabbixPushAgentBuilder agent)
                 agent.Services.AddSingleton<IValidateOptions<ZabbixPushAgentOptions>>(new DropNewestRefused(agent.Name));
-            return builder.UseStore((policy, loggers, time, meters) => new ZabbixEntityFrameworkStore<ZabbixValue>(configureDatabase, policy, loggers, time, meters));
+            return builder.UseStore((provider, policy, loggers, time, meters) =>
+                new ZabbixEntityFrameworkStore<ZabbixValue>(database => configureDatabase(provider, database), policy, loggers, time, meters));
         }
     }
 

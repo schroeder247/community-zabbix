@@ -60,6 +60,21 @@ public sealed class ZabbixWireClientTests
         Assert.Equal(1, await received.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
     }
 
+    [Fact]
+    public async Task A_client_built_from_endpoints_tries_them_in_order_as_one_cluster()
+    {
+        (int port, Task<int> received) = MockTrapper.Collect(1);
+        using var wire = new ZabbixWireClient(new DnsEndPoint("127.0.0.1", FramesTests.ClosedPort()), new DnsEndPoint("127.0.0.1", port));
+        using var listened = new ZabbixWireClient(new IPEndPoint(IPAddress.Loopback, port));     // what a listener hands out
+
+        await wire.SendAsync([Value], TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, await received.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+        Assert.Equal($"127.0.0.1:{port}", listened.Options.Server);
+        Assert.Equal("nodes", Assert.ThrowsAny<ArgumentException>(() => new ZabbixWireClient(ReadOnlySpan<DnsEndPoint>.Empty)).ParamName);
+        Assert.Equal("nodes", Assert.ThrowsAny<ArgumentException>(() => new ZabbixWireClient(new DnsEndPoint("zbx-1", 10051), new DnsEndPoint("zbx-1", 10051))).ParamName);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData(" ")]

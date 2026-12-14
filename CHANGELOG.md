@@ -320,6 +320,18 @@ has is under Removed, with what replaces it.
   `ZABBIX_API_TOKEN` set. [Run a lab server](docs/learn/lab.md#use-a-codespace) opens it.
 - **Single-file samples.** `samples/SingleFile/` holds four programs of one C# file each, which `dotnet run` builds with no
   project: list hosts, send a value, watch a group, and answer a key as an active agent. CI builds each from its own lock file.
+- **An active agent registers by the value of one of its own items, Zabbix's `HostMetadataItem`.**
+  `ZabbixActiveAgentOptions.HostMetadataItem` and the builder's `WithHostMetadataItem(ZabbixItemKey)` name the item: the agent asks
+  it of its own items before each `active checks` request when `HostMetadata` is unset, whatever its key rules say, cuts the value
+  at 65,535 characters, and `agent.hostmetadata` answers it. While the item gives no value the agent doesn't ask for its checks,
+  as Zabbix's agent 2 doesn't, and its refresh loop's fault names the item. The agent file source writes it from the file.
+- **`AddZabbixPassiveAgents` registers every passive agent of `Zabbix:PassiveAgents`**, on the host builder and on
+  `IServiceCollection`, beside `AddZabbixAgents` for the push and active rows. With an agent's file, the two calls start the
+  agents of the rows the file wrote and no other; `AddZabbixProxies` calls it.
+- **`UseEntityFrameworkStore((provider, db) => …)` takes the database from the component's container**, as EF Core's
+  `AddDbContext` takes the provider first: a data source, a connection string or an interceptor the container holds.
+- **`new ZabbixWireClient(params ReadOnlySpan<DnsEndPoint>)` and `new ZabbixWireClient(params ReadOnlySpan<EndPoint>)`** name the
+  server's nodes as `WithServer` does, the second taking an `IPEndPoint` such as a listener's `LocalEndPoints[0]`.
 
 ### Changed
 
@@ -697,6 +709,20 @@ has is under Removed, with what replaces it.
   (`system.hostname`): `ZabbixActiveAgentOptions.HostName`, `ZabbixPassiveAgentOptions.HostName` and the agent module's
   `-HostName` default to `web01.example.com` on Linux and macOS, not `Environment.MachineName`'s `web01`. On Windows it
   stays the NetBIOS name. A host registered under the short name needs `HostName` set to it.
+- **Breaking: the agent file source computes the host name of a file without `Hostname`, as Zabbix's agents do.** Both rows'
+  `HostName` is what `HostnameItem` gives, `system.hostname` by default, answered as the bundled item answers it when the
+  configuration loads and cut at 128 characters: the machine's host name, where it was the rows' name. A `HostnameItem` other than
+  `system.hostname` is refused, naming the line, since only an agent's own items could answer it: set `Hostname`.
+- **Breaking: `ZabbixTrapper.ValuesInstrument` and `ZabbixTrapper.OutcomeTag` are removed.** The names are
+  `ZabbixTelemetryNames.Instruments.ListenerTrapperValues` and `ZabbixTelemetryNames.Tags.ListenerTrapperOutcome`, and a test holds
+  that no public constant outside `ZabbixTelemetryNames` holds a `zabbix.` name.
+- **The ProxyHost sample sends what its listener took through the send loop**, `DrainAsync`: a batch the server didn't answer is
+  sent again, and a value it refused is counted without losing the rest, where the sample's own loop lost a batch on a failure.
+- **The configuration guide names `ConfigureAll` and `PostConfigureAll`** for setting an option of every component of one kind.
+- **Known limitations record** the .NET 11 build's pooled buffer for a compressed frame (measured: none allocated after the first
+  frame of a size, a buffer as long as the payload kept by the pool), a wire client's token as text, the standalone builders'
+  `Object` members, `AddPlugins` taking its options as an instance or a section, and why the builders' capabilities have
+  internal members.
 
 ### Removed
 

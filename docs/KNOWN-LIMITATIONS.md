@@ -106,6 +106,13 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   reads up to 1 GiB; a proxy's configuration keeps upstream's 16 GiB. The SDK runs inside an application, so a peer
   that declares a gigabyte would cost the application that much memory. Set `MaxPayloadBytes` to 1073741824 for upstream's
   bound.
+- **On .NET 11 a compressed frame deflates into a pooled buffer as long as its payload.** It allocates nothing for a frame
+  after the first of its size, where the .NET 10 build allocates about twice the compressed size for every frame, but the
+  shared `ArrayPool` keeps that buffer until it trims: a 64 MiB payload that compresses tenfold rents 64 MiB once, where
+  .NET 10 allocates 16 MiB each time. The frames the SDK writes are bounded by their batch, 250 values by default
+  (`ZabbixSendOptions.BatchSize`) and 1000 a proxy's page (`PageSize`), so this matters only where a batch is raised until a
+  frame holds megabytes; deflating a large payload in bounded pieces through the encoder's incremental form changes no call
+  and waits for such a need.
 - **A poll's unread records go with it.** At stop, records a poll collected and its reader never took are dropped,
   counted and logged (event 3007); the value the agent's pump holds and what a trapper's edge still holds when the drain
   window closes are counted abandoned (event 3008).
@@ -218,6 +225,20 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
   and the active requests, connections and queues of an attached application count from the attach, so no trigger reads them.
   One master reads every application, so the template stops whole when the master does, and Zabbix's 29,999 dependent items
   of one master bound it to about 110 routes for each of 50 applications ([.NET applications](guides/dotnet-applications.md#aspnet-core)).
+- **Additions that change no existing call (after 1.0).** Each is a new member beside what exists, so it waits for a measured
+  need. A wire client's token is text (`WithToken(string)`, `ZabbixWireClientOptions.Token`), read when the client is built: a
+  rotated token needs a new client until a form that asks for the token at each request is added. The standalone builders
+  show `Equals`, `GetHashCode` and `ToString` beside their verbs, as Microsoft's host builders do, where EF Core's options
+  builders hide them with `[EditorBrowsable]`, which an attribute can do later. `AddPlugins` takes `ZabbixPluginOptions` as an
+  instance or a section, read while the agent's registration runs, as an Aspire integration reads its settings; an
+  `Action<ZabbixPluginOptions>` form would make them options, which the SDK validates with an `IValidateOptions` of their own, so
+  the two come together.
+- **The builders' capabilities can be implemented only by the SDK's packages.** `IZabbixConnectionBuilder`,
+  `IZabbixResilienceBuilder`, `IZabbixMeterBuilder`, `IZabbixStoreBuilder` and `IZabbixPeersBuilder` each have an internal
+  member, which `Community.Zabbix.Proxy` and `Community.Zabbix.Agent` reach through `InternalsVisibleTo` from the packages that
+  declare them. Another library can call their verbs on the SDK's builders, but can't implement them or write a verb that
+  sets what the internal member sets. It keeps a door open: an interface no one else implements can gain a member after 1.0
+  without breaking anyone, and making the member public then changes no call.
 
 ## PowerShell
 

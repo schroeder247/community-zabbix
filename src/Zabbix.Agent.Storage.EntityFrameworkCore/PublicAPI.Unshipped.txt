@@ -7,4 +7,6 @@ Community.Zabbix.Storage.EntityFrameworkCore.ZabbixEntityFrameworkStore<T>.Zabbi
 Community.Zabbix.ZabbixEntityFrameworkStoreBuilderExtensions
 Community.Zabbix.ZabbixEntityFrameworkStoreBuilderExtensions.extension<TBuilder>(TBuilder)
 Community.Zabbix.ZabbixEntityFrameworkStoreBuilderExtensions.extension<TBuilder>(TBuilder).UseEntityFrameworkStore(System.Action<Microsoft.EntityFrameworkCore.DbContextOptionsBuilder!>! configureDatabase) -> TBuilder
+Community.Zabbix.ZabbixEntityFrameworkStoreBuilderExtensions.extension<TBuilder>(TBuilder).UseEntityFrameworkStore(System.Action<System.IServiceProvider!, Microsoft.EntityFrameworkCore.DbContextOptionsBuilder!>! configureDatabase) -> TBuilder
 static Community.Zabbix.ZabbixEntityFrameworkStoreBuilderExtensions.UseEntityFrameworkStore<TBuilder>(this TBuilder builder, System.Action<Microsoft.EntityFrameworkCore.DbContextOptionsBuilder!>! configureDatabase) -> TBuilder
+static Community.Zabbix.ZabbixEntityFrameworkStoreBuilderExtensions.UseEntityFrameworkStore<TBuilder>(this TBuilder builder, System.Action<System.IServiceProvider!, Microsoft.EntityFrameworkCore.DbContextOptionsBuilder!>! configureDatabase) -> TBuilder

@@ -96,7 +96,8 @@ public sealed partial class ZabbixSystemItems : ZabbixItemProvider, IDisposable
     /// <summary>Stops <c>system.cpu.util</c>'s sampling.</summary>
     public void Dispose() => _owned?.Dispose();
 
-    private static string HostName(ZabbixItemKey key)
+    // Internal for the agent's file source, which answers a HostnameItem of system.hostname with it when the file has no Hostname.
+    internal static string HostName(ZabbixItemKey key)
     {
         ZabbixItemSet.AtMost(key, 2);
         string type = ZabbixItemSet.Parameter(key, 0);

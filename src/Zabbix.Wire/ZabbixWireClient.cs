@@ -100,6 +100,30 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
     {
     }
 
+    /// <summary>A client of the server or proxy at <paramref name="nodes"/>: one node, or the nodes of one HA cluster, tried in order.</summary>
+    /// <param name="nodes">The server's nodes, in failover order: their host names or IP addresses, and their ports.</param>
+    /// <exception cref="ArgumentException">No node, a node named twice, or a node on port 0.</exception>
+    /// <example>
+    /// <code language="csharp">
+    /// using var wire = new ZabbixWireClient(new DnsEndPoint("zbx-1", 10051), new DnsEndPoint("zbx-2", 10051));
+    /// </code>
+    /// </example>
+    public ZabbixWireClient(params ReadOnlySpan<DnsEndPoint> nodes)
+        : this(new ZabbixWireClientOptions { Server = ZabbixServerActiveText.Destination(nodes, nameof(nodes)) })
+    {
+    }
+
+    /// <summary>
+    /// A client of the server or proxy at <paramref name="nodes"/>, as <c>ZabbixWireClient(params ReadOnlySpan&lt;DnsEndPoint&gt;)</c>
+    /// is: each node a <see cref="DnsEndPoint"/> or an <see cref="IPEndPoint"/>, such as a listener's <c>LocalEndPoints[0]</c>.
+    /// </summary>
+    /// <param name="nodes">The nodes, in failover order: each a <see cref="DnsEndPoint"/> or an <see cref="IPEndPoint"/>.</param>
+    /// <exception cref="ArgumentException">No node, a node that is neither a <see cref="DnsEndPoint"/> nor an <see cref="IPEndPoint"/>, a node named twice, or a node on port 0.</exception>
+    public ZabbixWireClient(params ReadOnlySpan<EndPoint> nodes)
+        : this(new ZabbixWireClientOptions { Server = ZabbixServerActiveText.Destination(nodes, nameof(nodes)) })
+    {
+    }
+
     /// <summary>A client as <paramref name="options"/> says.</summary>
     /// <param name="options">The client's options, copied: a later change to them doesn't reach the client.</param>
     /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>

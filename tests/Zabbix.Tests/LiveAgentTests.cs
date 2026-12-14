@@ -95,6 +95,68 @@ public sealed class LiveAgentTests
     }
 
     /// <summary>
+    /// <c>HostMetadataItem</c> from Zabbix's agent file: an agent the server doesn't know registers by the value of its own item,
+    /// and the server's autoregistration action that matches on that metadata creates the host.
+    /// </summary>
+    [Theory, MemberData(nameof(LiveMatrix.Versions), MemberType = typeof(LiveMatrix))]
+    public async Task An_agent_file_s_host_metadata_item_is_what_the_server_s_autoregistration_matches(string version)
+    {
+        (_, ZabbixServerNode trapper) = LiveMatrix.RequireTrapper(version);
+        await using LiveScope scope = LiveScope.Open(version, "agent-metadata");
+        IReadOnlyList<ulong> groups = await scope.Server.HostGroups.CreateAsync([new ZabbixHostGroupCreateRequest { Name = scope.Name("metadata-group") }], TestContext.Current.CancellationToken);
+        scope.Delete("hostgroup", groups);
+        string registered = scope.Name("registered");
+        scope.Defer(async () =>
+        {
+            JsonElement hosts = await scope.Server.RpcAsync("host.get", new { filter = new { host = new[] { registered } }, output = new[] { "hostid" } });
+            if (hosts.GetArrayLength() > 0) await scope.Server.RpcAsync("host.delete", hosts.EnumerateArray().Select(h => h.GetProperty("hostid").GetString()).ToArray());
+        });
+        JsonElement action = await scope.Server.RpcAsync("action.create", new
+        {
+            name = scope.Name("metadata-action"),
+            eventsource = 2,
+            filter = new { evaltype = 0, conditions = new[] { new { conditiontype = 24, @operator = 2, value = scope.Run } } },
+            operations = new object[] { new { operationtype = 2 }, new { operationtype = 4, opgroup = new[] { new { groupid = groups[0] } } } },
+        });
+        scope.Delete("action", action.Id("actionids"));
+        // The server runs the action only once its configuration cache holds it: a trapper item created after the action is
+        // the observable, as in the proxy's autoregistration test.
+        LiveFixtures.LiveHost cached = await LiveFixtures.HostAsync(scope, "metadata-probe", [("zbxtest.probe", ZabbixItemValueType.Unsigned)]);
+        using (var direct = new ZabbixSender([trapper]))
+            await LiveFixtures.SendWhenKnownAsync(direct, [new ZabbixValue(cached.Host, "zbxtest.probe", "1", DateTimeOffset.UtcNow)]);
+        DirectoryInfo folder = Directory.CreateTempSubdirectory("zbx-live-agent-metadata-");
+        string path = Path.Combine(folder.FullName, "zabbix_agentd.conf");
+        await File.WriteAllTextAsync(path, $"""
+            ServerActive={trapper.Host}:{trapper.Port}
+            Hostname={registered}
+            HostMetadataItem=zbxtest.role
+            RefreshActiveChecks=2
+            """, TestContext.Current.CancellationToken);
+
+        IHost app = await LiveHosting.StartFromBuilderAsync(builder =>
+        {
+            builder.Configuration.AddZabbixAgentFile(path, "zbx");
+            builder.AddZabbixAgents();
+            builder.AddZabbixActiveAgent("zbx").AddItem("zbxtest.role", _ => "role " + scope.Run);
+        });
+        try
+        {
+            JsonElement host = await LiveApi.EventuallyAsync<JsonElement?>(async () =>
+            {
+                JsonElement rows = await scope.Server.RpcAsync("host.get", new { filter = new { host = new[] { registered } }, output = new[] { "hostid" }, selectHostGroups = new[] { "groupid" } });
+                return rows.GetArrayLength() > 0 ? rows[0] : null;
+            }, $"the autoregistration action to create {registered}") ?? default;
+
+            Assert.Contains(groups[0].ToString(System.Globalization.CultureInfo.InvariantCulture), host.GetProperty("hostgroups").EnumerateArray().Select(g => g.GetProperty("groupid").GetString()));
+        }
+        finally
+        {
+            await app.ShutdownAsync();
+            folder.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>
     /// The killed upload, for the agent: the relay forwards the first <c>agent data</c> that carries values, the server
     /// stores them, and the agent's connection is cut before the reply. The agent must re-send that batch with the same
     /// <c>session</c> and ids, and the server must drop what it already has (<c>active.c</c>: a row whose id is not above

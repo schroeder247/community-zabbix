@@ -4,6 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using Community.Zabbix.Hosting;
 using Community.Zabbix.Items;
 using Microsoft.AspNetCore.Connections;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
@@ -33,7 +34,7 @@ public static class ZabbixPassiveAgentServiceCollectionExtensions
     /// <exception cref="ArgumentNullException"><paramref name="services"/> or <paramref name="name"/> is <see langword="null"/>.</exception>
     /// <remarks>
     /// You must name who may poll the agent, with <c>AllowPeer</c>: an agent without peers doesn't start. This method binds no
-    /// configuration: <c>Bind</c> does, and <c>AddZabbixProxies</c> binds each <c>PassiveAgents:{name}</c> row of a document.
+    /// configuration: <c>Bind</c> does, and <c>AddZabbixPassiveAgents</c> binds each <c>PassiveAgents:{name}</c> row of a document.
     /// The options are read once, at start, so a reload doesn't move the port.
     /// </remarks>
     /// <example>
@@ -64,6 +65,37 @@ public static class ZabbixPassiveAgentServiceCollectionExtensions
         ZabbixComponentRegistration.AddShared<ZabbixPassiveAgent>(services, name, static (provider, key) => Create(provider, NameOf(key)));
         services.AddSingleton<IHostedService>(provider => new ZabbixHostedComponent(provider.GetRequiredKeyedService<ZabbixPassiveAgent>(name)));
         return builder;
+    }
+
+    /// <summary>
+    /// Registers a passive agent for every row of <c>PassiveAgents</c> that <paramref name="configuration"/> declares, by name,
+    /// bound to its own subsection: <c>AddZabbixPassiveAgent(name).Bind(section)</c> for each. Beside <c>Zabbix.Agent</c>'s
+    /// <c>AddZabbixAgents</c>, which binds the push and active rows, it binds the passive ones, so a document without a
+    /// passive row registers none. The names are read once; what is under a name is bound. <c>AddZabbixProxies</c> calls it.
+    /// </summary>
+    /// <param name="services">The container.</param>
+    /// <param name="configuration">
+    /// The <c>Zabbix</c> section, or the host's whole configuration (<c>builder.Configuration</c>): a configuration that
+    /// holds none of the document's maps but a <see cref="ZabbixConfigurationSections.Section"/> is read from that section, as
+    /// the other roots read it.
+    /// </param>
+    /// <returns>The container, so that calls can be chained.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="services"/> or <paramref name="configuration"/> is <see langword="null"/>.</exception>
+    /// <example>
+    /// <code language="csharp">
+    /// builder.Services.AddZabbixAgents(builder.Configuration).AddZabbixPassiveAgents(builder.Configuration);
+    /// </code>
+    /// </example>
+    public static IServiceCollection AddZabbixPassiveAgents(this IServiceCollection services, IConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        IConfiguration document = ZabbixAgentsServiceCollectionExtensions.DocumentOf(configuration);
+        foreach (IConfigurationSection agent in document.GetSection(ZabbixConfigurationSections.PassiveAgents).GetChildren())
+            services.AddZabbixPassiveAgent(agent.Key).Bind(agent);
+
+        return services;
     }
 
     // The agent's constructor, from the named options, with the items registered under its name composed into its table.

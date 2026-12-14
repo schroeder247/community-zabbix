@@ -335,6 +335,7 @@ On the server, `web-01` must have items of type "Zabbix agent (active)" with the
 | `HostName` | The builder's name | The Zabbix host. An agent you construct has the machine's host name, as Zabbix's agent: the whole name on Linux and macOS, the NetBIOS name on Windows. |
 | `Name` | `HostName` | The agent's name in logs, metrics, and status, for an agent you construct. A builder's name takes its place. |
 | `HostMetadata` | None | What autoregistration matches on. |
+| `HostMetadataItem` | None | The key of one of the agent's own items whose value is the host metadata when `HostMetadata` is unset, Zabbix's `HostMetadataItem`: asked before each `active checks` request, whatever the key rules say, and what `agent.hostmetadata` answers. While it gives no value the agent doesn't ask for its checks, and its health names the item. `WithHostMetadataItem(key)` sets it. |
 | `RefreshInterval` | 5 s | How often the item list is refreshed. Zabbix's `RefreshActiveChecks`. |
 | `WaitForServerAtStart` | `false` | Whether `StartAsync` waits for the server's first answer, an item list or a refusal. Read once, at start. |
 | `HeartbeatInterval` | 60 s | How often a heartbeat goes: whole seconds, 1 to 3600. Zero turns it off. |
@@ -574,8 +575,9 @@ await builder.Build().RunAsync();
   it or the agent sends it. Above, the passive agent `web-01` answers `app.version` too.
 - **Services.** A delegate that takes a service resolves it from the application's container.
 - **Bind from configuration** with `AddZabbixAgents(builder.Configuration)`, which registers every push agent under
-  `Zabbix:PushAgents:{name}` and every active agent under `Zabbix:ActiveAgents:{name}`. `AddZabbixProxies(builder.Configuration)`
-  also registers every `Zabbix:PassiveAgents:{name}`. See [Configuration](configuration.md). Sources, items, and stores are code
+  `Zabbix:PushAgents:{name}` and every active agent under `Zabbix:ActiveAgents:{name}`. `AddZabbixPassiveAgents(builder.Configuration)`,
+  from `Community.Zabbix.Proxy`, registers every passive agent under `Zabbix:PassiveAgents:{name}`, and so does
+  `AddZabbixProxies(builder.Configuration)`. See [Configuration](configuration.md). Sources, items, and stores are code
   only: an `AddZabbixPushAgent` or `AddZabbixActiveAgent` call with the same name adds them to the agent a row declares.
 - **On the host builder**, `builder.AddZabbixPushAgent(name)`, `builder.AddZabbixActiveAgent(name)` and
   `builder.AddZabbixPassiveAgent(name)` read the host's configuration themselves: the agent's row, then, for a push or active agent,
@@ -662,8 +664,8 @@ TLS settings:
 ```csharp
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 builder.Configuration.AddZabbixAgentFile("/etc/zabbix/zabbix_agentd.conf", "web-01");
-builder.AddZabbixAgents();                                     // the active agent the file's ServerActive turns on
-builder.AddZabbixPassiveAgent("web-01");                       // and the passive one its Server turns on, from Community.Zabbix.Proxy
+builder.AddZabbixAgents();                                     // the active agent, when the file's ServerActive turns it on
+builder.AddZabbixPassiveAgents();                              // the passive one, when its Server does: Community.Zabbix.Proxy
 builder.AddZabbixActiveAgent("web-01").AddItem(new ZabbixItemKey<string>("app.version"), () => "2.4.1");
 
 await builder.Build().RunAsync();
@@ -671,7 +673,11 @@ await builder.Build().RunAsync();
 
 - **The rows.** The file writes `Zabbix:ActiveAgents:{name}` when it sets `ServerActive`, and `Zabbix:PassiveAgents:{name}` when it
   sets `Server` and doesn't set `StartAgents=0`: Zabbix's agent runs active checks and listens on the same conditions. The name is
-  the second argument.
+  the second argument. `AddZabbixAgents` starts the agent of each active row and `AddZabbixPassiveAgents` the agent of each
+  passive row, so the file decides which of the two run.
+- **The host.** Both rows answer for the host the file names in `Hostname`. Without it, they answer for what `HostnameItem`
+  gives, `system.hostname` by default, as Zabbix's agent computes it when it starts: the machine's host name, not the rows'
+  name.
 - **The overloads** are `AddIniFile`'s: `(path, name)`, `(path, name, optional)`, `(path, name, optional, reloadOnChange)`, one that
   takes an `IFileProvider`, one that sets up the `ZabbixAgentFileConfigurationSource` by hand, and `AddZabbixAgentStream(stream, name)`.
   `optional` makes a missing file no error. `reloadOnChange` reads the file again when it changes, and the agents apply what they
@@ -703,8 +709,10 @@ The file is read as Zabbix's agents read it:
 | `ServerActive` | Active `ServerActive` | Writes the active row. Blanks around `,` and `;` are removed. |
 | `Server` | Passive `AllowedPeers` | Writes the passive row. |
 | `StartAgents` | None | `0` writes no passive row. Other values aren't read. |
-| `Hostname` | Both rows' `HostName` | One name. A comma-delimited list is refused: an agent of the SDK answers for one host. Unset, the row's name is the host name. |
+| `Hostname` | Both rows' `HostName` | One name. A comma-delimited list is refused: an agent of the SDK answers for one host. |
+| `HostnameItem` | Both rows' `HostName`, when `Hostname` is unset | `system.hostname` when unset too. The file source answers `system.hostname` and its parameters as the bundled item does, when the configuration loads, and cuts the name at 128 characters, as Zabbix's agents do. Any other item is refused, because only an agent's own items answer it and the host would change: set `Hostname`. |
 | `HostMetadata` | Active `HostMetadata` | |
+| `HostMetadataItem` | Active `HostMetadataItem`, when `HostMetadata` is unset | The agent asks the item of its own items before each request, as Zabbix's agent does. |
 | `ListenIP` | Passive `Address` | |
 | `ListenPort` | Passive `Port` | |
 | `RefreshActiveChecks` | Active `RefreshInterval` | Seconds. |
@@ -720,7 +728,7 @@ The file is read as Zabbix's agents read it:
 | `Include` | None | Followed. |
 | `AllowKeyRegexp`, `DenyKeyRegexp` | None | Refused: the SDK's key rules are wildcard patterns, and leaving a rule out would change which keys the agent answers. |
 | `UserParameter`, `UserParameterDir`, `UnsafeUserParameters`, `Alias`, `LoadModule`, `LoadModulePath`, `Plugins.*`, `PluginSocket`, `PluginTimeout`, `PerfCounter`, `PerfCounterEn` | None | Not read. An agent's items are code: `AddItem`, and [Plugins](plugins.md). |
-| `HostnameItem`, `HostMetadataItem`, `HostInterface`, `HostInterfaceItem` | None | Not read. The SDK's agents have no setting an item computes, and no host interface for autoregistration. |
+| `HostInterface`, `HostInterfaceItem` | None | Not read. The SDK's agents send no host interface for autoregistration. |
 | `TLSCipherAll`, `TLSCipherAll13`, `TLSCipherCert`, `TLSCipherCert13`, `TLSCipherPSK`, `TLSCipherPSK13` | None | Not read. .NET's TLS chooses the cipher suites. |
 | `EnablePersistentBuffer`, `PersistentBufferFile`, `PersistentBufferPeriod` | None | Not read. A durable store is code: [Stores](stores.md). |
 | `SourceIP`, `ListenBacklog`, `ForceActiveChecksOnStart`, `StatusPort`, `ControlSocket` | None | Not read. The SDK's agents have no equivalent. |
