@@ -142,6 +142,8 @@ public sealed class ZabbixClientOptions : IValidatableObject
     internal static bool AllowsCredentialsTo(Uri? endpoint, bool allowUnencrypted)
         => allowUnencrypted || endpoint is not { IsAbsoluteUri: true } || endpoint.Scheme != Uri.UriSchemeHttp || IsLoopback(endpoint);
 
+    // Uri.IsLoopback is the rule for a Uri, "loopback" included: a Uri writes that host as localhost (Host, IdnHost), and
+    // HttpClient connects to localhost (measured on .NET 10). The string rule below is for a name a resolver reads as written.
     // Asked of a copy of the caller's Uri, never the Uri itself: a Uri works out IsLoopback the first time it is asked, and
     // makes its host visible before the loopback flag, so an instance several threads share answers false to one of them
     // while another works it out (measured on .NET 10.0.14: 396 times in 20,000 trials of 10 threads for localhost and

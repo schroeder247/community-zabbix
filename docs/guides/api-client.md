@@ -152,7 +152,8 @@ await using var client = new ZabbixClient("https://zabbix.example/", new Network
 
 - The client logs in once, however many requests race for it.
 - A session the server has ended (`SessionTerminated`) is renewed once per refused request, and the request goes again. That's safe
-  for a write, because Zabbix authenticates before it runs the method.
+  for a write, because Zabbix authenticates before it runs the method. A `user.logout`, sent alone or in a batch, is never sent
+  again: the client forgets the ended session, the refusal is yours, and the next request logs in afresh.
 - A refused login is answered from memory for `LoginBackoff` (30 seconds), because Zabbix blocks an account after repeated failures.
 - A user whose group requires multi-factor authentication can't log in through the API. The login throws
   `ZabbixMfaRequiredException`, an `AuthenticationException` whose `error.type` is `mfa_required`. Use an API token.
@@ -479,9 +480,14 @@ ZabbixTemplate template = await zabbix.Templates.CopyAsync(10001, "Template App 
 - `ExportDocumentAsync` exports hosts and templates 20 at a time and merges the answers, so a large export stays under
   the frontend's PHP memory limit. Pass a batch size to change it. One call's answer is kept as the server wrote it.
 - `Redact` replaces the value of every password, passphrase, key, token and SNMP community with `"***REDACTED***"` and
-  keeps the rest of the text. A value that is only a user macro (`{$SNMP_COMMUNITY}`) stays, since an import needs it. `SecretFields` names the fields, for a document in another format.
+  keeps the rest of the text. A value that is only a user or LLD macro (`{$SNMP_COMMUNITY}`, `{#SNMP_COMMUNITY}`) stays, since an
+  import needs it. For a document in another format, `SecretFields` names the fields and `IsPlaintextSecret` says which values to
+  redact.
 - `ImportDocumentAsync` creates what is missing and updates what exists, for every kind of object that 7.0 to 8.0
   import. It deletes nothing. Pass a `ZabbixConfigurationImportRuleRequest` for other rules.
+- A redacted document is for reading. `ImportDocumentAsync` refuses one that holds a redacted secret (`RedactedSecretCount`)
+  with an `ArgumentException`, since the import would write `"***REDACTED***"` over the real secret. Pass rules and
+  `allowRedacted: true` to import the placeholders as they are.
 - `CopyAsync` exports the host, renames it and its references, imports the copy and reads it back. A host that already
   has the new name keeps what it has, unless the rules you pass update it: `ZabbixHostNode.OverwriteCopyRules` does.
 - `Templates.CopyAsync` copies a template by its id the same way, and gives the copy new UUIDs, since the import matches

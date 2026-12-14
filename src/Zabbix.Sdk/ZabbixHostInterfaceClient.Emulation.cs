@@ -67,7 +67,7 @@ public partial class ZabbixHostInterfaceClient
         {
             string id = request.InterfaceId.ToString(CultureInfo.InvariantCulture);
             // The refusals the removed method gave, as it gave them (CHostInterface.php 7.4:296-301).
-            if (!current.TryGetValue(id, out JsonElement row)) throw Refused("hostinterface.update", "No permissions to referred object or it does not exist!");
+            if (!current.TryGetValue(id, out JsonElement row)) throw ZabbixEmulation.NoPermissions("hostinterface.update");
             if (request.HostId is { } asked && asked.ToString(CultureInfo.InvariantCulture) != ZabbixEmulation.Text(row, "hostid", InterfaceGet))
                 throw Refused("hostinterface.update", "Cannot switch host for interface.");
             JsonObject fields = ZabbixEmulation.Fields(ZabbixEmulation.Object(request, ZabbixApiJson.Default.ZabbixHostInterfaceUpdateRequest), "hostid");
@@ -112,7 +112,7 @@ public partial class ZabbixHostInterfaceClient
         if (deleted.Count == 0) throw Refused("hostinterface.delete", "Empty input parameter.");
         List<string> doomed = [.. deleted.Select(id => id.ToString(CultureInfo.InvariantCulture))];
         Dictionary<string, JsonElement> current = await EditableAsync(doomed, ["interfaceid", "hostid"], cancellationToken).ConfigureAwait(false);
-        if (doomed.Exists(id => !current.ContainsKey(id))) throw Refused("hostinterface.delete", "No permissions to referred object or it does not exist!");
+        if (doomed.Exists(id => !current.ContainsKey(id))) throw ZabbixEmulation.NoPermissions("hostinterface.delete");
         // Each host keeps the interfaces not deleted, named by their ids; one host.update for every host, one transaction.
         string[] hosts = [.. current.Values.Select(row => ZabbixEmulation.Text(row, "hostid", InterfaceGet)).Distinct(StringComparer.Ordinal)];
         var gone = new HashSet<string>(doomed, StringComparer.Ordinal);
@@ -233,6 +233,7 @@ public partial class ZabbixHostInterfaceClient
     private static JsonArray Hosts(Dictionary<string, JsonArray> interfaces)
         => new([.. interfaces.Select(pair => (JsonNode)new JsonObject { ["hostid"] = pair.Key, ["interfaces"] = pair.Value })]);
 
-    // ZBX_API_ERROR_PARAMETERS, as JSON-RPC answers it (CJsonRpc.php 7.4:235): the code and text of the removed method's own refusal.
+    // ZBX_API_ERROR_PARAMETERS, as JSON-RPC answers it (CJsonRpc.php 7.4:235): the code and text of the removed method's own
+    // refusal of its parameters. An interface the caller may not change, or that does not exist, is ZabbixEmulation.NoPermissions.
     private static ZabbixApiException Refused(string method, string detail) => new(-32602, "Invalid params.", detail, method);
 }

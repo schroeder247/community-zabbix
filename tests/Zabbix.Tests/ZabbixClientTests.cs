@@ -115,6 +115,7 @@ public sealed class ZabbixClientTests
     [InlineData("http://zbx.example/api_jsonrpc.php", true, true)]
     [InlineData("http://localhost/api_jsonrpc.php", false, true)]
     [InlineData("http://127.0.0.1:8080/api_jsonrpc.php", false, true)]
+    [InlineData("http://loopback/api_jsonrpc.php", false, true)]                               // a Uri writes it as localhost, and HttpClient connects there
     [InlineData("https://zbx.example/api_jsonrpc.php", false, true)]
     public void A_credential_is_never_sent_in_clear_to_another_host_unless_allowed(string endpoint, bool allow, bool built)
     {

@@ -85,7 +85,8 @@ internal sealed partial class JsonRpcTransport(
             T result;
             // A session the server refused before running the method is renewed once: the credential forgets it, the
             // request goes again with the next token, and a second refusal is the caller's (ZabbixCredential.Invalidate).
-            // Never for user.logout: logging in again only to log the new session out would end a session nobody asked for.
+            // Never for user.logout: logging in again only to log the new session out would end a session nobody asked for,
+            // so the credential forgets the session the server says is over and the refusal is the caller's.
             for (int attempt = 0; ; attempt++)
             {
                 asking = true;
@@ -98,7 +99,7 @@ internal sealed partial class JsonRpcTransport(
                     result = await SendOnceAsync(method, envelope, read, state, id, token, cancellationToken).ConfigureAwait(false);
                     break;
                 }
-                catch (ZabbixApiException refusal) when (attempt == 0 && token is { Length: > 0 } && !IsLogout(method) && credential.Invalidate(token, refusal))
+                catch (ZabbixApiException refusal) when (attempt == 0 && token is { Length: > 0 } && credential.Invalidate(token, refusal) && !IsLogout(method))
                 {
                     ApiLog.SessionRenewing(logger, method, id, refusal.Kind);
                     ZabbixLayerTelemetry.Event(operation, "zabbix.api.session.renew");

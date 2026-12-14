@@ -331,6 +331,7 @@ the command is decided by what failed, never by the command's mood; `SourceConfo
 | A reference or a `-Name` that matches nothing, or several | `ZabbixReferenceNotFound`, `ZabbixNameNotFound`, `ZabbixReferenceAmbiguous` | no |
 | A document file that cannot be read or written (`ZabbixDocumentFile`) | `ZabbixFileNotFound`, `ZabbixFileAmbiguous`, `ZabbixFileExists`, `ZabbixFileReadFailed`, `ZabbixFileWriteFailed` | no (`Test-ZbxConfiguration` reports it as its finding) |
 | An export whose secrets cannot be found (`ZabbixDocumentSecrets`: a document it cannot read, or YAML that holds a secret inside a flow collection), unless `-Unredacted` takes it as the server wrote it | `ZabbixConfigurationUnredactable` | no: nothing is written |
+| A document to import that holds a redacted secret (`***REDACTED***`, `ZabbixDocumentSecrets.Redacted`), unless `-AllowRedacted` imports it as it is | `ZabbixConfigurationRedacted` | no: that document is not sent, and the next goes on |
 | A stop: Ctrl+C, `Select-Object -First` | `PipelineStoppedException`, not an error | — |
 
 `-ErrorAction Stop` makes any of them terminating, as everywhere in PowerShell.
