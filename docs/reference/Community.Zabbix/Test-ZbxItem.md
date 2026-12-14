@@ -122,7 +122,7 @@ How the connection to the trapper is protected (Zabbix's TLSConnect): Unencrypte
 
 ### -PskIdentity
 
-The pre-shared-key identity (Zabbix's TLSPSKIdentity), at most 512 bytes of UTF-8. With -Psk, TLS with a pre-shared key.
+The pre-shared-key identity (Zabbix's TLSPSKIdentity), at most 128 characters, as Zabbix documents it. With -Psk, TLS with a pre-shared key.
 
 | | |
 | --- | --- |

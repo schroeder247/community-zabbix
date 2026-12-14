@@ -79,7 +79,7 @@
                       },
                       "PskIdentity": {
                         "type": "string",
-                        "description": "The PSK identity (TLSPSKIdentity), at most 512 bytes of UTF-8."
+                        "description": "The PSK identity (TLSPSKIdentity), at most 128 characters, as Zabbix documents it, and 512 bytes of UTF-8."
                       }
                     }
                   }
@@ -508,7 +508,7 @@
                       },
                       "PskIdentity": {
                         "type": "string",
-                        "description": "The PSK identity (TLSPSKIdentity), at most 512 bytes of UTF-8."
+                        "description": "The PSK identity (TLSPSKIdentity), at most 128 characters, as Zabbix documents it, and 512 bytes of UTF-8."
                       }
                     }
                   }

@@ -148,7 +148,8 @@ public sealed class AdversarialTlsTests : IDisposable
     // file ... is too long") and an identity longer than HOST_TLS_PSK_IDENTITY_LEN (512 bytes: tls.c:34,
     // zbx_check_psk_identity_len), so ParsePsk checks the maximum as well as the minimum and the parity, and
     // ZabbixTlsOptions and ZabbixListenerOptions check the identity's length, not only its emptiness: a 514-digit key must
-    // not parse to 257 bytes, nor a 513-byte identity validate. The bound is 512 bytes on 7.0, 7.4 and 8.0 alike (TlsTests).
+    // not parse to 257 bytes, nor a 513-byte identity validate. ZabbixTlsOptions also holds an identity to the 128
+    // characters Zabbix documents (TlsTests).
     [Fact]
     public void A_key_longer_than_upstream_s_512_hex_digits_is_refused()
         => Assert.ThrowsAny<FormatException>(() => ZabbixTls.ParsePsk(string.Concat(Enumerable.Repeat("ab", 257))));
