@@ -129,6 +129,9 @@ public sealed class ZabbixProxyOptions : IValidatableObject
     /// <summary>A store other than the in-memory default; code only.</summary>
     internal ZabbixStoreFactory? Storage { get; set; }
 
+    /// <summary>Whether <see cref="Storage"/> is a durable store, which refuses <see cref="BoundedChannelFullMode.DropNewest"/>; code only.</summary>
+    internal bool StorageRefusesDropNewest { get; set; }
+
     /// <summary>The data providers asked for a page before each upload, in the order they were added; code only.</summary>
     internal List<ZabbixProxyDataCallback> Providers { get; } = [];
 
@@ -186,7 +189,9 @@ public sealed class ZabbixProxyOptions : IValidatableObject
             Hosting.ZabbixOptionsRanges.Duration(ConfigurationInterval, nameof(ConfigurationInterval)),
             Hosting.ZabbixOptionsRanges.Duration(DataInterval, nameof(DataInterval)),
             Hosting.ZabbixOptionsRanges.Duration(OfflineBuffer, nameof(OfflineBuffer), longest: TimeSpan.FromHours(720), shortest: TimeSpan.FromHours(1)),   // ProxyOfflineBuffer's 1 to 720 hours
-            Hosting.ZabbixOptionsRanges.Duration(DrainTimeout, nameof(DrainTimeout), zeroAllowed: true));
+            Hosting.ZabbixOptionsRanges.Duration(DrainTimeout, nameof(DrainTimeout), zeroAllowed: true),
+            // The history store refuses it at its construction, at start: the proxy's build says so first.
+            FullMode == BoundedChannelFullMode.DropNewest && StorageRefusesDropNewest ? new ValidationResult(ZabbixStoreBuilderExtensions.DropNewestRefused, [nameof(FullMode)]) : null);
 }
 
 /// <summary>

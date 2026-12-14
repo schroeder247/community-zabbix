@@ -25,5 +25,6 @@ public interface IZabbixStoreBuilder
 
     /// <summary>Sets the store the component builds when it starts.</summary>
     /// <param name="create">Builds the store from the component's container, the store's policy, and the component's logging, clock and meters; <see langword="null"/> for the in-memory store.</param>
-    internal void SetStore(ZabbixStoreFactory? create);
+    /// <param name="refusesDropNewest">Whether the store is durable and so refuses <c>DropNewest</c>: the component's options are refused for it while it's the store chosen.</param>
+    internal void SetStore(ZabbixStoreFactory? create, bool refusesDropNewest);
 }

@@ -68,7 +68,8 @@ await agent.StartAsync();
 Values the server hasn't taken when the process stops stay in the table, and the next process sends them.
 
 - `UseEntityFrameworkStore` is in the `Community.Zabbix` namespace, beside the other verbs, so it needs no `using` of its own.
-- The store's policy carries the agent's `MaxItems` and `FullMode`.
+- The store's policy carries the agent's `MaxItems` and `FullMode`. It can't drop the newest: while it's the store chosen, an agent
+  or a proxy whose `FullMode` is `DropNewest` is refused when it's built.
 - The store's name is the agent's name. With several destinations, it's the agent's name and the destination's nodes, so each
   destination gets its own table. Give two agents that share a database names of their own.
 - `UseStore` chooses any other store, built from what its constructor takes, the destination's policy and the agent's logging,

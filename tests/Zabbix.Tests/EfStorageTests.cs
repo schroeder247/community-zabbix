@@ -262,6 +262,35 @@ public sealed class EfStorageTests
     }
 
     [Fact]
+    public void A_later_store_takes_the_entity_framework_store_s_refusal_of_drop_newest_away_with_it()
+    {
+        // A later Use…Store replaces the durable store, and the refusal was the durable store's alone: the memory store
+        // drops the newest as asked.
+        ZabbixPushAgentBuilder builder = ZabbixPushAgent.CreateBuilder("web-01").AddServer("zbx-1")
+            .UseEntityFrameworkStore(options => options.UseSqlite("Data Source=:memory:"))
+            .UseMemoryStore()
+            .Configure(options => options.FullMode = System.Threading.Channels.BoundedChannelFullMode.DropNewest);
+
+        using ZabbixPushAgent agent = builder.Build();
+
+        Assert.Equal(System.Threading.Channels.BoundedChannelFullMode.DropNewest, agent.Options.FullMode);
+    }
+
+    [Fact]
+    public void A_proxy_on_the_entity_framework_store_refuses_drop_newest_when_it_is_built()
+    {
+        // The proxy's history store would refuse it at start, halfway through: the build says so, with the rules a host
+        // checks.
+        ZabbixActiveProxyBuilder builder = ZabbixActiveProxy.CreateBuilder("proxy-01").WithServer("zbx-1")
+            .UseEntityFrameworkStore(options => options.UseSqlite("Data Source=:memory:"))
+            .Configure(options => options.FullMode = System.Threading.Channels.BoundedChannelFullMode.DropNewest);
+
+        InvalidOperationException refused = Assert.Throws<InvalidOperationException>(() => builder.Build().Dispose());
+
+        Assert.Contains("FullMode cannot be DropNewest on a durable store", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_table_the_database_refuses_to_create_is_reported_as_not_created_not_as_a_mismatch()
     {
         // A user without the right to CREATE gets a DbException from CreateTables, as an existing table does; the store
