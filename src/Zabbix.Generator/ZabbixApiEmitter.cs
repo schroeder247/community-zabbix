@@ -155,16 +155,16 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
             case "string":
                 return "string";
             case "id":
-            {
-                string? apiObject = _types.TryGetValue(record, out TypeDescription? owner) ? owner.Object : record;
-                // a link request belongs to no object: its id is the linked record's (TemplateGroupRequest: a template group's)
-                if (owner is { Role: "nested-request", Fields.Length: 1 } && owner.Fields[0] is { Required: true, Kind: "id" } link
-                    && link.Wire == wire && LinkedRecord(owner.Name, link.Wire) is { Object: { } linked })
                 {
-                    apiObject = linked;
+                    string? apiObject = _types.TryGetValue(record, out TypeDescription? owner) ? owner.Object : record;
+                    // a link request belongs to no object: its id is the linked record's (TemplateGroupRequest: a template group's)
+                    if (owner is { Role: "nested-request", Fields.Length: 1 } && owner.Fields[0] is { Required: true, Kind: "id" } link
+                        && link.Wire == wire && LinkedRecord(owner.Name, link.Wire) is { Object: { } linked })
+                    {
+                        apiObject = linked;
+                    }
+                    return _ids.ClrType(apiObject, wire, record) ?? "ulong";
                 }
-                return _ids.ClrType(apiObject, wire, record) ?? "ulong";
-            }
             case "clock":
                 return "global::System.DateTimeOffset";
             case "date":
