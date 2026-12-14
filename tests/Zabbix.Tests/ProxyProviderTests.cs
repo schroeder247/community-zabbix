@@ -218,7 +218,9 @@ public sealed class ProxyProviderTests
         await proxy.StartAsync(TestContext.Current.CancellationToken);
         await started.Task.WaitAsync(Guard, TestContext.Current.CancellationToken);
 
+#pragma warning disable CA1849 // the synchronous Dispose is the one under test
         proxy.Dispose();
+#pragma warning restore CA1849
 
         await cancelled.Task.WaitAsync(Guard, TestContext.Current.CancellationToken);
     }
