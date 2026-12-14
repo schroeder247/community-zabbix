@@ -383,8 +383,11 @@ public sealed class InvokeZbxTestStreamCommand : ZabbixCmdlet
 
     private static async IAsyncEnumerable<int> Forever(TaskCompletionSource cancelled, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        // The cancellation is signalled where it is seen: a registration could be disposed by the throw below before its
-        // callback ran on the cancelling thread.
+        // Signalled on the cancelling thread, inside Cancel, so the test does not wait for this loop to be scheduled
+        // again: on a loaded runner a thread-pool continuation can wait longer than the test's bound. Never disposed, so
+        // no throw below can unregister it before Cancel reaches it; it lives as long as the command's token source.
+        // The loop's own check stays for a token cancelled before the registration.
+        _ = cancellationToken.UnsafeRegister(static state => ((TaskCompletionSource)state!).TrySetResult(), cancelled);
         for (int i = 0; ; i++)
         {
             if (cancellationToken.IsCancellationRequested) cancelled.TrySetResult();
