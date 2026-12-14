@@ -32,6 +32,20 @@ internal sealed partial class ZabbixApiEmitter
         return new IdPagedRead(Qualified(read.Name), id, ids, output, limit, sorts, sorts && get.Sortable.Contains(id.Wire), selects);
     }
 
+    /// <summary>
+    /// How a service's list get pages, for the module's <c>Get-</c> commands: on a cursor (whose <c>EnumerateAsync</c> owns
+    /// the sort), by ids, or not at all. The same rules <c>EmitGet</c> uses, so a command streams exactly where the client can.
+    /// </summary>
+    internal ZabbixPaging Paging(ServiceDescription service)
+    {
+        MethodDescription? m = service.Methods.FirstOrDefault(method => method.Name == "GetAsync" && method.Shape == "get-list");
+        if (m is null) return ZabbixPaging.None;
+        string record = m.Parameters.StartsWith("object:", StringComparison.Ordinal) ? m.Parameters[7..] : m.Parameters;
+        if (!_types.TryGetValue(record, out TypeDescription? get)) return ZabbixPaging.None;
+        if (Enumerated(service, m, get) is not null) return ZabbixPaging.Cursor;
+        return EnumeratedByIds(service, m, get) is not null ? ZabbixPaging.ByIds : ZabbixPaging.None;
+    }
+
     /// <summary>The <c>GetAsync</c> remarks of a get that <see cref="EnumeratedByIds"/> pages: one reply still, and the method that reads it page by page instead.</summary>
     internal static string EnumeratedByIdsPage(string ids, string parameters) => "The reply is read whole, bounded by <see cref=\"global::Community.Zabbix.ZabbixClientOptions.MaxResponseContentBytes\"/>; "
         + "<see cref=\"EnumerateAsync(" + parameters.Replace("global::", string.Empty) + ", System.Threading.CancellationToken)\"/> reads what the parameters select page by page instead, by their ids (<c>" + ids + "</c>).";
@@ -124,4 +138,17 @@ internal sealed partial class ZabbixApiEmitter
     }
 
     private static string IdsMethod(ServiceDescription service) => "Read" + service.Property + "IdsAsync";
+}
+
+/// <summary>How a list get's <c>EnumerateAsync</c> pages, if it has one.</summary>
+internal enum ZabbixPaging
+{
+    /// <summary>It has none: the get reads one reply.</summary>
+    None,
+
+    /// <summary>On the API's moving filter (ADR 0018, section 6): the method sets the sort, so a caller's sort reads one reply.</summary>
+    Cursor,
+
+    /// <summary>By ids (ADR 0033): the caller's sort and limit apply to the ids.</summary>
+    ByIds,
 }

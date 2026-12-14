@@ -20,6 +20,7 @@ namespace Community.Zabbix.Generator;
 internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
 {
     private readonly Dictionary<string, TypeDescription> _types = api.Types.ToDictionary(t => t.Name, StringComparer.Ordinal);
+    private readonly ZabbixApiEmitter _clients = new(api);
     private readonly HashSet<string> _sent = ZabbixNames.Sent(api);
     private readonly ILookup<(string? Object, string Role), TypeDescription> _byObjectRole = api.Types.ToLookup(t => (t.Object, t.Role));
     private readonly Dictionary<string, EnumDescription> _enums = api.Enums.ToDictionary(e => e.Name, StringComparer.Ordinal);
@@ -367,7 +368,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         EmitGetWindow(code, get);
         EmitGetKey(code, get);
         EmitApplyEntityFilters(code, get);
-        EmitGetQuery(code, get);
+        EmitGetQuery(code, get, _clients.Paging(service));
         EmitApplyReferenceFilters(code, get);
         code.Append("}\n\n");
     }
@@ -543,8 +544,10 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append("        return parameters;\n    }\n\n");
     }
 
-    // Query: the count when -CountOutput asks for it, else the objects, which a list read answers in one reply.
-    private static void EmitGetQuery(StringBuilder code, GetShape get)
+    // Query: the count when -CountOutput asks for it, else the objects, written to the pipeline as each page arrives where
+    // the client pages the get (ADR 0033), so Select-Object -First stops the read at the wire; a cursor get whose sort
+    // the caller set, which its EnumerateAsync refuses, and a get that doesn't page read one reply.
+    private static void EmitGetQuery(StringBuilder code, GetShape get, ZabbixPaging paging)
     {
         string parametersType = get.ParametersType;
         ServiceDescription service = get.Service;
@@ -552,7 +555,12 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append("    private protected override void Query(ZabbixClient client, ").Append(parametersType).Append(" parameters)\n    {\n");
         code.Append("        if (CountOutput.IsPresent) { if (TryRun(cancellationToken => client.").Append(service.Property)
             .Append(".CountAsync(parameters, cancellationToken), out long count, parameters)) WriteObject(count); return; }\n");
-        code.Append("        WriteAll(cancellationToken => client.").Append(service.Property).Append(".GetAsync(parameters, cancellationToken), parameters);\n    }\n\n");
+        if (paging == ZabbixPaging.Cursor)
+            code.Append("        if (parameters.Sort is null) { WriteAll(cancellationToken => client.").Append(service.Property).Append(".EnumerateAsync(parameters, cancellationToken), parameters); return; }\n");
+        if (paging == ZabbixPaging.ByIds)
+            code.Append("        WriteAll(cancellationToken => client.").Append(service.Property).Append(".EnumerateAsync(parameters, cancellationToken), parameters);\n    }\n\n");
+        else
+            code.Append("        WriteAll(cancellationToken => client.").Append(service.Property).Append(".GetAsync(parameters, cancellationToken), parameters);\n    }\n\n");
         code.Append("    /// <inheritdoc/>\n");
         code.Append("    private protected override global::System.Threading.Tasks.Task<long> CountAsync(ZabbixClient client, ").Append(parametersType)
             .Append(" parameters, global::System.Threading.CancellationToken cancellationToken)\n    {\n        global::System.ArgumentNullException.ThrowIfNull(client);\n        return client.")

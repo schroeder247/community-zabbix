@@ -94,6 +94,9 @@ Get-ZbxItem -Host web-01 -Search @{ key_ = 'system.cpu' } -CountOutput
 - `-Search`, `-SortField`, `-CountOutput`, and the `-Select*` switches work with any selection. A few `Get-` commands read
   something else than an object's `.get` and take none of these, nor `-Filter`: `Get-ZbxHttpTest`, `Get-ZbxTrend`,
   `Get-ZbxSli`, `Get-ZbxGraphItem`, `Get-ZbxTask` and `Get-ZbxHANode`.
+- A `Get-` writes its objects to the pipeline as they arrive. A large read comes 5,000 at a time (the SDK's
+  `EnumerateAsync`), so the first objects reach the next command before the last are read, memory stays at a page, and
+  `Get-ZbxItem | Select-Object -First 10` stops reading after the page it needs.
 - A `-Select*` switch asks for every field the select takes. A field list goes through `-Filter`
   (`-Filter @{ SelectParentTemplates = @('templateid', 'name') }`), and a field the select doesn't take is refused before
   anything is sent. Each switch's help lists the fields its select takes.

@@ -18,6 +18,9 @@ has is under Removed, with what replaces it.
 
 ### Added
 
+- **`Get-Zbx*` commands stream** ([ADR 0033](docs/adr/0033-enumerate-by-ids.md)). The 50 generated `Get-` commands whose
+  client has `EnumerateAsync` write each page's objects to the pipeline as it arrives, so a large read holds one page and
+  `Select-Object -First` stops the next page. A read of 5,000 or fewer is still one call.
 - **`EnumerateAsync` on every list get with ids** ([ADR 0033](docs/adr/0033-enumerate-by-ids.md)). 48 more clients
   (items, triggers, hosts, templates and the rest) read page by page as `IAsyncEnumerable<T>`: a first page of 5,000,
   and when it is full the rest by their ids, 5,000 a page, in the parameters' sort. A read that fits is one call.
