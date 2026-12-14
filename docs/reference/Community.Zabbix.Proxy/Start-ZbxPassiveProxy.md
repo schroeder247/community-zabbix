@@ -8,29 +8,29 @@ Starts a passive proxy's listener as a session: the server pushes configuration 
 ## SYNTAX
 
 ```
-Start-ZbxPassiveProxy [-Name] <string> [-Server] <string[]> [-AllowedPeer <string[]>] [-Address <IPAddress[]>] [-Port <int>] -Version <Version> [-TlsAccept <ZabbixTlsAcceptModes[]>] [-PassThru] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxPassiveProxy [-Name] <string> [-AllowedServer] <string[]> [-AllowedPeer <string[]>] [-Address <IPAddress[]>] [-Port <int>] -Version <Version> [-TlsAccept <ZabbixTlsAcceptModes[]>] [-PassThru] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
--Server is required: the addresses the server connects from, as a passive proxy's Server= line names them; only they may push the configuration and pull history and tasks. -AllowedPeer adds the agents and senders that report to the proxy, which the listener then admits too; anyone else is refused. -Version is required: the server's major.minor, which it never tells a passive proxy and without which it never configures one. Write history for the server to pull with Write-ZbxPassiveProxyHistory. To take the server's connections over TLS, give the proxy's credentials (-PskIdentity and -Psk, or -Certificate, -CertificateKey and -CertificateAuthority): the listener then accepts those kinds only, unless -TlsAccept says otherwise.
+-AllowedServer is required: the addresses the server connects from, as a passive proxy's Server= line names them; only they may push the configuration and pull history and tasks. -AllowedPeer adds the agents and senders that report to the proxy, which the listener then admits too; anyone else is refused. -Version is required: the server's major.minor, which it never tells a passive proxy and without which it never configures one. Write history for the server to pull with Write-ZbxPassiveProxyHistory. To take the server's connections over TLS, give the proxy's credentials (-PskIdentity and -Psk, or -Certificate, -CertificateKey and -CertificateAuthority): the listener then accepts those kinds only, unless -TlsAccept says otherwise.
 
 ## EXAMPLES
 
 ### Example 1: Start a passive proxy's listener
 
 ```powershell
-Start-ZbxPassiveProxy -Name 'dmz-proxy' -Server '127.0.0.1' -Version '7.4' -Port 30160
+Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer '127.0.0.1' -Version '7.4' -Port 30160
 Get-ZbxPassiveProxy -Name 'dmz-proxy' | Select-Object Name, Started
 Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 ```
 
-The session listens on -Port (10051 by default) for the server, which pushes the configuration and pulls history. -Server is required: the server's addresses, CIDR blocks or DNS names; only they may push the configuration and pull history. -AllowedPeer adds the agents and senders that report here; anyone else is refused. -Version is required: the server's major.minor, which a server never tells a passive proxy.
+The session listens on -Port (10051 by default) for the server, which pushes the configuration and pulls history. -AllowedServer is required: the server's addresses, CIDR blocks or DNS names; only they may push the configuration and pull history. -AllowedPeer adds the agents and senders that report here; anyone else is refused. -Version is required: the server's major.minor, which a server never tells a passive proxy.
 
 ### Example 2: Listen on one interface for the server's subnet
 
 ```powershell
-Start-ZbxPassiveProxy -Name 'dmz-proxy' -Server '127.0.0.1', '10.0.0.0/24' -Version '7.4' -Address '127.0.0.1' -Port 30160
+Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer '127.0.0.1', '10.0.0.0/24' -Version '7.4' -Address '127.0.0.1' -Port 30160
 (Get-ZbxPassiveProxy -Name 'dmz-proxy').Listener | Select-Object LocalEndPoints
 Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 ```
@@ -40,7 +40,7 @@ Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 ### Example 3: Keep the listener for the length of a script
 
 ```powershell
-$proxy = Start-ZbxPassiveProxy -Name 'dmz-proxy' -Server '127.0.0.1' -Version '7.4' -Port 30160 -PassThru
+$proxy = Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer '127.0.0.1' -Version '7.4' -Port 30160 -PassThru
 try {
     'Listening as {0} since {1:u}' -f $proxy.Name, $proxy.Started
 }
@@ -68,7 +68,7 @@ The name this session is kept under.
 | Pipeline input | False |
 | Wildcards | False |
 
-### -Server
+### -AllowedServer
 
 The server: the IP addresses, CIDR blocks and DNS names it connects from (a passive proxy's Server= line). Only they may push the configuration and pull history and tasks.
 

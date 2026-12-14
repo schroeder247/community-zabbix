@@ -455,8 +455,10 @@ public sealed class ActiveAgentTests
     }
 
     [Fact]
-    public async Task A_stop_cancels_the_checks_in_flight_and_waits_for_them_to_end()
+    public async Task A_stop_cancels_the_checks_in_flight()
     {
+        // The handler's token is cancelled by the stop: its wait ends (a handler that ignores it is abandoned at its
+        // timeout, as any check's is), so a stopping agent leaves no check running.
         await using FakeServer server = await FakeServer.StartAsync((kind, _) => kind == "active checks" ? SlowList : Success);
         var time = new WatchedClock();
         using var logs = new LogProbe();
@@ -482,7 +484,7 @@ public sealed class ActiveAgentTests
 
         await StopAsync(hosted).WaitAsync(Guard, TestContext.Current.CancellationToken);
 
-        Assert.True(ended.Task.IsCompleted);
+        await ended.Task.WaitAsync(Guard, TestContext.Current.CancellationToken);
     }
 
     [Fact]

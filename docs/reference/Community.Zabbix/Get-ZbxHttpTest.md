@@ -51,17 +51,17 @@ Each step is one request: its order, name, URL and the status codes it expects.
 
 ### -Id
 
-The web scenario ids; a piped id, or a piped object carrying HttpTestId, binds here. Not by position: -Name is.
+The web scenario ids. Not by position: -Name is, as on every Get- command.
 
 | | |
 | --- | --- |
 | Type | `ulong[]` |
 | Parameter sets | ById |
-| Aliases | HttpTestId |
+| Aliases | none |
 | Required | True |
 | Position | Named |
 | Default value | None |
-| Pipeline input | True (ByValue, ByPropertyName) |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Name
@@ -130,7 +130,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByValue, ByPropertyName).
+- `ulong[]`: Bound to -Id (ByPropertyName).
 - `ZabbixReference<ZabbixHost>[]`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 
 ## OUTPUTS

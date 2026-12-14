@@ -583,7 +583,7 @@ public sealed class PassiveProxyTests
         // The server reaches a passive proxy on its trapper, so it opens it even when the option, which only an active proxy
         // reads, says not to.
         await using ZabbixPassiveProxy proxy = ZabbixPassiveProxy.CreateBuilder("proxy-02").WithVersion("7.4")
-            .Listen(IPAddress.Loopback, 0).AllowPeer(IPAddress.Loopback)
+            .Listen(IPAddress.Loopback, 0).AllowServer(IPAddress.Loopback).AllowPeer(IPAddress.Loopback)
             .Configure(o => o.UseTrapper = false).Build();
         await proxy.StartAsync(TestContext.Current.CancellationToken);
 

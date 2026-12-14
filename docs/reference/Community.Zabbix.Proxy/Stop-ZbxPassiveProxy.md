@@ -20,7 +20,7 @@ The Stop-ZbxPassiveProxy cmdlet stops the passive proxy session named in -Name, 
 ### Example 1: Stop a passive proxy
 
 ```powershell
-Start-ZbxPassiveProxy -Name 'dmz-proxy' -Server '127.0.0.1' -Version '7.0' -Port 30160
+Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer '127.0.0.1' -Version '7.0' -Port 30160
 Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 ```
 
@@ -29,7 +29,7 @@ Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 ### Example 2: Stop every passive proxy session of this runspace
 
 ```powershell
-Start-ZbxPassiveProxy -Name 'dmz-proxy' -Server '127.0.0.1' -Version '7.0' -Port 30160
+Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer '127.0.0.1' -Version '7.0' -Port 30160
 Get-ZbxPassiveProxy | Stop-ZbxPassiveProxy
 ```
 

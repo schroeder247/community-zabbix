@@ -19,9 +19,8 @@ namespace Community.Zabbix.PowerShell.Commands;
 [OutputType(typeof(ZabbixHttpTest))]
 public sealed class GetZbxHttpTestCommand : ZabbixServerCmdlet
 {
-    /// <summary>The web scenario ids; a piped id, or a piped object carrying <c>HttpTestId</c>, binds here. Not by position: <c>-Name</c> is.</summary>
-    [Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.ById, ValueFromPipeline = true, ValueFromPipelineByPropertyName = true)]
-    [Alias("HttpTestId")]
+    /// <summary>The web scenario ids. Not by position: <c>-Name</c> is, as on every <c>Get-</c> command.</summary>
+    [Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.ById, ValueFromPipelineByPropertyName = true)]
     [ZabbixId]
     public ulong[]? Id { get; set; }
 

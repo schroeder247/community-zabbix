@@ -2,6 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.Metrics;
 using Community.Zabbix.Hosting;
+using Community.Zabbix.Listening;
 using Community.Zabbix.Proxy;
 using Microsoft.AspNetCore.Connections;
 using Microsoft.Extensions.DependencyInjection;
@@ -61,7 +62,13 @@ public static class ZabbixPassiveProxyServiceCollectionExtensions
         services.AddZabbixWireTelemetry();                                                 // the host's meter factory and the wire's telemetry, as every Add* registers them
         services.AddOptions<ZabbixProxyOptions>(name)
             .Validate(options => options.Version is not null, ZabbixProxyOptions.PassiveVersionRequired)
-            .PostConfigure(options => options.UseTrapper = true)                         // the server reaches a passive proxy on its trapper
+            .Validate(options => !string.IsNullOrWhiteSpace(options.Server), ZabbixProxyOptions.PassiveServerRequired)
+            .Validate(options => string.IsNullOrWhiteSpace(options.Server) || ZabbixAllowedPeers.TryParse(options.Server, null, out _), ZabbixProxyOptions.PassiveServerUnreadable)
+            .PostConfigure(options =>
+            {
+                options.UseTrapper = true;                                                // the server reaches a passive proxy on its trapper
+                options.Trapper.Servers = options.Server;                                 // which admits the server beside its allowed peers
+            })
             .ValidateOnStart();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<ZabbixProxyOptions>, ZabbixProxyOptionsValidator>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<ZabbixProxyOptions>, ZabbixProxyProtocolValidator>());

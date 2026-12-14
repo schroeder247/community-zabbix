@@ -379,12 +379,12 @@ passive proxy, with a database for its values and a service from the container f
 The `Community.Zabbix.Proxy` module runs a proxy as a session, kept under its `-Name`:
 
 ```powershell
-Start-ZbxPassiveProxy -Name 'dmz-proxy' -Server '10.0.0.0/24' -Version '7.4'
+Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer '10.0.0.0/24' -Version '7.4'
 Get-ZbxPassiveProxy -Name 'dmz-proxy'
 Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 ```
 
-- `Start-ZbxPassiveProxy` listens on `-Port` (10051), and requires `-Server` (the addresses the server connects from;
+- `Start-ZbxPassiveProxy` listens on `-Port` (10051), and requires `-AllowedServer` (the addresses the server connects from;
   only they may push the configuration and pull history and tasks) and `-Version`. `-AllowedPeer` admits the agents and
   senders that report to it. `Write-ZbxPassiveProxyHistory`
   queues values for the server to pull.

@@ -311,6 +311,9 @@ public sealed class ZabbixFormatPs1XmlTests
             .SelectMany(type => type.Element("Members")?.Elements().Select(member => (Type: type.Element("Name")!.Value, Member: member.Element("Name")?.Value ?? string.Empty)) ?? [])
             .ToLookup(entry => entry.Type, entry => entry.Member);
         Type[] types = [.. Directory.EnumerateFiles(folder, "Community.Zabbix*.dll").SelectMany(ExportedTypes)];
+        // The note properties a command adds to the records it writes: a proxy's name beside its id (Get-ZbxServerStatus,
+        // Get-ZbxQueue), a queued item's host and item names (Get-ZbxQueue -Details).
+        HashSet<string> noted = ["ZabbixProxyLoad Proxy", "ZabbixQueueDelays Proxy", "ZabbixQueuedItem Host", "ZabbixQueuedItem Item"];
         var missing = new List<string>();
         foreach (string file in files)
         {
@@ -320,7 +323,8 @@ public sealed class ZabbixFormatPs1XmlTests
                 if (Array.Find(types, type => type.FullName == typeName) is not { } type) continue;
                 foreach (string member in view.Descendants("PropertyName").Select(p => p.Value).Distinct())
                 {
-                    if (type.GetProperty(member) is null && !typed[typeName].Contains(member)) missing.Add($"{file} {view.Element("Name")!.Value}: {member}");
+                    if (type.GetProperty(member) is null && !typed[typeName].Contains(member) && !noted.Contains(type.Name + " " + member))
+                        missing.Add($"{file} {view.Element("Name")!.Value}: {member}");
                 }
             }
         }

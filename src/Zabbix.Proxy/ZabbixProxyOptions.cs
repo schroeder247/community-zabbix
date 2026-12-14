@@ -147,6 +147,9 @@ public sealed class ZabbixProxyOptions : IValidatableObject
     /// <summary>Why a passive proxy without <see cref="Server"/> is refused, as the validator and the host say it.</summary>
     internal const string PassiveServerRequired = "Server is required for a passive proxy: set it to the addresses, CIDR blocks or DNS names its Zabbix server connects from (AllowServer), as Zabbix's Server= line for a passive proxy. Only they may push the configuration and pull data and tasks.";
 
+    /// <summary>Why a passive proxy whose <see cref="Server"/> reads as no list of peers is refused.</summary>
+    internal const string PassiveServerUnreadable = "Server is not a list of addresses, CIDR blocks or DNS names, as a passive proxy's Server= line writes them.";
+
     /// <summary>Why a passive proxy without <see cref="Version"/> is refused, as the validator and the host say it.</summary>
     internal const string PassiveVersionRequired = "Version is required for a passive proxy: set it to the server's version (major.minor[.patch]). The server never tells a passive proxy its own, and one of another major.minor is never configured.";
 
@@ -212,6 +215,7 @@ internal sealed class ZabbixProxyOptionsValidator : IValidateOptions<ZabbixProxy
     public ValidateOptionsResult Validate(string? name, ZabbixProxyOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
+        if (_passive) options.Trapper.Servers = options.Server;                        // the listener admits the server beside its allowed peers
         ValidateOptionsResult members = s_members.Validate(name, options);
         if (!options.UseTrapper && !_passive) return members;
         var results = new ValidateOptionsResultBuilder();
@@ -221,7 +225,6 @@ internal sealed class ZabbixProxyOptionsValidator : IValidateOptions<ZabbixProxy
             string server = string.IsNullOrEmpty(name) ? $"{nameof(ZabbixProxyOptions)}.{nameof(ZabbixProxyOptions.Server)}" : $"{name}.{nameof(ZabbixProxyOptions.Server)}";
             if (string.IsNullOrWhiteSpace(options.Server)) results.AddError(ZabbixProxyOptions.PassiveServerRequired, server);
             else if (!ZabbixAllowedPeers.TryParse(options.Server, out _, out string? error)) results.AddError($"Server: {error}", server);
-            options.Trapper.Servers = options.Server;                                  // the listener admits the server beside its allowed peers
         }
         // Named as the options generator names a nested member's failures.
         string trapper = string.IsNullOrEmpty(name) ? $"{nameof(ZabbixProxyOptions)}.{nameof(ZabbixProxyOptions.Trapper)}" : $"{name}.{nameof(ZabbixProxyOptions.Trapper)}";

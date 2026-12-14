@@ -212,7 +212,8 @@ public class ZabbixPassiveProxy : ZabbixComponent
     private async Task<ZabbixListener> PrepareAsync(CancellationToken cancellationToken)
     {
         if (_listener is { } prepared) return prepared;
-        _servers = ZabbixAllowedPeers.Parse(Options.Server!, null);                          // validated in CheckReady
+        // Validated at start; without one (a start that skipped the check), no peer is the server and its requests fail.
+        _servers = ZabbixAllowedPeers.TryParse(Options.Server, null, out ZabbixAllowedPeers? servers) ? servers : null;
         ZabbixStorePolicy<ZabbixValue> policy = Options.StoragePolicy(value => Admission.Knows(value));
         ZabbixProxyStores stores = ZabbixProxyStores.Create(Name, Options, _history, policy, Loggers, _meters, Time);
         _stores = stores;
