@@ -190,8 +190,9 @@ The lambda overload `GetAsync(q => ...)` stays for whoever wants the grammar as 
 spelling of the same record, not a second engine.
 
 Terminal methods: `ToListAsync` (an `IReadOnlyList<T>`), `FirstOrDefaultAsync`, `FirstAsync`, `SingleAsync` (with
-`limit: 2`), `CountAsync` (`countOutput`), `AnyAsync` (`limit: 1`), `await foreach`, and `AsAsyncEnumerable()`. `EnumerateAsync` (0018) keeps the moving-filter
-reads of history and trends.
+`limit: 2`), `CountAsync` (`countOutput`), `AnyAsync` (`limit: 1`), `await foreach`, and `AsAsyncEnumerable()`. The last
+two read through the client's `EnumerateAsync` where it has one ([0033](0033-enumerate-by-ids.md)), page by page past
+5,000 records; `EnumerateAsync` (0018) keeps the moving-filter reads of history and trends.
 
 ### 8. The modules
 

@@ -18,6 +18,9 @@ has is under Removed, with what replaces it.
 
 ### Added
 
+- **`await foreach` over a typed query pages** ([ADR 0033](docs/adr/0033-enumerate-by-ids.md)). A query's
+  `await foreach`, `AsAsyncEnumerable` and a projection's read go through the client's `EnumerateAsync`: one get for
+  5,000 or fewer, page by page past that, and nothing more once the loop is left.
 - **A typed LINQ query on every get** ([ADR 0032](docs/adr/0032-typed-linq-query.md), [Query with
   LINQ](docs/guides/linq-queries.md)). `zabbix.Problems.Where(p => p.Severity.In(...) && !p.Acknowledged).OrderBy(...)
   .Take(50).ToListAsync()` sends one get with the parameters each condition stands for: filter, search, ranges, id
@@ -29,7 +32,6 @@ has is under Removed, with what replaces it.
   The wire client's queue has the same query: `wire.Queue.Where(q => q.Delay >= TimeSpan.FromMinutes(5)).CountAsync()`
   sends `zabbix.stats` with `from`/`to`, `Take(n).ToListAsync()` sends `queue.get` details, and `CountByAsync(q => q.Proxy)`
   sends the overview by proxy.
-
 - **`Get-Zbx*` commands stream** ([ADR 0033](docs/adr/0033-enumerate-by-ids.md)). The 50 generated `Get-` commands whose
   client has `EnumerateAsync` write each page's objects to the pipeline as it arrives, so a large read holds one page and
   `Select-Object -First` stops the next page. A read of 5,000 or fewer is still one call.

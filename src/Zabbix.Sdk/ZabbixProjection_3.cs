@@ -1,7 +1,5 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
-using System.Runtime.CompilerServices;
-
 namespace Community.Zabbix;
 
 /// <summary>
@@ -48,18 +46,14 @@ public sealed class ZabbixProjection<TRecord, TParameters, TResult>
     public async Task<TResult?> FirstOrDefaultAsync(CancellationToken cancellationToken = default)
         => await Take(1).ToListAsync(cancellationToken).ConfigureAwait(false) is [TResult first, ..] ? first : default;
 
-    /// <summary>Reads the shaped records for <c>await foreach</c>: one <c>.get</c>, read whole.</summary>
-    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <summary>Reads the shaped records for <c>await foreach</c>: page by page where the client pages the get, as the query reads them.</summary>
+    /// <param name="cancellationToken">Stops the next request.</param>
     /// <returns>The shaped records.</returns>
     public IAsyncEnumerator<TResult> GetAsyncEnumerator(CancellationToken cancellationToken = default) => AsAsyncEnumerable(cancellationToken).GetAsyncEnumerator(cancellationToken);
 
-    /// <summary>The explicit step to .NET's own LINQ over the shaped records read.</summary>
-    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <summary>The explicit step to .NET's own LINQ over the shaped records, read as <c>await foreach</c> reads them.</summary>
+    /// <param name="cancellationToken">Stops the next request.</param>
     /// <returns>The shaped records.</returns>
-    public IAsyncEnumerable<TResult> AsAsyncEnumerable(CancellationToken cancellationToken = default) => ReadAsync(cancellationToken);
-
-    private async IAsyncEnumerable<TResult> ReadAsync([EnumeratorCancellation] CancellationToken cancellationToken)
-    {
-        foreach (TResult result in await ToListAsync(cancellationToken).ConfigureAwait(false)) yield return result;
-    }
+    public IAsyncEnumerable<TResult> AsAsyncEnumerable(CancellationToken cancellationToken = default)
+        => ToParameters() is { } parameters ? _query.EnumerateAsync(parameters, cancellationToken).Select(_shape) : AsyncEnumerable.Empty<TResult>();
 }

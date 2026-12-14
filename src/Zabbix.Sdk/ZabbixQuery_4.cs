@@ -241,23 +241,25 @@ public sealed class ZabbixQuery<TRecord, TWhere, TSort, TParameters> : IZabbixPr
     public async Task<bool> AnyAsync(CancellationToken cancellationToken = default)
         => (await Take(1).ToListAsync(cancellationToken).ConfigureAwait(false)).Count > 0;
 
-    /// <summary>Reads the records for <c>await foreach</c>, which binds to this by its name: one <c>.get</c>, read whole.</summary>
-    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <summary>
+    /// Reads the records for <c>await foreach</c>, which binds to this by its name: page by page through the client's
+    /// <c>EnumerateAsync</c> where the get has one (ADR 0033), so a read of 5,000 or fewer is one <c>.get</c> and a larger
+    /// one is read a page at a time; one <c>.get</c>, read whole, where it has none.
+    /// </summary>
+    /// <param name="cancellationToken">Stops the next request.</param>
     /// <returns>The records.</returns>
     public IAsyncEnumerator<TRecord> GetAsyncEnumerator(CancellationToken cancellationToken = default) => AsAsyncEnumerable(cancellationToken).GetAsyncEnumerator(cancellationToken);
 
     /// <summary>
     /// The explicit step to .NET's own LINQ: what follows runs over the records read, not on the server. The records are
-    /// read with one <c>.get</c> on the first <c>MoveNextAsync</c>.
+    /// read on the first <c>MoveNextAsync</c>, page by page where the client pages the get, as <c>await foreach</c> reads them.
     /// </summary>
-    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <param name="cancellationToken">Stops the next request.</param>
     /// <returns>The records.</returns>
     public IAsyncEnumerable<TRecord> AsAsyncEnumerable(CancellationToken cancellationToken = default) => ReadAsync(cancellationToken);
 
-    private async IAsyncEnumerable<TRecord> ReadAsync([EnumeratorCancellation] CancellationToken cancellationToken)
-    {
-        foreach (TRecord record in await ToListAsync(cancellationToken).ConfigureAwait(false)) yield return record;
-    }
+    private IAsyncEnumerable<TRecord> ReadAsync(CancellationToken cancellationToken)
+        => ToParameters() is { } parameters ? ((IZabbixProjectionSource<TRecord, TParameters>)this).EnumerateAsync(parameters, cancellationToken) : AsyncEnumerable.Empty<TRecord>();
 
     /// <summary>The query's condition, sort and limit, for a debugger.</summary>
     /// <returns>The parts.</returns>
@@ -268,6 +270,16 @@ public sealed class ZabbixQuery<TRecord, TWhere, TSort, TParameters> : IZabbixPr
 
     /// <inheritdoc/>
     Task<IReadOnlyList<TRecord>> IZabbixProjectionSource<TRecord, TParameters>.GetAsync(TParameters parameters, CancellationToken cancellationToken) => _source.Get(parameters, cancellationToken);
+
+    /// <inheritdoc/>
+    IAsyncEnumerable<TRecord> IZabbixProjectionSource<TRecord, TParameters>.EnumerateAsync(TParameters parameters, CancellationToken cancellationToken)
+        => _source.Enumerate?.Invoke(parameters, cancellationToken) ?? ReadWholeAsync(parameters, cancellationToken);
+
+    // one .get, read whole: a get the client doesn't page, or a cursor get whose sort the query set
+    private async IAsyncEnumerable<TRecord> ReadWholeAsync(TParameters parameters, [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        foreach (TRecord record in await _source.Get(parameters, cancellationToken).ConfigureAwait(false)) yield return record;
+    }
 
     TParameters? IZabbixProjectionSource<TRecord, TParameters>.ToParameters(IReadOnlyList<string>? output, int? limit) => ToParameters(output, limit);
 
@@ -334,6 +346,9 @@ internal interface IZabbixProjectionSource<TRecord, TParameters>
     TParameters? ToParameters(IReadOnlyList<string>? output, int? limit);
 
     Task<IReadOnlyList<TRecord>> GetAsync(TParameters parameters, CancellationToken cancellationToken);
+
+    /// <summary>The records the parameters select, page by page where the client pages the get, else one <c>.get</c>.</summary>
+    IAsyncEnumerable<TRecord> EnumerateAsync(TParameters parameters, CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -349,7 +364,8 @@ internal sealed record ZabbixQuerySource<TRecord, TWhere, TSort, TParameters>(
     Func<TParameters, string, bool> Include,
     Func<TParameters, CancellationToken, Task<IReadOnlyList<TRecord>>> Get,
     Func<TParameters, CancellationToken, Task<long>>? Count,
-    object Client)
+    object Client,
+    Func<TParameters, CancellationToken, IAsyncEnumerable<TRecord>?>? Enumerate = null)
     where TParameters : class;
 
 /// <summary>A record's id, as a query's action reads it: the reply always carries it, so a missing one is a broken reply.</summary>
