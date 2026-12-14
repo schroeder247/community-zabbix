@@ -909,6 +909,11 @@ has is under Removed, with what replaces it.
   write bits were checked). `AddPlugins(options, configuration)` throws when the options list no plugins but the
   section's `Assemblies` is a comma-separated list, which a binder leaves out. `dotnet.app.running` answers 1 for a
   running application the `Applications` filter leaves out, and its other keys say the filter leaves it out.
+- **Breaking: the agents check what Zabbix checks, and answer as its agent does.** The active agent refuses to start
+  with a `HostName` Zabbix would refuse (empty, over 128 characters, or characters other than letters, digits, spaces,
+  `.`, `_` and `-`) or a `RefreshInterval` that isn't whole seconds from 1 to 86400, naming the setting. `system.uname`
+  answers uname()'s fields (`Linux web-01 6.8.0-45-generic #45-Ubuntu SMP x86_64`), and on Windows Zabbix's Windows line,
+  instead of the distribution's name.
 - **Breaking: `FakeZabbixServer.Refuse` answers as a server answers an unknown host**: a sender's values of that host are
   counted failed in a success reply, its agent's data is answered success with nothing taken, and only its active checks
   fail. An agent's value of another host's item is taken by item id.
@@ -1083,6 +1088,14 @@ has is under Removed, with what replaces it.
   interface shorthand gives an SNMP interface its SNMPv2c details (`{$SNMP_COMMUNITY}`), which Zabbix requires, and an
   IPMI or JMX interface its own default port (623, 12345). `Compare-ZbxConfiguration`'s missing objects are named by
   their name again, not an empty user name.
+- **Agents, again.** The active agent runs each check on its own, up to `MaxConcurrentChecks` at once, so a slow check
+  no longer delays the other items; an item list the server repeats no longer cancels the checks in progress (unchanged
+  items keep their schedule and running check, new or changed ones are collected at once, and a removed item's value in
+  progress is not sent). A passive agent keeps the connection open for as long as each key's own timeout (1 to 600 s)
+  needs, past the listener's `Timeout` (`ZabbixPassiveCheckResponder.Conversation`). `system.hw.macaddr` keeps an
+  interface name with a space whole (`[Ethernet 2] …`). The active agent sends where its host's passive agent listens
+  with active checks (`ListenAddress`, `ListenPort`, an agent file's `ListenIP` and `ListenPort`), so autoregistration
+  takes that address and port.
 - **The .NET agent, the stores and the test fakes.** A .NET application that restarts as a new process is found again by
   the next scan, at most one interval later, instead of its tombstone answering "exited" for up to an hour. The Entity
   Framework store keeps every write of one record instance as its own row and sequence (writing one instance twice
