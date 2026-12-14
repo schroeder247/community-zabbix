@@ -52,7 +52,8 @@ public sealed class ZabbixTlsOptions : IValidatableObject
     /// <summary>
     /// Certificate revocation lists, PEM (<c>TLSCRLFile</c>). When set, every certificate in the peer's chain below the
     /// CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked,
-    /// as upstream checks only against this file.
+    /// as upstream checks only against this file. Of an issuer's lists, the one current now with the latest
+    /// <c>thisUpdate</c> counts, as OpenSSL chooses it, and a delta list counts for nothing.
     /// </summary>
     public string? CrlFile { get; set; }
 

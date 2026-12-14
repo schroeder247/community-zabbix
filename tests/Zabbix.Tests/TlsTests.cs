@@ -298,11 +298,70 @@ public sealed class TlsTests : IDisposable
     }
 
     private static string Crl(X509Certificate2 ca, DateTimeOffset now, TimeSpan validFor, params X509Certificate2[] revoked)
+        => Crl(ca, now.AddMinutes(-1), now + validFor, revoked);
+
+    private static string Crl(X509Certificate2 ca, DateTimeOffset thisUpdate, DateTimeOffset nextUpdate, params X509Certificate2[] revoked)
     {
         var builder = new CertificateRevocationListBuilder();
-        foreach (X509Certificate2 certificate in revoked) builder.AddEntry(certificate, now.AddMinutes(-5));
-        byte[] der = builder.Build(ca, BigInteger.One, now + validFor, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1, thisUpdate: now.AddMinutes(-1));
+        foreach (X509Certificate2 certificate in revoked) builder.AddEntry(certificate, thisUpdate.AddMinutes(-5));
+        byte[] der = builder.Build(ca, BigInteger.One, nextUpdate, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1, thisUpdate);
         return PemEncoding.WriteString("X509 CRL", der);
+    }
+
+    // A delta CRL (RFC 5280 §5.2.4): the changes since base list 1, marked by its critical deltaCRLIndicator. .NET's builder
+    // writes no extension a caller chooses, so the list is written and signed here.
+    private static string DeltaCrl(X509Certificate2 ca, RSA key, DateTimeOffset thisUpdate, DateTimeOffset nextUpdate, params X509Certificate2[] revoked)
+    {
+        var tbs = new System.Formats.Asn1.AsnWriter(System.Formats.Asn1.AsnEncodingRules.DER);
+        using (tbs.PushSequence())
+        {
+            tbs.WriteInteger(1);                                                              // v2
+            using (tbs.PushSequence())
+            {
+                tbs.WriteObjectIdentifier("1.2.840.113549.1.1.11");                          // sha256WithRSAEncryption
+                tbs.WriteNull();
+            }
+            tbs.WriteEncodedValue(ca.SubjectName.RawData);
+            tbs.WriteUtcTime(thisUpdate);
+            tbs.WriteUtcTime(nextUpdate);
+            if (revoked.Length > 0)
+            {
+                using (tbs.PushSequence())
+                {
+                    foreach (X509Certificate2 certificate in revoked)
+                    {
+                        using (tbs.PushSequence())
+                        {
+                            tbs.WriteInteger(certificate.SerialNumberBytes.Span);
+                            tbs.WriteUtcTime(thisUpdate.AddMinutes(-5));
+                        }
+                    }
+                }
+            }
+            using (tbs.PushSequence(new System.Formats.Asn1.Asn1Tag(System.Formats.Asn1.TagClass.ContextSpecific, 0)))
+            using (tbs.PushSequence())
+            using (tbs.PushSequence())
+            {
+                tbs.WriteObjectIdentifier("2.5.29.27");                                       // deltaCRLIndicator
+                tbs.WriteBoolean(true);
+                var baseNumber = new System.Formats.Asn1.AsnWriter(System.Formats.Asn1.AsnEncodingRules.DER);
+                baseNumber.WriteInteger(1);
+                tbs.WriteOctetString(baseNumber.Encode());
+            }
+        }
+        byte[] signed = tbs.Encode();
+        var list = new System.Formats.Asn1.AsnWriter(System.Formats.Asn1.AsnEncodingRules.DER);
+        using (list.PushSequence())
+        {
+            list.WriteEncodedValue(signed);
+            using (list.PushSequence())
+            {
+                list.WriteObjectIdentifier("1.2.840.113549.1.1.11");
+                list.WriteNull();
+            }
+            list.WriteBitString(key.SignData(signed, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1));
+        }
+        return PemEncoding.WriteString("X509 CRL", list.Encode());
     }
 
     [Fact]
@@ -363,6 +422,80 @@ public sealed class TlsTests : IDisposable
             Issued leaf = Issue("impostor", ca, ServerName, serverAuth: true);
             DateTimeOffset now = DateTimeOffset.UtcNow;
             ZabbixRevocationLists lists = ZabbixRevocationLists.Parse(Crl(impostor, now, TimeSpan.FromDays(1)), "test");
+            using X509Chain chain = Chain(ca, leaf.Leaf);
+
+            Assert.False(lists.Check(chain, now, out string? reason));
+            Assert.Contains("no CRL signed by", reason, StringComparison.Ordinal);
+        }
+    }
+
+    // A CRL file often keeps an issuer's older lists beside its newest. OpenSSL picks, among an issuer's lists, the one
+    // current now with the latest thisUpdate (x509_vfy.c, get_crl_sk), so the first in the file is not the one that counts.
+    [Fact]
+    public void An_older_crl_before_the_newer_one_that_revokes_the_peer_does_not_hide_the_revocation()
+    {
+        X509Certificate2 ca = CreateCa("CN=Zabbix CA", out RSA key);
+        using (key)
+        {
+            Issued leaf = Issue("revoked-later", ca, ServerName, serverAuth: true);
+            DateTimeOffset now = DateTimeOffset.UtcNow;
+            string older = Crl(ca, now.AddDays(-3), now.AddDays(30));
+            string newer = Crl(ca, now.AddHours(-1), now.AddDays(30), leaf.Leaf);
+            ZabbixRevocationLists lists = ZabbixRevocationLists.Parse(older + "\n" + newer, "test");
+            using X509Chain chain = Chain(ca, leaf.Leaf);
+
+            Assert.False(lists.Check(chain, now, out string? reason));
+            Assert.Contains("is revoked", reason, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void An_expired_crl_before_a_current_one_from_the_same_issuer_does_not_refuse_the_chain()
+    {
+        X509Certificate2 ca = CreateCa("CN=Zabbix CA", out RSA key);
+        using (key)
+        {
+            Issued leaf = Issue("renewed", ca, ServerName, serverAuth: true);
+            DateTimeOffset now = DateTimeOffset.UtcNow;
+            string expired = Crl(ca, now.AddDays(-3), now.AddDays(-1));
+            string current = Crl(ca, now.AddHours(-1), now.AddDays(1));
+            ZabbixRevocationLists lists = ZabbixRevocationLists.Parse(expired + "\n" + current, "test");
+            using X509Chain chain = Chain(ca, leaf.Leaf);
+
+            Assert.True(lists.Check(chain, now, out string? reason), reason);
+        }
+    }
+
+    // A delta CRL lists only what changed since its base list. Upstream does not set X509_V_FLAG_USE_DELTAS, so OpenSSL
+    // ignores it: it neither covers a certificate alone nor stands in, being first or newer, for the full list that
+    // revokes one.
+    [Fact]
+    public void A_newer_delta_crl_does_not_stand_in_for_the_full_list_that_revokes_the_peer()
+    {
+        X509Certificate2 ca = CreateCa("CN=Zabbix CA", out RSA key);
+        using (key)
+        {
+            Issued leaf = Issue("revoked-full", ca, ServerName, serverAuth: true);
+            DateTimeOffset now = DateTimeOffset.UtcNow;
+            string full = Crl(ca, now.AddDays(-1), now.AddDays(30), leaf.Leaf);
+            string delta = DeltaCrl(ca, key, now.AddHours(-1), now.AddDays(1));
+            ZabbixRevocationLists lists = ZabbixRevocationLists.Parse(delta + "\n" + full, "test");
+            using X509Chain chain = Chain(ca, leaf.Leaf);
+
+            Assert.False(lists.Check(chain, now, out string? reason));
+            Assert.Contains("is revoked", reason, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void A_delta_crl_alone_covers_nothing()
+    {
+        X509Certificate2 ca = CreateCa("CN=Zabbix CA", out RSA key);
+        using (key)
+        {
+            Issued leaf = Issue("delta-only", ca, ServerName, serverAuth: true);
+            DateTimeOffset now = DateTimeOffset.UtcNow;
+            ZabbixRevocationLists lists = ZabbixRevocationLists.Parse(DeltaCrl(ca, key, now.AddHours(-1), now.AddDays(1)), "test");
             using X509Chain chain = Chain(ca, leaf.Leaf);
 
             Assert.False(lists.Check(chain, now, out string? reason));

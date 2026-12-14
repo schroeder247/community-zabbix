@@ -78,7 +78,8 @@ the SDK accepts exactly the peers a Zabbix server, proxy or agent configured the
   than the peers you mean.
 - **Revocation is checked only against a configured CRL file** (`TLSCRLFile`, `ZabbixTlsOptions.CrlFile`). Online
   revocation (OCSP, CRL distribution points) is not fetched; without a CRL file, a revoked certificate is accepted, as
-  upstream accepts it.
+  upstream accepts it. Of the lists one issuer signed, the one current now with the latest `thisUpdate` counts, whatever
+  their order in the file, and a delta CRL counts for nothing, as OpenSSL chooses them for upstream.
 - **TLS 1.2 is the minimum** in certificate mode; pre-shared-key mode offers upstream's TLS 1.3 pair and its TLS 1.2
   suites, on P-256 only, and a listener's pre-shared-key server its TLS 1.2 suites only.
 - **Certificate files are read once**, when a wire client first needs its connection or when a listener, agent or proxy
