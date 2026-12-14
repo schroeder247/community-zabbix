@@ -1,7 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Collections.Concurrent;
-using System.Runtime.InteropServices;
 using Community.Zabbix.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -68,7 +67,7 @@ public sealed class ZabbixItemDictionary : IDictionary<string, ZabbixItemCallbac
         TryAdd("agent.ping", _ => "1");
         TryAdd("agent.version", _ => ZabbixWire.AgentVersion);
         TryAdd("agent.hostname", _ => hostName);
-        TryAdd("system.uname", _ => RuntimeInformation.OSDescription);
+        TryAdd("system.uname", _ => Items.ZabbixSystemItems.Uname());                     // uname()'s fields, as Zabbix's agent answers
     }
 
     /// <summary>

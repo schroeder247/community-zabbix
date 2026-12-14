@@ -262,6 +262,50 @@ public sealed partial class ZabbixSystemItems : ZabbixItemProvider, IDisposable
         throw new ZabbixItemException($"/proc/stat has no \"{name}\" line.");
     }
 
+    /// <summary>
+    /// What <c>system.uname</c> answers on this host: on Linux and macOS <c>uname()</c>'s five fields, as Zabbix's agent
+    /// joins them (<see cref="Uname(string, string, string, string, string)"/>); on Windows Zabbix's Windows line
+    /// (<see cref="WindowsUname(string, Version, string, string?, string)"/>); elsewhere the runtime's description of the system.
+    /// </summary>
+    /// <returns>The line.</returns>
+    internal static string Uname()
+    {
+        if (ZabbixPlatform.IsUnix && ZabbixUnixCalls.Uname() is { } name) return Uname(name.System, name.Node, name.Release, name.Version, name.Machine);
+        if (OperatingSystem.IsWindows()) return WindowsUname();
+        return RuntimeInformation.OSDescription;
+    }
+
+    /// <summary>
+    /// <c>uname()</c>'s fields as Zabbix's agent joins them (<c>system_uname</c>): the system's name, the node's, the release,
+    /// the version and the machine, "Linux web-01 6.8.0-45-generic #45-Ubuntu SMP x86_64", as <c>uname -a</c> prints them
+    /// without its last field.
+    /// </summary>
+    internal static string Uname(string system, string node, string release, string version, string machine) => string.Join(' ', system, node, release, version, machine);
+
+    /// <summary>
+    /// Zabbix's Windows line (<c>system_uname</c>): "Windows", the computer's name, the version's major, minor and build
+    /// numbers, the system's name, its service pack when it has one, and the system's architecture, as the manual's example
+    /// "Windows ZABBIX-WIN 6.0.6001 Microsoft® Windows Server® 2008 Standard Service Pack 1 x86".
+    /// </summary>
+    internal static string WindowsUname(string computer, Version version, string product, string? servicePack, string architecture)
+        => string.Join(' ', new[] { "Windows", computer, version.ToString(version.Build >= 0 ? 3 : 2), product, servicePack, architecture }.Where(part => !string.IsNullOrEmpty(part)));
+
+    // The parts from the registry, as system.sw.os reads the system's name; the architecture is the system's, in Windows' names.
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static string WindowsUname()
+    {
+        using RegistryKey version = WindowsVersionKey();
+        string architecture = RuntimeInformation.OSArchitecture switch
+        {
+            System.Runtime.InteropServices.Architecture.X86 => "x86",
+            System.Runtime.InteropServices.Architecture.X64 => "x64",
+            System.Runtime.InteropServices.Architecture.Arm => "arm",
+            System.Runtime.InteropServices.Architecture.Arm64 => "arm64",
+            _ => "unknown",
+        };
+        return WindowsUname(Environment.MachineName, Environment.OSVersion.Version, RegistryString(version, "ProductName") ?? "Windows", RegistryString(version, "CSDVersion"), architecture);
+    }
+
     // uname()'s machine on Unix; Windows' own names (system_sw_arch, win32/software.c).
     private static string Architecture()
     {

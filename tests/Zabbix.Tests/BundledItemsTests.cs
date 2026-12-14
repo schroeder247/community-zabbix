@@ -753,6 +753,24 @@ public sealed class BundledItemsTests : IDisposable
         Assert.Equal("aa:bb:cc:dd:ee:01, aa:bb:cc:dd:ee:02", brief);
     }
 
+    [Theory]
+    [InlineData("FreeBSD", "localhost", "4.2-RELEASE", "FreeBSD 4.2-RELEASE #0: Mon Nov", "i386", "FreeBSD localhost 4.2-RELEASE FreeBSD 4.2-RELEASE #0: Mon Nov i386")]   // Zabbix's own example
+    [InlineData("Linux", "web-01", "6.8.0-45-generic", "#45-Ubuntu SMP PREEMPT_DYNAMIC", "x86_64", "Linux web-01 6.8.0-45-generic #45-Ubuntu SMP PREEMPT_DYNAMIC x86_64")]
+    public void System_uname_is_uname_s_five_fields_as_zabbix_s_agent_joins_them(string system, string node, string release, string version, string machine, string expected)
+        => Assert.Equal(expected, ZabbixSystemItems.Uname(system, node, release, version, machine));
+
+    [Fact]
+    public void System_uname_on_windows_is_zabbix_s_windows_line()
+    {
+        // The manual's example: "Windows", the computer's name, the version, the system's name, its service pack, and the
+        // system's architecture.
+        string line = ZabbixSystemItems.WindowsUname("ZABBIX-WIN", new Version(6, 0, 6001, 0), "Microsoft® Windows Server® 2008 Standard", "Service Pack 1", "x86");
+        string noServicePack = ZabbixSystemItems.WindowsUname("WEB-01", new Version(10, 0, 22631, 0), "Windows 10 Pro", null, "x64");
+
+        Assert.Equal("Windows ZABBIX-WIN 6.0.6001 Microsoft® Windows Server® 2008 Standard Service Pack 1 x86", line);
+        Assert.Equal("Windows WEB-01 10.0.22631 Windows 10 Pro x64", noServicePack);
+    }
+
     private static async Task<string> ValueAsync(ZabbixItemProvider items, string key)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(Ct);
