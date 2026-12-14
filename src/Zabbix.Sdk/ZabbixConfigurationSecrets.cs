@@ -51,7 +51,7 @@ internal static partial class ZabbixConfigurationSecrets
             {
                 case JsonTokenType.Null:
                 case JsonTokenType.String when reader.ValueSpan.IsEmpty:
-                case JsonTokenType.String when IsUserMacro(reader.GetString()!):
+                case JsonTokenType.String when IsUserMacro(reader.GetString()):
                     break;
                 case JsonTokenType.String:
                     values.Add((start, start + reader.ValueSpan.Length + 2));
@@ -73,7 +73,7 @@ internal static partial class ZabbixConfigurationSecrets
     /// macro's name discloses nothing, its value is the macro's (a secret macro's is never exported), and an import needs it.
     /// </summary>
     /// <param name="value">A secret field's value.</param>
-    internal static bool IsUserMacro(string value) => UserMacro().IsMatch(value);
+    internal static bool IsUserMacro(string? value) => value is not null && UserMacro().IsMatch(value);
 
     // A user macro, with a context or none (the proxy's admission reads the same syntax, ZabbixProxyAdmission).
     [System.Text.RegularExpressions.GeneratedRegex(@"^\{\$[A-Z0-9_.]+(?::(?:""(?:[^""\\]|\\.)*""|[^""}]*))?\}$", System.Text.RegularExpressions.RegexOptions.CultureInvariant, 1000)]
