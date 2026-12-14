@@ -313,7 +313,7 @@ public sealed class WatchCommandsTests
         if (!serverFirst) server.Release("item.get");                                       // the reader was first: the read is answered now
         await WaitForAsync(() => watch.SucceededPollCount == 1 && watch.Output.Count == 1);
         time.Advance(TimeSpan.FromMinutes(1));
-        await WaitForAsync(() => watch.Output.Count == 16);
+        await WaitForAsync(() => watch.Output.Count == 16 && watch.SucceededPollCount == 2);   // a read counts once its values are written
 
         Assert.Equal([.. Enumerable.Range(0, 16).Select(n => n.ToString(System.Globalization.CultureInfo.InvariantCulture))], watch.Output.ReadAll().Select(value => ((ZabbixValue)value.BaseObject).Value));
         Assert.Equal(0, watch.DroppedCount);
