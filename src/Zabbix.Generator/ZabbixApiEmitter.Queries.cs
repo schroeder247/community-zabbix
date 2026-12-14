@@ -454,10 +454,11 @@ internal sealed partial class ZabbixApiEmitter
                 code.Append("    /// <param name=\"query\">The query; it must state a condition.</param>\n    /// <param name=\"cancellationToken\">Cancels the calls.</param>\n");
                 code.Append("    /// <returns>The ids the server answered; empty when the query selects nothing, and then only the read is sent.</returns>\n");
                 code.Append("    /// <exception cref=\"global::System.InvalidOperationException\">The query states no condition, so it would act on every record: pass the ids to <c>").Append(action.Name).Append("</c> instead.</exception>\n");
-                code.Append("    public static async global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<ulong>> ").Append(action.Name).Append("(this ").Append(query).Append(" query, global::System.Threading.CancellationToken cancellationToken = default)\n    {\n");
+                string answered = action.Result.StartsWith("ids:", StringComparison.Ordinal) ? AnsweredId(service, action.Result[4..]) : "ulong";
+                code.Append("    public static async global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<").Append(answered).Append(">> ").Append(action.Name).Append("(this ").Append(query).Append(" query, global::System.Threading.CancellationToken cancellationToken = default)\n    {\n");
                 code.Append("        global::System.ArgumentNullException.ThrowIfNull(query);\n");
                 code.Append("        if (!query.Conditioned) throw new global::System.InvalidOperationException(").Append(Lit(action.Api + " on a query with no Where would act on every record: state a condition, or pass the ids.")).Append(");\n");
-                code.Append("        global::System.Collections.Generic.IReadOnlyList<ulong> ids = await query.Select(static record => global::Community.Zabbix.ZabbixQueryIds.Of(record.").Append(Member(id.Name)).Append(")).ToListAsync(cancellationToken).ConfigureAwait(false);\n");
+                code.Append("        global::System.Collections.Generic.IReadOnlyList<").Append(OwnId(service)).Append("> ids = await query.Select(static record => global::Community.Zabbix.ZabbixQueryIds.Of(record.").Append(Member(id.Name)).Append(")).ToListAsync(cancellationToken).ConfigureAwait(false);\n");
                 code.Append("        return ids.Count == 0 ? [] : await ((").Append(client).Append(")query.Client).").Append(action.Name).Append("(ids, cancellationToken).ConfigureAwait(false);\n    }\n");
             }
         }
@@ -472,11 +473,11 @@ internal sealed partial class ZabbixApiEmitter
             code.Append("    /// <param name=\"cancellationToken\">Cancels the calls.</param>\n");
             code.Append("    /// <returns>The ids of the events the server acted on; empty when the query selects nothing, and then only the read is sent.</returns>\n");
             code.Append("    /// <exception cref=\"global::System.InvalidOperationException\">The query states no condition, so it would act on every event.</exception>\n");
-            code.Append("    public static async global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<ulong>> AcknowledgeAsync(this ").Append(query)
+            code.Append("    public static async global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<global::Community.Zabbix.ZabbixEventId>> AcknowledgeAsync(this ").Append(query)
                 .Append(" query, global::Community.Zabbix.ZabbixEventActions action, global::System.Action<").Append(request).Append("> configure, global::System.Threading.CancellationToken cancellationToken = default)\n    {\n");
             code.Append("        global::System.ArgumentNullException.ThrowIfNull(query);\n        global::System.ArgumentNullException.ThrowIfNull(configure);\n");
             code.Append("        if (!query.Conditioned) throw new global::System.InvalidOperationException(\"event.acknowledge on a query with no Where would act on every event: state a condition.\");\n");
-            code.Append("        global::System.Collections.Generic.IReadOnlyList<ulong> ids = await query.Select(static record => global::Community.Zabbix.ZabbixQueryIds.Of(record.EventId)).ToListAsync(cancellationToken).ConfigureAwait(false);\n");
+            code.Append("        global::System.Collections.Generic.IReadOnlyList<global::Community.Zabbix.ZabbixEventId> ids = await query.Select(static record => global::Community.Zabbix.ZabbixQueryIds.Of(record.EventId)).ToListAsync(cancellationToken).ConfigureAwait(false);\n");
             code.Append("        if (ids.Count == 0) return [];\n");
             code.Append("        var request = new ").Append(request).Append("(action, ids);\n        configure(request);\n");
             code.Append("        return await ((").Append(client).Append(")query.Client).AcknowledgeAsync(request, cancellationToken).ConfigureAwait(false);\n    }\n");
@@ -486,7 +487,7 @@ internal sealed partial class ZabbixApiEmitter
             code.Append("    /// <param name=\"cancellationToken\">Cancels the calls.</param>\n");
             code.Append("    /// <returns>The ids of the events the server acted on; empty when the query selects nothing, and then only the read is sent.</returns>\n");
             code.Append("    /// <exception cref=\"global::System.InvalidOperationException\">The query states no condition, so it would act on every event.</exception>\n");
-            code.Append("    public static global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<ulong>> AcknowledgeAsync(this ").Append(query)
+            code.Append("    public static global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<global::Community.Zabbix.ZabbixEventId>> AcknowledgeAsync(this ").Append(query)
                 .Append(" query, global::Community.Zabbix.ZabbixEventActions action, global::System.Threading.CancellationToken cancellationToken = default)\n");
             code.Append("        => query.AcknowledgeAsync(action, static _ => { }, cancellationToken);\n");
         }

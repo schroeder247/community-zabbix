@@ -115,6 +115,57 @@ Evaluated AFTER each project body: the conditions here read what the project dec
       ~override Community.Zabbix.ZabbixSample&lt;T&gt;.Equals(object obj) -&gt; bool
       ~override Community.Zabbix.ZabbixSample&lt;T&gt;.ToString() -&gt; string
       ~override Community.Zabbix.ZabbixSort&lt;TRecord&gt;.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixActionId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixAlertId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixCepRuleId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixConnectorId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixCorrelationId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixDashboardId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixDeviceId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixDiscoveredHostId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixDiscoveredServiceId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixDiscoveryRuleId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixDiscoveryRulePrototypeId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixEventId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixGraphId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixGraphItemId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixGraphPrototypeId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixHostGroupId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixHostId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixHostInterfaceId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixHostPrototypeId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixHttpTestId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixIconMapId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixImageId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixItemId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixItemPrototypeId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixMaintenanceId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixMapId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixMediaTypeId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixMfaMethodId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixModuleId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixNetworkDiscoveryCheckId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixNetworkDiscoveryRuleId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixProxyGroupId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixProxyId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixRegExpId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixReportId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixRoleId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixScriptId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixServiceId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixSlaId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixTaskId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixTemplateDashboardId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixTemplateGroupId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixTemplateId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixTokenId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixTriggerId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixTriggerPrototypeId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixUserDirectoryId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixUserGroupId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixUserId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixUserMacroId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixValueMapId.Equals(object obj) -&gt; bool
     </ZabbixObliviousApi>
   </PropertyGroup>
 

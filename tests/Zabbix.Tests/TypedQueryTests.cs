@@ -202,9 +202,9 @@ public sealed class TypedQueryTests
             .Reply(ZabbixApiMethod.HostDelete, JsonElement.Parse("""{"hostids":["10","11"]}"""));
         await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
 
-        IReadOnlyList<ulong> deleted = await zabbix.Hosts.Where(h => h.VisibleName.StartsWith("tmp-")).DeleteAsync(Cancel);
+        IReadOnlyList<ZabbixHostId> deleted = await zabbix.Hosts.Where(h => h.VisibleName.StartsWith("tmp-")).DeleteAsync(Cancel);
 
-        Assert.Equal([10UL, 11UL], deleted);
+        Assert.Equal([new ZabbixHostId(10), new ZabbixHostId(11)], deleted);
         Assert.Equal("""["hostid"]""", Json(Assert.Single(api.Calls, call => call.Method == ZabbixApiMethod.HostGet).Parameters, "output"));
         Assert.Equal("""["10","11"]""", Assert.Single(api.Calls, call => call.Method == ZabbixApiMethod.HostDelete).Parameters.GetRawText());
     }

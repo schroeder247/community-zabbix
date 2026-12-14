@@ -120,7 +120,7 @@ A query can feed the calls that take a list of ids: it reads the ids of the reco
 An action on a query with no `Where` throws before anything is sent, so it can't reach every record by accident.
 
 ```csharp
-IReadOnlyList<ulong> deleted = await zabbix.Hosts
+IReadOnlyList<ZabbixHostId> deleted = await zabbix.Hosts
     .Where(h => h.VisibleName.StartsWith("tmp-") && h.Status == ZabbixHostStatus.Disabled)
     .DeleteAsync();
 

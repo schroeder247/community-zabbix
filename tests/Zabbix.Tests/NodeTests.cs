@@ -51,8 +51,8 @@ public sealed class NodeTests
 
         Assert.Equal(byName.GetType(), byId.GetType());
         Assert.Equal(groupByName.GetType(), groupById.GetType());
-        Assert.Equal(typeof(ZabbixHostClient).GetProperty("Item", [typeof(string)])!.PropertyType, typeof(ZabbixHostClient).GetProperty("Item", [typeof(ulong)])!.PropertyType);
-        Assert.Equal(typeof(ZabbixHostGroupClient).GetProperty("Item", [typeof(string)])!.PropertyType, typeof(ZabbixHostGroupClient).GetProperty("Item", [typeof(ulong)])!.PropertyType);
+        Assert.Equal(typeof(ZabbixHostClient).GetProperty("Item", [typeof(string)])!.PropertyType, typeof(ZabbixHostClient).GetProperty("Item", [typeof(ZabbixHostId)])!.PropertyType);
+        Assert.Equal(typeof(ZabbixHostGroupClient).GetProperty("Item", [typeof(string)])!.PropertyType, typeof(ZabbixHostGroupClient).GetProperty("Item", [typeof(ZabbixHostGroupId)])!.PropertyType);
         Assert.Equal((10084UL, (string?)null), (byId.Id, byId.HostName));
         Assert.Equal(((ulong?)null, "web-01"), (byName.Id, byName.HostName));
         Assert.Equal((5UL, (string?)null), (groupById.Id, groupById.Name));
