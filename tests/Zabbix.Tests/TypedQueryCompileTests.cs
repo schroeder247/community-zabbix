@@ -49,6 +49,9 @@ public sealed class TypedQueryCompileTests
             var ack = zabbix.Problems.Where(p => !p.Acknowledged).AcknowledgeAsync(ZabbixEventActions.Acknowledge);
             var perTrigger = zabbix.Events.Where(e => e.Severity == ZabbixSeverity.High).CountByObjectAsync();
             var scenarios = zabbix.HttpTests.Where(t => t.Name.Contains("login") && t.Monitored).ToListAsync();
+            ZabbixWireClient wire = null!;
+            var late = wire.Queue.Where(q => q.Delay >= TimeSpan.FromMinutes(5)).CountAsync();
+            var byProxy = wire.Queue.CountByAsync(q => q.Proxy);
             var count = zabbix.Items.Where(i => i.Key.Like("system.cpu.*") && i.Status == ZabbixItemStatus.Active).CountAsync();
             """));
 
@@ -61,6 +64,7 @@ public sealed class TypedQueryCompileTests
         { "not equal on a range", """zabbix.Events.Where(e => e.EventId != 5UL);""", "CS0619|can't exclude one value" },
         { "an upper bound on a lower-bound-only field", """zabbix.Triggers.Where(t => t.MinSeverity <= ZabbixSeverity.High);""", "CS0619|only a lower bound" },
         { "a delete on a get whose service can't delete", """zabbix.Problems.Where(p => p.Recent).DeleteAsync();""", "CS1929|DeleteAsync" },
+        { "a list of a delay range", """ZabbixWireClient wire = null!; wire.Queue.Where(q => q.Delay >= TimeSpan.FromMinutes(5)).ToListAsync();""", "CS0619|Queue.Take(n).ToListAsync()" },
         { "an offset", """zabbix.Hosts.Where(h => h.Status == ZabbixHostStatus.Enabled).Skip(10);""", "CS0619|no offset" },
         { "a field the get can't query", """zabbix.Hosts.Where(h => h.NoSuchField == 1);""", "CS1061|NoSuchField" },
         { "another get's condition", """Func<ZabbixItemWhere, ZabbixCondition<ZabbixItem>> named = i => i.Name == "x"; zabbix.Hosts.Where(named);""", "CS1929|Where" },

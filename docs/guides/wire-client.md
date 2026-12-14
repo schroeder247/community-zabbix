@@ -222,6 +222,23 @@ foreach (ZabbixQueueDelays row in await wire.GetQueueAsync(ZabbixQueueOverview.B
     Console.WriteLine($"proxy {row.ProxyId}: {row.Delay5} overdue 5-10 s, {row.Delay600} over 10 min");
 ```
 
+`wire.Queue` asks the same questions as a query, with what each one sends:
+
+```csharp
+long stuck = await wire.Queue.Where(q => q.Delay >= TimeSpan.FromMinutes(5) && q.Delay < TimeSpan.FromMinutes(10)).CountAsync();
+IReadOnlyList<ZabbixQueuedItem> worst = await wire.Queue.Take(20).ToListAsync();
+IReadOnlyList<ZabbixQueueDelays> byProxy = await wire.Queue.CountByAsync(q => q.Proxy);
+```
+
+| Query | Sends |
+| --- | --- |
+| `Queue.Where(q => q.Delay ...).CountAsync()` | `zabbix.stats` with `type: queue` and `from`/`to` in whole seconds, `from` inclusive and `to` exclusive. An empty range answers 0 without a request. |
+| `Queue.CountAsync()` | `zabbix.stats` with `type: queue` and no range |
+| `Queue.Take(n).ToListAsync()` | `queue.get` with `type: details` and `limit: n` |
+| `Queue.CountByAsync(q => q.ItemType)` or `q => q.Proxy` | `queue.get` with `type: overview` or `overview by proxy` |
+
+The server counts a delay range and lists none, so `ToListAsync` on a range is a `CS0619` compile error.
+
 | Method | What it asks | What it answers | What it needs |
 | --- | --- | --- | --- |
 | `PingAsync` | Whether the server is up and takes this session | Nothing | A session |

@@ -25,6 +25,9 @@ has is under Removed, with what replaces it.
   what to write instead. `Select` sets `output`, and `Include` a `select` option. The query also acts on what it selects:
   `DeleteAsync`, the user actions, `AcknowledgeAsync` on events and problems, and `CountByObjectAsync` (`groupBy`) on
   events. An action on a query with no `Where` is refused before any call.
+  The wire client's queue has the same query: `wire.Queue.Where(q => q.Delay >= TimeSpan.FromMinutes(5)).CountAsync()`
+  sends `zabbix.stats` with `from`/`to`, `Take(n).ToListAsync()` sends `queue.get` details, and `CountByAsync(q => q.Proxy)`
+  sends the overview by proxy.
 
 - **A door on the host builder for every component** ([ADR 0017](docs/adr/0017-host-entry-points.md)).
   `builder.AddZabbixClient("prod")`, `AddZabbixWireClient`, `AddZabbixPushAgent`, `AddZabbixActiveAgent`,
