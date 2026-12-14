@@ -460,18 +460,18 @@ public sealed class GeneratedApiTests
             .On("host.delete", """{"hostids":["107","108"]}""");
         (ZabbixClient client, _) = Build(api);
 
-        ulong created = await client.Hosts.CreateAsync(new ZabbixHostCreateRequest
+        var created = await client.Hosts.CreateAsync(new ZabbixHostCreateRequest
         {
             HostName = "web-03",
             Groups = [new ZabbixHostGroupRequest { GroupId = 2 }],
             Status = ZabbixHostStatus.Enabled,
         }, TestContext.Current.CancellationToken);
-        ulong updated = await client.Hosts.UpdateAsync(new ZabbixHostUpdateRequest { HostId = 107, VisibleName = "Web 03" }, TestContext.Current.CancellationToken);
-        IReadOnlyList<ulong> deleted = await client.Hosts.DeleteAsync([107, 108], TestContext.Current.CancellationToken);
+        var updated = await client.Hosts.UpdateAsync(new ZabbixHostUpdateRequest { HostId = 107, VisibleName = "Web 03" }, TestContext.Current.CancellationToken);
+        var deleted = await client.Hosts.DeleteAsync([107, 108], TestContext.Current.CancellationToken);
 
         Assert.Equal(107UL, created);
         Assert.Equal(107UL, updated);
-        Assert.Equal<ulong>([107, 108], deleted);
+        Assert.Equal<ulong>([107, 108], [.. deleted.Select(id => id.Value)]);
         JsonElement create = api.ParamsOf("host.create").Single();
         Assert.Equal(0, create.GetProperty("status").GetInt32());                                // enums go as numbers
         Assert.Equal("2", create.GetProperty("groups")[0].GetProperty("groupid").GetString());
@@ -513,9 +513,9 @@ public sealed class GeneratedApiTests
         var api = new FakeZabbixApi().On("hostgroup.create", """{"groupids":["5","6"]}""");
         (ZabbixClient client, _) = Build(api);
 
-        IReadOnlyList<ulong> ids = await client.HostGroups.CreateAsync([new ZabbixHostGroupCreateRequest { Name = "A" }, new ZabbixHostGroupCreateRequest { Name = "B" }], TestContext.Current.CancellationToken);
+        var ids = await client.HostGroups.CreateAsync([new ZabbixHostGroupCreateRequest { Name = "A" }, new ZabbixHostGroupCreateRequest { Name = "B" }], TestContext.Current.CancellationToken);
 
-        Assert.Equal<ulong>([5, 6], ids);
+        Assert.Equal<ulong>([5, 6], [.. ids.Select(id => id.Value)]);
         Assert.Equal(2, api.ParamsOf("hostgroup.create").Single().GetArrayLength());
     }
 
@@ -529,12 +529,12 @@ public sealed class GeneratedApiTests
         (ZabbixClient client, _) = Build(api);
 
         ZabbixSettings settings = await client.Settings.GetAsync(cancellationToken: TestContext.Current.CancellationToken);
-        IReadOnlyList<ulong> acknowledged = await client.Events.AcknowledgeAsync(new ZabbixEventAcknowledgeRequest { EventIds = [77], Action = ZabbixEventActions.Close | ZabbixEventActions.Message, Message = "done" }, TestContext.Current.CancellationToken);
+        var acknowledged = await client.Events.AcknowledgeAsync(new ZabbixEventAcknowledgeRequest { EventIds = [77], Action = ZabbixEventActions.Close | ZabbixEventActions.Message, Message = "done" }, TestContext.Current.CancellationToken);
         await client.Users.UnblockAsync([3], TestContext.Current.CancellationToken);
 
         Assert.Equal("blue-theme", settings.DefaultTheme);
         Assert.Equal(TimeSpan.FromMinutes(1), settings.HAFailoverDelay?.Length);
-        Assert.Equal<ulong>([77], acknowledged);
+        Assert.Equal<ulong>([77], [.. acknowledged.Select(id => id.Value)]);
         Assert.Equal(5, api.ParamsOf("event.acknowledge").Single().GetProperty("action").GetInt32());
         Assert.Equal("3", api.ParamsOf("user.unblock").Single()[0].GetString());
     }
@@ -1109,9 +1109,9 @@ public sealed class GeneratedApiTests
         var api = new FakeZabbixApi().On("apiinfo.version", "\"7.4.15\"").On("host.massupdate", """{"hostids":["1"]}""");
         (ZabbixClient client, _) = Build(api);
 
-        IReadOnlyList<ulong> ids = await client.Hosts.MassUpdateAsync(new ZabbixHostMassUpdateRequest { Hosts = [new ZabbixHostMassHostRequest { HostId = 1 }], Status = ZabbixHostStatus.Disabled }, TestContext.Current.CancellationToken);
+        var ids = await client.Hosts.MassUpdateAsync(new ZabbixHostMassUpdateRequest { Hosts = [new ZabbixHostMassHostRequest { HostId = 1 }], Status = ZabbixHostStatus.Disabled }, TestContext.Current.CancellationToken);
 
-        Assert.Equal<ulong>([1], ids);
+        Assert.Equal<ulong>([1], [.. ids.Select(id => id.Value)]);
         Assert.Single(api.ParamsOf("host.massupdate"));
         Assert.Empty(api.ParamsOf("host.update"));
     }
@@ -1125,14 +1125,14 @@ public sealed class GeneratedApiTests
             .On("host.update", """{"hostids":["1","2"]}""");
         (ZabbixClient client, _) = Build(api);
 
-        IReadOnlyList<ulong> ids = await client.Hosts.MassUpdateAsync(new ZabbixHostMassUpdateRequest
+        var ids = await client.Hosts.MassUpdateAsync(new ZabbixHostMassUpdateRequest
         {
             Hosts = [new ZabbixHostMassHostRequest { HostId = 1 }, new ZabbixHostMassHostRequest { HostId = 2 }],
             Status = ZabbixHostStatus.Disabled,
             Macros = [new ZabbixHostMassMacroRequest { Macro = "{$A}", Value = "x" }],
         }, TestContext.Current.CancellationToken);
 
-        Assert.Equal<ulong>([1, 2], ids);
+        Assert.Equal<ulong>([1, 2], [.. ids.Select(id => id.Value)]);
         Assert.Empty(api.ParamsOf("host.massupdate"));
         JsonElement update = api.ParamsOf("host.update").Single();
         Assert.Equal(2, update.GetArrayLength());
@@ -1153,13 +1153,13 @@ public sealed class GeneratedApiTests
             .On("host.update", """{"hostids":["1","2"]}""");
         (ZabbixClient client, _) = Build(api);
 
-        IReadOnlyList<ulong> ids = await client.HostGroups.MassUpdateAsync(new ZabbixHostGroupMassUpdateRequest
+        var ids = await client.HostGroups.MassUpdateAsync(new ZabbixHostGroupMassUpdateRequest
         {
             Groups = [new ZabbixHostGroupMassGroupRequest { GroupId = 5 }],
             Hosts = [new ZabbixHostGroupMassHostRequest { HostId = 1 }],
         }, TestContext.Current.CancellationToken);
 
-        Assert.Equal<ulong>([5], ids);
+        Assert.Equal<ulong>([5], [.. ids.Select(id => id.Value)]);
         JsonElement update = api.ParamsOf("host.update").Single();
         Assert.Equal(["7", "5"], update[0].GetProperty("groups").EnumerateArray().Select(g => g.GetProperty("groupid").GetString()));   // host 1 joins group 5
         Assert.Equal(["8"], update[1].GetProperty("groups").EnumerateArray().Select(g => g.GetProperty("groupid").GetString()));        // host 2 leaves it
@@ -1182,13 +1182,13 @@ public sealed class GeneratedApiTests
             .On("hostinterface.get", """[{"interfaceid":"30"}]""");
         (ZabbixClient client, _) = Build(api);
 
-        IReadOnlyList<ulong> ids = await client.HostInterfaces.ReplaceHostInterfacesAsync(new ZabbixHostInterfaceReplaceHostInterfacesRequest
+        var ids = await client.HostInterfaces.ReplaceHostInterfacesAsync(new ZabbixHostInterfaceReplaceHostInterfacesRequest
         {
             HostId = 1,
             Interfaces = [new ZabbixHostInterfaceReplaceHostInterfacesInterfaceRequest { Type = ZabbixInterfaceType.Agent, Main = ZabbixInterfacePriority.Primary, UseIP = ZabbixHostInterfaceUseIP.IP, IP = "127.0.0.1", Dns = "", Port = 10050 }],
         }, TestContext.Current.CancellationToken);
 
-        Assert.Equal<ulong>([30], ids);
+        Assert.Equal<ulong>([30], [.. ids.Select(id => id.Value)]);
         Assert.Equal("127.0.0.1", api.ParamsOf("host.update").Single()[0].GetProperty("interfaces")[0].GetProperty("ip").GetString());
     }
 
@@ -2033,7 +2033,7 @@ public sealed class GeneratedApiTests
         ZabbixHistoryPushResult result = await client.History.PushAsync([new ZabbixHistoryPushRequest { ItemId = 73184, Value = JsonSerializer.SerializeToElement(1) }], TestContext.Current.CancellationToken);
 
         Assert.Equal("success", result.Response);
-        Assert.Equal<ulong?>([73184, 73184, null], result.Values!.Select(row => row.ItemId));
+        Assert.Equal<ulong?>([73184, 73184, null], result.Values!.Select(row => row.ItemId?.Value));
         Assert.Equal([null, "Client IP is not in item's allowed hosts list.", "No permissions to referred object or it does not exist."], result.Values!.Select(row => row.Error));
         Assert.Throws<JsonException>(() => JsonSerializer.Deserialize("""{"itemid":-1}""", ZabbixApiJson.Default.ZabbixHistoryPushResultValue));
     }

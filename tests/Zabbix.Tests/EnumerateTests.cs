@@ -76,7 +76,7 @@ public sealed class EnumerateTests
         using Api api = Build(script => script.On("event.get", parameters => Events(parameters, 12_500)));
 
         List<ulong> ids = [];
-        await foreach (ZabbixEvent e in api.Zabbix.Events.EnumerateAsync(q => q.Severities = [ZabbixSeverity.High], Cancel)) ids.Add(e.EventId!.Value);
+        await foreach (ZabbixEvent e in api.Zabbix.Events.EnumerateAsync(q => q.Severities = [ZabbixSeverity.High], Cancel)) ids.Add(e.EventId!.Value.Value);
 
         Assert.Equal(12_500, ids.Count);
         Assert.Equal(ids.Count, ids.Distinct().Count());
@@ -95,9 +95,9 @@ public sealed class EnumerateTests
         var query = new ZabbixEventGetParameters { Severities = [ZabbixSeverity.High], EventIdFrom = 10 };
 
         List<ulong> byLambda = [];
-        await foreach (ZabbixEvent e in lambda.Zabbix.Events.EnumerateAsync(q => { q.Severities = [ZabbixSeverity.High]; q.EventIdFrom = 10; }, Cancel)) byLambda.Add(e.EventId!.Value);
+        await foreach (ZabbixEvent e in lambda.Zabbix.Events.EnumerateAsync(q => { q.Severities = [ZabbixSeverity.High]; q.EventIdFrom = 10; }, Cancel)) byLambda.Add(e.EventId!.Value.Value);
         List<ulong> byParameters = [];
-        await foreach (ZabbixEvent e in stored.Zabbix.Events.EnumerateAsync(query, Cancel)) byParameters.Add(e.EventId!.Value);
+        await foreach (ZabbixEvent e in stored.Zabbix.Events.EnumerateAsync(query, Cancel)) byParameters.Add(e.EventId!.Value.Value);
 
         Assert.Equal(byLambda, byParameters);
         Assert.Equal(lambda.Script.ParamsOf("event.get").Select(call => call.GetRawText()), stored.Script.ParamsOf("event.get").Select(call => call.GetRawText()));
@@ -194,7 +194,7 @@ public sealed class EnumerateTests
         using Api api = Build(script => script.On("event.get", parameters => Events(parameters, 20_000)));
 
         List<ulong> ids = [];
-        await foreach (ZabbixEvent e in api.Zabbix.Events.EnumerateAsync(q => { q.EventIdFrom = 101; q.EventIdTo = 12_000; }, Cancel)) ids.Add(e.EventId!.Value);
+        await foreach (ZabbixEvent e in api.Zabbix.Events.EnumerateAsync(q => { q.EventIdFrom = 101; q.EventIdTo = 12_000; }, Cancel)) ids.Add(e.EventId!.Value.Value);
 
         Assert.Equal(101UL, ids[0]);
         Assert.Equal(12_000UL, ids[^1]);

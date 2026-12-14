@@ -6,5 +6,5 @@ public sealed partial record ZabbixService : IZabbixFrontendPage
 {
     /// <inheritdoc/>
     ZabbixPageTarget IZabbixFrontendPage.ToPageTarget()
-        => new(ZabbixPageKind.Service, ServiceId, Name);
+        => new(ZabbixPageKind.Service, ServiceId?.Value, Name);
 }

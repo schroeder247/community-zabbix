@@ -24,7 +24,7 @@ public class ZabbixHostGroupNode : ZabbixNode
     }
 
     /// <summary>The group's id, when the node was reached by it; <see langword="null"/> when it was reached by name.</summary>
-    public virtual ulong? Id => Selection.GroupId;
+    public virtual ZabbixHostGroupId? Id => Selection.GroupId;
 
     /// <summary>The group's name, when the node was reached by it; <see langword="null"/> when it was reached by id.</summary>
     public virtual string? Name => Selection.Group;
@@ -85,6 +85,6 @@ public class ZabbixHostGroupNode : ZabbixNode
     }
 
     // The id the node was reached by, or the one hostgroup.get answers for its name.
-    private async Task<ulong> IdAsync(CancellationToken cancellationToken)
+    private async Task<ZabbixHostGroupId> IdAsync(CancellationToken cancellationToken)
         => Selection.GroupId ?? (await GetAsync(cancellationToken).ConfigureAwait(false)).GroupId ?? throw Selection.AbsentGroup();
 }

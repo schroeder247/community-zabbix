@@ -287,7 +287,7 @@ public sealed class RemoveZbxTestHostCommand : ZabbixRemoveCmdlet<ZabbixHost>
 
     /// <inheritdoc/>
     private protected override Task DeleteAsync(ZabbixClient client, IReadOnlyList<ulong> ids, CancellationToken cancellationToken)
-        => client.Hosts.DeleteAsync(ids, cancellationToken);
+        => client.Hosts.DeleteAsync([.. ids], cancellationToken);
 }
 
 /// <summary>

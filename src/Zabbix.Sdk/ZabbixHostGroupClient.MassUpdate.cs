@@ -15,7 +15,7 @@ public partial class ZabbixHostGroupClient
     /// from the stale read and can undo that other change. The "would be left without a group" refusal races the same
     /// window: it is checked against the read, before any write, but a concurrent removal after the read is not caught.
     /// </remarks>
-    private partial async Task<IReadOnlyList<ulong>> MassUpdateEmulatedAsync(ZabbixHostGroupMassUpdateRequest request, Version server, CancellationToken cancellationToken)
+    private partial async Task<IReadOnlyList<ZabbixHostGroupId>> MassUpdateEmulatedAsync(ZabbixHostGroupMassUpdateRequest request, Version server, CancellationToken cancellationToken)
     {
         IReadOnlyList<string> groups = [.. request.Groups.Select(g => g.GroupId.ToString(CultureInfo.InvariantCulture))];
         IReadOnlyList<string> hosts = [.. request.Hosts.Select(h => h.HostId.ToString(CultureInfo.InvariantCulture))];

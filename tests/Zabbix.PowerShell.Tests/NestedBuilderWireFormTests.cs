@@ -288,7 +288,7 @@ public sealed class NestedBuilderWireFormTests
     private static JsonNode? SampleNode(Type type, int depth)
     {
         Type bare = Nullable.GetUnderlyingType(type) ?? type;
-        if (bare == typeof(string) || bare == typeof(ulong)) return JsonValue.Create("1");
+        if (bare == typeof(string) || bare == typeof(ulong) || typeof(IZabbixId).IsAssignableFrom(bare)) return JsonValue.Create("1");
         if (bare == typeof(int) || bare == typeof(long) || bare == typeof(ulong) || bare == typeof(double)) return JsonValue.Create(1);
         if (bare == typeof(bool)) return JsonValue.Create(true);
         if (bare.IsEnum) return JsonValue.Create(Convert.ToInt64(Enum.GetValues(bare).GetValue(0), System.Globalization.CultureInfo.InvariantCulture));

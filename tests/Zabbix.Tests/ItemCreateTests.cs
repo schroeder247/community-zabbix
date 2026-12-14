@@ -62,7 +62,7 @@ public sealed class ItemCreateTests
         using Fluent fluent = Build();
         var pending = new ZabbixItemKey<ulong>(ZabbixItemKey.Create("orders.pending", "eu", "web shop"));
 
-        ulong id = await fluent.Zabbix.Items.CreateAsync(10084UL, pending, ZabbixItemType.Trapper, TestContext.Current.CancellationToken);
+        var id = await fluent.Zabbix.Items.CreateAsync(10084UL, pending, ZabbixItemType.Trapper, TestContext.Current.CancellationToken);
         await fluent.Zabbix.Items.CreateAsync(10084UL, pending, ZabbixItemType.Trapper, i => i.Name = "Pending orders", TestContext.Current.CancellationToken);
 
         Assert.Equal(501UL, id);
@@ -83,7 +83,7 @@ public sealed class ItemCreateTests
         using Fluent fluent = Build();
         ZabbixItemKey<long> pending = new("orders.pending");
 
-        ulong id = await fluent.Zabbix.Items.CreateAsync(10084UL, pending, ZabbixItemType.Trapper, i => i.Name = "Pending", TestContext.Current.CancellationToken);
+        var id = await fluent.Zabbix.Items.CreateAsync(10084UL, pending, ZabbixItemType.Trapper, i => i.Name = "Pending", TestContext.Current.CancellationToken);
         await fluent.Zabbix.Items.CreateAsync(10084UL, new ZabbixItemKey<int>("orders.failed"), ZabbixItemType.Trapper, TestContext.Current.CancellationToken);
 
         Assert.Equal(501UL, id);

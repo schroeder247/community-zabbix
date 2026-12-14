@@ -70,6 +70,8 @@ public sealed record ZabbixReference<TEntity>
             TEntity entity when ZabbixEntities.TryGet(out ZabbixEntityShape<TEntity>? shape)
                                 && shape.IdOf(entity) is not null => Of(entity),
             ulong id => ById(id),
+            // a typed id is its number here, as the module's ids are (ZabbixPipedRecord drops what a foreign record binds)
+            IZabbixId typed => ById(typed.Value),
             string text when ulong.TryParse(text, CultureInfo.InvariantCulture, out ulong id) => ById(id),
             string { Length: > 0 } text when !string.IsNullOrWhiteSpace(text) => ByName(text),
             int number and >= 0 => ById((ulong)number),
@@ -101,6 +103,7 @@ public sealed record ZabbixReference<TEntity>
         return id switch
         {
             ulong given => given,
+            IZabbixId typed when typed.Value > 0 => typed.Value,
             string text when ulong.TryParse(text, CultureInfo.InvariantCulture, out ulong parsed) => parsed,
             int number and > 0 => (ulong)number,
             long number and > 0 => (ulong)number,

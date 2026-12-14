@@ -196,10 +196,10 @@ public abstract class ZabbixServerWireCmdlet : ZabbixServerCmdlet, IZabbixTlsPar
         if (wanted.Length == 0) return names;
         try
         {
-            var parameters = new ZabbixProxyGetParameters { ProxyIds = wanted, Output = [ZabbixProxyFields.ProxyId, ZabbixProxyFields.Name] };
+            var parameters = new ZabbixProxyGetParameters { ProxyIds = [.. wanted], Output = [ZabbixProxyFields.ProxyId, ZabbixProxyFields.Name] };
             foreach (ZabbixProxy proxy in await ZabbixClient.Proxies.GetAsync(parameters, cancellationToken).ConfigureAwait(false))
             {
-                if (proxy.ProxyId is ulong id && proxy.Name is { } name) names[id] = name;
+                if (proxy.ProxyId is { } id && proxy.Name is { } name) names[id.Value] = name;
             }
         }
         catch (ZabbixRefusedException)
@@ -235,14 +235,14 @@ public abstract class ZabbixServerWireCmdlet : ZabbixServerCmdlet, IZabbixTlsPar
         {
             var parameters = new ZabbixItemGetParameters
             {
-                ItemIds = wanted,
+                ItemIds = [.. wanted],
                 Output = [ZabbixItemFields.ItemId, ZabbixItemFields.Name],
                 SelectHosts = [ZabbixHostFields.HostName, ZabbixHostFields.VisibleName],
             };
             foreach (ZabbixItem item in await ZabbixClient.Items.GetAsync(parameters, cancellationToken).ConfigureAwait(false))
             {
                 ZabbixHost? host = item.Hosts is { Count: > 0 } hosts ? hosts[0] : null;
-                if (item.ItemId is ulong id) names[id] = (item.Name, host?.VisibleName ?? host?.HostName);
+                if (item.ItemId is { } id) names[id.Value] = (item.Name, host?.VisibleName ?? host?.HostName);
             }
         }
         catch (ZabbixRefusedException)

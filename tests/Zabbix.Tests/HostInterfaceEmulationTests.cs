@@ -51,7 +51,7 @@ public sealed class HostInterfaceEmulationTests
             .On("host.massadd", """{"hostids":["10084"]}""");
         (ZabbixClient client, _) = Build(api);
 
-        ulong id = await client.HostInterfaces.CreateAsync(10084, ZabbixInterface.Agent(IPAddress.Parse("10.0.0.2")), TestContext.Current.CancellationToken);
+        var id = await client.HostInterfaces.CreateAsync(10084, ZabbixInterface.Agent(IPAddress.Parse("10.0.0.2")), TestContext.Current.CancellationToken);
 
         Assert.Equal(31UL, id);
         Assert.Equal(["apiinfo.version", "hostinterface.get", "host.massadd", "hostinterface.get"], api.Calls.Select(c => c.Method.Name));
@@ -74,7 +74,7 @@ public sealed class HostInterfaceEmulationTests
             .On("host.update", """{"hostids":["10084"]}""");
         (ZabbixClient client, _) = Build(api);
 
-        ulong id = await client.HostInterfaces.UpdateAsync(new ZabbixHostInterfaceUpdateRequest(31) { Port = 10051 }, TestContext.Current.CancellationToken);
+        var id = await client.HostInterfaces.UpdateAsync(new ZabbixHostInterfaceUpdateRequest(31) { Port = 10051 }, TestContext.Current.CancellationToken);
 
         Assert.Equal(31UL, id);
         Assert.Equal(["apiinfo.version", "hostinterface.get", "hostinterface.get", "host.update"], api.Calls.Select(c => c.Method.Name));
@@ -141,7 +141,7 @@ public sealed class HostInterfaceEmulationTests
             .On("host.update", """{"hostids":["10084","10085"]}""");
         (ZabbixClient client, _) = Build(api);
 
-        IReadOnlyList<ulong> ids = await client.HostInterfaces.UpdateAsync(
+        var ids = await client.HostInterfaces.UpdateAsync(
             [
                 new ZabbixHostInterfaceUpdateRequest(31) { Main = ZabbixInterfacePriority.Primary },
                 new ZabbixHostInterfaceUpdateRequest(40) { Port = 161 },
@@ -149,7 +149,7 @@ public sealed class HostInterfaceEmulationTests
             ],
             TestContext.Current.CancellationToken);
 
-        Assert.Equal<ulong>([31, 40, 30], ids);
+        Assert.Equal<ulong>([31, 40, 30], [.. ids.Select(id => id.Value)]);
         Assert.Equal(["apiinfo.version", "hostinterface.get", "hostinterface.get", "host.update"], api.Calls.Select(c => c.Method.Name));
         Assert.Equal(["30", "31", "40"], api.ParamsOf("hostinterface.get").First().GetProperty("interfaceids").EnumerateArray().Select(e => e.GetString()).Order(StringComparer.Ordinal));
         JsonElement[] hosts = [.. api.ParamsOf("host.update").Single().EnumerateArray()];
@@ -188,11 +188,11 @@ public sealed class HostInterfaceEmulationTests
             Port = 161,
             Details = new ZabbixHostInterfaceDetailRequest { Version = ZabbixSnmpVersion.V2c, Community = "{$SNMP_COMMUNITY}" },
         };
-        IReadOnlyList<ulong> ids = await client.HostInterfaces.CreateAsync(
+        var ids = await client.HostInterfaces.CreateAsync(
             [One(10084, "10.0.0.2", ZabbixInterfacePriority.Primary), One(10085, "10.0.1.2", ZabbixInterfacePriority.Primary), One(10084, "10.0.0.3", ZabbixInterfacePriority.Secondary)],
             TestContext.Current.CancellationToken);
 
-        Assert.Equal<ulong>([31, 33, 32], ids);
+        Assert.Equal<ulong>([31, 33, 32], [.. ids.Select(id => id.Value)]);
         JsonElement[] adds = [.. api.ParamsOf("host.massadd")];
         Assert.Equal(2, adds.Length);
         Assert.Equal(["10084"], Texts(adds[0].GetProperty("hosts"), "hostid"));
@@ -241,9 +241,9 @@ public sealed class HostInterfaceEmulationTests
             .On("host.update", """{"hostids":["10084","10085"]}""");
         (ZabbixClient client, _) = Build(api);
 
-        IReadOnlyList<ulong> deleted = await client.HostInterfaces.DeleteAsync([31, 40], TestContext.Current.CancellationToken);
+        var deleted = await client.HostInterfaces.DeleteAsync([31, 40], TestContext.Current.CancellationToken);
 
-        Assert.Equal<ulong>([31, 40], deleted);
+        Assert.Equal<ulong>([31, 40], [.. deleted.Select(id => id.Value)]);
         Assert.Equal(["apiinfo.version", "hostinterface.get", "hostinterface.get", "host.update"], api.Calls.Select(c => c.Method.Name));
         JsonElement[] hosts = [.. api.ParamsOf("host.update").Single().EnumerateArray()];
         Assert.Equal(["10084", "10085"], hosts.Select(h => h.GetProperty("hostid").GetString()));
@@ -279,13 +279,13 @@ public sealed class HostInterfaceEmulationTests
             .On("host.massadd", """{"hostids":["10084","10085"]}""");
         (ZabbixClient client, _) = Build(api);
 
-        IReadOnlyList<ulong> ids = await client.HostInterfaces.MassAddAsync(new ZabbixHostInterfaceMassAddRequest
+        var ids = await client.HostInterfaces.MassAddAsync(new ZabbixHostInterfaceMassAddRequest
         {
             Hosts = [new ZabbixHostInterfaceMassAddHostRequest { HostId = 10084 }, new ZabbixHostInterfaceMassAddHostRequest { HostId = 10085 }],
             Interfaces = [new ZabbixHostInterfaceMassAddInterfaceRequest { Type = ZabbixInterfaceType.Agent, Main = ZabbixInterfacePriority.Secondary, UseIP = ZabbixHostInterfaceUseIP.IP, IP = "10.0.0.9", Dns = "", Port = 10050 }],
         }, TestContext.Current.CancellationToken);
 
-        Assert.Equal<ulong>([32, 33], ids);
+        Assert.Equal<ulong>([32, 33], [.. ids.Select(id => id.Value)]);
         JsonElement add = api.ParamsOf("host.massadd").Single();
         Assert.Equal(["10084", "10085"], Texts(add.GetProperty("hosts"), "hostid"));
         Assert.Equal(["10.0.0.9"], Texts(add.GetProperty("interfaces"), "ip"));
@@ -320,13 +320,13 @@ public sealed class HostInterfaceEmulationTests
             .On("host.massremove", """{"hostids":["10084","10085"]}""");
         (ZabbixClient client, _) = Build(api);
 
-        IReadOnlyList<ulong> ids = await client.HostInterfaces.MassRemoveAsync(new ZabbixHostInterfaceMassRemoveRequest
+        var ids = await client.HostInterfaces.MassRemoveAsync(new ZabbixHostInterfaceMassRemoveRequest
         {
             HostIds = [10084, 10085],
             Interfaces = [new ZabbixHostInterfaceMassRemoveInterfaceRequest { IP = "10.0.0.9", Dns = "", Port = 10050 }],
         }, TestContext.Current.CancellationToken);
 
-        Assert.Equal<ulong>([31, 40], ids);
+        Assert.Equal<ulong>([31, 40], [.. ids.Select(id => id.Value)]);
         JsonElement remove = api.ParamsOf("host.massremove").Single();
         Assert.Equal(["10084", "10085"], remove.GetProperty("hostids").EnumerateArray().Select(e => e.GetString()));
         Assert.Equal(["10.0.0.9"], Texts(remove.GetProperty("interfaces"), "ip"));

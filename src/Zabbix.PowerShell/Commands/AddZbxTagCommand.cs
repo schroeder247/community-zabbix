@@ -48,7 +48,7 @@ public sealed class AddZbxTagCommand : ZabbixTagCommand
                 }
                 return new ZabbixHostUpdateRequest { HostId = host.HostId!.Value, Tags = tags };
             });
-            IReadOnlyList<ulong> updated = await ZabbixClient.Hosts.UpdateAsync(requests, cancellationToken).ConfigureAwait(false);
+            IReadOnlyList<ZabbixHostId> updated = await ZabbixClient.Hosts.UpdateAsync(requests, cancellationToken).ConfigureAwait(false);
             // The -PassThru re-read selects the tags it just changed.
             return updated.Count == 0 ? [] : await ZabbixClient.Hosts.GetAsync(new ZabbixHostGetParameters { HostIds = updated, SelectTags = ZabbixOutput.Extend }, cancellationToken).ConfigureAwait(false);
         }, out IReadOnlyList<ZabbixHost>? changed, ids)) return;

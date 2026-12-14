@@ -20,10 +20,10 @@ public partial class ZabbixHostInterfaceClient
 {
     private const string InterfaceGet = "hostinterface.get";
 
-    private partial async Task<ulong> CreateEmulatedAsync(ZabbixHostInterfaceCreateRequest request, Version server, CancellationToken cancellationToken)
+    private partial async Task<ZabbixHostInterfaceId> CreateEmulatedAsync(ZabbixHostInterfaceCreateRequest request, Version server, CancellationToken cancellationToken)
         => (await CreateEmulatedAsync([request], server, cancellationToken).ConfigureAwait(false))[0];
 
-    private partial async Task<IReadOnlyList<ulong>> CreateEmulatedAsync(IReadOnlyList<ZabbixHostInterfaceCreateRequest> requests, Version server, CancellationToken cancellationToken)
+    private partial async Task<IReadOnlyList<ZabbixHostInterfaceId>> CreateEmulatedAsync(IReadOnlyList<ZabbixHostInterfaceCreateRequest> requests, Version server, CancellationToken cancellationToken)
     {
         if (requests.Count == 0) return [];
         // Each host's interfaces in the order asked: one host.massadd a host, which creates them together and in that
@@ -51,13 +51,13 @@ public partial class ZabbixHostInterfaceClient
             ulong[] created = Attribute(host, [.. interfaces.Select(i => i.Fields)], gained[host]);
             for (int i = 0; i < created.Length; i++) ids[interfaces[i].Index] = created[i];
         }
-        return ids;
+        return [.. ids];
     }
 
-    private partial async Task<ulong> UpdateEmulatedAsync(ZabbixHostInterfaceUpdateRequest request, Version server, CancellationToken cancellationToken)
+    private partial async Task<ZabbixHostInterfaceId> UpdateEmulatedAsync(ZabbixHostInterfaceUpdateRequest request, Version server, CancellationToken cancellationToken)
         => (await UpdateEmulatedAsync([request], server, cancellationToken).ConfigureAwait(false))[0];
 
-    private partial async Task<IReadOnlyList<ulong>> UpdateEmulatedAsync(IReadOnlyList<ZabbixHostInterfaceUpdateRequest> requests, Version server, CancellationToken cancellationToken)
+    private partial async Task<IReadOnlyList<ZabbixHostInterfaceId>> UpdateEmulatedAsync(IReadOnlyList<ZabbixHostInterfaceUpdateRequest> requests, Version server, CancellationToken cancellationToken)
     {
         if (requests.Count == 0) return [];
         List<string> named = [.. requests.Select(request => request.InterfaceId.ToString(CultureInfo.InvariantCulture)).Distinct(StringComparer.Ordinal)];
@@ -106,9 +106,9 @@ public partial class ZabbixHostInterfaceClient
         return [.. requests.Select(request => request.InterfaceId)];
     }
 
-    private partial async Task<IReadOnlyList<ulong>> DeleteEmulatedAsync(IEnumerable<ulong> ids, Version server, CancellationToken cancellationToken)
+    private partial async Task<IReadOnlyList<ZabbixHostInterfaceId>> DeleteEmulatedAsync(IEnumerable<ZabbixHostInterfaceId> ids, Version server, CancellationToken cancellationToken)
     {
-        List<ulong> deleted = [.. ids];
+        List<ulong> deleted = [.. ids.Select(id => id.Value)];
         if (deleted.Count == 0) throw Refused("hostinterface.delete", "Empty input parameter.");
         List<string> doomed = [.. deleted.Select(id => id.ToString(CultureInfo.InvariantCulture))];
         Dictionary<string, JsonElement> current = await EditableAsync(doomed, ["interfaceid", "hostid"], cancellationToken).ConfigureAwait(false);
@@ -123,10 +123,10 @@ public partial class ZabbixHostInterfaceClient
             if (!gone.Contains(text) && kept.TryGetValue(host, out JsonArray? interfaces)) interfaces.Add((JsonNode)new JsonObject { ["interfaceid"] = text });
         }
         await ZabbixEmulation.SendAsync(Transport, "host.update", Hosts(kept), cancellationToken).ConfigureAwait(false);
-        return deleted;
+        return [.. deleted];
     }
 
-    private partial async Task<IReadOnlyList<ulong>> MassAddEmulatedAsync(ZabbixHostInterfaceMassAddRequest request, Version server, CancellationToken cancellationToken)
+    private partial async Task<IReadOnlyList<ZabbixHostInterfaceId>> MassAddEmulatedAsync(ZabbixHostInterfaceMassAddRequest request, Version server, CancellationToken cancellationToken)
     {
         List<string> hosts = [];
         foreach (ZabbixHostInterfaceMassAddHostRequest host in request.Hosts ?? [])
@@ -144,7 +144,7 @@ public partial class ZabbixHostInterfaceClient
         return [.. hosts.Distinct(StringComparer.Ordinal).SelectMany(host => Attribute(host, interfaces, gained[host])).Order()];
     }
 
-    private partial async Task<IReadOnlyList<ulong>> MassRemoveEmulatedAsync(ZabbixHostInterfaceMassRemoveRequest request, Version server, CancellationToken cancellationToken)
+    private partial async Task<IReadOnlyList<ZabbixHostInterfaceId>> MassRemoveEmulatedAsync(ZabbixHostInterfaceMassRemoveRequest request, Version server, CancellationToken cancellationToken)
     {
         List<string> hosts = [.. request.HostIds.Select(id => id.ToString(CultureInfo.InvariantCulture))];
         HashSet<ulong> before = await InterfaceIdsAsync(hosts, cancellationToken).ConfigureAwait(false);

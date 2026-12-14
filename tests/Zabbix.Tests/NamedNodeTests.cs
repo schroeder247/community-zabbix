@@ -35,7 +35,7 @@ public sealed class NamedNodeTests
     {
         using Api api = Build(script => script);
 
-        ZabbixUpdatableObjectNode<ZabbixTemplate, ZabbixTemplateUpdateRequest> node = api.Zabbix.Templates["Linux by Zabbix agent"];
+        ZabbixUpdatableObjectNode<ZabbixTemplate, ZabbixTemplateId, ZabbixTemplateUpdateRequest> node = api.Zabbix.Templates["Linux by Zabbix agent"];
 
         Assert.Equal("Linux by Zabbix agent", node.Name);
         Assert.Null(node.Id);
@@ -47,7 +47,7 @@ public sealed class NamedNodeTests
     {
         using Api api = Build(script => script);
 
-        ZabbixUpdatableObjectNode<ZabbixTemplate, ZabbixTemplateUpdateRequest> node = api.Zabbix.Templates[10001];
+        ZabbixUpdatableObjectNode<ZabbixTemplate, ZabbixTemplateId, ZabbixTemplateUpdateRequest> node = api.Zabbix.Templates[10001];
 
         Assert.Equal(10001UL, node.Id);
         Assert.Null(node.Name);

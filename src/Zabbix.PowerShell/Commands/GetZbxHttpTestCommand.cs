@@ -60,7 +60,7 @@ public sealed class GetZbxHttpTestCommand : ZabbixServerCmdlet
             var parameters = new ZabbixHttpTestGetParameters
             {
                 HttpTestIds = ParameterSetName == ZabbixParameterSets.ById ? [.. Id!] : null,
-                HostIds = hostIds,
+                HostIds = ZabbixIdValues.Ids<ZabbixHostId>(hostIds),
                 Search = pattern is { LongestLiteral.Length: > 0 }
                     ? new() { ["name"] = pattern.LongestLiteral }
                     : null,

@@ -6,5 +6,5 @@ public sealed partial record ZabbixNetworkDiscoveryRule : IZabbixFrontendPage
 {
     /// <inheritdoc/>
     ZabbixPageTarget IZabbixFrontendPage.ToPageTarget()
-        => new(ZabbixPageKind.NetworkDiscoveryRule, NetworkDiscoveryRuleId, Name);
+        => new(ZabbixPageKind.NetworkDiscoveryRule, NetworkDiscoveryRuleId?.Value, Name);
 }

@@ -42,6 +42,6 @@ public sealed class InvokeZbxUserProvisionCommand : ZabbixTargetCmdlet<ZabbixUse
     protected override void EndProcessing()
     {
         if (!TryConfirm(_users, "Provision user", Force, out IReadOnlyList<ulong> ids)) return;
-        TryRun(cancellationToken => ZabbixClient.Users.ProvisionAsync(ids, cancellationToken), out _, ids);
+        TryRun(cancellationToken => ZabbixClient.Users.ProvisionAsync([.. ids], cancellationToken), out _, ids);
     }
 }

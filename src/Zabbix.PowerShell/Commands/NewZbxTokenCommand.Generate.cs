@@ -24,18 +24,18 @@ public sealed partial class NewZbxTokenCommand
     {
         ArgumentNullException.ThrowIfNull(created);
         if (!Generate) return await base.CompleteAsync(ids, created, cancellationToken).ConfigureAwait(false);
-        IReadOnlyList<ZabbixGeneratedToken> generated = await ZabbixClient.Tokens.GenerateAsync(ids, cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<ZabbixGeneratedToken> generated = await ZabbixClient.Tokens.GenerateAsync([.. ids], cancellationToken).ConfigureAwait(false);
         // token.generate answers one token per id.
         var secrets = new Dictionary<ulong, SecureString>();
         foreach (ZabbixGeneratedToken entry in generated)
         {
-            if (entry is { TokenId: ulong id, Token: { } token }) secrets[id] = Secure(token);
+            if (entry is { TokenId: { } id, Token: { } token }) secrets[id.Value] = Secure(token);
         }
         var written = new List<object>(created.Count);
         foreach (ZabbixToken record in created)
         {
             var shell = new PSObject(record);
-            if (record.TokenId is { } tokenId && secrets.TryGetValue(tokenId, out SecureString? secret))
+            if (record.TokenId is { } tokenId && secrets.TryGetValue(tokenId.Value, out SecureString? secret))
                 shell.Properties.Add(new PSNoteProperty("Secret", secret));
             written.Add(shell);
         }

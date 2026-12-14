@@ -45,7 +45,7 @@ public sealed class InvokeZbxDiagnosticCommand : ZabbixServerCmdlet
                 Type = ZabbixTaskType.DiagnosticInformation,
                 Request = Request ?? s_everySection,
             };
-            ulong taskId = await ZabbixClient.Tasks.CreateAsync(request, cancellationToken).ConfigureAwait(false);
+            ZabbixTaskId taskId = await ZabbixClient.Tasks.CreateAsync(request, cancellationToken).ConfigureAwait(false);
             // The created task, read back as New-ZbxTask reads it: task.create answers only its id.
             return await ZabbixClient.Tasks.GetAsync(new ZabbixTaskGetParameters { TaskIds = [taskId] }, cancellationToken).ConfigureAwait(false);
         }, out IReadOnlyList<ZabbixTaskRecord>? created, Connected.Name)) return;

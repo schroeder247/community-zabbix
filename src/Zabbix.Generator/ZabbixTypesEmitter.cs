@@ -58,7 +58,14 @@ internal static class ZabbixTypesEmitter
                 members.TryGetValue(name, out List<XElement>? extra) && members.Remove(name) ? new XElement("Members", extra) : null)),
             members.Select(entry => new XElement("Type",
                 new XElement("Name", entry.Key),
-                new XElement("Members", entry.Value))));
+                new XElement("Members", entry.Value))),
+            // An id type serializes as its number's text (docs/adr/0033-typed-ids.md): Export-Clixml, a remoting session and a
+            // job hand on "10084", as they did when the id was a ulong, never a property bag of Value.
+            new ZabbixIdTypes(description).Declared.Select(id => id.Type).OrderBy(type => type, StringComparer.Ordinal).Select(type => new XElement("Type",
+                new XElement("Name", "Community.Zabbix." + type),
+                new XElement("Members", new XElement("MemberSet",
+                    new XElement("Name", "PSStandardMembers"),
+                    new XElement("Members", new XElement("NoteProperty", new XElement("Name", "SerializationMethod"), new XElement("Value", "String"))))))));
         // An explicit utf-8 XDeclaration — but XDocument.Save(TextWriter) ignores it and instead declares the
         // TextWriter's OWN .Encoding (a plain StringWriter's is UTF-16) regardless of what bytes actually reach
         // disk: the declaration stays "utf-16" even with the XDeclaration below unless the writer overrides .Encoding.

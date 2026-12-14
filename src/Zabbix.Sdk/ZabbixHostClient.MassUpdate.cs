@@ -28,7 +28,7 @@ public partial class ZabbixHostClient
     /// treats an id-less macro as new, where massupdate matched by name); a macro added, removed or renamed on the server
     /// between that read and the write is not seen, and the write can create a duplicate or miss the rename.
     /// </remarks>
-    private partial async Task<IReadOnlyList<ulong>> MassUpdateEmulatedAsync(ZabbixHostMassUpdateRequest request, Version server, CancellationToken cancellationToken)
+    private partial async Task<IReadOnlyList<ZabbixHostId>> MassUpdateEmulatedAsync(ZabbixHostMassUpdateRequest request, Version server, CancellationToken cancellationToken)
     {
         JsonObject fields = ZabbixEmulation.Fields(ZabbixEmulation.Object(request, ZabbixApiJson.Default.ZabbixHostMassUpdateRequest), "hosts");
         List<string> ids = [.. request.Hosts.Select(h => h.HostId.ToString(CultureInfo.InvariantCulture))];
@@ -39,6 +39,6 @@ public partial class ZabbixHostClient
         // Each element is cast to JsonNode: a collection expression of JsonObject binds JsonArray.Add<T>, which needs
         // unreferenced and dynamic code, and the library's analyzer doesn't see the lowered call (the AOT probe's publish does).
         JsonArray updates = [.. ids.Select(id => (JsonNode)ZabbixEmulation.Update(fields, "hostid", id, macros.GetValueOrDefault(id)))];
-        return ZabbixIds.Read(await ZabbixEmulation.SendAsync(Transport, "host.update", updates, cancellationToken).ConfigureAwait(false), "hostids");
+        return ZabbixIds.Read<ZabbixHostId>(await ZabbixEmulation.SendAsync(Transport, "host.update", updates, cancellationToken).ConfigureAwait(false), "hostids");
     }
 }

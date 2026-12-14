@@ -6,9 +6,9 @@ public sealed partial record ZabbixTrigger : IZabbixFrontendPage
 {
     /// <inheritdoc/>
     ZabbixPageTarget IZabbixFrontendPage.ToPageTarget()
-        => new(ZabbixPageKind.Trigger, TriggerId, Name)
+        => new(ZabbixPageKind.Trigger, TriggerId?.Value, Name)
         {
-            HostId = ZabbixPageTarget.OnlyHost(Hosts)?.HostId,
+            HostId = ZabbixPageTarget.OnlyHost(Hosts)?.HostId?.Value,
             Context = ZabbixPageTarget.ContextOf(Hosts),
         };
 }

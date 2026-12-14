@@ -64,7 +64,7 @@ public sealed class LiveHistoryPushTests
         await using LiveScope scope = LiveScope.Open(version, "push-days");
         LiveFixtures.LiveHost host = await LiveFixtures.HostAsync(scope, "push-days", []);
         DateTimeOffset since = DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
-        ulong maintenance = await scope.Server.Maintenances.CreateAsync(new ZabbixMaintenanceCreateRequest
+        var maintenance = await scope.Server.Maintenances.CreateAsync(new ZabbixMaintenanceCreateRequest
         {
             Name = scope.Name("days"),
             ActiveSince = since,

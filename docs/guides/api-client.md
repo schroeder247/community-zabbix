@@ -291,15 +291,15 @@ fills in the object's id.
 ```csharp
 using System.Net;
 
-ulong linux = await zabbix.HostGroups.CreateAsync("Linux servers");
-ulong id = await zabbix.Hosts.CreateAsync("web-02", [linux], h =>
+ZabbixHostGroupId linux = await zabbix.HostGroups.CreateAsync("Linux servers");
+ZabbixHostId id = await zabbix.Hosts.CreateAsync("web-02", [linux], h =>
 {
     h.Interfaces = [ZabbixInterface.Agent(IPAddress.Parse("10.0.0.2"))];
     h.Tags = [("env", "prod")];
 });
 
 ZabbixItemKey<ulong> pending = new("orders.pending");
-ulong pendingId = await zabbix.Items.CreateAsync(id, pending, ZabbixItemType.Trapper);
+ZabbixItemId pendingId = await zabbix.Items.CreateAsync(id, pending, ZabbixItemType.Trapper);
 
 await zabbix.Hosts["web-02"].UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled);
 await zabbix.Items[itemId].UpdateAsync(i => i.Delay = TimeSpan.FromMinutes(5));
@@ -323,7 +323,7 @@ await zabbix.HostGroups["Linux servers"].UpdateAsync(g => g.Name = "Linux");
 ```csharp
 ZabbixTemplate active = await zabbix.Templates["Linux by Zabbix agent active"].GetAsync();
 ZabbixHostGroup servers = await zabbix.HostGroups["Linux servers"].GetAsync();
-ulong web04 = await zabbix.Hosts.CreateAsync(new("web-04", [new(servers)]) { Templates = [new(active)] });
+ZabbixHostId web04 = await zabbix.Hosts.CreateAsync(new("web-04", [new(servers)]) { Templates = [new(active)] });
 ```
 
 - An item is created under a host node too. The node reads the host's id once, and a missing host throws
@@ -375,7 +375,7 @@ ZabbixBatchCall<IReadOnlyList<ZabbixHostGroup>> groups = batch.Add(z => z.HostGr
 ZabbixBatchCall<IReadOnlyList<ZabbixTemplate>> templates = batch.Add(z => z.Templates.GetAsync(q => q.Filter.HostName = ["Linux by Zabbix agent"]));
 await batch.SendAsync();
 
-ulong hostId = await zabbix.Hosts.CreateAsync("web-03", [groups.Value[0].GroupId!.Value], h =>
+ZabbixHostId hostId = await zabbix.Hosts.CreateAsync("web-03", [groups.Value[0].GroupId!.Value], h =>
     h.Templates = [templates.Value[0].TemplateId!.Value]);
 ```
 

@@ -6,5 +6,5 @@ public sealed partial record ZabbixScript : IZabbixFrontendPage
 {
     /// <inheritdoc/>
     ZabbixPageTarget IZabbixFrontendPage.ToPageTarget()
-        => new(ZabbixPageKind.Script, ScriptId, Name);
+        => new(ZabbixPageKind.Script, ScriptId?.Value, Name);
 }

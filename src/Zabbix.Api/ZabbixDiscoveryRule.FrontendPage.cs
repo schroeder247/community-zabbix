@@ -6,9 +6,9 @@ public sealed partial record ZabbixDiscoveryRule : IZabbixFrontendPage
 {
     /// <inheritdoc/>
     ZabbixPageTarget IZabbixFrontendPage.ToPageTarget()
-        => new(ZabbixPageKind.DiscoveryRule, ItemId, Name)
+        => new(ZabbixPageKind.DiscoveryRule, ItemId?.Value, Name)
         {
-            HostId = HostId ?? ZabbixPageTarget.OnlyHost(Hosts)?.HostId,
+            HostId = HostId?.Value ?? ZabbixPageTarget.OnlyHost(Hosts)?.HostId?.Value,
             Context = ZabbixPageTarget.ContextOf(Hosts),
         };
 }

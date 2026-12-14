@@ -8,13 +8,15 @@ namespace Community.Zabbix;
 /// <c>zabbix.Templates["Linux by Zabbix agent"]</c>. No call is made until it's asked.
 /// </summary>
 /// <typeparam name="T">The record the API reads the object as.</typeparam>
+/// <typeparam name="TId">The object's id type (docs/adr/0033-typed-ids.md).</typeparam>
 /// <typeparam name="TUpdate">The request that changes the object.</typeparam>
-public class ZabbixUpdatableObjectNode<T, TUpdate> : ZabbixObjectNode<T>
+public class ZabbixUpdatableObjectNode<T, TId, TUpdate> : ZabbixObjectNode<T, TId>
     where T : class
+    where TId : struct, IZabbixId<TId>
     where TUpdate : class
 {
-    private readonly Func<ulong, CancellationToken, Task>? _delete;
-    private readonly Func<ulong, TUpdate>? _request;
+    private readonly Func<TId, CancellationToken, Task>? _delete;
+    private readonly Func<TId, TUpdate>? _request;
     private readonly Func<TUpdate, CancellationToken, Task>? _update;
 
     /// <summary>Initializes a node for mocking; every member of a node built this way is to be overridden.</summary>
@@ -22,8 +24,8 @@ public class ZabbixUpdatableObjectNode<T, TUpdate> : ZabbixObjectNode<T>
     {
     }
 
-    internal ZabbixUpdatableObjectNode(ulong id, string objectType, Func<ulong, CancellationToken, Task<T?>> find, Func<ulong, CancellationToken, Task> delete,
-        Func<ulong, TUpdate> request, Func<TUpdate, CancellationToken, Task> update)
+    internal ZabbixUpdatableObjectNode(TId id, string objectType, Func<TId, CancellationToken, Task<T?>> find, Func<TId, CancellationToken, Task> delete,
+        Func<TId, TUpdate> request, Func<TUpdate, CancellationToken, Task> update)
         : base(id, objectType, find)
     {
         _delete = delete;
@@ -31,8 +33,8 @@ public class ZabbixUpdatableObjectNode<T, TUpdate> : ZabbixObjectNode<T>
         _update = update;
     }
 
-    internal ZabbixUpdatableObjectNode(string name, string objectType, Func<ulong, CancellationToken, Task<T?>> find, Func<string, CancellationToken, Task<T?>> findByName,
-        Func<T, ulong?> idOf, Func<ulong, CancellationToken, Task> delete, Func<ulong, TUpdate> request, Func<TUpdate, CancellationToken, Task> update)
+    internal ZabbixUpdatableObjectNode(string name, string objectType, Func<TId, CancellationToken, Task<T?>> find, Func<string, CancellationToken, Task<T?>> findByName,
+        Func<T, TId?> idOf, Func<TId, CancellationToken, Task> delete, Func<TId, TUpdate> request, Func<TUpdate, CancellationToken, Task> update)
         : base(name, objectType, find, findByName, idOf)
     {
         _delete = delete;
@@ -41,7 +43,7 @@ public class ZabbixUpdatableObjectNode<T, TUpdate> : ZabbixObjectNode<T>
     }
 
     /// <summary>
-    /// Changes the object: the request names it by <see cref="ZabbixObjectNode{T}.Id"/>, read first in one call filtered by
+    /// Changes the object: the request names it by <see cref="ZabbixObjectNode{T, TId}.Id"/>, read first in one call filtered by
     /// the name when the node was reached by name, and <paramref name="configure"/> sets the fields to change. What it leaves
     /// unset isn't sent, so the server keeps it.
     /// </summary>
@@ -65,12 +67,12 @@ public class ZabbixUpdatableObjectNode<T, TUpdate> : ZabbixObjectNode<T>
     /// <exception cref="ZabbixApiException">The server refused, or has no object with this id that the caller may delete.</exception>
     public virtual async Task DeleteAsync(CancellationToken cancellationToken = default)
     {
-        Func<ulong, CancellationToken, Task> delete = _delete ?? throw new InvalidOperationException("The node was built for mocking, and this member is not overridden.");
+        Func<TId, CancellationToken, Task> delete = _delete ?? throw new InvalidOperationException("The node was built for mocking, and this member is not overridden.");
         await delete(await IdAsync(cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
     }
 
     // The argument checks above run when the call is made, not when its task is awaited (TAP: a usage error is synchronous).
-    private async Task UpdateCoreAsync(Action<TUpdate> configure, Func<ulong, TUpdate> request, Func<TUpdate, CancellationToken, Task> update, CancellationToken cancellationToken)
+    private async Task UpdateCoreAsync(Action<TUpdate> configure, Func<TId, TUpdate> request, Func<TUpdate, CancellationToken, Task> update, CancellationToken cancellationToken)
     {
         TUpdate changes = request(await IdAsync(cancellationToken).ConfigureAwait(false));
         configure(changes);

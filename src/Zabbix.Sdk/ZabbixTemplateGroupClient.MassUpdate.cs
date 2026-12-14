@@ -14,7 +14,7 @@ public partial class ZabbixTemplateGroupClient
     /// or out of the group between the reads and the write is not seen, and the groupless refusal is checked against the
     /// read, so it does not catch a removal that happens after it.
     /// </remarks>
-    private partial async Task<IReadOnlyList<ulong>> MassUpdateEmulatedAsync(ZabbixTemplateGroupMassUpdateRequest request, Version server, CancellationToken cancellationToken)
+    private partial async Task<IReadOnlyList<ZabbixTemplateGroupId>> MassUpdateEmulatedAsync(ZabbixTemplateGroupMassUpdateRequest request, Version server, CancellationToken cancellationToken)
     {
         IReadOnlyList<string> groups = [.. request.Groups.Select(g => g.GroupId.ToString(CultureInfo.InvariantCulture))];
         IReadOnlyList<string> templates = [.. request.Templates.Select(t => t.TemplateId.ToString(CultureInfo.InvariantCulture))];

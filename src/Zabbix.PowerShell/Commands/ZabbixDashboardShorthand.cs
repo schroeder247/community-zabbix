@@ -89,7 +89,7 @@ internal static class ZabbixDashboardShorthand
                 HostIds = [await api.ResolveNamedAsync<ZabbixHost>(host, cancellationToken).ConfigureAwait(false)],
             };
             IReadOnlyList<ZabbixItem> items = await api.Api.Items.GetAsync(parameters, cancellationToken).ConfigureAwait(false);
-            ulong itemId = items is [{ ItemId: { } only }] ? only
+            ZabbixItemId itemId = items is [{ ItemId: { } only }] ? only
                 : throw new ZabbixParameterException("ZabbixReferenceNotFound", nameof(PublishZbxDashboardCommand.Document), $"-Document: no item has the key '{key}' on host '{host}'; nothing was changed");
             fields.Add(Field(ItemFieldType, "itemid.0", itemId.ToString(CultureInfo.InvariantCulture)));
         }
@@ -107,7 +107,7 @@ internal static class ZabbixDashboardShorthand
             HostIds = [await api.ResolveNamedAsync<ZabbixHost>(host, cancellationToken).ConfigureAwait(false)],
         };
         ulong[] graphs = [.. (await api.Api.Graphs.GetAsync(parameters, cancellationToken).ConfigureAwait(false))
-            .Where(graph => string.Equals(graph.Name, name, StringComparison.Ordinal)).Select(graph => graph.GraphId).OfType<ulong>().Distinct()];
+            .Where(graph => string.Equals(graph.Name, name, StringComparison.Ordinal)).Select(graph => graph.GraphId).OfType<ZabbixGraphId>().Select(id => id.Value).Distinct()];
         return graphs switch
         {
             [ulong only] => only,

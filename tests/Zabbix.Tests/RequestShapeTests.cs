@@ -44,7 +44,7 @@ public sealed class RequestShapeTests
         using Api api = Build(script => script.On("host.create", """{"hostids":["10084"]}"""));
         ulong linux = 42;
 
-        ulong id = await api.Zabbix.Hosts.CreateAsync("web-02", [linux], h =>
+        var id = await api.Zabbix.Hosts.CreateAsync("web-02", [linux], h =>
         {
             h.Interfaces = [ZabbixInterface.Agent(IPAddress.Parse("10.0.0.2"))];
             h.Tags = [("env", "prod")];
@@ -88,7 +88,7 @@ public sealed class RequestShapeTests
     {
         using Api api = Build(script => script.On("hostgroup.create", """{"groupids":["3"]}"""));
 
-        ulong id = await api.Zabbix.HostGroups.CreateAsync("Linux servers", g => g.Uuid = "6f1ed29f0b1a4b4e8c3a8c4b2e5d7a90", TestContext.Current.CancellationToken);
+        var id = await api.Zabbix.HostGroups.CreateAsync("Linux servers", g => g.Uuid = "6f1ed29f0b1a4b4e8c3a8c4b2e5d7a90", TestContext.Current.CancellationToken);
 
         Assert.Equal(3UL, id);
         JsonElement sent = api.Script.ParamsOf("hostgroup.create").Single();
@@ -150,7 +150,7 @@ public sealed class RequestShapeTests
     {
         using Api api = Build(script => script.On("item.update", """{"itemids":["7"]}"""));
 
-        ZabbixUpdatableObjectNode<ZabbixItem, ZabbixItemUpdateRequest> item = api.Zabbix.Items[7];
+        ZabbixUpdatableObjectNode<ZabbixItem, ZabbixItemId, ZabbixItemUpdateRequest> item = api.Zabbix.Items[7];
         await item.UpdateAsync(i => i.Delay = TimeSpan.FromMinutes(5), TestContext.Current.CancellationToken);
 
         Assert.Empty(api.Script.ParamsOf("item.get"));
@@ -277,7 +277,7 @@ public sealed class RequestShapeTests
         // hostinterface.create is a 7.x method (8.0 keeps only hostinterface.get): the client asks the version first
         using Api api = Build(script => script.On("apiinfo.version", "\"7.4.16\"").On("hostinterface.create", """{"interfaceids":["31"]}"""));
 
-        ulong id = await api.Zabbix.HostInterfaces.CreateAsync(10084, ZabbixInterface.Snmp(IPAddress.Parse("10.0.0.2")), TestContext.Current.CancellationToken);
+        var id = await api.Zabbix.HostInterfaces.CreateAsync(10084, ZabbixInterface.Snmp(IPAddress.Parse("10.0.0.2")), TestContext.Current.CancellationToken);
 
         Assert.Equal(31UL, id);
         Assert.Equal(
@@ -394,7 +394,7 @@ public sealed class RequestShapeTests
         {
             foreach (PropertyInfo property in request.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(property => property.Name != "AdditionalFields"))
             {
-                bool requiredId = property.IsDefined(typeof(RequiredMemberAttribute)) && property.PropertyType == typeof(ulong);
+                bool requiredId = property.IsDefined(typeof(RequiredMemberAttribute)) && IdTypes.IsId(property.PropertyType);
                 if (property.SetMethod is not { IsPublic: true } setter) offenders.Add($"{request.Name}.{property.Name}: no setter");
                 else if (InitOnly(setter) != requiredId) offenders.Add($"{request.Name}.{property.Name}: {(requiredId ? "a required id, and settable after construction" : "set only in an initializer")}");
             }
@@ -413,8 +413,8 @@ public sealed class RequestShapeTests
         {
             if (client.GetMethods().FirstOrDefault(method => method.Name == "UpdateAsync" && method.GetParameters() is [{ Name: "request" }, { ParameterType.Name: nameof(CancellationToken) }]) is not { } update) continue;
             Type request = update.GetParameters()[0].ParameterType;
-            if (client.GetProperty("Item", [typeof(ulong)]) is null) continue;   // an update of a singleton (settings, housekeeping) names nothing
-            if (RequiredMembers(request).ToArray() is not [{ PropertyType: var id }] || id != typeof(ulong)) offenders.Add($"{request.Name}: requires {string.Join(", ", RequiredMembers(request).Select(property => property.Name))}");
+            if (IdTypes.IdIndexer(client) is null) continue;   // an update of a singleton (settings, housekeeping) names nothing
+            if (RequiredMembers(request).ToArray() is not [{ PropertyType: var id }] || !IdTypes.IsId(id)) offenders.Add($"{request.Name}: requires {string.Join(", ", RequiredMembers(request).Select(property => property.Name))}");
         }
 
         Assert.True(typeof(ZabbixGraphUpdateRequest).GetProperty(nameof(ZabbixGraphUpdateRequest.GraphId))!.IsDefined(typeof(RequiredMemberAttribute)));
@@ -463,7 +463,7 @@ public sealed class RequestShapeTests
         int updatable = 0;
         foreach (Type client in Clients())
         {
-            if (client.GetProperty("Item", [typeof(ulong)]) is not { } indexer) continue;
+            if (IdTypes.IdIndexer(client) is not { } indexer) continue;
             if (client.GetMethods().FirstOrDefault(method => method.Name == "UpdateAsync" && method.GetParameters() is [{ Name: "requests" }, _]) is not { } update) continue;
             updatable++;
             Type request = update.GetParameters()[0].ParameterType.GetGenericArguments()[0];
@@ -530,7 +530,7 @@ public sealed class RequestShapeTests
     {
         Type bare = Nullable.GetUnderlyingType(type) ?? type;
         if (bare == typeof(string)) return "x";
-        if (bare == typeof(ulong)) return 7UL;
+        if (IdTypes.IsId(bare)) return IdTypes.Of(bare, 7UL);
         if (bare == typeof(bool)) return true;
         if (bare == typeof(DateTimeOffset)) return DateTimeOffset.FromUnixTimeSeconds(1);
         if (bare.IsEnum) return Enum.GetValues(bare).GetValue(0);
@@ -544,10 +544,10 @@ public sealed class RequestShapeTests
     {
         public List<ZabbixHostCreateRequest> Created { get; } = [];
 
-        public override Task<ulong> CreateAsync(ZabbixHostCreateRequest request, CancellationToken cancellationToken)
+        public override Task<ZabbixHostId> CreateAsync(ZabbixHostCreateRequest request, CancellationToken cancellationToken)
         {
             Created.Add(request);
-            return Task.FromResult(1UL);
+            return Task.FromResult<ZabbixHostId>(1UL);
         }
     }
 

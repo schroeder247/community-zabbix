@@ -12,7 +12,7 @@ internal static class LiveFixtures
     internal sealed record LiveItem(string Key, ZabbixItemValueType Type, ulong ItemId);
 
     /// <summary>The group, the host and its items, all deleted by the scope.</summary>
-    internal sealed record LiveHost(ulong GroupId, ulong HostId, string Host, IReadOnlyList<LiveItem> Items)
+    internal sealed record LiveHost(ZabbixHostGroupId GroupId, ZabbixHostId HostId, string Host, IReadOnlyList<LiveItem> Items)
     {
         public LiveItem this[string key] => Items.Single(i => i.Key == key);
     }
@@ -25,11 +25,11 @@ internal static class LiveFixtures
     public static async Task<LiveHost> HostAsync(LiveScope scope, string what, IReadOnlyList<(string Key, ZabbixItemValueType Type)> items, Func<ZabbixHostCreateRequest, ZabbixHostCreateRequest>? shape = null, string? itemExtra = null)
     {
         CancellationToken cancel = TestContext.Current.CancellationToken;
-        IReadOnlyList<ulong> groups = await scope.Server.HostGroups.CreateAsync([new ZabbixHostGroupCreateRequest { Name = scope.Name(what + "-group") }], cancel);
+        var groups = await scope.Server.HostGroups.CreateAsync([new ZabbixHostGroupCreateRequest { Name = scope.Name(what + "-group") }], cancel);
         scope.Delete("hostgroup", groups);
         string host = scope.Name(what);
         var request = new ZabbixHostCreateRequest { HostName = host, Groups = [new ZabbixHostGroupRequest { GroupId = groups[0] }] };
-        IReadOnlyList<ulong> hosts = [await scope.Server.Hosts.CreateAsync(shape is null ? request : shape(request), cancel)];
+        IReadOnlyList<ZabbixHostId> hosts = [await scope.Server.Hosts.CreateAsync(shape is null ? request : shape(request), cancel)];
         scope.Delete("host", hosts);
         var created = new List<LiveItem>();
         foreach ((string key, ZabbixItemValueType type) in items)

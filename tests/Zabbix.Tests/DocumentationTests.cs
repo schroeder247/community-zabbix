@@ -120,8 +120,8 @@ public sealed partial class DocumentationTests
                 q.Search.VisibleName = "web";
                 q.Output = [ZabbixHostFields.HostId];
             });
-            ulong linux = await zabbix.HostGroups.CreateAsync("Linux servers");
-            ulong id = await zabbix.Hosts.CreateAsync("web-02", [linux], h =>
+            ZabbixHostGroupId linux = await zabbix.HostGroups.CreateAsync("Linux servers");
+            ZabbixHostId id = await zabbix.Hosts.CreateAsync("web-02", [linux], h =>
             {
                 h.Interfaces = [ZabbixInterface.Agent(IPAddress.Parse("10.0.0.2")), new() { Type = ZabbixInterfaceType.Snmp, IP = "10.0.0.2" }];
                 h.Tags = [("env", "prod")];

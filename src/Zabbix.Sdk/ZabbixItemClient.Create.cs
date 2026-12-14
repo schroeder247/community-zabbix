@@ -34,23 +34,23 @@ public partial class ZabbixItemClient
     /// <para>
     /// Zabbix refuses a negative value for an unsigned item when the value arrives, not when the item is created. A key
     /// whose values can be negative takes the overload with the value type, and passes <see cref="ZabbixItemValueType.Float"/>:
-    /// <see cref="CreateAsync{T}(ulong, ZabbixItemKey{T}, ZabbixItemType, ZabbixItemValueType, CancellationToken)"/>.
+    /// <see cref="CreateAsync{T}(ZabbixHostId, ZabbixItemKey{T}, ZabbixItemType, ZabbixItemValueType, CancellationToken)"/>.
     /// </para>
     /// </remarks>
     /// <example>
     /// <code language="csharp">
     /// static readonly ZabbixItemKey&lt;ulong&gt; Pending = new("orders.pending");
     ///
-    /// ulong itemId = await zabbix.Items.CreateAsync(hostId, Pending, ZabbixItemType.Trapper);
+    /// ZabbixItemId itemId = await zabbix.Items.CreateAsync(hostId, Pending, ZabbixItemType.Trapper);
     /// </code>
     /// </example>
-    public virtual Task<ulong> CreateAsync<T>(ulong hostId, ZabbixItemKey<T> key, ZabbixItemType type, CancellationToken cancellationToken = default)
+    public virtual Task<ZabbixItemId> CreateAsync<T>(ZabbixHostId hostId, ZabbixItemKey<T> key, ZabbixItemType type, CancellationToken cancellationToken = default)
         where T : ISpanParsable<T>
         => CreateAsync(Typed(hostId, key, type, ValueTypeFor<T>()), cancellationToken);
 
     /// <summary>
     /// <c>item.create</c> for <paramref name="key"/> on a host, with the fields <paramref name="configure"/> sets (writes):
-    /// the item's key is the key's text, its value type follows <typeparamref name="T"/> as <see cref="CreateAsync{T}(ulong, ZabbixItemKey{T}, ZabbixItemType, CancellationToken)"/>
+    /// the item's key is the key's text, its value type follows <typeparamref name="T"/> as <see cref="CreateAsync{T}(ZabbixHostId, ZabbixItemKey{T}, ZabbixItemType, CancellationToken)"/>
     /// says, and its name is the key's text unless <paramref name="configure"/> names it. An integer key makes an unsigned
     /// item, which refuses a negative value when it arrives: a key whose values can be negative passes
     /// <see cref="ZabbixItemValueType.Float"/> to the overload with the value type.
@@ -74,7 +74,7 @@ public partial class ZabbixItemClient
     /// await zabbix.Items.CreateAsync(hostId, Pending, ZabbixItemType.Trapper, i =&gt; i.Name = "Pending orders");
     /// </code>
     /// </example>
-    public virtual Task<ulong> CreateAsync<T>(ulong hostId, ZabbixItemKey<T> key, ZabbixItemType type, Action<ZabbixItemCreateRequest> configure, CancellationToken cancellationToken = default)
+    public virtual Task<ZabbixItemId> CreateAsync<T>(ZabbixHostId hostId, ZabbixItemKey<T> key, ZabbixItemType type, Action<ZabbixItemCreateRequest> configure, CancellationToken cancellationToken = default)
         where T : ISpanParsable<T>
     {
         ArgumentNullException.ThrowIfNull(configure);
@@ -108,7 +108,7 @@ public partial class ZabbixItemClient
     /// await zabbix.Items.CreateAsync(hostId, Balance, ZabbixItemType.Trapper, ZabbixItemValueType.Float);
     /// </code>
     /// </example>
-    public virtual Task<ulong> CreateAsync<T>(ulong hostId, ZabbixItemKey<T> key, ZabbixItemType type, ZabbixItemValueType valueType, CancellationToken cancellationToken = default)
+    public virtual Task<ZabbixItemId> CreateAsync<T>(ZabbixHostId hostId, ZabbixItemKey<T> key, ZabbixItemType type, ZabbixItemValueType valueType, CancellationToken cancellationToken = default)
         where T : ISpanParsable<T>
         => CreateAsync(Typed(hostId, key, type, valueType), cancellationToken);
 
@@ -132,7 +132,7 @@ public partial class ZabbixItemClient
     /// <exception cref="TimeoutException">The reply did not arrive within the call's deadline (<see cref="ZabbixClientOptions.Timeouts"/>).</exception>
     /// <exception cref="InvalidDataException">The reply is not the API's answer to this request.</exception>
     /// <exception cref="System.Text.Json.JsonException">The result is not what the model reads.</exception>
-    public virtual Task<ulong> CreateAsync<T>(ulong hostId, ZabbixItemKey<T> key, ZabbixItemType type, ZabbixItemValueType valueType, Action<ZabbixItemCreateRequest> configure, CancellationToken cancellationToken = default)
+    public virtual Task<ZabbixItemId> CreateAsync<T>(ZabbixHostId hostId, ZabbixItemKey<T> key, ZabbixItemType type, ZabbixItemValueType valueType, Action<ZabbixItemCreateRequest> configure, CancellationToken cancellationToken = default)
         where T : ISpanParsable<T>
     {
         ArgumentNullException.ThrowIfNull(configure);
@@ -161,7 +161,7 @@ public partial class ZabbixItemClient
     }
 
     // The request a typed key makes: its text is the item's key and, until a lambda names the item, its name.
-    private static ZabbixItemCreateRequest Typed<T>(ulong hostId, ZabbixItemKey<T> key, ZabbixItemType type, ZabbixItemValueType valueType)
+    private static ZabbixItemCreateRequest Typed<T>(ZabbixHostId hostId, ZabbixItemKey<T> key, ZabbixItemType type, ZabbixItemValueType valueType)
         where T : ISpanParsable<T>
     {
         if (key.Key == default) throw new ArgumentException("The key is the default value, which names no item: declare it with new ZabbixItemKey<T>(\"name\").", nameof(key));

@@ -33,7 +33,7 @@ public partial class ZabbixEventClient
     /// the eight pairs in turn until one has the event: a trigger event costs one call, an internal event two to four, and
     /// an id no event has eight. When the source and object are known, the overload that takes them costs one call.
     /// </remarks>
-    public virtual async Task<ZabbixEvent?> FindAsync(ulong id, CancellationToken cancellationToken = default)
+    public virtual async Task<ZabbixEvent?> FindAsync(ZabbixEventId id, CancellationToken cancellationToken = default)
     {
         foreach ((ZabbixEventSource source, ZabbixEventObject kind) in s_kinds)
             if (await FindAsync(id, source, kind, cancellationToken).ConfigureAwait(false) is { } found) return found;
@@ -51,7 +51,7 @@ public partial class ZabbixEventClient
     /// <exception cref="TimeoutException">The reply did not arrive within the call's deadline (<see cref="ZabbixClientOptions.Timeouts"/>).</exception>
     /// <exception cref="InvalidDataException">The reply is not the API's answer to this request.</exception>
     /// <exception cref="System.Text.Json.JsonException">The result is not what the model reads.</exception>
-    public virtual async Task<ZabbixEvent?> FindAsync(ulong id, ZabbixEventSource source, ZabbixEventObject objectType, CancellationToken cancellationToken = default)
+    public virtual async Task<ZabbixEvent?> FindAsync(ZabbixEventId id, ZabbixEventSource source, ZabbixEventObject objectType, CancellationToken cancellationToken = default)
     {
         IReadOnlyList<ZabbixEvent> found = await GetAsync(new ZabbixEventGetParameters { EventIds = [id], Source = source, ObjectType = objectType }, cancellationToken).ConfigureAwait(false);
         return found.Count > 0 ? found[0] : null;
@@ -59,6 +59,6 @@ public partial class ZabbixEventClient
 
     /// <summary>One <c>event</c>, by its id, of any source and object; no call is made until it's asked.</summary>
     /// <param name="id">The event's id.</param>
-    /// <returns>The event's node, which reads it as <see cref="FindAsync(ulong, CancellationToken)"/> does.</returns>
-    public virtual ZabbixObjectNode<ZabbixEvent> this[ulong id] => new(id, "event", FindAsync);
+    /// <returns>The event's node, which reads it as <see cref="FindAsync(ZabbixEventId, CancellationToken)"/> does.</returns>
+    public virtual ZabbixObjectNode<ZabbixEvent, ZabbixEventId> this[ZabbixEventId id] => new(id, "event", FindAsync);
 }

@@ -6,5 +6,5 @@ public sealed partial record ZabbixSla : IZabbixFrontendPage
 {
     /// <inheritdoc/>
     ZabbixPageTarget IZabbixFrontendPage.ToPageTarget()
-        => new(ZabbixPageKind.Sla, SlaId, Name);
+        => new(ZabbixPageKind.Sla, SlaId?.Value, Name);
 }

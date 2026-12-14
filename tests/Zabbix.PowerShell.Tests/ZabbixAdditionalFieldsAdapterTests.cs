@@ -101,8 +101,8 @@ public sealed class ZabbixAdditionalFieldsAdapterTests
         Run run = shell.Invoke("$h = Get-ZbxHost -Id 10084; $h.PSObject.Properties['HostId'].TypeNameOfValue; $h.HostId");
 
         Assert.Empty(run.Errors);
-        Assert.Equal(typeof(ulong?).FullName, run.Output[0].BaseObject);
-        Assert.Equal(10084UL, run.Output[1].BaseObject);
+        Assert.Equal(typeof(ZabbixHostId?).FullName, run.Output[0].BaseObject);
+        Assert.Equal(new ZabbixHostId(10084), run.Output[1].BaseObject);
     }
 
     // An action's filter is typed (ZabbixActionReadFilter): its wire keys still navigate

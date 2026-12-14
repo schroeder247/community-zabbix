@@ -6,5 +6,5 @@ public sealed partial record ZabbixMaintenance : IZabbixFrontendPage
 {
     /// <inheritdoc/>
     ZabbixPageTarget IZabbixFrontendPage.ToPageTarget()
-        => new(ZabbixPageKind.Maintenance, MaintenanceId, Name);
+        => new(ZabbixPageKind.Maintenance, MaintenanceId?.Value, Name);
 }

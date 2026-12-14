@@ -22,8 +22,8 @@ await using var zabbix = new ZabbixClient(endpoint, token);
 Console.WriteLine($"Zabbix API {await zabbix.GetApiVersionAsync()}");
 
 string hostName = prefix + "gs-web-01";
-ulong groupId = await zabbix.HostGroups.CreateAsync(prefix + "Getting started");
-ulong hostId = await zabbix.Hosts.CreateAsync(hostName, [groupId]);
+var groupId = await zabbix.HostGroups.CreateAsync(prefix + "Getting started");
+var hostId = await zabbix.Hosts.CreateAsync(hostName, [groupId]);
 ZabbixItemKey<ulong> requests = new("app.requests");                 // the item's key, and the type of its values
 await zabbix.Items.CreateAsync(hostId, requests, ZabbixItemType.Trapper, item =>
 {

@@ -34,7 +34,7 @@ internal static class ZabbixMainInterface
     /// <param name="type">The interface type the item needs.</param>
     /// <param name="cancellationToken">The operation's token.</param>
     /// <exception cref="ZabbixParameterException">The host has no main interface of that type (<see cref="NotFound"/>).</exception>
-    public static async Task<ulong> FindAsync(ZabbixClient client, ulong hostId, ZabbixInterfaceType type, CancellationToken cancellationToken)
+    public static async Task<ZabbixHostInterfaceId> FindAsync(ZabbixClient client, ZabbixHostId hostId, ZabbixInterfaceType type, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(client);
         IReadOnlyList<ZabbixHostInterface> found = await client.HostInterfaces.GetAsync(new ZabbixHostInterfaceGetParameters

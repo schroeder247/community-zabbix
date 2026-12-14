@@ -103,7 +103,7 @@ public sealed class LiveAgentTests
     {
         (_, ZabbixServerNode trapper) = LiveMatrix.RequireTrapper(version);
         await using LiveScope scope = LiveScope.Open(version, "agent-metadata");
-        IReadOnlyList<ulong> groups = await scope.Server.HostGroups.CreateAsync([new ZabbixHostGroupCreateRequest { Name = scope.Name("metadata-group") }], TestContext.Current.CancellationToken);
+        var groups = await scope.Server.HostGroups.CreateAsync([new ZabbixHostGroupCreateRequest { Name = scope.Name("metadata-group") }], TestContext.Current.CancellationToken);
         scope.Delete("hostgroup", groups);
         string registered = scope.Name("registered");
         scope.Defer(async () =>

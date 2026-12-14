@@ -1,0 +1,39 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+namespace Community.Zabbix.PowerShell;
+
+/// <summary>
+/// The module's ids are plain numbers (a pipeline reads <c>-Id 10084</c>, and a record's id binds by property name), where
+/// the SDK types each object's id (docs/adr/0033-typed-ids.md). The generated commands pass what the SDK answers through
+/// <c>Of</c>, which takes either: a typed id gives its number, a number stays itself, so a command need not know which.
+/// </summary>
+internal static class ZabbixIdValues
+{
+    public static ulong Of(ulong id) => id;
+
+    public static ulong Of<TId>(TId id)
+        where TId : struct, IZabbixId<TId>
+        => id.Value;
+
+    public static ulong? Of(ulong? id) => id;
+
+    public static ulong? Of<TId>(TId? id)
+        where TId : struct, IZabbixId<TId>
+        => id?.Value;
+
+    public static IReadOnlyList<ulong> Of(IReadOnlyList<ulong> ids) => ids;
+
+    public static IReadOnlyList<ulong> Of<TId>(IReadOnlyList<TId> ids)
+        where TId : struct, IZabbixId<TId>
+        => [.. ids.Select(static id => id.Value)];
+
+    public static IReadOnlyList<TId>? Ids<TId>(IReadOnlyList<ulong>? ids)
+        where TId : struct, IZabbixId<TId>
+        => ids is null ? null : [.. ids.Select(TId.FromUInt64)];
+
+    public static Task<IReadOnlyList<ulong>> OfAsync(Task<IReadOnlyList<ulong>> ids) => ids;
+
+    public static async Task<IReadOnlyList<ulong>> OfAsync<TId>(Task<IReadOnlyList<TId>> ids)
+        where TId : struct, IZabbixId<TId>
+        => Of(await ids.ConfigureAwait(false));
+}

@@ -82,8 +82,8 @@ public partial class ZabbixConfigurationClient
 
     private async Task<ZabbixConfigurationDocument> ExportDocumentCoreAsync(ZabbixConfigurationExportOptionRequest options, int batchSize, CancellationToken cancellationToken)
     {
-        IReadOnlyList<ulong> templates = options.Templates ?? [];
-        IReadOnlyList<ulong> hosts = options.Hosts ?? [];
+        IReadOnlyList<ulong> templates = [.. (options.Templates ?? []).Select(id => id.Value)];
+        IReadOnlyList<ulong> hosts = [.. (options.Hosts ?? []).Select(id => id.Value)];
         if (templates.Count + hosts.Count <= batchSize)
             return ZabbixConfigurationDocument.Parse(await ExportAsync(new ZabbixConfigurationExportRequest(ZabbixConfigurationFormat.Json, options), cancellationToken).ConfigureAwait(false));
 
@@ -91,8 +91,8 @@ public partial class ZabbixConfigurationClient
         IEnumerable<(bool Template, ulong Id)> members = templates.Select(id => (true, id)).Concat(hosts.Select(id => (false, id)));
         foreach ((bool Template, ulong Id)[] batch in members.Chunk(batchSize))
         {
-            ulong[] batchTemplates = [.. batch.Where(member => member.Template).Select(member => member.Id)];
-            ulong[] batchHosts = [.. batch.Where(member => !member.Template).Select(member => member.Id)];
+            ZabbixTemplateId[] batchTemplates = [.. batch.Where(member => member.Template).Select(member => member.Id)];
+            ZabbixHostId[] batchHosts = [.. batch.Where(member => !member.Template).Select(member => member.Id)];
             ZabbixConfigurationExportOptionRequest part = documents.Count == 0
                 ? options with { Templates = batchTemplates.Length == 0 ? null : batchTemplates, Hosts = batchHosts.Length == 0 ? null : batchHosts }
                 : new ZabbixConfigurationExportOptionRequest { Templates = batchTemplates.Length == 0 ? null : batchTemplates, Hosts = batchHosts.Length == 0 ? null : batchHosts };

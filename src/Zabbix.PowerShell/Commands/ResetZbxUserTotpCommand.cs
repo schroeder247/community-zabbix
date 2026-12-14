@@ -49,8 +49,8 @@ public sealed class ResetZbxUserTotpCommand : ZabbixTargetCmdlet<ZabbixUser>
         if (!TryConfirm(_users, "Reset TOTP of user", Force, out IReadOnlyList<ulong> ids)) return;
         if (!TryRun(async cancellationToken =>
         {
-            IReadOnlyList<ulong> changed = await ZabbixClient.Users.ResetTotpAsync(ids, cancellationToken).ConfigureAwait(false);
-            return PassThru ? await ZabbixEntities.Of<ZabbixUser>().SelectByIdAsync(ZabbixClient, changed, cancellationToken).ConfigureAwait(false) : [];
+            IReadOnlyList<ZabbixUserId> changed = await ZabbixClient.Users.ResetTotpAsync([.. ids], cancellationToken).ConfigureAwait(false);
+            return PassThru ? await ZabbixEntities.Of<ZabbixUser>().SelectByIdAsync(ZabbixClient, ZabbixIdValues.Of(changed), cancellationToken).ConfigureAwait(false) : [];
         }, out IReadOnlyList<ZabbixUser>? users, ids)) return;
         foreach (ZabbixUser user in users) WriteObject(user);
     }

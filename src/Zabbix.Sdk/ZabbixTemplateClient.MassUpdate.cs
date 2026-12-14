@@ -13,7 +13,7 @@ public partial class ZabbixTemplateClient
     /// <c>template.get</c> read first, to attach existing <c>hostmacroid</c>s by name, and a macro changed on the server
     /// between that read and the write is not seen.
     /// </remarks>
-    private partial async Task<IReadOnlyList<ulong>> MassUpdateEmulatedAsync(ZabbixTemplateMassUpdateRequest request, Version server, CancellationToken cancellationToken)
+    private partial async Task<IReadOnlyList<ZabbixTemplateId>> MassUpdateEmulatedAsync(ZabbixTemplateMassUpdateRequest request, Version server, CancellationToken cancellationToken)
     {
         JsonObject fields = ZabbixEmulation.Fields(ZabbixEmulation.Object(request, ZabbixApiJson.Default.ZabbixTemplateMassUpdateRequest), "templates");
         // template.update names the linked templates "templates" where massupdate said "templates_link".
@@ -25,6 +25,6 @@ public partial class ZabbixTemplateClient
         // Each element is cast to JsonNode: a collection expression of JsonObject binds JsonArray.Add<T>, which needs
         // unreferenced and dynamic code, and the library's analyzer doesn't see the lowered call (the AOT probe's publish does).
         JsonArray updates = [.. ids.Select(id => (JsonNode)ZabbixEmulation.Update(fields, "templateid", id, macros.GetValueOrDefault(id)))];
-        return ZabbixIds.Read(await ZabbixEmulation.SendAsync(Transport, "template.update", updates, cancellationToken).ConfigureAwait(false), "templateids");
+        return ZabbixIds.Read<ZabbixTemplateId>(await ZabbixEmulation.SendAsync(Transport, "template.update", updates, cancellationToken).ConfigureAwait(false), "templateids");
     }
 }

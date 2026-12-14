@@ -186,6 +186,7 @@ public sealed class ModulePublicApiTests
 
     private static readonly Dictionary<string, string> NotPowerShell = new(StringComparer.Ordinal)
     {
+        ["Community.Zabbix.PowerShell.ZabbixIdValues"] = "the generated commands' bridge from the SDK's typed ids to the module's numbers (ADR 0033): the module's ids stay plain numbers",
         ["Community.Zabbix.PowerShell.Commands.ZabbixConfigurationElement"] = ShellForm,
         ["Community.Zabbix.PowerShell.Commands.ZabbixConfigurationText"] = ShellForm,
         ["Community.Zabbix.PowerShell.Commands.ZabbixDocumentSecrets"] = ShellForm + "; a JSON document is redacted by the SDK's ZabbixConfigurationDocument",

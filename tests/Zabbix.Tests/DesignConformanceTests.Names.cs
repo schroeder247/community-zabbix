@@ -213,8 +213,8 @@ public sealed partial class DesignConformanceTests
 
     // A FindAsync by a ulong id, or an indexer taking one.
     private static bool HasIdLookup(Type client)
-        => client.GetMethods(BindingFlags.Public | BindingFlags.Instance).Any(method => method.Name == "FindAsync" && method.GetParameters() is [{ ParameterType: var id }, ..] && id == typeof(ulong))
-            || client.GetProperties(BindingFlags.Public | BindingFlags.Instance).Any(property => property.GetIndexParameters() is [{ ParameterType: var id }] && id == typeof(ulong));
+        => client.GetMethods(BindingFlags.Public | BindingFlags.Instance).Any(method => method.Name == "FindAsync" && method.GetParameters() is [{ ParameterType: var id }, ..] && IdTypes.IsId(id))
+            || IdTypes.IdIndexer(client) is not null;
 
     internal static IEnumerable<string> ItemKeyParametersNotNamedKey(IEnumerable<Type> types)
     {

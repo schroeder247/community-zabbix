@@ -130,7 +130,7 @@ public sealed class LiveProxyTests
         (_, ZabbixServerNode trapper) = LiveMatrix.RequireTrapper(version);
         await using LiveScope scope = LiveScope.Open(version, "autoreg");
         (string proxyName, _) = await ProxyAsync(scope, "autoreg", active: true);
-        IReadOnlyList<ulong> groups = await scope.Server.HostGroups.CreateAsync([new ZabbixHostGroupCreateRequest { Name = scope.Name("autoreg-group") }], TestContext.Current.CancellationToken);
+        var groups = await scope.Server.HostGroups.CreateAsync([new ZabbixHostGroupCreateRequest { Name = scope.Name("autoreg-group") }], TestContext.Current.CancellationToken);
         scope.Delete("hostgroup", groups);
         string registered = scope.Name("registered");
         scope.Defer(async () =>

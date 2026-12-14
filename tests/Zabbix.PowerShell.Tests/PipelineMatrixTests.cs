@@ -361,9 +361,10 @@ public sealed class PipelineMatrixTests
                 {
                     object entity = Activator.CreateInstance(parameter.Entity!)!;
                     // As the server sends it: every other id the object carries is 0 when it has none, never absent.
-                    foreach (PropertyInfo other in parameter.Entity!.GetProperties().Where(p => p.CanWrite && p.PropertyType == typeof(ulong?) && p.Name.EndsWith("Id", StringComparison.Ordinal)))
-                        other.SetValue(entity, 0UL);
-                    parameter.Entity!.GetProperty(idMember)!.SetValue(entity, ulong.Parse(id, null));
+                    foreach (PropertyInfo other in parameter.Entity!.GetProperties().Where(p => p.CanWrite && IsId(p.PropertyType) && p.Name.EndsWith("Id", StringComparison.Ordinal)))
+                        other.SetValue(entity, IdOf(other.PropertyType, 0UL));
+                    PropertyInfo own = parameter.Entity!.GetProperty(idMember)!;
+                    own.SetValue(entity, IdOf(own.PropertyType, ulong.Parse(id, null)));
                     if (nameMember is not null && nameMember != idMember && parameter.Entity.GetProperty(nameMember) is { CanWrite: true } nameProperty && nameProperty.PropertyType == typeof(string))
                         nameProperty.SetValue(entity, ServerName + "-" + id);
                     return entity;
@@ -507,6 +508,11 @@ public sealed class PipelineMatrixTests
             }
         }
     }
+
+    // An id property's value: a ulong, or the object's id type (docs/adr/0033-typed-ids.md), nullable or not.
+    private static bool IsId(Type type) => (Nullable.GetUnderlyingType(type) ?? type) is var bare && (bare == typeof(ulong) || typeof(IZabbixId).IsAssignableFrom(bare));
+
+    private static object IdOf(Type type, ulong value) => (Nullable.GetUnderlyingType(type) ?? type) is var bare && bare != typeof(ulong) ? Activator.CreateInstance(bare, value)! : value;
 }
 
 /// <summary>The first quarter of the matrix's cases.</summary>

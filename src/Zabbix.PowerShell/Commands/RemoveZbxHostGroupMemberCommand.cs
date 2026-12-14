@@ -47,7 +47,7 @@ public sealed class RemoveZbxHostGroupMemberCommand : ZabbixServerCmdlet
         if (hostIds.Count == 0) return;
         var request = new ZabbixHostMassRemoveRequest
         {
-            HostIds = hostIds,
+            HostIds = [.. hostIds],
             GroupIds = [.. resolved.Groups],
         };
         if (!TryRun(async cancellationToken =>

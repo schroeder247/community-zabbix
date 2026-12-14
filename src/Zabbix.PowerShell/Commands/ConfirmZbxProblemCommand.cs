@@ -94,7 +94,7 @@ public sealed class ConfirmZbxProblemCommand : ZabbixTargetCmdlet<ZabbixProblem>
     // event.acknowledge takes event ids, and a problem's id is its event's: a piped event names its problem. An event read
     // without its id (an -Output that left eventid out) names none.
     private protected override ZabbixReference<ZabbixProblem>? Equivalent(object value)
-        => value is ZabbixEvent { EventId: { } id } ? ZabbixReference<ZabbixProblem>.ById(id) : null;
+        => value is ZabbixEvent { EventId: { } id } ? ZabbixReference<ZabbixProblem>.ById(id.Value) : null;
 
     /// <inheritdoc/>
     protected override void BeginProcessing()
@@ -120,7 +120,7 @@ public sealed class ConfirmZbxProblemCommand : ZabbixTargetCmdlet<ZabbixProblem>
         if (!TryConfirm(_problems, Describe(_action), Force, out IReadOnlyList<ulong> ids)) return;
         var request = new ZabbixEventAcknowledgeRequest
         {
-            EventIds = ids,
+            EventIds = [.. ids],
             Action = _action,
             Message = Message,
             Severity = Severity,
@@ -130,7 +130,7 @@ public sealed class ConfirmZbxProblemCommand : ZabbixTargetCmdlet<ZabbixProblem>
         };
         if (!TryRun(async cancellationToken =>
         {
-            IReadOnlyList<ulong> changed = await ZabbixClient.Events.AcknowledgeAsync(request, cancellationToken).ConfigureAwait(false);
+            IReadOnlyList<ZabbixEventId> changed = await ZabbixClient.Events.AcknowledgeAsync(request, cancellationToken).ConfigureAwait(false);
             if (!PassThru || changed.Count == 0) return (IReadOnlyList<ZabbixProblem>)[];
             // Recent: a problem the update closed is resolved, and problem.get leaves resolved problems out without it.
             return await ZabbixClient.Problems.GetAsync(new ZabbixProblemGetParameters { EventIds = changed, Recent = true }, cancellationToken).ConfigureAwait(false);

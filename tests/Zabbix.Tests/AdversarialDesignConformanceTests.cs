@@ -496,7 +496,7 @@ public sealed partial class AdversarialDesignConformanceTests
         if (typeof(ZabbixNode).IsAssignableFrom(type)) return true;
         if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(ZabbixTagMatch<>)) return true;
         for (Type? current = type; current is not null; current = current.BaseType)
-            if (current.IsGenericType && current.GetGenericTypeDefinition() == typeof(ZabbixObjectNode<>)) return true;
+            if (current.IsGenericType && current.GetGenericTypeDefinition() == typeof(ZabbixObjectNode<,>)) return true;
         return false;
     }
 
