@@ -837,7 +837,7 @@ public sealed class AgentCommandsTests
         using Shell shell = Shell.Open();
         try
         {
-            shell.Invoke($"Start-ZbxActiveAgent probe web-01 '127.0.0.1:{server.Port}' -Confirm:$false -RefreshInterval 00:00:00.05");
+            shell.Invoke($"Start-ZbxActiveAgent probe web-01 '127.0.0.1:{server.Port}' -Confirm:$false -RefreshInterval 1s");   // the shortest RefreshActiveChecks
 
             // The session's own loop runs off any command's pipeline: poll until its log line lands (bounded by Guard).
             DateTime deadline = DateTime.UtcNow + Guard;

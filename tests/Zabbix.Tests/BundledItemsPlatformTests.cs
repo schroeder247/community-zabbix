@@ -43,6 +43,20 @@ public sealed partial class BundledItemsPlatformTests
     }
 
     [Fact]
+    public async Task System_uname_answers_what_uname_says_on_linux_and_macos_not_the_distribution_s_name()
+    {
+        // Zabbix's agent calls uname() and joins sysname, nodename, release, version and machine; the runtime's
+        // OSDescription is the distribution's PRETTY_NAME on Linux, which is system.sw.os[name]'s answer, not this one.
+        Assert.SkipUnless(ZabbixPlatform.IsUnix, "uname() is Linux's and macOS's; Windows answers its own line.");
+
+        ZabbixAgentAnswer answer = await ZabbixItemDictionary.BuiltIn("edge-01").AnswerAsync(ZabbixItemKey.Parse("system.uname"), TimeSpan.FromSeconds(3), Ct);
+
+        string system = OperatingSystem.IsLinux() ? "Linux" : "Darwin";
+        string release = OperatingSystem.IsLinux() ? (await File.ReadAllTextAsync("/proc/sys/kernel/osrelease", Ct)).Trim() + " " : "";
+        Assert.StartsWith($"{system} {System.Net.Dns.GetHostName()} {release}", answer.Value, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Every_key_the_page_lists_as_not_answered_here_answers_where_it_is_and_what_this_agent_runs_on()
     {
         int column = OperatingSystem.IsLinux() ? 1 : OperatingSystem.IsWindows() ? 2 : OperatingSystem.IsMacOS() ? 3 : 0;

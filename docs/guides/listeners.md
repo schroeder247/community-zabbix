@@ -109,7 +109,7 @@ peers. A push agent's trapper's verbs write these options under the agent's name
 | `AllowedPeers` | None (required) | Who may connect. |
 | `MaxConnectionsPerPeer` | 16 | Beyond it, a peer's connection is refused, not queued. |
 | `MaxConcurrentConnections` | 256 | Beyond it, as many again wait for a slot, and the rest are refused. |
-| `Timeout` | 30 s | One request, connect to reply. |
+| `Timeout` | 30 s | One request, connect to reply. A passive agent keeps a connection open longer when a key's own timeout needs it. |
 | `MaxPayloadBytes` | 16 MiB | The largest frame accepted. |
 | `Compress` | `false` | Whether replies are compressed. |
 | `TlsAccept` | `Unencrypted` | A set of `ZabbixTlsAcceptModes`: `Unencrypted`, `Psk`, `Certificate`. |
@@ -285,7 +285,7 @@ Console.WriteLine(string.Join(", ", listener.LocalEndPoints));
 | `ZabbixConversationContext` | A connection that a conversation takes whole, for a protocol of several frames: `OnConnection`, or a constructor's conversation. `ZabbixConversationContext.Reply(handler)` is the one-frame case. |
 | `ZabbixTrapper` | `Handler` writes each value into a `ChannelWriter<ZabbixValue>`. Give it a channel in `BoundedChannelFullMode.Wait` mode: a channel that drops reports a dropped value as kept. |
 | `ZabbixTrapperSource` | Pairs the trapper with its listener: a push agent's `WithTrapper`. `StartAsync` and `StopAsync` run it on its own, and its stop completes what `ReadAllAsync` reads. Read its values once. |
-| `ZabbixPassiveCheckResponder` | `Handler` answers keys from a `ZabbixItemDictionary` table. `ZabbixPassiveAgent` pairs it with its listener. |
+| `ZabbixPassiveCheckResponder` | `Handler` answers keys from a `ZabbixItemDictionary` table, within the listener's `Timeout`. `Conversation` answers them too, and before each key lengthens the connection's deadline to that key's timeout, 1 to 600 seconds, as Zabbix's agent gives each passive check its own. `ZabbixPassiveAgent` pairs `Conversation` with its listener. |
 | `ZabbixProxyUplink` | The active proxy's side of the server conversation, over any exchange, one payload in and one out ([the link](wire-client.md#the-link-beneath-the-client)). `GetConfigurationAsync(held)` pulls `proxy config` and merges it into the configuration held, over the constructor's configuration exchange when it's given one: `link.AsExchange(ZabbixExchangeOptions.AcceptLargeReplies, ZabbixProxyUplink.ConfigurationTimeout)` gives a large configuration upstream's 600 seconds once connected, `UploadAsync(page, backlog, proxyDelay)` sends a `proxy data` page, with `ZabbixProxyBacklog.More` when more waits behind it and the age of the oldest value left behind as a `TimeSpan`, and `ProbeAsync` asks a server that disabled uploads whether it has enabled them. |
 | `ZabbixProxyAdmission` | `CreateAsync(configuration, protocol)` creates the admission rule for a configuration, `GetRefusalReason` says why a value is refused, and `CreateWriter` writes what one request admits to a store. |
 | `ZabbixProxyDataProviders` | Asks providers for pages and merges them. |

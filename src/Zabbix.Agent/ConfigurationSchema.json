@@ -107,7 +107,7 @@
               },
               "HostName": {
                 "type": "string",
-                "description": "The host name as the server knows it: the agent's name in a builder, unless set, and the machine's host name for an agent constructed directly, as Zabbix's agent registers by it (system.hostname: the whole name on Linux and macOS, the NetBIOS name on Windows)."
+                "description": "The host name as the server knows it: the agent's name in a builder, unless set, and the machine's host name for an agent constructed directly, as Zabbix's agent registers by it (system.hostname: the whole name on Linux and macOS, the NetBIOS name on Windows). Letters, digits, spaces, '.', '_' and '-', at most 128 characters, as Zabbix's Hostname takes it: the server refuses any other name."
               },
               "IncludeBundledItems": {
                 "type": "boolean",
@@ -121,9 +121,17 @@
                   "type": "string"
                 }
               },
+              "ListenAddress": {
+                "type": "string",
+                "description": "The IP address the host's passive agent listens on, Zabbix's first ListenIP, which the agent sends with active checks: autoregistration gives the host's agent interface that address. None by default: the server takes the address the request comes from."
+              },
+              "ListenPort": {
+                "type": "integer",
+                "description": "The port the host's passive agent listens on, Zabbix's ListenPort, which the agent sends with active checks when it isn't 10050, as Zabbix's agent does: autoregistration gives the host's agent interface that port. None by default: 10050."
+              },
               "MaxConcurrentChecks": {
                 "type": "integer",
-                "description": "How many checks of one round run at once; four per processor by default. Upstream's agent 2 runs a bounded pool of plugin workers too: ten thousand items falling due together must not start ten thousand handlers."
+                "description": "How many checks run at once; four per processor by default. Each check runs on its own and its item is scheduled again when it ends, so a slow check delays only its own item, and a due check waits only for a free slot. Upstream's agent 2 runs a bounded pool of plugin workers too: ten thousand items falling due together must not start ten thousand handlers."
               },
               "MaxItems": {
                 "type": "integer",
@@ -231,7 +239,7 @@
               },
               "RefreshInterval": {
                 "type": "string",
-                "description": "How often the item list is refreshed; Zabbix's RefreshActiveChecks.",
+                "description": "How often the item list is refreshed; Zabbix's RefreshActiveChecks: whole seconds, 1 to 86400.",
                 "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
                 "default": "00:00:05"
               },

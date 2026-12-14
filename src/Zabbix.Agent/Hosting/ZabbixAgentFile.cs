@@ -225,6 +225,9 @@ internal static partial class ZabbixAgentFile
             data[row + nameof(ZabbixActiveAgentOptions.ServerActive)] = List(serverActive.Value, ",;");
             Set(data, row + nameof(ZabbixActiveAgentOptions.HostName), hostName);
             Set(data, row + nameof(ZabbixActiveAgentOptions.HostMetadata), Get("HostMetadata")?.Value);
+            // Sent with active checks, as Zabbix's agent sends ListenIP's first address and ListenPort, for autoregistration.
+            Set(data, row + nameof(ZabbixActiveAgentOptions.ListenAddress), Get("ListenIP") is { } listenIp ? List(listenIp.Value, ",").Split(',')[0] : null);
+            Set(data, row + nameof(ZabbixActiveAgentOptions.ListenPort), port?.ToString(CultureInfo.InvariantCulture));
             Set(data, row + nameof(ZabbixActiveAgentOptions.RefreshInterval), refresh);
             Set(data, row + nameof(ZabbixActiveAgentOptions.HeartbeatInterval), heartbeat);
             Set(data, row + nameof(ZabbixActiveAgentOptions.CheckTimeout), timeout);
