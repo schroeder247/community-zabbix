@@ -648,7 +648,7 @@
   "task": {
    "stem": "Task",
    "property": "Tasks",
-   "model": "Task",
+   "model": "TaskRecord",
    "parameters": "TaskGetParameters",
    "summary": "A task asks the server to do something now: check items, collect diagnostic information or reload a proxy's configuration."
   },
@@ -11624,7 +11624,7 @@
     }
    }
   },
-  "Task": {
+  "TaskRecord": {
    "summary": "The task record read model, as returned by the Zabbix API.",
    "fields": {
     "taskid": {
@@ -22319,7 +22319,7 @@
     }
    }
   },
-  "TaskAlerting": {
+  "TaskRecordAlerting": {
    "fields": {
     "stats": {
      "summary": "Statistics returned about the alerting manager (alerts), or extend for all of them."
@@ -22329,7 +22329,7 @@
     }
    }
   },
-  "TaskAlertingTop": {
+  "TaskRecordAlertingTop": {
    "fields": {
     "media.alerts": {
      "summary": "How many media types to list, ranked by the number of alerts queued for them."
@@ -22339,7 +22339,7 @@
     }
    }
   },
-  "TaskHistorycache": {
+  "TaskRecordHistorycache": {
    "fields": {
     "stats": {
      "summary": "History cache statistics that were requested: items, values, memory, memory.data or memory.index."
@@ -22349,14 +22349,14 @@
     }
    }
   },
-  "TaskHistorycacheTop": {
+  "TaskRecordHistorycacheTop": {
    "fields": {
     "values": {
      "summary": "Number of entries to list in the top results, ranked by number of values."
     }
    }
   },
-  "TaskLld": {
+  "TaskRecordLld": {
    "fields": {
     "stats": {
      "summary": "The low-level discovery statistics to return: the number of rules and of queued values."
@@ -22366,14 +22366,14 @@
     }
    }
   },
-  "TaskLldTop": {
+  "TaskRecordLldTop": {
    "fields": {
     "values": {
      "summary": "Number of entries to list in the top results, ranked by number of values."
     }
    }
   },
-  "TaskPreprocessing": {
+  "TaskRecordPreprocessing": {
    "fields": {
     "stats": {
      "summary": "Preprocessing statistics that were requested: values or preproc.values."
@@ -22383,14 +22383,14 @@
     }
    }
   },
-  "TaskPreprocessingTop": {
+  "TaskRecordPreprocessingTop": {
    "fields": {
     "values": {
      "summary": "Number of entries to list in the top results, ranked by number of values."
     }
    }
   },
-  "TaskRequestData": {
+  "TaskRecordRequest": {
    "fields": {
     "alerting": {
      "summary": "The alerting statistics to collect; used by diagnostic information tasks."
@@ -22415,7 +22415,7 @@
     }
    }
   },
-  "TaskValuecache": {
+  "TaskRecordValuecache": {
    "fields": {
     "stats": {
      "summary": "Statistics returned about the value cache (items, values, memory, mode), or extend for all of them."
@@ -22425,7 +22425,7 @@
     }
    }
   },
-  "TaskValuecacheTop": {
+  "TaskRecordValuecacheTop": {
    "fields": {
     "request.values": {
      "summary": "Number of items to report, ranked by the number of values requested from the value cache."
@@ -28437,7 +28437,7 @@
   "SlaExcludedDowntime.period_from": "clock",
   "SlaExcludedDowntime.period_to": "clock",
   "SlaUpdateRequest.effective_date": "clock",
-  "Task.clock": "clock",
+  "TaskRecord.clock": "clock",
   "Token.created_at": "clock",
   "Token.expires_at": "clock",
   "Token.lastaccess": "clock",

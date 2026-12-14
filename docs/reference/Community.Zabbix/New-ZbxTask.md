@@ -129,7 +129,7 @@ None.
 
 ## OUTPUTS
 
-- `ZabbixTask`: The task record read model, as returned by the Zabbix API.
+- `ZabbixTaskRecord`: The task record read model, as returned by the Zabbix API.
 
 ## RELATED LINKS
 

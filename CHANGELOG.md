@@ -373,10 +373,10 @@ has is under Removed, with what replaces it.
 
 - **Breaking: one name for each API object, without `Record`.** `ZabbixAuditLogRecord` is `ZabbixAuditLogEntry`,
   `ZabbixMfaRecord` is `ZabbixMfaMethod`, and `ZabbixCorrelationRecord`, `ZabbixMaintenanceRecord`, `ZabbixServiceRecord`,
-  `ZabbixSettingsRecord`, `ZabbixSlaRecord`, `ZabbixTaskRecord` and `ZabbixServerInfoRecord` drop the suffix, as do their
-  nested types (`ZabbixMaintenanceTimePeriod`, `ZabbixSlaSchedule`, …). A task's request record is `ZabbixTaskRequestData`,
-  beside the request `Requests.ZabbixTaskRequest`. `ZabbixHistoryRecord` and `ZabbixTrendRecord` keep it: a row of history
-  is a record. `ZabbixClient.Mfas` is `ZabbixClient.MfaMethods`.
+  `ZabbixSettingsRecord`, `ZabbixSlaRecord` and `ZabbixServerInfoRecord` drop the suffix, as do their nested types
+  (`ZabbixMaintenanceTimePeriod`, `ZabbixSlaSchedule`, …). `ZabbixHistoryRecord` and `ZabbixTrendRecord` keep it, as a
+  row of history is a record, and so does `ZabbixTaskRecord`, whose nested types would meet the task requests' names.
+  `ZabbixClient.Mfas` is `ZabbixClient.MfaMethods`.
 - **Breaking: selects say what they add.** `SelectDServices` is `SelectDiscoveredServices`, `SelectDHosts` is
   `SelectDiscoveredHosts`, and a user's `SelectMediatypes` is `SelectMediaTypes`, as an alert's is; the cmdlets'
   switches follow.

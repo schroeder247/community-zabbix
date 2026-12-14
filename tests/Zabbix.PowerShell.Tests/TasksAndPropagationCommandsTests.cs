@@ -58,7 +58,7 @@ public sealed class TasksAndPropagationCommandsTests
 
         Assert.Empty(run.Errors);
         // The created task is read back and written, as New-ZbxTask writes it, so Get-ZbxTask takes it from the pipeline.
-        Assert.Equal(1UL, Assert.IsType<ZabbixTask>(Assert.Single(run.Output).BaseObject).TaskId);
+        Assert.Equal(1UL, Assert.IsType<ZabbixTaskRecord>(Assert.Single(run.Output).BaseObject).TaskId);
         Assert.Equal(["""["1"]""", """["1"]"""], server.ParamsOf("task.get").Select(request => request.GetProperty("taskids").GetRawText()));
         JsonElement task = Assert.Single(server.ParamsOf("task.create"));
         Assert.Equal(1, task.GetProperty("type").GetInt32());
@@ -83,7 +83,7 @@ public sealed class TasksAndPropagationCommandsTests
 
         Assert.Empty(run.Errors);
         // The created task is read back and written.
-        Assert.Equal(1UL, Assert.IsType<ZabbixTask>(Assert.Single(run.Output).BaseObject).TaskId);
+        Assert.Equal(1UL, Assert.IsType<ZabbixTaskRecord>(Assert.Single(run.Output).BaseObject).TaskId);
         Assert.Equal("""["1"]""", Assert.Single(server.ParamsOf("task.get")).GetProperty("taskids").GetRawText());
         JsonElement task = Assert.Single(server.ParamsOf("task.create"));
         Assert.Equal(2, task.GetProperty("type").GetInt32());

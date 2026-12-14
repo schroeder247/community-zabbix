@@ -9,7 +9,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <para type="description">Writes the created task, read back (<c>task.get</c>): pipe it to <c>Get-ZbxTask</c> to follow it.</para>
 /// </summary>
 [Cmdlet(VerbsData.Sync, "ZbxProxyConfig", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true)]
-[OutputType(typeof(ZabbixTask))]
+[OutputType(typeof(ZabbixTaskRecord))]
 public sealed class SyncZbxProxyConfigCommand : ZabbixTargetCmdlet<ZabbixProxy>
 {
     /// <summary>The proxies to push the configuration to, by name: exact, as Zabbix stores it, with no wildcards; a name two proxies share is an error, and neither is synced. A piped name selects the same way.</summary>
@@ -54,7 +54,7 @@ public sealed class SyncZbxProxyConfigCommand : ZabbixTargetCmdlet<ZabbixProxy>
             ulong taskId = await ZabbixClient.Tasks.CreateAsync(request, cancellationToken).ConfigureAwait(false);
             // The created task, read back as New-ZbxTask reads it: task.create answers only its id.
             return await ZabbixClient.Tasks.GetAsync(new ZabbixTaskGetParameters { TaskIds = [taskId] }, cancellationToken).ConfigureAwait(false);
-        }, out IReadOnlyList<ZabbixTask>? created, ids)) return;
-        foreach (ZabbixTask task in created) WriteObject(task);
+        }, out IReadOnlyList<ZabbixTaskRecord>? created, ids)) return;
+        foreach (ZabbixTaskRecord task in created) WriteObject(task);
     }
 }

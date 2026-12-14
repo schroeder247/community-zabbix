@@ -1866,7 +1866,7 @@ public sealed class GeneratedApiTests
     [InlineData("ZabbixHostCreateRequest", "Community.Zabbix.Requests")]
     [InlineData("ZabbixHostGetFilter", "Community.Zabbix.Requests")]
     [InlineData("ZabbixActionReadFilter", "Community.Zabbix")]
-    [InlineData("ZabbixTaskRequestData", "Community.Zabbix")]
+    [InlineData("ZabbixTaskRecordRequest", "Community.Zabbix")]
     public void A_record_named_like_a_request_is_where_its_role_puts_it(string name, string expected)
     {
         (HashSet<Type> taken, HashSet<Type> returned) = RecordsByRole();

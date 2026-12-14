@@ -16615,7 +16615,7 @@ Community.Zabbix.Requests.ZabbixTaskGetParameters.<Clone>$() -> Community.Zabbix
 Community.Zabbix.Requests.ZabbixTaskGetParameters.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
 Community.Zabbix.Requests.ZabbixTaskGetParameters.AdditionalFields.set -> void
 Community.Zabbix.Requests.ZabbixTaskGetParameters.Equals(Community.Zabbix.Requests.ZabbixTaskGetParameters? other) -> bool
-Community.Zabbix.Requests.ZabbixTaskGetParameters.Output.get -> Community.Zabbix.ZabbixOutput<Community.Zabbix.ZabbixTask!>?
+Community.Zabbix.Requests.ZabbixTaskGetParameters.Output.get -> Community.Zabbix.ZabbixOutput<Community.Zabbix.ZabbixTaskRecord!>?
 Community.Zabbix.Requests.ZabbixTaskGetParameters.Output.set -> void
 Community.Zabbix.Requests.ZabbixTaskGetParameters.TaskIds.get -> System.Collections.Generic.IReadOnlyList<ulong>?
 Community.Zabbix.Requests.ZabbixTaskGetParameters.TaskIds.set -> void
@@ -16662,119 +16662,119 @@ Community.Zabbix.Requests.ZabbixTaskPreprocessingTopRequest.Equals(Community.Zab
 Community.Zabbix.Requests.ZabbixTaskPreprocessingTopRequest.Values.get -> int?
 Community.Zabbix.Requests.ZabbixTaskPreprocessingTopRequest.Values.init -> void
 Community.Zabbix.Requests.ZabbixTaskPreprocessingTopRequest.ZabbixTaskPreprocessingTopRequest() -> void
-Community.Zabbix.ZabbixTask
-Community.Zabbix.ZabbixTask.<Clone>$() -> Community.Zabbix.ZabbixTask!
-Community.Zabbix.ZabbixTask.Clock.get -> System.DateTimeOffset?
-Community.Zabbix.ZabbixTask.Clock.init -> void
-Community.Zabbix.ZabbixTask.Equals(Community.Zabbix.ZabbixTask? other) -> bool
-Community.Zabbix.ZabbixTask.ProxyId.get -> ulong?
-Community.Zabbix.ZabbixTask.ProxyId.init -> void
-Community.Zabbix.ZabbixTask.Request.get -> Community.Zabbix.ZabbixTaskRequestData?
-Community.Zabbix.ZabbixTask.Request.init -> void
-Community.Zabbix.ZabbixTask.Result.get -> System.Text.Json.JsonElement?
-Community.Zabbix.ZabbixTask.Result.init -> void
-Community.Zabbix.ZabbixTask.Status.get -> Community.Zabbix.ZabbixTaskStatus?
-Community.Zabbix.ZabbixTask.Status.init -> void
-Community.Zabbix.ZabbixTask.TaskId.get -> ulong?
-Community.Zabbix.ZabbixTask.TaskId.init -> void
-Community.Zabbix.ZabbixTask.Ttl.get -> int?
-Community.Zabbix.ZabbixTask.Ttl.init -> void
-Community.Zabbix.ZabbixTask.Type.get -> Community.Zabbix.ZabbixTaskType?
-Community.Zabbix.ZabbixTask.Type.init -> void
-Community.Zabbix.ZabbixTask.ZabbixTask() -> void
-Community.Zabbix.ZabbixTaskAlerting
-Community.Zabbix.ZabbixTaskAlerting.<Clone>$() -> Community.Zabbix.ZabbixTaskAlerting!
-Community.Zabbix.ZabbixTaskAlerting.Equals(Community.Zabbix.ZabbixTaskAlerting? other) -> bool
-Community.Zabbix.ZabbixTaskAlerting.Statistics.get -> Community.Zabbix.ZabbixOutput<System.Text.Json.JsonElement>?
-Community.Zabbix.ZabbixTaskAlerting.Statistics.init -> void
-Community.Zabbix.ZabbixTaskAlerting.Top.get -> Community.Zabbix.ZabbixTaskAlertingTop?
-Community.Zabbix.ZabbixTaskAlerting.Top.init -> void
-Community.Zabbix.ZabbixTaskAlerting.ZabbixTaskAlerting() -> void
-Community.Zabbix.ZabbixTaskAlertingTop
-Community.Zabbix.ZabbixTaskAlertingTop.<Clone>$() -> Community.Zabbix.ZabbixTaskAlertingTop!
-Community.Zabbix.ZabbixTaskAlertingTop.Equals(Community.Zabbix.ZabbixTaskAlertingTop? other) -> bool
-Community.Zabbix.ZabbixTaskAlertingTop.MediaAlerts.get -> int?
-Community.Zabbix.ZabbixTaskAlertingTop.MediaAlerts.init -> void
-Community.Zabbix.ZabbixTaskAlertingTop.SourceAlerts.get -> int?
-Community.Zabbix.ZabbixTaskAlertingTop.SourceAlerts.init -> void
-Community.Zabbix.ZabbixTaskAlertingTop.ZabbixTaskAlertingTop() -> void
-Community.Zabbix.ZabbixTaskFields
-Community.Zabbix.ZabbixTaskHistoryCache
-Community.Zabbix.ZabbixTaskHistoryCache.<Clone>$() -> Community.Zabbix.ZabbixTaskHistoryCache!
-Community.Zabbix.ZabbixTaskHistoryCache.Equals(Community.Zabbix.ZabbixTaskHistoryCache? other) -> bool
-Community.Zabbix.ZabbixTaskHistoryCache.Statistics.get -> Community.Zabbix.ZabbixOutput<System.Text.Json.JsonElement>?
-Community.Zabbix.ZabbixTaskHistoryCache.Statistics.init -> void
-Community.Zabbix.ZabbixTaskHistoryCache.Top.get -> Community.Zabbix.ZabbixTaskHistoryCacheTop?
-Community.Zabbix.ZabbixTaskHistoryCache.Top.init -> void
-Community.Zabbix.ZabbixTaskHistoryCache.ZabbixTaskHistoryCache() -> void
-Community.Zabbix.ZabbixTaskHistoryCacheTop
-Community.Zabbix.ZabbixTaskHistoryCacheTop.<Clone>$() -> Community.Zabbix.ZabbixTaskHistoryCacheTop!
-Community.Zabbix.ZabbixTaskHistoryCacheTop.Equals(Community.Zabbix.ZabbixTaskHistoryCacheTop? other) -> bool
-Community.Zabbix.ZabbixTaskHistoryCacheTop.Values.get -> int?
-Community.Zabbix.ZabbixTaskHistoryCacheTop.Values.init -> void
-Community.Zabbix.ZabbixTaskHistoryCacheTop.ZabbixTaskHistoryCacheTop() -> void
-Community.Zabbix.ZabbixTaskLowLevelDiscovery
-Community.Zabbix.ZabbixTaskLowLevelDiscovery.<Clone>$() -> Community.Zabbix.ZabbixTaskLowLevelDiscovery!
-Community.Zabbix.ZabbixTaskLowLevelDiscovery.Equals(Community.Zabbix.ZabbixTaskLowLevelDiscovery? other) -> bool
-Community.Zabbix.ZabbixTaskLowLevelDiscovery.Statistics.get -> Community.Zabbix.ZabbixOutput<System.Text.Json.JsonElement>?
-Community.Zabbix.ZabbixTaskLowLevelDiscovery.Statistics.init -> void
-Community.Zabbix.ZabbixTaskLowLevelDiscovery.Top.get -> Community.Zabbix.ZabbixTaskLowLevelDiscoveryTop?
-Community.Zabbix.ZabbixTaskLowLevelDiscovery.Top.init -> void
-Community.Zabbix.ZabbixTaskLowLevelDiscovery.ZabbixTaskLowLevelDiscovery() -> void
-Community.Zabbix.ZabbixTaskLowLevelDiscoveryTop
-Community.Zabbix.ZabbixTaskLowLevelDiscoveryTop.<Clone>$() -> Community.Zabbix.ZabbixTaskLowLevelDiscoveryTop!
-Community.Zabbix.ZabbixTaskLowLevelDiscoveryTop.Equals(Community.Zabbix.ZabbixTaskLowLevelDiscoveryTop? other) -> bool
-Community.Zabbix.ZabbixTaskLowLevelDiscoveryTop.Values.get -> int?
-Community.Zabbix.ZabbixTaskLowLevelDiscoveryTop.Values.init -> void
-Community.Zabbix.ZabbixTaskLowLevelDiscoveryTop.ZabbixTaskLowLevelDiscoveryTop() -> void
-Community.Zabbix.ZabbixTaskPreprocessing
-Community.Zabbix.ZabbixTaskPreprocessing.<Clone>$() -> Community.Zabbix.ZabbixTaskPreprocessing!
-Community.Zabbix.ZabbixTaskPreprocessing.Equals(Community.Zabbix.ZabbixTaskPreprocessing? other) -> bool
-Community.Zabbix.ZabbixTaskPreprocessing.Statistics.get -> Community.Zabbix.ZabbixOutput<System.Text.Json.JsonElement>?
-Community.Zabbix.ZabbixTaskPreprocessing.Statistics.init -> void
-Community.Zabbix.ZabbixTaskPreprocessing.Top.get -> Community.Zabbix.ZabbixTaskPreprocessingTop?
-Community.Zabbix.ZabbixTaskPreprocessing.Top.init -> void
-Community.Zabbix.ZabbixTaskPreprocessing.ZabbixTaskPreprocessing() -> void
-Community.Zabbix.ZabbixTaskPreprocessingTop
-Community.Zabbix.ZabbixTaskPreprocessingTop.<Clone>$() -> Community.Zabbix.ZabbixTaskPreprocessingTop!
-Community.Zabbix.ZabbixTaskPreprocessingTop.Equals(Community.Zabbix.ZabbixTaskPreprocessingTop? other) -> bool
-Community.Zabbix.ZabbixTaskPreprocessingTop.Values.get -> int?
-Community.Zabbix.ZabbixTaskPreprocessingTop.Values.init -> void
-Community.Zabbix.ZabbixTaskPreprocessingTop.ZabbixTaskPreprocessingTop() -> void
-Community.Zabbix.ZabbixTaskRequestData
-Community.Zabbix.ZabbixTaskRequestData.<Clone>$() -> Community.Zabbix.ZabbixTaskRequestData!
-Community.Zabbix.ZabbixTaskRequestData.Alerting.get -> Community.Zabbix.ZabbixTaskAlerting?
-Community.Zabbix.ZabbixTaskRequestData.Alerting.init -> void
-Community.Zabbix.ZabbixTaskRequestData.Equals(Community.Zabbix.ZabbixTaskRequestData? other) -> bool
-Community.Zabbix.ZabbixTaskRequestData.HistoryCache.get -> Community.Zabbix.ZabbixTaskHistoryCache?
-Community.Zabbix.ZabbixTaskRequestData.HistoryCache.init -> void
-Community.Zabbix.ZabbixTaskRequestData.ItemId.get -> ulong?
-Community.Zabbix.ZabbixTaskRequestData.ItemId.init -> void
-Community.Zabbix.ZabbixTaskRequestData.LowLevelDiscovery.get -> Community.Zabbix.ZabbixTaskLowLevelDiscovery?
-Community.Zabbix.ZabbixTaskRequestData.LowLevelDiscovery.init -> void
-Community.Zabbix.ZabbixTaskRequestData.Preprocessing.get -> Community.Zabbix.ZabbixTaskPreprocessing?
-Community.Zabbix.ZabbixTaskRequestData.Preprocessing.init -> void
-Community.Zabbix.ZabbixTaskRequestData.ProxyIds.get -> System.Collections.Generic.IReadOnlyList<ulong>?
-Community.Zabbix.ZabbixTaskRequestData.ProxyIds.init -> void
-Community.Zabbix.ZabbixTaskRequestData.ValueCache.get -> Community.Zabbix.ZabbixTaskValueCache?
-Community.Zabbix.ZabbixTaskRequestData.ValueCache.init -> void
-Community.Zabbix.ZabbixTaskRequestData.ZabbixTaskRequestData() -> void
-Community.Zabbix.ZabbixTaskValueCache
-Community.Zabbix.ZabbixTaskValueCache.<Clone>$() -> Community.Zabbix.ZabbixTaskValueCache!
-Community.Zabbix.ZabbixTaskValueCache.Equals(Community.Zabbix.ZabbixTaskValueCache? other) -> bool
-Community.Zabbix.ZabbixTaskValueCache.Statistics.get -> Community.Zabbix.ZabbixOutput<System.Text.Json.JsonElement>?
-Community.Zabbix.ZabbixTaskValueCache.Statistics.init -> void
-Community.Zabbix.ZabbixTaskValueCache.Top.get -> Community.Zabbix.ZabbixTaskValueCacheTop?
-Community.Zabbix.ZabbixTaskValueCache.Top.init -> void
-Community.Zabbix.ZabbixTaskValueCache.ZabbixTaskValueCache() -> void
-Community.Zabbix.ZabbixTaskValueCacheTop
-Community.Zabbix.ZabbixTaskValueCacheTop.<Clone>$() -> Community.Zabbix.ZabbixTaskValueCacheTop!
-Community.Zabbix.ZabbixTaskValueCacheTop.Equals(Community.Zabbix.ZabbixTaskValueCacheTop? other) -> bool
-Community.Zabbix.ZabbixTaskValueCacheTop.RequestValues.get -> int?
-Community.Zabbix.ZabbixTaskValueCacheTop.RequestValues.init -> void
-Community.Zabbix.ZabbixTaskValueCacheTop.Values.get -> int?
-Community.Zabbix.ZabbixTaskValueCacheTop.Values.init -> void
-Community.Zabbix.ZabbixTaskValueCacheTop.ZabbixTaskValueCacheTop() -> void
+Community.Zabbix.ZabbixTaskRecord
+Community.Zabbix.ZabbixTaskRecord.<Clone>$() -> Community.Zabbix.ZabbixTaskRecord!
+Community.Zabbix.ZabbixTaskRecord.Clock.get -> System.DateTimeOffset?
+Community.Zabbix.ZabbixTaskRecord.Clock.init -> void
+Community.Zabbix.ZabbixTaskRecord.Equals(Community.Zabbix.ZabbixTaskRecord? other) -> bool
+Community.Zabbix.ZabbixTaskRecord.ProxyId.get -> ulong?
+Community.Zabbix.ZabbixTaskRecord.ProxyId.init -> void
+Community.Zabbix.ZabbixTaskRecord.Request.get -> Community.Zabbix.ZabbixTaskRecordRequest?
+Community.Zabbix.ZabbixTaskRecord.Request.init -> void
+Community.Zabbix.ZabbixTaskRecord.Result.get -> System.Text.Json.JsonElement?
+Community.Zabbix.ZabbixTaskRecord.Result.init -> void
+Community.Zabbix.ZabbixTaskRecord.Status.get -> Community.Zabbix.ZabbixTaskStatus?
+Community.Zabbix.ZabbixTaskRecord.Status.init -> void
+Community.Zabbix.ZabbixTaskRecord.TaskId.get -> ulong?
+Community.Zabbix.ZabbixTaskRecord.TaskId.init -> void
+Community.Zabbix.ZabbixTaskRecord.Ttl.get -> int?
+Community.Zabbix.ZabbixTaskRecord.Ttl.init -> void
+Community.Zabbix.ZabbixTaskRecord.Type.get -> Community.Zabbix.ZabbixTaskType?
+Community.Zabbix.ZabbixTaskRecord.Type.init -> void
+Community.Zabbix.ZabbixTaskRecord.ZabbixTaskRecord() -> void
+Community.Zabbix.ZabbixTaskRecordAlerting
+Community.Zabbix.ZabbixTaskRecordAlerting.<Clone>$() -> Community.Zabbix.ZabbixTaskRecordAlerting!
+Community.Zabbix.ZabbixTaskRecordAlerting.Equals(Community.Zabbix.ZabbixTaskRecordAlerting? other) -> bool
+Community.Zabbix.ZabbixTaskRecordAlerting.Statistics.get -> Community.Zabbix.ZabbixOutput<System.Text.Json.JsonElement>?
+Community.Zabbix.ZabbixTaskRecordAlerting.Statistics.init -> void
+Community.Zabbix.ZabbixTaskRecordAlerting.Top.get -> Community.Zabbix.ZabbixTaskRecordAlertingTop?
+Community.Zabbix.ZabbixTaskRecordAlerting.Top.init -> void
+Community.Zabbix.ZabbixTaskRecordAlerting.ZabbixTaskRecordAlerting() -> void
+Community.Zabbix.ZabbixTaskRecordAlertingTop
+Community.Zabbix.ZabbixTaskRecordAlertingTop.<Clone>$() -> Community.Zabbix.ZabbixTaskRecordAlertingTop!
+Community.Zabbix.ZabbixTaskRecordAlertingTop.Equals(Community.Zabbix.ZabbixTaskRecordAlertingTop? other) -> bool
+Community.Zabbix.ZabbixTaskRecordAlertingTop.MediaAlerts.get -> int?
+Community.Zabbix.ZabbixTaskRecordAlertingTop.MediaAlerts.init -> void
+Community.Zabbix.ZabbixTaskRecordAlertingTop.SourceAlerts.get -> int?
+Community.Zabbix.ZabbixTaskRecordAlertingTop.SourceAlerts.init -> void
+Community.Zabbix.ZabbixTaskRecordAlertingTop.ZabbixTaskRecordAlertingTop() -> void
+Community.Zabbix.ZabbixTaskRecordFields
+Community.Zabbix.ZabbixTaskRecordHistoryCache
+Community.Zabbix.ZabbixTaskRecordHistoryCache.<Clone>$() -> Community.Zabbix.ZabbixTaskRecordHistoryCache!
+Community.Zabbix.ZabbixTaskRecordHistoryCache.Equals(Community.Zabbix.ZabbixTaskRecordHistoryCache? other) -> bool
+Community.Zabbix.ZabbixTaskRecordHistoryCache.Statistics.get -> Community.Zabbix.ZabbixOutput<System.Text.Json.JsonElement>?
+Community.Zabbix.ZabbixTaskRecordHistoryCache.Statistics.init -> void
+Community.Zabbix.ZabbixTaskRecordHistoryCache.Top.get -> Community.Zabbix.ZabbixTaskRecordHistoryCacheTop?
+Community.Zabbix.ZabbixTaskRecordHistoryCache.Top.init -> void
+Community.Zabbix.ZabbixTaskRecordHistoryCache.ZabbixTaskRecordHistoryCache() -> void
+Community.Zabbix.ZabbixTaskRecordHistoryCacheTop
+Community.Zabbix.ZabbixTaskRecordHistoryCacheTop.<Clone>$() -> Community.Zabbix.ZabbixTaskRecordHistoryCacheTop!
+Community.Zabbix.ZabbixTaskRecordHistoryCacheTop.Equals(Community.Zabbix.ZabbixTaskRecordHistoryCacheTop? other) -> bool
+Community.Zabbix.ZabbixTaskRecordHistoryCacheTop.Values.get -> int?
+Community.Zabbix.ZabbixTaskRecordHistoryCacheTop.Values.init -> void
+Community.Zabbix.ZabbixTaskRecordHistoryCacheTop.ZabbixTaskRecordHistoryCacheTop() -> void
+Community.Zabbix.ZabbixTaskRecordLowLevelDiscovery
+Community.Zabbix.ZabbixTaskRecordLowLevelDiscovery.<Clone>$() -> Community.Zabbix.ZabbixTaskRecordLowLevelDiscovery!
+Community.Zabbix.ZabbixTaskRecordLowLevelDiscovery.Equals(Community.Zabbix.ZabbixTaskRecordLowLevelDiscovery? other) -> bool
+Community.Zabbix.ZabbixTaskRecordLowLevelDiscovery.Statistics.get -> Community.Zabbix.ZabbixOutput<System.Text.Json.JsonElement>?
+Community.Zabbix.ZabbixTaskRecordLowLevelDiscovery.Statistics.init -> void
+Community.Zabbix.ZabbixTaskRecordLowLevelDiscovery.Top.get -> Community.Zabbix.ZabbixTaskRecordLowLevelDiscoveryTop?
+Community.Zabbix.ZabbixTaskRecordLowLevelDiscovery.Top.init -> void
+Community.Zabbix.ZabbixTaskRecordLowLevelDiscovery.ZabbixTaskRecordLowLevelDiscovery() -> void
+Community.Zabbix.ZabbixTaskRecordLowLevelDiscoveryTop
+Community.Zabbix.ZabbixTaskRecordLowLevelDiscoveryTop.<Clone>$() -> Community.Zabbix.ZabbixTaskRecordLowLevelDiscoveryTop!
+Community.Zabbix.ZabbixTaskRecordLowLevelDiscoveryTop.Equals(Community.Zabbix.ZabbixTaskRecordLowLevelDiscoveryTop? other) -> bool
+Community.Zabbix.ZabbixTaskRecordLowLevelDiscoveryTop.Values.get -> int?
+Community.Zabbix.ZabbixTaskRecordLowLevelDiscoveryTop.Values.init -> void
+Community.Zabbix.ZabbixTaskRecordLowLevelDiscoveryTop.ZabbixTaskRecordLowLevelDiscoveryTop() -> void
+Community.Zabbix.ZabbixTaskRecordPreprocessing
+Community.Zabbix.ZabbixTaskRecordPreprocessing.<Clone>$() -> Community.Zabbix.ZabbixTaskRecordPreprocessing!
+Community.Zabbix.ZabbixTaskRecordPreprocessing.Equals(Community.Zabbix.ZabbixTaskRecordPreprocessing? other) -> bool
+Community.Zabbix.ZabbixTaskRecordPreprocessing.Statistics.get -> Community.Zabbix.ZabbixOutput<System.Text.Json.JsonElement>?
+Community.Zabbix.ZabbixTaskRecordPreprocessing.Statistics.init -> void
+Community.Zabbix.ZabbixTaskRecordPreprocessing.Top.get -> Community.Zabbix.ZabbixTaskRecordPreprocessingTop?
+Community.Zabbix.ZabbixTaskRecordPreprocessing.Top.init -> void
+Community.Zabbix.ZabbixTaskRecordPreprocessing.ZabbixTaskRecordPreprocessing() -> void
+Community.Zabbix.ZabbixTaskRecordPreprocessingTop
+Community.Zabbix.ZabbixTaskRecordPreprocessingTop.<Clone>$() -> Community.Zabbix.ZabbixTaskRecordPreprocessingTop!
+Community.Zabbix.ZabbixTaskRecordPreprocessingTop.Equals(Community.Zabbix.ZabbixTaskRecordPreprocessingTop? other) -> bool
+Community.Zabbix.ZabbixTaskRecordPreprocessingTop.Values.get -> int?
+Community.Zabbix.ZabbixTaskRecordPreprocessingTop.Values.init -> void
+Community.Zabbix.ZabbixTaskRecordPreprocessingTop.ZabbixTaskRecordPreprocessingTop() -> void
+Community.Zabbix.ZabbixTaskRecordRequest
+Community.Zabbix.ZabbixTaskRecordRequest.<Clone>$() -> Community.Zabbix.ZabbixTaskRecordRequest!
+Community.Zabbix.ZabbixTaskRecordRequest.Alerting.get -> Community.Zabbix.ZabbixTaskRecordAlerting?
+Community.Zabbix.ZabbixTaskRecordRequest.Alerting.init -> void
+Community.Zabbix.ZabbixTaskRecordRequest.Equals(Community.Zabbix.ZabbixTaskRecordRequest? other) -> bool
+Community.Zabbix.ZabbixTaskRecordRequest.HistoryCache.get -> Community.Zabbix.ZabbixTaskRecordHistoryCache?
+Community.Zabbix.ZabbixTaskRecordRequest.HistoryCache.init -> void
+Community.Zabbix.ZabbixTaskRecordRequest.ItemId.get -> ulong?
+Community.Zabbix.ZabbixTaskRecordRequest.ItemId.init -> void
+Community.Zabbix.ZabbixTaskRecordRequest.LowLevelDiscovery.get -> Community.Zabbix.ZabbixTaskRecordLowLevelDiscovery?
+Community.Zabbix.ZabbixTaskRecordRequest.LowLevelDiscovery.init -> void
+Community.Zabbix.ZabbixTaskRecordRequest.Preprocessing.get -> Community.Zabbix.ZabbixTaskRecordPreprocessing?
+Community.Zabbix.ZabbixTaskRecordRequest.Preprocessing.init -> void
+Community.Zabbix.ZabbixTaskRecordRequest.ProxyIds.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.ZabbixTaskRecordRequest.ProxyIds.init -> void
+Community.Zabbix.ZabbixTaskRecordRequest.ValueCache.get -> Community.Zabbix.ZabbixTaskRecordValueCache?
+Community.Zabbix.ZabbixTaskRecordRequest.ValueCache.init -> void
+Community.Zabbix.ZabbixTaskRecordRequest.ZabbixTaskRecordRequest() -> void
+Community.Zabbix.ZabbixTaskRecordValueCache
+Community.Zabbix.ZabbixTaskRecordValueCache.<Clone>$() -> Community.Zabbix.ZabbixTaskRecordValueCache!
+Community.Zabbix.ZabbixTaskRecordValueCache.Equals(Community.Zabbix.ZabbixTaskRecordValueCache? other) -> bool
+Community.Zabbix.ZabbixTaskRecordValueCache.Statistics.get -> Community.Zabbix.ZabbixOutput<System.Text.Json.JsonElement>?
+Community.Zabbix.ZabbixTaskRecordValueCache.Statistics.init -> void
+Community.Zabbix.ZabbixTaskRecordValueCache.Top.get -> Community.Zabbix.ZabbixTaskRecordValueCacheTop?
+Community.Zabbix.ZabbixTaskRecordValueCache.Top.init -> void
+Community.Zabbix.ZabbixTaskRecordValueCache.ZabbixTaskRecordValueCache() -> void
+Community.Zabbix.ZabbixTaskRecordValueCacheTop
+Community.Zabbix.ZabbixTaskRecordValueCacheTop.<Clone>$() -> Community.Zabbix.ZabbixTaskRecordValueCacheTop!
+Community.Zabbix.ZabbixTaskRecordValueCacheTop.Equals(Community.Zabbix.ZabbixTaskRecordValueCacheTop? other) -> bool
+Community.Zabbix.ZabbixTaskRecordValueCacheTop.RequestValues.get -> int?
+Community.Zabbix.ZabbixTaskRecordValueCacheTop.RequestValues.init -> void
+Community.Zabbix.ZabbixTaskRecordValueCacheTop.Values.get -> int?
+Community.Zabbix.ZabbixTaskRecordValueCacheTop.Values.init -> void
+Community.Zabbix.ZabbixTaskRecordValueCacheTop.ZabbixTaskRecordValueCacheTop() -> void
 Community.Zabbix.Requests.ZabbixTaskRequest
 Community.Zabbix.Requests.ZabbixTaskRequest.<Clone>$() -> Community.Zabbix.Requests.ZabbixTaskRequest!
 Community.Zabbix.Requests.ZabbixTaskRequest.Alerting.get -> Community.Zabbix.Requests.ZabbixTaskAlertingRequest?
@@ -22530,42 +22530,42 @@ override Community.Zabbix.Requests.ZabbixTaskPreprocessingRequest.ToString() -> 
 override Community.Zabbix.Requests.ZabbixTaskPreprocessingTopRequest.Equals(object? obj) -> bool
 override Community.Zabbix.Requests.ZabbixTaskPreprocessingTopRequest.GetHashCode() -> int
 override Community.Zabbix.Requests.ZabbixTaskPreprocessingTopRequest.ToString() -> string!
-override Community.Zabbix.ZabbixTask.Equals(object? obj) -> bool
-override Community.Zabbix.ZabbixTask.GetHashCode() -> int
-override Community.Zabbix.ZabbixTask.ToString() -> string!
-override Community.Zabbix.ZabbixTaskAlerting.Equals(object? obj) -> bool
-override Community.Zabbix.ZabbixTaskAlerting.GetHashCode() -> int
-override Community.Zabbix.ZabbixTaskAlerting.ToString() -> string!
-override Community.Zabbix.ZabbixTaskAlertingTop.Equals(object? obj) -> bool
-override Community.Zabbix.ZabbixTaskAlertingTop.GetHashCode() -> int
-override Community.Zabbix.ZabbixTaskAlertingTop.ToString() -> string!
-override Community.Zabbix.ZabbixTaskHistoryCache.Equals(object? obj) -> bool
-override Community.Zabbix.ZabbixTaskHistoryCache.GetHashCode() -> int
-override Community.Zabbix.ZabbixTaskHistoryCache.ToString() -> string!
-override Community.Zabbix.ZabbixTaskHistoryCacheTop.Equals(object? obj) -> bool
-override Community.Zabbix.ZabbixTaskHistoryCacheTop.GetHashCode() -> int
-override Community.Zabbix.ZabbixTaskHistoryCacheTop.ToString() -> string!
-override Community.Zabbix.ZabbixTaskLowLevelDiscovery.Equals(object? obj) -> bool
-override Community.Zabbix.ZabbixTaskLowLevelDiscovery.GetHashCode() -> int
-override Community.Zabbix.ZabbixTaskLowLevelDiscovery.ToString() -> string!
-override Community.Zabbix.ZabbixTaskLowLevelDiscoveryTop.Equals(object? obj) -> bool
-override Community.Zabbix.ZabbixTaskLowLevelDiscoveryTop.GetHashCode() -> int
-override Community.Zabbix.ZabbixTaskLowLevelDiscoveryTop.ToString() -> string!
-override Community.Zabbix.ZabbixTaskPreprocessing.Equals(object? obj) -> bool
-override Community.Zabbix.ZabbixTaskPreprocessing.GetHashCode() -> int
-override Community.Zabbix.ZabbixTaskPreprocessing.ToString() -> string!
-override Community.Zabbix.ZabbixTaskPreprocessingTop.Equals(object? obj) -> bool
-override Community.Zabbix.ZabbixTaskPreprocessingTop.GetHashCode() -> int
-override Community.Zabbix.ZabbixTaskPreprocessingTop.ToString() -> string!
-override Community.Zabbix.ZabbixTaskRequestData.Equals(object? obj) -> bool
-override Community.Zabbix.ZabbixTaskRequestData.GetHashCode() -> int
-override Community.Zabbix.ZabbixTaskRequestData.ToString() -> string!
-override Community.Zabbix.ZabbixTaskValueCache.Equals(object? obj) -> bool
-override Community.Zabbix.ZabbixTaskValueCache.GetHashCode() -> int
-override Community.Zabbix.ZabbixTaskValueCache.ToString() -> string!
-override Community.Zabbix.ZabbixTaskValueCacheTop.Equals(object? obj) -> bool
-override Community.Zabbix.ZabbixTaskValueCacheTop.GetHashCode() -> int
-override Community.Zabbix.ZabbixTaskValueCacheTop.ToString() -> string!
+override Community.Zabbix.ZabbixTaskRecord.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixTaskRecord.GetHashCode() -> int
+override Community.Zabbix.ZabbixTaskRecord.ToString() -> string!
+override Community.Zabbix.ZabbixTaskRecordAlerting.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixTaskRecordAlerting.GetHashCode() -> int
+override Community.Zabbix.ZabbixTaskRecordAlerting.ToString() -> string!
+override Community.Zabbix.ZabbixTaskRecordAlertingTop.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixTaskRecordAlertingTop.GetHashCode() -> int
+override Community.Zabbix.ZabbixTaskRecordAlertingTop.ToString() -> string!
+override Community.Zabbix.ZabbixTaskRecordHistoryCache.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixTaskRecordHistoryCache.GetHashCode() -> int
+override Community.Zabbix.ZabbixTaskRecordHistoryCache.ToString() -> string!
+override Community.Zabbix.ZabbixTaskRecordHistoryCacheTop.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixTaskRecordHistoryCacheTop.GetHashCode() -> int
+override Community.Zabbix.ZabbixTaskRecordHistoryCacheTop.ToString() -> string!
+override Community.Zabbix.ZabbixTaskRecordLowLevelDiscovery.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixTaskRecordLowLevelDiscovery.GetHashCode() -> int
+override Community.Zabbix.ZabbixTaskRecordLowLevelDiscovery.ToString() -> string!
+override Community.Zabbix.ZabbixTaskRecordLowLevelDiscoveryTop.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixTaskRecordLowLevelDiscoveryTop.GetHashCode() -> int
+override Community.Zabbix.ZabbixTaskRecordLowLevelDiscoveryTop.ToString() -> string!
+override Community.Zabbix.ZabbixTaskRecordPreprocessing.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixTaskRecordPreprocessing.GetHashCode() -> int
+override Community.Zabbix.ZabbixTaskRecordPreprocessing.ToString() -> string!
+override Community.Zabbix.ZabbixTaskRecordPreprocessingTop.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixTaskRecordPreprocessingTop.GetHashCode() -> int
+override Community.Zabbix.ZabbixTaskRecordPreprocessingTop.ToString() -> string!
+override Community.Zabbix.ZabbixTaskRecordRequest.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixTaskRecordRequest.GetHashCode() -> int
+override Community.Zabbix.ZabbixTaskRecordRequest.ToString() -> string!
+override Community.Zabbix.ZabbixTaskRecordValueCache.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixTaskRecordValueCache.GetHashCode() -> int
+override Community.Zabbix.ZabbixTaskRecordValueCache.ToString() -> string!
+override Community.Zabbix.ZabbixTaskRecordValueCacheTop.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixTaskRecordValueCacheTop.GetHashCode() -> int
+override Community.Zabbix.ZabbixTaskRecordValueCacheTop.ToString() -> string!
 override Community.Zabbix.Requests.ZabbixTaskRequest.Equals(object? obj) -> bool
 override Community.Zabbix.Requests.ZabbixTaskRequest.GetHashCode() -> int
 override Community.Zabbix.Requests.ZabbixTaskRequest.ToString() -> string!
@@ -25123,30 +25123,30 @@ static Community.Zabbix.Requests.ZabbixTaskPreprocessingRequest.operator !=(Comm
 static Community.Zabbix.Requests.ZabbixTaskPreprocessingRequest.operator ==(Community.Zabbix.Requests.ZabbixTaskPreprocessingRequest? left, Community.Zabbix.Requests.ZabbixTaskPreprocessingRequest? right) -> bool
 static Community.Zabbix.Requests.ZabbixTaskPreprocessingTopRequest.operator !=(Community.Zabbix.Requests.ZabbixTaskPreprocessingTopRequest? left, Community.Zabbix.Requests.ZabbixTaskPreprocessingTopRequest? right) -> bool
 static Community.Zabbix.Requests.ZabbixTaskPreprocessingTopRequest.operator ==(Community.Zabbix.Requests.ZabbixTaskPreprocessingTopRequest? left, Community.Zabbix.Requests.ZabbixTaskPreprocessingTopRequest? right) -> bool
-static Community.Zabbix.ZabbixTask.operator !=(Community.Zabbix.ZabbixTask? left, Community.Zabbix.ZabbixTask? right) -> bool
-static Community.Zabbix.ZabbixTask.operator ==(Community.Zabbix.ZabbixTask? left, Community.Zabbix.ZabbixTask? right) -> bool
-static Community.Zabbix.ZabbixTaskAlerting.operator !=(Community.Zabbix.ZabbixTaskAlerting? left, Community.Zabbix.ZabbixTaskAlerting? right) -> bool
-static Community.Zabbix.ZabbixTaskAlerting.operator ==(Community.Zabbix.ZabbixTaskAlerting? left, Community.Zabbix.ZabbixTaskAlerting? right) -> bool
-static Community.Zabbix.ZabbixTaskAlertingTop.operator !=(Community.Zabbix.ZabbixTaskAlertingTop? left, Community.Zabbix.ZabbixTaskAlertingTop? right) -> bool
-static Community.Zabbix.ZabbixTaskAlertingTop.operator ==(Community.Zabbix.ZabbixTaskAlertingTop? left, Community.Zabbix.ZabbixTaskAlertingTop? right) -> bool
-static Community.Zabbix.ZabbixTaskHistoryCache.operator !=(Community.Zabbix.ZabbixTaskHistoryCache? left, Community.Zabbix.ZabbixTaskHistoryCache? right) -> bool
-static Community.Zabbix.ZabbixTaskHistoryCache.operator ==(Community.Zabbix.ZabbixTaskHistoryCache? left, Community.Zabbix.ZabbixTaskHistoryCache? right) -> bool
-static Community.Zabbix.ZabbixTaskHistoryCacheTop.operator !=(Community.Zabbix.ZabbixTaskHistoryCacheTop? left, Community.Zabbix.ZabbixTaskHistoryCacheTop? right) -> bool
-static Community.Zabbix.ZabbixTaskHistoryCacheTop.operator ==(Community.Zabbix.ZabbixTaskHistoryCacheTop? left, Community.Zabbix.ZabbixTaskHistoryCacheTop? right) -> bool
-static Community.Zabbix.ZabbixTaskLowLevelDiscovery.operator !=(Community.Zabbix.ZabbixTaskLowLevelDiscovery? left, Community.Zabbix.ZabbixTaskLowLevelDiscovery? right) -> bool
-static Community.Zabbix.ZabbixTaskLowLevelDiscovery.operator ==(Community.Zabbix.ZabbixTaskLowLevelDiscovery? left, Community.Zabbix.ZabbixTaskLowLevelDiscovery? right) -> bool
-static Community.Zabbix.ZabbixTaskLowLevelDiscoveryTop.operator !=(Community.Zabbix.ZabbixTaskLowLevelDiscoveryTop? left, Community.Zabbix.ZabbixTaskLowLevelDiscoveryTop? right) -> bool
-static Community.Zabbix.ZabbixTaskLowLevelDiscoveryTop.operator ==(Community.Zabbix.ZabbixTaskLowLevelDiscoveryTop? left, Community.Zabbix.ZabbixTaskLowLevelDiscoveryTop? right) -> bool
-static Community.Zabbix.ZabbixTaskPreprocessing.operator !=(Community.Zabbix.ZabbixTaskPreprocessing? left, Community.Zabbix.ZabbixTaskPreprocessing? right) -> bool
-static Community.Zabbix.ZabbixTaskPreprocessing.operator ==(Community.Zabbix.ZabbixTaskPreprocessing? left, Community.Zabbix.ZabbixTaskPreprocessing? right) -> bool
-static Community.Zabbix.ZabbixTaskPreprocessingTop.operator !=(Community.Zabbix.ZabbixTaskPreprocessingTop? left, Community.Zabbix.ZabbixTaskPreprocessingTop? right) -> bool
-static Community.Zabbix.ZabbixTaskPreprocessingTop.operator ==(Community.Zabbix.ZabbixTaskPreprocessingTop? left, Community.Zabbix.ZabbixTaskPreprocessingTop? right) -> bool
-static Community.Zabbix.ZabbixTaskRequestData.operator !=(Community.Zabbix.ZabbixTaskRequestData? left, Community.Zabbix.ZabbixTaskRequestData? right) -> bool
-static Community.Zabbix.ZabbixTaskRequestData.operator ==(Community.Zabbix.ZabbixTaskRequestData? left, Community.Zabbix.ZabbixTaskRequestData? right) -> bool
-static Community.Zabbix.ZabbixTaskValueCache.operator !=(Community.Zabbix.ZabbixTaskValueCache? left, Community.Zabbix.ZabbixTaskValueCache? right) -> bool
-static Community.Zabbix.ZabbixTaskValueCache.operator ==(Community.Zabbix.ZabbixTaskValueCache? left, Community.Zabbix.ZabbixTaskValueCache? right) -> bool
-static Community.Zabbix.ZabbixTaskValueCacheTop.operator !=(Community.Zabbix.ZabbixTaskValueCacheTop? left, Community.Zabbix.ZabbixTaskValueCacheTop? right) -> bool
-static Community.Zabbix.ZabbixTaskValueCacheTop.operator ==(Community.Zabbix.ZabbixTaskValueCacheTop? left, Community.Zabbix.ZabbixTaskValueCacheTop? right) -> bool
+static Community.Zabbix.ZabbixTaskRecord.operator !=(Community.Zabbix.ZabbixTaskRecord? left, Community.Zabbix.ZabbixTaskRecord? right) -> bool
+static Community.Zabbix.ZabbixTaskRecord.operator ==(Community.Zabbix.ZabbixTaskRecord? left, Community.Zabbix.ZabbixTaskRecord? right) -> bool
+static Community.Zabbix.ZabbixTaskRecordAlerting.operator !=(Community.Zabbix.ZabbixTaskRecordAlerting? left, Community.Zabbix.ZabbixTaskRecordAlerting? right) -> bool
+static Community.Zabbix.ZabbixTaskRecordAlerting.operator ==(Community.Zabbix.ZabbixTaskRecordAlerting? left, Community.Zabbix.ZabbixTaskRecordAlerting? right) -> bool
+static Community.Zabbix.ZabbixTaskRecordAlertingTop.operator !=(Community.Zabbix.ZabbixTaskRecordAlertingTop? left, Community.Zabbix.ZabbixTaskRecordAlertingTop? right) -> bool
+static Community.Zabbix.ZabbixTaskRecordAlertingTop.operator ==(Community.Zabbix.ZabbixTaskRecordAlertingTop? left, Community.Zabbix.ZabbixTaskRecordAlertingTop? right) -> bool
+static Community.Zabbix.ZabbixTaskRecordHistoryCache.operator !=(Community.Zabbix.ZabbixTaskRecordHistoryCache? left, Community.Zabbix.ZabbixTaskRecordHistoryCache? right) -> bool
+static Community.Zabbix.ZabbixTaskRecordHistoryCache.operator ==(Community.Zabbix.ZabbixTaskRecordHistoryCache? left, Community.Zabbix.ZabbixTaskRecordHistoryCache? right) -> bool
+static Community.Zabbix.ZabbixTaskRecordHistoryCacheTop.operator !=(Community.Zabbix.ZabbixTaskRecordHistoryCacheTop? left, Community.Zabbix.ZabbixTaskRecordHistoryCacheTop? right) -> bool
+static Community.Zabbix.ZabbixTaskRecordHistoryCacheTop.operator ==(Community.Zabbix.ZabbixTaskRecordHistoryCacheTop? left, Community.Zabbix.ZabbixTaskRecordHistoryCacheTop? right) -> bool
+static Community.Zabbix.ZabbixTaskRecordLowLevelDiscovery.operator !=(Community.Zabbix.ZabbixTaskRecordLowLevelDiscovery? left, Community.Zabbix.ZabbixTaskRecordLowLevelDiscovery? right) -> bool
+static Community.Zabbix.ZabbixTaskRecordLowLevelDiscovery.operator ==(Community.Zabbix.ZabbixTaskRecordLowLevelDiscovery? left, Community.Zabbix.ZabbixTaskRecordLowLevelDiscovery? right) -> bool
+static Community.Zabbix.ZabbixTaskRecordLowLevelDiscoveryTop.operator !=(Community.Zabbix.ZabbixTaskRecordLowLevelDiscoveryTop? left, Community.Zabbix.ZabbixTaskRecordLowLevelDiscoveryTop? right) -> bool
+static Community.Zabbix.ZabbixTaskRecordLowLevelDiscoveryTop.operator ==(Community.Zabbix.ZabbixTaskRecordLowLevelDiscoveryTop? left, Community.Zabbix.ZabbixTaskRecordLowLevelDiscoveryTop? right) -> bool
+static Community.Zabbix.ZabbixTaskRecordPreprocessing.operator !=(Community.Zabbix.ZabbixTaskRecordPreprocessing? left, Community.Zabbix.ZabbixTaskRecordPreprocessing? right) -> bool
+static Community.Zabbix.ZabbixTaskRecordPreprocessing.operator ==(Community.Zabbix.ZabbixTaskRecordPreprocessing? left, Community.Zabbix.ZabbixTaskRecordPreprocessing? right) -> bool
+static Community.Zabbix.ZabbixTaskRecordPreprocessingTop.operator !=(Community.Zabbix.ZabbixTaskRecordPreprocessingTop? left, Community.Zabbix.ZabbixTaskRecordPreprocessingTop? right) -> bool
+static Community.Zabbix.ZabbixTaskRecordPreprocessingTop.operator ==(Community.Zabbix.ZabbixTaskRecordPreprocessingTop? left, Community.Zabbix.ZabbixTaskRecordPreprocessingTop? right) -> bool
+static Community.Zabbix.ZabbixTaskRecordRequest.operator !=(Community.Zabbix.ZabbixTaskRecordRequest? left, Community.Zabbix.ZabbixTaskRecordRequest? right) -> bool
+static Community.Zabbix.ZabbixTaskRecordRequest.operator ==(Community.Zabbix.ZabbixTaskRecordRequest? left, Community.Zabbix.ZabbixTaskRecordRequest? right) -> bool
+static Community.Zabbix.ZabbixTaskRecordValueCache.operator !=(Community.Zabbix.ZabbixTaskRecordValueCache? left, Community.Zabbix.ZabbixTaskRecordValueCache? right) -> bool
+static Community.Zabbix.ZabbixTaskRecordValueCache.operator ==(Community.Zabbix.ZabbixTaskRecordValueCache? left, Community.Zabbix.ZabbixTaskRecordValueCache? right) -> bool
+static Community.Zabbix.ZabbixTaskRecordValueCacheTop.operator !=(Community.Zabbix.ZabbixTaskRecordValueCacheTop? left, Community.Zabbix.ZabbixTaskRecordValueCacheTop? right) -> bool
+static Community.Zabbix.ZabbixTaskRecordValueCacheTop.operator ==(Community.Zabbix.ZabbixTaskRecordValueCacheTop? left, Community.Zabbix.ZabbixTaskRecordValueCacheTop? right) -> bool
 static Community.Zabbix.Requests.ZabbixTaskRequest.operator !=(Community.Zabbix.Requests.ZabbixTaskRequest? left, Community.Zabbix.Requests.ZabbixTaskRequest? right) -> bool
 static Community.Zabbix.Requests.ZabbixTaskRequest.operator ==(Community.Zabbix.Requests.ZabbixTaskRequest? left, Community.Zabbix.Requests.ZabbixTaskRequest? right) -> bool
 static Community.Zabbix.Requests.ZabbixTaskValueCacheRequest.operator !=(Community.Zabbix.Requests.ZabbixTaskValueCacheRequest? left, Community.Zabbix.Requests.ZabbixTaskValueCacheRequest? right) -> bool
@@ -27121,14 +27121,14 @@ static readonly Community.Zabbix.ZabbixSlaServiceTagFields.Value -> Community.Za
 static readonly Community.Zabbix.ZabbixTagFields.Origin -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixTag!>
 static readonly Community.Zabbix.ZabbixTagFields.Tag -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixTag!>
 static readonly Community.Zabbix.ZabbixTagFields.Value -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixTag!>
-static readonly Community.Zabbix.ZabbixTaskFields.Clock -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixTask!>
-static readonly Community.Zabbix.ZabbixTaskFields.ProxyId -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixTask!>
-static readonly Community.Zabbix.ZabbixTaskFields.Request -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixTask!>
-static readonly Community.Zabbix.ZabbixTaskFields.Result -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixTask!>
-static readonly Community.Zabbix.ZabbixTaskFields.Status -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixTask!>
-static readonly Community.Zabbix.ZabbixTaskFields.TaskId -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixTask!>
-static readonly Community.Zabbix.ZabbixTaskFields.Ttl -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixTask!>
-static readonly Community.Zabbix.ZabbixTaskFields.Type -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixTask!>
+static readonly Community.Zabbix.ZabbixTaskRecordFields.Clock -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixTaskRecord!>
+static readonly Community.Zabbix.ZabbixTaskRecordFields.ProxyId -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixTaskRecord!>
+static readonly Community.Zabbix.ZabbixTaskRecordFields.Request -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixTaskRecord!>
+static readonly Community.Zabbix.ZabbixTaskRecordFields.Result -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixTaskRecord!>
+static readonly Community.Zabbix.ZabbixTaskRecordFields.Status -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixTaskRecord!>
+static readonly Community.Zabbix.ZabbixTaskRecordFields.TaskId -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixTaskRecord!>
+static readonly Community.Zabbix.ZabbixTaskRecordFields.Ttl -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixTaskRecord!>
+static readonly Community.Zabbix.ZabbixTaskRecordFields.Type -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixTaskRecord!>
 static readonly Community.Zabbix.ZabbixTemplateDashboardFields.AutoStart -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixTemplateDashboard!>
 static readonly Community.Zabbix.ZabbixTemplateDashboardFields.DashboardId -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixTemplateDashboard!>
 static readonly Community.Zabbix.ZabbixTemplateDashboardFields.DisplayPeriod -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixTemplateDashboard!>
