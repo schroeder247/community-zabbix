@@ -3,6 +3,9 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using Community.Zabbix.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure;
 
 namespace Community.Zabbix.Tests;
 
@@ -39,6 +42,23 @@ public sealed class TargetFrameworkTests
         Assert.Equal([], machines);
 #else
         Assert.NotEmpty(machines);
+#endif
+    }
+
+    // The durable store's package builds against EF Core 10 on both targets, its floor. EF Core 11 ships net11.0 only, so an
+    // application on .NET 11 that takes EF Core 11 anywhere binds the store's net11.0 build to it: the net11.0 run takes the
+    // providers' 11.0 releases, and the store's SQLite and PostgreSQL tests run on EF Core 11 there and on EF Core 10 on
+    // net10.0 (docs/adr/0029-target-frameworks.md, amendment).
+    [Fact]
+    public void The_store_s_tests_run_on_EF_Core_10_on_dotnet_10_and_on_EF_Core_11_on_dotnet_11()
+    {
+        int[] majors = [.. new[] { typeof(DbContext), typeof(SqliteDbContextOptionsBuilder), typeof(NpgsqlDbContextOptionsBuilder) }
+            .Select(type => type.Assembly.GetName().Version!.Major)];
+
+#if NET11_0_OR_GREATER
+        Assert.Equal([11, 11, 11], majors);
+#else
+        Assert.Equal([10, 10, 10], majors);
 #endif
     }
 

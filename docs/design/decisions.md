@@ -726,10 +726,13 @@ name, and a second copy is a second type of the same name (`CS0436`).
 
 Every package builds for `net10.0` and `net11.0`, the newest LTS and the newest STS release of .NET, with one public API
 and one source; a .NET 11 API is used under `#if NET11_0_OR_GREATER` only where it does the same work better, and the
-record lists each. The modules, the samples and the help task build for the LTS, which PowerShell 7.6 runs on and
-PowerShell 7.7 loads; both suites run on both targets, the module suite hosting PowerShell 7.6 on one and 7.7 on the other.
-The language stays the lowest target's default, C# 14. *Why, and the comparison of the two releases:*
-[ADR 0029](../adr/0029-target-frameworks.md).
+record lists each. The targets follow .NET's support: a release builds for every .NET release in support on its day, a
+new .NET's target joins in the next release, and a target leaves in the first release after its .NET's end of support,
+a minor version, since no supported application loses its build; `tools/Test-ZbxReleaseVersion.ps1` holds the dates. The
+modules, the samples and the help task build for the runtime of the oldest PowerShell in support
+(`ZabbixModuleTargetFramework`), PowerShell 7.6's .NET 10, which PowerShell 7.7 loads too; both suites run on both
+targets, the module suite hosting PowerShell 7.6 on one and 7.7 on the other. The language stays the lowest target's
+default, C# 14. *Why, and the comparison of the two releases:* [ADR 0029](../adr/0029-target-frameworks.md).
 
 ### Dependency floors move for a reason
 
@@ -784,18 +787,26 @@ framework's 10.0.0.0).
 What the suites run is not always the floor. Both test hosts run on the ASP.NET Core shared framework, which
 `Zabbix.Proxy` takes, and it supplies the runtime's Microsoft.Extensions assemblies whatever the floor: the build holds
 those floors, and the module suite passed with the modules carrying them, process-hosted tests included, before the
-modules took versions of their own. `Zabbix.Tests` waits on `FakeLogCollector.GetLogsAsync`, which
+modules took versions of their own. The floors run in the package smoke instead (`tools/Test-ZbxPackages.ps1`): from the
+packed packages it builds a console application that takes `Community.Zabbix.Sdk` and `Community.Zabbix.Testing`, and a
+worker service that takes `Community.Zabbix.Agent` with the generic host at 10.0.0, each on .NET's shared framework
+alone. It refuses a graph in which a package another package asks for isn't at the version asked for, and runs both
+applications on each target: on `net10.0` every Microsoft.Extensions assembly is the package at its floor, and on
+`net11.0` the nine libraries .NET 11 carries come from the runtime and the rest from their packages at the floors. `Zabbix.Tests` waits on `FakeLogCollector.GetLogsAsync`, which
 Microsoft.Extensions.Diagnostics.Testing has without `[Experimental]` from 10.4.0, so it takes that release through
 `VersionOverride`, with the three packages it asks for that the project also references (Telemetry.Abstractions 10.4.0,
 DependencyInjection and Options 10.0.4). Its PostgreSQL provider, Npgsql's 10.0.3, asks for EF Core 10.0.4. So that
 suite runs EF Core, Telemetry.Abstractions and Compliance.Abstractions above their floors, and a run with Npgsql's
-provider at 10.0.0 passed it on EF Core 10.0.0, the SQLite store's tests included. EF Core's SQLite provider at its
+provider at 10.0.0 passed it on EF Core 10.0.0, the SQLite store's tests included. Its `net11.0` run takes the providers'
+11.0 releases, since EF Core 11 ships `net11.0` only and an application on .NET 11 that takes it anywhere binds the store's
+`net11.0` build to it: there the store's tests run on EF Core 11.0.1, with the Microsoft.Extensions 11.0.1 implementations
+and SQLitePCLRaw 3.0.5 it asks for, while the store's floor stays EF Core 10.0.0 on both targets. EF Core's SQLite provider at its
 floor brings SQLitePCLRaw 2.1.11 (GHSA-2m69-gcr7-jv3q), which `Zabbix.Tests` lifts (below). The module suite runs the
 modules' versions and hosts in-process, on `net10.0`, the PowerShell they compile against, 7.6.8 (a pinned
 System.Management.Automation can't sit below the one the SDK asks for, NU1109), and on `net11.0` PowerShell 7.7.0, the first
 release on .NET 11; its process-hosted tests run the installed pwsh. On `net11.0` the nine Microsoft.Extensions libraries
 .NET 11 carries in its shared framework come from the runtime whatever the floor, and the packages' `net11.0` dependency
-groups leave them out; both suites pass there at the floors.
+groups leave them out; the package smoke's applications run that graph at the floors.
 
 Not floors: the modules' versions, the ASP.NET Core runtime packs the listener modules carry among them
 (`ZabbixAspNetCoreRuntimePackVersion`, a `PackageDownload`, which NuGet doesn't audit); the build-time packages (Roslyn,

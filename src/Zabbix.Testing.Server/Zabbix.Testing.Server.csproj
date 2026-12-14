@@ -1,0 +1,28 @@
+<!--
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The fake server for an application's tests (docs/adr/0022-testing.md, section 3 and its amendment): a server that
+       answers an agent's or a sender's values and an active agent's checks on a loopback port. It is a package of its own
+       because it is made of the listener, which brings the agent, the wire and the ASP.NET Core shared framework: a test of
+       code that only calls the API takes Community.Zabbix.Testing and none of that, as Microsoft's fakes ship per subject
+       (Microsoft.AspNetCore.TestHost alone carries the shared framework). It is built on the other packages' public API
+       only: no package grants it InternalsVisibleTo, and it grants none (DesignConformanceTests.Testing), so a patch to
+       another package's internals never breaks it. It takes no test framework: it records what it was sent, and a test
+       asserts with the framework it has. -->
+  <PropertyGroup>
+    <TargetFrameworks>$(ZabbixTargetFrameworks)</TargetFrameworks>
+    <RootNamespace>Community.Zabbix.Testing</RootNamespace>
+    <AssemblyName>Community.Zabbix.Testing.Server</AssemblyName>
+    <PackageId>Community.Zabbix.Testing.Server</PackageId>
+    <Description>A fake Zabbix server for testing code that uses the Community Zabbix SDK: a loopback server that answers an agent's or a sender's values and an active agent's checks as the server's trapper does, and records each value it takes.</Description>
+    <PackageTags>zabbix;monitoring;testing;fake;agent</PackageTags>
+    <!-- Not in a browser: the fake server listens on a loopback port, which a browser sandbox has none of (Directory.Build.targets). -->
+    <ZabbixUnsupportedOSPlatforms>browser</ZabbixUnsupportedOSPlatforms>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The listener the fake server is made of; it brings the agent and the wire. -->
+    <ProjectReference Include="../Zabbix.Proxy/Zabbix.Proxy.csproj" />
+  </ItemGroup>
+</Project>

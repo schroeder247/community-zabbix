@@ -9,9 +9,11 @@ and leave undocumented what only they use. .editorconfig's samples section turns
 <Project>
   <Import Project="../Directory.Build.props" />
   <PropertyGroup>
-    <!-- An application targets one runtime: the samples target the LTS, as the modules do. The packages' public API is the
-         same on both targets, so a sample compiles unchanged for .NET 11 (docs/adr/0029-target-frameworks.md). -->
-    <TargetFramework>$(ZabbixLtsTargetFramework)</TargetFramework>
+    <!-- An application targets one runtime: the samples target the one the modules do, the oldest a supported PowerShell
+         runs on, which is also the lowest the packages build for, so the tests on every target can reference a sample. The
+         packages' public API is the same on every target, so a sample compiles unchanged for .NET 11
+         (docs/adr/0029-target-frameworks.md). -->
+    <TargetFramework>$(ZabbixModuleTargetFramework)</TargetFramework>
     <IsPackable>false</IsPackable>
     <IsPublicApiTracked>false</IsPublicApiTracked>
     <NoWarn>$(NoWarn);CS1591</NoWarn>

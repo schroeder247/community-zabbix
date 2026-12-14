@@ -1,9 +1,10 @@
 # Community.Zabbix.Testing
 
-Fakes for testing code that uses the Community Zabbix SDK, with no Zabbix server. `FakeZabbixApi` answers the API client
-by method, with the results and errors you give it, and records every call. `FakeZabbixServer` listens on a loopback port
-and answers an agent's or a sender's values and an active agent's checks as the server's trapper does, and records every
-value it takes. Both work with any test framework: they record, and your test asserts.
+A fake Zabbix API for testing code that uses the Community Zabbix SDK, with no Zabbix server. `FakeZabbixApi` answers the
+API client by method, with the results and errors you give it, and records every call. It works with any test framework:
+it records, and your test asserts. It takes the API client and nothing else, so your tests restore what your application
+does and run on .NET alone. The fake server, for code that runs an agent or sends values, is in
+[Community.Zabbix.Testing.Server](https://github.com/schroeder247/community-zabbix/blob/main/src/Zabbix.Testing.Server/README.md).
 
 ```shell
 dotnet add package Community.Zabbix.Testing
@@ -26,26 +27,10 @@ client reads the API with (`ZabbixJson.Options`), so a record arrives as the ser
 answers the newest version the SDK describes, or the one you give `new FakeZabbixApi(version)`. A batch (`ZabbixBatch`) is
 answered as that version answers one: 7.0 and 7.4 in the order of the calls, 8.0 the calls it has no answer for first.
 
-```csharp
-using Community.Zabbix.Testing;
-
-await using var server = new FakeZabbixServer();
-await server.StartAsync();
-
-await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-    .AddServer(server.EndPoint)
-    .AddPoll(new ZabbixItemKey<long>("app.busy.hosts"), TimeSpan.FromMinutes(1), () => 2)
-    .Build();
-await agent.StartAsync();
-// server.Received holds each value the agent delivered
-```
-
-An active agent gets the checks `server.AddItem("web-01", key, delay)` gave its host, and `server.Refuse("web-01")` refuses
-that host as a server refuses one it doesn't know. `new FakeZabbixServer(timeProvider)` runs the server on your clock. A
-proxy's side of the server isn't answered. `api.ReplyError(method, kind)` answers with the error the server writes for a
-`ZabbixApiErrorKind`, `api.ReplyStatus(method, status)` with an HTTP status, and `call.ParametersAs<T>()` reads a recorded
-call's parameters as the request record. [The testing guide](https://github.com/schroeder247/community-zabbix/blob/main/docs/guides/testing.md) shows the
-fakes beside a subclass of the client, a clock you move and the SDK's meters.
+`api.ReplyError(method, kind)` answers with the error the server writes for a `ZabbixApiErrorKind`,
+`api.ReplyStatus(method, status)` with an HTTP status, and `call.ParametersAs<T>()` reads a recorded call's parameters as the
+request record. [The testing guide](https://github.com/schroeder247/community-zabbix/blob/main/docs/guides/testing.md) shows
+the fake beside a subclass of the client, a clock you move and the SDK's meters.
 
 Requires .NET 10 or .NET 11: the package carries a build for each (`net10.0`, `net11.0`). Works with Zabbix 7.0, 7.4 and 8.0 ([known limitations](https://github.com/schroeder247/community-zabbix/blob/main/docs/KNOWN-LIMITATIONS.md)).
 

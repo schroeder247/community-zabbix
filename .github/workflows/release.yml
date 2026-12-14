@@ -74,8 +74,9 @@ jobs:
             test -s "${package%.nupkg}.spdx.json"
           done
 
-      # The packages as a consumer restores them, before anything is published: each holds its readme, icon, notices and
-      # SBOM, and tests/probes/Zabbix.PackageSmoke builds and runs against all of them from a local feed.
+      # The packages as a consumer restores them, before anything is published, from a local feed: each holds its readme,
+      # icon, notices and SBOM; tests/probes/Zabbix.PackageSmoke builds and runs against all of them; and its console
+      # application and worker service run on each target framework, their graphs at the floors the packages declare.
       - name: The packages restore and build as packages
         shell: pwsh
         run: ./tools/Test-ZbxPackages.ps1 -Packages packages

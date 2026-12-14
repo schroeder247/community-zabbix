@@ -179,8 +179,11 @@ jobs:
             catch { if ($attempt -eq 3) { throw }; Write-Warning "Installing PSScriptAnalyzer failed ($attempt of 3): $_"; Start-Sleep -Seconds 60 }
           }
           ./tools/Test-ZbxScriptAnalysis.ps1 -Stage "$env:RUNNER_TEMP/stage"
-      # The packed .nupkg files as a consumer restores them: each holds its readme, icon, notices and SBOM, and
-      # tests/probes/Zabbix.PackageSmoke builds and runs against all nine from a local feed (tools/Test-ZbxPackages.ps1).
+      # The packed .nupkg files as a consumer restores them, from a local feed (tools/Test-ZbxPackages.ps1): each holds its
+      # readme, icon, notices and SBOM; tests/probes/Zabbix.PackageSmoke builds and runs against every one of them; and a
+      # console application and a worker service, each taking only what it uses, run on each target framework on .NET's
+      # shared framework alone, their graphs at the floors the packages declare (docs/adr/0029-target-frameworks.md,
+      # amendment).
       - name: The packages restore and build as packages
         if: runner.os == 'Linux'
         shell: pwsh

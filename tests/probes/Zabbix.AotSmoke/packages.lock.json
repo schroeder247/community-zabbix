@@ -213,8 +213,13 @@
       "Community.Zabbix.Testing": {
         "type": "Project",
         "dependencies": {
-          "Community.Zabbix.Proxy": "[1.0.0-alpha.1, )",
           "Community.Zabbix.Sdk": "[1.0.0-alpha.1, )"
+        }
+      },
+      "Community.Zabbix.Testing.Server": {
+        "type": "Project",
+        "dependencies": {
+          "Community.Zabbix.Proxy": "[1.0.0-alpha.1, )"
         }
       },
       "Community.Zabbix.Wire": {
@@ -634,8 +639,13 @@
       "Community.Zabbix.Testing": {
         "type": "Project",
         "dependencies": {
-          "Community.Zabbix.Proxy": "[1.0.0-alpha.1, )",
           "Community.Zabbix.Sdk": "[1.0.0-alpha.1, )"
+        }
+      },
+      "Community.Zabbix.Testing.Server": {
+        "type": "Project",
+        "dependencies": {
+          "Community.Zabbix.Proxy": "[1.0.0-alpha.1, )"
         }
       },
       "Community.Zabbix.Wire": {

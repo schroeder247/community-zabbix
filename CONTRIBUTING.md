@@ -155,10 +155,17 @@ everything:
 - `PublicAPI.Shipped.txt` is empty only in a prerelease before the first stable release (while
   `ZabbixPackageValidationBaseline` is empty). The release commit, and every version after a release, a `1.1.0-beta.1`
   included, keep what shipped there.
+- The packages build for every .NET release in support on the release's day, and the modules for the runtime of the
+  oldest PowerShell in support ([ADR 0029](docs/adr/0029-target-frameworks.md)). The script's support table holds each
+  target's end of support and the PowerShell built on it; when a .NET release ships, add its row and its target
+  (`ZabbixTargetFrameworks` in `Directory.Build.props`) in one change. A tag is refused for a release that misses a target
+  in support, keeps one past its end of support, or builds the modules for another runtime.
 
 Before anything is published, `tools/Test-ZbxPackages.ps1` restores and builds `tests/probes/Zabbix.PackageSmoke`
-against the packed `.nupkg` files from a local feed, and checks each holds its readme, icon, notices and SBOM. CI and the
-release run it after the pack. To run it locally:
+against the packed `.nupkg` files from a local feed, and checks each holds its readme, icon, notices and SBOM. The probe's
+console application (the API client and its fake) and worker service (a push agent in the generic host) then run on each
+target framework as a consumer's would: on .NET's shared framework alone, with every package another package asks for at
+the version it asks for, the floor. CI and the release run it after the pack. To run it locally:
 
 ```bash
 dotnet pack Zabbix.slnx --configuration Release -m:1 -p:ZabbixSbom=true --output packages

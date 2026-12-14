@@ -7,15 +7,21 @@ sets (OutputType, IsTestProject, IsRoslynComponent). Those conditions live in Di
 -->
 <Project>
   <PropertyGroup>
-    <!-- The target frameworks (docs/adr/0029-target-frameworks.md): the newest LTS release of .NET and the newest STS
-         release. The packages under src/, their AOT probe and the two test suites build for both. The modules, the samples
-         and the help task build for the LTS, the runtime PowerShell 7.6 runs on; an assembly built for it loads in
-         PowerShell 7.7 on .NET 11 too. The two tools the build starts run on the runtime the pinned SDK brings
-         (global.json), so a build needs that SDK and nothing else. Each project names its own framework: a TargetFramework
-         set here would make every TargetFrameworks below it a single-target build. -->
+    <!-- The target frameworks (docs/adr/0029-target-frameworks.md and its amendment): every .NET release in support on the
+         day a release ships. A release adds a target when its .NET ships, and the first release after a .NET's end of
+         support drops it; today that is the LTS .NET 10 and the STS .NET 11, whose support ends the same day.
+         tools/Test-ZbxReleaseVersion.ps1 holds each target's end of support and refuses a release that builds for another
+         set. The packages under src/, their AOT probe and the two test suites build for every target. The modules build for
+         the runtime of the oldest PowerShell release in support, ZabbixModuleTargetFramework: PowerShell 7.6, on .NET 10,
+         and an assembly built for it loads in every later PowerShell, 7.7 on .NET 11 included. The help task and the
+         samples build for it too, so the module suite and the tests on every target can reference them. The two tools the
+         build starts run on the runtime the pinned SDK brings (global.json), so a build needs that SDK and nothing else.
+         Each project names its own framework: a TargetFramework set here would make every TargetFrameworks below it a
+         single-target build. -->
     <ZabbixLtsTargetFramework>net10.0</ZabbixLtsTargetFramework>
     <ZabbixStsTargetFramework>net11.0</ZabbixStsTargetFramework>
     <ZabbixTargetFrameworks>$(ZabbixLtsTargetFramework);$(ZabbixStsTargetFramework)</ZabbixTargetFrameworks>
+    <ZabbixModuleTargetFramework>net10.0</ZabbixModuleTargetFramework>
     <ZabbixToolTargetFramework>net11.0</ZabbixToolTargetFramework>
     <!-- The release version. A prerelease adds a VersionSuffix (1.1.0-beta.1): alpha.N, beta.N or rc.N, N below 1000.
          The package-validation baseline (Directory.Build.targets) names the last release on nuget.org:

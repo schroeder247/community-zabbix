@@ -11,9 +11,9 @@ using Microsoft.Extensions.Time.Testing;
 namespace ClientTests;
 
 /// <summary>
-/// An agent against a server of the test's on a loopback port: the testing package's <see cref="FakeZabbixServer"/>, which
-/// answers as a trapper and records what it took, or a <see cref="ZabbixListener"/> that answers as the test says. The agent
-/// runs on a clock the test moves, and the test reads what it logged and counted.
+/// An agent against a server of the test's on a loopback port: <see cref="FakeZabbixServer"/>, from
+/// Community.Zabbix.Testing.Server, which answers as a trapper and records what it took, or a <see cref="ZabbixListener"/> that
+/// answers as the test says. The agent runs on a clock the test moves, and the test reads what it logged and counted.
 /// </summary>
 public sealed class AgentTests
 {

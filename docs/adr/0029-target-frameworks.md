@@ -195,3 +195,54 @@ does, and what came of it. "Automatic" means an application on .NET 11 gets it f
 - A test file may assert each target's behaviour under `#if NET11_0_OR_GREATER`; such a test runs on both targets.
 - [Install](../INSTALL.md), [Features](../FEATURES.md#what-the-net-11-build-adds), the README, [Testing](../TESTING.md),
   CONTRIBUTING and the packages' readmes name both targets.
+
+## Amendment: the targets follow .NET's support, and what runs at the floors
+
+**The rule.** §1's rule, that a new release's target replaces the one of its kind, would drop `net10.0` when .NET 12 ships,
+a year before .NET 10's support ends, and keep `net11.0`, whose support ends the same day; the modules, built for
+`ZabbixLtsTargetFramework`, would move to `net12.0` and stop loading in PowerShell 7.6 and 7.7. The
+[.NET support policy](https://dotnet.microsoft.com/platform/support/policy/dotnet-core) and the release metadata's
+`eol-date` give: .NET 10 (LTS, released November 11, 2025) and .NET 11 (STS, released November 10, 2026) are both supported
+until November 14, 2028, LTS releases for three years and STS releases "for one year after a subsequent release"; .NET 8 and
+9 ended on November 10, 2026. The [PowerShell support lifecycle](https://learn.microsoft.com/powershell/scripting/install/powershell-support-lifecycle)
+gives 7.6 (LTS, on .NET 10) until November 14, 2028, and "the end-of-support dates follow the .NET Support Policy for the
+version of .NET that the release of PowerShell was built upon". So:
+
+- Every package builds for each .NET release in support on the day a release of the packages ships. A new .NET's target
+  joins in the next release: .NET 12 makes the build `net10.0`, `net11.0` and `net12.0`. A target leaves in the first
+  release after its .NET's end of support, and that release is a minor version, since no application on a supported .NET
+  loses its build; an application on the .NET that left keeps the release before it, which NuGet still restores. This is
+  [Learn's](https://learn.microsoft.com/dotnet/standard/library-guidance/cross-platform-targeting) "DO NOT include targets for
+  .NET platforms that are no longer supported", and dotnet/runtime's Microsoft.Extensions 11.0 packages build for `net11.0`
+  and `net10.0`, the two in support the day they shipped.
+- `ZabbixModuleTargetFramework` is the runtime of the oldest PowerShell release in support, `net10.0` for 7.6: the modules,
+  the help task and the samples name it instead of `ZabbixLtsTargetFramework`. It moves when that PowerShell leaves support,
+  with the manifests' `PowerShellVersion`.
+- `tools/Test-ZbxReleaseVersion.ps1` holds each target's end of support and the PowerShell built on it. On every build,
+  every target and the modules' target have a row and the manifests ask for that PowerShell; a tagged release builds for
+  exactly the rows in support on its day, and its modules for the runtime of the oldest PowerShell in support.
+  `ReleaseVersionScriptTests` holds both.
+
+Rejected: keeping a target until the next major version after its end of support, as dotnet/extensions keeps `net8.0` and
+`net9.0` in its 11.x packages. The packages would build for a .NET no supported application runs, or take a major version
+every two years with no change to their API.
+
+**What runs at the floors.** §1 said that both suites pass on `net11.0` at the floors. Neither runs them: both test hosts
+take the ASP.NET Core shared framework through `Zabbix.Proxy`, and it supplies the runtime's Microsoft.Extensions
+assemblies whatever a package asks for ([decisions](../design/decisions.md#dependency-floors-move-for-a-reason)). The
+package smoke runs them. NuGet resolves the lowest applicable version, so a floor is what a consumer runs
+([dependencies](https://learn.microsoft.com/dotnet/standard/library-guidance/dependencies)), and a package is checked from
+a local feed before it is published ([publishing](https://learn.microsoft.com/dotnet/standard/library-guidance/publish-nuget-package)):
+beside the probe that takes every package,
+`tools/Test-ZbxPackages.ps1` builds a console application that takes `Community.Zabbix.Sdk` and `Community.Zabbix.Testing`
+and a worker service that takes `Community.Zabbix.Agent` with the generic host at 10.0.0, from the packed packages. Each must
+run on .NET's shared framework alone, with every package another package asks for at the version asked for, and on each
+target it runs and says where each Microsoft.Extensions assembly came from: on `net10.0` every one from its package at the
+floor, on `net11.0` the nine from the runtime and the rest from their packages at the floors.
+
+**EF Core 11.** The EF Core store builds against EF Core 10.0.0 on both targets, and EF Core 11.0.1 ships `net11.0` only
+(the sources above), so an application on .NET 11 that takes EF Core 11 anywhere binds the store's `net11.0` build to it.
+`Zabbix.Tests` takes the providers' 11.0 releases on `net11.0` (EF Core's SQLite provider 11.0.1 and Npgsql's 11.0.0), so the
+store's tests run on EF Core 11 there and on EF Core 10 on `net10.0`, as §2 asks of the test projects: each target's run
+tests that target's build. EF Core 11 asks for Microsoft.Extensions' 11.0.1 implementations and SQLitePCLRaw 3.0.5, which
+that target takes. `TargetFrameworkTests` holds which EF Core each run loads; the store's floor stays 10.0.0.

@@ -25,10 +25,11 @@ public sealed partial class DesignConformanceCommentTests
     private static readonly string[] CommentedExtensions = [".cs", ".csproj", ".props", ".targets", ".psd1", ".psm1", ".ps1", ".ps1xml", ".py", ".sh", ".md"];
 
     /// <summary>
-    /// Lines that match a pattern and are not process: <c>relative path</c> and a substring of the line. Empty: no
-    /// Zabbix-source citation collides with a pattern.
+    /// Lines that match a pattern and are not process: <c>relative path</c> and a substring of the line. No Zabbix-source
+    /// citation collides with a pattern; the release check's support table holds each .NET release's end of support, a
+    /// date it compares a release's day with (docs/adr/0029-target-frameworks.md, amendment).
     /// </summary>
-    private static readonly (string Path, string Text)[] ProcessReferenceAllowed = [];
+    private static readonly (string Path, string Text)[] ProcessReferenceAllowed = [("tools/Test-ZbxReleaseVersion.ps1", "EndOfSupport = [datetime]'")];
 
     /// <summary>
     /// This file, whose probe holds every pattern on purpose: the probe's code is a raw string, which the comment reader

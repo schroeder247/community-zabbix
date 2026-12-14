@@ -4,13 +4,16 @@
   License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 
   The packages as a consumer gets them. Everything else in the repository references the libraries as projects; this
-  console references the ten packed .nupkg files at the packed version, so a restore shows what only a package can:
+  console references every packed .nupkg file at the packed version, so a restore shows what only a package can:
   the exact family pins (ZabbixExactFamilyVersions), the framework reference Community.Zabbix.Proxy passes on, and the
-  assets each package holds. tools/Test-ZbxPackages.ps1 copies it out of the repository (no Directory.Build.props,
-  central package versions or lock file reach it there, as none reach a consumer), restores from the packed folder
-  for Community.Zabbix.* and nuget.org for the rest (nuget.config), builds and runs it. CI and the release run it after
-  the pack and before anything is published (Learn, "Publish a NuGet package": test from a local feed first, because a
-  pushed version can never be pushed again). It is not in Zabbix.slnx and is never built in place.
+  assets each package holds. Beside it, Console/ and Worker/ are the two applications most consumers write, each taking
+  only the packages it uses, so they run on the graph such an application restores: .NET's shared framework alone, and
+  every other package at the floor the packages declare. tools/Test-ZbxPackages.ps1 copies the folder out of the
+  repository (no Directory.Build.props, central package versions or lock file reach it there, as none reach a consumer),
+  restores from the packed folder for Community.Zabbix.* and nuget.org for the rest (nuget.config), builds and runs each
+  project on each target framework. CI and the release run it after the pack and before anything is published (Learn,
+  "Publish a NuGet package": test from a local feed first, because a pushed version can never be pushed again). None of
+  them is in Zabbix.slnx or is ever built in place.
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -22,6 +25,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <IsPackable>false</IsPackable>
+    <!-- The two applications beside it, and the code they share, are projects of their own. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);Console/**;Worker/**;Shared/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Community.Zabbix.Abstractions" Version="$(ZabbixPackageVersion)" />
@@ -33,6 +38,7 @@
     <PackageReference Include="Community.Zabbix.Proxy" Version="$(ZabbixPackageVersion)" />
     <PackageReference Include="Community.Zabbix.Sdk" Version="$(ZabbixPackageVersion)" />
     <PackageReference Include="Community.Zabbix.Testing" Version="$(ZabbixPackageVersion)" />
+    <PackageReference Include="Community.Zabbix.Testing.Server" Version="$(ZabbixPackageVersion)" />
     <PackageReference Include="Community.Zabbix.Wire" Version="$(ZabbixPackageVersion)" />
   </ItemGroup>
 </Project>

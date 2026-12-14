@@ -17,6 +17,7 @@ public sealed partial class DesignConformanceTests
     {
         "Community.Zabbix.Abstractions", "Community.Zabbix.Api", "Community.Zabbix.Sdk", "Community.Zabbix.Wire", "Community.Zabbix.Proxy", "Community.Zabbix.Agent",
         "Community.Zabbix.Agent.Storage.EntityFrameworkCore", "Community.Zabbix.Agent.Plugins", "Community.Zabbix.Agent.DotNet", "Community.Zabbix.Testing",
+        "Community.Zabbix.Testing.Server",
     };
 
     [Fact]

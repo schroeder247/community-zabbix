@@ -29,6 +29,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <ProjectReference Include="../../src/Zabbix.Agent.DotNet/Zabbix.Agent.DotNet.csproj" />
     <!-- The fakes an application tests with: the repository's own tests use them, so every test that does tests them. -->
     <ProjectReference Include="../../src/Zabbix.Testing/Zabbix.Testing.csproj" />
+    <ProjectReference Include="../../src/Zabbix.Testing.Server/Zabbix.Testing.Server.csproj" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <!-- The durable store runs on SQLite in every run (a throwaway file) and on PostgreSQL when ZABBIX_TEST_POSTGRES is set. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
@@ -67,5 +68,16 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <ProjectReference Include="../../src/Zabbix.Generator/Zabbix.Generator.csproj" Aliases="ZabbixGenerator" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <Content Include="../../schema/zabbix-api.json" Link="schema/zabbix-api.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- The durable store's package builds against EF Core 10 on both targets, its floor. EF Core 11 ships net11.0 only, so an
+       application on .NET 11 that takes EF Core 11 anywhere binds the store's net11.0 build to it: this target takes the
+       providers' 11.0 releases, and the store's tests run on EF Core 11 here and on EF Core 10 on net10.0
+       (docs/adr/0029-target-frameworks.md, amendment). EF Core 11 asks for SQLitePCLRaw 3.0.5 and for Microsoft.Extensions'
+       11.0.1 implementations, so the lifts above follow it on this target, where they would be downgrades (NU1605). -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <PackageReference Update="Microsoft.EntityFrameworkCore.Sqlite" VersionOverride="11.0.1" />
+    <PackageReference Update="Npgsql.EntityFrameworkCore.PostgreSQL" VersionOverride="11.0.0" />
+    <PackageReference Update="SQLitePCLRaw.bundle_e_sqlite3" VersionOverride="3.0.5" />
+    <PackageReference Update="Microsoft.Extensions.DependencyInjection" VersionOverride="11.0.1" />
   </ItemGroup>
 </Project>

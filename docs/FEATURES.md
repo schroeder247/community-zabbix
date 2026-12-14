@@ -157,13 +157,16 @@ What each package and module does. To choose one, see [Key concepts](../README.m
 - Shares the runtime's metrics session with dotnet-counters and dotnet-monitor when their settings match; the runtime's
   limits, `MaxHistograms` and `MaxTimeSeries`, are options, for an application with more routes than 20 histogram series hold.
 
-### `Community.Zabbix.Testing`: fakes for your tests
+### `Community.Zabbix.Testing` and `Community.Zabbix.Testing.Server`: fakes for your tests
 
-- `FakeZabbixApi` answers the API client by method, with the results and errors a test gives it, and records every call:
-  `ZabbixClient.CreateBuilder().UseFakeApi(api)`. The client's serialization, version gate, retries and telemetry run above it,
-  and nothing goes to a network.
-- `FakeZabbixServer` listens on a loopback port and answers `sender data`, `agent data` and an active agent's `active checks`
-  as the server's trapper does, recording every value it takes: `AddServer(server.EndPoint)` on an agent's builder.
+- `FakeZabbixApi` (`Community.Zabbix.Testing`) answers the API client by method, with the results and errors a test gives it,
+  and records every call: `ZabbixClient.CreateBuilder().UseFakeApi(api)`. The client's serialization, version gate, retries and
+  telemetry run above it, and nothing goes to a network. The package takes the API client alone, so a test of code that calls
+  the API restores what the application does and runs on .NET's shared framework alone.
+- `FakeZabbixServer` (`Community.Zabbix.Testing.Server`) listens on a loopback port and answers `sender data`, `agent data`
+  and an active agent's `active checks` as the server's trapper does, recording every value it takes:
+  `AddServer(server.EndPoint)` on an agent's builder. It's made of the listener, so its tests run on ASP.NET Core's shared
+  framework.
 - Built on the other packages' public API only, with no test framework: the fakes record, and a test asserts with the
   framework it has. A proxy's side of the server isn't answered.
 
@@ -207,6 +210,7 @@ checked together. An application that leaves out the other packages stays trimma
 | `Community.Zabbix.Agent` | Compatible |
 | `Community.Zabbix.Proxy` | Compatible |
 | `Community.Zabbix.Testing` | Compatible |
+| `Community.Zabbix.Testing.Server` | Compatible |
 | `Community.Zabbix.Agent.Storage.EntityFrameworkCore` | Not compatible: EF Core builds its model by reflection |
 | `Community.Zabbix.Agent.Plugins` | Not compatible: it loads plugin assemblies at run time |
 | `Community.Zabbix.Agent.DotNet` | Not compatible: TraceEvent, which it reads applications with, is neither trimmable nor AOT-compatible |

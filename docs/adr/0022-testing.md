@@ -176,3 +176,37 @@ waits for a request.
   callers before its first release. Tests that use the proxy side keep an internal fake for it.
 - The package is versioned and frozen with the others at 1.0; its members are public API under the same gates.
 - The samples index and the package readmes point at the guide.
+
+## Amendment: the fake server is a package of its own
+
+§3 put both fakes in one package, which took `Community.Zabbix.Proxy` for `FakeZabbixServer`'s listener and with it the
+agent, the wire, BouncyCastle and the `Microsoft.AspNetCore.App` framework reference, which a package passes on. Every test
+project that faked the API then restored all of them and ran on ASP.NET Core's shared framework, whose Microsoft.Extensions
+assemblies are the runtime's, not the ones the application under test ships with. No public member of the package named a
+proxy type: only `FakeZabbixServer`'s implementation needed the reference.
+
+- `Community.Zabbix.Testing` holds `FakeZabbixApi`, `ZabbixApiCall` and `UseFakeApi`, and references
+  `Community.Zabbix.Sdk` alone.
+- `Community.Zabbix.Testing.Server` (`src/Zabbix.Testing.Server`, namespace `Community.Zabbix.Testing`) holds
+  `FakeZabbixServer` and references `Community.Zabbix.Proxy`. The proxy side of the fake server joins it when a caller
+  asks.
+- The namespace and every signature stay; the change is to packaging only, before the first release.
+
+Why: Microsoft's fakes ship per subject, each with what its subject needs and no more. On nuget.org (the 11.x releases),
+[Microsoft.Extensions.TimeProvider.Testing](https://www.nuget.org/packages/Microsoft.Extensions.TimeProvider.Testing) has no
+dependency on .NET 8 and later, [Microsoft.Extensions.Diagnostics.Testing](https://www.nuget.org/packages/Microsoft.Extensions.Diagnostics.Testing)
+takes logging, options and the telemetry abstractions, and
+[Microsoft.Extensions.Compliance.Testing](https://www.nuget.org/packages/Microsoft.Extensions.Compliance.Testing) the
+compliance abstractions and options; none has a framework reference. The in-memory server,
+[Microsoft.AspNetCore.TestHost](https://www.nuget.org/packages/Microsoft.AspNetCore.TestHost), is a package of its own and
+the one that carries `Microsoft.AspNetCore.App`, which
+[Microsoft.AspNetCore.Mvc.Testing](https://www.nuget.org/packages/Microsoft.AspNetCore.Mvc.Testing) builds on. Learn's
+[dependency guidance](https://learn.microsoft.com/dotnet/standard/library-guidance/dependencies) asks the same of every
+library: "DO review your .NET library for unnecessary dependencies."
+
+Rejected: one package, with `FakeZabbixServer` on a plain socket listener and a frame reader that `Zabbix.Wire` would make
+public. It is more code and more wire API for the same result.
+
+`DesignConformanceTests.Testing` holds each package's closure and the shared frameworks it runs on, and
+`tools/Test-ZbxPackages.ps1` refuses a `Community.Zabbix.Testing` package with a framework reference or a dependency other
+than `Community.Zabbix.Sdk`, then runs a console application that takes it and the API client alone.

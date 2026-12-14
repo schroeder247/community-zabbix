@@ -83,21 +83,6 @@
           "Microsoft.Extensions.Primitives": "10.0.0"
         }
       },
-      "Microsoft.Extensions.FileProviders.Physical": {
-        "type": "Transitive",
-        "resolved": "10.0.0",
-        "contentHash": "UZUQ74lQMmvcprlG8w+XpxBbyRDQqfb7GAnccITw32hdkUBlmm9yNC4xl4aR9YjgV3ounZcub194sdmLSfBmPA==",
-        "dependencies": {
-          "Microsoft.Extensions.FileProviders.Abstractions": "10.0.0",
-          "Microsoft.Extensions.FileSystemGlobbing": "10.0.0",
-          "Microsoft.Extensions.Primitives": "10.0.0"
-        }
-      },
-      "Microsoft.Extensions.FileSystemGlobbing": {
-        "type": "Transitive",
-        "resolved": "10.0.0",
-        "contentHash": "5hfVl/e+bx1px2UkN+1xXhd3hu7Ui6ENItBzckFaRDQXfr+SHT/7qrCDrlQekCF/PBtEu2vtk87U2+gDEF8EhQ=="
-      },
       "Microsoft.Extensions.Http": {
         "type": "Transitive",
         "resolved": "10.0.0",
@@ -169,30 +154,10 @@
           "Microsoft.Extensions.Options": "[10.0.0, )"
         }
       },
-      "Community.Zabbix.Agent": {
-        "type": "Project",
-        "dependencies": {
-          "Community.Zabbix.Wire": "[1.0.0-alpha.1, )",
-          "Microsoft.Extensions.Configuration.FileExtensions": "[10.0.0, )",
-          "Microsoft.Extensions.Diagnostics": "[10.0.0, )",
-          "Microsoft.Extensions.Diagnostics.HealthChecks": "[10.0.0, )",
-          "Microsoft.Extensions.Hosting.Abstractions": "[10.0.0, )",
-          "Microsoft.Extensions.Logging": "[10.0.0, )",
-          "Microsoft.Extensions.Options.ConfigurationExtensions": "[10.0.0, )",
-          "Microsoft.Extensions.Telemetry.Abstractions": "[10.0.0, )"
-        }
-      },
       "Community.Zabbix.Api": {
         "type": "Project",
         "dependencies": {
           "Community.Zabbix.Abstractions": "[1.0.0-alpha.1, )"
-        }
-      },
-      "Community.Zabbix.Proxy": {
-        "type": "Project",
-        "dependencies": {
-          "Community.Zabbix.Agent": "[1.0.0-alpha.1, )",
-          "Community.Zabbix.Api": "[1.0.0-alpha.1, )"
         }
       },
       "Community.Zabbix.Sdk": {
@@ -212,27 +177,6 @@
           "Microsoft.Extensions.Telemetry": "[10.0.0, )",
           "Microsoft.Extensions.Telemetry.Abstractions": "[10.0.0, )"
         }
-      },
-      "Community.Zabbix.Wire": {
-        "type": "Project",
-        "dependencies": {
-          "BouncyCastle.Cryptography": "[2.3.1, )",
-          "Community.Zabbix.Abstractions": "[1.0.0-alpha.1, )",
-          "Microsoft.Extensions.DependencyInjection": "[10.0.0, )",
-          "Microsoft.Extensions.Diagnostics": "[10.0.0, )",
-          "Microsoft.Extensions.Hosting.Abstractions": "[10.0.0, )",
-          "Microsoft.Extensions.Logging": "[10.0.0, )",
-          "Microsoft.Extensions.Options.ConfigurationExtensions": "[10.0.0, )",
-          "Microsoft.Extensions.Telemetry.Abstractions": "[10.0.0, )",
-          "Polly.Core": "[8.4.2, )",
-          "Polly.Extensions": "[8.4.2, )"
-        }
-      },
-      "BouncyCastle.Cryptography": {
-        "type": "CentralTransitive",
-        "requested": "[2.3.1, )",
-        "resolved": "2.3.1",
-        "contentHash": "buwoISwecYke3CmgG1AQSg+sNZjJeIb93vTAtJiHZX35hP/teYMxsfg0NDXGUKjGx6BKBTNKc77O2M3vKvlXZQ=="
       },
       "Microsoft.Extensions.Compliance.Abstractions": {
         "type": "CentralTransitive",
@@ -271,19 +215,6 @@
         "dependencies": {
           "Microsoft.Extensions.Configuration": "10.0.0",
           "Microsoft.Extensions.Configuration.Abstractions": "10.0.0"
-        }
-      },
-      "Microsoft.Extensions.Configuration.FileExtensions": {
-        "type": "CentralTransitive",
-        "requested": "[10.0.0, )",
-        "resolved": "10.0.0",
-        "contentHash": "LqCTyF0twrG4tyEN6PpSC5ewRBDwCBazRUfCOdRddwaQ3n2S57GDDeYOlTLcbV/V2dxSSZWg5Ofr48h6BsBmxw==",
-        "dependencies": {
-          "Microsoft.Extensions.Configuration": "10.0.0",
-          "Microsoft.Extensions.Configuration.Abstractions": "10.0.0",
-          "Microsoft.Extensions.FileProviders.Abstractions": "10.0.0",
-          "Microsoft.Extensions.FileProviders.Physical": "10.0.0",
-          "Microsoft.Extensions.Primitives": "10.0.0"
         }
       },
       "Microsoft.Extensions.DependencyInjection": {
@@ -502,19 +433,6 @@
         "resolved": "10.0.0",
         "contentHash": "jAhZbzDa117otUBMuQQ6JzSfuDbBBrfOs5jw5l7l9hKpzt+LjYKVjSauXG2yV9u7BqUSLUtKLwcerDQDeQ+0Xw=="
       },
-      "Microsoft.Extensions.FileProviders.Physical": {
-        "type": "Transitive",
-        "resolved": "10.0.0",
-        "contentHash": "UZUQ74lQMmvcprlG8w+XpxBbyRDQqfb7GAnccITw32hdkUBlmm9yNC4xl4aR9YjgV3ounZcub194sdmLSfBmPA==",
-        "dependencies": {
-          "Microsoft.Extensions.FileSystemGlobbing": "10.0.0"
-        }
-      },
-      "Microsoft.Extensions.FileSystemGlobbing": {
-        "type": "Transitive",
-        "resolved": "10.0.0",
-        "contentHash": "5hfVl/e+bx1px2UkN+1xXhd3hu7Ui6ENItBzckFaRDQXfr+SHT/7qrCDrlQekCF/PBtEu2vtk87U2+gDEF8EhQ=="
-      },
       "Microsoft.Extensions.Http": {
         "type": "Transitive",
         "resolved": "10.0.0",
@@ -569,29 +487,10 @@
           "Microsoft.Extensions.Compliance.Abstractions": "[10.0.0, )"
         }
       },
-      "Community.Zabbix.Agent": {
-        "type": "Project",
-        "dependencies": {
-          "Community.Zabbix.Wire": "[1.0.0-alpha.1, )",
-          "Microsoft.Extensions.Configuration.FileExtensions": "[10.0.0, )",
-          "Microsoft.Extensions.Diagnostics": "[10.0.0, )",
-          "Microsoft.Extensions.Diagnostics.HealthChecks": "[10.0.0, )",
-          "Microsoft.Extensions.Logging": "[10.0.0, )",
-          "Microsoft.Extensions.Options.ConfigurationExtensions": "[10.0.0, )",
-          "Microsoft.Extensions.Telemetry.Abstractions": "[10.0.0, )"
-        }
-      },
       "Community.Zabbix.Api": {
         "type": "Project",
         "dependencies": {
           "Community.Zabbix.Abstractions": "[1.0.0-alpha.1, )"
-        }
-      },
-      "Community.Zabbix.Proxy": {
-        "type": "Project",
-        "dependencies": {
-          "Community.Zabbix.Agent": "[1.0.0-alpha.1, )",
-          "Community.Zabbix.Api": "[1.0.0-alpha.1, )"
         }
       },
       "Community.Zabbix.Sdk": {
@@ -609,26 +508,6 @@
           "Microsoft.Extensions.Telemetry": "[10.0.0, )",
           "Microsoft.Extensions.Telemetry.Abstractions": "[10.0.0, )"
         }
-      },
-      "Community.Zabbix.Wire": {
-        "type": "Project",
-        "dependencies": {
-          "BouncyCastle.Cryptography": "[2.3.1, )",
-          "Community.Zabbix.Abstractions": "[1.0.0-alpha.1, )",
-          "Microsoft.Extensions.DependencyInjection": "[10.0.0, )",
-          "Microsoft.Extensions.Diagnostics": "[10.0.0, )",
-          "Microsoft.Extensions.Logging": "[10.0.0, )",
-          "Microsoft.Extensions.Options.ConfigurationExtensions": "[10.0.0, )",
-          "Microsoft.Extensions.Telemetry.Abstractions": "[10.0.0, )",
-          "Polly.Core": "[8.4.2, )",
-          "Polly.Extensions": "[8.4.2, )"
-        }
-      },
-      "BouncyCastle.Cryptography": {
-        "type": "CentralTransitive",
-        "requested": "[2.3.1, )",
-        "resolved": "2.3.1",
-        "contentHash": "buwoISwecYke3CmgG1AQSg+sNZjJeIb93vTAtJiHZX35hP/teYMxsfg0NDXGUKjGx6BKBTNKc77O2M3vKvlXZQ=="
       },
       "Microsoft.Extensions.Compliance.Abstractions": {
         "type": "CentralTransitive",
@@ -656,16 +535,6 @@
         "contentHash": "tMF9wNh+hlyYDWB8mrFCQHQmWHlRosol1b/N2Jrefy1bFLnuTlgSYmPyHNmz8xVQgs7DpXytBRWxGhG+mSTp0g==",
         "dependencies": {
           "Microsoft.Extensions.Configuration": "10.0.0"
-        }
-      },
-      "Microsoft.Extensions.Configuration.FileExtensions": {
-        "type": "CentralTransitive",
-        "requested": "[10.0.0, )",
-        "resolved": "10.0.0",
-        "contentHash": "LqCTyF0twrG4tyEN6PpSC5ewRBDwCBazRUfCOdRddwaQ3n2S57GDDeYOlTLcbV/V2dxSSZWg5Ofr48h6BsBmxw==",
-        "dependencies": {
-          "Microsoft.Extensions.Configuration": "10.0.0",
-          "Microsoft.Extensions.FileProviders.Physical": "10.0.0"
         }
       },
       "Microsoft.Extensions.DependencyInjection": {

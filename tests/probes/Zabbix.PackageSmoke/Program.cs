@@ -18,6 +18,7 @@ Type[] types =
     typeof(ZabbixEntityFrameworkStore<>),                // Community.Zabbix.Agent.Storage.EntityFrameworkCore
     typeof(ZabbixConnectorEndpointConventionBuilder),    // Community.Zabbix.Proxy
     typeof(Community.Zabbix.Testing.FakeZabbixApi),      // Community.Zabbix.Testing
+    typeof(Community.Zabbix.Testing.FakeZabbixServer),   // Community.Zabbix.Testing.Server
 ];
 
 string expected = args.Length == 1 ? args[0] : throw new ArgumentException("usage: Zabbix.PackageSmoke <packed version>");

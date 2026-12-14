@@ -332,6 +332,23 @@ has is under Removed, with what replaces it.
   `AddDbContext` takes the provider first: a data source, a connection string or an interceptor the container holds.
 - **`new ZabbixWireClient(params ReadOnlySpan<DnsEndPoint>)` and `new ZabbixWireClient(params ReadOnlySpan<EndPoint>)`** name the
   server's nodes as `WithServer` does, the second taking an `IPEndPoint` such as a listener's `LocalEndPoints[0]`.
+- **`Community.Zabbix.Testing` and `Community.Zabbix.Testing.Server`** ([ADR 0022](docs/adr/0022-testing.md)): fakes for
+  testing code that uses the SDK, with no Zabbix server and no test framework. `FakeZabbixApi`, in
+  `Community.Zabbix.Testing`, answers the API client by method (`Reply`, `ReplyError` with a message or a
+  `ZabbixApiErrorKind`, `ReplyStatus`) and records every call (`Calls`, `ZabbixApiCall.ParametersAs<T>()`); `UseFakeApi(api)`
+  on a client's builder puts it where the connection would be. The package takes the API client alone, so a test of code
+  that calls the API restores what the application does and runs on .NET's shared framework. `FakeZabbixServer`, in
+  `Community.Zabbix.Testing.Server`, which is made of the listener, answers `sender data`, `agent data` and `active checks`
+  on a loopback port, records what it takes (`Received`), refuses a host (`Refuse`) and runs on a `TimeProvider` of yours.
+  [Test code that uses the SDK](docs/guides/testing.md) shows the fakes, replacing a client by subclass and controlling time
+  and telemetry, and `samples/ClientTests` holds every snippet as a test. (Replaces the Unreleased bullet for
+  `Community.Zabbix.Testing`.)
+- **The package smoke runs a console application and a worker service at the declared floors.** Beside the probe that
+  takes every package, `tools/Test-ZbxPackages.ps1` builds, from the packed packages, a console application that takes
+  `Community.Zabbix.Sdk` and `Community.Zabbix.Testing` and a worker service that takes `Community.Zabbix.Agent` with the
+  generic host at 10.0.0. Each must run on .NET's shared framework alone with every dependency at the version the packages
+  ask for, and runs on each target: on `net10.0` every Microsoft.Extensions assembly comes from its package at the floor, on
+  `net11.0` the nine .NET 11 carries come from the runtime ([ADR 0029](docs/adr/0029-target-frameworks.md), amendment).
 
 ### Changed
 
@@ -723,6 +740,17 @@ has is under Removed, with what replaces it.
   frame of a size, a buffer as long as the payload kept by the pool), a wire client's token as text, the standalone builders'
   `Object` members, `AddPlugins` taking its options as an instance or a section, and why the builders' capabilities have
   internal members.
+- **The targets follow .NET's support.** The packages build for every .NET release in support on the day a release ships:
+  .NET 12 adds `net12.0` beside `net10.0` and `net11.0` instead of replacing `net10.0`, and a target leaves in the first
+  release after its .NET's end of support (November 14, 2028 for both), a minor version, since no supported application
+  loses its build. The modules, the help task and the samples build for the runtime of the oldest PowerShell in support
+  (`ZabbixModuleTargetFramework`, PowerShell 7.6's .NET 10). `tools/Test-ZbxReleaseVersion.ps1` holds each target's end of
+  support and the PowerShell built on it, and refuses a tagged release (`-ReleaseDate`, today by default) that builds for
+  another set or whose manifests ask for another PowerShell ([ADR 0029](docs/adr/0029-target-frameworks.md), amendment).
+- **The EF Core store's tests run on EF Core 11 on `net11.0`.** EF Core 11 ships `net11.0` only, so an application on
+  .NET 11 that takes it anywhere binds the store's `net11.0` build to it: `Zabbix.Tests` takes EF Core's SQLite provider
+  11.0.1 and Npgsql's 11.0.0 on that target, and the store's SQLite and PostgreSQL tests pass there and on EF Core 10 on
+  `net10.0`. The store's floor stays EF Core 10.0.0.
 
 ### Removed
 

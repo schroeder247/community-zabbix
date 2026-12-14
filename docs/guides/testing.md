@@ -5,8 +5,9 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 # Test code that uses the SDK
 
 Code that calls `ZabbixClient` or `ZabbixWireClient`, or runs an agent, can be tested without a Zabbix server. Each has a public
-seam for it, and none needs a mocking library: a fake is a subclass, a handler or a listener of your own, or one of the fakes in
-the `Community.Zabbix.Testing` package.
+seam for it, and none needs a mocking library: a fake is a subclass, a handler or a listener of your own, or one of the
+package fakes: `FakeZabbixApi` in `Community.Zabbix.Testing`, which takes the API client alone, and `FakeZabbixServer` in
+`Community.Zabbix.Testing.Server`, which is made of the listener and so takes ASP.NET Core's shared framework.
 
 | To test | Use | What runs |
 | --- | --- | --- |
@@ -190,8 +191,9 @@ ZabbixSenderResponse sent = await wire.SendAsync("web-01", new ZabbixItemKey<lon
 
 ### Run an agent against a fake server
 
-An agent connects to a server, so a test gives it one. `FakeZabbixServer` listens on a loopback port the system picks, answers
-`sender data`, `agent data` and `active checks` as the server's trapper does, and records each value it takes:
+An agent connects to a server, so a test gives it one. `FakeZabbixServer`, in `Community.Zabbix.Testing.Server`, listens on a
+loopback port the system picks, answers `sender data`, `agent data` and `active checks` as the server's trapper does, and
+records each value it takes:
 
 ```csharp
 using Community.Zabbix.Testing;
@@ -306,7 +308,7 @@ var logged = services.GetFakeLogCollector().GetSnapshot();
 ## Limits
 
 - `ZabbixClient` has no exchange constructor: its seam below the API is the HTTP handler, which `UseFakeApi` fills.
-- The testing package has no fake of the wire client's exchange: the exchange above is yours to write.
+- The testing packages have no fake of the wire client's exchange: the exchange above is yours to write.
 - The fakes record and assert nothing, so they work with any test framework. A test reads `Calls` and `Received`.
 
 ## See also
@@ -315,4 +317,5 @@ var logged = services.GetFakeLogCollector().GetSnapshot();
 - [The wire client](wire-client.md#the-link-beneath-the-client): the exchange and the link beneath the client.
 - [Telemetry](telemetry.md): the meters, instruments and log events a test reads.
 - The [ClientTests sample](../../samples/README.md): these seams as an xunit test project.
-- [`Community.Zabbix.Testing`](../../src/Zabbix.Testing/README.md): the package's page.
+- [`Community.Zabbix.Testing`](../../src/Zabbix.Testing/README.md) and
+  [`Community.Zabbix.Testing.Server`](../../src/Zabbix.Testing.Server/README.md): the packages' pages.

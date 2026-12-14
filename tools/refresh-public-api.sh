@@ -60,6 +60,7 @@ libraries=(
   Zabbix.Agent.Plugins
   Zabbix.Agent.DotNet
   Zabbix.Testing
+  Zabbix.Testing.Server
   Zabbix.PowerShell
   Zabbix.PowerShell.Agent
   Zabbix.PowerShell.Proxy

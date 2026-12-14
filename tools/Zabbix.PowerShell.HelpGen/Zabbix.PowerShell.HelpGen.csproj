@@ -23,7 +23,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     that exits with it, so a reused MSBuild node never loads this assembly and never locks it against its next build.
   -->
   <PropertyGroup>
-    <TargetFramework>$(ZabbixLtsTargetFramework)</TargetFramework>
+    <TargetFramework>$(ZabbixModuleTargetFramework)</TargetFramework>
     <RootNamespace>Community.Zabbix.PowerShell.HelpGen</RootNamespace>
     <IsPackable>false</IsPackable>
     <!-- Not a shipped library surface (see the project comment above), so it opts out of the

@@ -20,12 +20,14 @@ on every operating system.
 | PowerShell 7.6 (LTS) | Yes: the manifests' minimum | Every module test in process on PowerShell 7.6.8, the module suite's `net10.0` build, on Linux, Windows and macOS |
 | PowerShell 7.7 | Yes | Every module test in process on PowerShell 7.7.0, the module suite's `net11.0` build, and the modules staged, imported and run in a fresh `pwsh` 7.7 |
 
-The packages build for the newest LTS release of .NET and the newest STS release
-([ADR 0029](adr/0029-target-frameworks.md)); Microsoft supports both until the same day
-([.NET support policy](https://dotnet.microsoft.com/platform/support/policy/dotnet-core)). When a new release ships, its target replaces the one it succeeds: .NET 12,
-an LTS release, makes the build `net11.0` and `net12.0`. A target that leaves can't be restored by an application on that
-runtime any more, so the release that drops it is a major version. The build moves to a newer SDK in one reviewed change.
-[Features](FEATURES.md#what-the-net-11-build-adds) lists what the `net11.0` build does differently.
+The packages build for every .NET release Microsoft supports on the day a release of them ships
+([ADR 0029](adr/0029-target-frameworks.md)): today .NET 10, an LTS release, and .NET 11, an STS release, both supported
+until November 14, 2028 ([.NET support policy](https://dotnet.microsoft.com/platform/support/policy/dotnet-core)). A new
+.NET release adds its target in the next release of the packages: .NET 12 makes the build `net10.0`, `net11.0` and
+`net12.0`. A target leaves in the first release after its .NET's end of support, never before, so an application on a
+supported .NET always gets a build, and that release is a minor version. The modules build for the .NET the oldest
+supported PowerShell runs on, PowerShell 7.6 on .NET 10, and move with it. The build moves to a newer SDK in one reviewed
+change. [Features](FEATURES.md#what-the-net-11-build-adds) lists what the `net11.0` build does differently.
 
 There's no release yet. Community Zabbix is in alpha: nothing is on nuget.org, the PowerShell Gallery, a GitHub release or
 GitHub Packages. Until 1.0.0, build it [from source](#from-source). The other sections describe how you'll install a release,
@@ -43,7 +45,8 @@ dotnet add package Community.Zabbix.Proxy                               # trappe
 dotnet add package Community.Zabbix.Agent.Storage.EntityFrameworkCore   # a durable store on EF Core
 dotnet add package Community.Zabbix.Agent.Plugins                       # item providers loaded from a folder
 dotnet add package Community.Zabbix.Agent.DotNet                        # the host's .NET applications as an agent's keys
-dotnet add package Community.Zabbix.Testing                             # a fake API and a fake server, for your tests
+dotnet add package Community.Zabbix.Testing                             # a fake API, for your tests
+dotnet add package Community.Zabbix.Testing.Server                      # a fake server, for your agents' tests
 ```
 
 Install the modules for the current user:

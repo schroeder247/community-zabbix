@@ -22,6 +22,13 @@
       tools/regenerate-templates.sh writes from the same properties.
     - A release (no VersionSuffix) has a "Package identity" section in docs/design/decisions.md: whether the id prefix is
       reserved and how the packages are signed.
+    - The packages build for every .NET release in support on the day a release ships, and the modules for the runtime of
+      the oldest PowerShell release in support (docs/adr/0029-target-frameworks.md, amendment). The support table below
+      holds each .NET release's end of support and the PowerShell built on it: every target in ZabbixTargetFrameworks
+      and ZabbixModuleTargetFramework has a row, and every manifest's PowerShellVersion is the PowerShell of the modules'
+      target. With a tag, the release day (-ReleaseDate, today by default) decides: every row in support then is a
+      target, no target is past its end of support, and the modules target the runtime of the oldest PowerShell in
+      support.
     - A tag is v followed by the package version. A release tag is refused while a VersionSuffix is set (it would publish
       prerelease packages under a release's version); v1.1.0-beta.1 is a prerelease.
     - With a tag, CHANGELOG.md has the version's heading dated (## [1.0.0] - YYYY-MM-DD): every package's
@@ -37,14 +44,18 @@
 [CmdletBinding()]
 param(
     # The release tag (v<version>), with or without the leading v.
-    [string]$Tag
+    [string]$Tag,
+
+    # The day the release is published, today (UTC) by default. With -Tag, the targets are held to the .NET releases in
+    # support on it.
+    [datetime]$ReleaseDate = [datetime]::UtcNow.Date
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 
-$evaluated = & dotnet msbuild (Join-Path $root 'src/Zabbix.Sdk/Zabbix.Sdk.csproj') -getProperty:VersionPrefix -getProperty:VersionSuffix -getProperty:PackageVersion -getProperty:FileVersion -getProperty:AssemblyVersion -getProperty:ZabbixPackageValidationBaseline
+$evaluated = & dotnet msbuild (Join-Path $root 'src/Zabbix.Sdk/Zabbix.Sdk.csproj') -getProperty:VersionPrefix -getProperty:VersionSuffix -getProperty:PackageVersion -getProperty:FileVersion -getProperty:AssemblyVersion -getProperty:ZabbixPackageValidationBaseline -getProperty:ZabbixTargetFrameworks -getProperty:ZabbixModuleTargetFramework
 if ($LASTEXITCODE -ne 0) { throw "Test-ZbxReleaseVersion: MSBuild could not evaluate the version: $evaluated" }
 $properties = ($evaluated | Out-String | ConvertFrom-Json).Properties
 $prefix = [string]$properties.VersionPrefix
@@ -60,6 +71,25 @@ if ($label -and $label -notmatch '^[A-Za-z0-9]+$') {
 }
 
 $failures = [Collections.Generic.List[string]]::new()
+
+# The .NET releases the packages build for: the day Microsoft's support for each ends, and the PowerShell release built on
+# it. LTS releases are supported for three years and STS releases for two (.NET support policy,
+# https://dotnet.microsoft.com/platform/support/policy/dotnet-core, and the eol-date of each channel in
+# https://builds.dotnet.microsoft.com/dotnet/release-metadata/releases-index.json); a PowerShell release's support follows the
+# .NET it is built on (https://learn.microsoft.com/powershell/scripting/install/powershell-support-lifecycle). When a .NET
+# release ships, its row comes here and its target into Directory.Build.props in one change.
+$support = @(
+    [pscustomobject]@{ Target = 'net10.0'; EndOfSupport = [datetime]'2028-11-14'; PowerShell = '7.6' }
+    [pscustomobject]@{ Target = 'net11.0'; EndOfSupport = [datetime]'2028-11-14'; PowerShell = '7.7' }
+)
+$targets = @(([string]$properties.ZabbixTargetFrameworks) -split ';' | Where-Object { $_ })
+$moduleTarget = [string]$properties.ZabbixModuleTargetFramework
+foreach ($target in @($targets) + $moduleTarget) {
+    if (@($support | ForEach-Object Target) -notcontains $target) {
+        $failures.Add("$target has no row in the support table (tools/Test-ZbxReleaseVersion.ps1): add its end of support and the PowerShell built on it.")
+    }
+}
+$moduleRow = @($support | Where-Object Target -eq $moduleTarget) | Select-Object -First 1
 
 # FileVersion's fourth part, as Directory.Build.props derives it; a suffix of another shape has none.
 $shape = [regex]::Match($suffix, '^(?<kind>alpha|beta|rc)\.(?<number>[0-9]{1,3})$')
@@ -87,6 +117,9 @@ foreach ($file in Get-ChildItem -Path (Join-Path $root 'src/*/PublicAPI.Shipped.
 foreach ($manifest in 'src/Zabbix.PowerShell/Community.Zabbix.psd1', 'src/Zabbix.PowerShell.Agent/Community.Zabbix.Agent.psd1', 'src/Zabbix.PowerShell.Proxy/Community.Zabbix.Proxy.psd1') {
     $data = Import-PowerShellDataFile -Path (Join-Path $root $manifest)
     if ($data.ModuleVersion -ne $prefix) { $failures.Add("$manifest has ModuleVersion '$($data.ModuleVersion)'; VersionPrefix is '$prefix'.") }
+    if ($moduleRow -and [string]$data.PowerShellVersion -ne $moduleRow.PowerShell) {
+        $failures.Add("$manifest asks for PowerShell $($data.PowerShellVersion); the modules' target, $moduleTarget, is the runtime of PowerShell $($moduleRow.PowerShell).")
+    }
     $prerelease = $data.PrivateData.PSData['Prerelease']
     if ([string]$prerelease -cne $label) {
         $failures.Add("$manifest has Prerelease '$prerelease'; VersionSuffix '$suffix' needs '$label' (the suffix without its dots, empty when there is no suffix).")
@@ -113,6 +146,25 @@ foreach ($template in Get-ChildItem -Path (Join-Path $root 'templates') -Filter 
 }
 
 if ($Tag) {
+    # A release builds for exactly the .NET releases in support on its day: a target leaves in the first release after its
+    # end of support, never before, so no supported application loses its build.
+    $day = $ReleaseDate.ToString('yyyy-MM-dd')
+    $current = @($support | Where-Object { $ReleaseDate -le $_.EndOfSupport })
+    foreach ($row in $current) {
+        if ($targets -notcontains $row.Target) {
+            $failures.Add("$($row.Target) is supported until $($row.EndOfSupport.ToString('yyyy-MM-dd')), so a release on $day builds for it (ZabbixTargetFrameworks).")
+        }
+    }
+    foreach ($row in @($support | Where-Object { $ReleaseDate -gt $_.EndOfSupport -and $targets -contains $_.Target })) {
+        $failures.Add("$($row.Target) left support on $($row.EndOfSupport.ToString('yyyy-MM-dd')), so a release on $day drops it (ZabbixTargetFrameworks).")
+    }
+    $oldest = @($current | Where-Object PowerShell | Sort-Object { [version]$_.PowerShell }) | Select-Object -First 1
+    if (-not $oldest) {
+        $failures.Add("no PowerShell in the support table is in support on ${day}: add the rows of the .NET releases in support.")
+    } elseif ($moduleTarget -ne $oldest.Target) {
+        $failures.Add("the modules target $moduleTarget, but the oldest PowerShell in support on $day, $($oldest.PowerShell), runs on $($oldest.Target) (ZabbixModuleTargetFramework).")
+    }
+
     $tagged = $Tag -replace '^v', ''
     if ($tagged -ne $version) {
         $failures.Add($(if ($suffix -and $tagged -eq $prefix) {
