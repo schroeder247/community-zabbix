@@ -54,24 +54,45 @@ internal static class ZabbixIdRead
     }
 
     /// <summary>
-    /// The objects, page by page: the ids first, on the first <c>MoveNextAsync</c>, then a page of whole objects each time
-    /// the enumeration reaches one.
+    /// The objects, page by page. The first page is the get itself, sorted and capped at <see cref="PageSize"/>, so a read
+    /// that fits in one page costs one call, as <c>GetAsync</c> does. Only when it comes back full are the ids read, and
+    /// the objects not yet yielded then read <see cref="PageSize"/> ids at a time, each page when the enumeration reaches it.
     /// </summary>
     /// <typeparam name="T">The record.</typeparam>
+    /// <param name="first">Reads the first page whole, given its limit; <see langword="null"/> for a get that takes no limit, which reads the ids first.</param>
+    /// <param name="limit">The caller's limit on the total, if any.</param>
     /// <param name="ids">Reads the ids the parameters select, in their order.</param>
     /// <param name="page">Reads the whole objects of up to <see cref="PageSize"/> of those ids.</param>
     /// <param name="id">Reads a record's id, to put it back in the ids' order.</param>
     /// <param name="cancellationToken">Stops the next request.</param>
-    /// <returns>The objects, in the ids' order.</returns>
+    /// <returns>The objects, in the parameters' order.</returns>
     internal static async IAsyncEnumerable<T> ByIdsAsync<T>(
+        Func<int, CancellationToken, Task<IReadOnlyList<T>>>? first,
+        int? limit,
         Func<CancellationToken, Task<IReadOnlyList<ulong>>> ids,
         Func<IReadOnlyList<ulong>, CancellationToken, Task<IReadOnlyList<T>>> page,
         Func<T, ulong?> id,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
+        HashSet<ulong> seen = [];
+        if (first is not null)
+        {
+            int ask = limit is int cap && cap < PageSize ? cap : PageSize;
+            IReadOnlyList<T> head = await first(ask, cancellationToken).ConfigureAwait(false);
+            foreach (T record in head)
+            {
+                // an object the first page names twice (a join) is yielded once
+                if (id(record) is ulong key && !seen.Add(key)) continue;
+                yield return record;
+            }
+            // a page short of its limit is the whole read, and so is one that reached the caller's
+            if (head.Count < ask || limit is int total && total <= ask) yield break;
+            cancellationToken.ThrowIfCancellationRequested();
+        }
         IReadOnlyList<ulong> all = await ids(cancellationToken).ConfigureAwait(false);
         // a get that joins (host.get by tag, item.get by host group) can name an object twice; it is read once, at its first place
-        List<ulong> order = [.. all.Distinct()];
+        // and an object the first page yielded isn't read again
+        List<ulong> order = [.. all.Distinct().Where(key => !seen.Contains(key))];
         var place = new Dictionary<ulong, int>(PageSize);
         var slots = new T[PageSize];
         var filled = new bool[PageSize];

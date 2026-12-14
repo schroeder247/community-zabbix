@@ -303,8 +303,9 @@ await foreach (ZabbixItem item in zabbix.Items.EnumerateAsync(q =>
 
 Most reads have no cursor, so `EnumerateAsync` pages them by their ids:
 
-- The first call reads only the ids the parameters select, with no selects: a few bytes an object. Then each page is the
-  same `.get` with the next 5,000 of those ids, and comes back in the ids' order.
+- The first page is the `.get` itself, limited to 5,000. A read that fits is that one call.
+- When the first page is full, the next call reads only the ids the parameters select, with no selects: a few bytes an
+  object. Then each page is the same `.get` with the next 5,000 of those ids, and comes back in the ids' order.
 - `Sort` and `Limit` apply to the ids, so they decide what is read and in what order. With no `Sort`, the order is by id.
 - An object deleted between the two calls is skipped, and one created after the first call isn't read.
 

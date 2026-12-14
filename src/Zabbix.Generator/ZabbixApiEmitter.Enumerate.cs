@@ -53,13 +53,15 @@ internal sealed partial class ZabbixApiEmitter
         string field = p.Record + "Fields." + idMember;
         string order = p.Sorts ? "in the order the parameters sort them" + (p.SortsById ? ", by <c>" + p.Id.Wire + "</c> when they set none" : ", or the server's when they set none") : "in the server's order";
         string limitDoc = p.Limit is null ? string.Empty : " A limit caps the total.";
-        string remarks = "    /// <remarks>The API has no offset or cursor here, but <c>" + m.Api + "</c> takes the objects' ids. So the first call reads only the ids the parameters select (<c>output: [\""
-            + p.Id.Wire + "\"]</c>, no selects): a few bytes an object, read into a list of ids, not into records. Each page is then a <c>" + m.Api + "</c> with the same parameters and <c>"
-            + p.Ids.Wire + "</c> set to the next 5,000 of those ids, put back in their order. An object deleted between the two calls is skipped; one created after the first isn't read. "
+        string calls = p.Limit is null ? "</c> once for their ids, then once for each 5,000 of them.</summary>\n" : "</c> for the first 5,000; when there are more, once for their ids and once for each 5,000 of the rest.</summary>\n";
+        string head = p.Limit is null ? string.Empty : "The first page is the get itself, sorted and limited to 5,000: a read that fits in it is one call. When it comes back full, ";
+        string remarks = "    /// <remarks>The API has no offset or cursor here, but <c>" + m.Api + "</c> takes the objects' ids. " + head + (p.Limit is null ? "So the first call" : "the next call") + " reads only the ids the parameters select (<c>output: [\""
+            + p.Id.Wire + "\"]</c>, no selects): a few bytes an object, read into a list of ids, not into records. Each page after it is a <c>" + m.Api + "</c> with the same parameters and <c>"
+            + p.Ids.Wire + "</c> set to the next 5,000 of those ids not yet read, put back in their order. An object deleted between the calls is skipped; one created after the ids' call isn't read. "
             + "The exceptions of each call are thrown by the enumeration. <see cref=\"GetAsync(" + parameters.Replace("global::", string.Empty) + ", System.Threading.CancellationToken)\"/> reads one reply instead.</remarks>\n";
 
         code.Append("\n    /// <summary>Reads the ").Append(nouns).Append(" that the parameters <paramref name=\"configure\"/> fills select, page by page, as they're enumerated. Calls <c>").Append(m.Api)
-            .Append("</c> once for their ids, then once for each 5,000 of them.</summary>\n");
+            .Append(calls);
         code.Append("    /// <param name=\"configure\">Fills the parameters: what to select and what to return.").Append(limitDoc).Append("</param>\n");
         code.Append("    /// <param name=\"cancellationToken\">Stops the next request.</param>\n");
         code.Append("    /// <returns>The objects, ").Append(order).Append("; each page is read when the enumeration reaches it.</returns>\n");
@@ -76,7 +78,7 @@ internal sealed partial class ZabbixApiEmitter
         code.Append("        return EnumerateAsync(parameters, cancellationToken);\n    }\n");
 
         code.Append("\n    /// <summary>Reads the ").Append(nouns).Append(" that <paramref name=\"parameters\"/> select, page by page, as they're enumerated. Calls <c>").Append(m.Api)
-            .Append("</c> once for their ids, then once for each 5,000 of them.</summary>\n");
+            .Append(calls);
         code.Append("    /// <param name=\"parameters\">What to select and what to return.").Append(limitDoc).Append(" They're read when the call is made, not changed.</param>\n");
         code.Append("    /// <param name=\"cancellationToken\">Stops the next request.</param>\n");
         code.Append("    /// <returns>The objects, ").Append(order).Append("; each page is read when the enumeration reaches it.</returns>\n");
@@ -96,7 +98,15 @@ internal sealed partial class ZabbixApiEmitter
         if (p.Sorts) code.Append(", Sort = null");
         if (p.Limit is not null) code.Append(", ").Append(Member(p.Limit.Name)).Append(" = null");
         code.Append(" };\n");
-        code.Append("        return global::Community.Zabbix.ZabbixIdRead.ByIdsAsync<").Append(p.Record).Append(">(token => ").Append(IdsMethod(service)).Append("(parameters, token), (ids, token) => GetAsync(page with { ")
+        // the first page is the get itself, in the order the ids' call reads, capped at a page: a read that fits costs one call
+        string first = "null";
+        if (p.Limit is not null)
+        {
+            code.Append("        ").Append(parameters).Append(" head = parameters").Append(p.SortsById ? " with { Sort = parameters.Sort ?? [" + field + "] }" : string.Empty).Append(";\n");
+            first = "(limit, token) => GetAsync(head with { " + Member(p.Limit.Name) + " = limit }, token)";
+        }
+        string total = p.Limit is null ? "null" : "parameters." + Member(p.Limit.Name);
+        code.Append("        return global::Community.Zabbix.ZabbixIdRead.ByIdsAsync<").Append(p.Record).Append(">(").Append(first).Append(", ").Append(total).Append(", token => ").Append(IdsMethod(service)).Append("(parameters, token), (ids, token) => GetAsync(page with { ")
             .Append(idsMember).Append(" = ids }, token), static found => found.").Append(idMember).Append(", cancellationToken);\n    }\n");
 
         // the ids' call: GetAsync's own checks on the caller's parameters, then the same parameters with only the id as output

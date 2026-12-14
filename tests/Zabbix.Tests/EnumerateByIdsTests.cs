@@ -39,35 +39,45 @@ public sealed class EnumerateByIdsTests
     private static List<ulong> HostIds(JsonElement parameters)
         => parameters.TryGetProperty("hostids", out JsonElement ids) ? [.. ids.EnumerateArray().Select(id => ulong.Parse(id.ValueKind == JsonValueKind.String ? id.GetString()! : id.GetRawText(), CultureInfo.InvariantCulture))] : [];
 
-    // host.get over hosts 1 to count, named so a sort by name runs backwards; a page answers its ids in reverse, as a server may
+    // host.get over hosts 1 to count, named so a sort by name runs backwards. It answers the ids alone when asked for
+    // them; a read by ids answers them in reverse, as a server may, without the ones exists says are gone
     private static string Hosts(JsonElement parameters, int count, Func<ulong, bool>? exists = null)
     {
-        exists ??= _ => true;
+        bool byName = parameters.TryGetProperty("sortfield", out JsonElement sort) && sort.GetRawText().Contains("\"name\"", StringComparison.Ordinal);
+        long limit = parameters.TryGetProperty("limit", out JsonElement l) ? l.GetInt64() : long.MaxValue;
+        List<ulong> asked = HostIds(parameters);
+        IEnumerable<ulong> ids = asked.Count > 0
+            ? Enumerable.Reverse(asked).Where(exists ?? (_ => true))
+            : Enumerable.Range(1, count).Select(id => (ulong)id);
+        if (asked.Count == 0 && byName) ids = ids.Reverse();
         var rows = new StringBuilder("[");
         bool first = true;
-        if (IdsOnly(parameters))
+        foreach (ulong id in ids.Take((int)Math.Min(limit, int.MaxValue)))
         {
-            bool byName = parameters.TryGetProperty("sortfield", out JsonElement sort) && sort.GetRawText().Contains("\"name\"", StringComparison.Ordinal);
-            long limit = parameters.TryGetProperty("limit", out JsonElement l) ? l.GetInt64() : long.MaxValue;
-            IEnumerable<ulong> ids = Enumerable.Range(1, count).Select(id => (ulong)id);
-            if (byName) ids = ids.Reverse();
-            foreach (ulong id in ids.Take((int)Math.Min(limit, int.MaxValue)))
-            {
-                rows.Append(first ? "" : ",").Append(CultureInfo.InvariantCulture, $$"""{"hostid":"{{id}}"}""");
-                first = false;
-            }
-            return rows.Append(']').ToString();
-        }
-        foreach (ulong id in HostIds(parameters).Where(exists).Reverse())
-        {
-            rows.Append(first ? "" : ",").Append(CultureInfo.InvariantCulture, $$"""{"hostid":"{{id}}","host":"h{{count - (long)id:D6}}","name":"h{{count - (long)id:D6}}"}""");
+            rows.Append(first ? "" : ",");
+            if (IdsOnly(parameters)) rows.Append(CultureInfo.InvariantCulture, $$"""{"hostid":"{{id}}"}""");
+            else rows.Append(CultureInfo.InvariantCulture, $$"""{"hostid":"{{id}}","host":"h{{count - (long)id:D6}}","name":"h{{count - (long)id:D6}}"}""");
             first = false;
         }
         return rows.Append(']').ToString();
     }
 
     [Fact]
-    public async Task Twelve_thousand_hosts_are_one_ids_call_and_three_pages_in_the_ids_order()
+    public async Task A_read_that_fits_in_a_page_is_one_call_as_GetAsync_is()
+    {
+        using Api api = Build(script => script.On("host.get", parameters => Hosts(parameters, 120)));
+
+        int count = 0;
+        await foreach (ZabbixHost _ in api.Zabbix.Hosts.EnumerateAsync(q => q.Output = ZabbixOutput.Extend, Cancel)) count++;
+
+        Assert.Equal(120, count);
+        JsonElement call = Assert.Single(api.Script.ParamsOf("host.get"));
+        Assert.Equal(5_000, call.GetProperty("limit").GetInt64());
+        Assert.Equal("""["hostid"]""", call.GetProperty("sortfield").GetRawText());
+    }
+
+    [Fact]
+    public async Task Twelve_thousand_hosts_are_a_first_page_then_the_ids_and_two_pages_in_order()
     {
         using Api api = Build(script => script.On("host.get", parameters => Hosts(parameters, 12_000)));
 
@@ -78,14 +88,20 @@ public sealed class EnumerateByIdsTests
         Assert.Equal(Enumerable.Range(1, 12_000).Select(id => (ulong)id), ids);
         JsonElement[] calls = [.. api.Script.ParamsOf("host.get")];
         Assert.Equal(4, calls.Length);
-        // the ids' call: the id alone, sorted by it, no select, the caller's filter kept
-        Assert.True(IdsOnly(calls[0]));
+        // the first page: the get itself, sorted by the id and capped at a page
+        Assert.Equal(5_000, calls[0].GetProperty("limit").GetInt64());
         Assert.Equal("""["hostid"]""", calls[0].GetProperty("sortfield").GetRawText());
-        Assert.False(calls[0].TryGetProperty("selectTags", out _));
-        Assert.True(calls[0].TryGetProperty("monitored_hosts", out _));
-        // each page: 5,000 ids at most, the caller's output and select, no sort, no limit
-        Assert.Equal([5000, 5000, 2000], calls[1..].Select(call => HostIds(call).Count));
-        Assert.All(calls[1..], call =>
+        Assert.True(calls[0].TryGetProperty("selectTags", out _));
+        // the ids' call: the id alone, sorted by it, no select, no limit, the caller's filter kept
+        Assert.True(IdsOnly(calls[1]));
+        Assert.Equal("""["hostid"]""", calls[1].GetProperty("sortfield").GetRawText());
+        Assert.False(calls[1].TryGetProperty("selectTags", out _));
+        Assert.False(calls[1].TryGetProperty("limit", out _));
+        Assert.True(calls[1].TryGetProperty("monitored_hosts", out _));
+        // each page: the ids the first page didn't read, 5,000 at most, the caller's output and select, no sort, no limit
+        Assert.Equal([5000, 2000], calls[2..].Select(call => HostIds(call).Count));
+        Assert.Equal(5_001UL, HostIds(calls[2]).Min());
+        Assert.All(calls[2..], call =>
         {
             Assert.Equal("\"extend\"", call.GetProperty("output").GetRawText());
             Assert.True(call.TryGetProperty("selectTags", out _));
@@ -106,21 +122,23 @@ public sealed class EnumerateByIdsTests
 
         Assert.Equal(Enumerable.Range(2_001, 7_000).Reverse().Select(id => (ulong)id), ids);
         JsonElement[] calls = [.. api.Script.ParamsOf("host.get")];
-        Assert.Equal(7_000, calls[0].GetProperty("limit").GetInt64());
-        Assert.Contains("\"name\"", calls[0].GetProperty("sortfield").GetRawText(), StringComparison.Ordinal);
-        // a page names the id in its output, so it can be put back in order, beside the fields the caller asked for
         Assert.Equal(3, calls.Length);
+        Assert.Equal(5_000, calls[0].GetProperty("limit").GetInt64());
+        Assert.Equal(7_000, calls[1].GetProperty("limit").GetInt64());
+        Assert.All(calls[..2], call => Assert.Contains("\"name\"", call.GetProperty("sortfield").GetRawText(), StringComparison.Ordinal));
+        Assert.Equal(2_000, HostIds(calls[2]).Count);
     }
 
     [Fact]
-    public async Task A_host_deleted_between_the_two_calls_is_skipped()
+    public async Task A_host_deleted_between_the_ids_and_its_page_is_skipped()
     {
-        using Api api = Build(script => script.On("host.get", parameters => Hosts(parameters, 6_000, exists: id => id % 1000 != 0)));
+        using Api api = Build(script => script.On("host.get", parameters => Hosts(parameters, 7_000, exists: id => id % 1000 != 0)));
 
         int count = 0;
         await foreach (ZabbixHost _ in api.Zabbix.Hosts.EnumerateAsync(_ => { }, Cancel)) count++;
 
-        Assert.Equal(5_994, count);
+        // 6000 and 7000 are gone by the time their page is read
+        Assert.Equal(6_998, count);
     }
 
     [Fact]
@@ -139,7 +157,7 @@ public sealed class EnumerateByIdsTests
         });
 
         Assert.Equal(5_000, read);
-        Assert.Equal(2, api.Script.ParamsOf("host.get").Count());
+        Assert.Single(api.Script.ParamsOf("host.get"));
     }
 
     [Fact]

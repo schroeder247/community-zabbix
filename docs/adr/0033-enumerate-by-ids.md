@@ -2,7 +2,7 @@
 This Source Code Form is subject to the terms of the Mozilla Public
 License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 -->
-# 0033. `EnumerateAsync` on every get with ids: the ids first, then the objects by them
+# 0033. `EnumerateAsync` on every get with ids: one page, then the rest by their ids
 
 - **Status:** Accepted
 - **Date:** 2026-12-14
@@ -43,21 +43,24 @@ public virtual IAsyncEnumerable<ZabbixItem> EnumerateAsync(Action<ZabbixItemGetP
 public virtual IAsyncEnumerable<ZabbixItem> EnumerateAsync(ZabbixItemGetParameters parameters, CancellationToken cancellationToken = default);
 ```
 
-1. **The ids first.** On the first `MoveNextAsync`, one `.get` with the caller's parameters, `output` set to the id
-   alone and every `select*` cleared. Its reply, `[{"itemid":"…"}, …]`, is read by a converter straight into a
+1. **The first page is the get itself.** On the first `MoveNextAsync`, the caller's parameters with `limit` set to
+   5,000 (or the caller's, when lower) and the sort of step 3. A read that fits in a page is that one call, as
+   `GetAsync` is, so streaming costs nothing extra on a small install. Only a page that comes back full goes on.
+2. **Then the ids.** One `.get` with the caller's parameters, `output` set to the id alone and every `select*` cleared.
+   Its reply, `[{"itemid":"…"}, …]`, is read by a converter straight into a
    `ulong` list, never into records: a million ids are about 20 MB of reply and 8 MB of list.
-2. **The caller's `Sort` and `Limit` apply to the ids,** so they decide what is read and in what order. With no `Sort`,
-   the ids are sorted by the id where the get can sort by it. Unlike the four cursors, a caller may set `Sort`.
-3. **Then the objects, 5,000 ids a page.** Each page is the same parameters with the ids option set to the next 5,000,
-   the caller's output (with the id added when it names fields) and selects, no sort and no limit. It goes through
+3. **The caller's `Sort` and `Limit` apply to the first page and the ids,** so they decide what is read and in what
+   order. With no `Sort`, both are sorted by the id where the get can sort by it. Unlike the four cursors, a caller may set `Sort`.
+4. **Then the rest, 5,000 ids a page.** Each page is the same parameters with the ids option set to the next 5,000 ids
+   the first page didn't read, the caller's output (with the id added when it names fields) and selects, no sort and no limit. It goes through
    `GetAsync`, so its checks and version gates apply, and a test double that overrides `GetAsync` serves it. The
    page's records are put back in the ids' order, and yielded one at a time.
-4. **Consistency is the read's, not a snapshot's.** An object deleted between the ids and its page is skipped. One
+5. **Consistency is the read's, not a snapshot's.** An object deleted between the ids and its page is skipped. One
    created after the ids is not read. An id named twice (a join) is read once.
-5. **Laziness and cancellation as on the four.** Nothing is sent until the enumeration starts, each page is read when
+6. **Laziness and cancellation as on the four.** Nothing is sent until the enumeration starts, each page is read when
    the enumeration reaches it, and cancellation stops the next request. Argument errors (`null`, a limit below 1)
    throw when the call is made.
-6. **`GetAsync` stays one reply.** Its remarks now name `EnumerateAsync` and how it pages, on every get that has one.
+7. **`GetAsync` stays one reply.** Its remarks now name `EnumerateAsync` and how it pages, on every get that has one.
 
 The generator emits it (`ZabbixApiEmitter.Enumerate.cs`) from the description, by the rules `FindAsync` uses for an
 object's own id. The runtime is `ZabbixIdRead`, beside `ZabbixHistoryRead`.
@@ -77,7 +80,8 @@ object's own id. The runtime is `ZabbixIdRead`, beside `ZabbixHistoryRead`.
 ## Consequences
 
 - 48 clients gain `EnumerateAsync`; with the four cursors, every list get with ids has one.
-- Paging costs one extra request per enumeration (the ids), and each page repeats the caller's filter.
+- A read of 5,000 objects or fewer is one request, as before. A larger one costs one extra request (the ids), and each
+  page repeats the caller's filter. The first page's 5,000 records are the only ones held at once beside a page.
 - The PowerShell `Get-Zbx*` commands can write records to the pipeline as pages arrive, on top of this method; they
   don't yet.
 - Tests: `EnumerateByIdsTests`; `GeneratedApiTests` checks the remarks of every list read and that the four cursors
