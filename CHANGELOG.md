@@ -632,12 +632,12 @@ has is under Removed, with what replaces it.
   1.0.0-alpha.1 asked for. The runtime's Microsoft.Extensions packages and `Microsoft.Extensions.Diagnostics.HealthChecks`
   go from 10.0.12 to 10.0.0, dotnet/extensions' (`Microsoft.Extensions.Compliance.*`,
   `Microsoft.Extensions.Http.Resilience`, `Microsoft.Extensions.Telemetry.*`) from 10.10.0 to 10.0.0,
-  `Microsoft.EntityFrameworkCore.Relational` from 10.0.12 to 10.0.0, `BouncyCastle.Cryptography` from 2.7.0 to 2.4.0 and
+  `Microsoft.EntityFrameworkCore.Relational` from 10.0.12 to 10.0.0, `BouncyCastle.Cryptography` from 2.7.0 to 2.3.1 and
   `Microsoft.Diagnostics.Tracing.TraceEvent` from 4.0.2 to 4.0.0, in `Community.Zabbix.Abstractions`, `.Wire`, `.Sdk`,
   `.Agent`, `.Agent.DotNet` and `.Agent.Storage.EntityFrameworkCore`; `Polly.Core` and `Polly.Extensions` stay at 8.4.2.
-  The modules still ship the current release of every package in their folders (Microsoft.Extensions 10.0.12,
-  dotnet/extensions 10.10.0, BouncyCastle 2.7.0, OpenTelemetry 1.19.1, `System.Threading.RateLimiting` 10.0.12), from a
-  `Directory.Packages.props` of their own, and are built against PowerShell 7.6.8 (from 7.6.9).
+  The modules still ship the current release of every package in their folders, BouncyCastle 2.7.0 among them, from a
+  `Directory.Packages.props` of their own (the entry on the modules' dependencies below lists the others), and are built
+  against PowerShell 7.6.8 (from 7.6.9).
 - **For contributors.** Every asynchronous member takes an optional cancellation token last, so the libraries suppress
   RS0026 and RS0027 with that reason, and conformance tests hold the rest of what the two rules held: no other parameter
   of an overload is optional unless it's on the longest one, a public constructor takes no default argument, a public
