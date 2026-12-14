@@ -63,7 +63,7 @@ public sealed class AdversarialTrapperRowTests
 
     [Theory]
     [InlineData(0L)]
-    [InlineData(2_147_483_647L)]                                                                  // 2038-01-19, uint31's last second
+    [InlineData(2_147_483_647L)]                                                                  // uint31's last second, in 2038
     public async Task A_clock_in_zabbix_s_uint31_range_is_kept_as_sent(long clock)
     {
         await using var store = new ZabbixMemoryStore<ZabbixValue>();
