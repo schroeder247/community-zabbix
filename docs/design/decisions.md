@@ -205,15 +205,15 @@ member and that the overlay does not name takes its name followed by `Value`, a 
 
 ### A list read is one reply
 
-A list `GetAsync` answers `Task<IReadOnlyList<T>>`, read whole and bounded by `ZabbixClientOptions.MaxResponseContentBytes`;
-there is no `IAsyncEnumerable<T>` or pageable form. *Why:* paging needs a cursor, and the `.get` grammar has `limit` but
-no offset and no comparison operator, so neither an offset nor an id cursor (`id > last`) can be built over it; a pager
-that re-reads with a growing `limit` costs the square of the result. History, the one unbounded read, is paged by the
-tree already (by time, `time_from`/`time_till`). *Consequence:* every generated list read says so in its remarks
-(`GeneratedApiTests.Every_list_read_says_it_is_one_reply_and_why`); the reason to re-open is the API gaining an offset
-or a comparison filter. Events, problems, alerts and the audit log have one, a moving filter sorted into a cursor
-(`eventid_from`, `time_from`), so they also take `EnumerateAsync`, which reads them page by page (ADR 0018, section 6),
-and their `GetAsync` remarks name it.
+A list `GetAsync` answers `Task<IReadOnlyList<T>>`, read whole and bounded by `ZabbixClientOptions.MaxResponseContentBytes`.
+Its lazy twin `EnumerateAsync` answers `IAsyncEnumerable<T>`, read page by page. *Why:* the `.get` grammar has `limit`
+but no offset and no comparison operator, so neither an offset nor an id cursor (`id > last`) can be built over it, and
+a pager that re-reads with a growing `limit` costs the square of the result. Two things can be built instead. Events,
+problems, alerts and the audit log have a moving filter sorted into a cursor (`eventid_from`, `time_from`), so their
+`EnumerateAsync` pages on it (ADR 0018, section 6). Every other list get with ids of its own takes them as an IN list,
+so its `EnumerateAsync` reads the ids first and the objects 5,000 ids at a time (ADR 0033). *Consequence:* every
+generated list read's remarks name its `EnumerateAsync`, or say why it has none
+(`GeneratedApiTests.Every_list_read_says_it_is_one_reply_and_why`). History is paged by the tree (by time).
 
 ### Indexers mint sub-clients without a call
 

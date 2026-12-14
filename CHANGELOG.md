@@ -29,6 +29,9 @@ has is under Removed, with what replaces it.
   sends `zabbix.stats` with `from`/`to`, `Take(n).ToListAsync()` sends `queue.get` details, and `CountByAsync(q => q.Proxy)`
   sends the overview by proxy.
 
+- **`EnumerateAsync` on every list get with ids** ([ADR 0033](docs/adr/0033-enumerate-by-ids.md)). 48 more clients
+  (items, triggers, hosts, templates and the rest) read page by page as `IAsyncEnumerable<T>`: a first page of 5,000,
+  and when it is full the rest by their ids, 5,000 a page, in the parameters' sort. A read that fits is one call.
 - **A door on the host builder for every component** ([ADR 0017](docs/adr/0017-host-entry-points.md)).
   `builder.AddZabbixClient("prod")`, `AddZabbixWireClient`, `AddZabbixPushAgent`, `AddZabbixActiveAgent`,
   `AddZabbixPassiveAgent`, `AddZabbixActiveProxy`, `AddZabbixPassiveProxy`, `AddZabbixListener` and `AddZabbixConnector`
