@@ -124,10 +124,12 @@ public sealed class DotNetRegistryTests
         ZabbixDiscovery rows = ZabbixDiscovery.Parse((await harness.AskAsync("dotnet.app.discovery")).Value!);
         ZabbixAgentAnswer filtered = await harness.AskAsync("dotnet.app.info[billing]");
         ZabbixAgentAnswer own = await harness.AskAsync("dotnet.app.info");
+        ZabbixAgentAnswer ownByName = await harness.AskAsync("dotnet.app.info[worker]");
 
         Assert.Equal(["orders-api"], rows.Select(row => row["{#DOTNET.APP}"]));
-        Assert.Equal("No .NET application billing on this host; the agent sees: orders-api.", filtered.Error);
+        Assert.Equal("billing is left out by the agent's filter by name (Applications), so the agent doesn't read it.", filtered.Error);
         Assert.Contains("isn't among the applications it answers for", own.Error, StringComparison.Ordinal);
+        Assert.Equal("worker is left out by the agent's filter by name (Applications), so the agent doesn't read it.", ownByName.Error);
     }
 
     [Fact]
@@ -233,6 +235,27 @@ public sealed class DotNetRegistryTests
         Assert.DoesNotContain(rows, row => row["{#DOTNET.APP}"] == "orders-api");
         Assert.StartsWith("No .NET application orders-api on this host", forgotten.Error, StringComparison.Ordinal);
         Assert.Contains("its process exited", Assert.Single(harness.Logs.Events(logged => logged.Id.Id == 8101)).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task An_application_that_starts_again_as_a_new_process_is_found_by_the_next_scan_in_place_of_its_tombstone()
+    {
+        await using DotNetHarness harness = DotNetHarness.Create();
+        ZabbixDotNetEndpoint first = harness.Process(1234, serviceName: "orders-api");
+        FakeSession session = await harness.AttachAsync("dotnet.app.metrics[orders-api]");
+        harness.Probe.Live(first, ZabbixDotNetLiveness.Exited);
+        harness.Endpoints.Remove(first);
+        session.End();
+        await harness.Logs.EventAsync(logged => logged.Id.Id == 8101);
+        harness.Process(5678, serviceName: "orders-api");                             // its service manager starts it again
+
+        ZabbixAgentAnswer exited = await harness.AskAsync("dotnet.app.info[orders-api]");
+        harness.Time.Advance(TimeSpan.FromSeconds(10));
+        ZabbixAgentAnswer restarted = await harness.AskAsync("dotnet.app.info[orders-api]");
+
+        // The tombstone answers until the next scan, at most once an interval, and no longer once that scan finds the name.
+        Assert.StartsWith("orders-api (process 1234) exited at ", exited.Error, StringComparison.Ordinal);
+        Assert.Equal(5678, DotNetTesting.Json(restarted.Value!).GetProperty("pid").GetInt32());
     }
 
     [Fact]
