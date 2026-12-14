@@ -311,7 +311,7 @@ public sealed class TreeTests
         using Tree tree = Build(api => api.On("item.get", "[]").On("host.get", """[{"hostid":"10"}]"""));
         ZabbixItemNode item = tree.Server.Hosts["web-01"].Items["no.such.key"];
 
-        ZabbixNotFoundException read = await Assert.ThrowsAsync<ZabbixNotFoundException>(async () => await item.GetLastValueAsync(TestContext.Current.CancellationToken));
+        ZabbixNotFoundException read = await Assert.ThrowsAsync<ZabbixNotFoundException>(async () => await item.GetLastAsync(TestContext.Current.CancellationToken));
         ZabbixNotFoundException history = await Assert.ThrowsAsync<ZabbixNotFoundException>(async () => await item.GetHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Equal(("item", "no.such.key"), (read.ObjectType, read.Name));
@@ -327,8 +327,8 @@ public sealed class TreeTests
         using Tree tree = Build(api => api.On("item.get", never).On("history.get", "[]"));
         ZabbixItemNode ping = tree.Server.Hosts["db-01"].Items["agent.ping"];
 
-        Assert.Null(await ping.FindLastValueAsync(TestContext.Current.CancellationToken));
-        ZabbixNotFoundException got = await Assert.ThrowsAsync<ZabbixNotFoundException>(() => ping.GetLastValueAsync(TestContext.Current.CancellationToken));
+        Assert.Null(await ping.FindLastAsync(TestContext.Current.CancellationToken));
+        ZabbixNotFoundException got = await Assert.ThrowsAsync<ZabbixNotFoundException>(() => ping.GetLastAsync(TestContext.Current.CancellationToken));
         Assert.Equal(("item", "agent.ping"), (got.ObjectType, got.Name));
         Assert.Contains("no value in its history", got.Message, StringComparison.Ordinal);
         Assert.Equal(2, tree.Api.ParamsOf("history.get").Count());                          // item.get's window is the history period: history is asked

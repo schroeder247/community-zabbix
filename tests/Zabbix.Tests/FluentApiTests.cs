@@ -1388,8 +1388,8 @@ public sealed class FluentApiTests
         ZabbixHostNode web = fluent.Zabbix.HostGroups["Decommissioned"].Hosts["web-01"];
 
         ZabbixNotFoundException latest = await Assert.ThrowsAsync<ZabbixNotFoundException>(async () => await web.GetLatestAsync(token).ToListAsync(token));
-        ZabbixNotFoundException last = await Assert.ThrowsAsync<ZabbixNotFoundException>(() => web.Items["system.uptime"].GetLastValueAsync(token));
-        ZabbixValue inLinux = await fluent.Zabbix.HostGroups["Linux"].Hosts["web-01"].Items["system.uptime"].GetLastValueAsync(token);
+        ZabbixNotFoundException last = await Assert.ThrowsAsync<ZabbixNotFoundException>(() => web.Items["system.uptime"].GetLastAsync(token));
+        ZabbixValue inLinux = await fluent.Zabbix.HostGroups["Linux"].Hosts["web-01"].Items["system.uptime"].GetLastAsync(token);
 
         ZabbixNotFoundException[] absences = [latest, last];
         Assert.All(absences, absent => Assert.Equal(("The Zabbix host 'web-01' is not in the host group 'Decommissioned'.", "host", "web-01"), (absent.Message, absent.ObjectType, absent.Name)));

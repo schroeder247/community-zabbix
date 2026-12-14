@@ -187,7 +187,7 @@ public sealed class ZabbixClientTests
     {
         using ZabbixClient client = new StandIn();
 
-        ZabbixValue value = await client.Hosts["web-01"].Items["agent.ping"].GetLastValueAsync(TestContext.Current.CancellationToken);
+        ZabbixValue value = await client.Hosts["web-01"].Items["agent.ping"].GetLastAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal("1", value.Value);
         Assert.Equal("stand-in", client.Name);
@@ -217,7 +217,7 @@ public sealed class ZabbixClientTests
 
     private sealed class StandInItem : ZabbixItemNode
     {
-        public override Task<ZabbixValue> GetLastValueAsync(CancellationToken cancellationToken = default)
+        public override Task<ZabbixValue> GetLastAsync(CancellationToken cancellationToken = default)
             => Task.FromResult(new ZabbixValue("web-01", "agent.ping", "1", DateTimeOffset.UnixEpoch));
     }
 

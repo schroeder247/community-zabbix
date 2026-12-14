@@ -6,7 +6,7 @@ Gets the frontend's global settings.
 .DESCRIPTION
 The Get-ZbxSetting cmdlet reads the global settings of Administration > General with settings.get: the default theme
 and language, the work period, the severity names and colors, the login lockout and the other frontend options. It
-writes one ZabbixSettingsRecord object and needs a connection made with Connect-ZbxServer. Set-ZbxSetting changes the
+writes one ZabbixSettings object and needs a connection made with Connect-ZbxServer. Set-ZbxSetting changes the
 settings.
 #>
 #region Read the work period and the default theme

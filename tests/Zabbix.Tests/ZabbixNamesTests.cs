@@ -83,7 +83,7 @@ public sealed class ZabbixNamesTests
     [InlineData("SysmapShapeLabelHalign", "MapShapeLabelHAlign")]
     [InlineData("UserUsrgrpRequest", "UserGroupRequest")]
     [InlineData("NetworkDiscoveryRule", "NetworkDiscoveryRule")]
-    [InlineData("SlaRecordExcludedDowntime", "SlaRecordExcludedDowntime")]
+    [InlineData("SlaExcludedDowntime", "SlaExcludedDowntime")]
     [InlineData("RegExpExpression", "RegExpExpression")]
     [InlineData("HostTagRequest", "HostTagRequest")]
     public void A_record_or_enum_is_named_by_its_words_a_repeated_word_said_once(string name, string named)
@@ -173,7 +173,7 @@ public sealed class ZabbixNamesTests
         [
             "GraphItemGetParameters.sortorder: SortOrder (read GraphItem.Position)",
             "HostMassRemoveRequest.macros: MacroNames (read Host.Macros)",
-            "ServiceGetParameters.sortorder: SortOrder (read ServiceRecord.Position)",
+            "ServiceGetParameters.sortorder: SortOrder (read Service.Position)",
             "TemplateCreateRequest.templates: LinkedTemplates (read Template.ChildTemplates)",
             "TemplateMassAddRequest.templates: Templates (read Template.ChildTemplates)",
             "TemplateMassRemoveRequest.macros: MacroIds (read Template.Macros)",

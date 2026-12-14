@@ -10,13 +10,13 @@ Creates a user group.
 ### Fields (Default)
 
 ```
-New-ZbxUserGroup [-Name] <string> [-DebugMode <bool>] [-GuiAccess <ZabbixGuiAccess>] [-UsersStatus <ZabbixGroupStatus>] [-UserDirectory <ZabbixReference<ZabbixUserDirectory>>] [-MfaStatus <bool>] [-Mfa <ZabbixReference<ZabbixMfaRecord>>] [-Right <ZabbixUserGroupRightRequest[]>] [-HostGroupRight <ZabbixUserGroupHostGroupRightRequest[]>] [-TemplateGroupRight <ZabbixUserGroupTemplateGroupRightRequest[]>] [-TagFilter <ZabbixUserGroupTagFilterRequest[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-ApmFilter <ZabbixUserGroupApmFilterRequest[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-ProxyMode <ZabbixProxyMode>] [-ProxyGroupMode <ZabbixProxyGroupMode>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxUserGroup [-Name] <string> [-DebugMode <bool>] [-GuiAccess <ZabbixGuiAccess>] [-UsersStatus <ZabbixGroupStatus>] [-UserDirectory <ZabbixReference<ZabbixUserDirectory>>] [-MfaStatus <bool>] [-Mfa <ZabbixReference<ZabbixMfaMethod>>] [-Right <ZabbixUserGroupRightRequest[]>] [-HostGroupRight <ZabbixUserGroupHostGroupRightRequest[]>] [-TemplateGroupRight <ZabbixUserGroupTemplateGroupRightRequest[]>] [-TagFilter <ZabbixUserGroupTagFilterRequest[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-ApmFilter <ZabbixUserGroupApmFilterRequest[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-ProxyMode <ZabbixProxyMode>] [-ProxyGroupMode <ZabbixProxyGroupMode>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxUserGroup [[-Name] <string>] [-DebugMode <bool>] [-GuiAccess <ZabbixGuiAccess>] [-UsersStatus <ZabbixGroupStatus>] [-UserDirectory <ZabbixReference<ZabbixUserDirectory>>] [-MfaStatus <bool>] [-Mfa <ZabbixReference<ZabbixMfaRecord>>] [-Right <ZabbixUserGroupRightRequest[]>] [-HostGroupRight <ZabbixUserGroupHostGroupRightRequest[]>] [-TemplateGroupRight <ZabbixUserGroupTemplateGroupRightRequest[]>] [-TagFilter <ZabbixUserGroupTagFilterRequest[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-ApmFilter <ZabbixUserGroupApmFilterRequest[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-ProxyMode <ZabbixProxyMode>] [-ProxyGroupMode <ZabbixProxyGroupMode>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxUserGroup [[-Name] <string>] [-DebugMode <bool>] [-GuiAccess <ZabbixGuiAccess>] [-UsersStatus <ZabbixGroupStatus>] [-UserDirectory <ZabbixReference<ZabbixUserDirectory>>] [-MfaStatus <bool>] [-Mfa <ZabbixReference<ZabbixMfaMethod>>] [-Right <ZabbixUserGroupRightRequest[]>] [-HostGroupRight <ZabbixUserGroupHostGroupRightRequest[]>] [-TemplateGroupRight <ZabbixUserGroupTemplateGroupRightRequest[]>] [-TagFilter <ZabbixUserGroupTagFilterRequest[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-ApmFilter <ZabbixUserGroupApmFilterRequest[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-ProxyMode <ZabbixProxyMode>] [-ProxyGroupMode <ZabbixProxyGroupMode>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -131,7 +131,7 @@ The ID of the multi-factor authentication method the group uses; 0 means the def
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixMfaRecord>` |
+| Type | `ZabbixReference<ZabbixMfaMethod>` |
 | Parameter sets | (All) |
 | Aliases | MfaId |
 | Required | False |
@@ -354,7 +354,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixGuiAccess`: Bound to -GuiAccess (ByPropertyName). How a user group's members log on to the frontend.
 - `ZabbixGroupStatus`: Bound to -UsersStatus (ByPropertyName). Whether a user group's members are enabled.
 - `ZabbixReference<ZabbixUserDirectory>`: Bound to -UserDirectory (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `ZabbixReference<ZabbixMfaRecord>`: Bound to -Mfa (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixMfaMethod>`: Bound to -Mfa (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixUserGroupRightRequest[]`: Bound to -Right (ByPropertyName). rights of a ZabbixUserGroupCreateRequest.
 - `ZabbixUserGroupHostGroupRightRequest[]`: Bound to -HostGroupRight (ByPropertyName). hostgroup_rights of a ZabbixUserGroupCreateRequest.
 - `ZabbixUserGroupTemplateGroupRightRequest[]`: Bound to -TemplateGroupRight (ByPropertyName). templategroup_rights of a ZabbixUserGroupCreateRequest.

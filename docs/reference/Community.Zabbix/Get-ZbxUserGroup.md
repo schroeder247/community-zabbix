@@ -10,25 +10,25 @@ Gets the user groups that set users' permissions.
 ### All (Default)
 
 ```
-Get-ZbxUserGroup [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-Mfa <ZabbixReference<ZabbixMfaRecord>[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-SelectUsers] [-SelectRights] [-SelectHostGroupRights] [-SelectTemplateGroupRights] [-SelectTagFilters] [-SelectApmFilters] [-SelectProxies] [-SelectProxyGroups] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxUserGroup [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-Mfa <ZabbixReference<ZabbixMfaMethod>[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-SelectUsers] [-SelectRights] [-SelectHostGroupRights] [-SelectTemplateGroupRights] [-SelectTagFilters] [-SelectApmFilters] [-SelectProxies] [-SelectProxyGroups] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxUserGroup [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-Mfa <ZabbixReference<ZabbixMfaRecord>[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-SelectUsers] [-SelectRights] [-SelectHostGroupRights] [-SelectTemplateGroupRights] [-SelectTagFilters] [-SelectApmFilters] [-SelectProxies] [-SelectProxyGroups] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxUserGroup [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-Mfa <ZabbixReference<ZabbixMfaMethod>[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-SelectUsers] [-SelectRights] [-SelectHostGroupRights] [-SelectTemplateGroupRights] [-SelectTagFilters] [-SelectApmFilters] [-SelectProxies] [-SelectProxyGroups] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxUserGroup [-SortField <string[]>] -Id <ulong[]> [-User <ZabbixReference<ZabbixUser>[]>] [-Mfa <ZabbixReference<ZabbixMfaRecord>[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-SelectUsers] [-SelectRights] [-SelectHostGroupRights] [-SelectTemplateGroupRights] [-SelectTagFilters] [-SelectApmFilters] [-SelectProxies] [-SelectProxyGroups] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxUserGroup [-SortField <string[]>] -Id <ulong[]> [-User <ZabbixReference<ZabbixUser>[]>] [-Mfa <ZabbixReference<ZabbixMfaMethod>[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-SelectUsers] [-SelectRights] [-SelectHostGroupRights] [-SelectTemplateGroupRights] [-SelectTagFilters] [-SelectApmFilters] [-SelectProxies] [-SelectProxyGroups] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxUserGroup [-SortField <string[]>] -Filter <ZabbixUserGroupGetParameters> [-User <ZabbixReference<ZabbixUser>[]>] [-Mfa <ZabbixReference<ZabbixMfaRecord>[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-SelectUsers] [-SelectRights] [-SelectHostGroupRights] [-SelectTemplateGroupRights] [-SelectTagFilters] [-SelectApmFilters] [-SelectProxies] [-SelectProxyGroups] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxUserGroup [-SortField <string[]>] -Filter <ZabbixUserGroupGetParameters> [-User <ZabbixReference<ZabbixUser>[]>] [-Mfa <ZabbixReference<ZabbixMfaMethod>[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-SelectUsers] [-SelectRights] [-SelectHostGroupRights] [-SelectTemplateGroupRights] [-SelectTagFilters] [-SelectApmFilters] [-SelectProxies] [-SelectProxyGroups] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -168,7 +168,7 @@ Filters by mfa: ids, names, or objects (e.g. from Get-ZbxMfa). From the pipeline
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixMfaRecord>[]` |
+| Type | `ZabbixReference<ZabbixMfaMethod>[]` |
 | Parameter sets | (All) |
 | Aliases | MfaId |
 | Required | False |
@@ -482,7 +482,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 - `ulong[]`: Bound to -Id (ByPropertyName).
 - `ZabbixReference<ZabbixUser>[]`: Bound to -User (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `ZabbixReference<ZabbixMfaRecord>[]`: Bound to -Mfa (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixMfaMethod>[]`: Bound to -Mfa (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixProxy>[]`: Bound to -Proxy (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixProxyGroup>[]`: Bound to -ProxyGroup (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 

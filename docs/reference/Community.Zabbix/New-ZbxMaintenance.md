@@ -312,7 +312,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## OUTPUTS
 
-- `ZabbixMaintenanceRecord`: Maintenance record class.
+- `ZabbixMaintenance`: Maintenance record class.
 
 ## RELATED LINKS
 

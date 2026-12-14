@@ -71,8 +71,8 @@ public sealed class LiveNavigationTests
         long count = await scope.Server.AuditLogs.CountAsync(q => q.TimeTo = till, Cancel);
         Assert.SkipWhen(count <= 5_000, $"the audit log holds {count} rows, not more than one page");
 
-        List<ZabbixAuditLogRecord> rows = [];
-        await foreach (ZabbixAuditLogRecord row in scope.Server.AuditLogs.EnumerateAsync(q => q.TimeTo = till, Cancel)) rows.Add(row);
+        List<ZabbixAuditLogEntry> rows = [];
+        await foreach (ZabbixAuditLogEntry row in scope.Server.AuditLogs.EnumerateAsync(q => q.TimeTo = till, Cancel)) rows.Add(row);
 
         Assert.Equal(count, rows.Count);
         Assert.Equal(rows.Count, rows.Select(row => row.AuditId).Distinct().Count());
@@ -99,8 +99,8 @@ public sealed class LiveNavigationTests
         // 82 on a loaded server)
         long count = await scope.Server.AuditLogs.CountAsync(q => { q.TimeFrom = from; q.TimeTo = till; q.Filter.ResourceId = groups; }, Cancel);
 
-        List<ZabbixAuditLogRecord> rows = [];
-        await foreach (ZabbixAuditLogRecord row in scope.Server.AuditLogs.EnumerateAsync(q => { q.TimeFrom = from; q.TimeTo = till; q.Filter.ResourceId = groups; }, Cancel)) rows.Add(row);
+        List<ZabbixAuditLogEntry> rows = [];
+        await foreach (ZabbixAuditLogEntry row in scope.Server.AuditLogs.EnumerateAsync(q => { q.TimeFrom = from; q.TimeTo = till; q.Filter.ResourceId = groups; }, Cancel)) rows.Add(row);
 
         Assert.True(rows.Count >= 3, $"{rows.Count} rows for three groups created between {from} and {till}");
         Assert.Equal(groups.Order(), rows.Select(row => row.ResourceId!.Value).Distinct().Order());

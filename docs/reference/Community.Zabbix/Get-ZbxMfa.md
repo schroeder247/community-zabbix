@@ -33,7 +33,7 @@ Get-ZbxMfa [-SortField <string[]>] -Filter <ZabbixMfaGetParameters> [-SelectUser
 
 ## DESCRIPTION
 
-A multi-factor authentication method asks users for a second factor at login: a time-based one-time password or Duo Universal Prompt. The Get-ZbxMfa cmdlet reads them with mfa.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole mfa.get selection in -Filter. It writes ZabbixMfaRecord objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A multi-factor authentication method asks users for a second factor at login: a time-based one-time password or Duo Universal Prompt. The Get-ZbxMfa cmdlet reads them with mfa.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole mfa.get selection in -Filter. It writes ZabbixMfaMethod objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -287,7 +287,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## OUTPUTS
 
-- `ZabbixMfaRecord`: Mfa record class.
+- `ZabbixMfaMethod`: Mfa record class.
 - `long`: A number.
 
 ## RELATED LINKS

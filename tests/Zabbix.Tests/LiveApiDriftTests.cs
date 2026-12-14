@@ -38,7 +38,7 @@ public sealed class LiveApiDriftTests(ITestOutputHelper output)
         Assert.All(dashboards, dashboard => Assert.Equal(host, dashboard.HostId));
         if (version != "8.0") return;
         string serverId = (await scope.Server.RpcAsync("settings.get", new { output = new[] { "serverid" } })).GetProperty("serverid").GetString()!;
-        ZabbixServerInfoRecord info = await scope.Server.ServerInfo.GetAsync(new ZabbixServerInfoGetParameters { ServerId = serverId, Output = ZabbixOutput.Extend }, TestContext.Current.CancellationToken);
+        ZabbixServerInfo info = await scope.Server.ServerInfo.GetAsync(new ZabbixServerInfoGetParameters { ServerId = serverId, Output = ZabbixOutput.Extend }, TestContext.Current.CancellationToken);
         Assert.Equal(serverId, info.ServerId);
         Assert.True(info.LastAccess?.ToUnixTimeSeconds() > 0);
     }
@@ -236,7 +236,7 @@ public sealed class LiveApiDriftTests(ITestOutputHelper output)
                     TimePeriods = [new ZabbixMaintenanceTimePeriodRequest { TimePeriodType = ZabbixTimePeriodType.Daily, Every = 2, StartTime = new TimeOnly(1, 0), Period = ZabbixDuration.Parse("3600") }],
                 }, ct)];
                 cleanup.Add(() => client.Maintenances.DeleteAsync(maintenances, ct));
-                ZabbixMaintenanceRecord maintenance = Assert.Single(await client.Maintenances.GetAsync(new ZabbixMaintenanceGetParameters { MaintenanceIds = maintenances, SelectTimePeriods = ZabbixOutput.Extend }, ct));
+                ZabbixMaintenance maintenance = Assert.Single(await client.Maintenances.GetAsync(new ZabbixMaintenanceGetParameters { MaintenanceIds = maintenances, SelectTimePeriods = ZabbixOutput.Extend }, ct));
                 Assert.Equal(2, Assert.Single(maintenance.TimePeriods!).Every);
 
                 // Media types left without a status, a user with an e-mail and an SMS media

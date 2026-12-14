@@ -48,14 +48,14 @@ await foreach (ZabbixValue value in zabbix.Hosts["web-01"].GetLatestAsync())
 ## Read the latest values
 
 ```csharp
-ZabbixValue uptime = await zabbix.Hosts["web-01"].Items["system.uptime"].GetLastValueAsync();
+ZabbixValue uptime = await zabbix.Hosts["web-01"].Items["system.uptime"].GetLastAsync();
 ```
 
 - `GetLatestAsync` is one `item.get` with each item's last value, read whole and then yielded. `item.get` fills the last value from the
   server's history period only (24 hours unless it is set otherwise), so an item with nothing newer yields nothing.
-- `ZabbixItemNode.GetLastValueAsync` returns the item's last value. When `item.get` has none, it reads the newest row of the item's
+- `ZabbixItemNode.GetLastAsync` returns the item's last value. When `item.get` has none, it reads the newest row of the item's
   history with one more call (`history.get`, one row, newest first), so an item polled once a day still has a last value. It throws
-  `ZabbixNotFoundException` when the item exists and its history holds no value. `FindLastValueAsync` returns `null` instead.
+  `ZabbixNotFoundException` when the item exists and its history holds no value. `FindLastAsync` returns `null` instead.
 
 ## Read history
 
@@ -106,7 +106,7 @@ if (!await web.ExistsAsync()) return;
 - The first read of a node whose host, group, or item doesn't exist throws `ZabbixNotFoundException`, a `KeyNotFoundException`. Its
   `ObjectType` (`host`, `hostgroup`, or `item`) and `Name` or `Id` say what's missing. `ExistsAsync` asks first.
 - Every `Get…Async` throws `ZabbixNotFoundException` when there's nothing to return, and its `Find…Async` returns `null`:
-  `GetAsync` and `FindAsync`, `GetLastAsync` and `FindLastAsync`, `GetLastValueAsync` and `FindLastValueAsync`.
+  `GetAsync` and `FindAsync`, and `GetLastAsync` and `FindLastAsync` (a host takes the item's key, an item takes none).
 - A host that exists and has no items isn't missing. It yields nothing.
 - An item whose key the SDK can't read is left out and logged once (event 5005). The other items are answered.
 
@@ -186,7 +186,7 @@ The reads that mix items yield `ZabbixValue`, and its `As<T>` reads the value as
 ```csharp
 ZabbixItemKey key = ZabbixItemKey.Create("vfs.fs.size", "/", "pfree");   // vfs.fs.size[/,pfree]
 
-if (await zabbix.Hosts["web-01"].Items[key].FindLastValueAsync() is { } last)
+if (await zabbix.Hosts["web-01"].Items[key].FindLastAsync() is { } last)
     Console.WriteLine($"{key.Name}: {last.As<double>():0.0} % free at {last.Clock:u}");
 ```
 

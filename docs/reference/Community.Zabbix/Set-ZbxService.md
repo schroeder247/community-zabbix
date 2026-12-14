@@ -10,19 +10,19 @@ Changes a service.
 ### Pipeline (Default)
 
 ```
-Set-ZbxService [-Uuid <string>] [-NewName <string>] [-Algorithm <ZabbixServiceStatusCalculation>] [-Position <int>] [-Weight <int>] [-PropagationRule <ZabbixServiceStatusPropagation>] [-PropagationValue <int>] [-Description <string>] [-Tag <ZabbixTagRequest[]>] [-ProblemTag <ZabbixServiceProblemTagRequest[]>] [-Parent <ZabbixReference<ZabbixServiceRecord>[]>] [-Child <ZabbixReference<ZabbixServiceRecord>[]>] [-StatusRule <ZabbixServiceStatusRuleRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxService [-Uuid <string>] [-NewName <string>] [-Algorithm <ZabbixServiceStatusCalculation>] [-Position <int>] [-Weight <int>] [-PropagationRule <ZabbixServiceStatusPropagation>] [-PropagationValue <int>] [-Description <string>] [-Tag <ZabbixTagRequest[]>] [-ProblemTag <ZabbixServiceProblemTagRequest[]>] [-Parent <ZabbixReference<ZabbixService>[]>] [-Child <ZabbixReference<ZabbixService>[]>] [-StatusRule <ZabbixServiceStatusRuleRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxService [-Name] <string[]> [-Uuid <string>] [-NewName <string>] [-Algorithm <ZabbixServiceStatusCalculation>] [-Position <int>] [-Weight <int>] [-PropagationRule <ZabbixServiceStatusPropagation>] [-PropagationValue <int>] [-Description <string>] [-Tag <ZabbixTagRequest[]>] [-ProblemTag <ZabbixServiceProblemTagRequest[]>] [-Parent <ZabbixReference<ZabbixServiceRecord>[]>] [-Child <ZabbixReference<ZabbixServiceRecord>[]>] [-StatusRule <ZabbixServiceStatusRuleRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxService [-Name] <string[]> [-Uuid <string>] [-NewName <string>] [-Algorithm <ZabbixServiceStatusCalculation>] [-Position <int>] [-Weight <int>] [-PropagationRule <ZabbixServiceStatusPropagation>] [-PropagationValue <int>] [-Description <string>] [-Tag <ZabbixTagRequest[]>] [-ProblemTag <ZabbixServiceProblemTagRequest[]>] [-Parent <ZabbixReference<ZabbixService>[]>] [-Child <ZabbixReference<ZabbixService>[]>] [-StatusRule <ZabbixServiceStatusRuleRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxService -Id <ulong[]> [-Uuid <string>] [-NewName <string>] [-Algorithm <ZabbixServiceStatusCalculation>] [-Position <int>] [-Weight <int>] [-PropagationRule <ZabbixServiceStatusPropagation>] [-PropagationValue <int>] [-Description <string>] [-Tag <ZabbixTagRequest[]>] [-ProblemTag <ZabbixServiceProblemTagRequest[]>] [-Parent <ZabbixReference<ZabbixServiceRecord>[]>] [-Child <ZabbixReference<ZabbixServiceRecord>[]>] [-StatusRule <ZabbixServiceStatusRuleRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxService -Id <ulong[]> [-Uuid <string>] [-NewName <string>] [-Algorithm <ZabbixServiceStatusCalculation>] [-Position <int>] [-Weight <int>] [-PropagationRule <ZabbixServiceStatusPropagation>] [-PropagationValue <int>] [-Description <string>] [-Tag <ZabbixTagRequest[]>] [-ProblemTag <ZabbixServiceProblemTagRequest[]>] [-Parent <ZabbixReference<ZabbixService>[]>] [-Child <ZabbixReference<ZabbixService>[]>] [-StatusRule <ZabbixServiceStatusRuleRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -235,7 +235,7 @@ The parent services of the service; replaces the current parent services. Ids, n
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixServiceRecord>[]` |
+| Type | `ZabbixReference<ZabbixService>[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -250,7 +250,7 @@ The child services of the service; replaces the current child services. Ids, nam
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixServiceRecord>[]` |
+| Type | `ZabbixReference<ZabbixService>[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -354,12 +354,12 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixServiceStatusPropagation`: Bound to -PropagationRule (ByPropertyName). How a service passes its status to its parent.
 - `ZabbixTagRequest[]`: Bound to -Tag (ByPropertyName). A tag to set on an object: a name with an optional value, such as env=prod.
 - `ZabbixServiceProblemTagRequest[]`: Bound to -ProblemTag (ByPropertyName). problem_tags of a ZabbixServiceCreateRequest.
-- `ZabbixReference<ZabbixServiceRecord>[]`: Bound to -Parent (ByPropertyName), -Child (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixService>[]`: Bound to -Parent (ByPropertyName), -Child (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixServiceStatusRuleRequest[]`: Bound to -StatusRule (ByPropertyName). status_rules of a ZabbixServiceCreateRequest.
 
 ## OUTPUTS
 
-- `ZabbixServiceRecord`: Service record class.
+- `ZabbixService`: Service record class.
 
 ## RELATED LINKS
 

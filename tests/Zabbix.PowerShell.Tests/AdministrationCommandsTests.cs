@@ -18,7 +18,7 @@ public sealed class AdministrationCommandsTests
         Run run = shell.Invoke("Get-ZbxSetting");
 
         Assert.Empty(run.Errors);
-        Assert.Equal("1-5,09:00-18:00", ((ZabbixSettingsRecord)Assert.Single(run.Output).BaseObject).WorkPeriod);
+        Assert.Equal("1-5,09:00-18:00", ((ZabbixSettings)Assert.Single(run.Output).BaseObject).WorkPeriod);
     }
 
     [Fact]
