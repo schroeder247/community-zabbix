@@ -396,7 +396,9 @@ Import-ZbxConfiguration -Path ./lab-app.yaml -Rules $rules
 ```
 
 The file's extension names its format. An empty comparison means the server matches the file for the kinds of object the rules
-cover. Keep such files in source control, and review a change as a diff before you import it.
+cover. Keep such files in source control, and review a change as a diff before you import it. `Export-ZbxConfiguration` redacts
+passwords and SNMP communities, and `Import-ZbxConfiguration` refuses a file that holds a redacted one rather than write
+`***REDACTED***` over the real secret: export with `-Unredacted`, and keep that file safe, when it must put secrets back.
 
 </details>
 

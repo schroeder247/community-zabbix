@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Globalization;
 using System.Text.Json;
 
 namespace Community.Zabbix;
@@ -105,12 +106,17 @@ public partial class ZabbixConfigurationClient
     /// <summary>
     /// Imports <paramref name="document"/> in JSON (<c>configuration.import</c>, writes), creating what is missing and
     /// updating what exists, for every kind of object each supported version imports; it deletes nothing. Dashboards and
-    /// global regular expressions, which only 8.0 imports, take the rules of the overload that names them.
+    /// global regular expressions, which only 8.0 imports, take the rules of the overload that names them. A document whose
+    /// secrets were redacted is refused (<see cref="ZabbixConfigurationDocument.RedactedSecretCount"/>).
     /// </summary>
     /// <param name="document">The document.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>What the server answered: nothing unless the request asks for the missing objects.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="document"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="document"/> holds a secret redacted to <c>"***REDACTED***"</c> (<see cref="ZabbixConfigurationDocument.Redact"/>),
+    /// which the import would write over the real one; nothing is sent.
+    /// </exception>
     /// <exception cref="ZabbixApiException">The server refused the import, or a part of it.</exception>
     /// <exception cref="HttpRequestException">The request could not be sent, or the server answered with an HTTP failure status.</exception>
     /// <exception cref="TimeoutException">The reply did not arrive within the call's deadline (<see cref="ZabbixClientOptions.Timeouts"/>).</exception>
@@ -119,21 +125,61 @@ public partial class ZabbixConfigurationClient
     public virtual Task<ZabbixConfigurationImportResult> ImportDocumentAsync(ZabbixConfigurationDocument document, CancellationToken cancellationToken = default)
         => ImportDocumentAsync(document, s_importRules, cancellationToken);
 
-    /// <summary>Imports <paramref name="document"/> in JSON under <paramref name="rules"/> (<c>configuration.import</c>, writes).</summary>
+    /// <summary>
+    /// Imports <paramref name="document"/> in JSON under <paramref name="rules"/> (<c>configuration.import</c>, writes). A
+    /// document whose secrets were redacted is refused (<see cref="ZabbixConfigurationDocument.RedactedSecretCount"/>).
+    /// </summary>
     /// <param name="document">The document.</param>
     /// <param name="rules">What each kind of object does when the document names one that exists, or does not.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>What the server answered: nothing unless the request asks for the missing objects.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="document"/> or <paramref name="rules"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="document"/> holds a secret redacted to <c>"***REDACTED***"</c> (<see cref="ZabbixConfigurationDocument.Redact"/>),
+    /// which the import would write over the real one; nothing is sent.
+    /// </exception>
     /// <exception cref="ZabbixApiException">The server refused the import, or a part of it.</exception>
     /// <exception cref="HttpRequestException">The request could not be sent, or the server answered with an HTTP failure status.</exception>
     /// <exception cref="TimeoutException">The reply did not arrive within the call's deadline (<see cref="ZabbixClientOptions.Timeouts"/>).</exception>
     /// <exception cref="InvalidDataException">The reply is not the API's answer to this request.</exception>
     /// <exception cref="JsonException">The result is not what the model reads.</exception>
     public virtual Task<ZabbixConfigurationImportResult> ImportDocumentAsync(ZabbixConfigurationDocument document, ZabbixConfigurationImportRuleRequest rules, CancellationToken cancellationToken = default)
+        => ImportDocumentAsync(document, rules, allowRedacted: false, cancellationToken);
+
+    /// <summary>
+    /// Imports <paramref name="document"/> in JSON under <paramref name="rules"/> (<c>configuration.import</c>, writes), and
+    /// with <paramref name="allowRedacted"/> a document whose secrets were redacted too: each of its objects then has the
+    /// placeholder <c>"***REDACTED***"</c> as that secret, a created object and, where a rule updates what exists, an
+    /// existing one, until the secret is set again.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    /// <param name="rules">What each kind of object does when the document names one that exists, or does not.</param>
+    /// <param name="allowRedacted">
+    /// Whether to import a document that holds a redacted secret (<see cref="ZabbixConfigurationDocument.RedactedSecretCount"/>);
+    /// <see langword="false"/> refuses one.
+    /// </param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>What the server answered: nothing unless the request asks for the missing objects.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="document"/> or <paramref name="rules"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="allowRedacted"/> is <see langword="false"/> and <paramref name="document"/> holds a secret redacted to
+    /// <c>"***REDACTED***"</c>; nothing is sent.
+    /// </exception>
+    /// <exception cref="ZabbixApiException">The server refused the import, or a part of it.</exception>
+    /// <exception cref="HttpRequestException">The request could not be sent, or the server answered with an HTTP failure status.</exception>
+    /// <exception cref="TimeoutException">The reply did not arrive within the call's deadline (<see cref="ZabbixClientOptions.Timeouts"/>).</exception>
+    /// <exception cref="InvalidDataException">The reply is not the API's answer to this request.</exception>
+    /// <exception cref="JsonException">The result is not what the model reads.</exception>
+    public virtual Task<ZabbixConfigurationImportResult> ImportDocumentAsync(ZabbixConfigurationDocument document, ZabbixConfigurationImportRuleRequest rules, bool allowRedacted, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(rules);
+        if (!allowRedacted && document.RedactedSecretCount > 0)
+        {
+            throw new ArgumentException(
+                string.Create(CultureInfo.InvariantCulture, $"The document holds {document.RedactedSecretCount} secret(s) redacted to \"***REDACTED***\" (ZabbixConfigurationDocument.Redact writes them): the import would write that text over each real secret, or give a new object it as its secret. Import the unredacted document, or pass allowRedacted: true to import the placeholders as they are."),
+                nameof(document));
+        }
         return ImportAsync(new ZabbixConfigurationImportRequest(ZabbixConfigurationFormat.Json, document.ToString(), rules), cancellationToken);
     }
 }

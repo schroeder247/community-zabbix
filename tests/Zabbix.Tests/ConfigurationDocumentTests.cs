@@ -90,6 +90,9 @@ public sealed class ConfigurationDocumentTests
             """{"password":"***REDACTED***", "ipmi_password" : "***REDACTED***", "client_secret":"***REDACTED***","details":{"authpassphrase":"***REDACTED***"},"name":"kept","password":"","privpassphrase":null}""",
             redacted.ToString());
         Assert.Equal(0, redacted.SecretCount);
+        Assert.Equal(4, redacted.RedactedSecretCount);
+        Assert.Equal(4, ZabbixConfigurationDocument.Parse(redacted.ToString()).RedactedSecretCount);   // the placeholder is no secret, and is counted
+        Assert.Equal(0, ZabbixConfigurationDocument.Parse(redacted.ToString()).SecretCount);
     }
 
     [Fact]
@@ -106,6 +109,36 @@ public sealed class ConfigurationDocumentTests
         Assert.Equal(
             """{"details":{"community":"***REDACTED***","authpassphrase":"{$SNMP_AUTH}"},"snmp_community":"{$SNMP_COMMUNITY:\"core\"}","password":"***REDACTED***"}""",
             document.Redact().ToString());
+    }
+
+    [Theory]
+    [InlineData("{$PASS}", false)]
+    [InlineData("{$PASS:\"db\"}", false)]
+    [InlineData("{$PASS: \"db\"}", false)]                                                   // a space before the context, as the API reads it
+    [InlineData("{$PASS:regex:\"^db\"}", false)]
+    [InlineData("{$PASS:db}", false)]
+    [InlineData("{#SNMP_COMMUNITY}", false)]                                                  // a host prototype's LLD macro: discovered, not a secret
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    [InlineData("***REDACTED***", false)]                                                     // already redacted
+    [InlineData("hunter2", true)]
+    [InlineData("{$PASS}x", true)]
+    [InlineData("{$pass}", true)]                                                             // not a macro: a name is upper case
+    [InlineData("{{$PASS}.regsub(\"(.*)\", \\1)}", true)]                                     // a macro function's text is more than the macro
+    public void A_secret_s_value_is_plaintext_unless_it_is_empty_one_macro_as_the_api_reads_one_or_the_placeholder(string? value, bool plaintext)
+        => Assert.Equal(plaintext, ZabbixConfigurationDocument.IsPlaintextSecret(value));
+
+    [Fact]
+    public void A_secret_that_is_one_macro_with_a_spaced_or_regex_context_or_an_lld_macro_is_kept()
+    {
+        // The SDK's own macro grammar reads these as macros (ZabbixMacroGrammar): their names disclose nothing, and an
+        // import of the redacted document needs them as they are.
+        const string json = """{"details":{"community":"{#SNMP_COMMUNITY}","authpassphrase":"{$AUTH: \"core\"}","privpassphrase":"{$PRIV:regex:\"^c\"}"},"password":"hunter2"}""";
+
+        ZabbixConfigurationDocument document = ZabbixConfigurationDocument.Parse(json);
+
+        Assert.Equal(1, document.SecretCount);
+        Assert.Equal(json.Replace("hunter2", "***REDACTED***", StringComparison.Ordinal), document.Redact().ToString());
     }
 
     [Fact]
@@ -267,6 +300,29 @@ public sealed class ConfigurationDocumentTests
             rules.EnumerateObject().Select(rule => rule.Name));
         Assert.DoesNotContain("deleteMissing", rules.GetRawText(), StringComparison.Ordinal);
         Assert.Equal("""{"hosts":{"createMissing":true}}""", calls[1].GetProperty("rules").GetRawText());
+    }
+
+    [Fact]
+    public async Task ImportDocumentAsync_refuses_a_redacted_document_before_anything_is_sent()
+    {
+        // Imported under rules that update what exists, a redacted export would set each host's IPMI password, each SNMP
+        // community, to "***REDACTED***": the document is refused unless the caller says it wants the placeholders.
+        using Api api = Build(script => script.On("configuration.import", "true"));
+        ZabbixConfigurationDocument export = ZabbixConfigurationDocument.Parse("""{"zabbix_export":{"version":"7.0","hosts":[{"host":"web-01","ipmi_password":"hunter2","interfaces":[{"details":{"community":"public"}}]}]}}""");
+        ZabbixConfigurationDocument redacted = export.Redact();
+        ZabbixConfigurationDocument read = ZabbixConfigurationDocument.Parse(redacted.ToString());           // a redacted file, read back
+        var rules = new ZabbixConfigurationImportRuleRequest { Hosts = new() { CreateMissing = true, UpdateExisting = true } };
+
+        ArgumentException refused = await Assert.ThrowsAsync<ArgumentException>(() => api.Zabbix.Configuration.ImportDocumentAsync(redacted, Cancel));
+        await Assert.ThrowsAsync<ArgumentException>(() => api.Zabbix.Configuration.ImportDocumentAsync(read, rules, Cancel));
+        Assert.Empty(api.Script.ParamsOf("configuration.import"));
+
+        await api.Zabbix.Configuration.ImportDocumentAsync(read, rules, allowRedacted: true, Cancel);
+        await api.Zabbix.Configuration.ImportDocumentAsync(export, Cancel);
+
+        Assert.Equal("document", refused.ParamName);
+        Assert.Contains("allowRedacted", refused.Message, StringComparison.Ordinal);
+        Assert.Equal([redacted.ToString(), export.ToString()], api.Script.ParamsOf("configuration.import").Select(call => call.GetProperty("source").GetString()));
     }
 
     [Fact]
