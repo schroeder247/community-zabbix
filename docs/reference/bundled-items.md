@@ -116,7 +116,8 @@ Zabbix's agent answers on that platform, and a note names what's left out.
 
 | Key | Linux | Windows | macOS | Notes |
 | --- | --- | --- | --- | --- |
-| `agent.ping`, `agent.version`, `agent.hostname`, `system.uname` | ✓ | ✓ | ✓ | the four every agent answers, also without the bundled set |
+| `agent.ping`, `agent.version`, `agent.hostname` | ✓ | ✓ | ✓ | three of the four every agent answers, also without the bundled set |
+| `system.uname` | ✓ | ✓ | ✓ | the fourth: `uname()`'s system, host, release, version and machine on Linux and macOS, joined as Zabbix's agent joins them (`Linux web-01 6.8.0-45-generic #45-Ubuntu SMP x86_64`); on Windows, Zabbix's Windows line: `Windows`, the computer's name, the version, the registry's `ProductName` and service pack, and the system's architecture (`x86`, `x64`) |
 | `agent.variant` | ✓ | ✓ | ✓ | `2`, as Zabbix agent 2 |
 | `agent.hostmetadata` | ✓ | ✓ | ✓ | the active agent's `HostMetadata`; empty for a passive agent |
 
