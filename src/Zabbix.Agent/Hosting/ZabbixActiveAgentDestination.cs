@@ -377,7 +377,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     // backs off from them; a refusal is the server's answer, a ZabbixServerRefusedException.
     private async ValueTask<ZabbixActiveChecksResponse> AskAsync(CancellationToken cancellationToken)
     {
-        string? metadata = _options.HostMetadata ?? (_options.HostMetadataItemKey is { } item ? await HostMetadataAsync(item, cancellationToken).ConfigureAwait(false) : null);
+        string? metadata = _options.HostMetadata ?? (_options.GetHostMetadataItemKey() is { } item ? await HostMetadataAsync(item, cancellationToken).ConfigureAwait(false) : null);
         var request = new ZabbixActiveChecksRequest(ActiveChecks, _options.HostName, metadata, ZabbixWire.AgentVersion, ZabbixWire.AgentVariant, Volatile.Read(ref _configRevision), Session);
         ZabbixOperation exchange = _telemetry.StartExchange(_name, request.Request);
         ZabbixActiveChecksResponse? response;

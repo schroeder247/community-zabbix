@@ -127,7 +127,9 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
     public ZabbixMeterOptions Meters { get; set; } = new();
 
     /// <summary>The key <see cref="HostMetadataItem"/> names, when it names one; the options' validation refuses text that isn't a key.</summary>
-    internal ZabbixItemKey? HostMetadataItemKey
+    // A method, not a property: the configuration binder's generator takes an internal property for one to bind, and a
+    // compilation that sees ZabbixItemKey's source (docfx's) then writes code that reaches its private members.
+    internal ZabbixItemKey? GetHostMetadataItemKey()
         => !string.IsNullOrEmpty(HostMetadataItem) && ZabbixItemKey.TryParse(HostMetadataItem, out ZabbixItemKey key) ? key : null;
 
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
@@ -142,7 +144,7 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
     private ValidationResult? HostMetadataItemFailure()
     {
         if (string.IsNullOrEmpty(HostMetadataItem)) return null;
-        if (HostMetadataItemKey is not { } key)
+        if (GetHostMetadataItemKey() is not { } key)
             return new ValidationResult("HostMetadataItem is not an item key.", [nameof(HostMetadataItem)]);
         return key.Name == "agent.hostmetadata"
             ? new ValidationResult("HostMetadataItem can't be agent.hostmetadata, which answers with the HostMetadataItem's value.", [nameof(HostMetadataItem)])
