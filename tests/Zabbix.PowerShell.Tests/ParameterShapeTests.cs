@@ -580,8 +580,14 @@ public sealed class ParameterShapeTests
                 case "ZabbixSetCmdlet`2": return arguments[1];
                 case "ZabbixSingletonSetCmdlet`1": return arguments[0];
                 case "ZabbixNewCmdlet`1":
+                    // the request is named for the object's stem: a read model may add a word to it (ZabbixTaskRecord, ZabbixMfaMethod)
                     string entity = arguments[0].Name;
-                    string name = "Community.Zabbix.Requests." + (entity.EndsWith("Record", StringComparison.Ordinal) ? entity[..^"Record".Length] : entity) + "CreateRequest";
+                    string name = "Community.Zabbix.Requests." + entity + "CreateRequest";
+                    foreach (string word in (string[])["Record", "Method"])
+                    {
+                        if (arguments[0].Assembly.GetType(name) is not null || !entity.EndsWith(word, StringComparison.Ordinal)) continue;
+                        name = "Community.Zabbix.Requests." + entity[..^word.Length] + "CreateRequest";
+                    }
                     return arguments[0].Assembly.GetType(name) ?? throw new InvalidOperationException($"{cmdlet.Name}: no {name}");
             }
         }
