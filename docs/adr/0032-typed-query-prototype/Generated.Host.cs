@@ -9,6 +9,8 @@ namespace Community.Zabbix.Prototype;
 
 public enum ZabbixHostStatus { Monitored = 0, Unmonitored = 1 }
 
+public enum ZabbixSeverity { NotClassified, Information, Warning, Average, High, Disaster }
+
 /// <summary>Stand-in for the generated read record (a handful of its fields).</summary>
 public sealed record ZabbixHost : IZabbixRecord
 {
@@ -44,6 +46,14 @@ public sealed class ZabbixHostWhere
     public ZabbixFilterField<ZabbixHost, ZabbixHostStatus> Status { get; } = new("status");
     /// <summary><c>description</c>: search only (not in host.get's filterable list).</summary>
     public ZabbixSearchField<ZabbixHost> Description { get; } = new("description");
+    /// <summary><c>groupids</c>: the host is in one of the groups.</summary>
+    public ZabbixListField<ZabbixHost, ulong> GroupId { get; } = new("groupids");
+    /// <summary><c>severities</c>: the host has a problem of one of the severities.</summary>
+    public ZabbixListField<ZabbixHost, ZabbixSeverity> ProblemSeverity { get; } = new("severities");
+    /// <summary><c>with_items</c>, a presence flag: the host has items.</summary>
+    public ZabbixFlag<ZabbixHost> WithItems { get; } = new("with_items");
+    /// <summary><c>tags</c> with <c>evaltype</c>.</summary>
+    public ZabbixTagsField<ZabbixHost> Tags { get; } = new("tags", "evaltype");
 }
 
 /// <summary>What <c>host.get</c> can sort by: the parameter of a host query's <c>OrderBy</c>.</summary>
@@ -63,12 +73,4 @@ public sealed class ZabbixHostSort
 /// <c>from h in zabbix.Hosts</c> needs no <c>Query()</c> or <c>AsQueryable()</c> step.
 /// </summary>
 public sealed class ZabbixHostsClient(IZabbixGetExecutor<ZabbixHost> executor)
-{
-    private ZabbixQuery<ZabbixHost, ZabbixHostWhere, ZabbixHostSort> Query() => new(executor, ZabbixHostWhere.Instance, ZabbixHostSort.Instance);
-
-    public ZabbixQuery<ZabbixHost, ZabbixHostWhere, ZabbixHostSort> Where(Func<ZabbixHostWhere, ZabbixCondition<ZabbixHost>> predicate) => Query().Where(predicate);
-    public ZabbixQuery<ZabbixHost, ZabbixHostWhere, ZabbixHostSort> OrderBy(Func<ZabbixHostSort, ZabbixSortField<ZabbixHost>> field) => Query().OrderBy(field);
-    public ZabbixQuery<ZabbixHost, ZabbixHostWhere, ZabbixHostSort> OrderByDescending(Func<ZabbixHostSort, ZabbixSortField<ZabbixHost>> field) => Query().OrderByDescending(field);
-    public ZabbixQuery<ZabbixHost, ZabbixHostWhere, ZabbixHostSort> Take(int count) => Query().Take(count);
-    public ZabbixProjection<ZabbixHost, TResult> Select<TResult>(System.Linq.Expressions.Expression<Func<ZabbixHost, TResult>> selector) => Query().Select(selector);
-}
+    : ZabbixQueryRoot<ZabbixHost, ZabbixHostWhere, ZabbixHostSort>(executor, ZabbixHostWhere.Instance, ZabbixHostSort.Instance);

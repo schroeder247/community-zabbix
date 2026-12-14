@@ -25,6 +25,8 @@ public sealed record ZabbixGetRequest
     [JsonPropertyName("sortorder")] public string[]? SortOrder { get; init; }
     [JsonPropertyName("limit")] public int? Limit { get; init; }
     [JsonPropertyName("countOutput")] public bool? CountOutput { get; init; }
+    /// <summary>The get's own parameters: ranges, id lists, flags, tags (the generated record has a property for each).</summary>
+    [JsonExtensionData] public Dictionary<string, object>? Parameters { get; init; }
 }
 
 /// <summary>What a generated record says about itself: the wire name of each property, for <c>Select</c>'s <c>output</c>.</summary>
@@ -144,6 +146,7 @@ public sealed class ZabbixQuery<TRecord, TWhere, TSort> where TRecord : IZabbixR
             SortField = _order.Count == 0 ? null : [.. _order.Select(o => o.Field.WireName)],
             SortOrder = _order.Count == 0 ? null : [.. _order.Select(o => o.Descending ? "DESC" : "ASC")],
             Limit = _limit,
+            Parameters = lowered.Parameters,
         };
     }
 
@@ -207,7 +210,7 @@ public sealed class ZabbixProjection<TRecord, TResult> where TRecord : IZabbixRe
 }
 
 internal sealed record Lowered(Dictionary<string, object[]>? Filter, Dictionary<string, string[]>? Search,
-    bool? SearchByAny, bool? StartSearch, bool? ExcludeSearch, bool? Wildcards);
+    bool? SearchByAny, bool? StartSearch, bool? ExcludeSearch, bool? Wildcards, Dictionary<string, object>? Parameters = null);
 
 /// <summary>A condition as one get's grammar: the checks that need the whole condition, then the flags.</summary>
 internal static class Lowering
@@ -215,7 +218,7 @@ internal static class Lowering
     /// <returns>The parameters; null when no record can match.</returns>
     public static Lowered? Lower<T>(ZabbixCondition<T> c)
     {
-        if (c.Unsatisfiable) return null;
+        if (c.Unsatisfiable || c.Params.Empty) return null;
 
         // searchByAny is one flag for both groups: each group of two or more must want the same glue
         bool filterAny = c.Filter.Count > 1 && c.FilterGlue == Glue.Any;
@@ -238,7 +241,19 @@ internal static class Lowering
             filterAny || searchAny ? true : null,
             !wildcards && kinds is [SearchKind.StartsWith] ? true : null,
             c.Excluded && c.Search.Count > 0 ? true : null,
-            wildcards ? true : null);
+            wildcards ? true : null,
+            Parameters(c));
+    }
+
+    private static Dictionary<string, object>? Parameters<T>(ZabbixCondition<T> c)
+    {
+        var all = new Dictionary<string, object>(c.Params.Lower(), StringComparer.Ordinal);
+        foreach (TagGroup g in c.Tags.Values)
+        {
+            all[g.Wire] = g.Items.Select(i => new Dictionary<string, object> { ["tag"] = i.Tag, ["value"] = i.Value, ["operator"] = i.Op }).ToArray();
+            all[g.EvalType] = g.Glue == Glue.Any ? 2 : 0;
+        }
+        return all.Count == 0 ? null : all;
     }
 
     private static string Pattern(SearchKind kind, string text, bool wildcards)
@@ -248,4 +263,20 @@ internal static class Lowering
             throw new ArgumentException($"'{text}' holds '*', which this search must send as a wildcard (it mixes Contains, StartsWith and Like), and Zabbix has no escape for it.");
         return kind == SearchKind.Contains ? $"*{text}*" : $"{text}*";
     }
+}
+
+/// <summary>
+/// The query methods a generated client carries: each starts a query. (C# 14 extension members could add these to the
+/// clients from one hand-written file instead; ADR 0032, open question 5.)
+/// </summary>
+public abstract class ZabbixQueryRoot<TRecord, TWhere, TSort>(IZabbixGetExecutor<TRecord> executor, TWhere where, TSort sort)
+    where TRecord : IZabbixRecord
+{
+    private ZabbixQuery<TRecord, TWhere, TSort> Query() => new(executor, where, sort);
+
+    public ZabbixQuery<TRecord, TWhere, TSort> Where(Func<TWhere, ZabbixCondition<TRecord>> predicate) => Query().Where(predicate);
+    public ZabbixQuery<TRecord, TWhere, TSort> OrderBy(Func<TSort, ZabbixSortField<TRecord>> field) => Query().OrderBy(field);
+    public ZabbixQuery<TRecord, TWhere, TSort> OrderByDescending(Func<TSort, ZabbixSortField<TRecord>> field) => Query().OrderByDescending(field);
+    public ZabbixQuery<TRecord, TWhere, TSort> Take(int count) => Query().Take(count);
+    public ZabbixProjection<TRecord, TResult> Select<TResult>(Expression<Func<TRecord, TResult>> selector) => Query().Select(selector);
 }

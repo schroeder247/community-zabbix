@@ -26,6 +26,10 @@ public class ZabbixCondition<TRecord>
     internal bool Excluded { get; init; }
     /// <summary>An IN over no values, or an AND of two that share none: no record matches, and no call is made.</summary>
     internal bool Unsatisfiable { get; init; }
+    /// <summary>The get's own parameters besides filter and search (Parameters.cs).</summary>
+    internal ParamBag Params { get; init; } = new();
+    /// <summary>Tag filters by parameter (<c>tags</c>, <c>problem_tags</c>).</summary>
+    internal Dictionary<string, TagGroup> Tags { get; init; } = new(StringComparer.Ordinal);
 
     internal ZabbixCondition() { }
 
@@ -33,8 +37,8 @@ public class ZabbixCondition<TRecord>
     public static ZabbixCondition<TRecord> operator &(ZabbixCondition<TRecord> left, ZabbixCondition<TRecord> right)
         => Conditions.And(left, right);
 
-    /// <summary>Unsupported: Zabbix ANDs a filter with a search, so one can't OR with the other.</summary>
-    [Obsolete("Zabbix ANDs the filter with the search: '||' joins two filters (==, In) or two searches (Contains, StartsWith, Like), not one of each, and not a group built with '&&'.", error: true)]
+    /// <summary>Unsupported: Zabbix ANDs the parts of a get with each other; only a part ORs within itself.</summary>
+    [Obsolete("Zabbix ANDs the parts of a get (filter, search, tags, ranges, lists, flags): '||' joins two filters (==, In), two searches (Contains, StartsWith, Like) or two tag conditions, never two different parts, and never a group built with '&&'.", error: true)]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static ZabbixCondition<TRecord> operator |(ZabbixCondition<TRecord> left, ZabbixCondition<TRecord> right)
         => throw new NotSupportedException();
@@ -260,7 +264,15 @@ internal static class Conditions
             (search, searchGlue, excluded) = ([.. left.Search, .. right.Search], Glue.All, left.Excluded);
         }
 
-        return new() { Filter = filter, FilterGlue = filterGlue, Search = search, SearchGlue = searchGlue, Excluded = excluded, Unsatisfiable = unsatisfiable };
+        var tags = new Dictionary<string, TagGroup>(left.Tags, StringComparer.Ordinal);
+        foreach ((string wire, TagGroup group) in right.Tags)
+            tags[wire] = tags.TryGetValue(wire, out TagGroup? had) ? TagGroup.Join(had, group, Glue.All) : group;
+
+        return new()
+        {
+            Filter = filter, FilterGlue = filterGlue, Search = search, SearchGlue = searchGlue, Excluded = excluded,
+            Unsatisfiable = unsatisfiable, Params = ParamBag.And(left.Params, right.Params), Tags = tags,
+        };
     }
 
     private static void Require(Glue actual, Glue wanted, string group)
