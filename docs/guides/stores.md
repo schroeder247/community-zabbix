@@ -5,7 +5,19 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 # Stores
 
 A store holds values between collection and delivery: sources write into it, and the send loop takes each value out and keeps it
-until the destination has it. The memory store and the base class for durable stores are in `Community.Zabbix.Agent`, in the `Community.Zabbix` namespace
+until the destination has it.
+
+```mermaid
+flowchart LR
+    sources["Your code, providers,<br/>a trapper"] -- write --> store[("Store<br/>memory or database")]
+    store -- "send loop takes a page" --> server["Zabbix server<br/>or proxy"]
+    server -- "processed" --> ack["the page leaves the store"]
+    server -. "unreachable or failed" .-> store
+```
+
+A value leaves the store only once the server has it, so a value written while the server is away is sent when it's back.
+
+The memory store and the base class for durable stores are in `Community.Zabbix.Agent`, in the `Community.Zabbix` namespace
 with the agents. The EF Core store, tested on PostgreSQL and SQLite, is in
 `Community.Zabbix.Agent.Storage.EntityFrameworkCore`.
 

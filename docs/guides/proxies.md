@@ -8,6 +8,13 @@ A proxy takes values from agents and senders, keeps them, and passes them to a s
 server, and `ZabbixPassiveProxy` waits for the server to connect to it. Both are in `Community.Zabbix.Proxy`, which brings
 `Community.Zabbix.Agent` with it.
 
+```mermaid
+flowchart LR
+    agents["Agents and senders<br/>at the site"] -- "values (trapper)" --> proxy["Your proxy<br/>and its store"]
+    proxy -- "active: connects out,<br/>gets configuration, uploads" --> server["Zabbix server"]
+    server -. "passive: connects in,<br/>pushes configuration, pulls values" .-> proxy
+```
+
 ```bash
 dotnet add package Community.Zabbix.Proxy
 ```

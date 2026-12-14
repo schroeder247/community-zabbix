@@ -384,6 +384,14 @@ has is under Removed, with what replaces it.
   `GetLastAsync` and `FindLastAsync`, as on a host (`host.GetLastAsync(key)`).
 - Every node reads its history over a window (`node.GetHistoryAsync(TimeSpan.FromHours(1))`), as a host's typed read
   already did.
+- **Clearer documentation.** The API reference has a landing page that finds the right type by task, and explains how API
+  objects map to types. Three new [samples](samples/README.md) cover everyday API work: `ProvisionHosts` creates
+  hosts from a CSV file, `MaintenanceWindow` puts a group in maintenance, and
+  `TriageProblems` lists and acknowledges problems. Every sample has a README that says what it
+  shows, how to run it, and what to read next. The .NET learning path has a solution for each exercise of levels 1 to 3
+  and for exercise 5.3. A [glossary](docs/learn/glossary.md) defines the Zabbix, SDK and module terms; the agents,
+  stores and proxies guides have diagrams; the Zabbix concepts link the Zabbix manual; and the README shows the warranty
+  notice once.
 
 - **The generated API reference says what each call does.** Every generated client method's summary now starts with
   what it does to which objects ("Reads the hosts that the parameters select, as one reply."), then names the API method
