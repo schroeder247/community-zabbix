@@ -79,8 +79,9 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
     public bool IncludeBundledItems { get; set; } = true;
 
     /// <summary>
-    /// How many checks of one round run at once; four per processor by default. Upstream's agent 2 runs a bounded pool of
-    /// plugin workers too: ten thousand items falling due together must not start ten thousand handlers.
+    /// How many checks run at once; four per processor by default. Each check runs on its own and its item is scheduled again
+    /// when it ends, so a slow check delays only its own item, and a due check waits only for a free slot. Upstream's agent 2
+    /// runs a bounded pool of plugin workers too: ten thousand items falling due together must not start ten thousand handlers.
     /// </summary>
     [Range(1, 65_536)]
     public int MaxConcurrentChecks { get; set; } = Math.Max(4, 4 * Environment.ProcessorCount);

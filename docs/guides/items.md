@@ -235,7 +235,8 @@ agent.Items["agent.hostname"] = (key, cancellationToken) =>           // the ind
 - **Meters come after.** An active agent with meters answers its instruments' keys for names the table doesn't hold, after
   `KeyRules`. See [Agents](zabbix-agents.md#send-or-answer-your-applications-metrics).
 - **Deadlines and concurrency.** Each check runs within the item's timeout, or the agent's `CheckTimeout` (3 s) for a key without
-  one, which reaches the handler's cancellation token. The active agent runs up to `MaxConcurrentChecks` checks at once.
+  one, which reaches the handler's cancellation token. The active agent runs up to `MaxConcurrentChecks` checks at once, each on
+  its own, so a slow check delays only its own item.
 
 ## In an application with a host
 

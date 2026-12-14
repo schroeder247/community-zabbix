@@ -312,9 +312,11 @@ On the server, `web-01` must have items of type "Zabbix agent (active)" with the
   retries until the server answers, so the wait ends with the server's first answer, the host's `StartupTimeout`, or the
   cancellation of the start's token. `Start-ZbxActiveAgent` waits by default, up to `-Timeout` (30 seconds), writes a
   warning with the server's words when its first answer is a refusal, and `-NoWait` returns at once.
-- **The item list.** Every `RefreshInterval`, the agent asks for its item list. When the list changes, the new schedule replaces
-  the old, and an item whose key and delay didn't change keeps its next due time. A refused request is logged (event 3201), and a
-  list that can't be refreshed is kept (event 3202). Either way, the agent asks again on its `Config` pipeline, from 2 seconds
+- **The item list.** Every `RefreshInterval`, the agent asks for its item list. A list updates the schedule, as Zabbix's agent
+  does: an item it repeats with the same key, delay, and timeout keeps its next due time and its check in progress; a new or
+  changed item is collected at once, or at the first instant of a scheduling interval; and an item it leaves out is dropped,
+  with the value of its check in progress not sent. A refused request is logged (event 3201), and a list that can't be
+  refreshed is kept (event 3202). Either way, the agent asks again on its `Config` pipeline, from 2 seconds
   and doubling up to 60, with jitter, until the server answers, rather than at the next refresh.
 - **The schedule.** Each item is collected on its own `delay`, a `ZabbixInterval` read as Zabbix reads it: an update interval
   (`30s`), flexible intervals (`50s;10s/1-5,09:00-18:00`), and scheduling intervals (`0;wd1-5h9m30`), in the agent's local time
@@ -322,7 +324,8 @@ On the server, `web-01` must have items of type "Zabbix agent (active)" with the
   When the wall clock is stepped back, the schedule moves with it (event 3209).
   `ZabbixInterval.Parse(text).GetNextCheck(now, zone)` gives the same answer to your own code.
 - **The checks.** The agent's items answer them, and the [rules every key follows](items.md#the-rules-every-key-follows) apply.
-  Up to `MaxConcurrentChecks` checks run at once, each bounded by the item's timeout or `CheckTimeout`.
+  Each check runs on its own, up to `MaxConcurrentChecks` at once, each bounded by the item's timeout or `CheckTimeout`. An item
+  is scheduled again when its check ends, so a slow check delays only its own item, and an item never has two checks running.
 - **The upload.** Values go through an in-memory store per destination and the send loop, as `agent data`. A reply other than
   `success` keeps and retries the batch (event 3203). A server that answers `"upload":"disabled"` holds history until it says
   otherwise (event 3206). The agent follows a redirect from an HA cluster, as Zabbix's agent does.
