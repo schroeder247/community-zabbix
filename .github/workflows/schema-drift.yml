@@ -25,6 +25,11 @@ on:
       - '.github/workflows/schema-drift.yml'
   workflow_dispatch:
 
+# A pull request's new commit cancels the run of the one before it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 

@@ -462,6 +462,29 @@ internal sealed partial class ZabbixApiEmitter
                 code.Append("        return ids.Count == 0 ? [] : await ((").Append(client).Append(")query.Client).").Append(action.Name).Append("(ids, cancellationToken).ConfigureAwait(false);\n    }\n");
             }
         }
+        // the service's update, the same change to every record a query selects: EF Core's ExecuteUpdate, in one *.update call
+        if (ZabbixCmdletEmitter.EntityIdField(service, q.Model) is { Kind: "id" } updated
+            && service.Methods.FirstOrDefault(a => a.Name == "UpdateAsync" && a.Batch && a.Parameters.StartsWith("list:object:", StringComparison.Ordinal) && a.Removed is null) is { } update
+            && _types.TryGetValue(update.Parameters[12..], out TypeDescription? shape)
+            && shape.Fields.FirstOrDefault(f => f.Wire == updated.Wire) is { } key
+            && ClrType("object:" + update.Parameters[12..], service.Object, update.Api) is { } element)
+        {
+            code.Append("\n    /// <summary><c>").Append(update.Api).Append("</c> for every record the query selects: reads their ids (<c>").Append(updated.Wire).Append("</c>), then sends the same change for each in one call.</summary>\n");
+            code.Append("    /// <param name=\"query\">The query; it must state a condition.</param>\n");
+            code.Append("    /// <param name=\"set\">Sets the fields to change; it runs once for each record, on a request that already has the record's id.</param>\n");
+            code.Append("    /// <param name=\"cancellationToken\">Cancels the calls.</param>\n");
+            code.Append("    /// <returns>The ids the server answered; empty when the query selects nothing, and then only the read is sent.</returns>\n");
+            code.Append("    /// <exception cref=\"global::System.InvalidOperationException\">The query states no condition, so it would change every record: pass the requests to <c>UpdateAsync</c> instead.</exception>\n");
+            code.Append("    public static async global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<ulong>> UpdateAsync(this ").Append(query)
+                .Append(" query, global::System.Action<").Append(element).Append("> set, global::System.Threading.CancellationToken cancellationToken = default)\n    {\n");
+            code.Append("        global::System.ArgumentNullException.ThrowIfNull(query);\n        global::System.ArgumentNullException.ThrowIfNull(set);\n");
+            code.Append("        if (!query.Conditioned) throw new global::System.InvalidOperationException(").Append(Lit(update.Api + " on a query with no Where would change every record: state a condition, or pass the requests.")).Append(");\n");
+            code.Append("        global::System.Collections.Generic.IReadOnlyList<ulong> ids = await query.Select(static record => global::Community.Zabbix.ZabbixQueryIds.Of(record.").Append(Member(updated.Name)).Append(")).ToListAsync(cancellationToken).ConfigureAwait(false);\n");
+            code.Append("        if (ids.Count == 0) return [];\n");
+            code.Append("        var requests = new global::System.Collections.Generic.List<").Append(element).Append(">(ids.Count);\n");
+            code.Append("        foreach (ulong id in ids)\n        {\n            var request = new ").Append(element).Append(" { ").Append(Member(key.Name)).Append(" = id };\n            set(request);\n            requests.Add(request);\n        }\n");
+            code.Append("        return await ((").Append(client).Append(")query.Client).UpdateAsync(requests, cancellationToken).ConfigureAwait(false);\n    }\n");
+        }
         // event.acknowledge for the events or problems a query selects (ZabbixProblemClient.AcknowledgeAsync is hand-written)
         if (service.Object is "event" or "problem")
         {

@@ -12,7 +12,8 @@ is also run by CI (`.github/workflows/ci.yml`).
 | Tier | When | What runs | Command or job |
 | --- | --- | --- | --- |
 | Inner loop | On your machine, any time | Both suites without the slow tests and those that start a process ([Traits](#traits)), with no floor | `dotnet test --solution Zabbix.slnx -p:ZabbixInnerLoop=true` |
-| Push and pull request | Every push to `main` and every pull request | Build and both suites on Linux (Release), Windows and macOS (Debug), each suite on `net10.0` and on `net11.0`; the tests that read only the repository once, on Linux; the format, clean-tree, pack, versions and module-install gates on Linux; the Native AOT smoke for each target; a live smoke against Zabbix 8.0 | `ci.yml` jobs `build`, `aot`, `smoke` |
+| Push to `main` | Every push to `main` | Build and both suites on Linux (Release), Windows and macOS (Debug), each suite on `net10.0` and on `net11.0`; the tests that read only the repository once, on Linux; the format, clean-tree, pack, versions and module-install gates on Linux; the Native AOT smoke for each target; the PowerShell 7.7 import; a live smoke against Zabbix 8.0 | `ci.yml` jobs `scope`, `build`, `aot`, `powershell-7-7`, `smoke` |
+| Pull request | Every pull request; a new commit cancels the run of the one before it | The same without macOS, whose runners queue longest (main runs it on every push). A pull request that changes only the site's documents (`docs/`, the top-level Markdown, `docfx.json`, `toc.yml`) builds and tests on Linux alone, which still runs the tests that read the documents and the pack | `ci.yml` jobs `scope`, `build`, `aot`, `powershell-7-7`, `smoke` |
 | Nightly | 03:17 UTC, only when `main` moved since the last nightly that passed | The live matrix on 7.0, 7.4 and 8.0, every Get-Help example included | `ci.yml` jobs `changes`, `live` |
 | On demand | A dispatch of `ci.yml` | The live matrix, whatever moved; with its `live` input cleared, as the nightly decides | `ci.yml` jobs `changes`, `live` |
 | Release | A `v*` tag | Release build, both suites with PostgreSQL, pack, publish | `release.yml` |
@@ -151,7 +152,8 @@ signal to wait on carries a `#pragma warning disable RS0030` with the reason bes
 reference: a test compiles against `MetadataReferences.Shared` (an installed assembly, opened once for the run) and
 `MetadataReferences.Built` (an assembly the test built, held in the managed heap so it can be deleted).
 
-CI's `build` job runs on Linux, Windows and macOS. Linux builds and tests the Release configuration with PostgreSQL;
+CI's `build` job runs on Linux, Windows and macOS on a push to `main`, and on Linux and Windows on a pull request (Linux
+alone when it changes only documents). Linux builds and tests the Release configuration with PostgreSQL;
 Windows and macOS build Debug, so the Debug-only checks run too, and run both suites without PostgreSQL and without the
 `Scope=Repository` tests, on the paths only they reach: the sockets, SChannel, the bundled items' platform calls and the
 modules under their pwsh. The gates that read or package the tree (shellcheck, the format check, the clean-tree gate,
@@ -293,7 +295,7 @@ PostgreSQL), the Pester live suite, every Get-Help example (below), the PowerShe
 sweep for objects a live test, an example or the path left behind; results (CTRF JSON, NUnit XML, examples, learn and sweep
 JSON) land in `$LIVE_RESULTS`. It exits 0 only when nothing
 failed and the sweep found nothing. CI's `smoke` job runs `live.sh --versions 8.0 csharp pester sweep` on every push and
-pull request, and its `live` job runs every suite against each version nightly and on demand. The EF store's PostgreSQL
+pull request that changes more than documents, and its `live` job runs every suite against each version nightly and on demand. The EF store's PostgreSQL
 tests are the `build` job's, on Linux.
 
 `linux.sh [-- <test arguments>]` runs CI's Linux leg on a machine that isn't Linux. It copies the working tree, without

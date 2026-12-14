@@ -124,6 +124,10 @@ IReadOnlyList<ZabbixHostId> deleted = await zabbix.Hosts
     .Where(h => h.VisibleName.StartsWith("tmp-") && h.Status == ZabbixHostStatus.Disabled)
     .DeleteAsync();
 
+await zabbix.Items
+    .Where(i => i.HostId == 10084UL && i.Key.StartsWith("vfs.fs."))
+    .UpdateAsync(i => i.Status = ZabbixItemStatus.Disabled);   // one item.update: [{itemid, status}, ...]
+
 await zabbix.Problems
     .Where(p => p.Tags["team"] == "web" && !p.Acknowledged)
     .AcknowledgeAsync(ZabbixEventActions.Acknowledge | ZabbixEventActions.Message, r => r.Message = "on it");
@@ -136,6 +140,7 @@ IReadOnlyDictionary<ulong, long> perTrigger = await zabbix.Events
 | Method | On | Sends |
 | --- | --- | --- |
 | `DeleteAsync` | every get whose object can be deleted | the get, then `*.delete` |
+| `UpdateAsync(set)` | every get whose object can be updated | the get, then one `*.update` with the same change for each record |
 | `UnblockAsync`, `ProvisionAsync`, `ResetTotpAsync` | users | the get, then `user.unblock`, `user.provision`, `user.resettotp` |
 | `AcknowledgeAsync` | events and problems | the get, then `event.acknowledge` |
 | `CountByObjectAsync` | events | one `event.get` with `countOutput` and `groupBy` |

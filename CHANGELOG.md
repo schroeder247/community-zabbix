@@ -23,8 +23,9 @@ has is under Removed, with what replaces it.
   .Take(50).ToListAsync()` sends one get with the parameters each condition stands for: filter, search, ranges, id
   lists, switches, flags, tags and the APM attribute filters. What a get can't send is a `CS0619` compile error that says
   what to write instead. `Select` sets `output`, and `Include` a `select` option. The query also acts on what it selects:
-  `DeleteAsync`, the user actions, `AcknowledgeAsync` on events and problems, and `CountByObjectAsync` (`groupBy`) on
-  events. An action on a query with no `Where` is refused before any call.
+  `DeleteAsync`, `UpdateAsync(set)` (one `*.update` with the same change for each record), the user actions,
+  `AcknowledgeAsync` on events and problems, and `CountByObjectAsync` (`groupBy`) on events. An action on a query with
+  no `Where` is refused before any call.
   The wire client's queue has the same query: `wire.Queue.Where(q => q.Delay >= TimeSpan.FromMinutes(5)).CountAsync()`
   sends `zabbix.stats` with `from`/`to`, `Take(n).ToListAsync()` sends `queue.get` details, and `CountByAsync(q => q.Proxy)`
   sends the overview by proxy.

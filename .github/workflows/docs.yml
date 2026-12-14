@@ -26,6 +26,11 @@ on:
     paths: *site-sources
   workflow_dispatch:
 
+# A pull request's new commit cancels the run of the one before it. A push to main is never cancelled: each one publishes the site.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
