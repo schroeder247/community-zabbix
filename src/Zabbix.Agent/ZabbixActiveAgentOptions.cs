@@ -23,7 +23,8 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
     /// <summary>
     /// The host name as the server knows it: the agent's name in a builder, unless set, and the machine's host name for an
     /// agent constructed directly, as Zabbix's agent registers by it (<c>system.hostname</c>: the whole name on Linux and
-    /// macOS, the NetBIOS name on Windows).
+    /// macOS, the NetBIOS name on Windows). Letters, digits, spaces, '.', '_' and '-', at most 128 characters, as Zabbix's
+    /// <c>Hostname</c> takes it: the server refuses any other name.
     /// </summary>
     public string HostName { get; set; } = ZabbixLocalHost.Name;
 
@@ -68,7 +69,7 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
     [Microsoft.Extensions.Options.ValidateObjectMembers(typeof(ZabbixConnectionOptionsValidator))]
     public ZabbixConnectionOptions Connection { get; set; } = new();
 
-    /// <summary>How often the item list is refreshed; Zabbix's <c>RefreshActiveChecks</c>.</summary>
+    /// <summary>How often the item list is refreshed; Zabbix's <c>RefreshActiveChecks</c>: whole seconds, 1 to 86400.</summary>
     public TimeSpan RefreshInterval { get; set; } = TimeSpan.FromSeconds(5);
 
     /// <summary>
@@ -151,7 +152,8 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
 
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
         => ZabbixOptionsRanges.Failures(
-            ZabbixOptionsRanges.Duration(RefreshInterval, nameof(RefreshInterval)),
+            ZabbixOptionsRanges.HostName(HostName, nameof(HostName)),
+            ZabbixOptionsRanges.Seconds(RefreshInterval, nameof(RefreshInterval), 1, 86_400, "RefreshActiveChecks"),
             ZabbixOptionsRanges.Duration(HeartbeatInterval, nameof(HeartbeatInterval), zeroAllowed: true, longest: TimeSpan.FromHours(1)),
             ZabbixOptionsRanges.Duration(CheckTimeout, nameof(CheckTimeout)),
             ZabbixOptionsRanges.KeyRules(KeyRules, nameof(KeyRules)),

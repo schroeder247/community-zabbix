@@ -798,6 +798,66 @@ public sealed class ActiveAgentTests
     }
 
     [Theory]
+    [InlineData(0.01)]                                                                           // not whole seconds
+    [InlineData(1.5)]
+    [InlineData(86_401)]                                                                         // past RefreshActiveChecks' range
+    [InlineData(0)]
+    public void A_refresh_interval_zabbix_s_agent_would_refuse_is_refused_at_start(double seconds)
+    {
+        // RefreshActiveChecks is whole seconds from 1 to 86400 (zabbix_agentd.conf); ten milliseconds would ask the server
+        // for the list a hundred times a second.
+        var services = new ServiceCollection();
+        services.AddZabbixActiveAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.RefreshInterval = TimeSpan.FromSeconds(seconds));
+        using ServiceProvider provider = services.BuildServiceProvider();
+
+        OptionsValidationException refused = Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptionsMonitor<ZabbixActiveAgentOptions>>().Get("edge"));
+        Assert.Contains("RefreshInterval", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("")]                                                                             // no host at all
+    [InlineData("web/01@x")]                                                                     // characters the server refuses
+    [InlineData("web-01é")]                                                                 // a letter, but not one Zabbix allows
+    public async Task An_agent_with_a_host_name_the_server_would_refuse_fails_its_start_naming_the_setting(string hostName)
+    {
+        // Zabbix's Hostname takes letters, digits, spaces, '.', '_' and '-', at most 128 characters (zabbix_agentd.conf): a
+        // name outside that started and was refused by the server on every refresh, and an empty one failed deep in the start.
+        await using var agent = new ZabbixActiveAgent(new ZabbixActiveAgentOptions { HostName = hostName, Name = "edge", ServerActive = "127.0.0.1:10051" });
+
+        InvalidOperationException refused = await Assert.ThrowsAsync<InvalidOperationException>(() => agent.StartAsync(TestContext.Current.CancellationToken));
+
+        Assert.Contains("HostName", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_host_name_is_at_most_128_characters()
+    {
+        var services = new ServiceCollection();
+        services.AddZabbixActiveAgent("longest").AddServer(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.HostName = new string('h', 128));
+        services.AddZabbixActiveAgent("too-long").AddServer(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.HostName = new string('h', 129));
+        using ServiceProvider provider = services.BuildServiceProvider();
+        IOptionsMonitor<ZabbixActiveAgentOptions> options = provider.GetRequiredService<IOptionsMonitor<ZabbixActiveAgentOptions>>();
+
+        OptionsValidationException refused = Assert.Throws<OptionsValidationException>(() => options.Get("too-long"));
+
+        Assert.Equal(128, options.Get("longest").HostName.Length);
+        Assert.Contains("HostName", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("web-01")]
+    [InlineData("Zabbix server")]
+    [InlineData("web_01.example.com")]
+    public void A_host_name_of_the_characters_zabbix_allows_is_taken(string hostName)
+    {
+        var services = new ServiceCollection();
+        services.AddZabbixActiveAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.HostName = hostName);
+        using ServiceProvider provider = services.BuildServiceProvider();
+
+        Assert.Equal(hostName, provider.GetRequiredService<IOptionsMonitor<ZabbixActiveAgentOptions>>().Get("edge").HostName);
+    }
+
+    [Theory]
     [InlineData("192.0.2.10", 10055, "192.0.2.10", 10055)]
     [InlineData(null, 10050, null, null)]                                                       // the default port is not sent, as upstream sends it
     [InlineData(null, null, null, null)]
