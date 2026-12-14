@@ -78,8 +78,9 @@ LONG DESCRIPTION
 
             Set-ZbxContext dr                   # dr is now the current server
 
-        Disconnect-ZbxServer closes a connection (the current one when no
-        -Name is given). When it closes the current one, no other server
+        Disconnect-ZbxServer closes a connection, by its name or by the
+        connection object, as -Connection takes it (the current one when
+        none is given). When it closes the current one, no other server
         becomes current until Set-ZbxContext or Connect-ZbxServer names
         one, so a command meant for one server never reaches another.
 

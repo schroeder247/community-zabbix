@@ -112,3 +112,29 @@ assembly's references, and the types reachable from every public signature of th
   context. The tests that measure the shared Microsoft.Extensions conflicts assert each runtime's outcome.
 - The divergence row in [the register](../design/decisions.md) is closed: the modules apply Learn's pattern wherever it
   can isolate a dependency.
+
+## Amendment: one build of the family, an older copy refused in the module's words, a resolver that lends to anyone
+
+- **A sibling imports only beside the Community.Zabbix it was built with.** Community.Zabbix.Agent and
+  Community.Zabbix.Proxy compile against Community.Zabbix's internals, and every assembly of the family is assembly
+  version 1.0.0.0, so the runtime binds a sibling to whichever build is loaded and a changed member fails later. A
+  release's manifest pins Community.Zabbix by name, GUID and version. A prerelease's can only name it: a module
+  specification needs a version ([about_Module_Manifests](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_module_manifests),
+  RequiredModules), PowerShell's own version check knows no prerelease label
+  ([Prerelease module versions](https://learn.microsoft.com/powershell/gallery/concepts/module-prerelease-support)), and
+  a version becomes a package dependency on the release, which no prerelease satisfies. So each sibling's module
+  initializer compares its file version with Community.Zabbix's before it reaches any of Community.Zabbix's internals,
+  and refuses another build with a `FileLoadException` that names both and the command that installs the matching
+  one. The check is compiled into each sibling, never into Community.Zabbix (`src/ZabbixModuleFamily.cs`), and uses
+  only Community.Zabbix's public types, so it runs beside a build that predates it.
+- **§3's refusal covers a lower assembly version too.** A closure assembly another module loaded at a lower assembly
+  version can be neither bound nor loaded beside ([About AssemblyLoadContext](https://learn.microsoft.com/dotnet/core/dependency-loading/understanding-assemblyloadcontext)),
+  so the import refuses it, naming both versions, rather than leaving the first command that uses it to fail in the
+  runtime's words. A higher version is accepted, as the runtime binds to it. An assembly the module's exported types
+  use is reached first by PowerShell's own scan of the module, before the module's initializer runs, and fails in the
+  runtime's words as before (measured with Microsoft.Extensions.Logging.Abstractions 8.0.0.0 on pwsh 7.6.9).
+- **The resolver lends to any requester.** `AssemblyLoadContext.Resolving` passes the context and the name, not the
+  assembly that asked, so the handler can't tell a sibling's request from another module's: a module that lacks a
+  dependency the folder holds works once Community.Zabbix is imported. It answers only its own closure, at a version at
+  least the one requested, and stays registered for the life of the process, because the siblings and later loads
+  resolve through it.

@@ -26,6 +26,11 @@ public sealed class ZabbixModule : IModuleAssemblyInitializer, IModuleAssemblyCl
     }
 
     /// <inheritdoc/>
+    /// <remarks>
+    /// The resolver the import registered stays registered for the life of the process: the siblings, which an import
+    /// again finds loaded, and an assembly a command or another runspace loads later still resolve through it, and a
+    /// handler can't be told which of them asked (<see cref="ZabbixModuleDependencies"/>).
+    /// </remarks>
     public void OnRemove(PSModuleInfo psModuleInfo)
     {
         if (Runspace.DefaultRunspace is not { } runspace) return;

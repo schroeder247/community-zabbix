@@ -359,6 +359,15 @@ has is under Removed, with what replaces it.
   span carries `zabbix.api.batch.size` (`ZabbixTelemetryNames.Tags.ApiBatchSize`), the number of calls its request carried,
   since its duration is the whole batch's; the duration sample doesn't, so batching adds no series
   ([ADR 0027](docs/adr/0027-json-rpc-batch.md), amendment).
+- **A sibling module refuses a `Community.Zabbix` of another build.** `Import-Module Community.Zabbix.Agent` and
+  `Import-Module Community.Zabbix.Proxy` compare their build with the loaded `Community.Zabbix`'s (the file version,
+  which tells every prerelease apart) before they use anything of its internals, and refuse another build with a
+  `FileLoadException` that names both and the `Install-PSResource` command for the matching one. A prerelease's manifest
+  can only name `Community.Zabbix`, so a sibling updated alone loaded beside any build and failed later.
+- **`Disconnect-ZbxServer` takes the connection as every command's `-Connection` does.** The object
+  `Connect-ZbxServer -PassThru` wrote, given or piped, closes that connection (and not one opened under its name since);
+  a name closes the connection of that name. `-Name` stays for closing by name, and a name no connection has is still a
+  non-terminating error there, which `-ErrorAction SilentlyContinue` silences.
 
 ### Changed
 
@@ -772,6 +781,25 @@ has is under Removed, with what replaces it.
 - **Known limitations say what the batch, maintenance periods and the tree leave out:** a call made on another client inside
   `ZabbixBatch.Add` is sent on its own at once, and nothing warns at compile time; a maintenance period has no factories;
   a typed trends read on the tree needs a sample type of its own.
+- **Breaking:** `Disconnect-ZbxServer`'s positional argument is `-Connection`, the object or its name. A name no
+  connection has, given that way, is a binding error, as it is for every command's `-Connection`; `-Name` keeps the
+  non-terminating `ZabbixConnectionNotFound`. Before, `Disconnect-ZbxServer $zbx` bound the object's text as a name and
+  failed.
+- **Breaking:** `Invoke-ZbxApi -Method` is a `ZabbixApiMethod`, checked when it binds: a malformed method is one
+  `ParameterArgumentTransformationError` before anything runs or is sent, not a `ZabbixApiMethodInvalid` error per piped
+  body. `Get-Command` reports the type.
+- **A report's `-ActiveSince` and `-ActiveTill` read text in the invariant culture.** The `DateOnly` parameters of
+  `New-ZbxReport` and `Set-ZbxReport` were read with the session's culture, so `'03/04/2026'` was the fourth of March
+  under en-US and the third of April under de-DE, where a maintenance's `-ActiveSince` read it as March under both. A
+  date and time (`Get-Date`) binds as its own day.
+- **The import refuses an older copy of a shipped assembly at a lower assembly version too.** Another module's copy of
+  an assembly `Community.Zabbix` ships, loaded first at a lower assembly version, can be neither used nor loaded beside;
+  `Import-Module Community.Zabbix` names both versions and what to do, where the first command that reached the assembly
+  failed in the runtime's words. An assembly the module's own exported types use still fails in the runtime's words,
+  in PowerShell's scan of the module, before the module's code runs.
+- **A release pins `Community.Zabbix` by its GUID as well as its version.** A release build writes
+  `@{ ModuleName = 'Community.Zabbix'; GUID = '…'; RequiredVersion = '…' }` into each sibling's manifest, so the
+  dependency is that module and no other of the name.
 
 ### Removed
 

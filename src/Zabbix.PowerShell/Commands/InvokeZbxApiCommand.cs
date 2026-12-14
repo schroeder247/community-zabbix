@@ -21,11 +21,15 @@ namespace Community.Zabbix.PowerShell.Commands;
 [OutputType(typeof(object))]
 public sealed class InvokeZbxApiCommand : ZabbixServerCmdlet
 {
-    /// <summary>The API method, e.g. <c>host.get</c>; Tab completes the methods the connected server's version has.</summary>
+    /// <summary>
+    /// The API method, e.g. <c>host.get</c>: an object and a method joined by a dot, checked when it binds, so a malformed
+    /// one fails before anything is sent; Tab completes the methods the connected server's version has.
+    /// </summary>
     [Parameter(Mandatory = true, Position = 0)]
-    [ValidateNotNullOrWhiteSpace]
+    [ValidateNotNull]
+    [ZabbixValue<ZabbixApiMethod>]
     [ZabbixApiMethodCompleter]
-    public string? Method { get; set; }
+    public ZabbixApiMethod? Method { get; set; }
 
     /// <summary>The method's parameters; none (<c>{}</c>) when omitted.</summary>
     [Parameter(Position = 1, ValueFromPipeline = true)]
@@ -38,23 +42,14 @@ public sealed class InvokeZbxApiCommand : ZabbixServerCmdlet
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
-        ZabbixApiMethod method;
-        try
-        {
-            method = ZabbixApiMethod.Parse(Method!);
-        }
-        catch (FormatException malformed)
-        {
-            WriteError(new ErrorRecord(malformed, "ZabbixApiMethodInvalid", ErrorCategory.InvalidArgument, Method));
-            return;
-        }
+        ZabbixApiMethod method = Method!.Value;
         // The SDK's method table says what reads; a method it does not know is a write.
-        if (!ZabbixApiMethods.IsRead(method) && !ShouldProcessUnlessForced($"Zabbix API method '{Method}'", "Invoke API method", Force)) return;
+        if (!ZabbixApiMethods.IsRead(method) && !ShouldProcessUnlessForced($"Zabbix API method '{method}'", "Invoke API method", Force)) return;
 
         // No -Body is no parameters: {} (JSON-RPC params must be an object or an array; null is -32600).
         JsonElement parameters = ZabbixJsonShape.FromShell(Body ?? new Hashtable());
         if (TryRun(async cancellationToken => await ZabbixClient.SendAsync(method, parameters, cancellationToken).ConfigureAwait(false),
-                out JsonElement result, Method))
+                out JsonElement result, method.Name))
         {
             WriteObject(ZabbixJsonShape.ToShell(result), enumerateCollection: true);
         }

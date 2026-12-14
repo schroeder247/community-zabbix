@@ -102,6 +102,15 @@ fails CI's clean-tree check.
     </ItemGroup>
   </Target>
 
+  <!--
+    The family check (ZabbixModuleFamily): a module that requires Community.Zabbix compiles against its internals, so at
+    its import it refuses a Community.Zabbix of another build. One file, compiled into each sibling and never into
+    Community.Zabbix, because the check must run beside a Community.Zabbix of any build, one built before it included.
+  -->
+  <ItemGroup Condition="'$(ZabbixModuleName)' != 'Community.Zabbix'">
+    <Compile Include="$(MSBuildThisFileDirectory)ZabbixModuleFamily.cs" Link="ZabbixModuleFamily.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <!-- The hand-written format files, copied into the module folder (and, transitively, into a referencing project's
          output — the test project imports all three modules from its own). The manifest template is not copied: the
@@ -161,12 +170,13 @@ fails CI's clean-tree check.
       <ZabbixManifestSource Include="obj/generated/**/*.g.cs" Condition="'$(ZabbixModuleGeneratedCmdlets)' == 'true'" />
       <ZabbixManifestOutputPath Include="$(ZabbixModuleGeneratedDirectory)$(ZabbixModuleName).psd1" />
     </ItemGroup>
-    <!-- A release pins each required module to the family's version (the task's RequiredVersion); a prerelease names it. -->
+    <!-- A release pins each required module to the family's version (the task's RequiredVersion), with the GUID its
+         manifest template declares; a prerelease names it. -->
     <PropertyGroup>
       <ZabbixModuleRequiredVersion Condition="'$(VersionSuffix)' == ''">$(VersionPrefix)</ZabbixModuleRequiredVersion>
     </PropertyGroup>
     <ZabbixWriteManifestExportsTask Sources="@(ZabbixManifestSource)" Template="$(ZabbixModuleManifest)" OutputPaths="@(ZabbixManifestOutputPath)"
-                                    RequiredVersion="$(ZabbixModuleRequiredVersion)" />
+                                    RequiredVersion="$(ZabbixModuleRequiredVersion)" RequiredModuleManifests="$(MSBuildThisFileDirectory)Zabbix.PowerShell/Community.Zabbix.psd1" />
   </Target>
 
   <!--

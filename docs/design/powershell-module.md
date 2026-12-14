@@ -20,7 +20,7 @@ output is its module folder:
 | `Community.Zabbix.Proxy` | `src/Zabbix.PowerShell.Proxy` (`Community.Zabbix.PowerShell.Proxy.dll`) | 22 | active and passive proxy sessions, proxy protocol builders, the connector stream |
 
 `Import-Module src/Zabbix.PowerShell/bin/Debug/net10.0/Community.Zabbix.psd1` (pwsh 7.6+, the first PowerShell on .NET 10); the siblings declare
-`RequiredModules = Community.Zabbix`, pinned to the same version in a release build, and no command is hidden behind an experimental feature. Together the three export 306 cmdlets, each documented in its module's built MAML and in one reference page (built under each project's `obj/`, published by docfx).
+`RequiredModules = Community.Zabbix`, pinned to its GUID and the same version in a release build and checked against the build at import in a prerelease (`ZabbixModuleFamily`); no command is hidden behind an experimental feature. Together the three export 306 cmdlets, each documented in its module's built MAML and in one reference page (built under each project's `obj/`, published by docfx).
 `tools/Stage-ZbxModules.ps1` lays the three out as installed module folders (what the release publishes).
 `src/Zabbix.PowerShell.Otlp` builds the module's OTLP export, which `Community.Zabbix`'s folder carries in `dependencies/`
 and loads in a load context of the module's own ([Assembly isolation](#assembly-isolation)).
@@ -534,7 +534,8 @@ Measured on pwsh 7.6.9 (.NET 10) and 7.7.0 (.NET 11):
   11.0.0.0.
 - **The dependency conflict reproduces on 7.6** when another module loads an older copy first: after
   `Add-Type -Path Microsoft.Extensions.Logging.Abstractions 8.0.0`, `Import-Module Community.Zabbix` fails with
-  `FileLoadException … 10.0.0.0 … does not match`. The reverse order works only for a reference: an assembly compiled
+  `FileLoadException … 10.0.0.0 … does not match`, in PowerShell's scan of the module's exported types, before the
+  import's own check of older copies runs. The reverse order works only for a reference: an assembly compiled
   against 8.0 binds to the loaded 10.0, but loading the 8.0 file by path (`Add-Type -Path`, a module's
   `RequiredAssemblies`) fails with `Assembly with same name is already loaded`. On 7.7 both loads are answered with the
   runtime's copy. The scenarios, siblings and `Remove-Module` included, are tests in `ProcessTests` and a table in

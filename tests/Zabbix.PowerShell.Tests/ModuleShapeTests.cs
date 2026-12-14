@@ -153,7 +153,8 @@ public sealed partial class ModuleShapeTests
         }
         // Pinned to the family's version: a sibling compiles against Community.Zabbix's internals, so it loads only beside
         // the copy it was built with (the build writes the pin; the template names the module). A prerelease names the
-        // module only, because RequiredVersion is a System.Version and has no place for a prerelease label.
+        // module only, because RequiredVersion is a System.Version and has no place for a prerelease label, and its
+        // import checks the build instead (ZabbixModuleFamily; ProcessTests).
         object required = Assert.Single(((IEnumerable)manifest["RequiredModules"]!).Cast<object>());
         if (suffix.Length > 0)
         {
@@ -162,7 +163,35 @@ public sealed partial class ModuleShapeTests
         }
         Hashtable pin = Assert.IsType<Hashtable>(required);
         Assert.Equal("Community.Zabbix", pin["ModuleName"]);
+        Assert.Equal(ReadManifest(ModuleUnderTest.Zabbix.Manifest)["GUID"], pin["GUID"]);
         Assert.Equal(manifest["ModuleVersion"], pin["RequiredVersion"]);
+    }
+
+    [Theory]
+    [InlineData("Community.Zabbix.Agent")]
+    [InlineData("Community.Zabbix.Proxy")]
+    public void A_release_pins_a_sibling_to_Community_Zabbix_by_name_GUID_and_version(string module)
+    {
+        // about_Module_Manifests: a module specification is the module's name, optionally its GUID, and a version; the GUID
+        // tells Community.Zabbix from another module of the name. The pin a release build writes, from the templates as
+        // the build reads them (a prerelease build, which this run is, writes none).
+        string template = Path.Combine(ModuleUnderTest.Named(module).ProjectDirectory, module + ".psd1");
+        string zabbix = Path.Combine(ModuleUnderTest.Zabbix.ProjectDirectory, "Community.Zabbix.psd1");
+        string pinned = Path.Combine(Path.GetTempPath(), $"zbx-pin-{Guid.NewGuid():N}", module + ".psd1");
+        Directory.CreateDirectory(Path.GetDirectoryName(pinned)!);
+        try
+        {
+            File.WriteAllText(pinned, HelpGen.ManifestRequiredModules.Pin(File.ReadAllText(template), "1.0.0", HelpGen.ManifestRequiredModules.Guids([zabbix])));
+
+            Hashtable pin = Assert.IsType<Hashtable>(Assert.Single(((IEnumerable)ReadManifest(pinned)["RequiredModules"]!).Cast<object>()));
+            Assert.Equal("Community.Zabbix", pin["ModuleName"]);
+            Assert.Equal(ReadManifest(zabbix)["GUID"], pin["GUID"]);
+            Assert.Equal("1.0.0", pin["RequiredVersion"]);
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(pinned)!, recursive: true);
+        }
     }
 
     [Fact]

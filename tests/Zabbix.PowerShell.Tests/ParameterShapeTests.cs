@@ -368,6 +368,24 @@ public sealed class ParameterShapeTests
         .SelectMany(type => type.GetProperties().Where(p => p.GetCustomAttributes<ParameterAttribute>(true).Any()).Select(p => (type, p)));
 
     [Fact]
+    public void Every_command_that_selects_a_connection_takes_it_as_Connection_by_object_or_name()
+    {
+        // SD03, "Use Consistent Parameter Types": what Connect-ZbxServer -PassThru writes binds to every command that
+        // selects a connection, Disconnect-ZbxServer's included, under one name, as the object or its name.
+        (Type Cmdlet, PropertyInfo Parameter)[] connections = [.. Parameters()
+            .Where(parameter => (Nullable.GetUnderlyingType(parameter.Parameter.PropertyType) ?? parameter.Parameter.PropertyType) == typeof(ZabbixConnection))];
+
+        Assert.Contains(connections, parameter => parameter.Cmdlet == typeof(Commands.DisconnectZbxServerCommand));
+        Assert.Contains(connections, parameter => parameter.Cmdlet == typeof(Commands.SetZbxContextCommand));
+        Assert.All(connections, parameter =>
+        {
+            Assert.Equal("Connection", parameter.Parameter.Name);
+            Assert.NotNull(parameter.Parameter.GetCustomAttribute<ZabbixConnectionTransformationAttribute>());
+            Assert.NotNull(parameter.Parameter.GetCustomAttribute<ZabbixConnectionCompleterAttribute>());
+        });
+    }
+
+    [Fact]
     public void A_parameter_name_means_one_type_in_all_three_modules()
     {
         // A generated New-/Set- field of the same name is the API's own value in its grammar ("3s", "{$TIMEOUT}"), the SDK's
@@ -475,13 +493,15 @@ public sealed class ParameterShapeTests
     [Fact]
     public void A_duration_is_a_TimeSpan_read_as_seconds_and_a_time_is_a_DateTimeOffset_read_as_a_date()
     {
-        // No -FooSeconds int beside a TimeSpan sibling, and every TimeSpan or DateTimeOffset
-        // carries the transformation that reads a number as seconds and a date as local time.
+        // No -FooSeconds int beside a TimeSpan sibling, and every TimeSpan or DateTimeOffset carries the transformation
+        // that reads a number as seconds and a date as local time; every TimeOnly and DateOnly the one that reads its text
+        // in the invariant culture.
         string[] offenders = [.. Parameters()
             .Where(parameter => parameter.Parameter.Name.EndsWith("Seconds", StringComparison.Ordinal)
                 || ((Nullable.GetUnderlyingType(parameter.Parameter.PropertyType) ?? parameter.Parameter.PropertyType) == typeof(TimeSpan) && parameter.Parameter.GetCustomAttribute<ZabbixDurationAttribute>() is null)
                 || ((Nullable.GetUnderlyingType(parameter.Parameter.PropertyType) ?? parameter.Parameter.PropertyType) == typeof(DateTimeOffset) && parameter.Parameter.GetCustomAttribute<ZabbixClockAttribute>() is null)
-                || ((Nullable.GetUnderlyingType(parameter.Parameter.PropertyType) ?? parameter.Parameter.PropertyType) == typeof(TimeOnly) && parameter.Parameter.GetCustomAttribute<ZabbixTimeOfDayAttribute>() is null))
+                || ((Nullable.GetUnderlyingType(parameter.Parameter.PropertyType) ?? parameter.Parameter.PropertyType) == typeof(TimeOnly) && parameter.Parameter.GetCustomAttribute<ZabbixTimeOfDayAttribute>() is null)
+                || ((Nullable.GetUnderlyingType(parameter.Parameter.PropertyType) ?? parameter.Parameter.PropertyType) == typeof(DateOnly) && parameter.Parameter.GetCustomAttribute<ZabbixDateAttribute>() is null))
             .Select(parameter => $"{parameter.Cmdlet.Name} -{parameter.Parameter.Name}")];
 
         Assert.Empty(offenders);
@@ -495,7 +515,7 @@ public sealed class ParameterShapeTests
         // their entries), bound through ZabbixValueAttribute<T>: without it the engine would read an unquoted 90d as the
         // number 90. New-ZbxHost's one-interface shorthand takes the interface's port the same way, and so does every command
         // that names an item by its key (Copy-ZbxItem, Get-ZbxAgentItem, Initialize-ZbxAgentHost and the Get- of an object
-        // keyed by an item key take several).
+        // keyed by an item key take several), and Invoke-ZbxApi its method.
         (Type Cmdlet, string Name, Type Grammar, Type Declared)[] expected = [.. ModuleUnderTest.AllCmdlets
             .SelectMany(cmdlet => RequestOf(cmdlet) is { } record
                 ? record.GetProperties().Select(member => (cmdlet, member.Name, Grammar: GrammarOf(member.PropertyType)))
@@ -514,7 +534,8 @@ public sealed class ParameterShapeTests
             .Append((typeof(Commands.GetZbxItemCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey[])))
             .Append((typeof(Commands.GetZbxItemPrototypeCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey[])))
             .Append((typeof(Commands.GetZbxDiscoveryRuleCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey[])))
-            .Append((typeof(Commands.GetZbxDiscoveryRulePrototypeCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey[])))];
+            .Append((typeof(Commands.GetZbxDiscoveryRulePrototypeCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey[])))
+            .Append((typeof(Commands.InvokeZbxApiCommand), "Method", typeof(ZabbixApiMethod), typeof(ZabbixApiMethod?)))];
         (Type Cmdlet, string Name, Type Grammar)[] carried = [.. Parameters()
             .Select(parameter => (parameter.Cmdlet, parameter.Parameter.Name, Grammar: Generic(parameter.Parameter, typeof(ZabbixValueAttribute<>))))
             .Where(parameter => parameter.Grammar is not null)

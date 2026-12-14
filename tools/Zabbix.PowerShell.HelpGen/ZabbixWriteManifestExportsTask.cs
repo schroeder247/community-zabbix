@@ -14,7 +14,8 @@ namespace Community.Zabbix.PowerShell.HelpGen;
 /// <see cref="Sources"/> and that class's own <c>[Alias]</c> names — read by <see cref="CommandSourceParser"/>, the
 /// same reading the help is built from — and writes the completed manifest to every path in <see cref="OutputPaths"/>
 /// whose content it changes. A parameter's <c>[Alias]</c> is the parameter's, not the command's. With
-/// <see cref="RequiredVersion"/> set, every module the template's <c>RequiredModules</c> names by name is pinned to it.
+/// <see cref="RequiredVersion"/> set, every module the template's <c>RequiredModules</c> names by name is pinned to it,
+/// by its name, its GUID (<see cref="RequiredModuleManifests"/>) and the version (<see cref="ManifestRequiredModules"/>).
 /// </summary>
 public sealed class ZabbixWriteManifestExportsTask : MSBuildTask
 {
@@ -32,11 +33,15 @@ public sealed class ZabbixWriteManifestExportsTask : MSBuildTask
 
     /// <summary>
     /// The family's release version, empty for a prerelease. When set, each name in <c>RequiredModules</c> becomes
-    /// <c>@{ ModuleName = '…'; RequiredVersion = '…' }</c>: the siblings compile against the module <c>Community.Zabbix</c>'s
-    /// internals, so they load only beside the copy they were built with. A prerelease keeps the names, because the
-    /// Gallery turns <c>RequiredVersion</c> into a dependency on the release version, which a prerelease does not satisfy.
+    /// <c>@{ ModuleName = '…'; GUID = '…'; RequiredVersion = '…' }</c>: the siblings compile against the module
+    /// <c>Community.Zabbix</c>'s internals, so they load only beside the copy they were built with. A prerelease keeps the
+    /// names, because the Gallery turns <c>RequiredVersion</c> into a dependency on the release version, which a
+    /// prerelease does not satisfy; the sibling checks the build at its import instead (ZabbixModuleFamily).
     /// </summary>
     public string RequiredVersion { get; set; } = string.Empty;
+
+    /// <summary>The manifest templates of the modules a <c>RequiredModules</c> may name, whose <c>GUID</c> a release's pin carries.</summary>
+    public ITaskItem[] RequiredModuleManifests { get; set; } = [];
 
     /// <inheritdoc/>
     public override bool Execute()
@@ -57,8 +62,7 @@ public sealed class ZabbixWriteManifestExportsTask : MSBuildTask
         manifest = Regex.Replace(manifest, @"CmdletsToExport\s*=\s*@\(.*?\)", Block("CmdletsToExport     ", cmdlets).Replace("$", "$$", StringComparison.Ordinal), RegexOptions.Singleline);
         manifest = Regex.Replace(manifest, @"AliasesToExport\s*=\s*@\(.*?\)", Block("AliasesToExport     ", aliases).Replace("$", "$$", StringComparison.Ordinal), RegexOptions.Singleline);
         if (RequiredVersion.Length > 0)
-            manifest = Regex.Replace(manifest, @"(RequiredModules\s*=\s*)@\(([^)]*)\)", match => match.Groups[1].Value + "@(" + string.Join(", ", Regex.Matches(match.Groups[2].Value, @"'([^']+)'")
-                .Select(name => "@{ ModuleName = '" + name.Groups[1].Value + "'; RequiredVersion = '" + RequiredVersion + "' }")) + ")");
+            manifest = ManifestRequiredModules.Pin(manifest, RequiredVersion, ManifestRequiredModules.Guids(RequiredModuleManifests.Select(item => item.ItemSpec)));
         foreach (ITaskItem output in OutputPaths) GeneratedFile.Write(output.ItemSpec, manifest);
 
         Log.LogMessage(MessageImportance.High, $"{Path.GetFileName(Template)}: {cmdlets.Count} cmdlets, {aliases.Count} aliases.");

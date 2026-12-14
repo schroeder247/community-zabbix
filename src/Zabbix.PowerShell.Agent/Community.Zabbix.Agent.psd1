@@ -19,9 +19,10 @@
     # net10.0: pwsh 7.6 is the first PowerShell on .NET 10.
     PowerShellVersion    = '7.6'
     CompatiblePSEditions = @('Core')
-    # By name here; a release build pins it to the family's version (RequiredVersion, src/Zabbix.PowerShell.Module.targets),
-    # because this module compiles against Community.Zabbix's internals. tools/Test-ZbxModuleInstall.ps1 proves the
-    # three install together from a feed.
+    # By name here; a release build pins it to the family's version and Community.Zabbix's GUID (RequiredVersion,
+    # src/Zabbix.PowerShell.Module.targets), because this module compiles against Community.Zabbix's internals. A
+    # prerelease can't pin it, so the import refuses a Community.Zabbix of another build (ZabbixModuleFamily).
+    # tools/Test-ZbxModuleInstall.ps1 proves the three install together from a feed.
     RequiredModules      = @('Community.Zabbix')
     CmdletsToExport      = @()
     AliasesToExport      = @()

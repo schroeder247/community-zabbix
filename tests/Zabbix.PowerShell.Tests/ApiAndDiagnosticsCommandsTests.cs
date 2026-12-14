@@ -26,6 +26,37 @@ public sealed class ApiAndDiagnosticsCommandsTests
     }
 
     [Fact]
+    public void Invoke_ZbxApi_Method_is_the_SDKs_method_type()
+    {
+        // ADR 0023 §5: a grammar parameter is the SDK's own type, as Get-Command reports it.
+        using Shell shell = Shell.Open();
+
+        Run run = shell.Invoke("(Get-Command Invoke-ZbxApi).Parameters['Method'].ParameterType");
+
+        Assert.Empty(run.Errors);
+        Type type = (Type)Assert.Single(run.Output).BaseObject;
+        Assert.Equal(typeof(ZabbixApiMethod), Nullable.GetUnderlyingType(type) ?? type);
+    }
+
+    [Fact]
+    public async Task A_malformed_method_fails_at_binding_once_and_sends_nothing()
+    {
+        // The binder refuses the text before any record is processed: one error for the command, not one per piped body,
+        // and no request.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+        int connecting = server.Calls.Count;
+
+        Run run = shell.Invoke("1..3 | ForEach-Object { @{ hostids = @($_) } } | Invoke-ZbxApi 'host get'");
+
+        ErrorRecord error = Assert.Single(run.Errors);
+        Assert.StartsWith("ParameterArgumentTransformationError,", error.FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Contains("isn't a Zabbix API method", error.Exception.Message, StringComparison.Ordinal);
+        Assert.Equal(connecting, server.Calls.Count);
+    }
+
+    [Fact]
     public async Task Invoke_ZbxApi_with_no_Body_sends_an_empty_object_not_null()
     {
         // apiinfo.version with params null answers -32600 'Invalid parameter "/params": an array or object

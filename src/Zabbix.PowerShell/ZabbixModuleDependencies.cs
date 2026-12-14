@@ -26,7 +26,9 @@ namespace Community.Zabbix.PowerShell;
 /// </summary>
 /// <remarks>
 /// The handler is process-wide: it sees every unresolved reference of every module in the session, not only the
-/// siblings'. It therefore answers only for what this module ships, and only when what it ships is new enough:
+/// siblings', and it can't tell them apart (the event passes the load context and the name, never the assembly that asked),
+/// so it lends to any requester. It therefore answers only for what this module ships, and only when what it ships is new
+/// enough:
 /// <list type="bullet">
 /// <item>The set is this module's own dependency closure, read from the <c>.deps.json</c> the build writes beside the
 /// module assembly by <see cref="AssemblyDependencyResolver"/> (the runtime's component resolver, the one Learn's
@@ -77,32 +79,48 @@ internal sealed class ZabbixModuleDependencies
     }
 
     /// <summary>
-    /// Refuses the import when the module's load context already holds an older release of an assembly this module
-    /// ships under the same assembly version.
+    /// Refuses the import when the module's load context already holds an older copy of an assembly this module ships:
+    /// a lower assembly version, or an older release under the same assembly version.
     /// </summary>
     /// <remarks>
-    /// The runtime binds a reference to any loaded copy whose assembly version is at least the requested one, so a
-    /// package that keeps one assembly version across its minor releases (BouncyCastle.Cryptography is 2.0.0.0 for every
+    /// <para>
+    /// A load context holds one copy of a name, and binds a reference only to a loaded copy whose assembly version is at
+    /// least the requested one. A copy at a lower assembly version than the module's can therefore be neither bound nor
+    /// loaded beside: the module would fail at the first command that reaches the assembly, in the runtime's words ("The
+    /// located assembly's manifest definition does not match the assembly reference"). The import stops instead,
+    /// naming both versions and what to do.
+    /// </para>
+    /// <para>
+    /// A package that keeps one assembly version across its minor releases (BouncyCastle.Cryptography is 2.0.0.0 for every
     /// 2.x) binds silently to an older release another module loaded first, and fails later on a member that release
     /// lacks. The file version tells the releases apart: a loaded copy whose file version is older in its major or minor
     /// part than the copy in this module's folder stops the import, naming both, while a newer or a patch-level
-    /// difference is accepted.
+    /// difference is accepted. A copy at a higher assembly version is accepted, as the runtime binds to it (on .NET 11 the
+    /// runtime's own Microsoft.Extensions abstractions are 11.0.0.0).
+    /// </para>
     /// </remarks>
-    /// <exception cref="FileLoadException">An assembly in the closure is loaded at an older release.</exception>
+    /// <exception cref="FileLoadException">An assembly in the closure is loaded at an older copy.</exception>
     internal static void Verify()
         => s_module.Verify(AssemblyLoadContext.GetLoadContext(typeof(ZabbixModuleDependencies).Assembly) ?? AssemblyLoadContext.Default);
 
-    /// <summary>Refuses an older release of a closure assembly loaded into <paramref name="context"/>.</summary>
+    /// <summary>Refuses an older copy of a closure assembly loaded into <paramref name="context"/>.</summary>
     /// <param name="context">The load context the module's references bind in.</param>
-    /// <exception cref="FileLoadException">An assembly in the closure is loaded at an older release.</exception>
+    /// <exception cref="FileLoadException">An assembly in the closure is loaded at an older copy.</exception>
     internal void Verify(AssemblyLoadContext context)
     {
         foreach (Assembly loaded in context.Assemblies)
         {
             AssemblyName name = loaded.GetName();
-            if (_closure.ResolveAssemblyToPath(name) is not { } path
-                || string.Equals(Path.GetFullPath(path), loaded.Location, StringComparison.Ordinal)
-                || AssemblyName.GetAssemblyName(path).Version != name.Version
+            if (_closure.ResolveAssemblyToPath(name) is not { } path || string.Equals(Path.GetFullPath(path), loaded.Location, StringComparison.Ordinal))
+                continue;
+            Version? version = AssemblyName.GetAssemblyName(path).Version;
+            if (name.Version is { } lower && version is { } needed && lower < needed)
+            {
+                throw new FileLoadException(string.Format(CultureInfo.InvariantCulture,
+                    "The module needs {0} {1} or newer, but the session already loaded {0} {2}, and a session holds one copy of an assembly. Start a new session and import Community.Zabbix before the module that loads the older copy.",
+                    name.Name, needed, lower), name.FullName);
+            }
+            if (name.Version != version
                 || !Version.TryParse(FileVersionInfo.GetVersionInfo(path).FileVersion, out Version? shipped)
                 || !Version.TryParse(loaded.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version, out Version? held)
                 || (held.Major, held.Minor).CompareTo((shipped.Major, shipped.Minor)) >= 0)

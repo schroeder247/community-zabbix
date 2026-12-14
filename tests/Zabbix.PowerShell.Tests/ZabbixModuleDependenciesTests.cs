@@ -18,6 +18,9 @@ public sealed class ZabbixModuleDependenciesTests : IDisposable
 
     private const string Export = "Community.Zabbix.PowerShell.Otlp";
 
+    /// <summary>A shared assembly of the closure that another module may carry at a lower assembly version.</summary>
+    private const string Logging = "Microsoft.Extensions.Logging.Abstractions";
+
     private readonly string _folder = Path.Combine(Path.GetTempPath(), $"zbx-deps-{Guid.NewGuid():N}");
     private readonly AssemblyLoadContext _context = new("zbx-deps", isCollectible: true);
     private readonly ZabbixModuleDependencies _resolver;
@@ -30,7 +33,7 @@ public sealed class ZabbixModuleDependenciesTests : IDisposable
         Directory.CreateDirectory(_folder);
         string module = ModuleUnderTest.Zabbix.BuildDirectory;
         string assembly = ModuleUnderTest.Zabbix.AssemblyName;
-        foreach (string file in new[] { assembly + ".dll", assembly + ".deps.json", Shared + ".dll" })
+        foreach (string file in new[] { assembly + ".dll", assembly + ".deps.json", Shared + ".dll", Logging + ".dll" })
             File.Copy(Path.Combine(module, file), Path.Combine(_folder, file));
         File.Copy(ModuleUnderTest.Agent.Assembly.Location, Path.Combine(_folder, ModuleUnderTest.Agent.AssemblyName + ".dll"));
         // The module's own load context's folder: the export and the OpenTelemetry SDK it alone references.
@@ -91,6 +94,24 @@ public sealed class ZabbixModuleDependenciesTests : IDisposable
     {
         // Another module's reference to the OpenTelemetry SDK gets no answer, so that module loads its own copy.
         Assert.Null(_resolver.Resolve(_context, new AssemblyName("OpenTelemetry")));
+    }
+
+    [Fact]
+    public void A_closure_assembly_loaded_at_a_lower_assembly_version_refuses_the_import_naming_both()
+    {
+        // A context holds one copy of a name and binds a reference only to a copy of at least its version, so the module
+        // could neither use the older copy nor load its own beside it: refused at the import, in the module's words, not at
+        // the first command that reaches the assembly, in the runtime's.
+        string older = typeof(ZabbixModuleDependenciesTests).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+            .Single(attribute => attribute.Key == "OlderLoggingAbstractions").Value!;
+        Version shipped = AssemblyName.GetAssemblyName(Path.Combine(_folder, Logging + ".dll")).Version!;
+        Version held = _context.LoadFromAssemblyPath(Path.GetFullPath(older)).GetName().Version!;
+
+        FileLoadException refused = Assert.Throws<FileLoadException>(() => _resolver.Verify(_context));
+
+        Assert.True(held < shipped, $"{held} is not lower than {shipped}");
+        Assert.StartsWith($"The module needs {Logging} {shipped} or newer, but the session already loaded {Logging} {held}", refused.Message, StringComparison.Ordinal);
+        Assert.Contains("Start a new session and import Community.Zabbix", refused.Message, StringComparison.Ordinal);
     }
 
     [Fact]

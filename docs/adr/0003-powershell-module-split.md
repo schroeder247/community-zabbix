@@ -160,3 +160,10 @@ release build (no `VersionSuffix`) writes `@{ ModuleName = 'Community.Zabbix'; R
 each sibling's built manifest, so the Gallery dependency is the exact version and a sibling never loads beside another
 release of the module whose internals it compiles against. A prerelease build keeps the name, for the reason decision
 2 gives.
+
+## Amendment: the release pin names the GUID, and a prerelease checks the build at import
+
+A release build writes `@{ ModuleName = 'Community.Zabbix'; GUID = '<Community.Zabbix's GUID>'; RequiredVersion =
+'<version>' }` into each sibling's manifest, so the dependency is Community.Zabbix and no other module of the name. A
+prerelease still names the module only, and the sibling refuses a Community.Zabbix of another build at its import;
+[0028](0028-module-load-context.md)'s amendment records why.

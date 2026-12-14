@@ -186,6 +186,68 @@ public sealed class ContextTests
         Assert.Equal(new Version(8, 0, 0), (Version)Assert.Single(chosen.Output).BaseObject);
     }
 
+    [Theory]
+    [InlineData("Disconnect-ZbxServer $dr")]
+    [InlineData("Disconnect-ZbxServer -Connection $dr")]
+    [InlineData("Disconnect-ZbxServer dr")]
+    [InlineData("Disconnect-ZbxServer -Connection dr")]
+    [InlineData("Disconnect-ZbxServer -Name dr")]
+    [InlineData("$dr | Disconnect-ZbxServer")]
+    [InlineData("(Get-ZbxContext).Servers.Values | Where-Object Name -EQ dr | Disconnect-ZbxServer")]
+    [InlineData("[pscustomobject]@{ Name = 'dr' } | Disconnect-ZbxServer")]
+    public async Task Disconnect_ZbxServer_closes_the_connection_it_is_given_by_object_or_name(string script)
+    {
+        // What Connect-ZbxServer -PassThru writes binds to Disconnect-ZbxServer as every other command's -Connection takes
+        // it: the object, or its name. The object's own text, "dr (http://…)", was bound as a name before.
+        await using FakeZabbix prod = await FakeZabbix.StartAsync();
+        await using FakeZabbix dr = await FakeZabbix.StartAsync();
+        using Shell shell = Shell.Open();
+        shell.Connect(prod, "-Name prod");
+        shell.Connect(dr, "-Name dr -NoDefault");
+
+        Run run = shell.Invoke("$dr = (Get-ZbxContext).Servers['dr']; " + script);
+
+        Assert.Empty(run.Errors);
+        Assert.Equal(["prod"], shell.Context.Servers.Keys);
+        Assert.Equal("prod", shell.Context.Current!.Name);
+    }
+
+    [Fact]
+    public void Disconnect_ZbxServer_Name_that_no_connection_has_is_an_error_ErrorAction_can_silence()
+    {
+        // The cleanup a script ends with: close the connection if it is there. A name no connection has is the command's
+        // own non-terminating error, which -ErrorAction governs, as Remove-Item's for a path that is not there.
+        using Shell shell = Shell.Open();
+
+        Run silenced = shell.Invoke("Disconnect-ZbxServer -Name gone -ErrorAction SilentlyContinue; 'after'");
+        Run reported = shell.Invoke("Disconnect-ZbxServer -Name gone; 'after'");
+
+        Assert.Empty(silenced.Errors);
+        Assert.Equal("after", Assert.Single(silenced.Output).ToString());
+        ErrorRecord error = Assert.Single(reported.Errors);
+        Assert.StartsWith("ZabbixConnectionNotFound,", error.FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Equal(ErrorCategory.ObjectNotFound, error.CategoryInfo.Category);
+        Assert.Equal("after", Assert.Single(reported.Output).ToString());
+    }
+
+    [Fact]
+    public async Task Disconnect_ZbxServer_leaves_a_connection_of_the_same_name_made_after_the_object_it_is_given()
+    {
+        // The object names one connection: once it is closed, a new connection under its name is another one, which the
+        // old object does not close.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        using Shell shell = Shell.Open();
+        shell.Connect(server, "-Name prod");
+        Assert.Empty(shell.Invoke("$old = (Get-ZbxContext).Servers['prod']; Disconnect-ZbxServer $old").Errors);
+        shell.Connect(server, "-Name prod");
+
+        Run run = shell.Invoke("Disconnect-ZbxServer $old");
+
+        ErrorRecord error = Assert.Single(run.Errors);
+        Assert.StartsWith("ZabbixConnectionNotFound,", error.FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Equal(["prod"], shell.Context.Servers.Keys);
+    }
+
     [Fact]
     public async Task A_context_disposed_through_its_interface_is_replaced_and_the_next_connect_works()
     {

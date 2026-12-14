@@ -200,6 +200,24 @@ public sealed class ZabbixContext : IDisposable
     }
 
     /// <summary>
+    /// Removes and closes <paramref name="connection"/>, when this context holds it under its name: not a connection
+    /// another runspace connected, nor one disconnected since. The current server becomes none if it was that one.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    internal bool TryRemove(ZabbixConnection connection)
+    {
+        ArgumentNullException.ThrowIfNull(connection);
+        lock (_gate)
+        {
+            if (!_servers.TryGetValue(connection.Name, out ZabbixConnection? held) || !ReferenceEquals(held, connection)) return false;
+            _servers = _servers.Remove(connection.Name);
+            if (ReferenceEquals(_current, connection)) _current = null;
+        }
+        Close(connection);
+        return true;
+    }
+
+    /// <summary>
     /// Makes <paramref name="connection"/> the current server, when this context holds it under its name: not a
     /// connection another runspace connected, nor one disconnected since.
     /// </summary>

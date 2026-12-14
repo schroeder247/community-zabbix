@@ -8,7 +8,7 @@ Calls any Zabbix API method with the parameters given.
 ## SYNTAX
 
 ```
-Invoke-ZbxApi [-Method] <string> [[-Body] <object>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Invoke-ZbxApi [-Method] <ZabbixApiMethod> [[-Body] <object>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -55,11 +55,11 @@ Invoke-ZbxApi apiinfo.version
 
 ### -Method
 
-The API method, e.g. host.get; Tab completes the methods the connected server's version has.
+The API method, e.g. host.get: an object and a method joined by a dot, checked when it binds, so a malformed one fails before anything is sent; Tab completes the methods the connected server's version has.
 
 | | |
 | --- | --- |
-| Type | `string` |
+| Type | `ZabbixApiMethod` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | True |

@@ -7,24 +7,32 @@ Closes a connection and removes it from the session.
 
 ## SYNTAX
 
+### ByConnection (Default)
+
 ```
-Disconnect-ZbxServer [[-Name] <string>] [<CommonParameters>]
+Disconnect-ZbxServer [[-Connection] <ZabbixConnection>] [<CommonParameters>]
+```
+
+### ByName
+
+```
+Disconnect-ZbxServer -Name <string> [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Disconnect-ZbxServer cmdlet closes the connection named in -Name, or the current one, and removes it from the session's context; a call still in flight on it finishes first. When it closes the current connection, no connection is current until Connect-ZbxServer makes one. It sends no logout, so an API token stays valid. It writes nothing.
+The Disconnect-ZbxServer cmdlet closes a connection, or the current one, and removes it from the session's context; a call still in flight on it finishes first. It takes the connection as every command's -Connection does: the object Connect-ZbxServer -PassThru wrote, given or piped, or its name. -Name closes a connection by its name, and when no connection has the name it writes a non-terminating error, which -ErrorAction governs. When it closes the current connection, no connection is current until Connect-ZbxServer makes one. It sends no logout, so an API token stays valid, and it writes nothing.
 
 ## EXAMPLES
 
 ### Example 1: Close a named connection
 
 ```powershell
-Disconnect-ZbxServer -Name 'staging'
+Disconnect-ZbxServer 'staging'
 (Get-ZbxContext).Servers.Keys
 ```
 
--Name is the name the connection was given by Connect-ZbxServer -Name (or its endpoint's host:port). A call still in flight on it finishes first. Without -Name, the current server is closed.
+The name is the one the connection was given by Connect-ZbxServer -Name (or its endpoint's host:port). A call still in flight on it finishes first. Without a connection, the current server is closed.
 
 ### Example 2: Close a connection a script opened, even when the script fails
 
@@ -34,25 +42,48 @@ try {
     Get-ZbxHost -Group 'Linux servers' -Connection $staging -CountOutput
 }
 finally {
-    $staging | Disconnect-ZbxServer
+    Disconnect-ZbxServer $staging
 }
 ```
 
--Name binds from the Name property of a piped connection object, so the object -PassThru wrote can be piped straight back in a finally block.
+The object -PassThru wrote is the connection itself: given back, or piped, in a finally block it closes that connection, and not one opened under its name since.
+
+### Example 3: Close a connection only if it is open
+
+```powershell
+Disconnect-ZbxServer -Name 'staging' -ErrorAction SilentlyContinue
+```
+
+-Name writes a non-terminating error when no connection has the name, so a cleanup that may run after the connection closed silences it.
 
 ## PARAMETERS
 
+### -Connection
+
+The connection to close: a connection name from Get-ZbxContext, or the connection object. The current server when omitted.
+
+| | |
+| --- | --- |
+| Type | `ZabbixConnection` |
+| Parameter sets | ByConnection |
+| Aliases | none |
+| Required | False |
+| Position | 0 |
+| Default value | None |
+| Pipeline input | True (ByValue) |
+| Wildcards | False |
+
 ### -Name
 
-The connection's name; the current server when omitted.
+The name of the connection to close; a name no connection has is a non-terminating error.
 
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | (All) |
+| Parameter sets | ByName |
 | Aliases | none |
-| Required | False |
-| Position | 0 |
+| Required | True |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
@@ -63,6 +94,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
+- `ZabbixConnection`: Bound to -Connection (ByValue). Represents one server the session is connected to: the SDK's ZabbixClient and the container that composed it through AddZabbixClient — logging to the host's streams, the shell's telemetry, and OTLP export when the module was imported with OTEL_EXPORTER_OTLP_ENDPOINT set.
 - `string`: Bound to -Name (ByPropertyName). Text.
 
 ## OUTPUTS

@@ -164,6 +164,8 @@ Community.Zabbix.PowerShell.Commands.CopyZbxTemplateCommand.PassThru.set -> void
 Community.Zabbix.PowerShell.Commands.DisableZbxHostCommand
 Community.Zabbix.PowerShell.Commands.DisableZbxHostCommand.DisableZbxHostCommand() -> void
 Community.Zabbix.PowerShell.Commands.DisconnectZbxServerCommand
+Community.Zabbix.PowerShell.Commands.DisconnectZbxServerCommand.Connection.get -> Community.Zabbix.PowerShell.ZabbixConnection?
+Community.Zabbix.PowerShell.Commands.DisconnectZbxServerCommand.Connection.set -> void
 Community.Zabbix.PowerShell.Commands.DisconnectZbxServerCommand.DisconnectZbxServerCommand() -> void
 Community.Zabbix.PowerShell.Commands.DisconnectZbxServerCommand.Name.get -> string?
 Community.Zabbix.PowerShell.Commands.DisconnectZbxServerCommand.Name.set -> void
@@ -4987,7 +4989,7 @@ Community.Zabbix.PowerShell.Commands.InvokeZbxApiCommand.Body.set -> void
 Community.Zabbix.PowerShell.Commands.InvokeZbxApiCommand.Force.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.InvokeZbxApiCommand.Force.set -> void
 Community.Zabbix.PowerShell.Commands.InvokeZbxApiCommand.InvokeZbxApiCommand() -> void
-Community.Zabbix.PowerShell.Commands.InvokeZbxApiCommand.Method.get -> string?
+Community.Zabbix.PowerShell.Commands.InvokeZbxApiCommand.Method.get -> Community.Zabbix.ZabbixApiMethod?
 Community.Zabbix.PowerShell.Commands.InvokeZbxApiCommand.Method.set -> void
 Community.Zabbix.PowerShell.Commands.InvokeZbxCheckNowCommand
 Community.Zabbix.PowerShell.Commands.InvokeZbxCheckNowCommand.Force.get -> System.Management.Automation.SwitchParameter

@@ -4,7 +4,12 @@ using System.Management.Automation;
 
 namespace Community.Zabbix.PowerShell;
 
-/// <summary>Binds <c>-Connection</c>: a connection object as is, or the name of one in the runspace's context.</summary>
+/// <summary>
+/// Binds <c>-Connection</c>: a connection object as is, or the name of one in the runspace's context. Anything else is
+/// left as given, for the engine to refuse: the transformation runs before the engine tries a piped object against the
+/// parameter (<c>Disconnect-ZbxServer</c> takes a connection from the pipeline), and an object that is not a connection
+/// then binds by its properties instead (<c>-Name</c>).
+/// </summary>
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field, AllowMultiple = false)]
 internal sealed class ZabbixConnectionTransformationAttribute : ArgumentTransformationAttribute
 {
@@ -14,11 +19,10 @@ internal sealed class ZabbixConnectionTransformationAttribute : ArgumentTransfor
         object? input = inputData is PSObject wrapped ? wrapped.BaseObject : inputData;
         return input switch
         {
-            null or ZabbixConnection => input,
             string name when ZabbixContext.TryGetCurrent(out ZabbixContext? context) && context.Servers.TryGetValue(name, out ZabbixConnection? connection) => connection,
             string name => throw new ArgumentTransformationMetadataException(
                 $"no connection is named '{name}'; connected: {string.Join(", ", ZabbixContext.TryGetCurrent(out ZabbixContext? context) ? context.Servers.Keys : [])}"),
-            _ => throw new ArgumentTransformationMetadataException($"'{input}' is not a connection or a connection name"),
+            _ => inputData,
         };
     }
 }

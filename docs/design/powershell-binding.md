@@ -304,6 +304,14 @@ The module implements the verdicts above:
   binder converts no text to a `bool?`, so a row's `False` bound nothing and the object kept the server's value. It reads
   the same four words, binds an empty cell as `null` (the field is not sent, so no unbinding is needed), and refuses other
   text as the record's binding error. `ParameterShapeTests` holds every such parameter to it.
+- **Numbers, dates and times under any culture.** A binary cmdlet's binding converts with the session's culture
+  ([about_Type_Conversion](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_type_conversion)),
+  but the engine reads text as a number, and writes a number as text, in the invariant culture whatever the binder
+  asks (`LanguagePrimitives`' `ConvertStringToReal` and `ConvertNumericToString`): a row's `99.9` binds `-Slo` as 99.9
+  and `Send-ZbxData web-01 app.load 1.5` sends `1.5` under de-DE too, so no number parameter carries a transformation
+  of its own, and `CultureBindingTests` holds the engine to it. Dates and times are not left to the binder:
+  `ZabbixClockAttribute`, `ZabbixDurationAttribute`, `ZabbixTimeOfDayAttribute` and `ZabbixDateAttribute` (a report's
+  `DateOnly`, which the binder read with the session's culture) read text in the invariant culture.
 - **Which objects a `Set-` or `Remove-` acts on.** They take them as `Get-` does (`ZabbixTargetCmdlet<TEntity>`), and so
   do the hand-written commands that act on the objects they are given (`Disable-ZbxHost`, `Copy-ZbxTemplate`,
   `Unblock-ZbxUser`, `Set-ZbxHttpTest`, …): `-Name` at position 0 (exact, as Zabbix stores the name, one object per name), `-Id` (`ulong[]`,

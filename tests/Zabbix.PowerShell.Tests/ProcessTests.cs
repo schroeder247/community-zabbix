@@ -202,8 +202,11 @@ public sealed class ProcessTests
         // The dependency conflict docs/KNOWN-LIMITATIONS.md names: the session's default load context already holds
         // 8.0.0.0, and the module's reference to 10.0.0.0 cannot bind to it or load beside it. The SDK's public types name
         // Microsoft.Extensions.Logging.Abstractions, and a script names the SDK's types, so the assembly stays in the default
-        // context with them and no load context of the module's own can take it (docs/adr/0028-module-load-context.md). On
-        // .NET 11 the older copy's load is answered with the runtime's own, which the module binds to as well.
+        // context with them and no load context of the module's own can take it (docs/adr/0028-module-load-context.md). The
+        // failure is the runtime's: PowerShell's own scan of the module's exported types reaches the reference before the
+        // module's initializer runs, and with it the import's own refusal of an older copy (ZabbixModuleDependencies.Verify,
+        // which an assembly the scan doesn't reach gets). On .NET 11 the older copy's load is answered with the runtime's
+        // own, which the module binds to as well.
         (int exit, string output) = await PwshAsync($$"""
             $PSStyle.OutputRendering = 'PlainText'
             {{RuntimeCarriesAbstractions}}
@@ -221,6 +224,78 @@ public sealed class ProcessTests
         }
         Assert.Equal("System.IO.FileLoadException", lines[1]);
         Assert.Contains("Microsoft.Extensions.Logging.Abstractions, Version=10.0.0.0", lines[2], StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Community.Zabbix.Agent")]
+    [InlineData("Community.Zabbix.Proxy")]
+    public async Task A_sibling_refuses_a_Community_Zabbix_of_another_build(string module)
+    {
+        // A sibling compiles against Community.Zabbix's internals, and every build of the family is assembly version 1.0.0.0,
+        // so the runtime would bind it to any build; a prerelease's manifest can only name the module. The file version
+        // tells the builds apart: here the staged Community.Zabbix carries another build's (a later prerelease's).
+        string root = Path.Combine(Path.GetTempPath(), $"zbx-family-{Guid.NewGuid():N}");
+        try
+        {
+            foreach (string folder in (string[])["Community.Zabbix", module])
+                CopyFolder(Path.Combine(await Staged.Value, folder), Path.Combine(root, folder));
+            string zabbix = Path.Combine(root, "Community.Zabbix", "Community.Zabbix.PowerShell.dll");
+            string built = typeof(ZabbixCmdlet).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyFileVersionAttribute), false)
+                .Cast<System.Reflection.AssemblyFileVersionAttribute>().Single().Version;
+            string other = built[..^1] + (char)('0' + ((built[^1] - '0' + 1) % 10));
+            RewriteFileVersion(zabbix, built, other);
+            (int exit, string output) = await PwshAsync($$"""
+                $PSStyle.OutputRendering = 'PlainText'
+                $env:PSModulePath = '{{root}}' + [IO.Path]::PathSeparator + $env:PSModulePath
+                try { Import-Module {{module}} -ErrorAction Stop; 'imported' } catch { $_.Exception.GetType().FullName; $_.Exception.Message }
+                """, environment: []);
+
+            Assert.True(exit == 0, output);
+            string[] lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            Assert.True(lines.Length == 2, "pwsh wrote:\n" + output);
+            Assert.Equal("System.IO.FileLoadException", lines[0]);
+            Assert.StartsWith(module + " ", lines[1], StringComparison.Ordinal);
+            Assert.Contains($"(file version {built})", lines[1], StringComparison.Ordinal);
+            Assert.Contains($"loaded Community.Zabbix file version {other}", lines[1], StringComparison.Ordinal);
+            Assert.Contains("Install-PSResource -Name Community.Zabbix -Version ", lines[1], StringComparison.Ordinal);
+        }
+        finally
+        {
+            try
+            {
+                Directory.Delete(root, recursive: true);
+            }
+            catch (IOException)
+            {
+            }
+            catch (UnauthorizedAccessException)
+            {
+            }
+        }
+    }
+
+    private static void CopyFolder(string from, string to)
+    {
+        foreach (string file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
+        {
+            string copy = Path.Combine(to, Path.GetRelativePath(from, file));
+            Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
+            File.Copy(file, copy);
+        }
+    }
+
+    // Another build's file version in the assembly's AssemblyFileVersionAttribute, whose value is a length-prefixed UTF-8
+    // string in the metadata's blob heap (ECMA-335 II.23.3): the same length, so nothing else in the file moves. The family
+    // carries no strong name, so the runtime loads the changed file as it loads any.
+    private static void RewriteFileVersion(string assembly, string from, string to)
+    {
+        static byte[] Blob(string version) => [0x01, 0x00, (byte)version.Length, .. System.Text.Encoding.UTF8.GetBytes(version), 0x00, 0x00];
+        byte[] image = File.ReadAllBytes(assembly);
+        byte[] old = Blob(from);
+        int at = image.AsSpan().IndexOf(old);
+        Assert.True(at >= 0 && image.AsSpan(at + 1).IndexOf(old) < 0, $"one file version blob {from} in {assembly}");
+        Blob(to).CopyTo(image, at);
+        File.WriteAllBytes(assembly, image);
     }
 
     private static readonly string s_olderBouncyCastle = typeof(ProcessTests).Assembly

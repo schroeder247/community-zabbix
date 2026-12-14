@@ -67,7 +67,7 @@ authenticated read, and adds the connection. A refused token or password ends th
   Get-ZbxHost -Name 'web-*' | ForEach-Object -Parallel { Get-ZbxItem -Host $_ -Connection $using:zbx } -ThrottleLimit 8
   $job = Start-ThreadJob { Get-ZbxProblem -Connection $using:zbx }
   ```
-- `Disconnect-ZbxServer` closes one connection. When it closes the current one, no other becomes current until `Set-ZbxContext` names one. Closing the runspace or `Remove-Module Community.Zabbix` closes them all and stops the runspace's
+- `Disconnect-ZbxServer` closes one connection, given as every command's `-Connection` takes it: the object or its name. `-Name` closes one by its name and writes a non-terminating error when no connection has it, so a cleanup can silence it with `-ErrorAction SilentlyContinue`. When it closes the current one, no other becomes current until `Set-ZbxContext` names one. Closing the runspace or `Remove-Module Community.Zabbix` closes them all and stops the runspace's
   sessions.
 - `Get-ZbxApiInfo` and `Get-ZbxServerInfo` say what a connection talks to: its name, endpoint, and authentication, and the server's API version.
 
