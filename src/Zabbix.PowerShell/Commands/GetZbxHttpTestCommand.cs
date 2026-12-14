@@ -47,10 +47,13 @@ public sealed class GetZbxHttpTestCommand : ZabbixServerCmdlet
         // a variable that held no host, names none, and reading without it would read every web scenario.
         if (ParameterSetName == ZabbixParameterSets.All && HostReference is null && (MyInvocation.ExpectingInput || MyInvocation.BoundParameters.ContainsKey(nameof(HostReference))))
         {
-            WriteError(new ErrorRecord(new ParameterBindingException(MyInvocation.ExpectingInput
-                    ? "The input object cannot be bound to any parameter of the command: it names no web scenario or host."
-                    : "-Host was given $null, an empty name or 0, which names no host: leave -Host out to read every web scenario."),
-                MyInvocation.ExpectingInput ? ZabbixPipedRecord.EngineInputNotBound : "ZabbixReferenceEmpty", ErrorCategory.InvalidArgument, null));
+            if (!MyInvocation.ExpectingInput)
+            {
+                ThrowTerminatingError(ZabbixErrors.From(new ZabbixParameterException("ZabbixReferenceEmpty", nameof(HostReference),
+                    "-Host was given $null, an empty name or 0, which names no host: leave -Host out to read every web scenario."), null));
+            }
+            WriteError(new ErrorRecord(new ParameterBindingException("The input object cannot be bound to any parameter of the command: it names no host."),
+                ZabbixPipedRecord.EngineInputNotBound, ErrorCategory.InvalidArgument, null));
             return;
         }
         TryRun(async cancellationToken =>

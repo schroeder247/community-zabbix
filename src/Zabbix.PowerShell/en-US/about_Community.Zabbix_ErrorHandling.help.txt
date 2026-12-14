@@ -22,6 +22,12 @@ LONG DESCRIPTION
       ZabbixTargetMissing         such a command was told no objects
       ZabbixRequiredFieldMissing  a field the server requires is in neither
                                   its parameter nor -AdditionalProperty
+      ZabbixReferenceEmpty        a reference filter written with $null, an
+                                  empty name or 0 (Get-ZbxItem -Host
+                                  $h.HostId for a host not found), which names
+                                  nothing and would read every object
+      ZabbixOwnerConflict         a New- given both -Host and -Template, of
+                                  which an object has one owner
       ZabbixCredentialConflict    a credential (-Credential) given beside the
                                   user name or password it stands for
       ZabbixSecretUnused          a secret for a list's elements given with no
@@ -48,13 +54,14 @@ LONG DESCRIPTION
     carries on with the next object; -ErrorAction Stop turns the first one
     into a terminating error that try/catch sees. A value a command refuses
     before it sends an object's request is one of them
-    (ZabbixRequiredFieldMissing, ZabbixCredentialConflict,
-    ZabbixSecretUnused): it is the error of that object, the next piped
+    (ZabbixRequiredFieldMissing, ZabbixOwnerConflict,
+    ZabbixCredentialConflict, ZabbixSecretUnused): it is the error of that object, the next piped
     object goes on, and without -ErrorAction Stop a script's try/catch does
     not see it. What ends a command by itself: no connection
     (ZabbixNotConnected), a parameter the binder refuses, a command told
     which objects to act on twice or not at all (ZabbixTargetConflict,
-    ZabbixTargetMissing), and Connect-ZbxServer failing.
+    ZabbixTargetMissing), a reference filter written with nothing
+    (ZabbixReferenceEmpty), and Connect-ZbxServer failing.
 
         try { Get-ZbxHost -Name 'no-such-host' -ErrorAction Stop }
         catch { $_.FullyQualifiedErrorId; $_.CategoryInfo.Category }
