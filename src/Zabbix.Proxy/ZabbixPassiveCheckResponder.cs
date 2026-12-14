@@ -42,6 +42,10 @@ public sealed class ZabbixPassiveCheckResponder
     // Zabbix's agent's own Timeout, which a request that names none takes.
     private static readonly TimeSpan s_defaultCheckTimeout = TimeSpan.FromSeconds(3);
 
+    // What a key's answer has, past its own timeout, to be written back: the connection's deadline is lengthened to the key's
+    // timeout and this.
+    private static readonly TimeSpan s_replyMargin = TimeSpan.FromSeconds(1);
+
     private readonly ZabbixItemDictionary _handlers;
     private readonly TimeProvider _time;
     private readonly ILogger _logger;
@@ -78,10 +82,29 @@ public sealed class ZabbixPassiveCheckResponder
     /// <summary>How long one key may take when the request does not say; Zabbix's agent default.</summary>
     public TimeSpan CheckTimeout { get; }
 
-    /// <summary>The handler a <see cref="ZabbixListener"/> takes.</summary>
-    public ZabbixRequestCallback Handler => HandleAsync;
+    /// <summary>
+    /// The handler a <see cref="ZabbixListener"/> takes. A listener answers it within its own
+    /// <see cref="ZabbixListenerOptions.Timeout"/>, so a key whose timeout is longer than what is left of it is cut off with
+    /// the connection; <see cref="Conversation"/> gives each key its own.
+    /// </summary>
+    public ZabbixRequestCallback Handler => (request, cancellationToken) => HandleAsync(request, lengthen: null, cancellationToken);
 
-    private async ValueTask<ReadOnlyMemory<byte>> HandleAsync(ZabbixRequest request, CancellationToken cancellationToken)
+    /// <summary>
+    /// The conversation a <see cref="ZabbixListener"/> takes: the handler's answer, with the connection's deadline
+    /// lengthened before each key to that key's timeout (1 to 600 seconds, or <see cref="CheckTimeout"/>) and a moment to
+    /// write the reply, as Zabbix's agent gives each passive check its own timeout. It lengthens only after the peer is
+    /// allowed and its request read, and only by what the request's keys may take; the listener's own deadline holds when
+    /// it is later. A passive agent answers through it.
+    /// </summary>
+    public ZabbixConversationCallback Conversation => async (conversation, cancellationToken) =>
+    {
+        ArgumentNullException.ThrowIfNull(conversation);
+        ReadOnlyMemory<byte> reply = await HandleAsync(conversation.Request, conversation.ExtendDeadline, cancellationToken).ConfigureAwait(false);
+        if (reply.Length > 0) await conversation.WriteAsync(reply, cancellationToken).ConfigureAwait(false);
+    };
+
+    // The reply to a request; `lengthen` gives the connection at least that much more time, before each key.
+    private async ValueTask<ReadOnlyMemory<byte>> HandleAsync(ZabbixRequest request, Action<TimeSpan>? lengthen, CancellationToken cancellationToken)
     {
         ReadOnlyMemory<byte> payload = request.Payload;
         if (payload.Length > 0 && payload.Span[0] == (byte)'{' && IsJson(payload.Span))
@@ -103,7 +126,9 @@ public sealed class ZabbixPassiveCheckResponder
                     results.Add(new ZabbixPassiveCheckResult(null, "The timeout is not from 1 to 600 seconds."));   // zbx_validate_item_timeout
                     continue;
                 }
-                ZabbixAgentAnswer answer = await AnswerAsync(item.Key, item.Timeout is { } seconds ? TimeSpan.FromSeconds(seconds) : CheckTimeout, classic: false, cancellationToken).ConfigureAwait(false);
+                TimeSpan timeout = item.Timeout is { } seconds ? TimeSpan.FromSeconds(seconds) : CheckTimeout;
+                lengthen?.Invoke(timeout + s_replyMargin);                                      // each key has its own timeout, past the listener's
+                ZabbixAgentAnswer answer = await AnswerAsync(item.Key, timeout, classic: false, cancellationToken).ConfigureAwait(false);
                 results.Add(new ZabbixPassiveCheckResult(answer.Value, answer.Error));
             }
             return JsonSerializer.SerializeToUtf8Bytes(new ZabbixPassiveCheckResponse(ZabbixWire.AgentVersion, ZabbixWire.AgentVariant, results), ZabbixPassiveAgentJson.Default.ZabbixPassiveCheckResponse);
@@ -111,6 +136,7 @@ public sealed class ZabbixPassiveCheckResponder
 
         // The classic form: one key, the value back, or ZBX_NOTSUPPORTED followed by a NUL and the reason.
         string text = Encoding.UTF8.GetString(payload.Span).TrimEnd('\r', '\n');
+        lengthen?.Invoke(CheckTimeout + s_replyMargin);
         ZabbixAgentAnswer one = await AnswerAsync(text, CheckTimeout, classic: true, cancellationToken).ConfigureAwait(false);
         return one is { Error: null, Value: { } value } ? Encoding.UTF8.GetBytes(value) : NotSupportedReply(one.Error ?? NoValueYet);
     }

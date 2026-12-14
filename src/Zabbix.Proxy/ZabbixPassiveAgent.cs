@@ -168,7 +168,7 @@ public class ZabbixPassiveAgent : ZabbixComponent
             Items.AddDefaults(Options.HostName, null, Options.IncludeBundledItems, collector);
         }
         var responder = new ZabbixPassiveCheckResponder(Items, Options, Loggers, Time);
-        var listener = new ZabbixListener(Options, responder.Handler, _transport ?? ZabbixSocketTransport.Create(Loggers), Loggers, Time, _meters);
+        var listener = new ZabbixListener(Options, responder.Conversation, _transport ?? ZabbixSocketTransport.Create(Loggers), Loggers, Time, _meters);
         Volatile.Write(ref _listener, listener);
         return listener.OnStartingAsync(cancellationToken);
     }

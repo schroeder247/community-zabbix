@@ -1,8 +1,11 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Buffers;
 using System.Net;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
+using Community.Zabbix.Protocol;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -97,6 +100,48 @@ public sealed class PassiveAgentTests
         Assert.Equal("web-01", data[0].GetProperty("value").GetString());
         Assert.Equal("This agent does not answer the key.", data[1].GetProperty("error").GetString());
         Assert.Contains("deadline", data[2].GetProperty("error").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_key_whose_timeout_is_past_the_listener_s_is_answered_before_the_connection_s_deadline()
+    {
+        // A passive check takes its own timeout, 1 to 600 seconds. The listener's own 30 seconds closed the connection first,
+        // so a key with "timeout":45 that answered at 35 seconds sent nothing back.
+        var time = new WatchedClock();
+        var running = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var services = new ServiceCollection();
+        services.AddSingleton<TimeProvider>(time);
+        services.AddZabbixPassiveAgent("edge").Configure(o => { o.Address = "127.0.0.1"; o.Port = 0; o.IncludeBundledItems = false; o.AllowedPeers.Add("127.0.0.1"); })
+            .AddItem("app.slow", async (ZabbixItemKey _, CancellationToken token) =>
+            {
+                running.TrySetResult();
+                await release.Task.WaitAsync(token);
+                return "done";
+            });
+        using ServiceProvider provider = services.BuildValidated();
+        var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();
+        await hosted.StartingAsync(TestContext.Current.CancellationToken);
+        await hosted.StartAsync(TestContext.Current.CancellationToken);
+        var bound = (IPEndPoint)provider.GetRequiredKeyedService<ZabbixPassiveAgent>("edge").Listener!.LocalEndPoints[0]!;
+        using var client = new TcpClient();
+        await client.ConnectAsync(bound, TestContext.Current.CancellationToken);
+        NetworkStream stream = client.GetStream();
+        var frame = new ArrayBufferWriter<byte>();
+        ZabbixHeader.Write(frame, """{"request":"passive checks","data":[{"key":"app.slow","timeout":45}]}"""u8);
+        await stream.WriteAsync(frame.WrittenMemory, TestContext.Current.CancellationToken);
+        await running.Task.WaitAsync(TimeSpan.FromSeconds(15), TimeProvider.System, TestContext.Current.CancellationToken);
+
+        time.Advance(TimeSpan.FromSeconds(35));                                                 // past the listener's 30 seconds, within the key's 45
+        release.TrySetResult();
+        using var received = new MemoryStream();
+        await stream.CopyToAsync(received, TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(15), TimeProvider.System, TestContext.Current.CancellationToken);
+        await hosted.StopAsync(TestContext.Current.CancellationToken);
+
+        byte[] reply = received.ToArray();
+        Assert.True(reply.Length > 13, "the connection closed without a reply");
+        using JsonDocument answer = JsonDocument.Parse(reply.AsMemory(13));
+        Assert.Equal("done", answer.RootElement.GetProperty("data")[0].GetProperty("value").GetString());
     }
 
     [Fact]
