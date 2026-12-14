@@ -216,6 +216,9 @@ await zabbix.Items[itemId].DeleteAsync();
 | `this[name]` | The same node, by a name unique to the object, on hosts, host groups, templates, proxies, proxy groups and users | A node |
 | `EnumerateAsync` | Reads what its parameters select page by page, on events, problems, alerts and the audit log. See below. | The records, one at a time |
 
+To write the same reads as a query, `zabbix.Hosts.Where(h => h.Status == ZabbixHostStatus.Enabled).ToListAsync()`, see
+[Query with LINQ](linq-queries.md).
+
 - `Hosts["web-01"]` takes a host's name, and `HostGroups["Linux servers"]` a group's. `Hosts[10084]` and `HostGroups[5]` take
   their ids and give the same node. Each node reads, finds, updates, and deletes its object, a host's reaches its items,
   `Hosts["web-01"].Items["system.uptime"]`, and a group's its hosts, `HostGroups["Linux servers"].Hosts["web-01"]`. See

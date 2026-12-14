@@ -1,0 +1,179 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Text.Json;
+using Community.Zabbix.Testing;
+
+namespace Community.Zabbix.Tests;
+
+/// <summary>
+/// What a typed query (ADR 0032) sends: each condition lowers to the get's own parameters, exactly as Zabbix reads them,
+/// and a query no record can match sends nothing at all.
+/// </summary>
+public sealed class TypedQueryTests
+{
+    private static CancellationToken Cancel => TestContext.Current.CancellationToken;
+
+    private static readonly DateTimeOffset s_monday = new(2026, 12, 14, 0, 0, 0, TimeSpan.Zero);
+
+    private static long Seconds(DateTimeOffset time) => time.ToUnixTimeSeconds();
+
+    private static async Task<JsonElement> SentAsync(ZabbixApiMethod method, Func<ZabbixClient, Task> query)
+    {
+        FakeZabbixApi api = new FakeZabbixApi().Reply(method, parameters => JsonElement.Parse(parameters.TryGetProperty("countOutput", out _) ? "\"0\"" : "[]"));
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
+        await query(zabbix);
+        return Assert.Single(api.Calls, call => call.Method == method).Parameters;
+    }
+
+    private static string Json(JsonElement parameters, string name)
+        => parameters.TryGetProperty(name, out JsonElement value) ? value.GetRawText() : "(absent)";
+
+    [Fact]
+    public async Task Equality_and_in_on_two_fields_lower_to_one_filter()
+    {
+        JsonElement sent = await SentAsync(ZabbixApiMethod.HostGet, zabbix => zabbix.Hosts
+            .Where(h => h.Status == ZabbixHostStatus.Enabled && h.HostName.In("web-01", "web-02"))
+            .ToListAsync(Cancel));
+
+        Assert.Equal("""{"status":0,"host":["web-01","web-02"]}""", Json(sent, "filter"));
+        Assert.Equal("(absent)", Json(sent, "searchByAny"));
+    }
+
+    [Fact]
+    public async Task Two_conditions_on_one_field_intersect()
+    {
+        JsonElement sent = await SentAsync(ZabbixApiMethod.HostGet, zabbix => zabbix.Hosts
+            .Where(h => h.HostName.In("a", "b", "c"))
+            .Where(h => h.HostName.In("b", "c", "d"))
+            .ToListAsync(Cancel));
+
+        Assert.Equal("""{"host":["b","c"]}""", Json(sent, "filter"));
+    }
+
+    [Fact]
+    public async Task Or_across_filter_fields_sets_search_by_any()
+    {
+        JsonElement sent = await SentAsync(ZabbixApiMethod.HostGet, zabbix => zabbix.Hosts
+            .Where(h => h.HostName == "web-01" || h.Status == ZabbixHostStatus.Disabled)
+            .ToListAsync(Cancel));
+
+        Assert.Equal("""{"host":"web-01","status":1}""", Json(sent, "filter"));
+        Assert.Equal("true", Json(sent, "searchByAny"));
+    }
+
+    [Fact]
+    public async Task Contains_starts_with_and_like_pick_the_search_mode()
+    {
+        JsonElement contains = await SentAsync(ZabbixApiMethod.HostGet, zabbix => zabbix.Hosts.Where(h => h.VisibleName.Contains("web")).ToListAsync(Cancel));
+        JsonElement starts = await SentAsync(ZabbixApiMethod.HostGet, zabbix => zabbix.Hosts.Where(h => h.VisibleName.StartsWith("web")).ToListAsync(Cancel));
+        JsonElement like = await SentAsync(ZabbixApiMethod.HostGet, zabbix => zabbix.Hosts.Where(h => h.VisibleName.Like("web-*-prod")).ToListAsync(Cancel));
+        JsonElement excluded = await SentAsync(ZabbixApiMethod.HostGet, zabbix => zabbix.Hosts.Where(h => !h.VisibleName.Contains("test")).ToListAsync(Cancel));
+
+        Assert.Equal("""{"name":"web"}""", Json(contains, "search"));
+        Assert.Equal("(absent)", Json(contains, "startSearch"));
+        Assert.Equal("true", Json(starts, "startSearch"));
+        Assert.Equal("""{"name":"web-*-prod"}""", Json(like, "search"));
+        Assert.Equal("true", Json(like, "searchWildcardsEnabled"));
+        Assert.Equal("true", Json(excluded, "excludeSearch"));
+    }
+
+    [Fact]
+    public async Task An_inclusive_range_takes_whole_seconds_inward()
+    {
+        // problem.get compares clock >= time_from and clock <= time_till.
+        JsonElement sent = await SentAsync(ZabbixApiMethod.ProblemGet, zabbix => zabbix.Problems
+            .Where(p => p.Clock >= s_monday.AddMilliseconds(500) && p.Clock < s_monday.AddDays(1))
+            .ToListAsync(Cancel));
+
+        Assert.Equal((Seconds(s_monday) + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), Json(sent, "time_from").Trim('"'));
+        Assert.Equal((Seconds(s_monday.AddDays(1)) - 1).ToString(System.Globalization.CultureInfo.InvariantCulture), Json(sent, "time_till").Trim('"'));
+    }
+
+    [Fact]
+    public async Task An_id_range_sends_its_bounds()
+    {
+        JsonElement sent = await SentAsync(ZabbixApiMethod.EventGet, zabbix => zabbix.Events
+            .Where(e => e.EventId > 100UL && e.EventId <= 200UL)
+            .ToListAsync(Cancel));
+
+        Assert.Equal("101", Json(sent, "eventid_from").Trim('"'));
+        Assert.Equal("200", Json(sent, "eventid_till").Trim('"'));
+    }
+
+    [Fact]
+    public async Task Switches_lists_and_flags_go_to_their_own_parameters()
+    {
+        JsonElement sent = await SentAsync(ZabbixApiMethod.ProblemGet, zabbix => zabbix.Problems
+            .Where(p => !p.Acknowledged && p.HostId.In(10084UL) && p.Recent)
+            .ToListAsync(Cancel));
+
+        Assert.Equal("false", Json(sent, "acknowledged"));
+        Assert.Equal("""["10084"]""", Json(sent, "hostids"));
+        Assert.Equal("true", Json(sent, "recent"));
+    }
+
+    [Fact]
+    public async Task Tag_conditions_lower_to_the_tag_filter_and_its_evaluation()
+    {
+        JsonElement all = await SentAsync(ZabbixApiMethod.HostGet, zabbix => zabbix.Hosts
+            .Where(h => h.Tags["env"] == "prod" && h.Tags["team"].Exists())
+            .ToListAsync(Cancel));
+        JsonElement any = await SentAsync(ZabbixApiMethod.HostGet, zabbix => zabbix.Hosts
+            .Where(h => h.Tags["env"] == "prod" || h.Tags["env"] == "staging")
+            .ToListAsync(Cancel));
+
+        Assert.Equal("""[{"tag":"env","operator":1,"value":"prod"},{"tag":"team","operator":4,"value":""}]""", Json(all, "tags"));
+        Assert.Equal("0", Json(all, "evaltype"));
+        Assert.Contains("staging", Json(any, "tags"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Order_take_and_select_set_sort_limit_and_output()
+    {
+        JsonElement sent = await SentAsync(ZabbixApiMethod.HostGet, zabbix => zabbix.Hosts
+            .OrderBy(h => h.HostName).ThenByDescending(h => h.HostId)
+            .Take(5)
+            .Select(h => new { h.HostId, h.HostName })
+            .ToListAsync(Cancel));
+
+        Assert.Equal("""["host","hostid"]""", Json(sent, "sortfield"));
+        Assert.Equal("""["ASC","DESC"]""", Json(sent, "sortorder"));
+        Assert.Equal("5", Json(sent, "limit"));
+        Assert.Equal("""["hostid","host"]""", Json(sent, "output"));
+    }
+
+    [Fact]
+    public async Task Count_asks_for_the_count_only()
+    {
+        JsonElement sent = await SentAsync(ZabbixApiMethod.HostGet, async zabbix =>
+            Assert.Equal(0, await zabbix.Hosts.Where(h => h.Status == ZabbixHostStatus.Enabled).CountAsync(Cancel)));
+
+        Assert.Equal("true", Json(sent, "countOutput"));
+    }
+
+    [Fact]
+    public async Task A_query_no_record_can_match_sends_nothing()
+    {
+        var api = new FakeZabbixApi();
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
+
+        IReadOnlyList<ZabbixHost> hosts = await zabbix.Hosts.Where(h => h.HostId == 1UL && h.HostId == 2UL).ToListAsync(Cancel);
+
+        Assert.Empty(hosts);
+        Assert.DoesNotContain(api.Calls, call => call.Method == ZabbixApiMethod.HostGet);
+    }
+
+    [Fact]
+    public async Task Configure_reaches_what_the_query_does_not_model_and_runs_last()
+    {
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(new FakeZabbixApi()).WithToken("tok").Build();
+
+        Requests.ZabbixHostGetParameters? parameters = zabbix.Hosts
+            .Where(h => h.Status == ZabbixHostStatus.Enabled)
+            .Take(5)
+            .Configure(p => p.Limit = 3)
+            .ToParameters();
+
+        Assert.Equal(3, parameters?.Limit);
+    }
+}

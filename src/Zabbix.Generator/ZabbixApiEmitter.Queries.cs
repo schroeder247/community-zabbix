@@ -176,7 +176,7 @@ internal sealed partial class ZabbixApiEmitter
             if (!names.Add(member)) continue;
             if (filtered) emittedFilters.Add(wire);
             string type = filtered && searched
-                ? (filter.Element == "string" ? QueryNamespace + "ZabbixTextField<" + record + ">" : QueryNamespace + "ZabbixTextField<" + record + ", " + filter.Element + ">")
+                ? QueryNamespace + "ZabbixTextField<" + record + ", " + filter.Element + ">"
                 : filtered ? QueryNamespace + "ZabbixFilterField<" + record + ", " + filter.Element + ">"
                 : QueryNamespace + "ZabbixSearchField<" + record + ">";
             string what = filtered && searched ? "filter and search" : filtered ? "filter" : "search only, the get doesn't filter by it";
@@ -273,7 +273,7 @@ internal sealed partial class ZabbixApiEmitter
 
     private static string Escaped(string? compare) => (compare ?? string.Empty).Replace("<", "&lt;").Replace(">", "&gt;");
 
-    private static string Sentence(string? summary) => summary is null ? string.Empty : " " + Doc(summary, string.Empty);
+    private static string Sentence(string? summary) => DocSentences.OwnSentence(summary) is { Length: > 0 } own ? " " + Doc(own, string.Empty) : string.Empty;
 
     // ----- the sort view -----------------------------------------------------------------------------------
 
@@ -301,44 +301,69 @@ internal sealed partial class ZabbixApiEmitter
         return code.Append("}\n").ToString();
     }
 
-    // ----- the client's query methods ----------------------------------------------------------------------
+    // ----- the clients' query methods ---------------------------------------------------------------------
 
-    private void EmitQueryMethods(StringBuilder code, ServiceDescription service, MethodDescription m, string parameters, bool counts)
+    // Extension methods, not members: a client's every member is virtual for a test to substitute it, and a query is
+    // built over the client's own virtual reads, so a substituted client's queries call its overrides.
+    private string EmitQueryExtensions()
     {
-        string record = m.Parameters.StartsWith("object:", StringComparison.Ordinal) ? m.Parameters[7..] : m.Parameters;
-        if (!_types.TryGetValue(record, out TypeDescription? get) || Queried(get) is not { } q) return;
+        var code = new StringBuilder(Header(api.Range,
+            "Starts a typed query (ADR 0032) on each client with a <c>.get</c>: <c>Where</c>, <c>OrderBy</c>, <c>OrderByDescending</c>, <c>Take</c>, <c>Select</c> and <c>AsQuery</c>, so <c>from h in zabbix.Hosts where ... select ...</c> binds with no step between."));
+        code.Append("/// <remarks>Each query runs through the client's own <c>GetAsync</c> and <c>CountAsync</c>, so a client a test substitutes answers its queries too.</remarks>\n");
+        code.Append("public static class ZabbixQueryExtensions\n{\n");
+        bool first = true;
+        foreach (ServiceDescription service in api.Services)
+        {
+            foreach (MethodDescription m in service.Methods)
+            {
+                if (m.Shape != "get-list") continue;
+                string recordName = m.Parameters.StartsWith("object:", StringComparison.Ordinal) ? m.Parameters[7..] : m.Parameters;
+                if (!_types.TryGetValue(recordName, out TypeDescription? get) || Queried(get) is not { } q) continue;
+                if (!first) code.Append('\n');
+                first = false;
+                EmitQueryMethods(code, service, m, q);
+            }
+        }
+        return code.Append("}\n").ToString();
+    }
+
+    private void EmitQueryMethods(StringBuilder code, ServiceDescription service, MethodDescription m, (string Stem, TypeDescription Get, TypeDescription Model) q)
+    {
+        string parameters = ZabbixNames.Global(Prefixed(q.Get.Name), _sent);
+        string client = "global::Community.Zabbix." + service.Client;
         string model = ZabbixNames.Global(Prefixed(q.Model.Name), _sent);
         string where = QueryNamespace + q.Stem + "Where";
         string sort = QueryNamespace + q.Stem + "Sort";
         string query = "global::Community.Zabbix.ZabbixQuery<" + model + ", " + where + ", " + sort + ", " + parameters + ">";
         string source = "global::Community.Zabbix.ZabbixQuerySource<" + model + ", " + where + ", " + sort + ", " + parameters + ">";
         string api = m.Api;
-        code.Append("    // the typed query's start (ADR 0032): one source per client, over its own virtual reads, so a test's override sees the query's calls\n");
-        code.Append("    private ").Append(source).Append(" QuerySource => field ??= new(").Append(where).Append(".Create, ").Append(where).Append(".Instance, ").Append(sort).Append(".Instance, ")
-            .Append(where).Append(".Apply, ").Append(where).Append(".WireOf, GetAsync, ").Append(counts ? "CountAsync" : "null").Append(");\n\n");
-        code.Append("    /// <summary>Starts a typed query of <c>").Append(api).Append("</c> (ADR 0032) with the records <paramref name=\"predicate\"/> states: <c>from x in client where ... select ...</c> binds here.</summary>\n");
-        code.Append("    /// <param name=\"predicate\">The condition, over what the get can filter, search and select by.</param>\n");
+        const string ClientDoc = "    /// <param name=\"client\">The client whose reads the query runs through.</param>\n";
+        code.Append("    /// <summary>Starts a typed query of <c>").Append(api).Append("</c> over every record, for what the other starts don't begin with (<c>Configure</c>, <c>CountAsync</c>, <c>await foreach</c>).</summary>\n");
+        code.Append(ClientDoc).Append("    /// <returns>The query; nothing is sent until it's read.</returns>\n");
+        code.Append("    public static ").Append(query).Append(" AsQuery(this ").Append(client).Append(" client)\n    {\n");
+        code.Append("        global::System.ArgumentNullException.ThrowIfNull(client);\n");
+        code.Append("        return new(new ").Append(source).Append('(').Append(where).Append(".Create, ").Append(where).Append(".Instance, ").Append(sort).Append(".Instance, ")
+            .Append(where).Append(".Apply, ").Append(where).Append(".WireOf, client.GetAsync, ").Append(m.Count ? "client.CountAsync" : "null").Append("));\n    }\n\n");
+        code.Append("    /// <summary>Starts a typed query of <c>").Append(api).Append("</c> with the records <paramref name=\"predicate\"/> states: <c>from x in client where ... select ...</c> binds here.</summary>\n");
+        code.Append(ClientDoc).Append("    /// <param name=\"predicate\">The condition, over what the get can filter, search and select by.</param>\n");
         code.Append("    /// <returns>The query; nothing is sent until it's read.</returns>\n");
         code.Append("    /// <exception cref=\"global::System.ArgumentException\">The condition mixes AND and OR in a way one get can't send.</exception>\n");
-        code.Append("    public ").Append(query).Append(" Where(global::System.Func<").Append(where).Append(", global::Community.Zabbix.ZabbixCondition<").Append(model).Append(">> predicate) => new ").Append(query).Append("(QuerySource).Where(predicate);\n\n");
+        code.Append("    public static ").Append(query).Append(" Where(this ").Append(client).Append(" client, global::System.Func<").Append(where).Append(", global::Community.Zabbix.ZabbixCondition<").Append(model).Append(">> predicate) => client.AsQuery().Where(predicate);\n\n");
         code.Append("    /// <summary>Starts a typed query of <c>").Append(api).Append("</c> sorted by a field, lowest first.</summary>\n");
-        code.Append("    /// <param name=\"field\">The field, of those the get sorts by.</param>\n    /// <returns>The query; nothing is sent until it's read.</returns>\n");
-        code.Append("    public ").Append(query).Append(" OrderBy(global::System.Func<").Append(sort).Append(", global::Community.Zabbix.ZabbixField<").Append(model).Append(">> field) => new ").Append(query).Append("(QuerySource).OrderBy(field);\n\n");
+        code.Append(ClientDoc).Append("    /// <param name=\"field\">The field, of those the get sorts by.</param>\n    /// <returns>The query; nothing is sent until it's read.</returns>\n");
+        code.Append("    public static ").Append(query).Append(" OrderBy(this ").Append(client).Append(" client, global::System.Func<").Append(sort).Append(", global::Community.Zabbix.ZabbixField<").Append(model).Append(">> field) => client.AsQuery().OrderBy(field);\n\n");
         code.Append("    /// <summary>Starts a typed query of <c>").Append(api).Append("</c> sorted by a field, highest first.</summary>\n");
-        code.Append("    /// <param name=\"field\">The field, of those the get sorts by.</param>\n    /// <returns>The query; nothing is sent until it's read.</returns>\n");
-        code.Append("    public ").Append(query).Append(" OrderByDescending(global::System.Func<").Append(sort).Append(", global::Community.Zabbix.ZabbixField<").Append(model).Append(">> field) => new ").Append(query).Append("(QuerySource).OrderByDescending(field);\n\n");
+        code.Append(ClientDoc).Append("    /// <param name=\"field\">The field, of those the get sorts by.</param>\n    /// <returns>The query; nothing is sent until it's read.</returns>\n");
+        code.Append("    public static ").Append(query).Append(" OrderByDescending(this ").Append(client).Append(" client, global::System.Func<").Append(sort).Append(", global::Community.Zabbix.ZabbixField<").Append(model).Append(">> field) => client.AsQuery().OrderByDescending(field);\n\n");
         code.Append("    /// <summary>Starts a typed query of <c>").Append(api).Append("</c> that reads at most <paramref name=\"count\"/> records.</summary>\n");
-        code.Append("    /// <param name=\"count\">The most records to read; at least 1.</param>\n    /// <returns>The query; nothing is sent until it's read.</returns>\n");
+        code.Append(ClientDoc).Append("    /// <param name=\"count\">The most records to read; at least 1.</param>\n    /// <returns>The query; nothing is sent until it's read.</returns>\n");
         code.Append("    /// <exception cref=\"global::System.ArgumentOutOfRangeException\"><paramref name=\"count\"/> is below 1.</exception>\n");
-        code.Append("    public ").Append(query).Append(" Take(int count) => new ").Append(query).Append("(QuerySource).Take(count);\n\n");
+        code.Append("    public static ").Append(query).Append(" Take(this ").Append(client).Append(" client, int count) => client.AsQuery().Take(count);\n\n");
         code.Append("    /// <summary>Starts a typed query of <c>").Append(api).Append("</c> that reads only the fields <paramref name=\"selector\"/> uses (<c>output</c>).</summary>\n");
         code.Append("    /// <typeparam name=\"TResult\">What each record becomes.</typeparam>\n");
-        code.Append("    /// <param name=\"selector\">Shapes a record.</param>\n    /// <returns>The query; nothing is sent until it's read.</returns>\n");
+        code.Append(ClientDoc).Append("    /// <param name=\"selector\">Shapes a record; only its reads of the record's properties are sent.</param>\n    /// <returns>The query; nothing is sent until it's read.</returns>\n");
         code.Append("    /// <exception cref=\"global::System.NotSupportedException\">The body reads a property a <c>select</c> option fills.</exception>\n");
-        code.Append("    public global::Community.Zabbix.ZabbixProjection<").Append(model).Append(", ").Append(parameters).Append(", TResult> Select<TResult>(global::System.Linq.Expressions.Expression<global::System.Func<")
-            .Append(model).Append(", TResult>> selector) => new ").Append(query).Append("(QuerySource).Select(selector);\n\n");
-        code.Append("    /// <summary>Starts a typed query of <c>").Append(api).Append("</c> over every record, for a method the client doesn't start one with (<c>Configure</c>, <c>CountAsync</c>, <c>await foreach</c>).</summary>\n");
-        code.Append("    /// <returns>The query; nothing is sent until it's read.</returns>\n");
-        code.Append("    public ").Append(query).Append(" AsQuery() => new(QuerySource);\n");
+        code.Append("    public static global::Community.Zabbix.ZabbixProjection<").Append(model).Append(", ").Append(parameters).Append(", TResult> Select<TResult>(this ").Append(client).Append(" client, global::System.Linq.Expressions.Expression<global::System.Func<")
+            .Append(model).Append(", TResult>> selector) => client.AsQuery().Select(selector);\n");
     }
 }

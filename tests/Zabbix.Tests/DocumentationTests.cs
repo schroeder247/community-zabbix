@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Community.Zabbix.Tests;
 
@@ -33,6 +34,14 @@ public sealed partial class DocumentationTests
         global using Microsoft.Extensions.DependencyInjection;
         global using Microsoft.Extensions.Hosting;
         global using Microsoft.Extensions.Logging;
+        global using static SampleContext;
+
+        // The client a page's first sample makes, and the samples after it use: typed, so a call on it is checked (a sample
+        // that makes its own shadows it). Untyped, the typed queries' extension methods would bind any call on it.
+        internal static class SampleContext
+        {
+            public static Community.Zabbix.ZabbixClient zabbix => null!;
+        }
         """;
 
     private static readonly Lazy<IReadOnlyList<MetadataReference>> s_references = new(() =>
@@ -158,15 +167,25 @@ public sealed partial class DocumentationTests
 
     private static IEnumerable<string> Problems(string code, int line)
     {
+        SyntaxTree sample = CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.Current.CancellationToken);
         CSharpCompilation compilation = CSharpCompilation.Create(
             "DocumentSample",
-            [CSharpSyntaxTree.ParseText(ImplicitUsings, cancellationToken: TestContext.Current.CancellationToken), CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.Current.CancellationToken)],
+            [CSharpSyntaxTree.ParseText(ImplicitUsings, cancellationToken: TestContext.Current.CancellationToken), sample],
             s_references.Value,
             new CSharpCompilationOptions(OutputKind.ConsoleApplication, nullableContextOptions: NullableContextOptions.Disable));
         List<Diagnostic> errors = [.. compilation.GetDiagnostics(TestContext.Current.CancellationToken).Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)];
 
         // A call given a name the sample assumes can't be judged: its argument has no type, so the compiler's complaint about the call says nothing.
         HashSet<int> assuming = [.. errors.Where(error => error.Id == "CS0103" && !NamesTheSdk(error)).Select(error => error.Location.GetLineSpan().StartLinePosition.Line)];
+        // and a variable such a line declares has no type either, so neither does a call on it, on any line after
+        SyntaxNode root = sample.GetRoot(TestContext.Current.CancellationToken);
+        HashSet<string> untyped = [.. root.DescendantNodes().OfType<VariableDeclaratorSyntax>()
+            .Where(variable => errors.Any(error => error.Id == "CS0103" && !NamesTheSdk(error) && error.Location.SourceTree == sample
+                && variable.Span.Contains(error.Location.SourceSpan)))
+            .Select(variable => variable.Identifier.ValueText)];
+        assuming.UnionWith(root.DescendantNodes().OfType<IdentifierNameSyntax>()
+            .Where(name => untyped.Contains(name.Identifier.ValueText))
+            .Select(name => name.GetLocation().GetLineSpan().StartLinePosition.Line));
         return errors
             .Where(error => NamesTheSdk(error) && !assuming.Contains(error.Location.GetLineSpan().StartLinePosition.Line))
             .Select(diagnostic => $"{line + diagnostic.Location.GetLineSpan().StartLinePosition.Line + 1}: {diagnostic.Id} {diagnostic.GetMessage(System.Globalization.CultureInfo.InvariantCulture)}");

@@ -490,9 +490,11 @@ public sealed partial class AdversarialDesignConformanceTests
                 .Select(property => $"{type.FullName}.{property.Name}"));
 
     // An indexer that hands out a node reads nothing and throws for nothing: the node's first call answers.
+    // A Where view's tag indexer is the same: it names a tag to compare, and reads nothing.
     private static bool IsLazyNode(Type type)
     {
         if (typeof(ZabbixNode).IsAssignableFrom(type)) return true;
+        if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(ZabbixTagMatch<>)) return true;
         for (Type? current = type; current is not null; current = current.BaseType)
             if (current.IsGenericType && current.GetGenericTypeDefinition() == typeof(ZabbixObjectNode<>)) return true;
         return false;

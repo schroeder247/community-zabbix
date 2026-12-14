@@ -93,6 +93,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
                 files.Add(new(service.Client + ".g.cs", EmitClient(service)));
             }
             files.Add(new("ZabbixApi.g.cs", EmitAggregate(api.Services)));
+            files.Add(new("ZabbixQueryExtensions.g.cs", EmitQueryExtensions()));
             files.Add(new("ZabbixClient.Clients.g.cs", EmitClientProperties(api.Services)));
             files.Add(new("ZabbixConfigurationSecrets.g.cs", EmitSecretFields()));
         }
@@ -1761,7 +1762,6 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
             Details: checksDoc + Throws(m.Api, gated, refused) + Remarks(m, emulated: false, paged: m.Shape == "get-list", enumeratedBy: enumerated?.From.Wire, enumeratedWith: parameters),
             Attributes: Versioning(m.Since, m.Removed, m.Replacement, "    ")), body.ToString());
         if (m.Shape != "get-list" || !_types.ContainsKey(record)) return;
-        EmitQueryMethods(code, service, m, parameters, m.Count);
         if (!required) EmitGetById(code, service, m, record, parameters, result);
         if (enumerated is not null) EmitEnumerate(code, m, enumerated, parameters, Throws(m.Api, gated, refused));
         if (m.Count)

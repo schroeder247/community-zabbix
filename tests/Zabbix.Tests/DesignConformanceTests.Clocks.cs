@@ -34,12 +34,22 @@ public sealed partial class DesignConformanceTests
         }
     }
 
-    // The type itself, or a list of it (a filter's values).
+    // The type itself, a list of it (a filter's values), a query field that compares it (a Where view's
+    // ZabbixRangeField<TRecord, DateTimeOffset>), or a field's name to sort by (a Sort view's ZabbixField<TRecord>,
+    // which carries no time at all).
     private static bool Carries(Type type, Type value)
     {
         Type bare = Nullable.GetUnderlyingType(type) ?? type;
-        return bare == value || (bare.IsGenericType && bare.GetGenericArguments() is [{ } element]
-            && typeof(IEnumerable<>).MakeGenericType(element).IsAssignableFrom(bare) && Carries(element, value));
+        if (bare == value) return true;
+        if (!bare.IsGenericType) return false;
+        Type definition = bare.GetGenericTypeDefinition();
+        if (definition == typeof(ZabbixField<>)) return true;
+        Type[] arguments = bare.GetGenericArguments();
+        if (definition.Namespace == typeof(ZabbixCondition<>).Namespace && definition.Name.StartsWith("Zabbix", StringComparison.Ordinal)
+            && definition.Name.Contains("Field", StringComparison.Ordinal) && arguments.Length == 2)
+            return Carries(arguments[1], value);
+        return arguments is [{ } element]
+            && typeof(IEnumerable<>).MakeGenericType(element).IsAssignableFrom(bare) && Carries(element, value);
     }
 
     private sealed class ClockProbe

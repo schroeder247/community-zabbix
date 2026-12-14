@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -48,14 +49,12 @@ internal readonly record struct ZabbixSearchTerm(string Field, ZabbixSearchKind 
 /// </summary>
 internal sealed class ZabbixConditionState
 {
-    private static readonly IReadOnlyDictionary<string, IReadOnlySet<object>> s_noFilter = new Dictionary<string, IReadOnlySet<object>>();
-
     private ZabbixConditionState()
     {
     }
 
     /// <summary>Gets the filter: each field's values, one IN per field.</summary>
-    public IReadOnlyDictionary<string, IReadOnlySet<object>> Filter { get; private init; } = s_noFilter;
+    public IReadOnlyDictionary<string, IReadOnlySet<object>> Filter { get; private init; } = ReadOnlyDictionary<string, IReadOnlySet<object>>.Empty;
 
     /// <summary>Gets how the filter's fields join.</summary>
     public ZabbixGlue FilterGlue { get; private init; }
@@ -76,7 +75,7 @@ internal sealed class ZabbixConditionState
     public IReadOnlyDictionary<string, object> Values { get; private init; } = new Dictionary<string, object>();
 
     /// <summary>Gets the list parameters: each one's values.</summary>
-    public IReadOnlyDictionary<string, IReadOnlySet<object>> Lists { get; private init; } = s_noFilter;
+    public IReadOnlyDictionary<string, IReadOnlySet<object>> Lists { get; private init; } = ReadOnlyDictionary<string, IReadOnlySet<object>>.Empty;
 
     /// <summary>Gets the range bounds: each bound parameter's tightest whole value, as the field compares it.</summary>
     public IReadOnlyDictionary<string, (ZabbixRangeBound Bound, long Whole, bool Lower)> Bounds { get; private init; } = new Dictionary<string, (ZabbixRangeBound, long, bool)>();
@@ -360,7 +359,7 @@ internal sealed record ZabbixLoweredQuery(
     ZabbixQueryParameters Parameters)
 {
     /// <summary>A query with no condition.</summary>
-    public static ZabbixLoweredQuery None { get; } = new(new Dictionary<string, ZabbixFieldValue>(), new Dictionary<string, ZabbixFieldValue>(), null, null, null, null, ZabbixQueryParameters.None);
+    public static ZabbixLoweredQuery None { get; } = new(ReadOnlyDictionary<string, ZabbixFieldValue>.Empty, ReadOnlyDictionary<string, ZabbixFieldValue>.Empty, null, null, null, null, ZabbixQueryParameters.None);
 
     /// <summary>
     /// Lowers a condition to one get's grammar: the checks that need the whole condition, then the flags.
@@ -437,8 +436,8 @@ internal sealed class ZabbixQueryParameters
 
     /// <summary>No parameter set.</summary>
     public static ZabbixQueryParameters None { get; } = new(
-        new Dictionary<string, object>(), new Dictionary<string, IReadOnlySet<object>>(), new Dictionary<string, long>(),
-        new Dictionary<string, ZabbixTagGroup>(), new Dictionary<string, int>());
+        ReadOnlyDictionary<string, object>.Empty, ReadOnlyDictionary<string, IReadOnlySet<object>>.Empty, ReadOnlyDictionary<string, long>.Empty,
+        ReadOnlyDictionary<string, ZabbixTagGroup>.Empty, ReadOnlyDictionary<string, int>.Empty);
 
     /// <summary>Gets the wire names of every parameter set, for a test.</summary>
     public IEnumerable<string> Wires => _values.Keys.Concat(_lists.Keys).Concat(_bounds.Keys).Concat(_tags.Keys).Concat(_evaluations.Keys);
@@ -487,28 +486,28 @@ internal static class ZabbixQueryValues
         switch (value)
         {
             case DateTimeOffset time:
-            {
-                long ticks = time.UtcTicks - DateTimeOffset.UnixEpoch.UtcTicks;
-                long floor = Math.DivRem(ticks, TimeSpan.TicksPerSecond, out long rest);
-                if (rest < 0)
                 {
-                    floor--;
-                    rest += TimeSpan.TicksPerSecond;
+                    long ticks = time.UtcTicks - DateTimeOffset.UnixEpoch.UtcTicks;
+                    long floor = Math.DivRem(ticks, TimeSpan.TicksPerSecond, out long rest);
+                    if (rest < 0)
+                    {
+                        floor--;
+                        rest += TimeSpan.TicksPerSecond;
+                    }
+                    return (floor, rest == 0 ? floor : floor + 1);
                 }
-                return (floor, rest == 0 ? floor : floor + 1);
-            }
             case ulong id:
                 return id > long.MaxValue ? throw new ArgumentOutOfRangeException(nameof(value), id, "Above the largest id Zabbix stores.") : ((long)id, (long)id);
             case Enum member:
-            {
-                long number = Convert.ToInt64(member, CultureInfo.InvariantCulture);
-                return (number, number);
-            }
+                {
+                    long number = Convert.ToInt64(member, CultureInfo.InvariantCulture);
+                    return (number, number);
+                }
             case int or long or short or byte or uint or ushort or sbyte:
-            {
-                long number = Convert.ToInt64(value, CultureInfo.InvariantCulture);
-                return (number, number);
-            }
+                {
+                    long number = Convert.ToInt64(value, CultureInfo.InvariantCulture);
+                    return (number, number);
+                }
             default:
                 throw new NotSupportedException($"A range over {typeof(TValue).Name} isn't one the query knows.");
         }

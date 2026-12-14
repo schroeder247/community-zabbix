@@ -1,0 +1,80 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Globalization;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+
+namespace Community.Zabbix.Tests;
+
+/// <summary>
+/// What the compiler makes of a typed query (ADR 0032): what Zabbix can send compiles, and what it can't is an error at
+/// the line that asks for it, with the message saying what to write instead, never a request the server reads otherwise.
+/// </summary>
+/// <remarks>Compiling allocates, so these run in the probes' collection, as the request compile tests do.</remarks>
+[Collection(nameof(ChannelsProbeTests))]
+[Trait("Scope", "Repository")]
+public sealed class TypedQueryCompileTests
+{
+    private const string Prelude = """
+        using System;
+        using System.Linq;
+        using System.Threading.Tasks;
+        using Community.Zabbix;
+
+        ZabbixClient zabbix = null!;
+        DateTimeOffset since = DateTimeOffset.UtcNow.AddHours(-1);
+
+        """;
+
+    private static readonly Lazy<IReadOnlyList<MetadataReference>> s_references = new(() =>
+        [.. MetadataReferences.Platform(path => !Path.GetFileName(path).StartsWith("xunit", StringComparison.OrdinalIgnoreCase)
+            && !Path.GetFileName(path).StartsWith("Microsoft.Testing", StringComparison.OrdinalIgnoreCase)
+            && !Path.GetFileName(path).Contains("Zabbix.Tests", StringComparison.Ordinal))]);
+
+    [Fact]
+    public void What_zabbix_can_send_compiles()
+        => Assert.Empty(Errors("""
+            var problems = zabbix.Problems
+                .Where(p => p.Clock >= since && !p.Acknowledged && p.Severity.In(ZabbixSeverity.High, ZabbixSeverity.Disaster))
+                .Where(p => p.Tags["env"] == "prod" || p.Tags["env"] == "staging")
+                .OrderByDescending(p => p.EventId)
+                .Take(50);
+            var hosts = zabbix.Hosts
+                .Where(h => (h.HostName == "web-01" || h.Status == ZabbixHostStatus.Disabled) && h.GroupId.In(4UL))
+                .Where(h => h.VisibleName.Contains("web") || h.VisibleName.StartsWith("db"))
+                .Select(h => new { h.HostId, h.HostName });
+            var count = zabbix.Items.Where(i => i.Key.Like("system.cpu.*") && i.Status == ZabbixItemStatus.Active).CountAsync();
+            """));
+
+    public static TheoryData<string, string, string> Refused => new()
+    {
+        { "not equal on a filter", """zabbix.Hosts.Where(h => h.Status != ZabbixHostStatus.Enabled);""", "CS0619|no 'not equal'" },
+        { "ordering on a filter", """zabbix.Hosts.Where(h => h.ProxyId > 5UL);""", "CS0619|equality only" },
+        { "equality on a search-only field", """zabbix.Hosts.Where(h => h.Description == "x");""", "CS0619|search this field but not filter" },
+        { "a filter OR a search", """zabbix.Hosts.Where(h => h.HostName == "a" || h.Description.Contains("b"));""", "CS0619|'||' joins two filters" },
+        { "not equal on a range", """zabbix.Events.Where(e => e.EventId != 5UL);""", "CS0619|can't exclude one value" },
+        { "an upper bound on a lower-bound-only field", """zabbix.Triggers.Where(t => t.MinSeverity <= ZabbixSeverity.High);""", "CS0619|only a lower bound" },
+        { "an offset", """zabbix.Hosts.Where(h => h.Status == ZabbixHostStatus.Enabled).Skip(10);""", "CS0619|no offset" },
+        { "a field the get can't query", """zabbix.Hosts.Where(h => h.NoSuchField == 1);""", "CS1061|NoSuchField" },
+        { "another get's condition", """Func<ZabbixItemWhere, ZabbixCondition<ZabbixItem>> named = i => i.Name == "x"; zabbix.Hosts.Where(named);""", "CS1929|Where" },
+    };
+
+    [Theory]
+    [MemberData(nameof(Refused))]
+    public void What_zabbix_cannot_send_is_a_compile_error_that_says_what_to_write(string what, string statement, string expected)
+    {
+        string[] parts = expected.Split('|');
+        List<Diagnostic> errors = Errors(statement);
+
+        Assert.True(errors.Any(error => error.Id == parts[0] && error.GetMessage(CultureInfo.InvariantCulture).Contains(parts[1], StringComparison.Ordinal)),
+            $"{what}: expected {parts[0]} saying \"{parts[1]}\", got {string.Join("; ", errors.Select(error => error.Id + " " + error.GetMessage(CultureInfo.InvariantCulture)))}");
+    }
+
+    private static List<Diagnostic> Errors(string statements)
+    {
+        SyntaxTree tree = CSharpSyntaxTree.ParseText(Prelude + statements, new CSharpParseOptions(LanguageVersion.CSharp14), cancellationToken: TestContext.Current.CancellationToken);
+        CSharpCompilation compilation = CSharpCompilation.Create("QueryProbe", [tree], s_references.Value,
+            new CSharpCompilationOptions(OutputKind.ConsoleApplication, nullableContextOptions: NullableContextOptions.Enable));
+        return [.. compilation.GetDiagnostics(TestContext.Current.CancellationToken).Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)];
+    }
+}
