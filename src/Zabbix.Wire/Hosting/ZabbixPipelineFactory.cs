@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using Polly;
 using Polly.Retry;
 using Polly.Telemetry;
+using Polly.Timeout;
 
 namespace Community.Zabbix.Hosting;
 
@@ -29,6 +30,13 @@ internal static class ZabbixPipelineFactory
     /// <summary>Where an execution's context carries its <see cref="IZabbixRetryObserver"/>.</summary>
     public static readonly ResiliencePropertyKey<IZabbixRetryObserver> Observer = new("Zabbix.RetryObserver");
 
+    /// <summary>
+    /// Where an execution's context carries the least total timeout it needs: what one attempt may take, when that is
+    /// longer than the role's total (a read from an agent given a long check timeout). The total stretches to it, so the
+    /// attempt is never cut short; a longer total stays as it is.
+    /// </summary>
+    public static readonly ResiliencePropertyKey<TimeSpan> LeastTotal = new("Zabbix.LeastTotal");
+
     // Polly's names for the retry's events (Polly.Core, RetryConstants.OnRetryEvent and TelemetryUtil.ExecutionAttempt).
     private const string OnRetryEvent = "OnRetry";
     private const string ExecutionAttemptEvent = "ExecutionAttempt";
@@ -39,9 +47,14 @@ internal static class ZabbixPipelineFactory
     /// <param name="gate">What the role may retry, before the caller's <c>ShouldHandle</c> is asked.</param>
     public static void Configure(ResiliencePipelineBuilder builder, ZabbixPipelineOptions options, ZabbixRetryGate gate)
     {
-        if (options.TotalTimeout is { } total) builder.AddTimeout(total);
+        if (options.TotalTimeout is { } total)
+            builder.AddTimeout(new TimeoutStrategyOptions { Timeout = total, TimeoutGenerator = arguments => new(Total(arguments.Context, total)) });
         builder.AddRetry(Gated(options.Retry, gate));
     }
+
+    // The role's total, or the execution's least total when that is longer (LeastTotal).
+    private static TimeSpan Total(ResilienceContext context, TimeSpan total)
+        => context.Properties.TryGetValue(LeastTotal, out TimeSpan least) && least > total ? least : total;
 
     /// <summary>
     /// One role's pipeline for a caller that has no component: a send loop run on its own. It logs nowhere and reports to

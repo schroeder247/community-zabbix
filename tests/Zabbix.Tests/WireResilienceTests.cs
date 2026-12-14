@@ -252,6 +252,29 @@ public sealed class WireResilienceTests
     }
 
     [Fact]
+    public async Task A_read_from_an_agent_whose_check_timeout_outlasts_the_request_total_is_not_cut_short()
+    {
+        // The agent is told 40 s, longer than the request's 30 s total. The check timeout promises the read is not cut short,
+        // so the total gives a read from an agent at least what one attempt may take (the connect, the check's timeout and
+        // a second): 33 s in, the call still waits and the agent's answer counts.
+        var time = new FakeTimeProvider();
+        var answer = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var agent = new FramesTests.Peer(async (stream, _, stopping) =>
+        {
+            await answer.Task.WaitAsync(stopping);
+            await ZabbixHeader.WriteAsync(stream, """{"version":"7.0.0","variant":1,"data":[{"value":"42"}]}"""u8.ToArray(), stopping);
+        });
+        using var wire = new ZabbixWireClient(new ZabbixWireClientOptions { CheckTimeout = TimeSpan.FromSeconds(40) }, null, time, null);
+
+        Task<ZabbixAgentAnswer> reading = wire.GetAgentItemAsync(agent.Node.ToString(), "slow.check", Cancel);
+        await agent.Frames.Reader.ReadAsync(Cancel).AsTask().WaitAsync(Guard, Cancel);     // the agent has the request
+        time.Advance(TimeSpan.FromSeconds(33));
+        answer.SetResult();
+
+        Assert.Equal("42", (await reading.WaitAsync(Guard, Cancel)).Value);
+    }
+
+    [Fact]
     public async Task A_configuration_exchange_has_600_seconds_once_connected_and_any_other_exchange_its_timeout()
     {
         var time = new FakeTimeProvider();
