@@ -8,7 +8,12 @@ Registers a scriptblock that answers zabbix.stats requests to a passive proxy se
 ## SYNTAX
 
 ```
-Register-ZbxPassiveProxyStatsProvider [-Session] <ZabbixPassiveProxySession> [-ScriptBlock] <ScriptBlock> [-ArgumentList <object[]>] [-PassThru] [<CommonParameters>]
+Register-ZbxPassiveProxyStatsProvider
+   [-Session] <ZabbixPassiveProxySession>
+   [-ScriptBlock] <ScriptBlock>
+   [-ArgumentList <object[]>]
+   [-PassThru]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

@@ -8,7 +8,16 @@ Builds a dashboard widget for the -Widget of New-ZbxDashboardPage.
 ## SYNTAX
 
 ```
-New-ZbxDashboardWidget [-Type] <string> [-Name <string>] [-ViewMode <ZabbixWidgetViewMode>] [-X <int>] [-Y <int>] [-Width <int>] [-Height <int>] [-Field <ZabbixDashboardPageWidgetFieldRequest[]>] [<CommonParameters>]
+New-ZbxDashboardWidget
+   [-Type] <string>
+   [-Name <string>]
+   [-ViewMode <ZabbixWidgetViewMode>]
+   [-X <int>]
+   [-Y <int>]
+   [-Width <int>]
+   [-Height <int>]
+   [-Field <ZabbixDashboardPageWidgetFieldRequest[]>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

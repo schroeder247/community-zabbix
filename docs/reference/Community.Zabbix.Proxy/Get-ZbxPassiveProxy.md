@@ -8,7 +8,9 @@ Gets the running passive proxy sessions.
 ## SYNTAX
 
 ```
-Get-ZbxPassiveProxy [[-Name] <string[]>] [<CommonParameters>]
+Get-ZbxPassiveProxy
+   [[-Name] <string[]>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

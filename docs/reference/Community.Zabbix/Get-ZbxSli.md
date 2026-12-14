@@ -8,7 +8,14 @@ Gets the service level indicators of an SLA.
 ## SYNTAX
 
 ```
-Get-ZbxSli [-Sla] <ZabbixReference<ZabbixSlaRecord>> [-PeriodFrom <DateTimeOffset>] [-PeriodTo <DateTimeOffset>] [-Periods <int>] [-ServiceId <ulong[]>] [-Connection <ZabbixConnection>] [<CommonParameters>]
+Get-ZbxSli
+   [-Sla] <ZabbixReference<ZabbixSlaRecord>>
+   [-PeriodFrom <DateTimeOffset>]
+   [-PeriodTo <DateTimeOffset>]
+   [-Periods <int>]
+   [-ServiceId <ulong[]>]
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

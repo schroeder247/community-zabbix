@@ -10,19 +10,36 @@ Deletes web scenarios.
 ### Pipeline (Default)
 
 ```
-Remove-ZbxHttpTest [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Remove-ZbxHttpTest
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Remove-ZbxHttpTest [-Name] <string[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Remove-ZbxHttpTest
+   [-Name] <string[]>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Remove-ZbxHttpTest -Id <ulong[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Remove-ZbxHttpTest
+   -Id <ulong[]>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

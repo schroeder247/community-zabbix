@@ -10,13 +10,44 @@ Gets how many items are overdue on the server, and by how much.
 ### Overview (Default)
 
 ```
-Get-ZbxQueue [-Server <DnsEndPoint[]>] [-ByProxy] [-MaximumRetryCount <int>] [-RetryIntervalSec <int>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-Connection <ZabbixConnection>] [<CommonParameters>]
+Get-ZbxQueue
+   [-Server <DnsEndPoint[]>]
+   [-ByProxy]
+   [-MaximumRetryCount <int>]
+   [-RetryIntervalSec <int>]
+   [-Tls <ZabbixTlsConnectMode>]
+   [-PskIdentity <string>]
+   [-Psk <SecureString>]
+   [-Certificate <string>]
+   [-CertificateKey <string>]
+   [-CertificateAuthority <string>]
+   [-CertificateRevocationList <string>]
+   [-ServerIssuer <string>]
+   [-ServerSubject <string>]
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ### Details
 
 ```
-Get-ZbxQueue [-Server <DnsEndPoint[]>] -Details [-Limit <int>] [-MaximumRetryCount <int>] [-RetryIntervalSec <int>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-Connection <ZabbixConnection>] [<CommonParameters>]
+Get-ZbxQueue
+   [-Server <DnsEndPoint[]>]
+   -Details
+   [-Limit <int>]
+   [-MaximumRetryCount <int>]
+   [-RetryIntervalSec <int>]
+   [-Tls <ZabbixTlsConnectMode>]
+   [-PskIdentity <string>]
+   [-Psk <SecureString>]
+   [-Certificate <string>]
+   [-CertificateKey <string>]
+   [-CertificateAuthority <string>]
+   [-CertificateRevocationList <string>]
+   [-ServerIssuer <string>]
+   [-ServerSubject <string>]
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

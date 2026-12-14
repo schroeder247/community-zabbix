@@ -8,7 +8,32 @@ Starts a passive agent as a session: a listener that answers the built-in keys t
 ## SYNTAX
 
 ```
-Start-ZbxPassiveAgent [-Name] <string> [[-HostName] <string>] [-AllowedPeer] <string[]> [-Address <IPAddress[]>] [-Port <int>] [-CheckTimeout <TimeSpan>] [-TlsAccept <ZabbixTlsAcceptModes[]>] [-PassThru] [-Handler <ZabbixAgentHandlerBinding[]>] [-KeyRule <string[]>] [-NoBundledItems] [-Plugin <string[]>] [-PluginPath <string>] [-PluginSetting <Hashtable>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxPassiveAgent
+   [-Name] <string>
+   [[-HostName] <string>]
+   [-AllowedPeer] <string[]>
+   [-Address <IPAddress[]>]
+   [-Port <int>]
+   [-CheckTimeout <TimeSpan>]
+   [-TlsAccept <ZabbixTlsAcceptModes[]>]
+   [-PassThru]
+   [-Handler <ZabbixAgentHandlerBinding[]>]
+   [-KeyRule <string[]>]
+   [-NoBundledItems]
+   [-Plugin <string[]>]
+   [-PluginPath <string>]
+   [-PluginSetting <Hashtable>]
+   [-PskIdentity <string>]
+   [-Psk <SecureString>]
+   [-Certificate <string>]
+   [-CertificateKey <string>]
+   [-CertificateAuthority <string>]
+   [-CertificateRevocationList <string>]
+   [-ServerIssuer <string>]
+   [-ServerSubject <string>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

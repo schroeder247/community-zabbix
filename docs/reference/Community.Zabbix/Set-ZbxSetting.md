@@ -8,7 +8,15 @@ Changes the frontend's global settings.
 ## SYNTAX
 
 ```
-Set-ZbxSetting [-Request] <ZabbixSettingsUpdateRequest> [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxSetting
+   [-Request] <ZabbixSettingsUpdateRequest>
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

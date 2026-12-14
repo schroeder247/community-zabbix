@@ -8,7 +8,16 @@ Builds a map line for the -Line of New-ZbxMap and Set-ZbxMap.
 ## SYNTAX
 
 ```
-New-ZbxMapLine [-X1 <int>] [-Y1 <int>] [-X2 <int>] [-Y2 <int>] [-LineType <ZabbixMapShapeBorderType>] [-LineWidth <int>] [-LineColor <string>] [-ZIndex <int>] [<CommonParameters>]
+New-ZbxMapLine
+   [-X1 <int>]
+   [-Y1 <int>]
+   [-X2 <int>]
+   [-Y2 <int>]
+   [-LineType <ZabbixMapShapeBorderType>]
+   [-LineWidth <int>]
+   [-LineColor <string>]
+   [-ZIndex <int>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

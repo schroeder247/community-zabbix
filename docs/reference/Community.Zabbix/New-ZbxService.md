@@ -10,13 +10,50 @@ Creates a service.
 ### Fields (Default)
 
 ```
-New-ZbxService [-Name] <string> [-Algorithm] <ZabbixServiceStatusCalculation> [-Uuid <string>] -Position <int> [-Weight <int>] [-PropagationRule <ZabbixServiceStatusPropagation>] [-PropagationValue <int>] [-Description <string>] [-Tag <ZabbixTagRequest[]>] [-ProblemTag <ZabbixServiceProblemTagRequest[]>] [-Parent <ZabbixReference<ZabbixServiceRecord>[]>] [-Child <ZabbixReference<ZabbixServiceRecord>[]>] [-StatusRule <ZabbixServiceStatusRuleRequest[]>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxService
+   [-Name] <string>
+   [-Algorithm] <ZabbixServiceStatusCalculation>
+   [-Uuid <string>]
+   -Position <int>
+   [-Weight <int>]
+   [-PropagationRule <ZabbixServiceStatusPropagation>]
+   [-PropagationValue <int>]
+   [-Description <string>]
+   [-Tag <ZabbixTagRequest[]>]
+   [-ProblemTag <ZabbixServiceProblemTagRequest[]>]
+   [-Parent <ZabbixReference<ZabbixServiceRecord>[]>]
+   [-Child <ZabbixReference<ZabbixServiceRecord>[]>]
+   [-StatusRule <ZabbixServiceStatusRuleRequest[]>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxService [[-Name] <string>] [[-Algorithm] <ZabbixServiceStatusCalculation>] [-Uuid <string>] [-Position <int>] [-Weight <int>] [-PropagationRule <ZabbixServiceStatusPropagation>] [-PropagationValue <int>] [-Description <string>] [-Tag <ZabbixTagRequest[]>] [-ProblemTag <ZabbixServiceProblemTagRequest[]>] [-Parent <ZabbixReference<ZabbixServiceRecord>[]>] [-Child <ZabbixReference<ZabbixServiceRecord>[]>] [-StatusRule <ZabbixServiceStatusRuleRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxService
+   [[-Name] <string>]
+   [[-Algorithm] <ZabbixServiceStatusCalculation>]
+   [-Uuid <string>]
+   [-Position <int>]
+   [-Weight <int>]
+   [-PropagationRule <ZabbixServiceStatusPropagation>]
+   [-PropagationValue <int>]
+   [-Description <string>]
+   [-Tag <ZabbixTagRequest[]>]
+   [-ProblemTag <ZabbixServiceProblemTagRequest[]>]
+   [-Parent <ZabbixReference<ZabbixServiceRecord>[]>]
+   [-Child <ZabbixReference<ZabbixServiceRecord>[]>]
+   [-StatusRule <ZabbixServiceStatusRuleRequest[]>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

@@ -10,13 +10,23 @@ Gets the items a graph plots, with how it draws each.
 ### ById (Default)
 
 ```
-Get-ZbxGraphItem [-Id] <ulong[]> [-Limit <int>] [-SelectGraphs] [-Connection <ZabbixConnection>] [<CommonParameters>]
+Get-ZbxGraphItem
+   [-Id] <ulong[]>
+   [-Limit <int>]
+   [-SelectGraphs]
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ### ByItem
 
 ```
-Get-ZbxGraphItem -ItemId <ulong[]> [-Limit <int>] [-SelectGraphs] [-Connection <ZabbixConnection>] [<CommonParameters>]
+Get-ZbxGraphItem
+   -ItemId <ulong[]>
+   [-Limit <int>]
+   [-SelectGraphs]
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

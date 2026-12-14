@@ -8,7 +8,21 @@ Gets the server's system information statistics.
 ## SYNTAX
 
 ```
-Get-ZbxServerStatus [-Server <DnsEndPoint[]>] [-MaximumRetryCount <int>] [-RetryIntervalSec <int>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-Connection <ZabbixConnection>] [<CommonParameters>]
+Get-ZbxServerStatus
+   [-Server <DnsEndPoint[]>]
+   [-MaximumRetryCount <int>]
+   [-RetryIntervalSec <int>]
+   [-Tls <ZabbixTlsConnectMode>]
+   [-PskIdentity <string>]
+   [-Psk <SecureString>]
+   [-Certificate <string>]
+   [-CertificateKey <string>]
+   [-CertificateAuthority <string>]
+   [-CertificateRevocationList <string>]
+   [-ServerIssuer <string>]
+   [-ServerSubject <string>]
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

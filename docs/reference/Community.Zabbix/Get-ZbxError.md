@@ -10,13 +10,17 @@ Gets recent Zabbix failures from the engine's own $Error, newest first.
 ### Recent (Default)
 
 ```
-Get-ZbxError [[-Last] <int>] [<CommonParameters>]
+Get-ZbxError
+   [[-Last] <int>]
+   [<CommonParameters>]
 ```
 
 ### All
 
 ```
-Get-ZbxError -AllErrors [<CommonParameters>]
+Get-ZbxError
+   -AllErrors
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

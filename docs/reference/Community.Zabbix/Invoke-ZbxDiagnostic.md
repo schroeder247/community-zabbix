@@ -8,7 +8,13 @@ Asks the server for diagnostic information about its caches and processes.
 ## SYNTAX
 
 ```
-Invoke-ZbxDiagnostic [[-Request] <ZabbixTaskRequest>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Invoke-ZbxDiagnostic
+   [[-Request] <ZabbixTaskRequest>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

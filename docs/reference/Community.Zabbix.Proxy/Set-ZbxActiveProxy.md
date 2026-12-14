@@ -8,7 +8,13 @@ Changes how often a running active proxy session pulls its configuration.
 ## SYNTAX
 
 ```
-Set-ZbxActiveProxy [-Name] <string> [-RefreshInterval] <TimeSpan> [-PassThru] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxActiveProxy
+   [-Name] <string>
+   [-RefreshInterval] <TimeSpan>
+   [-PassThru]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

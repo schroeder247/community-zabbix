@@ -10,19 +10,63 @@ Changes an MFA method.
 ### Pipeline (Default)
 
 ```
-Set-ZbxMfa [-Type <ZabbixMfaType>] [-NewName <string>] [-HashFunction <ZabbixMfaHashFunction>] [-CodeLength <ZabbixMfaCodeLength>] [-ApiHostName <string>] [-ClientId <string>] [-ClientSecret <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxMfa
+   [-Type <ZabbixMfaType>]
+   [-NewName <string>]
+   [-HashFunction <ZabbixMfaHashFunction>]
+   [-CodeLength <ZabbixMfaCodeLength>]
+   [-ApiHostName <string>]
+   [-ClientId <string>]
+   [-ClientSecret <SecureString>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxMfa [-Name] <string[]> [-Type <ZabbixMfaType>] [-NewName <string>] [-HashFunction <ZabbixMfaHashFunction>] [-CodeLength <ZabbixMfaCodeLength>] [-ApiHostName <string>] [-ClientId <string>] [-ClientSecret <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxMfa
+   [-Name] <string[]>
+   [-Type <ZabbixMfaType>]
+   [-NewName <string>]
+   [-HashFunction <ZabbixMfaHashFunction>]
+   [-CodeLength <ZabbixMfaCodeLength>]
+   [-ApiHostName <string>]
+   [-ClientId <string>]
+   [-ClientSecret <SecureString>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxMfa -Id <ulong[]> [-Type <ZabbixMfaType>] [-NewName <string>] [-HashFunction <ZabbixMfaHashFunction>] [-CodeLength <ZabbixMfaCodeLength>] [-ApiHostName <string>] [-ClientId <string>] [-ClientSecret <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxMfa
+   -Id <ulong[]>
+   [-Type <ZabbixMfaType>]
+   [-NewName <string>]
+   [-HashFunction <ZabbixMfaHashFunction>]
+   [-CodeLength <ZabbixMfaCodeLength>]
+   [-ApiHostName <string>]
+   [-ClientId <string>]
+   [-ClientSecret <SecureString>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

@@ -10,13 +10,30 @@ Creates a user role.
 ### Fields (Default)
 
 ```
-New-ZbxRole [-Name] <string> [-Type] <ZabbixRoleType> [-Rules <ZabbixRoleRuleRequest>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxRole
+   [-Name] <string>
+   [-Type] <ZabbixRoleType>
+   [-Rules <ZabbixRoleRuleRequest>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxRole [[-Name] <string>] [[-Type] <ZabbixRoleType>] [-Rules <ZabbixRoleRuleRequest>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxRole
+   [[-Name] <string>]
+   [[-Type] <ZabbixRoleType>]
+   [-Rules <ZabbixRoleRuleRequest>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

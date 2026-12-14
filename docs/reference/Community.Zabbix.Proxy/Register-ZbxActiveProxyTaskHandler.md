@@ -8,7 +8,12 @@ Registers a scriptblock that runs the tasks the server gives a running active pr
 ## SYNTAX
 
 ```
-Register-ZbxActiveProxyTaskHandler [-Session] <ZabbixActiveProxySession> [-ScriptBlock] <ScriptBlock> [-ArgumentList <object[]>] [-PassThru] [<CommonParameters>]
+Register-ZbxActiveProxyTaskHandler
+   [-Session] <ZabbixActiveProxySession>
+   [-ScriptBlock] <ScriptBlock>
+   [-ArgumentList <object[]>]
+   [-PassThru]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

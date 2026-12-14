@@ -10,13 +10,44 @@ Creates an SLA.
 ### Fields (Default)
 
 ```
-New-ZbxSla [-Name] <string> [-Period] <ZabbixSlaPeriod> -Slo <double> -EffectiveDate <DateTimeOffset> -Timezone <string> [-Status <ZabbixSlaStatus>] [-Description <string>] -ServiceTag <ZabbixSlaServiceTagRequest[]> [-Schedule <ZabbixSlaScheduleRequest[]>] [-ExcludedDowntime <ZabbixSlaExcludedDowntimeRequest[]>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxSla
+   [-Name] <string>
+   [-Period] <ZabbixSlaPeriod>
+   -Slo <double>
+   -EffectiveDate <DateTimeOffset>
+   -Timezone <string>
+   [-Status <ZabbixSlaStatus>]
+   [-Description <string>]
+   -ServiceTag <ZabbixSlaServiceTagRequest[]>
+   [-Schedule <ZabbixSlaScheduleRequest[]>]
+   [-ExcludedDowntime <ZabbixSlaExcludedDowntimeRequest[]>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxSla [[-Name] <string>] [[-Period] <ZabbixSlaPeriod>] [-Slo <double>] [-EffectiveDate <DateTimeOffset>] [-Timezone <string>] [-Status <ZabbixSlaStatus>] [-Description <string>] [-ServiceTag <ZabbixSlaServiceTagRequest[]>] [-Schedule <ZabbixSlaScheduleRequest[]>] [-ExcludedDowntime <ZabbixSlaExcludedDowntimeRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxSla
+   [[-Name] <string>]
+   [[-Period] <ZabbixSlaPeriod>]
+   [-Slo <double>]
+   [-EffectiveDate <DateTimeOffset>]
+   [-Timezone <string>]
+   [-Status <ZabbixSlaStatus>]
+   [-Description <string>]
+   [-ServiceTag <ZabbixSlaServiceTagRequest[]>]
+   [-Schedule <ZabbixSlaScheduleRequest[]>]
+   [-ExcludedDowntime <ZabbixSlaExcludedDowntimeRequest[]>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

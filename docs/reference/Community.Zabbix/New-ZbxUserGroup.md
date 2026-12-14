@@ -10,13 +10,58 @@ Creates a user group.
 ### Fields (Default)
 
 ```
-New-ZbxUserGroup [-Name] <string> [-DebugMode <bool>] [-GuiAccess <ZabbixGuiAccess>] [-UsersStatus <ZabbixGroupStatus>] [-UserDirectory <ZabbixReference<ZabbixUserDirectory>>] [-MfaStatus <bool>] [-Mfa <ZabbixReference<ZabbixMfaRecord>>] [-Right <ZabbixUserGroupRightRequest[]>] [-HostGroupRight <ZabbixUserGroupHostGroupRightRequest[]>] [-TemplateGroupRight <ZabbixUserGroupTemplateGroupRightRequest[]>] [-TagFilter <ZabbixUserGroupTagFilterRequest[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-ApmFilter <ZabbixUserGroupApmFilterRequest[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-ProxyMode <ZabbixProxyMode>] [-ProxyGroupMode <ZabbixProxyGroupMode>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxUserGroup
+   [-Name] <string>
+   [-DebugMode <bool>]
+   [-GuiAccess <ZabbixGuiAccess>]
+   [-UsersStatus <ZabbixGroupStatus>]
+   [-UserDirectory <ZabbixReference<ZabbixUserDirectory>>]
+   [-MfaStatus <bool>]
+   [-Mfa <ZabbixReference<ZabbixMfaRecord>>]
+   [-Right <ZabbixUserGroupRightRequest[]>]
+   [-HostGroupRight <ZabbixUserGroupHostGroupRightRequest[]>]
+   [-TemplateGroupRight <ZabbixUserGroupTemplateGroupRightRequest[]>]
+   [-TagFilter <ZabbixUserGroupTagFilterRequest[]>]
+   [-User <ZabbixReference<ZabbixUser>[]>]
+   [-ApmFilter <ZabbixUserGroupApmFilterRequest[]>]
+   [-Proxy <ZabbixReference<ZabbixProxy>[]>]
+   [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>]
+   [-ProxyMode <ZabbixProxyMode>]
+   [-ProxyGroupMode <ZabbixProxyGroupMode>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxUserGroup [[-Name] <string>] [-DebugMode <bool>] [-GuiAccess <ZabbixGuiAccess>] [-UsersStatus <ZabbixGroupStatus>] [-UserDirectory <ZabbixReference<ZabbixUserDirectory>>] [-MfaStatus <bool>] [-Mfa <ZabbixReference<ZabbixMfaRecord>>] [-Right <ZabbixUserGroupRightRequest[]>] [-HostGroupRight <ZabbixUserGroupHostGroupRightRequest[]>] [-TemplateGroupRight <ZabbixUserGroupTemplateGroupRightRequest[]>] [-TagFilter <ZabbixUserGroupTagFilterRequest[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-ApmFilter <ZabbixUserGroupApmFilterRequest[]>] [-Proxy <ZabbixReference<ZabbixProxy>[]>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>] [-ProxyMode <ZabbixProxyMode>] [-ProxyGroupMode <ZabbixProxyGroupMode>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxUserGroup
+   [[-Name] <string>]
+   [-DebugMode <bool>]
+   [-GuiAccess <ZabbixGuiAccess>]
+   [-UsersStatus <ZabbixGroupStatus>]
+   [-UserDirectory <ZabbixReference<ZabbixUserDirectory>>]
+   [-MfaStatus <bool>]
+   [-Mfa <ZabbixReference<ZabbixMfaRecord>>]
+   [-Right <ZabbixUserGroupRightRequest[]>]
+   [-HostGroupRight <ZabbixUserGroupHostGroupRightRequest[]>]
+   [-TemplateGroupRight <ZabbixUserGroupTemplateGroupRightRequest[]>]
+   [-TagFilter <ZabbixUserGroupTagFilterRequest[]>]
+   [-User <ZabbixReference<ZabbixUser>[]>]
+   [-ApmFilter <ZabbixUserGroupApmFilterRequest[]>]
+   [-Proxy <ZabbixReference<ZabbixProxy>[]>]
+   [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>]
+   [-ProxyMode <ZabbixProxyMode>]
+   [-ProxyGroupMode <ZabbixProxyGroupMode>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

@@ -8,7 +8,12 @@ Builds a service status rule for the -StatusRule of New-ZbxService and Set-ZbxSe
 ## SYNTAX
 
 ```
-New-ZbxServiceStatusRule [-Type] <ZabbixServiceStatusRuleType> -LimitValue <int> -LimitStatus <ZabbixServiceStatus> -NewStatus <ZabbixSeverity> [<CommonParameters>]
+New-ZbxServiceStatusRule
+   [-Type] <ZabbixServiceStatusRuleType>
+   -LimitValue <int>
+   -LimitStatus <ZabbixServiceStatus>
+   -NewStatus <ZabbixSeverity>
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

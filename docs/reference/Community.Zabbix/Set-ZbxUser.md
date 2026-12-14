@@ -10,19 +10,93 @@ Changes a user.
 ### Pipeline (Default)
 
 ```
-Set-ZbxUser [-NewName <string>] [-FirstName <string>] [-LastName <string>] [-CurrentPassword <SecureString>] [-Password <SecureString>] [-Url <string>] [-AutoLogin <bool>] [-AutoLogout <ZabbixDuration>] [-Language <string>] [-Refresh <ZabbixDuration>] [-Theme <string>] [-RowsPerPage <int>] [-Timezone <string>] [-Role <ZabbixReference<ZabbixRole>>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-Media <ZabbixUserUpdateMediaRequest[]>] [-DefaultMaintenancePeriod <ZabbixDuration>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxUser
+   [-NewName <string>]
+   [-FirstName <string>]
+   [-LastName <string>]
+   [-CurrentPassword <SecureString>]
+   [-Password <SecureString>]
+   [-Url <string>]
+   [-AutoLogin <bool>]
+   [-AutoLogout <ZabbixDuration>]
+   [-Language <string>]
+   [-Refresh <ZabbixDuration>]
+   [-Theme <string>]
+   [-RowsPerPage <int>]
+   [-Timezone <string>]
+   [-Role <ZabbixReference<ZabbixRole>>]
+   [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
+   [-Media <ZabbixUserUpdateMediaRequest[]>]
+   [-DefaultMaintenancePeriod <ZabbixDuration>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxUser [-Name] <string[]> [-NewName <string>] [-FirstName <string>] [-LastName <string>] [-CurrentPassword <SecureString>] [-Password <SecureString>] [-Url <string>] [-AutoLogin <bool>] [-AutoLogout <ZabbixDuration>] [-Language <string>] [-Refresh <ZabbixDuration>] [-Theme <string>] [-RowsPerPage <int>] [-Timezone <string>] [-Role <ZabbixReference<ZabbixRole>>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-Media <ZabbixUserUpdateMediaRequest[]>] [-DefaultMaintenancePeriod <ZabbixDuration>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxUser
+   [-Name] <string[]>
+   [-NewName <string>]
+   [-FirstName <string>]
+   [-LastName <string>]
+   [-CurrentPassword <SecureString>]
+   [-Password <SecureString>]
+   [-Url <string>]
+   [-AutoLogin <bool>]
+   [-AutoLogout <ZabbixDuration>]
+   [-Language <string>]
+   [-Refresh <ZabbixDuration>]
+   [-Theme <string>]
+   [-RowsPerPage <int>]
+   [-Timezone <string>]
+   [-Role <ZabbixReference<ZabbixRole>>]
+   [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
+   [-Media <ZabbixUserUpdateMediaRequest[]>]
+   [-DefaultMaintenancePeriod <ZabbixDuration>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxUser -Id <ulong[]> [-NewName <string>] [-FirstName <string>] [-LastName <string>] [-CurrentPassword <SecureString>] [-Password <SecureString>] [-Url <string>] [-AutoLogin <bool>] [-AutoLogout <ZabbixDuration>] [-Language <string>] [-Refresh <ZabbixDuration>] [-Theme <string>] [-RowsPerPage <int>] [-Timezone <string>] [-Role <ZabbixReference<ZabbixRole>>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-Media <ZabbixUserUpdateMediaRequest[]>] [-DefaultMaintenancePeriod <ZabbixDuration>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxUser
+   -Id <ulong[]>
+   [-NewName <string>]
+   [-FirstName <string>]
+   [-LastName <string>]
+   [-CurrentPassword <SecureString>]
+   [-Password <SecureString>]
+   [-Url <string>]
+   [-AutoLogin <bool>]
+   [-AutoLogout <ZabbixDuration>]
+   [-Language <string>]
+   [-Refresh <ZabbixDuration>]
+   [-Theme <string>]
+   [-RowsPerPage <int>]
+   [-Timezone <string>]
+   [-Role <ZabbixReference<ZabbixRole>>]
+   [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
+   [-Media <ZabbixUserUpdateMediaRequest[]>]
+   [-DefaultMaintenancePeriod <ZabbixDuration>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

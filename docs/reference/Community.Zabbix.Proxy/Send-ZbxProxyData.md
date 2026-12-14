@@ -8,7 +8,27 @@ Sends one page of history values as an active proxy.
 ## SYNTAX
 
 ```
-Send-ZbxProxyData [-ProxyName] <string> [-Server] <DnsEndPoint[]> [-History] <ZabbixProxyHistoryItem[]> [-More] [-ProxyDelay <long>] [-Version <Version>] [-MaximumRetryCount <int>] [-RetryIntervalSec <int>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Send-ZbxProxyData
+   [-ProxyName] <string>
+   [-Server] <DnsEndPoint[]>
+   [-History] <ZabbixProxyHistoryItem[]>
+   [-More]
+   [-ProxyDelay <long>]
+   [-Version <Version>]
+   [-MaximumRetryCount <int>]
+   [-RetryIntervalSec <int>]
+   [-Tls <ZabbixTlsConnectMode>]
+   [-PskIdentity <string>]
+   [-Psk <SecureString>]
+   [-Certificate <string>]
+   [-CertificateKey <string>]
+   [-CertificateAuthority <string>]
+   [-CertificateRevocationList <string>]
+   [-ServerIssuer <string>]
+   [-ServerSubject <string>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

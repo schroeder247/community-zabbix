@@ -10,19 +10,75 @@ Changes an action.
 ### Pipeline (Default)
 
 ```
-Set-ZbxAction [-NewName <string>] [-EventSource <ZabbixEventSource>] [-Status <ZabbixActionStatus>] [-EscalationPeriod <ZabbixDuration>] [-PauseSymptoms <bool>] [-PauseSuppressed <bool>] [-Filter <ZabbixActionFilterRequest>] [-Operation <ZabbixActionOperationRequest[]>] [-RecoveryOperation <ZabbixActionRecoveryOperationRequest[]>] [-UpdateOperation <ZabbixActionUpdateOperationRequest[]>] [-NotifyIfCanceled <bool>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxAction
+   [-NewName <string>]
+   [-EventSource <ZabbixEventSource>]
+   [-Status <ZabbixActionStatus>]
+   [-EscalationPeriod <ZabbixDuration>]
+   [-PauseSymptoms <bool>]
+   [-PauseSuppressed <bool>]
+   [-Filter <ZabbixActionFilterRequest>]
+   [-Operation <ZabbixActionOperationRequest[]>]
+   [-RecoveryOperation <ZabbixActionRecoveryOperationRequest[]>]
+   [-UpdateOperation <ZabbixActionUpdateOperationRequest[]>]
+   [-NotifyIfCanceled <bool>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxAction [-Name] <string[]> [-NewName <string>] [-EventSource <ZabbixEventSource>] [-Status <ZabbixActionStatus>] [-EscalationPeriod <ZabbixDuration>] [-PauseSymptoms <bool>] [-PauseSuppressed <bool>] [-Filter <ZabbixActionFilterRequest>] [-Operation <ZabbixActionOperationRequest[]>] [-RecoveryOperation <ZabbixActionRecoveryOperationRequest[]>] [-UpdateOperation <ZabbixActionUpdateOperationRequest[]>] [-NotifyIfCanceled <bool>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxAction
+   [-Name] <string[]>
+   [-NewName <string>]
+   [-EventSource <ZabbixEventSource>]
+   [-Status <ZabbixActionStatus>]
+   [-EscalationPeriod <ZabbixDuration>]
+   [-PauseSymptoms <bool>]
+   [-PauseSuppressed <bool>]
+   [-Filter <ZabbixActionFilterRequest>]
+   [-Operation <ZabbixActionOperationRequest[]>]
+   [-RecoveryOperation <ZabbixActionRecoveryOperationRequest[]>]
+   [-UpdateOperation <ZabbixActionUpdateOperationRequest[]>]
+   [-NotifyIfCanceled <bool>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxAction -Id <ulong[]> [-NewName <string>] [-EventSource <ZabbixEventSource>] [-Status <ZabbixActionStatus>] [-EscalationPeriod <ZabbixDuration>] [-PauseSymptoms <bool>] [-PauseSuppressed <bool>] [-Filter <ZabbixActionFilterRequest>] [-Operation <ZabbixActionOperationRequest[]>] [-RecoveryOperation <ZabbixActionRecoveryOperationRequest[]>] [-UpdateOperation <ZabbixActionUpdateOperationRequest[]>] [-NotifyIfCanceled <bool>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxAction
+   -Id <ulong[]>
+   [-NewName <string>]
+   [-EventSource <ZabbixEventSource>]
+   [-Status <ZabbixActionStatus>]
+   [-EscalationPeriod <ZabbixDuration>]
+   [-PauseSymptoms <bool>]
+   [-PauseSuppressed <bool>]
+   [-Filter <ZabbixActionFilterRequest>]
+   [-Operation <ZabbixActionOperationRequest[]>]
+   [-RecoveryOperation <ZabbixActionRecoveryOperationRequest[]>]
+   [-UpdateOperation <ZabbixActionUpdateOperationRequest[]>]
+   [-NotifyIfCanceled <bool>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

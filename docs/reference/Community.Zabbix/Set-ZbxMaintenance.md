@@ -10,19 +10,78 @@ Changes a maintenance period.
 ### Pipeline (Default)
 
 ```
-Set-ZbxMaintenance [-NewName <string>] [-MaintenanceType <ZabbixMaintenanceDataCollectionType>] [-Description <string>] [-ActiveSince <DateTimeOffset>] [-ActiveTill <DateTimeOffset>] [-TagsEvaluationType <ZabbixEvaluationType>] [-Tag <ZabbixMaintenanceTagRequest[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-TimePeriod <ZabbixMaintenanceTimePeriodRequest[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-EventName <ZabbixMaintenanceEventNameRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxMaintenance
+   [-NewName <string>]
+   [-MaintenanceType <ZabbixMaintenanceDataCollectionType>]
+   [-Description <string>]
+   [-ActiveSince <DateTimeOffset>]
+   [-ActiveTill <DateTimeOffset>]
+   [-TagsEvaluationType <ZabbixEvaluationType>]
+   [-Tag <ZabbixMaintenanceTagRequest[]>]
+   [-Group <ZabbixReference<ZabbixHostGroup>[]>]
+   [-HostReference <ZabbixReference<ZabbixHost>[]>]
+   [-TimePeriod <ZabbixMaintenanceTimePeriodRequest[]>]
+   [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
+   [-EventName <ZabbixMaintenanceEventNameRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxMaintenance [-Name] <string[]> [-NewName <string>] [-MaintenanceType <ZabbixMaintenanceDataCollectionType>] [-Description <string>] [-ActiveSince <DateTimeOffset>] [-ActiveTill <DateTimeOffset>] [-TagsEvaluationType <ZabbixEvaluationType>] [-Tag <ZabbixMaintenanceTagRequest[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-TimePeriod <ZabbixMaintenanceTimePeriodRequest[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-EventName <ZabbixMaintenanceEventNameRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxMaintenance
+   [-Name] <string[]>
+   [-NewName <string>]
+   [-MaintenanceType <ZabbixMaintenanceDataCollectionType>]
+   [-Description <string>]
+   [-ActiveSince <DateTimeOffset>]
+   [-ActiveTill <DateTimeOffset>]
+   [-TagsEvaluationType <ZabbixEvaluationType>]
+   [-Tag <ZabbixMaintenanceTagRequest[]>]
+   [-Group <ZabbixReference<ZabbixHostGroup>[]>]
+   [-HostReference <ZabbixReference<ZabbixHost>[]>]
+   [-TimePeriod <ZabbixMaintenanceTimePeriodRequest[]>]
+   [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
+   [-EventName <ZabbixMaintenanceEventNameRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxMaintenance -Id <ulong[]> [-NewName <string>] [-MaintenanceType <ZabbixMaintenanceDataCollectionType>] [-Description <string>] [-ActiveSince <DateTimeOffset>] [-ActiveTill <DateTimeOffset>] [-TagsEvaluationType <ZabbixEvaluationType>] [-Tag <ZabbixMaintenanceTagRequest[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-TimePeriod <ZabbixMaintenanceTimePeriodRequest[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-EventName <ZabbixMaintenanceEventNameRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxMaintenance
+   -Id <ulong[]>
+   [-NewName <string>]
+   [-MaintenanceType <ZabbixMaintenanceDataCollectionType>]
+   [-Description <string>]
+   [-ActiveSince <DateTimeOffset>]
+   [-ActiveTill <DateTimeOffset>]
+   [-TagsEvaluationType <ZabbixEvaluationType>]
+   [-Tag <ZabbixMaintenanceTagRequest[]>]
+   [-Group <ZabbixReference<ZabbixHostGroup>[]>]
+   [-HostReference <ZabbixReference<ZabbixHost>[]>]
+   [-TimePeriod <ZabbixMaintenanceTimePeriodRequest[]>]
+   [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
+   [-EventName <ZabbixMaintenanceEventNameRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

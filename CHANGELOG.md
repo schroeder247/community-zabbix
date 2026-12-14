@@ -379,6 +379,10 @@ has is under Removed, with what replaces it.
   and for exercise 5.3. A [glossary](docs/learn/glossary.md) defines the Zabbix, SDK and module terms; the agents,
   stores and proxies guides have diagrams; the Zabbix concepts link the Zabbix manual; and the README shows the warranty
   notice once.
+- **Every enum value is described.** Each member of the generated enums (all 178) now has a sentence of its own in the
+  API reference and IntelliSense, in place of its Zabbix define name; the documentation ratchet holds the count of
+  undescribed members at zero. The PowerShell command reference lists one parameter a line in its syntax blocks, as
+  Microsoft Learn does, so a long parameter set reads down the page instead of off its edge.
 
 - **The generated API reference says what each call does.** Every generated client method's summary now starts with
   what it does to which objects ("Reads the hosts that the parameters select, as one reply."), then names the API method

@@ -10,13 +10,82 @@ Creates a proxy.
 ### Fields (Default)
 
 ```
-New-ZbxProxy [-Name] <string> [-OperatingMode] <ZabbixProxyOperatingMode> [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>>] [-LocalAddress <string>] [-LocalPort <ZabbixPort>] [-Description <string>] [-AllowedAddresses <string>] [-Address <string>] [-Port <ZabbixPort>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-CustomTimeouts <bool>] [-TimeoutZabbixAgent <ZabbixDuration>] [-TimeoutSimpleCheck <ZabbixDuration>] [-TimeoutSnmpAgent <ZabbixDuration>] [-TimeoutExternalCheck <ZabbixDuration>] [-TimeoutDbMonitor <ZabbixDuration>] [-TimeoutHttpAgent <ZabbixDuration>] [-TimeoutSshAgent <ZabbixDuration>] [-TimeoutTelnetAgent <ZabbixDuration>] [-TimeoutScript <ZabbixDuration>] [-TimeoutBrowser <ZabbixDuration>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Apm <ZabbixProxyApmRequest>] [-TimeoutTelemetryQuery <ZabbixDuration>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxProxy
+   [-Name] <string>
+   [-OperatingMode] <ZabbixProxyOperatingMode>
+   [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>>]
+   [-LocalAddress <string>]
+   [-LocalPort <ZabbixPort>]
+   [-Description <string>]
+   [-AllowedAddresses <string>]
+   [-Address <string>]
+   [-Port <ZabbixPort>]
+   [-TlsConnect <ZabbixTlsConnectMode>]
+   [-TlsAccept <ZabbixTlsAcceptModes>]
+   [-TlsPskIdentity <string>]
+   [-TlsPsk <SecureString>]
+   [-TlsIssuer <string>]
+   [-TlsSubject <string>]
+   [-CustomTimeouts <bool>]
+   [-TimeoutZabbixAgent <ZabbixDuration>]
+   [-TimeoutSimpleCheck <ZabbixDuration>]
+   [-TimeoutSnmpAgent <ZabbixDuration>]
+   [-TimeoutExternalCheck <ZabbixDuration>]
+   [-TimeoutDbMonitor <ZabbixDuration>]
+   [-TimeoutHttpAgent <ZabbixDuration>]
+   [-TimeoutSshAgent <ZabbixDuration>]
+   [-TimeoutTelnetAgent <ZabbixDuration>]
+   [-TimeoutScript <ZabbixDuration>]
+   [-TimeoutBrowser <ZabbixDuration>]
+   [-HostReference <ZabbixReference<ZabbixHost>[]>]
+   [-Apm <ZabbixProxyApmRequest>]
+   [-TimeoutTelemetryQuery <ZabbixDuration>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxProxy [[-Name] <string>] [[-OperatingMode] <ZabbixProxyOperatingMode>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>>] [-LocalAddress <string>] [-LocalPort <ZabbixPort>] [-Description <string>] [-AllowedAddresses <string>] [-Address <string>] [-Port <ZabbixPort>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-CustomTimeouts <bool>] [-TimeoutZabbixAgent <ZabbixDuration>] [-TimeoutSimpleCheck <ZabbixDuration>] [-TimeoutSnmpAgent <ZabbixDuration>] [-TimeoutExternalCheck <ZabbixDuration>] [-TimeoutDbMonitor <ZabbixDuration>] [-TimeoutHttpAgent <ZabbixDuration>] [-TimeoutSshAgent <ZabbixDuration>] [-TimeoutTelnetAgent <ZabbixDuration>] [-TimeoutScript <ZabbixDuration>] [-TimeoutBrowser <ZabbixDuration>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Apm <ZabbixProxyApmRequest>] [-TimeoutTelemetryQuery <ZabbixDuration>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxProxy
+   [[-Name] <string>]
+   [[-OperatingMode] <ZabbixProxyOperatingMode>]
+   [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>>]
+   [-LocalAddress <string>]
+   [-LocalPort <ZabbixPort>]
+   [-Description <string>]
+   [-AllowedAddresses <string>]
+   [-Address <string>]
+   [-Port <ZabbixPort>]
+   [-TlsConnect <ZabbixTlsConnectMode>]
+   [-TlsAccept <ZabbixTlsAcceptModes>]
+   [-TlsPskIdentity <string>]
+   [-TlsPsk <SecureString>]
+   [-TlsIssuer <string>]
+   [-TlsSubject <string>]
+   [-CustomTimeouts <bool>]
+   [-TimeoutZabbixAgent <ZabbixDuration>]
+   [-TimeoutSimpleCheck <ZabbixDuration>]
+   [-TimeoutSnmpAgent <ZabbixDuration>]
+   [-TimeoutExternalCheck <ZabbixDuration>]
+   [-TimeoutDbMonitor <ZabbixDuration>]
+   [-TimeoutHttpAgent <ZabbixDuration>]
+   [-TimeoutSshAgent <ZabbixDuration>]
+   [-TimeoutTelnetAgent <ZabbixDuration>]
+   [-TimeoutScript <ZabbixDuration>]
+   [-TimeoutBrowser <ZabbixDuration>]
+   [-HostReference <ZabbixReference<ZabbixHost>[]>]
+   [-Apm <ZabbixProxyApmRequest>]
+   [-TimeoutTelemetryQuery <ZabbixDuration>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

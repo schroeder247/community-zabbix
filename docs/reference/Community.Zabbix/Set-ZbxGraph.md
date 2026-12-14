@@ -10,19 +10,96 @@ Changes a graph.
 ### Pipeline (Default)
 
 ```
-Set-ZbxGraph [-Uuid <string>] [-NewName <string>] [-YMinItemId <ulong>] [-YMaxItemId <ulong>] [-Width <int>] [-Height <int>] [-YAxisMin <double>] [-YAxisMax <double>] [-ShowWorkPeriod <bool>] [-ShowTriggers <bool>] [-GraphType <ZabbixGraphType>] [-ShowLegend <bool>] [-Show3d <bool>] [-PercentLeft <double>] [-PercentRight <double>] [-YMinType <ZabbixGraphYAxisType>] [-YMaxType <ZabbixGraphYAxisType>] [-GraphItem <ZabbixGraphUpdateGraphItemRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxGraph
+   [-Uuid <string>]
+   [-NewName <string>]
+   [-YMinItemId <ulong>]
+   [-YMaxItemId <ulong>]
+   [-Width <int>]
+   [-Height <int>]
+   [-YAxisMin <double>]
+   [-YAxisMax <double>]
+   [-ShowWorkPeriod <bool>]
+   [-ShowTriggers <bool>]
+   [-GraphType <ZabbixGraphType>]
+   [-ShowLegend <bool>]
+   [-Show3d <bool>]
+   [-PercentLeft <double>]
+   [-PercentRight <double>]
+   [-YMinType <ZabbixGraphYAxisType>]
+   [-YMaxType <ZabbixGraphYAxisType>]
+   [-GraphItem <ZabbixGraphUpdateGraphItemRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxGraph [-Name] <string[]> [-Uuid <string>] [-NewName <string>] [-YMinItemId <ulong>] [-YMaxItemId <ulong>] [-Width <int>] [-Height <int>] [-YAxisMin <double>] [-YAxisMax <double>] [-ShowWorkPeriod <bool>] [-ShowTriggers <bool>] [-GraphType <ZabbixGraphType>] [-ShowLegend <bool>] [-Show3d <bool>] [-PercentLeft <double>] [-PercentRight <double>] [-YMinType <ZabbixGraphYAxisType>] [-YMaxType <ZabbixGraphYAxisType>] [-GraphItem <ZabbixGraphUpdateGraphItemRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxGraph
+   [-Name] <string[]>
+   [-Uuid <string>]
+   [-NewName <string>]
+   [-YMinItemId <ulong>]
+   [-YMaxItemId <ulong>]
+   [-Width <int>]
+   [-Height <int>]
+   [-YAxisMin <double>]
+   [-YAxisMax <double>]
+   [-ShowWorkPeriod <bool>]
+   [-ShowTriggers <bool>]
+   [-GraphType <ZabbixGraphType>]
+   [-ShowLegend <bool>]
+   [-Show3d <bool>]
+   [-PercentLeft <double>]
+   [-PercentRight <double>]
+   [-YMinType <ZabbixGraphYAxisType>]
+   [-YMaxType <ZabbixGraphYAxisType>]
+   [-GraphItem <ZabbixGraphUpdateGraphItemRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxGraph -Id <ulong[]> [-Uuid <string>] [-NewName <string>] [-YMinItemId <ulong>] [-YMaxItemId <ulong>] [-Width <int>] [-Height <int>] [-YAxisMin <double>] [-YAxisMax <double>] [-ShowWorkPeriod <bool>] [-ShowTriggers <bool>] [-GraphType <ZabbixGraphType>] [-ShowLegend <bool>] [-Show3d <bool>] [-PercentLeft <double>] [-PercentRight <double>] [-YMinType <ZabbixGraphYAxisType>] [-YMaxType <ZabbixGraphYAxisType>] [-GraphItem <ZabbixGraphUpdateGraphItemRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxGraph
+   -Id <ulong[]>
+   [-Uuid <string>]
+   [-NewName <string>]
+   [-YMinItemId <ulong>]
+   [-YMaxItemId <ulong>]
+   [-Width <int>]
+   [-Height <int>]
+   [-YAxisMin <double>]
+   [-YAxisMax <double>]
+   [-ShowWorkPeriod <bool>]
+   [-ShowTriggers <bool>]
+   [-GraphType <ZabbixGraphType>]
+   [-ShowLegend <bool>]
+   [-Show3d <bool>]
+   [-PercentLeft <double>]
+   [-PercentRight <double>]
+   [-YMinType <ZabbixGraphYAxisType>]
+   [-YMaxType <ZabbixGraphYAxisType>]
+   [-GraphItem <ZabbixGraphUpdateGraphItemRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

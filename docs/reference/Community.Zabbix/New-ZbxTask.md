@@ -8,7 +8,15 @@ Creates a task for the server to run now.
 ## SYNTAX
 
 ```
-New-ZbxTask [-Type] <ZabbixTaskType> [-Request] <ZabbixTaskRequest> [-Proxy <ZabbixReference<ZabbixProxy>>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxTask
+   [-Type] <ZabbixTaskType>
+   [-Request] <ZabbixTaskRequest>
+   [-Proxy <ZabbixReference<ZabbixProxy>>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

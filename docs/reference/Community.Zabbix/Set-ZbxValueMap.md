@@ -10,19 +10,51 @@ Changes a value map.
 ### Pipeline (Default)
 
 ```
-Set-ZbxValueMap [-Uuid <string>] [-NewName <string>] [-Mapping <ZabbixValueMapMappingRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxValueMap
+   [-Uuid <string>]
+   [-NewName <string>]
+   [-Mapping <ZabbixValueMapMappingRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxValueMap [-Name] <string[]> [-Uuid <string>] [-NewName <string>] [-Mapping <ZabbixValueMapMappingRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxValueMap
+   [-Name] <string[]>
+   [-Uuid <string>]
+   [-NewName <string>]
+   [-Mapping <ZabbixValueMapMappingRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxValueMap -Id <ulong[]> [-Uuid <string>] [-NewName <string>] [-Mapping <ZabbixValueMapMappingRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxValueMap
+   -Id <ulong[]>
+   [-Uuid <string>]
+   [-NewName <string>]
+   [-Mapping <ZabbixValueMapMappingRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

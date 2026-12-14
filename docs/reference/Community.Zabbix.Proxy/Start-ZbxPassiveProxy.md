@@ -8,7 +8,25 @@ Starts a passive proxy's listener as a session: the server pushes configuration 
 ## SYNTAX
 
 ```
-Start-ZbxPassiveProxy [-Name] <string> [-AllowedPeer] <string[]> [-Address <IPAddress[]>] [-Port <int>] -Version <Version> [-TlsAccept <ZabbixTlsAcceptModes[]>] [-PassThru] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxPassiveProxy
+   [-Name] <string>
+   [-AllowedPeer] <string[]>
+   [-Address <IPAddress[]>]
+   [-Port <int>]
+   -Version <Version>
+   [-TlsAccept <ZabbixTlsAcceptModes[]>]
+   [-PassThru]
+   [-PskIdentity <string>]
+   [-Psk <SecureString>]
+   [-Certificate <string>]
+   [-CertificateKey <string>]
+   [-CertificateAuthority <string>]
+   [-CertificateRevocationList <string>]
+   [-ServerIssuer <string>]
+   [-ServerSubject <string>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

@@ -8,7 +8,12 @@ Builds a discovery filter condition for the -Filter conditions of New-ZbxDiscove
 ## SYNTAX
 
 ```
-New-ZbxLldFilterCondition [-Macro] <string> [[-Value] <string>] [-FormulaId <string>] [-Operator <ZabbixConditionOperator>] [<CommonParameters>]
+New-ZbxLldFilterCondition
+   [-Macro] <string>
+   [[-Value] <string>]
+   [-FormulaId <string>]
+   [-Operator <ZabbixConditionOperator>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

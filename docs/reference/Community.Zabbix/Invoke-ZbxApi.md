@@ -8,7 +8,14 @@ Calls any Zabbix API method with the parameters given.
 ## SYNTAX
 
 ```
-Invoke-ZbxApi [-Method] <ZabbixApiMethod> [[-Body] <object>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Invoke-ZbxApi
+   [-Method] <ZabbixApiMethod>
+   [[-Body] <object>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

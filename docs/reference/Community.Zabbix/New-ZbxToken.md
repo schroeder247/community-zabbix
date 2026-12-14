@@ -10,13 +10,36 @@ Creates an API token.
 ### Fields (Default)
 
 ```
-New-ZbxToken [-Name] <string> [-Description <string>] [-User <ZabbixReference<ZabbixUser>>] [-Status <ZabbixAuthenticationToken>] [-ExpiresAt <DateTimeOffset>] [-Generate] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxToken
+   [-Name] <string>
+   [-Description <string>]
+   [-User <ZabbixReference<ZabbixUser>>]
+   [-Status <ZabbixAuthenticationToken>]
+   [-ExpiresAt <DateTimeOffset>]
+   [-Generate]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxToken [[-Name] <string>] [-Description <string>] [-User <ZabbixReference<ZabbixUser>>] [-Status <ZabbixAuthenticationToken>] [-ExpiresAt <DateTimeOffset>] -AdditionalProperty <Hashtable> [-Generate] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxToken
+   [[-Name] <string>]
+   [-Description <string>]
+   [-User <ZabbixReference<ZabbixUser>>]
+   [-Status <ZabbixAuthenticationToken>]
+   [-ExpiresAt <DateTimeOffset>]
+   -AdditionalProperty <Hashtable>
+   [-Generate]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

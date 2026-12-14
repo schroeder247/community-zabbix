@@ -8,7 +8,12 @@ Registers a scriptblock that supplies values for each upload of a running active
 ## SYNTAX
 
 ```
-Register-ZbxActiveProxyDataProvider [-Session] <ZabbixActiveProxySession> [-ScriptBlock] <ScriptBlock> [-ArgumentList <object[]>] [-PassThru] [<CommonParameters>]
+Register-ZbxActiveProxyDataProvider
+   [-Session] <ZabbixActiveProxySession>
+   [-ScriptBlock] <ScriptBlock>
+   [-ArgumentList <object[]>]
+   [-PassThru]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

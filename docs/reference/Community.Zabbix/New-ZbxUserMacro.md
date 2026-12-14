@@ -10,13 +10,38 @@ Creates a user macro.
 ### Fields (Default)
 
 ```
-New-ZbxUserMacro [-Macro] <string> [-Value] <string> [-HostReference <ZabbixReference<ZabbixHost>>] [-Template <ZabbixReference<ZabbixTemplate>>] [-Type <ZabbixMacroType>] [-Description <string>] [-Configuration <ZabbixUserMacroConfigurationRequest>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxUserMacro
+   [-Macro] <string>
+   [-Value] <string>
+   [-HostReference <ZabbixReference<ZabbixHost>>]
+   [-Template <ZabbixReference<ZabbixTemplate>>]
+   [-Type <ZabbixMacroType>]
+   [-Description <string>]
+   [-Configuration <ZabbixUserMacroConfigurationRequest>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxUserMacro [[-Macro] <string>] [[-Value] <string>] [-HostReference <ZabbixReference<ZabbixHost>>] [-Template <ZabbixReference<ZabbixTemplate>>] [-Type <ZabbixMacroType>] [-Description <string>] [-Configuration <ZabbixUserMacroConfigurationRequest>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxUserMacro
+   [[-Macro] <string>]
+   [[-Value] <string>]
+   [-HostReference <ZabbixReference<ZabbixHost>>]
+   [-Template <ZabbixReference<ZabbixTemplate>>]
+   [-Type <ZabbixMacroType>]
+   [-Description <string>]
+   [-Configuration <ZabbixUserMacroConfigurationRequest>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

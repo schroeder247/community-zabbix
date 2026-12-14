@@ -10,13 +10,47 @@ Gets the audit log records that say who changed what.
 ### All (Default)
 
 ```
-Get-ZbxAuditLog [-Limit <int>] [-SortField <string[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-From <DateTimeOffset>] [-Till <DateTimeOffset>] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxAuditLog
+   [-Limit <int>]
+   [-SortField <string[]>]
+   [-User <ZabbixReference<ZabbixUser>[]>]
+   [-From <DateTimeOffset>]
+   [-Till <DateTimeOffset>]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxAuditLog [-SortField <string[]>] -Filter <ZabbixAuditLogGetParameters> [-User <ZabbixReference<ZabbixUser>[]>] [-From <DateTimeOffset>] [-Till <DateTimeOffset>] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxAuditLog
+   [-SortField <string[]>]
+   -Filter <ZabbixAuditLogGetParameters>
+   [-User <ZabbixReference<ZabbixUser>[]>]
+   [-From <DateTimeOffset>]
+   [-Till <DateTimeOffset>]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

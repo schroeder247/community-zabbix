@@ -8,7 +8,24 @@ Builds an action operation for the -Operation of New-ZbxAction and Set-ZbxAction
 ## SYNTAX
 
 ```
-New-ZbxActionOperation [-OperationType] <ZabbixOperationType> [-EscalationPeriod <ZabbixDuration>] [-EscalationStepFrom <int>] [-EscalationStepTo <int>] [-EvaluationType <ZabbixConditionEvaluationType>] [-OperationCondition <ZabbixActionOperationConditionRequest[]>] [-OperationMessage <ZabbixActionOperationMessageRequest>] [-OperationMessageGroup <ZabbixReference<ZabbixUserGroup>[]>] [-OperationMessageUser <ZabbixReference<ZabbixUser>[]>] [-OperationCommand <ZabbixActionOperationCommandRequest>] [-OperationCommandGroup <ZabbixReference<ZabbixHostGroup>[]>] [-OperationCommandHost <ZabbixReference<ZabbixHost>[]>] [-OperationGroup <ZabbixReference<ZabbixHostGroup>[]>] [-OperationTemplate <ZabbixReference<ZabbixTemplate>[]>] [-OperationInventory <ZabbixActionOperationInventoryRequest>] [-OperationTag <ZabbixActionOperationTagRequest[]>] [<CommonParameters>]
+New-ZbxActionOperation
+   [-OperationType] <ZabbixOperationType>
+   [-EscalationPeriod <ZabbixDuration>]
+   [-EscalationStepFrom <int>]
+   [-EscalationStepTo <int>]
+   [-EvaluationType <ZabbixConditionEvaluationType>]
+   [-OperationCondition <ZabbixActionOperationConditionRequest[]>]
+   [-OperationMessage <ZabbixActionOperationMessageRequest>]
+   [-OperationMessageGroup <ZabbixReference<ZabbixUserGroup>[]>]
+   [-OperationMessageUser <ZabbixReference<ZabbixUser>[]>]
+   [-OperationCommand <ZabbixActionOperationCommandRequest>]
+   [-OperationCommandGroup <ZabbixReference<ZabbixHostGroup>[]>]
+   [-OperationCommandHost <ZabbixReference<ZabbixHost>[]>]
+   [-OperationGroup <ZabbixReference<ZabbixHostGroup>[]>]
+   [-OperationTemplate <ZabbixReference<ZabbixTemplate>[]>]
+   [-OperationInventory <ZabbixActionOperationInventoryRequest>]
+   [-OperationTag <ZabbixActionOperationTagRequest[]>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

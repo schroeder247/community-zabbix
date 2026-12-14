@@ -10,25 +10,127 @@ Gets the maintenance periods that cover planned work.
 ### All (Default)
 
 ```
-Get-ZbxMaintenance [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-SelectGroups] [-SelectHostGroups] [-SelectHosts] [-SelectTags] [-SelectTimePeriods] [-SelectTriggers] [-SelectEventNames] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxMaintenance
+   [-Limit <int>]
+   [-SortField <string[]>]
+   [-Id <ulong[]>]
+   [-Group <ZabbixReference<ZabbixHostGroup>[]>]
+   [-HostReference <ZabbixReference<ZabbixHost>[]>]
+   [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
+   [-SelectGroups]
+   [-SelectHostGroups]
+   [-SelectHosts]
+   [-SelectTags]
+   [-SelectTimePeriods]
+   [-SelectTriggers]
+   [-SelectEventNames]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxMaintenance [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-SelectGroups] [-SelectHostGroups] [-SelectHosts] [-SelectTags] [-SelectTimePeriods] [-SelectTriggers] [-SelectEventNames] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxMaintenance
+   [-Name] <string[]>
+   [-Limit <int>]
+   [-SortField <string[]>]
+   [-Group <ZabbixReference<ZabbixHostGroup>[]>]
+   [-HostReference <ZabbixReference<ZabbixHost>[]>]
+   [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
+   [-SelectGroups]
+   [-SelectHostGroups]
+   [-SelectHosts]
+   [-SelectTags]
+   [-SelectTimePeriods]
+   [-SelectTriggers]
+   [-SelectEventNames]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxMaintenance [-SortField <string[]>] -Id <ulong[]> [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-SelectGroups] [-SelectHostGroups] [-SelectHosts] [-SelectTags] [-SelectTimePeriods] [-SelectTriggers] [-SelectEventNames] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxMaintenance
+   [-SortField <string[]>]
+   -Id <ulong[]>
+   [-Group <ZabbixReference<ZabbixHostGroup>[]>]
+   [-HostReference <ZabbixReference<ZabbixHost>[]>]
+   [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
+   [-SelectGroups]
+   [-SelectHostGroups]
+   [-SelectHosts]
+   [-SelectTags]
+   [-SelectTimePeriods]
+   [-SelectTriggers]
+   [-SelectEventNames]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxMaintenance [-SortField <string[]>] -Filter <ZabbixMaintenanceGetParameters> [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-SelectGroups] [-SelectHostGroups] [-SelectHosts] [-SelectTags] [-SelectTimePeriods] [-SelectTriggers] [-SelectEventNames] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxMaintenance
+   [-SortField <string[]>]
+   -Filter <ZabbixMaintenanceGetParameters>
+   [-Group <ZabbixReference<ZabbixHostGroup>[]>]
+   [-HostReference <ZabbixReference<ZabbixHost>[]>]
+   [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
+   [-SelectGroups]
+   [-SelectHostGroups]
+   [-SelectHosts]
+   [-SelectTags]
+   [-SelectTimePeriods]
+   [-SelectTriggers]
+   [-SelectEventNames]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

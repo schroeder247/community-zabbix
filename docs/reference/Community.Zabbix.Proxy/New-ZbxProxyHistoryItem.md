@@ -8,7 +8,14 @@ Builds one value for the history data of a proxy data request.
 ## SYNTAX
 
 ```
-New-ZbxProxyHistoryItem [-ItemId] <ulong> [-Value] <string> [-Clock <DateTimeOffset>] [-Ns <int>] [-NotSupported] [-Id <long>] [<CommonParameters>]
+New-ZbxProxyHistoryItem
+   [-ItemId] <ulong>
+   [-Value] <string>
+   [-Clock <DateTimeOffset>]
+   [-Ns <int>]
+   [-NotSupported]
+   [-Id <long>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

@@ -10,13 +10,82 @@ Creates a host.
 ### Fields (Default)
 
 ```
-New-ZbxHost [-Name] <string> [-MonitoredBy <ZabbixMonitoredBy>] [-Proxy <ZabbixReference<ZabbixProxy>>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] -Group <ZabbixReference<ZabbixHostGroup>[]> [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixHostMacroRequest[]>] [-Status <ZabbixHostStatus>] [-InventoryMode <ZabbixHostInventoryMode>] [-IpmiAuthenticationType <ZabbixIpmiAuthenticationType>] [-IpmiPrivilege <ZabbixIpmiPrivilege>] [-IpmiUserName <string>] [-IpmiPassword <SecureString>] [-DisplayName <string>] [-Description <string>] [-Interface <ZabbixHostInterfaceRequest[]>] [-IpmiCredential <PSCredential>] [-InterfaceType <ZabbixInterfaceType>] [-InterfaceIP <string>] [-InterfaceDns <string>] [-InterfacePort <ZabbixPort>] [-UseIP] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxHost
+   [-Name] <string>
+   [-MonitoredBy <ZabbixMonitoredBy>]
+   [-Proxy <ZabbixReference<ZabbixProxy>>]
+   [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>>]
+   [-TlsConnect <ZabbixTlsConnectMode>]
+   [-TlsAccept <ZabbixTlsAcceptModes>]
+   [-TlsPskIdentity <string>]
+   [-TlsPsk <SecureString>]
+   [-TlsIssuer <string>]
+   [-TlsSubject <string>]
+   -Group <ZabbixReference<ZabbixHostGroup>[]>
+   [-Template <ZabbixReference<ZabbixTemplate>[]>]
+   [-Tag <ZabbixTagRequest[]>]
+   [-Macro <ZabbixHostMacroRequest[]>]
+   [-Status <ZabbixHostStatus>]
+   [-InventoryMode <ZabbixHostInventoryMode>]
+   [-IpmiAuthenticationType <ZabbixIpmiAuthenticationType>]
+   [-IpmiPrivilege <ZabbixIpmiPrivilege>]
+   [-IpmiUserName <string>]
+   [-IpmiPassword <SecureString>]
+   [-DisplayName <string>]
+   [-Description <string>]
+   [-Interface <ZabbixHostInterfaceRequest[]>]
+   [-IpmiCredential <PSCredential>]
+   [-InterfaceType <ZabbixInterfaceType>]
+   [-InterfaceIP <string>]
+   [-InterfaceDns <string>]
+   [-InterfacePort <ZabbixPort>]
+   [-UseIP]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxHost [[-Name] <string>] [-MonitoredBy <ZabbixMonitoredBy>] [-Proxy <ZabbixReference<ZabbixProxy>>] [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>>] [-TlsConnect <ZabbixTlsConnectMode>] [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-TlsIssuer <string>] [-TlsSubject <string>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixHostMacroRequest[]>] [-Status <ZabbixHostStatus>] [-InventoryMode <ZabbixHostInventoryMode>] [-IpmiAuthenticationType <ZabbixIpmiAuthenticationType>] [-IpmiPrivilege <ZabbixIpmiPrivilege>] [-IpmiUserName <string>] [-IpmiPassword <SecureString>] [-DisplayName <string>] [-Description <string>] [-Interface <ZabbixHostInterfaceRequest[]>] [-IpmiCredential <PSCredential>] -AdditionalProperty <Hashtable> [-InterfaceType <ZabbixInterfaceType>] [-InterfaceIP <string>] [-InterfaceDns <string>] [-InterfacePort <ZabbixPort>] [-UseIP] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxHost
+   [[-Name] <string>]
+   [-MonitoredBy <ZabbixMonitoredBy>]
+   [-Proxy <ZabbixReference<ZabbixProxy>>]
+   [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>>]
+   [-TlsConnect <ZabbixTlsConnectMode>]
+   [-TlsAccept <ZabbixTlsAcceptModes>]
+   [-TlsPskIdentity <string>]
+   [-TlsPsk <SecureString>]
+   [-TlsIssuer <string>]
+   [-TlsSubject <string>]
+   [-Group <ZabbixReference<ZabbixHostGroup>[]>]
+   [-Template <ZabbixReference<ZabbixTemplate>[]>]
+   [-Tag <ZabbixTagRequest[]>]
+   [-Macro <ZabbixHostMacroRequest[]>]
+   [-Status <ZabbixHostStatus>]
+   [-InventoryMode <ZabbixHostInventoryMode>]
+   [-IpmiAuthenticationType <ZabbixIpmiAuthenticationType>]
+   [-IpmiPrivilege <ZabbixIpmiPrivilege>]
+   [-IpmiUserName <string>]
+   [-IpmiPassword <SecureString>]
+   [-DisplayName <string>]
+   [-Description <string>]
+   [-Interface <ZabbixHostInterfaceRequest[]>]
+   [-IpmiCredential <PSCredential>]
+   -AdditionalProperty <Hashtable>
+   [-InterfaceType <ZabbixInterfaceType>]
+   [-InterfaceIP <string>]
+   [-InterfaceDns <string>]
+   [-InterfacePort <ZabbixPort>]
+   [-UseIP]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

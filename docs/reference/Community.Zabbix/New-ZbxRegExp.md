@@ -10,13 +10,32 @@ Creates a global regular expression.
 ### Fields (Default)
 
 ```
-New-ZbxRegExp [-Name] <string> [-TestString <string>] -Expression <ZabbixRegExpExpressionRequest[]> [-Description <string>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxRegExp
+   [-Name] <string>
+   [-TestString <string>]
+   -Expression <ZabbixRegExpExpressionRequest[]>
+   [-Description <string>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxRegExp [[-Name] <string>] [-TestString <string>] [-Expression <ZabbixRegExpExpressionRequest[]>] [-Description <string>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxRegExp
+   [[-Name] <string>]
+   [-TestString <string>]
+   [-Expression <ZabbixRegExpExpressionRequest[]>]
+   [-Description <string>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION
