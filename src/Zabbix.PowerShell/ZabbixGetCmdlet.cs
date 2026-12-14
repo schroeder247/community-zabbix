@@ -281,7 +281,6 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
 
         static bool IsReference(Type type) => (type.IsArray ? type.GetElementType()! : type) is { IsGenericType: true } element
             && element.GetGenericTypeDefinition() == typeof(ZabbixReference<>);
-
     }
 
     // The objects -Skip still passes over.

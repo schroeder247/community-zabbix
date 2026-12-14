@@ -25,6 +25,10 @@ public class ZabbixListenerOptions : IValidatableObject
     // Upstream's HOST_TLS_PSK_IDENTITY_LEN (include/zbxcommon.h, 7.0/7.4/8.0 alike), as ZabbixTlsOptions holds it.
     private const int MaxPskIdentityBytes = 512;
 
+    // Zabbix's documented limit for an identity (manual, "Using pre-shared keys": 128 UTF-8 characters), as the wire
+    // options hold a connection's own (ZabbixTlsOptions), counted in Unicode scalar values.
+    private const int MaxPskIdentityCharacters = 128;
+
     /// <summary>
     /// The endpoints to bind, a socket each, which the builders' <c>Listen</c>, <c>ListenLocalhost</c> and
     /// <c>ListenAnyIP</c> add. When it holds any, <see cref="Address"/> and <see cref="Port"/> are not read. An endpoint at
@@ -218,8 +222,8 @@ public class ZabbixListenerOptions : IValidatableObject
         {
             if (string.IsNullOrEmpty(identity))
                 yield return new ValidationResult("A PSK identity is never empty.", [nameof(AllowedPsks)]);
-            else if (Encoding.UTF8.GetByteCount(identity) > MaxPskIdentityBytes)
-                yield return new ValidationResult($"A PSK identity is at most {MaxPskIdentityBytes} bytes of UTF-8, as upstream reads it.", [nameof(AllowedPsks)]);
+            else if (identity.EnumerateRunes().Count() > MaxPskIdentityCharacters || Encoding.UTF8.GetByteCount(identity) > MaxPskIdentityBytes)
+                yield return new ValidationResult($"A PSK identity is at most {MaxPskIdentityCharacters} characters, as Zabbix documents it, and {MaxPskIdentityBytes} bytes of UTF-8.", [nameof(AllowedPsks)]);
             else if (!IsPsk(key))
                 yield return new ValidationResult($"The PSK for identity \"{identity}\" is not an even number of hex digits, 32 to 512.", [nameof(AllowedPsks)]);
         }
