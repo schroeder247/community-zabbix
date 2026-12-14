@@ -10,19 +10,74 @@ Exports hosts, templates and other objects as a configuration document.
 ### Pipeline (Default)
 
 ```
-Export-ZbxConfiguration [-Format <ZabbixConfigurationFormat>] [-HostGroup <ZabbixReference<ZabbixHostGroup>[]>] [-TemplateGroup <ZabbixReference<ZabbixTemplateGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Map <ZabbixReference<ZabbixMap>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-Dashboard <ZabbixReference<ZabbixDashboard>[]>] [-Image <ZabbixReference<ZabbixImage>[]>] [-RegExp <ZabbixReference<ZabbixRegExp>[]>] [-BatchSize <int>] [-Unredacted] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Export-ZbxConfiguration
+   [-Format <ZabbixConfigurationFormat>]
+   [-HostGroup <ZabbixReference<ZabbixHostGroup>[]>]
+   [-TemplateGroup <ZabbixReference<ZabbixTemplateGroup>[]>]
+   [-HostReference <ZabbixReference<ZabbixHost>[]>]
+   [-Template <ZabbixReference<ZabbixTemplate>[]>]
+   [-Map <ZabbixReference<ZabbixMap>[]>]
+   [-MediaType <ZabbixReference<ZabbixMediaType>[]>]
+   [-Dashboard <ZabbixReference<ZabbixDashboard>[]>]
+   [-Image <ZabbixReference<ZabbixImage>[]>]
+   [-RegExp <ZabbixReference<ZabbixRegExp>[]>]
+   [-BatchSize <int>]
+   [-Unredacted]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### Path
 
 ```
-Export-ZbxConfiguration [-Format <ZabbixConfigurationFormat>] [-HostGroup <ZabbixReference<ZabbixHostGroup>[]>] [-TemplateGroup <ZabbixReference<ZabbixTemplateGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Map <ZabbixReference<ZabbixMap>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-Dashboard <ZabbixReference<ZabbixDashboard>[]>] [-Image <ZabbixReference<ZabbixImage>[]>] [-RegExp <ZabbixReference<ZabbixRegExp>[]>] [-BatchSize <int>] -Path <string> [-NoClobber] [-Unredacted] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Export-ZbxConfiguration
+   [-Format <ZabbixConfigurationFormat>]
+   [-HostGroup <ZabbixReference<ZabbixHostGroup>[]>]
+   [-TemplateGroup <ZabbixReference<ZabbixTemplateGroup>[]>]
+   [-HostReference <ZabbixReference<ZabbixHost>[]>]
+   [-Template <ZabbixReference<ZabbixTemplate>[]>]
+   [-Map <ZabbixReference<ZabbixMap>[]>]
+   [-MediaType <ZabbixReference<ZabbixMediaType>[]>]
+   [-Dashboard <ZabbixReference<ZabbixDashboard>[]>]
+   [-Image <ZabbixReference<ZabbixImage>[]>]
+   [-RegExp <ZabbixReference<ZabbixRegExp>[]>]
+   [-BatchSize <int>]
+   -Path <string>
+   [-NoClobber]
+   [-Unredacted]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### LiteralPath
 
 ```
-Export-ZbxConfiguration [-Format <ZabbixConfigurationFormat>] [-HostGroup <ZabbixReference<ZabbixHostGroup>[]>] [-TemplateGroup <ZabbixReference<ZabbixTemplateGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Map <ZabbixReference<ZabbixMap>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-Dashboard <ZabbixReference<ZabbixDashboard>[]>] [-Image <ZabbixReference<ZabbixImage>[]>] [-RegExp <ZabbixReference<ZabbixRegExp>[]>] [-BatchSize <int>] -LiteralPath <string> [-NoClobber] [-Unredacted] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Export-ZbxConfiguration
+   [-Format <ZabbixConfigurationFormat>]
+   [-HostGroup <ZabbixReference<ZabbixHostGroup>[]>]
+   [-TemplateGroup <ZabbixReference<ZabbixTemplateGroup>[]>]
+   [-HostReference <ZabbixReference<ZabbixHost>[]>]
+   [-Template <ZabbixReference<ZabbixTemplate>[]>]
+   [-Map <ZabbixReference<ZabbixMap>[]>]
+   [-MediaType <ZabbixReference<ZabbixMediaType>[]>]
+   [-Dashboard <ZabbixReference<ZabbixDashboard>[]>]
+   [-Image <ZabbixReference<ZabbixImage>[]>]
+   [-RegExp <ZabbixReference<ZabbixRegExp>[]>]
+   [-BatchSize <int>]
+   -LiteralPath <string>
+   [-NoClobber]
+   [-Unredacted]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

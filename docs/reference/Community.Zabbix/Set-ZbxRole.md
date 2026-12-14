@@ -10,19 +10,51 @@ Changes a user role.
 ### Pipeline (Default)
 
 ```
-Set-ZbxRole [-NewName <string>] [-Type <ZabbixRoleType>] [-Rules <ZabbixRoleRuleRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxRole
+   [-NewName <string>]
+   [-Type <ZabbixRoleType>]
+   [-Rules <ZabbixRoleRuleRequest>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxRole [-Name] <string[]> [-NewName <string>] [-Type <ZabbixRoleType>] [-Rules <ZabbixRoleRuleRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxRole
+   [-Name] <string[]>
+   [-NewName <string>]
+   [-Type <ZabbixRoleType>]
+   [-Rules <ZabbixRoleRuleRequest>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxRole -Id <ulong[]> [-NewName <string>] [-Type <ZabbixRoleType>] [-Rules <ZabbixRoleRuleRequest>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxRole
+   -Id <ulong[]>
+   [-NewName <string>]
+   [-Type <ZabbixRoleType>]
+   [-Rules <ZabbixRoleRuleRequest>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

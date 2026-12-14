@@ -8,7 +8,9 @@ Gets the running passive agent sessions.
 ## SYNTAX
 
 ```
-Get-ZbxPassiveAgent [[-Name] <string[]>] [<CommonParameters>]
+Get-ZbxPassiveAgent
+   [[-Name] <string[]>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

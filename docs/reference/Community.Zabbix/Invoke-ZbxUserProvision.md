@@ -10,19 +10,36 @@ Updates users from their user directory now.
 ### Pipeline (Default)
 
 ```
-Invoke-ZbxUserProvision [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Invoke-ZbxUserProvision
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Invoke-ZbxUserProvision [-Name] <string[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Invoke-ZbxUserProvision
+   [-Name] <string[]>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Invoke-ZbxUserProvision -Id <ulong[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Invoke-ZbxUserProvision
+   -Id <ulong[]>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

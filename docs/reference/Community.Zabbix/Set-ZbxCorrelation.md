@@ -10,19 +10,57 @@ Changes an event correlation.
 ### Pipeline (Default)
 
 ```
-Set-ZbxCorrelation [-NewName <string>] [-Description <string>] [-Status <ZabbixCorrelationStatus>] [-Filter <ZabbixCorrelationFilterRequest>] [-Operation <ZabbixCorrelationOperationRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxCorrelation
+   [-NewName <string>]
+   [-Description <string>]
+   [-Status <ZabbixCorrelationStatus>]
+   [-Filter <ZabbixCorrelationFilterRequest>]
+   [-Operation <ZabbixCorrelationOperationRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxCorrelation [-Name] <string[]> [-NewName <string>] [-Description <string>] [-Status <ZabbixCorrelationStatus>] [-Filter <ZabbixCorrelationFilterRequest>] [-Operation <ZabbixCorrelationOperationRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxCorrelation
+   [-Name] <string[]>
+   [-NewName <string>]
+   [-Description <string>]
+   [-Status <ZabbixCorrelationStatus>]
+   [-Filter <ZabbixCorrelationFilterRequest>]
+   [-Operation <ZabbixCorrelationOperationRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxCorrelation -Id <ulong[]> [-NewName <string>] [-Description <string>] [-Status <ZabbixCorrelationStatus>] [-Filter <ZabbixCorrelationFilterRequest>] [-Operation <ZabbixCorrelationOperationRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxCorrelation
+   -Id <ulong[]>
+   [-NewName <string>]
+   [-Description <string>]
+   [-Status <ZabbixCorrelationStatus>]
+   [-Filter <ZabbixCorrelationFilterRequest>]
+   [-Operation <ZabbixCorrelationOperationRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

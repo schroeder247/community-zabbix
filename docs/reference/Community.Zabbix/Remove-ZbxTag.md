@@ -10,13 +10,30 @@ Removes a tag from hosts and keeps their other tags.
 ### ByName (Default)
 
 ```
-Remove-ZbxTag [-Name] <string> [[-Value] <string>] [-Force] -HostReference <ZabbixReference<ZabbixHost>[]> [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Remove-ZbxTag
+   [-Name] <string>
+   [[-Value] <string>]
+   [-Force]
+   -HostReference <ZabbixReference<ZabbixHost>[]>
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByTag
 
 ```
-Remove-ZbxTag [-Force] -HostReference <ZabbixReference<ZabbixHost>[]> -Tag <ZabbixTagRequest[]> [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Remove-ZbxTag
+   [-Force]
+   -HostReference <ZabbixReference<ZabbixHost>[]>
+   -Tag <ZabbixTagRequest[]>
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

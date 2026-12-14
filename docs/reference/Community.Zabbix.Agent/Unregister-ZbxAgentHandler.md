@@ -8,7 +8,13 @@ Unregisters the scriptblocks that answer item keys on a running agent session.
 ## SYNTAX
 
 ```
-Unregister-ZbxAgentHandler [-Session] <ZabbixAgentSession> [-KeyName] <string[]> [-Force] [-WhatIf] [-Confirm] [<CommonParameters>]
+Unregister-ZbxAgentHandler
+   [-Session] <ZabbixAgentSession>
+   [-KeyName] <string[]>
+   [-Force]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

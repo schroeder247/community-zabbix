@@ -18,14 +18,20 @@ namespace Community.Zabbix.PowerShell;
 /// before its output is written). A channel's reader is asynchronous only, so draining one there needs a blocking wait
 /// on <c>WaitToReadAsync</c> — the sync-over-async RS0030 bans. A thread that must block until items or completion is exactly
 /// <see cref="BlockingCollection{T}.GetConsumingEnumerable(CancellationToken)"/>, with the stop token. Unbounded: a
-/// producer never blocks a pool thread; read-ahead is bounded by the API, which answers a <c>.get</c> in one reply.
+/// producer never blocks a pool thread. A list the API answers in one reply is queued whole; a paged stream
+/// (<c>EnumerateAsync</c>) is paced instead, <see cref="ReadAhead"/> objects ahead of the drain at most, by an asynchronous
+/// wait (<see cref="PostPacedAsync"/>), so a slow pipeline holds about a page, not the whole read.
 /// </remarks>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("ApiDesign", "RS0030:Do not use banned APIs", Justification = "The pipeline thread's blocking drain, one of the module's recorded bridges to the synchronous cmdlet contract (decisions.md, \"Async meets a synchronous contract at three places\").")]
 internal sealed class ZabbixPipeline : IDisposable
 {
     private static readonly AsyncLocal<ZabbixPipeline?> s_ambient = new();
 
+    /// <summary>The objects a paged stream may queue ahead of the pipeline thread: one page of <c>EnumerateAsync</c>.</summary>
+    internal const int ReadAhead = 5000;
+
     private readonly BlockingCollection<PipelineWrite> _writes = [];
+    private readonly SemaphoreSlim _room = new(ReadAhead);
     private readonly bool _verbose;
     private readonly bool _debug;
     private readonly bool _information;
@@ -86,6 +92,19 @@ internal sealed class ZabbixPipeline : IDisposable
         }
     }
 
+    /// <summary>
+    /// Queues an object of a paged stream once there is room: at most <see cref="ReadAhead"/> wait for the pipeline thread,
+    /// and the producer awaits, never blocks, until the drain takes one.
+    /// </summary>
+    /// <param name="value">The object.</param>
+    /// <param name="cancellationToken">Stops the wait: the command stopped, or a downstream command has enough.</param>
+    /// <returns>When it is queued.</returns>
+    public async ValueTask PostPacedAsync(object? value, CancellationToken cancellationToken)
+    {
+        await _room.WaitAsync(cancellationToken).ConfigureAwait(false);
+        Post(new OutputWrite(value, Paced: true));
+    }
+
     /// <summary>No more writes: the drain ends once the queue is empty. Idempotent, and harmless after disposal.</summary>
     public void Complete()
     {
@@ -101,7 +120,14 @@ internal sealed class ZabbixPipeline : IDisposable
 
     /// <summary>The writes, as they come, on the calling (pipeline) thread; ends at <see cref="Complete"/>.</summary>
     /// <param name="stopping">The command's stop token: a stop ends the drain at once.</param>
-    public IEnumerable<PipelineWrite> Drain(CancellationToken stopping) => _writes.GetConsumingEnumerable(stopping);
+    public IEnumerable<PipelineWrite> Drain(CancellationToken stopping)
+    {
+        foreach (PipelineWrite write in _writes.GetConsumingEnumerable(stopping))
+        {
+            if (write is OutputWrite { Paced: true }) _room.Release();
+            yield return write;
+        }
+    }
 
     /// <summary>
     /// Waits on the calling (pipeline) thread for <see cref="Complete"/>, dropping what is still written: the end of an
@@ -112,9 +138,8 @@ internal sealed class ZabbixPipeline : IDisposable
     {
         try
         {
-            foreach (PipelineWrite _ in _writes.GetConsumingEnumerable(stopping))
-            {
-            }
+            foreach (PipelineWrite write in _writes.GetConsumingEnumerable(stopping))
+                if (write is OutputWrite { Paced: true }) _room.Release();
         }
         catch (OperationCanceledException) when (stopping.IsCancellationRequested)
         {
@@ -122,5 +147,9 @@ internal sealed class ZabbixPipeline : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose() => _writes.Dispose();
+    public void Dispose()
+    {
+        _writes.Dispose();
+        _room.Dispose();
+    }
 }

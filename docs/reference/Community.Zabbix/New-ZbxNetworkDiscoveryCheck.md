@@ -8,7 +8,20 @@ Builds a network discovery check for the -Check of New-ZbxNetworkDiscoveryRule a
 ## SYNTAX
 
 ```
-New-ZbxNetworkDiscoveryCheck [-Type] <ZabbixNetworkDiscoveryCheckType> [-CheckKey <string>] [-Ports <string>] [-Snmpv3SecurityName <string>] [-Snmpv3SecurityLevel <ZabbixSnmpSecurityLevel>] [-Unique <int>] [-Snmpv3AuthenticationProtocol <ZabbixSnmpAuthenticationProtocol>] [-Snmpv3PrivacyProtocol <ZabbixSnmpPrivacyProtocol>] [-Snmpv3ContextName <string>] [-HostSource <int>] [-NameSource <int>] [-AllowRedirect <int>] [<CommonParameters>]
+New-ZbxNetworkDiscoveryCheck
+   [-Type] <ZabbixNetworkDiscoveryCheckType>
+   [-CheckKey <string>]
+   [-Ports <string>]
+   [-Snmpv3SecurityName <string>]
+   [-Snmpv3SecurityLevel <ZabbixSnmpSecurityLevel>]
+   [-Unique <int>]
+   [-Snmpv3AuthenticationProtocol <ZabbixSnmpAuthenticationProtocol>]
+   [-Snmpv3PrivacyProtocol <ZabbixSnmpPrivacyProtocol>]
+   [-Snmpv3ContextName <string>]
+   [-HostSource <int>]
+   [-NameSource <int>]
+   [-AllowRedirect <int>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

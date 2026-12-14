@@ -8,7 +8,17 @@ Changes which connections active agents may autoregister over.
 ## SYNTAX
 
 ```
-Set-ZbxAutoregistration [-TlsAccept <ZabbixTlsAcceptModes>] [-TlsPskIdentity <string>] [-TlsPsk <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxAutoregistration
+   [-TlsAccept <ZabbixTlsAcceptModes>]
+   [-TlsPskIdentity <string>]
+   [-TlsPsk <SecureString>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

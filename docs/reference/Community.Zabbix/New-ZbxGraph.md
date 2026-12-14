@@ -10,13 +10,60 @@ Creates a graph.
 ### Fields (Default)
 
 ```
-New-ZbxGraph [-Name] <string> [-Uuid <string>] [-YMinItemId <ulong>] [-YMaxItemId <ulong>] -GraphItem <ZabbixGraphItemRequest[]> [-Width <int>] [-Height <int>] [-YAxisMin <double>] [-YAxisMax <double>] [-ShowWorkPeriod <bool>] [-ShowTriggers <bool>] [-GraphType <ZabbixGraphType>] [-ShowLegend <bool>] [-Show3d <bool>] [-PercentLeft <double>] [-PercentRight <double>] [-YMinType <ZabbixGraphYAxisType>] [-YMaxType <ZabbixGraphYAxisType>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxGraph
+   [-Name] <string>
+   [-Uuid <string>]
+   [-YMinItemId <ulong>]
+   [-YMaxItemId <ulong>]
+   -GraphItem <ZabbixGraphItemRequest[]>
+   [-Width <int>]
+   [-Height <int>]
+   [-YAxisMin <double>]
+   [-YAxisMax <double>]
+   [-ShowWorkPeriod <bool>]
+   [-ShowTriggers <bool>]
+   [-GraphType <ZabbixGraphType>]
+   [-ShowLegend <bool>]
+   [-Show3d <bool>]
+   [-PercentLeft <double>]
+   [-PercentRight <double>]
+   [-YMinType <ZabbixGraphYAxisType>]
+   [-YMaxType <ZabbixGraphYAxisType>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxGraph [[-Name] <string>] [-Uuid <string>] [-YMinItemId <ulong>] [-YMaxItemId <ulong>] [-GraphItem <ZabbixGraphItemRequest[]>] [-Width <int>] [-Height <int>] [-YAxisMin <double>] [-YAxisMax <double>] [-ShowWorkPeriod <bool>] [-ShowTriggers <bool>] [-GraphType <ZabbixGraphType>] [-ShowLegend <bool>] [-Show3d <bool>] [-PercentLeft <double>] [-PercentRight <double>] [-YMinType <ZabbixGraphYAxisType>] [-YMaxType <ZabbixGraphYAxisType>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxGraph
+   [[-Name] <string>]
+   [-Uuid <string>]
+   [-YMinItemId <ulong>]
+   [-YMaxItemId <ulong>]
+   [-GraphItem <ZabbixGraphItemRequest[]>]
+   [-Width <int>]
+   [-Height <int>]
+   [-YAxisMin <double>]
+   [-YAxisMax <double>]
+   [-ShowWorkPeriod <bool>]
+   [-ShowTriggers <bool>]
+   [-GraphType <ZabbixGraphType>]
+   [-ShowLegend <bool>]
+   [-Show3d <bool>]
+   [-PercentLeft <double>]
+   [-PercentRight <double>]
+   [-YMinType <ZabbixGraphYAxisType>]
+   [-YMaxType <ZabbixGraphYAxisType>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

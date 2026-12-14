@@ -10,19 +10,81 @@ Changes a service.
 ### Pipeline (Default)
 
 ```
-Set-ZbxService [-Uuid <string>] [-NewName <string>] [-Algorithm <ZabbixServiceStatusCalculation>] [-Position <int>] [-Weight <int>] [-PropagationRule <ZabbixServiceStatusPropagation>] [-PropagationValue <int>] [-Description <string>] [-Tag <ZabbixTagRequest[]>] [-ProblemTag <ZabbixServiceProblemTagRequest[]>] [-Parent <ZabbixReference<ZabbixService>[]>] [-Child <ZabbixReference<ZabbixService>[]>] [-StatusRule <ZabbixServiceStatusRuleRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxService
+   [-Uuid <string>]
+   [-NewName <string>]
+   [-Algorithm <ZabbixServiceStatusCalculation>]
+   [-Position <int>]
+   [-Weight <int>]
+   [-PropagationRule <ZabbixServiceStatusPropagation>]
+   [-PropagationValue <int>]
+   [-Description <string>]
+   [-Tag <ZabbixTagRequest[]>]
+   [-ProblemTag <ZabbixServiceProblemTagRequest[]>]
+   [-Parent <ZabbixReference<ZabbixService>[]>]
+   [-Child <ZabbixReference<ZabbixService>[]>]
+   [-StatusRule <ZabbixServiceStatusRuleRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxService [-Name] <string[]> [-Uuid <string>] [-NewName <string>] [-Algorithm <ZabbixServiceStatusCalculation>] [-Position <int>] [-Weight <int>] [-PropagationRule <ZabbixServiceStatusPropagation>] [-PropagationValue <int>] [-Description <string>] [-Tag <ZabbixTagRequest[]>] [-ProblemTag <ZabbixServiceProblemTagRequest[]>] [-Parent <ZabbixReference<ZabbixService>[]>] [-Child <ZabbixReference<ZabbixService>[]>] [-StatusRule <ZabbixServiceStatusRuleRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxService
+   [-Name] <string[]>
+   [-Uuid <string>]
+   [-NewName <string>]
+   [-Algorithm <ZabbixServiceStatusCalculation>]
+   [-Position <int>]
+   [-Weight <int>]
+   [-PropagationRule <ZabbixServiceStatusPropagation>]
+   [-PropagationValue <int>]
+   [-Description <string>]
+   [-Tag <ZabbixTagRequest[]>]
+   [-ProblemTag <ZabbixServiceProblemTagRequest[]>]
+   [-Parent <ZabbixReference<ZabbixService>[]>]
+   [-Child <ZabbixReference<ZabbixService>[]>]
+   [-StatusRule <ZabbixServiceStatusRuleRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxService -Id <ulong[]> [-Uuid <string>] [-NewName <string>] [-Algorithm <ZabbixServiceStatusCalculation>] [-Position <int>] [-Weight <int>] [-PropagationRule <ZabbixServiceStatusPropagation>] [-PropagationValue <int>] [-Description <string>] [-Tag <ZabbixTagRequest[]>] [-ProblemTag <ZabbixServiceProblemTagRequest[]>] [-Parent <ZabbixReference<ZabbixService>[]>] [-Child <ZabbixReference<ZabbixService>[]>] [-StatusRule <ZabbixServiceStatusRuleRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxService
+   -Id <ulong[]>
+   [-Uuid <string>]
+   [-NewName <string>]
+   [-Algorithm <ZabbixServiceStatusCalculation>]
+   [-Position <int>]
+   [-Weight <int>]
+   [-PropagationRule <ZabbixServiceStatusPropagation>]
+   [-PropagationValue <int>]
+   [-Description <string>]
+   [-Tag <ZabbixTagRequest[]>]
+   [-ProblemTag <ZabbixServiceProblemTagRequest[]>]
+   [-Parent <ZabbixReference<ZabbixService>[]>]
+   [-Child <ZabbixReference<ZabbixService>[]>]
+   [-StatusRule <ZabbixServiceStatusRuleRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

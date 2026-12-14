@@ -8,7 +8,19 @@ Builds a map link for the -Link of New-ZbxMap and Set-ZbxMap.
 ## SYNTAX
 
 ```
-New-ZbxMapLink [-Element1Id <ulong>] [-Element2Id <ulong>] [-Label <string>] [-DrawType <ZabbixDrawType>] [-Color <string>] [-LinkTrigger <ZabbixMapLinkTriggerRequest[]>] [-IndicatorType <ZabbixMapIndicatorType>] [-ItemId <ulong>] [-ShowLabel <ZabbixMapShowElementLabel>] [-Threshold <ZabbixMapLinkThresholdRequest[]>] [-Highlight <ZabbixMapLinkHighlightRequest[]>] [<CommonParameters>]
+New-ZbxMapLink
+   [-Element1Id <ulong>]
+   [-Element2Id <ulong>]
+   [-Label <string>]
+   [-DrawType <ZabbixDrawType>]
+   [-Color <string>]
+   [-LinkTrigger <ZabbixMapLinkTriggerRequest[]>]
+   [-IndicatorType <ZabbixMapIndicatorType>]
+   [-ItemId <ulong>]
+   [-ShowLabel <ZabbixMapShowElementLabel>]
+   [-Threshold <ZabbixMapLinkThresholdRequest[]>]
+   [-Highlight <ZabbixMapLinkHighlightRequest[]>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

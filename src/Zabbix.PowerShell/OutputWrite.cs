@@ -3,4 +3,6 @@
 namespace Community.Zabbix.PowerShell;
 
 /// <summary>An object for the output stream.</summary>
-internal sealed record OutputWrite(object? Value) : PipelineWrite;
+/// <param name="Value">The object.</param>
+/// <param name="Paced">Whether it holds a place of <see cref="ZabbixPipeline.ReadAhead"/>, which the drain gives back.</param>
+internal sealed record OutputWrite(object? Value, bool Paced = false) : PipelineWrite;

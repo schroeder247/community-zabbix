@@ -10,19 +10,81 @@ Changes a host prototype.
 ### Pipeline (Default)
 
 ```
-Set-ZbxHostPrototype [-GroupPrototype <ZabbixHostPrototypeUpdateGroupPrototypeRequest[]>] [-Uuid <string>] [-NewName <string>] [-DisplayName <string>] [-CustomInterfaces <ZabbixHostPrototypeInterfaceMode>] [-Status <ZabbixHostStatus>] [-Discover <ZabbixDiscoverMode>] [-Interface <ZabbixHostPrototypeInterfaceRequest[]>] [-GroupLink <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixHostPrototypeUpdateMacroRequest[]>] [-InventoryMode <ZabbixHostInventoryMode>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxHostPrototype
+   [-GroupPrototype <ZabbixHostPrototypeUpdateGroupPrototypeRequest[]>]
+   [-Uuid <string>]
+   [-NewName <string>]
+   [-DisplayName <string>]
+   [-CustomInterfaces <ZabbixHostPrototypeInterfaceMode>]
+   [-Status <ZabbixHostStatus>]
+   [-Discover <ZabbixDiscoverMode>]
+   [-Interface <ZabbixHostPrototypeInterfaceRequest[]>]
+   [-GroupLink <ZabbixReference<ZabbixHostGroup>[]>]
+   [-Template <ZabbixReference<ZabbixTemplate>[]>]
+   [-Tag <ZabbixTagRequest[]>]
+   [-Macro <ZabbixHostPrototypeUpdateMacroRequest[]>]
+   [-InventoryMode <ZabbixHostInventoryMode>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxHostPrototype [-Name] <string[]> [-GroupPrototype <ZabbixHostPrototypeUpdateGroupPrototypeRequest[]>] [-Uuid <string>] [-NewName <string>] [-DisplayName <string>] [-CustomInterfaces <ZabbixHostPrototypeInterfaceMode>] [-Status <ZabbixHostStatus>] [-Discover <ZabbixDiscoverMode>] [-Interface <ZabbixHostPrototypeInterfaceRequest[]>] [-GroupLink <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixHostPrototypeUpdateMacroRequest[]>] [-InventoryMode <ZabbixHostInventoryMode>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxHostPrototype
+   [-Name] <string[]>
+   [-GroupPrototype <ZabbixHostPrototypeUpdateGroupPrototypeRequest[]>]
+   [-Uuid <string>]
+   [-NewName <string>]
+   [-DisplayName <string>]
+   [-CustomInterfaces <ZabbixHostPrototypeInterfaceMode>]
+   [-Status <ZabbixHostStatus>]
+   [-Discover <ZabbixDiscoverMode>]
+   [-Interface <ZabbixHostPrototypeInterfaceRequest[]>]
+   [-GroupLink <ZabbixReference<ZabbixHostGroup>[]>]
+   [-Template <ZabbixReference<ZabbixTemplate>[]>]
+   [-Tag <ZabbixTagRequest[]>]
+   [-Macro <ZabbixHostPrototypeUpdateMacroRequest[]>]
+   [-InventoryMode <ZabbixHostInventoryMode>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxHostPrototype -Id <ulong[]> [-GroupPrototype <ZabbixHostPrototypeUpdateGroupPrototypeRequest[]>] [-Uuid <string>] [-NewName <string>] [-DisplayName <string>] [-CustomInterfaces <ZabbixHostPrototypeInterfaceMode>] [-Status <ZabbixHostStatus>] [-Discover <ZabbixDiscoverMode>] [-Interface <ZabbixHostPrototypeInterfaceRequest[]>] [-GroupLink <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixHostPrototypeUpdateMacroRequest[]>] [-InventoryMode <ZabbixHostInventoryMode>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxHostPrototype
+   -Id <ulong[]>
+   [-GroupPrototype <ZabbixHostPrototypeUpdateGroupPrototypeRequest[]>]
+   [-Uuid <string>]
+   [-NewName <string>]
+   [-DisplayName <string>]
+   [-CustomInterfaces <ZabbixHostPrototypeInterfaceMode>]
+   [-Status <ZabbixHostStatus>]
+   [-Discover <ZabbixDiscoverMode>]
+   [-Interface <ZabbixHostPrototypeInterfaceRequest[]>]
+   [-GroupLink <ZabbixReference<ZabbixHostGroup>[]>]
+   [-Template <ZabbixReference<ZabbixTemplate>[]>]
+   [-Tag <ZabbixTagRequest[]>]
+   [-Macro <ZabbixHostPrototypeUpdateMacroRequest[]>]
+   [-InventoryMode <ZabbixHostInventoryMode>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

@@ -10,19 +10,52 @@ Starts a watch, as a job, that collects every value the items in its scope repor
 ### Every (Default)
 
 ```
-Start-ZbxWatch [-Name] <string> [-Interval <TimeSpan>] [-MaxItems <int>] [-RefreshInterval <TimeSpan>] [-AllowedLateness <TimeSpan>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxWatch
+   [-Name] <string>
+   [-Interval <TimeSpan>]
+   [-MaxItems <int>]
+   [-RefreshInterval <TimeSpan>]
+   [-AllowedLateness <TimeSpan>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### Host
 
 ```
-Start-ZbxWatch [-Name] <string> [-HostReference] <ZabbixReference<ZabbixHost>> [[-Key] <ZabbixItemKey>] [-Interval <TimeSpan>] [-MaxItems <int>] [-RefreshInterval <TimeSpan>] [-AllowedLateness <TimeSpan>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxWatch
+   [-Name] <string>
+   [-HostReference] <ZabbixReference<ZabbixHost>>
+   [[-Key] <ZabbixItemKey>]
+   [-Interval <TimeSpan>]
+   [-MaxItems <int>]
+   [-RefreshInterval <TimeSpan>]
+   [-AllowedLateness <TimeSpan>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### Group
 
 ```
-Start-ZbxWatch [-Name] <string> -HostGroup <ZabbixReference<ZabbixHostGroup>> [-Interval <TimeSpan>] [-MaxItems <int>] [-RefreshInterval <TimeSpan>] [-AllowedLateness <TimeSpan>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxWatch
+   [-Name] <string>
+   -HostGroup <ZabbixReference<ZabbixHostGroup>>
+   [-Interval <TimeSpan>]
+   [-MaxItems <int>]
+   [-RefreshInterval <TimeSpan>]
+   [-AllowedLateness <TimeSpan>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

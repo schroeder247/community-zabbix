@@ -10,13 +10,30 @@ Adds a tag to hosts and keeps their other tags.
 ### ByName (Default)
 
 ```
-Add-ZbxTag [-Name] <string> [[-Value] <string>] [-Force] -HostReference <ZabbixReference<ZabbixHost>[]> [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Add-ZbxTag
+   [-Name] <string>
+   [[-Value] <string>]
+   [-Force]
+   -HostReference <ZabbixReference<ZabbixHost>[]>
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByTag
 
 ```
-Add-ZbxTag [-Force] -HostReference <ZabbixReference<ZabbixHost>[]> -Tag <ZabbixTagRequest[]> [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Add-ZbxTag
+   [-Force]
+   -HostReference <ZabbixReference<ZabbixHost>[]>
+   -Tag <ZabbixTagRequest[]>
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

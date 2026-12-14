@@ -10,13 +10,17 @@ Closes a connection and removes it from the session.
 ### ByConnection (Default)
 
 ```
-Disconnect-ZbxServer [[-Connection] <ZabbixConnection>] [<CommonParameters>]
+Disconnect-ZbxServer
+   [[-Connection] <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Disconnect-ZbxServer -Name <string> [<CommonParameters>]
+Disconnect-ZbxServer
+   -Name <string>
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

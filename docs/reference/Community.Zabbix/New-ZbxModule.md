@@ -10,13 +10,32 @@ Creates a frontend module.
 ### Fields (Default)
 
 ```
-New-ZbxModule -ModuleIdentifier <string> -RelativePath <string> [-Status <ZabbixModuleStatus>] [-Configuration <JsonElement>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxModule
+   -ModuleIdentifier <string>
+   -RelativePath <string>
+   [-Status <ZabbixModuleStatus>]
+   [-Configuration <JsonElement>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxModule [-ModuleIdentifier <string>] [-RelativePath <string>] [-Status <ZabbixModuleStatus>] [-Configuration <JsonElement>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxModule
+   [-ModuleIdentifier <string>]
+   [-RelativePath <string>]
+   [-Status <ZabbixModuleStatus>]
+   [-Configuration <JsonElement>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

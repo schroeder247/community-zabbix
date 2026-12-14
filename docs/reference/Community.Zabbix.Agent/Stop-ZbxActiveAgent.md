@@ -8,7 +8,11 @@ Stops an active agent session.
 ## SYNTAX
 
 ```
-Stop-ZbxActiveAgent [-Name] <string> [-WhatIf] [-Confirm] [<CommonParameters>]
+Stop-ZbxActiveAgent
+   [-Name] <string>
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

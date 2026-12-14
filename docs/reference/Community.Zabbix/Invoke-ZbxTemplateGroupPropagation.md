@@ -10,19 +10,39 @@ Applies a template group's permissions to its subgroups.
 ### Pipeline (Default)
 
 ```
-Invoke-ZbxTemplateGroupPropagation [-Permissions] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Invoke-ZbxTemplateGroupPropagation
+   [-Permissions]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Invoke-ZbxTemplateGroupPropagation [-Name] <string[]> [-Permissions] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Invoke-ZbxTemplateGroupPropagation
+   [-Name] <string[]>
+   [-Permissions]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Invoke-ZbxTemplateGroupPropagation -Id <ulong[]> [-Permissions] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Invoke-ZbxTemplateGroupPropagation
+   -Id <ulong[]>
+   [-Permissions]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

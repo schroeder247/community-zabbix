@@ -10,19 +10,87 @@ Changes a scheduled report.
 ### Pipeline (Default)
 
 ```
-Set-ZbxReport [-Owner <ZabbixReference<ZabbixUser>>] [-NewName <string>] [-Description <string>] [-Status <ZabbixReportStatus>] [-Dashboard <ZabbixReference<ZabbixDashboard>>] [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <ZabbixWeekdays>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxReport
+   [-Owner <ZabbixReference<ZabbixUser>>]
+   [-NewName <string>]
+   [-Description <string>]
+   [-Status <ZabbixReportStatus>]
+   [-Dashboard <ZabbixReference<ZabbixDashboard>>]
+   [-Period <ZabbixReportPeriod>]
+   [-Cycle <ZabbixReportCycle>]
+   [-Weekdays <ZabbixWeekdays>]
+   [-StartTime <TimeOnly>]
+   [-ActiveSince <DateOnly>]
+   [-ActiveTill <DateOnly>]
+   [-Subject <string>]
+   [-Message <string>]
+   [-User <ZabbixReportUserRequest[]>]
+   [-UserGroup <ZabbixReportUserGroupRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxReport [-Name] <string[]> [-Owner <ZabbixReference<ZabbixUser>>] [-NewName <string>] [-Description <string>] [-Status <ZabbixReportStatus>] [-Dashboard <ZabbixReference<ZabbixDashboard>>] [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <ZabbixWeekdays>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxReport
+   [-Name] <string[]>
+   [-Owner <ZabbixReference<ZabbixUser>>]
+   [-NewName <string>]
+   [-Description <string>]
+   [-Status <ZabbixReportStatus>]
+   [-Dashboard <ZabbixReference<ZabbixDashboard>>]
+   [-Period <ZabbixReportPeriod>]
+   [-Cycle <ZabbixReportCycle>]
+   [-Weekdays <ZabbixWeekdays>]
+   [-StartTime <TimeOnly>]
+   [-ActiveSince <DateOnly>]
+   [-ActiveTill <DateOnly>]
+   [-Subject <string>]
+   [-Message <string>]
+   [-User <ZabbixReportUserRequest[]>]
+   [-UserGroup <ZabbixReportUserGroupRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxReport -Id <ulong[]> [-Owner <ZabbixReference<ZabbixUser>>] [-NewName <string>] [-Description <string>] [-Status <ZabbixReportStatus>] [-Dashboard <ZabbixReference<ZabbixDashboard>>] [-Period <ZabbixReportPeriod>] [-Cycle <ZabbixReportCycle>] [-Weekdays <ZabbixWeekdays>] [-StartTime <TimeOnly>] [-ActiveSince <DateOnly>] [-ActiveTill <DateOnly>] [-Subject <string>] [-Message <string>] [-User <ZabbixReportUserRequest[]>] [-UserGroup <ZabbixReportUserGroupRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxReport
+   -Id <ulong[]>
+   [-Owner <ZabbixReference<ZabbixUser>>]
+   [-NewName <string>]
+   [-Description <string>]
+   [-Status <ZabbixReportStatus>]
+   [-Dashboard <ZabbixReference<ZabbixDashboard>>]
+   [-Period <ZabbixReportPeriod>]
+   [-Cycle <ZabbixReportCycle>]
+   [-Weekdays <ZabbixWeekdays>]
+   [-StartTime <TimeOnly>]
+   [-ActiveSince <DateOnly>]
+   [-ActiveTill <DateOnly>]
+   [-Subject <string>]
+   [-Message <string>]
+   [-User <ZabbixReportUserRequest[]>]
+   [-UserGroup <ZabbixReportUserGroupRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

@@ -8,7 +8,14 @@ Builds a proxy data request without sending it.
 ## SYNTAX
 
 ```
-New-ZbxProxyData [-ProxyName] <string> [-SessionToken] <string> [[-History] <ZabbixProxyHistoryItem[]>] [-More] [-ProxyDelay <long>] [-Version <Version>] [<CommonParameters>]
+New-ZbxProxyData
+   [-ProxyName] <string>
+   [-SessionToken] <string>
+   [[-History] <ZabbixProxyHistoryItem[]>]
+   [-More]
+   [-ProxyDelay <long>]
+   [-Version <Version>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

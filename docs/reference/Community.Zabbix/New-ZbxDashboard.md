@@ -10,13 +10,40 @@ Creates a dashboard.
 ### Fields (Default)
 
 ```
-New-ZbxDashboard [-Name] <string> [-Owner <ZabbixReference<ZabbixUser>>] [-Private <bool>] [-User <ZabbixDashboardUserRequest[]>] [-UserGroup <ZabbixDashboardUserGroupRequest[]>] [-DisplayPeriod <int>] [-AutoStart <bool>] -Page <ZabbixDashboardPageRequest[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxDashboard
+   [-Name] <string>
+   [-Owner <ZabbixReference<ZabbixUser>>]
+   [-Private <bool>]
+   [-User <ZabbixDashboardUserRequest[]>]
+   [-UserGroup <ZabbixDashboardUserGroupRequest[]>]
+   [-DisplayPeriod <int>]
+   [-AutoStart <bool>]
+   -Page <ZabbixDashboardPageRequest[]>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxDashboard [[-Name] <string>] [-Owner <ZabbixReference<ZabbixUser>>] [-Private <bool>] [-User <ZabbixDashboardUserRequest[]>] [-UserGroup <ZabbixDashboardUserGroupRequest[]>] [-DisplayPeriod <int>] [-AutoStart <bool>] [-Page <ZabbixDashboardPageRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxDashboard
+   [[-Name] <string>]
+   [-Owner <ZabbixReference<ZabbixUser>>]
+   [-Private <bool>]
+   [-User <ZabbixDashboardUserRequest[]>]
+   [-UserGroup <ZabbixDashboardUserGroupRequest[]>]
+   [-DisplayPeriod <int>]
+   [-AutoStart <bool>]
+   [-Page <ZabbixDashboardPageRequest[]>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

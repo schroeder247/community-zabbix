@@ -10,13 +10,62 @@ Creates a trigger prototype.
 ### Fields (Default)
 
 ```
-New-ZbxTriggerPrototype [-Name] <string> [-Expression] <string> [-Uuid <string>] [-EventName <string>] [-OperationalData <string>] [-Description <string>] [-Severity <ZabbixSeverity>] [-Status <ZabbixTriggerStatus>] [-Type <ZabbixTriggerType>] [-UrlName <string>] [-Url <string>] [-RecoveryMode <ZabbixRecoveryMode>] [-RecoveryExpression <string>] [-CorrelationMode <ZabbixCorrelationMode>] [-CorrelationTag <string>] [-ManualClose] [-Tag <ZabbixTagRequest[]>] [-Dependency <ZabbixReference<ZabbixTrigger>[]>] [-Discover <ZabbixTriggerDiscoverMode>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxTriggerPrototype
+   [-Name] <string>
+   [-Expression] <string>
+   [-Uuid <string>]
+   [-EventName <string>]
+   [-OperationalData <string>]
+   [-Description <string>]
+   [-Severity <ZabbixSeverity>]
+   [-Status <ZabbixTriggerStatus>]
+   [-Type <ZabbixTriggerType>]
+   [-UrlName <string>]
+   [-Url <string>]
+   [-RecoveryMode <ZabbixRecoveryMode>]
+   [-RecoveryExpression <string>]
+   [-CorrelationMode <ZabbixCorrelationMode>]
+   [-CorrelationTag <string>]
+   [-ManualClose]
+   [-Tag <ZabbixTagRequest[]>]
+   [-Dependency <ZabbixReference<ZabbixTrigger>[]>]
+   [-Discover <ZabbixTriggerDiscoverMode>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxTriggerPrototype [[-Name] <string>] [[-Expression] <string>] [-Uuid <string>] [-EventName <string>] [-OperationalData <string>] [-Description <string>] [-Severity <ZabbixSeverity>] [-Status <ZabbixTriggerStatus>] [-Type <ZabbixTriggerType>] [-UrlName <string>] [-Url <string>] [-RecoveryMode <ZabbixRecoveryMode>] [-RecoveryExpression <string>] [-CorrelationMode <ZabbixCorrelationMode>] [-CorrelationTag <string>] [-ManualClose] [-Tag <ZabbixTagRequest[]>] [-Dependency <ZabbixReference<ZabbixTrigger>[]>] [-Discover <ZabbixTriggerDiscoverMode>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxTriggerPrototype
+   [[-Name] <string>]
+   [[-Expression] <string>]
+   [-Uuid <string>]
+   [-EventName <string>]
+   [-OperationalData <string>]
+   [-Description <string>]
+   [-Severity <ZabbixSeverity>]
+   [-Status <ZabbixTriggerStatus>]
+   [-Type <ZabbixTriggerType>]
+   [-UrlName <string>]
+   [-Url <string>]
+   [-RecoveryMode <ZabbixRecoveryMode>]
+   [-RecoveryExpression <string>]
+   [-CorrelationMode <ZabbixCorrelationMode>]
+   [-CorrelationTag <string>]
+   [-ManualClose]
+   [-Tag <ZabbixTagRequest[]>]
+   [-Dependency <ZabbixReference<ZabbixTrigger>[]>]
+   [-Discover <ZabbixTriggerDiscoverMode>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

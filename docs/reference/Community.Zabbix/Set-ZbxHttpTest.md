@@ -10,19 +10,99 @@ Changes web scenarios.
 ### Pipeline (Default)
 
 ```
-Set-ZbxHttpTest [-NewName <string>] [-Delay <ZabbixDuration>] [-Retries <int>] [-Agent <string>] [-Status <ZabbixHttpTestStatus>] [-Authentication <ZabbixHttpAuthentication>] [-HttpUser <string>] [-HttpPassword <SecureString>] [-HttpCredential <PSCredential>] [-Step <ZabbixHttpTestUpdateStepRequest[]>] [-HttpProxy <string>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-Variable <ZabbixHttpTestVariableRequest[]>] [-Header <ZabbixHttpTestHeaderRequest[]>] [-Tag <ZabbixTagRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxHttpTest
+   [-NewName <string>]
+   [-Delay <ZabbixDuration>]
+   [-Retries <int>]
+   [-Agent <string>]
+   [-Status <ZabbixHttpTestStatus>]
+   [-Authentication <ZabbixHttpAuthentication>]
+   [-HttpUser <string>]
+   [-HttpPassword <SecureString>]
+   [-HttpCredential <PSCredential>]
+   [-Step <ZabbixHttpTestUpdateStepRequest[]>]
+   [-HttpProxy <string>]
+   [-VerifyPeer <bool>]
+   [-VerifyHost <bool>]
+   [-SslCertificateFile <string>]
+   [-SslKeyFile <string>]
+   [-SslKeyPassword <SecureString>]
+   [-Variable <ZabbixHttpTestVariableRequest[]>]
+   [-Header <ZabbixHttpTestHeaderRequest[]>]
+   [-Tag <ZabbixTagRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxHttpTest [-Name] <string[]> [-NewName <string>] [-Delay <ZabbixDuration>] [-Retries <int>] [-Agent <string>] [-Status <ZabbixHttpTestStatus>] [-Authentication <ZabbixHttpAuthentication>] [-HttpUser <string>] [-HttpPassword <SecureString>] [-HttpCredential <PSCredential>] [-Step <ZabbixHttpTestUpdateStepRequest[]>] [-HttpProxy <string>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-Variable <ZabbixHttpTestVariableRequest[]>] [-Header <ZabbixHttpTestHeaderRequest[]>] [-Tag <ZabbixTagRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxHttpTest
+   [-Name] <string[]>
+   [-NewName <string>]
+   [-Delay <ZabbixDuration>]
+   [-Retries <int>]
+   [-Agent <string>]
+   [-Status <ZabbixHttpTestStatus>]
+   [-Authentication <ZabbixHttpAuthentication>]
+   [-HttpUser <string>]
+   [-HttpPassword <SecureString>]
+   [-HttpCredential <PSCredential>]
+   [-Step <ZabbixHttpTestUpdateStepRequest[]>]
+   [-HttpProxy <string>]
+   [-VerifyPeer <bool>]
+   [-VerifyHost <bool>]
+   [-SslCertificateFile <string>]
+   [-SslKeyFile <string>]
+   [-SslKeyPassword <SecureString>]
+   [-Variable <ZabbixHttpTestVariableRequest[]>]
+   [-Header <ZabbixHttpTestHeaderRequest[]>]
+   [-Tag <ZabbixTagRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxHttpTest -Id <ulong[]> [-NewName <string>] [-Delay <ZabbixDuration>] [-Retries <int>] [-Agent <string>] [-Status <ZabbixHttpTestStatus>] [-Authentication <ZabbixHttpAuthentication>] [-HttpUser <string>] [-HttpPassword <SecureString>] [-HttpCredential <PSCredential>] [-Step <ZabbixHttpTestUpdateStepRequest[]>] [-HttpProxy <string>] [-VerifyPeer <bool>] [-VerifyHost <bool>] [-SslCertificateFile <string>] [-SslKeyFile <string>] [-SslKeyPassword <SecureString>] [-Variable <ZabbixHttpTestVariableRequest[]>] [-Header <ZabbixHttpTestHeaderRequest[]>] [-Tag <ZabbixTagRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxHttpTest
+   -Id <ulong[]>
+   [-NewName <string>]
+   [-Delay <ZabbixDuration>]
+   [-Retries <int>]
+   [-Agent <string>]
+   [-Status <ZabbixHttpTestStatus>]
+   [-Authentication <ZabbixHttpAuthentication>]
+   [-HttpUser <string>]
+   [-HttpPassword <SecureString>]
+   [-HttpCredential <PSCredential>]
+   [-Step <ZabbixHttpTestUpdateStepRequest[]>]
+   [-HttpProxy <string>]
+   [-VerifyPeer <bool>]
+   [-VerifyHost <bool>]
+   [-SslCertificateFile <string>]
+   [-SslKeyFile <string>]
+   [-SslKeyPassword <SecureString>]
+   [-Variable <ZabbixHttpTestVariableRequest[]>]
+   [-Header <ZabbixHttpTestHeaderRequest[]>]
+   [-Tag <ZabbixTagRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

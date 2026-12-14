@@ -8,7 +8,16 @@ Queues a value in a running passive proxy session, for the server to pull.
 ## SYNTAX
 
 ```
-Write-ZbxPassiveProxyHistory [-Session] <ZabbixPassiveProxySession> [-HostName] <string> [-Key] <ZabbixItemKey> [-Value] <string> [-Clock <DateTimeOffset>] [-Ns <int>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Write-ZbxPassiveProxyHistory
+   [-Session] <ZabbixPassiveProxySession>
+   [-HostName] <string>
+   [-Key] <ZabbixItemKey>
+   [-Value] <string>
+   [-Clock <DateTimeOffset>]
+   [-Ns <int>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

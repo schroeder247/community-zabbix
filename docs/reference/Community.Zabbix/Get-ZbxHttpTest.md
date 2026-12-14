@@ -10,19 +10,30 @@ Gets web scenarios.
 ### All (Default)
 
 ```
-Get-ZbxHttpTest [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Limit <int>] [-Connection <ZabbixConnection>] [<CommonParameters>]
+Get-ZbxHttpTest
+   [-HostReference <ZabbixReference<ZabbixHost>[]>]
+   [-Limit <int>]
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxHttpTest [-Id] <ulong[]> [-Connection <ZabbixConnection>] [<CommonParameters>]
+Get-ZbxHttpTest
+   [-Id] <ulong[]>
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxHttpTest [[-Name] <string>] [-Limit <int>] [-Connection <ZabbixConnection>] [<CommonParameters>]
+Get-ZbxHttpTest
+   [[-Name] <string>]
+   [-Limit <int>]
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

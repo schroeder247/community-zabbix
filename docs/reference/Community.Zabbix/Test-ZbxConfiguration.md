@@ -10,19 +10,31 @@ Checks a configuration document before it is imported.
 ### Path (Default)
 
 ```
-Test-ZbxConfiguration [-Path] <string[]> [-Format <ZabbixConfigurationFormat>] [-Quiet] [<CommonParameters>]
+Test-ZbxConfiguration
+   [-Path] <string[]>
+   [-Format <ZabbixConfigurationFormat>]
+   [-Quiet]
+   [<CommonParameters>]
 ```
 
 ### Text
 
 ```
-Test-ZbxConfiguration -Source <string> [-Format <ZabbixConfigurationFormat>] [-Quiet] [<CommonParameters>]
+Test-ZbxConfiguration
+   -Source <string>
+   [-Format <ZabbixConfigurationFormat>]
+   [-Quiet]
+   [<CommonParameters>]
 ```
 
 ### LiteralPath
 
 ```
-Test-ZbxConfiguration -LiteralPath <string[]> [-Format <ZabbixConfigurationFormat>] [-Quiet] [<CommonParameters>]
+Test-ZbxConfiguration
+   -LiteralPath <string[]>
+   [-Format <ZabbixConfigurationFormat>]
+   [-Quiet]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

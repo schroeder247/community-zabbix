@@ -8,7 +8,9 @@ Gets the server's autoregistration settings.
 ## SYNTAX
 
 ```
-Get-ZbxAutoregistration [-Connection <ZabbixConnection>] [<CommonParameters>]
+Get-ZbxAutoregistration
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

@@ -10,13 +10,65 @@ Starts an active agent as a session: it asks its servers which items to collect,
 ### Wait (Default)
 
 ```
-Start-ZbxActiveAgent [-Name] <string> [[-HostName] <string>] [-Server] <string> [-HostMetadata <string>] [-RefreshInterval <TimeSpan>] [-HeartbeatInterval <TimeSpan>] [-Tls <ZabbixTlsConnectMode>] [-Timeout <TimeSpan>] [-PassThru] [-Handler <ZabbixAgentHandlerBinding[]>] [-KeyRule <string[]>] [-NoBundledItems] [-Plugin <string[]>] [-PluginPath <string>] [-PluginSetting <Hashtable>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxActiveAgent
+   [-Name] <string>
+   [[-HostName] <string>]
+   [-Server] <string>
+   [-HostMetadata <string>]
+   [-RefreshInterval <TimeSpan>]
+   [-HeartbeatInterval <TimeSpan>]
+   [-Tls <ZabbixTlsConnectMode>]
+   [-Timeout <TimeSpan>]
+   [-PassThru]
+   [-Handler <ZabbixAgentHandlerBinding[]>]
+   [-KeyRule <string[]>]
+   [-NoBundledItems]
+   [-Plugin <string[]>]
+   [-PluginPath <string>]
+   [-PluginSetting <Hashtable>]
+   [-PskIdentity <string>]
+   [-Psk <SecureString>]
+   [-Certificate <string>]
+   [-CertificateKey <string>]
+   [-CertificateAuthority <string>]
+   [-CertificateRevocationList <string>]
+   [-ServerIssuer <string>]
+   [-ServerSubject <string>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### NoWait
 
 ```
-Start-ZbxActiveAgent [-Name] <string> [[-HostName] <string>] [-Server] <string> [-HostMetadata <string>] [-RefreshInterval <TimeSpan>] [-HeartbeatInterval <TimeSpan>] [-Tls <ZabbixTlsConnectMode>] -NoWait [-PassThru] [-Handler <ZabbixAgentHandlerBinding[]>] [-KeyRule <string[]>] [-NoBundledItems] [-Plugin <string[]>] [-PluginPath <string>] [-PluginSetting <Hashtable>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Start-ZbxActiveAgent
+   [-Name] <string>
+   [[-HostName] <string>]
+   [-Server] <string>
+   [-HostMetadata <string>]
+   [-RefreshInterval <TimeSpan>]
+   [-HeartbeatInterval <TimeSpan>]
+   [-Tls <ZabbixTlsConnectMode>]
+   -NoWait
+   [-PassThru]
+   [-Handler <ZabbixAgentHandlerBinding[]>]
+   [-KeyRule <string[]>]
+   [-NoBundledItems]
+   [-Plugin <string[]>]
+   [-PluginPath <string>]
+   [-PluginSetting <Hashtable>]
+   [-PskIdentity <string>]
+   [-Psk <SecureString>]
+   [-Certificate <string>]
+   [-CertificateKey <string>]
+   [-CertificateAuthority <string>]
+   [-CertificateRevocationList <string>]
+   [-ServerIssuer <string>]
+   [-ServerSubject <string>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

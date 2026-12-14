@@ -8,7 +8,16 @@ Builds a correlation condition for the -Filter conditions of New-ZbxCorrelation 
 ## SYNTAX
 
 ```
-New-ZbxCorrelationCondition [-Type] <ZabbixCorrelationConditionType> [-FormulaId <string>] [-Operator <ZabbixConditionOperator>] [-Tag <string>] [-GroupId <ulong>] [-OldTag <string>] [-NewTag <string>] [-Value <string>] [<CommonParameters>]
+New-ZbxCorrelationCondition
+   [-Type] <ZabbixCorrelationConditionType>
+   [-FormulaId <string>]
+   [-Operator <ZabbixConditionOperator>]
+   [-Tag <string>]
+   [-GroupId <ulong>]
+   [-OldTag <string>]
+   [-NewTag <string>]
+   [-Value <string>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

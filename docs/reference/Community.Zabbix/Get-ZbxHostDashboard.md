@@ -10,25 +10,95 @@ Gets the host dashboards that a host shows from its templates.
 ### All (Default)
 
 ```
-Get-ZbxHostDashboard [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] -HostReference <ZabbixReference<ZabbixHost>[]> [-SelectPages] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHostDashboard
+   [-Limit <int>]
+   [-SortField <string[]>]
+   [-Id <ulong[]>]
+   -HostReference <ZabbixReference<ZabbixHost>[]>
+   [-SelectPages]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxHostDashboard [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] -HostReference <ZabbixReference<ZabbixHost>[]> [-SelectPages] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHostDashboard
+   [-Name] <string[]>
+   [-Limit <int>]
+   [-SortField <string[]>]
+   -HostReference <ZabbixReference<ZabbixHost>[]>
+   [-SelectPages]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxHostDashboard [-SortField <string[]>] -Id <ulong[]> -HostReference <ZabbixReference<ZabbixHost>[]> [-SelectPages] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHostDashboard
+   [-SortField <string[]>]
+   -Id <ulong[]>
+   -HostReference <ZabbixReference<ZabbixHost>[]>
+   [-SelectPages]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxHostDashboard [-SortField <string[]>] -Filter <ZabbixHostDashboardGetParameters> -HostReference <ZabbixReference<ZabbixHost>[]> [-SelectPages] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxHostDashboard
+   [-SortField <string[]>]
+   -Filter <ZabbixHostDashboardGetParameters>
+   -HostReference <ZabbixReference<ZabbixHost>[]>
+   [-SelectPages]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

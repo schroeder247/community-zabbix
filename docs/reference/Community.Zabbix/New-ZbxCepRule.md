@@ -10,13 +10,42 @@ Creates an event processing rule.
 ### Fields (Default)
 
 ```
-New-ZbxCepRule [-Name] <string> [-Position] <int> [-Filter <ZabbixCepRuleFilterRequest>] [-WindowType <ZabbixCepRuleWindowType>] [-Window <ZabbixCepRuleWindowRequest>] [-Operation <ZabbixCepRuleOperationRequest[]>] [-Stop <ZabbixCepRuleExecution>] [-Description <string>] [-Status <ZabbixCepRuleStatus>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxCepRule
+   [-Name] <string>
+   [-Position] <int>
+   [-Filter <ZabbixCepRuleFilterRequest>]
+   [-WindowType <ZabbixCepRuleWindowType>]
+   [-Window <ZabbixCepRuleWindowRequest>]
+   [-Operation <ZabbixCepRuleOperationRequest[]>]
+   [-Stop <ZabbixCepRuleExecution>]
+   [-Description <string>]
+   [-Status <ZabbixCepRuleStatus>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxCepRule [[-Name] <string>] [[-Position] <int>] [-Filter <ZabbixCepRuleFilterRequest>] [-WindowType <ZabbixCepRuleWindowType>] [-Window <ZabbixCepRuleWindowRequest>] [-Operation <ZabbixCepRuleOperationRequest[]>] [-Stop <ZabbixCepRuleExecution>] [-Description <string>] [-Status <ZabbixCepRuleStatus>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxCepRule
+   [[-Name] <string>]
+   [[-Position] <int>]
+   [-Filter <ZabbixCepRuleFilterRequest>]
+   [-WindowType <ZabbixCepRuleWindowType>]
+   [-Window <ZabbixCepRuleWindowRequest>]
+   [-Operation <ZabbixCepRuleOperationRequest[]>]
+   [-Stop <ZabbixCepRuleExecution>]
+   [-Description <string>]
+   [-Status <ZabbixCepRuleStatus>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

@@ -10,19 +10,43 @@ Imports a configuration document into the server.
 ### Path (Default)
 
 ```
-Import-ZbxConfiguration [-Path] <string[]> [-Format <ZabbixConfigurationFormat>] -Rules <ZabbixConfigurationImportRuleRequest> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Import-ZbxConfiguration
+   [-Path] <string[]>
+   [-Format <ZabbixConfigurationFormat>]
+   -Rules <ZabbixConfigurationImportRuleRequest>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### Text
 
 ```
-Import-ZbxConfiguration -Source <string> [-Format <ZabbixConfigurationFormat>] -Rules <ZabbixConfigurationImportRuleRequest> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Import-ZbxConfiguration
+   -Source <string>
+   [-Format <ZabbixConfigurationFormat>]
+   -Rules <ZabbixConfigurationImportRuleRequest>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### LiteralPath
 
 ```
-Import-ZbxConfiguration -LiteralPath <string[]> [-Format <ZabbixConfigurationFormat>] -Rules <ZabbixConfigurationImportRuleRequest> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Import-ZbxConfiguration
+   -LiteralPath <string[]>
+   [-Format <ZabbixConfigurationFormat>]
+   -Rules <ZabbixConfigurationImportRuleRequest>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

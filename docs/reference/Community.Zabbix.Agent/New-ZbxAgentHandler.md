@@ -8,7 +8,11 @@ Builds a handler for an item key, to register on agent sessions.
 ## SYNTAX
 
 ```
-New-ZbxAgentHandler [-KeyName] <string> [-ScriptBlock] <ScriptBlock> [-ArgumentList <object[]>] [<CommonParameters>]
+New-ZbxAgentHandler
+   [-KeyName] <string>
+   [-ScriptBlock] <ScriptBlock>
+   [-ArgumentList <object[]>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

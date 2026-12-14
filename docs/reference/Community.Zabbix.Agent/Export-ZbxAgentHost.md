@@ -10,19 +10,44 @@ Exports the host an agent session provisioned, with its interface and items.
 ### Pipeline (Default)
 
 ```
-Export-ZbxAgentHost [-Session] <ZabbixAgentSession> [-Format <ZabbixConfigurationFormat>] [-Unredacted] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Export-ZbxAgentHost
+   [-Session] <ZabbixAgentSession>
+   [-Format <ZabbixConfigurationFormat>]
+   [-Unredacted]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### Path
 
 ```
-Export-ZbxAgentHost [-Session] <ZabbixAgentSession> [-Format <ZabbixConfigurationFormat>] -Path <string> [-NoClobber] [-Unredacted] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Export-ZbxAgentHost
+   [-Session] <ZabbixAgentSession>
+   [-Format <ZabbixConfigurationFormat>]
+   -Path <string>
+   [-NoClobber]
+   [-Unredacted]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### LiteralPath
 
 ```
-Export-ZbxAgentHost [-Session] <ZabbixAgentSession> [-Format <ZabbixConfigurationFormat>] -LiteralPath <string> [-NoClobber] [-Unredacted] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Export-ZbxAgentHost
+   [-Session] <ZabbixAgentSession>
+   [-Format <ZabbixConfigurationFormat>]
+   -LiteralPath <string>
+   [-NoClobber]
+   [-Unredacted]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

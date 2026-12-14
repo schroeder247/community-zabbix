@@ -87,6 +87,25 @@ public abstract class ZabbixCmdlet : PSCmdlet, IDisposable
     }
 
     /// <summary>
+    /// Writes a stream the SDK pages (<c>EnumerateAsync</c>), one object at a time as each page arrives. The stream is
+    /// made inside the operation, as the list overload's call is, so a client disposed under it fails as a closed
+    /// connection, and a downstream command that has enough (<c>Select-Object -First 1</c>) stops the next page.
+    /// </summary>
+    /// <typeparam name="T">The element.</typeparam>
+    /// <param name="source">Makes the stream, given <see cref="StopToken"/>.</param>
+    /// <param name="target">What the command acts on, for the error record.</param>
+    private protected bool WriteAll<T>(Func<CancellationToken, IAsyncEnumerable<T>> source, object? target)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        return Run<bool>(RunConnection, async (pipeline, cancellationToken) =>
+        {
+            // paced: the stream reads its next page only as the pipeline takes this one
+            await foreach (T item in source(cancellationToken).WithCancellation(cancellationToken).ConfigureAwait(false)) await pipeline.PostPacedAsync(item, cancellationToken).ConfigureAwait(false);
+            return true;
+        }, out _, target);
+    }
+
+    /// <summary>
     /// Writes a list the SDK answers at once, one object at a time. The call is a function of the stop token, never a
     /// started <see cref="Task"/>: it starts inside the operation, after the connection's lease is taken and with this
     /// command's pipeline current, so the request's own log records reach this command's streams (<c>-Verbose</c>) and

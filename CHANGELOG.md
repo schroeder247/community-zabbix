@@ -29,6 +29,9 @@ has is under Removed, with what replaces it.
   sends `zabbix.stats` with `from`/`to`, `Take(n).ToListAsync()` sends `queue.get` details, and `CountByAsync(q => q.Proxy)`
   sends the overview by proxy.
 
+- **`Get-Zbx*` commands stream** ([ADR 0033](docs/adr/0033-enumerate-by-ids.md)). The 50 generated `Get-` commands whose
+  client has `EnumerateAsync` write each page's objects to the pipeline as it arrives, so a large read holds one page and
+  `Select-Object -First` stops the next page. A read of 5,000 or fewer is still one call.
 - **`EnumerateAsync` on every list get with ids** ([ADR 0033](docs/adr/0033-enumerate-by-ids.md)). 48 more clients
   (items, triggers, hosts, templates and the rest) read page by page as `IAsyncEnumerable<T>`: a first page of 5,000,
   and when it is full the rest by their ids, 5,000 a page, in the parameters' sort. A read that fits is one call.
@@ -412,6 +415,10 @@ has is under Removed, with what replaces it.
   and for exercise 5.3. A [glossary](docs/learn/glossary.md) defines the Zabbix, SDK and module terms; the agents,
   stores and proxies guides have diagrams; the Zabbix concepts link the Zabbix manual; and the README shows the warranty
   notice once.
+- **Every enum value is described.** Each member of the generated enums (all 178) now has a sentence of its own in the
+  API reference and IntelliSense, in place of its Zabbix define name; the documentation ratchet holds the count of
+  undescribed members at zero. The PowerShell command reference lists one parameter a line in its syntax blocks, as
+  Microsoft Learn does, so a long parameter set reads down the page instead of off its edge.
 
 - **The generated API reference says what each call does.** Every generated client method's summary now starts with
   what it does to which objects ("Reads the hosts that the parameters select, as one reply."), then names the API method

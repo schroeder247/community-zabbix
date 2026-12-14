@@ -10,13 +10,56 @@ Creates a user.
 ### Fields (Default)
 
 ```
-New-ZbxUser [-UserName] <string> [-FirstName <string>] [-LastName <string>] [-Password <SecureString>] [-Url <string>] [-AutoLogin <bool>] [-AutoLogout <ZabbixDuration>] [-Language <string>] [-Refresh <ZabbixDuration>] [-Theme <string>] [-RowsPerPage <int>] [-Timezone <string>] [-Role <ZabbixReference<ZabbixRole>>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-Media <ZabbixUserMediaRequest[]>] [-DefaultMaintenancePeriod <ZabbixDuration>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxUser
+   [-UserName] <string>
+   [-FirstName <string>]
+   [-LastName <string>]
+   [-Password <SecureString>]
+   [-Url <string>]
+   [-AutoLogin <bool>]
+   [-AutoLogout <ZabbixDuration>]
+   [-Language <string>]
+   [-Refresh <ZabbixDuration>]
+   [-Theme <string>]
+   [-RowsPerPage <int>]
+   [-Timezone <string>]
+   [-Role <ZabbixReference<ZabbixRole>>]
+   [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
+   [-Media <ZabbixUserMediaRequest[]>]
+   [-DefaultMaintenancePeriod <ZabbixDuration>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxUser [[-UserName] <string>] [-FirstName <string>] [-LastName <string>] [-Password <SecureString>] [-Url <string>] [-AutoLogin <bool>] [-AutoLogout <ZabbixDuration>] [-Language <string>] [-Refresh <ZabbixDuration>] [-Theme <string>] [-RowsPerPage <int>] [-Timezone <string>] [-Role <ZabbixReference<ZabbixRole>>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-Media <ZabbixUserMediaRequest[]>] [-DefaultMaintenancePeriod <ZabbixDuration>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxUser
+   [[-UserName] <string>]
+   [-FirstName <string>]
+   [-LastName <string>]
+   [-Password <SecureString>]
+   [-Url <string>]
+   [-AutoLogin <bool>]
+   [-AutoLogout <ZabbixDuration>]
+   [-Language <string>]
+   [-Refresh <ZabbixDuration>]
+   [-Theme <string>]
+   [-RowsPerPage <int>]
+   [-Timezone <string>]
+   [-Role <ZabbixReference<ZabbixRole>>]
+   [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
+   [-Media <ZabbixUserMediaRequest[]>]
+   [-DefaultMaintenancePeriod <ZabbixDuration>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

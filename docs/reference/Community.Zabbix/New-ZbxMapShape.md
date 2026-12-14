@@ -8,7 +8,24 @@ Builds a map shape for the -Shape of New-ZbxMap and Set-ZbxMap.
 ## SYNTAX
 
 ```
-New-ZbxMapShape [-Type] <ZabbixMapShapeType> [-X <int>] [-Y <int>] [-Width <int>] [-Height <int>] [-Font <int>] [-FontSize <int>] [-TextHAlign <ZabbixMapShapeLabelHAlign>] [-TextVAlign <ZabbixMapShapeLabelVAlign>] [-BorderType <ZabbixMapShapeBorderType>] [-BorderWidth <int>] [-BorderColor <string>] [-BackgroundColor <string>] [-FontColor <string>] [-Text <string>] [-ZIndex <int>] [<CommonParameters>]
+New-ZbxMapShape
+   [-Type] <ZabbixMapShapeType>
+   [-X <int>]
+   [-Y <int>]
+   [-Width <int>]
+   [-Height <int>]
+   [-Font <int>]
+   [-FontSize <int>]
+   [-TextHAlign <ZabbixMapShapeLabelHAlign>]
+   [-TextVAlign <ZabbixMapShapeLabelVAlign>]
+   [-BorderType <ZabbixMapShapeBorderType>]
+   [-BorderWidth <int>]
+   [-BorderColor <string>]
+   [-BackgroundColor <string>]
+   [-FontColor <string>]
+   [-Text <string>]
+   [-ZIndex <int>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

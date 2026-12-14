@@ -10,19 +10,39 @@ Unblocks users locked out after failed logins.
 ### Pipeline (Default)
 
 ```
-Unblock-ZbxUser [-PassThru] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Unblock-ZbxUser
+   [-PassThru]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Unblock-ZbxUser [-Name] <string[]> [-PassThru] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Unblock-ZbxUser
+   [-Name] <string[]>
+   [-PassThru]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Unblock-ZbxUser -Id <ulong[]> [-PassThru] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Unblock-ZbxUser
+   -Id <ulong[]>
+   [-PassThru]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

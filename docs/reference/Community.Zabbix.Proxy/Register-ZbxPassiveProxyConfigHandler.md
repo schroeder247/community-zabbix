@@ -8,7 +8,12 @@ Registers a scriptblock that checks every configuration the server pushes to a p
 ## SYNTAX
 
 ```
-Register-ZbxPassiveProxyConfigHandler [-Session] <ZabbixPassiveProxySession> [-ScriptBlock] <ScriptBlock> [-ArgumentList <object[]>] [-PassThru] [<CommonParameters>]
+Register-ZbxPassiveProxyConfigHandler
+   [-Session] <ZabbixPassiveProxySession>
+   [-ScriptBlock] <ScriptBlock>
+   [-ArgumentList <object[]>]
+   [-PassThru]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

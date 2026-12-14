@@ -8,7 +8,15 @@ Links templates to hosts.
 ## SYNTAX
 
 ```
-Add-ZbxHostTemplate [-HostReference] <ZabbixReference<ZabbixHost>[]> [-Template] <ZabbixReference<ZabbixTemplate>> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Add-ZbxHostTemplate
+   [-HostReference] <ZabbixReference<ZabbixHost>[]>
+   [-Template] <ZabbixReference<ZabbixTemplate>>
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

@@ -10,25 +10,143 @@ Gets the graphs that plot item values over time.
 ### All (Default)
 
 ```
-Get-ZbxGraph [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Item <ZabbixReference<ZabbixItem>[]>] [-SelectGroups] [-SelectHostGroups] [-SelectTemplateGroups] [-SelectTemplates] [-SelectHosts] [-SelectItems] [-SelectGraphItems] [-SelectDiscoveryRule] [-SelectGraphDiscovery] [-SelectDiscoveryData] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxGraph
+   [-Limit <int>]
+   [-SortField <string[]>]
+   [-Id <ulong[]>]
+   [-Group <ZabbixReference<ZabbixHostGroup>[]>]
+   [-Template <ZabbixReference<ZabbixTemplate>[]>]
+   [-HostReference <ZabbixReference<ZabbixHost>[]>]
+   [-Item <ZabbixReference<ZabbixItem>[]>]
+   [-SelectGroups]
+   [-SelectHostGroups]
+   [-SelectTemplateGroups]
+   [-SelectTemplates]
+   [-SelectHosts]
+   [-SelectItems]
+   [-SelectGraphItems]
+   [-SelectDiscoveryRule]
+   [-SelectGraphDiscovery]
+   [-SelectDiscoveryData]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxGraph [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Item <ZabbixReference<ZabbixItem>[]>] [-SelectGroups] [-SelectHostGroups] [-SelectTemplateGroups] [-SelectTemplates] [-SelectHosts] [-SelectItems] [-SelectGraphItems] [-SelectDiscoveryRule] [-SelectGraphDiscovery] [-SelectDiscoveryData] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxGraph
+   [-Name] <string[]>
+   [-Limit <int>]
+   [-SortField <string[]>]
+   [-Group <ZabbixReference<ZabbixHostGroup>[]>]
+   [-Template <ZabbixReference<ZabbixTemplate>[]>]
+   [-HostReference <ZabbixReference<ZabbixHost>[]>]
+   [-Item <ZabbixReference<ZabbixItem>[]>]
+   [-SelectGroups]
+   [-SelectHostGroups]
+   [-SelectTemplateGroups]
+   [-SelectTemplates]
+   [-SelectHosts]
+   [-SelectItems]
+   [-SelectGraphItems]
+   [-SelectDiscoveryRule]
+   [-SelectGraphDiscovery]
+   [-SelectDiscoveryData]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxGraph [-SortField <string[]>] -Id <ulong[]> [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Item <ZabbixReference<ZabbixItem>[]>] [-SelectGroups] [-SelectHostGroups] [-SelectTemplateGroups] [-SelectTemplates] [-SelectHosts] [-SelectItems] [-SelectGraphItems] [-SelectDiscoveryRule] [-SelectGraphDiscovery] [-SelectDiscoveryData] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxGraph
+   [-SortField <string[]>]
+   -Id <ulong[]>
+   [-Group <ZabbixReference<ZabbixHostGroup>[]>]
+   [-Template <ZabbixReference<ZabbixTemplate>[]>]
+   [-HostReference <ZabbixReference<ZabbixHost>[]>]
+   [-Item <ZabbixReference<ZabbixItem>[]>]
+   [-SelectGroups]
+   [-SelectHostGroups]
+   [-SelectTemplateGroups]
+   [-SelectTemplates]
+   [-SelectHosts]
+   [-SelectItems]
+   [-SelectGraphItems]
+   [-SelectDiscoveryRule]
+   [-SelectGraphDiscovery]
+   [-SelectDiscoveryData]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxGraph [-SortField <string[]>] -Filter <ZabbixGraphGetParameters> [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-Template <ZabbixReference<ZabbixTemplate>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Item <ZabbixReference<ZabbixItem>[]>] [-SelectGroups] [-SelectHostGroups] [-SelectTemplateGroups] [-SelectTemplates] [-SelectHosts] [-SelectItems] [-SelectGraphItems] [-SelectDiscoveryRule] [-SelectGraphDiscovery] [-SelectDiscoveryData] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxGraph
+   [-SortField <string[]>]
+   -Filter <ZabbixGraphGetParameters>
+   [-Group <ZabbixReference<ZabbixHostGroup>[]>]
+   [-Template <ZabbixReference<ZabbixTemplate>[]>]
+   [-HostReference <ZabbixReference<ZabbixHost>[]>]
+   [-Item <ZabbixReference<ZabbixItem>[]>]
+   [-SelectGroups]
+   [-SelectHostGroups]
+   [-SelectTemplateGroups]
+   [-SelectTemplates]
+   [-SelectHosts]
+   [-SelectItems]
+   [-SelectGraphItems]
+   [-SelectDiscoveryRule]
+   [-SelectGraphDiscovery]
+   [-SelectDiscoveryData]
+   [-Editable]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION
