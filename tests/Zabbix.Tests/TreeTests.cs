@@ -204,6 +204,7 @@ public sealed class TreeTests
         for (int n = 0; n < 3; n++) table.Add("1", ZabbixItemValueType.Float, S, n, $"f{n}");
         using Tree tree = Build(api => api.On("item.get", Items).On("history.get", table.Answer));
         var spans = new List<Activity>();
+        ActivityTraceId trace;
         using var listener = new ActivityListener
         {
             ShouldListenTo = source => source.Name == "Community.Zabbix.Tree",
@@ -213,10 +214,15 @@ public sealed class TreeTests
         ActivitySource.AddActivityListener(listener);
         using var durations = new MetricCollector<double>(tree.Provider.GetRequiredService<IMeterFactory>(), "Community.Zabbix.Tree", "zabbix.tree.operation.duration");
 
-        await tree.Server.Hosts["web-01"].GetHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
+        // the listener hears every test's tree, so keep to the pages of this test's own trace
+        using (var root = new Activity("history page test"))
+        {
+            trace = root.Start().TraceId;
+            await tree.Server.Hosts["web-01"].GetHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
+        }
 
         Activity[] pages;
-        lock (spans) pages = [.. spans.Where(span => span.OperationName == "zabbix.tree.history.page")];
+        lock (spans) pages = [.. spans.Where(span => span.OperationName == "zabbix.tree.history.page" && span.TraceId == trace)];
         Assert.NotEmpty(pages);
         Assert.All(pages, page => Assert.NotNull(page.GetTagItem("zabbix.tree.history.rows")));
         CollectedMeasurement<double>[] pageDurations = [.. durations.GetMeasurementSnapshot().Where(sample => Equals(sample.Tags["zabbix.tree.operation"], "history.page"))];
