@@ -468,9 +468,11 @@ public sealed class ZabbixClientTests
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             if (Pass) return await base.SendAsync(request, cancellationToken);
-            using CancellationTokenRegistration aborted = cancellationToken.Register(() => Aborted.TrySetResult());
+            // Aborted is set where the abort is seen. A registration beside the delay's could be disposed before it ran: the
+            // delay's own callback, registered later, runs first and can unwind this method on the cancelling thread.
             Arrived.TrySetResult(cancellationToken);
-            await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+            try { await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken); }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { Aborted.TrySetResult(); throw; }
             throw new InvalidOperationException("unreachable");
         }
     }
