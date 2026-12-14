@@ -18,6 +18,14 @@ has is under Removed, with what replaces it.
 
 ### Added
 
+- **A typed LINQ query on every get** ([ADR 0032](docs/adr/0032-typed-linq-query.md), [Query with
+  LINQ](docs/guides/linq-queries.md)). `zabbix.Problems.Where(p => p.Severity.In(...) && !p.Acknowledged).OrderBy(...)
+  .Take(50).ToListAsync()` sends one get with the parameters each condition stands for: filter, search, ranges, id
+  lists, switches, flags, tags and the APM attribute filters. What a get can't send is a `CS0619` compile error that says
+  what to write instead. `Select` sets `output`, and `Include` a `select` option. The query also acts on what it selects:
+  `DeleteAsync`, the user actions, `AcknowledgeAsync` on events and problems, and `CountByObjectAsync` (`groupBy`) on
+  events. An action on a query with no `Where` is refused before any call.
+
 - **A door on the host builder for every component** ([ADR 0017](docs/adr/0017-host-entry-points.md)).
   `builder.AddZabbixClient("prod")`, `AddZabbixWireClient`, `AddZabbixPushAgent`, `AddZabbixActiveAgent`,
   `AddZabbixPassiveAgent`, `AddZabbixActiveProxy`, `AddZabbixPassiveProxy`, `AddZabbixListener` and `AddZabbixConnector`
