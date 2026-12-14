@@ -30,7 +30,7 @@ Console.WriteLine($"{problems.Count} unacknowledged problems");
 if (acknowledge && problems.Count > 0)
 {
     // Actions combine as flags: acknowledge, and add a message to each problem's history.
-    IReadOnlyList<ulong> ids = [.. problems.Select(p => p.EventId!.Value)];
+    IReadOnlyList<ZabbixEventId> ids = [.. problems.Select(p => p.EventId!.Value)];
     await zabbix.Events.AcknowledgeAsync(new ZabbixEventAcknowledgeRequest(ZabbixEventActions.Acknowledge | ZabbixEventActions.Message, ids)
     {
         Message = "Seen by the on-call engineer; investigating.",

@@ -19,7 +19,7 @@ TimeSpan length = TimeSpan.FromHours(hours);
 
 // A maintenance is active between ActiveSince and ActiveTill, and only during its time periods: here, one period that
 // starts now and lasts as long.
-ulong id = await zabbix.Maintenances.CreateAsync(new ZabbixMaintenanceCreateRequest(
+ZabbixMaintenanceId id = await zabbix.Maintenances.CreateAsync(new ZabbixMaintenanceCreateRequest(
     $"Patching {groupName} {start:yyyy-MM-dd HH:mm}", start, start + length,
     [new ZabbixMaintenanceTimePeriodRequest { TimePeriodType = ZabbixTimePeriodType.OneTime, StartDate = start, Period = length }])
 {

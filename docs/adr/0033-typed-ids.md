@@ -38,8 +38,11 @@ every id is a break of every signature that holds one.
 
 Each API object with a client has its id type, generated beside its records: `ZabbixHostId`, `ZabbixHostGroupId`,
 `ZabbixItemId`, `ZabbixTriggerId`, and so on, named for the object's read model. Each is a `readonly record struct` over
-one `ulong` (`Value`), and implements `IZabbixId<TSelf>`: `IEquatable<TSelf>`, `IComparable<TSelf>`, `ISpanParsable<TSelf>`,
-`ISpanFormattable` and `IUtf8SpanFormattable`. `ToString()` writes the decimal number, as Zabbix does.
+one `ulong` (`Value`), nominal rather than positional, as an id has no parts to deconstruct, and implements
+`IZabbixId<TSelf>`: `IEquatable<TSelf>`, `IComparable<TSelf>`, `ISpanParsable<TSelf>`, `ISpanFormattable` and
+`IUtf8SpanFormattable`. `IZabbixId<TSelf>` extends the non-generic `IZabbixId`, whose `Value` is what code that takes any
+id reads (a PowerShell binding, a log line). `ToString()` writes the decimal number, as Zabbix does. An object whose ids
+are another's shares its type: a problem's id is a `ZabbixEventId`, as `problem.get` keys problems by their event.
 
 ### 2. Conversions
 
@@ -57,7 +60,11 @@ The generator types an id field by the object it refers to:
 2. the reviewed references (`references` in `schema/overlay.json`): `hostid` names a host everywhere, a template's
    `groupid` a template group;
 3. the reviewed id types (`idTypes` in `schema/overlay.json`), which name what `references` leaves out because no
-   cmdlet resolves it by name: `itemid`, `eventid`, `maintenanceid`, `mediatypeid`, …
+   cmdlet resolves it by name: `itemid`, `eventid`, `maintenanceid`, `mediatypeid`, … (`ids`), and one record's fields
+   whose wire name says no object, as `configuration.export`'s `options.hosts` (`fields`).
+
+A link request, whose one field is the id of the record it links (`TemplateGroupRequest`, `{ "groupid": … }`), takes
+that record's id type, so `Groups = [new(group)]` and `Groups = [groupId]` both stay typed.
 
 An id that names none of these, such as a sub-object's own id (`operationid`, `widgetid`, a dashboard page's) or a
 polymorphic one (`objectid`, `resourceid`), stays `ulong`: there is no object to name. Lists follow their element
@@ -67,7 +74,8 @@ polymorphic one (`objectid`, `resourceid`), stays `ulong`: there is no object to
 
 On the wire an id is still the string Zabbix sends; `ZabbixIdJsonConverter<TId>` reads a number or a string and
 writes the string. The PowerShell cmdlets keep `-Id` and the other id parameters as `ulong`, as a script writes them,
-and convert.
+and convert: a piped record's typed id binds as its number, the commands write numbers where they wrote ids, and the
+module's type data serializes an id as its text, so `Export-Clixml`, a job or a remoting session hands on `"10084"`.
 
 ## Consequences
 

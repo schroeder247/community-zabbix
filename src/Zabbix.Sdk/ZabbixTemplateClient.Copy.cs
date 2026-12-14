@@ -48,11 +48,11 @@ public partial class ZabbixTemplateClient
     /// <exception cref="System.Net.Http.HttpRequestException">A request could not be sent, or the server answered with an HTTP failure status.</exception>
     /// <exception cref="TimeoutException">A reply did not arrive within the call's deadline (<see cref="ZabbixClientOptions.Timeouts"/>).</exception>
     /// <exception cref="InvalidDataException">A reply is not the API's answer to its request, or the template was read without its technical name.</exception>
-    public virtual Task<ZabbixTemplate> CopyAsync(ulong templateId, string newName, CancellationToken cancellationToken = default)
+    public virtual Task<ZabbixTemplate> CopyAsync(ZabbixTemplateId templateId, string newName, CancellationToken cancellationToken = default)
         => CopyAsync(templateId, newName, CopyRules, cancellationToken);
 
     /// <summary>
-    /// Copies a template to a new technical name on the same server, as <see cref="CopyAsync(ulong, string, CancellationToken)"/>
+    /// Copies a template to a new technical name on the same server, as <see cref="CopyAsync(ZabbixTemplateId, string, CancellationToken)"/>
     /// does, importing the copy under <paramref name="rules"/>: <see cref="OverwriteCopyRules"/> updates what exists of a
     /// template already named <paramref name="newName"/>.
     /// </summary>
@@ -68,20 +68,20 @@ public partial class ZabbixTemplateClient
     /// <exception cref="System.Net.Http.HttpRequestException">A request could not be sent, or the server answered with an HTTP failure status.</exception>
     /// <exception cref="TimeoutException">A reply did not arrive within the call's deadline (<see cref="ZabbixClientOptions.Timeouts"/>).</exception>
     /// <exception cref="InvalidDataException">A reply is not the API's answer to its request, or the template was read without its technical name.</exception>
-    public virtual Task<ZabbixTemplate> CopyAsync(ulong templateId, string newName, ZabbixConfigurationImportRuleRequest rules, CancellationToken cancellationToken = default)
+    public virtual Task<ZabbixTemplate> CopyAsync(ZabbixTemplateId templateId, string newName, ZabbixConfigurationImportRuleRequest rules, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(newName);
         ArgumentNullException.ThrowIfNull(rules);
         return CopyCoreAsync(templateId, newName, rules, cancellationToken);
     }
 
-    private async Task<ZabbixTemplate> CopyCoreAsync(ulong templateId, string newName, ZabbixConfigurationImportRuleRequest rules, CancellationToken cancellationToken)
+    private async Task<ZabbixTemplate> CopyCoreAsync(ZabbixTemplateId templateId, string newName, ZabbixConfigurationImportRuleRequest rules, CancellationToken cancellationToken)
     {
         ZabbixClient root = Owner ?? throw new InvalidOperationException("The client was built for mocking, and this member is not overridden.");
         root.ThrowIfDisposed();
         ZabbixTemplate source = (await GetAsync(new ZabbixTemplateGetParameters { TemplateIds = [templateId] }, cancellationToken).ConfigureAwait(false)) is [{ } found, ..]
             ? found
-            : throw ZabbixNotFoundException.ForId("template", templateId);
+            : throw ZabbixNotFoundException.ForId("template", templateId.Value);
         string name = source.HostName ?? throw new InvalidDataException($"The server answered the read of template {templateId} without its technical name.");
         ZabbixConfigurationDocument document = await root.Configuration.ExportDocumentAsync(new ZabbixConfigurationExportOptionRequest { Templates = [templateId] }, cancellationToken).ConfigureAwait(false);
         await root.Configuration.ImportDocumentAsync(document.RenameTemplate(name, newName), rules, cancellationToken).ConfigureAwait(false);

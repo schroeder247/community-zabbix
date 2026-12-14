@@ -12,8 +12,8 @@ string file = args.Length > 0 ? args[0] : "hosts.csv";
 
 await using var zabbix = new ZabbixClient(endpoint, token);
 
-Dictionary<string, ulong> groups = new(StringComparer.Ordinal);
-Dictionary<string, ulong> templates = new(StringComparer.Ordinal);
+Dictionary<string, ZabbixHostGroupId> groups = new(StringComparer.Ordinal);
+Dictionary<string, ZabbixTemplateId> templates = new(StringComparer.Ordinal);
 
 foreach (string line in await File.ReadAllLinesAsync(file))
 {
@@ -31,9 +31,9 @@ foreach (string line in await File.ReadAllLinesAsync(file))
         continue;
     }
 
-    ulong groupId = await GroupIdAsync(group);
-    ulong templateId = await TemplateIdAsync(template);
-    ulong hostId = await zabbix.Hosts.CreateAsync(name, [groupId], h =>
+    ZabbixHostGroupId groupId = await GroupIdAsync(group);
+    ZabbixTemplateId templateId = await TemplateIdAsync(template);
+    ZabbixHostId hostId = await zabbix.Hosts.CreateAsync(name, [groupId], h =>
     {
         h.Interfaces = [ZabbixInterface.Agent(IPAddress.Parse(ip))];
         h.Templates = [templateId];
@@ -42,18 +42,18 @@ foreach (string line in await File.ReadAllLinesAsync(file))
 }
 
 // Each group and template is read once, by name, and kept for the rest of the file.
-async Task<ulong> GroupIdAsync(string name)
+async Task<ZabbixHostGroupId> GroupIdAsync(string name)
 {
-    if (groups.TryGetValue(name, out ulong id)) return id;
+    if (groups.TryGetValue(name, out ZabbixHostGroupId id)) return id;
     var found = await zabbix.HostGroups.GetAsync(q => q.Filter.Name = [name]);
     id = found.Count > 0 ? found[0].GroupId!.Value : await zabbix.HostGroups.CreateAsync(name);
     groups[name] = id;
     return id;
 }
 
-async Task<ulong> TemplateIdAsync(string name)
+async Task<ZabbixTemplateId> TemplateIdAsync(string name)
 {
-    if (templates.TryGetValue(name, out ulong id)) return id;
+    if (templates.TryGetValue(name, out ZabbixTemplateId id)) return id;
     ZabbixTemplate template = await zabbix.Templates[name].GetAsync();   // throws ZabbixNotFoundException when there's none
     id = template.TemplateId!.Value;
     templates[name] = id;
