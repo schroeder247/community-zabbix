@@ -45,8 +45,8 @@ foreach (string line in await File.ReadAllLinesAsync(file))
 async Task<ulong> GroupIdAsync(string name)
 {
     if (groups.TryGetValue(name, out ulong id)) return id;
-    ZabbixHostGroup? found = (await zabbix.HostGroups.GetAsync(q => q.Filter.Name = [name])).FirstOrDefault();
-    id = found?.GroupId ?? await zabbix.HostGroups.CreateAsync(name);
+    var found = await zabbix.HostGroups.GetAsync(q => q.Filter.Name = [name]);
+    id = found.Count > 0 ? found[0].GroupId!.Value : await zabbix.HostGroups.CreateAsync(name);
     groups[name] = id;
     return id;
 }
