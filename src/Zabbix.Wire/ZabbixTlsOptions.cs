@@ -30,7 +30,12 @@ namespace Community.Zabbix;
 /// </remarks>
 public sealed class ZabbixTlsOptions : IValidatableObject
 {
-    // Upstream's HOST_TLS_PSK_IDENTITY_LEN (include/zbxcommon.h, 7.0/7.4/8.0 alike; tls.c zbx_check_psk_identity_len).
+    // Zabbix's documented limit (manual, "Using pre-shared keys": 128 UTF-8 characters; a longer identity fails between
+    // components, whose TLS libraries take 127 or 128 bytes), counted in Unicode scalar values as UTF-8 counts characters.
+    private const int MaxPskIdentityCharacters = 128;
+
+    // Upstream's HOST_TLS_PSK_IDENTITY_LEN, the buffer for those 128 characters (include/zbxcommon.h, 7.0/7.4/8.0 alike;
+    // tls.c zbx_check_psk_identity_len).
     private const int MaxPskIdentityBytes = 512;
 
     /// <summary>The mode: <see cref="ZabbixTlsConnectMode.Unencrypted"/> unless set.</summary>
@@ -63,7 +68,7 @@ public sealed class ZabbixTlsOptions : IValidatableObject
     /// <summary>The subject the peer's certificate must carry, RFC 2253 as OpenSSL prints it (<c>TLSServerCertSubject</c>); unpinned when unset.</summary>
     public string? PeerCertificateSubject { get; set; }
 
-    /// <summary>The PSK identity (<c>TLSPSKIdentity</c>), at most 512 bytes of UTF-8.</summary>
+    /// <summary>The PSK identity (<c>TLSPSKIdentity</c>), at most 128 characters, as Zabbix documents it, and 512 bytes of UTF-8.</summary>
     public string? PskIdentity { get; set; }
 
     /// <summary>The pre-shared key, hex, 32 to 512 characters (<c>TLSPSKFile</c>'s contents).</summary>
@@ -124,6 +129,8 @@ public sealed class ZabbixTlsOptions : IValidatableObject
                     yield return new ValidationResult("CrlFile and the peer certificate pins belong to certificate mode.", [nameof(CrlFile)]);
                 if (string.IsNullOrEmpty(PskIdentity))
                     yield return new ValidationResult("Pre-shared-key mode needs a PskIdentity.", [nameof(PskIdentity)]);
+                else if (PskIdentity.EnumerateRunes().Count() > MaxPskIdentityCharacters)
+                    yield return new ValidationResult($"A PSK identity is at most {MaxPskIdentityCharacters} characters, as Zabbix documents it; a longer one fails between Zabbix components.", [nameof(PskIdentity)]);
                 else if (Encoding.UTF8.GetByteCount(PskIdentity) > MaxPskIdentityBytes)
                     yield return new ValidationResult($"A PSK identity is at most {MaxPskIdentityBytes} bytes of UTF-8, as upstream reads it.", [nameof(PskIdentity)]);
                 if (string.IsNullOrEmpty(Psk))

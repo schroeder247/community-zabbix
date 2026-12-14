@@ -128,16 +128,16 @@ public sealed class TlsTests : IDisposable
 #pragma warning restore CA5398
     }
 
-    // The identity bound is HOST_TLS_PSK_IDENTITY_LEN, 512 bytes, the same on every server
-    // (include/zbxcommon.h 7.0:625, 7.4:657, 8.0:685, "for up to 128 UTF-8 characters"; enforced in bytes by
-    // zbx_check_psk_identity_len, tls.c:34 in all three). 128 is the character width of the hosts/proxy
-    // tls_psk_identity columns (schema.tmpl varchar(128)), which only an identity the server stores is held to: a C
-    // agent's TLSPSKIdentity, which the getter presents, is bound by the 512 bytes alone. So the SDK checks the bytes.
+    // Zabbix documents a PSK identity of at most 128 UTF-8 characters (manual, "Using pre-shared keys", the PSK identity max
+    // size table of the 7.0 and 7.4 manuals), and warns that a longer one fails the communication between components: OpenSSL
+    // and GnuTLS take 127 or 128 bytes. HOST_TLS_PSK_IDENTITY_LEN, 512 bytes, is the buffer upstream sizes for those
+    // 128 characters (include/zbxcommon.h, "for up to 128 UTF-8 characters"). So the SDK checks both, characters as Unicode
+    // scalar values, as UTF-8 counts them, not UTF-16 code units.
     [Theory]
     [InlineData("7.0")]
     [InlineData("7.4")]
     [InlineData("8.0")]
-    public void A_psk_identity_is_bound_to_512_utf8_bytes_on_every_server_not_to_128_characters(string version)
+    public void A_psk_identity_is_bound_to_128_utf8_characters_on_every_server(string version)
     {
         _ = version;                                                                          // the bound is the same in all three
         static bool Valid(string identity)
@@ -147,9 +147,21 @@ public sealed class TlsTests : IDisposable
         }
         string fourBytes = char.ConvertFromUtf32(0x1F600);
 
-        Assert.True(Valid(string.Concat(Enumerable.Repeat(fourBytes, 128))));                  // 128 characters, 512 bytes
-        Assert.False(Valid(string.Concat(Enumerable.Repeat(fourBytes, 128)) + "i"));          // 513 bytes
-        Assert.True(Valid(new string('i', 300)));                                             // past 128 characters, within 512 bytes
+        Assert.True(Valid(string.Concat(Enumerable.Repeat(fourBytes, 128))));                  // 128 characters (256 UTF-16 units), 512 bytes
+        Assert.False(Valid(string.Concat(Enumerable.Repeat(fourBytes, 128)) + "i"));          // 129 characters, 513 bytes
+        Assert.True(Valid(new string('i', 128)));
+        Assert.False(Valid(new string('i', 129)));                                            // within 512 bytes, past 128 characters
+    }
+
+    [Fact]
+    public void A_psk_identity_past_128_characters_is_refused_with_a_reason_that_names_the_limit()
+    {
+        var options = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = new string('i', 300), Psk = "1f87b595725ac58dd977beef14b97461" };
+
+        System.ComponentModel.DataAnnotations.ValidationResult refused = Assert.Single(options.Validate(new System.ComponentModel.DataAnnotations.ValidationContext(options)));
+
+        Assert.Equal([nameof(ZabbixTlsOptions.PskIdentity)], refused.MemberNames);
+        Assert.Contains("128 characters", refused.ErrorMessage, StringComparison.Ordinal);
     }
 
     [Fact]

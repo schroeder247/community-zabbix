@@ -121,7 +121,7 @@ be allowed.
 | `ZabbixTlsOptions` | Zabbix setting | PowerShell | Meaning |
 | --- | --- | --- | --- |
 | `Mode` | `TLSConnect` | `-Tls` | `Unencrypted` (the default, also when `Tls` isn't set), `Psk`, or `Certificate`. A `ZabbixTlsConnectMode`, the type a host's `TlsConnect` has in the API. |
-| `PskIdentity` | `TLSPSKIdentity` | `-PskIdentity` | Pre-shared-key mode, required. At most 512 bytes of UTF-8. |
+| `PskIdentity` | `TLSPSKIdentity` | `-PskIdentity` | Pre-shared-key mode, required. At most 128 characters, as Zabbix documents it. |
 | `Psk` | `TLSPSKFile`'s contents | `-Psk` | Pre-shared-key mode, required. An even number of hex digits, 32 to 512. |
 | `CaFile` | `TLSCAFile` | `-CertificateAuthority` | Certificate mode, required unless `WithCertificate` gives the authorities as certificates. PEM. The only trust anchor. |
 | `CertificateFile` | `TLSCertFile` | `-Certificate` | Certificate mode, required unless `WithCertificate` gives a certificate object. PEM. It may carry its chain after the certificate. |
