@@ -227,7 +227,8 @@ internal sealed class ZabbixPollingWatcher : ZabbixWatcher
             _dirty |= _latest.Remove((item.Host, item.Key));
         }
         foreach (ZabbixValue value in joined.OrderBy(value => value.Instant)) Emit(value);
-        _highWater = high > 0 ? high : Math.Max(_highWater, _time.GetUtcNow().ToUnixTimeSeconds());
+        long now = _time.GetUtcNow().ToUnixTimeSeconds();
+        _highWater = Math.Min(high > 0 ? high : Math.Max(_highWater, now), now);
         if (collectedSinceWatch) _highWater = Math.Min(_highWater, _started.Seconds + _lateness);   // the read window reaches back to the start
         return collectedSinceWatch;
     }
@@ -235,7 +236,12 @@ internal sealed class ZabbixPollingWatcher : ZabbixWatcher
     private static ZabbixClock JustBefore(ZabbixClock clock)
         => clock.Nanoseconds > 0 ? new ZabbixClock(clock.Seconds, clock.Nanoseconds - 1) : new ZabbixClock(clock.Seconds - 1, 999_999_999);
 
-    /// <summary>Reads every value the known items collected since the newest clock seen, less the allowed lateness; each item's own last clock de-duplicates.</summary>
+    /// <summary>
+    /// Reads every value the known items collected since the newest clock seen, less the allowed lateness; each item's own
+    /// last clock de-duplicates. The newest clock seen is held to this client's clock: a value stamped ahead of it (a
+    /// collector whose clock runs fast) would move every item's read window past the values the others collect until the
+    /// clocks met, where a window held back re-reads what it has seen and yields it once.
+    /// </summary>
     private async Task ReadAsync(CancellationToken stopping)
     {
         if (_items.Count == 0) return;
@@ -251,7 +257,7 @@ internal sealed class ZabbixPollingWatcher : ZabbixWatcher
             high = Math.Max(high, value.Instant.Seconds);
             Emit(value);
         }
-        _highWater = high;                                                                // committed only when the whole read succeeded
+        _highWater = Math.Min(high, _time.GetUtcNow().ToUnixTimeSeconds());              // committed only when the whole read succeeded
     }
 
     private void Emit(ZabbixValue value)
