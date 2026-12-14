@@ -335,11 +335,11 @@ On the server, `web-01` must have items of type "Zabbix agent (active)" with the
 
 | `ZabbixActiveAgentOptions` | Default | Meaning |
 | --- | --- | --- |
-| `HostName` | The builder's name | The Zabbix host. An agent you construct has the machine's host name, as Zabbix's agent: the whole name on Linux and macOS, the NetBIOS name on Windows. |
+| `HostName` | The builder's name | The Zabbix host. An agent you construct has the machine's host name, as Zabbix's agent: the whole name on Linux and macOS, the NetBIOS name on Windows. Letters, digits, spaces, `.`, `_` and `-`, at most 128 characters, as Zabbix takes a host name. |
 | `Name` | `HostName` | The agent's name in logs, metrics, and status, for an agent you construct. A builder's name takes its place. |
 | `HostMetadata` | None | What autoregistration matches on. |
 | `ListenAddress`, `ListenPort` | None | Where the host's passive agent listens, as Zabbix's `ListenIP` (its first address) and `ListenPort`. Sent with each `active checks`, the port only when it isn't 10050, as Zabbix's agent sends them: autoregistration gives the host's agent interface that address and port. |
-| `RefreshInterval` | 5 s | How often the item list is refreshed. Zabbix's `RefreshActiveChecks`. |
+| `RefreshInterval` | 5 s | How often the item list is refreshed: whole seconds, 1 to 86400. Zabbix's `RefreshActiveChecks`. |
 | `WaitForServerAtStart` | `false` | Whether `StartAsync` waits for the server's first answer, an item list or a refusal. Read once, at start. |
 | `HeartbeatInterval` | 60 s | How often a heartbeat goes: whole seconds, 1 to 3600. Zero turns it off. |
 | `CheckTimeout` | 3 s | How long a check may take when the server doesn't say. |
