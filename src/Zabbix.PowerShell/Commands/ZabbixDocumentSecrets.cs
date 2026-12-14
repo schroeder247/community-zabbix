@@ -12,15 +12,18 @@ namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
 /// Finds the plaintext secrets of a configuration document in any of its formats: what <c>Export-ZbxConfiguration</c>,
-/// <c>Export-ZbxAgentHost</c> and <c>Compare-ZbxConfiguration</c> redact, and what <c>Test-ZbxConfiguration</c> counts. A
-/// JSON document is the SDK's (<see cref="ZabbixConfigurationDocument"/> finds and redacts its secrets); XML and YAML are
-/// the module's edge, read here for the same fields (<see cref="ZabbixConfigurationDocument.SecretFields"/>).
+/// <c>Export-ZbxAgentHost</c> and <c>Compare-ZbxConfiguration</c> redact, and what <c>Test-ZbxConfiguration</c> counts; and
+/// the secrets a redaction left as its placeholder, which <c>Import-ZbxConfiguration</c> refuses. A JSON document is the
+/// SDK's (<see cref="ZabbixConfigurationDocument"/> finds and redacts its secrets); XML and YAML are the module's edge, read
+/// here for the same fields (<see cref="ZabbixConfigurationDocument.SecretFields"/>) and values
+/// (<see cref="ZabbixConfigurationDocument.IsPlaintextSecret"/>).
 /// </summary>
 /// <remarks>
 /// <para>
 /// A document is read, never matched as text: XML with <see cref="XDocument"/>. A secret's value goes whole wherever the
 /// field is and however it is written, and the rest of the document is kept as written. A value that is null or empty is
-/// not a finding: an unset secret discloses nothing; nor is one that is a user macro, whose value is kept apart.
+/// not a finding: an unset secret discloses nothing; nor is one that is a user or LLD macro, whose value is kept apart; nor
+/// the placeholder a redaction wrote, which is counted apart.
 /// </para>
 /// <para>
 /// The module carries no YAML parser, so YAML is read by its block structure (<see cref="Yaml"/>), which is how Symfony's
@@ -30,7 +33,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// collection (<c>{password: x}</c>), or one whose value is an alias of a node elsewhere.
 /// </para>
 /// </remarks>
-internal static partial class ZabbixDocumentSecrets
+internal static class ZabbixDocumentSecrets
 {
     private const string Placeholder = "***REDACTED***";
 
@@ -54,7 +57,8 @@ internal static partial class ZabbixDocumentSecrets
     public static (string Text, int Count) Redact(string text, string format)
     {
         ArgumentNullException.ThrowIfNull(text);
-        return Find(text, format, write: true);
+        (string redacted, int count, _) = Find(text, format, write: true);
+        return (redacted, count);
     }
 
     /// <summary>
@@ -76,13 +80,32 @@ internal static partial class ZabbixDocumentSecrets
         }
     }
 
-    private static (string Text, int Count) Find(string text, string format, bool write)
+    /// <summary>
+    /// How many secrets <paramref name="text"/> holds as the placeholder a redaction writes (<c>***REDACTED***</c>: this
+    /// module's, in any format, or the SDK's); 0 when it cannot be read as <paramref name="format"/>.
+    /// </summary>
+    /// <param name="text">The document.</param>
+    /// <param name="format">Its wire format, as <see cref="Redact"/> takes it.</param>
+    public static int Redacted(string text, string format)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        try
+        {
+            return Find(text, format, write: false).Redacted;
+        }
+        catch (InvalidDataException)
+        {
+            return 0;
+        }
+    }
+
+    private static (string Text, int Count, int Redacted) Find(string text, string format, bool write)
         => string.Equals(format, "xml", StringComparison.OrdinalIgnoreCase) ? Xml(text, write)
             : string.Equals(format, "yaml", StringComparison.OrdinalIgnoreCase) ? Yaml(text, write)
             : Json(text, write);
 
     // The SDK's document: each secret's value token, from the reader's own positions, spliced out of the text.
-    private static (string Text, int Count) Json(string text, bool write)
+    private static (string Text, int Count, int Redacted) Json(string text, bool write)
     {
         ZabbixConfigurationDocument document;
         try
@@ -93,13 +116,13 @@ internal static partial class ZabbixDocumentSecrets
         {
             throw new InvalidDataException("The document cannot be read as JSON, so its secrets cannot be found: " + failure.Message, failure);
         }
-        if (!write || document.SecretCount == 0) return (text, document.SecretCount);
-        return (document.Redact().ToString(), document.SecretCount);
+        if (!write || document.SecretCount == 0) return (text, document.SecretCount, document.RedactedSecretCount);
+        return (document.Redact().ToString(), document.SecretCount, document.RedactedSecretCount);
     }
 
     // Each outermost secret element with any content, its content replaced; the document written back with its
     // declaration and the whitespace it was read with.
-    private static (string Text, int Count) Xml(string text, bool write)
+    private static (string Text, int Count, int Redacted) Xml(string text, bool write)
     {
         XDocument document;
         try
@@ -110,10 +133,10 @@ internal static partial class ZabbixDocumentSecrets
         {
             throw new InvalidDataException("The document cannot be read as XML, so its secrets cannot be found: " + failure.Message, failure);
         }
-        List<XElement> secrets = [.. document.Descendants().Where(element => IsSecret(element)
-            && !element.Ancestors().Any(IsSecret)
-            && (element.HasElements || (element.Value.Length > 0 && !IsUserMacro(element.Value))))];
-        if (!write || secrets.Count == 0) return (text, secrets.Count);
+        XElement[] outermost = [.. document.Descendants().Where(element => IsSecret(element) && !element.Ancestors().Any(IsSecret))];
+        List<XElement> secrets = [.. outermost.Where(element => element.HasElements || ZabbixConfigurationDocument.IsPlaintextSecret(element.Value))];
+        int redacted = outermost.Count(element => !element.HasElements && element.Value == Placeholder);
+        if (!write || secrets.Count == 0) return (text, secrets.Count, redacted);
 
         foreach (XElement secret in secrets) secret.ReplaceNodes(Placeholder);
         var written = new StringBuilder(text.Length);
@@ -121,7 +144,7 @@ internal static partial class ZabbixDocumentSecrets
         // A carriage return in a value is written as a character reference, so it reads back as itself.
         using (var writer = XmlWriter.Create(written, new XmlWriterSettings { OmitXmlDeclaration = true, NewLineHandling = NewLineHandling.Entitize }))
             document.Save(writer);
-        return (written.ToString(), secrets.Count);
+        return (written.ToString(), secrets.Count, redacted);
 
         static bool IsSecret(XElement element) => Fields.Contains(element.Name.LocalName);
     }
@@ -132,11 +155,12 @@ internal static partial class ZabbixDocumentSecrets
     // scalar, a multi-line quoted or plain scalar and a multi-line flow collection are each one value, whose lines are
     // never read as keys. A value not written on its line is the nested node below, read line by line, except a
     // secret's, which goes whole with the lines it owns (and a sequence written at the secret's own column).
-    private static (string Text, int Count) Yaml(string text, bool write)
+    private static (string Text, int Count, int Redacted) Yaml(string text, bool write)
     {
         string[] lines = text.Split('\n');
         List<(int Line, int End, string Replacement)> redactions = [];
         int count = 0;
+        int redacted = 0;
         for (int index = 0; index < lines.Length;)
         {
             if (!TryReadYamlLine(lines[index], out YamlLine node))
@@ -163,9 +187,10 @@ internal static partial class ZabbixDocumentSecrets
             }
             if (node.Value[0] == '*' && write) throw Unbounded(index, "whose value is an alias of a node elsewhere");
             // A block scalar's or a nested node's value is the lines it owns; any other is on its line, and may go on.
-            bool content = nested || IsBlockIndicator(node.Value)
-                ? HasContent(lines, index + 1, end)
-                : HasContent(lines, index + 1, end) || !(IsNullOrEmptyScalar(node.Value) || IsUserMacro(Unquoted(node.Value)));
+            bool inline = !nested && !IsBlockIndicator(node.Value);
+            bool continued = HasContent(lines, index + 1, end);
+            bool content = continued || (inline && !IsNullOrEmptyScalar(node.Value) && ZabbixConfigurationDocument.IsPlaintextSecret(Unquoted(node.Value)));
+            if (inline && !continued && Unquoted(node.Value) == Placeholder) redacted++;
             if (content)
             {
                 count++;
@@ -174,7 +199,7 @@ internal static partial class ZabbixDocumentSecrets
             }
             index = end;
         }
-        if (!write || redactions.Count == 0) return (text, count);
+        if (!write || redactions.Count == 0) return (text, count, redacted);
 
         var kept = new List<string>(lines.Length);
         int next = 0;
@@ -185,7 +210,7 @@ internal static partial class ZabbixDocumentSecrets
             next = end;
         }
         kept.AddRange(lines.AsSpan(next));
-        return (string.Join('\n', kept), count);
+        return (string.Join('\n', kept), count, redacted);
     }
 
     private static InvalidDataException Unbounded(int index, string where)
@@ -335,11 +360,4 @@ internal static partial class ZabbixDocumentSecrets
         => value.Length >= 2 && value[0] == '\'' && value[^1] == '\'' ? value[1..^1].Replace("''", "'", StringComparison.Ordinal)
             : value.Length >= 2 && value[0] == '"' && value[^1] == '"' ? value[1..^1]
             : value;
-
-    // One user macro and nothing else ({$SNMP_COMMUNITY}): not a finding, as the SDK's JSON redaction reads it
-    // (ZabbixConfigurationSecrets.IsUserMacro): its name discloses nothing, and an import needs it.
-    private static bool IsUserMacro(string value) => UserMacro().IsMatch(value);
-
-    [GeneratedRegex(@"^\{\$[A-Z0-9_.]+(?::(?:""(?:[^""\\]|\\.)*""|[^""}]*))?\}$", RegexOptions.CultureInvariant, 1000)]
-    private static partial Regex UserMacro();
 }

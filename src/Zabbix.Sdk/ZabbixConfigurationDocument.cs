@@ -28,11 +28,13 @@ public sealed class ZabbixConfigurationDocument
 
     private readonly string _json;
     private readonly List<(int Start, int End)> _secrets;
+    private readonly int _redacted;
 
-    private ZabbixConfigurationDocument(string json, List<(int Start, int End)> secrets)
+    private ZabbixConfigurationDocument(string json, List<(int Start, int End)> secrets, int redacted)
     {
         _json = json;
         _secrets = secrets;
+        _redacted = redacted;
     }
 
     /// <summary>
@@ -40,11 +42,35 @@ public sealed class ZabbixConfigurationDocument
     /// password, a passphrase, a key or a token, such as a host's <c>ipmi_password</c>, an SNMPv3 interface's
     /// <c>authpassphrase</c> or a media type's <c>client_secret</c>.
     /// </summary>
-    /// <remarks>The same names <see cref="Redact"/> redacts in JSON, for a caller that redacts a document in another format.</remarks>
+    /// <remarks>
+    /// The same names <see cref="Redact"/> redacts in JSON, for a caller that redacts a document in another format;
+    /// <see cref="IsPlaintextSecret"/> says which of their values it redacts.
+    /// </remarks>
     public static IReadOnlySet<string> SecretFields => ZabbixConfigurationSecrets.Fields;
 
-    /// <summary>Gets how many plaintext secrets the document carries: values of <see cref="SecretFields"/> that are neither null nor empty.</summary>
+    /// <summary>
+    /// Gets how many plaintext secrets the document carries: values of <see cref="SecretFields"/> that
+    /// <see cref="IsPlaintextSecret"/> says are secrets.
+    /// </summary>
     public int SecretCount => _secrets.Count;
+
+    /// <summary>
+    /// Gets how many values of <see cref="SecretFields"/> are the placeholder <see cref="Redact"/> writes,
+    /// <c>"***REDACTED***"</c>: a document that holds one is refused by
+    /// <see cref="ZabbixConfigurationClient.ImportDocumentAsync(ZabbixConfigurationDocument, CancellationToken)"/>, since the
+    /// import would write the placeholder over the secret.
+    /// </summary>
+    public int RedactedSecretCount => _redacted;
+
+    /// <summary>
+    /// Gets whether <paramref name="value"/>, the text of one of <see cref="SecretFields"/>, is a plaintext secret, one
+    /// <see cref="Redact"/> replaces: not when it is <see langword="null"/> or empty (an unset secret discloses nothing), one
+    /// user or LLD macro and nothing else (<c>{$SNMP_COMMUNITY}</c>, <c>{$PASS: "db"}</c>, <c>{#SNMP_COMMUNITY}</c>: the
+    /// macro's name discloses nothing, and an import needs it), or the placeholder <see cref="Redact"/> writes.
+    /// </summary>
+    /// <param name="value">The field's text.</param>
+    /// <returns>Whether the value is a secret to redact.</returns>
+    public static bool IsPlaintextSecret(string? value) => ZabbixConfigurationSecrets.IsPlaintext(value);
 
     /// <summary>Reads a configuration document.</summary>
     /// <param name="json">The document's JSON text: a <c>configuration.export</c> answer, or JSON that carries its objects.</param>
@@ -54,7 +80,8 @@ public sealed class ZabbixConfigurationDocument
     public static ZabbixConfigurationDocument Parse(string json)
     {
         ArgumentNullException.ThrowIfNull(json);
-        return new ZabbixConfigurationDocument(json, ZabbixConfigurationSecrets.Find(json));
+        List<(int Start, int End)> secrets = ZabbixConfigurationSecrets.Find(json, out int redacted);
+        return new ZabbixConfigurationDocument(json, secrets, redacted);
     }
 
     /// <summary>
@@ -133,11 +160,12 @@ public sealed class ZabbixConfigurationDocument
 
     /// <summary>
     /// Gets the document with the value of every plaintext secret replaced by <c>"***REDACTED***"</c>, the rest of its text
-    /// as it is; this document when it carries none.
+    /// as it is; this document when it carries none. The redacted document is for reading, not for import
+    /// (<see cref="RedactedSecretCount"/>).
     /// </summary>
     /// <returns>The redacted document.</returns>
     public ZabbixConfigurationDocument Redact()
-        => _secrets.Count == 0 ? this : new ZabbixConfigurationDocument(ZabbixConfigurationSecrets.Redact(_json, _secrets), []);
+        => _secrets.Count == 0 ? this : new ZabbixConfigurationDocument(ZabbixConfigurationSecrets.Redact(_json, _secrets), [], _redacted + _secrets.Count);
 
     /// <summary>
     /// Gets the document with a host renamed: its technical and visible name, and every reference to it (a graph item's or a

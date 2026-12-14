@@ -20,7 +20,8 @@ namespace Community.Zabbix;
 /// The document is read with <see cref="Utf8JsonReader"/>, never matched as text: a secret's value goes whole wherever the
 /// field is and however it is written (escaped, a structure, a key given twice), and the rest of the document is kept byte
 /// for byte. A value that is null or empty is not a finding: an unset secret discloses nothing; nor is one that is a user
-/// macro (<see cref="IsUserMacro"/>), whose value is kept apart.
+/// or LLD macro (<see cref="IsMacro"/>), whose value is kept apart; nor the placeholder a redaction wrote, which is counted
+/// apart.
 /// </remarks>
 internal static partial class ZabbixConfigurationSecrets
 {
@@ -35,12 +36,14 @@ internal static partial class ZabbixConfigurationSecrets
 
     /// <summary>Where each secret's value is in <paramref name="json"/>, as UTF-8 offsets, in order.</summary>
     /// <param name="json">The document.</param>
+    /// <param name="redacted">How many secret fields hold the placeholder a redaction wrote, which are not among the values.</param>
     /// <returns>The start and end of each secret's value token.</returns>
     /// <exception cref="JsonException"><paramref name="json"/> is not one well-formed JSON value.</exception>
-    public static List<(int Start, int End)> Find(string json)
+    public static List<(int Start, int End)> Find(string json, out int redacted)
     {
         byte[] utf8 = Encoding.UTF8.GetBytes(json);
         List<(int Start, int End)> values = [];
+        redacted = 0;
         var reader = new Utf8JsonReader(utf8);
         while (reader.Read())
         {
@@ -49,9 +52,12 @@ internal static partial class ZabbixConfigurationSecrets
             int start = (int)reader.TokenStartIndex;
             switch (reader.TokenType)
             {
+                case JsonTokenType.String when reader.ValueTextEquals(Placeholder):
+                    redacted++;
+                    break;
                 case JsonTokenType.Null:
                 case JsonTokenType.String when reader.ValueSpan.IsEmpty:
-                case JsonTokenType.String when IsUserMacro(reader.GetString()):
+                case JsonTokenType.String when IsMacro(reader.GetString()):
                     break;
                 case JsonTokenType.String:
                     values.Add((start, start + reader.ValueSpan.Length + 2));
@@ -69,15 +75,17 @@ internal static partial class ZabbixConfigurationSecrets
     }
 
     /// <summary>
-    /// Whether <paramref name="value"/> is one user macro and nothing else (<c>{$SNMP_COMMUNITY}</c>, <c>{$PASS:"db"}</c>): the
-    /// macro's name discloses nothing, its value is the macro's (a secret macro's is never exported), and an import needs it.
+    /// Whether <paramref name="value"/> is one user or LLD macro and nothing else, as the API reads one
+    /// (<see cref="ZabbixMacroGrammar.IsUserOrLldMacro"/>: <c>{$SNMP_COMMUNITY}</c>, <c>{$PASS: "db"}</c>,
+    /// <c>{$PASS:regex:"^db"}</c>, a host prototype's <c>{#SNMP_COMMUNITY}</c>): the macro's name discloses nothing, its
+    /// value is the macro's (a secret macro's is never exported, an LLD macro's is discovered), and an import needs it.
     /// </summary>
     /// <param name="value">A secret field's value.</param>
-    internal static bool IsUserMacro(string? value) => value is not null && UserMacro().IsMatch(value);
+    internal static bool IsMacro(string? value) => value is not null && ZabbixMacroGrammar.IsUserOrLldMacro(value);
 
-    // A user macro, with a context or none (the proxy's admission reads the same syntax, ZabbixProxyAdmission).
-    [System.Text.RegularExpressions.GeneratedRegex(@"^\{\$[A-Z0-9_.]+(?::(?:""(?:[^""\\]|\\.)*""|[^""}]*))?\}$", System.Text.RegularExpressions.RegexOptions.CultureInvariant, 1000)]
-    private static partial System.Text.RegularExpressions.Regex UserMacro();
+    /// <summary>Whether <paramref name="value"/>, a secret field's text, is a plaintext secret: neither empty, a macro, nor the placeholder.</summary>
+    /// <param name="value">A secret field's value.</param>
+    internal static bool IsPlaintext(string? value) => !string.IsNullOrEmpty(value) && !IsMacro(value) && value != Placeholder;
 
     /// <summary><paramref name="json"/> with each of <paramref name="values"/> replaced by the placeholder, as a JSON string.</summary>
     /// <param name="json">The document.</param>
