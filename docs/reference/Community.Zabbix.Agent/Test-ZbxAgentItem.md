@@ -10,13 +10,24 @@ Answers an item key the way an agent session would, without a server.
 ### Answer (Default)
 
 ```
-Test-ZbxAgentItem [-Key] <ZabbixItemKey> [-HostName <string>] [-Session <ZabbixAgentSession>] [-Timeout <TimeSpan>] [<CommonParameters>]
+Test-ZbxAgentItem
+   [-Key] <ZabbixItemKey>
+   [-HostName <string>]
+   [-Session <ZabbixAgentSession>]
+   [-Timeout <TimeSpan>]
+   [<CommonParameters>]
 ```
 
 ### Raw
 
 ```
-Test-ZbxAgentItem [-Key] <ZabbixItemKey> [-HostName <string>] [-Session <ZabbixAgentSession>] [-Timeout <TimeSpan>] -Raw [<CommonParameters>]
+Test-ZbxAgentItem
+   [-Key] <ZabbixItemKey>
+   [-HostName <string>]
+   [-Session <ZabbixAgentSession>]
+   [-Timeout <TimeSpan>]
+   -Raw
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

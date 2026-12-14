@@ -10,13 +10,28 @@ Creates a template group.
 ### Fields (Default)
 
 ```
-New-ZbxTemplateGroup [-Name] <string> [-Uuid <string>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxTemplateGroup
+   [-Name] <string>
+   [-Uuid <string>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxTemplateGroup [[-Name] <string>] [-Uuid <string>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxTemplateGroup
+   [[-Name] <string>]
+   [-Uuid <string>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

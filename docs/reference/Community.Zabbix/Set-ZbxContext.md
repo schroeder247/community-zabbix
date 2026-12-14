@@ -8,7 +8,13 @@ Makes a connected server the current one.
 ## SYNTAX
 
 ```
-Set-ZbxContext [-Connection] <ZabbixConnection> [-PassThru] [-Force] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxContext
+   [-Connection] <ZabbixConnection>
+   [-PassThru]
+   [-Force]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

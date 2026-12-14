@@ -8,7 +8,10 @@ Builds a tag for the -Tag of New-ZbxHost, Set-ZbxHost and every other command th
 ## SYNTAX
 
 ```
-New-ZbxTag [-Tag] <string> [[-Value] <string>] [<CommonParameters>]
+New-ZbxTag
+   [-Tag] <string>
+   [[-Value] <string>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

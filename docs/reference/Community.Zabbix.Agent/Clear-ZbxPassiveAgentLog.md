@@ -8,7 +8,11 @@ Empties the log buffer of a running passive agent session.
 ## SYNTAX
 
 ```
-Clear-ZbxPassiveAgentLog [-Name] <string> [-WhatIf] [-Confirm] [<CommonParameters>]
+Clear-ZbxPassiveAgentLog
+   [-Name] <string>
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

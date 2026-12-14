@@ -10,25 +10,91 @@ Gets the scheduled reports that email dashboards on a schedule.
 ### All (Default)
 
 ```
-Get-ZbxReport [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-SelectUsers] [-SelectUserGroups] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxReport
+   [-Limit <int>]
+   [-SortField <string[]>]
+   [-Id <ulong[]>]
+   [-SelectUsers]
+   [-SelectUserGroups]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxReport [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-SelectUsers] [-SelectUserGroups] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxReport
+   [-Name] <string[]>
+   [-Limit <int>]
+   [-SortField <string[]>]
+   [-SelectUsers]
+   [-SelectUserGroups]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxReport [-SortField <string[]>] -Id <ulong[]> [-SelectUsers] [-SelectUserGroups] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxReport
+   [-SortField <string[]>]
+   -Id <ulong[]>
+   [-SelectUsers]
+   [-SelectUserGroups]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxReport [-SortField <string[]>] -Filter <ZabbixReportGetParameters> [-SelectUsers] [-SelectUserGroups] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxReport
+   [-SortField <string[]>]
+   -Filter <ZabbixReportGetParameters>
+   [-SelectUsers]
+   [-SelectUserGroups]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

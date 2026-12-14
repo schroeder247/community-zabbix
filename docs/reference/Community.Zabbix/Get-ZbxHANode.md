@@ -10,13 +10,21 @@ Gets the nodes of the server's high-availability cluster.
 ### All (Default)
 
 ```
-Get-ZbxHANode [-Name <string>] [-Address <string>] [-Status <ZabbixHANodeStatus>] [-Connection <ZabbixConnection>] [<CommonParameters>]
+Get-ZbxHANode
+   [-Name <string>]
+   [-Address <string>]
+   [-Status <ZabbixHANodeStatus>]
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxHANode [-Id] <string[]> [-Connection <ZabbixConnection>] [<CommonParameters>]
+Get-ZbxHANode
+   [-Id] <string[]>
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

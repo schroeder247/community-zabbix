@@ -10,19 +10,42 @@ Applies a host group's permissions and tag filters to its subgroups.
 ### Pipeline (Default)
 
 ```
-Invoke-ZbxHostGroupPropagation [-Permissions] [-TagFilters] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Invoke-ZbxHostGroupPropagation
+   [-Permissions]
+   [-TagFilters]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Invoke-ZbxHostGroupPropagation [-Name] <string[]> [-Permissions] [-TagFilters] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Invoke-ZbxHostGroupPropagation
+   [-Name] <string[]>
+   [-Permissions]
+   [-TagFilters]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Invoke-ZbxHostGroupPropagation -Id <ulong[]> [-Permissions] [-TagFilters] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Invoke-ZbxHostGroupPropagation
+   -Id <ulong[]>
+   [-Permissions]
+   [-TagFilters]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

@@ -10,19 +10,72 @@ Changes a network discovery rule.
 ### Pipeline (Default)
 
 ```
-Set-ZbxNetworkDiscoveryRule [-Proxy <ZabbixReference<ZabbixProxy>>] [-NewName <string>] [-IPRange <string>] [-Delay <ZabbixDuration>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-SnmpCommunity <SecureString>] [-Snmpv3AuthenticationPassphrase <SecureString>] [-Snmpv3PrivacyPassphrase <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxNetworkDiscoveryRule
+   [-Proxy <ZabbixReference<ZabbixProxy>>]
+   [-NewName <string>]
+   [-IPRange <string>]
+   [-Delay <ZabbixDuration>]
+   [-Status <ZabbixNetworkDiscoveryRuleStatus>]
+   [-ConcurrencyMax <int>]
+   [-Check <ZabbixNetworkDiscoveryCheckRequest[]>]
+   [-SnmpCommunity <SecureString>]
+   [-Snmpv3AuthenticationPassphrase <SecureString>]
+   [-Snmpv3PrivacyPassphrase <SecureString>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxNetworkDiscoveryRule [-Name] <string[]> [-Proxy <ZabbixReference<ZabbixProxy>>] [-NewName <string>] [-IPRange <string>] [-Delay <ZabbixDuration>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-SnmpCommunity <SecureString>] [-Snmpv3AuthenticationPassphrase <SecureString>] [-Snmpv3PrivacyPassphrase <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxNetworkDiscoveryRule
+   [-Name] <string[]>
+   [-Proxy <ZabbixReference<ZabbixProxy>>]
+   [-NewName <string>]
+   [-IPRange <string>]
+   [-Delay <ZabbixDuration>]
+   [-Status <ZabbixNetworkDiscoveryRuleStatus>]
+   [-ConcurrencyMax <int>]
+   [-Check <ZabbixNetworkDiscoveryCheckRequest[]>]
+   [-SnmpCommunity <SecureString>]
+   [-Snmpv3AuthenticationPassphrase <SecureString>]
+   [-Snmpv3PrivacyPassphrase <SecureString>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxNetworkDiscoveryRule -Id <ulong[]> [-Proxy <ZabbixReference<ZabbixProxy>>] [-NewName <string>] [-IPRange <string>] [-Delay <ZabbixDuration>] [-Status <ZabbixNetworkDiscoveryRuleStatus>] [-ConcurrencyMax <int>] [-Check <ZabbixNetworkDiscoveryCheckRequest[]>] [-SnmpCommunity <SecureString>] [-Snmpv3AuthenticationPassphrase <SecureString>] [-Snmpv3PrivacyPassphrase <SecureString>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxNetworkDiscoveryRule
+   -Id <ulong[]>
+   [-Proxy <ZabbixReference<ZabbixProxy>>]
+   [-NewName <string>]
+   [-IPRange <string>]
+   [-Delay <ZabbixDuration>]
+   [-Status <ZabbixNetworkDiscoveryRuleStatus>]
+   [-ConcurrencyMax <int>]
+   [-Check <ZabbixNetworkDiscoveryCheckRequest[]>]
+   [-SnmpCommunity <SecureString>]
+   [-Snmpv3AuthenticationPassphrase <SecureString>]
+   [-Snmpv3PrivacyPassphrase <SecureString>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

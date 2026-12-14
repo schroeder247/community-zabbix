@@ -8,7 +8,10 @@ Builds an LLD macro path for the -LowLevelDiscoveryMacroPath of New-ZbxDiscovery
 ## SYNTAX
 
 ```
-New-ZbxLldMacroPath -LowLevelDiscoveryMacro <string> -Path <string> [<CommonParameters>]
+New-ZbxLldMacroPath
+   -LowLevelDiscoveryMacro <string>
+   -Path <string>
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

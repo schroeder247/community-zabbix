@@ -8,7 +8,11 @@ Empties the log buffer of a running active agent session.
 ## SYNTAX
 
 ```
-Clear-ZbxActiveAgentLog [-Name] <string> [-WhatIf] [-Confirm] [<CommonParameters>]
+Clear-ZbxActiveAgentLog
+   [-Name] <string>
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

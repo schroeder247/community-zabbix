@@ -10,13 +10,32 @@ Creates a proxy group.
 ### Fields (Default)
 
 ```
-New-ZbxProxyGroup [-Name] <string> [-FailoverDelay <ZabbixDuration>] [-MinOnline <string>] [-Description <string>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxProxyGroup
+   [-Name] <string>
+   [-FailoverDelay <ZabbixDuration>]
+   [-MinOnline <string>]
+   [-Description <string>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxProxyGroup [[-Name] <string>] [-FailoverDelay <ZabbixDuration>] [-MinOnline <string>] [-Description <string>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxProxyGroup
+   [[-Name] <string>]
+   [-FailoverDelay <ZabbixDuration>]
+   [-MinOnline <string>]
+   [-Description <string>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

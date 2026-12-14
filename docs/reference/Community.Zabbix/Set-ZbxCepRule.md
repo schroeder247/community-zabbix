@@ -10,19 +10,69 @@ Changes an event processing rule.
 ### Pipeline (Default)
 
 ```
-Set-ZbxCepRule [-NewName <string>] [-Filter <ZabbixCepRuleFilterRequest>] [-WindowType <ZabbixCepRuleWindowType>] [-Window <ZabbixCepRuleWindowRequest>] [-Operation <ZabbixCepRuleOperationRequest[]>] [-Stop <ZabbixCepRuleExecution>] [-Position <int>] [-Description <string>] [-Status <ZabbixCepRuleStatus>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxCepRule
+   [-NewName <string>]
+   [-Filter <ZabbixCepRuleFilterRequest>]
+   [-WindowType <ZabbixCepRuleWindowType>]
+   [-Window <ZabbixCepRuleWindowRequest>]
+   [-Operation <ZabbixCepRuleOperationRequest[]>]
+   [-Stop <ZabbixCepRuleExecution>]
+   [-Position <int>]
+   [-Description <string>]
+   [-Status <ZabbixCepRuleStatus>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxCepRule [-Name] <string[]> [-NewName <string>] [-Filter <ZabbixCepRuleFilterRequest>] [-WindowType <ZabbixCepRuleWindowType>] [-Window <ZabbixCepRuleWindowRequest>] [-Operation <ZabbixCepRuleOperationRequest[]>] [-Stop <ZabbixCepRuleExecution>] [-Position <int>] [-Description <string>] [-Status <ZabbixCepRuleStatus>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxCepRule
+   [-Name] <string[]>
+   [-NewName <string>]
+   [-Filter <ZabbixCepRuleFilterRequest>]
+   [-WindowType <ZabbixCepRuleWindowType>]
+   [-Window <ZabbixCepRuleWindowRequest>]
+   [-Operation <ZabbixCepRuleOperationRequest[]>]
+   [-Stop <ZabbixCepRuleExecution>]
+   [-Position <int>]
+   [-Description <string>]
+   [-Status <ZabbixCepRuleStatus>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxCepRule -Id <ulong[]> [-NewName <string>] [-Filter <ZabbixCepRuleFilterRequest>] [-WindowType <ZabbixCepRuleWindowType>] [-Window <ZabbixCepRuleWindowRequest>] [-Operation <ZabbixCepRuleOperationRequest[]>] [-Stop <ZabbixCepRuleExecution>] [-Position <int>] [-Description <string>] [-Status <ZabbixCepRuleStatus>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxCepRule
+   -Id <ulong[]>
+   [-NewName <string>]
+   [-Filter <ZabbixCepRuleFilterRequest>]
+   [-WindowType <ZabbixCepRuleWindowType>]
+   [-Window <ZabbixCepRuleWindowRequest>]
+   [-Operation <ZabbixCepRuleOperationRequest[]>]
+   [-Stop <ZabbixCepRuleExecution>]
+   [-Position <int>]
+   [-Description <string>]
+   [-Status <ZabbixCepRuleStatus>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

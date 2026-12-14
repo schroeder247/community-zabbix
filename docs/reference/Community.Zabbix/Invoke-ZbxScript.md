@@ -10,13 +10,29 @@ Runs a script on a host or for an event.
 ### Host (Default)
 
 ```
-Invoke-ZbxScript [-Script] <ZabbixReference<ZabbixScript>> [-HostReference] <ZabbixReference<ZabbixHost>> [-ManualInput <string>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Invoke-ZbxScript
+   [-Script] <ZabbixReference<ZabbixScript>>
+   [-HostReference] <ZabbixReference<ZabbixHost>>
+   [-ManualInput <string>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### Event
 
 ```
-Invoke-ZbxScript [-Script] <ZabbixReference<ZabbixScript>> -EventId <ulong> [-ManualInput <string>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Invoke-ZbxScript
+   [-Script] <ZabbixReference<ZabbixScript>>
+   -EventId <ulong>
+   [-ManualInput <string>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

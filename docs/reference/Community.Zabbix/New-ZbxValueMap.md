@@ -10,13 +10,34 @@ Creates a value map.
 ### Fields (Default)
 
 ```
-New-ZbxValueMap [-Name] <string> [-HostReference <ZabbixReference<ZabbixHost>>] [-Template <ZabbixReference<ZabbixTemplate>>] [-Uuid <string>] -Mapping <ZabbixValueMapMappingRequest[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxValueMap
+   [-Name] <string>
+   [-HostReference <ZabbixReference<ZabbixHost>>]
+   [-Template <ZabbixReference<ZabbixTemplate>>]
+   [-Uuid <string>]
+   -Mapping <ZabbixValueMapMappingRequest[]>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxValueMap [[-Name] <string>] [-HostReference <ZabbixReference<ZabbixHost>>] [-Template <ZabbixReference<ZabbixTemplate>>] [-Uuid <string>] [-Mapping <ZabbixValueMapMappingRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxValueMap
+   [[-Name] <string>]
+   [-HostReference <ZabbixReference<ZabbixHost>>]
+   [-Template <ZabbixReference<ZabbixTemplate>>]
+   [-Uuid <string>]
+   [-Mapping <ZabbixValueMapMappingRequest[]>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

@@ -8,7 +8,14 @@ Adds an item to the session's host for every key the session now answers.
 ## SYNTAX
 
 ```
-Publish-ZbxAgentHost [-Session] <ZabbixAgentSession> [-ValueType <ZabbixItemValueType>] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Publish-ZbxAgentHost
+   [-Session] <ZabbixAgentSession>
+   [-ValueType <ZabbixItemValueType>]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

@@ -10,13 +10,46 @@ Acknowledges problems, and adds a message, changes the severity, suppresses or c
 ### Pipeline (Default)
 
 ```
-Confirm-ZbxProblem [-Message <string>] [-Severity <ZabbixSeverity>] [-Close] [-Suppress] [-SuppressUntil <DateTimeOffset>] [-Unsuppress] [-Unacknowledge] [-NoAcknowledge] [-CauseEventId <ulong>] [-ConvertToCause] [-PassThru] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Confirm-ZbxProblem
+   [-Message <string>]
+   [-Severity <ZabbixSeverity>]
+   [-Close]
+   [-Suppress]
+   [-SuppressUntil <DateTimeOffset>]
+   [-Unsuppress]
+   [-Unacknowledge]
+   [-NoAcknowledge]
+   [-CauseEventId <ulong>]
+   [-ConvertToCause]
+   [-PassThru]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Confirm-ZbxProblem [-Id] <ulong[]> [-Message <string>] [-Severity <ZabbixSeverity>] [-Close] [-Suppress] [-SuppressUntil <DateTimeOffset>] [-Unsuppress] [-Unacknowledge] [-NoAcknowledge] [-CauseEventId <ulong>] [-ConvertToCause] [-PassThru] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Confirm-ZbxProblem
+   [-Id] <ulong[]>
+   [-Message <string>]
+   [-Severity <ZabbixSeverity>]
+   [-Close]
+   [-Suppress]
+   [-SuppressUntil <DateTimeOffset>]
+   [-Unsuppress]
+   [-Unacknowledge]
+   [-NoAcknowledge]
+   [-CauseEventId <ulong>]
+   [-ConvertToCause]
+   [-PassThru]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

@@ -10,19 +10,37 @@ Shows what importing a configuration document would change.
 ### Path (Default)
 
 ```
-Compare-ZbxConfiguration [-Path] <string[]> [-Format <ZabbixConfigurationFormat>] -Rules <ZabbixConfigurationImportRuleRequest> [-Unredacted] [-Connection <ZabbixConnection>] [<CommonParameters>]
+Compare-ZbxConfiguration
+   [-Path] <string[]>
+   [-Format <ZabbixConfigurationFormat>]
+   -Rules <ZabbixConfigurationImportRuleRequest>
+   [-Unredacted]
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ### Text
 
 ```
-Compare-ZbxConfiguration -Source <string> [-Format <ZabbixConfigurationFormat>] -Rules <ZabbixConfigurationImportRuleRequest> [-Unredacted] [-Connection <ZabbixConnection>] [<CommonParameters>]
+Compare-ZbxConfiguration
+   -Source <string>
+   [-Format <ZabbixConfigurationFormat>]
+   -Rules <ZabbixConfigurationImportRuleRequest>
+   [-Unredacted]
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ### LiteralPath
 
 ```
-Compare-ZbxConfiguration -LiteralPath <string[]> [-Format <ZabbixConfigurationFormat>] -Rules <ZabbixConfigurationImportRuleRequest> [-Unredacted] [-Connection <ZabbixConnection>] [<CommonParameters>]
+Compare-ZbxConfiguration
+   -LiteralPath <string[]>
+   [-Format <ZabbixConfigurationFormat>]
+   -Rules <ZabbixConfigurationImportRuleRequest>
+   [-Unredacted]
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

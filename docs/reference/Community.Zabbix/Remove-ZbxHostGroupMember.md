@@ -8,7 +8,15 @@ Removes hosts from a host group.
 ## SYNTAX
 
 ```
-Remove-ZbxHostGroupMember [-Member] <ZabbixReference<ZabbixHost>[]> [-Group] <ZabbixReference<ZabbixHostGroup>> [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Remove-ZbxHostGroupMember
+   [-Member] <ZabbixReference<ZabbixHost>[]>
+   [-Group] <ZabbixReference<ZabbixHostGroup>>
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

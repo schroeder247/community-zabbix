@@ -10,19 +10,81 @@ Changes a template.
 ### Pipeline (Default)
 
 ```
-Set-ZbxTemplate [-Uuid <string>] [-NewName <string>] [-DisplayName <string>] [-Description <string>] [-VendorName <string>] [-VendorVersion <string>] [-Group <ZabbixReference<ZabbixTemplateGroup>[]>] [-LinkedTemplate <ZabbixReference<ZabbixTemplate>[]>] [-TemplatesClear <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixTemplateUpdateMacroRequest[]>] [-WizardReady <ZabbixTemplateWizardReady>] [-Readme <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxTemplate
+   [-Uuid <string>]
+   [-NewName <string>]
+   [-DisplayName <string>]
+   [-Description <string>]
+   [-VendorName <string>]
+   [-VendorVersion <string>]
+   [-Group <ZabbixReference<ZabbixTemplateGroup>[]>]
+   [-LinkedTemplate <ZabbixReference<ZabbixTemplate>[]>]
+   [-TemplatesClear <ZabbixReference<ZabbixTemplate>[]>]
+   [-Tag <ZabbixTagRequest[]>]
+   [-Macro <ZabbixTemplateUpdateMacroRequest[]>]
+   [-WizardReady <ZabbixTemplateWizardReady>]
+   [-Readme <string>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxTemplate [-Name] <string[]> [-Uuid <string>] [-NewName <string>] [-DisplayName <string>] [-Description <string>] [-VendorName <string>] [-VendorVersion <string>] [-Group <ZabbixReference<ZabbixTemplateGroup>[]>] [-LinkedTemplate <ZabbixReference<ZabbixTemplate>[]>] [-TemplatesClear <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixTemplateUpdateMacroRequest[]>] [-WizardReady <ZabbixTemplateWizardReady>] [-Readme <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxTemplate
+   [-Name] <string[]>
+   [-Uuid <string>]
+   [-NewName <string>]
+   [-DisplayName <string>]
+   [-Description <string>]
+   [-VendorName <string>]
+   [-VendorVersion <string>]
+   [-Group <ZabbixReference<ZabbixTemplateGroup>[]>]
+   [-LinkedTemplate <ZabbixReference<ZabbixTemplate>[]>]
+   [-TemplatesClear <ZabbixReference<ZabbixTemplate>[]>]
+   [-Tag <ZabbixTagRequest[]>]
+   [-Macro <ZabbixTemplateUpdateMacroRequest[]>]
+   [-WizardReady <ZabbixTemplateWizardReady>]
+   [-Readme <string>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxTemplate -Id <ulong[]> [-Uuid <string>] [-NewName <string>] [-DisplayName <string>] [-Description <string>] [-VendorName <string>] [-VendorVersion <string>] [-Group <ZabbixReference<ZabbixTemplateGroup>[]>] [-LinkedTemplate <ZabbixReference<ZabbixTemplate>[]>] [-TemplatesClear <ZabbixReference<ZabbixTemplate>[]>] [-Tag <ZabbixTagRequest[]>] [-Macro <ZabbixTemplateUpdateMacroRequest[]>] [-WizardReady <ZabbixTemplateWizardReady>] [-Readme <string>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxTemplate
+   -Id <ulong[]>
+   [-Uuid <string>]
+   [-NewName <string>]
+   [-DisplayName <string>]
+   [-Description <string>]
+   [-VendorName <string>]
+   [-VendorVersion <string>]
+   [-Group <ZabbixReference<ZabbixTemplateGroup>[]>]
+   [-LinkedTemplate <ZabbixReference<ZabbixTemplate>[]>]
+   [-TemplatesClear <ZabbixReference<ZabbixTemplate>[]>]
+   [-Tag <ZabbixTagRequest[]>]
+   [-Macro <ZabbixTemplateUpdateMacroRequest[]>]
+   [-WizardReady <ZabbixTemplateWizardReady>]
+   [-Readme <string>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

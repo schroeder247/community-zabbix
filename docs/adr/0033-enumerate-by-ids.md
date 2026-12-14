@@ -82,7 +82,7 @@ object's own id. The runtime is `ZabbixIdRead`, beside `ZabbixHistoryRead`.
 - 48 clients gain `EnumerateAsync`; with the four cursors, every list get with ids has one.
 - A read of 5,000 objects or fewer is one request, as before. A larger one costs one extra request (the ids), and each
   page repeats the caller's filter. The first page's 5,000 records are the only ones held at once beside a page.
-- The PowerShell `Get-Zbx*` commands can write records to the pipeline as pages arrive, on top of this method; they
-  don't yet.
+- The PowerShell `Get-Zbx*` commands write records to the pipeline as pages arrive, through this method. A command on
+  a cursor get reads one reply when `-SortField` is given, since the cursor owns the sort.
 - Tests: `EnumerateByIdsTests`; `GeneratedApiTests` checks the remarks of every list read and that the four cursors
   stay on their moving filter.

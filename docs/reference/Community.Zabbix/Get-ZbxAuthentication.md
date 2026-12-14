@@ -8,7 +8,9 @@ Gets the server's authentication settings.
 ## SYNTAX
 
 ```
-Get-ZbxAuthentication [-Connection <ZabbixConnection>] [<CommonParameters>]
+Get-ZbxAuthentication
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

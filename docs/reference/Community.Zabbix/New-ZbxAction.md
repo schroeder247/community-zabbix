@@ -10,13 +10,46 @@ Creates an action.
 ### Fields (Default)
 
 ```
-New-ZbxAction [-Name] <string> [-EventSource] <ZabbixEventSource> [-Status <ZabbixActionStatus>] [-EscalationPeriod <ZabbixDuration>] [-PauseSymptoms <bool>] [-PauseSuppressed <bool>] [-Filter <ZabbixActionFilterRequest>] [-Operation <ZabbixActionOperationRequest[]>] [-RecoveryOperation <ZabbixActionRecoveryOperationRequest[]>] [-UpdateOperation <ZabbixActionUpdateOperationRequest[]>] [-NotifyIfCanceled <bool>] [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxAction
+   [-Name] <string>
+   [-EventSource] <ZabbixEventSource>
+   [-Status <ZabbixActionStatus>]
+   [-EscalationPeriod <ZabbixDuration>]
+   [-PauseSymptoms <bool>]
+   [-PauseSuppressed <bool>]
+   [-Filter <ZabbixActionFilterRequest>]
+   [-Operation <ZabbixActionOperationRequest[]>]
+   [-RecoveryOperation <ZabbixActionRecoveryOperationRequest[]>]
+   [-UpdateOperation <ZabbixActionUpdateOperationRequest[]>]
+   [-NotifyIfCanceled <bool>]
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxAction [[-Name] <string>] [[-EventSource] <ZabbixEventSource>] [-Status <ZabbixActionStatus>] [-EscalationPeriod <ZabbixDuration>] [-PauseSymptoms <bool>] [-PauseSuppressed <bool>] [-Filter <ZabbixActionFilterRequest>] [-Operation <ZabbixActionOperationRequest[]>] [-RecoveryOperation <ZabbixActionRecoveryOperationRequest[]>] [-UpdateOperation <ZabbixActionUpdateOperationRequest[]>] [-NotifyIfCanceled <bool>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxAction
+   [[-Name] <string>]
+   [[-EventSource] <ZabbixEventSource>]
+   [-Status <ZabbixActionStatus>]
+   [-EscalationPeriod <ZabbixDuration>]
+   [-PauseSymptoms <bool>]
+   [-PauseSuppressed <bool>]
+   [-Filter <ZabbixActionFilterRequest>]
+   [-Operation <ZabbixActionOperationRequest[]>]
+   [-RecoveryOperation <ZabbixActionRecoveryOperationRequest[]>]
+   [-UpdateOperation <ZabbixActionUpdateOperationRequest[]>]
+   [-NotifyIfCanceled <bool>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

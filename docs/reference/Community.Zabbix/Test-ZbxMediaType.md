@@ -8,7 +8,29 @@ Sends a test message through a media type.
 ## SYNTAX
 
 ```
-Test-ZbxMediaType [-MediaType] <ZabbixReference<ZabbixMediaType>> -SendTo <string> [-Subject <string>] [-Message <string>] [-Parameter <object>] [-Server <DnsEndPoint[]>] [-Force] [-MaximumRetryCount <int>] [-RetryIntervalSec <int>] [-Tls <ZabbixTlsConnectMode>] [-PskIdentity <string>] [-Psk <SecureString>] [-Certificate <string>] [-CertificateKey <string>] [-CertificateAuthority <string>] [-CertificateRevocationList <string>] [-ServerIssuer <string>] [-ServerSubject <string>] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Test-ZbxMediaType
+   [-MediaType] <ZabbixReference<ZabbixMediaType>>
+   -SendTo <string>
+   [-Subject <string>]
+   [-Message <string>]
+   [-Parameter <object>]
+   [-Server <DnsEndPoint[]>]
+   [-Force]
+   [-MaximumRetryCount <int>]
+   [-RetryIntervalSec <int>]
+   [-Tls <ZabbixTlsConnectMode>]
+   [-PskIdentity <string>]
+   [-Psk <SecureString>]
+   [-Certificate <string>]
+   [-CertificateKey <string>]
+   [-CertificateAuthority <string>]
+   [-CertificateRevocationList <string>]
+   [-ServerIssuer <string>]
+   [-ServerSubject <string>]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

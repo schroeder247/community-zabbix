@@ -10,25 +10,127 @@ Gets the actions that react to events.
 ### All (Default)
 
 ```
-Get-ZbxAction [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-Script <ZabbixReference<ZabbixScript>[]>] [-SelectFilter] [-SelectOperations] [-SelectRecoveryOperations] [-SelectUpdateOperations] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxAction
+   [-Limit <int>]
+   [-SortField <string[]>]
+   [-Id <ulong[]>]
+   [-Group <ZabbixReference<ZabbixHostGroup>[]>]
+   [-HostReference <ZabbixReference<ZabbixHost>[]>]
+   [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
+   [-MediaType <ZabbixReference<ZabbixMediaType>[]>]
+   [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
+   [-User <ZabbixReference<ZabbixUser>[]>]
+   [-Script <ZabbixReference<ZabbixScript>[]>]
+   [-SelectFilter]
+   [-SelectOperations]
+   [-SelectRecoveryOperations]
+   [-SelectUpdateOperations]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxAction [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-Script <ZabbixReference<ZabbixScript>[]>] [-SelectFilter] [-SelectOperations] [-SelectRecoveryOperations] [-SelectUpdateOperations] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxAction
+   [-Name] <string[]>
+   [-Limit <int>]
+   [-SortField <string[]>]
+   [-Group <ZabbixReference<ZabbixHostGroup>[]>]
+   [-HostReference <ZabbixReference<ZabbixHost>[]>]
+   [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
+   [-MediaType <ZabbixReference<ZabbixMediaType>[]>]
+   [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
+   [-User <ZabbixReference<ZabbixUser>[]>]
+   [-Script <ZabbixReference<ZabbixScript>[]>]
+   [-SelectFilter]
+   [-SelectOperations]
+   [-SelectRecoveryOperations]
+   [-SelectUpdateOperations]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxAction [-SortField <string[]>] -Id <ulong[]> [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-Script <ZabbixReference<ZabbixScript>[]>] [-SelectFilter] [-SelectOperations] [-SelectRecoveryOperations] [-SelectUpdateOperations] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxAction
+   [-SortField <string[]>]
+   -Id <ulong[]>
+   [-Group <ZabbixReference<ZabbixHostGroup>[]>]
+   [-HostReference <ZabbixReference<ZabbixHost>[]>]
+   [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
+   [-MediaType <ZabbixReference<ZabbixMediaType>[]>]
+   [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
+   [-User <ZabbixReference<ZabbixUser>[]>]
+   [-Script <ZabbixReference<ZabbixScript>[]>]
+   [-SelectFilter]
+   [-SelectOperations]
+   [-SelectRecoveryOperations]
+   [-SelectUpdateOperations]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxAction [-SortField <string[]>] -Filter <ZabbixActionGetParameters> [-Group <ZabbixReference<ZabbixHostGroup>[]>] [-HostReference <ZabbixReference<ZabbixHost>[]>] [-Trigger <ZabbixReference<ZabbixTrigger>[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-User <ZabbixReference<ZabbixUser>[]>] [-Script <ZabbixReference<ZabbixScript>[]>] [-SelectFilter] [-SelectOperations] [-SelectRecoveryOperations] [-SelectUpdateOperations] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxAction
+   [-SortField <string[]>]
+   -Filter <ZabbixActionGetParameters>
+   [-Group <ZabbixReference<ZabbixHostGroup>[]>]
+   [-HostReference <ZabbixReference<ZabbixHost>[]>]
+   [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
+   [-MediaType <ZabbixReference<ZabbixMediaType>[]>]
+   [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
+   [-User <ZabbixReference<ZabbixUser>[]>]
+   [-Script <ZabbixReference<ZabbixScript>[]>]
+   [-SelectFilter]
+   [-SelectOperations]
+   [-SelectRecoveryOperations]
+   [-SelectUpdateOperations]
+   [-SortOrder <ListSortDirection[]>]
+   [-Search <Hashtable>]
+   [-SearchByAny]
+   [-StartSearch]
+   [-ExcludeSearch]
+   [-SearchWildcardsEnabled]
+   [-CountOutput]
+   [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

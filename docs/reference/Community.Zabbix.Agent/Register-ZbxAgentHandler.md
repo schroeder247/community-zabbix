@@ -10,13 +10,23 @@ Registers a scriptblock that answers an item key on a running agent session.
 ### Direct (Default)
 
 ```
-Register-ZbxAgentHandler [-Session] <ZabbixAgentSession> [-KeyName] <string> [-ScriptBlock] <ScriptBlock> [-ArgumentList <object[]>] [-PassThru] [<CommonParameters>]
+Register-ZbxAgentHandler
+   [-Session] <ZabbixAgentSession>
+   [-KeyName] <string>
+   [-ScriptBlock] <ScriptBlock>
+   [-ArgumentList <object[]>]
+   [-PassThru]
+   [<CommonParameters>]
 ```
 
 ### Binding
 
 ```
-Register-ZbxAgentHandler [-Session] <ZabbixAgentSession> [-Binding] <ZabbixAgentHandlerBinding> [-PassThru] [<CommonParameters>]
+Register-ZbxAgentHandler
+   [-Session] <ZabbixAgentSession>
+   [-Binding] <ZabbixAgentHandlerBinding>
+   [-PassThru]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

@@ -8,7 +8,13 @@ Builds an action condition for the -Filter conditions of New-ZbxAction and Set-Z
 ## SYNTAX
 
 ```
-New-ZbxActionCondition [-ConditionType] <ZabbixActionConditionType> [-FormulaId <string>] [-Operator <ZabbixConditionOperator>] [-Value <string>] [-Value2 <string>] [<CommonParameters>]
+New-ZbxActionCondition
+   [-ConditionType] <ZabbixActionConditionType>
+   [-FormulaId <string>]
+   [-Operator <ZabbixConditionOperator>]
+   [-Value <string>]
+   [-Value2 <string>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

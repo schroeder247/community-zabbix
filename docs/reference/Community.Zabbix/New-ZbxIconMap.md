@@ -10,13 +10,30 @@ Creates an icon map.
 ### Fields (Default)
 
 ```
-New-ZbxIconMap [-Name] <string> -DefaultIcon <ZabbixReference<ZabbixImage>> -Mapping <ZabbixIconMapMappingRequest[]> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxIconMap
+   [-Name] <string>
+   -DefaultIcon <ZabbixReference<ZabbixImage>>
+   -Mapping <ZabbixIconMapMappingRequest[]>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### AdditionalProperty
 
 ```
-New-ZbxIconMap [[-Name] <string>] [-DefaultIcon <ZabbixReference<ZabbixImage>>] [-Mapping <ZabbixIconMapMappingRequest[]>] -AdditionalProperty <Hashtable> [-Force] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-ZbxIconMap
+   [[-Name] <string>]
+   [-DefaultIcon <ZabbixReference<ZabbixImage>>]
+   [-Mapping <ZabbixIconMapMappingRequest[]>]
+   -AdditionalProperty <Hashtable>
+   [-Force]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

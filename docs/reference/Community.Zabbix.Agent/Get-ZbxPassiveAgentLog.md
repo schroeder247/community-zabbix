@@ -8,7 +8,11 @@ Gets the recent log entries of a running passive agent session.
 ## SYNTAX
 
 ```
-Get-ZbxPassiveAgentLog [-Name] <string> [-Tail <int>] [-Level <LogLevel>] [<CommonParameters>]
+Get-ZbxPassiveAgentLog
+   [-Name] <string>
+   [-Tail <int>]
+   [-Level <LogLevel>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

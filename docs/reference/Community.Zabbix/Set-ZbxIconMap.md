@@ -10,19 +10,51 @@ Changes an icon map.
 ### Pipeline (Default)
 
 ```
-Set-ZbxIconMap [-NewName <string>] [-DefaultIcon <ZabbixReference<ZabbixImage>>] [-Mapping <ZabbixIconMapMappingRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxIconMap
+   [-NewName <string>]
+   [-DefaultIcon <ZabbixReference<ZabbixImage>>]
+   [-Mapping <ZabbixIconMapMappingRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Set-ZbxIconMap [-Name] <string[]> [-NewName <string>] [-DefaultIcon <ZabbixReference<ZabbixImage>>] [-Mapping <ZabbixIconMapMappingRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxIconMap
+   [-Name] <string[]>
+   [-NewName <string>]
+   [-DefaultIcon <ZabbixReference<ZabbixImage>>]
+   [-Mapping <ZabbixIconMapMappingRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Set-ZbxIconMap -Id <ulong[]> [-NewName <string>] [-DefaultIcon <ZabbixReference<ZabbixImage>>] [-Mapping <ZabbixIconMapMappingRequest[]>] [-AdditionalProperty <Hashtable>] [-Force] [-PassThru] [-Connection <ZabbixConnection>] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-ZbxIconMap
+   -Id <ulong[]>
+   [-NewName <string>]
+   [-DefaultIcon <ZabbixReference<ZabbixImage>>]
+   [-Mapping <ZabbixIconMapMappingRequest[]>]
+   [-AdditionalProperty <Hashtable>]
+   [-Force]
+   [-PassThru]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

@@ -8,7 +8,11 @@ Stops a passive proxy session.
 ## SYNTAX
 
 ```
-Stop-ZbxPassiveProxy [-Name] <string> [-WhatIf] [-Confirm] [<CommonParameters>]
+Stop-ZbxPassiveProxy
+   [-Name] <string>
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION

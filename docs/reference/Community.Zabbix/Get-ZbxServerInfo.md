@@ -8,7 +8,9 @@ Gets what a connection is connected to.
 ## SYNTAX
 
 ```
-Get-ZbxServerInfo [-Connection <ZabbixConnection>] [<CommonParameters>]
+Get-ZbxServerInfo
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
 ```
 
 ## DESCRIPTION
