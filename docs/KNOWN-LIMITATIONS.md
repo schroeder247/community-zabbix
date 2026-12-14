@@ -181,8 +181,8 @@ These are the known gaps and deliberate limits of the alpha, before 1.0.0.
 - **A plugin shares the agent's process and stays loaded.** `Community.Zabbix.Agent.Plugins` loads each plugin into the
   agent's process, with its account, as Zabbix's loadable modules are: a handler that throws answers not supported,
   but a crash on a thread of the plugin's own ends the process. A plugin is not unloaded; replacing one means
-  restarting the process. The check that refuses a plugin other accounts can write reads the file mode, so it runs on
-  Linux and macOS; on Windows the folder's access list is what keeps it the agent's. Plugins as processes of their own,
+  restarting the process. The check that refuses a plugin other accounts can write or own reads the file mode and owner, so it
+  runs on Linux and macOS; on Windows the folder's access list is what keeps it the agent's. Plugins as processes of their own,
   and command items (Zabbix's `UserParameter`), are not provided. Loading plugins rules out native AOT
   ([items.md](guides/plugins.md)).
 - **An attached .NET application gives what its runtime aggregates.** `Community.Zabbix.Agent.DotNet` reads another process

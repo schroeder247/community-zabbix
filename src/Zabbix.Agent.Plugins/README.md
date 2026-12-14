@@ -28,8 +28,8 @@ its name. A running agent loads plugins through its items: `agent.Items.Register
 
 A plugin is a class library that references `Community.Zabbix.Abstractions`, implements `ZabbixItemProvider` and names
 its `ZabbixPluginEntry` with `[assembly: ZabbixPlugin(typeof(…))]` (namespace `Community.Zabbix`). A listed plugin that
-cannot be loaded stops the agent from starting, and on Linux and macOS a plugin whose files other accounts can write is
-refused. [The plugins guide](https://github.com/schroeder247/community-zabbix/blob/main/docs/guides/plugins.md)
+cannot be loaded stops the agent from starting, and on Linux and macOS a plugin whose files other accounts can write, or
+another account than root or the agent's own owns, is refused, as is one under a folder they could replace it from. [The plugins guide](https://github.com/schroeder247/community-zabbix/blob/main/docs/guides/plugins.md)
 shows a plugin end to end.
 
 Requires .NET 10 or .NET 11: the package carries a build for each (`net10.0`, `net11.0`). Works with Zabbix 7.0, 7.4 and 8.0 ([known limitations](https://github.com/schroeder247/community-zabbix/blob/main/docs/KNOWN-LIMITATIONS.md)).

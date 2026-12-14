@@ -121,9 +121,11 @@ the agent doesn't start, when:
 - A plugin's entry can't be created, or its `Register` fails.
 - On Linux or macOS, other accounts can write to a plugin's files, or to a folder above it whose sticky bit doesn't stop them
   replacing the plugin.
+- On Linux or macOS, a plugin's file, its folder, or a folder above it, up to `/`, is owned by an account other than root and the
+  agent's own. Its owner can change it, or its mode, whenever it likes.
 
-The permission check reads the file mode, so it runs on Linux and macOS. On Windows, the folder's access list is what keeps a
-plugin the agent's.
+The permission check reads the file mode and the owner, so it runs on Linux and macOS, as OpenSSH's `StrictModes` checks the files
+it trusts. On Windows, the folder's access list is what keeps a plugin the agent's.
 
 ## Know what a plugin shares with the agent
 

@@ -20,6 +20,9 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
     <!-- Loading an assembly at run time is what trimming and native AOT rule out; the opt-out is this package's alone,
          so an application that does not load plugins stays AOT-compatible. -->
     <IsAotCompatible>false</IsAotCompatible>
+    <!-- The source-generated P/Invoke stubs that read who owns a plugin's files on Linux and macOS (LibraryImport, as ADR
+         0009 §6 has platform calls). The package's own code has no unsafe blocks. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Zabbix.Abstractions/Zabbix.Abstractions.csproj" />
