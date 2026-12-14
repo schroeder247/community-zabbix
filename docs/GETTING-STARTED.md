@@ -23,14 +23,17 @@ The whole program is the [GettingStarted sample](https://github.com/schroeder247
 
 ## Create the project
 
+There's no release yet: the packages aren't on nuget.org. Build them from source, as [Install](INSTALL.md#from-source) shows, and add
+them to the project as [Use your own build](INSTALL.md#use-your-own-build) shows. The two `dotnet add package` lines are how you'll add
+a release.
+
 ```bash
 dotnet new console -o Hello -f net10.0 && cd Hello      # or net11.0
 dotnet add package Community.Zabbix.Sdk
 dotnet add package Community.Zabbix.Wire
 ```
 
-`Community.Zabbix.Sdk` is the API client. `Community.Zabbix.Wire` is the client that sends values. To use a build of your own,
-see [Use your own build](INSTALL.md#use-your-own-build).
+`Community.Zabbix.Sdk` is the API client. `Community.Zabbix.Wire` is the client that sends values.
 
 ## Connect
 

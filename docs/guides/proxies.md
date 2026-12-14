@@ -388,8 +388,8 @@ Stop-ZbxPassiveProxy -Name 'dmz-proxy'
   only they may push the configuration and pull history and tasks) and `-Version`. `-AllowedPeer` admits the agents and
   senders that report to it. `Write-ZbxPassiveProxyHistory`
   queues values for the server to pull.
-- `Start-ZbxActiveProxy` runs a `ZabbixActiveProxy` with no trapper (`UseTrapper` off). It pulls the configuration every
-  `-RefreshInterval` (60 s), which `Set-ZbxActiveProxy` changes from the next pull, and uploads what
+- `Start-ZbxActiveProxy` runs an active proxy without a trapper. It pulls the configuration every `-RefreshInterval` (60 s), which
+  `Set-ZbxActiveProxy` changes from the next pull, and uploads what
   `Register-ZbxActiveProxyDataProvider` scriptblocks return, every second. `Register-ZbxActiveProxyTaskHandler` runs the server's tasks.
   It returns once the server has answered the first pull, waiting up to `-Timeout` (30 s). A refusal returns the session with a
   warning that carries the server's words, and the proxy keeps asking. With no answer by `-Timeout`, the proxy is stopped and the

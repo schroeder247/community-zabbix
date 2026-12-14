@@ -7,6 +7,9 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 Three PowerShell modules, for 7.6 and 7.7, put the SDK in a shell. This guide is the overview. To learn them step by step, follow
 [Get started with the PowerShell module](../../src/Zabbix.PowerShell/GETTING-STARTED.md) first.
 
+There's no release yet: the modules aren't on the PowerShell Gallery. Build them from source, and import them as
+[Install](../INSTALL.md#from-source) shows. The `Install-PSResource` lines are how you'll install a release.
+
 ```powershell
 Install-PSResource Community.Zabbix
 Install-PSResource Community.Zabbix.Agent      # agent sessions (optional)
@@ -156,7 +159,9 @@ A call is tried once, so a server that's down is reported after that one try. `-
 - Neither retries a request the server refused, or a TLS handshake either end refused: the same certificate, pin, or key would meet the
   same refusal.
 - `-Verbose` shows each try and each retry.
-- Agent and proxy sessions keep retrying on the SDK's own policies until you stop them. See [Agents](zabbix-agents.md#tune-how-an-agent-retries).
+- Active agent and proxy sessions (`Start-ZbxActiveAgent`, `Start-ZbxActiveProxy`) keep retrying until you stop them, and no parameter
+  changes how: a session asks again for its configuration 2 to 60 seconds apart, and sends its values again 0.5 to 30 seconds apart, the
+  wait growing after each failure, with jitter. See [Known limitations](../KNOWN-LIMITATIONS.md#powershell).
 
 ## Run other API methods and admin tasks
 
