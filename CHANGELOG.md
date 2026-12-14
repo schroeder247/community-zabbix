@@ -800,6 +800,9 @@ has is under Removed, with what replaces it.
 - **A release pins `Community.Zabbix` by its GUID as well as its version.** A release build writes
   `@{ ModuleName = 'Community.Zabbix'; GUID = '…'; RequiredVersion = '…' }` into each sibling's manifest, so the
   dependency is that module and no other of the name.
+- **A proxy's stop waits for a task handler no longer than the stop's token allows.** The stop cancels a running
+  `OnTask` handler and drops the queued tasks; a handler that didn't return once cancelled held the host's stop, and the
+  active proxy's drain after it, without end. Now the stop goes on when its token fires, and the handler is left to finish.
 
 ### Removed
 

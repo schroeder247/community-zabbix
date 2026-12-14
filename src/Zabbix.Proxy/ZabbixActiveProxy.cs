@@ -305,7 +305,7 @@ public class ZabbixActiveProxy : ZabbixComponent
         if (_running?.Trapper is { } trapper) await trapper.OnStopAsync(cancellationToken).ConfigureAwait(false);
         // A task still running is cancelled and the queued ones are dropped, as a stopping proxy's task manager does; what
         // finished is in the task results store, which the drain below uploads.
-        if (_taskRunner is { } tasks) await tasks.DisposeAsync().ConfigureAwait(false);
+        if (_taskRunner is { } tasks) await tasks.StopAsync(cancellationToken).ConfigureAwait(false);
         _stores?.Complete();
         try { await _uploading.WaitAsync(Options.DrainTimeout, Time, cancellationToken).ConfigureAwait(false); }
         catch (TimeoutException)

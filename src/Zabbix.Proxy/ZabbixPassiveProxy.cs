@@ -245,7 +245,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
     private protected override async Task OnStopAsync(CancellationToken cancellationToken)
     {
         if (_listener is not null) await _listener.OnStopAsync(cancellationToken).ConfigureAwait(false);
-        if (_taskRunner is { } tasks) await tasks.DisposeAsync().ConfigureAwait(false);   // the running task cancelled, the queued dropped
+        if (_taskRunner is { } tasks) await tasks.StopAsync(cancellationToken).ConfigureAwait(false);   // the running task cancelled, the queued dropped
         _stores?.Complete();
     }
 

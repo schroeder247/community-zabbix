@@ -86,6 +86,12 @@ internal sealed class ZabbixProxyTaskRunner : IAsyncDisposable
         }
     }
 
+    // A proxy's stop: the running task cancelled and the queued ones dropped, as DisposeAsync does, waited for no longer than
+    // the stop's token allows. A handler that doesn't return once cancelled is left to finish on its own, so it can't hold
+    // the host's stop or the drain after it.
+    public async Task StopAsync(CancellationToken cancellationToken)
+        => await DisposeAsync().AsTask().WaitAsync(cancellationToken).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+
     public async ValueTask DisposeAsync()
     {
         Task? loop;

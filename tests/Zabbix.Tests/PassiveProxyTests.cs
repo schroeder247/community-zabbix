@@ -41,12 +41,22 @@ public sealed class PassiveProxyTests
     {
         public ZabbixServerNode Node => new(((IPEndPoint)Proxy.Listener!.LocalEndPoints[0]!).Address.ToString(), ((IPEndPoint)Proxy.Listener!.LocalEndPoints[0]!).Port);
 
+        private bool _stopped;
+
+        private IHostedLifecycleService Hosted => (IHostedLifecycleService)Provider.GetServices<IHostedService>().Single();
+
+        // The host's stop, as the host makes it once, with the token it gives: a test that bounds the stop calls it.
+        public async Task StopAsync(CancellationToken cancellationToken)
+        {
+            _stopped = true;
+            await Hosted.StoppingAsync(cancellationToken);
+            await Hosted.StopAsync(cancellationToken);
+        }
+
         public async ValueTask DisposeAsync()
         {
-            var hosted = (IHostedLifecycleService)Provider.GetServices<IHostedService>().Single();
-            await hosted.StoppingAsync(default);
-            await hosted.StopAsync(default);
-            await hosted.StoppedAsync(default);
+            if (!_stopped) await StopAsync(default);
+            await Hosted.StoppedAsync(default);
             await Provider.DisposeAsync();
         }
     }
@@ -748,6 +758,35 @@ public sealed class PassiveProxyTests
         JsonElement result = Assert.Single(after.GetProperty("tasks").EnumerateArray());
         Assert.Equal("slept", result.GetProperty("info").GetString());
         Assert.Equal(5, result.GetProperty("parent_taskid").GetInt64());
+    }
+
+    [Fact]
+    public async Task A_task_handler_that_ignores_its_token_holds_the_stop_no_longer_than_the_stop_s_token()
+    {
+        // The stop cancels a running task and waited for it to return: a handler that didn't held the host's stop without end.
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using Running proxy = await StartAsync(builder => builder.OnTask(async ValueTask<ZabbixProxyTaskResult?> (task, _) =>
+        {
+            started.TrySetResult();
+            await release.Task;                                                                   // its token never looked at
+            return null;
+        }));
+        try
+        {
+            await PullAsync(proxy, """{"response":"success","tasks":[{"type":2,"clock":9,"ttl":0,"command_type":0,"command":"sleep 600","execute_on":1,"parent_taskid":5}]}""")
+                .WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+            await started.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(1));
+            await proxy.StopAsync(deadline.Token).WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+
+            Assert.False(release.Task.IsCompleted);                                               // the stop returned without it
+        }
+        finally
+        {
+            release.TrySetResult();
+        }
     }
 
     [Fact]
