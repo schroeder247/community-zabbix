@@ -338,6 +338,7 @@ On the server, `web-01` must have items of type "Zabbix agent (active)" with the
 | `HostName` | The builder's name | The Zabbix host. An agent you construct has the machine's host name, as Zabbix's agent: the whole name on Linux and macOS, the NetBIOS name on Windows. |
 | `Name` | `HostName` | The agent's name in logs, metrics, and status, for an agent you construct. A builder's name takes its place. |
 | `HostMetadata` | None | What autoregistration matches on. |
+| `ListenAddress`, `ListenPort` | None | Where the host's passive agent listens, as Zabbix's `ListenIP` (its first address) and `ListenPort`. Sent with each `active checks`, the port only when it isn't 10050, as Zabbix's agent sends them: autoregistration gives the host's agent interface that address and port. |
 | `RefreshInterval` | 5 s | How often the item list is refreshed. Zabbix's `RefreshActiveChecks`. |
 | `WaitForServerAtStart` | `false` | Whether `StartAsync` waits for the server's first answer, an item list or a refusal. Read once, at start. |
 | `HeartbeatInterval` | 60 s | How often a heartbeat goes: whole seconds, 1 to 3600. Zero turns it off. |
@@ -709,8 +710,8 @@ The file is read as Zabbix's agents read it:
 | `StartAgents` | None | `0` writes no passive row. Other values aren't read. |
 | `Hostname` | Both rows' `HostName` | One name. A comma-delimited list is refused: an agent of the SDK answers for one host. Unset, the row's name is the host name. |
 | `HostMetadata` | Active `HostMetadata` | |
-| `ListenIP` | Passive `Address` | |
-| `ListenPort` | Passive `Port` | |
+| `ListenIP` | Passive `Address`, and its first address as active `ListenAddress` | The active agent sends it with `active checks`, as Zabbix's agent does. |
+| `ListenPort` | Passive `Port` and active `ListenPort` | The active agent sends it with `active checks` when it isn't 10050. |
 | `RefreshActiveChecks` | Active `RefreshInterval` | Seconds. |
 | `HeartbeatFrequency` | Active `HeartbeatInterval` | Seconds; `0` turns heartbeats off. |
 | `Timeout` | Active `CheckTimeout` and `Connection:Timeout`, passive `CheckTimeout` | Seconds. |

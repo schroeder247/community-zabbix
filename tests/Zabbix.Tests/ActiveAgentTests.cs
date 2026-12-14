@@ -693,6 +693,45 @@ public sealed class ActiveAgentTests
         Assert.Equal(TimeSpan.FromSeconds(seconds), provider.GetRequiredService<IOptionsMonitor<ZabbixActiveAgentOptions>>().Get("edge").HeartbeatInterval);
     }
 
+    [Theory]
+    [InlineData("192.0.2.10", 10055, "192.0.2.10", 10055)]
+    [InlineData(null, 10050, null, null)]                                                       // the default port is not sent, as upstream sends it
+    [InlineData(null, null, null, null)]
+    public async Task The_active_checks_request_names_where_the_agent_listens_as_zabbix_s_agent_does(string? address, int? port, string? ip, int? sentPort)
+    {
+        // active checks carries ListenIP's first address and a ListenPort other than 10050: autoregistration gives the host's
+        // agent interface that address and port, so an agent that listens on 10055 is polled there.
+        await using FakeServer server = await FakeServer.StartAsync(Script);
+        using var logs = new LogProbe();
+        using ServiceProvider provider = Agent("listens", server.Node, new WatchedClock(), logs, o =>
+        {
+            o.ListenAddress = address;
+            o.ListenPort = port;
+        });
+        var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();
+
+        await hosted.StartingAsync(TestContext.Current.CancellationToken);
+        await hosted.StartAsync(TestContext.Current.CancellationToken);
+        JsonElement checks = await server.NextAsync("active checks").WaitAsync(Guard, TestContext.Current.CancellationToken);
+        await StopAsync(hosted);
+
+        Assert.Equal(ip, checks.TryGetProperty("ip", out JsonElement sentIp) ? sentIp.GetString() : null);
+        Assert.Equal(sentPort, checks.TryGetProperty("port", out JsonElement sent) ? sent.GetInt32() : null);
+    }
+
+    [Theory]
+    [InlineData("10.0.0.300")]
+    [InlineData("web-01")]
+    public void A_listen_address_that_is_not_an_ip_address_is_refused_at_start(string address)
+    {
+        var services = new ServiceCollection();
+        services.AddZabbixActiveAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.ListenAddress = address);
+        using ServiceProvider provider = services.BuildServiceProvider();
+
+        OptionsValidationException refused = Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptionsMonitor<ZabbixActiveAgentOptions>>().Get("edge"));
+        Assert.Contains("ListenAddress", refused.Message, StringComparison.Ordinal);
+    }
+
     /// <summary>Collects the agent layer's spans for one agent.</summary>
     private static ActivityListener Listen(ConcurrentBag<Activity> spans, string agent)
     {

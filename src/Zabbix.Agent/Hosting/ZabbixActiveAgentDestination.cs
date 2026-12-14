@@ -385,7 +385,12 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     // backs off from them; a refusal is the server's answer, a ZabbixServerRefusedException.
     private async ValueTask<ZabbixActiveChecksResponse> AskAsync(CancellationToken cancellationToken)
     {
-        var request = new ZabbixActiveChecksRequest(ActiveChecks, _options.HostName, _options.HostMetadata, ZabbixWire.AgentVersion, ZabbixWire.AgentVariant, Volatile.Read(ref _configRevision), Session);
+        // Where the host's passive agent listens, as Zabbix's agent sends it: ListenIP's first address, and a ListenPort other than 10050.
+        var request = new ZabbixActiveChecksRequest(ActiveChecks, _options.HostName, _options.HostMetadata, ZabbixWire.AgentVersion, ZabbixWire.AgentVariant, Volatile.Read(ref _configRevision), Session)
+        {
+            IP = _options.ListenAddress,
+            Port = _options.ListenPort is { } port && port != ZabbixWireClient.DefaultAgentPort ? port : null,
+        };
         ZabbixOperation exchange = _telemetry.StartExchange(_name, request.Request);
         ZabbixActiveChecksResponse? response;
         try
