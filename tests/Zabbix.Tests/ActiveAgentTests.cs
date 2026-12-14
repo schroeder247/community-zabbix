@@ -87,12 +87,18 @@ public sealed class ActiveAgentTests
 
     /// <summary>An active agent named <paramref name="name"/> on <paramref name="time"/>, pointed at <paramref name="node"/>.</summary>
     internal static ServiceProvider Agent(string name, ZabbixServerNode node, WatchedClock time, LogProbe logs, Action<ZabbixActiveAgentOptions> configure)
+        => Agent(name, node, time, logs, configure, _ => { });
+
+    /// <summary>As <see cref="Agent(string, ZabbixServerNode, WatchedClock, LogProbe, Action{ZabbixActiveAgentOptions})"/>, with the items <paramref name="items"/> adds.</summary>
+    internal static ServiceProvider Agent(string name, ZabbixServerNode node, WatchedClock time, LogProbe logs, Action<ZabbixActiveAgentOptions> configure, Action<IZabbixActiveAgentBuilder> items)
     {
         var services = new ServiceCollection();
         services.AddSingleton<TimeProvider>(time);
         services.AddLogging(logging => logging.AddProvider(logs).SetMinimumLevel(LogLevel.Trace));
         services.AddMetrics();
-        services.AddZabbixActiveAgent(name).AddServerActive(new DnsEndPoint(node.Host, node.Port)).AddItem("custom.fast", _ => "42")
+        IZabbixActiveAgentBuilder builder = services.AddZabbixActiveAgent(name);
+        items(builder);
+        builder.AddServerActive(new DnsEndPoint(node.Host, node.Port)).AddItem("custom.fast", _ => "42")
             .Configure(o =>
             {
                 o.HostName = "edge-01";
@@ -413,6 +419,174 @@ public sealed class ActiveAgentTests
         await StopAsync(hosted);
 
         Assert.Equal(due.ToUnixTimeSeconds(), ByItem(data)[100].GetProperty("clock").GetInt64());
+    }
+
+    /// <summary>The next <c>agent data</c> frame that carries <paramref name="itemId"/>, the frames before it passed over.</summary>
+    private static async Task<JsonElement> NextValueAsync(FakeServer server, long itemId)
+    {
+        while (true)
+        {
+            JsonElement frame = await server.NextAsync("agent data");
+            if (ByItem(frame).ContainsKey(itemId)) return frame;
+        }
+    }
+
+    // One slow item with a timeout far past anything the tests move the clock by.
+    private const string SlowList = """{"response":"success","data":[{"itemid":"200","key":"custom.slow","delay":"1h","timeout":"600"}],"config_revision":"1"}""";
+
+    [Fact]
+    public async Task A_slow_check_holds_up_only_itself_and_the_other_items_keep_their_own_delay()
+    {
+        // Each item is collected on its own delay, up to MaxConcurrentChecks at once, as upstream's agent 2 runs each item
+        // as its own task: a check that takes long must not hold the others back until it ends, as a round awaited whole did.
+        const string list = """{"response":"success","data":[{"itemid":"100","key":"custom.fast","delay":"1s"},{"itemid":"200","key":"custom.slow","delay":"1h","timeout":"600"}],"config_revision":"1"}""";
+        await using FakeServer server = await FakeServer.StartAsync((kind, _) => kind == "active checks" ? list : Success);
+        var time = new WatchedClock();
+        using var logs = new LogProbe();
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using ServiceProvider provider = Agent("slow-one", server.Node, time, logs, o =>
+        {
+            o.Send.BatchSize = 1;                                                            // a frame per value, sent at once
+            o.Send.FlushInterval = TimeSpan.FromMinutes(7);                                  // so the only one-second timer is the fast item's next check
+        }, items => items.AddItem("custom.slow", async (ZabbixItemKey _, CancellationToken token) =>
+        {
+            await release.Task.WaitAsync(token);
+            return "done";
+        }));
+        var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();
+        DateTimeOffset start = time.GetUtcNow();
+
+        await hosted.StartingAsync(TestContext.Current.CancellationToken);
+        await hosted.StartAsync(TestContext.Current.CancellationToken);
+        await NextValueAsync(server, 100).WaitAsync(Guard, TestContext.Current.CancellationToken);
+        await time.WaitForTimerAsync(TimeSpan.FromSeconds(1), TestContext.Current.CancellationToken).WaitAsync(Guard, TestContext.Current.CancellationToken);   // the fast item's next check, while the slow one runs
+        time.Advance(TimeSpan.FromSeconds(1));
+        JsonElement second = await NextValueAsync(server, 100).WaitAsync(Guard, TestContext.Current.CancellationToken);
+        release.TrySetResult();
+        JsonElement slow = await NextValueAsync(server, 200).WaitAsync(Guard, TestContext.Current.CancellationToken);
+        await StopAsync(hosted);
+
+        Assert.Equal(start.ToUnixTimeSeconds() + 1, ByItem(second)[100].GetProperty("clock").GetInt64());
+        Assert.Equal("done", ByItem(slow)[200].GetProperty("value").GetString());
+    }
+
+    [Fact]
+    public async Task A_list_that_repeats_the_items_held_leaves_their_checks_running()
+    {
+        // The SDK's own proxy and FakeZabbixServer send the list with every refresh. Replacing the schedule on each one
+        // cancelled the checks in flight, so a check longer than RefreshInterval never delivered; upstream's add_check keeps
+        // an item the list repeats unchanged, schedule and all.
+        await using FakeServer server = await FakeServer.StartAsync((kind, _) => kind == "active checks" ? SlowList : Success);
+        var time = new WatchedClock();
+        using var logs = new LogProbe();
+        var running = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        int started = 0, cancelled = 0;
+        using ServiceProvider provider = Agent("repeated", server.Node, time, logs, o =>
+        {
+            o.RefreshInterval = TimeSpan.FromSeconds(5);
+            o.Send.BatchSize = 1;
+        }, items => items.AddItem("custom.slow", async (ZabbixItemKey _, CancellationToken token) =>
+        {
+            Interlocked.Increment(ref started);
+            running.TrySetResult();
+            try
+            {
+                await release.Task.WaitAsync(token);
+            }
+            catch (OperationCanceledException)
+            {
+                Interlocked.Increment(ref cancelled);
+                throw;
+            }
+            return "done";
+        }));
+        var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();
+
+        await hosted.StartingAsync(TestContext.Current.CancellationToken);
+        await hosted.StartAsync(TestContext.Current.CancellationToken);
+        await server.NextAsync("active checks").WaitAsync(Guard, TestContext.Current.CancellationToken);
+        await running.Task.WaitAsync(Guard, TestContext.Current.CancellationToken);
+        time.Advance(TimeSpan.FromSeconds(5));
+        await server.NextAsync("active checks").WaitAsync(Guard, TestContext.Current.CancellationToken);   // the same list again
+        time.Advance(TimeSpan.FromSeconds(5));
+        await server.NextAsync("active checks").WaitAsync(Guard, TestContext.Current.CancellationToken);   // asked again, so the repeat was applied
+        release.TrySetResult();
+        JsonElement data = await server.NextAsync("agent data").WaitAsync(Guard, TestContext.Current.CancellationToken);
+        await StopAsync(hosted);
+
+        Assert.Equal((1, 0), (Volatile.Read(ref started), Volatile.Read(ref cancelled)));
+        Assert.Equal("done", ByItem(data)[200].GetProperty("value").GetString());
+    }
+
+    [Fact]
+    public async Task An_item_a_list_changes_while_its_check_runs_is_collected_anew_after_that_check_and_the_old_value_is_dropped()
+    {
+        // An item never runs twice at once, and the value of a key the server no longer assigns is not reported under the item.
+        await using FakeServer server = await FakeServer.StartAsync((kind, nth) => kind != "active checks" ? Success : nth == 0
+            ? """{"response":"success","data":[{"itemid":"200","key":"custom.slow[old]","delay":"1h","timeout":"600"}],"config_revision":"1"}"""
+            : """{"response":"success","data":[{"itemid":"200","key":"custom.slow[new]","delay":"1h","timeout":"600"}],"config_revision":"2"}""");
+        var time = new WatchedClock();
+        using var logs = new LogProbe();
+        var running = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using ServiceProvider provider = Agent("changed", server.Node, time, logs, o =>
+        {
+            o.RefreshInterval = TimeSpan.FromSeconds(5);
+            o.Send.BatchSize = 1;
+        }, items => items.AddItem("custom.slow", async (ZabbixItemKey key, CancellationToken token) =>
+        {
+            if (key[0] == "new") return "new";
+            running.TrySetResult();
+            await release.Task.WaitAsync(token);
+            return "old";
+        }));
+        var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();
+
+        await hosted.StartingAsync(TestContext.Current.CancellationToken);
+        await hosted.StartAsync(TestContext.Current.CancellationToken);
+        await running.Task.WaitAsync(Guard, TestContext.Current.CancellationToken);
+        time.Advance(TimeSpan.FromSeconds(5));
+        await server.NextAsync("active checks").WaitAsync(Guard, TestContext.Current.CancellationToken);
+        await server.NextAsync("active checks").WaitAsync(Guard, TestContext.Current.CancellationToken);   // the changed list
+        time.Advance(TimeSpan.FromSeconds(5));
+        await server.NextAsync("active checks").WaitAsync(Guard, TestContext.Current.CancellationToken);   // asked again, so the change was applied
+        release.TrySetResult();
+        JsonElement data = await server.NextAsync("agent data").WaitAsync(Guard, TestContext.Current.CancellationToken);
+        await StopAsync(hosted);
+
+        Assert.Equal("new", ByItem(data)[200].GetProperty("value").GetString());
+    }
+
+    [Fact]
+    public async Task A_stop_cancels_the_checks_in_flight_and_waits_for_them_to_end()
+    {
+        await using FakeServer server = await FakeServer.StartAsync((kind, _) => kind == "active checks" ? SlowList : Success);
+        var time = new WatchedClock();
+        using var logs = new LogProbe();
+        var running = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var ended = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using ServiceProvider provider = Agent("stopped-checks", server.Node, time, logs, _ => { }, items => items.AddItem("custom.slow", async (ZabbixItemKey _, CancellationToken token) =>
+        {
+            running.TrySetResult();
+            try
+            {
+                await Task.Delay(Timeout.InfiniteTimeSpan, token);
+            }
+            finally
+            {
+                ended.TrySetResult();
+            }
+            return "never";
+        }));
+        var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();
+        await hosted.StartingAsync(TestContext.Current.CancellationToken);
+        await hosted.StartAsync(TestContext.Current.CancellationToken);
+        await running.Task.WaitAsync(Guard, TestContext.Current.CancellationToken);
+
+        await StopAsync(hosted).WaitAsync(Guard, TestContext.Current.CancellationToken);
+
+        Assert.True(ended.Task.IsCompleted);
     }
 
     [Fact]
