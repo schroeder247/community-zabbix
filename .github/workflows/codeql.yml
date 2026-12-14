@@ -10,6 +10,11 @@ on:
   schedule:
     - cron: "27 4 * * 1"
 
+# A pull request's new commit cancels the run of the one before it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 

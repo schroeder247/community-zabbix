@@ -2,8 +2,10 @@
 # License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 name: CI
 
-# The tiers (docs/TESTING.md, "The tiers"): every push and pull request builds and tests on three systems, publishes the
-# AOT smoke and runs a live smoke against Zabbix 8.0; the nightly runs the full live matrix (7.0, 7.4 and 8.0, with every
+# The tiers (docs/TESTING.md, "The tiers"): every push to main builds and tests on three systems, publishes the AOT smoke
+# and runs a live smoke against Zabbix 8.0; a pull request does the same without macOS (whose runners queue for tens of
+# minutes; main still runs it on every push), and a pull request that changes only the site's documents builds and
+# tests on Linux alone, which still runs the tests that read the documents (job `scope`); the nightly runs the full live matrix (7.0, 7.4 and 8.0, with every
 # help example) only when main moved since the last nightly that passed; a dispatch runs the full live matrix on demand.
 on:
   push:
@@ -19,17 +21,58 @@ on:
         type: boolean
         default: true
 
-# A push or a pull request's new commit cancels the run of the one before it; a nightly or a dispatch is never cancelled,
-# and none of them cancels another kind: the group is the workflow's, the event's and the ref's.
+# A pull request's new commit cancels the run of the one before it. A running push to main is never cancelled, so main's
+# full matrix, macOS included, finishes (a later push waits, and replaces any push already waiting); nor is a nightly or
+# a dispatch, and none of them cancels another kind: the group is the workflow's, the event's and the ref's.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Least privilege: CI only needs to read the repo; the job that reads the earlier runs adds actions: read.
 permissions:
   contents: read
 
 jobs:
+  # What a push or a pull request runs. A push to main: everything, on three systems. A pull request: Linux and Windows,
+  # and the other jobs; when every file it changes is one of the site's documents (docs/, the top-level Markdown, the
+  # site's own configuration), Linux alone, which still runs the Scope=Repository tests that read the documents (their
+  # samples, links and command references) and the pack, so a skipped job is one whose answer the change cannot move.
+  # A skipped job reports success, so the checks of a pull request all finish.
+  scope:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      code: ${{ steps.scope.outputs.code }}
+      systems: ${{ steps.scope.outputs.systems }}
+    steps:
+      - id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+        run: |
+          if [ "$EVENT" != pull_request ]; then
+            code=true; systems='["ubuntu-latest","windows-latest","macos-latest"]'
+          else
+            files="$(gh api "repos/$REPOSITORY/pulls/$PULL_REQUEST/files?per_page=100" --paginate --jq '.[].filename')"
+            count="$(printf '%s\n' "$files" | grep -c . || true)"
+            other="$(printf '%s\n' "$files" | grep -v -E '^(docs/.*|[^/]+\.md|api/[^/]+\.md|docfx\.json|toc\.yml|\.github/workflows/docs\.yml)$' || true)"
+            # The files API lists at most 3000; past that, or with nothing listed, run everything a pull request runs.
+            if [ "$count" -eq 0 ] || [ "$count" -ge 3000 ] || [ -n "$other" ]; then
+              code=true; systems='["ubuntu-latest","windows-latest"]'
+            else
+              code=false; systems='["ubuntu-latest"]'
+            fi
+            echo "$count files changed; outside the documents:"; printf '%s\n' "$other" | head -20
+          fi
+          echo "code=$code systems=$systems"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "systems=$systems" >> "$GITHUB_OUTPUT"
+
   # The whole solution under -warnaserror on the pinned .NET 11 SDK, each package and both test projects for net10.0
   # and net11.0 (docs/adr/0029-target-frameworks.md), the Microsoft.Testing.Platform runner with a per-project minimum
   # test count on each target, formatting as a build gate, and a pack so package validation runs. Linux builds and
@@ -39,11 +82,12 @@ jobs:
   # (Scope=Repository), which Linux runs once for all three. The gates that read or package the tree are the same
   # everywhere, so Linux runs them.
   build:
-    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    needs: scope
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # Three systems on a push to main, fewer on a pull request (job `scope`).
+        os: ${{ fromJSON(needs.scope.outputs.systems) }}
     runs-on: ${{ matrix.os }}
     # Both suites run twice, once per target framework.
     timeout-minutes: 45
@@ -200,7 +244,8 @@ jobs:
   # warning (IL2xxx, IL3xxx) fails the publish (-warnaserror), and the binary runs to the socket. Once per target
   # framework: the net10.0 and the net11.0 builds of the packages are different assemblies (ADR 0029).
   aot:
-    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    needs: scope
+    if: needs.scope.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -231,7 +276,8 @@ jobs:
   # The filtered run sits under the project's test floor, which exits 9; any failure still fails the step, and a failed
   # test prints what pwsh wrote.
   powershell-7-7:
-    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    needs: scope
+    if: needs.scope.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -284,7 +330,8 @@ jobs:
   # suites through tests/lab/live.sh: the C# live classes, the Pester live suite and the leak sweep. The Get-Help examples
   # and the other versions are the nightly's.
   smoke:
-    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    needs: scope
+    if: needs.scope.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
