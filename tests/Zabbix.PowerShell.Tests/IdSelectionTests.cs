@@ -164,7 +164,7 @@ public sealed class IdSelectionTests
         // search and the caller matches it exactly; a get taking the name in neither would leave it no selection at all.
         MethodInfo ofMethod = typeof(ZabbixEntities).GetMethod(nameof(ZabbixEntities.Of))!;
         Type[] entities = [.. GeneratedGetCommands.Select(command => command.BaseType!.GetGenericArguments()[0])];
-        Assert.Contains(typeof(ZabbixMfaRecord), entities);
+        Assert.Contains(typeof(ZabbixMfaMethod), entities);
         Assert.Contains(typeof(ZabbixUserDirectory), entities);
 
         foreach (Type command in GeneratedGetCommands)

@@ -533,7 +533,7 @@ public sealed class GeneratedApiTests
             .On("user.unblock", """{"userids":["3"]}""");
         (ZabbixClient client, _) = Build(api);
 
-        ZabbixSettingsRecord settings = await client.Settings.GetAsync(cancellationToken: TestContext.Current.CancellationToken);
+        ZabbixSettings settings = await client.Settings.GetAsync(cancellationToken: TestContext.Current.CancellationToken);
         IReadOnlyList<ulong> acknowledged = await client.Events.AcknowledgeAsync(new ZabbixEventAcknowledgeRequest { EventIds = [77], Action = ZabbixEventActions.Close | ZabbixEventActions.Message, Message = "done" }, TestContext.Current.CancellationToken);
         await client.Users.UnblockAsync([3], TestContext.Current.CancellationToken);
 
@@ -911,8 +911,8 @@ public sealed class GeneratedApiTests
     {
         // auditlog's auditid and recordsetid and ha_node's ha_nodeid are CUIDs (ZBX_TYPE_CUID, validated as API_CUID and
         // API_CUIDS): 25-character strings such as "ckr8jg5sa0000k6y5q11vcd2h", which no numeric id type can hold.
-        Assert.Equal(typeof(string), typeof(ZabbixAuditLogRecord).GetProperty(nameof(ZabbixAuditLogRecord.AuditId))!.PropertyType);
-        Assert.Equal(typeof(string), typeof(ZabbixAuditLogRecord).GetProperty(nameof(ZabbixAuditLogRecord.RecordSetId))!.PropertyType);
+        Assert.Equal(typeof(string), typeof(ZabbixAuditLogEntry).GetProperty(nameof(ZabbixAuditLogEntry.AuditId))!.PropertyType);
+        Assert.Equal(typeof(string), typeof(ZabbixAuditLogEntry).GetProperty(nameof(ZabbixAuditLogEntry.RecordSetId))!.PropertyType);
         Assert.Equal(typeof(string), typeof(ZabbixHANode).GetProperty(nameof(ZabbixHANode.HANodeId))!.PropertyType);
         Assert.Equal(typeof(IReadOnlyList<string>), typeof(ZabbixAuditLogGetParameters).GetProperty(nameof(ZabbixAuditLogGetParameters.AuditIds))!.PropertyType);
         Assert.Equal(typeof(IReadOnlyList<string>), typeof(ZabbixHANodeGetParameters).GetProperty(nameof(ZabbixHANodeGetParameters.HANodeIds))!.PropertyType);
@@ -962,7 +962,7 @@ public sealed class GeneratedApiTests
             .On("serverinfo.get", """{"serverid":"01a0ce65-17a5-73cb-a0c8-e2f82a5b7515","lastaccess":1791323857}""");
         (ZabbixClient client, _) = Build(api);
 
-        ZabbixServerInfoRecord info = await client.ServerInfo.GetAsync(new ZabbixServerInfoGetParameters { ServerId = "01a0ce65-17a5-73cb-a0c8-e2f82a5b7515" }, TestContext.Current.CancellationToken);
+        ZabbixServerInfo info = await client.ServerInfo.GetAsync(new ZabbixServerInfoGetParameters { ServerId = "01a0ce65-17a5-73cb-a0c8-e2f82a5b7515" }, TestContext.Current.CancellationToken);
 
         Assert.Equal("01a0ce65-17a5-73cb-a0c8-e2f82a5b7515", info.ServerId);
         Assert.Equal("01a0ce65-17a5-73cb-a0c8-e2f82a5b7515", Assert.Single(api.ParamsOf("serverinfo.get")).GetProperty("serverid").GetString());
@@ -1089,7 +1089,7 @@ public sealed class GeneratedApiTests
         Assert.Equal([0, 1, 2, 3], System.Enum.GetValues<ZabbixSnmpVersion>().Select(value => (int)value));   // None, then SNMP's own
         Assert.Equal(ZabbixSnmpVersion.None, default);
         Assert.Equal(typeof(IReadOnlyList<string>), typeof(ZabbixCepRuleWindow).GetProperty(nameof(ZabbixCepRuleWindow.Tags))!.PropertyType);
-        Assert.Equal(typeof(IReadOnlyList<ZabbixSlaRecordSchedule>), typeof(ZabbixSlaRecord).GetProperty(nameof(ZabbixSlaRecord.Schedule))!.PropertyType);
+        Assert.Equal(typeof(IReadOnlyList<ZabbixSlaSchedule>), typeof(ZabbixSla).GetProperty(nameof(ZabbixSla.Schedule))!.PropertyType);
         Assert.Equal(typeof(IReadOnlyList<ZabbixUserDirectoryProvisionMedia>), typeof(ZabbixUserDirectory).GetProperty(nameof(ZabbixUserDirectory.ProvisionMedia))!.PropertyType);
         Assert.Equal(typeof(ZabbixPort?), typeof(ZabbixUserDirectory).GetProperty(nameof(ZabbixUserDirectory.Port))!.PropertyType);
         Assert.Equal(["AccessUserId", "UserGroupId"], typeof(ZabbixReportUserGroup).GetProperties().Where(p => p.Name.EndsWith("Id", StringComparison.Ordinal)).Select(p => p.Name).Order(StringComparer.Ordinal));
@@ -1271,7 +1271,7 @@ public sealed class GeneratedApiTests
     [Fact]
     public void Settings_carry_every_key_the_source_returns_and_http_step_posts_are_untyped_not_a_string()
     {
-        Assert.Contains("ha_failover_delay", Wires("SettingsRecord"));
+        Assert.Contains("ha_failover_delay", Wires("Settings"));
         Assert.Equal("json", Field("HttpTestStepRequest", "posts").GetProperty("kind").GetString());
         Assert.Contains("automatic", Wires("Tag"));
     }
@@ -1299,7 +1299,7 @@ public sealed class GeneratedApiTests
             """);
         (ZabbixClient client, _) = Build(api);
 
-        ZabbixServiceRecord service = Assert.Single(await client.Services.GetAsync(new ZabbixServiceGetParameters
+        ZabbixService service = Assert.Single(await client.Services.GetAsync(new ZabbixServiceGetParameters
         {
             SelectChildren = ZabbixOutput.Extend,
             SelectParents = ZabbixOutput.Extend,
@@ -1308,10 +1308,10 @@ public sealed class GeneratedApiTests
 
         Assert.Equal(ZabbixServiceStatus.Ok, service.Status);
         Assert.Equal(-1, (int)ZabbixServiceStatus.Ok);
-        ZabbixServiceRecord child = Assert.Single(service.Children!);                        // children are services (CService: $this->doGet)
+        ZabbixService child = Assert.Single(service.Children!);                        // children are services (CService: $this->doGet)
         Assert.Equal(ZabbixServiceStatus.High, child.Status);
         Assert.Empty(service.Parents!);
-        ZabbixServiceRecordStatusRule rule = Assert.Single(service.StatusRules!);
+        ZabbixServiceStatusRule rule = Assert.Single(service.StatusRules!);
         Assert.Equal(ZabbixServiceStatus.Ok, rule.LimitStatus);
         Assert.Equal(ZabbixSeverity.Disaster, rule.NewStatus);
         Assert.Equal("ZBX_SEVERITY+TRIGGER_SEVERITY", Enum("ServiceStatus").GetProperty("family").GetString());
@@ -1670,13 +1670,13 @@ public sealed class GeneratedApiTests
         Assert.Equal(6UL, Assert.Single(map.Links!).Element2Id);
         Assert.Equal(1UL, Assert.Single(map.Users!).UserId);
 
-        Assert.Equal(typeof(IReadOnlyList<ZabbixMaintenanceRecordTimePeriod>), typeof(ZabbixMaintenanceRecord).GetProperty(nameof(ZabbixMaintenanceRecord.TimePeriods))!.PropertyType);
+        Assert.Equal(typeof(IReadOnlyList<ZabbixMaintenanceTimePeriod>), typeof(ZabbixMaintenance).GetProperty(nameof(ZabbixMaintenance.TimePeriods))!.PropertyType);
         Assert.Equal(typeof(IReadOnlyList<ZabbixDashboardPageWidget>), typeof(ZabbixDashboardPage).GetProperty(nameof(ZabbixDashboardPage.Widgets))!.PropertyType);
         Assert.Equal(typeof(ZabbixHostInventory), typeof(ZabbixHost).GetProperty(nameof(ZabbixHost.Inventory))!.PropertyType);
         Assert.Equal(typeof(IReadOnlyList<ZabbixTrigger>), typeof(ZabbixTrigger).GetProperty(nameof(ZabbixTrigger.Dependencies))!.PropertyType);
-        Assert.Equal(typeof(ZabbixAuditAction?), typeof(ZabbixAuditLogRecord).GetProperty(nameof(ZabbixAuditLogRecord.Action))!.PropertyType);
+        Assert.Equal(typeof(ZabbixAuditAction?), typeof(ZabbixAuditLogEntry).GetProperty(nameof(ZabbixAuditLogEntry.Action))!.PropertyType);
         Assert.Equal(58, (int)ZabbixAuditResource.CepRule);
-        Assert.Equal(typeof(ZabbixServiceProblemTagOperator?), typeof(ZabbixServiceRecordProblemTag).GetProperty(nameof(ZabbixServiceRecordProblemTag.Operator))!.PropertyType);
+        Assert.Equal(typeof(ZabbixServiceProblemTagOperator?), typeof(ZabbixServiceProblemTag).GetProperty(nameof(ZabbixServiceProblemTag.Operator))!.PropertyType);
     }
 
     /// <summary>
@@ -2061,7 +2061,7 @@ public sealed class GeneratedApiTests
         ZabbixActionReadOperation operation = Assert.Single(action.Operations!);
         Assert.Equal(7UL, Assert.Single(operation.OperationMessageGroup!).UserGroupId);
         Assert.Equal(typeof(ZabbixLowLevelDiscoveryReadFilter), typeof(ZabbixDiscoveryRule).GetProperty(nameof(ZabbixDiscoveryRule.Filter))!.PropertyType);
-        Assert.Equal(typeof(ZabbixCorrelationReadFilter), typeof(ZabbixCorrelationRecord).GetProperty(nameof(ZabbixCorrelationRecord.Filter))!.PropertyType);
+        Assert.Equal(typeof(ZabbixCorrelationReadFilter), typeof(ZabbixCorrelation).GetProperty(nameof(ZabbixCorrelation.Filter))!.PropertyType);
     }
 
     [Fact]

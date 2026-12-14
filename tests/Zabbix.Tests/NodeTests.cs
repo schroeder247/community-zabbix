@@ -135,7 +135,7 @@ public sealed class NodeTests
         ZabbixItemNode byText = host.Items["system.cpu.load[all,avg1]"];
         ZabbixItemNode byKey = host.Items[ZabbixItemKeys.Cpu.Load().Key];
         Assert.Empty(nodes.Api.Calls);                                                             // no call until asked
-        ZabbixValue value = await byText.GetLastValueAsync(TestContext.Current.CancellationToken);
+        ZabbixValue value = await byText.GetLastAsync(TestContext.Current.CancellationToken);
         List<ZabbixItemNode> all = await host.Items.ToListAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(byText.Key, byKey.Key);
@@ -152,7 +152,7 @@ public sealed class NodeTests
         const string ping = """[{"itemid":"2","hostid":"10084","key_":"agent.ping","value_type":"3","lastvalue":"1","lastclock":"1700000001","lastns":"0","hosts":[{"hostid":"10084","host":"web-01"}]}]""";
         using Nodes nodes = Build(api => api.On("item.get", ping).On("host.get", "[]"));
 
-        ZabbixValue value = await nodes.Zabbix.Hosts[10084].Items["agent.ping"].GetLastValueAsync(TestContext.Current.CancellationToken);
+        ZabbixValue value = await nodes.Zabbix.Hosts[10084].Items["agent.ping"].GetLastAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(("1", "web-01"), (value.Value, value.HostName));
         Assert.Equal("10084", Assert.Single(nodes.Api.ParamsOf("item.get")).GetProperty("hostids")[0].ToString());
@@ -191,7 +191,7 @@ public sealed class NodeTests
 
         Assert.Null(await absent.FindAsync(TestContext.Current.CancellationToken));
         ZabbixNotFoundException got = await Assert.ThrowsAsync<ZabbixNotFoundException>(() => absent.GetAsync(TestContext.Current.CancellationToken));
-        ZabbixNotFoundException last = await Assert.ThrowsAsync<ZabbixNotFoundException>(() => absent.GetLastValueAsync(TestContext.Current.CancellationToken));
+        ZabbixNotFoundException last = await Assert.ThrowsAsync<ZabbixNotFoundException>(() => absent.GetLastAsync(TestContext.Current.CancellationToken));
 
         Assert.Equal(("item", "no.such.key"), (got.ObjectType, got.Name));
         Assert.Equal(("item", "no.such.key"), (last.ObjectType, last.Name));

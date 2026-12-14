@@ -315,8 +315,8 @@ Community.Zabbix.PowerShell.Commands.GetZbxDiscoveredHostCommand.Editable.set ->
 Community.Zabbix.PowerShell.Commands.GetZbxDiscoveredHostCommand.GetZbxDiscoveredHostCommand() -> void
 Community.Zabbix.PowerShell.Commands.GetZbxDiscoveredHostCommand.NetworkDiscoveryRule.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixNetworkDiscoveryRule!>![]?
 Community.Zabbix.PowerShell.Commands.GetZbxDiscoveredHostCommand.NetworkDiscoveryRule.set -> void
-Community.Zabbix.PowerShell.Commands.GetZbxDiscoveredHostCommand.SelectDServices.get -> System.Management.Automation.SwitchParameter
-Community.Zabbix.PowerShell.Commands.GetZbxDiscoveredHostCommand.SelectDServices.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxDiscoveredHostCommand.SelectDiscoveredServices.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.GetZbxDiscoveredHostCommand.SelectDiscoveredServices.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxDiscoveredHostCommand.SelectNetworkDiscoveryRules.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.GetZbxDiscoveredHostCommand.SelectNetworkDiscoveryRules.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxDiscoveredServiceCommand
@@ -329,8 +329,8 @@ Community.Zabbix.PowerShell.Commands.GetZbxDiscoveredServiceCommand.NetworkDisco
 Community.Zabbix.PowerShell.Commands.GetZbxDiscoveredServiceCommand.NetworkDiscoveryCheck.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxDiscoveredServiceCommand.NetworkDiscoveryRule.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixNetworkDiscoveryRule!>![]?
 Community.Zabbix.PowerShell.Commands.GetZbxDiscoveredServiceCommand.NetworkDiscoveryRule.set -> void
-Community.Zabbix.PowerShell.Commands.GetZbxDiscoveredServiceCommand.SelectDHosts.get -> System.Management.Automation.SwitchParameter
-Community.Zabbix.PowerShell.Commands.GetZbxDiscoveredServiceCommand.SelectDHosts.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxDiscoveredServiceCommand.SelectDiscoveredHosts.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.GetZbxDiscoveredServiceCommand.SelectDiscoveredHosts.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxDiscoveredServiceCommand.SelectHosts.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.GetZbxDiscoveredServiceCommand.SelectHosts.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxDiscoveredServiceCommand.SelectNetworkDiscoveryRules.get -> System.Management.Automation.SwitchParameter
@@ -539,7 +539,7 @@ Community.Zabbix.PowerShell.Commands.GetZbxHostCommand.Interface.get -> Communit
 Community.Zabbix.PowerShell.Commands.GetZbxHostCommand.Interface.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxHostCommand.Item.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixItem!>![]?
 Community.Zabbix.PowerShell.Commands.GetZbxHostCommand.Item.set -> void
-Community.Zabbix.PowerShell.Commands.GetZbxHostCommand.Maintenance.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixMaintenanceRecord!>![]?
+Community.Zabbix.PowerShell.Commands.GetZbxHostCommand.Maintenance.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixMaintenance!>![]?
 Community.Zabbix.PowerShell.Commands.GetZbxHostCommand.Maintenance.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxHostCommand.Proxy.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixProxy!>![]?
 Community.Zabbix.PowerShell.Commands.GetZbxHostCommand.Proxy.set -> void
@@ -605,7 +605,7 @@ Community.Zabbix.PowerShell.Commands.GetZbxHostGroupCommand.Graph.get -> Communi
 Community.Zabbix.PowerShell.Commands.GetZbxHostGroupCommand.Graph.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxHostGroupCommand.HostReference.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHost!>![]?
 Community.Zabbix.PowerShell.Commands.GetZbxHostGroupCommand.HostReference.set -> void
-Community.Zabbix.PowerShell.Commands.GetZbxHostGroupCommand.Maintenance.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixMaintenanceRecord!>![]?
+Community.Zabbix.PowerShell.Commands.GetZbxHostGroupCommand.Maintenance.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixMaintenance!>![]?
 Community.Zabbix.PowerShell.Commands.GetZbxHostGroupCommand.Maintenance.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxHostGroupCommand.SelectDiscoveryData.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.GetZbxHostGroupCommand.SelectDiscoveryData.set -> void
@@ -835,8 +835,8 @@ Community.Zabbix.PowerShell.Commands.GetZbxNetworkDiscoveryRuleCommand.Discovere
 Community.Zabbix.PowerShell.Commands.GetZbxNetworkDiscoveryRuleCommand.Editable.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.GetZbxNetworkDiscoveryRuleCommand.Editable.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxNetworkDiscoveryRuleCommand.GetZbxNetworkDiscoveryRuleCommand() -> void
-Community.Zabbix.PowerShell.Commands.GetZbxNetworkDiscoveryRuleCommand.SelectDHosts.get -> System.Management.Automation.SwitchParameter
-Community.Zabbix.PowerShell.Commands.GetZbxNetworkDiscoveryRuleCommand.SelectDHosts.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxNetworkDiscoveryRuleCommand.SelectDiscoveredHosts.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.GetZbxNetworkDiscoveryRuleCommand.SelectDiscoveredHosts.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxNetworkDiscoveryRuleCommand.SelectNetworkDiscoveryChecks.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.GetZbxNetworkDiscoveryRuleCommand.SelectNetworkDiscoveryChecks.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxProblemCommand
@@ -924,12 +924,12 @@ Community.Zabbix.PowerShell.Commands.GetZbxScriptCommand.SelectHosts.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxScriptCommand.UserGroup.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixUserGroup!>![]?
 Community.Zabbix.PowerShell.Commands.GetZbxScriptCommand.UserGroup.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxServiceCommand
-Community.Zabbix.PowerShell.Commands.GetZbxServiceCommand.Child.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixServiceRecord!>![]?
+Community.Zabbix.PowerShell.Commands.GetZbxServiceCommand.Child.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixService!>![]?
 Community.Zabbix.PowerShell.Commands.GetZbxServiceCommand.Child.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxServiceCommand.Editable.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.GetZbxServiceCommand.Editable.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxServiceCommand.GetZbxServiceCommand() -> void
-Community.Zabbix.PowerShell.Commands.GetZbxServiceCommand.Parent.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixServiceRecord!>![]?
+Community.Zabbix.PowerShell.Commands.GetZbxServiceCommand.Parent.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixService!>![]?
 Community.Zabbix.PowerShell.Commands.GetZbxServiceCommand.Parent.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxServiceCommand.SelectChildren.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.GetZbxServiceCommand.SelectChildren.set -> void
@@ -943,7 +943,7 @@ Community.Zabbix.PowerShell.Commands.GetZbxServiceCommand.SelectStatusRules.get 
 Community.Zabbix.PowerShell.Commands.GetZbxServiceCommand.SelectStatusRules.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxServiceCommand.SelectTags.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.GetZbxServiceCommand.SelectTags.set -> void
-Community.Zabbix.PowerShell.Commands.GetZbxServiceCommand.Sla.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixSlaRecord!>![]?
+Community.Zabbix.PowerShell.Commands.GetZbxServiceCommand.Sla.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixSla!>![]?
 Community.Zabbix.PowerShell.Commands.GetZbxServiceCommand.Sla.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxSlaCommand
 Community.Zabbix.PowerShell.Commands.GetZbxSlaCommand.Editable.get -> System.Management.Automation.SwitchParameter
@@ -955,7 +955,7 @@ Community.Zabbix.PowerShell.Commands.GetZbxSlaCommand.SelectSchedule.get -> Syst
 Community.Zabbix.PowerShell.Commands.GetZbxSlaCommand.SelectSchedule.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxSlaCommand.SelectServiceTags.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.GetZbxSlaCommand.SelectServiceTags.set -> void
-Community.Zabbix.PowerShell.Commands.GetZbxSlaCommand.Service.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixServiceRecord!>![]?
+Community.Zabbix.PowerShell.Commands.GetZbxSlaCommand.Service.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixService!>![]?
 Community.Zabbix.PowerShell.Commands.GetZbxSlaCommand.Service.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxTemplateCommand
 Community.Zabbix.PowerShell.Commands.GetZbxTemplateCommand.Editable.get -> System.Management.Automation.SwitchParameter
@@ -1041,7 +1041,7 @@ Community.Zabbix.PowerShell.Commands.GetZbxTriggerCommand.HostReference.get -> C
 Community.Zabbix.PowerShell.Commands.GetZbxTriggerCommand.HostReference.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxTriggerCommand.Item.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixItem!>![]?
 Community.Zabbix.PowerShell.Commands.GetZbxTriggerCommand.Item.set -> void
-Community.Zabbix.PowerShell.Commands.GetZbxTriggerCommand.Maintenance.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixMaintenanceRecord!>![]?
+Community.Zabbix.PowerShell.Commands.GetZbxTriggerCommand.Maintenance.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixMaintenance!>![]?
 Community.Zabbix.PowerShell.Commands.GetZbxTriggerCommand.Maintenance.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxTriggerCommand.SelectDependencies.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.GetZbxTriggerCommand.SelectDependencies.set -> void
@@ -1121,8 +1121,8 @@ Community.Zabbix.PowerShell.Commands.GetZbxUserCommand.MediaType.get -> Communit
 Community.Zabbix.PowerShell.Commands.GetZbxUserCommand.MediaType.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxUserCommand.SelectMedias.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.GetZbxUserCommand.SelectMedias.set -> void
-Community.Zabbix.PowerShell.Commands.GetZbxUserCommand.SelectMediatypes.get -> System.Management.Automation.SwitchParameter
-Community.Zabbix.PowerShell.Commands.GetZbxUserCommand.SelectMediatypes.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxUserCommand.SelectMediaTypes.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.GetZbxUserCommand.SelectMediaTypes.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxUserCommand.SelectRole.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.GetZbxUserCommand.SelectRole.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxUserCommand.SelectUserGroups.get -> System.Management.Automation.SwitchParameter
@@ -1141,7 +1141,7 @@ Community.Zabbix.PowerShell.Commands.GetZbxUserGroupCommand
 Community.Zabbix.PowerShell.Commands.GetZbxUserGroupCommand.Editable.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.GetZbxUserGroupCommand.Editable.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxUserGroupCommand.GetZbxUserGroupCommand() -> void
-Community.Zabbix.PowerShell.Commands.GetZbxUserGroupCommand.Mfa.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixMfaRecord!>![]?
+Community.Zabbix.PowerShell.Commands.GetZbxUserGroupCommand.Mfa.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixMfaMethod!>![]?
 Community.Zabbix.PowerShell.Commands.GetZbxUserGroupCommand.Mfa.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxUserGroupCommand.Proxy.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixProxy!>![]?
 Community.Zabbix.PowerShell.Commands.GetZbxUserGroupCommand.Proxy.set -> void
@@ -2767,14 +2767,14 @@ Community.Zabbix.PowerShell.Commands.NewZbxServiceCommand.AdditionalProperty.get
 Community.Zabbix.PowerShell.Commands.NewZbxServiceCommand.AdditionalProperty.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxServiceCommand.Algorithm.get -> Community.Zabbix.ZabbixServiceStatusCalculation?
 Community.Zabbix.PowerShell.Commands.NewZbxServiceCommand.Algorithm.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxServiceCommand.Child.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixServiceRecord!>![]?
+Community.Zabbix.PowerShell.Commands.NewZbxServiceCommand.Child.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixService!>![]?
 Community.Zabbix.PowerShell.Commands.NewZbxServiceCommand.Child.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxServiceCommand.Description.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxServiceCommand.Description.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxServiceCommand.Name.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxServiceCommand.Name.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxServiceCommand.NewZbxServiceCommand() -> void
-Community.Zabbix.PowerShell.Commands.NewZbxServiceCommand.Parent.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixServiceRecord!>![]?
+Community.Zabbix.PowerShell.Commands.NewZbxServiceCommand.Parent.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixService!>![]?
 Community.Zabbix.PowerShell.Commands.NewZbxServiceCommand.Parent.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxServiceCommand.Position.get -> int?
 Community.Zabbix.PowerShell.Commands.NewZbxServiceCommand.Position.set -> void
@@ -3121,7 +3121,7 @@ Community.Zabbix.PowerShell.Commands.NewZbxUserGroupCommand.GuiAccess.get -> Com
 Community.Zabbix.PowerShell.Commands.NewZbxUserGroupCommand.GuiAccess.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxUserGroupCommand.HostGroupRight.get -> Community.Zabbix.Requests.ZabbixUserGroupHostGroupRightRequest![]?
 Community.Zabbix.PowerShell.Commands.NewZbxUserGroupCommand.HostGroupRight.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxUserGroupCommand.Mfa.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixMfaRecord!>?
+Community.Zabbix.PowerShell.Commands.NewZbxUserGroupCommand.Mfa.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixMfaMethod!>?
 Community.Zabbix.PowerShell.Commands.NewZbxUserGroupCommand.Mfa.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxUserGroupCommand.MfaStatus.get -> bool?
 Community.Zabbix.PowerShell.Commands.NewZbxUserGroupCommand.MfaStatus.set -> void
@@ -4485,13 +4485,13 @@ Community.Zabbix.PowerShell.Commands.SetZbxServiceCommand.AdditionalProperty.get
 Community.Zabbix.PowerShell.Commands.SetZbxServiceCommand.AdditionalProperty.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxServiceCommand.Algorithm.get -> Community.Zabbix.ZabbixServiceStatusCalculation?
 Community.Zabbix.PowerShell.Commands.SetZbxServiceCommand.Algorithm.set -> void
-Community.Zabbix.PowerShell.Commands.SetZbxServiceCommand.Child.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixServiceRecord!>![]?
+Community.Zabbix.PowerShell.Commands.SetZbxServiceCommand.Child.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixService!>![]?
 Community.Zabbix.PowerShell.Commands.SetZbxServiceCommand.Child.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxServiceCommand.Description.get -> string?
 Community.Zabbix.PowerShell.Commands.SetZbxServiceCommand.Description.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxServiceCommand.NewName.get -> string?
 Community.Zabbix.PowerShell.Commands.SetZbxServiceCommand.NewName.set -> void
-Community.Zabbix.PowerShell.Commands.SetZbxServiceCommand.Parent.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixServiceRecord!>![]?
+Community.Zabbix.PowerShell.Commands.SetZbxServiceCommand.Parent.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixService!>![]?
 Community.Zabbix.PowerShell.Commands.SetZbxServiceCommand.Parent.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxServiceCommand.Position.get -> int?
 Community.Zabbix.PowerShell.Commands.SetZbxServiceCommand.Position.set -> void
@@ -4813,7 +4813,7 @@ Community.Zabbix.PowerShell.Commands.SetZbxUserGroupCommand.GuiAccess.get -> Com
 Community.Zabbix.PowerShell.Commands.SetZbxUserGroupCommand.GuiAccess.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxUserGroupCommand.HostGroupRight.get -> Community.Zabbix.Requests.ZabbixUserGroupHostGroupRightRequest![]?
 Community.Zabbix.PowerShell.Commands.SetZbxUserGroupCommand.HostGroupRight.set -> void
-Community.Zabbix.PowerShell.Commands.SetZbxUserGroupCommand.Mfa.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixMfaRecord!>?
+Community.Zabbix.PowerShell.Commands.SetZbxUserGroupCommand.Mfa.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixMfaMethod!>?
 Community.Zabbix.PowerShell.Commands.SetZbxUserGroupCommand.Mfa.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxUserGroupCommand.MfaStatus.get -> bool?
 Community.Zabbix.PowerShell.Commands.SetZbxUserGroupCommand.MfaStatus.set -> void
@@ -4954,7 +4954,7 @@ Community.Zabbix.PowerShell.Commands.GetZbxSliCommand.PeriodTo.get -> System.Dat
 Community.Zabbix.PowerShell.Commands.GetZbxSliCommand.PeriodTo.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxSliCommand.ServiceId.get -> ulong[]?
 Community.Zabbix.PowerShell.Commands.GetZbxSliCommand.ServiceId.set -> void
-Community.Zabbix.PowerShell.Commands.GetZbxSliCommand.Sla.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixSlaRecord!>?
+Community.Zabbix.PowerShell.Commands.GetZbxSliCommand.Sla.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixSla!>?
 Community.Zabbix.PowerShell.Commands.GetZbxSliCommand.Sla.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxTaskCommand
 Community.Zabbix.PowerShell.Commands.GetZbxTaskCommand.GetZbxTaskCommand() -> void
@@ -5188,7 +5188,7 @@ Community.Zabbix.PowerShell.Commands.SetZbxAuthenticationCommand.LdapJitStatus.g
 Community.Zabbix.PowerShell.Commands.SetZbxAuthenticationCommand.LdapJitStatus.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxAuthenticationCommand.LdapUserDirectory.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixUserDirectory!>?
 Community.Zabbix.PowerShell.Commands.SetZbxAuthenticationCommand.LdapUserDirectory.set -> void
-Community.Zabbix.PowerShell.Commands.SetZbxAuthenticationCommand.Mfa.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixMfaRecord!>?
+Community.Zabbix.PowerShell.Commands.SetZbxAuthenticationCommand.Mfa.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixMfaMethod!>?
 Community.Zabbix.PowerShell.Commands.SetZbxAuthenticationCommand.Mfa.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxAuthenticationCommand.MfaStatus.get -> bool?
 Community.Zabbix.PowerShell.Commands.SetZbxAuthenticationCommand.MfaStatus.set -> void

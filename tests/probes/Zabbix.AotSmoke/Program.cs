@@ -119,7 +119,7 @@ if (byId.GetType() != client.Hosts["smoke"].GetType() || byId.Items["agent.ping"
 await client.DisposeAsync().ConfigureAwait(false);                       // the container's: it keeps running
 try
 {
-    ZabbixValue? last = await byId.Items["agent.ping"].FindLastValueAsync().ConfigureAwait(false);
+    ZabbixValue? last = await byId.Items["agent.ping"].FindLastAsync().ConfigureAwait(false);
     Console.WriteLine($"node: {last}");
 }
 catch (HttpRequestException e)

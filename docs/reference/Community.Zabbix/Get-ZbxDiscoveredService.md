@@ -10,19 +10,19 @@ Gets the discovered services that network discovery found on discovered hosts.
 ### All (Default)
 
 ```
-Get-ZbxDiscoveredService [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>] [-NetworkDiscoveryCheck <ZabbixReference<ZabbixNetworkDiscoveryCheck>[]>] [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>] [-SelectNetworkDiscoveryRules] [-SelectDHosts] [-SelectHosts] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxDiscoveredService [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>] [-NetworkDiscoveryCheck <ZabbixReference<ZabbixNetworkDiscoveryCheck>[]>] [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>] [-SelectNetworkDiscoveryRules] [-SelectDiscoveredHosts] [-SelectHosts] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxDiscoveredService [-SortField <string[]>] -Id <ulong[]> [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>] [-NetworkDiscoveryCheck <ZabbixReference<ZabbixNetworkDiscoveryCheck>[]>] [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>] [-SelectNetworkDiscoveryRules] [-SelectDHosts] [-SelectHosts] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxDiscoveredService [-SortField <string[]>] -Id <ulong[]> [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>] [-NetworkDiscoveryCheck <ZabbixReference<ZabbixNetworkDiscoveryCheck>[]>] [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>] [-SelectNetworkDiscoveryRules] [-SelectDiscoveredHosts] [-SelectHosts] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxDiscoveredService [-SortField <string[]>] -Filter <ZabbixDiscoveredServiceGetParameters> [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>] [-NetworkDiscoveryCheck <ZabbixReference<ZabbixNetworkDiscoveryCheck>[]>] [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>] [-SelectNetworkDiscoveryRules] [-SelectDHosts] [-SelectHosts] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxDiscoveredService [-SortField <string[]>] -Filter <ZabbixDiscoveredServiceGetParameters> [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>] [-NetworkDiscoveryCheck <ZabbixReference<ZabbixNetworkDiscoveryCheck>[]>] [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>] [-SelectNetworkDiscoveryRules] [-SelectDiscoveredHosts] [-SelectHosts] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -169,7 +169,7 @@ Adds the discovery rules that found the service under `drules`.
 | Pipeline input | False |
 | Wildcards | False |
 
-### -SelectDHosts
+### -SelectDiscoveredHosts
 
 Adds the discovered hosts that own the service under `dhosts`.
 

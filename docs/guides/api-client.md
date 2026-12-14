@@ -314,7 +314,7 @@ Events, problems, alerts and the audit log have a cursor of their own, so they p
 ```csharp
 DateTimeOffset since = DateTimeOffset.UtcNow.AddDays(-1);
 
-await foreach (ZabbixAuditLogRecord record in zabbix.AuditLogs.EnumerateAsync(q => q.TimeFrom = since))
+await foreach (ZabbixAuditLogEntry record in zabbix.AuditLogs.EnumerateAsync(q => q.TimeFrom = since))
     Console.WriteLine($"{record.Clock} {record.UserName} {record.ResourceName}");
 
 await foreach (ZabbixEvent e in zabbix.Events.EnumerateAsync(q => q.Severities = [ZabbixSeverity.High, ZabbixSeverity.Disaster]))

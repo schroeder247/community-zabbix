@@ -2,7 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 namespace Community.Zabbix;
 
-public sealed partial record ZabbixServiceRecord : IZabbixFrontendPage
+public sealed partial record ZabbixService : IZabbixFrontendPage
 {
     /// <inheritdoc/>
     ZabbixPageTarget IZabbixFrontendPage.ToPageTarget()

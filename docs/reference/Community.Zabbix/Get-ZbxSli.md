@@ -8,7 +8,7 @@ Gets the service level indicators of an SLA.
 ## SYNTAX
 
 ```
-Get-ZbxSli [-Sla] <ZabbixReference<ZabbixSlaRecord>> [-PeriodFrom <DateTimeOffset>] [-PeriodTo <DateTimeOffset>] [-Periods <int>] [-ServiceId <ulong[]>] [-Connection <ZabbixConnection>] [<CommonParameters>]
+Get-ZbxSli [-Sla] <ZabbixReference<ZabbixSla>> [-PeriodFrom <DateTimeOffset>] [-PeriodTo <DateTimeOffset>] [-Periods <int>] [-ServiceId <ulong[]>] [-Connection <ZabbixConnection>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -41,7 +41,7 @@ The SLA.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixSlaRecord>` |
+| Type | `ZabbixReference<ZabbixSla>` |
 | Parameter sets | (All) |
 | Aliases | Id |
 | Required | True |
@@ -131,7 +131,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixSlaRecord>`: Bound to -Sla (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixSla>`: Bound to -Sla (ByValue). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 
 ## OUTPUTS
 

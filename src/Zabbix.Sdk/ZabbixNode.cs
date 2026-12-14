@@ -158,7 +158,7 @@ public abstract class ZabbixNode
         return ids;
     }
 
-    /// <summary>The latest value of every item beneath this node (<c>item.get</c> with <c>lastvalue</c>); an item with no value in the server's history period (24 hours unless set otherwise) yields nothing. <see cref="ZabbixItemNode.FindLastValueAsync"/> reads one item's older value from its history.</summary>
+    /// <summary>The latest value of every item beneath this node (<c>item.get</c> with <c>lastvalue</c>); an item with no value in the server's history period (24 hours unless set otherwise) yields nothing. <see cref="ZabbixItemNode.FindLastAsync"/> reads one item's older value from its history.</summary>
     /// <param name="cancellationToken">A cancellation token, which reaches the socket.</param>
     /// <returns>Each collected item's last value, stamped with its host.</returns>
     /// <exception cref="ZabbixNotFoundException">This node's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
@@ -175,6 +175,13 @@ public abstract class ZabbixNode
     /// <returns>The values collected since <paramref name="from"/>, in clock order across every item beneath this node.</returns>
     /// <exception cref="ZabbixNotFoundException">This node's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
     public IAsyncEnumerable<ZabbixValue> GetHistoryAsync(DateTimeOffset from, CancellationToken cancellationToken = default) => GetHistoryAsync(from, null, cancellationToken);
+
+    /// <summary>The history of every item beneath this node over the last <paramref name="window"/>, until now; see <see cref="GetHistoryAsync(DateTimeOffset, DateTimeOffset?, CancellationToken)"/>.</summary>
+    /// <param name="window">How far back to read, from now on the client's <see cref="TimeProvider"/>.</param>
+    /// <param name="cancellationToken">A cancellation token, which reaches the socket.</param>
+    /// <returns>The values collected in the window, in clock order across every item beneath this node.</returns>
+    /// <exception cref="ZabbixNotFoundException">This node's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
+    public IAsyncEnumerable<ZabbixValue> GetHistoryAsync(TimeSpan window, CancellationToken cancellationToken = default) => GetHistoryAsync(Client.Time.GetUtcNow() - window, null, cancellationToken);
 
     /// <summary>
     /// The history of every item beneath this node between two instants, in clock order across every item and value type

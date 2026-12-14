@@ -2983,7 +2983,7 @@
    "flags": true,
    "summary": "A set of months: the months a monthly maintenance period runs in. January is the lowest bit and December the highest.",
    "fields": [
-    "MaintenanceRecordTimeperiod.month",
+    "MaintenanceTimeperiod.month",
     "MaintenanceTimeperiodRequest.month"
    ],
    "members": [
@@ -3950,7 +3950,7 @@
    "flags": false,
    "summary": "How a maintenance time period repeats.",
    "fields": [
-    "MaintenanceRecordTimeperiod.timeperiod_type",
+    "MaintenanceTimeperiod.timeperiod_type",
     "maintenance.timeperiod_type"
    ],
    "members": [
@@ -4299,7 +4299,7 @@
    "flags": true,
    "summary": "A set of days of the week: the days a weekly or monthly maintenance period, or a weekly report, runs on. Monday is the lowest bit and Sunday the highest.",
    "fields": [
-    "MaintenanceRecordTimeperiod.dayofweek",
+    "MaintenanceTimeperiod.dayofweek",
     "MaintenanceTimeperiodRequest.dayofweek",
     "Report.weekdays",
     "ReportCreateRequest.weekdays",
@@ -10727,6 +10727,88 @@
    ]
   },
   {
+   "name": "AuditLogEntry",
+   "role": "read",
+   "object": "auditlog",
+   "method": "auditlog.get",
+   "summary": "The audit log record read model, as returned by the Zabbix API.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "AuditId",
+     "wire": "auditid",
+     "kind": "string",
+     "summary": "ID of the audit log record."
+    },
+    {
+     "name": "UserId",
+     "wire": "userid",
+     "kind": "id",
+     "summary": "ID of the user who performed the action."
+    },
+    {
+     "name": "Username",
+     "wire": "username",
+     "kind": "string",
+     "summary": "User name of the user who performed the action."
+    },
+    {
+     "name": "Clock",
+     "wire": "clock",
+     "kind": "clock",
+     "summary": "Time of the change, as a Unix timestamp."
+    },
+    {
+     "name": "Ip",
+     "wire": "ip",
+     "kind": "string",
+     "summary": "IP address from which the action was performed."
+    },
+    {
+     "name": "Action",
+     "wire": "action",
+     "kind": "enum:AuditAction",
+     "summary": "Kind of action recorded, such as add, update, delete, login, failed login, logout, execute, history clear or configuration refresh."
+    },
+    {
+     "name": "ResourceType",
+     "wire": "resourcetype",
+     "kind": "enum:AuditResource",
+     "summary": "Kind of object the action affected, such as a host, item, user or action."
+    },
+    {
+     "name": "ResourceId",
+     "wire": "resourceid",
+     "kind": "id",
+     "summary": "ID of the object the action affected."
+    },
+    {
+     "name": "ResourceCuid",
+     "wire": "resource_cuid",
+     "kind": "string",
+     "summary": "CUID identifier for CUID-keyed resources (e.g. dashboards, maps). Returned by default by auditlog.get; previously dropped on read."
+    },
+    {
+     "name": "ResourceName",
+     "wire": "resourcename",
+     "kind": "string",
+     "summary": "Name of the object the action affected."
+    },
+    {
+     "name": "RecordSetId",
+     "wire": "recordsetid",
+     "kind": "string",
+     "summary": "ID shared by all audit log records written by the same operation."
+    },
+    {
+     "name": "Details",
+     "wire": "details",
+     "kind": "string",
+     "summary": "Details of the change as a JSON string, listing the affected properties with their old and new values."
+    }
+   ]
+  },
+  {
    "name": "AuditLogGetParameters",
    "role": "get",
    "object": "auditlog",
@@ -10867,88 +10949,6 @@
      "query": {
       "option": true
      }
-    }
-   ]
-  },
-  {
-   "name": "AuditLogRecord",
-   "role": "read",
-   "object": "auditlog",
-   "method": "auditlog.get",
-   "summary": "The audit log record read model, as returned by the Zabbix API.",
-   "extensionData": true,
-   "fields": [
-    {
-     "name": "AuditId",
-     "wire": "auditid",
-     "kind": "string",
-     "summary": "ID of the audit log record."
-    },
-    {
-     "name": "UserId",
-     "wire": "userid",
-     "kind": "id",
-     "summary": "ID of the user who performed the action."
-    },
-    {
-     "name": "Username",
-     "wire": "username",
-     "kind": "string",
-     "summary": "User name of the user who performed the action."
-    },
-    {
-     "name": "Clock",
-     "wire": "clock",
-     "kind": "clock",
-     "summary": "Time of the change, as a Unix timestamp."
-    },
-    {
-     "name": "Ip",
-     "wire": "ip",
-     "kind": "string",
-     "summary": "IP address from which the action was performed."
-    },
-    {
-     "name": "Action",
-     "wire": "action",
-     "kind": "enum:AuditAction",
-     "summary": "Kind of action recorded, such as add, update, delete, login, failed login, logout, execute, history clear or configuration refresh."
-    },
-    {
-     "name": "ResourceType",
-     "wire": "resourcetype",
-     "kind": "enum:AuditResource",
-     "summary": "Kind of object the action affected, such as a host, item, user or action."
-    },
-    {
-     "name": "ResourceId",
-     "wire": "resourceid",
-     "kind": "id",
-     "summary": "ID of the object the action affected."
-    },
-    {
-     "name": "ResourceCuid",
-     "wire": "resource_cuid",
-     "kind": "string",
-     "summary": "CUID identifier for CUID-keyed resources (e.g. dashboards, maps). Returned by default by auditlog.get; previously dropped on read."
-    },
-    {
-     "name": "ResourceName",
-     "wire": "resourcename",
-     "kind": "string",
-     "summary": "Name of the object the action affected."
-    },
-    {
-     "name": "RecordSetId",
-     "wire": "recordsetid",
-     "kind": "string",
-     "summary": "ID shared by all audit log records written by the same operation."
-    },
-    {
-     "name": "Details",
-     "wire": "details",
-     "kind": "string",
-     "summary": "Details of the change as a JSON string, listing the affected properties with their old and new values."
     }
    ]
   },
@@ -14093,6 +14093,52 @@
    ]
   },
   {
+   "name": "Correlation",
+   "role": "read",
+   "object": "correlation",
+   "method": "correlation.get",
+   "summary": "Correlation record class.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "CorrelationId",
+     "wire": "correlationid",
+     "kind": "id",
+     "summary": "ID of the event correlation."
+    },
+    {
+     "name": "Name",
+     "wire": "name",
+     "kind": "string",
+     "summary": "Name of the event correlation; it must be unique."
+    },
+    {
+     "name": "Description",
+     "wire": "description",
+     "kind": "string",
+     "summary": "Description of the event correlation."
+    },
+    {
+     "name": "Status",
+     "wire": "status",
+     "kind": "enum:CorrelationStatus",
+     "summary": "Whether the correlation is enabled; a disabled correlation is not applied. Defaults to enabled."
+    },
+    {
+     "name": "Filter",
+     "wire": "filter",
+     "kind": "object:CorrelationReadFilter",
+     "summary": "Conditions that decide which events the correlation applies to, with their evaluation method; returned when selectFilter is requested."
+    },
+    {
+     "name": "Operations",
+     "wire": "operations",
+     "kind": "list:object:CorrelationOperation",
+     "summary": "Operations performed when the conditions match; returned when selectOperations is requested."
+    }
+   ]
+  },
+  {
    "name": "CorrelationCreateRequest",
    "role": "request",
    "object": "correlation",
@@ -14343,6 +14389,31 @@
    ]
   },
   {
+   "name": "CorrelationOperation",
+   "role": "nested-read",
+   "summary": "<c>operations</c> of a <see cref=\"ZabbixCorrelation\"/>.",
+   "fields": [
+    {
+     "name": "CorrOperationId",
+     "wire": "corr_operationid",
+     "kind": "id",
+     "summary": "The ID of the correlation operation."
+    },
+    {
+     "name": "CorrelationId",
+     "wire": "correlationid",
+     "kind": "id",
+     "summary": "The ID of the correlation that the operation belongs to."
+    },
+    {
+     "name": "Type",
+     "wire": "type",
+     "kind": "enum:CorrelationOperationType",
+     "summary": "What the operation does when the correlation matches: 0 closes old events, 1 closes the new event."
+    }
+   ]
+  },
+  {
    "name": "CorrelationOperationRequest",
    "role": "nested-request",
    "summary": "<c>operations</c> of a <see cref=\"ZabbixCorrelationCreateRequest\"/>.",
@@ -14441,77 +14512,6 @@
      "wire": "formulaid",
      "kind": "string",
      "summary": "Letter that names the condition in a custom expression, such as A or B."
-    }
-   ]
-  },
-  {
-   "name": "CorrelationRecord",
-   "role": "read",
-   "object": "correlation",
-   "method": "correlation.get",
-   "summary": "Correlation record class.",
-   "extensionData": true,
-   "fields": [
-    {
-     "name": "CorrelationId",
-     "wire": "correlationid",
-     "kind": "id",
-     "summary": "ID of the event correlation."
-    },
-    {
-     "name": "Name",
-     "wire": "name",
-     "kind": "string",
-     "summary": "Name of the event correlation; it must be unique."
-    },
-    {
-     "name": "Description",
-     "wire": "description",
-     "kind": "string",
-     "summary": "Description of the event correlation."
-    },
-    {
-     "name": "Status",
-     "wire": "status",
-     "kind": "enum:CorrelationStatus",
-     "summary": "Whether the correlation is enabled; a disabled correlation is not applied. Defaults to enabled."
-    },
-    {
-     "name": "Filter",
-     "wire": "filter",
-     "kind": "object:CorrelationReadFilter",
-     "summary": "Conditions that decide which events the correlation applies to, with their evaluation method; returned when selectFilter is requested."
-    },
-    {
-     "name": "Operations",
-     "wire": "operations",
-     "kind": "list:object:CorrelationRecordOperation",
-     "summary": "Operations performed when the conditions match; returned when selectOperations is requested."
-    }
-   ]
-  },
-  {
-   "name": "CorrelationRecordOperation",
-   "role": "nested-read",
-   "summary": "<c>operations</c> of a <see cref=\"ZabbixCorrelationRecord\"/>.",
-   "fields": [
-    {
-     "name": "CorrOperationId",
-     "wire": "corr_operationid",
-     "kind": "id",
-     "summary": "The ID of the correlation operation."
-    },
-    {
-     "name": "CorrelationId",
-     "wire": "correlationid",
-     "kind": "id",
-     "summary": "The ID of the correlation that the operation belongs to."
-    },
-    {
-     "name": "Type",
-     "wire": "type",
-     "kind": "enum:CorrelationOperationType",
-     "summary": "What the operation does when the correlation matches: 0 closes old events, 1 closes the new event."
     }
    ]
   },
@@ -15918,7 +15918,7 @@
      "summary": "Adds the discovery rules that found the host under `drules`."
     },
     {
-     "name": "SelectDServices",
+     "name": "SelectDiscoveredServices",
      "wire": "selectDServices",
      "kind": "output",
      "summary": "Adds the services found on the host under `dservices`; supports count."
@@ -16156,7 +16156,7 @@
      "summary": "Adds the discovery rules that found the service under `drules`."
     },
     {
-     "name": "SelectDHosts",
+     "name": "SelectDiscoveredHosts",
      "wire": "selectDHosts",
      "kind": "output",
      "summary": "Adds the discovered hosts that own the service under `dhosts`."
@@ -36634,6 +36634,103 @@
    ]
   },
   {
+   "name": "Maintenance",
+   "role": "read",
+   "object": "maintenance",
+   "method": "maintenance.get",
+   "summary": "Maintenance record class.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "MaintenanceId",
+     "wire": "maintenanceid",
+     "kind": "id",
+     "summary": "The unique identifier of the maintenance."
+    },
+    {
+     "name": "Name",
+     "wire": "name",
+     "kind": "string",
+     "summary": "The unique name of the maintenance."
+    },
+    {
+     "name": "MaintenanceType",
+     "wire": "maintenance_type",
+     "kind": "enum:MaintenanceDataCollectionType",
+     "summary": "Whether data is still collected during the maintenance (the default) or collection stops for the affected hosts."
+    },
+    {
+     "name": "Description",
+     "wire": "description",
+     "kind": "string",
+     "summary": "A free-form description of the maintenance."
+    },
+    {
+     "name": "ActiveSince",
+     "wire": "active_since",
+     "kind": "clock",
+     "summary": "The Unix time at which the maintenance becomes active, inclusive and rounded down to the minute."
+    },
+    {
+     "name": "ActiveTill",
+     "wire": "active_till",
+     "kind": "clock",
+     "summary": "End of the maintenance window as a Unix time. The window ends just before this instant, the server truncates it to whole minutes, and it must come after the start."
+    },
+    {
+     "name": "TagsEvalType",
+     "wire": "tags_evaltype",
+     "kind": "enum:EvalType",
+     "summary": "How the problem tags are combined: And/Or (the default), where tags with different names must all match, or Or, where any tag may match. Allowed only for maintenance with data collection."
+    },
+    {
+     "name": "Groups",
+     "wire": "groups",
+     "kind": "list:object:HostGroup",
+     "removed": "7.4",
+     "summary": "Host groups. Wire field groups on create/update."
+    },
+    {
+     "name": "HostGroups",
+     "wire": "hostgroups",
+     "kind": "list:object:HostGroup",
+     "summary": "The host groups <c>selectHostGroups</c> returns (7.0+); <c>groups</c> is the name 7.0 deprecated. Wire field hostgroups."
+    },
+    {
+     "name": "Hosts",
+     "wire": "hosts",
+     "kind": "list:object:Host",
+     "summary": "The hosts in maintenance; returned when selectHosts is requested."
+    },
+    {
+     "name": "Tags",
+     "wire": "tags",
+     "kind": "list:object:MaintenanceTag",
+     "summary": "The problem tags of the maintenance; returned when selectTags is requested."
+    },
+    {
+     "name": "TimePeriods",
+     "wire": "timeperiods",
+     "kind": "list:object:MaintenanceTimeperiod",
+     "summary": "The time periods of the maintenance; returned when selectTimeperiods is requested."
+    },
+    {
+     "name": "Triggers",
+     "wire": "triggers",
+     "kind": "list:object:Trigger",
+     "since": "8.0",
+     "summary": "What <c>selectTriggers</c> adds."
+    },
+    {
+     "name": "EventNames",
+     "wire": "event_names",
+     "kind": "list:object:MaintenanceEventName",
+     "since": "8.0",
+     "summary": "What <c>selectEventNames</c> adds."
+    }
+   ]
+  },
+  {
    "name": "MaintenanceCreateRequest",
    "role": "request",
    "object": "maintenance",
@@ -36739,6 +36836,25 @@
      "kind": "list:object:MaintenanceEventNameRequest",
      "since": "8.0",
      "summary": "Conditions on the problem event name (contains or does not contain a string) that limit which problems the maintenance suppresses; allowed only for maintenance with data collection."
+    }
+   ]
+  },
+  {
+   "name": "MaintenanceEventName",
+   "role": "nested-read",
+   "summary": "<c>event_names</c> of a <see cref=\"ZabbixMaintenance\"/>.",
+   "fields": [
+    {
+     "name": "Operator",
+     "wire": "operator",
+     "kind": "int",
+     "summary": "How the event name is matched: 2 contains, 3 does not contain."
+    },
+    {
+     "name": "Value",
+     "wire": "value",
+     "kind": "string",
+     "summary": "Text matched against the problem event name."
     }
    ]
   },
@@ -36999,125 +37115,9 @@
    ]
   },
   {
-   "name": "MaintenanceRecord",
-   "role": "read",
-   "object": "maintenance",
-   "method": "maintenance.get",
-   "summary": "Maintenance record class.",
-   "extensionData": true,
-   "fields": [
-    {
-     "name": "MaintenanceId",
-     "wire": "maintenanceid",
-     "kind": "id",
-     "summary": "The unique identifier of the maintenance."
-    },
-    {
-     "name": "Name",
-     "wire": "name",
-     "kind": "string",
-     "summary": "The unique name of the maintenance."
-    },
-    {
-     "name": "MaintenanceType",
-     "wire": "maintenance_type",
-     "kind": "enum:MaintenanceDataCollectionType",
-     "summary": "Whether data is still collected during the maintenance (the default) or collection stops for the affected hosts."
-    },
-    {
-     "name": "Description",
-     "wire": "description",
-     "kind": "string",
-     "summary": "A free-form description of the maintenance."
-    },
-    {
-     "name": "ActiveSince",
-     "wire": "active_since",
-     "kind": "clock",
-     "summary": "The Unix time at which the maintenance becomes active, inclusive and rounded down to the minute."
-    },
-    {
-     "name": "ActiveTill",
-     "wire": "active_till",
-     "kind": "clock",
-     "summary": "End of the maintenance window as a Unix time. The window ends just before this instant, the server truncates it to whole minutes, and it must come after the start."
-    },
-    {
-     "name": "TagsEvalType",
-     "wire": "tags_evaltype",
-     "kind": "enum:EvalType",
-     "summary": "How the problem tags are combined: And/Or (the default), where tags with different names must all match, or Or, where any tag may match. Allowed only for maintenance with data collection."
-    },
-    {
-     "name": "Groups",
-     "wire": "groups",
-     "kind": "list:object:HostGroup",
-     "removed": "7.4",
-     "summary": "Host groups. Wire field groups on create/update."
-    },
-    {
-     "name": "HostGroups",
-     "wire": "hostgroups",
-     "kind": "list:object:HostGroup",
-     "summary": "The host groups <c>selectHostGroups</c> returns (7.0+); <c>groups</c> is the name 7.0 deprecated. Wire field hostgroups."
-    },
-    {
-     "name": "Hosts",
-     "wire": "hosts",
-     "kind": "list:object:Host",
-     "summary": "The hosts in maintenance; returned when selectHosts is requested."
-    },
-    {
-     "name": "Tags",
-     "wire": "tags",
-     "kind": "list:object:MaintenanceRecordTag",
-     "summary": "The problem tags of the maintenance; returned when selectTags is requested."
-    },
-    {
-     "name": "TimePeriods",
-     "wire": "timeperiods",
-     "kind": "list:object:MaintenanceRecordTimeperiod",
-     "summary": "The time periods of the maintenance; returned when selectTimeperiods is requested."
-    },
-    {
-     "name": "Triggers",
-     "wire": "triggers",
-     "kind": "list:object:Trigger",
-     "since": "8.0",
-     "summary": "What <c>selectTriggers</c> adds."
-    },
-    {
-     "name": "EventNames",
-     "wire": "event_names",
-     "kind": "list:object:MaintenanceRecordEventName",
-     "since": "8.0",
-     "summary": "What <c>selectEventNames</c> adds."
-    }
-   ]
-  },
-  {
-   "name": "MaintenanceRecordEventName",
+   "name": "MaintenanceTag",
    "role": "nested-read",
-   "summary": "<c>event_names</c> of a <see cref=\"ZabbixMaintenanceRecord\"/>.",
-   "fields": [
-    {
-     "name": "Operator",
-     "wire": "operator",
-     "kind": "int",
-     "summary": "How the event name is matched: 2 contains, 3 does not contain."
-    },
-    {
-     "name": "Value",
-     "wire": "value",
-     "kind": "string",
-     "summary": "Text matched against the problem event name."
-    }
-   ]
-  },
-  {
-   "name": "MaintenanceRecordTag",
-   "role": "nested-read",
-   "summary": "<c>tags</c> of a <see cref=\"ZabbixMaintenanceRecord\"/>.",
+   "summary": "<c>tags</c> of a <see cref=\"ZabbixMaintenance\"/>.",
    "fields": [
     {
      "name": "MaintenancetagId",
@@ -37152,9 +37152,37 @@
    ]
   },
   {
-   "name": "MaintenanceRecordTimeperiod",
+   "name": "MaintenanceTagRequest",
+   "role": "nested-request",
+   "summary": "<c>tags</c> of a <see cref=\"ZabbixMaintenanceCreateRequest\"/>.",
+   "fields": [
+    {
+     "name": "Tag",
+     "wire": "tag",
+     "kind": "string",
+     "required": true,
+     "maxLength": 255,
+     "summary": "Name of the problem tag that the maintenance matches."
+    },
+    {
+     "name": "Operator",
+     "wire": "operator",
+     "kind": "enum:MaintenanceTagOperator",
+     "summary": "How the tag value is matched: equals, does not equal, contains or does not contain. The default is contains."
+    },
+    {
+     "name": "Value",
+     "wire": "value",
+     "kind": "string",
+     "maxLength": 255,
+     "summary": "Tag value to match; empty matches any value with the contains operator."
+    }
+   ]
+  },
+  {
+   "name": "MaintenanceTimeperiod",
    "role": "nested-read",
-   "summary": "<c>timeperiods</c> of a <see cref=\"ZabbixMaintenanceRecord\"/>.",
+   "summary": "<c>timeperiods</c> of a <see cref=\"ZabbixMaintenance\"/>.",
    "fields": [
     {
      "name": "TimeperiodId",
@@ -37209,34 +37237,6 @@
      "wire": "start_date",
      "kind": "clock",
      "summary": "Unix time when a one-time period starts."
-    }
-   ]
-  },
-  {
-   "name": "MaintenanceTagRequest",
-   "role": "nested-request",
-   "summary": "<c>tags</c> of a <see cref=\"ZabbixMaintenanceCreateRequest\"/>.",
-   "fields": [
-    {
-     "name": "Tag",
-     "wire": "tag",
-     "kind": "string",
-     "required": true,
-     "maxLength": 255,
-     "summary": "Name of the problem tag that the maintenance matches."
-    },
-    {
-     "name": "Operator",
-     "wire": "operator",
-     "kind": "enum:MaintenanceTagOperator",
-     "summary": "How the tag value is matched: equals, does not equal, contains or does not contain. The default is contains."
-    },
-    {
-     "name": "Value",
-     "wire": "value",
-     "kind": "string",
-     "maxLength": 255,
-     "summary": "Tag value to match; empty matches any value with the contains operator."
     }
    ]
   },
@@ -41157,7 +41157,7 @@
    ]
   },
   {
-   "name": "MfaRecord",
+   "name": "MfaMethod",
    "role": "read",
    "object": "mfa",
    "method": "mfa.get",
@@ -41209,15 +41209,15 @@
     {
      "name": "Usrgrps",
      "wire": "usrgrps",
-     "kind": "list:object:MfaRecordUsrgrp",
+     "kind": "list:object:MfaMethodUsrgrp",
      "summary": "What <c>selectUsrgrps</c> adds."
     }
    ]
   },
   {
-   "name": "MfaRecordUsrgrp",
+   "name": "MfaMethodUsrgrp",
    "role": "nested-read",
-   "summary": "<c>usrgrps</c> of a <see cref=\"ZabbixMfaRecord\"/>.",
+   "summary": "<c>usrgrps</c> of a <see cref=\"ZabbixMfaMethod\"/>.",
    "fields": [
     {
      "name": "UsrgrpId",
@@ -42066,7 +42066,7 @@
      }
     },
     {
-     "name": "SelectDHosts",
+     "name": "SelectDiscoveredHosts",
      "wire": "selectDHosts",
      "kind": "output",
      "summary": "Return the hosts found by the rule in the dhosts property."
@@ -46832,6 +46832,30 @@
    ]
   },
   {
+   "name": "ServerInfo",
+   "role": "read",
+   "object": "serverinfo",
+   "method": "serverinfo.get",
+   "summary": "ServerInfo",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "ServerId",
+     "wire": "serverid",
+     "kind": "string",
+     "since": "8.0",
+     "summary": "Unique ID of the Zabbix server installation, echoed from the request."
+    },
+    {
+     "name": "Lastaccess",
+     "wire": "lastaccess",
+     "kind": "clock",
+     "since": "8.0",
+     "summary": "Time of the most recent heartbeat from any Zabbix server node, as a Unix timestamp; 0 when no node has reported."
+    }
+   ]
+  },
+  {
    "name": "ServerInfoGetParameters",
    "role": "get",
    "object": "serverinfo",
@@ -46857,26 +46881,127 @@
    ]
   },
   {
-   "name": "ServerInfoRecord",
+   "name": "Service",
    "role": "read",
-   "object": "serverinfo",
-   "method": "serverinfo.get",
-   "summary": "ServerInfoRecord",
+   "object": "service",
+   "method": "service.get",
+   "summary": "Service record class.",
    "extensionData": true,
    "fields": [
     {
-     "name": "ServerId",
-     "wire": "serverid",
-     "kind": "string",
-     "since": "8.0",
-     "summary": "Unique ID of the Zabbix server installation, echoed from the request."
+     "name": "ServiceId",
+     "wire": "serviceid",
+     "kind": "id",
+     "summary": "ID of the service."
     },
     {
-     "name": "Lastaccess",
-     "wire": "lastaccess",
+     "name": "Uuid",
+     "wire": "uuid",
+     "kind": "string",
+     "summary": "Universally unique identifier of the service, which matches it to the same service when a configuration is exported and imported."
+    },
+    {
+     "name": "Name",
+     "wire": "name",
+     "kind": "string",
+     "summary": "Name of the service."
+    },
+    {
+     "name": "Status",
+     "wire": "status",
+     "kind": "enum:ServiceStatus",
+     "summary": "Status: OK (-1), or the severity of the most severe problem the service is in (CService.php 7.0:1102-1130). Wire field status."
+    },
+    {
+     "name": "Algorithm",
+     "wire": "algorithm",
+     "kind": "enum:ServiceStatusCalc",
+     "summary": "How the service status is derived from its child services: always OK, the most critical status only if all children have problems, or the most critical status of any child."
+    },
+    {
+     "name": "Position",
+     "wire": "sortorder",
+     "kind": "int",
+     "summary": "Position of the service among its siblings."
+    },
+    {
+     "name": "Weight",
+     "wire": "weight",
+     "kind": "int",
+     "summary": "Weight of the service, from 0 to 1000000, used by weight-based status rules of its parent. Defaults to 0."
+    },
+    {
+     "name": "PropagationRule",
+     "wire": "propagation_rule",
+     "kind": "enum:ServiceStatusPropagation",
+     "summary": "How the service status is passed on to parent services: as is, raised or lowered by a number of severities, ignored, or replaced by a fixed status."
+    },
+    {
+     "name": "PropagationValue",
+     "wire": "propagation_value",
+     "kind": "int",
+     "summary": "Value used by the propagation rule: the number of severities (1 to 5) to raise or lower by, or the fixed status to report (-1 for OK, 0 to 5 for a severity); 0 for the other rules."
+    },
+    {
+     "name": "Description",
+     "wire": "description",
+     "kind": "string",
+     "summary": "Free-form description of the service."
+    },
+    {
+     "name": "CreatedAt",
+     "wire": "created_at",
      "kind": "clock",
-     "since": "8.0",
-     "summary": "Time of the most recent heartbeat from any Zabbix server node, as a Unix timestamp; 0 when no node has reported."
+     "summary": "Unix timestamp at which the service was created."
+    },
+    {
+     "name": "ReadOnly",
+     "wire": "readonly",
+     "kind": "bool",
+     "summary": "Whether the calling user has read-only access to the service. Read-only."
+    },
+    {
+     "name": "Parents",
+     "wire": "parents",
+     "kind": "list:object:Service",
+     "summary": "Parent services of the service. Returned only when parents are selected."
+    },
+    {
+     "name": "Children",
+     "wire": "children",
+     "kind": "list:object:Service",
+     "summary": "Child services of the service. Returned only when children are selected."
+    },
+    {
+     "name": "Tags",
+     "wire": "tags",
+     "kind": "list:object:Tag",
+     "summary": "Tags of the service. Returned only when tags are selected."
+    },
+    {
+     "name": "ProblemTags",
+     "wire": "problem_tags",
+     "kind": "list:object:ServiceProblemTag",
+     "summary": "Problem tags that link problem events to the service. Returned only when problem tags are selected."
+    },
+    {
+     "name": "ProblemEvents",
+     "wire": "problem_events",
+     "kind": "list:object:ServiceProblemEvent",
+     "summary": "What <c>selectProblemEvents</c> adds."
+    },
+    {
+     "name": "StatusRules",
+     "wire": "status_rules",
+     "kind": "list:object:ServiceStatusRule",
+     "summary": "Additional status rules of the service. Returned only when status rules are selected."
+    },
+    {
+     "name": "StatusTimeline",
+     "wire": "status_timeline",
+     "kind": "json",
+     "summary": "What <c>selectStatusTimeline</c> adds.",
+     "json": "selectStatusTimeline names no object, table or field list the extractor can read"
     }
    ]
   },
@@ -47262,6 +47387,56 @@
    ]
   },
   {
+   "name": "ServiceProblemEvent",
+   "role": "nested-read",
+   "summary": "<c>problem_events</c> of a <see cref=\"ZabbixService\"/>.",
+   "fields": [
+    {
+     "name": "EventId",
+     "wire": "eventid",
+     "kind": "id",
+     "summary": "ID of the problem event."
+    },
+    {
+     "name": "Severity",
+     "wire": "severity",
+     "kind": "enum:Severity",
+     "summary": "Severity of the problem."
+    },
+    {
+     "name": "Name",
+     "wire": "name",
+     "kind": "string",
+     "summary": "Name of the problem."
+    }
+   ]
+  },
+  {
+   "name": "ServiceProblemTag",
+   "role": "nested-read",
+   "summary": "<c>problem_tags</c> of a <see cref=\"ZabbixService\"/>.",
+   "fields": [
+    {
+     "name": "Tag",
+     "wire": "tag",
+     "kind": "string",
+     "summary": "Name of the problem tag that links problems to the service."
+    },
+    {
+     "name": "Operator",
+     "wire": "operator",
+     "kind": "enum:ServiceProblemTagOperator",
+     "summary": "How the tag value is matched: equals or contains. The default is equals."
+    },
+    {
+     "name": "Value",
+     "wire": "value",
+     "kind": "string",
+     "summary": "Tag value to match."
+    }
+   ]
+  },
+  {
    "name": "ServiceProblemTagRequest",
    "role": "nested-request",
    "summary": "<c>problem_tags</c> of a <see cref=\"ZabbixServiceCreateRequest\"/>.",
@@ -47286,212 +47461,6 @@
      "kind": "string",
      "maxLength": 255,
      "summary": "Tag value to match."
-    }
-   ]
-  },
-  {
-   "name": "ServiceRecord",
-   "role": "read",
-   "object": "service",
-   "method": "service.get",
-   "summary": "Service record class.",
-   "extensionData": true,
-   "fields": [
-    {
-     "name": "ServiceId",
-     "wire": "serviceid",
-     "kind": "id",
-     "summary": "ID of the service."
-    },
-    {
-     "name": "Uuid",
-     "wire": "uuid",
-     "kind": "string",
-     "summary": "Universally unique identifier of the service, which matches it to the same service when a configuration is exported and imported."
-    },
-    {
-     "name": "Name",
-     "wire": "name",
-     "kind": "string",
-     "summary": "Name of the service."
-    },
-    {
-     "name": "Status",
-     "wire": "status",
-     "kind": "enum:ServiceStatus",
-     "summary": "Status: OK (-1), or the severity of the most severe problem the service is in (CService.php 7.0:1102-1130). Wire field status."
-    },
-    {
-     "name": "Algorithm",
-     "wire": "algorithm",
-     "kind": "enum:ServiceStatusCalc",
-     "summary": "How the service status is derived from its child services: always OK, the most critical status only if all children have problems, or the most critical status of any child."
-    },
-    {
-     "name": "Position",
-     "wire": "sortorder",
-     "kind": "int",
-     "summary": "Position of the service among its siblings."
-    },
-    {
-     "name": "Weight",
-     "wire": "weight",
-     "kind": "int",
-     "summary": "Weight of the service, from 0 to 1000000, used by weight-based status rules of its parent. Defaults to 0."
-    },
-    {
-     "name": "PropagationRule",
-     "wire": "propagation_rule",
-     "kind": "enum:ServiceStatusPropagation",
-     "summary": "How the service status is passed on to parent services: as is, raised or lowered by a number of severities, ignored, or replaced by a fixed status."
-    },
-    {
-     "name": "PropagationValue",
-     "wire": "propagation_value",
-     "kind": "int",
-     "summary": "Value used by the propagation rule: the number of severities (1 to 5) to raise or lower by, or the fixed status to report (-1 for OK, 0 to 5 for a severity); 0 for the other rules."
-    },
-    {
-     "name": "Description",
-     "wire": "description",
-     "kind": "string",
-     "summary": "Free-form description of the service."
-    },
-    {
-     "name": "CreatedAt",
-     "wire": "created_at",
-     "kind": "clock",
-     "summary": "Unix timestamp at which the service was created."
-    },
-    {
-     "name": "ReadOnly",
-     "wire": "readonly",
-     "kind": "bool",
-     "summary": "Whether the calling user has read-only access to the service. Read-only."
-    },
-    {
-     "name": "Parents",
-     "wire": "parents",
-     "kind": "list:object:ServiceRecord",
-     "summary": "Parent services of the service. Returned only when parents are selected."
-    },
-    {
-     "name": "Children",
-     "wire": "children",
-     "kind": "list:object:ServiceRecord",
-     "summary": "Child services of the service. Returned only when children are selected."
-    },
-    {
-     "name": "Tags",
-     "wire": "tags",
-     "kind": "list:object:Tag",
-     "summary": "Tags of the service. Returned only when tags are selected."
-    },
-    {
-     "name": "ProblemTags",
-     "wire": "problem_tags",
-     "kind": "list:object:ServiceRecordProblemTag",
-     "summary": "Problem tags that link problem events to the service. Returned only when problem tags are selected."
-    },
-    {
-     "name": "ProblemEvents",
-     "wire": "problem_events",
-     "kind": "list:object:ServiceRecordProblemEvent",
-     "summary": "What <c>selectProblemEvents</c> adds."
-    },
-    {
-     "name": "StatusRules",
-     "wire": "status_rules",
-     "kind": "list:object:ServiceRecordStatusRule",
-     "summary": "Additional status rules of the service. Returned only when status rules are selected."
-    },
-    {
-     "name": "StatusTimeline",
-     "wire": "status_timeline",
-     "kind": "json",
-     "summary": "What <c>selectStatusTimeline</c> adds.",
-     "json": "selectStatusTimeline names no object, table or field list the extractor can read"
-    }
-   ]
-  },
-  {
-   "name": "ServiceRecordProblemEvent",
-   "role": "nested-read",
-   "summary": "<c>problem_events</c> of a <see cref=\"ZabbixServiceRecord\"/>.",
-   "fields": [
-    {
-     "name": "EventId",
-     "wire": "eventid",
-     "kind": "id",
-     "summary": "ID of the problem event."
-    },
-    {
-     "name": "Severity",
-     "wire": "severity",
-     "kind": "enum:Severity",
-     "summary": "Severity of the problem."
-    },
-    {
-     "name": "Name",
-     "wire": "name",
-     "kind": "string",
-     "summary": "Name of the problem."
-    }
-   ]
-  },
-  {
-   "name": "ServiceRecordProblemTag",
-   "role": "nested-read",
-   "summary": "<c>problem_tags</c> of a <see cref=\"ZabbixServiceRecord\"/>.",
-   "fields": [
-    {
-     "name": "Tag",
-     "wire": "tag",
-     "kind": "string",
-     "summary": "Name of the problem tag that links problems to the service."
-    },
-    {
-     "name": "Operator",
-     "wire": "operator",
-     "kind": "enum:ServiceProblemTagOperator",
-     "summary": "How the tag value is matched: equals or contains. The default is equals."
-    },
-    {
-     "name": "Value",
-     "wire": "value",
-     "kind": "string",
-     "summary": "Tag value to match."
-    }
-   ]
-  },
-  {
-   "name": "ServiceRecordStatusRule",
-   "role": "nested-read",
-   "summary": "<c>status_rules</c> of a <see cref=\"ZabbixServiceRecord\"/>.",
-   "fields": [
-    {
-     "name": "Type",
-     "wire": "type",
-     "kind": "enum:ServiceStatusRuleType",
-     "summary": "The condition that the rule tests: 0 at least N child services, 1 at least N percent of child services, 2 fewer than N child services, 3 fewer than N percent of child services, have the limit status or above for 0 and 1 and the limit status or below for 2 and 3; 4 to 7 test the same against the total weight of child services instead of their count."
-    },
-    {
-     "name": "LimitValue",
-     "wire": "limit_value",
-     "kind": "int",
-     "summary": "The N or W that the rule compares with: from 1 to 1000000 for counts and weights, or from 1 to 100 for percentages."
-    },
-    {
-     "name": "LimitStatus",
-     "wire": "limit_status",
-     "kind": "enum:ServiceStatus",
-     "summary": "The child service status that the rule counts."
-    },
-    {
-     "name": "NewStatus",
-     "wire": "new_status",
-     "kind": "enum:Severity",
-     "summary": "The status that the service takes when the rule matches."
     }
    ]
   },
@@ -47549,8 +47518,39 @@
     {
      "name": "ExcludedDowntimes",
      "wire": "excluded_downtimes",
-     "kind": "list:object:SlaRecordExcludedDowntime",
+     "kind": "list:object:SlaExcludedDowntime",
      "summary": "The SLA's excluded downtimes that overlap the period, clipped to it."
+    }
+   ]
+  },
+  {
+   "name": "ServiceStatusRule",
+   "role": "nested-read",
+   "summary": "<c>status_rules</c> of a <see cref=\"ZabbixService\"/>.",
+   "fields": [
+    {
+     "name": "Type",
+     "wire": "type",
+     "kind": "enum:ServiceStatusRuleType",
+     "summary": "The condition that the rule tests: 0 at least N child services, 1 at least N percent of child services, 2 fewer than N child services, 3 fewer than N percent of child services, have the limit status or above for 0 and 1 and the limit status or below for 2 and 3; 4 to 7 test the same against the total weight of child services instead of their count."
+    },
+    {
+     "name": "LimitValue",
+     "wire": "limit_value",
+     "kind": "int",
+     "summary": "The N or W that the rule compares with: from 1 to 1000000 for counts and weights, or from 1 to 100 for percentages."
+    },
+    {
+     "name": "LimitStatus",
+     "wire": "limit_status",
+     "kind": "enum:ServiceStatus",
+     "summary": "The child service status that the rule counts."
+    },
+    {
+     "name": "NewStatus",
+     "wire": "new_status",
+     "kind": "enum:Severity",
+     "summary": "The status that the service takes when the rule matches."
     }
    ]
   },
@@ -47686,150 +47686,7 @@
    ]
   },
   {
-   "name": "SettingsApmDatabase",
-   "role": "nested-read",
-   "summary": "The ClickHouse database the frontend reads application performance monitoring data from; its password is never returned.",
-   "fields": [
-    {
-     "name": "Status",
-     "wire": "status",
-     "kind": "enum:ApmDatabaseStatus",
-     "since": "8.0",
-     "summary": "Whether the APM database is configured."
-    },
-    {
-     "name": "Url",
-     "wire": "url",
-     "kind": "string",
-     "since": "8.0",
-     "maxLength": 2048,
-     "summary": "URL of the ClickHouse HTTP interface that stores the APM data."
-    },
-    {
-     "name": "AuthenticationType",
-     "wire": "authentication_type",
-     "kind": "enum:ApmDatabaseAuthentication",
-     "since": "8.0",
-     "summary": "How the frontend authenticates to the ClickHouse server: with a user name and password, or not at all."
-    },
-    {
-     "name": "Username",
-     "wire": "username",
-     "kind": "string",
-     "since": "8.0",
-     "maxLength": 255,
-     "summary": "User name the frontend authenticates to the ClickHouse server with."
-    },
-    {
-     "name": "Db",
-     "wire": "db",
-     "kind": "string",
-     "since": "8.0",
-     "maxLength": 255,
-     "summary": "Name of the ClickHouse database that stores the APM data."
-    },
-    {
-     "name": "SslVerifyPeer",
-     "wire": "ssl_verify_peer",
-     "kind": "bool",
-     "since": "8.0",
-     "summary": "Whether the ClickHouse server's certificate is verified."
-    },
-    {
-     "name": "SslVerifyHost",
-     "wire": "ssl_verify_host",
-     "kind": "bool",
-     "since": "8.0",
-     "summary": "Whether the ClickHouse server's host name is checked against its certificate."
-    }
-   ]
-  },
-  {
-   "name": "SettingsApmDatabaseRequest",
-   "role": "nested-request",
-   "summary": "The ClickHouse database the frontend reads application performance monitoring data from.",
-   "fields": [
-    {
-     "name": "Status",
-     "wire": "status",
-     "kind": "enum:ApmDatabaseStatus",
-     "since": "8.0",
-     "summary": "Whether the APM database is configured."
-    },
-    {
-     "name": "Url",
-     "wire": "url",
-     "kind": "string",
-     "since": "8.0",
-     "maxLength": 2048,
-     "summary": "URL of the ClickHouse HTTP interface that stores the APM data."
-    },
-    {
-     "name": "AuthenticationType",
-     "wire": "authentication_type",
-     "kind": "enum:ApmDatabaseAuthentication",
-     "since": "8.0",
-     "summary": "How the frontend authenticates to the ClickHouse server: with a user name and password, or not at all."
-    },
-    {
-     "name": "Username",
-     "wire": "username",
-     "kind": "string",
-     "since": "8.0",
-     "maxLength": 255,
-     "summary": "User name the frontend authenticates to the ClickHouse server with."
-    },
-    {
-     "name": "Password",
-     "wire": "password",
-     "kind": "string",
-     "since": "8.0",
-     "maxLength": 255,
-     "summary": "Password the frontend authenticates to the ClickHouse server with; never returned.",
-     "secret": true
-    },
-    {
-     "name": "Db",
-     "wire": "db",
-     "kind": "string",
-     "since": "8.0",
-     "maxLength": 255,
-     "summary": "Name of the ClickHouse database that stores the APM data."
-    },
-    {
-     "name": "SslVerifyPeer",
-     "wire": "ssl_verify_peer",
-     "kind": "bool",
-     "since": "8.0",
-     "summary": "Whether the ClickHouse server's certificate is verified."
-    },
-    {
-     "name": "SslVerifyHost",
-     "wire": "ssl_verify_host",
-     "kind": "bool",
-     "since": "8.0",
-     "summary": "Whether the ClickHouse server's host name is checked against its certificate."
-    }
-   ]
-  },
-  {
-   "name": "SettingsGetParameters",
-   "role": "get",
-   "object": "settings",
-   "method": "settings.get",
-   "summary": "Query parameters for the settings .get API method.",
-   "getParameters": false,
-   "fields": [
-    {
-     "name": "Output",
-     "wire": "output",
-     "kind": "output",
-     "summary": "Which settings to return, given as a list of property names or extend to return all of them."
-    }
-   ]
-  },
-  {
-   "name": "SettingsRecord",
+   "name": "Settings",
    "role": "read",
    "object": "settings",
    "method": "settings.get",
@@ -48296,6 +48153,149 @@
      "kind": "object:SettingsApmDatabase",
      "since": "8.0",
      "summary": "The ClickHouse database the frontend reads application performance monitoring data from; returned only to a Super admin."
+    }
+   ]
+  },
+  {
+   "name": "SettingsApmDatabase",
+   "role": "nested-read",
+   "summary": "The ClickHouse database the frontend reads application performance monitoring data from; its password is never returned.",
+   "fields": [
+    {
+     "name": "Status",
+     "wire": "status",
+     "kind": "enum:ApmDatabaseStatus",
+     "since": "8.0",
+     "summary": "Whether the APM database is configured."
+    },
+    {
+     "name": "Url",
+     "wire": "url",
+     "kind": "string",
+     "since": "8.0",
+     "maxLength": 2048,
+     "summary": "URL of the ClickHouse HTTP interface that stores the APM data."
+    },
+    {
+     "name": "AuthenticationType",
+     "wire": "authentication_type",
+     "kind": "enum:ApmDatabaseAuthentication",
+     "since": "8.0",
+     "summary": "How the frontend authenticates to the ClickHouse server: with a user name and password, or not at all."
+    },
+    {
+     "name": "Username",
+     "wire": "username",
+     "kind": "string",
+     "since": "8.0",
+     "maxLength": 255,
+     "summary": "User name the frontend authenticates to the ClickHouse server with."
+    },
+    {
+     "name": "Db",
+     "wire": "db",
+     "kind": "string",
+     "since": "8.0",
+     "maxLength": 255,
+     "summary": "Name of the ClickHouse database that stores the APM data."
+    },
+    {
+     "name": "SslVerifyPeer",
+     "wire": "ssl_verify_peer",
+     "kind": "bool",
+     "since": "8.0",
+     "summary": "Whether the ClickHouse server's certificate is verified."
+    },
+    {
+     "name": "SslVerifyHost",
+     "wire": "ssl_verify_host",
+     "kind": "bool",
+     "since": "8.0",
+     "summary": "Whether the ClickHouse server's host name is checked against its certificate."
+    }
+   ]
+  },
+  {
+   "name": "SettingsApmDatabaseRequest",
+   "role": "nested-request",
+   "summary": "The ClickHouse database the frontend reads application performance monitoring data from.",
+   "fields": [
+    {
+     "name": "Status",
+     "wire": "status",
+     "kind": "enum:ApmDatabaseStatus",
+     "since": "8.0",
+     "summary": "Whether the APM database is configured."
+    },
+    {
+     "name": "Url",
+     "wire": "url",
+     "kind": "string",
+     "since": "8.0",
+     "maxLength": 2048,
+     "summary": "URL of the ClickHouse HTTP interface that stores the APM data."
+    },
+    {
+     "name": "AuthenticationType",
+     "wire": "authentication_type",
+     "kind": "enum:ApmDatabaseAuthentication",
+     "since": "8.0",
+     "summary": "How the frontend authenticates to the ClickHouse server: with a user name and password, or not at all."
+    },
+    {
+     "name": "Username",
+     "wire": "username",
+     "kind": "string",
+     "since": "8.0",
+     "maxLength": 255,
+     "summary": "User name the frontend authenticates to the ClickHouse server with."
+    },
+    {
+     "name": "Password",
+     "wire": "password",
+     "kind": "string",
+     "since": "8.0",
+     "maxLength": 255,
+     "summary": "Password the frontend authenticates to the ClickHouse server with; never returned.",
+     "secret": true
+    },
+    {
+     "name": "Db",
+     "wire": "db",
+     "kind": "string",
+     "since": "8.0",
+     "maxLength": 255,
+     "summary": "Name of the ClickHouse database that stores the APM data."
+    },
+    {
+     "name": "SslVerifyPeer",
+     "wire": "ssl_verify_peer",
+     "kind": "bool",
+     "since": "8.0",
+     "summary": "Whether the ClickHouse server's certificate is verified."
+    },
+    {
+     "name": "SslVerifyHost",
+     "wire": "ssl_verify_host",
+     "kind": "bool",
+     "since": "8.0",
+     "summary": "Whether the ClickHouse server's host name is checked against its certificate."
+    }
+   ]
+  },
+  {
+   "name": "SettingsGetParameters",
+   "role": "get",
+   "object": "settings",
+   "method": "settings.get",
+   "summary": "Query parameters for the settings .get API method.",
+   "getParameters": false,
+   "fields": [
+    {
+     "name": "Output",
+     "wire": "output",
+     "kind": "output",
+     "summary": "Which settings to return, given as a list of property names or extend to return all of them."
     }
    ]
   },
@@ -48770,6 +48770,82 @@
    ]
   },
   {
+   "name": "Sla",
+   "role": "read",
+   "object": "sla",
+   "method": "sla.get",
+   "summary": "Sla record class.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "SlaId",
+     "wire": "slaid",
+     "kind": "id",
+     "summary": "ID of the SLA."
+    },
+    {
+     "name": "Name",
+     "wire": "name",
+     "kind": "string",
+     "summary": "Name of the SLA."
+    },
+    {
+     "name": "Period",
+     "wire": "period",
+     "kind": "enum:SlaPeriod",
+     "summary": "Reporting period of the SLA: daily, weekly, monthly, quarterly or annually."
+    },
+    {
+     "name": "Slo",
+     "wire": "slo",
+     "kind": "double",
+     "summary": "Service level objective as a percentage from 0 to 100 with up to four decimal places; the SLA is not met when the service level indicator falls below it."
+    },
+    {
+     "name": "EffectiveDate",
+     "wire": "effective_date",
+     "kind": "clock",
+     "summary": "Date from which the SLA applies, as a Unix timestamp in UTC."
+    },
+    {
+     "name": "Timezone",
+     "wire": "timezone",
+     "kind": "string",
+     "summary": "Time zone used for reporting, such as Europe/London or UTC."
+    },
+    {
+     "name": "Status",
+     "wire": "status",
+     "kind": "enum:SlaStatus",
+     "summary": "Whether the SLA is turned on or off."
+    },
+    {
+     "name": "Description",
+     "wire": "description",
+     "kind": "string",
+     "summary": "Free-form description of the SLA."
+    },
+    {
+     "name": "ServiceTags",
+     "wire": "service_tags",
+     "kind": "list:object:SlaServiceTag",
+     "summary": "Service tags that select the services the SLA covers; each has a tag name, an operator (equals or contains) and a value."
+    },
+    {
+     "name": "Schedule",
+     "wire": "schedule",
+     "kind": "list:object:SlaSchedule",
+     "summary": "Recurring weekly periods during which the services are expected to be up, each given as seconds from the start of the week (Sunday); an empty schedule means always."
+    },
+    {
+     "name": "ExcludedDowntimes",
+     "wire": "excluded_downtimes",
+     "kind": "list:object:SlaExcludedDowntime",
+     "summary": "Named one-off periods, given as Unix timestamps, that are left out of the SLA calculation, such as planned maintenance."
+    }
+   ]
+  },
+  {
    "name": "SlaCreateRequest",
    "role": "request",
    "object": "sla",
@@ -48844,6 +48920,31 @@
      "wire": "excluded_downtimes",
      "kind": "list:object:SlaExcludedDowntimeRequest",
      "summary": "Named one-off periods, given as Unix timestamps, that are left out of the SLA calculation, such as planned maintenance."
+    }
+   ]
+  },
+  {
+   "name": "SlaExcludedDowntime",
+   "role": "nested-read",
+   "summary": "<c>excluded_downtimes</c> of a <see cref=\"ZabbixSla\"/>.",
+   "fields": [
+    {
+     "name": "Name",
+     "wire": "name",
+     "kind": "string",
+     "summary": "Name of the excluded downtime."
+    },
+    {
+     "name": "PeriodFrom",
+     "wire": "period_from",
+     "kind": "clock",
+     "summary": "Unix time when the excluded downtime starts."
+    },
+    {
+     "name": "PeriodTo",
+     "wire": "period_to",
+     "kind": "clock",
+     "summary": "Unix time when the excluded downtime ends."
     }
    ]
   },
@@ -49091,110 +49192,9 @@
    ]
   },
   {
-   "name": "SlaRecord",
-   "role": "read",
-   "object": "sla",
-   "method": "sla.get",
-   "summary": "Sla record class.",
-   "extensionData": true,
-   "fields": [
-    {
-     "name": "SlaId",
-     "wire": "slaid",
-     "kind": "id",
-     "summary": "ID of the SLA."
-    },
-    {
-     "name": "Name",
-     "wire": "name",
-     "kind": "string",
-     "summary": "Name of the SLA."
-    },
-    {
-     "name": "Period",
-     "wire": "period",
-     "kind": "enum:SlaPeriod",
-     "summary": "Reporting period of the SLA: daily, weekly, monthly, quarterly or annually."
-    },
-    {
-     "name": "Slo",
-     "wire": "slo",
-     "kind": "double",
-     "summary": "Service level objective as a percentage from 0 to 100 with up to four decimal places; the SLA is not met when the service level indicator falls below it."
-    },
-    {
-     "name": "EffectiveDate",
-     "wire": "effective_date",
-     "kind": "clock",
-     "summary": "Date from which the SLA applies, as a Unix timestamp in UTC."
-    },
-    {
-     "name": "Timezone",
-     "wire": "timezone",
-     "kind": "string",
-     "summary": "Time zone used for reporting, such as Europe/London or UTC."
-    },
-    {
-     "name": "Status",
-     "wire": "status",
-     "kind": "enum:SlaStatus",
-     "summary": "Whether the SLA is turned on or off."
-    },
-    {
-     "name": "Description",
-     "wire": "description",
-     "kind": "string",
-     "summary": "Free-form description of the SLA."
-    },
-    {
-     "name": "ServiceTags",
-     "wire": "service_tags",
-     "kind": "list:object:SlaRecordServiceTag",
-     "summary": "Service tags that select the services the SLA covers; each has a tag name, an operator (equals or contains) and a value."
-    },
-    {
-     "name": "Schedule",
-     "wire": "schedule",
-     "kind": "list:object:SlaRecordSchedule",
-     "summary": "Recurring weekly periods during which the services are expected to be up, each given as seconds from the start of the week (Sunday); an empty schedule means always."
-    },
-    {
-     "name": "ExcludedDowntimes",
-     "wire": "excluded_downtimes",
-     "kind": "list:object:SlaRecordExcludedDowntime",
-     "summary": "Named one-off periods, given as Unix timestamps, that are left out of the SLA calculation, such as planned maintenance."
-    }
-   ]
-  },
-  {
-   "name": "SlaRecordExcludedDowntime",
+   "name": "SlaSchedule",
    "role": "nested-read",
-   "summary": "<c>excluded_downtimes</c> of a <see cref=\"ZabbixSlaRecord\"/>.",
-   "fields": [
-    {
-     "name": "Name",
-     "wire": "name",
-     "kind": "string",
-     "summary": "Name of the excluded downtime."
-    },
-    {
-     "name": "PeriodFrom",
-     "wire": "period_from",
-     "kind": "clock",
-     "summary": "Unix time when the excluded downtime starts."
-    },
-    {
-     "name": "PeriodTo",
-     "wire": "period_to",
-     "kind": "clock",
-     "summary": "Unix time when the excluded downtime ends."
-    }
-   ]
-  },
-  {
-   "name": "SlaRecordSchedule",
-   "role": "nested-read",
-   "summary": "<c>schedule</c> of a <see cref=\"ZabbixSlaRecord\"/>.",
+   "summary": "<c>schedule</c> of a <see cref=\"ZabbixSla\"/>.",
    "fields": [
     {
      "name": "PeriodFrom",
@@ -49207,31 +49207,6 @@
      "wire": "period_to",
      "kind": "int",
      "summary": "The end of the scheduled period, in seconds from the start of the week (Sunday 00:00), from 0 to 604800; later than the start."
-    }
-   ]
-  },
-  {
-   "name": "SlaRecordServiceTag",
-   "role": "nested-read",
-   "summary": "<c>service_tags</c> of a <see cref=\"ZabbixSlaRecord\"/>.",
-   "fields": [
-    {
-     "name": "Tag",
-     "wire": "tag",
-     "kind": "string",
-     "summary": "Name of the service tag that selects the services covered by the SLA."
-    },
-    {
-     "name": "Operator",
-     "wire": "operator",
-     "kind": "int",
-     "summary": "How the tag value is matched: 0 equals, 2 contains."
-    },
-    {
-     "name": "Value",
-     "wire": "value",
-     "kind": "string",
-     "summary": "Tag value to match."
     }
    ]
   },
@@ -49253,6 +49228,31 @@
      "kind": "int",
      "required": true,
      "summary": "The end of the scheduled period, in seconds from the start of the week (Sunday 00:00), from 0 to 604800; later than the start."
+    }
+   ]
+  },
+  {
+   "name": "SlaServiceTag",
+   "role": "nested-read",
+   "summary": "<c>service_tags</c> of a <see cref=\"ZabbixSla\"/>.",
+   "fields": [
+    {
+     "name": "Tag",
+     "wire": "tag",
+     "kind": "string",
+     "summary": "Name of the service tag that selects the services covered by the SLA."
+    },
+    {
+     "name": "Operator",
+     "wire": "operator",
+     "kind": "int",
+     "summary": "How the tag value is matched: 0 equals, 2 contains."
+    },
+    {
+     "name": "Value",
+     "wire": "value",
+     "kind": "string",
+     "summary": "Tag value to match."
     }
    ]
   },
@@ -57320,7 +57320,7 @@
      "outputFieldsSince": "7.4"
     },
     {
-     "name": "SelectMediatypes",
+     "name": "SelectMediaTypes",
      "wire": "selectMediatypes",
      "kind": "output",
      "summary": "Return a mediatypes property with the media types the user's media use.",
@@ -59837,7 +59837,7 @@
     "noun": "audit log record",
     "role": "that say who changed what"
    },
-   "model": "AuditLogRecord",
+   "model": "AuditLogEntry",
    "methods": [
     {
      "api": "auditlog.get",
@@ -59849,7 +59849,7 @@
      "source": "ui/include/classes/api/services/CAuditLog.php:66",
      "shape": "get-list",
      "parameters": "object:AuditLogGetParameters",
-     "result": "list:object:AuditLogRecord",
+     "result": "list:object:AuditLogEntry",
      "count": true
     }
    ]
@@ -60140,7 +60140,7 @@
     "change": "-Status Disabled",
     "changeNote": "Disables {target}, so new events no longer close problems through it."
    },
-   "model": "CorrelationRecord",
+   "model": "Correlation",
    "methods": [
     {
      "api": "correlation.get",
@@ -60152,7 +60152,7 @@
      "source": "ui/include/classes/api/services/CCorrelation.php:56",
      "shape": "get-list",
      "parameters": "object:CorrelationGetParameters",
-     "result": "list:object:CorrelationRecord",
+     "result": "list:object:Correlation",
      "count": true
     },
     {
@@ -61774,7 +61774,7 @@
     "change": "-Description 'Monthly kernel updates'",
     "changeNote": "Sets the description of {target}."
    },
-   "model": "MaintenanceRecord",
+   "model": "Maintenance",
    "methods": [
     {
      "api": "maintenance.get",
@@ -61786,7 +61786,7 @@
      "source": "ui/include/classes/api/services/CMaintenance.php:51",
      "shape": "get-list",
      "parameters": "object:MaintenanceGetParameters",
-     "result": "list:object:MaintenanceRecord",
+     "result": "list:object:Maintenance",
      "count": true
     },
     {
@@ -61968,7 +61968,7 @@
   {
    "object": "mfa",
    "client": "ZabbixMfaClient",
-   "property": "Mfas",
+   "property": "MfaMethods",
    "summary": "A multi-factor authentication method asks users for a second factor at login: a time-based one-time password or Duo Universal Prompt.",
    "help": {
     "noun": "MFA method",
@@ -61979,7 +61979,7 @@
     "change": "-CodeLength Eight",
     "changeNote": "Makes {target} ask for eight-digit codes."
    },
-   "model": "MfaRecord",
+   "model": "MfaMethod",
    "methods": [
     {
      "api": "mfa.get",
@@ -61991,7 +61991,7 @@
      "source": "ui/include/classes/api/services/CMfa.php:37",
      "shape": "get-list",
      "parameters": "object:MfaGetParameters",
-     "result": "list:object:MfaRecord",
+     "result": "list:object:MfaMethod",
      "count": true
     },
     {
@@ -62590,7 +62590,7 @@
    "property": "ServerInfo",
    "summary": "The server information object: what the connected Zabbix server reports about itself (Zabbix 8.0 and later).",
    "since": "8.0",
-   "model": "ServerInfoRecord",
+   "model": "ServerInfo",
    "methods": [
     {
      "api": "serverinfo.get",
@@ -62603,7 +62603,7 @@
      "source": "ui/include/classes/api/services/CServerInfo.php:28",
      "shape": "get-object",
      "parameters": "object:ServerInfoGetParameters",
-     "result": "object:ServerInfoRecord",
+     "result": "object:ServerInfo",
      "count": false
     }
    ]
@@ -62621,7 +62621,7 @@
     "change": "-Description 'Customer-facing web shop'",
     "changeNote": "Sets the description of {target}."
    },
-   "model": "ServiceRecord",
+   "model": "Service",
    "methods": [
     {
      "api": "service.get",
@@ -62633,7 +62633,7 @@
      "source": "ui/include/classes/api/services/CService.php:44",
      "shape": "get-list",
      "parameters": "object:ServiceGetParameters",
-     "result": "list:object:ServiceRecord",
+     "result": "list:object:Service",
      "count": true
     },
     {
@@ -62681,7 +62681,7 @@
    "client": "ZabbixSettingsClient",
    "property": "Settings",
    "summary": "The frontend's global settings: the default theme, work period, severity names and colors, and the other options of Administration > General.",
-   "model": "SettingsRecord",
+   "model": "Settings",
    "methods": [
     {
      "api": "settings.get",
@@ -62693,7 +62693,7 @@
      "source": "ui/include/classes/api/services/CSettings.php:110",
      "shape": "get-object",
      "parameters": "object:SettingsGetParameters",
-     "result": "object:SettingsRecord",
+     "result": "object:Settings",
      "count": false
     },
     {
@@ -62724,7 +62724,7 @@
     "change": "-Slo 99.5",
     "changeNote": "Lowers the objective of {target} to 99.5 percent."
    },
-   "model": "SlaRecord",
+   "model": "Sla",
    "methods": [
     {
      "api": "sla.get",
@@ -62736,7 +62736,7 @@
      "source": "ui/include/classes/api/services/CSla.php:41",
      "shape": "get-list",
      "parameters": "object:SlaGetParameters",
-     "result": "list:object:SlaRecord",
+     "result": "list:object:Sla",
      "count": true
     },
     {

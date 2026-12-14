@@ -128,7 +128,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## OUTPUTS
 
-- `ZabbixSettingsRecord`: The settings record read model, as returned by the Zabbix API.
+- `ZabbixSettings`: The settings record read model, as returned by the Zabbix API.
 
 ## RELATED LINKS
 
