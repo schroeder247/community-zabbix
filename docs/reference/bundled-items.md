@@ -137,7 +137,7 @@ Zabbix's agent answers on that platform, and a note names what's left out.
 | `system.swap.size[<device>,<type>]` | ✓ | `total`, `free`, `pfree`, `used` | ✓ | Windows has commit and physical memory, so swap is the difference, as Zabbix works it out; macOS `vm.swapusage`, where Zabbix's agent has no such key |
 | `system.swap.in[<device>,<type>]`, `system.swap.out[…]` | ✓ | | | |
 | `system.hw.cpu[<cpu>,<info>]` | ✓ | | | |
-| `system.hw.macaddr[<interface>,<format>]` | ✓ | ✓ | ✓ | the .NET interface list |
+| `system.hw.macaddr[<interface>,<format>]` | ✓ | ✓ | ✓ | the .NET interface list, each `[name] address` sorted by name, a name with a space in it (`Ethernet 2`) kept whole |
 | `kernel.maxfiles`, `kernel.maxproc` | ✓ | | ✓ | |
 | `kernel.openfiles` | ✓ | | | |
 | `vm.memory.size[<mode>]` | ✓ | `total`, `free`, `used`, `pused`, `available`, `pavailable`, `cached` | `total`, `active`, `inactive`, `wired`, `free`, `used`, `pused`, `available`, `pavailable` | each system's modes, as Zabbix; `shared` is Linux 2.4's only |

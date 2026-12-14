@@ -739,6 +739,20 @@ public sealed class BundledItemsTests : IDisposable
     public async Task A_mac_address_pattern_that_cannot_be_read_is_the_key_s_reason()
         => Assert.StartsWith("The first parameter is not a valid regular expression", await ErrorAsync(_system, "system.hw.macaddr[(]"), StringComparison.Ordinal);
 
+    [Fact]
+    public void Each_mac_address_is_named_in_brackets_and_a_name_with_a_space_stays_whole()
+    {
+        // system_hw_macaddr's "[name] address", sorted by name. Windows names an adapter "Ethernet 2", and turning the first
+        // space into ']' made it "[Ethernet]2  aa:bb:…". The short form lists each address once.
+        (string Name, string Address)[] adapters = [("Ethernet 2", "aa:bb:cc:dd:ee:02"), ("Ethernet", "aa:bb:cc:dd:ee:01"), ("eth0", "aa:bb:cc:dd:ee:01")];
+
+        string full = ZabbixSystemItems.MacAddressList(adapters, names: true);
+        string brief = ZabbixSystemItems.MacAddressList(adapters, names: false);
+
+        Assert.Equal("[Ethernet] aa:bb:cc:dd:ee:01, [Ethernet 2] aa:bb:cc:dd:ee:02, [eth0] aa:bb:cc:dd:ee:01", full);
+        Assert.Equal("aa:bb:cc:dd:ee:01, aa:bb:cc:dd:ee:02", brief);
+    }
+
     private static async Task<string> ValueAsync(ZabbixItemProvider items, string key)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(Ct);
