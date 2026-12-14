@@ -93,7 +93,7 @@ public sealed class FluentApiTests
     {
         using Fluent fluent = Build(api => api.On("host.create", """{"hostids":["10084"]}"""));
 
-        ulong id = await fluent.Zabbix.Hosts.CreateAsync("web-02", [42UL], TestContext.Current.CancellationToken);
+        var id = await fluent.Zabbix.Hosts.CreateAsync("web-02", [42UL], TestContext.Current.CancellationToken);
 
         Assert.Equal(10084UL, id);
         JsonElement sent = fluent.Api.ParamsOf("host.create").Single();
@@ -120,7 +120,7 @@ public sealed class FluentApiTests
             .On("item.get", """[{"itemid":"7","name":"CPU"}]""")
             .On("item.delete", """{"itemids":["7"]}"""));
 
-        ZabbixUpdatableObjectNode<ZabbixItem, ZabbixItemUpdateRequest> node = fluent.Zabbix.Items[7];
+        ZabbixUpdatableObjectNode<ZabbixItem, ZabbixItemId, ZabbixItemUpdateRequest> node = fluent.Zabbix.Items[7];
         Assert.Empty(fluent.Api.ParamsOf("item.get"));
 
         ZabbixItem item = await node.GetAsync(TestContext.Current.CancellationToken);

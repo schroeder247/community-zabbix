@@ -50,6 +50,24 @@ internal static class ZabbixIds
         return list;
     }
 
+    /// <summary>The ids under <paramref name="field"/>, as the id type of the objects they name (docs/adr/0034-typed-ids.md).</summary>
+    /// <typeparam name="TId">The id type.</typeparam>
+    /// <param name="result">The API's result.</param>
+    /// <param name="field">The array's name, e.g. <c>hostids</c>.</param>
+    /// <exception cref="InvalidDataException">The result carries no such array, or an element of it is not an id.</exception>
+    public static IReadOnlyList<TId> Read<TId>(JsonElement result, string field)
+        where TId : struct, IZabbixId<TId>
+        => [.. Read(result, field).Select(TId.FromUInt64)];
+
+    /// <summary>The one id under <paramref name="field"/>, as its id type: the answer to a write of one object.</summary>
+    /// <typeparam name="TId">The id type.</typeparam>
+    /// <param name="result">The API's result.</param>
+    /// <param name="field">The array's name, e.g. <c>hostids</c>.</param>
+    /// <exception cref="InvalidDataException">The result carries no such array, or not exactly one id in it.</exception>
+    public static TId ReadOne<TId>(JsonElement result, string field)
+        where TId : struct, IZabbixId<TId>
+        => TId.FromUInt64(ReadOne(result, field));
+
     /// <summary>The one id under <paramref name="field"/>: the answer to a write of one object.</summary>
     /// <param name="result">The API's result.</param>
     /// <param name="field">The array's name, e.g. <c>hostids</c>.</param>

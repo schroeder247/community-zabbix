@@ -160,15 +160,15 @@ public sealed class LiveApiDriftTests(ITestOutputHelper output)
             try
             {
                 // host group, template group, template
-                IReadOnlyList<ulong> groups = await client.HostGroups.CreateAsync([new ZabbixHostGroupCreateRequest { Name = prefix + "-hg" }], ct);
+                var groups = await client.HostGroups.CreateAsync([new ZabbixHostGroupCreateRequest { Name = prefix + "-hg" }], ct);
                 cleanup.Add(() => client.HostGroups.DeleteAsync(groups, ct));
-                IReadOnlyList<ulong> templateGroups = await client.TemplateGroups.CreateAsync([new ZabbixTemplateGroupCreateRequest { Name = prefix + "-tg" }], ct);
+                var templateGroups = await client.TemplateGroups.CreateAsync([new ZabbixTemplateGroupCreateRequest { Name = prefix + "-tg" }], ct);
                 cleanup.Add(() => client.TemplateGroups.DeleteAsync(templateGroups, ct));
-                IReadOnlyList<ulong> templates = [await client.Templates.CreateAsync(new ZabbixTemplateCreateRequest { HostName = prefix + "-tpl", Groups = [new ZabbixTemplateGroupRequest { GroupId = templateGroups[0] }] }, ct)];
+                IReadOnlyList<ZabbixTemplateId> templates = [await client.Templates.CreateAsync(new ZabbixTemplateCreateRequest { HostName = prefix + "-tpl", Groups = [new ZabbixTemplateGroupRequest { GroupId = templateGroups[0] }] }, ct)];
                 cleanup.Add(() => client.Templates.DeleteAsync(templates, ct));
 
                 // a host with an agent and an SNMPv3 interface, a tag, a macro and a PSK
-                IReadOnlyList<ulong> hosts = [await client.Hosts.CreateAsync(new ZabbixHostCreateRequest
+                IReadOnlyList<ZabbixHostId> hosts = [await client.Hosts.CreateAsync(new ZabbixHostCreateRequest
                 {
                     HostName = prefix + "-host",
                     Groups = [new ZabbixHostGroupRequest { GroupId = groups[0] }],
@@ -202,8 +202,8 @@ public sealed class LiveApiDriftTests(ITestOutputHelper output)
                 Assert.DoesNotContain("0123456789abcdef", host.ToString(), StringComparison.Ordinal);
 
                 // A trapper item and a dependent item from their own fields only
-                IReadOnlyList<ulong> trapper = [await client.Items.CreateAsync(new ZabbixItemCreateRequest { HostId = hosts[0], Name = "zbx trapper", Type = ZabbixItemType.Trapper, Key = ZabbixItemKey.Parse("zbxtest.trap"), ValueType = ZabbixItemValueType.Float }, ct)];
-                IReadOnlyList<ulong> dependent = [await client.Items.CreateAsync(new ZabbixItemCreateRequest { HostId = hosts[0], Name = "zbx dependent", Type = ZabbixItemType.Dependent, Key = ZabbixItemKey.Parse("zbxtest.dep"), ValueType = ZabbixItemValueType.Float, MasterItemId = trapper[0] }, ct)];
+                IReadOnlyList<ZabbixItemId> trapper = [await client.Items.CreateAsync(new ZabbixItemCreateRequest { HostId = hosts[0], Name = "zbx trapper", Type = ZabbixItemType.Trapper, Key = ZabbixItemKey.Parse("zbxtest.trap"), ValueType = ZabbixItemValueType.Float }, ct)];
+                IReadOnlyList<ZabbixItemId> dependent = [await client.Items.CreateAsync(new ZabbixItemCreateRequest { HostId = hosts[0], Name = "zbx dependent", Type = ZabbixItemType.Dependent, Key = ZabbixItemKey.Parse("zbxtest.dep"), ValueType = ZabbixItemValueType.Float, MasterItemId = trapper[0] }, ct)];
                 Assert.Equal(ZabbixItemType.Dependent, Assert.Single(await client.Items.GetAsync(new ZabbixItemGetParameters { ItemIds = dependent }, ct)).Type);
 
                 // history.push answers one typed row per value (the item may not be in the server's configuration
@@ -217,9 +217,9 @@ public sealed class LiveApiDriftTests(ITestOutputHelper output)
                 Assert.NotNull(pushed.Values[1].Error);
 
                 // a trigger, and a graph with its items
-                IReadOnlyList<ulong> triggers = [await client.Triggers.CreateAsync(new ZabbixTriggerCreateRequest { Name = "zbx trigger", Expression = $"last(/{prefix}-host/zbxtest.trap)>0" }, ct)];
+                IReadOnlyList<ZabbixTriggerId> triggers = [await client.Triggers.CreateAsync(new ZabbixTriggerCreateRequest { Name = "zbx trigger", Expression = $"last(/{prefix}-host/zbxtest.trap)>0" }, ct)];
                 Assert.Single(triggers);
-                IReadOnlyList<ulong> graphs = [await client.Graphs.CreateAsync(new ZabbixGraphCreateRequest { Name = prefix + "-graph", Width = 900, Height = 200, GraphItems = [new ZabbixGraphItemRequest { ItemId = trapper[0], Color = "1A7C11" }] }, ct)];
+                IReadOnlyList<ZabbixGraphId> graphs = [await client.Graphs.CreateAsync(new ZabbixGraphCreateRequest { Name = prefix + "-graph", Width = 900, Height = 200, GraphItems = [new ZabbixGraphItemRequest { ItemId = trapper[0], Color = "1A7C11" }] }, ct)];
                 ZabbixGraph graph = Assert.Single(await client.Graphs.GetAsync(new ZabbixGraphGetParameters { GraphIds = graphs, SelectGraphItems = ZabbixOutput.Extend }, ct));
                 Assert.Equal(trapper[0], Assert.Single(graph.GraphItems!).ItemId);
                 await client.Graphs.UpdateAsync(new ZabbixGraphUpdateRequest { GraphId = graphs[0], Name = prefix + "-graph2" }, ct);
@@ -227,7 +227,7 @@ public sealed class LiveApiDriftTests(ITestOutputHelper output)
 
                 // A daily period every second day
                 ZabbixClock now = new(DateTimeOffset.UtcNow.ToUnixTimeSeconds(), 0);
-                IReadOnlyList<ulong> maintenances = [await client.Maintenances.CreateAsync(new ZabbixMaintenanceCreateRequest
+                IReadOnlyList<ZabbixMaintenanceId> maintenances = [await client.Maintenances.CreateAsync(new ZabbixMaintenanceCreateRequest
                 {
                     Name = prefix + "-mnt",
                     ActiveSince = now.ToDateTimeOffset(),
@@ -240,16 +240,16 @@ public sealed class LiveApiDriftTests(ITestOutputHelper output)
                 Assert.Equal(2, Assert.Single(maintenance.TimePeriods!).Every);
 
                 // Media types left without a status, a user with an e-mail and an SMS media
-                IReadOnlyList<ulong> email = [await client.MediaTypes.CreateAsync(new ZabbixMediaTypeCreateRequest { Name = prefix + "-mail", Type = ZabbixMediaTypeKind.Email, SmtpServer = "localhost", SmtpHelo = "localhost", SmtpEmail = "zbx@localhost" }, ct)];
+                IReadOnlyList<ZabbixMediaTypeId> email = [await client.MediaTypes.CreateAsync(new ZabbixMediaTypeCreateRequest { Name = prefix + "-mail", Type = ZabbixMediaTypeKind.Email, SmtpServer = "localhost", SmtpHelo = "localhost", SmtpEmail = "zbx@localhost" }, ct)];
                 cleanup.Add(() => client.MediaTypes.DeleteAsync(email, ct));
-                IReadOnlyList<ulong> sms = [await client.MediaTypes.CreateAsync(new ZabbixMediaTypeCreateRequest { Name = prefix + "-sms", Type = ZabbixMediaTypeKind.Sms, GsmModem = "/dev/ttyS0" }, ct)];
+                IReadOnlyList<ZabbixMediaTypeId> sms = [await client.MediaTypes.CreateAsync(new ZabbixMediaTypeCreateRequest { Name = prefix + "-sms", Type = ZabbixMediaTypeKind.Sms, GsmModem = "/dev/ttyS0" }, ct)];
                 cleanup.Add(() => client.MediaTypes.DeleteAsync(sms, ct));
                 Assert.Equal(ZabbixMediaTypeStatus.Disabled, Assert.Single(await client.MediaTypes.GetAsync(new ZabbixMediaTypeGetParameters { MediaTypeIds = email }, ct)).Status);
                 await client.MediaTypes.UpdateAsync(new ZabbixMediaTypeUpdateRequest { MediaTypeId = email[0], Status = ZabbixMediaTypeStatus.Active }, ct);
                 Assert.Equal(ZabbixMediaTypeStatus.Active, Assert.Single(await client.MediaTypes.GetAsync(new ZabbixMediaTypeGetParameters { MediaTypeIds = email }, ct)).Status);
-                IReadOnlyList<ulong> userGroups = [await client.UserGroups.CreateAsync(new ZabbixUserGroupCreateRequest { Name = prefix + "-ug" }, ct)];
+                IReadOnlyList<ZabbixUserGroupId> userGroups = [await client.UserGroups.CreateAsync(new ZabbixUserGroupCreateRequest { Name = prefix + "-ug" }, ct)];
                 cleanup.Add(() => client.UserGroups.DeleteAsync(userGroups, ct));
-                IReadOnlyList<ulong> users = [await client.Users.CreateAsync(new ZabbixUserCreateRequest
+                IReadOnlyList<ZabbixUserId> users = [await client.Users.CreateAsync(new ZabbixUserCreateRequest
                 {
                     UserName = prefix + "-user",
                     Password = "Zbx-test-" + Guid.NewGuid().ToString("N")[..12] + "!",
@@ -263,8 +263,8 @@ public sealed class LiveApiDriftTests(ITestOutputHelper output)
                 Assert.Equal(["+15550100"], user.Medias!.Single(m => m.MediaTypeId == sms[0]).SendTo);
 
                 // A map with an image element, a shape and a url; its update adds a shape and keeps the first
-                ulong icon = Assert.Single(await client.Images.GetAsync(new ZabbixImageGetParameters { Output = [ZabbixImageFields.ImageId], Filter = new() { ["imagetype"] = new(JsonSerializer.SerializeToElement(1)) }, Limit = 1 }, ct)).ImageId!.Value;
-                IReadOnlyList<ulong> maps = [await client.Maps.CreateAsync(new ZabbixMapCreateRequest
+                var icon = Assert.Single(await client.Images.GetAsync(new ZabbixImageGetParameters { Output = [ZabbixImageFields.ImageId], Filter = new() { ["imagetype"] = new(JsonSerializer.SerializeToElement(1)) }, Limit = 1 }, ct)).ImageId!.Value;
+                IReadOnlyList<ZabbixMapId> maps = [await client.Maps.CreateAsync(new ZabbixMapCreateRequest
                 {
                     Name = prefix + "-map",
                     Width = 800,
@@ -288,7 +288,7 @@ public sealed class LiveApiDriftTests(ITestOutputHelper output)
                 Assert.Equal(["one", "two"], map.Shapes!.Select(shape => shape.Text!).Order(StringComparer.Ordinal));
 
                 // a dashboard whose widget reads back typed
-                IReadOnlyList<ulong> dashboards = [await client.Dashboards.CreateAsync(new ZabbixDashboardCreateRequest
+                IReadOnlyList<ZabbixDashboardId> dashboards = [await client.Dashboards.CreateAsync(new ZabbixDashboardCreateRequest
                 {
                     Name = prefix + "-dash",
                     Pages = [new ZabbixDashboardPageRequest { Widgets = [new ZabbixDashboardPageWidgetRequest { Type = "clock", X = 0, Y = 0, Width = 12, Height = 3 }] }],
@@ -320,8 +320,8 @@ public sealed class LiveApiDriftTests(ITestOutputHelper output)
         if (eightZero.Count == 0) Assert.Skip("ZABBIX_TEST_APIS does not include the 8.0 server");
         using var client = new ZabbixClient(eightZero[0].Endpoint, new ZabbixApiTokenCredential(eightZero[0].Token));
         string name = "zbx-test-zabbix-source-reqext-" + Guid.NewGuid().ToString("N")[..8];
-        IReadOnlyList<ulong> groups = await client.HostGroups.CreateAsync([new ZabbixHostGroupCreateRequest { Name = name + "-grp" }], TestContext.Current.CancellationToken);
-        IReadOnlyList<ulong> hosts = [];
+        var groups = await client.HostGroups.CreateAsync([new ZabbixHostGroupCreateRequest { Name = name + "-grp" }], TestContext.Current.CancellationToken);
+        IReadOnlyList<ZabbixHostId> hosts = [];
         try
         {
             var request = new ZabbixHostCreateRequest
@@ -353,8 +353,8 @@ public sealed class LiveApiDriftTests(ITestOutputHelper output)
             using var client = new ZabbixClient(endpoint, new ZabbixApiTokenCredential(token));
             Version version = await client.GetApiVersionAsync(TestContext.Current.CancellationToken);
             string prefix = "zbx-test-zabbix-source-mass-" + Guid.NewGuid().ToString("N")[..8];
-            IReadOnlyList<ulong> groups = await client.HostGroups.CreateAsync([new ZabbixHostGroupCreateRequest { Name = prefix + "-a" }, new ZabbixHostGroupCreateRequest { Name = prefix + "-b" }], TestContext.Current.CancellationToken);
-            IReadOnlyList<ulong> hosts = [];
+            var groups = await client.HostGroups.CreateAsync([new ZabbixHostGroupCreateRequest { Name = prefix + "-a" }, new ZabbixHostGroupCreateRequest { Name = prefix + "-b" }], TestContext.Current.CancellationToken);
+            IReadOnlyList<ZabbixHostId> hosts = [];
             try
             {
                 hosts = await client.Hosts.CreateAsync([

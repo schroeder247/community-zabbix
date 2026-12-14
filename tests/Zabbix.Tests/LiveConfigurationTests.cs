@@ -13,14 +13,14 @@ public sealed class LiveConfigurationTests
     private static CancellationToken Cancel => TestContext.Current.CancellationToken;
 
     // Hosts in one group, each with a trapper item, a tag and a macro, all under the scenario's prefix.
-    private static async Task<(ulong Group, ulong[] Hosts)> HostsAsync(LiveScope scope, int count)
+    private static async Task<(ZabbixHostGroupId Group, ZabbixHostId[] Hosts)> HostsAsync(LiveScope scope, int count)
     {
-        ulong group = await scope.Server.HostGroups.CreateAsync(scope.Name("group"), Cancel);
+        var group = await scope.Server.HostGroups.CreateAsync(scope.Name("group"), Cancel);
         scope.Delete("hostgroup", [group]);
-        var hosts = new List<ulong>();
+        var hosts = new List<ZabbixHostId>();
         for (int i = 0; i < count; i++)
         {
-            ulong host = await scope.Server.Hosts.CreateAsync(new ZabbixHostCreateRequest(scope.Name("host-" + i), [new ZabbixHostGroupRequest { GroupId = group }])
+            var host = await scope.Server.Hosts.CreateAsync(new ZabbixHostCreateRequest(scope.Name("host-" + i), [new ZabbixHostGroupRequest { GroupId = group }])
             {
                 Tags = [new ZabbixTagRequest { Tag = "role", Value = "web" }],
                 Macros = [new ZabbixHostMacroRequest { Macro = "{$PORT}", Value = "8080" }],
@@ -57,7 +57,7 @@ public sealed class LiveConfigurationTests
     public async Task An_export_merged_across_batches_imports_back_unchanged(string version)
     {
         await using LiveScope scope = LiveScope.Open(version, "export");
-        (ulong group, ulong[] hosts) = await HostsAsync(scope, 3);
+        (ZabbixHostGroupId group, ZabbixHostId[] hosts) = await HostsAsync(scope, 3);
         var options = new ZabbixConfigurationExportOptionRequest { HostGroups = [group], Hosts = hosts };
 
         ZabbixConfigurationDocument export = await scope.Server.Configuration.ExportDocumentAsync(options, 2, Cancel);
@@ -75,7 +75,7 @@ public sealed class LiveConfigurationTests
     public async Task A_copy_differs_from_its_source_only_by_its_name(string version)
     {
         await using LiveScope scope = LiveScope.Open(version, "copy");
-        (ulong _, ulong[] hosts) = await HostsAsync(scope, 1);
+        (ZabbixHostGroupId _, ZabbixHostId[] hosts) = await HostsAsync(scope, 1);
         string source = scope.Name("host-0");
         string name = scope.Name("copy");
 
@@ -85,7 +85,7 @@ public sealed class LiveConfigurationTests
         Assert.Equal(name, copy.HostName);
         Assert.NotEqual(hosts[0], copy.HostId);
         ZabbixConfigurationDocument original = await scope.Server.Configuration.ExportDocumentAsync(new ZabbixConfigurationExportOptionRequest { Hosts = [hosts[0]] }, Cancel);
-        ZabbixConfigurationDocument copied = await scope.Server.Configuration.ExportDocumentAsync(new ZabbixConfigurationExportOptionRequest { Hosts = [copy.HostId!.Value] }, Cancel);
+        ZabbixConfigurationDocument copied = await scope.Server.Configuration.ExportDocumentAsync(new ZabbixConfigurationExportOptionRequest { Hosts = [copy.HostId!.Value.Value] }, Cancel);
         Assert.True(JsonNode.DeepEquals(WithoutIds(original), WithoutIds(copied.RenameHost(name, source))), original + "\n" + copied);
     }
 }

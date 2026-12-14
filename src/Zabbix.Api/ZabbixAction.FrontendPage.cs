@@ -6,7 +6,7 @@ public sealed partial record ZabbixAction : IZabbixFrontendPage
 {
     /// <inheritdoc/>
     ZabbixPageTarget IZabbixFrontendPage.ToPageTarget()
-        => new(ZabbixPageKind.Action, ActionId, Name)
+        => new(ZabbixPageKind.Action, ActionId?.Value, Name)
         {
             EventSource = EventSource,
         };

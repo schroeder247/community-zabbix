@@ -172,12 +172,12 @@ public sealed class NewZbxHttpTestCommand : ZabbixServerCmdlet
             Tags = Tag,
             Steps = Step,
         }, AdditionalProperty);
-        ulong id = await ZabbixClient.HttpTests.CreateAsync(request, cancellationToken).ConfigureAwait(false);
+        ZabbixHttpTestId id = await ZabbixClient.HttpTests.CreateAsync(request, cancellationToken).ConfigureAwait(false);
         try
         {
             return await ZabbixClient.HttpTests.GetAsync(new ZabbixHttpTestGetParameters { HttpTestIds = [id] }, cancellationToken).ConfigureAwait(false);
         }
-        catch (Exception failure) when (CreatedThenFailed(failure, target, [id], cancellationToken))
+        catch (Exception failure) when (CreatedThenFailed(failure, target, [id.Value], cancellationToken))
         {
             return [];
         }

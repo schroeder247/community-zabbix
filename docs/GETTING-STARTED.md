@@ -58,8 +58,8 @@ Add this to the program. It creates a host group, a host in it, and a trapper it
 
 ```csharp
 string hostName = "gs-web-01";
-ulong groupId = await zabbix.HostGroups.CreateAsync("Getting started");
-ulong hostId = await zabbix.Hosts.CreateAsync(hostName, [groupId]);
+ZabbixHostGroupId groupId = await zabbix.HostGroups.CreateAsync("Getting started");
+ZabbixHostId hostId = await zabbix.Hosts.CreateAsync(hostName, [groupId]);
 ZabbixItemKey<ulong> requests = new("app.requests");                 // the item's key, and the type of its values
 await zabbix.Items.CreateAsync(hostId, requests, ZabbixItemType.Trapper, item =>
 {

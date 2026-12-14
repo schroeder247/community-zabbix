@@ -163,7 +163,7 @@ public sealed class RequestCompileTests
         { """await zabbix.Hosts.CountAsync(parameters);""", "ZabbixHostClient.CountAsync(ZabbixHostGetParameters, CancellationToken)" },
         {
             """
-            ulong id = await zabbix.Hosts.CreateAsync("web-02", [linux], h =>
+            ZabbixHostId id = await zabbix.Hosts.CreateAsync("web-02", [linux], h =>
             {
                 h.Interfaces = [ZabbixInterface.Agent(IPAddress.Parse("10.0.0.2"))];
                 h.Tags = [("env", "prod")];
@@ -181,22 +181,22 @@ public sealed class RequestCompileTests
         { """await zabbix.HostGroups.CreateAsync(new("Linux servers") { Uuid = "6f1ed29f0b1a4b4e8c3a8c4b2e5d7a90" });""", "ZabbixHostGroupClient.CreateAsync(ZabbixHostGroupCreateRequest, CancellationToken)" },
         { """await zabbix.HostGroups.CreateAsync("Linux servers");""", "ZabbixHostGroupClient.CreateAsync(string, CancellationToken)" },
         { """await zabbix.HostGroups.CreateAsync("Linux servers", g => g.Uuid = "6f1ed29f0b1a4b4e8c3a8c4b2e5d7a90");""", "ZabbixHostGroupClient.CreateAsync(string, Action<ZabbixHostGroupCreateRequest>, CancellationToken)" },
-        { """await zabbix.Items.CreateAsync(1UL, "Requests", ZabbixItemType.Trapper, ZabbixItemKey.Parse("app.requests"), ZabbixItemValueType.Unsigned, i => { i.TrapperHosts = [IPNetwork.Parse("10.0.0.0/8"), IPAddress.IPv6Loopback]; i.Delay = TimeSpan.Zero; });""", "ZabbixItemClient.CreateAsync(ulong, string, ZabbixItemType, ZabbixItemKey, ZabbixItemValueType, Action<ZabbixItemCreateRequest>, CancellationToken)" },
-        { """await zabbix.Items.CreateAsync(1UL, "Requests", ZabbixItemType.Trapper, ZabbixItemKey.Parse("app.requests"), ZabbixItemValueType.Unsigned);""", "ZabbixItemClient.CreateAsync(ulong, string, ZabbixItemType, ZabbixItemKey, ZabbixItemValueType, CancellationToken)" },
+        { """await zabbix.Items.CreateAsync(1UL, "Requests", ZabbixItemType.Trapper, ZabbixItemKey.Parse("app.requests"), ZabbixItemValueType.Unsigned, i => { i.TrapperHosts = [IPNetwork.Parse("10.0.0.0/8"), IPAddress.IPv6Loopback]; i.Delay = TimeSpan.Zero; });""", "ZabbixItemClient.CreateAsync(ZabbixHostId, string, ZabbixItemType, ZabbixItemKey, ZabbixItemValueType, Action<ZabbixItemCreateRequest>, CancellationToken)" },
+        { """await zabbix.Items.CreateAsync(1UL, "Requests", ZabbixItemType.Trapper, ZabbixItemKey.Parse("app.requests"), ZabbixItemValueType.Unsigned);""", "ZabbixItemClient.CreateAsync(ZabbixHostId, string, ZabbixItemType, ZabbixItemKey, ZabbixItemValueType, CancellationToken)" },
         // the typed key's create beside the short create: its value type from the key, its name the key's until the lambda names it
-        { """await zabbix.Items.CreateAsync(1UL, pending, ZabbixItemType.Trapper);""", "ZabbixItemClient.CreateAsync<ulong>(ulong, ZabbixItemKey<ulong>, ZabbixItemType, CancellationToken)" },
-        { """await zabbix.Items.CreateAsync(1UL, pending, ZabbixItemType.Trapper, cancellationToken);""", "ZabbixItemClient.CreateAsync<ulong>(ulong, ZabbixItemKey<ulong>, ZabbixItemType, CancellationToken)" },
-        { """await zabbix.Items.CreateAsync(1UL, pending, ZabbixItemType.Trapper, i => i.Name = "Pending orders");""", "ZabbixItemClient.CreateAsync<ulong>(ulong, ZabbixItemKey<ulong>, ZabbixItemType, Action<ZabbixItemCreateRequest>, CancellationToken)" },
-        { """await zabbix.Items.CreateAsync(1UL, balance, ZabbixItemType.Trapper, ZabbixItemValueType.Float);""", "ZabbixItemClient.CreateAsync<long>(ulong, ZabbixItemKey<long>, ZabbixItemType, ZabbixItemValueType, CancellationToken)" },
-        { """await zabbix.Items.CreateAsync(1UL, line, ZabbixItemType.Trapper, ZabbixItemValueType.Log, i => i.LogTimeFormat = "yyyy-MM-dd hh:mm:ss", cancellationToken);""", "ZabbixItemClient.CreateAsync<string>(ulong, ZabbixItemKey<string>, ZabbixItemType, ZabbixItemValueType, Action<ZabbixItemCreateRequest>, CancellationToken)" },
+        { """await zabbix.Items.CreateAsync(1UL, pending, ZabbixItemType.Trapper);""", "ZabbixItemClient.CreateAsync<ulong>(ZabbixHostId, ZabbixItemKey<ulong>, ZabbixItemType, CancellationToken)" },
+        { """await zabbix.Items.CreateAsync(1UL, pending, ZabbixItemType.Trapper, cancellationToken);""", "ZabbixItemClient.CreateAsync<ulong>(ZabbixHostId, ZabbixItemKey<ulong>, ZabbixItemType, CancellationToken)" },
+        { """await zabbix.Items.CreateAsync(1UL, pending, ZabbixItemType.Trapper, i => i.Name = "Pending orders");""", "ZabbixItemClient.CreateAsync<ulong>(ZabbixHostId, ZabbixItemKey<ulong>, ZabbixItemType, Action<ZabbixItemCreateRequest>, CancellationToken)" },
+        { """await zabbix.Items.CreateAsync(1UL, balance, ZabbixItemType.Trapper, ZabbixItemValueType.Float);""", "ZabbixItemClient.CreateAsync<long>(ZabbixHostId, ZabbixItemKey<long>, ZabbixItemType, ZabbixItemValueType, CancellationToken)" },
+        { """await zabbix.Items.CreateAsync(1UL, line, ZabbixItemType.Trapper, ZabbixItemValueType.Log, i => i.LogTimeFormat = "yyyy-MM-dd hh:mm:ss", cancellationToken);""", "ZabbixItemClient.CreateAsync<string>(ZabbixHostId, ZabbixItemKey<string>, ZabbixItemType, ZabbixItemValueType, Action<ZabbixItemCreateRequest>, CancellationToken)" },
         { """await zabbix.Hosts.UpdateAsync(new(10084) { Status = ZabbixHostStatus.Disabled });""", "ZabbixHostClient.UpdateAsync(ZabbixHostUpdateRequest, CancellationToken)" },
         { """await zabbix.Hosts["web-02"].UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled);""", "ZabbixHostNode.UpdateAsync(Action<ZabbixHostUpdateRequest>, CancellationToken)" },
         { """await zabbix.Hosts[10084].UpdateAsync(h => { h.Status = ZabbixHostStatus.Disabled; h.Tags = [("env", "prod")]; });""", "ZabbixHostNode.UpdateAsync(Action<ZabbixHostUpdateRequest>, CancellationToken)" },
-        { """await zabbix.Items[itemId].UpdateAsync(i => i.Delay = TimeSpan.FromMinutes(5));""", "ZabbixUpdatableObjectNode<ZabbixItem, ZabbixItemUpdateRequest>.UpdateAsync(Action<ZabbixItemUpdateRequest>, CancellationToken)" },
+        { """await zabbix.Items[itemId].UpdateAsync(i => i.Delay = TimeSpan.FromMinutes(5));""", "ZabbixUpdatableObjectNode<ZabbixItem, ZabbixItemId, ZabbixItemUpdateRequest>.UpdateAsync(Action<ZabbixItemUpdateRequest>, CancellationToken)" },
         { """await zabbix.HostGroups["Linux"].UpdateAsync(g => g.Name = "Linux servers");""", "ZabbixHostGroupNode.UpdateAsync(Action<ZabbixHostGroupUpdateRequest>, CancellationToken)" },
         { """await zabbix.HostGroups[5].UpdateAsync(g => g.Name = "Linux servers", cancellationToken);""", "ZabbixHostGroupNode.UpdateAsync(Action<ZabbixHostGroupUpdateRequest>, CancellationToken)" },
         { """await zabbix.Hosts["web-01"].Items["agent.ping"].UpdateAsync(i => i.Status = ZabbixItemStatus.Disabled);""", "ZabbixItemNode.UpdateAsync(Action<ZabbixItemUpdateRequest>, CancellationToken)" },
-        { """await zabbix.HostInterfaces.CreateAsync(10084, ZabbixInterface.Snmp(IPAddress.Parse("10.0.0.2")));""", "ZabbixHostInterfaceClient.CreateAsync(ulong, ZabbixHostInterfaceRequest, CancellationToken)" },
+        { """await zabbix.HostInterfaces.CreateAsync(10084, ZabbixInterface.Snmp(IPAddress.Parse("10.0.0.2")));""", "ZabbixHostInterfaceClient.CreateAsync(ZabbixHostId, ZabbixHostInterfaceRequest, CancellationToken)" },
     };
 
     [Theory]

@@ -49,13 +49,13 @@ public sealed class ResolveZbxTrapperEndpointCommand : ZabbixServerCmdlet
         if (ids.Length == 0) return [];
         var hostParameters = new ZabbixHostGetParameters
         {
-            HostIds = ids,
+            HostIds = [.. ids],
             Output = [ZabbixHostFields.HostId, ZabbixHostFields.HostName, ZabbixHostFields.MonitoredBy, ZabbixHostFields.ProxyId, ZabbixHostFields.AssignedProxyId],
         };
         Dictionary<ulong, ZabbixHost> hosts = [];
         foreach (ZabbixHost host in await ZabbixClient.Hosts.GetAsync(hostParameters, cancellationToken).ConfigureAwait(false))
         {
-            if (host.HostId is ulong id) hosts[id] = host;
+            if (host.HostId is { } id) hosts[id.Value] = host;
         }
         ulong[] proxyIds = [.. hosts.Values.Select(ProxyOf).OfType<ulong>().Distinct()];
         Dictionary<ulong, ZabbixProxy> proxies = [];
@@ -63,12 +63,12 @@ public sealed class ResolveZbxTrapperEndpointCommand : ZabbixServerCmdlet
         {
             var proxyParameters = new ZabbixProxyGetParameters
             {
-                ProxyIds = proxyIds,
+                ProxyIds = [.. proxyIds],
                 Output = [ZabbixProxyFields.ProxyId, ZabbixProxyFields.Address, ZabbixProxyFields.Port, ZabbixProxyFields.LocalAddress, ZabbixProxyFields.LocalPort],
             };
             foreach (ZabbixProxy proxy in await ZabbixClient.Proxies.GetAsync(proxyParameters, cancellationToken).ConfigureAwait(false))
             {
-                if (proxy.ProxyId is ulong id) proxies[id] = proxy;
+                if (proxy.ProxyId is { } id) proxies[id.Value] = proxy;
             }
         }
 
@@ -96,7 +96,7 @@ public sealed class ResolveZbxTrapperEndpointCommand : ZabbixServerCmdlet
     // The proxy that takes the host's values: its own, or the one its proxy group assigned it.
     private static ulong? ProxyOf(ZabbixHost host) => host.MonitoredBy switch
     {
-        ZabbixMonitoredBy.Proxy when host.ProxyId is ulong id and not 0 => id,
+        ZabbixMonitoredBy.Proxy when host.ProxyId is { Value: not 0 } id => id.Value,
         ZabbixMonitoredBy.ProxyGroup when host.AssignedProxyId is ulong id and not 0 => id,
         _ => null,
     };

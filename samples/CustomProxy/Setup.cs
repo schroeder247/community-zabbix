@@ -9,7 +9,7 @@ namespace CustomProxy;
 internal sealed record SetupNames(string Proxy, string Group, string Host);
 
 /// <summary>What <c>--setup</c> created, by id.</summary>
-internal sealed record SetupResult(ulong ProxyId, ulong GroupId, ulong HostId, ulong RuleId);
+internal sealed record SetupResult(ZabbixProxyId ProxyId, ZabbixHostGroupId GroupId, ZabbixHostId HostId, ZabbixDiscoveryRuleId RuleId);
 
 /// <summary>
 /// What <c>--setup</c> creates through the API: the proxy, active; a host it monitors; and on the host the discovery rule
@@ -27,14 +27,14 @@ internal static class Setup
     /// <returns>Their ids.</returns>
     public static async Task<SetupResult> RunAsync(ZabbixClient zabbix, SetupNames names, ZabbixInterval discovery, ZabbixInterval checks, CancellationToken cancellationToken)
     {
-        ulong proxyId = await zabbix.Proxies.CreateAsync(names.Proxy, ZabbixProxyOperatingMode.Active, cancellationToken);
-        ulong groupId = await zabbix.HostGroups.CreateAsync(names.Group, cancellationToken);
-        ulong hostId = await zabbix.Hosts.CreateAsync(names.Host, [groupId], host =>
+        var proxyId = await zabbix.Proxies.CreateAsync(names.Proxy, ZabbixProxyOperatingMode.Active, cancellationToken);
+        var groupId = await zabbix.HostGroups.CreateAsync(names.Group, cancellationToken);
+        var hostId = await zabbix.Hosts.CreateAsync(names.Host, [groupId], host =>
         {
             host.MonitoredBy = ZabbixMonitoredBy.Proxy;
             host.ProxyId = proxyId;
         }, cancellationToken);
-        ulong ruleId = await zabbix.DiscoveryRules.CreateAsync(hostId, "Sites", ZabbixItemType.External, ZabbixItemKey.Parse("sites.discovery"),
+        var ruleId = await zabbix.DiscoveryRules.CreateAsync(hostId, "Sites", ZabbixItemType.External, ZabbixItemKey.Parse("sites.discovery"),
             rule => rule.Delay = discovery, cancellationToken);
         await zabbix.ItemPrototypes.CreateAsync(
         [

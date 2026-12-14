@@ -57,31 +57,31 @@ internal static class ZabbixAgentHostProvisioning
         if (existing.Count > 0)
         {
             ZabbixHost host = existing[0];
-            ulong hostId = host.HostId!.Value;
-            ulong? interfaceId = host.Interfaces?.FirstOrDefault(candidate => candidate.Type == ZabbixInterfaceType.Agent)?.InterfaceId;
+            ulong hostId = host.HostId!.Value.Value;
+            ulong? interfaceId = host.Interfaces?.FirstOrDefault(candidate => candidate.Type == ZabbixInterfaceType.Agent)?.InterfaceId?.Value;
             bool interfaceCreated = false;
             if (interfaceId is null)
             {
-                interfaceId = await client.HostInterfaces.CreateAsync(hostId, AgentInterface(interfaceAddress, interfacePort), cancellationToken).ConfigureAwait(false);
+                interfaceId = (await client.HostInterfaces.CreateAsync(hostId, AgentInterface(interfaceAddress, interfacePort), cancellationToken).ConfigureAwait(false)).Value;
                 interfaceCreated = true;
             }
             return new ZabbixAgentHostRecord(hostId, hostName, interfaceId, hostCreated: false, interfaceCreated);
         }
 
         ulong groupId = await EnsureGroupAsync(client, hostGroup, cancellationToken).ConfigureAwait(false);
-        ulong createdHostId = await client.Hosts.CreateAsync(hostName, [groupId], host => host.Interfaces = [AgentInterface(interfaceAddress, interfacePort)], cancellationToken).ConfigureAwait(false);
+        ulong createdHostId = (await client.Hosts.CreateAsync(hostName, [groupId], host => host.Interfaces = [AgentInterface(interfaceAddress, interfacePort)], cancellationToken).ConfigureAwait(false)).Value;
 
         IReadOnlyList<ZabbixHostInterface> interfaces = await client.HostInterfaces.GetAsync(q => q.HostIds = [createdHostId], cancellationToken).ConfigureAwait(false);
-        return new ZabbixAgentHostRecord(createdHostId, hostName, interfaces.Count > 0 ? interfaces[0].InterfaceId : null, hostCreated: true, interfaceCreated: true);
+        return new ZabbixAgentHostRecord(createdHostId, hostName, interfaces.Count > 0 ? interfaces[0].InterfaceId?.Value : null, hostCreated: true, interfaceCreated: true);
     }
 
     /// <summary>Ensures the host group named <paramref name="name"/> exists and returns its id.</summary>
     public static async Task<ulong> EnsureGroupAsync(ZabbixClient client, string name, CancellationToken cancellationToken)
     {
         IReadOnlyList<ZabbixHostGroup> existing = await client.HostGroups.GetAsync(q => q.Filter.Name = [name], cancellationToken).ConfigureAwait(false);
-        if (existing.Count > 0) return existing[0].GroupId!.Value;
+        if (existing.Count > 0) return existing[0].GroupId!.Value.Value;
 
-        return await client.HostGroups.CreateAsync(name, cancellationToken).ConfigureAwait(false);
+        return (await client.HostGroups.CreateAsync(name, cancellationToken).ConfigureAwait(false)).Value;
     }
 
     /// <summary>
@@ -117,14 +117,14 @@ internal static class ZabbixAgentHostProvisioning
         List<string> missing = [.. keys.Where(key => !present.Contains(key)).Distinct(StringComparer.Ordinal)];
         if (missing.Count == 0) return result;
 
-        IReadOnlyList<ulong> created = await client.Items.CreateAsync(
+        IReadOnlyList<ZabbixItemId> created = await client.Items.CreateAsync(
             [.. missing.Select(key => new ZabbixItemCreateRequest(hostId, DeriveName(key), type, ZabbixItemKey.Parse(key), ValueTypeOf(key, valueType))
             {
                 InterfaceId = type == ZabbixItemType.Zabbix ? interfaceId : null,
                 Delay = TimeSpan.FromMinutes(1),
             })], cancellationToken).ConfigureAwait(false);
         if (created.Count != missing.Count) throw new InvalidDataException($"item.create answered {created.Count} id(s) for the {missing.Count} item(s) it was asked to create.");
-        for (int i = 0; i < missing.Count; i++) result[missing[i]] = created[i];
+        for (int i = 0; i < missing.Count; i++) result[missing[i]] = created[i].Value;
         return result;
     }
 
@@ -176,7 +176,7 @@ internal static class ZabbixAgentHostProvisioning
         List<ZabbixAgentHostItemStatus> items =
         [
             .. (host.Items ?? []).Where(item => item.Key is not null && item.ItemId is not null)
-                .Select(item => new ZabbixAgentHostItemStatus { Key = item.Key!.Value, ItemId = item.ItemId!.Value, HasLocalHandler = localHandlerKeys?.Contains(item.Key!.Value.ToString()) ?? false }),
+                .Select(item => new ZabbixAgentHostItemStatus { Key = item.Key!.Value, ItemId = item.ItemId!.Value.Value, HasLocalHandler = localHandlerKeys?.Contains(item.Key!.Value.ToString()) ?? false }),
         ];
         return new ZabbixAgentHostStatus { Host = host, Items = items };
     }

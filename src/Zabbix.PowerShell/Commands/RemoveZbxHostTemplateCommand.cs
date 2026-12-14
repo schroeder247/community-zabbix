@@ -48,7 +48,7 @@ public sealed class RemoveZbxHostTemplateCommand : ZabbixServerCmdlet
         if (hostIds.Count == 0) return;
         var request = new ZabbixHostMassRemoveRequest
         {
-            HostIds = hostIds,
+            HostIds = [.. hostIds],
             TemplateIds = [.. resolved.Templates],
         };
         if (!TryRun(async cancellationToken =>

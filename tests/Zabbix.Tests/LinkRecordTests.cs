@@ -48,10 +48,10 @@ public sealed class LinkRecordTests
         List<string> without = [];
         int links = 0;
         foreach (Type request in typeof(ZabbixHostGroupRequest).Assembly.GetExportedTypes()
-            .Where(type => type.Namespace == "Community.Zabbix.Requests" && type.GetConstructor([typeof(ulong)]) is not null))
+            .Where(type => type.Namespace == "Community.Zabbix.Requests" && type.GetConstructors().Any(constructor => constructor.GetParameters() is [{ ParameterType: var id }] && IdTypes.IsId(id))))
         {
             PropertyInfo[] members = request.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(property => property.Name != "EqualityContract").ToArray();
-            if (members is not [{ PropertyType: var id }] || id != typeof(ulong)) continue;
+            if (members is not [{ PropertyType: var id }] || !IdTypes.IsId(id)) continue;
             links++;
             if (!request.GetConstructors().Any(constructor => constructor.GetParameters() is [{ ParameterType: { IsClass: true } taken }] && taken.Namespace == "Community.Zabbix"))
                 without.Add(request.Name);
@@ -97,7 +97,7 @@ public sealed class LinkRecordTests
             .On("host.get", """[{"hostid":"10084","host":"web-01"}]""")
             .On("item.create", """{"itemids":["4711"]}"""));
 
-        ulong created = await api.Zabbix.Hosts["web-01"].Items.CreateAsync(new ZabbixItemKey<double>("app.orders.rate"), ZabbixItemType.Trapper, Cancel);
+        var created = await api.Zabbix.Hosts["web-01"].Items.CreateAsync(new ZabbixItemKey<double>("app.orders.rate"), ZabbixItemType.Trapper, Cancel);
 
         Assert.Equal(4711UL, created);
         Assert.Equal(["host.get", "item.create"], api.Script.Calls.Select(call => call.Method.Name));

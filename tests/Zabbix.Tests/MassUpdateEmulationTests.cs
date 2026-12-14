@@ -130,14 +130,14 @@ public sealed class MassUpdateEmulationTests
             .On("template.update", """{"templateids":["1","2"]}""");
         (ZabbixClient client, _) = Build(api);
 
-        IReadOnlyList<ulong> ids = await client.Templates.MassUpdateAsync(new ZabbixTemplateMassUpdateRequest
+        var ids = await client.Templates.MassUpdateAsync(new ZabbixTemplateMassUpdateRequest
         {
             Templates = [new ZabbixTemplateMassTemplateRequest { TemplateId = 1 }, new ZabbixTemplateMassTemplateRequest { TemplateId = 2 }],
             Groups = [new ZabbixTemplateMassGroupRequest { GroupId = 5 }],
             LinkedTemplates = [new ZabbixTemplateMassTemplatesLinkRequest { TemplateId = 9 }],
         }, TestContext.Current.CancellationToken);
 
-        Assert.Equal<ulong>([1, 2], ids);
+        Assert.Equal<ulong>([1, 2], [.. ids.Select(id => id.Value)]);
         Assert.Equal(["apiinfo.version", "template.update"], api.Calls.Select(c => c.Method.Name));
         JsonElement update = api.ParamsOf("template.update").Single();
         Assert.Equal(["1", "2"], update.EnumerateArray().Select(row => row.GetProperty("templateid").GetString()));
@@ -178,13 +178,13 @@ public sealed class MassUpdateEmulationTests
         var api = new FakeZabbixApi().On("apiinfo.version", "\"7.4.15\"").On("template.massupdate", """{"templateids":["1"]}""");
         (ZabbixClient client, _) = Build(api);
 
-        IReadOnlyList<ulong> ids = await client.Templates.MassUpdateAsync(new ZabbixTemplateMassUpdateRequest
+        var ids = await client.Templates.MassUpdateAsync(new ZabbixTemplateMassUpdateRequest
         {
             Templates = [new ZabbixTemplateMassTemplateRequest { TemplateId = 1 }],
             LinkedTemplates = [new ZabbixTemplateMassTemplatesLinkRequest { TemplateId = 9 }],
         }, TestContext.Current.CancellationToken);
 
-        Assert.Equal<ulong>([1], ids);
+        Assert.Equal<ulong>([1], [.. ids.Select(id => id.Value)]);
         Assert.Equal("9", api.ParamsOf("template.massupdate").Single().GetProperty("templates_link")[0].GetProperty("templateid").GetString());
         Assert.Empty(api.ParamsOf("template.update"));
     }

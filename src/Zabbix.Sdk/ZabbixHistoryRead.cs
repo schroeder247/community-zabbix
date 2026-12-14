@@ -33,7 +33,7 @@ internal static class ZabbixHistoryRead
     /// <c>maxValueSize</c> for binary and JSON values is set to <see cref="ZabbixOptional{T}.Null"/> by <c>PageAsync</c>,
     /// where the field table says the server takes it.
     /// </summary>
-    internal static ZabbixHistoryGetParameters Page(ZabbixItemValueType type, IReadOnlyList<ulong> itemIds, long from, long? to, int? limit) => new()
+    internal static ZabbixHistoryGetParameters Page(ZabbixItemValueType type, IReadOnlyList<ZabbixItemId> itemIds, long from, long? to, int? limit) => new()
     {
         ValueType = type,
         ItemIds = itemIds,
@@ -51,7 +51,7 @@ internal static class ZabbixHistoryRead
     /// descending with a limit of one, which the server reads in growing time windows (an hour, a day, a week, a month,
     /// then the rest, <c>CHistory.php</c> 8.0:206-264), so it costs one cheap call however old the value is.
     /// </summary>
-    internal static async Task<(ZabbixHistoryRecord Record, ZabbixClock Clock)?> NewestAsync(ZabbixClient client, ILogger logger, ZabbixItemValueType type, ulong itemId, CancellationToken cancellationToken)
+    internal static async Task<(ZabbixHistoryRecord Record, ZabbixClock Clock)?> NewestAsync(ZabbixClient client, ILogger logger, ZabbixItemValueType type, ZabbixItemId itemId, CancellationToken cancellationToken)
     {
         bool uncut = type is ZabbixItemValueType.Binary or ZabbixItemValueType.Json
                      && ZabbixApiMethods.SupportsField(ZabbixApiMethod.HistoryGet, "maxValueSize", await client.GetApiVersionAsync(cancellationToken).ConfigureAwait(false));
@@ -63,7 +63,7 @@ internal static class ZabbixHistoryRead
     /// <summary>One value type's rows with a readable clock, oldest first, from second <paramref name="from"/> to <paramref name="to"/> inclusive.</summary>
     internal static async IAsyncEnumerable<(ZabbixHistoryRecord Record, ZabbixClock Clock)> ReadAsync(
         ZabbixClient client, ILogger logger, ZabbixItemValueType type,
-        IReadOnlyList<ulong> itemIds, long from, long? to, [EnumeratorCancellation] CancellationToken cancellationToken)
+        IReadOnlyList<ZabbixItemId> itemIds, long from, long? to, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         ZabbixTreeTelemetry telemetry = client.TreeTelemetry;
         // 8.0 cuts a binary or JSON value unless told not to (CHistory.php 8.0:120); 7.x doesn't take the option

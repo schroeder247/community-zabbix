@@ -42,7 +42,9 @@ public sealed class IdSelectionTests
             // The own ids option takes ZabbixIds; a CUID-keyed entity's (auditlog's auditids) takes strings, so a numeric
             // selection has no option to go to and falls back to the filter, as the generator's list:id rule says.
             PropertyInfo? idsMember = parametersType.GetProperties()
-                .FirstOrDefault(p => p.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name == idField + "s" && p.PropertyType == typeof(IReadOnlyList<ulong>));
+                .FirstOrDefault(p => p.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name == idField + "s" && p.PropertyType.IsGenericType
+                    && p.PropertyType.GetGenericTypeDefinition() == typeof(IReadOnlyList<>) && p.PropertyType.GetGenericArguments()[0] is var element
+                    && (element == typeof(ulong) || typeof(IZabbixId).IsAssignableFrom(element)));
 
             object built = shape.GetType().GetMethod(nameof(ZabbixEntityShape<object>.BuildIdSelection))!
                 .Invoke(shape, [new ulong[] { 123 }])!;
@@ -53,8 +55,8 @@ public sealed class IdSelectionTests
             if (idsMember is not null)
             {
                 Assert.Empty(Assert.IsAssignableFrom<System.Collections.IEnumerable>(filter));
-                var ids = Assert.IsAssignableFrom<IReadOnlyList<ulong>>(idsMember.GetValue(built));
-                Assert.Equal<ulong>([123], ids);
+                var ids = Assert.IsAssignableFrom<System.Collections.IEnumerable>(idsMember.GetValue(built));
+                Assert.Equal<ulong>([123], ids.Cast<object>().Select(id => id is IZabbixId typed ? typed.Value : (ulong)id));
             }
             else
             {
@@ -73,7 +75,7 @@ public sealed class IdSelectionTests
         // pins the fallback's own correctness independent of whether any live entity ever exercises it).
         var shape = ZabbixEntityShape.Create<ZabbixHostGroup, ZabbixHostGroupGetParameters>(
             "hostgroup", "groupid", "name",
-            entity => entity.GroupId, entity => entity.Name,
+            entity => entity.GroupId?.Value, entity => entity.Name,
             static (client, parameters, cancellationToken) => client.HostGroups.GetAsync(parameters, cancellationToken),
             ids => new ZabbixHostGroupGetParameters
             {

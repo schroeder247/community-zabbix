@@ -26,7 +26,7 @@ public partial class ZabbixHostGroupClient
     /// <summary>Gets one host group, by its id: <c>zabbix.HostGroups[5]</c>. No call is made until it's asked.</summary>
     /// <param name="id">The group's id.</param>
     /// <returns>The group's node, the one its name reaches too.</returns>
-    public virtual ZabbixHostGroupNode this[ulong id] => new(Root, new ZabbixSelection(GroupId: id));
+    public virtual ZabbixHostGroupNode this[ZabbixHostGroupId id] => new(Root, new ZabbixSelection(GroupId: id));
 
     // The client the nodes read through, which a client built for mocking hasn't got.
     private ZabbixClient Root

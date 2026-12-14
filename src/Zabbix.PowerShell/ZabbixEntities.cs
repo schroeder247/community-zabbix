@@ -26,13 +26,13 @@ internal static partial class ZabbixEntities
     {
         shapes[typeof(ZabbixHttpTest)] = new ZabbixEntityShape<ZabbixHttpTest>(
             "httptest", "httptestid", "name",
-            test => test.HttpTestId, test => test.Name,
+            test => test.HttpTestId?.Value, test => test.Name,
             // Exact, as Zabbix stores the name (filter), as the other shapes select it.
             selectByName: (client, names, cancellationToken) => client.HttpTests.GetAsync(new ZabbixHttpTestGetParameters
             {
                 Filter = names.Count == 0 ? null : new() { ["name"] = names.ToArray() },
             }, cancellationToken),
-            selectById: (client, ids, cancellationToken) => client.HttpTests.GetAsync(new ZabbixHttpTestGetParameters { HttpTestIds = ids }, cancellationToken),
+            selectById: (client, ids, cancellationToken) => client.HttpTests.GetAsync(new ZabbixHttpTestGetParameters { HttpTestIds = [.. ids] }, cancellationToken),
             buildIdSelection: _ => throw new NotSupportedException("httptest.get's parameters are not a generic selection: Get-ZbxHttpTest selects web scenarios"),
             selectStartingWith: (client, text, limit, cancellationToken) => client.HttpTests.GetAsync(new ZabbixHttpTestGetParameters
             {

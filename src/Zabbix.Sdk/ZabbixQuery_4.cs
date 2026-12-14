@@ -374,4 +374,8 @@ internal static class ZabbixQueryIds
     public static ulong Of(ulong id) => id;
 
     public static ulong Of(ulong? id) => id ?? throw new InvalidDataException("A record the query read has no id, which every reply of the get carries.");
+
+    public static TId Of<TId>(TId id) where TId : struct, IZabbixId<TId> => id;
+
+    public static TId Of<TId>(TId? id) where TId : struct, IZabbixId<TId> => id ?? throw new InvalidDataException("A record the query read has no id, which every reply of the get carries.");
 }

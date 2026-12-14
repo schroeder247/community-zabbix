@@ -16,7 +16,7 @@ public sealed partial class DesignConformanceTests
 {
     private static readonly Type[] Displayed =
     [
-        typeof(ZabbixClient), typeof(ZabbixHostNode), typeof(ZabbixObjectNode<>), typeof(ZabbixComponent),
+        typeof(ZabbixClient), typeof(ZabbixHostNode), typeof(ZabbixObjectNode<,>), typeof(ZabbixComponent),
         typeof(ZabbixClientBuilder), typeof(ZabbixWireClientBuilder), typeof(ZabbixPushAgentBuilder), typeof(ZabbixActiveAgentBuilder),
         typeof(ZabbixPassiveAgentBuilder), typeof(ZabbixActiveProxyBuilder), typeof(ZabbixPassiveProxyBuilder), typeof(ZabbixListenerBuilder),
         typeof(FakeZabbixApi), typeof(FakeZabbixServer),

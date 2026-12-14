@@ -22,6 +22,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
     private readonly Dictionary<string, string> _jsonRoots = new(StringComparer.Ordinal);
     private readonly List<EmitProblem> _problems = [];
     private readonly List<string> _sendableBags = [];
+    private readonly ZabbixIdTypes _ids = new(api);
 
     private static readonly HashSet<string> s_reservedMembers = new(StringComparer.Ordinal)
     {
@@ -79,6 +80,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
                 cancellationToken.ThrowIfCancellationRequested();
                 files.Add(new(Prefixed(t.Name) + ".g.cs", EmitRecord(t)));
             }
+            files.AddRange(EmitIdTypes());
             files.AddRange(EmitFieldGrammar());
             files.AddRange(EmitQueries());
             files.Add(new("ZabbixApiMethods.g.cs", EmitCapabilities()));
@@ -153,7 +155,16 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
             case "string":
                 return "string";
             case "id":
-                return "ulong";
+                {
+                    string? apiObject = _types.TryGetValue(record, out TypeDescription? owner) ? owner.Object : record;
+                    // a link request belongs to no object: its id is the linked record's (TemplateGroupRequest: a template group's)
+                    if (owner is { Role: "nested-request", Fields.Length: 1 } && owner.Fields[0] is { Required: true, Kind: "id" } link
+                        && link.Wire == wire && LinkedRecord(owner.Name, link.Wire) is { Object: { } linked })
+                    {
+                        apiObject = linked;
+                    }
+                    return _ids.ClrType(apiObject, wire, record) ?? "ulong";
+                }
             case "clock":
                 return "global::System.DateTimeOffset";
             case "date":
@@ -425,6 +436,14 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         code.Append("    public static implicit operator ").Append(name).Append("(ulong id) => FromUInt64(id);\n\n");
         code.Append("    /// <summary>The request that names an id.</summary>\n    /// <param name=\"id\">The id to name.</param>\n    /// <returns>The request.</returns>\n");
         code.Append("    public static ").Append(name).Append(" FromUInt64(ulong id) => new(id);\n\n");
+        if (required[0].Type is { } idType && idType != "ulong")
+        {
+            code.Append("    /// <summary>Converts an id to the request that names it.</summary>\n    /// <param name=\"id\">The id to name.</param>\n    /// <returns>The request.</returns>\n");
+            string from = "From" + idType[(idType.LastIndexOf('.') + 1)..];
+            code.Append("    public static implicit operator ").Append(name).Append('(').Append(idType).Append(" id) => ").Append(from).Append("(id);\n\n");
+            code.Append("    /// <summary>The request that names an id.</summary>\n    /// <param name=\"id\">The id to name.</param>\n    /// <returns>The request.</returns>\n");
+            code.Append("    public static ").Append(name).Append(' ').Append(from).Append('(').Append(idType).Append(" id) => new(id);\n\n");
+        }
     }
 
     // The requests that link a read object take the record: h.Templates = [new(template)], m.Groups = [new(group)], with no id
@@ -1400,7 +1419,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         }
         else if (m.Parameters is "list:id" or "list:string")
         {
-            type = m.Parameters == "list:id" ? "global::System.Collections.Generic.IEnumerable<ulong>" : "global::System.Collections.Generic.IEnumerable<string>";
+            type = m.Parameters == "list:id" ? "global::System.Collections.Generic.IEnumerable<" + OwnId(service) + ">" : "global::System.Collections.Generic.IEnumerable<string>";
             (name, argument, info, doc) = ("ids", "ids", Root(type), "The ids of the objects <c>" + m.Api + "</c> acts on.");
         }
         else if (m.Parameters.StartsWith("object:", StringComparison.Ordinal) || m.Parameters.StartsWith("list:object:", StringComparison.Ordinal))
@@ -1430,14 +1449,15 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         bool deletesOne = m.Parameters == "list:id" && m.Name.StartsWith("Delete", StringComparison.Ordinal) && m.Result.StartsWith("ids:", StringComparison.Ordinal);
         bool overloaded = deletesOne || batchElement is not null;
         // one object of a method that takes several: one id back (Azure's general-client-standardize-verbs)
-        EmitOne(code, service, m, type, name, argument, info, optional, doc, batchElement is not null && OneId(m) is { } one ? one : result.Value, many: false, overloaded);
+        EmitOne(code, service, m, type, name, argument, info, optional, doc, batchElement is not null && OneId(service, m) is { } one ? one : result.Value, many: false, overloaded);
         if (deletesOne)
         {
-            const string Ids = "global::System.Collections.Generic.IEnumerable<ulong>";
-            EmitOne(code, service, m, "ulong", "id", "new ulong[] { id }", Root(Ids), false, "The id of the object <c>" + m.Api + "</c> acts on.",
+            string own = OwnId(service);
+            string Ids = "global::System.Collections.Generic.IEnumerable<" + own + ">";
+            EmitOne(code, service, m, own, "id", "new " + own + "[] { id }", Root(Ids), false, "The id of the object <c>" + m.Api + "</c> acts on.",
                 ("global::System.Threading.Tasks.Task", null, send => "_ = global::Community.Zabbix.ZabbixIds.ReadOne(await " + send + ".ConfigureAwait(false), " + Lit(m.Result[4..]) + ");", "A task that completes when the server has answered with the object's id."), many: false, overloaded);
         }
-        if (batchElement is not null && m.Name == "CreateAsync" && OneId(m) is not null) EmitShortCreate(code, service, m, m.Parameters[12..], batchElement);
+        if (batchElement is not null && m.Name == "CreateAsync" && OneId(service, m) is not null) EmitShortCreate(code, service, m, m.Parameters[12..], batchElement);
         if (batchElement is not null)
         {
             string listType = "global::System.Collections.Generic.List<" + batchElement + ">";
@@ -1476,9 +1496,9 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         string creates = "Creates " + Nouns(service).WithArticle + " from the fields it requires.";
         string summary = "\n    /// <summary>" + creates + " Calls <c>" + m.Api + "</c>" + Traits(m) + " To set more, pass a lambda that sets them, or a <see cref=\"" + request + "\"/>.</summary>\n" + fieldDocs;
         code.Append(summary).Append(TokenDoc).Append(returns).Append(Manual(m)).Append(attributes);
-        code.Append("    public virtual global::System.Threading.Tasks.Task<ulong> CreateAsync(").Append(fields).Append(", ").Append(Token).Append(" cancellationToken = default)\n");
+        code.Append("    public virtual global::System.Threading.Tasks.Task<").Append(AnsweredId(service, m.Result[4..])).Append("> CreateAsync(").Append(fields).Append(", ").Append(Token).Append(" cancellationToken = default)\n");
         code.Append("        => CreateAsync(new ").Append(request).Append('(').Append(arguments).Append("), cancellationToken);\n");
-        EmitConfiguredCreate(code, m, creates, request, fieldDocs.ToString(), fields, arguments, names, returns, Manual(m) + attributes);
+        EmitConfiguredCreate(code, m, AnsweredId(service, m.Result[4..]), creates, request, fieldDocs.ToString(), fields, arguments, names, returns, Manual(m) + attributes);
     }
 
     /// <summary>
@@ -1487,7 +1507,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
     /// others, and the request's own overload sends it, so a test double that overrides that one serves this too. Its
     /// <see cref="CancellationToken"/> is last and optional (ADR 0013, section 6).
     /// </summary>
-    private static void EmitConfiguredCreate(StringBuilder code, MethodDescription m, string creates, string request, string fieldDocs, string fields, string arguments, List<string> names, string returns, string attributes)
+    private static void EmitConfiguredCreate(StringBuilder code, MethodDescription m, string id, string creates, string request, string fieldDocs, string fields, string arguments, List<string> names, string returns, string attributes)
     {
         string action = "global::System.Action<" + request + ">";
         string summary = "\n    /// <summary>" + creates + " Calls <c>" + m.Api + "</c> from them, with the others <paramref name=\"configure\"/> sets" + Traits(m) + "</summary>\n"
@@ -1497,19 +1517,26 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         string local = "request";
         while (names.Contains("@" + local)) local = "configured" + local[0].ToString().ToUpperInvariant() + local[1..];
         code.Append(summary).Append(TokenDoc).Append(returns).Append(NullConfigure).Append(attributes);
-        code.Append("    public virtual global::System.Threading.Tasks.Task<ulong> CreateAsync(").Append(fields).Append(", ").Append(action).Append(" configure, ").Append(Token).Append(" cancellationToken = default)\n    {\n");
+        code.Append("    public virtual global::System.Threading.Tasks.Task<").Append(id).Append("> CreateAsync(").Append(fields).Append(", ").Append(action).Append(" configure, ").Append(Token).Append(" cancellationToken = default)\n    {\n");
         code.Append("        global::System.ArgumentNullException.ThrowIfNull(configure);\n");
         code.Append("        var ").Append(local).Append(" = new ").Append(request).Append('(').Append(arguments).Append(");\n");
         code.Append("        configure(").Append(local).Append(");\n");
         code.Append("        return CreateAsync(").Append(local).Append(", cancellationToken);\n    }\n");
     }
 
+    // The id type of a service's own objects; a ulong where the object has none (docs/adr/0034-typed-ids.md).
+    private string OwnId(ServiceDescription service) => _ids.Of(service.Object) ?? "ulong";
+
+    // The id type of the ids a write answers in a field (hostids): its object's, by the field's name.
+    private string AnsweredId(ServiceDescription service, string field) => _ids.ClrType(service.Object, field) ?? "ulong";
+
     // The single-object form of a write that answers ids: the one id, checked to be one.
-    private static (string ReturnType, string? ResultInfo, Func<string, string> Body, string Returns)? OneId(MethodDescription m)
+    private (string ReturnType, string? ResultInfo, Func<string, string> Body, string Returns)? OneId(ServiceDescription service, MethodDescription m)
     {
         if (!m.Result.StartsWith("ids:", StringComparison.Ordinal)) return null;
         string field = m.Result[4..];
-        return ("global::System.Threading.Tasks.Task<ulong>", null, send => "return global::Community.Zabbix.ZabbixIds.ReadOne(await " + send + ".ConfigureAwait(false), " + Lit(field) + ");",
+        string id = AnsweredId(service, field);
+        return ("global::System.Threading.Tasks.Task<" + id + ">", null, send => "return global::Community.Zabbix.ZabbixIds.ReadOne" + (id == "ulong" ? string.Empty : "<" + id + ">") + "(await " + send + ".ConfigureAwait(false), " + Lit(field) + ");",
             "The id the server answered in <c>" + field + "</c>: the object the call created or changed.");
     }
 
@@ -1524,7 +1551,8 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         if (r.StartsWith("ids:", StringComparison.Ordinal))
         {
             string field = r[4..];
-            return (Task + "<global::System.Collections.Generic.IReadOnlyList<ulong>>", null, send => "return global::Community.Zabbix.ZabbixIds.Read(await " + send + ".ConfigureAwait(false), " + Lit(field) + ");",
+            string id = AnsweredId(service, field);
+            return (Task + "<global::System.Collections.Generic.IReadOnlyList<" + id + ">>", null, send => "return global::Community.Zabbix.ZabbixIds.Read" + (id == "ulong" ? string.Empty : "<" + id + ">") + "(await " + send + ".ConfigureAwait(false), " + Lit(field) + ");",
                 "The ids the server answered in <c>" + field + "</c>: the objects the call created or changed, in the order it took them.");
         }
         if (r == "json")
@@ -1594,7 +1622,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         if (parameterType is not null)
             code.Append(parameterType).Append(optional ? "? " : " ").Append(parameterName).Append(optional ? " = null" : string.Empty).Append(", ");
         code.Append(Token).Append(" cancellationToken = default)\n    {\n");
-        if (parameterType is not null && !optional && !parameterType.EndsWith("JsonElement", StringComparison.Ordinal) && parameterType != "ulong")
+        if (parameterType is not null && !optional && !parameterType.EndsWith("JsonElement", StringComparison.Ordinal) && parameterType != "ulong" && parameterType != OwnId(service))
             code.Append("        global::System.ArgumentNullException.ThrowIfNull(").Append(parameterName).Append(");\n");
         ImmutableArray<GatedField> refused = gatedFields;
         if (!refused.IsEmpty && many)
@@ -1617,7 +1645,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
             if (m.Emulation is not null && !many && parameterType is not null && oneOfIds)
             {
                 code.Append("        if (!global::Community.Zabbix.ZabbixApiMethods.Supports(").Append(Method(service, m)).Append(", server))\n        {\n");
-                code.Append("            _ = await ").Append(m.Emulation).Append("(new ulong[] { id }, server, cancellationToken).ConfigureAwait(false);\n");
+                code.Append("            _ = await ").Append(m.Emulation).Append("(new ").Append(OwnId(service)).Append("[] { id }, server, cancellationToken).ConfigureAwait(false);\n");
                 code.Append("            return;\n        }\n");
             }
             else if (m.Emulation is not null && !many && parameterType is not null)
@@ -1950,7 +1978,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         if (!time)
         {
             code.Append("        return ").Append(Read).Append(".ByIdAsync<").Append(p.Record).Append(">((cursor, limit, token) => GetAsync(paged with { ").Append(from).Append(" = cursor, ").Append(limit).Append(" = limit }, token), static found => found.")
-                .Append(ordered).Append(", parameters.").Append(from).Append(", parameters.").Append(limit).Append(", cancellationToken);\n    }\n");
+                .Append(ordered).Append(_ids.ClrType(service.Object, p.Ordered.Wire) is null ? string.Empty : "?.Value").Append(", parameters.").Append(from).Append(", parameters.").Append(limit).Append(", cancellationToken);\n    }\n");
             return;
         }
         string till = Member(p.Till!.Name);
@@ -1993,18 +2021,19 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         code.Append(Example("var " + variable + " = await zabbix." + service.Property + ".FindAsync(" + variable + "Id);", "if (" + variable + " is null)", "{", "    // no such " + Nouns(service).One + ", or the caller may not read it", "}"));
         code.Append(Manual(m));
         code.Append(Versioning(m.Since, m.Removed, m.Replacement, "    "));
-        code.Append("    public virtual async global::System.Threading.Tasks.Task<").Append(element).Append("?> FindAsync(ulong id, global::System.Threading.CancellationToken cancellationToken = default)\n    {\n");
+        code.Append("    public virtual async global::System.Threading.Tasks.Task<").Append(element).Append("?> FindAsync(").Append(OwnId(service)).Append(" id, global::System.Threading.CancellationToken cancellationToken = default)\n    {\n");
         code.Append("        ").Append(result).Append(" found = await GetAsync(new ").Append(parameters).Append(" { ").Append(Member(ids.Name)).Append(" = [id] }, cancellationToken).ConfigureAwait(false);\n");
         code.Append("        return found.Count > 0 ? found[0] : null;\n    }\n");
         // A host's and a host group's id indexer is written beside the client (src/Zabbix.Sdk, ZabbixHostClient.Names.cs): it
         // returns the node the name indexer does, which reaches the items and their history too (ADR 0013, section 4).
-        if (s_namedNodes.Contains(service.Object)) return;
+        if (s_namedNodes.Contains(service.Object) || _ids.Of(service.Object) is not { } own) return;
         bool deletes = service.Methods.Any(d => d.Name == "DeleteAsync" && d.Parameters == "list:id" && d.Result.StartsWith("ids:", StringComparison.Ordinal));
         string? update = deletes ? UpdateById(service) : null;
-        string node = "global::Community.Zabbix." + (update is not null ? "ZabbixUpdatableObjectNode<" + element + ", " + update + ">" : "ZabbixObjectNode<" + element + ">");
+        string node = "global::Community.Zabbix." + (update is not null ? "ZabbixUpdatableObjectNode<" + element + ", " + own + ", " + update + ">" : "ZabbixObjectNode<" + element + ", " + own + ">");
         code.Append("\n    /// <summary>One <c>").Append(service.Object).Append("</c>, by its id; no call is made until it's asked.</summary>\n");
         code.Append("    /// <param name=\"id\">The object's id.</param>\n    /// <returns>The object's node.</returns>\n");
-        code.Append("    public virtual ").Append(node).Append(" this[ulong id] => new(id, ").Append(Lit(service.Object)).Append(", FindAsync");
+        code.Append("    [global::System.Diagnostics.CodeAnalysis.SuppressMessage(\"Design\", \"CA1043:Use Integral Or String Argument For Indexers\", Justification = \"The index is the object's id type (docs/adr/0034-typed-ids.md).\")]\n");
+        code.Append("    public virtual ").Append(node).Append(" this[").Append(own).Append(" id] => new(id, ").Append(Lit(service.Object)).Append(", FindAsync");
         // the node fills in its id and sends the request through UpdateAsync, so a test double that overrides it serves the node too
         if (update is not null) code.Append(", DeleteAsync, static objectId => new ").Append(update).Append("(objectId), UpdateAsync");
         code.Append(");\n");

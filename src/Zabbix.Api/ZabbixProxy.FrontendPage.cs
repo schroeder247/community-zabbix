@@ -6,5 +6,5 @@ public sealed partial record ZabbixProxy : IZabbixFrontendPage
 {
     /// <inheritdoc/>
     ZabbixPageTarget IZabbixFrontendPage.ToPageTarget()
-        => new(ZabbixPageKind.Proxy, ProxyId, Name);
+        => new(ZabbixPageKind.Proxy, ProxyId?.Value, Name);
 }

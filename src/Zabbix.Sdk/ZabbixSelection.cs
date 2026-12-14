@@ -13,7 +13,7 @@ namespace Community.Zabbix;
 /// <param name="Key">Only this item.</param>
 /// <param name="GroupId">Only hosts in the group of this id.</param>
 /// <param name="HostId">Only the host of this id.</param>
-internal sealed record ZabbixSelection(string? Group = null, string? Host = null, ZabbixItemKey? Key = null, ulong? GroupId = null, ulong? HostId = null)
+internal sealed record ZabbixSelection(string? Group = null, string? Host = null, ZabbixItemKey? Key = null, ZabbixHostGroupId? GroupId = null, ZabbixHostId? HostId = null)
 {
     private static readonly ZabbixOutput<ZabbixItem> s_itemFields =
     [
@@ -37,15 +37,15 @@ internal sealed record ZabbixSelection(string? Group = null, string? Host = null
 
     /// <summary>The selection's host is absent: by its technical name, or by its id.</summary>
     /// <returns>The exception that says so.</returns>
-    public ZabbixNotFoundException AbsentHost() => Host is { } name ? ZabbixNotFoundException.ForName("host", name) : ZabbixNotFoundException.ForId("host", HostId.GetValueOrDefault());
+    public ZabbixNotFoundException AbsentHost() => Host is { } name ? ZabbixNotFoundException.ForName("host", name) : ZabbixNotFoundException.ForId("host", HostId.GetValueOrDefault().Value);
 
     /// <summary>The selection's group is absent: by its name, or by its id.</summary>
     /// <returns>The exception that says so.</returns>
-    public ZabbixNotFoundException AbsentGroup() => Group is { } name ? ZabbixNotFoundException.ForName("hostgroup", name) : ZabbixNotFoundException.ForId("hostgroup", GroupId.GetValueOrDefault());
+    public ZabbixNotFoundException AbsentGroup() => Group is { } name ? ZabbixNotFoundException.ForName("hostgroup", name) : ZabbixNotFoundException.ForId("hostgroup", GroupId.GetValueOrDefault().Value);
 
     /// <summary>The selection's host is not in its group, which exists: the host is in other groups, or absent.</summary>
     /// <returns>The exception that says so, naming the host and the group.</returns>
-    public ZabbixNotFoundException HostNotInGroup() => ZabbixNotFoundException.NotInGroup(HostText, GroupText, Host, HostId);
+    public ZabbixNotFoundException HostNotInGroup() => ZabbixNotFoundException.NotInGroup(HostText, GroupText, Host, HostId?.Value);
 
     /// <summary>The items this selection's key might be, however the server's item writes its parameters: every key of that name on the host.</summary>
     public ZabbixItemGetParameters ToKeySearch() => ToItemGet() with
@@ -78,7 +78,7 @@ internal sealed record ZabbixSelection(string? Group = null, string? Host = null
     /// id a group was reached by.
     /// </summary>
     /// <param name="groupIds">The ids of the selection's group, read for its name; <see langword="null"/> when there is no group to read.</param>
-    public ZabbixHostGetParameters ToHostGet(IReadOnlyList<ulong>? groupIds) => new()
+    public ZabbixHostGetParameters ToHostGet(IReadOnlyList<ZabbixHostGroupId>? groupIds) => new()
     {
         HostIds = HostId is { } hostId ? [hostId] : null,
         GroupIds = groupIds ?? (GroupId is { } groupId ? [groupId] : null),

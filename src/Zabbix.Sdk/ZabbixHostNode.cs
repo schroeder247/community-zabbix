@@ -30,7 +30,7 @@ public class ZabbixHostNode : ZabbixNode
     }
 
     /// <summary>The host's id, when the node was reached by it or by enumerating hosts; <see langword="null"/> when it was reached by name.</summary>
-    public virtual ulong? Id => Selection.HostId;
+    public virtual ZabbixHostId? Id => Selection.HostId;
 
     /// <summary>The host's technical name, when the node was reached by it or by enumerating hosts; <see langword="null"/> when it was reached by id.</summary>
     public virtual string? HostName => Selection.Host;
@@ -163,16 +163,16 @@ public class ZabbixHostNode : ZabbixNode
     private async Task<ZabbixHost> CopyCoreAsync(string newName, ZabbixConfigurationImportRuleRequest rules, CancellationToken cancellationToken)
     {
         ZabbixHost source = await GetAsync(cancellationToken).ConfigureAwait(false);
-        ulong id = source.HostId ?? throw Selection.AbsentHost();
+        ZabbixHostId id = source.HostId ?? throw Selection.AbsentHost();
         string name = source.HostName ?? throw new InvalidDataException($"The server answered the read of host {id} without its technical name.");
-        ZabbixConfigurationDocument document = await Client.Configuration.ExportDocumentAsync(new ZabbixConfigurationExportOptionRequest { Hosts = [id] }, cancellationToken).ConfigureAwait(false);
+        ZabbixConfigurationDocument document = await Client.Configuration.ExportDocumentAsync(new ZabbixConfigurationExportOptionRequest { Hosts = [id.Value] }, cancellationToken).ConfigureAwait(false);
         await Client.Configuration.ImportDocumentAsync(document.RenameHost(name, newName), rules, cancellationToken).ConfigureAwait(false);
         return await Client.Hosts[newName].GetAsync(cancellationToken).ConfigureAwait(false);
     }
 
     // The id the node was reached by, or the one host.get answers for its name. Through a host group the host is read in the
     // group even when its id is known (a node a group's enumeration made), so a write never reaches a host outside it.
-    internal async Task<ulong> IdAsync(CancellationToken cancellationToken)
+    internal async Task<ZabbixHostId> IdAsync(CancellationToken cancellationToken)
         => Selection is { HostId: { } id, HasGroup: false } ? id : (await GetAsync(cancellationToken).ConfigureAwait(false)).HostId ?? throw Selection.AbsentHost();
 
     /// <summary>Reads a typed item's last value.</summary>

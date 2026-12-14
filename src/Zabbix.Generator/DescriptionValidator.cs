@@ -82,7 +82,7 @@ internal static class DescriptionValidator
                     })],
             });
         }
-        return new ApiDescription(versions, [.. enums], [.. types], [.. services], api.References, Cmdlets(api.CmdletShape, problems));
+        return new ApiDescription(versions, [.. enums], [.. types], [.. services], api.References, Cmdlets(api.CmdletShape, problems), api.IdTypes);
     }
 
     // The cmdlets' shape: every name that becomes a class, a parameter, an attribute or an enum member reference is an

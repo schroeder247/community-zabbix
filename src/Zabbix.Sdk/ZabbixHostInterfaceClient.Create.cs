@@ -21,7 +21,7 @@ public partial class ZabbixHostInterfaceClient
     /// <exception cref="InvalidDataException">The reply is not the API's answer to this request.</exception>
     /// <exception cref="System.Text.Json.JsonException">The result is not what the model reads.</exception>
     /// <remarks>On 8.0, which has no <c>hostinterface.create</c>, the interface goes on the host with <c>host.massadd</c>.</remarks>
-    public virtual Task<ulong> CreateAsync(ulong hostId, ZabbixHostInterfaceRequest hostInterface, CancellationToken cancellationToken = default)
+    public virtual Task<ZabbixHostInterfaceId> CreateAsync(ZabbixHostId hostId, ZabbixHostInterfaceRequest hostInterface, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(hostInterface);
         // hostinterface.create takes the interface's own fields and the host's id, all of them required; an interface

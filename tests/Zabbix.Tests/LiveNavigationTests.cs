@@ -33,7 +33,7 @@ public sealed class LiveNavigationTests
     {
         await using LiveScope scope = LiveScope.Open(version, "named-pg");
         string name = scope.Name("pg");
-        ulong id = await scope.Server.ProxyGroups.CreateAsync(name, Cancel);
+        var id = await scope.Server.ProxyGroups.CreateAsync(name, Cancel);
         scope.Defer(async () =>
         {
             if (await scope.Server.ProxyGroups[id].ExistsAsync(Cancel)) await scope.Server.ProxyGroups.DeleteAsync(id, Cancel);
@@ -50,13 +50,13 @@ public sealed class LiveNavigationTests
     public async Task A_host_links_a_template_and_a_group_as_they_were_read(string version)
     {
         await using LiveScope scope = LiveScope.Open(version, "named-link");
-        ulong groupId = await scope.Server.HostGroups.CreateAsync(scope.Name("group"), Cancel);
+        var groupId = await scope.Server.HostGroups.CreateAsync(scope.Name("group"), Cancel);
         scope.Delete("hostgroup", [groupId]);
         ZabbixHostGroup group = Assert.Single(await scope.Server.HostGroups.GetAsync(q => q.GroupIds = [groupId], Cancel));
         // its items are active checks, so a host without an agent interface takes it
         ZabbixTemplate template = await scope.Server.Templates["Linux by Zabbix agent active"].GetAsync(Cancel);
 
-        ulong hostId = await scope.Server.Hosts.CreateAsync(new ZabbixHostCreateRequest(scope.Name("host"), [new(group)]) { Templates = [new(template)] }, Cancel);
+        var hostId = await scope.Server.Hosts.CreateAsync(new ZabbixHostCreateRequest(scope.Name("host"), [new(group)]) { Templates = [new(template)] }, Cancel);
         scope.Delete("host", [hostId]);
 
         Assert.Contains(await scope.Server.Templates.GetAsync(q => q.HostIds = [hostId], Cancel), linked => linked.TemplateId == template.TemplateId);
@@ -116,7 +116,7 @@ public sealed class LiveNavigationTests
         DateTimeOffset till = DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.AddMinutes(-2).ToUnixTimeSeconds());
 
         List<ulong> events = [];
-        await foreach (ZabbixEvent e in scope.Server.Events.EnumerateAsync(q => q.TimeTo = till, Cancel)) events.Add(e.EventId!.Value);
+        await foreach (ZabbixEvent e in scope.Server.Events.EnumerateAsync(q => q.TimeTo = till, Cancel)) events.Add(e.EventId!.Value.Value);
         int alerts = 0;
         await foreach (ZabbixAlert _ in scope.Server.Alerts.EnumerateAsync(q => q.TimeTo = till, Cancel)) alerts++;
 

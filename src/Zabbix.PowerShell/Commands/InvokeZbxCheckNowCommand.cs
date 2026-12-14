@@ -51,7 +51,7 @@ public sealed class InvokeZbxCheckNowCommand : ZabbixTargetCmdlet<ZabbixItem>
             Request = new ZabbixTaskRequest { ItemId = id },
         })];
         // The created task ids (task.create's taskids).
-        if (TryRun(cancellationToken => ZabbixClient.Tasks.CreateAsync(requests, cancellationToken), out IReadOnlyList<ulong>? taskIds, ids))
-            WriteObject(taskIds, enumerateCollection: true);
+        if (TryRun(cancellationToken => ZabbixClient.Tasks.CreateAsync(requests, cancellationToken), out IReadOnlyList<ZabbixTaskId>? taskIds, ids))
+            WriteObject(ZabbixIdValues.Of(taskIds), enumerateCollection: true);
     }
 }

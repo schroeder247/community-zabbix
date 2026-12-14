@@ -103,7 +103,7 @@ public abstract class ZabbixNode
     /// </summary>
     private async Task ThrowIfAbsentAsync(CancellationToken cancellationToken)
     {
-        IReadOnlyList<ulong>? groups = null;
+        IReadOnlyList<ZabbixHostGroupId>? groups = null;
         if (Selection.HasGroup)
         {
             groups = await GroupIdsAsync(cancellationToken).ConfigureAwait(false);
@@ -127,7 +127,7 @@ public abstract class ZabbixNode
 
     // The selection's host, whichever way it was asked for (its technical name, its id, or both), and in its host group when
     // it has one: groupIds are the group's ids when they were read already, null to read them here.
-    private async Task<bool> HostExistsAsync(IReadOnlyList<ulong>? groupIds, CancellationToken cancellationToken)
+    private async Task<bool> HostExistsAsync(IReadOnlyList<ZabbixHostGroupId>? groupIds, CancellationToken cancellationToken)
     {
         if ((groupIds is not null ? Selection.ToHostGet(groupIds) : await HostGetAsync(cancellationToken).ConfigureAwait(false)) is not { } get) return false;
         foreach (ZabbixHost _ in await Client.Hosts.GetAsync(get with { Output = s_hostIdField }, cancellationToken).ConfigureAwait(false))
@@ -143,14 +143,14 @@ public abstract class ZabbixNode
     internal async Task<ZabbixHostGetParameters?> HostGetAsync(CancellationToken cancellationToken)
     {
         if (Selection.Group is null) return Selection.ToHostGet(groupIds: null);
-        IReadOnlyList<ulong> groups = await GroupIdsAsync(cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<ZabbixHostGroupId> groups = await GroupIdsAsync(cancellationToken).ConfigureAwait(false);
         return groups.Count == 0 ? null : Selection.ToHostGet(groups);
     }
 
     /// <summary>The ids of the selection's group, by its name or its id: empty when there is none.</summary>
-    internal async Task<IReadOnlyList<ulong>> GroupIdsAsync(CancellationToken cancellationToken)
+    internal async Task<IReadOnlyList<ZabbixHostGroupId>> GroupIdsAsync(CancellationToken cancellationToken)
     {
-        List<ulong> ids = [];
+        List<ZabbixHostGroupId> ids = [];
         foreach (ZabbixHostGroup found in await Client.HostGroups.GetAsync(Selection.ToGroupGet() with { Output = s_groupIdField }, cancellationToken).ConfigureAwait(false))
         {
             if (found.GroupId is { } id) ids.Add(id);
@@ -202,7 +202,7 @@ public abstract class ZabbixNode
     public virtual async IAsyncEnumerable<ZabbixValue> GetHistoryAsync(DateTimeOffset from, DateTimeOffset? to, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         var keys = new ZabbixItemKeyReport(Logger);
-        Dictionary<ulong, (string HostName, ZabbixItemKey Key, ZabbixItemValueType Type)> items = [];
+        Dictionary<ZabbixItemId, (string HostName, ZabbixItemKey Key, ZabbixItemValueType Type)> items = [];
         await foreach (ZabbixItem item in GetItemsAsync(cancellationToken).ConfigureAwait(false))
             if (item is { ItemId: { } id, ValueType: { } type, HostName: { } host } && keys.TryRead(item, out ZabbixItemKey key)) items[id] = (host, key, type);
 
@@ -213,7 +213,7 @@ public abstract class ZabbixNode
     }
 
     /// <summary>The history of <paramref name="items"/> from second <paramref name="from"/>, one cursor per value type, merged in clock order.</summary>
-    internal IAsyncEnumerable<ZabbixValue> ReadHistoryAsync(IReadOnlyDictionary<ulong, (string HostName, ZabbixItemKey Key, ZabbixItemValueType Type)> items, long from, long? to, CancellationToken cancellationToken)
+    internal IAsyncEnumerable<ZabbixValue> ReadHistoryAsync(IReadOnlyDictionary<ZabbixItemId, (string HostName, ZabbixItemKey Key, ZabbixItemValueType Type)> items, long from, long? to, CancellationToken cancellationToken)
     {
         ILogger logger = Logger;
         List<IAsyncEnumerable<ZabbixValue>> cursors = [.. items
@@ -225,7 +225,7 @@ public abstract class ZabbixNode
 
         // A row for an item that was not asked about, or with no value, is not history.get's answer to this read: the
         // reply is the server's fault (invalid_response), never a KeyNotFoundException or an empty value read as data.
-        static ZabbixValue ToValue(IReadOnlyDictionary<ulong, (string HostName, ZabbixItemKey Key, ZabbixItemValueType Type)> items, (ZabbixHistoryRecord Record, ZabbixClock Clock) row)
+        static ZabbixValue ToValue(IReadOnlyDictionary<ZabbixItemId, (string HostName, ZabbixItemKey Key, ZabbixItemValueType Type)> items, (ZabbixHistoryRecord Record, ZabbixClock Clock) row)
             => row.Record.ItemId is { } id && items.TryGetValue(id, out (string HostName, ZabbixItemKey Key, ZabbixItemValueType Type) item)
                 ? new(item.HostName, item.Key, row.Record.Value ?? throw new InvalidDataException($"The history.get reply carries a row of item {id} without a value."), row.Clock)
                 : throw new InvalidDataException($"The history.get reply carries a row of item {row.Record.ItemId?.ToString(CultureInfo.InvariantCulture) ?? "(none)"}, which was not asked for.");

@@ -23,7 +23,7 @@ public partial class ZabbixHostClient
     /// <summary>Gets one host, by its id: <c>zabbix.Hosts[10084]</c>. No call is made until it's asked.</summary>
     /// <param name="id">The host's id.</param>
     /// <returns>The host's node, the one its technical name reaches too.</returns>
-    public virtual ZabbixHostNode this[ulong id] => new(Root, new ZabbixSelection(HostId: id));
+    public virtual ZabbixHostNode this[ZabbixHostId id] => new(Root, new ZabbixSelection(HostId: id));
 
     // The client the nodes read through, which a client built for mocking hasn't got.
     private ZabbixClient Root

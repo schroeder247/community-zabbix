@@ -246,14 +246,14 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
             IReadOnlyList<ulong>? templates = await IdsAsync(nameof(Template), Template, _templates, cancellationToken).ConfigureAwait(false);
             var options = new ZabbixConfigurationExportOptionRequest
             {
-                HostGroups = hostGroups,
-                TemplateGroups = templateGroups,
-                Hosts = Union(hosts, await HostsInAsync(ZabbixClient, hostGroups, cancellationToken).ConfigureAwait(false)),
-                Templates = Union(templates, await TemplatesInAsync(ZabbixClient, templateGroups, cancellationToken).ConfigureAwait(false)),
-                Maps = await IdsAsync(nameof(Map), Map, _maps, cancellationToken).ConfigureAwait(false),
-                MediaTypes = await IdsAsync(nameof(MediaType), MediaType, _mediaTypes, cancellationToken).ConfigureAwait(false),
-                Dashboards = await IdsAsync(nameof(Dashboard), Dashboard, _dashboards, cancellationToken).ConfigureAwait(false),
-                Images = await IdsAsync(nameof(Image), Image, _images, cancellationToken).ConfigureAwait(false),
+                HostGroups = ZabbixIdValues.Ids<ZabbixHostGroupId>(hostGroups),
+                TemplateGroups = ZabbixIdValues.Ids<ZabbixTemplateGroupId>(templateGroups),
+                Hosts = ZabbixIdValues.Ids<ZabbixHostId>(Union(hosts, await HostsInAsync(ZabbixClient, hostGroups, cancellationToken).ConfigureAwait(false))),
+                Templates = ZabbixIdValues.Ids<ZabbixTemplateId>(Union(templates, await TemplatesInAsync(ZabbixClient, templateGroups, cancellationToken).ConfigureAwait(false))),
+                Maps = ZabbixIdValues.Ids<ZabbixMapId>(await IdsAsync(nameof(Map), Map, _maps, cancellationToken).ConfigureAwait(false)),
+                MediaTypes = ZabbixIdValues.Ids<ZabbixMediaTypeId>(await IdsAsync(nameof(MediaType), MediaType, _mediaTypes, cancellationToken).ConfigureAwait(false)),
+                Dashboards = ZabbixIdValues.Ids<ZabbixTemplateDashboardId>(await IdsAsync(nameof(Dashboard), Dashboard, _dashboards, cancellationToken).ConfigureAwait(false)),
+                Images = ZabbixIdValues.Ids<ZabbixImageId>(await IdsAsync(nameof(Image), Image, _images, cancellationToken).ConfigureAwait(false)),
                 GlobalRegexes = await IdsAsync(nameof(RegExp), RegExp, _regExps, cancellationToken).ConfigureAwait(false),
             };
             // Objects named and none of one kind found (each a not-found error already): an export of the rest would leave
@@ -331,8 +331,8 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
     /// </summary>
     internal static async Task<string> ExportAsync(ZabbixClient client, ZabbixConfigurationFormat format, ZabbixConfigurationExportOptionRequest options, int batchSize, CancellationToken cancellationToken)
     {
-        IReadOnlyList<ulong> templates = options.Templates ?? [];
-        IReadOnlyList<ulong> hosts = options.Hosts ?? [];
+        IReadOnlyList<ulong> templates = [.. (options.Templates ?? []).Select(id => id.Value)];
+        IReadOnlyList<ulong> hosts = [.. (options.Hosts ?? []).Select(id => id.Value)];
         if (templates.Count + hosts.Count <= batchSize)
             return await client.Configuration.ExportAsync(new ZabbixConfigurationExportRequest { Format = format, Options = options }, cancellationToken).ConfigureAwait(false);
 
@@ -340,8 +340,8 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
         IEnumerable<(bool Template, ulong Id)> members = templates.Select(id => (true, id)).Concat(hosts.Select(id => (false, id)));
         foreach ((bool Template, ulong Id)[] batch in members.Chunk(batchSize))
         {
-            ulong[] batchTemplates = [.. batch.Where(member => member.Template).Select(member => member.Id)];
-            ulong[] batchHosts = [.. batch.Where(member => !member.Template).Select(member => member.Id)];
+            ZabbixTemplateId[] batchTemplates = [.. batch.Where(member => member.Template).Select(member => member.Id)];
+            ZabbixHostId[] batchHosts = [.. batch.Where(member => !member.Template).Select(member => member.Id)];
             ZabbixConfigurationExportOptionRequest part = documents.Count == 0
                 ? options with { Templates = batchTemplates.Length == 0 ? null : batchTemplates, Hosts = batchHosts.Length == 0 ? null : batchHosts }
                 : new ZabbixConfigurationExportOptionRequest { Templates = batchTemplates.Length == 0 ? null : batchTemplates, Hosts = batchHosts.Length == 0 ? null : batchHosts };
@@ -357,8 +357,8 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
     {
         if (groupIds is not { Count: > 0 }) return [];
         IReadOnlyList<ZabbixHost> hosts = await client.Hosts.GetAsync(
-            new ZabbixHostGetParameters { GroupIds = groupIds, Output = s_hostIdField }, cancellationToken).ConfigureAwait(false);
-        return [.. hosts.Select(host => host.HostId!.Value)];
+            new ZabbixHostGetParameters { GroupIds = [.. groupIds], Output = s_hostIdField }, cancellationToken).ConfigureAwait(false);
+        return [.. hosts.Select(host => host.HostId!.Value.Value)];
     }
 
     /// <summary>The ids of the templates in <paramref name="groupIds"/> (<c>template.get groupids</c>); none asked for, no call.</summary>
@@ -366,8 +366,8 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
     {
         if (groupIds is not { Count: > 0 }) return [];
         IReadOnlyList<ZabbixTemplate> templates = await client.Templates.GetAsync(
-            new ZabbixTemplateGetParameters { GroupIds = groupIds, Output = s_templateIdField }, cancellationToken).ConfigureAwait(false);
-        return [.. templates.Select(template => template.TemplateId!.Value)];
+            new ZabbixTemplateGetParameters { GroupIds = [.. groupIds], Output = s_templateIdField }, cancellationToken).ConfigureAwait(false);
+        return [.. templates.Select(template => template.TemplateId!.Value.Value)];
     }
 
     private static readonly ZabbixOutput<ZabbixHost> s_hostIdField = [ZabbixHostFields.HostId];

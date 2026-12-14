@@ -43,7 +43,7 @@ public sealed class GetZbxTaskCommand : ZabbixServerCmdlet
             }
             return;
         }
-        var parameters = new ZabbixTaskGetParameters { TaskIds = ids };
+        var parameters = new ZabbixTaskGetParameters { TaskIds = ZabbixIdValues.Ids<ZabbixTaskId>(ids) };
         WriteAll(cancellationToken => ZabbixClient.Tasks.GetAsync(parameters, cancellationToken), parameters);
     }
 }

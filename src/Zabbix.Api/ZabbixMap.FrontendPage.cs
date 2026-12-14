@@ -6,5 +6,5 @@ public sealed partial record ZabbixMap : IZabbixFrontendPage
 {
     /// <inheritdoc/>
     ZabbixPageTarget IZabbixFrontendPage.ToPageTarget()
-        => new(ZabbixPageKind.Map, MapId, Name);
+        => new(ZabbixPageKind.Map, MapId?.Value, Name);
 }

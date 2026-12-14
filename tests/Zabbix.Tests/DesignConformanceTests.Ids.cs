@@ -7,8 +7,9 @@ using Community.Zabbix.Tests.Conformance;
 namespace Community.Zabbix.Tests;
 
 /// <summary>
-/// One id type: a Zabbix object id is <see cref="ulong"/> on every public member of every package, so an id read from
-/// the API joins one read from the wire or a host with no conversion. A member is an id by its name (<c>HostId</c>,
+/// One id shape: a Zabbix object id is its object's id type (<see cref="IZabbixId{TSelf}"/>, docs/adr/0034-typed-ids.md)
+/// or, where no object owns it, a <see cref="ulong"/>, on every public member of every package, so an id is never text or
+/// a signed number. A member is an id by its name (<c>HostId</c>,
 /// <c>ItemIds</c>, <c>Id</c>); the exemptions are computed from the member, never listed: a secret (a session's id is a
 /// credential, not an object's key), and a name the API description types as something else (an OAuth client's
 /// <c>ClientId</c>, a trace's <c>TraceId</c>, a log's <c>LogEventId</c>). The generated records follow the description's
@@ -17,7 +18,7 @@ namespace Community.Zabbix.Tests;
 public sealed partial class DesignConformanceTests
 {
     [Fact]
-    public void Every_public_id_is_a_ulong()
+    public void Every_public_id_is_a_typed_id_or_a_ulong()
     {
         Assembly described = typeof(ZabbixHost).Assembly;
         HashSet<string> notIds = [.. IdsOfAnotherType(described.GetExportedTypes(), []).Select(offender => offender[(offender.IndexOf('.', StringComparison.Ordinal) + 1)..offender.IndexOf(':', StringComparison.Ordinal)])];
@@ -63,7 +64,7 @@ public sealed partial class DesignConformanceTests
     private static bool CarriesZabbixId(Type type)
     {
         Type element = Nullable.GetUnderlyingType(type) ?? type;
-        if (element == typeof(ulong)) return true;
+        if (element == typeof(ulong) || element.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IZabbixId<>))) return true;
         if (element.IsArray) return CarriesZabbixId(element.GetElementType()!);
         return element.IsGenericType && element.GetGenericArguments() is [{ } argument] && typeof(IEnumerable<>).MakeGenericType(argument).IsAssignableFrom(element) && CarriesZabbixId(argument);
     }

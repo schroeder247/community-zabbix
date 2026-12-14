@@ -8,7 +8,7 @@ namespace Community.Zabbix;
 
 public partial class ZabbixHostInterfaceClient
 {
-    private partial async Task<IReadOnlyList<ulong>> ReplaceHostInterfacesEmulatedAsync(ZabbixHostInterfaceReplaceHostInterfacesRequest request, Version server, CancellationToken cancellationToken)
+    private partial async Task<IReadOnlyList<ZabbixHostInterfaceId>> ReplaceHostInterfacesEmulatedAsync(ZabbixHostInterfaceReplaceHostInterfacesRequest request, Version server, CancellationToken cancellationToken)
     {
         string host = (request.HostId ?? throw new ArgumentException("A replacehostinterfaces request must name its hostid.", nameof(request))).ToString(CultureInfo.InvariantCulture);
         JsonObject body = ZabbixEmulation.Fields(ZabbixEmulation.Object(request, ZabbixApiJson.Default.ZabbixHostInterfaceReplaceHostInterfacesRequest));

@@ -157,5 +157,5 @@ public sealed class SetZbxHttpTestCommand : ZabbixSetCmdlet<ZabbixHttpTest, Zabb
 
     /// <inheritdoc/>
     private protected override Task<IReadOnlyList<ulong>> UpdateAsync(ZabbixClient client, IReadOnlyList<ZabbixHttpTestUpdateRequest> requests, CancellationToken cancellationToken)
-        => client.HttpTests.UpdateAsync(requests, cancellationToken);
+        => ZabbixIdValues.OfAsync(client.HttpTests.UpdateAsync(requests, cancellationToken));
 }

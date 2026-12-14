@@ -4,6 +4,12 @@ abstract Community.Zabbix.ZabbixGetConditions.<Clone>$() -> Community.Zabbix.Zab
 abstract Community.Zabbix.ZabbixGetConditions.MemberConditions() -> System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, Community.Zabbix.ZabbixFieldValue>>!
 abstract Community.Zabbix.ZabbixItemProvider.GetValueAsync(Community.Zabbix.ZabbixItemKey key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Community.Zabbix.ZabbixAgentAnswer!>
 abstract Community.Zabbix.ZabbixItemProvider.Items.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixItemDefinition!>!
+Community.Zabbix.IZabbixId
+Community.Zabbix.IZabbixId.Value.get -> ulong
+Community.Zabbix.IZabbixId<TSelf>
+Community.Zabbix.IZabbixId<TSelf>.FromUInt64(ulong value) -> TSelf
+Community.Zabbix.ZabbixIdJsonConverter<TId>
+Community.Zabbix.ZabbixIdJsonConverter<TId>.ZabbixIdJsonConverter() -> void
 Community.Zabbix.ZabbixTelemetryNames
 Community.Zabbix.IZabbixAdditionalFields
 Community.Zabbix.IZabbixAdditionalFields.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
@@ -438,6 +444,10 @@ override Community.Zabbix.ZabbixGetFields.<Clone>$() -> Community.Zabbix.ZabbixG
 override Community.Zabbix.ZabbixGetFields.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixGetFields.GetHashCode() -> int
 override Community.Zabbix.ZabbixGetFields.ToString() -> string!
+override Community.Zabbix.ZabbixIdJsonConverter<TId>.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> TId
+override Community.Zabbix.ZabbixIdJsonConverter<TId>.ReadAsPropertyName(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> TId
+override Community.Zabbix.ZabbixIdJsonConverter<TId>.Write(System.Text.Json.Utf8JsonWriter! writer, TId value, System.Text.Json.JsonSerializerOptions! options) -> void
+override Community.Zabbix.ZabbixIdJsonConverter<TId>.WriteAsPropertyName(System.Text.Json.Utf8JsonWriter! writer, TId value, System.Text.Json.JsonSerializerOptions! options) -> void
 override Community.Zabbix.ZabbixInterval.Equals(object? obj) -> bool
 override Community.Zabbix.ZabbixInterval.GetHashCode() -> int
 override Community.Zabbix.ZabbixInterval.ToString() -> string!

@@ -43,9 +43,9 @@ internal sealed class ZabbixPollingWatcher : ZabbixWatcher
     private readonly TaskCompletionSource? _firstReader;
 
     // The poll loop is the only writer of what follows; readers see Current through one volatile snapshot.
-    private readonly Dictionary<ulong, WatchedItem> _items = [];
+    private readonly Dictionary<ZabbixItemId, WatchedItem> _items = [];
     private Dictionary<(string HostName, ZabbixItemKey Key), WatchedItem>? _byKey;
-    private Dictionary<ulong, (string HostName, ZabbixItemKey Key, ZabbixItemValueType Type)>? _ids;
+    private Dictionary<ZabbixItemId, (string HostName, ZabbixItemKey Key, ZabbixItemValueType Type)>? _ids;
     private readonly Dictionary<(string HostName, ZabbixItemKey Key), ZabbixValue> _latest = [];
     private FrozenDictionary<(string HostName, ZabbixItemKey Key), ZabbixValue> _current = FrozenDictionary<(string HostName, ZabbixItemKey Key), ZabbixValue>.Empty;
     private long _highWater;
@@ -195,7 +195,7 @@ internal sealed class ZabbixPollingWatcher : ZabbixWatcher
         bool seeding = !_seeded;
         bool collectedSinceWatch = false;
         long high = _highWater;
-        var present = new HashSet<ulong>();
+        var present = new HashSet<ZabbixItemId>();
         var joined = new List<ZabbixValue>();
         await foreach (ZabbixItem item in _node.GetItemsAsync(stopping).ConfigureAwait(false))
         {
@@ -219,7 +219,7 @@ internal sealed class ZabbixPollingWatcher : ZabbixWatcher
                 joined.Add(new ZabbixValue(watched.Host, key, value, clock));
             }
         }
-        foreach (ulong gone in _items.Keys.Where(id => !present.Contains(id)).ToList())
+        foreach (ZabbixItemId gone in _items.Keys.Where(id => !present.Contains(id)).ToList())
         {
             WatchedItem item = _items[gone];
             _items.Remove(gone);
@@ -242,7 +242,7 @@ internal sealed class ZabbixPollingWatcher : ZabbixWatcher
         long high = _highWater;
         // The two views of the item set, rebuilt only when a refresh changed it, not on every tick.
         Dictionary<(string HostName, ZabbixItemKey Key), WatchedItem> byKey = _byKey ??= _items.Values.ToDictionary(item => (item.Host, item.Key));
-        Dictionary<ulong, (string HostName, ZabbixItemKey Key, ZabbixItemValueType Type)> ids = _ids ??= _items.ToDictionary(item => item.Key, item => (item.Value.Host, item.Value.Key, item.Value.Type));
+        Dictionary<ZabbixItemId, (string HostName, ZabbixItemKey Key, ZabbixItemValueType Type)> ids = _ids ??= _items.ToDictionary(item => item.Key, item => (item.Value.Host, item.Value.Key, item.Value.Type));
         await foreach (ZabbixValue value in _node.ReadHistoryAsync(ids, _highWater - _lateness, to: null, stopping).ConfigureAwait(false))
         {
             WatchedItem item = byKey[(value.HostName, value.Key)];

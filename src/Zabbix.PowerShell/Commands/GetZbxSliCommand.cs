@@ -49,7 +49,7 @@ public sealed class GetZbxSliCommand : ZabbixServerCmdlet
                     PeriodFrom = PeriodFrom,
                     PeriodTo = PeriodTo,
                     Periods = Periods,
-                    ServiceIds = ServiceId,
+                    ServiceIds = ZabbixIdValues.Ids<ZabbixServiceId>(ServiceId),
                 };
                 return await ZabbixClient.Slas.GetSliAsync(request, cancellationToken).ConfigureAwait(false);
             }, out ZabbixSliReport? result, Sla) && result is not null)

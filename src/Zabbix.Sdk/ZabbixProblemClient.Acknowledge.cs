@@ -16,6 +16,6 @@ public partial class ZabbixProblemClient
     /// <exception cref="HttpRequestException">The request could not be sent, or the server answered with an HTTP failure status.</exception>
     /// <exception cref="TimeoutException">The reply did not arrive within the call's deadline (<see cref="ZabbixClientOptions.Timeouts"/>).</exception>
     /// <exception cref="InvalidDataException">The reply is not the API's answer to this request.</exception>
-    public virtual Task<IReadOnlyList<ulong>> AcknowledgeAsync(ZabbixEventAcknowledgeRequest request, CancellationToken cancellationToken = default)
+    public virtual Task<IReadOnlyList<ZabbixEventId>> AcknowledgeAsync(ZabbixEventAcknowledgeRequest request, CancellationToken cancellationToken = default)
         => new ZabbixEventClient(Transport, ApiVersion).AcknowledgeAsync(request, cancellationToken);
 }

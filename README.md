@@ -181,8 +181,8 @@ var hosts = await zabbix.Hosts.GetAsync(q =>
     q.Limit = 10;
 });
 
-ulong linux = await zabbix.HostGroups.CreateAsync("Linux servers");
-ulong id = await zabbix.Hosts.CreateAsync("web-02", [linux], h =>
+ZabbixHostGroupId linux = await zabbix.HostGroups.CreateAsync("Linux servers");
+ZabbixHostId id = await zabbix.Hosts.CreateAsync("web-02", [linux], h =>
 {
     h.Interfaces = [ZabbixInterface.Agent(IPAddress.Parse("10.0.0.2"))];
     h.Tags = [("env", "prod")];

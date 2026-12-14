@@ -62,6 +62,8 @@ internal sealed partial class ZabbixApiEmitter
         string nouns = Nouns(service).Many;
         string item = Variable(service);
         string idMember = Member(p.Id.Name);
+        // the ids are read as numbers and sent back as the object's id type (docs/adr/0034-typed-ids.md)
+        string idValue = idMember + (_ids.ClrType(service.Object, p.Id.Wire) is null ? string.Empty : "?.Value");
         string idsMember = Member(p.Ids.Name);
         string output = Member(p.Output.Name);
         string field = p.Record + "Fields." + idMember;
@@ -121,7 +123,7 @@ internal sealed partial class ZabbixApiEmitter
         }
         string total = p.Limit is null ? "null" : "parameters." + Member(p.Limit.Name);
         code.Append("        return global::Community.Zabbix.ZabbixIdRead.ByIdsAsync<").Append(p.Record).Append(">(").Append(first).Append(", ").Append(total).Append(", token => ").Append(IdsMethod(service)).Append("(parameters, token), (ids, token) => GetAsync(page with { ")
-            .Append(idsMember).Append(" = ids }, token), static found => found.").Append(idMember).Append(", cancellationToken);\n    }\n");
+            .Append(idsMember).Append(" = [.. ids] }, token), static found => found.").Append(idValue).Append(", cancellationToken);\n    }\n");
 
         // the ids' call: GetAsync's own checks on the caller's parameters, then the same parameters with only the id as output
         code.Append("\n    private async global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<ulong>> ").Append(IdsMethod(service)).Append('(').Append(parameters).Append(" parameters, ").Append(Token).Append(" cancellationToken)\n    {\n");
@@ -133,7 +135,7 @@ internal sealed partial class ZabbixApiEmitter
         code.Append(" };\n");
         if (p.Selects.Count > 0) code.Append("#pragma warning restore CS0618, ZBX1001\n");
         // a client built for mocking has no transport: its ids are those of the records its GetAsync answers
-        code.Append("        if (_transport is null) return await global::Community.Zabbix.ZabbixIdRead.IdsOfAsync(GetAsync(ids, cancellationToken), static found => found.").Append(idMember).Append(").ConfigureAwait(false);\n");
+        code.Append("        if (_transport is null) return await global::Community.Zabbix.ZabbixIdRead.IdsOfAsync(GetAsync(ids, cancellationToken), static found => found.").Append(idValue).Append(").ConfigureAwait(false);\n");
         code.Append("        return await Transport.SendAsync(").Append(Lit(m.Api)).Append(", ids, ").Append(Root(parameters)).Append(", global::Community.Zabbix.ZabbixIdRead.Ids(").Append(Lit(p.Id.Wire)).Append("), cancellationToken).ConfigureAwait(false);\n    }\n");
     }
 

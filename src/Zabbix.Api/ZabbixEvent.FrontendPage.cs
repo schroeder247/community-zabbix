@@ -6,7 +6,7 @@ public sealed partial record ZabbixEvent : IZabbixFrontendPage
 {
     /// <inheritdoc/>
     ZabbixPageTarget IZabbixFrontendPage.ToPageTarget()
-        => new(ZabbixPageKind.Event, EventId, Name)
+        => new(ZabbixPageKind.Event, EventId?.Value, Name)
         {
             EventSource = Source,
             TriggerId = ZabbixPageTarget.TriggerOf(Source, ObjectType, ObjectId),

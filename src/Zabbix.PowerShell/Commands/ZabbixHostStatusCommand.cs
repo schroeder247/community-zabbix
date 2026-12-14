@@ -59,7 +59,7 @@ public abstract class ZabbixHostStatusCommand : ZabbixTargetCmdlet<ZabbixHost>
         if (ids.Count == 0) return;
         if (!TryRun(cancellationToken => ZabbixClient.Hosts.UpdateAsync(
                 ids.Select(id => new ZabbixHostUpdateRequest { HostId = id, Status = Status }), cancellationToken),
-            out IReadOnlyList<ulong>? updated, ids)) return;
+            out IReadOnlyList<ZabbixHostId>? updated, ids)) return;
         if (!PassThru.IsPresent || updated.Count == 0) return;
         if (TryRun(cancellationToken => ZabbixClient.Hosts.GetAsync(new ZabbixHostGetParameters { HostIds = updated }, cancellationToken), out IReadOnlyList<ZabbixHost>? hosts, updated))
         {

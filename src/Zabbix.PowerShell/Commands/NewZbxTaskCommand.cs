@@ -59,12 +59,12 @@ public sealed class NewZbxTaskCommand : ZabbixServerCmdlet
     {
         ulong? proxyId = Proxy is null ? null : (await ResolveFieldAsync([Proxy], nameof(Proxy), cancellationToken).ConfigureAwait(false))[0];
         var request = new ZabbixTaskCreateRequest { Type = Type, Request = Request, ProxyId = proxyId };
-        ulong id = await ZabbixClient.Tasks.CreateAsync(request, cancellationToken).ConfigureAwait(false);
+        ZabbixTaskId id = await ZabbixClient.Tasks.CreateAsync(request, cancellationToken).ConfigureAwait(false);
         try
         {
             return await ZabbixClient.Tasks.GetAsync(new ZabbixTaskGetParameters { TaskIds = [id] }, cancellationToken).ConfigureAwait(false);
         }
-        catch (Exception failure) when (CreatedThenFailed(failure, target, [id], cancellationToken))
+        catch (Exception failure) when (CreatedThenFailed(failure, target, [id.Value], cancellationToken))
         {
             return [];
         }

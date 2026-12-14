@@ -203,6 +203,8 @@ internal static class ZabbixJsonShape
                 return JsonValue.Create(Convert.ToInt64(input, CultureInfo.InvariantCulture));
             case ulong unsigned:
                 return JsonValue.Create(unsigned);
+            case IZabbixId id:
+                return JsonValue.Create(id.Value);
             case float or double:
                 double real = Convert.ToDouble(input, CultureInfo.InvariantCulture);
                 return double.IsFinite(real) ? JsonValue.Create(real) : throw new ArgumentException(string.Create(CultureInfo.InvariantCulture, $"{real} has no JSON form"), nameof(value));

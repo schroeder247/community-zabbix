@@ -1085,6 +1085,8 @@ class Merger:
         self.check_references(references, objects)
         cmdlets = reviewed(self.overlay.get('cmdlets') or {})
         self.check_cmdlets(cmdlets, services, reachable)
+        id_types = reviewed(self.overlay.get('idTypes') or {})
+        self.check_id_types(id_types, objects)
         return {
             '$comment': 'The Zabbix API as the Zabbix source states it, merged across versions by tools/ZabbixApiExtract. '
                         'Do not edit: re-run the tool; names and sentences come from schema/overlay.json.',
@@ -1095,6 +1097,7 @@ class Merger:
             'services': services,
             'references': references,
             'cmdlets': cmdlets,
+            'idTypes': id_types,
         }
 
     # ------------------------------------------------------------------------------------------------------------------
@@ -1138,6 +1141,18 @@ class Merger:
             for wire, obj in ids.items():
                 if obj not in known:
                     self.problems.append(f'references.owners.{owner}.{wire}: {obj} is not an API object')
+
+    def check_id_types(self, id_types: dict, objects: list[str]) -> None:
+        """Every object with an id type is an API object, and so is every object an alias or an id field names."""
+        known = set(objects)
+        typed = id_types.get('objects') or {}
+        for obj in typed:
+            if obj not in known:
+                self.problems.append(f'idTypes.objects.{obj}: not an API object')
+        for section in ('aliases', 'ids', 'fields'):
+            for key, obj in (id_types.get(section) or {}).items():
+                if obj not in typed:
+                    self.problems.append(f'idTypes.{section}.{key}: {obj} has no id type')
 
     def check_cmdlets(self, cmdlets: dict, services: list[dict], reachable: set[str]) -> None:
         """The cmdlets section names API objects, the fields of their requests and read models, and described records."""

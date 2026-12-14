@@ -83,7 +83,7 @@ public sealed class EnumerateByIdsTests
 
         List<ulong> ids = [];
         await foreach (ZabbixHost host in api.Zabbix.Hosts.EnumerateAsync(q => { q.Output = ZabbixOutput.Extend; q.SelectTags = ZabbixOutput.Extend; q.MonitoredHosts = true; }, Cancel))
-            ids.Add(host.HostId!.Value);
+            ids.Add(host.HostId!.Value.Value);
 
         Assert.Equal(Enumerable.Range(1, 12_000).Select(id => (ulong)id), ids);
         JsonElement[] calls = [.. api.Script.ParamsOf("host.get")];
@@ -118,7 +118,7 @@ public sealed class EnumerateByIdsTests
 
         List<ulong> ids = [];
         await foreach (ZabbixHost host in api.Zabbix.Hosts.EnumerateAsync(q => { q.Sort = [ZabbixHostFields.VisibleName]; q.Limit = 7_000; }, Cancel))
-            ids.Add(host.HostId!.Value);
+            ids.Add(host.HostId!.Value.Value);
 
         Assert.Equal(Enumerable.Range(2_001, 7_000).Reverse().Select(id => (ulong)id), ids);
         JsonElement[] calls = [.. api.Script.ParamsOf("host.get")];
@@ -194,7 +194,7 @@ public sealed class EnumerateByIdsTests
 
         List<ulong> ids = [];
         await foreach (ZabbixHost host in api.Zabbix.Hosts.Where(h => h.Status == ZabbixHostStatus.Enabled).AsAsyncEnumerable(Cancel))
-            ids.Add(host.HostId!.Value);
+            ids.Add(host.HostId!.Value.Value);
 
         Assert.Equal(Enumerable.Range(1, 12_000).Select(id => (ulong)id), ids);
         JsonElement[] calls = [.. api.Script.ParamsOf("host.get")];

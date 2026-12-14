@@ -6,5 +6,5 @@ public sealed partial record ZabbixUser : IZabbixFrontendPage
 {
     /// <inheritdoc/>
     ZabbixPageTarget IZabbixFrontendPage.ToPageTarget()
-        => new(ZabbixPageKind.User, UserId, UserName);
+        => new(ZabbixPageKind.User, UserId?.Value, UserName);
 }

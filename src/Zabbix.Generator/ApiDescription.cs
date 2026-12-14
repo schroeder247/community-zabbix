@@ -15,13 +15,15 @@ namespace Community.Zabbix.Generator;
 /// <param name="Services">One per API object.</param>
 /// <param name="References">The object each id field refers to (<see cref="IdReference"/>).</param>
 /// <param name="Cmdlets">The PowerShell module's reviewed shape (<see cref="CmdletDescription"/>); <see langword="null"/> reads as <see cref="CmdletDescription.Empty"/>.</param>
+/// <param name="IdTypes">Which objects have an id type and which id fields name them (<see cref="IdTypeFact"/>).</param>
 internal sealed record ApiDescription(
     EquatableArray<string> Versions,
     EquatableArray<EnumDescription> Enums,
     EquatableArray<TypeDescription> Types,
     EquatableArray<ServiceDescription> Services,
     EquatableArray<IdReference> References = default,
-    CmdletDescription? Cmdlets = null)
+    CmdletDescription? Cmdlets = null,
+    EquatableArray<IdTypeFact> IdTypes = default)
 {
     /// <summary>The PowerShell module's reviewed shape; empty when the description has none.</summary>
     public CmdletDescription CmdletShape => Cmdlets ?? CmdletDescription.Empty;
@@ -70,7 +72,8 @@ internal sealed record ApiDescription(
                 Section(root, "types", "type", TypeDescription.Read, problems),
                 Section(root, "services", "service", ServiceDescription.Read, problems),
                 IdReference.ReadAll(root, problems),
-                CmdletDescription.Read(root, problems));
+                CmdletDescription.Read(root, problems),
+                IdTypeFact.ReadAll(root, problems));
             // Named by their words once, here, for every emitter (ZabbixNames, schema/words.json): the fields, then the
             // records and enums, then every name respelled (ZabbixRespellings); after validation, so a repeated name is
             // reported, not renamed around. An update's id is required before then, by the names the description gives its

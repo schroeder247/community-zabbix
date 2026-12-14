@@ -6,5 +6,5 @@ public sealed partial record ZabbixTemplateGroup : IZabbixFrontendPage
 {
     /// <inheritdoc/>
     ZabbixPageTarget IZabbixFrontendPage.ToPageTarget()
-        => new(ZabbixPageKind.TemplateGroup, GroupId, Name);
+        => new(ZabbixPageKind.TemplateGroup, GroupId?.Value, Name);
 }

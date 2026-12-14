@@ -9,30 +9,32 @@ namespace Community.Zabbix;
 /// <c>zabbix.Templates["Linux by Zabbix agent"]</c>: the same node either way. No call is made until it's asked.
 /// </summary>
 /// <typeparam name="T">The record the API reads the object as.</typeparam>
+/// <typeparam name="TId">The object's id type (docs/adr/0034-typed-ids.md).</typeparam>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
-public class ZabbixObjectNode<T>
+public class ZabbixObjectNode<T, TId>
     where T : class
+    where TId : struct, IZabbixId<TId>
 {
     private string DebuggerDisplay => Id is { } id ? $"{typeof(T).Name} {id}" : $"{typeof(T).Name} {Name ?? "(any)"}";
 
     private readonly string? _objectType;
-    private readonly Func<ulong, CancellationToken, Task<T?>>? _find;
+    private readonly Func<TId, CancellationToken, Task<T?>>? _find;
     private readonly Func<string, CancellationToken, Task<T?>>? _findByName;
-    private readonly Func<T, ulong?>? _idOf;
+    private readonly Func<T, TId?>? _idOf;
 
     /// <summary>Initializes a node for mocking; every member of a node built this way is to be overridden.</summary>
     protected ZabbixObjectNode()
     {
     }
 
-    internal ZabbixObjectNode(ulong id, string objectType, Func<ulong, CancellationToken, Task<T?>> find)
+    internal ZabbixObjectNode(TId id, string objectType, Func<TId, CancellationToken, Task<T?>> find)
     {
         Id = id;
         _objectType = objectType;
         _find = find;
     }
 
-    internal ZabbixObjectNode(string name, string objectType, Func<ulong, CancellationToken, Task<T?>> find, Func<string, CancellationToken, Task<T?>> findByName, Func<T, ulong?> idOf)
+    internal ZabbixObjectNode(string name, string objectType, Func<TId, CancellationToken, Task<T?>> find, Func<string, CancellationToken, Task<T?>> findByName, Func<T, TId?> idOf)
     {
         Name = name;
         _objectType = objectType;
@@ -45,7 +47,7 @@ public class ZabbixObjectNode<T>
     /// Gets the id the node was reached by; <see langword="null"/> for a node reached by name, which stays so after a read
     /// (the record a read returns carries the id).
     /// </summary>
-    public virtual ulong? Id { get; }
+    public virtual TId? Id { get; }
 
     /// <summary>Gets the object's name, when the node was reached by it; <see langword="null"/> when it was reached by id.</summary>
     public virtual string? Name { get; }
@@ -79,7 +81,7 @@ public class ZabbixObjectNode<T>
     /// The object's id: the node's own, or, for a node reached by name, read in one call filtered by the name, so a change
     /// or a delete names the object as the API requires.
     /// </summary>
-    internal async Task<ulong> IdAsync(CancellationToken cancellationToken)
+    internal async Task<TId> IdAsync(CancellationToken cancellationToken)
     {
         if (Id is { } id) return id;
         T found = await FindAsync(cancellationToken).ConfigureAwait(false) ?? throw NotFound();
@@ -88,7 +90,7 @@ public class ZabbixObjectNode<T>
     }
 
     private ZabbixNotFoundException NotFound()
-        => Id is { } id ? ZabbixNotFoundException.ForId(_objectType ?? "object", id) : ZabbixNotFoundException.ForName(_objectType ?? "object", Name ?? string.Empty);
+        => Id is { } id ? ZabbixNotFoundException.ForId(_objectType ?? "object", id.Value) : ZabbixNotFoundException.ForName(_objectType ?? "object", Name ?? string.Empty);
 
     private static InvalidOperationException Mocked() => new("The node was built for mocking, and this member is not overridden.");
 }

@@ -6,5 +6,5 @@ public sealed partial record ZabbixDashboard : IZabbixFrontendPage
 {
     /// <inheritdoc/>
     ZabbixPageTarget IZabbixFrontendPage.ToPageTarget()
-        => new(ZabbixPageKind.Dashboard, DashboardId, Name);
+        => new(ZabbixPageKind.Dashboard, DashboardId?.Value, Name);
 }

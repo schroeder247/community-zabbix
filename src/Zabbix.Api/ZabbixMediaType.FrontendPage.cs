@@ -6,5 +6,5 @@ public sealed partial record ZabbixMediaType : IZabbixFrontendPage
 {
     /// <inheritdoc/>
     ZabbixPageTarget IZabbixFrontendPage.ToPageTarget()
-        => new(ZabbixPageKind.MediaType, MediaTypeId, Name);
+        => new(ZabbixPageKind.MediaType, MediaTypeId?.Value, Name);
 }

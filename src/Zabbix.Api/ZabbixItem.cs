@@ -16,9 +16,9 @@ public sealed partial record ZabbixItem : IZabbixFrontendPage
 
     /// <inheritdoc/>
     ZabbixPageTarget IZabbixFrontendPage.ToPageTarget()
-        => new(ZabbixPageKind.Item, ItemId, Name)
+        => new(ZabbixPageKind.Item, ItemId?.Value, Name)
         {
-            HostId = HostId ?? ZabbixPageTarget.OnlyHost(Hosts)?.HostId,
+            HostId = HostId?.Value ?? ZabbixPageTarget.OnlyHost(Hosts)?.HostId?.Value,
             Context = ZabbixPageTarget.ContextOf(Hosts),
         };
 }

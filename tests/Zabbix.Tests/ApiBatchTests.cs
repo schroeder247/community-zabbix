@@ -93,7 +93,7 @@ public sealed class ApiBatchTests
         await using ZabbixBatch batch = zabbix.CreateBatch();
         var groups = batch.Add(z => z.HostGroups.GetAsync(Cancel));
         var hosts = batch.Add(z => z.Hosts.GetAsync(Cancel));
-        ZabbixBatchCall<ulong>? created = write ? batch.Add(z => z.HostGroups.CreateAsync("web servers", Cancel)) : null;
+        ZabbixBatchCall<ZabbixHostGroupId>? created = write ? batch.Add(z => z.HostGroups.CreateAsync("web servers", Cancel)) : null;
         HttpRequestException failure = await Assert.ThrowsAsync<HttpRequestException>(() => batch.SendAsync(Cancel));
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, failure.StatusCode);

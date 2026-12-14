@@ -19,7 +19,7 @@ public sealed class LiveBatchTests
     public async Task A_batch_of_reads_answers_each_call_as_it_would_alone_and_a_refused_call_fails_alone(string version)
     {
         await using LiveScope scope = LiveScope.Open(version, "batch-reads");
-        ulong group = await scope.Server.HostGroups.CreateAsync(scope.Name("group"), Cancel);
+        var group = await scope.Server.HostGroups.CreateAsync(scope.Name("group"), Cancel);
         scope.Delete("hostgroup", [group]);
         using var seen = new Replies();
         await using ZabbixClient zabbix = Connect(scope.Target, seen);
@@ -49,7 +49,7 @@ public sealed class LiveBatchTests
     {
         await using LiveScope scope = LiveScope.Open(version, "batch-writes");
         string taken = scope.Name("taken");
-        ulong existing = await scope.Server.HostGroups.CreateAsync(taken, Cancel);
+        var existing = await scope.Server.HostGroups.CreateAsync(taken, Cancel);
         scope.Delete("hostgroup", [existing]);
         using var seen = new Replies();
         await using ZabbixClient zabbix = Connect(scope.Target, seen);

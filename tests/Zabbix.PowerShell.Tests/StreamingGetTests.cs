@@ -43,7 +43,7 @@ public sealed class StreamingGetTests
         Run run = shell.Invoke("Get-ZbxHost | ForEach-Object HostId");
 
         Assert.Empty(run.Errors);
-        Assert.Equal(Enumerable.Range(1, 12_000).Select(id => (ulong)id), run.Output.Select(o => (ulong)o.BaseObject));
+        Assert.Equal(Enumerable.Range(1, 12_000).Select(id => (ulong)id), run.Output.Select(o => ((IZabbixId)o.BaseObject).Value));
         // the first page, the ids, then the 7,000 the first page didn't read, 5,000 a page
         Assert.Equal(4, server.ParamsOf("host.get").Count());
     }

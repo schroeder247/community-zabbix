@@ -43,7 +43,7 @@ public class ZabbixHostScope : ZabbixNode, IAsyncEnumerable<ZabbixHostNode>
     /// </summary>
     /// <param name="hostId">The host's id.</param>
     /// <returns>The host's node.</returns>
-    public virtual ZabbixHostNode this[ulong hostId]
+    public virtual ZabbixHostNode this[ZabbixHostId hostId]
     {
         get
         {
@@ -56,7 +56,7 @@ public class ZabbixHostScope : ZabbixNode, IAsyncEnumerable<ZabbixHostNode>
     /// <exception cref="ZabbixNotFoundException">The group does not exist.</exception>
     public virtual async IAsyncEnumerator<ZabbixHostNode> GetAsyncEnumerator(CancellationToken cancellationToken = default)
     {
-        IReadOnlyList<ulong>? groups = null;
+        IReadOnlyList<ZabbixHostGroupId>? groups = null;
         if (Selection.HasGroup)
         {
             groups = await GroupIdsAsync(cancellationToken).ConfigureAwait(false);
