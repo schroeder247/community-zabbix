@@ -4,12 +4,16 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 -->
 # Samples
 
-Small programs that use the SDK, one task each. They build with the solution, so they stay current.
+Small programs that use the SDK, one task each. They build with the solution, so they stay current. Each has a README that
+says what it shows, how to run it, and what to read next.
 
 | Sample | What it shows | Entry point | Needs |
 | --- | --- | --- | --- |
 | [GettingStarted](https://github.com/schroeder247/community-zabbix/tree/main/samples/GettingStarted) | The whole program from [Get started](../docs/GETTING-STARTED.md): create a host, send a value, read it back, and clean up | `new ZabbixClient`, `new ZabbixWireClient` | A lab server, and its address and token as arguments |
 | [QueryApi](https://github.com/schroeder247/community-zabbix/tree/main/samples/QueryApi) | List hosts and read their latest values through the API | `new ZabbixClient`; `ZabbixClient.CreateBuilder` with `WithProxy` | `ZABBIX_URL`, `ZABBIX_API_TOKEN` |
+| [ProvisionHosts](https://github.com/schroeder247/community-zabbix/tree/main/samples/ProvisionHosts) | Create hosts from a CSV file, with their group, agent interface and template, skipping the ones that exist | `Hosts.CreateAsync`, `Hosts[name].ExistsAsync`, `Templates[name]` | `ZABBIX_URL`, `ZABBIX_API_TOKEN`, and a CSV file as an argument |
+| [MaintenanceWindow](https://github.com/schroeder247/community-zabbix/tree/main/samples/MaintenanceWindow) | Put a host group in maintenance for a few hours, and list the active maintenance periods | `Maintenances.CreateAsync` | `ZABBIX_URL`, `ZABBIX_API_TOKEN`; a group name and hours as arguments |
+| [TriageProblems](https://github.com/schroeder247/community-zabbix/tree/main/samples/TriageProblems) | List open, unacknowledged problems of high severity or worse, and acknowledge them with a message | `Problems.GetAsync`, `Events.AcknowledgeAsync` | `ZABBIX_URL`, `ZABBIX_API_TOKEN`; `--ack` to acknowledge |
 | [WatchValues](https://github.com/schroeder247/community-zabbix/tree/main/samples/WatchValues) | Print each new value of a host group | `new ZabbixClient` | `ZABBIX_URL`, `ZABBIX_API_TOKEN` |
 | [SendValues](https://github.com/schroeder247/community-zabbix/tree/main/samples/SendValues) | Send a value to a trapper item | `new ZabbixWireClient` | `ZABBIX_SERVER` |
 | [ReadAgentItem](https://github.com/schroeder247/community-zabbix/tree/main/samples/ReadAgentItem) | Read an item from an agent | `new ZabbixWireClient` | An agent, as an argument |

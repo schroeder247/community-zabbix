@@ -23,10 +23,9 @@ Use Community Zabbix to:
 <p><img src="assets/third-party/zabbix-logo-2025.png" alt="Zabbix logo" width="200"> &nbsp; works with Zabbix 7.0, 7.4 and 8.0</p>
 
 This project is not affiliated with, endorsed by or sponsored by Zabbix LLC. Zabbix is a registered trademark of Zabbix LLC.
-Provided "as is", without warranty of any kind: use at your own risk.
 
 > [!WARNING]
-> **No warranty. Use at your own risk.** This software is provided "AS IS." The author **cannot be held liable** for any operational impact, data loss, or system damage that may result from its use — including corrupted configuration, lost monitoring data, locked-out accounts, or leaked credentials. **Test in a non-production environment first.** See the [Disclaimer of Warranty](docs/LEGAL.md#disclaimer-of-warranty) below and the full [LICENSE](LICENSE) for legal terms.
+> Provided "as is", without warranty of any kind: use at your own risk. The author **cannot be held liable** for any operational impact, data loss, or system damage that may result from its use — including corrupted configuration, lost monitoring data, locked-out accounts, or leaked credentials. **Test in a non-production environment first.** See the [disclaimer of warranty](docs/LEGAL.md#disclaimer-of-warranty) and the full [LICENSE](LICENSE) for legal terms.
 
 ## Status
 
@@ -93,7 +92,8 @@ browser, with nothing to install, open [a codespace](docs/learn/lab.md#use-a-cod
 
 ### Four ways in
 
-Every client, agent and proxy is created in the same four ways, each with the same verbs:
+Every client, agent and proxy is created in the same four ways, which these docs call doors, each with the same verbs. The
+[glossary](docs/learn/glossary.md) defines this and the other terms the docs use.
 
 | Door | Where | Who owns it |
 | --- | --- | --- |

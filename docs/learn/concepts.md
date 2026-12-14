@@ -48,6 +48,8 @@ flowchart LR
 - Each item has a **value type**, such as numeric (unsigned or float), character, log, or text. A value of the wrong type is refused.
 - Zabbix keeps each value in the item's **history**, and hourly summaries of numeric values in its **trends**.
 
+In the Zabbix manual: [hosts](https://www.zabbix.com/documentation/7.0/en/manual/config/hosts) and [items](https://www.zabbix.com/documentation/7.0/en/manual/config/items).
+
 ## How values reach the server
 
 Each item has a **type** that says how its values arrive. These are the types the SDK and the modules work with:
@@ -61,6 +63,8 @@ Each item has a **type** that says how its values arrive. These are the types th
 A proxy sits between: agents and senders talk to the proxy as they would to the server, and the proxy passes the values on. An
 **active proxy** connects to the server; the server connects to a **passive proxy**.
 
+In the Zabbix manual: [item types](https://www.zabbix.com/documentation/7.0/en/manual/config/items/itemtypes) and [proxies](https://www.zabbix.com/documentation/7.0/en/manual/concepts/proxy).
+
 ## Templates, groups, and discovery
 
 - A **template** is a set of items, triggers, and other definitions that you link to many hosts at once. Zabbix ships templates for
@@ -72,6 +76,8 @@ A proxy sits between: agents and senders talk to the proxy as they would to the 
   returns rows, and **prototypes** turn each row into items and triggers.
 - A **macro**, such as `{$TRAPPER.ALLOWED_HOSTS}`, is a named value that items and triggers use, set on a host, a template, or globally.
 
+In the Zabbix manual: [templates](https://www.zabbix.com/documentation/7.0/en/manual/config/templates) and [discovery](https://www.zabbix.com/documentation/7.0/en/manual/discovery).
+
 ## Triggers, problems, and events
 
 - A **trigger** is an expression over item values, such as "the average load over five minutes is above 5".
@@ -79,6 +85,8 @@ A proxy sits between: agents and senders talk to the proxy as they would to the 
   resolves.
 - An **action** reacts to events, for example by sending a message through a **media type**, such as email.
 - People **acknowledge** a problem to say they're working on it, and can add a message, change its severity, or close it.
+
+In the Zabbix manual: [triggers](https://www.zabbix.com/documentation/7.0/en/manual/config/triggers).
 
 ## The two ways to talk to Zabbix
 
@@ -90,6 +98,8 @@ Zabbix speaks two protocols, and Community Zabbix has a client for each.
 | Format | JSON-RPC requests, such as `host.get` and `item.create` | Framed messages, such as a sender's values or an agent's answer |
 | Use it to | Read and change configuration, and read history, problems, and events | Send values, read an agent's item, and ask a server for its status and queue |
 | Credential | An API token, or a user name and password | None for most requests; an API token for a server's status and queue. TLS with a pre-shared key or certificates protects the connection. |
+
+In the Zabbix manual: [the API](https://www.zabbix.com/documentation/7.0/en/manual/api).
 
 ## Where each part is in the SDK and the modules
 

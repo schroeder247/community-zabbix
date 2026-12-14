@@ -13,6 +13,21 @@ in a host, which runs the same class with the same verbs. Pick the agent by who 
 | `ZabbixActiveAgent` | The server decides which keys to collect, and the agent can reach the server. | The agent, to a trapper port | `Community.Zabbix.Agent` |
 | `ZabbixPassiveAgent` | The server decides which keys to ask for, and the server can reach the agent. | The server, to port 10050 | `Community.Zabbix.Proxy` |
 
+```mermaid
+sequenceDiagram
+    participant App as Your application
+    participant Server as Zabbix server
+    Note over App,Server: ZabbixPushAgent
+    App->>Server: values your code collected (trapper, 10051)
+    Note over App,Server: ZabbixActiveAgent
+    App->>Server: which items do I have?
+    Server-->>App: the item keys and their intervals
+    App->>Server: the values of those keys (10051)
+    Note over App,Server: ZabbixPassiveAgent
+    Server->>App: the value of this key, please (10050)
+    App-->>Server: the value
+```
+
 ```bash
 dotnet add package Community.Zabbix.Agent
 dotnet add package Community.Zabbix.Proxy    # for ZabbixPassiveAgent or WithTrapper; it brings Community.Zabbix.Agent

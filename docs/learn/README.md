@@ -17,7 +17,8 @@ The PowerShell path has no C#: every page and section it sends you to is written
 ## Start with the shared steps
 
 1. **[Zabbix concepts](concepts.md):** the parts of a Zabbix installation, hosts, items, keys, and the two protocols, and which part of
-   the SDK and the modules works with each. Skip it if you know Zabbix.
+   the SDK and the modules works with each. Skip it if you know Zabbix. The [glossary](glossary.md) defines every term in one
+   place.
 2. **[Run a lab server](lab.md):** a server of your own to try everything on. [A codespace](lab.md#use-a-codespace) runs one in your
    browser, with the SDK and the modules ready, and nothing to install.
 
@@ -45,7 +46,7 @@ The paths tell you what to read and when. The pages they send you to are of four
 | Walk-throughs | "Show me, step by step." | [Get started with the SDK](../GETTING-STARTED.md), [Get started with the PowerShell module](../../src/Zabbix.PowerShell/GETTING-STARTED.md), and these paths |
 | Guides | "How do I do this task?" | [The guides](../INDEX.md#guides), one piece each, a task in each section, and the [samples](../../samples/README.md) |
 | Reference | "What exactly does this take and return?" | The [.NET API reference](https://schroeder247.github.io/community-zabbix/api/), the [command reference](../reference/Community.Zabbix/README.md), and `Get-Help` |
-| Background | "Why does it work this way?" | [Zabbix concepts](concepts.md), and for contributors, the [architecture](../design/architecture.md) and the [decision records](../adr/README.md) |
+| Background | "Why does it work this way?" | [Zabbix concepts](concepts.md), the [glossary](glossary.md), and for contributors, the [architecture](../design/architecture.md) and the [decision records](../adr/README.md) |
 
 When something fails, read [Troubleshooting](../TROUBLESHOOTING.md) and [Known limitations](../KNOWN-LIMITATIONS.md).
 
