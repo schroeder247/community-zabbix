@@ -4,7 +4,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 -->
 # 0008. Item providers in the contracts, and plugins loaded from a folder
 
-- **Status:** Accepted; amended 2026-11-03 (the folders above a plugin; below)
+- **Status:** Accepted; amended 2026-11-03 (the folders above a plugin; below) and 2026-12-14 (who owns a plugin; below)
 - **Date:** 2026-11-03
 - **Amended by:** [0013](0013-builders-verbs-and-typed-values.md): `IZabbixItemsBuilder` is `Name` and `Services`, and an
   agent's providers are keyed by its name, so an active and a passive agent of one name answer the same items.
@@ -276,6 +276,16 @@ Section 4 refuses a plugin whose own folder or files other accounts can write. A
 them replace the plugin's folder with their own, whose modes pass, so the loader refuses that too, on Linux and macOS,
 unless the folder's sticky bit stops them (`/tmp`). Whether a file's owner is the agent's account or an administrator's is
 not checked: the rule stays the file mode's.
+
+## Amendment (2026-12-14): who owns a plugin
+
+A file's owner may write it whatever its mode says, and may change the mode, so a plugin another account owns is code that
+account chooses even when its modes pass, and so is one under a folder that account owns, which it can rename away. The
+2026-11-03 amendment's last sentence is withdrawn: on Linux and macOS the loader also refuses a plugin whose files, folder,
+or any folder above it up to `/` are owned by an account other than root and the agent's own, as OpenSSH's `StrictModes`
+refuses the files it trusts. The owner is read with `statx` on Linux and `stat` on macOS, which .NET doesn't expose. Root
+and the agent's own account are both trusted, so a plugin an administrator deployed loads in an agent that runs under an
+account of its own.
 
 ## Amendment (2026-11-04): `AddItem`, `Items` and one rule for keys
 

@@ -199,6 +199,38 @@ public sealed class PluginLoaderTests : IDisposable
     }
 
     [Fact]
+    public void A_plugin_whose_file_another_account_owns_is_refused_however_its_mode_reads()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Windows says who may write with access lists, not a file's owner.");
+        Assert.SkipUnless(Environment.IsPrivilegedProcess, "only root can give a file to another account.");
+        string folder = Plugin("Given", "plugin.given", dependencyVersion: 1);
+        Chown(Path.Combine(folder, "Given.dll"), Nobody);                              // mode 0644: only its owner may write it
+
+        InvalidOperationException failure = Assert.Throws<InvalidOperationException>(
+            () => new Agent().AddPlugins(new ZabbixPluginOptions { Path = _root.FullName, Assemblies = { "Given" } }));
+
+        // The owner may change the file, or its mode, whenever it likes: root's or the agent's own account's alone is trusted.
+        Assert.Contains($"is owned by another account, uid {Nobody}", failure.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_plugin_under_a_folder_another_account_owns_is_refused()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Windows says who may write with access lists, not a folder's owner.");
+        Assert.SkipUnless(Environment.IsPrivilegedProcess, "only root can give a folder to another account.");
+        string plugins = Path.Combine(_root.FullName, "Others");
+        Plugin(Path.Combine("Others", "Under"), "Under", "plugin.under", dependencyVersion: 1);
+        OwnerOnly(plugins);
+        Chown(plugins, Nobody);                                                         // mode 0755: only its owner may write it
+
+        InvalidOperationException failure = Assert.Throws<InvalidOperationException>(
+            () => new Agent().AddPlugins(new ZabbixPluginOptions { Path = plugins, Assemblies = { "Under" } }));
+
+        // The folder's owner can rename the plugin's folder away and put another in its place.
+        Assert.Contains($"a folder above it, is owned by another account, uid {Nobody}", failure.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_plugin_whose_entry_needs_a_missing_dependency_fails_naming_the_plugin()
     {
         string folder = Path.Combine(_root.FullName, "Broken");
@@ -254,9 +286,12 @@ public sealed class PluginLoaderTests : IDisposable
 
     // A plugin folder as dotnet publish leaves it: the plugin's assembly and its dependency, Dependency.dll, at the
     // version given, which answers "dependency <version>".
-    private string Plugin(string name, string key, int dependencyVersion)
+    private string Plugin(string name, string key, int dependencyVersion) => Plugin(name, name, key, dependencyVersion);
+
+    // The same, in the folder at the path given under the root.
+    private string Plugin(string under, string name, string key, int dependencyVersion)
     {
-        string folder = Path.Combine(_root.FullName, name);
+        string folder = Path.Combine(_root.FullName, under);
         string dependency = Compile(folder, "Dependency",
             $"[assembly: System.Reflection.AssemblyVersion(\"{dependencyVersion}.0.0.0\")] namespace Dependency; public static class Version {{ public static string Text => \"dependency {dependencyVersion}\"; }}",
             References());
@@ -304,6 +339,17 @@ public sealed class PluginLoaderTests : IDisposable
     // The test process's own assemblies: the framework, the SDK and Microsoft.Extensions, as a plugin is built against them.
     private static List<MetadataReference> References()
         => [.. MetadataReferences.Platform(path => !Path.GetFileName(path).StartsWith("Dependency", StringComparison.Ordinal))];
+
+    // An account other than root and the test's own: nobody's, which owns no file of its own.
+    private const int Nobody = 65534;
+
+    // Gives a file or a folder to another account, as only root may.
+    private static void Chown(string path, int owner)
+    {
+        using var chown = System.Diagnostics.Process.Start("chown", [owner.ToString(System.Globalization.CultureInfo.InvariantCulture), path]);
+        chown.WaitForExit();
+        Assert.Equal(0, chown.ExitCode);
+    }
 
     // The modes a plugin folder is deployed with, whatever the process's umask: writable by its owner only.
     private static void OwnerOnly(string folder)
