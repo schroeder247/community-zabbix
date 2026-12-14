@@ -27,7 +27,7 @@ Get-ZbxHistory [-SortField <string[]>] -Filter <ZabbixHistoryGetParameters> [-Ho
 
 ## DESCRIPTION
 
-A history record is one value an item collected, with its clock; history is kept for each item's history period, then only as hourly trends. The Get-ZbxHistory cmdlet reads them with history.get: all of them up to -Limit, by id with -Id or from the pipeline, or with the whole history.get selection in -Filter. -Host narrows the result to the history records of the given hosts, each a name, an id or a piped object. It writes ZabbixHistoryRecord objects or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A history record is one value an item collected, with its clock; history is kept for each item's history period, then only as hourly trends. The Get-ZbxHistory cmdlet reads them with history.get: all of them up to -Limit, by item with -Id (its id) or from the pipeline, or with the whole history.get selection in -Filter. -Host narrows the result to the history records of the given hosts, each a name, an id or a piped object. It writes ZabbixHistoryRecord objects or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -96,7 +96,7 @@ Sort by these fields, in order (sortfield); Tab completes the fields history.get
 
 ### -Id
 
-The objects' ids; piped objects carrying ItemId bind here, and a piped id selects the same way.
+The ids of the items whose records to read (each gives many); piped objects carrying ItemId bind here, and a piped id selects the same way.
 
 | | |
 | --- | --- |

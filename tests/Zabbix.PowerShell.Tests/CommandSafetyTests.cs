@@ -75,7 +75,7 @@ public sealed class CommandSafetyTests
 
         Assert.Empty(run.Errors);
         Assert.All(server.ParamsOf("httptest.get"), asked => Assert.Equal("42", asked.GetProperty("httptestids")[0].ToString()));
-        Assert.Equal(2, server.ParamsOf("httptest.get").Count);
+        Assert.Equal(2, server.ParamsOf("httptest.get").Count());
     }
 
     [Fact]
