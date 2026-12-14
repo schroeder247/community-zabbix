@@ -110,7 +110,8 @@ ZabbixHostGetParameters get = call.ParametersAs<ZabbixHostGetParameters>();    /
   `ReplyError(method, code, message, data)` writes any other error. A method you gave no answer is answered `-32601`, as a
   server answers a method it doesn't have.
 - `ReplyStatus(method, status)` answers with an HTTP status and no body, as a proxy in front of the frontend does. The client
-  retries a read on `503` and sends a write once.
+  retries a read on `503` and sends a write once. A batch that holds a call of that method gets the status, and `Calls` records
+  every call in it.
 - `call.Parameters` is the `params` the client wrote, as JSON. `call.ParametersAs<T>()` reads them as the request record,
   through `ZabbixJson.Options`, so a test compares typed fields.
 - `apiinfo.version` answers the newest version the SDK describes. `new FakeZabbixApi(new Version(7, 0, 32))` answers that one,
