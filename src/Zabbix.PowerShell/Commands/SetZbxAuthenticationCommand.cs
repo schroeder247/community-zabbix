@@ -63,9 +63,9 @@ public sealed class SetZbxAuthenticationCommand : ZabbixSingletonSetCmdlet<Zabbi
     /// <summary>The default MFA method (<c>mfaid</c>): an id, a name, or the object (e.g. from Get-ZbxMfa).</summary>
     [Parameter]
     [Alias("MfaId")]
-    [ZabbixReference<ZabbixMfaRecord>]
-    [ZabbixCompleter<ZabbixMfaRecord>]
-    public ZabbixReference<ZabbixMfaRecord>? Mfa { get; set; }
+    [ZabbixReference<ZabbixMfaMethod>]
+    [ZabbixCompleter<ZabbixMfaMethod>]
+    public ZabbixReference<ZabbixMfaMethod>? Mfa { get; set; }
 
     /// <summary>Whether HTTP authentication is enabled (<c>http_auth_enabled</c>).</summary>
     [Parameter] public bool? HttpAuthenticationEnabled { get; set; }

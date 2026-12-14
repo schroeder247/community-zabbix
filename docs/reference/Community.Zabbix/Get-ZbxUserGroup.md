@@ -15,7 +15,7 @@ Get-ZbxUserGroup
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
-   [-Mfa <ZabbixReference<ZabbixMfaRecord>[]>]
+   [-Mfa <ZabbixReference<ZabbixMfaMethod>[]>]
    [-Proxy <ZabbixReference<ZabbixProxy>[]>]
    [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>]
    [-SelectUsers]
@@ -49,7 +49,7 @@ Get-ZbxUserGroup
    [-Limit <int>]
    [-SortField <string[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
-   [-Mfa <ZabbixReference<ZabbixMfaRecord>[]>]
+   [-Mfa <ZabbixReference<ZabbixMfaMethod>[]>]
    [-Proxy <ZabbixReference<ZabbixProxy>[]>]
    [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>]
    [-SelectUsers]
@@ -82,7 +82,7 @@ Get-ZbxUserGroup
    [-SortField <string[]>]
    -Id <ulong[]>
    [-User <ZabbixReference<ZabbixUser>[]>]
-   [-Mfa <ZabbixReference<ZabbixMfaRecord>[]>]
+   [-Mfa <ZabbixReference<ZabbixMfaMethod>[]>]
    [-Proxy <ZabbixReference<ZabbixProxy>[]>]
    [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>]
    [-SelectUsers]
@@ -115,7 +115,7 @@ Get-ZbxUserGroup
    [-SortField <string[]>]
    -Filter <ZabbixUserGroupGetParameters>
    [-User <ZabbixReference<ZabbixUser>[]>]
-   [-Mfa <ZabbixReference<ZabbixMfaRecord>[]>]
+   [-Mfa <ZabbixReference<ZabbixMfaMethod>[]>]
    [-Proxy <ZabbixReference<ZabbixProxy>[]>]
    [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>]
    [-SelectUsers]
@@ -278,7 +278,7 @@ Filters by mfa: ids, names, or objects (e.g. from Get-ZbxMfa). From the pipeline
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixMfaRecord>[]` |
+| Type | `ZabbixReference<ZabbixMfaMethod>[]` |
 | Parameter sets | (All) |
 | Aliases | MfaId |
 | Required | False |
@@ -592,7 +592,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 - `ulong[]`: Bound to -Id (ByPropertyName).
 - `ZabbixReference<ZabbixUser>[]`: Bound to -User (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `ZabbixReference<ZabbixMfaRecord>[]`: Bound to -Mfa (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixMfaMethod>[]`: Bound to -Mfa (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixProxy>[]`: Bound to -Proxy (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixProxyGroup>[]`: Bound to -ProxyGroup (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 

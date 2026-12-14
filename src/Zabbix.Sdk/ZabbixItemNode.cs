@@ -84,9 +84,9 @@ public class ZabbixItemNode : ZabbixNode
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>The value.</returns>
     /// <exception cref="ZabbixNotFoundException">The host, or the item, does not exist, or the item has no value in its history.</exception>
-    /// <remarks><inheritdoc cref="FindLastValueAsync" path="/remarks"/></remarks>
-    public virtual async Task<ZabbixValue> GetLastValueAsync(CancellationToken cancellationToken = default)
-        => await FindLastValueAsync(cancellationToken).ConfigureAwait(false) ?? throw ZabbixNotFoundException.NoValue(Selection.HostText, Key);
+    /// <remarks><inheritdoc cref="FindLastAsync" path="/remarks"/></remarks>
+    public virtual async Task<ZabbixValue> GetLastAsync(CancellationToken cancellationToken = default)
+        => await FindLastAsync(cancellationToken).ConfigureAwait(false) ?? throw ZabbixNotFoundException.NoValue(Selection.HostText, Key);
 
     /// <summary>
     /// The item's last value, or <see langword="null"/> when the item exists and its history holds no value: it has never
@@ -101,7 +101,7 @@ public class ZabbixItemNode : ZabbixNode
     /// Then one <c>history.get</c> reads the item's newest row (one row, newest first, which the server reads in growing
     /// time windows): one call when the value is recent, two when it is older.
     /// </remarks>
-    public virtual async Task<ZabbixValue?> FindLastValueAsync(CancellationToken cancellationToken = default)
+    public virtual async Task<ZabbixValue?> FindLastAsync(CancellationToken cancellationToken = default)
     {
         var keys = new ZabbixItemKeyReport(Logger);
         await foreach (ZabbixItem item in GetItemsAsync(cancellationToken).ConfigureAwait(false))

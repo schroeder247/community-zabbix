@@ -14,9 +14,9 @@ Get-ZbxService
    [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
-   [-Parent <ZabbixReference<ZabbixServiceRecord>[]>]
-   [-Child <ZabbixReference<ZabbixServiceRecord>[]>]
-   [-Sla <ZabbixReference<ZabbixSlaRecord>[]>]
+   [-Parent <ZabbixReference<ZabbixService>[]>]
+   [-Child <ZabbixReference<ZabbixService>[]>]
+   [-Sla <ZabbixReference<ZabbixSla>[]>]
    [-SelectParents]
    [-SelectChildren]
    [-SelectTags]
@@ -45,9 +45,9 @@ Get-ZbxService
    [-Name] <string[]>
    [-Limit <int>]
    [-SortField <string[]>]
-   [-Parent <ZabbixReference<ZabbixServiceRecord>[]>]
-   [-Child <ZabbixReference<ZabbixServiceRecord>[]>]
-   [-Sla <ZabbixReference<ZabbixSlaRecord>[]>]
+   [-Parent <ZabbixReference<ZabbixService>[]>]
+   [-Child <ZabbixReference<ZabbixService>[]>]
+   [-Sla <ZabbixReference<ZabbixSla>[]>]
    [-SelectParents]
    [-SelectChildren]
    [-SelectTags]
@@ -75,9 +75,9 @@ Get-ZbxService
 Get-ZbxService
    [-SortField <string[]>]
    -Id <ulong[]>
-   [-Parent <ZabbixReference<ZabbixServiceRecord>[]>]
-   [-Child <ZabbixReference<ZabbixServiceRecord>[]>]
-   [-Sla <ZabbixReference<ZabbixSlaRecord>[]>]
+   [-Parent <ZabbixReference<ZabbixService>[]>]
+   [-Child <ZabbixReference<ZabbixService>[]>]
+   [-Sla <ZabbixReference<ZabbixSla>[]>]
    [-SelectParents]
    [-SelectChildren]
    [-SelectTags]
@@ -105,9 +105,9 @@ Get-ZbxService
 Get-ZbxService
    [-SortField <string[]>]
    -Filter <ZabbixServiceGetParameters>
-   [-Parent <ZabbixReference<ZabbixServiceRecord>[]>]
-   [-Child <ZabbixReference<ZabbixServiceRecord>[]>]
-   [-Sla <ZabbixReference<ZabbixSlaRecord>[]>]
+   [-Parent <ZabbixReference<ZabbixService>[]>]
+   [-Child <ZabbixReference<ZabbixService>[]>]
+   [-Sla <ZabbixReference<ZabbixSla>[]>]
    [-SelectParents]
    [-SelectChildren]
    [-SelectTags]
@@ -131,7 +131,7 @@ Get-ZbxService
 
 ## DESCRIPTION
 
-A service models a business service as a tree whose status follows its child services and the problems tagged for it, for SLA reporting. The Get-ZbxService cmdlet reads them with service.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole service.get selection in -Filter. -Parent, -Child and -Sla narrow the result to the services of the objects given, each a name, an id or a piped object. It writes ZabbixServiceRecord objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A service models a business service as a tree whose status follows its child services and the problems tagged for it, for SLA reporting. The Get-ZbxService cmdlet reads them with service.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole service.get selection in -Filter. -Parent, -Child and -Sla narrow the result to the services of the objects given, each a name, an id or a piped object. It writes ZabbixService objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -256,7 +256,7 @@ Filters by service: ids, names, or objects (e.g. from Get-ZbxService). From the 
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixServiceRecord>[]` |
+| Type | `ZabbixReference<ZabbixService>[]` |
 | Parameter sets | (All) |
 | Aliases | ParentId |
 | Required | False |
@@ -271,7 +271,7 @@ Filters by service: ids, names, or objects (e.g. from Get-ZbxService). From the 
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixServiceRecord>[]` |
+| Type | `ZabbixReference<ZabbixService>[]` |
 | Parameter sets | (All) |
 | Aliases | ChildId |
 | Required | False |
@@ -286,7 +286,7 @@ Filters by sla: ids, names, or objects (e.g. from Get-ZbxSla). From the pipeline
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixSlaRecord>[]` |
+| Type | `ZabbixReference<ZabbixSla>[]` |
 | Parameter sets | (All) |
 | Aliases | SlaId |
 | Required | False |
@@ -539,12 +539,12 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `ulong[]`: Bound to -Id (ByPropertyName).
-- `ZabbixReference<ZabbixServiceRecord>[]`: Bound to -Parent (ByPropertyName), -Child (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `ZabbixReference<ZabbixSlaRecord>[]`: Bound to -Sla (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixService>[]`: Bound to -Parent (ByPropertyName), -Child (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixSla>[]`: Bound to -Sla (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 
 ## OUTPUTS
 
-- `ZabbixServiceRecord`: Service record class.
+- `ZabbixService`: Service record class.
 - `long`: A number.
 
 ## RELATED LINKS

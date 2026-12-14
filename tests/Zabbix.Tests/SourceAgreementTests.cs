@@ -80,8 +80,8 @@ public sealed class SourceAgreementTests
         using Api api = Build(s => s.On("item.get", OldItem).On("history.get", """[{"itemid":"7","clock":"1699000000","ns":"5","value":"42"}]"""));
         ZabbixItemNode item = api.Client.Hosts["db-01"].Items["daily.check"];
 
-        ZabbixValue? found = await item.FindLastValueAsync(TestContext.Current.CancellationToken);
-        ZabbixValue got = await item.GetLastValueAsync(TestContext.Current.CancellationToken);
+        ZabbixValue? found = await item.FindLastAsync(TestContext.Current.CancellationToken);
+        ZabbixValue got = await item.GetLastAsync(TestContext.Current.CancellationToken);
 
         Assert.NotNull(found);
         Assert.Equal("42", found.Value);
@@ -101,7 +101,7 @@ public sealed class SourceAgreementTests
         const string recent = """[{"itemid":"7","hostid":"11","key_":"daily.check","value_type":"3","lastvalue":"9","lastclock":"1700000000","lastns":"0","hosts":[{"hostid":"11","host":"db-01"}]}]""";
         using Api api = Build(s => s.On("item.get", recent));
 
-        ZabbixValue? found = await api.Client.Hosts["db-01"].Items["daily.check"].FindLastValueAsync(TestContext.Current.CancellationToken);
+        ZabbixValue? found = await api.Client.Hosts["db-01"].Items["daily.check"].FindLastAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal("9", found?.Value);
         Assert.Empty(api.Script.ParamsOf("history.get"));
@@ -113,8 +113,8 @@ public sealed class SourceAgreementTests
         using Api api = Build(s => s.On("item.get", OldItem).On("history.get", "[]"));
         ZabbixItemNode item = api.Client.Hosts["db-01"].Items["daily.check"];
 
-        Assert.Null(await item.FindLastValueAsync(TestContext.Current.CancellationToken));
-        await Assert.ThrowsAsync<ZabbixNotFoundException>(() => item.GetLastValueAsync(TestContext.Current.CancellationToken));
+        Assert.Null(await item.FindLastAsync(TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<ZabbixNotFoundException>(() => item.GetLastAsync(TestContext.Current.CancellationToken));
     }
 
     // An event.get that has the event only under one source and object, as the server's WHERE on both does.

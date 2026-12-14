@@ -16,7 +16,7 @@ Get-ZbxNetworkDiscoveryRule
    [-Id <ulong[]>]
    [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
-   [-SelectDHosts]
+   [-SelectDiscoveredHosts]
    [-SelectNetworkDiscoveryChecks]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
@@ -42,7 +42,7 @@ Get-ZbxNetworkDiscoveryRule
    [-SortField <string[]>]
    [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
-   [-SelectDHosts]
+   [-SelectDiscoveredHosts]
    [-SelectNetworkDiscoveryChecks]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
@@ -67,7 +67,7 @@ Get-ZbxNetworkDiscoveryRule
    -Id <ulong[]>
    [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
-   [-SelectDHosts]
+   [-SelectDiscoveredHosts]
    [-SelectNetworkDiscoveryChecks]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
@@ -92,7 +92,7 @@ Get-ZbxNetworkDiscoveryRule
    -Filter <ZabbixNetworkDiscoveryRuleGetParameters>
    [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
-   [-SelectDHosts]
+   [-SelectDiscoveredHosts]
    [-SelectNetworkDiscoveryChecks]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
@@ -144,11 +144,11 @@ Get-ZbxNetworkDiscoveryRule -Search @{ iprange = '192.0.2.' } | Where-Object Nam
 ### Example 4: List the devices a rule has discovered
 
 ```powershell
-Get-ZbxNetworkDiscoveryRule -Name 'Local network' -SelectDHosts |
+Get-ZbxNetworkDiscoveryRule -Name 'Local network' -SelectDiscoveredHosts |
     Select-Object Name, @{ n = 'Discovered'; e = { @($_.DiscoveredHosts).Count } }
 ```
 
--SelectDHosts adds the discovered hosts (dhosts); a rule that has not run yet, as here, has none.
+-SelectDiscoveredHosts adds the discovered hosts (dhosts); a rule that has not run yet, as here, has none.
 
 ## PARAMETERS
 
@@ -257,7 +257,7 @@ Filters by dservice: ids, names, or objects (e.g. from Get-ZbxDiscoveredService)
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectDHosts
+### -SelectDiscoveredHosts
 
 Return the hosts found by the rule in the dhosts property.
 

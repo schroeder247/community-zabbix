@@ -108,7 +108,7 @@ public sealed class ZabbixFormatPs1XmlTests
         string[] Columns(string type) => [.. format.Descendants("View").Single(v => v.Element("Name")!.Value == type + ".Table")
             .Descendants("TableColumnItem").Select(c => c.Element("PropertyName")?.Value ?? "(" + c.Element("ScriptBlock")!.Value + ")")];
 
-        Assert.Equal(["ZabbixSettingsRecord.List"], Views("ZabbixSettingsRecord"));
+        Assert.Equal(["ZabbixSettings.List"], Views("ZabbixSettings"));
         Assert.Equal(["ZabbixAuthenticationSettings.List"], Views("ZabbixAuthenticationSettings"));
         Assert.Equal(["ZabbixHousekeepingSettings.List"], Views("ZabbixHousekeepingSettings"));
         Assert.Equal(["IP", "Dns", "Port", "Type", "Availability", "Error"], Columns("ZabbixHostInterface"));

@@ -70,7 +70,7 @@ public sealed class ZabbixFrontendTests
             ZabbixPageView.Default, "tr_events.php?triggerid=13491&eventid=77", null, null),
         ["event"] = (new ZabbixEvent { EventId = 78, Source = ZabbixEventSource.Triggers, ObjectType = ZabbixEventObject.Trigger, ObjectId = 13491 },
             ZabbixPageView.Default, "tr_events.php?triggerid=13491&eventid=78", null, null),
-        ["maintenance"] = (new ZabbixMaintenanceRecord { MaintenanceId = 3, Name = "Weekly & nightly" }, ZabbixPageView.Default,
+        ["maintenance"] = (new ZabbixMaintenance { MaintenanceId = 3, Name = "Weekly & nightly" }, ZabbixPageView.Default,
             "zabbix.php?action=maintenance.list&filter_set=1&filter_name=Weekly%20%26%20nightly",
             "zabbix.php?action=popup&popup=maintenance.edit&maintenanceid=3", null),
         ["user"] = (new ZabbixUser { UserId = 1, UserName = "Admin" }, ZabbixPageView.Default, "zabbix.php?action=user.edit&userid=1", null, null),
@@ -90,10 +90,10 @@ public sealed class ZabbixFrontendTests
             "zabbix.php?action=mediatype.list&filter_set=1&filter_name=Email", "zabbix.php?action=popup&popup=mediatype.edit&mediatypeid=1", null),
         ["script"] = (new ZabbixScript { ScriptId = 1, Name = "Ping" }, ZabbixPageView.Default,
             "zabbix.php?action=script.list&filter_set=1&filter_name=Ping", "zabbix.php?action=popup&popup=script.edit&scriptid=1", null),
-        ["service"] = (new ZabbixServiceRecord { ServiceId = 4, Name = "Shop" }, ZabbixPageView.Default, "zabbix.php?action=service.list&serviceid=4", null, null),
-        ["service-edit"] = (new ZabbixServiceRecord { ServiceId = 4, Name = "Shop" }, ZabbixPageView.Edit,
+        ["service"] = (new ZabbixService { ServiceId = 4, Name = "Shop" }, ZabbixPageView.Default, "zabbix.php?action=service.list&serviceid=4", null, null),
+        ["service-edit"] = (new ZabbixService { ServiceId = 4, Name = "Shop" }, ZabbixPageView.Edit,
             "zabbix.php?action=service.list.edit&serviceid=4", "zabbix.php?action=popup&popup=service.edit&serviceid=4", null),
-        ["sla"] = (new ZabbixSlaRecord { SlaId = 2, Name = "Gold" }, ZabbixPageView.Default,
+        ["sla"] = (new ZabbixSla { SlaId = 2, Name = "Gold" }, ZabbixPageView.Default,
             "zabbix.php?action=sla.list&filter_set=1&filter_name=Gold", "zabbix.php?action=popup&popup=sla.edit&slaid=2", null),
     };
 

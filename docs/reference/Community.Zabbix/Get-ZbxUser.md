@@ -19,7 +19,7 @@ Get-ZbxUser
    [-MediaType <ZabbixReference<ZabbixMediaType>[]>]
    [-SelectUserGroups]
    [-SelectMedias]
-   [-SelectMediatypes]
+   [-SelectMediaTypes]
    [-SelectRole]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
@@ -48,7 +48,7 @@ Get-ZbxUser
    [-MediaType <ZabbixReference<ZabbixMediaType>[]>]
    [-SelectUserGroups]
    [-SelectMedias]
-   [-SelectMediatypes]
+   [-SelectMediaTypes]
    [-SelectRole]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
@@ -76,7 +76,7 @@ Get-ZbxUser
    [-MediaType <ZabbixReference<ZabbixMediaType>[]>]
    [-SelectUserGroups]
    [-SelectMedias]
-   [-SelectMediatypes]
+   [-SelectMediaTypes]
    [-SelectRole]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
@@ -104,7 +104,7 @@ Get-ZbxUser
    [-MediaType <ZabbixReference<ZabbixMediaType>[]>]
    [-SelectUserGroups]
    [-SelectMedias]
-   [-SelectMediatypes]
+   [-SelectMediaTypes]
    [-SelectRole]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
@@ -312,7 +312,7 @@ Return a medias property with the user's notification media. Through -Filter, a 
 | Pipeline input | False |
 | Wildcards | False |
 
-### -SelectMediatypes
+### -SelectMediaTypes
 
 Return a mediatypes property with the media types the user's media use. Through -Filter, a field list takes only mediatypeid, type, name, smtp_server, smtp_helo, smtp_email, exec_path, gsm_modem, username, passwd, status, smtp_port, smtp_security, smtp_verify_peer, smtp_verify_host, smtp_authentication, maxsessions, maxattempts, attempt_interval, message_format, script, timeout, process_tags, show_event_menu, event_menu_url, event_menu_name, description, provider, parameters, redirection_url, client_id, client_secret, authorization_url, token_url, tokens_status, access_token, access_token_updated, access_expires_in and refresh_token; the server refuses any other field. Before Zabbix 7.4 it takes any field.
 

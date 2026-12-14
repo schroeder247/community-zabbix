@@ -25,7 +25,7 @@ Get-ZbxNetworkDiscoveryRule -Search @{ iprange = '192.0.2.' } | Where-Object Nam
 #endregion
 
 #region List the devices a rule has discovered
-# -SelectDHosts adds the discovered hosts (dhosts); a rule that has not run yet, as here, has none.
-Get-ZbxNetworkDiscoveryRule -Name 'Local network' -SelectDHosts |
+# -SelectDiscoveredHosts adds the discovered hosts (dhosts); a rule that has not run yet, as here, has none.
+Get-ZbxNetworkDiscoveryRule -Name 'Local network' -SelectDiscoveredHosts |
     Select-Object Name, @{ n = 'Discovered'; e = { @($_.DiscoveredHosts).Count } }
 #endregion

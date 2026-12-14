@@ -44,7 +44,7 @@ public enum ZabbixPageKind
     /// <summary>An event (<c>event.get</c>, <see cref="ZabbixEvent"/>).</summary>
     Event,
 
-    /// <summary>A maintenance period (<c>maintenance.get</c>, <see cref="ZabbixMaintenanceRecord"/>).</summary>
+    /// <summary>A maintenance period (<c>maintenance.get</c>, <see cref="ZabbixMaintenance"/>).</summary>
     Maintenance,
 
     /// <summary>A user (<c>user.get</c>, <see cref="ZabbixUser"/>).</summary>
@@ -68,9 +68,9 @@ public enum ZabbixPageKind
     /// <summary>A global script (<c>script.get</c>, <see cref="ZabbixScript"/>).</summary>
     Script,
 
-    /// <summary>A service (<c>service.get</c>, <see cref="ZabbixServiceRecord"/>).</summary>
+    /// <summary>A service (<c>service.get</c>, <see cref="ZabbixService"/>).</summary>
     Service,
 
-    /// <summary>An SLA (<c>sla.get</c>, <see cref="ZabbixSlaRecord"/>).</summary>
+    /// <summary>An SLA (<c>sla.get</c>, <see cref="ZabbixSla"/>).</summary>
     Sla,
 }

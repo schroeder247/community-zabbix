@@ -184,9 +184,9 @@ public class ZabbixHostNode : ZabbixNode
     /// <exception cref="FormatException">The value isn't a <typeparamref name="T"/>.</exception>
     public virtual async Task<T> GetLastAsync<T>(ZabbixItemKey<T> key, CancellationToken cancellationToken = default)
         where T : ISpanParsable<T>
-        => key.ParseValue((await Items[key.Key].GetLastValueAsync(cancellationToken).ConfigureAwait(false)).Value);
+        => key.ParseValue((await Items[key.Key].GetLastAsync(cancellationToken).ConfigureAwait(false)).Value);
 
-    /// <summary>Reads a typed item's last value and when it was collected, or <see langword="null"/> when its history holds none (as <see cref="ZabbixItemNode.FindLastValueAsync"/>).</summary>
+    /// <summary>Reads a typed item's last value and when it was collected, or <see langword="null"/> when its history holds none (as <see cref="ZabbixItemNode.FindLastAsync"/>).</summary>
     /// <typeparam name="T">The item's value type.</typeparam>
     /// <param name="key">The item's key.</param>
     /// <param name="cancellationToken">A cancellation token.</param>
@@ -195,7 +195,7 @@ public class ZabbixHostNode : ZabbixNode
     /// <exception cref="FormatException">The value isn't a <typeparamref name="T"/>.</exception>
     public virtual async Task<ZabbixSample<T>?> FindLastAsync<T>(ZabbixItemKey<T> key, CancellationToken cancellationToken = default)
         where T : ISpanParsable<T>
-        => await Items[key.Key].FindLastValueAsync(cancellationToken).ConfigureAwait(false) is { } value
+        => await Items[key.Key].FindLastAsync(cancellationToken).ConfigureAwait(false) is { } value
             ? new ZabbixSample<T>(value.Clock, key.ParseValue(value.Value))
             : null;
 

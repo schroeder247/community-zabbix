@@ -18,7 +18,7 @@ Get-ZbxTrigger
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Item <ZabbixReference<ZabbixItem>[]>]
-   [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>]
+   [-Maintenance <ZabbixReference<ZabbixMaintenance>[]>]
    [-SelectGroups]
    [-SelectHostGroups]
    [-SelectTemplateGroups]
@@ -59,7 +59,7 @@ Get-ZbxTrigger
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Item <ZabbixReference<ZabbixItem>[]>]
-   [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>]
+   [-Maintenance <ZabbixReference<ZabbixMaintenance>[]>]
    [-SelectGroups]
    [-SelectHostGroups]
    [-SelectTemplateGroups]
@@ -99,7 +99,7 @@ Get-ZbxTrigger
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Item <ZabbixReference<ZabbixItem>[]>]
-   [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>]
+   [-Maintenance <ZabbixReference<ZabbixMaintenance>[]>]
    [-SelectGroups]
    [-SelectHostGroups]
    [-SelectTemplateGroups]
@@ -139,7 +139,7 @@ Get-ZbxTrigger
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Item <ZabbixReference<ZabbixItem>[]>]
-   [-Maintenance <ZabbixReference<ZabbixMaintenanceRecord>[]>]
+   [-Maintenance <ZabbixReference<ZabbixMaintenance>[]>]
    [-SelectGroups]
    [-SelectHostGroups]
    [-SelectTemplateGroups]
@@ -363,7 +363,7 @@ Filters by maintenance: ids, names, or objects (e.g. from Get-ZbxMaintenance). F
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixMaintenanceRecord>[]` |
+| Type | `ZabbixReference<ZabbixMaintenance>[]` |
 | Parameter sets | (All) |
 | Aliases | MaintenanceId |
 | Required | False |
@@ -740,7 +740,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixReference<ZabbixTemplate>[]`: Bound to -Template (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixHost>[]`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixItem>[]`: Bound to -Item (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `ZabbixReference<ZabbixMaintenanceRecord>[]`: Bound to -Maintenance (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixMaintenance>[]`: Bound to -Maintenance (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 
 ## OUTPUTS
 

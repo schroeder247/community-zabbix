@@ -17,7 +17,7 @@ Get-ZbxDiscoveredHost
    [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
    [-SelectNetworkDiscoveryRules]
-   [-SelectDServices]
+   [-SelectDiscoveredServices]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -42,7 +42,7 @@ Get-ZbxDiscoveredHost
    [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
    [-SelectNetworkDiscoveryRules]
-   [-SelectDServices]
+   [-SelectDiscoveredServices]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -67,7 +67,7 @@ Get-ZbxDiscoveredHost
    [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
    [-SelectNetworkDiscoveryRules]
-   [-SelectDServices]
+   [-SelectDiscoveredServices]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -212,7 +212,7 @@ Adds the discovery rules that found the host under `drules`.
 | Pipeline input | False |
 | Wildcards | False |
 
-### -SelectDServices
+### -SelectDiscoveredServices
 
 Adds the services found on the host under `dservices`; supports count.
 

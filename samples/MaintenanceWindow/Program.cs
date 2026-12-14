@@ -28,7 +28,7 @@ ulong id = await zabbix.Maintenances.CreateAsync(new ZabbixMaintenanceCreateRequ
 });
 Console.WriteLine($"created maintenance {id}: {groupName} until {start + length:u}");
 
-foreach (ZabbixMaintenanceRecord maintenance in await zabbix.Maintenances.GetAsync())
+foreach (ZabbixMaintenance maintenance in await zabbix.Maintenances.GetAsync())
 {
     if (maintenance.ActiveSince <= DateTimeOffset.UtcNow && DateTimeOffset.UtcNow < maintenance.ActiveTill)
         Console.WriteLine($"active:  {maintenance.Name} (until {maintenance.ActiveTill:u})");

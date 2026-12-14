@@ -22,7 +22,7 @@ Set-ZbxAuthentication
    [-SamlJitStatus <bool>]
    [-LdapJitStatus <bool>]
    [-MfaStatus <bool>]
-   [-Mfa <ZabbixReference<ZabbixMfaRecord>>]
+   [-Mfa <ZabbixReference<ZabbixMfaMethod>>]
    [-HttpAuthenticationEnabled <bool>]
    [-HttpLoginForm <ZabbixHttpLoginForm>]
    [-HttpStripDomains <string>]
@@ -261,7 +261,7 @@ The default MFA method (mfaid): an id, a name, or the object (e.g. from Get-ZbxM
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixMfaRecord>` |
+| Type | `ZabbixReference<ZabbixMfaMethod>` |
 | Parameter sets | (All) |
 | Aliases | MfaId |
 | Required | False |

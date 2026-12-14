@@ -21,8 +21,8 @@ New-ZbxService
    [-Description <string>]
    [-Tag <ZabbixTagRequest[]>]
    [-ProblemTag <ZabbixServiceProblemTagRequest[]>]
-   [-Parent <ZabbixReference<ZabbixServiceRecord>[]>]
-   [-Child <ZabbixReference<ZabbixServiceRecord>[]>]
+   [-Parent <ZabbixReference<ZabbixService>[]>]
+   [-Child <ZabbixReference<ZabbixService>[]>]
    [-StatusRule <ZabbixServiceStatusRuleRequest[]>]
    [-Force]
    [-Connection <ZabbixConnection>]
@@ -45,8 +45,8 @@ New-ZbxService
    [-Description <string>]
    [-Tag <ZabbixTagRequest[]>]
    [-ProblemTag <ZabbixServiceProblemTagRequest[]>]
-   [-Parent <ZabbixReference<ZabbixServiceRecord>[]>]
-   [-Child <ZabbixReference<ZabbixServiceRecord>[]>]
+   [-Parent <ZabbixReference<ZabbixService>[]>]
+   [-Child <ZabbixReference<ZabbixService>[]>]
    [-StatusRule <ZabbixServiceStatusRuleRequest[]>]
    -AdditionalProperty <Hashtable>
    [-Force]
@@ -249,7 +249,7 @@ Parent services to link the service to; each entry needs only a service ID. Ids,
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixServiceRecord>[]` |
+| Type | `ZabbixReference<ZabbixService>[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -264,7 +264,7 @@ Child services to link to the service; each entry needs only a service ID. Ids, 
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixServiceRecord>[]` |
+| Type | `ZabbixReference<ZabbixService>[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -353,12 +353,12 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixServiceStatusPropagation`: Bound to -PropagationRule (ByPropertyName). How a service passes its status to its parent.
 - `ZabbixTagRequest[]`: Bound to -Tag (ByPropertyName). A tag to set on an object: a name with an optional value, such as env=prod.
 - `ZabbixServiceProblemTagRequest[]`: Bound to -ProblemTag (ByPropertyName). problem_tags of a ZabbixServiceCreateRequest.
-- `ZabbixReference<ZabbixServiceRecord>[]`: Bound to -Parent (ByPropertyName), -Child (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixService>[]`: Bound to -Parent (ByPropertyName), -Child (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixServiceStatusRuleRequest[]`: Bound to -StatusRule (ByPropertyName). status_rules of a ZabbixServiceCreateRequest.
 
 ## OUTPUTS
 
-- `ZabbixServiceRecord`: Service record class.
+- `ZabbixService`: Service record class.
 
 ## RELATED LINKS
 
