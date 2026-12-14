@@ -17,9 +17,9 @@ public sealed class TypedQueryTests
 
     private static long Seconds(DateTimeOffset time) => time.ToUnixTimeSeconds();
 
-    private static async Task<JsonElement> SentAsync(ZabbixApiMethod method, Func<ZabbixClient, Task> query)
+    private static async Task<JsonElement> SentAsync(ZabbixApiMethod method, Func<ZabbixClient, Task> query, Version? version = null)
     {
-        FakeZabbixApi api = new FakeZabbixApi().Reply(method, parameters => JsonElement.Parse(parameters.TryGetProperty("countOutput", out _) ? "\"0\"" : "[]"));
+        FakeZabbixApi api = (version is null ? new FakeZabbixApi() : new FakeZabbixApi(version)).Reply(method, parameters => JsonElement.Parse(parameters.TryGetProperty("countOutput", out _) ? "\"0\"" : "[]"));
         await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
         await query(zabbix);
         return Assert.Single(api.Calls, call => call.Method == method).Parameters;
@@ -166,6 +166,88 @@ public sealed class TypedQueryTests
         ArgumentException refused = Assert.Throws<ArgumentException>(() => zabbix.Hosts.AsQuery().Include(h => h.HostName));
 
         Assert.Contains("HostName", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task An_apm_attribute_filter_lowers_as_a_tag_filter_with_its_own_evaluation()
+    {
+        JsonElement sent = await SentAsync(ZabbixApiMethod.ApmTraceGet, zabbix => zabbix.ApmTraces
+            .Where(t => t.Timestamp >= s_monday && t.Timestamp < s_monday.AddHours(1))
+            .Where(t => t.ResourceAttributes["service.name"] == "checkout" && t.SpanAttributes["http.route"].Exists())
+            .ToListAsync(Cancel), new Version(8, 0, 0));
+
+        Assert.Equal("""[{"key":"service.name","operator":1,"value":"checkout"}]""", Json(sent, "resource_attributes"));
+        Assert.Equal("""[{"key":"http.route","operator":4,"value":""}]""", Json(sent, "span_attributes"));
+        Assert.Equal("0", Json(sent, "resource_attributes_evaltype"));
+    }
+
+    [Fact]
+    public async Task A_get_without_filter_or_search_queries_its_own_parameters()
+    {
+        JsonElement sent = await SentAsync(ZabbixApiMethod.TrendGet, zabbix => zabbix.Trends
+            .Where(t => t.ItemId.In(23296UL) && t.Clock >= s_monday)
+            .Take(10)
+            .ToListAsync(Cancel));
+
+        Assert.Equal("""["23296"]""", Json(sent, "itemids"));
+        Assert.Equal(Seconds(s_monday).ToString(System.Globalization.CultureInfo.InvariantCulture), Json(sent, "time_from").Trim('"'));
+        Assert.Equal("(absent)", Json(sent, "filter"));
+    }
+
+    [Fact]
+    public async Task Delete_on_a_query_reads_the_ids_and_deletes_them_in_one_call()
+    {
+        var api = new FakeZabbixApi()
+            .Reply(ZabbixApiMethod.HostGet, JsonElement.Parse("""[{"hostid":"10"},{"hostid":"11"}]"""))
+            .Reply(ZabbixApiMethod.HostDelete, JsonElement.Parse("""{"hostids":["10","11"]}"""));
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
+
+        IReadOnlyList<ulong> deleted = await zabbix.Hosts.Where(h => h.VisibleName.StartsWith("tmp-")).DeleteAsync(Cancel);
+
+        Assert.Equal([10UL, 11UL], deleted);
+        Assert.Equal("""["hostid"]""", Json(Assert.Single(api.Calls, call => call.Method == ZabbixApiMethod.HostGet).Parameters, "output"));
+        Assert.Equal("""["10","11"]""", Assert.Single(api.Calls, call => call.Method == ZabbixApiMethod.HostDelete).Parameters.GetRawText());
+    }
+
+    [Fact]
+    public async Task An_action_on_a_query_with_no_condition_is_refused_before_any_call()
+    {
+        var api = new FakeZabbixApi();
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => zabbix.Hosts.AsQuery().DeleteAsync(Cancel));
+        Assert.DoesNotContain(api.Calls, call => call.Method == ZabbixApiMethod.HostGet || call.Method == ZabbixApiMethod.HostDelete);
+    }
+
+    [Fact]
+    public async Task Acknowledge_on_a_problem_query_acts_on_its_events()
+    {
+        var api = new FakeZabbixApi()
+            .Reply(ZabbixApiMethod.ProblemGet, JsonElement.Parse("""[{"eventid":"501"}]"""))
+            .Reply(ZabbixApiMethod.EventAcknowledge, JsonElement.Parse("""{"eventids":["501"]}"""));
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
+
+        await zabbix.Problems.Where(p => p.Tags["team"] == "web" && !p.Acknowledged)
+            .AcknowledgeAsync(ZabbixEventActions.Acknowledge | ZabbixEventActions.Message, r => r.Message = "on it", Cancel);
+
+        JsonElement sent = Assert.Single(api.Calls, call => call.Method == ZabbixApiMethod.EventAcknowledge).Parameters;
+        Assert.Equal("""["501"]""", Json(sent, "eventids"));
+        Assert.Equal("\"on it\"", Json(sent, "message"));
+    }
+
+    [Fact]
+    public async Task Count_by_object_groups_event_counts_by_objectid()
+    {
+        var api = new FakeZabbixApi()
+            .Reply(ZabbixApiMethod.EventGet, JsonElement.Parse("""[{"objectid":"13","rowscount":"2"},{"objectid":"14","rowscount":"5"}]"""));
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
+
+        IReadOnlyDictionary<ulong, long> counts = await zabbix.Events.Where(e => e.Severity.In(ZabbixSeverity.High)).CountByObjectAsync(Cancel);
+
+        Assert.Equal(5, counts[14]);
+        JsonElement sent = Assert.Single(api.Calls).Parameters;
+        Assert.Equal("""["objectid"]""", Json(sent, "groupBy"));
+        Assert.Equal("true", Json(sent, "countOutput"));
     }
 
     [Fact]

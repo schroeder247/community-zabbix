@@ -28818,3 +28818,63 @@ Community.Zabbix.ZabbixValueMapWhere
 Community.Zabbix.ZabbixValueMapWhere.HostId.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixValueMap!, ulong>!
 Community.Zabbix.ZabbixValueMapWhere.Name.get -> Community.Zabbix.ZabbixTextField<Community.Zabbix.ZabbixValueMap!, string!>!
 Community.Zabbix.ZabbixValueMapWhere.ValueMapId.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixValueMap!, ulong>!
+Community.Zabbix.ZabbixApmLogWhere.LogAttributes.get -> Community.Zabbix.ZabbixTagsField<Community.Zabbix.ZabbixApmLog!>!
+Community.Zabbix.ZabbixApmLogWhere.ResourceAttributes.get -> Community.Zabbix.ZabbixTagsField<Community.Zabbix.ZabbixApmLog!>!
+Community.Zabbix.ZabbixApmLogWhere.ScopeAttributes.get -> Community.Zabbix.ZabbixTagsField<Community.Zabbix.ZabbixApmLog!>!
+Community.Zabbix.ZabbixApmMetricWhere.Attributes.get -> Community.Zabbix.ZabbixTagsField<Community.Zabbix.ZabbixApmMetric!>!
+Community.Zabbix.ZabbixApmMetricWhere.ResourceAttributes.get -> Community.Zabbix.ZabbixTagsField<Community.Zabbix.ZabbixApmMetric!>!
+Community.Zabbix.ZabbixApmMetricWhere.ScopeAttributes.get -> Community.Zabbix.ZabbixTagsField<Community.Zabbix.ZabbixApmMetric!>!
+Community.Zabbix.ZabbixApmSpanWhere.ResourceAttributes.get -> Community.Zabbix.ZabbixTagsField<Community.Zabbix.ZabbixApmSpan!>!
+Community.Zabbix.ZabbixApmSpanWhere.SpanAttributes.get -> Community.Zabbix.ZabbixTagsField<Community.Zabbix.ZabbixApmSpan!>!
+Community.Zabbix.ZabbixApmTraceWhere.ResourceAttributes.get -> Community.Zabbix.ZabbixTagsField<Community.Zabbix.ZabbixApmTrace!>!
+Community.Zabbix.ZabbixApmTraceWhere.SpanAttributes.get -> Community.Zabbix.ZabbixTagsField<Community.Zabbix.ZabbixApmTrace!>!
+Community.Zabbix.ZabbixGraphItemSort
+Community.Zabbix.ZabbixGraphItemSort.GraphItemId.get -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixGraphItem!>
+Community.Zabbix.ZabbixGraphItemWhere
+Community.Zabbix.ZabbixGraphItemWhere.GraphId.get -> Community.Zabbix.ZabbixListField<Community.Zabbix.ZabbixGraphItem!, ulong>!
+Community.Zabbix.ZabbixGraphItemWhere.ItemId.get -> Community.Zabbix.ZabbixListField<Community.Zabbix.ZabbixGraphItem!, ulong>!
+Community.Zabbix.ZabbixGraphItemWhere.Type.get -> Community.Zabbix.ZabbixValueField<Community.Zabbix.ZabbixGraphItem!, Community.Zabbix.ZabbixGraphItemType>!
+Community.Zabbix.ZabbixHANodeSort
+Community.Zabbix.ZabbixHANodeSort.LastAccess.get -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixHANode!>
+Community.Zabbix.ZabbixHANodeSort.Name.get -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixHANode!>
+Community.Zabbix.ZabbixHANodeSort.Status.get -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixHANode!>
+Community.Zabbix.ZabbixHANodeWhere
+Community.Zabbix.ZabbixHANodeWhere.Address.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixHANode!, string!>!
+Community.Zabbix.ZabbixHANodeWhere.HANodeId.get -> Community.Zabbix.ZabbixListField<Community.Zabbix.ZabbixHANode!, string!>!
+Community.Zabbix.ZabbixHANodeWhere.Name.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixHANode!, string!>!
+Community.Zabbix.ZabbixHANodeWhere.Status.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixHANode!, Community.Zabbix.ZabbixHANodeStatus>!
+Community.Zabbix.ZabbixHttpTestSort
+Community.Zabbix.ZabbixHttpTestSort.HttpTestId.get -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixHttpTest!>
+Community.Zabbix.ZabbixHttpTestSort.Name.get -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixHttpTest!>
+Community.Zabbix.ZabbixHttpTestWhere
+Community.Zabbix.ZabbixHttpTestWhere.Agent.get -> Community.Zabbix.ZabbixTextField<Community.Zabbix.ZabbixHttpTest!, string!>!
+Community.Zabbix.ZabbixHttpTestWhere.Authentication.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixHttpTest!, Community.Zabbix.ZabbixHttpAuthentication>!
+Community.Zabbix.ZabbixHttpTestWhere.Delay.get -> Community.Zabbix.ZabbixTextField<Community.Zabbix.ZabbixHttpTest!, Community.Zabbix.ZabbixDuration>!
+Community.Zabbix.ZabbixHttpTestWhere.ExpandName.get -> Community.Zabbix.ZabbixFlag<Community.Zabbix.ZabbixHttpTest!>!
+Community.Zabbix.ZabbixHttpTestWhere.ExpandStepName.get -> Community.Zabbix.ZabbixFlag<Community.Zabbix.ZabbixHttpTest!>!
+Community.Zabbix.ZabbixHttpTestWhere.GroupId.get -> Community.Zabbix.ZabbixListField<Community.Zabbix.ZabbixHttpTest!, ulong>!
+Community.Zabbix.ZabbixHttpTestWhere.HostId.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixHttpTest!, ulong>!
+Community.Zabbix.ZabbixHttpTestWhere.HttpProxy.get -> Community.Zabbix.ZabbixTextField<Community.Zabbix.ZabbixHttpTest!, string!>!
+Community.Zabbix.ZabbixHttpTestWhere.HttpTestId.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixHttpTest!, ulong>!
+Community.Zabbix.ZabbixHttpTestWhere.HttpUser.get -> Community.Zabbix.ZabbixTextField<Community.Zabbix.ZabbixHttpTest!, string!>!
+Community.Zabbix.ZabbixHttpTestWhere.Inherited.get -> Community.Zabbix.ZabbixFlag<Community.Zabbix.ZabbixHttpTest!>!
+Community.Zabbix.ZabbixHttpTestWhere.Monitored.get -> Community.Zabbix.ZabbixFlag<Community.Zabbix.ZabbixHttpTest!>!
+Community.Zabbix.ZabbixHttpTestWhere.Name.get -> Community.Zabbix.ZabbixTextField<Community.Zabbix.ZabbixHttpTest!, string!>!
+Community.Zabbix.ZabbixHttpTestWhere.Retries.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixHttpTest!, int>!
+Community.Zabbix.ZabbixHttpTestWhere.SslCertificateFile.get -> Community.Zabbix.ZabbixTextField<Community.Zabbix.ZabbixHttpTest!, string!>!
+Community.Zabbix.ZabbixHttpTestWhere.SslKeyFile.get -> Community.Zabbix.ZabbixTextField<Community.Zabbix.ZabbixHttpTest!, string!>!
+Community.Zabbix.ZabbixHttpTestWhere.Status.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixHttpTest!, Community.Zabbix.ZabbixHttpTestStatus>!
+Community.Zabbix.ZabbixHttpTestWhere.Tags.get -> Community.Zabbix.ZabbixTagsField<Community.Zabbix.ZabbixHttpTest!>!
+Community.Zabbix.ZabbixHttpTestWhere.Templated.get -> Community.Zabbix.ZabbixFlag<Community.Zabbix.ZabbixHttpTest!>!
+Community.Zabbix.ZabbixHttpTestWhere.TemplateId.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixHttpTest!, ulong>!
+Community.Zabbix.ZabbixHttpTestWhere.Uuid.get -> Community.Zabbix.ZabbixTextField<Community.Zabbix.ZabbixHttpTest!, string!>!
+Community.Zabbix.ZabbixHttpTestWhere.VerifyHost.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixHttpTest!, bool>!
+Community.Zabbix.ZabbixHttpTestWhere.VerifyPeer.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixHttpTest!, bool>!
+Community.Zabbix.ZabbixTaskSort
+Community.Zabbix.ZabbixTaskSort.TaskId.get -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixTaskRecord!>
+Community.Zabbix.ZabbixTaskWhere
+Community.Zabbix.ZabbixTaskWhere.TaskId.get -> Community.Zabbix.ZabbixListField<Community.Zabbix.ZabbixTaskRecord!, ulong>!
+Community.Zabbix.ZabbixTrendSort
+Community.Zabbix.ZabbixTrendWhere
+Community.Zabbix.ZabbixTrendWhere.Clock.get -> Community.Zabbix.ZabbixRangeField<Community.Zabbix.ZabbixTrendRecord!, System.DateTimeOffset>!
+Community.Zabbix.ZabbixTrendWhere.ItemId.get -> Community.Zabbix.ZabbixListField<Community.Zabbix.ZabbixTrendRecord!, ulong>!
