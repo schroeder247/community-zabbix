@@ -20,7 +20,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// (no <c>-Id</c>, one <c>ShouldProcess</c>).
 /// </remarks>
 [Cmdlet(VerbsCommon.Set, "ZbxSetting", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium)]
-[OutputType(typeof(ZabbixSettingsRecord))]
+[OutputType(typeof(ZabbixSettings))]
 public sealed class SetZbxSettingCommand : ZabbixSingletonSetCmdlet<ZabbixSettingsUpdateRequest>
 {
     /// <summary>The fields to change.</summary>

@@ -171,7 +171,7 @@ public sealed class ShowZbxPageCommand : ZabbixServerCmdlet
             ZabbixPageKind.Map => await ByIdAsync<ZabbixMap>(id, cancellationToken).ConfigureAwait(false),
             ZabbixPageKind.Problem => await ByIdAsync<ZabbixProblem>(id, cancellationToken).ConfigureAwait(false),
             ZabbixPageKind.Event => await ByIdAsync<ZabbixEvent>(id, cancellationToken).ConfigureAwait(false),
-            ZabbixPageKind.Maintenance => await ByIdAsync<ZabbixMaintenanceRecord>(id, cancellationToken).ConfigureAwait(false),
+            ZabbixPageKind.Maintenance => await ByIdAsync<ZabbixMaintenance>(id, cancellationToken).ConfigureAwait(false),
             ZabbixPageKind.User => await ByIdAsync<ZabbixUser>(id, cancellationToken).ConfigureAwait(false),
             ZabbixPageKind.UserGroup => await ByIdAsync<ZabbixUserGroup>(id, cancellationToken).ConfigureAwait(false),
             ZabbixPageKind.Proxy => await ByIdAsync<ZabbixProxy>(id, cancellationToken).ConfigureAwait(false),
@@ -179,8 +179,8 @@ public sealed class ShowZbxPageCommand : ZabbixServerCmdlet
             ZabbixPageKind.Action => await ByIdAsync<ZabbixAction>(id, cancellationToken).ConfigureAwait(false),
             ZabbixPageKind.MediaType => await ByIdAsync<ZabbixMediaType>(id, cancellationToken).ConfigureAwait(false),
             ZabbixPageKind.Script => await ByIdAsync<ZabbixScript>(id, cancellationToken).ConfigureAwait(false),
-            ZabbixPageKind.Service => await ByIdAsync<ZabbixServiceRecord>(id, cancellationToken).ConfigureAwait(false),
-            ZabbixPageKind.Sla => await ByIdAsync<ZabbixSlaRecord>(id, cancellationToken).ConfigureAwait(false),
+            ZabbixPageKind.Service => await ByIdAsync<ZabbixService>(id, cancellationToken).ConfigureAwait(false),
+            ZabbixPageKind.Sla => await ByIdAsync<ZabbixSla>(id, cancellationToken).ConfigureAwait(false),
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "not a kind of page"),
         };
         return (record as IZabbixFrontendPage)?.ToPageTarget();

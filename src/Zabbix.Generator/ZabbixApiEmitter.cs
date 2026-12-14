@@ -491,7 +491,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
 
     /// <summary>
     /// The constructor's parameter and the noun its documentation uses, from the record's name: <c>HostGroup</c> is a
-    /// <c>group</c> and a "host group", as every group is a <c>group</c>; <c>ServiceRecord</c> is a <c>service</c>.
+    /// <c>group</c> and a "host group", as every group is a <c>group</c>; <c>Service</c> is a <c>service</c>.
     /// </summary>
     private static (string Parameter, string Noun) LinkWords(string record)
     {

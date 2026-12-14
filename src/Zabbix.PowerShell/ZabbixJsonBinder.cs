@@ -178,7 +178,7 @@ internal static class ZabbixJsonBinder
     }
 
     // The entity a get's parameters record selects, from the registry of entity shapes, which carries both (the overlay's
-    // model names diverge from the stems: correlation.get reads ZabbixCorrelationRecord).
+    // model names diverge from the stems: correlation.get reads ZabbixCorrelation).
     private static Type? ReadRecordOf(Type parametersType) => ZabbixEntities.EntityOfParameters(parametersType);
 
     // Structural equality over RemapValue's own output shapes (Hashtable/List<object?>/scalar) — NOT

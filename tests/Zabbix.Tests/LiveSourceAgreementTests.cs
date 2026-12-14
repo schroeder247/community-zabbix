@@ -60,7 +60,7 @@ public sealed class LiveSourceAgreementTests
         JsonElement raw = await scope.Server.RpcAsync("item.get", new { itemids = new[] { host["zbxtest.daily"].ItemId }, output = new[] { "lastclock" } });
         Assert.Equal("0", raw[0].GetProperty("lastclock").GetString());
 
-        ZabbixValue? last = await scope.Server.Hosts[host.Host].Items["zbxtest.daily"].FindLastValueAsync(Cancel);
+        ZabbixValue? last = await scope.Server.Hosts[host.Host].Items["zbxtest.daily"].FindLastAsync(Cancel);
 
         Assert.NotNull(last);
         Assert.Equal(8.5, double.Parse(last.Value, CultureInfo.InvariantCulture));

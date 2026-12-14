@@ -176,7 +176,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## OUTPUTS
 
-- `ZabbixCorrelationRecord`: Correlation record class.
+- `ZabbixCorrelation`: Correlation record class.
 
 ## RELATED LINKS
 

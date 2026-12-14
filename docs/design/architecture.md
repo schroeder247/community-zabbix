@@ -29,7 +29,7 @@ that space and earns its surface by being honest about which axes it spans:
 | --- | --- | --- |
 | `ZabbixItemKey` | key (schema only) | `Name`, `Parameters[i]` — a key is its parameters |
 | `ZabbixValue` | one (host, key) at one instant | — (the sample; a record) |
-| `ZabbixItemNode` | key, live on one host | `Watch`, `GetLatestAsync`, `GetLastValueAsync`/`FindLastValueAsync`, `GetHistoryAsync(range)` |
+| `ZabbixItemNode` | key, live on one host | `Watch`, `GetLatestAsync`, `GetLastAsync`/`FindLastAsync`, `GetHistoryAsync(range)` |
 | `ZabbixHostNode` | key set, live on one host | `Items[key]` and the enumeration of its items, `ExistsAsync` |
 | `ZabbixClient` (root) | host × key, live | `Hosts["web-01"]`, `HostGroups["Linux"]` (a view), `AllHosts` |
 

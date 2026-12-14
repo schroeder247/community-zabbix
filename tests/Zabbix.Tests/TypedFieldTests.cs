@@ -50,7 +50,7 @@ public sealed class TypedFieldTests
     {
         ZabbixAction action = JsonSerializer.Deserialize<ZabbixAction>("""{"actionid":"3","esc_period":"1h"}""", ZabbixJson.Options)!;
         ZabbixCepRuleWindow window = JsonSerializer.Deserialize<ZabbixCepRuleWindow>("""{"duration":"1y"}""", ZabbixJson.Options)!;
-        ZabbixSettingsRecord settings = JsonSerializer.Deserialize<ZabbixSettingsRecord>("""{"ha_failover_delay":"1m"}""", ZabbixJson.Options)!;
+        ZabbixSettings settings = JsonSerializer.Deserialize<ZabbixSettings>("""{"ha_failover_delay":"1m"}""", ZabbixJson.Options)!;
         ZabbixProxy proxy = JsonSerializer.Deserialize<ZabbixProxy>("""{"proxyid":"1","timeout_zabbix_agent":"{$AGENT_TIMEOUT}"}""", ZabbixJson.Options)!;
 
         Assert.Equal(TimeSpan.FromHours(1), action.EscalationPeriod?.Length);

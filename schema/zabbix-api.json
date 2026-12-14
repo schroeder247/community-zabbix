@@ -2983,7 +2983,7 @@
    "flags": true,
    "summary": "A set of months: the months a monthly maintenance period runs in. January is the lowest bit and December the highest.",
    "fields": [
-    "MaintenanceRecordTimeperiod.month",
+    "MaintenanceTimeperiod.month",
     "MaintenanceTimeperiodRequest.month"
    ],
    "members": [
@@ -3950,7 +3950,7 @@
    "flags": false,
    "summary": "How a maintenance time period repeats.",
    "fields": [
-    "MaintenanceRecordTimeperiod.timeperiod_type",
+    "MaintenanceTimeperiod.timeperiod_type",
     "maintenance.timeperiod_type"
    ],
    "members": [
@@ -4299,7 +4299,7 @@
    "flags": true,
    "summary": "A set of days of the week: the days a weekly or monthly maintenance period, or a weekly report, runs on. Monday is the lowest bit and Sunday the highest.",
    "fields": [
-    "MaintenanceRecordTimeperiod.dayofweek",
+    "MaintenanceTimeperiod.dayofweek",
     "MaintenanceTimeperiodRequest.dayofweek",
     "Report.weekdays",
     "ReportCreateRequest.weekdays",
@@ -10871,7 +10871,7 @@
    ]
   },
   {
-   "name": "AuditLogRecord",
+   "name": "AuditLogEntry",
    "role": "read",
    "object": "auditlog",
    "method": "auditlog.get",
@@ -14445,7 +14445,7 @@
    ]
   },
   {
-   "name": "CorrelationRecord",
+   "name": "Correlation",
    "role": "read",
    "object": "correlation",
    "method": "correlation.get",
@@ -14485,15 +14485,15 @@
     {
      "name": "Operations",
      "wire": "operations",
-     "kind": "list:object:CorrelationRecordOperation",
+     "kind": "list:object:CorrelationOperation",
      "summary": "Operations performed when the conditions match; returned when selectOperations is requested."
     }
    ]
   },
   {
-   "name": "CorrelationRecordOperation",
+   "name": "CorrelationOperation",
    "role": "nested-read",
-   "summary": "<c>operations</c> of a <see cref=\"ZabbixCorrelationRecord\"/>.",
+   "summary": "<c>operations</c> of a <see cref=\"ZabbixCorrelation\"/>.",
    "fields": [
     {
      "name": "CorrOperationId",
@@ -15918,7 +15918,7 @@
      "summary": "Adds the discovery rules that found the host under `drules`."
     },
     {
-     "name": "SelectDServices",
+     "name": "SelectDiscoveredServices",
      "wire": "selectDServices",
      "kind": "output",
      "summary": "Adds the services found on the host under `dservices`; supports count."
@@ -16156,7 +16156,7 @@
      "summary": "Adds the discovery rules that found the service under `drules`."
     },
     {
-     "name": "SelectDHosts",
+     "name": "SelectDiscoveredHosts",
      "wire": "selectDHosts",
      "kind": "output",
      "summary": "Adds the discovered hosts that own the service under `dhosts`."
@@ -36999,7 +36999,7 @@
    ]
   },
   {
-   "name": "MaintenanceRecord",
+   "name": "Maintenance",
    "role": "read",
    "object": "maintenance",
    "method": "maintenance.get",
@@ -37070,13 +37070,13 @@
     {
      "name": "Tags",
      "wire": "tags",
-     "kind": "list:object:MaintenanceRecordTag",
+     "kind": "list:object:MaintenanceTag",
      "summary": "The problem tags of the maintenance; returned when selectTags is requested."
     },
     {
      "name": "TimePeriods",
      "wire": "timeperiods",
-     "kind": "list:object:MaintenanceRecordTimeperiod",
+     "kind": "list:object:MaintenanceTimeperiod",
      "summary": "The time periods of the maintenance; returned when selectTimeperiods is requested."
     },
     {
@@ -37089,16 +37089,16 @@
     {
      "name": "EventNames",
      "wire": "event_names",
-     "kind": "list:object:MaintenanceRecordEventName",
+     "kind": "list:object:MaintenanceEventName",
      "since": "8.0",
      "summary": "What <c>selectEventNames</c> adds."
     }
    ]
   },
   {
-   "name": "MaintenanceRecordEventName",
+   "name": "MaintenanceEventName",
    "role": "nested-read",
-   "summary": "<c>event_names</c> of a <see cref=\"ZabbixMaintenanceRecord\"/>.",
+   "summary": "<c>event_names</c> of a <see cref=\"ZabbixMaintenance\"/>.",
    "fields": [
     {
      "name": "Operator",
@@ -37115,9 +37115,9 @@
    ]
   },
   {
-   "name": "MaintenanceRecordTag",
+   "name": "MaintenanceTag",
    "role": "nested-read",
-   "summary": "<c>tags</c> of a <see cref=\"ZabbixMaintenanceRecord\"/>.",
+   "summary": "<c>tags</c> of a <see cref=\"ZabbixMaintenance\"/>.",
    "fields": [
     {
      "name": "MaintenancetagId",
@@ -37152,9 +37152,9 @@
    ]
   },
   {
-   "name": "MaintenanceRecordTimeperiod",
+   "name": "MaintenanceTimeperiod",
    "role": "nested-read",
-   "summary": "<c>timeperiods</c> of a <see cref=\"ZabbixMaintenanceRecord\"/>.",
+   "summary": "<c>timeperiods</c> of a <see cref=\"ZabbixMaintenance\"/>.",
    "fields": [
     {
      "name": "TimeperiodId",
@@ -41157,7 +41157,7 @@
    ]
   },
   {
-   "name": "MfaRecord",
+   "name": "MfaMethod",
    "role": "read",
    "object": "mfa",
    "method": "mfa.get",
@@ -41209,15 +41209,15 @@
     {
      "name": "Usrgrps",
      "wire": "usrgrps",
-     "kind": "list:object:MfaRecordUsrgrp",
+     "kind": "list:object:MfaMethodUsrgrp",
      "summary": "What <c>selectUsrgrps</c> adds."
     }
    ]
   },
   {
-   "name": "MfaRecordUsrgrp",
+   "name": "MfaMethodUsrgrp",
    "role": "nested-read",
-   "summary": "<c>usrgrps</c> of a <see cref=\"ZabbixMfaRecord\"/>.",
+   "summary": "<c>usrgrps</c> of a <see cref=\"ZabbixMfaMethod\"/>.",
    "fields": [
     {
      "name": "UsrgrpId",
@@ -42066,7 +42066,7 @@
      }
     },
     {
-     "name": "SelectDHosts",
+     "name": "SelectDiscoveredHosts",
      "wire": "selectDHosts",
      "kind": "output",
      "summary": "Return the hosts found by the rule in the dhosts property."
@@ -46857,11 +46857,11 @@
    ]
   },
   {
-   "name": "ServerInfoRecord",
+   "name": "ServerInfo",
    "role": "read",
    "object": "serverinfo",
    "method": "serverinfo.get",
-   "summary": "ServerInfoRecord",
+   "summary": "ServerInfo",
    "extensionData": true,
    "fields": [
     {
@@ -47290,7 +47290,7 @@
    ]
   },
   {
-   "name": "ServiceRecord",
+   "name": "Service",
    "role": "read",
    "object": "service",
    "method": "service.get",
@@ -47372,13 +47372,13 @@
     {
      "name": "Parents",
      "wire": "parents",
-     "kind": "list:object:ServiceRecord",
+     "kind": "list:object:Service",
      "summary": "Parent services of the service. Returned only when parents are selected."
     },
     {
      "name": "Children",
      "wire": "children",
-     "kind": "list:object:ServiceRecord",
+     "kind": "list:object:Service",
      "summary": "Child services of the service. Returned only when children are selected."
     },
     {
@@ -47390,19 +47390,19 @@
     {
      "name": "ProblemTags",
      "wire": "problem_tags",
-     "kind": "list:object:ServiceRecordProblemTag",
+     "kind": "list:object:ServiceProblemTag",
      "summary": "Problem tags that link problem events to the service. Returned only when problem tags are selected."
     },
     {
      "name": "ProblemEvents",
      "wire": "problem_events",
-     "kind": "list:object:ServiceRecordProblemEvent",
+     "kind": "list:object:ServiceProblemEvent",
      "summary": "What <c>selectProblemEvents</c> adds."
     },
     {
      "name": "StatusRules",
      "wire": "status_rules",
-     "kind": "list:object:ServiceRecordStatusRule",
+     "kind": "list:object:ServiceStatusRule",
      "summary": "Additional status rules of the service. Returned only when status rules are selected."
     },
     {
@@ -47415,9 +47415,9 @@
    ]
   },
   {
-   "name": "ServiceRecordProblemEvent",
+   "name": "ServiceProblemEvent",
    "role": "nested-read",
-   "summary": "<c>problem_events</c> of a <see cref=\"ZabbixServiceRecord\"/>.",
+   "summary": "<c>problem_events</c> of a <see cref=\"ZabbixService\"/>.",
    "fields": [
     {
      "name": "EventId",
@@ -47440,9 +47440,9 @@
    ]
   },
   {
-   "name": "ServiceRecordProblemTag",
+   "name": "ServiceProblemTag",
    "role": "nested-read",
-   "summary": "<c>problem_tags</c> of a <see cref=\"ZabbixServiceRecord\"/>.",
+   "summary": "<c>problem_tags</c> of a <see cref=\"ZabbixService\"/>.",
    "fields": [
     {
      "name": "Tag",
@@ -47465,9 +47465,9 @@
    ]
   },
   {
-   "name": "ServiceRecordStatusRule",
+   "name": "ServiceStatusRule",
    "role": "nested-read",
-   "summary": "<c>status_rules</c> of a <see cref=\"ZabbixServiceRecord\"/>.",
+   "summary": "<c>status_rules</c> of a <see cref=\"ZabbixService\"/>.",
    "fields": [
     {
      "name": "Type",
@@ -47549,7 +47549,7 @@
     {
      "name": "ExcludedDowntimes",
      "wire": "excluded_downtimes",
-     "kind": "list:object:SlaRecordExcludedDowntime",
+     "kind": "list:object:SlaExcludedDowntime",
      "summary": "The SLA's excluded downtimes that overlap the period, clipped to it."
     }
    ]
@@ -47829,7 +47829,7 @@
    ]
   },
   {
-   "name": "SettingsRecord",
+   "name": "Settings",
    "role": "read",
    "object": "settings",
    "method": "settings.get",
@@ -49091,7 +49091,7 @@
    ]
   },
   {
-   "name": "SlaRecord",
+   "name": "Sla",
    "role": "read",
    "object": "sla",
    "method": "sla.get",
@@ -49149,27 +49149,27 @@
     {
      "name": "ServiceTags",
      "wire": "service_tags",
-     "kind": "list:object:SlaRecordServiceTag",
+     "kind": "list:object:SlaServiceTag",
      "summary": "Service tags that select the services the SLA covers; each has a tag name, an operator (equals or contains) and a value."
     },
     {
      "name": "Schedule",
      "wire": "schedule",
-     "kind": "list:object:SlaRecordSchedule",
+     "kind": "list:object:SlaSchedule",
      "summary": "Recurring weekly periods during which the services are expected to be up, each given as seconds from the start of the week (Sunday); an empty schedule means always."
     },
     {
      "name": "ExcludedDowntimes",
      "wire": "excluded_downtimes",
-     "kind": "list:object:SlaRecordExcludedDowntime",
+     "kind": "list:object:SlaExcludedDowntime",
      "summary": "Named one-off periods, given as Unix timestamps, that are left out of the SLA calculation, such as planned maintenance."
     }
    ]
   },
   {
-   "name": "SlaRecordExcludedDowntime",
+   "name": "SlaExcludedDowntime",
    "role": "nested-read",
-   "summary": "<c>excluded_downtimes</c> of a <see cref=\"ZabbixSlaRecord\"/>.",
+   "summary": "<c>excluded_downtimes</c> of a <see cref=\"ZabbixSla\"/>.",
    "fields": [
     {
      "name": "Name",
@@ -49192,9 +49192,9 @@
    ]
   },
   {
-   "name": "SlaRecordSchedule",
+   "name": "SlaSchedule",
    "role": "nested-read",
-   "summary": "<c>schedule</c> of a <see cref=\"ZabbixSlaRecord\"/>.",
+   "summary": "<c>schedule</c> of a <see cref=\"ZabbixSla\"/>.",
    "fields": [
     {
      "name": "PeriodFrom",
@@ -49211,9 +49211,9 @@
    ]
   },
   {
-   "name": "SlaRecordServiceTag",
+   "name": "SlaServiceTag",
    "role": "nested-read",
-   "summary": "<c>service_tags</c> of a <see cref=\"ZabbixSlaRecord\"/>.",
+   "summary": "<c>service_tags</c> of a <see cref=\"ZabbixSla\"/>.",
    "fields": [
     {
      "name": "Tag",
@@ -49680,7 +49680,7 @@
    ]
   },
   {
-   "name": "TaskRecord",
+   "name": "Task",
    "role": "read",
    "object": "task",
    "method": "task.get",
@@ -49726,7 +49726,7 @@
     {
      "name": "Request",
      "wire": "request",
-     "kind": "object:TaskRecordRequest",
+     "kind": "object:TaskRequestData",
      "summary": "Parameters with which the task was created."
     },
     {
@@ -49739,9 +49739,9 @@
    ]
   },
   {
-   "name": "TaskRecordAlerting",
+   "name": "TaskAlerting",
    "role": "nested-read",
-   "summary": "<c>alerting</c> of a <see cref=\"ZabbixTaskRecordRequest\"/>.",
+   "summary": "<c>alerting</c> of a <see cref=\"ZabbixTaskRequestData\"/>.",
    "fields": [
     {
      "name": "Stats",
@@ -49752,15 +49752,15 @@
     {
      "name": "Top",
      "wire": "top",
-     "kind": "object:TaskRecordAlertingTop",
+     "kind": "object:TaskAlertingTop",
      "summary": "Settings of the top lists of media types and alert sources ranked by alert count."
     }
    ]
   },
   {
-   "name": "TaskRecordAlertingTop",
+   "name": "TaskAlertingTop",
    "role": "nested-read",
-   "summary": "<c>top</c> of a <see cref=\"ZabbixTaskRecordAlerting\"/>.",
+   "summary": "<c>top</c> of a <see cref=\"ZabbixTaskAlerting\"/>.",
    "fields": [
     {
      "name": "MediaAlerts",
@@ -49777,9 +49777,9 @@
    ]
   },
   {
-   "name": "TaskRecordHistorycache",
+   "name": "TaskHistorycache",
    "role": "nested-read",
-   "summary": "<c>historycache</c> of a <see cref=\"ZabbixTaskRecordRequest\"/>.",
+   "summary": "<c>historycache</c> of a <see cref=\"ZabbixTaskRequestData\"/>.",
    "fields": [
     {
      "name": "Stats",
@@ -49790,15 +49790,15 @@
     {
      "name": "Top",
      "wire": "top",
-     "kind": "object:TaskRecordHistorycacheTop",
+     "kind": "object:TaskHistorycacheTop",
      "summary": "Ranked list of items that was requested, by the number of values held in the history cache."
     }
    ]
   },
   {
-   "name": "TaskRecordHistorycacheTop",
+   "name": "TaskHistorycacheTop",
    "role": "nested-read",
-   "summary": "<c>top</c> of a <see cref=\"ZabbixTaskRecordHistorycache\"/>.",
+   "summary": "<c>top</c> of a <see cref=\"ZabbixTaskHistorycache\"/>.",
    "fields": [
     {
      "name": "Values",
@@ -49809,9 +49809,9 @@
    ]
   },
   {
-   "name": "TaskRecordLld",
+   "name": "TaskLld",
    "role": "nested-read",
-   "summary": "<c>lld</c> of a <see cref=\"ZabbixTaskRecordRequest\"/>.",
+   "summary": "<c>lld</c> of a <see cref=\"ZabbixTaskRequestData\"/>.",
    "fields": [
     {
      "name": "Stats",
@@ -49822,15 +49822,15 @@
     {
      "name": "Top",
      "wire": "top",
-     "kind": "object:TaskRecordLldTop",
+     "kind": "object:TaskLldTop",
      "summary": "How many of the busiest low-level discovery rules to list."
     }
    ]
   },
   {
-   "name": "TaskRecordLldTop",
+   "name": "TaskLldTop",
    "role": "nested-read",
-   "summary": "<c>top</c> of a <see cref=\"ZabbixTaskRecordLld\"/>.",
+   "summary": "<c>top</c> of a <see cref=\"ZabbixTaskLld\"/>.",
    "fields": [
     {
      "name": "Values",
@@ -49841,9 +49841,9 @@
    ]
   },
   {
-   "name": "TaskRecordPreprocessing",
+   "name": "TaskPreprocessing",
    "role": "nested-read",
-   "summary": "<c>preprocessing</c> of a <see cref=\"ZabbixTaskRecordRequest\"/>.",
+   "summary": "<c>preprocessing</c> of a <see cref=\"ZabbixTaskRequestData\"/>.",
    "fields": [
     {
      "name": "Stats",
@@ -49854,15 +49854,15 @@
     {
      "name": "Top",
      "wire": "top",
-     "kind": "object:TaskRecordPreprocessingTop",
+     "kind": "object:TaskPreprocessingTop",
      "summary": "Ranked list of items that was requested, by the number of values queued for preprocessing."
     }
    ]
   },
   {
-   "name": "TaskRecordPreprocessingTop",
+   "name": "TaskPreprocessingTop",
    "role": "nested-read",
-   "summary": "<c>top</c> of a <see cref=\"ZabbixTaskRecordPreprocessing\"/>.",
+   "summary": "<c>top</c> of a <see cref=\"ZabbixTaskPreprocessing\"/>.",
    "fields": [
     {
      "name": "Values",
@@ -49873,38 +49873,38 @@
    ]
   },
   {
-   "name": "TaskRecordRequest",
+   "name": "TaskRequestData",
    "role": "nested-read",
-   "summary": "<c>request</c> of a <see cref=\"ZabbixTaskRecord\"/>.",
+   "summary": "<c>request</c> of a <see cref=\"ZabbixTask\"/>.",
    "fields": [
     {
      "name": "Historycache",
      "wire": "historycache",
-     "kind": "object:TaskRecordHistorycache",
+     "kind": "object:TaskHistorycache",
      "summary": "The history cache statistics to collect; used by diagnostic information tasks."
     },
     {
      "name": "Valuecache",
      "wire": "valuecache",
-     "kind": "object:TaskRecordValuecache",
+     "kind": "object:TaskValuecache",
      "summary": "The value cache statistics to collect; used by diagnostic information tasks."
     },
     {
      "name": "Preprocessing",
      "wire": "preprocessing",
-     "kind": "object:TaskRecordPreprocessing",
+     "kind": "object:TaskPreprocessing",
      "summary": "The preprocessing queue statistics to collect; used by diagnostic information tasks."
     },
     {
      "name": "Alerting",
      "wire": "alerting",
-     "kind": "object:TaskRecordAlerting",
+     "kind": "object:TaskAlerting",
      "summary": "The alerting statistics to collect; used by diagnostic information tasks."
     },
     {
      "name": "Lld",
      "wire": "lld",
-     "kind": "object:TaskRecordLld",
+     "kind": "object:TaskLld",
      "summary": "The low-level discovery statistics to collect; used by diagnostic information tasks."
     },
     {
@@ -49922,9 +49922,9 @@
    ]
   },
   {
-   "name": "TaskRecordValuecache",
+   "name": "TaskValuecache",
    "role": "nested-read",
-   "summary": "<c>valuecache</c> of a <see cref=\"ZabbixTaskRecordRequest\"/>.",
+   "summary": "<c>valuecache</c> of a <see cref=\"ZabbixTaskRequestData\"/>.",
    "fields": [
     {
      "name": "Stats",
@@ -49935,15 +49935,15 @@
     {
      "name": "Top",
      "wire": "top",
-     "kind": "object:TaskRecordValuecacheTop",
+     "kind": "object:TaskValuecacheTop",
      "summary": "Settings of the top list of items in the value cache."
     }
    ]
   },
   {
-   "name": "TaskRecordValuecacheTop",
+   "name": "TaskValuecacheTop",
    "role": "nested-read",
-   "summary": "<c>top</c> of a <see cref=\"ZabbixTaskRecordValuecache\"/>.",
+   "summary": "<c>top</c> of a <see cref=\"ZabbixTaskValuecache\"/>.",
    "fields": [
     {
      "name": "Values",
@@ -57320,7 +57320,7 @@
      "outputFieldsSince": "7.4"
     },
     {
-     "name": "SelectMediatypes",
+     "name": "SelectMediaTypes",
      "wire": "selectMediatypes",
      "kind": "output",
      "summary": "Return a mediatypes property with the media types the user's media use.",
@@ -59837,7 +59837,7 @@
     "noun": "audit log record",
     "role": "that say who changed what"
    },
-   "model": "AuditLogRecord",
+   "model": "AuditLogEntry",
    "methods": [
     {
      "api": "auditlog.get",
@@ -59849,7 +59849,7 @@
      "source": "ui/include/classes/api/services/CAuditLog.php:66",
      "shape": "get-list",
      "parameters": "object:AuditLogGetParameters",
-     "result": "list:object:AuditLogRecord",
+     "result": "list:object:AuditLogEntry",
      "count": true
     }
    ]
@@ -60140,7 +60140,7 @@
     "change": "-Status Disabled",
     "changeNote": "Disables {target}, so new events no longer close problems through it."
    },
-   "model": "CorrelationRecord",
+   "model": "Correlation",
    "methods": [
     {
      "api": "correlation.get",
@@ -60152,7 +60152,7 @@
      "source": "ui/include/classes/api/services/CCorrelation.php:56",
      "shape": "get-list",
      "parameters": "object:CorrelationGetParameters",
-     "result": "list:object:CorrelationRecord",
+     "result": "list:object:Correlation",
      "count": true
     },
     {
@@ -61774,7 +61774,7 @@
     "change": "-Description 'Monthly kernel updates'",
     "changeNote": "Sets the description of {target}."
    },
-   "model": "MaintenanceRecord",
+   "model": "Maintenance",
    "methods": [
     {
      "api": "maintenance.get",
@@ -61786,7 +61786,7 @@
      "source": "ui/include/classes/api/services/CMaintenance.php:51",
      "shape": "get-list",
      "parameters": "object:MaintenanceGetParameters",
-     "result": "list:object:MaintenanceRecord",
+     "result": "list:object:Maintenance",
      "count": true
     },
     {
@@ -61968,7 +61968,7 @@
   {
    "object": "mfa",
    "client": "ZabbixMfaClient",
-   "property": "Mfas",
+   "property": "MfaMethods",
    "summary": "A multi-factor authentication method asks users for a second factor at login: a time-based one-time password or Duo Universal Prompt.",
    "help": {
     "noun": "MFA method",
@@ -61979,7 +61979,7 @@
     "change": "-CodeLength Eight",
     "changeNote": "Makes {target} ask for eight-digit codes."
    },
-   "model": "MfaRecord",
+   "model": "MfaMethod",
    "methods": [
     {
      "api": "mfa.get",
@@ -61991,7 +61991,7 @@
      "source": "ui/include/classes/api/services/CMfa.php:37",
      "shape": "get-list",
      "parameters": "object:MfaGetParameters",
-     "result": "list:object:MfaRecord",
+     "result": "list:object:MfaMethod",
      "count": true
     },
     {
@@ -62590,7 +62590,7 @@
    "property": "ServerInfo",
    "summary": "The server information object: what the connected Zabbix server reports about itself (Zabbix 8.0 and later).",
    "since": "8.0",
-   "model": "ServerInfoRecord",
+   "model": "ServerInfo",
    "methods": [
     {
      "api": "serverinfo.get",
@@ -62603,7 +62603,7 @@
      "source": "ui/include/classes/api/services/CServerInfo.php:28",
      "shape": "get-object",
      "parameters": "object:ServerInfoGetParameters",
-     "result": "object:ServerInfoRecord",
+     "result": "object:ServerInfo",
      "count": false
     }
    ]
@@ -62621,7 +62621,7 @@
     "change": "-Description 'Customer-facing web shop'",
     "changeNote": "Sets the description of {target}."
    },
-   "model": "ServiceRecord",
+   "model": "Service",
    "methods": [
     {
      "api": "service.get",
@@ -62633,7 +62633,7 @@
      "source": "ui/include/classes/api/services/CService.php:44",
      "shape": "get-list",
      "parameters": "object:ServiceGetParameters",
-     "result": "list:object:ServiceRecord",
+     "result": "list:object:Service",
      "count": true
     },
     {
@@ -62681,7 +62681,7 @@
    "client": "ZabbixSettingsClient",
    "property": "Settings",
    "summary": "The frontend's global settings: the default theme, work period, severity names and colors, and the other options of Administration > General.",
-   "model": "SettingsRecord",
+   "model": "Settings",
    "methods": [
     {
      "api": "settings.get",
@@ -62693,7 +62693,7 @@
      "source": "ui/include/classes/api/services/CSettings.php:110",
      "shape": "get-object",
      "parameters": "object:SettingsGetParameters",
-     "result": "object:SettingsRecord",
+     "result": "object:Settings",
      "count": false
     },
     {
@@ -62724,7 +62724,7 @@
     "change": "-Slo 99.5",
     "changeNote": "Lowers the objective of {target} to 99.5 percent."
    },
-   "model": "SlaRecord",
+   "model": "Sla",
    "methods": [
     {
      "api": "sla.get",
@@ -62736,7 +62736,7 @@
      "source": "ui/include/classes/api/services/CSla.php:41",
      "shape": "get-list",
      "parameters": "object:SlaGetParameters",
-     "result": "list:object:SlaRecord",
+     "result": "list:object:Sla",
      "count": true
     },
     {
@@ -62797,7 +62797,7 @@
    "client": "ZabbixTaskClient",
    "property": "Tasks",
    "summary": "A task asks the server to do something now: check items, collect diagnostic information or reload a proxy's configuration.",
-   "model": "TaskRecord",
+   "model": "Task",
    "methods": [
     {
      "api": "task.get",
@@ -62809,7 +62809,7 @@
      "source": "ui/include/classes/api/services/CTask.php:45",
      "shape": "get-list",
      "parameters": "object:TaskGetParameters",
-     "result": "list:object:TaskRecord",
+     "result": "list:object:Task",
      "count": false
     },
     {

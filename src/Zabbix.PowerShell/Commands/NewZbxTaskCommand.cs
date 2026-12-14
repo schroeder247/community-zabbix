@@ -24,7 +24,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <see cref="SyncZbxProxyConfigCommand"/>, not a replacement.
 /// </remarks>
 [Cmdlet(VerbsCommon.New, "ZbxTask", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium)]
-[OutputType(typeof(ZabbixTaskRecord))]
+[OutputType(typeof(ZabbixTask))]
 public sealed class NewZbxTaskCommand : ZabbixServerCmdlet
 {
     /// <summary>The kind of task.</summary>
@@ -51,11 +51,11 @@ public sealed class NewZbxTaskCommand : ZabbixServerCmdlet
     {
         string target = $"new {Type} task";
         if (!ShouldProcessUnlessForced(target, "New task", Force)) return;
-        if (!TryRun(cancellationToken => CreateAndReadBackAsync(target, cancellationToken), out IReadOnlyList<ZabbixTaskRecord>? created, Type)) return;
-        foreach (ZabbixTaskRecord task in created) WriteObject(task);
+        if (!TryRun(cancellationToken => CreateAndReadBackAsync(target, cancellationToken), out IReadOnlyList<ZabbixTask>? created, Type)) return;
+        foreach (ZabbixTask task in created) WriteObject(task);
     }
 
-    private async Task<IReadOnlyList<ZabbixTaskRecord>> CreateAndReadBackAsync(string target, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<ZabbixTask>> CreateAndReadBackAsync(string target, CancellationToken cancellationToken)
     {
         ulong? proxyId = Proxy is null ? null : (await ResolveFieldAsync([Proxy], nameof(Proxy), cancellationToken).ConfigureAwait(false))[0];
         var request = new ZabbixTaskCreateRequest { Type = Type, Request = Request, ProxyId = proxyId };

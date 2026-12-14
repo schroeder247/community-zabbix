@@ -19,7 +19,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// (<c>CTask.php</c>, 7.0 to 8.0), the type <c>task.create</c> gives the diagnostic and reload tasks, never a check-now.
 /// </remarks>
 [Cmdlet(VerbsCommon.Get, "ZbxTask")]
-[OutputType(typeof(ZabbixTaskRecord))]
+[OutputType(typeof(ZabbixTask))]
 public sealed class GetZbxTaskCommand : ZabbixServerCmdlet
 {
     /// <summary>The task ids, given here or piped (an id, or an object with a <c>TaskId</c>); every task the server still tracks when omitted.</summary>

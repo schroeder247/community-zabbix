@@ -123,8 +123,8 @@ public sealed class EnumerateTests
     {
         using Api api = Build(script => script.On("auditlog.get", parameters => Clocked(parameters, 12_500, "auditid", exclusive: false)));
 
-        List<ZabbixAuditLogRecord> rows = [];
-        await foreach (ZabbixAuditLogRecord row in api.Zabbix.AuditLogs.EnumerateAsync(_ => { }, Cancel)) rows.Add(row);
+        List<ZabbixAuditLogEntry> rows = [];
+        await foreach (ZabbixAuditLogEntry row in api.Zabbix.AuditLogs.EnumerateAsync(_ => { }, Cancel)) rows.Add(row);
 
         Assert.Equal(12_500, rows.Count);
         Assert.Equal(rows.Count, rows.Select(row => row.AuditId).Distinct().Count());
@@ -181,7 +181,7 @@ public sealed class EnumerateTests
 
         Assert.Contains("Sort", Assert.Throws<ArgumentException>(() => api.Zabbix.Events.EnumerateAsync(q => q.Sort = [ZabbixEventFields.Clock], Cancel)).Message, StringComparison.Ordinal);
         Assert.Contains("Sort", Assert.Throws<ArgumentException>(() => api.Zabbix.Problems.EnumerateAsync(q => q.Sort = [ZabbixProblemFields.EventId], Cancel)).Message, StringComparison.Ordinal);
-        Assert.Contains("Sort", Assert.Throws<ArgumentException>(() => api.Zabbix.AuditLogs.EnumerateAsync(q => q.Sort = [ZabbixAuditLogRecordFields.Clock], Cancel)).Message, StringComparison.Ordinal);
+        Assert.Contains("Sort", Assert.Throws<ArgumentException>(() => api.Zabbix.AuditLogs.EnumerateAsync(q => q.Sort = [ZabbixAuditLogEntryFields.Clock], Cancel)).Message, StringComparison.Ordinal);
         Assert.Contains("Sort", Assert.Throws<ArgumentException>(() => api.Zabbix.Alerts.EnumerateAsync(q => q.Sort = [ZabbixAlertFields.Clock], Cancel)).Message, StringComparison.Ordinal);
         Assert.Throws<ArgumentNullException>(() => api.Zabbix.Events.EnumerateAsync((Action<ZabbixEventGetParameters>)null!, Cancel));
         Assert.Throws<ArgumentOutOfRangeException>(() => api.Zabbix.Events.EnumerateAsync(q => q.Limit = 0, Cancel));
@@ -211,8 +211,8 @@ public sealed class EnumerateTests
         DateTimeOffset from = DateTimeOffset.FromUnixTimeSeconds(2_000);
         DateTimeOffset till = DateTimeOffset.FromUnixTimeSeconds(7_000);
 
-        List<ZabbixAuditLogRecord> rows = [];
-        await foreach (ZabbixAuditLogRecord row in api.Zabbix.AuditLogs.EnumerateAsync(q => { q.TimeFrom = from; q.TimeTo = till; }, Cancel)) rows.Add(row);
+        List<ZabbixAuditLogEntry> rows = [];
+        await foreach (ZabbixAuditLogEntry row in api.Zabbix.AuditLogs.EnumerateAsync(q => { q.TimeFrom = from; q.TimeTo = till; }, Cancel)) rows.Add(row);
 
         // three rows a second, the first of second 2000 is row 3000 and the last of second 7000 is row 18002
         Assert.Equal(15_003, rows.Count);

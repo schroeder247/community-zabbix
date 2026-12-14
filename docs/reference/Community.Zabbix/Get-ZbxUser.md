@@ -10,25 +10,25 @@ Gets the users that log in to Zabbix.
 ### All (Default)
 
 ```
-Get-ZbxUser [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-MediaId <ulong[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-SelectUserGroups] [-SelectMedias] [-SelectMediatypes] [-SelectRole] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxUser [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-MediaId <ulong[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-SelectUserGroups] [-SelectMedias] [-SelectMediaTypes] [-SelectRole] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxUser [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-MediaId <ulong[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-SelectUserGroups] [-SelectMedias] [-SelectMediatypes] [-SelectRole] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxUser [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-MediaId <ulong[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-SelectUserGroups] [-SelectMedias] [-SelectMediaTypes] [-SelectRole] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxUser [-SortField <string[]>] -Id <ulong[]> [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-MediaId <ulong[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-SelectUserGroups] [-SelectMedias] [-SelectMediatypes] [-SelectRole] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxUser [-SortField <string[]>] -Id <ulong[]> [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-MediaId <ulong[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-SelectUserGroups] [-SelectMedias] [-SelectMediaTypes] [-SelectRole] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxUser [-SortField <string[]>] -Filter <ZabbixUserGetParameters> [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-MediaId <ulong[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-SelectUserGroups] [-SelectMedias] [-SelectMediatypes] [-SelectRole] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxUser [-SortField <string[]>] -Filter <ZabbixUserGetParameters> [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>] [-MediaId <ulong[]>] [-MediaType <ZabbixReference<ZabbixMediaType>[]>] [-SelectUserGroups] [-SelectMedias] [-SelectMediaTypes] [-SelectRole] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -222,7 +222,7 @@ Return a medias property with the user's notification media. Through -Filter, a 
 | Pipeline input | False |
 | Wildcards | False |
 
-### -SelectMediatypes
+### -SelectMediaTypes
 
 Return a mediatypes property with the media types the user's media use. Through -Filter, a field list takes only mediatypeid, type, name, smtp_server, smtp_helo, smtp_email, exec_path, gsm_modem, username, passwd, status, smtp_port, smtp_security, smtp_verify_peer, smtp_verify_host, smtp_authentication, maxsessions, maxattempts, attempt_interval, message_format, script, timeout, process_tags, show_event_menu, event_menu_url, event_menu_name, description, provider, parameters, redirection_url, client_id, client_secret, authorization_url, token_url, tokens_status, access_token, access_token_updated, access_expires_in and refresh_token; the server refuses any other field. Before Zabbix 7.4 it takes any field.
 
