@@ -30924,7 +30924,7 @@
   ]
  },
  "idTypes": {
-  "_comment": "docs/adr/0033-typed-ids.md: the API objects that have an id type (objects: object -> the type, ZabbixHostId for Host), the objects whose ids are another object's (aliases), and the id fields, singular, that name an object where references does not (ids), and one record's id fields whose wire name says no object (fields: Record.wire -> object). An id the generator can type by none of these, nor by its object's own id or references, stays a ulong.",
+  "_comment": "docs/adr/0034-typed-ids.md: the API objects that have an id type (objects: object -> the type, ZabbixHostId for Host), the objects whose ids are another object's (aliases), and the id fields, singular, that name an object where references does not (ids), and one record's id fields whose wire name says no object (fields: Record.wire -> object). An id the generator can type by none of these, nor by its object's own id or references, stays a ulong.",
   "objects": {
    "action": "Action",
    "alert": "Alert",

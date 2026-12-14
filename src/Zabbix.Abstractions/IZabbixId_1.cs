@@ -5,7 +5,7 @@ namespace Community.Zabbix;
 /// <summary>
 /// An API object's id: a number that says which object it numbers (<c>ZabbixHostId</c>, <c>ZabbixItemId</c>), so one
 /// object's id doesn't compile where another's belongs. A <see cref="ulong"/> converts to one implicitly, and one converts
-/// back only explicitly (docs/adr/0033-typed-ids.md).
+/// back only explicitly (docs/adr/0034-typed-ids.md).
 /// </summary>
 /// <typeparam name="TSelf">The id type itself.</typeparam>
 public interface IZabbixId<TSelf> : IZabbixId,

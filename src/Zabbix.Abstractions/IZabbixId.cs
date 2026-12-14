@@ -4,7 +4,7 @@ namespace Community.Zabbix;
 
 /// <summary>
 /// An API object's id, whichever object's it is: what code that takes any id reads its number through (a PowerShell
-/// binding, a log line). <see cref="IZabbixId{TSelf}"/> is the id of one object (docs/adr/0033-typed-ids.md).
+/// binding, a log line). <see cref="IZabbixId{TSelf}"/> is the id of one object (docs/adr/0034-typed-ids.md).
 /// </summary>
 public interface IZabbixId
 {

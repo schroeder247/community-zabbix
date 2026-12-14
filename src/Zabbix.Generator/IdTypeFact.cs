@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace Community.Zabbix.Generator;
 
 /// <summary>
-/// One reviewed fact of <c>idTypes</c> in <c>schema/zabbix-api.json</c> (docs/adr/0033-typed-ids.md): an API object that
+/// One reviewed fact of <c>idTypes</c> in <c>schema/zabbix-api.json</c> (docs/adr/0034-typed-ids.md): an API object that
 /// has an id type (<see cref="Kind"/> <c>object</c>: <c>host</c> is <c>ZabbixHostId</c>), an object whose ids are another
 /// object's (<c>alias</c>: a problem's id is its event's), or an id field that names an object where <c>references</c>
 /// does not (<c>id</c>: <c>itemid</c> names an item), or one record's id field whose wire name says no object

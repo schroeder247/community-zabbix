@@ -4,7 +4,7 @@ namespace Community.Zabbix.PowerShell;
 
 /// <summary>
 /// The module's ids are plain numbers (a pipeline reads <c>-Id 10084</c>, and a record's id binds by property name), where
-/// the SDK types each object's id (docs/adr/0033-typed-ids.md). The generated commands pass what the SDK answers through
+/// the SDK types each object's id (docs/adr/0034-typed-ids.md). The generated commands pass what the SDK answers through
 /// <c>Of</c>, which takes either: a typed id gives its number, a number stays itself, so a command need not know which.
 /// </summary>
 internal static class ZabbixIdValues

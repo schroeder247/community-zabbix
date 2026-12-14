@@ -3,7 +3,7 @@
 namespace Community.Zabbix.Generator;
 
 /// <summary>
-/// Which id type an id field takes (docs/adr/0033-typed-ids.md): its object's own (<c>hostid</c> on a host's records,
+/// Which id type an id field takes (docs/adr/0034-typed-ids.md): its object's own (<c>hostid</c> on a host's records,
 /// requests and get), the object an owner's reference names (a template's <c>groupid</c>), the object <c>references</c> or
 /// <c>idTypes</c> names (<c>hostid</c>, <c>itemid</c>); none, so a <see cref="ulong"/>, when nothing names one.
 /// </summary>

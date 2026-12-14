@@ -59,7 +59,7 @@ internal static class ZabbixTypesEmitter
             members.Select(entry => new XElement("Type",
                 new XElement("Name", entry.Key),
                 new XElement("Members", entry.Value))),
-            // An id type serializes as its number's text (docs/adr/0033-typed-ids.md): Export-Clixml, a remoting session and a
+            // An id type serializes as its number's text (docs/adr/0034-typed-ids.md): Export-Clixml, a remoting session and a
             // job hand on "10084", as they did when the id was a ulong, never a property bag of Value.
             new ZabbixIdTypes(description).Declared.Select(id => id.Type).OrderBy(type => type, StringComparer.Ordinal).Select(type => new XElement("Type",
                 new XElement("Name", "Community.Zabbix." + type),

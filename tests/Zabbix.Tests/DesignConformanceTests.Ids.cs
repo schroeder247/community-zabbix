@@ -7,7 +7,7 @@ using Community.Zabbix.Tests.Conformance;
 namespace Community.Zabbix.Tests;
 
 /// <summary>
-/// One id shape: a Zabbix object id is its object's id type (<see cref="IZabbixId{TSelf}"/>, docs/adr/0033-typed-ids.md)
+/// One id shape: a Zabbix object id is its object's id type (<see cref="IZabbixId{TSelf}"/>, docs/adr/0034-typed-ids.md)
 /// or, where no object owns it, a <see cref="ulong"/>, on every public member of every package, so an id is never text or
 /// a signed number. A member is an id by its name (<c>HostId</c>,
 /// <c>ItemIds</c>, <c>Id</c>); the exemptions are computed from the member, never listed: a secret (a session's id is a

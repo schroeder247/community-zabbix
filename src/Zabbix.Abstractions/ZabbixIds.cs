@@ -50,7 +50,7 @@ internal static class ZabbixIds
         return list;
     }
 
-    /// <summary>The ids under <paramref name="field"/>, as the id type of the objects they name (docs/adr/0033-typed-ids.md).</summary>
+    /// <summary>The ids under <paramref name="field"/>, as the id type of the objects they name (docs/adr/0034-typed-ids.md).</summary>
     /// <typeparam name="TId">The id type.</typeparam>
     /// <param name="result">The API's result.</param>
     /// <param name="field">The array's name, e.g. <c>hostids</c>.</param>

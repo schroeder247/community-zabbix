@@ -382,7 +382,7 @@ has is under Removed, with what replaces it.
 
 ### Changed
 
-- **Breaking: an id says which object it names** ([ADR 0033](docs/adr/0033-typed-ids.md)). Each API object has its
+- **Breaking: an id says which object it names** ([ADR 0034](docs/adr/0034-typed-ids.md)). Each API object has its
   id type, `ZabbixHostId`, `ZabbixHostGroupId`, `ZabbixItemId` and the rest, a `readonly record struct` over the
   number. Records, requests, gets, the clients' verbs (`FindAsync`, `DeleteAsync`, `CreateAsync`'s result), the indexers
   and the tree's nodes use it, so a group's id no longer compiles where a host's belongs. A `ulong` converts to an id

@@ -509,7 +509,7 @@ public sealed class PipelineMatrixTests
         }
     }
 
-    // An id property's value: a ulong, or the object's id type (docs/adr/0033-typed-ids.md), nullable or not.
+    // An id property's value: a ulong, or the object's id type (docs/adr/0034-typed-ids.md), nullable or not.
     private static bool IsId(Type type) => (Nullable.GetUnderlyingType(type) ?? type) is var bare && (bare == typeof(ulong) || typeof(IZabbixId).IsAssignableFrom(bare));
 
     private static object IdOf(Type type, ulong value) => (Nullable.GetUnderlyingType(type) ?? type) is var bare && bare != typeof(ulong) ? Activator.CreateInstance(bare, value)! : value;

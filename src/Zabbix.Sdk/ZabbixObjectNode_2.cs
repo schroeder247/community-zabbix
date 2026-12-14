@@ -9,7 +9,7 @@ namespace Community.Zabbix;
 /// <c>zabbix.Templates["Linux by Zabbix agent"]</c>: the same node either way. No call is made until it's asked.
 /// </summary>
 /// <typeparam name="T">The record the API reads the object as.</typeparam>
-/// <typeparam name="TId">The object's id type (docs/adr/0033-typed-ids.md).</typeparam>
+/// <typeparam name="TId">The object's id type (docs/adr/0034-typed-ids.md).</typeparam>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public class ZabbixObjectNode<T, TId>
     where T : class

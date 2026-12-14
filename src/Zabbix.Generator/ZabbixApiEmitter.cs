@@ -1521,7 +1521,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         code.Append("        return CreateAsync(").Append(local).Append(", cancellationToken);\n    }\n");
     }
 
-    // The id type of a service's own objects; a ulong where the object has none (docs/adr/0033-typed-ids.md).
+    // The id type of a service's own objects; a ulong where the object has none (docs/adr/0034-typed-ids.md).
     private string OwnId(ServiceDescription service) => _ids.Of(service.Object) ?? "ulong";
 
     // The id type of the ids a write answers in a field (hostids): its object's, by the field's name.

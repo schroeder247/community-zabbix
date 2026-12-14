@@ -2,7 +2,7 @@
 This Source Code Form is subject to the terms of the Mozilla Public
 License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 -->
-# 0033. An id says which object it names
+# 0034. An id says which object it names
 
 - **Status:** Accepted
 - **Date:** 2026-12-14

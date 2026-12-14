@@ -249,7 +249,7 @@ internal sealed partial class ZabbixApiEmitter
             else if (field.Kind.StartsWith("list:", StringComparison.Ordinal))
             {
                 if (wire == ownIds && emittedFilters.Contains(wire[..^1])) continue;
-                // an id list takes its object's id type (ADR 0033): Where.HostId == hostId, where hostId is a ZabbixHostId
+                // an id list takes its object's id type (ADR 0034): Where.HostId == hostId, where hostId is a ZabbixHostId
                 if ((field.Kind == "list:id" ? ClrType("id", get.Name, wire) : ScalarType(field.Kind[5..])) is not { } element) continue;
                 string listMember = property.EndsWith("Ids", StringComparison.Ordinal) ? property[..^1] : property;
                 member = new(listMember, QueryNamespace + "ZabbixListField<" + record + ", " + element + ">", "new(" + Lit(wire) + ")",

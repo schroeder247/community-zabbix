@@ -7,7 +7,7 @@ namespace Community.Zabbix.Generator;
 internal sealed partial class ZabbixApiEmitter
 {
     /// <summary>
-    /// One API object's id type (docs/adr/0033-typed-ids.md): a <c>readonly record struct</c> over the number, which a
+    /// One API object's id type (docs/adr/0034-typed-ids.md): a <c>readonly record struct</c> over the number, which a
     /// <see cref="ulong"/> converts to implicitly and which converts back only explicitly, so one object's id doesn't
     /// compile where another's belongs.
     /// </summary>
