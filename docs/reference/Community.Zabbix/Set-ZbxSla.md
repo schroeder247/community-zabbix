@@ -314,7 +314,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## OUTPUTS
 
-- `ZabbixSlaRecord`: Sla record class.
+- `ZabbixSla`: Sla record class.
 
 ## RELATED LINKS
 

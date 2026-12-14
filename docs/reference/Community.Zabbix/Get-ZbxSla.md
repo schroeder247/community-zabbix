@@ -10,30 +10,30 @@ Gets the SLAs that set the uptime services should reach.
 ### All (Default)
 
 ```
-Get-ZbxSla [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-Service <ZabbixReference<ZabbixServiceRecord>[]>] [-SelectServiceTags] [-SelectSchedule] [-SelectExcludedDowntimes] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxSla [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-Service <ZabbixReference<ZabbixService>[]>] [-SelectServiceTags] [-SelectSchedule] [-SelectExcludedDowntimes] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByName
 
 ```
-Get-ZbxSla [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-Service <ZabbixReference<ZabbixServiceRecord>[]>] [-SelectServiceTags] [-SelectSchedule] [-SelectExcludedDowntimes] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxSla [-Name] <string[]> [-Limit <int>] [-SortField <string[]>] [-Service <ZabbixReference<ZabbixService>[]>] [-SelectServiceTags] [-SelectSchedule] [-SelectExcludedDowntimes] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxSla [-SortField <string[]>] -Id <ulong[]> [-Service <ZabbixReference<ZabbixServiceRecord>[]>] [-SelectServiceTags] [-SelectSchedule] [-SelectExcludedDowntimes] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxSla [-SortField <string[]>] -Id <ulong[]> [-Service <ZabbixReference<ZabbixService>[]>] [-SelectServiceTags] [-SelectSchedule] [-SelectExcludedDowntimes] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxSla [-SortField <string[]>] -Filter <ZabbixSlaGetParameters> [-Service <ZabbixReference<ZabbixServiceRecord>[]>] [-SelectServiceTags] [-SelectSchedule] [-SelectExcludedDowntimes] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxSla [-SortField <string[]>] -Filter <ZabbixSlaGetParameters> [-Service <ZabbixReference<ZabbixService>[]>] [-SelectServiceTags] [-SelectSchedule] [-SelectExcludedDowntimes] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-A service level agreement sets the uptime a set of services should reach in each reporting period, and reports what they reached. The Get-ZbxSla cmdlet reads them with sla.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole sla.get selection in -Filter. -Service narrows the result to the SLAs of the given services, each a name, an id or a piped object. It writes ZabbixSlaRecord objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A service level agreement sets the uptime a set of services should reach in each reporting period, and reports what they reached. The Get-ZbxSla cmdlet reads them with sla.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole sla.get selection in -Filter. -Service narrows the result to the SLAs of the given services, each a name, an id or a piped object. It writes ZabbixSla objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -144,7 +144,7 @@ Filters by service: ids, names, or objects (e.g. from Get-ZbxService). From the 
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixServiceRecord>[]` |
+| Type | `ZabbixReference<ZabbixService>[]` |
 | Parameter sets | (All) |
 | Aliases | ServiceId |
 | Required | False |
@@ -352,11 +352,11 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `ulong[]`: Bound to -Id (ByPropertyName).
-- `ZabbixReference<ZabbixServiceRecord>[]`: Bound to -Service (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixService>[]`: Bound to -Service (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 
 ## OUTPUTS
 
-- `ZabbixSlaRecord`: Sla record class.
+- `ZabbixSla`: Sla record class.
 - `long`: A number.
 
 ## RELATED LINKS

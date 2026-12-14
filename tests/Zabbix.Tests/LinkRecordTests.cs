@@ -33,7 +33,7 @@ public sealed class LinkRecordTests
         { typeof(ZabbixUserGroupProxyGroupRequest), typeof(ZabbixProxyGroup) },
         { typeof(ZabbixProxyHostRequest), typeof(ZabbixHost) },
         { typeof(ZabbixTriggerDependencyRequest), typeof(ZabbixTrigger) },
-        { typeof(ZabbixServiceParentRequest), typeof(ZabbixServiceRecord) },
+        { typeof(ZabbixServiceParentRequest), typeof(ZabbixService) },
         { typeof(ZabbixActionOperationCommandRequest), typeof(ZabbixScript) },
     };
 

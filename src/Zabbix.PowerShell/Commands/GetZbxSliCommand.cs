@@ -14,9 +14,9 @@ public sealed class GetZbxSliCommand : ZabbixServerCmdlet
     /// <summary>The SLA.</summary>
     [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]
     [Alias("Id")]
-    [ZabbixReference<ZabbixSlaRecord>]
-    [ZabbixCompleter<ZabbixSlaRecord>]
-    public ZabbixReference<ZabbixSlaRecord>? Sla { get; set; }
+    [ZabbixReference<ZabbixSla>]
+    [ZabbixCompleter<ZabbixSla>]
+    public ZabbixReference<ZabbixSla>? Sla { get; set; }
 
     /// <summary>The period's start, in Unix seconds; the SLA's own reporting period when omitted.</summary>
     [Parameter]

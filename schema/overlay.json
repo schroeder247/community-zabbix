@@ -35,7 +35,7 @@
   "auditlog": {
    "stem": "AuditLog",
    "property": "AuditLogs",
-   "model": "AuditLogRecord",
+   "model": "AuditLogEntry",
    "parameters": "AuditLogGetParameters",
    "summary": "An audit log record says who changed what and when: the user, the action, the object and the old and new values.",
    "help": {
@@ -80,7 +80,7 @@
   "correlation": {
    "stem": "Correlation",
    "property": "Correlations",
-   "model": "CorrelationRecord",
+   "model": "Correlation",
    "parameters": "CorrelationGetParameters",
    "summary": "An event correlation closes problems when a new event matches them by tag, tag value or host group, so a recovery reported elsewhere ends them.",
    "help": {
@@ -399,7 +399,7 @@
   "maintenance": {
    "stem": "Maintenance",
    "property": "Maintenances",
-   "model": "MaintenanceRecord",
+   "model": "Maintenance",
    "parameters": "MaintenanceGetParameters",
    "summary": "A maintenance period suppresses problems, and optionally data collection, for hosts and host groups during planned work.",
    "help": {
@@ -443,8 +443,8 @@
   },
   "mfa": {
    "stem": "Mfa",
-   "property": "Mfas",
-   "model": "MfaRecord",
+   "property": "MfaMethods",
+   "model": "MfaMethod",
    "parameters": "MfaGetParameters",
    "summary": "A multi-factor authentication method asks users for a second factor at login: a time-based one-time password or Duo Universal Prompt.",
    "help": {
@@ -611,7 +611,7 @@
   "service": {
    "stem": "Service",
    "property": "Services",
-   "model": "ServiceRecord",
+   "model": "Service",
    "parameters": "ServiceGetParameters",
    "summary": "A service models a business service as a tree whose status follows its child services and the problems tagged for it, for SLA reporting.",
    "help": {
@@ -626,14 +626,14 @@
   "settings": {
    "stem": "Settings",
    "property": "Settings",
-   "model": "SettingsRecord",
+   "model": "Settings",
    "parameters": "SettingsGetParameters",
    "summary": "The frontend's global settings: the default theme, work period, severity names and colors, and the other options of Administration > General."
   },
   "sla": {
    "stem": "Sla",
    "property": "Slas",
-   "model": "SlaRecord",
+   "model": "Sla",
    "parameters": "SlaGetParameters",
    "summary": "A service level agreement sets the uptime a set of services should reach in each reporting period, and reports what they reached.",
    "help": {
@@ -871,7 +871,7 @@
   "serverinfo": {
    "stem": "ServerInfo",
    "property": "ServerInfo",
-   "model": "ServerInfoRecord",
+   "model": "ServerInfo",
    "parameters": "ServerInfoGetParameters",
    "summary": "The server information object: what the connected Zabbix server reports about itself (Zabbix 8.0 and later)."
   },
@@ -1567,7 +1567,7 @@
     }
    }
   },
-  "AuditLogRecord": {
+  "AuditLogEntry": {
    "summary": "The audit log record read model, as returned by the Zabbix API.",
    "fields": {
     "auditid": {
@@ -2127,7 +2127,7 @@
     }
    }
   },
-  "CorrelationRecord": {
+  "Correlation": {
    "summary": "Correlation record class.",
    "fields": {
     "correlationid": {
@@ -2432,6 +2432,7 @@
      "name": "SelectNetworkDiscoveryRules"
     },
     "selectDServices": {
+     "name": "SelectDiscoveredServices",
      "summary": "Adds the services found on the host under `dservices`; supports count."
     }
    }
@@ -2558,6 +2559,7 @@
      "summary": "Maximum number of records returned by the selectHosts subselect."
     },
     "selectDHosts": {
+     "name": "SelectDiscoveredHosts",
      "summary": "Adds the discovered hosts that own the service under `dhosts`."
     },
     "selectDRules": {
@@ -7768,7 +7770,7 @@
     }
    }
   },
-  "MaintenanceRecord": {
+  "Maintenance": {
    "summary": "Maintenance record class.",
    "fields": {
     "maintenanceid": {
@@ -8925,7 +8927,7 @@
     }
    }
   },
-  "MfaRecord": {
+  "MfaMethod": {
    "summary": "Mfa record class.",
    "fields": {
     "mfaid": {
@@ -9407,6 +9409,7 @@
      "summary": "Maximum number of records returned by each related-object select parameter."
     },
     "selectDHosts": {
+     "name": "SelectDiscoveredHosts",
      "summary": "Return the hosts found by the rule in the dhosts property."
     }
    }
@@ -11058,7 +11061,7 @@
     }
    }
   },
-  "ServiceRecord": {
+  "Service": {
    "summary": "Service record class.",
    "fields": {
     "serviceid": {
@@ -11140,7 +11143,7 @@
     }
    }
   },
-  "SettingsRecord": {
+  "Settings": {
    "summary": "The settings record read model, as returned by the Zabbix API.",
    "fields": {
     "default_lang": {
@@ -11555,7 +11558,7 @@
     }
    }
   },
-  "SlaRecord": {
+  "Sla": {
    "summary": "Sla record class.",
    "fields": {
     "slaid": {
@@ -13748,6 +13751,7 @@
      "summary": "Keeps users that own any of the listed media."
     },
     "selectMediatypes": {
+     "name": "SelectMediaTypes",
      "summary": "Return a mediatypes property with the media types the user's media use."
     }
    }
@@ -15991,7 +15995,7 @@
     }
    }
   },
-  "CorrelationRecordOperation": {
+  "CorrelationOperation": {
    "fields": {
     "corr_operationid": {
      "summary": "The ID of the correlation operation."
@@ -20109,7 +20113,7 @@
     }
    }
   },
-  "MaintenanceRecordEventName": {
+  "MaintenanceEventName": {
    "fields": {
     "operator": {
      "summary": "How the event name is matched: 2 contains, 3 does not contain."
@@ -20119,7 +20123,7 @@
     }
    }
   },
-  "MaintenanceRecordTag": {
+  "MaintenanceTag": {
    "fields": {
     "maintenanceid": {
      "summary": "The ID of the maintenance that the tag belongs to."
@@ -20138,7 +20142,7 @@
     }
    }
   },
-  "MaintenanceRecordTimeperiod": {
+  "MaintenanceTimeperiod": {
    "fields": {
     "day": {
      "summary": "Day of the month, from 1 to 31, on which a monthly period applies; 0 when the period uses days of the week instead."
@@ -20958,7 +20962,7 @@
     }
    }
   },
-  "MfaRecordUsrgrp": {
+  "MfaMethodUsrgrp": {
    "fields": {
     "debug_mode": {
      "summary": "Whether debug mode is on for the group's users: 0 off, 1 on."
@@ -21724,7 +21728,7 @@
     }
    }
   },
-  "ServerInfoRecord": {
+  "ServerInfo": {
    "fields": {
     "lastaccess": {
      "summary": "Time of the most recent heartbeat from any Zabbix server node, as a Unix timestamp; 0 when no node has reported."
@@ -21761,7 +21765,7 @@
     }
    }
   },
-  "ServiceRecordProblemEvent": {
+  "ServiceProblemEvent": {
    "fields": {
     "eventid": {
      "summary": "ID of the problem event."
@@ -21774,7 +21778,7 @@
     }
    }
   },
-  "ServiceRecordProblemTag": {
+  "ServiceProblemTag": {
    "fields": {
     "operator": {
      "summary": "How the tag value is matched: equals or contains. The default is equals."
@@ -21787,7 +21791,7 @@
     }
    }
   },
-  "ServiceRecordStatusRule": {
+  "ServiceStatusRule": {
    "fields": {
     "limit_status": {
      "summary": "The child service status that the rule counts."
@@ -22135,7 +22139,7 @@
     }
    }
   },
-  "SlaRecordExcludedDowntime": {
+  "SlaExcludedDowntime": {
    "fields": {
     "name": {
      "summary": "Name of the excluded downtime."
@@ -22148,7 +22152,7 @@
     }
    }
   },
-  "SlaRecordSchedule": {
+  "SlaSchedule": {
    "fields": {
     "period_from": {
      "summary": "The start of the scheduled period, in seconds from the start of the week (Sunday 00:00), from 0 to 604800."
@@ -22158,7 +22162,7 @@
     }
    }
   },
-  "SlaRecordServiceTag": {
+  "SlaServiceTag": {
    "fields": {
     "operator": {
      "summary": "How the tag value is matched: 0 equals, 2 contains."
@@ -27476,7 +27480,7 @@
   ],
   "HttpTestStep.post_type": "ZBX_POSTTYPE",
   "HttpTestStep.retrieve_mode": "HTTPTEST_STEP_RETRIEVE_MODE",
-  "MaintenanceRecordTimeperiod.timeperiod_type": "TIMEPERIOD_TYPE"
+  "MaintenanceTimeperiod.timeperiod_type": "TIMEPERIOD_TYPE"
  },
  "nested": {
   "NetworkDiscoveryRuleCreateRequest.dchecks": "NetworkDiscoveryCheckRequest",
@@ -27490,7 +27494,7 @@
   "HostMassAddInterfaceRequest.details": "HostInterfaceDetailRequest",
   "HostMassInterfaceRequest.details": "HostInterfaceDetailRequest",
   "ProxyApm.additional_resource_attributes": "ProxyApmAdditionalResourceAttributeEntry",
-  "SettingsRecord.apm_global_db": "SettingsApmDatabase",
+  "Settings.apm_global_db": "SettingsApmDatabase",
   "SettingsUpdateRequest.apm_global_db": "SettingsApmDatabaseRequest",
   "Host.tags": "Tag",
   "Trigger.tags": "Tag",
@@ -27500,7 +27504,7 @@
   "ItemPrototype.tags": "Tag",
   "Item.tags": "Tag",
   "Problem.tags": "Tag",
-  "ServiceRecord.tags": "Tag",
+  "Service.tags": "Tag",
   "Template.tags": "Tag",
   "TriggerPrototype.tags": "Tag",
   "Host.inheritedTags": "InheritedTag",
@@ -28205,7 +28209,7 @@
  "fieldKinds": {
   "_source.": "a read field's kind where the select's table column says less than the service returns: a user's media sendto is text or a list of text (CUser::addRelatedObjects, 8.0:3540-3553; ZabbixTextListConverter reads either), its active flag MEDIA_STATUS_* (CUser.php 8.0:751); map lines are sysmap_shape rows the service renames (x1/y1/x2/y2, line_type/_width/_color, CMap.php 8.0:3778), typed as map.create validates them (CMap.php 8.0:2420); map.update's private is the flag map.create's is (PUBLIC_SHARING 0 / PRIVATE_SHARING 1, CMap.php 8.0:690); a service's problem tag operator is ZBX_SERVICE_PROBLEM_TAG_OPERATOR_* (CService.php 8.0, the rule service.create validates it with); a dashboard page's widgets are widget rows with their fields (type, name and the value its type names, CDashboardGeneral::addRelatedObjects, 8.0), not untyped JSON; computed read fields typed by what the service puts there: an event's and a problem's opdata is text, its urls name/url pairs (CProblem.php 8.0:472,556), suppressed ZBX_PROBLEM_SUPPRESSED_FALSE/TRUE; an event's, a problem's and a trigger's last event's acknowledged is EVENT_NOT_ACKNOWLEDGED 0 / EVENT_ACKNOWLEDGED 1 (defines.inc.php 8.0:1232-1233; CEvent.php 8.0:1060-1067 compares it with them); a host's assigned_proxyid and a dashboard's hostid are ids; a service's readonly is 0/1 (CService.php 8.0:158); user and media provisioned 0/1 (ZBX_USER_PROVISIONED); a user directory's *_hash are text; a device's lastaccess and enrollment_token_expires_at, serverinfo's lastaccess are unix times (token.lastaccess, CDevice.php 8.0:129), serverinfo's and settings' serverid a UUID (API_UUID_V7, CServerInfo.php 8.0:46); housekeeping's db_extension the extension's name (CHousekeeping.php 8.0:33); a value map's mappings are valuemap_mapping rows; an item/host value map read through selectValueMap; hostinterface.massadd's hosts are {hostid} (CHostInterface::massAdd), a provision group's user_groups {usrgrpid} (CUserDirectory.php 8.0), a provision media's userdirectory_mediaid an id, template.massadd/massupdate macro config the TemplateMacroConfigRequest template.create validates (CTemplate.php 8.0:381-391); a map's shapes and elements read as the enums map.create validates them with (CMap.php 8.0:2402, CMapElement.php 8.0), a graph's items their draw type and function; an action's, correlation's and discovery rule's filter and an action's operations are the resultRecords shapes; an operation's sub-rows are their tables' rows (opmessage, opmessage_grp … optag, CAction::addRelatedObjects 8.0:1576-1840); a map link's drawtype, show_label and indicator_type are the values CMap validates for a link (DRAWTYPE_* 8.0:2092, MAP_SHOW_LABEL_* 8.0:1115, MAP_INDICATOR_TYPE_* 8.0:1866), a map url's elementtype the SYSMAP_ELEMENT_TYPE_* it applies to (EX-3-08); a proxy's apm (selectApm) is what proxy.create/update validate it as (CProxy.php 8.0:836-850): data_collection_status PROXY_APM_DATA_COLLECTION_DISABLED/ENABLED, max_messages_per_second a number, additional_resource_attributes {key, value, signal_type} with SIGNAL_TYPE_* (the telemetry query's signal types); a CEP rule window's tags are a list of tag names (stored joined by newlines and split on read, CCepRule.php 8.0:281); a user directory's port is the integer column userdirectory_ldap.port (schema.inc.php 8.0); a code a nested read record carries that no rule names is the family the service writes it from: a preprocessing step's type and error handler ZBX_PREPROC_* and ZBX_PREPROC_FAIL_* (CItemGeneral.php 8.0), a value map mapping's type VALUEMAP_MAPPING_TYPE_*, a graph item's yaxisside GRAPH_YAXIS_SIDE_LEFT/RIGHT and type GRAPH_ITEM_SIMPLE/SUM (CGraphItem.php 8.0), discovery data's status ZBX_LLD_STATUS_* and disable_source ZBX_DISABLE_DEFAULT/ZBX_DISABLE_SOURCE_LLD (CItemGeneral.php 8.0), a proxy's assigned host's status HOST_STATUS_*, a script's action's status ACTION_STATUS_*, a template's link_type TEMPLATE_LINK_MANUAL/LLD, a correlation's operation type ZBX_CORR_OPERATION_CLOSE_*; a graph's show_3d, show_legend, show_triggers and show_work_period are 0/1 flags (CGraphGeneral.php 8.0 reads them as on when 1, graph.get returns 0 or 1); a nested read record that repeats another object's columns types them as that object's read record does: a user group's debug_mode, mfa_status, proxy_mode, proxy_group_mode and users_status under an MFA method or a user directory (CMfa.php, CUserDirectory.php 8.0 select the usrgrp columns), a proxy's assigned host's inventory_mode, ipmi_authtype and maintenance columns, a host's inventory's inventory_mode, an action operation's inventory_mode (HOST_INVENTORY_*) and its condition's conditiontype (ZBX_CONDITION_TYPE_*); an override's and a CEP rule filter's evaltype CONDITION_EVAL_TYPE_*; a regular expression's expression_type EXPRESSION_TYPE_*; graphitem.get's type GRAPH_ITEM_SIMPLE/SUM; a media type's content_type (7.0, removed in 7.4) is the message format message_format replaced (ZBX_MEDIA_MESSAGE_FORMAT_*, CMediatype.php 7.0); usergroup.get's status and mfa_status filter by the usrgrp columns users_status and mfa_status; an instant the service keeps as Unix seconds in an integer column and validates as API_INT32 or computes (an event's, a problem's, an alert's, an audit record's, a task's, a trend's and a history row's clock, a problem's r_clock, an item's lastclock, a trigger's lastchange, a host's maintenance_from, an interface's disable_until and errors_from, a discovered host's and service's lastup and lastdown, a token's created_at, expires_at and lastaccess, a device's activated_at, lastaccess and enrollment_token_expires_at, serverinfo's and an HA node's and a proxy's lastaccess, a report's lastsent, an SLA's effective_date and excluded downtimes, a service's created_at, discovery data's ts_delete and ts_disable, a user's attempt_clock and ts_provisioned, an acknowledgement's suppress_until, history.get's and auditlog.get's time_from and time_till, token.get's valid_at and expired_at) is a clock, as an API_TIMESTAMP field is; an SLA schedule's period_from and period_to are seconds of the week, not instants; a time of day the service keeps as seconds after midnight is a timeofday (a TimeOnly): a report's start_time (API_INT32 in 0:86340, CReport.php 8.0:156) and a maintenance period's read start_time (the timeperiods column its API_TIMESTAMP 'H:i' rule writes, CMaintenance.php 8.0:336); a user group's APM filter is the usrgrp_apm_filter row the service renames (attribute_key read as key, CUserGroup.php 8.0:1739), its signal_type the SIGNAL_TYPE_* usergroup.create validates it with (CUserGroup.php 8.0:468); a CEP rule operation's read scope is the CCepRuleHelper::SCOPE_* ceprule.create validates it with (CCepRule.php 8.0:788); a proxy's version is the release the server packs into one integer, two digits a part (ZBX_COMPONENT_VERSION: 70002 is 7.0.2, 0 until the proxy reports one; a proxy_rtdata column, which proxy.get's filter reads there, CProxy.php 8.0:169), a System.Version (ADR 0013, section 7); a field of a typed grammar the description states as text (ADR 0013, section 5) is typed as the SDK reads it: interval, an update interval (API_ITEM_DELAY: an item's, a prototype's and a discovery rule's delay, CItemType.php 7.0:160-204, and an override's opperiod delay, CDiscoveryRule.php 7.0:1257); duration, a length of time (API_TIME_UNIT: an item's and a prototype's history and trends, CItem.php 7.0:546, CItemPrototype.php 7.0:395-397, their timeout, a discovery rule's lifetimes, an 8.0 aggregation window, CItemTypeTelemetryQuery.php 8.0, an action's and an operation's escalation period, CAction.php 7.0:417, the LDAP provisioning interval, CAuthentication.php, a connector's and a media type's attempt interval and timeout, the housekeeper's periods, a web scenario's interval and its steps' timeout, CHttpTest.php, a network discovery rule's interval, which takes a length and no flexible interval, CDRule.php 7.0:236, a proxy's and the settings' timeouts, a proxy group's failover delay, a script's timeout, a user's session and refresh periods, CUser.php, the settings' failover delay, which the API only reads, a maintenance period's length, CMaintenance.php, and an 8.0 correlation rule's window and suppression, CCepRule.php 8.0); port, a port (API_PORT: an interface's, CHostInterface.php 7.0:826-831, a proxy's, a script's and a user directory's, and a media type's SMTP port, a discovered service's and an HA node's, which the API checks or writes as numbers); itemkey, an item key (an item's, a prototype's and a discovery rule's key_, the key history.push names an item by, and a discovered item's prototype key); list:peer, the hosts that may send to a trapper (trapper_hosts, API_IP_RANGES)",
   "UserMedia.sendto": "list:string",
-  "MaintenanceRecordTimeperiod.start_time": "timeofday",
+  "MaintenanceTimeperiod.start_time": "timeofday",
   "Report.start_time": "timeofday",
   "Proxy.version": "packedversion",
   "ReportCreateRequest.start_time": "timeofday",
@@ -28219,7 +28223,7 @@
   "MapLine.line_color": "string",
   "MapLine.line_type": "enum:SYSMAP_SHAPE_BORDER_TYPE",
   "MapUpdateRequest.private": "bool",
-  "ServiceRecordProblemTag.operator": "enum:ZBX_SERVICE_PROBLEM_TAG_OPERATOR",
+  "ServiceProblemTag.operator": "enum:ZBX_SERVICE_PROBLEM_TAG_OPERATOR",
   "DashboardPage.widgets": "list:table:widget",
   "DashboardPageWidget.fields": "list:fields:type=int,name=string,value=string",
   "TemplateDashboardPage.widgets": "list:table:widget",
@@ -28242,7 +28246,7 @@
   "Problem.urls": "list:fields:name=string,url=string",
   "Host.assigned_proxyid": "id",
   "HostDashboard.hostid": "id",
-  "ServiceRecord.readonly": "bool",
+  "Service.readonly": "bool",
   "User.provisioned": "bool",
   "UserMedia.provisioned": "bool",
   "UserDirectory.idp_certificate_hash": "string",
@@ -28250,9 +28254,9 @@
   "UserDirectory.sp_private_key_hash": "string",
   "Device.lastaccess": "clock",
   "Device.enrollment_token_expires_at": "clock",
-  "ServerInfoRecord.lastaccess": "clock",
-  "ServerInfoRecord.serverid": "string",
-  "SettingsRecord.serverid": "string",
+  "ServerInfo.lastaccess": "clock",
+  "ServerInfo.serverid": "string",
+  "Settings.serverid": "string",
   "HousekeepingSettings.db_extension": "string",
   "HostValuemap.mappings": "list:table:valuemap_mapping",
   "ItemValuemap.mappings": "list:table:valuemap_mapping",
@@ -28274,7 +28278,7 @@
   "Action.operations": "list:object:ActionReadOperation",
   "Action.recovery_operations": "list:object:ActionReadOperation",
   "Action.update_operations": "list:object:ActionReadOperation",
-  "CorrelationRecord.filter": "object:CorrelationReadFilter",
+  "Correlation.filter": "object:CorrelationReadFilter",
   "DiscoveryRule.filter": "object:LldReadFilter",
   "DiscoveryRulePrototype.filter": "object:LldReadFilter",
   "ActionReadOperation.opconditions": "list:table:opconditions",
@@ -28326,7 +28330,7 @@
   "ProxyAssignedHost.status": "enum:HOST_STATUS",
   "ScriptAction.status": "enum:ACTION_STATUS",
   "Template.link_type": "enum:TEMPLATE_LINK",
-  "CorrelationRecordOperation.type": "enum:ZBX_CORR_OPERATION_CLOSE",
+  "CorrelationOperation.type": "enum:ZBX_CORR_OPERATION_CLOSE",
   "Graph.show_3d": "bool",
   "Graph.show_legend": "bool",
   "Graph.show_triggers": "bool",
@@ -28351,11 +28355,11 @@
   "GraphPrototypeUpdateRequest.show_legend": "bool",
   "GraphPrototypeUpdateRequest.show_triggers": "bool",
   "GraphPrototypeUpdateRequest.show_work_period": "bool",
-  "MfaRecordUsrgrp.debug_mode": "bool",
-  "MfaRecordUsrgrp.mfa_status": "bool",
-  "MfaRecordUsrgrp.proxy_group_mode": "enum:PROXY_GROUP_MODE",
-  "MfaRecordUsrgrp.proxy_mode": "enum:PROXY_MODE",
-  "MfaRecordUsrgrp.users_status": "enum:GROUP_STATUS",
+  "MfaMethodUsrgrp.debug_mode": "bool",
+  "MfaMethodUsrgrp.mfa_status": "bool",
+  "MfaMethodUsrgrp.proxy_group_mode": "enum:PROXY_GROUP_MODE",
+  "MfaMethodUsrgrp.proxy_mode": "enum:PROXY_MODE",
+  "MfaMethodUsrgrp.users_status": "enum:GROUP_STATUS",
   "UserDirectoryUsrgrp.debug_mode": "bool",
   "UserDirectoryUsrgrp.mfa_status": "bool",
   "UserDirectoryUsrgrp.proxy_group_mode": "enum:PROXY_GROUP_MODE",
@@ -28381,7 +28385,7 @@
   "Alert.clock": "clock",
   "AuditLogGetParameters.time_from": "clock",
   "AuditLogGetParameters.time_till": "clock",
-  "AuditLogRecord.clock": "clock",
+  "AuditLogEntry.clock": "clock",
   "Device.activated_at": "clock",
   "DiscoveredHost.lastdown": "clock",
   "DiscoveredHost.lastup": "clock",
@@ -28412,7 +28416,7 @@
   "Item.lastclock": "clock",
   "ItemItemDiscovery.ts_delete": "clock",
   "ItemItemDiscovery.ts_disable": "clock",
-  "MaintenanceRecordTimeperiod.start_date": "clock",
+  "MaintenanceTimeperiod.start_date": "clock",
   "Problem.clock": "clock",
   "Problem.r_clock": "clock",
   "ProblemAcknowledge.clock": "clock",
@@ -28421,7 +28425,7 @@
   "Proxy.lastaccess": "clock",
   "ProxyAssignedHost.maintenance_from": "clock",
   "Report.lastsent": "clock",
-  "ServiceRecord.created_at": "clock",
+  "Service.created_at": "clock",
   "ServiceSelectStatusTimelineFilter.period_from": "clock",
   "ServiceSelectStatusTimelineFilter.period_to": "clock",
   "SlaCreateRequest.effective_date": "clock",
@@ -28429,9 +28433,9 @@
   "SlaExcludedDowntimeRequest.period_to": "clock",
   "SlaGetSliRequest.period_from": "clock",
   "SlaGetSliRequest.period_to": "clock",
-  "SlaRecord.effective_date": "clock",
-  "SlaRecordExcludedDowntime.period_from": "clock",
-  "SlaRecordExcludedDowntime.period_to": "clock",
+  "Sla.effective_date": "clock",
+  "SlaExcludedDowntime.period_from": "clock",
+  "SlaExcludedDowntime.period_to": "clock",
   "SlaUpdateRequest.effective_date": "clock",
   "TaskRecord.clock": "clock",
   "Token.created_at": "clock",
@@ -28633,7 +28637,7 @@
   "ItemUpdateRequest.time_shift": "duration",
   "ItemUpdateRequest.lookback_limit": "duration",
   "ItemUpdateRequest.granularity": "duration",
-  "MaintenanceRecordTimeperiod.period": "duration",
+  "MaintenanceTimeperiod.period": "duration",
   "MaintenanceTimeperiodRequest.period": "duration",
   "MediaType.smtp_port": "port",
   "MediaType.attempt_interval": "duration",
@@ -28696,31 +28700,31 @@
   "ScriptCreateRequest.timeout": "duration",
   "ScriptUpdateRequest.port": "port",
   "ScriptUpdateRequest.timeout": "duration",
-  "SettingsRecord.history_period": "duration",
-  "SettingsRecord.period_default": "duration",
-  "SettingsRecord.max_period": "duration",
-  "SettingsRecord.ok_period": "duration",
-  "SettingsRecord.blink_period": "duration",
-  "SettingsRecord.login_block": "duration",
-  "SettingsRecord.connect_timeout": "duration",
-  "SettingsRecord.socket_timeout": "duration",
-  "SettingsRecord.media_type_test_timeout": "duration",
-  "SettingsRecord.script_timeout": "duration",
-  "SettingsRecord.item_test_timeout": "duration",
-  "SettingsRecord.report_test_timeout": "duration",
-  "SettingsRecord.ha_failover_delay": "duration",
-  "SettingsRecord.timeout_zabbix_agent": "duration",
-  "SettingsRecord.timeout_simple_check": "duration",
-  "SettingsRecord.timeout_snmp_agent": "duration",
-  "SettingsRecord.timeout_external_check": "duration",
-  "SettingsRecord.timeout_db_monitor": "duration",
-  "SettingsRecord.timeout_http_agent": "duration",
-  "SettingsRecord.timeout_ssh_agent": "duration",
-  "SettingsRecord.timeout_telnet_agent": "duration",
-  "SettingsRecord.timeout_script": "duration",
-  "SettingsRecord.timeout_browser": "duration",
-  "SettingsRecord.timeout_telemetry_query": "duration",
-  "SettingsRecord.device_link_timeout": "duration",
+  "Settings.history_period": "duration",
+  "Settings.period_default": "duration",
+  "Settings.max_period": "duration",
+  "Settings.ok_period": "duration",
+  "Settings.blink_period": "duration",
+  "Settings.login_block": "duration",
+  "Settings.connect_timeout": "duration",
+  "Settings.socket_timeout": "duration",
+  "Settings.media_type_test_timeout": "duration",
+  "Settings.script_timeout": "duration",
+  "Settings.item_test_timeout": "duration",
+  "Settings.report_test_timeout": "duration",
+  "Settings.ha_failover_delay": "duration",
+  "Settings.timeout_zabbix_agent": "duration",
+  "Settings.timeout_simple_check": "duration",
+  "Settings.timeout_snmp_agent": "duration",
+  "Settings.timeout_external_check": "duration",
+  "Settings.timeout_db_monitor": "duration",
+  "Settings.timeout_http_agent": "duration",
+  "Settings.timeout_ssh_agent": "duration",
+  "Settings.timeout_telnet_agent": "duration",
+  "Settings.timeout_script": "duration",
+  "Settings.timeout_browser": "duration",
+  "Settings.timeout_telemetry_query": "duration",
+  "Settings.device_link_timeout": "duration",
   "SettingsUpdateRequest.history_period": "duration",
   "SettingsUpdateRequest.period_default": "duration",
   "SettingsUpdateRequest.max_period": "duration",
@@ -28760,8 +28764,8 @@
   "_source.sets": "a maintenance period's dayofweek and month and a report's weekdays are bit masks the services check as ranges (CMaintenance.php 8.0:350-356, CReport.php 8.0:185): the overlay's declared WEEKDAYS and MONTHS sets",
   "MaintenanceTimeperiodRequest.dayofweek": "enum:WEEKDAYS",
   "MaintenanceTimeperiodRequest.month": "enum:MONTHS",
-  "MaintenanceRecordTimeperiod.dayofweek": "enum:WEEKDAYS",
-  "MaintenanceRecordTimeperiod.month": "enum:MONTHS",
+  "MaintenanceTimeperiod.dayofweek": "enum:WEEKDAYS",
+  "MaintenanceTimeperiod.month": "enum:MONTHS",
   "Report.weekdays": "enum:WEEKDAYS",
   "ReportCreateRequest.weekdays": "enum:WEEKDAYS",
   "ReportUpdateRequest.weekdays": "enum:WEEKDAYS",
@@ -29166,7 +29170,7 @@
      "summary": "How much more downtime the period allows before the SLI falls below the SLO; negative once it has."
     },
     "excluded_downtimes": {
-     "kind": "list:object:SlaRecordExcludedDowntime",
+     "kind": "list:object:SlaExcludedDowntime",
      "name": "ExcludedDowntimes",
      "summary": "The SLA's excluded downtimes that overlap the period, clipped to it."
     }

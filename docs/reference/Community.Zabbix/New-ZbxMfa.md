@@ -206,7 +206,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## OUTPUTS
 
-- `ZabbixMfaRecord`: Mfa record class.
+- `ZabbixMfaMethod`: Mfa record class.
 
 ## RELATED LINKS
 

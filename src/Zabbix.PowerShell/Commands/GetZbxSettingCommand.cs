@@ -8,9 +8,9 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <para type="synopsis">Gets the frontend's global settings (<c>settings.get</c>).</para>
 /// </summary>
 [Cmdlet(VerbsCommon.Get, "ZbxSetting")]
-[OutputType(typeof(ZabbixSettingsRecord))]
-public sealed class GetZbxSettingCommand : ZabbixSingletonGetCmdlet<ZabbixSettingsRecord>
+[OutputType(typeof(ZabbixSettings))]
+public sealed class GetZbxSettingCommand : ZabbixSingletonGetCmdlet<ZabbixSettings>
 {
     /// <inheritdoc/>
-    private protected override Task<ZabbixSettingsRecord> GetAsync(CancellationToken cancellationToken) => ZabbixClient.Settings.GetAsync(cancellationToken);
+    private protected override Task<ZabbixSettings> GetAsync(CancellationToken cancellationToken) => ZabbixClient.Settings.GetAsync(cancellationToken);
 }

@@ -78,7 +78,7 @@ public sealed class LiveHistoryPushTests
         }, Cancel);
         scope.Delete("maintenance", [maintenance]);
 
-        ZabbixMaintenanceRecord read = Assert.Single(await scope.Server.Maintenances.GetAsync(q => { q.MaintenanceIds = [maintenance]; q.SelectTimePeriods = ZabbixOutput.Extend; }, Cancel));
+        ZabbixMaintenance read = Assert.Single(await scope.Server.Maintenances.GetAsync(q => { q.MaintenanceIds = [maintenance]; q.SelectTimePeriods = ZabbixOutput.Extend; }, Cancel));
 
         Assert.Contains(read.TimePeriods!, p => p.DayOfWeek == (ZabbixWeekdays.Monday | ZabbixWeekdays.Wednesday));
         Assert.Contains(read.TimePeriods!, p => p.DayOfWeek == ZabbixWeekdays.Friday && p.Month == (ZabbixMonths.March | ZabbixMonths.December));

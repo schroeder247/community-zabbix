@@ -21,7 +21,7 @@ Get-ZbxAuditLog [-SortField <string[]>] -Filter <ZabbixAuditLogGetParameters> [-
 
 ## DESCRIPTION
 
-An audit log record says who changed what and when: the user, the action, the object and the old and new values. The Get-ZbxAuditLog cmdlet reads them with auditlog.get: all of them up to -Limit, or with the whole auditlog.get selection in -Filter. -User narrows the result to the audit log records of the given users, each a name, an id or a piped object. It writes ZabbixAuditLogRecord objects or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+An audit log record says who changed what and when: the user, the action, the object and the old and new values. The Get-ZbxAuditLog cmdlet reads them with auditlog.get: all of them up to -Limit, or with the whole auditlog.get selection in -Filter. -User narrows the result to the audit log records of the given users, each a name, an id or a piped object. It writes ZabbixAuditLogEntry objects or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -286,7 +286,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## OUTPUTS
 
-- `ZabbixAuditLogRecord`: The audit log record read model, as returned by the Zabbix API.
+- `ZabbixAuditLogEntry`: The audit log record read model, as returned by the Zabbix API.
 - `long`: A number.
 
 ## RELATED LINKS

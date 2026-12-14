@@ -10,19 +10,19 @@ Gets the discovered hosts that network discovery found.
 ### All (Default)
 
 ```
-Get-ZbxDiscoveredHost [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>] [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>] [-SelectNetworkDiscoveryRules] [-SelectDServices] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxDiscoveredHost [-Limit <int>] [-SortField <string[]>] [-Id <ulong[]>] [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>] [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>] [-SelectNetworkDiscoveryRules] [-SelectDiscoveredServices] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-ZbxDiscoveredHost [-SortField <string[]>] -Id <ulong[]> [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>] [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>] [-SelectNetworkDiscoveryRules] [-SelectDServices] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxDiscoveredHost [-SortField <string[]>] -Id <ulong[]> [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>] [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>] [-SelectNetworkDiscoveryRules] [-SelectDiscoveredServices] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ### ByFilter
 
 ```
-Get-ZbxDiscoveredHost [-SortField <string[]>] -Filter <ZabbixDiscoveredHostGetParameters> [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>] [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>] [-SelectNetworkDiscoveryRules] [-SelectDServices] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
+Get-ZbxDiscoveredHost [-SortField <string[]>] -Filter <ZabbixDiscoveredHostGetParameters> [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>] [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>] [-SelectNetworkDiscoveryRules] [-SelectDiscoveredServices] [-Editable] [-SortOrder <ListSortDirection[]>] [-Search <Hashtable>] [-SearchByAny] [-StartSearch] [-ExcludeSearch] [-SearchWildcardsEnabled] [-CountOutput] [-Connection <ZabbixConnection>] [-First <UInt64>] [-Skip <UInt64>] [-IncludeTotalCount] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -154,7 +154,7 @@ Adds the discovery rules that found the host under `drules`.
 | Pipeline input | False |
 | Wildcards | False |
 
-### -SelectDServices
+### -SelectDiscoveredServices
 
 Adds the services found on the host under `dservices`; supports count.
 

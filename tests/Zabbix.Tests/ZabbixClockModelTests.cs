@@ -107,7 +107,7 @@ public sealed class ZabbixClockModelTests
     [InlineData("\"02:00\"")]
     [InlineData("1.5")]
     public void A_time_of_day_outside_one_day_is_refused(string form)
-        => Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<ZabbixMaintenanceRecordTimePeriod>("{\"start_time\":" + form + "}", ZabbixJson.Options));
+        => Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<ZabbixMaintenanceTimePeriod>("{\"start_time\":" + form + "}", ZabbixJson.Options));
 
     [Fact]
     public void A_time_of_day_is_written_as_whole_seconds_after_midnight()

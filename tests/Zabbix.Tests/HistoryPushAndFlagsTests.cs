@@ -96,7 +96,7 @@ public sealed class HistoryPushAndFlagsTests
         var period = new ZabbixMaintenanceTimePeriodRequest { TimePeriodType = ZabbixTimePeriodType.Weekly, DayOfWeek = ZabbixWeekdays.Monday | ZabbixWeekdays.Wednesday };
 
         string written = JsonSerializer.Serialize(period, ZabbixApiJson.Default.ZabbixMaintenanceTimePeriodRequest);
-        ZabbixMaintenanceRecordTimePeriod read = JsonSerializer.Deserialize("""{"timeperiod_type":"3","dayofweek":"5","month":"4095"}""", ZabbixApiJson.Default.ZabbixMaintenanceRecordTimePeriod)!;
+        ZabbixMaintenanceTimePeriod read = JsonSerializer.Deserialize("""{"timeperiod_type":"3","dayofweek":"5","month":"4095"}""", ZabbixApiJson.Default.ZabbixMaintenanceTimePeriod)!;
 
         Assert.Contains("\"dayofweek\":5", written, StringComparison.Ordinal);
         Assert.Equal(ZabbixWeekdays.Monday | ZabbixWeekdays.Wednesday, read.DayOfWeek);
@@ -127,7 +127,7 @@ public sealed class HistoryPushAndFlagsTests
 
         Assert.Equal(
         [
-            "ZabbixMaintenanceRecordTimePeriod.DayOfWeek", "ZabbixMaintenanceRecordTimePeriod.Month",
+            "ZabbixMaintenanceTimePeriod.DayOfWeek", "ZabbixMaintenanceTimePeriod.Month",
             "ZabbixMaintenanceTimePeriodRequest.DayOfWeek", "ZabbixMaintenanceTimePeriodRequest.Month",
             "ZabbixReport.Weekdays", "ZabbixReportCreateRequest.Weekdays", "ZabbixReportUpdateRequest.Weekdays",
         ], members);
