@@ -21,7 +21,7 @@ namespace Community.Zabbix.PowerShell;
 /// </summary>
 /// <typeparam name="TEntity">The object changed.</typeparam>
 /// <typeparam name="TRequest">The entity's <c>*UpdateRequest</c>.</typeparam>
-public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixTargetCmdlet<TEntity>
+public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixBatchedTargetCmdlet<TEntity>
 {
     /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
     private protected ZabbixSetCmdlet()
@@ -85,10 +85,12 @@ public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixTargetCmdlet<TE
         {
             ZabbixPipedRecord.Forget(this, Written);
         }
+        // With -BatchSize, a full round of batches goes as soon as it has arrived, so a long pipeline streams.
+        if (FullRound(_records.Sum(record => record.References.Count))) Flush();
     }
 
     /// <inheritdoc/>
-    /// <remarks>The requests are built after the pipeline ended, each from its run of records: the parameters that run bound.</remarks>
+    /// <remarks>The requests are built when the records are flushed (at the end of the input, or a full round of <c>-BatchSize</c>), each from its run of records: the parameters that run bound.</remarks>
     private protected override bool IsBound(string parameter) => _bound?.Contains(parameter) ?? base.IsBound(parameter);
 
     private static bool Same(object?[] left, object?[] right)
@@ -107,13 +109,18 @@ public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixTargetCmdlet<TE
     }
 
     /// <inheritdoc/>
-    protected override void EndProcessing()
+    protected override void EndProcessing() => Flush();
+
+    // Changes what has arrived since the last flush.
+    private void Flush()
     {
         if (_records.All(record => record.References.Count == 0)) return;
+        (object?[] Values, IReadOnlySet<string> Bound, List<ZabbixReference<TEntity>> References)[] arrived = [.. _records];
+        _records.Clear();
         string api = ZabbixEntities.Of<TEntity>().Api;
         // One request per id; a later record's values for the same id win, as running the records one by one would.
         var requests = new Dictionary<ulong, TRequest>();
-        foreach ((object?[] values, IReadOnlySet<string> bound, List<ZabbixReference<TEntity>> references) in _records)
+        foreach ((object?[] values, IReadOnlySet<string> bound, List<ZabbixReference<TEntity>> references) in arrived)
         {
             if (references.Count == 0) continue;
             for (int i = 0; i < values.Length; i++) _perRecord![i].SetValue(this, values[i]);
@@ -139,8 +146,8 @@ public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixTargetCmdlet<TE
             }
         }
         _bound = null;
-        // A *.update is one transaction, as a *.delete is: ChangeEach sends one call, else one per object.
-        IReadOnlyList<ulong> changed = ChangeEach([.. requests.Keys], (ids, cancellationToken) => UpdateAsync(ZabbixClient, [.. ids.Select(id => requests[id])], cancellationToken), $"{api}.update");
+        // A *.update is one transaction, as a *.delete is: each batch is one call, else one per object.
+        IReadOnlyList<ulong> changed = ChangeInBatches([.. requests.Keys], Batch, ThrottleLimit, (ids, cancellationToken) => UpdateAsync(ZabbixClient, [.. ids.Select(id => requests[id])], cancellationToken), $"{api}.update");
         if (!PassThru || changed.Count == 0) return;
         if (TryRun(cancellationToken => ZabbixEntities.Of<TEntity>().SelectByIdAsync(ZabbixClient, changed, cancellationToken), out IReadOnlyList<TEntity>? updated, changed.ToArray()))
         {

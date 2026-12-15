@@ -12,6 +12,8 @@ Removes dashboards.
 ```
 Remove-ZbxDashboard
    [-Force]
+   [-BatchSize <int>]
+   [-ThrottleLimit <int>]
    [-Connection <ZabbixConnection>]
    [-WhatIf]
    [-Confirm]
@@ -24,6 +26,8 @@ Remove-ZbxDashboard
 Remove-ZbxDashboard
    [-Name] <string[]>
    [-Force]
+   [-BatchSize <int>]
+   [-ThrottleLimit <int>]
    [-Connection <ZabbixConnection>]
    [-WhatIf]
    [-Confirm]
@@ -36,6 +40,8 @@ Remove-ZbxDashboard
 Remove-ZbxDashboard
    -Id <ulong[]>
    [-Force]
+   [-BatchSize <int>]
+   [-ThrottleLimit <int>]
    [-Connection <ZabbixConnection>]
    [-WhatIf]
    [-Confirm]
@@ -108,6 +114,36 @@ Removes without the confirmation prompt (ConfirmImpact High), so a script or a h
 | Required | False |
 | Position | Named |
 | Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -BatchSize
+
+Sends the objects in calls of at most this many, as they arrive on the pipeline: a batch goes once -BatchSize times -ThrottleLimit objects are waiting, and the rest when the input ends. Unset, every object waits for the end of the input and goes in one call (ZabbixBatchOptions.BatchSize in the SDK).
+
+| | |
+| --- | --- |
+| Type | `int` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ThrottleLimit
+
+The most batches in flight at once, as ForEach-Object -Parallel takes it; 1, the default, sends each after the last one answered. It needs -BatchSize (ZabbixBatchOptions.MaxDegreeOfParallelism in the SDK).
+
+| | |
+| --- | --- |
+| Type | `int` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | 1 |
 | Pipeline input | False |
 | Wildcards | False |
 

@@ -113,7 +113,7 @@ Remove-ZbxHost -Id 10084
 
 - `New-` writes the object as the server stored it. `Set-` writes nothing unless you pass `-PassThru`.
 - `Set-` and `Remove-` take their objects by `-Name` (exact names, no wildcards), by `-Id`, or from the pipeline (objects, ids, or names), one of
-  the three: a pipeline beside `-Name` or `-Id` is refused. They resolve them all, and change them in one call when the pipeline ends.
+  the three: a pipeline beside `-Name` or `-Id` is refused. They resolve them all, and change them in one call when the pipeline ends, unless you pass `-BatchSize` (below).
 - `Set-` renames with `-NewName`. `-Name` takes names only: an id goes to `-Id` (`Remove-ZbxHost 10084` is refused; `'10084'` quoted is a name).
 - A name that matches no object, or several, is an error and is left out. A name never picks one of many.
 - A parameter the connected server's version doesn't have fails before the call is sent.
@@ -126,6 +126,32 @@ Remove-ZbxHost -Id 10084
   takes `True`, `False`, `1` or `0`; an empty cell leaves the field as it is, and other text is that row's error.
 - Hashtables bind as a cast (`[Community.Zabbix.Requests.ZabbixHostGroupCreateRequest]@{ name = 'Databases' }`), as an argument, and nested at any depth. A piped
   hashtable binds nothing: pipe a `[pscustomobject]`, or splat the hashtable.
+
+### Change many objects in batches
+
+`Set-` and `Remove-` take `-BatchSize` and `-ThrottleLimit`, the same settings as the SDK's `BatchSize` and
+`MaxDegreeOfParallelism` ([Split a call over many objects into batches](api-client.md#split-a-call-over-many-objects-into-batches)):
+
+```powershell
+Get-ZbxHost -Name 'tmp-*' | Remove-ZbxHost -BatchSize 1 -Confirm:$false            # one host a call, in order
+Import-Csv hosts.csv | Set-ZbxHost -BatchSize 200 -ThrottleLimit 3 -PassThru | Export-Csv done.csv
+```
+
+What you can count on, wherever the command sits in the pipeline:
+
+- **Without `-BatchSize`**, nothing changes until the input ends, and then every object goes in one call, as before.
+- **With `-BatchSize`**, objects go as they arrive: once `-BatchSize` times `-ThrottleLimit` objects are waiting, a round of batches is sent,
+  and the rest go when the input ends. `-PassThru` output flows on after each round, so the next command starts before the input ends.
+- **`-ThrottleLimit`** (default 1, as on `ForEach-Object -Parallel`) sends up to that many batches of a round at once. The results, the
+  error records and their order are the same as with one batch after another.
+- **Each object is confirmed and reported on its own.** `-WhatIf` and `-Confirm` name every object. When the server refuses a batch for what's
+  in it, that batch goes again one object a call, so only the refused objects are errors and the rest are changed. Each error is its own
+  record, so `-ErrorAction Stop` stops at the first one and no later batch is sent.
+- **An early stop downstream** (`Select-Object -First 1`) ends the run. Objects that hadn't been sent yet aren't changed.
+
+The SDK and the module split a list the same way, with one difference that follows each one's error model. A refused batch in the
+SDK is reported whole in `ZabbixBatchException<T>.Failed`. The module retries it one object a call, because PowerShell reports
+errors one record per object.
 
 ## Preview a change
 

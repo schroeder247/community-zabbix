@@ -177,6 +177,73 @@ public abstract class ZabbixServerCmdlet : ZabbixCmdlet
         return changed;
     }
 
+    /// <summary>
+    /// <see cref="ChangeEach"/> in batches of <paramref name="batchSize"/>: each batch is one call and, when the server
+    /// refuses it for what is in it, one call per object, so every refusal is its own object's error record. With
+    /// <paramref name="throttleLimit"/> above 1 the batches' calls go at most that many at once, and then each batch is
+    /// settled on the pipeline thread in input order: the same outcome, records and order as one batch after another.
+    /// </summary>
+    /// <param name="ids">The confirmed objects.</param>
+    /// <param name="batchSize">The most objects a call; <see langword="null"/> for one call of every object.</param>
+    /// <param name="throttleLimit">The most calls in flight at once.</param>
+    /// <param name="change">The call, over the ids it is given.</param>
+    /// <param name="method">The API method, for the verbose record.</param>
+    /// <returns>The ids changed, in input order.</returns>
+    private protected IReadOnlyList<ulong> ChangeInBatches(IReadOnlyList<ulong> ids, int? batchSize, int throttleLimit, Func<IReadOnlyList<ulong>, CancellationToken, Task> change, string method)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        ArgumentNullException.ThrowIfNull(change);
+        if (batchSize is not { } size || ids.Count <= size) return ChangeEach(ids, change, method);
+        ulong[][] batches = [.. ids.Chunk(size)];
+        var changed = new List<ulong>(ids.Count);
+        if (throttleLimit <= 1)
+        {
+            foreach (ulong[] batch in batches) changed.AddRange(ChangeEach(batch, change, method));
+            return changed;
+        }
+        if (!TryRun(cancellationToken => SendBatchesAsync(batches, throttleLimit, change, cancellationToken), out BatchOutcome[]? outcomes, ids.ToArray())) return [];
+        for (int i = 0; i < batches.Length; i++)
+        {
+            switch (outcomes[i])
+            {
+                case { Failure: { } failure }:
+                    WriteError(ZabbixErrors.From(failure, batches[i]));
+                    break;
+                case { Taken: true }:
+                    changed.AddRange(batches[i]);
+                    break;
+                default:
+                    WriteVerbose($"{method} refused the batch of {batches[i].Length}; calling it once per object");
+                    foreach (ulong id in batches[i])
+                    {
+                        if (TryRun(cancellationToken => change([id], cancellationToken), id)) changed.Add(id);
+                    }
+                    break;
+            }
+        }
+        return changed;
+    }
+
+    // what one batch's call came to: taken, refused for what is in it (Taken false, no Failure), or failed otherwise
+    private readonly record struct BatchOutcome(bool Taken, Exception? Failure);
+
+    private static async Task<BatchOutcome[]> SendBatchesAsync(ulong[][] batches, int throttleLimit, Func<IReadOnlyList<ulong>, CancellationToken, Task> change, CancellationToken cancellationToken)
+    {
+        var outcomes = new BatchOutcome[batches.Length];
+        await Parallel.ForEachAsync(Enumerable.Range(0, batches.Length), new ParallelOptions { MaxDegreeOfParallelism = throttleLimit, CancellationToken = cancellationToken }, async (index, token) =>
+        {
+            try
+            {
+                outcomes[index] = new(await InOneCallAsync(batches[index], change, token).ConfigureAwait(false), null);
+            }
+            catch (Exception failure) when (!(failure is OperationCanceledException && token.IsCancellationRequested))
+            {
+                outcomes[index] = new(false, failure);
+            }
+        }).ConfigureAwait(false);
+        return outcomes;
+    }
+
     // The one call; false when the server refused it for what is in it, which a call per object tells apart.
     private static async Task<bool> InOneCallAsync(IReadOnlyList<ulong> ids, Func<IReadOnlyList<ulong>, CancellationToken, Task> change, CancellationToken cancellationToken)
     {

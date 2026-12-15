@@ -15,7 +15,7 @@ namespace Community.Zabbix.PowerShell;
 /// attributes are keyed on the entity) and the one call.
 /// </summary>
 /// <typeparam name="TEntity">The object removed.</typeparam>
-public abstract class ZabbixRemoveCmdlet<TEntity> : ZabbixTargetCmdlet<TEntity>
+public abstract class ZabbixRemoveCmdlet<TEntity> : ZabbixBatchedTargetCmdlet<TEntity>
 {
     /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
     private protected ZabbixRemoveCmdlet()
@@ -49,19 +49,26 @@ public abstract class ZabbixRemoveCmdlet<TEntity> : ZabbixTargetCmdlet<TEntity>
         {
             ZabbixPipedRecord.Forget(this, Written);
         }
+        // With -BatchSize, a full round of batches goes as soon as it has arrived, so a long pipeline streams.
+        if (FullRound(_references.Count)) Flush();
     }
 
     /// <inheritdoc/>
-    protected override void EndProcessing()
+    protected override void EndProcessing() => Flush();
+
+    // Removes what has arrived since the last flush.
+    private void Flush()
     {
         if (_references.Count == 0) return;
+        ZabbixReference<TEntity>[] arrived = [.. _references];
+        _references.Clear();
         // Resolved first, then confirmed per object by name (host 'web-01' (10084)), so -WhatIf lists what would go.
-        if (!TryRun(cancellationToken => ResolveTargetsAsync(_references, cancellationToken), out IReadOnlyList<(ulong Id, string Target)>? targets, _references.ToArray())) return;
+        if (!TryRun(cancellationToken => ResolveTargetsAsync(arrived, cancellationToken), out IReadOnlyList<(ulong Id, string Target)>? targets, arrived)) return;
         string api = ZabbixEntities.Of<TEntity>().Api;
         // A *.delete is one transaction: one id that does not exist (or cannot be deleted) refuses the whole batch
         // (measured on 7.0.31, 7.4.15 and 8.0.0: "No permissions to referred object or it does not exist!", nothing
-        // deleted), and ChangeEach then removes the rest one call each.
-        ChangeEach(Confirmed(targets, $"Remove {api}", Force), (ids, cancellationToken) => DeleteAsync(ZabbixClient, ids, cancellationToken), $"{api}.delete");
+        // deleted), and ChangeInBatches then removes the rest of that batch one call each.
+        ChangeInBatches(Confirmed(targets, $"Remove {api}", Force), Batch, ThrottleLimit, (ids, cancellationToken) => DeleteAsync(ZabbixClient, ids, cancellationToken), $"{api}.delete");
     }
 
     /// <summary>The one call: <c>client.&lt;Entities&gt;.DeleteAsync(ids, cancellationToken)</c>.</summary>

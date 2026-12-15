@@ -415,7 +415,10 @@ In configuration, the client's default is `Batch:BatchSize`, `Batch:MaxDegreeOfP
 When a batch fails, the batches before it stay done, and the call throws `ZabbixBatchException<T>`, where `T` is what the
 list held (an id type or a request type). `Succeeded`, `Failed` and `NotSent` list those objects, `Answered` holds the ids
 the server answered, and `InnerExceptions` holds each failure. Without `ContinueOnError` the run stops at the first failure,
-so `NotSent` holds the rest. With `MaxDegreeOfParallelism` above 1, a failure stops new batches from starting and lets those
+so `NotSent` holds the rest. It's the shape .NET uses for work that fails in parts: `ZabbixBatchException<T>` is an
+`AggregateException`, as `Parallel.ForEachAsync` and `Task.WhenAll` throw, and like Azure's `BlobBatchClient` it throws
+even when it ran every batch, with the per-object results inside. One method keeps one return type and one failure shape
+whatever the options say. With `MaxDegreeOfParallelism` above 1, a failure stops new batches from starting and lets those
 already in flight finish, so every batch is in exactly one of the three lists. Batches in flight together reach the server in
 no set order, so use parallel batches only where the objects don't depend on each other. The answers still come back in the
 order of the list. A call that isn't split throws its failure as it is.

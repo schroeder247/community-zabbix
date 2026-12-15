@@ -25,6 +25,10 @@ has is under Removed, with what replaces it.
   (`WithBatchSize`, `WithMaxDegreeOfParallelism`, `Batch:BatchSize`), for a query (`WithBatchSize`, `WithMaxDegreeOfParallelism`, `WithBatchOptions(o => ...)`), or for one call (an
   options object or a lambda). A failed batch throws `ZabbixBatchException<T>`, which names what succeeded, what failed and
   what wasn't sent.
+- **`-BatchSize` and `-ThrottleLimit` on `Set-` and `Remove-`** ([Change many objects in
+  batches](docs/guides/powershell.md#change-many-objects-in-batches)). Piped objects go in calls of `-BatchSize` as they
+  arrive, up to `-ThrottleLimit` at once, with `-WhatIf`, `-Confirm` and error records still one per object. Without
+  `-BatchSize`, every object goes in one call when the input ends, as before.
 - **`await foreach` over a typed query pages** ([ADR 0033](docs/adr/0033-enumerate-by-ids.md)). A query's
   `await foreach`, `AsAsyncEnumerable` and a projection's read go through the client's `EnumerateAsync`: one get for
   5,000 or fewer, page by page past that, and nothing more once the loop is left.
