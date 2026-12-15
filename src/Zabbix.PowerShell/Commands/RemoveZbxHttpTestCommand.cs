@@ -33,6 +33,6 @@ public sealed class RemoveZbxHttpTestCommand : ZabbixRemoveCmdlet<ZabbixHttpTest
     public override ulong[]? Id { get; set; }
 
     /// <inheritdoc/>
-    private protected override Task DeleteAsync(ZabbixClient client, IReadOnlyList<ulong> ids, CancellationToken cancellationToken)
-        => client.HttpTests.DeleteAsync([.. ids], cancellationToken);
+    private protected override Task<ZabbixBatchIds?> DeleteAsync(ZabbixClient client, IReadOnlyList<ulong> ids, ZabbixBatchOptions options, CancellationToken cancellationToken)
+        => ZabbixBatchIds.OfAsync<ZabbixHttpTestId>(client.HttpTests.DeleteAsync([.. ids], options, cancellationToken), id => id.Value);
 }

@@ -11,8 +11,8 @@ namespace Community.Zabbix.PowerShell;
 /// named by <c>-Name</c>, <c>-Id</c> or the pipeline (<see cref="ZabbixTargetCmdlet{TEntity}"/>), resolved in one
 /// <c>.get</c>, confirmed per object with <see cref="Cmdlet.ShouldProcess(string, string)"/> alone (the generated
 /// <c>[Cmdlet]</c> attribute carries <c>ConfirmImpact.Medium</c>, the same contract <see cref="ZabbixNewCmdlet{TEntity}"/>
-/// uses), updated in one call (or, when the server refuses that batch for one of its objects, one call per object, as a
-/// <c>Remove-</c> deletes); with <c>-PassThru</c>, the objects changed are read back in one <c>.get</c> and written as the
+/// uses), updated through the SDK's batch runner (which splits a refused batch as a
+/// <c>Remove-</c>'s delete does); with <c>-PassThru</c>, the objects changed are read back in one <c>.get</c> and written as the
 /// entity (the shape <c>Get-Zbx&lt;Entity&gt;</c> returns), otherwise a sink. The
 /// derived class declares <c>-Name</c> and <c>-Id</c>, one <c>[Parameter]</c> per <c>*UpdateRequest</c> field (left
 /// <see langword="null"/> when not bound, so the request never sends it — the JSON context ignores
@@ -21,7 +21,7 @@ namespace Community.Zabbix.PowerShell;
 /// </summary>
 /// <typeparam name="TEntity">The object changed.</typeparam>
 /// <typeparam name="TRequest">The entity's <c>*UpdateRequest</c>.</typeparam>
-public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixTargetCmdlet<TEntity>
+public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixBatchedTargetCmdlet<TEntity>
 {
     /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
     private protected ZabbixSetCmdlet()
@@ -85,10 +85,12 @@ public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixTargetCmdlet<TE
         {
             ZabbixPipedRecord.Forget(this, Written);
         }
+        // With -BatchSize, a full round of batches goes as soon as it has arrived, so a long pipeline streams.
+        if (FullRound(_records.Sum(record => record.References.Count))) Flush();
     }
 
     /// <inheritdoc/>
-    /// <remarks>The requests are built after the pipeline ended, each from its run of records: the parameters that run bound.</remarks>
+    /// <remarks>The requests are built when the records are flushed (at the end of the input, or a full round of <c>-BatchSize</c>), each from its run of records: the parameters that run bound.</remarks>
     private protected override bool IsBound(string parameter) => _bound?.Contains(parameter) ?? base.IsBound(parameter);
 
     private static bool Same(object?[] left, object?[] right)
@@ -107,13 +109,18 @@ public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixTargetCmdlet<TE
     }
 
     /// <inheritdoc/>
-    protected override void EndProcessing()
+    protected override void EndProcessing() => Flush();
+
+    // Changes what has arrived since the last flush.
+    private void Flush()
     {
         if (_records.All(record => record.References.Count == 0)) return;
+        (object?[] Values, IReadOnlySet<string> Bound, List<ZabbixReference<TEntity>> References)[] arrived = [.. _records];
+        _records.Clear();
         string api = ZabbixEntities.Of<TEntity>().Api;
         // One request per id; a later record's values for the same id win, as running the records one by one would.
         var requests = new Dictionary<ulong, TRequest>();
-        foreach ((object?[] values, IReadOnlySet<string> bound, List<ZabbixReference<TEntity>> references) in _records)
+        foreach ((object?[] values, IReadOnlySet<string> bound, List<ZabbixReference<TEntity>> references) in arrived)
         {
             if (references.Count == 0) continue;
             for (int i = 0; i < values.Length; i++) _perRecord![i].SetValue(this, values[i]);
@@ -139,8 +146,10 @@ public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixTargetCmdlet<TE
             }
         }
         _bound = null;
-        // A *.update is one transaction, as a *.delete is: ChangeEach sends one call, else one per object.
-        IReadOnlyList<ulong> changed = ChangeEach([.. requests.Keys], (ids, cancellationToken) => UpdateAsync(ZabbixClient, [.. ids.Select(id => requests[id])], cancellationToken), $"{api}.update");
+        // A *.update is one transaction, as a *.delete is: the SDK's runner sends the batches and splits a refused one.
+        var idOfRequest = requests.ToDictionary(pair => (object)pair.Value!, pair => pair.Key, ReferenceEqualityComparer.Instance);
+        IReadOnlyList<ulong> changed = ChangeInBatches([.. requests.Keys], Batch, ThrottleLimit, Policy,
+            (ids, options, cancellationToken) => ZabbixBatchIds.OfAsync<TRequest>(UpdateAsync(ZabbixClient, [.. ids.Select(id => requests[id])], options, cancellationToken), request => idOfRequest[request!]));
         if (!PassThru || changed.Count == 0) return;
         if (TryRun(cancellationToken => ZabbixEntities.Of<TEntity>().SelectByIdAsync(ZabbixClient, changed, cancellationToken), out IReadOnlyList<TEntity>? updated, changed.ToArray()))
         {
@@ -162,9 +171,10 @@ public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixTargetCmdlet<TE
     /// <param name="id">The confirmed id.</param>
     private protected abstract TRequest BuildRequest(ulong id);
 
-    /// <summary>The one call: <c>client.&lt;Entities&gt;.UpdateAsync(requests, cancellationToken)</c>.</summary>
+    /// <summary>The SDK call: <c>client.&lt;Entities&gt;.UpdateAsync(requests, options, cancellationToken)</c>.</summary>
     /// <param name="client">The server.</param>
     /// <param name="requests">One request per confirmed id.</param>
+    /// <param name="options">The batches to send them in.</param>
     /// <param name="cancellationToken">The stop token.</param>
-    private protected abstract Task<IReadOnlyList<ulong>> UpdateAsync(ZabbixClient client, IReadOnlyList<TRequest> requests, CancellationToken cancellationToken);
+    private protected abstract Task<IReadOnlyList<ulong>> UpdateAsync(ZabbixClient client, IReadOnlyList<TRequest> requests, ZabbixBatchOptions options, CancellationToken cancellationToken);
 }

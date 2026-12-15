@@ -1,4 +1,11 @@
 #nullable enable
+Community.Zabbix.PowerShell.ZabbixBatchedTargetCmdlet<TEntity>
+Community.Zabbix.PowerShell.ZabbixBatchedTargetCmdlet<TEntity>.BatchSize.get -> int
+Community.Zabbix.PowerShell.ZabbixBatchedTargetCmdlet<TEntity>.BatchSize.set -> void
+Community.Zabbix.PowerShell.ZabbixBatchedTargetCmdlet<TEntity>.FailurePolicy.get -> Community.Zabbix.ZabbixBatchFailurePolicy
+Community.Zabbix.PowerShell.ZabbixBatchedTargetCmdlet<TEntity>.FailurePolicy.set -> void
+Community.Zabbix.PowerShell.ZabbixBatchedTargetCmdlet<TEntity>.ThrottleLimit.get -> int
+Community.Zabbix.PowerShell.ZabbixBatchedTargetCmdlet<TEntity>.ThrottleLimit.set -> void
 abstract Community.Zabbix.PowerShell.Sessions.ZabbixSessionCmdlet.Name.get -> string!
 abstract Community.Zabbix.PowerShell.Sessions.ZabbixSessionCmdlet.Name.set -> void
 abstract Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.Filter.get -> TParameters?

@@ -149,46 +149,80 @@ public abstract class ZabbixServerCmdlet : ZabbixCmdlet
     }
 
     /// <summary>
-    /// Changes <paramref name="ids"/> in one call, the batch the server takes (one <c>.update</c> or <c>.delete</c> of
-    /// every object). That call is one transaction, so one object the server refuses (an id it does not know or the
-    /// caller may not change, a validation or database refusal of one object) refuses them all; one call per object then
-    /// changes the rest, and the refused one is its own error record (Learn RC06: handle each record as independently as
-    /// possible). A refusal of the caller (the token, the role, a missing method) or of the transport fails every call the
-    /// same way, so it is the command's one error. Runs on the pipeline thread.
+    /// Changes <paramref name="ids"/> through the SDK's batch runner, the same calls the C# client makes: at most
+    /// <paramref name="batchSize"/> objects a call (every one in one call when unset), <paramref name="throttleLimit"/>
+    /// calls at once, and the <see cref="ZabbixBatchOptions.FailurePolicy"/> given, else from the error preference. With
+    /// <c>-ErrorAction Stop</c> (<see cref="ZabbixBatchFailurePolicy.Stop"/>) the first refused batch stops the run, and
+    /// nothing in it changed (a call is one transaction); otherwise (<see cref="ZabbixBatchFailurePolicy.Bisect"/>) the
+    /// SDK splits a batch the server refuses for what is in it down to the objects it refuses, and the rest change. Each failure is one error record that names the objects its call carried (Learn
+    /// RC06: handle each record as independently as possible). Runs on the pipeline thread.
     /// </summary>
     /// <param name="ids">The confirmed objects.</param>
-    /// <param name="change">The call, over the ids it is given.</param>
-    /// <param name="method">The API method, for the verbose record that says the batch went one object at a time.</param>
-    /// <returns>The ids changed: every one when the one call went, else those whose own call went.</returns>
-    private protected IReadOnlyList<ulong> ChangeEach(IReadOnlyList<ulong> ids, Func<IReadOnlyList<ulong>, CancellationToken, Task> change, string method)
+    /// <param name="batchSize">The most objects a call; <see langword="null"/> for one call of every object.</param>
+    /// <param name="throttleLimit">The most calls in flight at once.</param>
+    /// <param name="failurePolicy">The policy <c>-FailurePolicy</c> names; <see langword="null"/> to take it from the error preference.</param>
+    /// <param name="change">The SDK call, over the ids it is given, with the options to run it under: what it came to, as <see cref="ZabbixServerCmdlet.ZabbixBatchIds.OfAsync"/> reads it.</param>
+    /// <returns>The ids changed, in input order.</returns>
+    private protected IReadOnlyList<ulong> ChangeInBatches(IReadOnlyList<ulong> ids, int? batchSize, int throttleLimit, ZabbixBatchFailurePolicy? failurePolicy,
+        Func<IReadOnlyList<ulong>, ZabbixBatchOptions, CancellationToken, Task<ZabbixBatchIds?>> change)
     {
         ArgumentNullException.ThrowIfNull(ids);
         ArgumentNullException.ThrowIfNull(change);
         if (ids.Count == 0) return [];
-        if (ids.Count == 1) return TryRun(cancellationToken => change(ids, cancellationToken), ids[0]) ? ids : [];
-        if (!TryRun(cancellationToken => InOneCallAsync(ids, change, cancellationToken), out bool taken, ids.ToArray())) return [];
-        if (taken) return ids;
-        WriteVerbose($"{method} refused the batch of {ids.Count}; calling it once per object");
-        var changed = new List<ulong>(ids.Count);
-        foreach (ulong id in ids)
+        var options = new ZabbixBatchOptions { BatchSize = batchSize, MaxDegreeOfParallelism = Math.Max(1, throttleLimit), FailurePolicy = failurePolicy ?? (StopsOnError() ? ZabbixBatchFailurePolicy.Stop : ZabbixBatchFailurePolicy.Bisect) };
+        if (!TryRun(cancellationToken => change(ids, options, cancellationToken), out ZabbixBatchIds? outcome, ids.ToArray())) return [];
+        if (outcome is null) return ids;
+        // One record per failed call, naming the objects it carried, in input order.
+        foreach (IGrouping<Exception, ulong> refused in outcome.Failures.GroupBy(pair => pair.Value, pair => pair.Key, ReferenceEqualityComparer.Instance as IEqualityComparer<Exception>))
         {
-            if (TryRun(cancellationToken => change([id], cancellationToken), id)) changed.Add(id);
+            ulong[] targets = [.. refused];
+            WriteError(ZabbixErrors.From(refused.Key, targets.Length == 1 ? targets[0] : targets));
         }
-        return changed;
+        return outcome.Succeeded;
     }
 
-    // The one call; false when the server refused it for what is in it, which a call per object tells apart.
-    private static async Task<bool> InOneCallAsync(IReadOnlyList<ulong> ids, Func<IReadOnlyList<ulong>, CancellationToken, Task> change, CancellationToken cancellationToken)
+    /// <summary>
+    /// What a run of the SDK's batches that had a failure came to, by object id: the objects changed, and each that failed with
+    /// the failure of the call that carried it. Read from <see cref="ZabbixBatchException{TItem}"/>, whose items are an id type
+    /// or a request.
+    /// </summary>
+    /// <param name="Succeeded">The ids changed, in input order.</param>
+    /// <param name="Failures">Each id that failed, with its call's failure, in input order.</param>
+    private protected sealed record ZabbixBatchIds(IReadOnlyList<ulong> Succeeded, IReadOnlyList<KeyValuePair<ulong, Exception>> Failures)
     {
-        try
+        /// <summary>Runs <paramref name="call"/>; <see langword="null"/> when every object changed, else what its batch exception says.</summary>
+        /// <typeparam name="TItem">What the SDK call took a list of.</typeparam>
+        /// <param name="call">The SDK call.</param>
+        /// <param name="idOf">The id of one of its objects.</param>
+        /// <returns>The outcome, or <see langword="null"/>.</returns>
+        public static async Task<ZabbixBatchIds?> OfAsync<TItem>(Task call, Func<TItem, ulong> idOf)
         {
-            await change(ids, cancellationToken).ConfigureAwait(false);
-            return true;
+            ArgumentNullException.ThrowIfNull(call);
+            ArgumentNullException.ThrowIfNull(idOf);
+            try
+            {
+                await call.ConfigureAwait(false);
+                return null;
+            }
+            catch (ZabbixBatchException<TItem> failure)
+            {
+                return new([.. failure.Succeeded.Select(idOf)], [.. failure.Failures.Select(pair => new KeyValuePair<ulong, Exception>(idOf(pair.Key), pair.Value))]);
+            }
         }
-        catch (ZabbixApiException refused) when (refused.Kind is ZabbixApiErrorKind.PermissionOrNotFound or ZabbixApiErrorKind.Validation or ZabbixApiErrorKind.Database)
+    }
+
+    // Whether the error preference is Stop (the parameter, else $ErrorActionPreference): the run stops at the first
+    // refused batch, as the record it writes then stops the command; anything else goes on to the next object.
+    private bool StopsOnError()
+    {
+        object? preference = MyInvocation.BoundParameters.TryGetValue("ErrorAction", out object? bound) ? bound : GetVariableValue("ErrorActionPreference");
+        if (preference is PSObject wrapped) preference = wrapped.BaseObject;
+        return preference switch
         {
-            return false;
-        }
+            ActionPreference action => action == ActionPreference.Stop,
+            string text => string.Equals(text, nameof(ActionPreference.Stop), StringComparison.OrdinalIgnoreCase),
+            _ => false,
+        };
     }
 
     /// <summary>

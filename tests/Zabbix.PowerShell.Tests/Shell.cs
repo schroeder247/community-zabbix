@@ -286,8 +286,8 @@ public sealed class RemoveZbxTestHostCommand : ZabbixRemoveCmdlet<ZabbixHost>
     public override ulong[]? Id { get; set; }
 
     /// <inheritdoc/>
-    private protected override Task DeleteAsync(ZabbixClient client, IReadOnlyList<ulong> ids, CancellationToken cancellationToken)
-        => client.Hosts.DeleteAsync([.. ids], cancellationToken);
+    private protected override Task<ZabbixBatchIds?> DeleteAsync(ZabbixClient client, IReadOnlyList<ulong> ids, ZabbixBatchOptions options, CancellationToken cancellationToken)
+        => ZabbixBatchIds.OfAsync<ZabbixHostId>(client.Hosts.DeleteAsync([.. ids], options, cancellationToken), id => id.Value);
 }
 
 /// <summary>

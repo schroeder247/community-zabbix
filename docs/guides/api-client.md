@@ -386,6 +386,90 @@ ZabbixHostId web04 = await zabbix.Hosts.CreateAsync(new("web-04", [new(servers)]
   request that holds a default peer or method throws `ArgumentException` when it's sent; a default item key is sent as empty text,
   which the server refuses where it needs a key.
 
+### Split a call over many objects into batches
+
+A call that takes a list (`CreateAsync(requests)`, `UpdateAsync(requests)`, `DeleteAsync(ids)` and the other calls that take
+ids) sends the whole list in one call unless you set a batch size. Zabbix applies one call to every object or, when it
+refuses one, to none. With `BatchSize`, the list goes in calls of at most that many objects, one after another, and
+`BatchSize = 1` sends one object a call. The same three settings work in every style:
+
+```csharp
+// the client's default, for every list call and query action: 100 objects a call, 4 calls at once
+var zabbix = ZabbixClient.CreateBuilder().WithEndpoint(endpoint).WithToken(token)
+    .WithBatchSize(100).WithMaxDegreeOfParallelism(4).WithBatchFailurePolicy(ZabbixBatchFailurePolicy.Bisect).Build();
+
+// one call: a lambda, or an options object
+await zabbix.Hosts.DeleteAsync(hostIds, o => o.BatchSize = 1);
+await zabbix.Hosts.CreateAsync(requests, new ZabbixBatchOptions { BatchSize = 50, FailurePolicy = ZabbixBatchFailurePolicy.Continue });
+```
+
+In configuration, the client's default is `Batch:BatchSize`, `Batch:MaxDegreeOfParallelism` and `Batch:FailurePolicy` (the
+policy's name). A query's actions take `WithBatchSize`, `WithMaxDegreeOfParallelism`, `WithBatchFailurePolicy` and `WithBatchOptions` ([Query with LINQ](linq-queries.md#act-on-what-a-query-selects)).
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `BatchSize` | unset: one call | The most objects one call sends |
+| `MaxDegreeOfParallelism` | 1 | The most batches in flight at once, as in .NET's `ParallelOptions`; it needs a `BatchSize` |
+| `FailurePolicy` | `Stop` | What happens after the server refuses a batch (below) |
+
+#### When the server refuses a batch
+
+A Zabbix call is one transaction, so a refused batch changed nothing, and the server rarely says which object it refused.
+Only its input validator names one, by position (`Invalid parameter "/3/name": cannot be empty.`), and only the first it
+found. A missing object or a permission refusal names none (`No permissions to referred object or it does not exist!`).
+`FailurePolicy` decides what happens next:
+
+| Policy | After a refused batch | Calls for k bad objects in a batch of n |
+| --- | --- | --- |
+| `Stop` (default) | The batch fails whole and no batch starts after it | none |
+| `Continue` | The batch fails whole and the next batches run | none |
+| `Bisect` | Halves of it go again, down to the objects the server refuses; the next batches run | about 2k·log2(n) |
+| `RetryIndividually` | Each object goes again in a call of its own; the next batches run | n |
+
+`Bisect` and `RetryIndividually` split a batch only when the server refused it for what it carried: an object it doesn't know
+or you may not change, a validation or a database refusal. A refusal of the caller (the token, the role, a missing method)
+would fail every part the same way, and a call the transport lost may have been carried out, so neither is ever sent again.
+When the validator names a position, only that object fails, and the rest go again together. They split even without a
+`BatchSize`: the whole list is then the one batch.
+
+These are the shapes other SDKs use. `Stop` is EF Core's `SaveChanges` (one transaction, nothing applied on failure) and
+Elasticsearch's `BulkAll`, which halts unless you set `ContinueAfterDroppedDocuments`. `Bisect` is AWS Lambda's
+`BisectBatchOnFunctionError`, the established answer for a batch that fails whole without naming the bad record. Services that
+answer each item (Elasticsearch's `_bulk`, Microsoft Graph's `$batch`, Azure's `BlobBatchClient`) don't need it, because the
+server names the failure.
+
+When anything fails, the call throws `ZabbixBatchException<T>` at the end, where `T` is what the list held (an id type or a
+request type). `Succeeded`, `Failed` and `NotSent` list those objects, `Failures` pairs each failed object with the failure of
+the call that carried it, `Answered` holds the ids the server answered, and `InnerExceptions` holds each failure once. It's
+the shape .NET uses for work that fails in parts: `ZabbixBatchException<T>` is an `AggregateException`, as
+`Parallel.ForEachAsync` and `Task.WhenAll` throw, and like Azure's `BlobBatchClient` it throws even when it ran every batch,
+with the per-object results inside. One method keeps one return type and one failure shape whatever the options say. With
+`MaxDegreeOfParallelism` above 1, a `Stop` stops new batches from starting and lets those already in flight finish, so every
+object is in exactly one of the three lists. Batches in flight together reach the server in
+no set order, so use parallel batches only where the objects don't depend on each other. The answers still come back in the
+order of the list. A call that isn't split (no `BatchSize`, policy `Stop`) throws its failure as it is.
+
+#### Choose the numbers
+
+Leave them unset for most work: one call is one database transaction on the server (`CLocalApiClient` wraps each method
+in `DBstart` and `DBend`), so a list either all lands or none of it does, which is usually what you want. Split a call
+when it's too big for one request:
+
+- **The frontend's PHP limits bound a call.** Zabbix's setup asks for at least 128 MB of `memory_limit`, 300 seconds of
+  `max_execution_time` and 16 MB of `post_max_size` (`CFrontendSetup`), and a call that passes any of them fails whole. There's
+  no count limit in the API itself, so the right size depends on how big each object is. Start around 100 to 500 objects a
+  call for hosts, items or triggers, and go lower for objects that carry a lot (templates with many items, large maps).
+  That range is a starting point to measure from. It isn't a number Zabbix defines.
+- **Keep parallelism low.** Each create reserves its ids by locking the table's row in `ids` (`SELECT … FOR UPDATE` in
+  `DB::reserveIds`) until the call commits, so parallel creates of the same kind of object wait for each other. Most of what
+  parallelism buys is the time each call spends in PHP and on the network. 2 to 4 is a sensible ceiling. Deletes and updates
+  of unrelated objects gain more than creates do, and higher values mostly add lock waits and load on the frontend.
+- **Splitting gives up all-or-nothing.** Batches that were answered before a failure stay done. Use `Bisect` when you
+  want every object the server takes to land, and check `ZabbixBatchException<T>.Failed` to report or fix the rest.
+
+A batch size splits one call into several. It's not the JSON-RPC batch below, which joins several different calls into one
+request.
+
 ## Send several calls in one request
 
 A batch sends calls that don't depend on each other in one request, as one JSON-RPC batch. Make each call on the client the

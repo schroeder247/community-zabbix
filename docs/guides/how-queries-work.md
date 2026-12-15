@@ -61,6 +61,7 @@ untranslatable operator is found only at run time ([ADR 0032](../adr/0032-typed-
 | `ExecuteDelete` (EF Core's) | `DeleteAsync`, and the user actions | the get for the ids, then `*.delete` |
 | `ExecuteUpdate` (EF Core's) | `UpdateAsync(set)` | the get for the ids, then one `*.update` with the same change for each |
 | | `AcknowledgeAsync` on events and problems | the get for the ids, then `event.acknowledge` |
+| | `MassAddAsync`, `MassRemoveAsync` on hosts, templates and their groups | the get for the ids, then one `*.massadd` or `*.massremove` |
 | `Distinct`, `Sum`, `Min`, `Max`, `Join`, `Last` | none: Zabbix computes none of them | `CS1061`. Read with `AsAsyncEnumerable()` and use LINQ on it |
 
 An action (`DeleteAsync` and the rest) on a query with no `Where` throws before anything is sent.

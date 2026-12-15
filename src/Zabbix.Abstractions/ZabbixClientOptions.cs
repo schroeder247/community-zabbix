@@ -114,6 +114,13 @@ public sealed class ZabbixClientOptions : IValidatableObject
     /// </summary>
     public IDictionary<string, TimeSpan> Timeouts { get; } = new Dictionary<string, TimeSpan>(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// How the client splits a call over several objects unless the call or the query says otherwise: unset, each such call
+    /// sends everything at once. <c>Batch:BatchSize</c>, <c>Batch:MaxDegreeOfParallelism</c> and <c>Batch:FailurePolicy</c> (<c>Stop</c>, <c>Continue</c>, <c>Bisect</c> or <c>RetryIndividually</c>) in configuration.
+    /// </summary>
+    [Microsoft.Extensions.Options.ValidateObjectMembers(typeof(ZabbixBatchOptionsValidator))]
+    public ZabbixBatchOptions Batch { get; } = new();
+
     /// <summary>The validation message for a client with no endpoint.</summary>
     internal const string EndpointRequired = "Endpoint is required: the web frontend's address or its api_jsonrpc.php.";
 

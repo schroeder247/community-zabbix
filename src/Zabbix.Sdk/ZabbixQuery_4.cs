@@ -55,15 +55,19 @@ public sealed class ZabbixQuery<TRecord, TWhere, TSort, TParameters> : IZabbixPr
     private readonly IReadOnlyList<ZabbixSort<TRecord>> _order;
     private readonly int? _limit;
     private readonly IReadOnlyList<Action<TParameters>> _configure;
+    private readonly ZabbixBatchOptions? _batch;
+
+    /// <summary>How the query's actions split their calls: the query's own options, else the client's (<see cref="ZabbixClientOptions.Batch"/>).</summary>
+    internal ZabbixBatchOptions? Batch => _batch;
 
     internal ZabbixQuery(ZabbixQuerySource<TRecord, TWhere, TSort, TParameters> source)
-        : this(source, null, [], null, [])
+        : this(source, null, [], null, [], null)
     {
     }
 
     private ZabbixQuery(ZabbixQuerySource<TRecord, TWhere, TSort, TParameters> source, ZabbixConditionState? condition,
-        IReadOnlyList<ZabbixSort<TRecord>> order, int? limit, IReadOnlyList<Action<TParameters>> configure)
-        => (_source, _condition, _order, _limit, _configure) = (source, condition, order, limit, configure);
+        IReadOnlyList<ZabbixSort<TRecord>> order, int? limit, IReadOnlyList<Action<TParameters>> configure, ZabbixBatchOptions? batch)
+        => (_source, _condition, _order, _limit, _configure, _batch) = (source, condition, order, limit, configure, batch);
 
     /// <summary>Keeps the records <paramref name="predicate"/> states. A second <c>Where</c> ANDs with the first.</summary>
     /// <param name="predicate">The condition, over what the get can filter, search and select by.</param>
@@ -76,7 +80,7 @@ public sealed class ZabbixQuery<TRecord, TWhere, TSort, TParameters> : IZabbixPr
         ZabbixConditionState condition = _condition is null ? next.State : ZabbixConditionState.And(_condition, next.State);
         // lowered now, so the exception points at this Where and not at a request sent later
         _ = ZabbixLoweredQuery.Lower(condition);
-        return new(_source, condition, _order, _limit, _configure);
+        return new(_source, condition, _order, _limit, _configure, _batch);
     }
 
     /// <summary>Sorts by a field, lowest first: <c>sortfield</c>, <c>sortorder</c>. Replaces any earlier sort.</summary>
@@ -108,7 +112,68 @@ public sealed class ZabbixQuery<TRecord, TWhere, TSort, TParameters> : IZabbixPr
     public ZabbixQuery<TRecord, TWhere, TSort, TParameters> Take(int count)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(count, 1);
-        return new(_source, _condition, _order, _limit is { } limit ? Math.Min(limit, count) : count, _configure);
+        return new(_source, _condition, _order, _limit is { } limit ? Math.Min(limit, count) : count, _configure, _batch);
+    }
+
+    /// <summary>
+    /// Splits the query's actions (<c>DeleteAsync</c>, <c>UpdateAsync</c>, <c>MassAddAsync</c> and the rest) into calls of
+    /// at most <paramref name="batchSize"/> records, one after another; 1 acts on one record a call. Without it an action
+    /// sends one call, unless the client's <see cref="ZabbixClientOptions.Batch"/> says otherwise. Reads are not split.
+    /// </summary>
+    /// <param name="batchSize">The most records one call acts on; at least 1.</param>
+    /// <returns>The query with the batch size.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="batchSize"/> is below 1.</exception>
+    public ZabbixQuery<TRecord, TWhere, TSort, TParameters> WithBatchSize(int batchSize)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(batchSize, 1);
+        return WithBatchOptions(options => options.BatchSize = batchSize);
+    }
+
+    /// <summary>
+    /// Lets up to <paramref name="maxDegreeOfParallelism"/> of the query's action batches be in flight at once
+    /// (<see cref="ZabbixBatchOptions.MaxDegreeOfParallelism"/>). It needs a batch size: without one, an action is one call.
+    /// </summary>
+    /// <param name="maxDegreeOfParallelism">The most batches at once; at least 1.</param>
+    /// <returns>The query with the limit.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxDegreeOfParallelism"/> is below 1.</exception>
+    public ZabbixQuery<TRecord, TWhere, TSort, TParameters> WithMaxDegreeOfParallelism(int maxDegreeOfParallelism)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxDegreeOfParallelism, 1);
+        return WithBatchOptions(options => options.MaxDegreeOfParallelism = maxDegreeOfParallelism);
+    }
+
+    /// <summary>
+    /// Sets what the query's actions do after the server refuses a batch (<see cref="ZabbixBatchOptions.FailurePolicy"/>):
+    /// <see cref="ZabbixBatchFailurePolicy.Stop"/>, the default, or <see cref="ZabbixBatchFailurePolicy.Continue"/>,
+    /// <see cref="ZabbixBatchFailurePolicy.Bisect"/>, <see cref="ZabbixBatchFailurePolicy.RetryIndividually"/>.
+    /// </summary>
+    /// <param name="failurePolicy">The policy.</param>
+    /// <returns>The query with the policy.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="failurePolicy"/> isn't one of the policies.</exception>
+    public ZabbixQuery<TRecord, TWhere, TSort, TParameters> WithBatchFailurePolicy(ZabbixBatchFailurePolicy failurePolicy)
+    {
+        if (!Enum.IsDefined(failurePolicy)) throw new ArgumentOutOfRangeException(nameof(failurePolicy), failurePolicy, "Use Stop, Continue, Bisect or RetryIndividually.");
+        return WithBatchOptions(options => options.FailurePolicy = failurePolicy);
+    }
+
+    /// <summary>
+    /// Sets how the query's actions split their calls, starting from the query's earlier options:
+    /// <c>WithBatchOptions(o => { o.BatchSize = 100; o.MaxDegreeOfParallelism = 4; })</c>.
+    /// </summary>
+    /// <param name="configure">Sets <see cref="ZabbixBatchOptions.BatchSize"/>, <see cref="ZabbixBatchOptions.MaxDegreeOfParallelism"/> and <see cref="ZabbixBatchOptions.FailurePolicy"/>.</param>
+    /// <returns>The query with the options.</returns>
+    public ZabbixQuery<TRecord, TWhere, TSort, TParameters> WithBatchOptions(Action<ZabbixBatchOptions> configure)
+        => new(_source, _condition, _order, _limit, _configure, ZabbixBatchOptions.From(_batch, configure));
+
+    /// <summary>Sets how the query's actions split their calls, replacing the query's earlier options.</summary>
+    /// <param name="options">The options; the query keeps a copy.</param>
+    /// <returns>The query with the options.</returns>
+    public ZabbixQuery<TRecord, TWhere, TSort, TParameters> WithBatchOptions(ZabbixBatchOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        if (options.BatchSize is < 1) throw new ArgumentOutOfRangeException(nameof(options), options.BatchSize, "BatchSize must be at least 1.");
+        if (options.MaxDegreeOfParallelism < 1) throw new ArgumentOutOfRangeException(nameof(options), options.MaxDegreeOfParallelism, "MaxDegreeOfParallelism must be at least 1.");
+        return new(_source, _condition, _order, _limit, _configure, options.Clone());
     }
 
     /// <summary>
@@ -121,7 +186,7 @@ public sealed class ZabbixQuery<TRecord, TWhere, TSort, TParameters> : IZabbixPr
     public ZabbixQuery<TRecord, TWhere, TSort, TParameters> Configure(Action<TParameters> configure)
     {
         ArgumentNullException.ThrowIfNull(configure);
-        return new(_source, _condition, _order, _limit, [.. _configure, configure]);
+        return new(_source, _condition, _order, _limit, [.. _configure, configure], _batch);
     }
 
     /// <summary>
@@ -231,7 +296,7 @@ public sealed class ZabbixQuery<TRecord, TWhere, TSort, TParameters> : IZabbixPr
     {
         Func<TParameters, CancellationToken, Task<long>> count = _source.Count ?? throw new NotSupportedException("This get can't count (it has no countOutput).");
         // a count reads every match: the query's limit doesn't apply
-        if (new ZabbixQuery<TRecord, TWhere, TSort, TParameters>(_source, _condition, _order, null, _configure).ToParameters() is not { } parameters) return 0;
+        if (new ZabbixQuery<TRecord, TWhere, TSort, TParameters>(_source, _condition, _order, null, _configure, _batch).ToParameters() is not { } parameters) return 0;
         return await count(parameters, cancellationToken).ConfigureAwait(false);
     }
 
@@ -304,7 +369,7 @@ public sealed class ZabbixQuery<TRecord, TWhere, TSort, TParameters> : IZabbixPr
         if (!_source.Include(_source.Create(), property))
             throw new NotSupportedException($"{typeof(TRecord).Name}.{property} isn't a field the get's output or a select option returns.");
         Func<TParameters, string, bool> include = _source.Include;
-        return new(_source, _condition, _order, _limit, [.. _configure, parameters => include(parameters, property)]);
+        return new(_source, _condition, _order, _limit, [.. _configure, parameters => include(parameters, property)], _batch);
     }
 
     private ZabbixQuery<TRecord, TWhere, TSort, TParameters> Order(Func<TSort, ZabbixField<TRecord>> field, ListSortDirection direction, bool then)
@@ -312,7 +377,7 @@ public sealed class ZabbixQuery<TRecord, TWhere, TSort, TParameters> : IZabbixPr
         ArgumentNullException.ThrowIfNull(field);
         if (then && _order.Count == 0) throw new InvalidOperationException("ThenBy follows an OrderBy.");
         var next = new ZabbixSort<TRecord>(field(_source.Sort), direction);
-        return new(_source, _condition, then ? [.. _order, next] : [next], _limit, _configure);
+        return new(_source, _condition, then ? [.. _order, next] : [next], _limit, _configure, _batch);
     }
 
     private sealed class FieldReads(ParameterExpression record) : ExpressionVisitor
@@ -379,3 +444,4 @@ internal static class ZabbixQueryIds
 
     public static TId Of<TId>(TId? id) where TId : struct, IZabbixId<TId> => id ?? throw new InvalidDataException("A record the query read has no id, which every reply of the get carries.");
 }
+

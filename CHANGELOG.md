@@ -18,6 +18,20 @@ has is under Removed, with what replaces it.
 
 ### Added
 
+- **Batch sizes for every call over several objects** ([Split a call over many objects into
+  batches](docs/guides/api-client.md#split-a-call-over-many-objects-into-batches)). `ZabbixBatchOptions` (`BatchSize`,
+  `MaxDegreeOfParallelism`, `FailurePolicy`) splits a list `CreateAsync`, `UpdateAsync`, `DeleteAsync` or other ids call, and every typed query
+  action, into calls of at most that many objects, that many calls at once; `BatchSize = 1` goes one at a time. Set it for the client
+  (`WithBatchSize`, `WithMaxDegreeOfParallelism`, `Batch:BatchSize`), for a query (`WithBatchSize`, `WithMaxDegreeOfParallelism`, `WithBatchOptions(o => ...)`), or for one call (an
+  options object or a lambda). `FailurePolicy` says what follows a refused batch: `Stop` (the default), `Continue`, `Bisect`
+  (halves sent again down to the refused objects, as AWS Lambda's `BisectBatchOnFunctionError`) or `RetryIndividually`; both
+  splitting policies use the position Zabbix's validator names when it names one. Any failure throws `ZabbixBatchException<T>`,
+  which names what succeeded, what failed (with each failure) and what wasn't sent.
+- **`-BatchSize`, `-ThrottleLimit` and `-FailurePolicy` on `Set-` and `Remove-`** ([Change many objects in
+  batches](docs/guides/powershell.md#change-many-objects-in-batches)). Piped objects go in calls of `-BatchSize` as they
+  arrive, up to `-ThrottleLimit` at once, through the SDK's batch runner. `-FailurePolicy` defaults to `Stop` under
+  `-ErrorAction Stop` and `Bisect` otherwise, so a refused call now bisects down to the refused objects instead of retrying
+  every object on its own. Without `-BatchSize`, every object goes in one call when the input ends.
 - **`await foreach` over a typed query pages** ([ADR 0033](docs/adr/0033-enumerate-by-ids.md)). A query's
   `await foreach`, `AsAsyncEnumerable` and a projection's read go through the client's `EnumerateAsync`: one get for
   5,000 or fewer, page by page past that, and nothing more once the loop is left.
@@ -26,7 +40,8 @@ has is under Removed, with what replaces it.
   .Take(50).ToListAsync()` sends one get with the parameters each condition stands for: filter, search, ranges, id
   lists, switches, flags, tags and the APM attribute filters. What a get can't send is a `CS0619` compile error that says
   what to write instead. `Select` sets `output`, and `Include` a `select` option. The query also acts on what it selects:
-  `DeleteAsync`, `UpdateAsync(set)` (one `*.update` with the same change for each record), the user actions,
+  `DeleteAsync`, `UpdateAsync(set)` (one `*.update` with the same change for each record), `MassAddAsync` and
+  `MassRemoveAsync` on hosts, templates and their groups (one `*.massadd` or `*.massremove`), the user actions,
   `AcknowledgeAsync` on events and problems, and `CountByObjectAsync` (`groupBy`) on events. An action on a query with
   no `Where` is refused before any call.
   The wire client's queue has the same query: `wire.Queue.Where(q => q.Delay >= TimeSpan.FromMinutes(5)).CountAsync()`

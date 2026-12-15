@@ -16,7 +16,8 @@ public sealed class ChangeShapeTests
     [Fact]
     public async Task Set_ZbxHost_changes_the_rest_of_a_batch_the_server_refused_for_one_host_and_reads_those_back()
     {
-        // A *.update is one transaction: one host the caller can't change refuses the whole batch, as a *.delete does.
+        // A *.update is one transaction: one host the caller can't change refuses the whole batch, as a *.delete does, and
+        // the SDK's Bisect policy halves it down to that host.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("host.update", requests => requests.EnumerateArray().Any(request => request.GetProperty("hostid").GetString() == "999")
             ? FakeZabbix.Error(-32500, "Application error.", "No permissions to referred object or it does not exist!")
@@ -31,7 +32,7 @@ public sealed class ChangeShapeTests
         Assert.StartsWith("ZabbixApi.PermissionOrNotFound,", failure.FullyQualifiedErrorId, StringComparison.Ordinal);
         Assert.Equal("999", failure.TargetObject?.ToString());
         Assert.Equal(
-            ["10084,999,10085", "10084", "999", "10085"],
+            ["10084,999,10085", "10084", "999,10085", "999", "10085"],
             server.ParamsOf("host.update").Select(requests => string.Join(',', requests.EnumerateArray().Select(request => request.GetProperty("hostid").GetString()))));
         JsonElement readBack = Assert.Single(server.ParamsOf("host.get"));
         Assert.Equal("""["10084","10085"]""", readBack.GetProperty("hostids").GetRawText());

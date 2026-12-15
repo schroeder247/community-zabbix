@@ -164,6 +164,64 @@ public static class ZabbixClientBuilderExtensions
         }
 
         /// <summary>
+        /// Splits every call over several objects into calls of at most <paramref name="batchSize"/> objects, unless the call
+        /// or its query says otherwise (<see cref="ZabbixClientOptions.Batch"/>). 1 sends one object a call.
+        /// </summary>
+        /// <param name="batchSize">The most objects one call sends; at least 1.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="batchSize"/> is below 1.</exception>
+        public TBuilder WithBatchSize(int batchSize)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            ArgumentOutOfRangeException.ThrowIfLessThan(batchSize, 1);
+            builder.Services.Configure<ZabbixClientOptions>(builder.Name, options => options.Batch.BatchSize = batchSize);
+            return builder;
+        }
+
+        /// <summary>
+        /// Lets up to <paramref name="maxDegreeOfParallelism"/> batches of one call be in flight at once
+        /// (<see cref="ZabbixBatchOptions.MaxDegreeOfParallelism"/>); it needs a batch size (<c>WithBatchSize</c>).
+        /// </summary>
+        /// <param name="maxDegreeOfParallelism">The most batches at once; at least 1.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxDegreeOfParallelism"/> is below 1.</exception>
+        public TBuilder WithMaxDegreeOfParallelism(int maxDegreeOfParallelism)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            ArgumentOutOfRangeException.ThrowIfLessThan(maxDegreeOfParallelism, 1);
+            builder.Services.Configure<ZabbixClientOptions>(builder.Name, options => options.Batch.MaxDegreeOfParallelism = maxDegreeOfParallelism);
+            return builder;
+        }
+
+        /// <summary>
+        /// Sets what the client does after the server refuses a batch (<see cref="ZabbixBatchOptions.FailurePolicy"/>),
+        /// unless the call or its query says otherwise: <see cref="ZabbixBatchFailurePolicy.Stop"/>, the default, or
+        /// <see cref="ZabbixBatchFailurePolicy.Continue"/>, <see cref="ZabbixBatchFailurePolicy.Bisect"/>,
+        /// <see cref="ZabbixBatchFailurePolicy.RetryIndividually"/>.
+        /// </summary>
+        /// <param name="failurePolicy">The policy.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="failurePolicy"/> isn't one of the policies.</exception>
+        public TBuilder WithBatchFailurePolicy(ZabbixBatchFailurePolicy failurePolicy)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            if (!Enum.IsDefined(failurePolicy)) throw new ArgumentOutOfRangeException(nameof(failurePolicy), failurePolicy, "Use Stop, Continue, Bisect or RetryIndividually.");
+            builder.Services.Configure<ZabbixClientOptions>(builder.Name, options => options.Batch.FailurePolicy = failurePolicy);
+            return builder;
+        }
+
+        /// <summary>Sets how the client splits a call over several objects, unless the call or its query says otherwise (<see cref="ZabbixClientOptions.Batch"/>).</summary>
+        /// <param name="configure">Sets <see cref="ZabbixBatchOptions.BatchSize"/>, <see cref="ZabbixBatchOptions.MaxDegreeOfParallelism"/> and <see cref="ZabbixBatchOptions.FailurePolicy"/>.</param>
+        /// <returns>The builder.</returns>
+        public TBuilder WithBatchOptions(Action<ZabbixBatchOptions> configure)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            ArgumentNullException.ThrowIfNull(configure);
+            builder.Services.Configure<ZabbixClientOptions>(builder.Name, options => configure(options.Batch));
+            return builder;
+        }
+
+        /// <summary>
         /// Sets how long one call may take, its retries included: the resilience handler's attempt and total timeouts. A method
         /// <c>WithTimeout(method, timeout)</c> names keeps its own.
         /// </summary>
