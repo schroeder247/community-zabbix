@@ -162,4 +162,78 @@ public sealed class BatchedPipelineTests
         Assert.Empty(run.Errors);
         Assert.Empty(Sent(server, "host.delete"));
     }
+
+    [Fact]
+    public async Task A_stop_policy_holds_across_rounds_and_names_every_object_it_did_not_send()
+    {
+        await using FakeZabbix server = await ServerAsync(refused: "2");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        // A round is one object here, so 3 and 4 arrive after the refusal: they are not sent, and each is named.
+        Run run = shell.Invoke("'1', '2', '3', '4' | Remove-ZbxHost -BatchSize 1 -FailurePolicy Stop -Confirm:$false");
+
+        Assert.Equal(["""["1"]""", """["2"]"""], Sent(server, "host.delete"));
+        Assert.Equal(["ZabbixApi.", "ZabbixBatchNotSent", "ZabbixBatchNotSent"], run.Errors.Select(error => error.FullyQualifiedErrorId.StartsWith("ZabbixApi.", StringComparison.Ordinal) ? "ZabbixApi." : error.FullyQualifiedErrorId.Split(',')[0]));
+        Assert.Equal([3UL, 4UL], run.Errors.Skip(1).Select(error => (ulong)error.TargetObject));
+    }
+
+    [Fact]
+    public async Task A_stop_policy_names_the_batches_the_sdk_did_not_start()
+    {
+        await using FakeZabbix server = await ServerAsync(refused: "2");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Remove-ZbxHost -Id 1, 2, 3, 4 -BatchSize 1 -FailurePolicy Stop -Confirm:$false");
+
+        Assert.Equal(["""["1"]""", """["2"]"""], Sent(server, "host.delete"));
+        ErrorRecord notSent = Assert.Single(run.Errors, error => error.FullyQualifiedErrorId.StartsWith("ZabbixBatchNotSent", StringComparison.Ordinal));
+        Assert.Equal(ErrorCategory.OperationStopped, notSent.CategoryInfo.Category);
+        Assert.Equal([3UL, 4UL], Assert.IsType<ulong[]>(notSent.TargetObject));
+    }
+
+    [Fact]
+    public async Task A_throttle_limit_without_a_batch_size_is_a_usage_error_and_sends_nothing()
+    {
+        await using FakeZabbix server = await ServerAsync();
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("'1', '2' | Remove-ZbxHost -ThrottleLimit 2 -Confirm:$false");
+
+        Assert.Contains(run.Errors, error => error.FullyQualifiedErrorId.StartsWith("ZabbixThrottleNeedsBatchSize", StringComparison.Ordinal));
+        Assert.Empty(Sent(server, "host.delete"));
+    }
+
+    [Fact]
+    public async Task Enable_ZbxHost_batches_and_bisects_as_Remove_does()
+    {
+        await using FakeZabbix server = await ServerAsync();
+        server.On("host.update", parameters => parameters.EnumerateArray().Any(request => request.GetProperty("hostid").GetString() == "2")
+            ? FakeZabbix.Error(-32500, "Application error.", Refused)
+            : "{\"hostids\":[" + string.Join(',', parameters.EnumerateArray().Select(request => request.GetProperty("hostid").GetRawText())) + "]}");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("'1', '2', '3', '4', '5' | Enable-ZbxHost -BatchSize 2 -Confirm:$false");
+
+        ErrorRecord error = Assert.Single(run.Errors);
+        Assert.Equal(2UL, error.TargetObject);
+        Assert.Equal(["1,2", "1", "2", "3,4", "5"], Sent(server, "host.update").Select(sent => string.Join(',', System.Text.Json.JsonElement.Parse(sent).EnumerateArray().Select(request => request.GetProperty("hostid").GetString()))));
+    }
+
+    [Fact]
+    public async Task Unblock_ZbxUser_streams_in_rounds_of_batch_size()
+    {
+        await using FakeZabbix server = await ServerAsync();
+        server.On("user.unblock", parameters => "{\"userids\":" + parameters.GetRawText() + "}");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("'1', '2', '3' | Unblock-ZbxUser -BatchSize 2 -Confirm:$false");
+
+        Assert.Empty(run.Errors);
+        Assert.Equal(["""["1","2"]""", """["3"]"""], Sent(server, "user.unblock"));
+    }
 }

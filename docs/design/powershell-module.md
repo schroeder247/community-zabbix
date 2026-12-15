@@ -83,7 +83,11 @@ against either shape of the entity client.
 hand-written commands that act on the objects they are given (`Enable-`/`Disable-ZbxHost`, `Copy-ZbxHost`,
 `Copy-ZbxTemplate`, `Clear-ZbxHistory`, `Confirm-ZbxProblem`, `Invoke-ZbxCheckNow`, the two propagations,
 `Invoke-ZbxUserProvision`, `Reset-ZbxUserTotp`, `Unblock-ZbxUser`, `Sync-ZbxProxyConfig`, `Set-`/`Remove-ZbxHttpTest`).
-The base says which objects in `Get-`'s shape: three parameter sets, `-Name` (`ByName`, position 0: exact, as Zabbix stores it, one object per
+`Set-`, `Remove-`, `Enable-`/`Disable-ZbxHost`, `Unblock-ZbxUser`, `Reset-ZbxUserTotp`, `Invoke-ZbxUserProvision`,
+`Clear-ZbxHistory` and `Invoke-ZbxCheckNow` derive `ZabbixBatchedTargetCmdlet<TEntity>`, so each takes
+`-BatchSize`, `-ThrottleLimit` and `-FailurePolicy` and changes its objects through `ChangeInBatches` (the SDK's batch
+runner): `Gather` in `ProcessRecord` holds the objects and sends a full round as it arrives, `Release` in `EndProcessing`
+sends the rest, and `ConfirmAndChange` resolves, confirms and sends one round. The base says which objects in `Get-`'s shape: three parameter sets, `-Name` (`ByName`, position 0: exact, as Zabbix stores it, one object per
 name, a name two objects share is `ZabbixReferenceAmbiguous`; patterns go through `Get- … |`), `-Id` (`ById`, `ulong[]`,
 the type `Get-`'s `-Id` has) and the pipeline (`Pipeline`, the default), where a hidden `-InputObject <PSObject[]>`, the
 only by-value parameter in every set, routes each piped object as `ZabbixReference<T>.TryFrom` reads it: the object, a
@@ -318,6 +322,8 @@ the command is decided by what failed, never by the command's mood; `SourceConfo
 | A binding: a parameter set, a validation, a transformation (`ZabbixReferenceAttribute`, `ulong`) | the engine's (`AmbiguousParameterSet`, `MissingMandatoryParameter`, `ParameterArgumentTransformationError`, …) | yes |
 | A usage the command checks after binding: `-Search` values (`ZabbixGetCmdlet`), `-CountOutput` with a client-side `-Name`, `Confirm-ZbxProblem` changes Zabbix refuses in one update (`-Suppress` with `-Unsuppress`, `-Close` with a suppression) or no change at all | `ZabbixSearchValueInvalid`, `ZabbixCountOutputNameNotServerSide`, `ZabbixParameterInvalid` | yes |
 | A command that acts on the objects it is given (a `Set-`, a `Remove-`, `Disable-ZbxHost`) told which objects twice (a pipeline beside `-Name` or `-Id`) or not at all (`ZabbixTargetCmdlet.BeginProcessing`, before the connection is needed) | `ZabbixTargetConflict`, `ZabbixTargetMissing` | yes |
+| `-ThrottleLimit` above 1 without `-BatchSize` on a batched command (`ZabbixBatchedTargetCmdlet.BeginProcessing`) | `ZabbixThrottleNeedsBatchSize` | yes |
+| Objects a `-FailurePolicy Stop` run did not send, because an earlier batch was refused (`ZabbixServerCmdlet.ChangeInBatches`; in this round or a later one) | `ZabbixBatchNotSent` (`OperationStopped`, target the ids) | no: nothing more is sent |
 | A piped object that names no object of such a command's kind (`ZabbixTargetCmdlet`: an item piped to `Remove-ZbxHost`, a hashtable, `0`, `$null`), or nothing `Export-ZbxConfiguration` exports | the engine's `InputObjectNotBound` | no: the next piped object goes on |
 | A credential given beside either half of the user name and password it stands for (`-Credential` with `-UserName`), or a secret of a list's elements given with no element to take it (`-Snmpv3AuthenticationPassphrase` with no SNMPv3 check in `-Check`) | `ZabbixCredentialConflict`, `ZabbixSecretUnused` | no: that record's change is not sent |
 | `Connect-ZbxServer` cannot connect (`ConnectZbxServerCommand`), or cannot use its TLS words (a certificate file it cannot read) | the failure's kind | yes |

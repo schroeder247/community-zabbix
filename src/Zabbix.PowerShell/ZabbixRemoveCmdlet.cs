@@ -22,8 +22,6 @@ public abstract class ZabbixRemoveCmdlet<TEntity> : ZabbixBatchedTargetCmdlet<TE
     {
     }
 
-    private readonly List<ZabbixReference<TEntity>> _references = [];
-
     /// <summary>
     /// Removes without the confirmation prompt (ConfirmImpact High), so a script or a host that cannot prompt can delete;
     /// <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.
@@ -39,37 +37,17 @@ public abstract class ZabbixRemoveCmdlet<TEntity> : ZabbixBatchedTargetCmdlet<TE
     private protected override string Doing => "remove";
 
     /// <inheritdoc/>
-    protected override void ProcessRecord()
-    {
-        try
-        {
-            if (TryTargets(out List<ZabbixReference<TEntity>> references)) _references.AddRange(references);
-        }
-        finally
-        {
-            ZabbixPipedRecord.Forget(this, Written);
-        }
-        // With -BatchSize, a full round of batches goes as soon as it has arrived, so a long pipeline streams.
-        if (FullRound(_references.Count)) Flush();
-    }
+    protected override void ProcessRecord() => Gather(Remove);
 
     /// <inheritdoc/>
-    protected override void EndProcessing() => Flush();
+    protected override void EndProcessing() => Release(Remove);
 
-    // Removes what has arrived since the last flush.
-    private void Flush()
-    {
-        if (_references.Count == 0) return;
-        ZabbixReference<TEntity>[] arrived = [.. _references];
-        _references.Clear();
-        // Resolved first, then confirmed per object by name (host 'web-01' (10084)), so -WhatIf lists what would go.
-        if (!TryRun(cancellationToken => ResolveTargetsAsync(arrived, cancellationToken), out IReadOnlyList<(ulong Id, string Target)>? targets, arrived)) return;
-        string api = ZabbixEntities.Of<TEntity>().Api;
-        // A *.delete is one transaction: one id that does not exist (or cannot be deleted) refuses the whole batch
-        // (measured on 7.0.31, 7.4.15 and 8.0.0: "No permissions to referred object or it does not exist!", nothing
-        // deleted), and the SDK's runner splits it down to that id unless -ErrorAction Stop.
-        ChangeInBatches(Confirmed(targets, $"Remove {api}", Force), Batch, ThrottleLimit, Policy, (ids, options, cancellationToken) => DeleteAsync(ZabbixClient, ids, options, cancellationToken));
-    }
+    // Removes what has arrived since the last flush. A *.delete is one transaction: one id that does not exist (or cannot
+    // be deleted) refuses the whole batch (measured on 7.0.31, 7.4.15 and 8.0.0: "No permissions to referred object or
+    // it does not exist!", nothing deleted), and the SDK's runner splits it down to that id unless -ErrorAction Stop.
+    // Resolved first, then confirmed per object by name (host 'web-01' (10084)), so -WhatIf lists what would go.
+    private void Remove(IReadOnlyList<ZabbixReference<TEntity>> arrived)
+        => ConfirmAndChange(arrived, $"Remove {ZabbixEntities.Of<TEntity>().Api}", Force, (ids, options, cancellationToken) => DeleteAsync(ZabbixClient, ids, options, cancellationToken));
 
     /// <summary>
     /// The SDK call, <c>client.&lt;Entities&gt;.DeleteAsync(ids, options, cancellationToken)</c>, read by

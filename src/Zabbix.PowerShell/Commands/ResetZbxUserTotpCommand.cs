@@ -9,7 +9,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// </summary>
 [Cmdlet(VerbsCommon.Reset, "ZbxUserTotp", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium)]
 [OutputType(typeof(ZabbixUser))]
-public sealed class ResetZbxUserTotpCommand : ZabbixTargetCmdlet<ZabbixUser>
+public sealed class ResetZbxUserTotpCommand : ZabbixBatchedTargetCmdlet<ZabbixUser>
 {
     /// <summary>The users whose TOTP secret to reset, by user name: exact, as Zabbix stores it, with no wildcards; a name two users share is an error, and neither is reset. A piped name selects the same way.</summary>
     [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
@@ -32,26 +32,23 @@ public sealed class ResetZbxUserTotpCommand : ZabbixTargetCmdlet<ZabbixUser>
     [Parameter]
     public SwitchParameter Force { get; set; }
 
-    private readonly List<ZabbixReference<ZabbixUser>> _users = [];
-
     /// <inheritdoc/>
     private protected override string Doing => "reset the TOTP of";
 
     /// <inheritdoc/>
-    protected override void ProcessRecord()
-    {
-        if (TryTargets(out List<ZabbixReference<ZabbixUser>> references)) _users.AddRange(references);
-    }
+    protected override void ProcessRecord() => Gather(Change);
 
     /// <inheritdoc/>
-    protected override void EndProcessing()
+    protected override void EndProcessing() => Release(Change);
+
+    private void Change(IReadOnlyList<ZabbixReference<ZabbixUser>> arrived)
     {
-        if (!TryConfirm(_users, "Reset TOTP of user", Force, out IReadOnlyList<ulong> ids)) return;
-        if (!TryRun(async cancellationToken =>
+        IReadOnlyList<ulong> changed = ConfirmAndChange(arrived, "Reset TOTP of user", Force, (ids, options, cancellationToken)
+            => ZabbixBatchIds.OfAsync<ZabbixUserId>(ZabbixClient.Users.ResetTotpAsync([.. ids], options, cancellationToken), id => id.Value));
+        if (!PassThru || changed.Count == 0) return;
+        if (TryRun(cancellationToken => ZabbixEntities.Of<ZabbixUser>().SelectByIdAsync(ZabbixClient, changed, cancellationToken), out IReadOnlyList<ZabbixUser>? users, changed.ToArray()))
         {
-            IReadOnlyList<ZabbixUserId> changed = await ZabbixClient.Users.ResetTotpAsync([.. ids], cancellationToken).ConfigureAwait(false);
-            return PassThru ? await ZabbixEntities.Of<ZabbixUser>().SelectByIdAsync(ZabbixClient, ZabbixIdValues.Of(changed), cancellationToken).ConfigureAwait(false) : [];
-        }, out IReadOnlyList<ZabbixUser>? users, ids)) return;
-        foreach (ZabbixUser user in users) WriteObject(user);
+            foreach (ZabbixUser user in users) WriteObject(user);
+        }
     }
 }

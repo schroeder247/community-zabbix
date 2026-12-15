@@ -129,7 +129,9 @@ Remove-ZbxHost -Id 10084
 
 ### Change many objects in batches
 
-`Set-` and `Remove-` take `-BatchSize`, `-ThrottleLimit` and `-FailurePolicy`, the SDK's `BatchSize`,
+`Set-` and `Remove-` take `-BatchSize`, `-ThrottleLimit` and `-FailurePolicy`, and so do the commands that change the
+objects they're given (`Enable-`/`Disable-ZbxHost`, `Unblock-ZbxUser`, `Reset-ZbxUserTotp`, `Invoke-ZbxUserProvision`,
+`Clear-ZbxHistory`, `Invoke-ZbxCheckNow`). They're the SDK's `BatchSize`,
 `MaxDegreeOfParallelism` and `FailurePolicy` ([Split a call over many objects into batches](api-client.md#split-a-call-over-many-objects-into-batches)).
 The module hands them to the SDK's own batch runner, so a list splits and fails the same way in both:
 
@@ -144,12 +146,15 @@ What you can count on, wherever the command sits in the pipeline:
 - **With `-BatchSize`**, objects go as they arrive: once `-BatchSize` times `-ThrottleLimit` objects are waiting, a round of batches is sent,
   and the rest go when the input ends. `-PassThru` output flows on after each round, so the next command starts before the input ends.
 - **`-ThrottleLimit`** (default 1, as on `ForEach-Object -Parallel`) sends up to that many batches of a round at once. The results, the
-  error records and their order are the same as with one batch after another.
+  error records and their order are the same as with one batch after another. It needs `-BatchSize`: without one, every object
+  goes in one call, so `-ThrottleLimit` alone is refused (error id ZabbixThrottleNeedsBatchSize) before anything is sent.
 - **Each object is confirmed on its own.** `-WhatIf` and `-Confirm` name every object.
 - **`-FailurePolicy` follows `-ErrorAction` unless you give it.** Under `-ErrorAction Stop` it's `Stop`: the refused batch is one
   error record naming its objects, nothing in it changed, and no later batch is sent. Otherwise it's `Bisect`: the SDK splits the
   refused batch down to the objects the server refuses, the rest are changed, and each failure is an error record naming the objects
   its call carried. `-FailurePolicy Continue` or `RetryIndividually` picks the others.
+- **`Stop` sends nothing more, in this round or a later one.** Every object it didn't send is named in an error record (one a round),
+  id ZabbixBatchNotSent (category `OperationStopped`, its target the ids), so a script can send exactly those again.
 - **An early stop downstream** (`Select-Object -First 1`) ends the run. Objects that hadn't been sent yet aren't changed.
 
 ## Preview a change

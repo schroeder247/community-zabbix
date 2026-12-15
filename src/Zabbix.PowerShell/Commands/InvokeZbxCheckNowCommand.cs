@@ -11,7 +11,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// </summary>
 [Cmdlet(VerbsLifecycle.Invoke, "ZbxCheckNow", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true)]
 [OutputType(typeof(ulong))]
-public sealed class InvokeZbxCheckNowCommand : ZabbixTargetCmdlet<ZabbixItem>
+public sealed class InvokeZbxCheckNowCommand : ZabbixBatchedTargetCmdlet<ZabbixItem>
 {
     /// <summary>The items to poll now, by name: exact, as Zabbix stores it, with no wildcards; a name two items share (on two hosts) is an error, and neither is polled. A piped name selects the same way.</summary>
     [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
@@ -30,28 +30,36 @@ public sealed class InvokeZbxCheckNowCommand : ZabbixTargetCmdlet<ZabbixItem>
     [Parameter]
     public SwitchParameter Force { get; set; }
 
-    private readonly List<ZabbixReference<ZabbixItem>> _items = [];
-
     /// <inheritdoc/>
     private protected override string Doing => "check now";
 
     /// <inheritdoc/>
-    protected override void ProcessRecord()
-    {
-        if (TryTargets(out List<ZabbixReference<ZabbixItem>> references)) _items.AddRange(references);
-    }
+    protected override void ProcessRecord() => Gather(Check);
 
     /// <inheritdoc/>
-    protected override void EndProcessing()
+    protected override void EndProcessing() => Release(Check);
+
+    private void Check(IReadOnlyList<ZabbixReference<ZabbixItem>> arrived)
     {
-        if (!TryConfirm(_items, "Check item now", Force, out IReadOnlyList<ulong> ids)) return;
-        ZabbixTaskCreateRequest[] requests = [.. ids.Select(id => new ZabbixTaskCreateRequest
+        // The created task ids (task.create's taskids), of every batch the server answered.
+        List<ulong> taskIds = [];
+        ConfirmAndChange(arrived, "Check item now", Force, (ids, options, cancellationToken) => ZabbixBatchIds.OfAsync<ZabbixTaskCreateRequest>(
+            CreateAsync([.. ids.Select(id => new ZabbixTaskCreateRequest { Type = ZabbixTaskType.CheckNow, Request = new ZabbixTaskRequest { ItemId = id } })], options, taskIds, cancellationToken),
+            request => request.Request!.ItemId!.Value.Value));
+        WriteObject(taskIds, enumerateCollection: true);
+    }
+
+    // task.create in batches, keeping the task ids the answered batches created, also when one batch failed.
+    private async Task CreateAsync(IReadOnlyList<ZabbixTaskCreateRequest> requests, ZabbixBatchOptions options, List<ulong> taskIds, CancellationToken cancellationToken)
+    {
+        try
         {
-            Type = ZabbixTaskType.CheckNow,
-            Request = new ZabbixTaskRequest { ItemId = id },
-        })];
-        // The created task ids (task.create's taskids).
-        if (TryRun(cancellationToken => ZabbixClient.Tasks.CreateAsync(requests, cancellationToken), out IReadOnlyList<ZabbixTaskId>? taskIds, ids))
-            WriteObject(ZabbixIdValues.Of(taskIds), enumerateCollection: true);
+            taskIds.AddRange(ZabbixIdValues.Of(await ZabbixClient.Tasks.CreateAsync(requests, options, cancellationToken).ConfigureAwait(false)));
+        }
+        catch (ZabbixBatchException<ZabbixTaskCreateRequest> failure)
+        {
+            taskIds.AddRange(failure.Answered);
+            throw;
+        }
     }
 }
