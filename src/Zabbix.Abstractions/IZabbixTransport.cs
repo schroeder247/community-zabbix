@@ -52,4 +52,10 @@ public interface IZabbixTransport
         TParameters parameters,
         JsonTypeInfo<TParameters> parametersInfo,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// How the client splits a call over several objects unless the call says otherwise (<see cref="ZabbixClientOptions.Batch"/>);
+    /// <see langword="null"/>, the default, sends each such call's objects at once.
+    /// </summary>
+    ZabbixBatchOptions? Batch => null;
 }

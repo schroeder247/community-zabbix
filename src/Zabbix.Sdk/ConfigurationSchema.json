@@ -21,6 +21,26 @@
               "type": "string",
               "description": "The application's name, put first in the User-Agent every request carries: inventory-sync Community.Zabbix/1.0.0 (.NET 10.0.1; Linux), so a Zabbix operator reading the web server's log can tell this application's calls from another's. One product token of the header (RFC 9110, section 10.1.5), such as inventory-sync or inventory-sync/2.1: no spaces. Unset, the header names the SDK alone."
             },
+            "Batch": {
+              "type": "object",
+              "description": "How the client splits a call over several objects unless the call or the query says otherwise: unset, each such call sends everything at once. Batch:BatchSize, Batch:MaxDegreeOfParallelism and Batch:ContinueOnError in configuration.",
+              "properties": {
+                "BatchSize": {
+                  "type": "integer",
+                  "description": "The most objects one call sends; null, the default, sends them all in one call. 1 sends one object a call, each after the last one answered."
+                },
+                "ContinueOnError": {
+                  "type": "boolean",
+                  "description": "Whether a batch that fails lets the next ones run; false, the default, stops at the first failure: no batch starts after it, and those already in flight finish, so what they did is known. Either way, a run with a failure throws ZabbixBatchException at its end.",
+                  "default": false
+                },
+                "MaxDegreeOfParallelism": {
+                  "type": "integer",
+                  "description": "The most batches in flight at once; 1, the default, sends each after the last one answered, as MaxDegreeOfParallelism bounds a parallel loop. Only a BatchSize splits a call, so without one this changes nothing. Batches in flight together reach the server in no set order: use it where the objects don't depend on each other.",
+                  "default": 1
+                }
+              }
+            },
             "Endpoint": {
               "type": "string",
               "description": "Where the API is: the web frontend's address, e.g. https://zabbix.example/, or the JSON-RPC endpoint itself, https://zabbix.example/api_jsonrpc.php. An address whose path names no .php script is the frontend's, and the API is its api_jsonrpc.php (GetApiEndpoint). User info written into it (https://user:password@…) is dropped: HttpClient never sends it, and the SDK never keeps, logs or traces it; authenticate with ApiToken or a ZabbixCredential.",
@@ -234,6 +254,26 @@
               "ApplicationName": {
                 "type": "string",
                 "description": "The application's name, put first in the User-Agent every request carries: inventory-sync Community.Zabbix/1.0.0 (.NET 10.0.1; Linux), so a Zabbix operator reading the web server's log can tell this application's calls from another's. One product token of the header (RFC 9110, section 10.1.5), such as inventory-sync or inventory-sync/2.1: no spaces. Unset, the header names the SDK alone."
+              },
+              "Batch": {
+                "type": "object",
+                "description": "How the client splits a call over several objects unless the call or the query says otherwise: unset, each such call sends everything at once. Batch:BatchSize, Batch:MaxDegreeOfParallelism and Batch:ContinueOnError in configuration.",
+                "properties": {
+                  "BatchSize": {
+                    "type": "integer",
+                    "description": "The most objects one call sends; null, the default, sends them all in one call. 1 sends one object a call, each after the last one answered."
+                  },
+                  "ContinueOnError": {
+                    "type": "boolean",
+                    "description": "Whether a batch that fails lets the next ones run; false, the default, stops at the first failure: no batch starts after it, and those already in flight finish, so what they did is known. Either way, a run with a failure throws ZabbixBatchException at its end.",
+                    "default": false
+                  },
+                  "MaxDegreeOfParallelism": {
+                    "type": "integer",
+                    "description": "The most batches in flight at once; 1, the default, sends each after the last one answered, as MaxDegreeOfParallelism bounds a parallel loop. Only a BatchSize splits a call, so without one this changes nothing. Batches in flight together reach the server in no set order: use it where the objects don't depend on each other.",
+                    "default": 1
+                  }
+                }
               },
               "Endpoint": {
                 "type": "string",

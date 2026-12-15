@@ -164,6 +164,30 @@ IReadOnlyDictionary<ulong, long> perTrigger = await zabbix.Events
 | `AcknowledgeAsync` | events and problems | the get, then `event.acknowledge` |
 | `CountByObjectAsync` | events | one `event.get` with `countOutput` and `groupBy` |
 
+### One record at a time, or in batches
+
+An action sends one call for every record it selects, unless the query or the client sets a batch size. `WithBatchSize(1)`
+acts on one record a call, in the order the query reads them, and stops at the first failure:
+
+```csharp
+try
+{
+    await zabbix.Hosts.Where(h => h.VisibleName.StartsWith("tmp-")).WithBatchSize(1).DeleteAsync();
+}
+catch (ZabbixBatchException<ZabbixHostId> failure)
+{
+    // failure.Succeeded were deleted, failure.Failed was refused (failure.InnerException says why), failure.NotSent remain
+}
+
+await zabbix.Hosts.Where(h => h.VisibleName.StartsWith("tmp-"))
+    .WithBatchOptions(o => { o.BatchSize = 50; o.MaxDegreeOfParallelism = 4; o.ContinueOnError = true; })
+    .UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled);
+```
+
+Every action takes it: `DeleteAsync`, `UpdateAsync`, `MassAddAsync`, `MassRemoveAsync`, `AcknowledgeAsync` and the user
+actions. The read before the action is never split. The settings are the same as on the client's list calls
+([Split a call over many objects into batches](api-client.md#split-a-call-over-many-objects-into-batches)).
+
 A mass action's lambda sets what to add or remove; the query fills in its own records after the lambda runs. On a group query
 the lambda names the members: `zabbix.HostGroups.Where(g => g.Name.StartsWith("Linux")).MassRemoveAsync(r => r.HostIds = [hostId])`
 takes one host out of every matching group. A lambda that leaves a required list empty (a group's `hosts`) throws

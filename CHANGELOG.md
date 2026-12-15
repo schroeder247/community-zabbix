@@ -18,6 +18,13 @@ has is under Removed, with what replaces it.
 
 ### Added
 
+- **Batch sizes for every call over several objects** ([Split a call over many objects into
+  batches](docs/guides/api-client.md#split-a-call-over-many-objects-into-batches)). `ZabbixBatchOptions` (`BatchSize`,
+  `MaxDegreeOfParallelism`, `ContinueOnError`) splits a list `CreateAsync`, `UpdateAsync`, `DeleteAsync` or other ids call, and every typed query
+  action, into calls of at most that many objects, that many calls at once; `BatchSize = 1` goes one at a time. Set it for the client
+  (`WithBatchSize`, `WithMaxDegreeOfParallelism`, `Batch:BatchSize`), for a query (`WithBatchSize`, `WithMaxDegreeOfParallelism`, `WithBatchOptions(o => ...)`), or for one call (an
+  options object or a lambda). A failed batch throws `ZabbixBatchException<T>`, which names what succeeded, what failed and
+  what wasn't sent.
 - **`await foreach` over a typed query pages** ([ADR 0033](docs/adr/0033-enumerate-by-ids.md)). A query's
   `await foreach`, `AsAsyncEnumerable` and a projection's read go through the client's `EnumerateAsync`: one get for
   5,000 or fewer, page by page past that, and nothing more once the loop is left.

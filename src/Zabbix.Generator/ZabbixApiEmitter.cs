@@ -1382,7 +1382,9 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         code.Append("    private readonly global::Community.Zabbix.IZabbixTransport? _transport;\n\n");
         code.Append("    private readonly ").Append(VersionRead).Append("? _apiVersion;\n\n");
         code.Append("    /// <summary>The transport every call goes through.</summary>\n    internal global::Community.Zabbix.IZabbixTransport Transport => _transport ?? ").Append(Mocked).Append(";\n\n");
-        code.Append("    /// <summary>The server's API version, for the version gate.</summary>\n    internal ").Append(VersionRead).Append(" ApiVersion => _apiVersion ?? ").Append(Mocked).Append(";\n");
+        code.Append("    /// <summary>The server's API version, for the version gate.</summary>\n    internal ").Append(VersionRead).Append(" ApiVersion => _apiVersion ?? ").Append(Mocked).Append(";\n\n");
+        code.Append("    /// <summary>How the client splits a call over several objects unless the call says otherwise (<see cref=\"global::Community.Zabbix.ZabbixClientOptions.Batch\"/>).</summary>\n");
+        code.Append("    internal global::Community.Zabbix.ZabbixBatchOptions? BatchDefaults => _transport?.Batch;\n");
         var names = new HashSet<string>(StringComparer.Ordinal);
         foreach (MethodDescription method in service.Methods)
         {
@@ -1598,6 +1600,13 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         return (Task + "<" + clr + ">", Root(clr), send => "return await " + send + ".ConfigureAwait(false);", "The result the API answered.");
     }
 
+    // a batched overload's documentation: the one call's, and the batch failure after what it returns
+    private static string WithBatchThrows(string details, string throws)
+    {
+        int cut = details.IndexOf("</returns>\n", StringComparison.Ordinal) + "</returns>\n".Length;
+        return details.Substring(0, cut) + throws + details.Substring(cut);
+    }
+
     private void EmitOne(StringBuilder code, ServiceDescription service, MethodDescription m, string? parameterType, string parameterName, string argument,
         string info, bool optional, string doc, (string ReturnType, string? ResultInfo, Func<string, string> Body, string Returns) result, bool many, bool overloaded)
     {
@@ -1617,11 +1626,41 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         if (overloaded && parameterName == "request") details += "    [global::System.Runtime.CompilerServices.OverloadResolutionPriority(1)]\n";
         // One, several and the one-id delete overload one verb, and each takes an optional CancellationToken last (ADR 0013,
         // section 6).
-        code.Append(summary).Append(parameterDoc).Append(TokenDoc).Append(details);
-        code.Append("    public virtual async ").Append(result.ReturnType).Append(' ').Append(name).Append('(');
-        if (parameterType is not null)
+        // A list of ids or of requests that answers ids splits into batches (ZabbixBatchOptions): the public overloads take
+        // the options, a lambda over them, or neither (the client's), and each batch goes through the one call below
+        const string Answers = "global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<";
+        bool batched = parameterType is not null && (many || (parameterName == "ids" && m.Parameters == "list:id")) && result.ReturnType.StartsWith(Answers, StringComparison.Ordinal);
+        if (batched)
+        {
+            string item = parameterType![(parameterType!.IndexOf('<') + 1)..^1];
+            string core = name.Substring(0, name.Length - "Async".Length) + "InOneCallAsync";
+            const string OptionsDoc = "    /// <param name=\"options\">How to split the call into batches; <see langword=\"null\"/> for the client's (<see cref=\"global::Community.Zabbix.ZabbixClientOptions.Batch\"/>).</param>\n";
+            const string ConfigureDoc = "    /// <param name=\"configure\">Sets how to split the call into batches, starting from the client's options (<see cref=\"global::Community.Zabbix.ZabbixClientOptions.Batch\"/>).</param>\n";
+            const string BatchThrows = "    /// <exception cref=\"global::Community.Zabbix.ZabbixBatchException\">The call was split into batches, and one failed: the exception names what succeeded, what failed and what wasn't sent.</exception>\n";
+            string signature = "    public virtual " + result.ReturnType + " " + name + "(" + parameterType + " " + parameterName + ", ";
+            code.Append(summary).Append(parameterDoc).Append(TokenDoc).Append(details);
+            code.Append(signature).Append(Token).Append(" cancellationToken = default)\n");
+            code.Append("        => ").Append(name).Append('(').Append(parameterName).Append(", BatchDefaults, cancellationToken);\n");
+            code.Append(summary).Append(parameterDoc).Append(OptionsDoc).Append(TokenDoc).Append(WithBatchThrows(details, BatchThrows));
+            code.Append(signature.Replace("public virtual ", "public virtual async ")).Append("global::Community.Zabbix.ZabbixBatchOptions? options, ").Append(Token).Append(" cancellationToken = default)\n    {\n");
+            code.Append("        global::System.ArgumentNullException.ThrowIfNull(").Append(parameterName).Append(");\n");
+            code.Append("        return await global::Community.Zabbix.ZabbixBatches.RunAsync(").Append(Lit(m.Api)).Append(", global::System.Linq.Enumerable.ToList(").Append(parameterName).Append("), options ?? BatchDefaults, (batch, token) => ")
+                .Append(core).Append("(batch, token), cancellationToken).ConfigureAwait(false);\n    }\n");
+            code.Append(summary).Append(parameterDoc).Append(ConfigureDoc).Append(TokenDoc).Append(WithBatchThrows(details, BatchThrows));
+            code.Append(signature).Append("global::System.Action<global::Community.Zabbix.ZabbixBatchOptions> configure, ").Append(Token).Append(" cancellationToken = default)\n");
+            code.Append("        => ").Append(name).Append('(').Append(parameterName).Append(", global::Community.Zabbix.ZabbixBatchOptions.From(BatchDefaults, configure), cancellationToken);\n");
+            code.Append("\n    // one batch of ").Append(m.Api).Append(", in one call\n");
+            code.Append("    private async ").Append(result.ReturnType).Append(' ').Append(core).Append("(global::System.Collections.Generic.IEnumerable<").Append(item).Append("> ").Append(parameterName).Append(", ");
+            parameterType = "global::System.Collections.Generic.IEnumerable<" + item + ">";
+        }
+        else
+        {
+            code.Append(summary).Append(parameterDoc).Append(TokenDoc).Append(details);
+            code.Append("    public virtual async ").Append(result.ReturnType).Append(' ').Append(name).Append('(');
+        }
+        if (parameterType is not null && !batched)
             code.Append(parameterType).Append(optional ? "? " : " ").Append(parameterName).Append(optional ? " = null" : string.Empty).Append(", ");
-        code.Append(Token).Append(" cancellationToken = default)\n    {\n");
+        code.Append(Token).Append(batched ? " cancellationToken)\n    {\n" : " cancellationToken = default)\n    {\n");
         if (parameterType is not null && !optional && !parameterType.EndsWith("JsonElement", StringComparison.Ordinal) && parameterType != "ulong" && parameterType != OwnId(service))
             code.Append("        global::System.ArgumentNullException.ThrowIfNull(").Append(parameterName).Append(");\n");
         ImmutableArray<GatedField> refused = gatedFields;

@@ -1,4 +1,28 @@
 #nullable enable
+Community.Zabbix.IZabbixTransport.Batch.get -> Community.Zabbix.ZabbixBatchOptions?
+Community.Zabbix.ZabbixBatchException
+Community.Zabbix.ZabbixBatchException.Answered.get -> System.Collections.Generic.IReadOnlyList<ulong>!
+Community.Zabbix.ZabbixBatchException.Method.get -> string?
+Community.Zabbix.ZabbixBatchException.ZabbixBatchException() -> void
+Community.Zabbix.ZabbixBatchException.ZabbixBatchException(string? message) -> void
+Community.Zabbix.ZabbixBatchException.ZabbixBatchException(string? message, System.Exception? innerException) -> void
+Community.Zabbix.ZabbixBatchException<TItem>
+Community.Zabbix.ZabbixBatchException<TItem>.Failed.get -> System.Collections.Generic.IReadOnlyList<TItem>!
+Community.Zabbix.ZabbixBatchException<TItem>.NotSent.get -> System.Collections.Generic.IReadOnlyList<TItem>!
+Community.Zabbix.ZabbixBatchException<TItem>.Succeeded.get -> System.Collections.Generic.IReadOnlyList<TItem>!
+Community.Zabbix.ZabbixBatchException<TItem>.ZabbixBatchException() -> void
+Community.Zabbix.ZabbixBatchException<TItem>.ZabbixBatchException(string! message, string! method, System.Collections.Generic.IReadOnlyList<TItem>! succeeded, System.Collections.Generic.IReadOnlyList<TItem>! failed, System.Collections.Generic.IReadOnlyList<TItem>! notSent, System.Collections.Generic.IReadOnlyList<ulong>! answered, System.Collections.Generic.IReadOnlyList<System.Exception!>! innerExceptions) -> void
+Community.Zabbix.ZabbixBatchException<TItem>.ZabbixBatchException(string? message) -> void
+Community.Zabbix.ZabbixBatchException<TItem>.ZabbixBatchException(string? message, System.Exception? innerException) -> void
+Community.Zabbix.ZabbixBatchOptions
+Community.Zabbix.ZabbixBatchOptions.BatchSize.get -> int?
+Community.Zabbix.ZabbixBatchOptions.BatchSize.set -> void
+Community.Zabbix.ZabbixBatchOptions.ContinueOnError.get -> bool
+Community.Zabbix.ZabbixBatchOptions.ContinueOnError.set -> void
+Community.Zabbix.ZabbixBatchOptions.MaxDegreeOfParallelism.get -> int
+Community.Zabbix.ZabbixBatchOptions.MaxDegreeOfParallelism.set -> void
+Community.Zabbix.ZabbixBatchOptions.ZabbixBatchOptions() -> void
+Community.Zabbix.ZabbixClientOptions.Batch.get -> Community.Zabbix.ZabbixBatchOptions!
 abstract Community.Zabbix.ZabbixCredential.GetTokenAsync(Community.Zabbix.ZabbixTokenRequestContext! context, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string?>
 abstract Community.Zabbix.ZabbixGetConditions.<Clone>$() -> Community.Zabbix.ZabbixGetConditions!
 abstract Community.Zabbix.ZabbixGetConditions.MemberConditions() -> System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, Community.Zabbix.ZabbixFieldValue>>!

@@ -305,6 +305,98 @@ public sealed class TypedQueryTests
         await Assert.ThrowsAsync<InvalidOperationException>(() => zabbix.Hosts.AsQuery().MassRemoveAsync(r => r.GroupIds = [new ZabbixHostGroupId(4)], Cancel));
     }
 
+    private static FakeZabbixApi ThreeHosts(string? refused = null) => new FakeZabbixApi()
+        .Reply(ZabbixApiMethod.HostGet, JsonElement.Parse("""[{"hostid":"10"},{"hostid":"11"},{"hostid":"12"}]"""))
+        .Reply(ZabbixApiMethod.HostDelete, parameters => parameters.GetRawText().Contains(refused ?? "none", StringComparison.Ordinal)
+            ? throw new InvalidOperationException("refused")
+            : JsonElement.Parse("{\"hostids\":" + parameters.GetRawText() + "}"));
+
+    [Fact]
+    public async Task A_query_with_a_batch_size_acts_on_its_records_in_that_many_calls()
+    {
+        FakeZabbixApi api = ThreeHosts();
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
+
+        IReadOnlyList<ZabbixHostId> deleted = await zabbix.Hosts.Where(h => h.VisibleName.StartsWith("tmp-")).WithBatchSize(1).DeleteAsync(Cancel);
+
+        Assert.Equal([new ZabbixHostId(10), new ZabbixHostId(11), new ZabbixHostId(12)], deleted);
+        Assert.Equal(["""["10"]""", """["11"]""", """["12"]"""], api.Calls.Where(call => call.Method == ZabbixApiMethod.HostDelete).Select(call => call.Parameters.GetRawText()));
+    }
+
+    [Fact]
+    public async Task Batches_in_parallel_answer_in_the_order_of_the_records()
+    {
+        FakeZabbixApi api = ThreeHosts();
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").WithMaxDegreeOfParallelism(3).Build();
+
+        IReadOnlyList<ZabbixHostId> deleted = await zabbix.Hosts.Where(h => h.VisibleName.StartsWith("tmp-")).WithBatchSize(1).DeleteAsync(Cancel);
+
+        Assert.Equal([new ZabbixHostId(10), new ZabbixHostId(11), new ZabbixHostId(12)], deleted);
+        Assert.Equal(3, api.Calls.Count(call => call.Method == ZabbixApiMethod.HostDelete));
+    }
+
+    [Fact]
+    public async Task A_batch_that_fails_stops_the_run_and_names_what_succeeded_failed_and_was_not_sent()
+    {
+        FakeZabbixApi api = ThreeHosts(refused: "11");
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
+
+        var failure = await Assert.ThrowsAsync<ZabbixBatchException<ZabbixHostId>>(() => zabbix.Hosts.Where(h => h.VisibleName.StartsWith("tmp-")).WithBatchSize(1).DeleteAsync(Cancel));
+
+        Assert.Equal([new ZabbixHostId(10)], failure.Succeeded);
+        Assert.Equal([new ZabbixHostId(11)], failure.Failed);
+        Assert.Equal([new ZabbixHostId(12)], failure.NotSent);
+        Assert.Equal([10UL], failure.Answered);
+        Assert.Equal("host.delete", failure.Method);
+        Assert.Single(failure.InnerExceptions);
+        Assert.Equal(2, api.Calls.Count(call => call.Method == ZabbixApiMethod.HostDelete));
+    }
+
+    [Fact]
+    public async Task Continue_on_error_sends_every_batch_and_still_throws_at_the_end()
+    {
+        FakeZabbixApi api = ThreeHosts(refused: "11");
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
+
+        var failure = await Assert.ThrowsAsync<ZabbixBatchException<ZabbixHostId>>(() => zabbix.Hosts.Where(h => h.VisibleName.StartsWith("tmp-"))
+            .WithBatchOptions(o => { o.BatchSize = 1; o.ContinueOnError = true; }).DeleteAsync(Cancel));
+
+        Assert.Equal([new ZabbixHostId(10), new ZabbixHostId(12)], failure.Succeeded);
+        Assert.Equal([new ZabbixHostId(11)], failure.Failed);
+        Assert.Empty(failure.NotSent);
+    }
+
+    [Fact]
+    public async Task The_client_default_the_call_lambda_and_the_options_object_split_a_list_call_alike()
+    {
+        FakeZabbixApi api = ThreeHosts();
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").WithBatchSize(2).Build();
+        ZabbixHostId[] ids = [new(10), new(11), new(12)];
+
+        await zabbix.Hosts.DeleteAsync(ids, Cancel);
+        Assert.Equal(2, api.Calls.Count(call => call.Method == ZabbixApiMethod.HostDelete));
+        await zabbix.Hosts.DeleteAsync(ids, o => o.BatchSize = 1, Cancel);
+        Assert.Equal(5, api.Calls.Count(call => call.Method == ZabbixApiMethod.HostDelete));
+        await zabbix.Hosts.DeleteAsync(ids, new ZabbixBatchOptions { BatchSize = 3 }, Cancel);
+        Assert.Equal(6, api.Calls.Count(call => call.Method == ZabbixApiMethod.HostDelete));
+    }
+
+    [Fact]
+    public async Task A_mass_action_in_batches_sends_the_same_change_for_each_batch_of_records()
+    {
+        var api = new FakeZabbixApi()
+            .Reply(ZabbixApiMethod.HostGet, JsonElement.Parse("""[{"hostid":"10"},{"hostid":"11"}]"""))
+            .Reply(ZabbixApiMethod.HostMassAdd, parameters => JsonElement.Parse("{\"hostids\":[" + parameters.GetProperty("hosts")[0].GetProperty("hostid").GetRawText() + "]}"));
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
+
+        IReadOnlyList<ZabbixHostId> added = await zabbix.Hosts.Where(h => h.VisibleName.StartsWith("web-")).WithBatchSize(1)
+            .MassAddAsync(r => r.Groups = [new ZabbixHostGroupId(4)], Cancel);
+
+        Assert.Equal([new ZabbixHostId(10), new ZabbixHostId(11)], added);
+        Assert.Equal(["""[{"hostid":"10"}]""", """[{"hostid":"11"}]"""], api.Calls.Where(call => call.Method == ZabbixApiMethod.HostMassAdd).Select(call => Json(call.Parameters, "hosts")));
+        Assert.All(api.Calls.Where(call => call.Method == ZabbixApiMethod.HostMassAdd), call => Assert.Equal("""[{"groupid":"4"}]""", Json(call.Parameters, "groups")));
+    }
+
     [Fact]
     public async Task An_action_on_a_query_with_no_condition_is_refused_before_any_call()
     {

@@ -37,11 +37,15 @@ internal sealed partial class JsonRpcTransport(
     ILogger logger,
     ZabbixApiTelemetry telemetry,
     TimeProvider time,
-    ZabbixClientActivity activity) : IZabbixTransport
+    ZabbixClientActivity activity,
+    ZabbixBatchOptions? batch = null) : IZabbixTransport
 {
     private static readonly MediaTypeHeaderValue s_jsonRpc = new("application/json-rpc") { CharSet = "utf-8" };
     private readonly FrozenDictionary<string, TimeSpan> _timeouts = timeouts.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
     private long _lastId;
+
+    /// <inheritdoc/>
+    public ZabbixBatchOptions? Batch { get; } = batch;
 
     /// <inheritdoc/>
     public Task<TResult> SendAsync<TParameters, TResult>(
