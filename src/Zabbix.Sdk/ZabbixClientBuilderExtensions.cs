@@ -193,8 +193,25 @@ public static class ZabbixClientBuilderExtensions
             return builder;
         }
 
+        /// <summary>
+        /// Sets what the client does after the server refuses a batch (<see cref="ZabbixBatchOptions.FailurePolicy"/>),
+        /// unless the call or its query says otherwise: <see cref="ZabbixBatchFailurePolicy.Stop"/>, the default, or
+        /// <see cref="ZabbixBatchFailurePolicy.Continue"/>, <see cref="ZabbixBatchFailurePolicy.Bisect"/>,
+        /// <see cref="ZabbixBatchFailurePolicy.RetryIndividually"/>.
+        /// </summary>
+        /// <param name="failurePolicy">The policy.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="failurePolicy"/> isn't one of the policies.</exception>
+        public TBuilder WithBatchFailurePolicy(ZabbixBatchFailurePolicy failurePolicy)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            if (!Enum.IsDefined(failurePolicy)) throw new ArgumentOutOfRangeException(nameof(failurePolicy), failurePolicy, "Use Stop, Continue, Bisect or RetryIndividually.");
+            builder.Services.Configure<ZabbixClientOptions>(builder.Name, options => options.Batch.FailurePolicy = failurePolicy);
+            return builder;
+        }
+
         /// <summary>Sets how the client splits a call over several objects, unless the call or its query says otherwise (<see cref="ZabbixClientOptions.Batch"/>).</summary>
-        /// <param name="configure">Sets <see cref="ZabbixBatchOptions.BatchSize"/>, <see cref="ZabbixBatchOptions.MaxDegreeOfParallelism"/> and <see cref="ZabbixBatchOptions.ContinueOnError"/>.</param>
+        /// <param name="configure">Sets <see cref="ZabbixBatchOptions.BatchSize"/>, <see cref="ZabbixBatchOptions.MaxDegreeOfParallelism"/> and <see cref="ZabbixBatchOptions.FailurePolicy"/>.</param>
         /// <returns>The builder.</returns>
         public TBuilder WithBatchOptions(Action<ZabbixBatchOptions> configure)
         {

@@ -5,13 +5,13 @@ using Community.Zabbix.Diagnostics;
 namespace Community.Zabbix;
 
 /// <summary>
-/// A call split into batches (<see cref="ZabbixBatchOptions.BatchSize"/>) had a batch fail. The batches answered before
-/// it stay done; with <see cref="ZabbixBatchOptions.ContinueOnError"/> the later ones ran too, and without it they
-/// weren't sent.
+/// A call split into batches (<see cref="ZabbixBatchOptions.BatchSize"/>) had a batch fail. The batches answered stay
+/// done; the <see cref="ZabbixBatchOptions.FailurePolicy"/> said whether the later ones ran, and which parts of the failed
+/// one were sent again.
 /// </summary>
 /// <remarks>
 /// <para>Each failure, a <see cref="ZabbixApiException"/> when the server refused a batch or a transport failure when it
-/// couldn't be asked, is in <see cref="AggregateException.InnerExceptions"/>, in the order the batches were sent.
+/// couldn't be asked, is in <see cref="AggregateException.InnerExceptions"/>, once, in the order of the objects.
 /// <see cref="ZabbixBatchException{TItem}"/> names the objects themselves: catch it with the item type (an id type
 /// such as <c>ZabbixHostId</c> for a delete or a query's action, the request type for a create or an update).</para>
 /// <para>A cancelled run throws <see cref="OperationCanceledException"/>, as every cancelled call does.</para>

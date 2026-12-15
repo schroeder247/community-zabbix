@@ -180,7 +180,7 @@ catch (ZabbixBatchException<ZabbixHostId> failure)
 }
 
 await zabbix.Hosts.Where(h => h.VisibleName.StartsWith("tmp-"))
-    .WithBatchOptions(o => { o.BatchSize = 50; o.MaxDegreeOfParallelism = 4; o.ContinueOnError = true; })
+    .WithBatchOptions(o => { o.BatchSize = 50; o.MaxDegreeOfParallelism = 4; o.FailurePolicy = ZabbixBatchFailurePolicy.Bisect; })
     .UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled);
 ```
 

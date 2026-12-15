@@ -63,6 +63,7 @@ Community.Zabbix.ZabbixClientBuilderExtensions.extension<TBuilder>(TBuilder).Bin
 Community.Zabbix.ZabbixClientBuilderExtensions.extension<TBuilder>(TBuilder).Configure(System.Action<Community.Zabbix.ZabbixClientOptions!>! configure) -> TBuilder
 Community.Zabbix.ZabbixClientBuilderExtensions.extension<TBuilder>(TBuilder).ConfigureHttpClientBuilder(System.Action<Microsoft.Extensions.DependencyInjection.IHttpClientBuilder!>! configure) -> TBuilder
 Community.Zabbix.ZabbixClientBuilderExtensions.extension<TBuilder>(TBuilder).ConfigureResilience(System.Action<Microsoft.Extensions.Http.Resilience.HttpStandardResilienceOptions!>! configure) -> TBuilder
+Community.Zabbix.ZabbixClientBuilderExtensions.extension<TBuilder>(TBuilder).WithBatchFailurePolicy(Community.Zabbix.ZabbixBatchFailurePolicy failurePolicy) -> TBuilder
 Community.Zabbix.ZabbixClientBuilderExtensions.extension<TBuilder>(TBuilder).WithBatchOptions(System.Action<Community.Zabbix.ZabbixBatchOptions!>! configure) -> TBuilder
 Community.Zabbix.ZabbixClientBuilderExtensions.extension<TBuilder>(TBuilder).WithBatchSize(int batchSize) -> TBuilder
 Community.Zabbix.ZabbixClientBuilderExtensions.extension<TBuilder>(TBuilder).WithCredential(Community.Zabbix.ZabbixCredential! credential) -> TBuilder
@@ -256,6 +257,7 @@ Community.Zabbix.ZabbixProxyGroupClient
 Community.Zabbix.ZabbixProxyGroupClient.CountAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<long>!
 Community.Zabbix.ZabbixProxyGroupClient.GetAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixProxyGroup!>!>!
 Community.Zabbix.ZabbixProxyGroupClient.ZabbixProxyGroupClient() -> void
+Community.Zabbix.ZabbixQuery<TRecord, TWhere, TSort, TParameters>.WithBatchFailurePolicy(Community.Zabbix.ZabbixBatchFailurePolicy failurePolicy) -> Community.Zabbix.ZabbixQuery<TRecord, TWhere, TSort, TParameters!>!
 Community.Zabbix.ZabbixQuery<TRecord, TWhere, TSort, TParameters>.WithBatchOptions(Community.Zabbix.ZabbixBatchOptions! options) -> Community.Zabbix.ZabbixQuery<TRecord, TWhere, TSort, TParameters!>!
 Community.Zabbix.ZabbixQuery<TRecord, TWhere, TSort, TParameters>.WithBatchOptions(System.Action<Community.Zabbix.ZabbixBatchOptions!>! configure) -> Community.Zabbix.ZabbixQuery<TRecord, TWhere, TSort, TParameters!>!
 Community.Zabbix.ZabbixQuery<TRecord, TWhere, TSort, TParameters>.WithBatchSize(int batchSize) -> Community.Zabbix.ZabbixQuery<TRecord, TWhere, TSort, TParameters!>!
@@ -371,6 +373,7 @@ static Community.Zabbix.ZabbixClientBuilderExtensions.Bind<TBuilder>(this TBuild
 static Community.Zabbix.ZabbixClientBuilderExtensions.Configure<TBuilder>(this TBuilder builder, System.Action<Community.Zabbix.ZabbixClientOptions!>! configure) -> TBuilder
 static Community.Zabbix.ZabbixClientBuilderExtensions.ConfigureHttpClientBuilder<TBuilder>(this TBuilder builder, System.Action<Microsoft.Extensions.DependencyInjection.IHttpClientBuilder!>! configure) -> TBuilder
 static Community.Zabbix.ZabbixClientBuilderExtensions.ConfigureResilience<TBuilder>(this TBuilder builder, System.Action<Microsoft.Extensions.Http.Resilience.HttpStandardResilienceOptions!>! configure) -> TBuilder
+static Community.Zabbix.ZabbixClientBuilderExtensions.WithBatchFailurePolicy<TBuilder>(this TBuilder builder, Community.Zabbix.ZabbixBatchFailurePolicy failurePolicy) -> TBuilder
 static Community.Zabbix.ZabbixClientBuilderExtensions.WithBatchOptions<TBuilder>(this TBuilder builder, System.Action<Community.Zabbix.ZabbixBatchOptions!>! configure) -> TBuilder
 static Community.Zabbix.ZabbixClientBuilderExtensions.WithBatchSize<TBuilder>(this TBuilder builder, int batchSize) -> TBuilder
 static Community.Zabbix.ZabbixClientBuilderExtensions.WithCredential<TBuilder>(this TBuilder builder, Community.Zabbix.ZabbixCredential! credential) -> TBuilder

@@ -129,8 +129,9 @@ Remove-ZbxHost -Id 10084
 
 ### Change many objects in batches
 
-`Set-` and `Remove-` take `-BatchSize` and `-ThrottleLimit`, the same settings as the SDK's `BatchSize` and
-`MaxDegreeOfParallelism` ([Split a call over many objects into batches](api-client.md#split-a-call-over-many-objects-into-batches)):
+`Set-` and `Remove-` take `-BatchSize`, `-ThrottleLimit` and `-FailurePolicy`, the SDK's `BatchSize`,
+`MaxDegreeOfParallelism` and `FailurePolicy` ([Split a call over many objects into batches](api-client.md#split-a-call-over-many-objects-into-batches)).
+The module hands them to the SDK's own batch runner, so a list splits and fails the same way in both:
 
 ```powershell
 Get-ZbxHost -Name 'tmp-*' | Remove-ZbxHost -BatchSize 1 -Confirm:$false            # one host a call, in order
@@ -139,19 +140,17 @@ Import-Csv hosts.csv | Set-ZbxHost -BatchSize 200 -ThrottleLimit 3 -PassThru | E
 
 What you can count on, wherever the command sits in the pipeline:
 
-- **Without `-BatchSize`**, nothing changes until the input ends, and then every object goes in one call, as before.
+- **Without `-BatchSize`**, nothing changes until the input ends, and then every object goes in one call.
 - **With `-BatchSize`**, objects go as they arrive: once `-BatchSize` times `-ThrottleLimit` objects are waiting, a round of batches is sent,
   and the rest go when the input ends. `-PassThru` output flows on after each round, so the next command starts before the input ends.
 - **`-ThrottleLimit`** (default 1, as on `ForEach-Object -Parallel`) sends up to that many batches of a round at once. The results, the
   error records and their order are the same as with one batch after another.
-- **Each object is confirmed and reported on its own.** `-WhatIf` and `-Confirm` name every object. When the server refuses a batch for what's
-  in it, that batch goes again one object a call, so only the refused objects are errors and the rest are changed. Each error is its own
-  record, so `-ErrorAction Stop` stops at the first one and no later batch is sent.
+- **Each object is confirmed on its own.** `-WhatIf` and `-Confirm` name every object.
+- **`-FailurePolicy` follows `-ErrorAction` unless you give it.** Under `-ErrorAction Stop` it's `Stop`: the refused batch is one
+  error record naming its objects, nothing in it changed, and no later batch is sent. Otherwise it's `Bisect`: the SDK splits the
+  refused batch down to the objects the server refuses, the rest are changed, and each failure is an error record naming the objects
+  its call carried. `-FailurePolicy Continue` or `RetryIndividually` picks the others.
 - **An early stop downstream** (`Select-Object -First 1`) ends the run. Objects that hadn't been sent yet aren't changed.
-
-The SDK and the module split a list the same way, with one difference that follows each one's error model. A refused batch in the
-SDK is reported whole in `ZabbixBatchException<T>.Failed`. The module retries it one object a call, because PowerShell reports
-errors one record per object.
 
 ## Preview a change
 

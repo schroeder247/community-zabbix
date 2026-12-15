@@ -30,26 +30,38 @@ public sealed class ZabbixBatchException<TItem> : ZabbixBatchException
     /// <summary>Initializes the exception for a run of <paramref name="method"/> that had a batch fail.</summary>
     /// <param name="message">The message, which says what the batches sent and how many failed.</param>
     /// <param name="method">The API method the batches sent, such as <c>host.delete</c>.</param>
-    /// <param name="succeeded">The objects whose batches the server answered.</param>
-    /// <param name="failed">The objects whose batches failed.</param>
+    /// <param name="succeeded">The objects whose calls the server answered.</param>
+    /// <param name="failures">Each object that failed, with the failure of the call that carried it; at least one.</param>
     /// <param name="notSent">The objects not sent, because a batch before them failed.</param>
-    /// <param name="answered">The ids the server answered for the batches that succeeded.</param>
-    /// <param name="innerExceptions">Each failed batch's failure, in order; at least one.</param>
-    public ZabbixBatchException(string message, string method, IReadOnlyList<TItem> succeeded, IReadOnlyList<TItem> failed, IReadOnlyList<TItem> notSent, IReadOnlyList<ulong> answered, IReadOnlyList<Exception> innerExceptions)
-        : base(message, method, answered, innerExceptions)
+    /// <param name="answered">The ids the server answered for the calls that succeeded.</param>
+    public ZabbixBatchException(string message, string method, IReadOnlyList<TItem> succeeded, IReadOnlyList<KeyValuePair<TItem, Exception>> failures, IReadOnlyList<TItem> notSent, IReadOnlyList<ulong> answered)
+        : base(message, method, answered, Distinct(failures))
     {
         ArgumentNullException.ThrowIfNull(succeeded);
-        ArgumentNullException.ThrowIfNull(failed);
         ArgumentNullException.ThrowIfNull(notSent);
-        (Succeeded, Failed, NotSent) = (succeeded, failed, notSent);
+        (Succeeded, Failures, NotSent) = (succeeded, failures, notSent);
+        Failed = [.. failures.Select(failure => failure.Key)];
     }
 
-    /// <summary>Gets the objects whose batches the server answered, in order.</summary>
+    /// <summary>Gets the objects whose calls the server answered, in order.</summary>
     public IReadOnlyList<TItem> Succeeded { get; } = [];
 
-    /// <summary>Gets the objects whose batches failed, in order.</summary>
+    /// <summary>Gets the objects that failed, in order.</summary>
     public IReadOnlyList<TItem> Failed { get; } = [];
+
+    /// <summary>
+    /// Gets each object that failed, in order, with the failure of the call that carried it: the objects of one batch
+    /// share its failure, and an object the batch was split down to has its own.
+    /// </summary>
+    public IReadOnlyList<KeyValuePair<TItem, Exception>> Failures { get; } = [];
 
     /// <summary>Gets the objects that weren't sent, because a batch before them failed, in order.</summary>
     public IReadOnlyList<TItem> NotSent { get; } = [];
+
+    // The failures, each once, in order: AggregateException's InnerExceptions.
+    private static List<Exception> Distinct(IReadOnlyList<KeyValuePair<TItem, Exception>> failures)
+    {
+        ArgumentNullException.ThrowIfNull(failures);
+        return [.. failures.Select(failure => failure.Value).Distinct(ReferenceEqualityComparer.Instance).Cast<Exception>()];
+    }
 }

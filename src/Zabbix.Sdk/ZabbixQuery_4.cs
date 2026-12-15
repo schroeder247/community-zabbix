@@ -143,10 +143,24 @@ public sealed class ZabbixQuery<TRecord, TWhere, TSort, TParameters> : IZabbixPr
     }
 
     /// <summary>
+    /// Sets what the query's actions do after the server refuses a batch (<see cref="ZabbixBatchOptions.FailurePolicy"/>):
+    /// <see cref="ZabbixBatchFailurePolicy.Stop"/>, the default, or <see cref="ZabbixBatchFailurePolicy.Continue"/>,
+    /// <see cref="ZabbixBatchFailurePolicy.Bisect"/>, <see cref="ZabbixBatchFailurePolicy.RetryIndividually"/>.
+    /// </summary>
+    /// <param name="failurePolicy">The policy.</param>
+    /// <returns>The query with the policy.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="failurePolicy"/> isn't one of the policies.</exception>
+    public ZabbixQuery<TRecord, TWhere, TSort, TParameters> WithBatchFailurePolicy(ZabbixBatchFailurePolicy failurePolicy)
+    {
+        if (!Enum.IsDefined(failurePolicy)) throw new ArgumentOutOfRangeException(nameof(failurePolicy), failurePolicy, "Use Stop, Continue, Bisect or RetryIndividually.");
+        return WithBatchOptions(options => options.FailurePolicy = failurePolicy);
+    }
+
+    /// <summary>
     /// Sets how the query's actions split their calls, starting from the query's earlier options:
     /// <c>WithBatchOptions(o => { o.BatchSize = 100; o.MaxDegreeOfParallelism = 4; })</c>.
     /// </summary>
-    /// <param name="configure">Sets <see cref="ZabbixBatchOptions.BatchSize"/>, <see cref="ZabbixBatchOptions.MaxDegreeOfParallelism"/> and <see cref="ZabbixBatchOptions.ContinueOnError"/>.</param>
+    /// <param name="configure">Sets <see cref="ZabbixBatchOptions.BatchSize"/>, <see cref="ZabbixBatchOptions.MaxDegreeOfParallelism"/> and <see cref="ZabbixBatchOptions.FailurePolicy"/>.</param>
     /// <returns>The query with the options.</returns>
     public ZabbixQuery<TRecord, TWhere, TSort, TParameters> WithBatchOptions(Action<ZabbixBatchOptions> configure)
         => new(_source, _condition, _order, _limit, _configure, ZabbixBatchOptions.From(_batch, configure));

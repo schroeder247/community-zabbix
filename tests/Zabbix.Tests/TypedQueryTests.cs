@@ -353,17 +353,102 @@ public sealed class TypedQueryTests
     }
 
     [Fact]
-    public async Task Continue_on_error_sends_every_batch_and_still_throws_at_the_end()
+    public async Task The_continue_policy_sends_every_batch_and_still_throws_at_the_end()
     {
         FakeZabbixApi api = ThreeHosts(refused: "11");
         await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
 
         var failure = await Assert.ThrowsAsync<ZabbixBatchException<ZabbixHostId>>(() => zabbix.Hosts.Where(h => h.VisibleName.StartsWith("tmp-"))
-            .WithBatchOptions(o => { o.BatchSize = 1; o.ContinueOnError = true; }).DeleteAsync(Cancel));
+            .WithBatchOptions(o => { o.BatchSize = 1; o.FailurePolicy = ZabbixBatchFailurePolicy.Continue; }).DeleteAsync(Cancel));
 
         Assert.Equal([new ZabbixHostId(10), new ZabbixHostId(12)], failure.Succeeded);
         Assert.Equal([new ZabbixHostId(11)], failure.Failed);
         Assert.Empty(failure.NotSent);
+    }
+
+    // Four hosts whose delete the server refuses while it carries host 11: as a missing object (no position named), or as
+    // the validator does, naming 11's position in the call.
+    private static FakeZabbixApi FourHosts(bool named = false) => new FakeZabbixApi()
+        .Reply(ZabbixApiMethod.HostGet, JsonElement.Parse("""[{"hostid":"10"},{"hostid":"11"},{"hostid":"12"},{"hostid":"13"}]"""))
+        .Reply(ZabbixApiMethod.HostDelete, parameters =>
+        {
+            string[] ids = [.. parameters.EnumerateArray().Select(id => id.GetString()!)];
+            int bad = Array.IndexOf(ids, "11");
+            if (bad < 0) return JsonElement.Parse("{\"hostids\":" + parameters.GetRawText() + "}");
+            throw named
+                ? new ZabbixApiException(-32602, "Invalid params.", $"Invalid parameter \"/{bad + 1}\": an object is expected.", "host.delete")
+                : new ZabbixApiException(-32500, "Application error.", "No permissions to referred object or it does not exist!", "host.delete");
+        });
+
+    private static string[] Deletes(FakeZabbixApi api) => [.. api.Calls.Where(call => call.Method == ZabbixApiMethod.HostDelete).Select(call => call.Parameters.GetRawText())];
+
+    [Fact]
+    public async Task Bisect_halves_a_refused_batch_down_to_the_object_the_server_refuses()
+    {
+        FakeZabbixApi api = FourHosts();
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").WithBatchFailurePolicy(ZabbixBatchFailurePolicy.Bisect).Build();
+
+        var failure = await Assert.ThrowsAsync<ZabbixBatchException<ZabbixHostId>>(() => zabbix.Hosts.Where(h => h.VisibleName.StartsWith("tmp-")).DeleteAsync(Cancel));
+
+        Assert.Equal([new ZabbixHostId(10), new ZabbixHostId(12), new ZabbixHostId(13)], failure.Succeeded);
+        Assert.Equal([new ZabbixHostId(11)], failure.Failed);
+        Assert.Equal([10UL, 12UL, 13UL], failure.Answered);
+        Assert.Equal(ZabbixApiErrorKind.PermissionOrNotFound, Assert.IsType<ZabbixApiException>(Assert.Single(failure.Failures).Value).Kind);
+        Assert.Equal(["""["10","11","12","13"]""", """["10","11"]""", """["10"]""", """["11"]""", """["12","13"]"""], Deletes(api));
+    }
+
+    [Fact]
+    public async Task A_position_the_validator_names_fails_that_object_and_sends_the_rest_again_as_they_are()
+    {
+        FakeZabbixApi api = FourHosts(named: true);
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
+
+        var failure = await Assert.ThrowsAsync<ZabbixBatchException<ZabbixHostId>>(() => zabbix.Hosts.Where(h => h.VisibleName.StartsWith("tmp-"))
+            .WithBatchFailurePolicy(ZabbixBatchFailurePolicy.Bisect).DeleteAsync(Cancel));
+
+        Assert.Equal([new ZabbixHostId(11)], failure.Failed);
+        Assert.Equal(["""["10","11","12","13"]""", """["10"]""", """["12","13"]"""], Deletes(api));
+    }
+
+    [Fact]
+    public async Task Retry_individually_sends_each_object_of_a_refused_batch_on_its_own()
+    {
+        FakeZabbixApi api = FourHosts();
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
+
+        var failure = await Assert.ThrowsAsync<ZabbixBatchException<ZabbixHostId>>(() => zabbix.Hosts.Where(h => h.VisibleName.StartsWith("tmp-"))
+            .WithBatchFailurePolicy(ZabbixBatchFailurePolicy.RetryIndividually).DeleteAsync(Cancel));
+
+        Assert.Equal([new ZabbixHostId(10), new ZabbixHostId(12), new ZabbixHostId(13)], failure.Succeeded);
+        Assert.Equal([new ZabbixHostId(11)], failure.Failed);
+        Assert.Equal(["""["10","11","12","13"]""", """["10"]""", """["11"]""", """["12"]""", """["13"]"""], Deletes(api));
+    }
+
+    [Fact]
+    public async Task A_failure_that_is_not_a_refusal_of_the_objects_is_never_sent_again()
+    {
+        FakeZabbixApi api = ThreeHosts(refused: "11");
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
+
+        var failure = await Assert.ThrowsAsync<ZabbixBatchException<ZabbixHostId>>(() => zabbix.Hosts.Where(h => h.VisibleName.StartsWith("tmp-"))
+            .WithBatchFailurePolicy(ZabbixBatchFailurePolicy.Bisect).DeleteAsync(Cancel));
+
+        Assert.Equal([new ZabbixHostId(10), new ZabbixHostId(11), new ZabbixHostId(12)], failure.Failed);
+        Assert.Single(failure.InnerExceptions);
+        Assert.Single(Deletes(api));
+    }
+
+    [Fact]
+    public async Task The_stop_policy_never_splits_a_refused_batch()
+    {
+        FakeZabbixApi api = FourHosts();
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
+
+        var failure = await Assert.ThrowsAsync<ZabbixBatchException<ZabbixHostId>>(() => zabbix.Hosts.Where(h => h.VisibleName.StartsWith("tmp-")).WithBatchSize(2).DeleteAsync(Cancel));
+
+        Assert.Equal([new ZabbixHostId(10), new ZabbixHostId(11)], failure.Failed);
+        Assert.Equal([new ZabbixHostId(12), new ZabbixHostId(13)], failure.NotSent);
+        Assert.Single(Deletes(api));
     }
 
     [Fact]

@@ -11,8 +11,8 @@ namespace Community.Zabbix.PowerShell;
 /// named by <c>-Name</c>, <c>-Id</c> or the pipeline (<see cref="ZabbixTargetCmdlet{TEntity}"/>), resolved in one
 /// <c>.get</c>, confirmed per object with <see cref="Cmdlet.ShouldProcess(string, string)"/> alone (the generated
 /// <c>[Cmdlet]</c> attribute carries <c>ConfirmImpact.Medium</c>, the same contract <see cref="ZabbixNewCmdlet{TEntity}"/>
-/// uses), updated in one call (or, when the server refuses that batch for one of its objects, one call per object, as a
-/// <c>Remove-</c> deletes); with <c>-PassThru</c>, the objects changed are read back in one <c>.get</c> and written as the
+/// uses), updated through the SDK's batch runner (which splits a refused batch as a
+/// <c>Remove-</c>'s delete does); with <c>-PassThru</c>, the objects changed are read back in one <c>.get</c> and written as the
 /// entity (the shape <c>Get-Zbx&lt;Entity&gt;</c> returns), otherwise a sink. The
 /// derived class declares <c>-Name</c> and <c>-Id</c>, one <c>[Parameter]</c> per <c>*UpdateRequest</c> field (left
 /// <see langword="null"/> when not bound, so the request never sends it — the JSON context ignores
@@ -146,8 +146,10 @@ public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixBatchedTargetCm
             }
         }
         _bound = null;
-        // A *.update is one transaction, as a *.delete is: each batch is one call, else one per object.
-        IReadOnlyList<ulong> changed = ChangeInBatches([.. requests.Keys], Batch, ThrottleLimit, (ids, cancellationToken) => UpdateAsync(ZabbixClient, [.. ids.Select(id => requests[id])], cancellationToken), $"{api}.update");
+        // A *.update is one transaction, as a *.delete is: the SDK's runner sends the batches and splits a refused one.
+        var idOfRequest = requests.ToDictionary(pair => (object)pair.Value!, pair => pair.Key, ReferenceEqualityComparer.Instance);
+        IReadOnlyList<ulong> changed = ChangeInBatches([.. requests.Keys], Batch, ThrottleLimit, Policy,
+            (ids, options, cancellationToken) => ZabbixBatchIds.OfAsync<TRequest>(UpdateAsync(ZabbixClient, [.. ids.Select(id => requests[id])], options, cancellationToken), request => idOfRequest[request!]));
         if (!PassThru || changed.Count == 0) return;
         if (TryRun(cancellationToken => ZabbixEntities.Of<TEntity>().SelectByIdAsync(ZabbixClient, changed, cancellationToken), out IReadOnlyList<TEntity>? updated, changed.ToArray()))
         {
@@ -169,9 +171,10 @@ public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixBatchedTargetCm
     /// <param name="id">The confirmed id.</param>
     private protected abstract TRequest BuildRequest(ulong id);
 
-    /// <summary>The one call: <c>client.&lt;Entities&gt;.UpdateAsync(requests, cancellationToken)</c>.</summary>
+    /// <summary>The SDK call: <c>client.&lt;Entities&gt;.UpdateAsync(requests, options, cancellationToken)</c>.</summary>
     /// <param name="client">The server.</param>
     /// <param name="requests">One request per confirmed id.</param>
+    /// <param name="options">The batches to send them in.</param>
     /// <param name="cancellationToken">The stop token.</param>
-    private protected abstract Task<IReadOnlyList<ulong>> UpdateAsync(ZabbixClient client, IReadOnlyList<TRequest> requests, CancellationToken cancellationToken);
+    private protected abstract Task<IReadOnlyList<ulong>> UpdateAsync(ZabbixClient client, IReadOnlyList<TRequest> requests, ZabbixBatchOptions options, CancellationToken cancellationToken);
 }

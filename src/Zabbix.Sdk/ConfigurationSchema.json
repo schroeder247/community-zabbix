@@ -23,20 +23,25 @@
             },
             "Batch": {
               "type": "object",
-              "description": "How the client splits a call over several objects unless the call or the query says otherwise: unset, each such call sends everything at once. Batch:BatchSize, Batch:MaxDegreeOfParallelism and Batch:ContinueOnError in configuration.",
+              "description": "How the client splits a call over several objects unless the call or the query says otherwise: unset, each such call sends everything at once. Batch:BatchSize, Batch:MaxDegreeOfParallelism and Batch:FailurePolicy (Stop, Continue, Bisect or RetryIndividually) in configuration.",
               "properties": {
                 "BatchSize": {
                   "type": "integer",
                   "description": "The most objects one call sends; null, the default, sends them all in one call. 1 sends one object a call, each after the last one answered."
                 },
-                "ContinueOnError": {
-                  "type": "boolean",
-                  "description": "Whether a batch that fails lets the next ones run; false, the default, stops at the first failure: no batch starts after it, and those already in flight finish, so what they did is known. Either way, a run with a failure throws ZabbixBatchException at its end.",
-                  "default": false
+                "FailurePolicy": {
+                  "description": "What the run does after the server refuses a batch: Stop, the default, fails the batch whole and starts no batch after it (those already in flight finish, so what they did is known); Continue goes on; Bisect and RetryIndividually send the batch again in parts, so only the objects the server refuses fail. Any failure throws ZabbixBatchException at the run's end.",
+                  "enum": [
+                    "Stop",
+                    "Continue",
+                    "Bisect",
+                    "RetryIndividually"
+                  ],
+                  "default": "Stop"
                 },
                 "MaxDegreeOfParallelism": {
                   "type": "integer",
-                  "description": "The most batches in flight at once; 1, the default, sends each after the last one answered, as MaxDegreeOfParallelism bounds a parallel loop. Only a BatchSize splits a call, so without one this changes nothing. Batches in flight together reach the server in no set order: use it where the objects don't depend on each other.",
+                  "description": "The most batches in flight at once; 1, the default, sends each after the last one answered, as MaxDegreeOfParallelism bounds a parallel loop. Only a BatchSize splits a call into batches, so without one this changes nothing. Batches in flight together reach the server in no set order: use it where the objects don't depend on each other.",
                   "default": 1
                 }
               }
@@ -257,20 +262,25 @@
               },
               "Batch": {
                 "type": "object",
-                "description": "How the client splits a call over several objects unless the call or the query says otherwise: unset, each such call sends everything at once. Batch:BatchSize, Batch:MaxDegreeOfParallelism and Batch:ContinueOnError in configuration.",
+                "description": "How the client splits a call over several objects unless the call or the query says otherwise: unset, each such call sends everything at once. Batch:BatchSize, Batch:MaxDegreeOfParallelism and Batch:FailurePolicy (Stop, Continue, Bisect or RetryIndividually) in configuration.",
                 "properties": {
                   "BatchSize": {
                     "type": "integer",
                     "description": "The most objects one call sends; null, the default, sends them all in one call. 1 sends one object a call, each after the last one answered."
                   },
-                  "ContinueOnError": {
-                    "type": "boolean",
-                    "description": "Whether a batch that fails lets the next ones run; false, the default, stops at the first failure: no batch starts after it, and those already in flight finish, so what they did is known. Either way, a run with a failure throws ZabbixBatchException at its end.",
-                    "default": false
+                  "FailurePolicy": {
+                    "description": "What the run does after the server refuses a batch: Stop, the default, fails the batch whole and starts no batch after it (those already in flight finish, so what they did is known); Continue goes on; Bisect and RetryIndividually send the batch again in parts, so only the objects the server refuses fail. Any failure throws ZabbixBatchException at the run's end.",
+                    "enum": [
+                      "Stop",
+                      "Continue",
+                      "Bisect",
+                      "RetryIndividually"
+                    ],
+                    "default": "Stop"
                   },
                   "MaxDegreeOfParallelism": {
                     "type": "integer",
-                    "description": "The most batches in flight at once; 1, the default, sends each after the last one answered, as MaxDegreeOfParallelism bounds a parallel loop. Only a BatchSize splits a call, so without one this changes nothing. Batches in flight together reach the server in no set order: use it where the objects don't depend on each other.",
+                    "description": "The most batches in flight at once; 1, the default, sends each after the last one answered, as MaxDegreeOfParallelism bounds a parallel loop. Only a BatchSize splits a call into batches, so without one this changes nothing. Batches in flight together reach the server in no set order: use it where the objects don't depend on each other.",
                     "default": 1
                   }
                 }

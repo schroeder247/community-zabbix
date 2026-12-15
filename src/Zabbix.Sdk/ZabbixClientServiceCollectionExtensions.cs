@@ -161,7 +161,7 @@ public static class ZabbixClientServiceCollectionExtensions
                 provider.GetRequiredService<TimeProvider>(),
                 provider.GetRequiredKeyedService<ZabbixClientActivity>(name),
                 // a copy, so the options a monitor hands out later change no transport already built
-                options.Batch.BatchSize is null ? null : options.Batch.Clone());
+                options.Batch is { BatchSize: null, FailurePolicy: ZabbixBatchFailurePolicy.Stop } ? null : options.Batch.Clone());
         });
         // The container holds the client through its owner, which releases it when the container is disposed; the client it
         // hands out is shared, so a caller's dispose leaves it running.

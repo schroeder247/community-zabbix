@@ -116,7 +116,7 @@ public sealed class ZabbixClientOptions : IValidatableObject
 
     /// <summary>
     /// How the client splits a call over several objects unless the call or the query says otherwise: unset, each such call
-    /// sends everything at once. <c>Batch:BatchSize</c>, <c>Batch:MaxDegreeOfParallelism</c> and <c>Batch:ContinueOnError</c> in configuration.
+    /// sends everything at once. <c>Batch:BatchSize</c>, <c>Batch:MaxDegreeOfParallelism</c> and <c>Batch:FailurePolicy</c> (<c>Stop</c>, <c>Continue</c>, <c>Bisect</c> or <c>RetryIndividually</c>) in configuration.
     /// </summary>
     [Microsoft.Extensions.Options.ValidateObjectMembers(typeof(ZabbixBatchOptionsValidator))]
     public ZabbixBatchOptions Batch { get; } = new();

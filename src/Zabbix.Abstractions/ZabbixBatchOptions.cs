@@ -31,22 +31,25 @@ public sealed class ZabbixBatchOptions
     /// <summary>
     /// The most batches in flight at once; 1, the default, sends each after the last one answered, as
     /// <see cref="System.Threading.Tasks.ParallelOptions.MaxDegreeOfParallelism"/> bounds a parallel loop. Only a
-    /// <see cref="BatchSize"/> splits a call, so without one this changes nothing. Batches in flight together reach the
+    /// <see cref="BatchSize"/> splits a call into batches, so without one this changes nothing. Batches in flight together reach the
     /// server in no set order: use it where the objects don't depend on each other.
     /// </summary>
     [Range(1, int.MaxValue)]
     public int MaxDegreeOfParallelism { get; set; } = 1;
 
     /// <summary>
-    /// Whether a batch that fails lets the next ones run; <see langword="false"/>, the default, stops at the first failure:
-    /// no batch starts after it, and those already in flight finish, so what they did is known. Either way, a run with a
-    /// failure throws <see cref="ZabbixBatchException"/> at its end.
+    /// What the run does after the server refuses a batch: <see cref="ZabbixBatchFailurePolicy.Stop"/>, the default, fails
+    /// the batch whole and starts no batch after it (those already in flight finish, so what they did is known);
+    /// <see cref="ZabbixBatchFailurePolicy.Continue"/> goes on; <see cref="ZabbixBatchFailurePolicy.Bisect"/> and
+    /// <see cref="ZabbixBatchFailurePolicy.RetryIndividually"/> send the batch again in parts, so only the objects the server
+    /// refuses fail. Any failure throws <see cref="ZabbixBatchException"/> at the run's end.
     /// </summary>
-    public bool ContinueOnError { get; set; }
+    [EnumDataType(typeof(ZabbixBatchFailurePolicy))]
+    public ZabbixBatchFailurePolicy FailurePolicy { get; set; }
 
     /// <summary>A copy, for a caller's lambda to change without touching the options it started from.</summary>
     /// <returns>The copy.</returns>
-    internal ZabbixBatchOptions Clone() => new() { BatchSize = BatchSize, MaxDegreeOfParallelism = MaxDegreeOfParallelism, ContinueOnError = ContinueOnError };
+    internal ZabbixBatchOptions Clone() => new() { BatchSize = BatchSize, MaxDegreeOfParallelism = MaxDegreeOfParallelism, FailurePolicy = FailurePolicy };
 
     /// <summary>The options <paramref name="configure"/> makes of a copy of <paramref name="defaults"/>.</summary>
     /// <param name="defaults">The options to start from; <see langword="null"/> for one call and stop at the first failure.</param>

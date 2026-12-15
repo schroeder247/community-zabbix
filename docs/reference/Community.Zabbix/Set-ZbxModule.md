@@ -18,6 +18,7 @@ Set-ZbxModule
    [-PassThru]
    [-BatchSize <int>]
    [-ThrottleLimit <int>]
+   [-FailurePolicy <ZabbixBatchFailurePolicy>]
    [-Connection <ZabbixConnection>]
    [-WhatIf]
    [-Confirm]
@@ -36,6 +37,7 @@ Set-ZbxModule
    [-PassThru]
    [-BatchSize <int>]
    [-ThrottleLimit <int>]
+   [-FailurePolicy <ZabbixBatchFailurePolicy>]
    [-Connection <ZabbixConnection>]
    [-WhatIf]
    [-Confirm]
@@ -183,6 +185,21 @@ The most batches in flight at once, as ForEach-Object -Parallel takes it; 1, the
 | Required | False |
 | Position | Named |
 | Default value | 1 |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -FailurePolicy
+
+What happens after the server refuses a batch (ZabbixBatchOptions.FailurePolicy in the SDK): Stop writes the batch's error and sends nothing more; Continue writes it and goes on; Bisect and RetryIndividually send the batch again in parts, so only the objects the server refuses are errors. Unset, it follows the error preference: Stop under -ErrorAction Stop, else Bisect.
+
+| | |
+| --- | --- |
+| Type | `ZabbixBatchFailurePolicy` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
 | Pipeline input | False |
 | Wildcards | False |
 

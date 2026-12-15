@@ -5,9 +5,9 @@ using System.Management.Automation;
 namespace Community.Zabbix.PowerShell.Tests;
 
 /// <summary>
-/// <c>-BatchSize</c> and <c>-ThrottleLimit</c> on <c>Set-</c> and <c>Remove-</c>, wherever the command sits in a pipeline:
-/// batches go as the input arrives, an early stop downstream ends the run, and <c>-WhatIf</c>, <c>-Confirm</c> and the
-/// error records stay one per object.
+/// <c>-BatchSize</c>, <c>-ThrottleLimit</c> and <c>-FailurePolicy</c> on <c>Set-</c> and <c>Remove-</c>, wherever the
+/// command sits in a pipeline: batches go as the input arrives, an early stop downstream ends the run, a refused batch
+/// goes as the SDK's failure policy says, and <c>-WhatIf</c>, <c>-Confirm</c> and the error records stay per object.
 /// </summary>
 public sealed class BatchedPipelineTests
 {
@@ -83,7 +83,7 @@ public sealed class BatchedPipelineTests
     [Theory]
     [InlineData(1)]
     [InlineData(3)]
-    public async Task A_refused_batch_goes_again_one_object_a_call_and_only_the_refused_object_is_an_error(int throttleLimit)
+    public async Task A_refused_batch_is_bisected_by_the_sdk_and_only_the_refused_object_is_an_error(int throttleLimit)
     {
         await using FakeZabbix server = await ServerAsync(refused: "2");
         using Shell shell = Shell.Open();
@@ -106,6 +106,48 @@ public sealed class BatchedPipelineTests
         Assert.Throws<ActionPreferenceStopException>(() => shell.Invoke("'1', '2', '3', '4' | Remove-ZbxHost -BatchSize 1 -Confirm:$false -ErrorAction Stop"));
 
         Assert.Equal(["""["1"]""", """["2"]"""], Sent(server, "host.delete"));
+    }
+
+    [Fact]
+    public async Task Without_a_batch_size_a_refused_call_is_bisected_down_to_the_refused_object()
+    {
+        await using FakeZabbix server = await ServerAsync(refused: "2");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("'1', '2', '3', '4' | Remove-ZbxHost -Confirm:$false");
+
+        Assert.Single(run.Errors);
+        Assert.Equal(["""["1","2","3","4"]""", """["1","2"]""", """["1"]""", """["2"]""", """["3","4"]"""], Sent(server, "host.delete"));
+    }
+
+    [Fact]
+    public async Task Stop_on_error_never_splits_the_refused_batch()
+    {
+        await using FakeZabbix server = await ServerAsync(refused: "2");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Assert.Throws<ActionPreferenceStopException>(() => shell.Invoke("'1', '2', '3', '4' | Remove-ZbxHost -BatchSize 2 -Confirm:$false -ErrorAction Stop"));
+
+        Assert.Equal(["""["1","2"]"""], Sent(server, "host.delete"));
+    }
+
+    [Fact]
+    public async Task The_failure_policy_parameter_picks_the_sdk_policy()
+    {
+        await using FakeZabbix server = await ServerAsync(refused: "2");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run individually = shell.Invoke("'1', '2', '3', '4' | Remove-ZbxHost -FailurePolicy RetryIndividually -Confirm:$false");
+        Assert.Single(individually.Errors);
+        Assert.Equal(["""["1","2","3","4"]""", """["1"]""", """["2"]""", """["3"]""", """["4"]"""], Sent(server, "host.delete"));
+
+        Run continued = shell.Invoke("'1', '2', '3', '4' | Remove-ZbxHost -BatchSize 2 -FailurePolicy Continue -Confirm:$false");
+        ErrorRecord error = Assert.Single(continued.Errors);
+        Assert.Equal([1UL, 2UL], Assert.IsType<ulong[]>(error.TargetObject));
+        Assert.Equal(["""["1","2"]""", """["3","4"]"""], Sent(server, "host.delete").Skip(5));
     }
 
     [Fact]

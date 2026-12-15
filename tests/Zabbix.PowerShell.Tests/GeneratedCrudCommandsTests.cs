@@ -184,8 +184,8 @@ public sealed class GeneratedCrudCommandsTests
     {
         // A *.delete is one transaction, so one id that does not exist fails the whole batch (on 7.0.31, 7.4.15
         // and 8.0.0: "No permissions to referred object or it does not exist!", nothing deleted).
-        // RemoveZbxCmdletBase.FlushChunk retries such a batch one id at a time: the good ids go, the bad one is
-        // its own error record.
+        // The SDK's Bisect policy, the module's default, halves such a batch down to the bad id: the good ids go,
+        // the bad one is its own error record.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("hostgroup.delete", ids => ids.EnumerateArray().Any(id => id.GetString() == "999")
             ? FakeZabbix.Error(-32500, "Application error.", "No permissions to referred object or it does not exist!")
@@ -199,7 +199,7 @@ public sealed class GeneratedCrudCommandsTests
         Assert.StartsWith("ZabbixApi.PermissionOrNotFound,", failure.FullyQualifiedErrorId, StringComparison.Ordinal);
         Assert.Equal("999", failure.TargetObject?.ToString());
         Assert.Equal(
-            ["5,999,6", "5", "999", "6"],
+            ["5,999,6", "5", "999,6", "999", "6"],
             server.ParamsOf("hostgroup.delete").Select(ids => string.Join(',', ids.EnumerateArray().Select(id => id.GetString()))));
     }
 

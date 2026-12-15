@@ -21,6 +21,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
 {
     private readonly Dictionary<string, TypeDescription> _types = api.Types.ToDictionary(t => t.Name, StringComparer.Ordinal);
     private readonly ZabbixApiEmitter _clients = new(api);
+    private readonly ZabbixIdTypes _ids = new(api);
     private readonly HashSet<string> _sent = ZabbixNames.Sent(api);
     private readonly ILookup<(string? Object, string Role), TypeDescription> _byObjectRole = api.Types.ToLookup(t => (t.Object, t.Role));
     private readonly Dictionary<string, EnumDescription> _enums = api.Enums.ToDictionary(e => e.Name, StringComparer.Ordinal);
@@ -1093,8 +1094,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             Obsolete(code, field).Append("            ").Append(field.Name).Append(" = ").Append(info.Reference is not null || info.Scalar is not null ? "_resolved" + field.Name : NestedSecretsAware(nested, field, CredentialAware(service.Object, field, Assign(service.Object, field, info, CmdletPropertyName(service.Object, field, update: true))))).Append(",\n").Append(Restored(field));
         code.Append("        }, AdditionalProperty);\n    }\n");
         EmitNestedSecretsMethods(code, nested);
-        code.Append("\n    /// <inheritdoc/>\n    private protected override global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<ulong>> UpdateAsync(ZabbixClient client, global::System.Collections.Generic.IReadOnlyList<").Append(requestType).Append("> requests, global::System.Threading.CancellationToken cancellationToken)\n");
-        code.Append("        => global::Community.Zabbix.PowerShell.ZabbixIdValues.OfAsync(client.").Append(service.Property).Append(".UpdateAsync(requests, cancellationToken));\n}\n\n");
+        code.Append("\n    /// <inheritdoc/>\n    private protected override global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<ulong>> UpdateAsync(ZabbixClient client, global::System.Collections.Generic.IReadOnlyList<").Append(requestType).Append("> requests, global::Community.Zabbix.ZabbixBatchOptions options, global::System.Threading.CancellationToken cancellationToken)\n");
+        code.Append("        => global::Community.Zabbix.PowerShell.ZabbixIdValues.OfAsync(client.").Append(service.Property).Append(".UpdateAsync(requests, options, cancellationToken));\n}\n\n");
     }
 
     private void EmitRemove(StringBuilder code, ServiceDescription service, EntityInfo entity)
@@ -1104,8 +1105,9 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append("[global::System.Management.Automation.Cmdlet(global::System.Management.Automation.VerbsCommon.Remove, \"Zbx").Append(entity.Noun).Append("\", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = global::System.Management.Automation.ConfirmImpact.High)]\n");
         code.Append(GeneratedCode).Append("public sealed class RemoveZbx").Append(entity.Noun).Append("Command : ZabbixRemoveCmdlet<").Append(entityType).Append(">\n{\n");
         EmitTargetSelection(code, service, entity, entityType, "delete", "deleted");
-        code.Append("    /// <inheritdoc/>\n    private protected override global::System.Threading.Tasks.Task DeleteAsync(ZabbixClient client, global::System.Collections.Generic.IReadOnlyList<ulong> ids, global::System.Threading.CancellationToken cancellationToken)\n");
-        code.Append("        => client.").Append(service.Property).Append(".DeleteAsync([.. ids], cancellationToken);\n}\n\n");
+        string id = _ids.Of(service.Object) ?? "ulong";
+        code.Append("    /// <inheritdoc/>\n    private protected override global::System.Threading.Tasks.Task<global::Community.Zabbix.PowerShell.ZabbixServerCmdlet.ZabbixBatchIds?> DeleteAsync(ZabbixClient client, global::System.Collections.Generic.IReadOnlyList<ulong> ids, global::Community.Zabbix.ZabbixBatchOptions options, global::System.Threading.CancellationToken cancellationToken)\n");
+        code.Append("        => global::Community.Zabbix.PowerShell.ZabbixServerCmdlet.ZabbixBatchIds.OfAsync<").Append(id).Append(">(client.").Append(service.Property).Append(".DeleteAsync([.. ids], options, cancellationToken), id => id").Append(id == "ulong" ? "" : ".Value").Append(");\n}\n\n");
     }
 
     // -Name and -Id, the two ways besides the pipeline a Set- or Remove- is told which objects to act on

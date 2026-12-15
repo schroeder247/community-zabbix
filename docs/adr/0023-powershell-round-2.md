@@ -147,8 +147,9 @@ public partial class ZabbixClient
   `DeleteAsync` are on it. It exports, renames and imports in JSON, then reads the copy back.
 - Resolving many names to ids is the name indexers ([0018](0018-typed-values.md) §5) and one `get` filtered by names.
   The module's `ResolveCoreAsync` stays in the module: its output is `ErrorRecord`s, which are PowerShell's.
-- `ChangeEach` (one batch, then one call per object when the server refuses the batch) stays in the module for now:
-  its per-object errors are `ErrorRecord`s too.
+- `ChangeEach` (one batch, then one call per object when the server refuses the batch) stayed in the module at first.
+  It moved to the SDK in December 2026: the SDK's batch runner and its `FailurePolicy` (`Bisect` splits a refused batch
+  down to the bad objects) do it for both, and the module only turns the `ZabbixBatchException<T>` into `ErrorRecord`s.
 - A conformance rule: a module type that names no `System.Management.Automation` type and no cmdlet is not declared
   in a module assembly, or is on a short reviewed list with its reason. The YAML and XML reader and writer are on it.
 
