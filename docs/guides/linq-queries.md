@@ -142,6 +142,10 @@ await zabbix.Items
     .Where(i => i.HostId == 10084UL && i.Key.StartsWith("vfs.fs."))
     .UpdateAsync(i => i.Status = ZabbixItemStatus.Disabled);   // one item.update: [{itemid, status}, ...]
 
+await zabbix.Hosts
+    .Where(h => h.VisibleName.StartsWith("web-"))
+    .MassAddAsync(r => r.Groups = [new ZabbixHostGroupId(4)]);   // one host.massadd: hosts [{hostid}, ...], groups [{groupid: 4}]
+
 await zabbix.Problems
     .Where(p => p.Tags["team"] == "web" && !p.Acknowledged)
     .AcknowledgeAsync(ZabbixEventActions.Acknowledge | ZabbixEventActions.Message, r => r.Message = "on it");
@@ -155,9 +159,15 @@ IReadOnlyDictionary<ulong, long> perTrigger = await zabbix.Events
 | --- | --- | --- |
 | `DeleteAsync` | every get whose object can be deleted | the get, then `*.delete` |
 | `UpdateAsync(set)` | every get whose object can be updated | the get, then one `*.update` with the same change for each record |
+| `MassAddAsync(configure)`, `MassRemoveAsync(configure)` | hosts, host groups, templates, template groups | the get, then one `*.massadd` or `*.massremove` naming every record |
 | `UnblockAsync`, `ProvisionAsync`, `ResetTotpAsync` | users | the get, then `user.unblock`, `user.provision`, `user.resettotp` |
 | `AcknowledgeAsync` | events and problems | the get, then `event.acknowledge` |
 | `CountByObjectAsync` | events | one `event.get` with `countOutput` and `groupBy` |
+
+A mass action's lambda sets what to add or remove; the query fills in its own records after the lambda runs. On a group query
+the lambda names the members: `zabbix.HostGroups.Where(g => g.Name.StartsWith("Linux")).MassRemoveAsync(r => r.HostIds = [hostId])`
+takes one host out of every matching group. A lambda that leaves a required list empty (a group's `hosts`) throws
+`ArgumentException` before anything is sent.
 
 ## Gets with fewer parameters
 

@@ -342,6 +342,23 @@ internal sealed partial class ZabbixApiEmitter
         return (ZabbixNames.Global(Prefixed(element.Name), _sent), Member(key.Name), Member(op.Name), ClrType(op.Kind, element.Name, op.Wire) ?? "int", Member(value.Name));
     }
 
+    // the field of a mass request that names the records it acts on: required, and a list of the object's ids (hostids) or
+    // of objects that hold only its id (hosts: [{hostid}]); host.massadd's templates and template.massadd's templates_link
+    // name other objects, and they aren't required
+    private (FieldDescription Field, string? Element, string? ElementKey)? MassTarget(TypeDescription request, string idWire)
+    {
+        foreach (FieldDescription field in request.Fields.Where(f => f.Required && f.Removed is null))
+        {
+            if (field.Kind == "list:id" && field.Wire == idWire + "s") return (field, null, null);
+            if (field.Kind.StartsWith("list:object:", StringComparison.Ordinal) && _types.TryGetValue(field.Kind["list:object:".Length..], out TypeDescription? element)
+                && element.Fields.Count(f => f.Removed is null) == 1 && element.Fields.FirstOrDefault(f => f.Wire == idWire && f.Kind == "id" && f.Removed is null) is { } key)
+            {
+                return (field, ZabbixNames.Global(Prefixed(element.Name), _sent), Member(key.Name));
+            }
+        }
+        return null;
+    }
+
     private static string Sentence(string? summary) => DocSentences.OwnSentence(summary) is { Length: > 0 } own ? " " + Doc(own, string.Empty) : string.Empty;
 
     // ----- the sort view -----------------------------------------------------------------------------------
@@ -498,6 +515,50 @@ internal sealed partial class ZabbixApiEmitter
             code.Append("        var requests = new global::System.Collections.Generic.List<").Append(element).Append(">(ids.Count);\n");
             code.Append("        foreach (var id in ids)\n        {\n            var request = new ").Append(element).Append(" { ").Append(Member(key.Name)).Append(" = id };\n            set(request);\n            requests.Add(request);\n        }\n");
             code.Append("        return await ((").Append(client).Append(")query.Client).UpdateAsync(requests, cancellationToken).ConfigureAwait(false);\n    }\n");
+        }
+        // the service's mass add and mass remove, for the records a query selects: the request's required list of the
+        // service's own ids (host.massadd's hosts, hostgroup.massremove's groupids) is the query's, and a lambda sets the rest
+        if (ZabbixCmdletEmitter.EntityIdField(service, q.Model) is { Kind: "id" } massed)
+        {
+            foreach (MethodDescription mass in service.Methods.Where(a => a.Name is "MassAddAsync" or "MassRemoveAsync" && a.Removed is null && a.Shape == "call" && a.Parameters.StartsWith("object:", StringComparison.Ordinal)))
+            {
+                if (!_types.TryGetValue(mass.Parameters[7..], out TypeDescription? massShape) || MassTarget(massShape, massed.Wire) is not { } target
+                    || ClrType(mass.Parameters, service.Object, mass.Api) is not { } request) continue;
+                // every required list starts empty; configure fills the others (hostgroup.massadd's hosts), checked before the read
+                List<FieldDescription> needed = [.. massShape.Fields.Where(f => f.Required && f.Removed is null && f != target.Field)];
+                if (needed.Any(f => !f.Kind.StartsWith("list:", StringComparison.Ordinal))) continue;
+                bool adds = mass.Name == "MassAddAsync";
+                code.Append("\n    /// <summary><c>").Append(mass.Api).Append("</c> for every record the query selects: reads their ids (<c>").Append(massed.Wire).Append("</c>), then ")
+                    .Append(adds ? "adds" : "removes").Append(" what <paramref name=\"configure\"/> names ").Append(adds ? "to" : "from").Append(" all of them in one call.</summary>\n");
+                code.Append("    /// <param name=\"query\">The query; it must state a condition.</param>\n");
+                code.Append("    /// <param name=\"configure\">Sets what to ").Append(adds ? "add" : "remove").Append("; the query's records (<c>").Append(target.Field.Wire).Append("</c>) are filled in after it runs.</param>\n");
+                code.Append("    /// <param name=\"cancellationToken\">Cancels the calls.</param>\n");
+                code.Append("    /// <returns>The ids the server answered; empty when the query selects nothing, and then only the read is sent.</returns>\n");
+                code.Append("    /// <exception cref=\"global::System.InvalidOperationException\">The query states no condition, so it would change every record: pass the request to <c>").Append(mass.Name).Append("</c> instead.</exception>\n");
+                if (needed.Count > 0)
+                {
+                    code.Append("    /// <exception cref=\"global::System.ArgumentException\"><paramref name=\"configure\"/> leaves ").Append(string.Join(" or ", needed.Select(f => "<c>" + f.Wire + "</c>"))).Append(" empty; nothing is sent.</exception>\n");
+                }
+                string answered = mass.Result.StartsWith("ids:", StringComparison.Ordinal) ? AnsweredId(service, mass.Result[4..]) : "ulong";
+                code.Append("    public static async global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<").Append(answered).Append(">> ").Append(mass.Name).Append("(this ").Append(query)
+                    .Append(" query, global::System.Action<").Append(request).Append("> configure, global::System.Threading.CancellationToken cancellationToken = default)\n    {\n");
+                code.Append("        global::System.ArgumentNullException.ThrowIfNull(query);\n        global::System.ArgumentNullException.ThrowIfNull(configure);\n");
+                code.Append("        if (!query.Conditioned) throw new global::System.InvalidOperationException(").Append(Lit(mass.Api + " on a query with no Where would change every record: state a condition, or pass the request.")).Append(");\n");
+                code.Append("        var request = new ").Append(request).Append(" { ").Append(string.Join(", ", new[] { target.Field }.Concat(needed).Select(f => Member(f.Name) + " = []"))).Append(" };\n");
+                code.Append("        configure(request);\n");
+                foreach (FieldDescription other in needed)
+                {
+                    code.Append("        if (request.").Append(Member(other.Name)).Append(" is not { Count: > 0 }) throw new global::System.ArgumentException(")
+                        .Append(Lit(mass.Api + " needs " + other.Wire + ": set " + Member(other.Name).TrimStart('@') + " in configure.")).Append(", nameof(configure));\n");
+                }
+                code.Append("        global::System.Collections.Generic.IReadOnlyList<").Append(OwnId(service)).Append("> ids = await query.Select(static record => global::Community.Zabbix.ZabbixQueryIds.Of(record.").Append(Member(massed.Name)).Append(")).ToListAsync(cancellationToken).ConfigureAwait(false);\n");
+                code.Append("        if (ids.Count == 0) return [];\n");
+                code.Append("        request.").Append(Member(target.Field.Name)).Append(" = ");
+                if (target.Element is { } massElement) code.Append("[.. global::System.Linq.Enumerable.Select(ids, static id => new ").Append(massElement).Append(" { ").Append(target.ElementKey).Append(" = id })]");
+                else code.Append("ids");
+                code.Append(";\n");
+                code.Append("        return await ((").Append(client).Append(")query.Client).").Append(mass.Name).Append("(request, cancellationToken).ConfigureAwait(false);\n    }\n");
+            }
         }
         // event.acknowledge for the events or problems a query selects (ZabbixProblemClient.AcknowledgeAsync is hand-written)
         if (service.Object is "event" or "problem")

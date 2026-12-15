@@ -47,6 +47,8 @@ public sealed class TypedQueryCompileTests
             var withGroups = zabbix.Hosts.AsQuery().Include(h => h.HostGroups);
             var stale = zabbix.Hosts.Where(h => h.VisibleName.StartsWith("tmp-")).DeleteAsync();
             var disabled = zabbix.Hosts.Where(h => h.VisibleName.StartsWith("tmp-")).UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled);
+            var grouped = zabbix.Hosts.Where(h => h.VisibleName.StartsWith("web-")).MassAddAsync(r => r.Groups = [new ZabbixHostGroupId(4)]);
+            var ungrouped = zabbix.Templates.Where(t => t.VisibleName.StartsWith("Legacy ")).MassRemoveAsync(r => r.GroupIds = [new ZabbixTemplateGroupId(12)]);
             var ack = zabbix.Problems.Where(p => !p.Acknowledged).AcknowledgeAsync(ZabbixEventActions.Acknowledge);
             var perTrigger = zabbix.Events.Where(e => e.Severity == ZabbixSeverity.High).CountByObjectAsync();
             var scenarios = zabbix.HttpTests.Where(t => t.Name.Contains("login") && t.Monitored).ToListAsync();
@@ -66,6 +68,7 @@ public sealed class TypedQueryCompileTests
         { "an upper bound on a lower-bound-only field", """zabbix.Triggers.Where(t => t.MinSeverity <= ZabbixSeverity.High);""", "CS0619|only a lower bound" },
         { "a delete on a get whose service can't delete", """zabbix.Problems.Where(p => p.Recent).DeleteAsync();""", "CS1929|DeleteAsync" },
         { "an update on a get whose service can't update", """zabbix.Problems.Where(p => p.Recent).UpdateAsync(p => { });""", "CS1929|UpdateAsync" },
+        { "a mass add on a get whose service has none", """zabbix.Items.Where(i => i.Key.StartsWith("x")).MassAddAsync(r => { });""", "CS1929|MassAddAsync" },
         { "a list of a delay range", """ZabbixWireClient wire = null!; wire.Queue.Where(q => q.Delay >= TimeSpan.FromMinutes(5)).ToListAsync();""", "CS0619|Queue.Take(n).ToListAsync()" },
         { "an offset", """zabbix.Hosts.Where(h => h.Status == ZabbixHostStatus.Enabled).Skip(10);""", "CS0619|no offset" },
         { "a field the get can't query", """zabbix.Hosts.Where(h => h.NoSuchField == 1);""", "CS1061|NoSuchField" },

@@ -26,7 +26,8 @@ has is under Removed, with what replaces it.
   .Take(50).ToListAsync()` sends one get with the parameters each condition stands for: filter, search, ranges, id
   lists, switches, flags, tags and the APM attribute filters. What a get can't send is a `CS0619` compile error that says
   what to write instead. `Select` sets `output`, and `Include` a `select` option. The query also acts on what it selects:
-  `DeleteAsync`, `UpdateAsync(set)` (one `*.update` with the same change for each record), the user actions,
+  `DeleteAsync`, `UpdateAsync(set)` (one `*.update` with the same change for each record), `MassAddAsync` and
+  `MassRemoveAsync` on hosts, templates and their groups (one `*.massadd` or `*.massremove`), the user actions,
   `AcknowledgeAsync` on events and problems, and `CountByObjectAsync` (`groupBy`) on events. An action on a query with
   no `Where` is refused before any call.
   The wire client's queue has the same query: `wire.Queue.Where(q => q.Delay >= TimeSpan.FromMinutes(5)).CountAsync()`

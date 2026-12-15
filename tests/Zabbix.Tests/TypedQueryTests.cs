@@ -238,6 +238,74 @@ public sealed class TypedQueryTests
     }
 
     [Fact]
+    public async Task Mass_add_on_a_host_query_links_the_same_groups_and_templates_to_every_host_in_one_call()
+    {
+        var api = new FakeZabbixApi()
+            .Reply(ZabbixApiMethod.HostGet, JsonElement.Parse("""[{"hostid":"10"},{"hostid":"11"}]"""))
+            .Reply(ZabbixApiMethod.HostMassAdd, JsonElement.Parse("""{"hostids":["10","11"]}"""));
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
+
+        IReadOnlyList<ZabbixHostId> added = await zabbix.Hosts.Where(h => h.VisibleName.StartsWith("web-"))
+            .MassAddAsync(r =>
+            {
+                r.Groups = [new ZabbixHostGroupId(4)];
+                r.Templates = [new ZabbixTemplateId(10001)];
+            }, Cancel);
+
+        Assert.Equal([new ZabbixHostId(10), new ZabbixHostId(11)], added);
+        Assert.Equal("""["hostid"]""", Json(Assert.Single(api.Calls, call => call.Method == ZabbixApiMethod.HostGet).Parameters, "output"));
+        JsonElement sent = Assert.Single(api.Calls, call => call.Method == ZabbixApiMethod.HostMassAdd).Parameters;
+        Assert.Equal("""[{"hostid":"10"},{"hostid":"11"}]""", Json(sent, "hosts"));
+        Assert.Equal("""[{"groupid":"4"}]""", Json(sent, "groups"));
+        Assert.Equal("""[{"templateid":"10001"}]""", Json(sent, "templates"));
+    }
+
+    [Fact]
+    public async Task Mass_remove_on_a_template_query_sends_the_selected_ids()
+    {
+        var api = new FakeZabbixApi()
+            .Reply(ZabbixApiMethod.TemplateGet, JsonElement.Parse("""[{"templateid":"10001"}]"""))
+            .Reply(ZabbixApiMethod.TemplateMassRemove, JsonElement.Parse("""{"templateids":["10001"]}"""));
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
+
+        await zabbix.Templates.Where(t => t.VisibleName.StartsWith("Legacy "))
+            .MassRemoveAsync(r => r.GroupIds = [new ZabbixTemplateGroupId(12)], Cancel);
+
+        JsonElement sent = Assert.Single(api.Calls, call => call.Method == ZabbixApiMethod.TemplateMassRemove).Parameters;
+        Assert.Equal("""["10001"]""", Json(sent, "templateids"));
+        Assert.Equal("""["12"]""", Json(sent, "groupids"));
+    }
+
+    [Fact]
+    public async Task Mass_add_on_a_host_group_query_adds_the_hosts_to_every_group()
+    {
+        var api = new FakeZabbixApi()
+            .Reply(ZabbixApiMethod.HostGroupGet, JsonElement.Parse("""[{"groupid":"4"},{"groupid":"5"}]"""))
+            .Reply(ZabbixApiMethod.HostGroupMassAdd, JsonElement.Parse("""{"groupids":["4","5"]}"""));
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
+
+        await zabbix.HostGroups.Where(g => g.Name.StartsWith("Linux"))
+            .MassAddAsync(r => r.Hosts = [new ZabbixHostId(10)], Cancel);
+
+        JsonElement sent = Assert.Single(api.Calls, call => call.Method == ZabbixApiMethod.HostGroupMassAdd).Parameters;
+        Assert.Equal("""[{"groupid":"4"},{"groupid":"5"}]""", Json(sent, "groups"));
+        Assert.Equal("""[{"hostid":"10"}]""", Json(sent, "hosts"));
+    }
+
+    [Fact]
+    public async Task A_mass_action_that_names_nothing_to_add_or_selects_nothing_sends_no_change()
+    {
+        var api = new FakeZabbixApi().Reply(ZabbixApiMethod.HostGroupGet, JsonElement.Parse("[]"));
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
+
+        await Assert.ThrowsAsync<ArgumentException>(() => zabbix.HostGroups.Where(g => g.Name.StartsWith("Linux")).MassRemoveAsync(_ => { }, Cancel));
+        Assert.Empty(api.Calls);
+        Assert.Empty(await zabbix.HostGroups.Where(g => g.Name.StartsWith("Linux")).MassRemoveAsync(r => r.HostIds = [new ZabbixHostId(10)], Cancel));
+        Assert.DoesNotContain(api.Calls, call => call.Method == ZabbixApiMethod.HostGroupMassRemove);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => zabbix.Hosts.AsQuery().MassRemoveAsync(r => r.GroupIds = [new ZabbixHostGroupId(4)], Cancel));
+    }
+
+    [Fact]
     public async Task An_action_on_a_query_with_no_condition_is_refused_before_any_call()
     {
         var api = new FakeZabbixApi();
