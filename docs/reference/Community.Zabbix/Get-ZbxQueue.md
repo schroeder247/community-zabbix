@@ -25,6 +25,9 @@ Get-ZbxQueue
    [-ServerIssuer <string>]
    [-ServerSubject <string>]
    [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
    [<CommonParameters>]
 ```
 
@@ -34,7 +37,6 @@ Get-ZbxQueue
 Get-ZbxQueue
    [-Server <DnsEndPoint[]>]
    -Details
-   [-Limit <int>]
    [-MaximumRetryCount <int>]
    [-RetryIntervalSec <int>]
    [-Tls <ZabbixTlsConnectMode>]
@@ -47,6 +49,9 @@ Get-ZbxQueue
    [-ServerIssuer <string>]
    [-ServerSubject <string>]
    [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
    [<CommonParameters>]
 ```
 
@@ -75,10 +80,10 @@ Each row names its proxy; (server) is the items the server polls itself.
 ### Example 3: List the most overdue items
 
 ```powershell
-(Get-ZbxQueue -Server 'zabbix.example:10051' -Details -Limit 10).Items
+(Get-ZbxQueue -Server 'zabbix.example:10051' -Details -First 10).Items
 ```
 
--Details lists the items themselves, each with its host and how long it has been overdue; -Limit caps the list (100 by default).
+-Details lists the items themselves, each with its host and how long it has been overdue; -First caps the list (100 by default).
 
 ## PARAMETERS
 
@@ -122,21 +127,6 @@ Lists the overdue items themselves, most overdue first, instead of the overview.
 | Parameter sets | Details |
 | Aliases | none |
 | Required | True |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -Limit
-
-How many overdue items to list; 100 by default.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | Details |
-| Aliases | none |
-| Required | False |
 | Position | Named |
 | Default value | None |
 | Pipeline input | False |
@@ -321,6 +311,18 @@ The server to talk to: a connection name from Get-ZbxContext, or the connection 
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | False |
+
+### -First
+
+Gets only the first this many objects: the server returns no more.
+
+### -Skip
+
+Passes over this many objects before it writes the rest.
+
+### -IncludeTotalCount
+
+Writes, after the objects, how many objects the selection finds before -First and -Skip.
 
 ### CommonParameters
 

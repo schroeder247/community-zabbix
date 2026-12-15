@@ -11,14 +11,11 @@ Gets the media types that deliver messages.
 
 ```
 Get-ZbxMediaType
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-MediaId <ulong[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
-   [-SelectActions]
-   [-SelectMessageTemplates]
-   [-SelectUsers]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -39,13 +36,10 @@ Get-ZbxMediaType
 ```
 Get-ZbxMediaType
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-MediaId <ulong[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
-   [-SelectActions]
-   [-SelectMessageTemplates]
-   [-SelectUsers]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -69,9 +63,7 @@ Get-ZbxMediaType
    -Id <ulong[]>
    [-MediaId <ulong[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
-   [-SelectActions]
-   [-SelectMessageTemplates]
-   [-SelectUsers]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -95,9 +87,7 @@ Get-ZbxMediaType
    -Filter <ZabbixMediaTypeGetParameters>
    [-MediaId <ulong[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
-   [-SelectActions]
-   [-SelectMessageTemplates]
-   [-SelectUsers]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -115,7 +105,7 @@ Get-ZbxMediaType
 
 ## DESCRIPTION
 
-A media type is how Zabbix delivers a message: email, SMS, a script, or a webhook to a chat or ticketing system. The Get-ZbxMediaType cmdlet reads them with mediatype.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole mediatype.get selection in -Filter. -User narrows the result to the media types of the given users, each a name, an id or a piped object. It writes ZabbixMediaType objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A media type is how Zabbix delivers a message: email, SMS, a script, or a webhook to a chat or ticketing system. The Get-ZbxMediaType cmdlet reads them with mediatype.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole mediatype.get selection in -Filter. -User narrows the result to the media types of the given users, each a name, an id or a piped object. It writes ZabbixMediaType objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -159,21 +149,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -250,43 +225,13 @@ Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeli
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectActions
+### -Include
 
-Return the actions that send messages through each media type in the actions property. Through -Filter, a field list takes only actionid, esc_period, eventsource, name, status, pause_symptoms, pause_suppressed and notify_if_canceled; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectMessageTemplates
-
-Return the message templates of each media type in the message_templates property.
+The related objects to return with every field; each name sends mediatype.get's select option of that name (Actions: selectActions). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectUsers
-
-Return the users that use each media type in the users property. Through -Filter, a field list takes only userid, username, name, surname, url, autologin, autologout, lang, default_maintenance_period (Zabbix 8.0 and later), refresh, theme, attempt_failed, attempt_ip, attempt_clock, rows_per_page, timezone, roleid, userdirectoryid, ts_provisioned and provisioned; the server refuses any other field. Before Zabbix 7.4 it takes any field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

@@ -60,7 +60,7 @@ Every tag named team goes, whatever its value; the host's other tags stay. -Pass
 
 ```powershell
 Remove-ZbxTag 'team' 'checkout' -Host 'web-01'
-(Get-ZbxHost -Name 'web-01' -SelectTags).Tags | Select-Object Tag, Value
+(Get-ZbxHost -Name 'web-01' -Include Tags).Tags | Select-Object Tag, Value
 ```
 
 With -Value, only the tag with that exact name and value is removed.
@@ -70,7 +70,7 @@ With -Value, only the tag with that exact name and value is removed.
 ```powershell
 Get-ZbxHost -Group 'Web servers' | Remove-ZbxTag -Name 'env' -WhatIf
 Get-ZbxHost -Group 'Web servers' | Remove-ZbxTag -Name 'env'
-Get-ZbxHost -Group 'Web servers' -SelectTags | Select-Object HostName, @{ n = 'TagCount'; e = { @($_.Tags).Count } }
+Get-ZbxHost -Group 'Web servers' -Include Tags | Select-Object HostName, @{ n = 'TagCount'; e = { @($_.Tags).Count } }
 ```
 
 Get-ZbxHost writes host objects; Remove-ZbxTag binds each one. Hosts without the tag are left as they are.

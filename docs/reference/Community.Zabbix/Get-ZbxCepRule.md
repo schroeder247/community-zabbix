@@ -11,12 +11,9 @@ Gets the event processing rules that process incoming events.
 
 ```
 Get-ZbxCepRule
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
-   [-SelectFilter]
-   [-SelectWindow]
-   [-SelectOperations]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -37,11 +34,8 @@ Get-ZbxCepRule
 ```
 Get-ZbxCepRule
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
-   [-SelectFilter]
-   [-SelectWindow]
-   [-SelectOperations]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -63,9 +57,7 @@ Get-ZbxCepRule
 Get-ZbxCepRule
    [-SortField <string[]>]
    -Id <ulong[]>
-   [-SelectFilter]
-   [-SelectWindow]
-   [-SelectOperations]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -87,9 +79,7 @@ Get-ZbxCepRule
 Get-ZbxCepRule
    [-SortField <string[]>]
    -Filter <ZabbixCepRuleGetParameters>
-   [-SelectFilter]
-   [-SelectWindow]
-   [-SelectOperations]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -107,7 +97,7 @@ Get-ZbxCepRule
 
 ## DESCRIPTION
 
-An event processing rule matches incoming events against a filter within a time window and applies its operations to them, in sort order (Zabbix 8.0 and later). The Get-ZbxCepRule cmdlet reads them with ceprule.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole ceprule.get selection in -Filter. It writes ZabbixCepRule objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+An event processing rule matches incoming events against a filter within a time window and applies its operations to them, in sort order (Zabbix 8.0 and later). The Get-ZbxCepRule cmdlet reads them with ceprule.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole ceprule.get selection in -Filter. It writes ZabbixCepRule objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -143,21 +133,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -204,43 +179,13 @@ The full selection, as ceprule.get's own parameters (a typed record; a hashtable
 | Pipeline input | False |
 | Wildcards | False |
 
-### -SelectFilter
+### -Include
 
-Return the filter of the rule in the filter property. Through -Filter, a field list takes only evaltype, eval_formula, formula and conditions; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectWindow
-
-Return the time window settings of the rule in the window property. Through -Filter, a field list takes only duration, capacity, group_by_host_group, group_by_host, group_by_tags, tags, event_count_tag and script; the server refuses any other field.
+The related objects to return with every field; each name sends ceprule.get's select option of that name (Filter: selectFilter). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectOperations
-
-Return the operations of the rule in the operations property. Through -Filter, a field list takes only sortorder, execute_when, filter, type, event_name, severity, suppress_duration, tag, new_tag, tag_value, scope and scope_filter; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

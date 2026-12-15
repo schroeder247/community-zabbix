@@ -121,7 +121,7 @@ internal sealed record CmdletDoc
 
     /// <summary>The base class's short name (e.g. <c>ZabbixGetCmdlet</c>), stripped of generic arguments and
     /// namespace qualification — which base <c>[Parameter]</c>-decorated properties (<c>-Connection</c>, the CRUD
-    /// bases' <c>-Id</c>/<c>-Filter</c>/<c>-Limit</c>/<c>-Force</c>) this cmdlet inherits and so must also document.</summary>
+    /// bases' <c>-Id</c>/<c>-Filter</c>/<c>-Force</c>) this cmdlet inherits and so must also document.</summary>
     public required string BaseType { get; init; }
 
     /// <summary>The <c>DefaultParameterSetName</c> of the <c>[Cmdlet]</c> attribute, or <see cref="string.Empty"/>.</summary>

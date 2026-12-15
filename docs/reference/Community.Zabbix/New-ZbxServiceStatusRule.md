@@ -40,10 +40,10 @@ $rules = @(
     New-ZbxServiceStatusRule -Type AtLeastNWithStatusOrAbove -LimitValue 2 -LimitStatus Disaster -NewStatus Disaster
 )
 $null = Set-ZbxService -Name 'Web checkout' -StatusRule $rules
-(Get-ZbxService -Name 'Web checkout' -SelectStatusRules).StatusRules | Format-Table Type, LimitValue, LimitStatus, NewStatus
+(Get-ZbxService -Name 'Web checkout' -Include StatusRules).StatusRules | Format-Table Type, LimitValue, LimitStatus, NewStatus
 ```
 
-The Percent types compare -LimitValue as a percentage of the children; each rule sets -NewStatus when it matches, and the highest resulting status wins. -SelectStatusRules reads the rules back.
+The Percent types compare -LimitValue as a percentage of the children; each rule sets -NewStatus when it matches, and the highest resulting status wins. -Include StatusRules reads the rules back.
 
 ## PARAMETERS
 

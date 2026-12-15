@@ -300,7 +300,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     }
 
     // What a generated Get- is made of, read once from the entity's .get parameters: the record types, the options that
-    // select by another object (the help partial's GetFilters), the -Select* options, the get switches, the time window
+    // select by another object (the help partial's GetFilters), -Include (the select options), the get switches, the time window
     // and the value type.
     private sealed record GetShape(
         ServiceDescription Service,
@@ -374,7 +374,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append("}\n\n");
     }
 
-    // -Name, -Limit, -Id and -Filter: the four ways the base selects.
+    // -Name, -Id and -Filter: the three ways the base selects (-First and -Skip, the engine's paging, bound the read).
     private void EmitGetSelection(StringBuilder code, GetShape get)
     {
         EntityInfo entity = get.Entity;
@@ -396,13 +396,6 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             code.Append("    /// <summary>Not used: a ").Append(Prose(entity.Noun)).Append(" has no name field; use -Id or -Filter.</summary>\n");
             code.Append("    public override string[]? Name { get; set; }\n\n");
         }
-        // -Limit in the sets that select many: All, and ByName where there is a name.
-        code.Append("    /// <summary>At most this many objects.</summary>\n");
-        code.Append("    [global::System.Management.Automation.Parameter(ParameterSetName = ZabbixParameterSets.All)]\n");
-        if (entity.NameField is not null) code.Append("    [global::System.Management.Automation.Parameter(ParameterSetName = ZabbixParameterSets.ByName)]\n");
-        code.Append("    [global::System.Management.Automation.ValidateRange(1, int.MaxValue)]\n");
-        code.Append("    public override int? Limit { get; set; }\n\n");
-
         // -SortField completes the fields the .get sorts by (its sortfield rule, else the service's $sortColumns, carried
         // into the description as the get record's "sortable"), not file names.
         code.Append("    /// <summary>Sort by these fields, in order (<c>sortfield</c>); Tab completes the fields ").Append(entity.Object).Append(".get sorts by.</summary>\n");
@@ -443,21 +436,20 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append("    public override ").Append(get.ParametersType).Append("? Filter { get; set; }\n\n");
     }
 
-    // -SelectX, one SwitchParameter per select option, not a "switch or field list" type: scripts use Select* bare, and
-    // PowerShell's parameter binder only lets a bare, argument-less "-Name" bind to a parameter whose declared type is
-    // exactly SwitchParameter (any other type, even one with an implicit conversion from SwitchParameter, requires a
-    // following value: "Missing an argument for parameter 'SelectHosts'"). The field-list form
-    // (-Filter @{ SelectHosts = @('hostid','host') }) is still reachable through the typed -Filter object. Then the get
+    // -Include, one parameter for every select option (Graph's $expand, Az's -Expand): each name it takes sends that
+    // option as extend, the related objects with every field. A field list goes through the typed -Filter object
+    // (-Filter @{ SelectHosts = @('hostid','host') }), where the SDK checks it against the option's list. Then the get
     // switches.
     private static void EmitGetSwitches(StringBuilder code, GetShape get)
     {
-        foreach (FieldDescription field in get.Selects)
+        if (get.Selects.Count > 0)
         {
-            // the switch sends extend; a field list goes through -Filter, where the SDK checks it against the option's list
-            string takes = OutputField.Sentence(field) is { Length: > 0 } sentence ? " " + Doc("Through -Filter, a" + sentence[1..], field.Wire) : string.Empty;
-            code.Append("    /// <summary>").Append(Doc(field.Summary, "Returns every field of the related object(s). Wire field " + field.Wire + "."))
-                .Append(takes)
-                .Append("</summary>\n    [global::System.Management.Automation.Parameter]\n    public global::System.Management.Automation.SwitchParameter ").Append(field.Name).Append(" { get; set; }\n\n");
+            string[] names = [.. get.Selects.Select(IncludeName)];
+            code.Append("    /// <summary>The related objects to return with every field; each name sends ").Append(get.Service.Object)
+                .Append(".get's select option of that name (").Append(names[0]).Append(": ").Append(get.Selects[0].Wire).Append("). Tab completes the names.</summary>\n");
+            code.Append("    [global::System.Management.Automation.Parameter]\n");
+            code.Append("    [global::System.Management.Automation.ValidateSet(").Append(string.Join(", ", names.Select(Lit))).Append(")]\n");
+            code.Append("    public string[]? Include { get; set; }\n\n");
         }
         foreach ((GetSwitch option, _) in get.Switches)
         {
@@ -511,7 +503,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append("    public global::Community.Zabbix.ZabbixItemKey[]? Key { get; set; }\n\n");
     }
 
-    // ApplyEntityFilters always overrides (not just when the entity has its own -Select*/-Editable): folding
+    // ApplyEntityFilters always overrides (not just when the entity has its own -Include/-Editable): folding
     // the sort (-SortField and -SortOrder)/Search/SearchByAny/StartSearch/ExcludeSearch/SearchWildcardsEnabled onto an
     // existing parameters instance needs `with`, which only compiles against the concrete record type this generated
     // class knows (TParameters is generic in the base — see ZabbixGetCmdlet's doc comment on ApplyEntityFilters).
@@ -527,7 +519,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append("        if (ExcludeSearch.IsPresent) parameters = parameters with { ExcludeSearch = true };\n");
         code.Append("        if (SearchWildcardsEnabled.IsPresent) parameters = parameters with { SearchWildcardsEnabled = true };\n");
         foreach (FieldDescription field in get.Selects)
-            Obsolete(code, field).Append("        if (").Append(field.Name).Append(".IsPresent) parameters = parameters with { ").Append(field.Name).Append(" = global::Community.Zabbix.ZabbixOutput.Extend };\n").Append(Restored(field));
+            Obsolete(code, field).Append("        if (Includes(Include, ").Append(Lit(IncludeName(field))).Append(")) parameters = parameters with { ").Append(field.Name).Append(" = global::Community.Zabbix.ZabbixOutput.Extend };\n").Append(Restored(field));
         foreach ((GetSwitch option, FieldDescription field) in get.Switches)
             code.Append("        if (").Append(option.Parameter).Append(".IsPresent) parameters = parameters with { ").Append(field.Name).Append(" = true };\n");
         foreach ((GetList option, FieldDescription field) in get.Lists)
@@ -1786,9 +1778,11 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
 
     private static string Restored(FieldDescription field) => field.Deprecated is null ? string.Empty : "#pragma warning restore ZBX1001\n";
 
-    // Where -Id selects many records, not one object each: history's -Id is the item's (itemid), so -Limit with it reads
-    // the latest N values (with -SortField clock -SortOrder Descending) — -Id and -Limit together resolve
-    // to the All set, where -Id also binds — and so does -First, by what it can still let through (ServerLimit), for an id
+    // The name -Include takes for a select option: its parameter name without "Select" (SelectInterfaces: Interfaces).
+    internal static string IncludeName(FieldDescription field) => field.Name.StartsWith("Select", StringComparison.Ordinal) && field.Name.Length > 6 ? field.Name[6..] : field.Name;
+
+    // Where -Id selects many records, not one object each: history's -Id is the item's (itemid), so -First with it reads
+    // the latest N values (with -SortField clock -SortOrder Descending), by what it can still let through (ServerLimit), for an id
     // given, piped or held with others for one read. Every other generated -Id is the object's own and selects one per id.
     private bool LimitsById(string apiObject, EntityInfo entity) => CmdletsOf(apiObject)?.ManyPerId is { } wire && entity.IdField == wire;
 

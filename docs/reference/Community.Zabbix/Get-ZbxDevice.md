@@ -11,7 +11,6 @@ Gets the devices that users enrolled.
 
 ```
 Get-ZbxDevice
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-Role <ZabbixReference<ZabbixRole>[]>]
@@ -36,7 +35,6 @@ Get-ZbxDevice
 ```
 Get-ZbxDevice
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Role <ZabbixReference<ZabbixRole>[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
@@ -103,7 +101,7 @@ Get-ZbxDevice
 
 ## DESCRIPTION
 
-A device is a client a user enrolled with Zabbix through an enrollment token, with its status and when it was last seen (Zabbix 8.0 and later). The Get-ZbxDevice cmdlet reads them with device.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole device.get selection in -Filter. -Role, -User and -UserGroup narrow the result to the devices of the objects given, each a name, an id or a piped object. It writes ZabbixDevice objects or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A device is a client a user enrolled with Zabbix through an enrollment token, with its status and when it was last seen (Zabbix 8.0 and later). The Get-ZbxDevice cmdlet reads them with device.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole device.get selection in -Filter. -Role, -User and -UserGroup narrow the result to the devices of the objects given, each a name, an id or a piped object. It writes ZabbixDevice objects or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -147,21 +145,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 

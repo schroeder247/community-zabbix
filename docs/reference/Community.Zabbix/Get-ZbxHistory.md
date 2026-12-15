@@ -11,7 +11,6 @@ Gets the history records of the values items collected.
 
 ```
 Get-ZbxHistory
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
@@ -85,7 +84,7 @@ Get-ZbxHistory
 
 ## DESCRIPTION
 
-A history record is one value an item collected, with its clock; history is kept for each item's history period, then only as hourly trends. The Get-ZbxHistory cmdlet reads them with history.get: all of them up to -Limit, by id with -Id or from the pipeline, or with the whole history.get selection in -Filter. -Host narrows the result to the history records of the given hosts, each a name, an id or a piped object. It writes ZabbixHistoryRecord objects or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A history record is one value an item collected, with its clock; history is kept for each item's history period, then only as hourly trends. The Get-ZbxHistory cmdlet reads them with history.get: all of them (-First and -Skip page them), by id with -Id or from the pipeline, or with the whole history.get selection in -Filter. -Host narrows the result to the history records of the given hosts, each a name, an id or a piped object. It writes ZabbixHistoryRecord objects or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -101,10 +100,10 @@ A piped item binds its ItemId and its ValueType, which names the history table t
 ### Example 2: Get the newest values of a host's numeric items
 
 ```powershell
-Get-ZbxHistory -Host 'web-01' -SortField clock -SortOrder Descending -Limit 2 | Select-Object ItemId, Clock, Value
+Get-ZbxHistory -Host 'web-01' -SortField clock -SortOrder Descending -First 2 | Select-Object ItemId, Clock, Value
 ```
 
--Host reads the history of the host's items of one value type (-ValueType, Unsigned when omitted); -SortField/-SortOrder/-Limit keep the newest.
+-Host reads the history of the host's items of one value type (-ValueType, Unsigned when omitted); -SortField/-SortOrder/-First keep the newest.
 
 ### Example 3: Read text values in a time window
 
@@ -121,21 +120,6 @@ Get-ZbxHistory -Filter $filter | Select-Object Clock, Value
 -Filter takes history.get's own parameters: History picks the value type (Float, Character, Log, Unsigned, Text...), TimeFrom/TimeTill bound the window (dates). -ValueType, -From and -Till say the same without -Filter.
 
 ## PARAMETERS
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 

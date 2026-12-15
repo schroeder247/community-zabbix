@@ -29,17 +29,19 @@ public sealed class PipedSelectionTests
     }
 
     [Fact]
-    public async Task A_limit_counts_per_piped_pattern_as_the_server_s_limit_does()
+    public async Task First_counts_what_the_command_writes_across_every_piped_pattern()
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("host.get", FakeZabbix.Hosts(("101", "web-01"), ("201", "db-01")));
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("'web-0?', 'db-0?' | Get-ZbxHost -Limit 1 | ForEach-Object HostName");
+        Run run = shell.Invoke("'web-0?', 'db-0?' | Get-ZbxHost -First 1 | ForEach-Object HostName");
 
+        // -First is the engine's paging over everything the command writes: the second pattern sends no query.
         Assert.Empty(run.Errors);
-        Assert.Equal(["web-01", "db-01"], run.Output.Select(o => o.ToString()));
+        Assert.Equal(["web-01"], run.Output.Select(o => o.ToString()));
+        Assert.Single(server.ParamsOf("host.get"));
     }
 
     [Fact]

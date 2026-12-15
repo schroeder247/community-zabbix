@@ -39,7 +39,7 @@ $pages = @(
     New-ZbxDashboardPage -Name 'Clock' -DisplayPeriod 30 -Widget (New-ZbxDashboardWidget -Type 'clock' -Width 12 -Height 3)
 )
 $null = New-ZbxDashboard -Name 'Service status' -DisplayPeriod 60 -AutoStart $true -Page $pages
-(Get-ZbxDashboard -Name 'Service status' -SelectPages).Pages | Select-Object Name, DisplayPeriod
+(Get-ZbxDashboard -Name 'Service status' -Include Pages).Pages | Select-Object Name, DisplayPeriod
 ```
 
 -DisplayPeriod is how many seconds a page stays on screen in slide-show mode (0 = the dashboard's own period); -AutoStart starts the slide show when the dashboard opens.

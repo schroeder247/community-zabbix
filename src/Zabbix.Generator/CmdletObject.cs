@@ -7,7 +7,7 @@ namespace Community.Zabbix.Generator;
 /// <param name="Skip">Why no cmdlet is generated for it (a hand-written command or a singleton covers it); <see langword="null"/> when they are.</param>
 /// <param name="HandWrittenGet">Why its <c>Get-</c> is not generated; <see langword="null"/> when it is.</param>
 /// <param name="InterfaceShorthand">The list field its <c>New-</c> also builds one element of from the interface shorthand parameters.</param>
-/// <param name="ManyPerId">The id field its <c>-Id</c> selects many records by, so <c>-Limit</c> applies with it.</param>
+/// <param name="ManyPerId">The id field its <c>-Id</c> selects many records by, so <c>-First</c> bounds the read with it.</param>
 /// <param name="Switches">Its enum fields taken as switches.</param>
 /// <param name="ValueForms">Its fields whose parameters take a shell form of the value.</param>
 /// <param name="Names">Its visible and technical name fields, when its requests carry both; <see langword="null"/> when its name is its only one.</param>

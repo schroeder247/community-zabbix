@@ -11,11 +11,10 @@ Gets the icon maps that pick map icons from host inventory.
 
 ```
 Get-ZbxIconMap
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-Map <ZabbixReference<ZabbixMap>[]>]
-   [-SelectMappings]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -36,10 +35,9 @@ Get-ZbxIconMap
 ```
 Get-ZbxIconMap
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Map <ZabbixReference<ZabbixMap>[]>]
-   [-SelectMappings]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -62,7 +60,7 @@ Get-ZbxIconMap
    [-SortField <string[]>]
    -Id <ulong[]>
    [-Map <ZabbixReference<ZabbixMap>[]>]
-   [-SelectMappings]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -85,7 +83,7 @@ Get-ZbxIconMap
    [-SortField <string[]>]
    -Filter <ZabbixIconMapGetParameters>
    [-Map <ZabbixReference<ZabbixMap>[]>]
-   [-SelectMappings]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -103,7 +101,7 @@ Get-ZbxIconMap
 
 ## DESCRIPTION
 
-An icon map picks a map element's icon from the host's inventory, such as a router icon for every host whose inventory type is router. The Get-ZbxIconMap cmdlet reads them with iconmap.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole iconmap.get selection in -Filter. -Map narrows the result to the icon maps of the given network maps, each a name, an id or a piped object. It writes ZabbixIconMap objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+An icon map picks a map element's icon from the host's inventory, such as a router icon for every host whose inventory type is router. The Get-ZbxIconMap cmdlet reads them with iconmap.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole iconmap.get selection in -Filter. -Map narrows the result to the icon maps of the given network maps, each a name, an id or a piped object. It writes ZabbixIconMap objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -139,21 +137,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -215,13 +198,13 @@ Filters by map: ids, names, or objects (e.g. from Get-ZbxMap). From the pipeline
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectMappings
+### -Include
 
-Return the icon mappings of the icon map in a mappings property.
+The related objects to return with every field; each name sends iconmap.get's select option of that name (Mappings: selectMappings). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

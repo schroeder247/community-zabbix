@@ -8,7 +8,7 @@ namespace Community.Zabbix.PowerShell;
 /// </summary>
 internal static class ZabbixParameterSets
 {
-    /// <summary>No selection: every object (up to <c>-Limit</c>).</summary>
+    /// <summary>No selection: every object (<c>-First</c> and <c>-Skip</c> page them).</summary>
     public const string All = "All";
 
     /// <summary>By id.</summary>

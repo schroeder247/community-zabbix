@@ -45,7 +45,7 @@ $conditions = @(
     New-ZbxCorrelationCondition -Type NewEventTagValue -Tag 'env' -Operator Equal -Value 'prod'
 )
 $null = New-ZbxCorrelation -Name 'Close stale web problems' -Filter @{ evaltype = 'And'; conditions = $conditions } -Operation @{ type = 'Old' }, @{ type = 'New' }
-(Get-ZbxCorrelation -Name 'Close stale web problems' -SelectFilter).Filter.conditions | Format-Table type, tag, operator, value, groupid
+(Get-ZbxCorrelation -Name 'Close stale web problems' -Include Filter).Filter.conditions | Format-Table type, tag, operator, value, groupid
 ```
 
 NewEventTag checks that the new event has a tag, NewEventHostgroup that it comes from a host group (-GroupId), NewEventTagValue compares a tag's value (-Operator). evaltype 'And' requires all of them.

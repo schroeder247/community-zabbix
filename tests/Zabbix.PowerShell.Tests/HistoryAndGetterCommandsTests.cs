@@ -144,14 +144,14 @@ public sealed class HistoryAndGetterCommandsTests
     [Fact]
     public async Task Get_ZbxHistory_reads_a_piped_items_value_type_within_a_window_and_a_limit()
     {
-        // -From/-Till and -Limit work with -Id, and a piped item's value type picks its table: reading the unsigned table
+        // -From/-Till and -First work with -Id, and a piped item's value type picks its table: reading the unsigned table
         // for every item would bring a text item's values back empty.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("item.get", """[{"itemid":"23","hostid":"10084","key_":"app.status","value_type":"4"}]""").On("history.get", "[]");
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Get-ZbxItem -Id 23 | Get-ZbxHistory -From 1790000000 -Till 1790003600 -Limit 5 -SortField clock -SortOrder Descending");
+        Run run = shell.Invoke("Get-ZbxItem -Id 23 | Get-ZbxHistory -From 1790000000 -Till 1790003600 -First 5 -SortField clock -SortOrder Descending");
 
         Assert.Empty(run.Errors);
         System.Text.Json.JsonElement sent = Assert.Single(server.ParamsOf("history.get"));

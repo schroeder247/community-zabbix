@@ -43,10 +43,10 @@ $lines = @(
     New-ZbxMapLine -X1 10 -Y1 50 -X2 590 -Y2 50 -LineType Solid -LineWidth 2 -LineColor '336699'
 )
 $null = Set-ZbxMap -Name 'Office map' -Line $lines
-(Get-ZbxMap -Name 'Office map' -SelectLines).Lines | Format-Table x1, y1, x2, y2, line_type, line_color
+(Get-ZbxMap -Name 'Office map' -Include Lines).Lines | Format-Table x1, y1, x2, y2, line_type, line_color
 ```
 
-Set-ZbxMap -Line replaces all of the map's lines; -SelectLines reads them back (x1, y1, x2, y2, line_type ...).
+Set-ZbxMap -Line replaces all of the map's lines; -Include Lines reads them back (x1, y1, x2, y2, line_type ...).
 
 ## PARAMETERS
 

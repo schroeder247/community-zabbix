@@ -11,18 +11,13 @@ Gets the host groups that organize hosts.
 
 ```
 Get-ZbxHostGroup
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
    [-Maintenance <ZabbixReference<ZabbixMaintenance>[]>]
-   [-SelectHosts]
-   [-SelectGroupDiscoveries]
-   [-SelectDiscoveryRules]
-   [-SelectHostPrototypes]
-   [-SelectDiscoveryData]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -43,17 +38,12 @@ Get-ZbxHostGroup
 ```
 Get-ZbxHostGroup
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
    [-Maintenance <ZabbixReference<ZabbixMaintenance>[]>]
-   [-SelectHosts]
-   [-SelectGroupDiscoveries]
-   [-SelectDiscoveryRules]
-   [-SelectHostPrototypes]
-   [-SelectDiscoveryData]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -79,11 +69,7 @@ Get-ZbxHostGroup
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
    [-Maintenance <ZabbixReference<ZabbixMaintenance>[]>]
-   [-SelectHosts]
-   [-SelectGroupDiscoveries]
-   [-SelectDiscoveryRules]
-   [-SelectHostPrototypes]
-   [-SelectDiscoveryData]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -109,11 +95,7 @@ Get-ZbxHostGroup
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
    [-Maintenance <ZabbixReference<ZabbixMaintenance>[]>]
-   [-SelectHosts]
-   [-SelectGroupDiscoveries]
-   [-SelectDiscoveryRules]
-   [-SelectHostPrototypes]
-   [-SelectDiscoveryData]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -131,7 +113,7 @@ Get-ZbxHostGroup
 
 ## DESCRIPTION
 
-A host group is a named set of hosts; permissions, maintenance periods, actions and frontend views select hosts by their groups. The Get-ZbxHostGroup cmdlet reads them with hostgroup.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole hostgroup.get selection in -Filter. -Host, -Graph, -Trigger and the other object filters narrow the result to the host groups of the objects given, each a name, an id or a piped object. It writes ZabbixHostGroup objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A host group is a named set of hosts; permissions, maintenance periods, actions and frontend views select hosts by their groups. The Get-ZbxHostGroup cmdlet reads them with hostgroup.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole hostgroup.get selection in -Filter. -Host, -Graph, -Trigger and the other object filters narrow the result to the host groups of the objects given, each a name, an id or a piped object. It writes ZabbixHostGroup objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -146,11 +128,11 @@ Get-ZbxHostGroup -Name 'Linux servers', 'Web servers' | Select-Object GroupId, N
 ### Example 2: List a group's hosts
 
 ```powershell
-Get-ZbxHostGroup -Name 'Linux servers' -SelectHosts |
+Get-ZbxHostGroup -Name 'Linux servers' -Include Hosts |
     ForEach-Object { '{0}: {1}' -f $_.Name, ($_.Hosts.HostName -join ', ') }
 ```
 
--SelectHosts adds each group's hosts (hostgroup.get's selectHosts) to the Hosts property.
+-Include Hosts adds each group's hosts (hostgroup.get's selectHosts) to the Hosts property.
 
 ### Example 3: Get the groups a host is in, through the pipeline
 
@@ -184,21 +166,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -305,73 +272,13 @@ Filters by maintenance: ids, names, or objects (e.g. from Get-ZbxMaintenance). F
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectHosts
+### -Include
 
-Return the hosts in the group in the hosts property; supports count. Through -Filter, a field list takes only hostid, host, name, description, proxyid, status, ipmi_authtype, ipmi_privilege, ipmi_password, ipmi_username, inventory_mode, tls_connect, tls_accept, tls_psk_identity, tls_psk, tls_issuer, tls_subject, maintenanceid, maintenance_type, maintenance_from, maintenance_status and flags; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectGroupDiscoveries
-
-Deprecated; returns the discovery data of a discovered host group in the groupDiscoveries property. Use SelectDiscoveryData instead. Through -Filter, a field list takes only parent_group_prototypeid, name, ts_delete, status and lastcheck (before Zabbix 7.4); the server refuses any other field.
+The related objects to return with every field; each name sends hostgroup.get's select option of that name (Hosts: selectHosts). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryRules
-
-Return the discovery rules that created the host group in the discoveryRules property. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags (Zabbix 7.4 and later), interfaceid, description, lifetime_type (Zabbix 7.4 and later), lifetime, enabled_lifetime_type (Zabbix 7.4 and later), enabled_lifetime (Zabbix 7.4 and later), jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, state, error, parameters, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHostPrototypes
-
-Return the host prototypes that create the host group in the hostPrototypes property. Through -Filter, a field list takes only hostid, host, name, status, templateid, inventory_mode, discover, custom_interfaces and uuid; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryData
-
-Return the discovery data of a discovered host group, such as the parent group prototype and the deletion schedule, in the discoveryData property. Through -Filter, a field list takes only parent_group_prototypeid, name, ts_delete and status; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

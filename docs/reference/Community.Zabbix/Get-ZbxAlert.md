@@ -11,7 +11,6 @@ Gets the alerts that actions sent or ran.
 
 ```
 Get-ZbxAlert
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
@@ -21,9 +20,7 @@ Get-ZbxAlert
    [-Event <ZabbixReference<ZabbixEvent>[]>]
    [-MediaType <ZabbixReference<ZabbixMediaType>[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
-   [-SelectHosts]
-   [-SelectMediaTypes]
-   [-SelectUsers]
+   [-Include <string[]>]
    [-Editable]
    [-From <DateTimeOffset>]
    [-Till <DateTimeOffset>]
@@ -54,9 +51,7 @@ Get-ZbxAlert
    [-Event <ZabbixReference<ZabbixEvent>[]>]
    [-MediaType <ZabbixReference<ZabbixMediaType>[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
-   [-SelectHosts]
-   [-SelectMediaTypes]
-   [-SelectUsers]
+   [-Include <string[]>]
    [-Editable]
    [-From <DateTimeOffset>]
    [-Till <DateTimeOffset>]
@@ -87,9 +82,7 @@ Get-ZbxAlert
    [-Event <ZabbixReference<ZabbixEvent>[]>]
    [-MediaType <ZabbixReference<ZabbixMediaType>[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
-   [-SelectHosts]
-   [-SelectMediaTypes]
-   [-SelectUsers]
+   [-Include <string[]>]
    [-Editable]
    [-From <DateTimeOffset>]
    [-Till <DateTimeOffset>]
@@ -109,7 +102,7 @@ Get-ZbxAlert
 
 ## DESCRIPTION
 
-An alert is a message or a remote command an action sent or ran for an event, with its recipient, status and any error. The Get-ZbxAlert cmdlet reads them with alert.get: all of them up to -Limit, by id with -Id or from the pipeline, or with the whole alert.get selection in -Filter. -Group, -Host, -Action and the other object filters narrow the result to the alerts of the objects given, each a name, an id or a piped object. It writes ZabbixAlert objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+An alert is a message or a remote command an action sent or ran for an event, with its recipient, status and any error. The Get-ZbxAlert cmdlet reads them with alert.get: all of them (-First and -Skip page them), by id with -Id or from the pipeline, or with the whole alert.get selection in -Filter. -Group, -Host, -Action and the other object filters narrow the result to the alerts of the objects given, each a name, an id or a piped object. It writes ZabbixAlert objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -124,38 +117,23 @@ Get-ZbxAlert -Action 'Notify on disaster' | Select-Object AlertId, SendTo, Subje
 ### Example 2: Get the latest alerts about a host, with the media type used
 
 ```powershell
-Get-ZbxAlert -Host 'web-01' -SelectMediaTypes -SortField clock -SortOrder Descending -Limit 10 |
+Get-ZbxAlert -Host 'web-01' -Include MediaTypes -SortField clock -SortOrder Descending -First 10 |
     Select-Object Time, SendTo,
         @{ n = 'Media'; e = { $_.MediaTypes.Name } }, Status
 ```
 
--Host narrows to alerts about the host's events; sort by clock, newest first, and keep ten. -SelectMediaTypes adds the media type to each alert.
+-Host narrows to alerts about the host's events; sort by clock, newest first, and keep ten. -Include MediaTypes adds the media type to each alert.
 
 ### Example 3: Find alerts that failed to go out
 
 ```powershell
-Get-ZbxAlert -Limit 100 -SortField clock -SortOrder Descending | Where-Object Status -EQ Failed |
+Get-ZbxAlert -First 100 -SortField clock -SortOrder Descending | Where-Object Status -EQ Failed |
     Select-Object AlertId, SendTo, Error
 ```
 
 Status is an enum on the record; failed alerts carry the reason in Error (here: the 'Mail relay' media type is disabled).
 
 ## PARAMETERS
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -307,43 +285,13 @@ Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeli
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectHosts
+### -Include
 
-Return a hosts property with the hosts whose events triggered the action operation. Through -Filter, a field list takes only hostid, host, monitored_by, proxyid, proxy_groupid, assigned_proxyid, status, ipmi_authtype, ipmi_privilege, ipmi_username, ipmi_password, maintenanceid, maintenance_status, maintenance_type, maintenance_from, name, flags, description, tls_connect, tls_accept, tls_issuer, tls_subject, inventory_mode and active_available; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectMediaTypes
-
-Return a mediatypes property with the media types used for the message alert. Through -Filter, a field list takes only mediatypeid, type, name, smtp_server, smtp_helo, smtp_email, exec_path, gsm_modem, username, passwd, status, smtp_port, smtp_security, smtp_verify_peer, smtp_verify_host, smtp_authentication, maxsessions, maxattempts, attempt_interval, message_format, script, timeout, process_tags, show_event_menu, event_menu_url, event_menu_name, description, provider, parameters, redirection_url (Zabbix 7.4 and later), client_id (Zabbix 7.4 and later), client_secret (Zabbix 7.4 and later), authorization_url (Zabbix 7.4 and later), token_url (Zabbix 7.4 and later), tokens_status (Zabbix 7.4 and later), access_token (Zabbix 7.4 and later), access_token_updated (Zabbix 7.4 and later), access_expires_in (Zabbix 7.4 and later), refresh_token (Zabbix 7.4 and later) and content_type (before Zabbix 7.4); the server refuses any other field.
+The related objects to return with every field; each name sends alert.get's select option of that name (Hosts: selectHosts). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectUsers
-
-Adds the message recipients under `users`. Through -Filter, a field list takes only userid, username, name, surname, url, autologin, autologout, lang, default_maintenance_period (Zabbix 8.0 and later), refresh, theme, attempt_failed, attempt_ip, attempt_clock, rows_per_page, timezone, roleid, userdirectoryid, ts_provisioned and provisioned; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

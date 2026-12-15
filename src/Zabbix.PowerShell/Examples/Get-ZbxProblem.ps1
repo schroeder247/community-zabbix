@@ -16,8 +16,8 @@ Get-ZbxProblem -Host 'web-01' |
 #endregion
 
 #region Get the problems of every host in a group, through the pipeline
-# A piped host group binds -Group by its GroupId; -SelectTags adds each problem's tags.
-Get-ZbxHostGroup -Name 'Web servers' | Get-ZbxProblem -SelectTags | Select-Object Name, Severity, Acknowledged
+# A piped host group binds -Group by its GroupId; -Include Tags adds each problem's tags.
+Get-ZbxHostGroup -Name 'Web servers' | Get-ZbxProblem -Include Tags | Select-Object Name, Severity, Acknowledged
 #endregion
 
 #region Find a problem by name

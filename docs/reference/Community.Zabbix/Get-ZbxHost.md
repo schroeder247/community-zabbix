@@ -11,7 +11,6 @@ Gets the hosts that Zabbix monitors.
 
 ```
 Get-ZbxHost
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
@@ -25,25 +24,7 @@ Get-ZbxHost
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
    [-HttpTestId <ulong[]>]
-   [-SelectInheritedTags]
-   [-SelectTags]
-   [-SelectValueMaps]
-   [-SelectParentTemplates]
-   [-SelectMacros]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectItems]
-   [-SelectDiscoveries]
-   [-SelectTriggers]
-   [-SelectGraphs]
-   [-SelectDashboards]
-   [-SelectInterfaces]
-   [-SelectInventory]
-   [-SelectHttpTests]
-   [-SelectDiscoveryRule]
-   [-SelectHostDiscovery]
-   [-SelectDiscoveryData]
-   [-SelectDiscoveryRules]
+   [-Include <string[]>]
    [-Editable]
    [-Severity <ZabbixSeverity[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -65,7 +46,6 @@ Get-ZbxHost
 ```
 Get-ZbxHost
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-Proxy <ZabbixReference<ZabbixProxy>[]>]
@@ -78,25 +58,7 @@ Get-ZbxHost
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
    [-HttpTestId <ulong[]>]
-   [-SelectInheritedTags]
-   [-SelectTags]
-   [-SelectValueMaps]
-   [-SelectParentTemplates]
-   [-SelectMacros]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectItems]
-   [-SelectDiscoveries]
-   [-SelectTriggers]
-   [-SelectGraphs]
-   [-SelectDashboards]
-   [-SelectInterfaces]
-   [-SelectInventory]
-   [-SelectHttpTests]
-   [-SelectDiscoveryRule]
-   [-SelectHostDiscovery]
-   [-SelectDiscoveryData]
-   [-SelectDiscoveryRules]
+   [-Include <string[]>]
    [-Editable]
    [-Severity <ZabbixSeverity[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -130,25 +92,7 @@ Get-ZbxHost
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
    [-HttpTestId <ulong[]>]
-   [-SelectInheritedTags]
-   [-SelectTags]
-   [-SelectValueMaps]
-   [-SelectParentTemplates]
-   [-SelectMacros]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectItems]
-   [-SelectDiscoveries]
-   [-SelectTriggers]
-   [-SelectGraphs]
-   [-SelectDashboards]
-   [-SelectInterfaces]
-   [-SelectInventory]
-   [-SelectHttpTests]
-   [-SelectDiscoveryRule]
-   [-SelectHostDiscovery]
-   [-SelectDiscoveryData]
-   [-SelectDiscoveryRules]
+   [-Include <string[]>]
    [-Editable]
    [-Severity <ZabbixSeverity[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -182,25 +126,7 @@ Get-ZbxHost
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
    [-HttpTestId <ulong[]>]
-   [-SelectInheritedTags]
-   [-SelectTags]
-   [-SelectValueMaps]
-   [-SelectParentTemplates]
-   [-SelectMacros]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectItems]
-   [-SelectDiscoveries]
-   [-SelectTriggers]
-   [-SelectGraphs]
-   [-SelectDashboards]
-   [-SelectInterfaces]
-   [-SelectInventory]
-   [-SelectHttpTests]
-   [-SelectDiscoveryRule]
-   [-SelectHostDiscovery]
-   [-SelectDiscoveryData]
-   [-SelectDiscoveryRules]
+   [-Include <string[]>]
    [-Editable]
    [-Severity <ZabbixSeverity[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -219,7 +145,7 @@ Get-ZbxHost
 
 ## DESCRIPTION
 
-A host is a monitored device, server or application: a name, the groups it is in, the interfaces it is polled on, and the items, triggers and templates that monitor it. The Get-ZbxHost cmdlet reads hosts with host.get: all of them up to -Limit, by technical name with -Name (exact, as Zabbix stores it; * and ? are wildcards, and a pattern ignores case), by id with -Id or from the pipeline, or with the whole host.get selection in -Filter. -Group narrows any of these to the hosts of the given host groups, and the -Select switches add related objects to each host. It writes ZabbixHost objects and needs a connection made with Connect-ZbxServer.
+A host is a monitored device, server or application: a name, the groups it is in, the interfaces it is polled on, and the items, triggers and templates that monitor it. The Get-ZbxHost cmdlet reads hosts with host.get: all of them up to -First, by technical name with -Name (exact, as Zabbix stores it; * and ? are wildcards, and a pattern ignores case), by id with -Id or from the pipeline, or with the whole host.get selection in -Filter. -Group narrows any of these to the hosts of the given host groups, and the -Select switches add related objects to each host. It writes ZabbixHost objects and needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -242,7 +168,7 @@ A * in -Name turns the exact match into a search, so this returns web-01, web-02
 ### Example 3: Get the hosts of a group, with their interfaces and tags
 
 ```powershell
-Get-ZbxHost -Group 'Linux servers' -SelectInterfaces -SelectTags |
+Get-ZbxHost -Group 'Linux servers' -Include Interfaces, Tags |
     ForEach-Object { '{0}: {1}' -f $_.HostName, ($_.Interfaces.IP -join ', ') }
 ```
 
@@ -272,21 +198,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -498,283 +409,13 @@ Filters by raw httptestids (ids only: the object type these ids refer to varies,
 | Pipeline input | False |
 | Wildcards | False |
 
-### -SelectInheritedTags
+### -Include
 
-Return an inheritedTags property with the tags found on the templates linked to the host. Through -Filter, a field list takes only tag, value, object (Zabbix 8.0 and later) and objectid (Zabbix 8.0 and later); the server refuses any other field. Before Zabbix 7.4 it takes any field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTags
-
-Adds the host's tags under `tags`. Through -Filter, a field list takes only tag, value and automatic; the server refuses any other field.
+The related objects to return with every field; each name sends host.get's select option of that name (InheritedTags: selectInheritedTags). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectValueMaps
-
-Return a valuemaps property with the value maps defined on the host. Through -Filter, a field list takes only valuemapid, name and mappings; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectParentTemplates
-
-Return a parentTemplates property with the templates linked to the host, including how each was linked. Supports count. Through -Filter, a field list takes only templateid, host, name, description, uuid and link_type; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectMacros
-
-Return a macros property with the host's user macros. Through -Filter, a field list takes only hostmacroid, macro, value, type, description and automatic; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectGroups
-
-Deprecated alias that returns the host groups in a groups property; use the host groups subselect instead. Zabbix 7.4 and later ignore it, so the client refuses it there.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHostGroups
-
-Adds the groups the host is a member of under `hostgroups`.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectItems
-
-Adds the host's items under `items`. Supports count.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveries
-
-Deprecated: adds the host's low-level discovery rules under `discoveries`. Supports count. Use the discovery rules subselect instead. Through -Filter, a field list takes only itemid, type, snmp_oid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, state, error, parameters, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field. Before Zabbix 7.4 it takes any field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTriggers
-
-Adds the host's triggers under `triggers`. Supports count.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectGraphs
-
-Adds the host's graphs under `graphs`. Supports count.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDashboards
-
-Return a dashboards property with the host's dashboards. Supports count.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectInterfaces
-
-Adds the host's interfaces under `interfaces`. Supports count.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectInventory
-
-Adds the host's inventory record under `inventory`.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHttpTests
-
-Adds the host's web scenarios under `httpTests`. Supports count.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryRule
-
-Adds the low-level discovery rule that created the host under `discoveryRule`. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, state, error, parameters, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field. Before Zabbix 7.4 it takes any field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHostDiscovery
-
-Deprecated: return a hostDiscovery property linking a discovered host to its host prototype. Use the discovery data subselect instead. Through -Filter, a field list takes only host, parent_hostid, status, ts_delete, ts_disable and disable_source; the server refuses any other field. Before Zabbix 7.4 it takes any field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryData
-
-Return a discoveryData property linking a discovered host to the host prototype it came from, with its discovery status and pending delete or disable times. Through -Filter, a field list takes only host, parent_hostid, status, ts_delete, ts_disable and disable_source; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryRules
-
-Return a discoveryRules property with the host's low-level discovery rules. Supports count. Through -Filter, a field list takes only itemid, type, snmp_oid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, state, error, parameters, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

@@ -25,7 +25,7 @@ Get-ZbxService -Parent 'Web checkout' | Select-Object Name, Status
 
 #region Show how a service computes its status
 # The -Select* switches add the problem tags it follows and its status rules.
-Get-ZbxService -Name 'Checkout', 'Web checkout' -SelectProblemTags -SelectStatusRules | ForEach-Object {
+Get-ZbxService -Name 'Checkout', 'Web checkout' -Include ProblemTags, StatusRules | ForEach-Object {
     [pscustomobject]@{
         Service     = $_.Name
         ProblemTags = ($_.ProblemTags | ForEach-Object { '{0}={1}' -f $_.Tag, $_.Value }) -join ', '

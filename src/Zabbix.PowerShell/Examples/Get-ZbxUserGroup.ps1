@@ -8,8 +8,8 @@ Get-ZbxUserGroup -Name 'Operators' | Select-Object UserGroupId, Name, GuiAccess,
 #endregion
 
 #region List a group's members
-# -SelectUsers adds the group's users to each group.
-(Get-ZbxUserGroup -Name 'Operators' -SelectUsers).Users | Select-Object UserName
+# -Include Users adds the group's users to each group.
+(Get-ZbxUserGroup -Name 'Operators' -Include Users).Users | Select-Object UserName
 #endregion
 
 #region Find the groups a user is in
@@ -19,6 +19,6 @@ Get-ZbxUserGroup -User 'jdoe' | Select-Object Name
 
 #region Report every group with its member count
 # A realistic inventory: one row per group, sorted by the number of members.
-Get-ZbxUserGroup -SelectUsers | Select-Object Name, @{ n = 'Members'; e = { @($_.Users).Count } } |
+Get-ZbxUserGroup -Include Users | Select-Object Name, @{ n = 'Members'; e = { @($_.Users).Count } } |
     Sort-Object Members -Descending
 #endregion

@@ -13,12 +13,12 @@ Add-ZbxTag -Host 'web-01' -Name 'team' -Value 'shop' -PassThru | ForEach-Object 
 #region Tag every host a search finds, through the pipeline
 # Get-ZbxHost writes host objects; Add-ZbxTag binds each one.
 Get-ZbxHost -Group 'Linux servers' | Add-ZbxTag -Name 'backup' -Value 'daily'
-Get-ZbxHost -Group 'Linux servers' -SelectTags |
+Get-ZbxHost -Group 'Linux servers' -Include Tags |
     Select-Object HostName, @{ n = 'Tags'; e = { ($_.Tags | ForEach-Object { '{0}={1}' -f $_.Tag, $_.Value }) -join ', ' } }
 #endregion
 
 #region Add a tag without a value, positionally
 # -Name and -Value are positions 0 and 1 (-Value may be left out); the hosts come from the pipeline or -Host.
 Add-ZbxTag 'maintenance' -Host 'db-01'
-(Get-ZbxHost -Name 'db-01' -SelectTags).Tags | Select-Object Tag, Value
+(Get-ZbxHost -Name 'db-01' -Include Tags).Tags | Select-Object Tag, Value
 #endregion

@@ -13,7 +13,7 @@ New-ZbxAction -Name 'Notify on disaster' -EventSource Triggers -Filter @{ evalty
 
 #region Combine several conditions with a custom formula
 # -FormulaId labels each condition so the filter's formula can refer to it; -Value2 carries the tag name of an
-# EventTagValue condition, -Value its value. Get-ZbxAction -SelectFilter reads the stored filter back.
+# EventTagValue condition, -Value its value. Get-ZbxAction -Include Filter reads the stored filter back.
 $conditions = @(
     New-ZbxActionCondition -ConditionType HostGroup -Operator Equal -Value (Get-ZbxHostGroup -Name 'Web servers').GroupId -FormulaId A
     New-ZbxActionCondition -ConditionType TriggerSeverity -Operator MoreEqual -Value 4 -FormulaId B
@@ -21,5 +21,5 @@ $conditions = @(
 )
 $notify = New-ZbxActionOperation -OperationType Message -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage @{ default_msg = 1 }
 $null = New-ZbxAction -Name 'Web alerts' -EventSource Triggers -Filter @{ evaltype = 'Expression'; formula = 'A and (B or C)'; conditions = $conditions } -Operation $notify
-(Get-ZbxAction -Name 'Web alerts' -SelectFilter).Filter.conditions | Format-Table formulaid, conditiontype, operator, value, value2
+(Get-ZbxAction -Name 'Web alerts' -Include Filter).Filter.conditions | Format-Table formulaid, conditiontype, operator, value, value2
 #endregion

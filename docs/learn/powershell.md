@@ -155,7 +155,7 @@ active* template, and list each lab host with its tags.
 ```powershell
 Add-ZbxTag -Host 'lab-web-01', 'lab-web-02' -Name 'role' -Value 'web'
 Add-ZbxHostTemplate -Host 'lab-web-01', 'lab-web-02' -Template 'Linux by Zabbix agent active'
-Get-ZbxHost -Name 'lab-*' -SelectTags |
+Get-ZbxHost -Name 'lab-*' -Include Tags |
     Select-Object HostName, @{ n = 'Tags'; e = { ($_.Tags | ForEach-Object { '{0}={1}' -f $_.Tag, $_.Value }) -join ', ' } }
 ```
 

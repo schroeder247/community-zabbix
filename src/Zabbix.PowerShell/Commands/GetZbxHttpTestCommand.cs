@@ -8,14 +8,14 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <para type="synopsis">Gets web scenarios (<c>httptest.get</c>).</para>
 /// <para type="description">
 /// All scenarios (optionally only those on <c>-HostReference</c>), the scenarios with the given ids, or by <c>-Name</c>.
-/// There is no <c>-Filter</c> selection.
+/// There is no <c>-Filter</c> selection. <c>-First</c> and <c>-Skip</c> page the answer.
 /// </para>
 /// </summary>
 /// <remarks>
 /// Hand-written: <c>ZabbixHttpTestGetParameters</c> has <c>filter</c>/<c>search</c> but no
 /// <c>searchWildcardsEnabled</c>, so it cannot implement <see cref="IZabbixGetParameters"/>.
 /// </remarks>
-[Cmdlet(VerbsCommon.Get, "ZbxHttpTest", DefaultParameterSetName = ZabbixParameterSets.All)]
+[Cmdlet(VerbsCommon.Get, "ZbxHttpTest", DefaultParameterSetName = ZabbixParameterSets.All, SupportsPaging = true)]
 [OutputType(typeof(ZabbixHttpTest))]
 public sealed class GetZbxHttpTestCommand : ZabbixServerCmdlet
 {
@@ -37,15 +37,10 @@ public sealed class GetZbxHttpTestCommand : ZabbixServerCmdlet
     [ZabbixCompleter<ZabbixHost>]
     public ZabbixReference<ZabbixHost>[]? HostReference { get; set; }
 
-    /// <summary>At most this many.</summary>
-    [Parameter(ParameterSetName = ZabbixParameterSets.All)]
-    [Parameter(ParameterSetName = ZabbixParameterSets.ByName)]
-    [ValidateRange(1, int.MaxValue)]
-    public int? Limit { get; set; }
-
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
+        if (Paging.Exhausted) return;
         TryRun(async cancellationToken =>
         {
             IReadOnlyList<ulong>? hostIds = null;
@@ -64,13 +59,11 @@ public sealed class GetZbxHttpTestCommand : ZabbixServerCmdlet
                 Search = pattern is { LongestLiteral.Length: > 0 }
                     ? new() { ["name"] = pattern.LongestLiteral }
                     : null,
-                Limit = pattern is null ? Limit : null,
+                Limit = pattern is null ? Paging.Limit : null,               // the server's limit would count candidates, not matches
             };
             IReadOnlyList<ZabbixHttpTest> found = await ZabbixClient.HttpTests.GetAsync(parameters, cancellationToken).ConfigureAwait(false);
-            if (pattern is null) return found;
-            IEnumerable<ZabbixHttpTest> matched = found.Where(test => pattern.IsMatch(test.Name));
-            return [.. Limit is { } limit ? matched.Take(limit) : matched];
+            return pattern is null ? found : [.. found.Where(test => pattern.IsMatch(test.Name))];
         }, out IReadOnlyList<ZabbixHttpTest>? tests, Connected.Name);
-        if (tests is not null) WriteObject(tests, enumerateCollection: true);
+        if (tests is not null) WritePaged(tests);
     }
 }

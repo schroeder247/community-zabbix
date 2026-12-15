@@ -11,10 +11,9 @@ Gets the MFA methods that ask users for a second factor.
 
 ```
 Get-ZbxMfa
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
-   [-SelectUserGroups]
+   [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -34,9 +33,8 @@ Get-ZbxMfa
 ```
 Get-ZbxMfa
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
-   [-SelectUserGroups]
+   [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -57,7 +55,7 @@ Get-ZbxMfa
 Get-ZbxMfa
    [-SortField <string[]>]
    -Id <ulong[]>
-   [-SelectUserGroups]
+   [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -78,7 +76,7 @@ Get-ZbxMfa
 Get-ZbxMfa
    [-SortField <string[]>]
    -Filter <ZabbixMfaGetParameters>
-   [-SelectUserGroups]
+   [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -95,7 +93,7 @@ Get-ZbxMfa
 
 ## DESCRIPTION
 
-A multi-factor authentication method asks users for a second factor at login: a time-based one-time password or Duo Universal Prompt. The Get-ZbxMfa cmdlet reads them with mfa.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole mfa.get selection in -Filter. It writes ZabbixMfaMethod objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A multi-factor authentication method asks users for a second factor at login: a time-based one-time password or Duo Universal Prompt. The Get-ZbxMfa cmdlet reads them with mfa.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole mfa.get selection in -Filter. It writes ZabbixMfaMethod objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -131,21 +129,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -192,13 +175,13 @@ The full selection, as mfa.get's own parameters (a typed record; a hashtable wit
 | Pipeline input | False |
 | Wildcards | False |
 
-### -SelectUserGroups
+### -Include
 
-Return the user groups that use the MFA method in a usrgrps property; accepts count to return only their number. Through -Filter, a field list takes only usrgrpid, name, gui_access, users_status, debug_mode, userdirectoryid, mfa_status, proxy_mode (Zabbix 8.0 and later) and proxy_group_mode (Zabbix 8.0 and later); the server refuses any other field.
+The related objects to return with every field; each name sends mfa.get's select option of that name (UserGroups: selectUsrgrps). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

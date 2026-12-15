@@ -11,25 +11,13 @@ Gets the discovery rules that find the parts of hosts and templates.
 
 ```
 Get-ZbxDiscoveryRule
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Interface <ZabbixReference<ZabbixHostInterface>[]>]
-   [-SelectHosts]
-   [-SelectItems]
-   [-SelectTriggers]
-   [-SelectGraphs]
-   [-SelectHostPrototypes]
-   [-SelectFilter]
-   [-SelectLowLevelDiscoveryMacroPaths]
-   [-SelectPreprocessing]
-   [-SelectOverrides]
-   [-SelectDiscoveryRule]
-   [-SelectDiscoveryData]
-   [-SelectDiscoveryRulePrototypes]
+   [-Include <string[]>]
    [-Editable]
    [-Key <ZabbixItemKey[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -51,24 +39,12 @@ Get-ZbxDiscoveryRule
 ```
 Get-ZbxDiscoveryRule
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Interface <ZabbixReference<ZabbixHostInterface>[]>]
-   [-SelectHosts]
-   [-SelectItems]
-   [-SelectTriggers]
-   [-SelectGraphs]
-   [-SelectHostPrototypes]
-   [-SelectFilter]
-   [-SelectLowLevelDiscoveryMacroPaths]
-   [-SelectPreprocessing]
-   [-SelectOverrides]
-   [-SelectDiscoveryRule]
-   [-SelectDiscoveryData]
-   [-SelectDiscoveryRulePrototypes]
+   [-Include <string[]>]
    [-Editable]
    [-Key <ZabbixItemKey[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -95,18 +71,7 @@ Get-ZbxDiscoveryRule
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Interface <ZabbixReference<ZabbixHostInterface>[]>]
-   [-SelectHosts]
-   [-SelectItems]
-   [-SelectTriggers]
-   [-SelectGraphs]
-   [-SelectHostPrototypes]
-   [-SelectFilter]
-   [-SelectLowLevelDiscoveryMacroPaths]
-   [-SelectPreprocessing]
-   [-SelectOverrides]
-   [-SelectDiscoveryRule]
-   [-SelectDiscoveryData]
-   [-SelectDiscoveryRulePrototypes]
+   [-Include <string[]>]
    [-Editable]
    [-Key <ZabbixItemKey[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -133,18 +98,7 @@ Get-ZbxDiscoveryRule
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Interface <ZabbixReference<ZabbixHostInterface>[]>]
-   [-SelectHosts]
-   [-SelectItems]
-   [-SelectTriggers]
-   [-SelectGraphs]
-   [-SelectHostPrototypes]
-   [-SelectFilter]
-   [-SelectLowLevelDiscoveryMacroPaths]
-   [-SelectPreprocessing]
-   [-SelectOverrides]
-   [-SelectDiscoveryRule]
-   [-SelectDiscoveryData]
-   [-SelectDiscoveryRulePrototypes]
+   [-Include <string[]>]
    [-Editable]
    [-Key <ZabbixItemKey[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -163,7 +117,7 @@ Get-ZbxDiscoveryRule
 
 ## DESCRIPTION
 
-A low-level discovery rule finds the parts of a host that come and go, such as file systems, network interfaces or databases, and creates items, triggers and graphs for each from prototypes. The Get-ZbxDiscoveryRule cmdlet reads them with discoveryrule.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole discoveryrule.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the discovery rules of the objects given, each a name, an id or a piped object. It writes ZabbixDiscoveryRule objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A low-level discovery rule finds the parts of a host that come and go, such as file systems, network interfaces or databases, and creates items, triggers and graphs for each from prototypes. The Get-ZbxDiscoveryRule cmdlet reads them with discoveryrule.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole discoveryrule.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the discovery rules of the objects given, each a name, an id or a piped object. It writes ZabbixDiscoveryRule objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -194,11 +148,11 @@ Get-ZbxDiscoveryRule -Template 'Linux by Zabbix agent' | Select-Object Name, Key
 ### Example 4: Get the rules of the hosts a search finds, through the pipeline
 
 ```powershell
-Get-ZbxHost -Name 'web-01' | Get-ZbxDiscoveryRule -SelectHosts |
+Get-ZbxHost -Name 'web-01' | Get-ZbxDiscoveryRule -Include Hosts |
     Select-Object @{ n = 'Host'; e = { $_.Hosts.HostName } }, Name, Key
 ```
 
-Get-ZbxHost writes host objects; Get-ZbxDiscoveryRule binds each one to -Host. -SelectHosts adds the owning host.
+Get-ZbxHost writes host objects; Get-ZbxDiscoveryRule binds each one to -Host. -Include Hosts adds the owning host.
 
 ## PARAMETERS
 
@@ -216,21 +170,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -337,178 +276,13 @@ Filters by hostinterface: ids, names, or objects (e.g. from Get-ZbxHostInterface
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectHosts
+### -Include
 
-Return the host or template the rule belongs to in the hosts property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectItems
-
-Return the item prototypes of the rule in the items property.
+The related objects to return with every field; each name sends discoveryrule.get's select option of that name (Hosts: selectHosts). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTriggers
-
-Return the trigger prototypes of the rule in the triggers property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectGraphs
-
-Return the graph prototypes of the rule in the graphs property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHostPrototypes
-
-Return the host prototypes of the rule in the hostPrototypes property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectFilter
-
-Return the filter of the rule in the filter property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectLowLevelDiscoveryMacroPaths
-
-Return the LLD macro paths of the rule in the lld_macro_paths property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectPreprocessing
-
-Return the preprocessing steps of the rule in the preprocessing property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectOverrides
-
-Return the overrides of the rule in the overrides property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryRule
-
-Return the parent discovery rule that created this rule from a discovery rule prototype in the discoveryRule property. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, state, error, parameters, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryData
-
-Return the discovery data of a rule created from a discovery rule prototype, such as the parent prototype and the deletion and disabling schedule, in the discoveryData property. Through -Filter, a field list takes only parent_itemid, key_, status, ts_delete, ts_disable and disable_source; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryRulePrototypes
-
-Return the discovery rule prototypes of the rule in the discoveryRulePrototypes property; supports count. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, parameters, discover, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

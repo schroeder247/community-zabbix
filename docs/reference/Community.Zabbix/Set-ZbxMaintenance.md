@@ -102,7 +102,7 @@ A maintenance period suppresses problems, and optionally data collection, for ho
 ### Example 1: Extend a maintenance by an hour
 
 ```powershell
-$m = Get-ZbxMaintenance -Name 'Patch window' -SelectTimePeriods
+$m = Get-ZbxMaintenance -Name 'Patch window' -Include TimePeriods
 $period = New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $m.ActiveSince -Period 2h
 Set-ZbxMaintenance -Name 'Patch window' -ActiveTill ($m.ActiveSince + [TimeSpan]::FromHours(2)) -TimePeriod $period -PassThru |
     Select-Object Name, ActiveSince, ActiveTill
@@ -114,7 +114,7 @@ Set-ZbxMaintenance -Name 'Patch window' -ActiveTill ($m.ActiveSince + [TimeSpan]
 
 ```powershell
 Set-ZbxMaintenance -Name 'Patch window' -Host 'web-01', 'db-01'
-(Get-ZbxMaintenance -Name 'Patch window' -SelectHosts).Hosts.HostName
+(Get-ZbxMaintenance -Name 'Patch window' -Include Hosts).Hosts.HostName
 ```
 
 -Host (the alias of -HostReference) and -Group replace the whole list, they do not add to it: include every host that should stay covered.

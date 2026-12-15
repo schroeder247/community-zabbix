@@ -11,11 +11,10 @@ Gets the host dashboards that a host shows from its templates.
 
 ```
 Get-ZbxHostDashboard
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    -HostReference <ZabbixReference<ZabbixHost>[]>
-   [-SelectPages]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -36,10 +35,9 @@ Get-ZbxHostDashboard
 ```
 Get-ZbxHostDashboard
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    -HostReference <ZabbixReference<ZabbixHost>[]>
-   [-SelectPages]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -62,7 +60,7 @@ Get-ZbxHostDashboard
    [-SortField <string[]>]
    -Id <ulong[]>
    -HostReference <ZabbixReference<ZabbixHost>[]>
-   [-SelectPages]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -85,7 +83,7 @@ Get-ZbxHostDashboard
    [-SortField <string[]>]
    -Filter <ZabbixHostDashboardGetParameters>
    -HostReference <ZabbixReference<ZabbixHost>[]>
-   [-SelectPages]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -103,7 +101,7 @@ Get-ZbxHostDashboard
 
 ## DESCRIPTION
 
-A host dashboard is a dashboard of a template, shown on each host the template is linked to, with that host's data. The Get-ZbxHostDashboard cmdlet reads them with hostdashboard.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole hostdashboard.get selection in -Filter. -Host is required: hostdashboard.get reads the host dashboards of the objects given, each a name, an id or a piped object. It writes ZabbixHostDashboard objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A host dashboard is a dashboard of a template, shown on each host the template is linked to, with that host's data. The Get-ZbxHostDashboard cmdlet reads them with hostdashboard.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole hostdashboard.get selection in -Filter. -Host is required: hostdashboard.get reads the host dashboards of the objects given, each a name, an id or a piped object. It writes ZabbixHostDashboard objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -147,21 +145,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -223,13 +206,13 @@ Filters by host: ids, names, or objects (e.g. from Get-ZbxHost). Required. From 
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectPages
+### -Include
 
-Return a pages property with the dashboard pages and their widgets. Through -Filter, a field list takes only dashboard_pageid, name, display_period and widgets; the server refuses any other field.
+The related objects to return with every field; each name sends hostdashboard.get's select option of that name (Pages: selectPages). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

@@ -8,8 +8,8 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <para type="synopsis">Gets graph items (<c>graphitem.get</c>): the items plotted on a graph, and how.</para>
 /// <para type="description">
 /// By graph (<c>-Id</c>; piped objects with a <c>GraphId</c> bind to it) or by item (<c>-ItemId</c>). There is no
-/// name, <c>-Filter</c> or search selection: <c>graphitem.get</c> takes only graph and item ids. <c>-SelectGraphs</c>
-/// adds each graph item's graphs.
+/// name, <c>-Filter</c> or search selection: <c>graphitem.get</c> takes only graph and item ids. <c>-Include Graphs</c>
+/// adds each graph item's graphs; <c>-First</c> and <c>-Skip</c> page the answer.
 /// </para>
 /// </summary>
 /// <remarks>
@@ -17,7 +17,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <c>graphids</c>/<c>itemids</c>), so it cannot implement <see cref="IZabbixGetParameters"/> and
 /// <see cref="ZabbixGetCmdlet{TEntity,TParameters}"/> does not fit it.
 /// </remarks>
-[Cmdlet(VerbsCommon.Get, "ZbxGraphItem", DefaultParameterSetName = ById)]
+[Cmdlet(VerbsCommon.Get, "ZbxGraphItem", DefaultParameterSetName = ById, SupportsPaging = true)]
 [OutputType(typeof(ZabbixGraphItem))]
 public sealed class GetZbxGraphItemCommand : ZabbixServerCmdlet
 {
@@ -34,25 +34,22 @@ public sealed class GetZbxGraphItemCommand : ZabbixServerCmdlet
     [Parameter(Mandatory = true, ParameterSetName = ByItem)]
     public ulong[]? ItemId { get; set; }
 
-    /// <summary>At most this many.</summary>
+    /// <summary>The related objects to return with every field: <c>Graphs</c>, each graph item's graphs.</summary>
     [Parameter]
-    [ValidateRange(1, int.MaxValue)]
-    public int? Limit { get; set; }
-
-    /// <summary>Returns every field of the related graphs, not just their ids.</summary>
-    [Parameter]
-    public SwitchParameter SelectGraphs { get; set; }
+    [ValidateSet("Graphs")]
+    public string[]? Include { get; set; }
 
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
+        if (Paging.Exhausted) return;
         var parameters = new ZabbixGraphItemGetParameters
         {
             GraphIds = ParameterSetName == ById ? [.. Id!] : null,
             ItemIds = ParameterSetName == ByItem ? [.. ItemId!] : null,
-            Limit = Limit,
-            SelectGraphs = SelectGraphs.IsPresent ? ZabbixOutput.Extend : null,
+            Limit = Paging.Limit,
+            SelectGraphs = Includes(Include, "Graphs") ? ZabbixOutput.Extend : null,
         };
-        WriteAll(cancellationToken => ZabbixClient.GraphItems.GetAsync(parameters, cancellationToken), parameters);
+        if (TryRun(cancellationToken => ZabbixClient.GraphItems.GetAsync(parameters, cancellationToken), out IReadOnlyList<ZabbixGraphItem>? items, parameters)) WritePaged(items);
     }
 }

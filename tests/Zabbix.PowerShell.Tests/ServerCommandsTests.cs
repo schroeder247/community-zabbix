@@ -69,7 +69,7 @@ public sealed class ServerCommandsTests
         using Shell shell = Shell.Open();
         shell.Connect(api, $"-Trapper 127.0.0.1:{trapper.Port}");
 
-        Run run = shell.Invoke("Get-ZbxQueue -Details -Limit 5");
+        Run run = shell.Invoke("Get-ZbxQueue -Details -First 5");
 
         Assert.Empty(run.Errors);
         var details = Assert.IsType<ZabbixQueueDetails>(Assert.Single(run.Output).BaseObject);

@@ -18,7 +18,7 @@ Get-ZbxHost -Group 'Web servers' | Set-ZbxHost -Description 'Front end pool' -Pa
 # -Template and -Group REPLACE the host's current lists (host.update semantics): list every group the host
 # should stay in. -TemplatesClear unlinks a template and deletes what it brought.
 Set-ZbxHost 'web-02' -Group 'Web servers', 'Linux servers' -Template 'Web App'
-Get-ZbxHost -Name 'web-02' -SelectHostGroups -SelectParentTemplates |
+Get-ZbxHost -Name 'web-02' -Include HostGroups, ParentTemplates |
     Select-Object HostName, @{ n = 'Groups'; e = { $_.HostGroups.Name -join ', ' } },
         @{ n = 'Templates'; e = { $_.ParentTemplates.HostName -join ', ' } }
 #endregion
@@ -26,5 +26,5 @@ Get-ZbxHost -Name 'web-02' -SelectHostGroups -SelectParentTemplates |
 #region Replace a host's tags
 # -Tag replaces every tag the host has; use Add-ZbxTag/Remove-ZbxTag to change one tag and keep the rest.
 Set-ZbxHost 'web-02' -Tag @{ tag = 'env'; value = 'staging' }, @{ tag = 'team'; value = 'shop' }
-(Get-ZbxHost -Name 'web-02' -SelectTags).Tags | Select-Object Tag, Value
+(Get-ZbxHost -Name 'web-02' -Include Tags).Tags | Select-Object Tag, Value
 #endregion

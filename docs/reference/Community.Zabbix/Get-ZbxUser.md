@@ -11,16 +11,12 @@ Gets the users that log in to Zabbix.
 
 ```
 Get-ZbxUser
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
    [-MediaId <ulong[]>]
    [-MediaType <ZabbixReference<ZabbixMediaType>[]>]
-   [-SelectUserGroups]
-   [-SelectMedias]
-   [-SelectMediaTypes]
-   [-SelectRole]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -41,15 +37,11 @@ Get-ZbxUser
 ```
 Get-ZbxUser
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
    [-MediaId <ulong[]>]
    [-MediaType <ZabbixReference<ZabbixMediaType>[]>]
-   [-SelectUserGroups]
-   [-SelectMedias]
-   [-SelectMediaTypes]
-   [-SelectRole]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -74,10 +66,7 @@ Get-ZbxUser
    [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
    [-MediaId <ulong[]>]
    [-MediaType <ZabbixReference<ZabbixMediaType>[]>]
-   [-SelectUserGroups]
-   [-SelectMedias]
-   [-SelectMediaTypes]
-   [-SelectRole]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -102,10 +91,7 @@ Get-ZbxUser
    [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
    [-MediaId <ulong[]>]
    [-MediaType <ZabbixReference<ZabbixMediaType>[]>]
-   [-SelectUserGroups]
-   [-SelectMedias]
-   [-SelectMediaTypes]
-   [-SelectRole]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -123,7 +109,7 @@ Get-ZbxUser
 
 ## DESCRIPTION
 
-A user is an account that logs in to the frontend or the API, with its role, its user groups and the media it is notified on. The Get-ZbxUser cmdlet reads them with user.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole user.get selection in -Filter. -UserGroup and -MediaType narrow the result to the users of the objects given, each a name, an id or a piped object. It writes ZabbixUser objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A user is an account that logs in to the frontend or the API, with its role, its user groups and the media it is notified on. The Get-ZbxUser cmdlet reads them with user.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole user.get selection in -Filter. -UserGroup and -MediaType narrow the result to the users of the objects given, each a name, an id or a piped object. It writes ZabbixUser objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -146,11 +132,11 @@ Get-ZbxUser -UserGroup 'Operators' | Select-Object UserName, FirstName, LastName
 ### Example 3: Show each user's role and groups
 
 ```powershell
-Get-ZbxUser -Name 'Admin', 'jdoe' -SelectRole -SelectUserGroups | Select-Object UserName,
+Get-ZbxUser -Name 'Admin', 'jdoe' -Include Role, UserGroups | Select-Object UserName,
     @{ n = 'Role'; e = { $_.Role.Name } }, @{ n = 'Groups'; e = { $_.UserGroups.Name -join ', ' } }
 ```
 
--SelectRole and -SelectUserGroups add the related objects to each user (user.get's selectRole, selectUsrgrps).
+-Include Role, UserGroups add the related objects to each user (user.get's selectRole, selectUsrgrps).
 
 ### Example 4: Find the users who are notified by e-mail
 
@@ -176,21 +162,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -282,58 +253,13 @@ Filters by mediatype: ids, names, or objects (e.g. from Get-ZbxMediaType). From 
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectUserGroups
+### -Include
 
-Return a usrgrps property with the user groups the user belongs to. Through -Filter, a field list takes only usrgrpid, name, gui_access, users_status, debug_mode, userdirectoryid, mfa_status, mfaid, proxy_mode (Zabbix 8.0 and later) and proxy_group_mode (Zabbix 8.0 and later); the server refuses any other field. Before Zabbix 7.4 it takes any field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectMedias
-
-Return a medias property with the user's notification media. Through -Filter, a field list takes only mediaid, mediatypeid, sendto, active, severity, period, userdirectory_mediaid and provisioned; the server refuses any other field. Before Zabbix 7.4 it takes any field.
+The related objects to return with every field; each name sends user.get's select option of that name (UserGroups: selectUsrgrps). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectMediaTypes
-
-Return a mediatypes property with the media types the user's media use. Through -Filter, a field list takes only mediatypeid, type, name, smtp_server, smtp_helo, smtp_email, exec_path, gsm_modem, username, passwd, status, smtp_port, smtp_security, smtp_verify_peer, smtp_verify_host, smtp_authentication, maxsessions, maxattempts, attempt_interval, message_format, script, timeout, process_tags, show_event_menu, event_menu_url, event_menu_name, description, provider, parameters, redirection_url, client_id, client_secret, authorization_url, token_url, tokens_status, access_token, access_token_updated, access_expires_in and refresh_token; the server refuses any other field. Before Zabbix 7.4 it takes any field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectRole
-
-Return a role property with the user's role. Through -Filter, a field list takes only roleid, name, type and readonly; the server refuses any other field. Before Zabbix 7.4 it takes any field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

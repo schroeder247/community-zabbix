@@ -11,11 +11,9 @@ Gets the scheduled reports that email dashboards on a schedule.
 
 ```
 Get-ZbxReport
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
-   [-SelectUsers]
-   [-SelectUserGroups]
+   [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -35,10 +33,8 @@ Get-ZbxReport
 ```
 Get-ZbxReport
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
-   [-SelectUsers]
-   [-SelectUserGroups]
+   [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -59,8 +55,7 @@ Get-ZbxReport
 Get-ZbxReport
    [-SortField <string[]>]
    -Id <ulong[]>
-   [-SelectUsers]
-   [-SelectUserGroups]
+   [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -81,8 +76,7 @@ Get-ZbxReport
 Get-ZbxReport
    [-SortField <string[]>]
    -Filter <ZabbixReportGetParameters>
-   [-SelectUsers]
-   [-SelectUserGroups]
+   [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -99,7 +93,7 @@ Get-ZbxReport
 
 ## DESCRIPTION
 
-A scheduled report sends a PDF of a dashboard by email to users and user groups, daily, weekly, monthly or yearly. The Get-ZbxReport cmdlet reads them with report.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole report.get selection in -Filter. It writes ZabbixReport objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A scheduled report sends a PDF of a dashboard by email to users and user groups, daily, weekly, monthly or yearly. The Get-ZbxReport cmdlet reads them with report.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole report.get selection in -Filter. It writes ZabbixReport objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -135,21 +129,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -196,28 +175,13 @@ The full selection, as report.get's own parameters (a typed record; a hashtable 
 | Pipeline input | False |
 | Wildcards | False |
 
-### -SelectUsers
+### -Include
 
-Return the user recipients of the report in the users property. Through -Filter, a field list takes only userid, access_userid and exclude; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectUserGroups
-
-Return the user group recipients of the report in the user_groups property. Through -Filter, a field list takes only usrgrpid and access_userid; the server refuses any other field.
+The related objects to return with every field; each name sends report.get's select option of that name (Users: selectUsers). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

@@ -11,12 +11,11 @@ Gets the network discovery checks that network discovery rules run.
 
 ```
 Get-ZbxNetworkDiscoveryCheck
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
-   [-SelectNetworkDiscoveryRules]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -40,7 +39,7 @@ Get-ZbxNetworkDiscoveryCheck
    -Id <ulong[]>
    [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
-   [-SelectNetworkDiscoveryRules]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -64,7 +63,7 @@ Get-ZbxNetworkDiscoveryCheck
    -Filter <ZabbixNetworkDiscoveryCheckGetParameters>
    [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
-   [-SelectNetworkDiscoveryRules]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -82,7 +81,7 @@ Get-ZbxNetworkDiscoveryCheck
 
 ## DESCRIPTION
 
-A network discovery check is one probe of a network discovery rule: a Zabbix agent key, an SNMP OID, ICMP ping or a service port such as SSH or HTTP. The Get-ZbxNetworkDiscoveryCheck cmdlet reads them with dcheck.get: all of them up to -Limit, by id with -Id or from the pipeline, or with the whole dcheck.get selection in -Filter. -NetworkDiscoveryRule and -DiscoveredService narrow the result to the network discovery checks of the objects given, each a name, an id or a piped object. It writes ZabbixNetworkDiscoveryCheck objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A network discovery check is one probe of a network discovery rule: a Zabbix agent key, an SNMP OID, ICMP ping or a service port such as SSH or HTTP. The Get-ZbxNetworkDiscoveryCheck cmdlet reads them with dcheck.get: all of them (-First and -Skip page them), by id with -Id or from the pipeline, or with the whole dcheck.get selection in -Filter. -NetworkDiscoveryRule and -DiscoveredService narrow the result to the network discovery checks of the objects given, each a name, an id or a piped object. It writes ZabbixNetworkDiscoveryCheck objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -103,21 +102,6 @@ Get-ZbxNetworkDiscoveryCheck -CountOutput
 Writes how many network discovery checks the server has, without reading them.
 
 ## PARAMETERS
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -194,13 +178,13 @@ Filters by dservice: ids, names, or objects (e.g. from Get-ZbxDiscoveredService)
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectNetworkDiscoveryRules
+### -Include
 
-Return the discovery rule each check belongs to in the drules property.
+The related objects to return with every field; each name sends dcheck.get's select option of that name (NetworkDiscoveryRules: selectDRules). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
