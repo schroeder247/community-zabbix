@@ -55,17 +55,10 @@ public abstract class ZabbixBatchedTargetCmdlet<TEntity> : ZabbixTargetCmdlet<TE
     private protected bool FullRound(int waiting) => Batch is { } size && waiting >= (long)size * ThrottleLimit;
 
     /// <inheritdoc/>
-    /// <remarks>
-    /// <c>-ThrottleLimit</c> above 1 without <c>-BatchSize</c> would be one call, so nothing to run at once: a usage error,
-    /// before anything is read or sent, rather than a parameter silently ignored.
-    /// </remarks>
+    /// <remarks>Refuses <c>-ThrottleLimit</c> without <c>-BatchSize</c> (<see cref="ZabbixServerCmdlet.RefuseThrottleWithoutBatch"/>).</remarks>
     protected override void BeginProcessing()
     {
-        if (ThrottleLimit > 1 && Batch is null)
-        {
-            ThrowTerminatingError(ZabbixErrors.From(new ZabbixParameterException("ZabbixThrottleNeedsBatchSize", nameof(ThrottleLimit),
-                $"-ThrottleLimit {ThrottleLimit} runs batches at once, and without -BatchSize every object goes in one call: give -BatchSize too."), ThrottleLimit));
-        }
+        RefuseThrottleWithoutBatch(ThrottleLimit, Batch);
         base.BeginProcessing();
     }
 

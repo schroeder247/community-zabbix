@@ -30,6 +30,9 @@ New-ZbxTrigger
    [-Tag <ZabbixTagRequest[]>]
    [-Dependency <ZabbixReference<ZabbixTrigger>[]>]
    [-Force]
+   [-BatchSize <int>]
+   [-ThrottleLimit <int>]
+   [-FailurePolicy <ZabbixBatchFailurePolicy>]
    [-Connection <ZabbixConnection>]
    [-WhatIf]
    [-Confirm]
@@ -60,6 +63,9 @@ New-ZbxTrigger
    [-Dependency <ZabbixReference<ZabbixTrigger>[]>]
    -AdditionalProperty <Hashtable>
    [-Force]
+   [-BatchSize <int>]
+   [-ThrottleLimit <int>]
+   [-FailurePolicy <ZabbixBatchFailurePolicy>]
    [-Connection <ZabbixConnection>]
    [-WhatIf]
    [-Confirm]
@@ -68,7 +74,7 @@ New-ZbxTrigger
 
 ## DESCRIPTION
 
-A trigger is a problem expression over item values; when it becomes true the trigger goes into the problem state and raises an event. The New-ZbxTrigger cmdlet sends trigger.create with one request field per parameter, then reads the new trigger back with trigger.get and writes it. -Name and -Expression are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A trigger is a problem expression over item values; when it becomes true the trigger goes into the problem state and raises an event. The New-ZbxTrigger cmdlet sends trigger.create with one request field per parameter, every trigger the pipeline brings in one call when the pipeline ends, then reads the new triggers back with trigger.get and writes them. -Name and -Expression are required, as the server requires them, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries them. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -394,6 +400,51 @@ Creates without a confirmation prompt even where $ConfirmPreference is at or bel
 | | |
 | --- | --- |
 | Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -BatchSize
+
+Sends the objects in calls of at most this many, as they arrive on the pipeline: a batch goes once -BatchSize times -ThrottleLimit objects are waiting, and the rest when the input ends. Unset, every object waits for the end of the input and goes in one call (ZabbixBatchOptions.BatchSize in the SDK).
+
+| | |
+| --- | --- |
+| Type | `int` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ThrottleLimit
+
+The most batches in flight at once, as ForEach-Object -Parallel takes it; 1, the default, sends each after the last one answered. It needs -BatchSize (ZabbixBatchOptions.MaxDegreeOfParallelism in the SDK).
+
+| | |
+| --- | --- |
+| Type | `int` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | 1 |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -FailurePolicy
+
+What happens after the server refuses a batch (ZabbixBatchOptions.FailurePolicy in the SDK): Stop writes the batch's error and sends nothing more; Continue writes it and goes on; Bisect and RetryIndividually send the batch again in parts, so only the objects the server refuses are errors. Unset, it follows the error preference: Stop under -ErrorAction Stop, else Bisect.
+
+| | |
+| --- | --- |
+| Type | `ZabbixBatchFailurePolicy` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

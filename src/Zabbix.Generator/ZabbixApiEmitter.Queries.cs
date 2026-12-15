@@ -359,6 +359,36 @@ internal sealed partial class ZabbixApiEmitter
         return null;
     }
 
+    // The clients' batched mass add and remove, by client class: emitted beside the query actions that know the request's
+    // target list, so the client's own call splits the same way a query's does.
+    private readonly Dictionary<string, StringBuilder> _batchedMass = new(StringComparer.Ordinal);
+
+    // MassAddAsync(request, options) and MassAddAsync(request, configure) on the client: the request's list of the service's
+    // own objects (host.massadd's hosts) splits into batches (ZabbixBatchOptions), and each batch is the request with that
+    // part of the list, through the one call
+    private void EmitBatchedMass(string client, MethodDescription mass, string request, string answered, (FieldDescription Field, string? Element, string? ElementKey) target, bool adds)
+    {
+        string name = client[(client.LastIndexOf('.') + 1)..];
+        if (!_batchedMass.TryGetValue(name, out StringBuilder? code)) _batchedMass[name] = code = new StringBuilder();
+        string list = Member(target.Field.Name);
+        string summary = "\n    /// <summary><c>" + mass.Api + "</c> over the records <paramref name=\"request\"/> names in <c>" + target.Field.Wire + "</c>, split into batches: each batch "
+            + (adds ? "adds" : "removes") + " the rest of the request " + (adds ? "to" : "from") + " its part of the list, in one call.</summary>\n"
+            + "    /// <param name=\"request\">What to " + (adds ? "add" : "remove") + ", and the records (<c>" + target.Field.Wire + "</c>).</param>\n";
+        const string Returns = "    /// <param name=\"cancellationToken\">Cancels the calls.</param>\n    /// <returns>The ids the server answered, in the order of the records.</returns>\n"
+            + "    /// <exception cref=\"global::Community.Zabbix.ZabbixBatchException\">A batch failed: the exception names the records done, those that failed and those not sent.</exception>\n";
+        string signature = "    public virtual global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<" + answered + ">> " + mass.Name + "(" + request + " request, ";
+        code.Append(summary).Append("    /// <param name=\"options\">How to split the call into batches; <see langword=\"null\"/> for the client's (<see cref=\"global::Community.Zabbix.ZabbixClientOptions.Batch\"/>).</param>\n").Append(Returns);
+        code.Append(signature).Append("global::Community.Zabbix.ZabbixBatchOptions? options, global::System.Threading.CancellationToken cancellationToken = default)\n    {\n");
+        code.Append("        global::System.ArgumentNullException.ThrowIfNull(request);\n");
+        string items = target.Element is null ? "[.. request." + list + "]" : "[.. global::System.Linq.Enumerable.Select(request." + list + ", static item => item." + target.ElementKey + ")]";
+        string part = target.Element is null ? "batch" : "[.. global::System.Linq.Enumerable.Select(batch, static id => new " + target.Element + " { " + target.ElementKey + " = id })]";
+        code.Append("        return global::Community.Zabbix.ZabbixBatches.RunAsync(").Append(Lit(mass.Api)).Append(", ").Append(items).Append(", options ?? BatchDefaults, (batch, token) => ")
+            .Append(mass.Name).Append("(request with { ").Append(list).Append(" = ").Append(part).Append(" }, token), cancellationToken);\n    }\n");
+        code.Append(summary).Append("    /// <param name=\"configure\">Sets how to split the call into batches, starting from the client's options (<see cref=\"global::Community.Zabbix.ZabbixClientOptions.Batch\"/>).</param>\n").Append(Returns);
+        code.Append(signature).Append("global::System.Action<global::Community.Zabbix.ZabbixBatchOptions> configure, global::System.Threading.CancellationToken cancellationToken = default)\n");
+        code.Append("        => ").Append(mass.Name).Append("(request, global::Community.Zabbix.ZabbixBatchOptions.From(BatchDefaults, configure), cancellationToken);\n");
+    }
+
     private const string QueryBatchThrows = "    /// <exception cref=\"global::Community.Zabbix.ZabbixBatchException\">The query's batches (<c>WithBatchSize</c>, or the client's <see cref=\"global::Community.Zabbix.ZabbixClientOptions.Batch\"/>) had one fail: the exception names the records done, those that failed and those not sent.</exception>\n";
 
     // the ids a query's action reads, and the early return when it selects nothing
@@ -428,7 +458,12 @@ internal sealed partial class ZabbixApiEmitter
         code.Append("    [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]\n");
         code.Append("    public static global::Community.Zabbix.ZabbixQuery<TRecord, TWhere, TSort, TParameters> Skip<TRecord, TWhere, TSort, TParameters>(this global::Community.Zabbix.ZabbixQuery<TRecord, TWhere, TSort, TParameters> query, int count)\n");
         code.Append("        where TParameters : class\n        => throw new global::System.NotSupportedException();\n");
-        return code.Append("}\n").ToString();
+        code.Append("}\n");
+        // the clients' batched mass calls (EmitBatchedMass), each in its client's own partial class
+        foreach (KeyValuePair<string, StringBuilder> partial in _batchedMass.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+            code.Append("\npublic partial class ").Append(partial.Key).Append("\n{").Append(partial.Value).Append("}\n");
+        _batchedMass.Clear();
+        return code.ToString();
     }
 
     // await foreach over a query pages through the client's EnumerateAsync where it reads the query's record (ADR 0033); a
@@ -565,6 +600,7 @@ internal sealed partial class ZabbixApiEmitter
                 if (target.Element is { } massElement) code.Append("[.. global::System.Linq.Enumerable.Select(batch, static id => new ").Append(massElement).Append(" { ").Append(target.ElementKey).Append(" = id })]");
                 else code.Append("batch");
                 code.Append(" }, token), cancellationToken).ConfigureAwait(false);\n    }\n");
+                EmitBatchedMass(client, mass, request, answered, target, adds);
             }
         }
         // event.acknowledge for the events or problems a query selects (ZabbixProblemClient.AcknowledgeAsync is hand-written)

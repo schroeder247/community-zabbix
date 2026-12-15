@@ -129,20 +129,25 @@ Remove-ZbxHost -Id 10084
 
 ### Change many objects in batches
 
-`Set-` and `Remove-` take `-BatchSize`, `-ThrottleLimit` and `-FailurePolicy`, and so do the commands that change the
-objects they're given (`Enable-`/`Disable-ZbxHost`, `Unblock-ZbxUser`, `Reset-ZbxUserTotp`, `Invoke-ZbxUserProvision`,
-`Clear-ZbxHistory`, `Invoke-ZbxCheckNow`). They're the SDK's `BatchSize`,
+Every command that changes several objects takes `-BatchSize`, `-ThrottleLimit` and `-FailurePolicy`: `New-`, `Set-`
+and `Remove-`, the commands that change the objects they're given (`Enable-`/`Disable-ZbxHost`, `Confirm-ZbxProblem`,
+`Unblock-ZbxUser`, `Reset-ZbxUserTotp`, `Invoke-ZbxUserProvision`, `Clear-ZbxHistory`, `Invoke-ZbxCheckNow`), and the
+relationship commands (`Add-`/`Remove-ZbxHostGroupMember`, `Add-`/`Remove-ZbxHostTemplate`, `Add-`/`Remove-ZbxTag`).
+They're the SDK's `BatchSize`,
 `MaxDegreeOfParallelism` and `FailurePolicy` ([Split a call over many objects into batches](api-client.md#split-a-call-over-many-objects-into-batches)).
 The module hands them to the SDK's own batch runner, so a list splits and fails the same way in both:
 
 ```powershell
 Get-ZbxHost -Name 'tmp-*' | Remove-ZbxHost -BatchSize 1 -Confirm:$false            # one host a call, in order
 Import-Csv hosts.csv | Set-ZbxHost -BatchSize 200 -ThrottleLimit 3 -PassThru | Export-Csv done.csv
+Import-Csv new-hosts.csv | New-ZbxHost -BatchSize 100                               # 100 hosts a host.create
 ```
 
 What you can count on, wherever the command sits in the pipeline:
 
-- **Without `-BatchSize`**, nothing changes until the input ends, and then every object goes in one call.
+- **Without `-BatchSize`**, nothing changes until the input ends, and then every object goes in one call. A `New-`
+  builds each record's request as it arrives, so a record's own values are what it creates, and a single record is
+  created as one object, as before.
 - **With `-BatchSize`**, objects go as they arrive: once `-BatchSize` times `-ThrottleLimit` objects are waiting, a round of batches is sent,
   and the rest go when the input ends. `-PassThru` output flows on after each round, so the next command starts before the input ends.
 - **`-ThrottleLimit`** (default 1, as on `ForEach-Object -Parallel`) sends up to that many batches of a round at once. The results, the

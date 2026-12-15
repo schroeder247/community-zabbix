@@ -102,7 +102,8 @@ public sealed class PipedRecordBindingTests
             Run run = shell.Invoke("Import-Csv -LiteralPath $csv | New-ZbxHost -Confirm:$false", new Dictionary<string, object?> { ["csv"] = csv });
 
             Assert.Empty(run.Errors);
-            JsonElement[] created = [.. server.ParamsOf("host.create")];
+            // The rows go together, in one host.create of both requests (New- batches as Set- and Remove- do).
+            JsonElement[] created = [.. Requests(server, "host.create")];
             Assert.Equal(["web-01", "web-02"], created.Select(c => c.GetProperty("host").GetString()));
             Assert.Equal(["10.0.0.1", "10.0.0.2"], created.Select(c => c.GetProperty("interfaces")[0].GetProperty("ip").GetString()));
             Assert.All(created, c => Assert.Equal("2", c.GetProperty("groups")[0].GetProperty("groupid").GetString()));
@@ -316,9 +317,9 @@ public sealed class PipedRecordBindingTests
             """);
 
         Assert.Empty(triggers.Errors);
-        Assert.Equal(["1", "0", "-"], server.ParamsOf("trigger.create").Select(request => request.TryGetProperty("manual_close", out JsonElement value) ? value.ToString() : "-"));
+        Assert.Equal(["1", "0", "-"], Requests(server, "trigger.create").Select(request => request.TryGetProperty("manual_close", out JsonElement value) ? value.ToString() : "-"));
         Assert.Empty(hosts.Errors);
-        Assert.Equal(["0", "1", "0"], server.ParamsOf("host.create").Select(request => Assert.Single(request.GetProperty("interfaces").EnumerateArray()).GetProperty("useip").ToString()));
+        Assert.Equal(["0", "1", "0"], Requests(server, "host.create").Select(request => Assert.Single(request.GetProperty("interfaces").EnumerateArray()).GetProperty("useip").ToString()));
     }
 
     [Fact]
@@ -416,4 +417,8 @@ public sealed class PipedRecordBindingTests
         Assert.True(producers.Length >= 50, $"{producers.Length} records");
         Assert.True(violations.Count == 0, command + "\n" + string.Join('\n', violations));
     }
+
+    // The requests a create sent: one object, or every element of a batch's array.
+    private static IEnumerable<JsonElement> Requests(FakeZabbix server, string method)
+        => server.ParamsOf(method).SelectMany(sent => sent.ValueKind == JsonValueKind.Array ? [.. sent.EnumerateArray()] : new[] { sent });
 }

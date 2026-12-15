@@ -18,7 +18,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// </remarks>
 [Cmdlet(VerbsLifecycle.Confirm, "ZbxProblem", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium)]
 [OutputType(typeof(ZabbixProblem))]
-public sealed class ConfirmZbxProblemCommand : ZabbixTargetCmdlet<ZabbixProblem>
+public sealed class ConfirmZbxProblemCommand : ZabbixBatchedTargetCmdlet<ZabbixProblem>
 {
     /// <summary>Not used: no name identifies a problem; use -Id or the pipeline.</summary>
     public override string[]? Name { get; set; }
@@ -85,7 +85,6 @@ public sealed class ConfirmZbxProblemCommand : ZabbixTargetCmdlet<ZabbixProblem>
     [Parameter]
     public SwitchParameter Force { get; set; }
 
-    private readonly List<ZabbixReference<ZabbixProblem>> _problems = [];
     private ZabbixEventActions _action;
 
     /// <inheritdoc/>
@@ -109,33 +108,33 @@ public sealed class ConfirmZbxProblemCommand : ZabbixTargetCmdlet<ZabbixProblem>
     }
 
     /// <inheritdoc/>
-    protected override void ProcessRecord()
-    {
-        if (TryTargets(out List<ZabbixReference<ZabbixProblem>> references)) _problems.AddRange(references);
-    }
+    protected override void ProcessRecord() => Gather(Update);
 
     /// <inheritdoc/>
-    protected override void EndProcessing()
+    protected override void EndProcessing() => Release(Update);
+
+    // The problems that arrived since the last flush: resolved, confirmed each, and updated by event.acknowledge through the
+    // SDK's batch runner, the request's event ids split into batches.
+    private void Update(IReadOnlyList<ZabbixReference<ZabbixProblem>> arrived)
     {
-        if (!TryConfirm(_problems, Describe(_action), Force, out IReadOnlyList<ulong> ids)) return;
-        var request = new ZabbixEventAcknowledgeRequest
+        IReadOnlyList<ulong> changed = ConfirmAndChange(arrived, Describe(_action), Force, (ids, options, cancellationToken) => ZabbixBatchIds.OfAsync<ZabbixEventId>(
+            ZabbixClient.Events.AcknowledgeAsync(new ZabbixEventAcknowledgeRequest
+            {
+                EventIds = [.. ids.Select(id => (ZabbixEventId)id)],
+                Action = _action,
+                Message = Message,
+                Severity = Severity,
+                // 0 is Zabbix's "until unsuppressed" (CEvent.php 8.0:1649, checkIfValidTime, takes 0 or a time in the future).
+                SuppressUntil = _action.HasFlag(ZabbixEventActions.Suppress) ? SuppressUntil ?? DateTimeOffset.UnixEpoch : null,
+                CauseEventId = CauseEventId,
+            }, options, cancellationToken), id => id.Value));
+        if (!PassThru || changed.Count == 0) return;
+        // Recent: a problem the update closed is resolved, and problem.get leaves resolved problems out without it.
+        if (TryRun(cancellationToken => ZabbixClient.Problems.GetAsync(new ZabbixProblemGetParameters { EventIds = [.. changed.Select(id => (ZabbixEventId)id)], Recent = true }, cancellationToken),
+            out IReadOnlyList<ZabbixProblem>? problems, changed.ToArray()))
         {
-            EventIds = [.. ids],
-            Action = _action,
-            Message = Message,
-            Severity = Severity,
-            // 0 is Zabbix's "until unsuppressed" (CEvent.php 8.0:1649, checkIfValidTime, takes 0 or a time in the future).
-            SuppressUntil = _action.HasFlag(ZabbixEventActions.Suppress) ? SuppressUntil ?? DateTimeOffset.UnixEpoch : null,
-            CauseEventId = CauseEventId,
-        };
-        if (!TryRun(async cancellationToken =>
-        {
-            IReadOnlyList<ZabbixEventId> changed = await ZabbixClient.Events.AcknowledgeAsync(request, cancellationToken).ConfigureAwait(false);
-            if (!PassThru || changed.Count == 0) return (IReadOnlyList<ZabbixProblem>)[];
-            // Recent: a problem the update closed is resolved, and problem.get leaves resolved problems out without it.
-            return await ZabbixClient.Problems.GetAsync(new ZabbixProblemGetParameters { EventIds = changed, Recent = true }, cancellationToken).ConfigureAwait(false);
-        }, out IReadOnlyList<ZabbixProblem>? problems, request)) return;
-        foreach (ZabbixProblem problem in problems) WriteObject(problem);
+            foreach (ZabbixProblem problem in problems) WriteObject(problem);
+        }
     }
 
     // The action bit mask the parameters ask for: acknowledge unless -Unacknowledge or -NoAcknowledge says otherwise.

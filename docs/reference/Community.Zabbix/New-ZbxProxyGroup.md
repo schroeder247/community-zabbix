@@ -16,6 +16,9 @@ New-ZbxProxyGroup
    [-MinOnline <string>]
    [-Description <string>]
    [-Force]
+   [-BatchSize <int>]
+   [-ThrottleLimit <int>]
+   [-FailurePolicy <ZabbixBatchFailurePolicy>]
    [-Connection <ZabbixConnection>]
    [-WhatIf]
    [-Confirm]
@@ -32,6 +35,9 @@ New-ZbxProxyGroup
    [-Description <string>]
    -AdditionalProperty <Hashtable>
    [-Force]
+   [-BatchSize <int>]
+   [-ThrottleLimit <int>]
+   [-FailurePolicy <ZabbixBatchFailurePolicy>]
    [-Connection <ZabbixConnection>]
    [-WhatIf]
    [-Confirm]
@@ -40,7 +46,7 @@ New-ZbxProxyGroup
 
 ## DESCRIPTION
 
-A proxy group shares its hosts among its proxies and moves them to another proxy of the group when one goes offline (Zabbix 7.0 and later). The New-ZbxProxyGroup cmdlet sends proxygroup.create with one request field per parameter, then reads the new proxy group back with proxygroup.get and writes it. -Name is required, as the server requires it, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries it. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
+A proxy group shares its hosts among its proxies and moves them to another proxy of the group when one goes offline (Zabbix 7.0 and later). The New-ZbxProxyGroup cmdlet sends proxygroup.create with one request field per parameter, every proxy group the pipeline brings in one call when the pipeline ends, then reads the new proxy groups back with proxygroup.get and writes them. -Name is required, as the server requires it, unless -AdditionalProperty, which sets any other field by its API name and wins over a parameter, carries it. -WhatIf shows what would be created, and the command needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -136,6 +142,51 @@ Creates without a confirmation prompt even where $ConfirmPreference is at or bel
 | | |
 | --- | --- |
 | Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -BatchSize
+
+Sends the objects in calls of at most this many, as they arrive on the pipeline: a batch goes once -BatchSize times -ThrottleLimit objects are waiting, and the rest when the input ends. Unset, every object waits for the end of the input and goes in one call (ZabbixBatchOptions.BatchSize in the SDK).
+
+| | |
+| --- | --- |
+| Type | `int` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ThrottleLimit
+
+The most batches in flight at once, as ForEach-Object -Parallel takes it; 1, the default, sends each after the last one answered. It needs -BatchSize (ZabbixBatchOptions.MaxDegreeOfParallelism in the SDK).
+
+| | |
+| --- | --- |
+| Type | `int` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | 1 |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -FailurePolicy
+
+What happens after the server refuses a batch (ZabbixBatchOptions.FailurePolicy in the SDK): Stop writes the batch's error and sends nothing more; Continue writes it and goes on; Bisect and RetryIndividually send the batch again in parts, so only the objects the server refuses are errors. Unset, it follows the error preference: Stop under -ErrorAction Stop, else Bisect.
+
+| | |
+| --- | --- |
+| Type | `ZabbixBatchFailurePolicy` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

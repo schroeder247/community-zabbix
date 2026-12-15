@@ -694,7 +694,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         bool hasReference = parameters.Any(p => p.Info.Reference is not null || p.Info.Scalar is not null);
         if (hasReference)
         {
-            code.Append("    /// <inheritdoc/>\n    private protected override async global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<ulong>> CreateAsync(global::System.Threading.CancellationToken cancellationToken)\n    {\n");
+            code.Append("    /// <inheritdoc/>\n    private protected override async global::System.Threading.Tasks.Task<object> BuildRequestAsync(global::System.Threading.CancellationToken cancellationToken)\n    {\n");
             EmitRequiredFieldValidation(code, "        ", service.Object, requestType, escapableRequired);
             EmitCredentialCheck(code, "        ", service.Object, parameters);
             code.Append("        var request = new ").Append(requestType).Append("\n        {\n");
@@ -710,22 +710,28 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
                     .Append(" is not null && request.").Append(polled.Field.Name).Append(" is null && global::Community.Zabbix.PowerShell.ZabbixMainInterface.TypeFor(request.").Append(polled.Type.Name).Append(") is { } interfaceType)\n");
                 code.Append("            request.").Append(polled.Field.Name).Append(" = await global::Community.Zabbix.PowerShell.ZabbixMainInterface.FindAsync(ZabbixClient, request.").Append(polled.HostField.Name)
                     .Append(", interfaceType, cancellationToken).ConfigureAwait(false);\n");
-                code.Append("        return [global::Community.Zabbix.PowerShell.ZabbixIdValues.Of(await ZabbixClient.").Append(service.Property).Append(".CreateAsync(request, cancellationToken).ConfigureAwait(false))];\n    }\n");
+                code.Append("        return request;\n    }\n");
             }
             else
             {
-                code.Append("        return [global::Community.Zabbix.PowerShell.ZabbixIdValues.Of(await ZabbixClient.").Append(service.Property).Append(".CreateAsync(global::Community.Zabbix.PowerShell.ZabbixPropertyOverrides.Apply(request, AdditionalProperty), cancellationToken).ConfigureAwait(false))];\n    }\n");
+                code.Append("        return global::Community.Zabbix.PowerShell.ZabbixPropertyOverrides.Apply(request, AdditionalProperty);\n    }\n");
             }
         }
         else
         {
-            code.Append("    /// <inheritdoc/>\n    private protected override async global::System.Threading.Tasks.Task<global::System.Collections.Generic.IReadOnlyList<ulong>> CreateAsync(global::System.Threading.CancellationToken cancellationToken)\n    {\n");
-            EmitRequiredFieldValidation(code, "        ", service.Object, requestType, escapableRequired);
-            EmitCredentialCheck(code, "        ", service.Object, parameters);
-            code.Append("        return [global::Community.Zabbix.PowerShell.ZabbixIdValues.Of(await ZabbixClient.").Append(service.Property).Append(".CreateAsync(global::Community.Zabbix.PowerShell.ZabbixPropertyOverrides.Apply(new ").Append(requestType).Append("\n        {\n");
-            foreach ((FieldDescription field, ParamInfo info) in parameters) Obsolete(code, field).Append("            ").Append(field.Name).Append(" = ").Append(NestedSecretsAware(nested, field, AssignWithShorthand(service.Object, field, info, shorthandField))).Append(",\n").Append(Restored(field));
-            code.Append("        }, AdditionalProperty), cancellationToken).ConfigureAwait(false))];\n    }\n");
+            code.Append("    /// <inheritdoc/>\n    private protected override global::System.Threading.Tasks.Task<object> BuildRequestAsync(global::System.Threading.CancellationToken cancellationToken)\n    {\n        try\n        {\n");
+            EmitRequiredFieldValidation(code, "            ", service.Object, requestType, escapableRequired);
+            EmitCredentialCheck(code, "            ", service.Object, parameters);
+            code.Append("            return global::System.Threading.Tasks.Task.FromResult<object>(global::Community.Zabbix.PowerShell.ZabbixPropertyOverrides.Apply(new ").Append(requestType).Append("\n            {\n");
+            foreach ((FieldDescription field, ParamInfo info) in parameters) Obsolete(code, field).Append("                ").Append(field.Name).Append(" = ").Append(NestedSecretsAware(nested, field, AssignWithShorthand(service.Object, field, info, shorthandField))).Append(",\n").Append(Restored(field));
+            code.Append("            }, AdditionalProperty));\n        }\n");
+            // A record that cannot make a request (a required field missing) is that record's error, as an awaited throw is.
+            code.Append("        catch (global::Community.Zabbix.PowerShell.ZabbixParameterException refused)\n        {\n            return global::System.Threading.Tasks.Task.FromException<object>(refused);\n        }\n    }\n");
         }
+        // The held requests go to the client's batched create (ZabbixBatchOptions), one id per request
+        code.Append("\n    /// <inheritdoc/>\n    private protected override global::System.Threading.Tasks.Task<ZabbixCreateOutcome> CreateAsync(global::System.Collections.Generic.IReadOnlyList<object> requests, global::Community.Zabbix.ZabbixBatchOptions options, global::System.Threading.CancellationToken cancellationToken)\n");
+        code.Append("        => CreatedAsync<").Append(requestType).Append(">(requests, batch => global::Community.Zabbix.PowerShell.ZabbixIdValues.OfAsync(ZabbixClient.").Append(service.Property).Append(".CreateAsync(batch, options, cancellationToken)),\n");
+        code.Append("            async one => global::Community.Zabbix.PowerShell.ZabbixIdValues.Of(await ZabbixClient.").Append(service.Property).Append(".CreateAsync(one, cancellationToken).ConfigureAwait(false)));\n");
         if (shorthandField is not null) EmitHostInterfaceShorthandMerge(code);
         EmitNestedSecretsMethods(code, nested);
         // -WhatIf and the prompt name the object to create (host 'web-01'), so a piped row shows what it binds.

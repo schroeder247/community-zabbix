@@ -176,7 +176,7 @@ public abstract class ZabbixServerCmdlet : ZabbixCmdlet
             WriteNotSent(ids);
             return [];
         }
-        var options = new ZabbixBatchOptions { BatchSize = batchSize, MaxDegreeOfParallelism = Math.Max(1, throttleLimit), FailurePolicy = failurePolicy ?? (StopsOnError() ? ZabbixBatchFailurePolicy.Stop : ZabbixBatchFailurePolicy.Bisect) };
+        ZabbixBatchOptions options = BatchOptions(batchSize, throttleLimit, failurePolicy);
         if (!TryRun(cancellationToken => change(ids, options, cancellationToken), out ZabbixBatchIds? outcome, ids.ToArray()))
         {
             BatchStopped = options.FailurePolicy == ZabbixBatchFailurePolicy.Stop;
@@ -195,10 +195,34 @@ public abstract class ZabbixServerCmdlet : ZabbixCmdlet
     }
 
     /// <summary>
+    /// The SDK's batch options for a command's <c>-BatchSize</c>, <c>-ThrottleLimit</c> and <c>-FailurePolicy</c>: the
+    /// policy given, else from the error preference (<c>Stop</c> under <c>-ErrorAction Stop</c>, else <c>Bisect</c>).
+    /// </summary>
+    /// <param name="batchSize">The most objects a call; <see langword="null"/> for one call of every object.</param>
+    /// <param name="throttleLimit">The most calls in flight at once.</param>
+    /// <param name="failurePolicy">The policy <c>-FailurePolicy</c> names; <see langword="null"/> to take it from the error preference.</param>
+    private protected ZabbixBatchOptions BatchOptions(int? batchSize, int throttleLimit, ZabbixBatchFailurePolicy? failurePolicy)
+        => new() { BatchSize = batchSize, MaxDegreeOfParallelism = Math.Max(1, throttleLimit), FailurePolicy = failurePolicy ?? (StopsOnError() ? ZabbixBatchFailurePolicy.Stop : ZabbixBatchFailurePolicy.Bisect) };
+
+    /// <summary>
+    /// Refuses <c>-ThrottleLimit</c> above 1 without <c>-BatchSize</c>: without a batch size every object goes in one call,
+    /// so there is nothing to run at once. A usage error (<c>ZabbixThrottleNeedsBatchSize</c>), terminating, before
+    /// anything is read or sent, rather than a parameter silently ignored.
+    /// </summary>
+    /// <param name="throttleLimit">The command's <c>-ThrottleLimit</c>.</param>
+    /// <param name="batchSize">The command's <c>-BatchSize</c>; <see langword="null"/> when it isn't bound.</param>
+    private protected void RefuseThrottleWithoutBatch(int throttleLimit, int? batchSize)
+    {
+        if (throttleLimit <= 1 || batchSize is not null) return;
+        ThrowTerminatingError(ZabbixErrors.From(new ZabbixParameterException("ZabbixThrottleNeedsBatchSize", "ThrottleLimit",
+            $"-ThrottleLimit {throttleLimit} runs batches at once, and without -BatchSize every object goes in one call: give -BatchSize too."), throttleLimit));
+    }
+
+    /// <summary>
     /// Whether a batch the server refused under <see cref="ZabbixBatchFailurePolicy.Stop"/> ended this command's run:
     /// <see cref="ChangeInBatches"/> then sends nothing more, and names each object it is given as not sent.
     /// </summary>
-    private protected bool BatchStopped { get; private set; }
+    private protected bool BatchStopped { get; set; }
 
     /// <summary>
     /// Writes the one error record that names the objects a run ended by <see cref="ZabbixBatchFailurePolicy.Stop"/> did not
@@ -210,9 +234,23 @@ public abstract class ZabbixServerCmdlet : ZabbixCmdlet
     {
         ArgumentNullException.ThrowIfNull(ids);
         if (ids.Count == 0) return;
+        WriteNotSent(string.Join(", ", ids), ids.Count, ids.Count == 1 ? ids[0] : ids.ToArray());
+    }
+
+    /// <summary>The <c>ZabbixBatchNotSent</c> record for objects not yet created, named as the confirmation named them (<c>host 'web-01'</c>).</summary>
+    /// <param name="targets">The objects not sent.</param>
+    private protected void WriteNotSent(IReadOnlyList<string> targets)
+    {
+        ArgumentNullException.ThrowIfNull(targets);
+        if (targets.Count == 0) return;
+        WriteNotSent(string.Join(", ", targets), targets.Count, targets.Count == 1 ? targets[0] : targets.ToArray());
+    }
+
+    private void WriteNotSent(string named, int count, object target)
+    {
         var stopped = new InvalidOperationException(
-            $"{ids.Count} object(s) not sent ({string.Join(", ", ids)}): an earlier batch was refused and the failure policy is Stop");
-        WriteError(new ErrorRecord(stopped, "ZabbixBatchNotSent", ErrorCategory.OperationStopped, ids.Count == 1 ? ids[0] : ids.ToArray()));
+            $"{count} object(s) not sent ({named}): an earlier batch was refused and the failure policy is Stop");
+        WriteError(new ErrorRecord(stopped, "ZabbixBatchNotSent", ErrorCategory.OperationStopped, target));
     }
 
     /// <summary>

@@ -9,7 +9,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// </summary>
 [Cmdlet(VerbsCommon.Add, "ZbxHostGroupMember", SupportsShouldProcess = true)]
 [OutputType(typeof(ZabbixHost))]
-public sealed class AddZbxHostGroupMemberCommand : ZabbixServerCmdlet
+public sealed class AddZbxHostGroupMemberCommand : ZabbixBatchedCmdlet
 {
     /// <summary>The hosts to add to the group: ids, technical names, or objects (e.g. from <c>Get-ZbxHost</c>), given here or piped.</summary>
     [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]
@@ -35,26 +35,32 @@ public sealed class AddZbxHostGroupMemberCommand : ZabbixServerCmdlet
     private readonly List<ZabbixReference<ZabbixHost>> _hosts = [];
 
     /// <inheritdoc/>
-    protected override void ProcessRecord() => _hosts.AddRange(Member!);
+    protected override void ProcessRecord()
+    {
+        _hosts.AddRange(Member!);
+        // With -BatchSize, a full round of hosts goes as soon as it has arrived, so a long pipeline streams.
+        if (FullRound(_hosts.Count)) Flush();
+    }
 
     /// <inheritdoc/>
-    protected override void EndProcessing()
+    protected override void EndProcessing() => Flush();
+
+    // Resolves the hosts that arrived since the last flush and the group, confirms each host by name, and sends
+    // host.massadd through the SDK's batch runner: the hosts split into batches, each one call.
+    private void Flush()
     {
         if (_hosts.Count == 0) return;
-        if (!TryRun(async cancellationToken => (Hosts: await ResolveTargetsAsync(_hosts, cancellationToken).ConfigureAwait(false), Groups: await ResolveAsync([Group!], cancellationToken).ConfigureAwait(false)),
-            out (IReadOnlyList<(ulong Id, string Target)> Hosts, IReadOnlyList<ulong> Groups) resolved, _hosts.ToArray()) || resolved.Groups.Count == 0) return;
-        IReadOnlyList<ulong> hostIds = Confirmed(resolved.Hosts, $"Add to host group {Group}", Force);
-        if (hostIds.Count == 0) return;
-        var request = new ZabbixHostMassAddRequest
+        ZabbixReference<ZabbixHost>[] arrived = [.. _hosts];
+        _hosts.Clear();
+        if (!TryRun(async cancellationToken => (Hosts: await ResolveTargetsAsync(arrived, cancellationToken).ConfigureAwait(false), Others: await ResolveAsync([Group!], cancellationToken).ConfigureAwait(false)),
+            out (IReadOnlyList<(ulong Id, string Target)> Hosts, IReadOnlyList<ulong> Others) resolved, arrived) || resolved.Others.Count == 0) return;
+        IReadOnlyList<ulong> others = resolved.Others;
+        IReadOnlyList<ulong> changed = ChangeInBatches(Confirmed(resolved.Hosts, $"Add to host group {Group}", Force), (ids, options, cancellationToken)
+            => ZabbixBatchIds.OfAsync<ZabbixHostId>(ZabbixClient.Hosts.MassAddAsync(new ZabbixHostMassAddRequest { Hosts = [.. ids.Select(id => new ZabbixHostMassAddHostRequest { HostId = id })], Groups = [.. others.Select(id => new ZabbixHostMassAddGroupRequest { GroupId = id })] }, options, cancellationToken), id => id.Value));
+        if (!PassThru || changed.Count == 0) return;
+        if (TryRun(cancellationToken => ZabbixEntities.Of<ZabbixHost>().SelectByIdAsync(ZabbixClient, changed, cancellationToken), out IReadOnlyList<ZabbixHost>? hosts, changed.ToArray()))
         {
-            Hosts = [.. hostIds.Select(id => new ZabbixHostMassAddHostRequest { HostId = id })],
-            Groups = [.. resolved.Groups.Select(id => new ZabbixHostMassAddGroupRequest { GroupId = id })],
-        };
-        if (!TryRun(async cancellationToken =>
-        {
-            await ZabbixClient.Hosts.MassAddAsync(request, cancellationToken).ConfigureAwait(false);
-            return PassThru ? await ZabbixEntities.Of<ZabbixHost>().SelectByIdAsync(ZabbixClient, hostIds, cancellationToken).ConfigureAwait(false) : [];
-        }, out IReadOnlyList<ZabbixHost>? hosts, hostIds)) return;
-        foreach (ZabbixHost host in hosts) WriteObject(host);
+            foreach (ZabbixHost host in hosts) WriteObject(host);
+        }
     }
 }
