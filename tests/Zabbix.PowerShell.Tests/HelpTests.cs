@@ -321,7 +321,11 @@ public sealed class HelpTests(HelpFixture fixture) : IClassFixture<HelpFixture>
             // A splatted hashtable binds what the static binder cannot see.
             if (commandAst.CommandElements.Any(element => element is System.Management.Automation.Language.VariableExpressionAst { Splatted: true })) continue;
             bool piped = commandAst.Parent is System.Management.Automation.Language.PipelineAst pipeline && pipeline.PipelineElements.IndexOf(commandAst) > 0;
-            var bound = new HashSet<string>(result.BoundParameters.Values.Select(parameter => parameter.Parameter.Name), StringComparer.OrdinalIgnoreCase);
+            // A dynamic parameter (Set-ZbxHost -Clear, beside -UnlinkTemplate) is in no static parameter set; the binder
+            // resolved it, so it is the command's, and the sets are checked for the rest.
+            bool dynamic = info is CmdletInfo { ImplementingType: { } type } && typeof(IDynamicParameters).IsAssignableFrom(type);
+            var bound = new HashSet<string>(result.BoundParameters.Values.Select(parameter => parameter.Parameter.Name)
+                .Where(name => !dynamic || info.Parameters.ContainsKey(name)), StringComparer.OrdinalIgnoreCase);
             bool runs = info.ParameterSets.Any(set =>
                 bound.All(parameter => set.Parameters.Any(p => string.Equals(p.Name, parameter, StringComparison.OrdinalIgnoreCase)))
                 && set.Parameters.Where(p => p.IsMandatory).All(p => bound.Contains(p.Name) || (piped && (p.ValueFromPipeline || p.ValueFromPipelineByPropertyName))));

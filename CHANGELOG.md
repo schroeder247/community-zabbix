@@ -424,6 +424,12 @@ has is under Removed, with what replaces it.
 
 ### Changed
 
+- **Breaking:** `Set-ZbxHost` and `Set-ZbxTemplate` unlink templates with `-UnlinkTemplate`, which keeps what the
+  templates created on the object, and `-TemplatesClear` is gone. `-Clear`, a dynamic parameter that exists only beside
+  `-UnlinkTemplate`, deletes it too, and asks first unless `-Force` or `-Confirm:$false` is given:
+  `Set-ZbxHost web-01 -UnlinkTemplate 'Web App' -Clear`. Both are sent in one `host.massremove`
+  (`template.massremove`) after the update.
+
 - **Breaking:** every PowerShell `Get-` pages with the engine's `-First` and `-Skip` (and `-IncludeTotalCount`), and
   `-Limit` is gone. `-First` counts what the command writes over the whole pipeline, where `-Limit` counted per piped
   record: `'web-*', 'db-*' | Get-ZbxHost -First 1` writes one host, and sends no query once `-First` is reached. The

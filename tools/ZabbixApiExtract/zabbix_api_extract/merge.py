@@ -1189,6 +1189,19 @@ class Merger:
                 for wire in pair:
                     if not any(wire in r.fields for r in requests):
                         self.problems.append(f'cmdlets.objects.{obj}.credentials.{parameter}: {wire} is not a field of {obj}.create or {obj}.update')
+            # the update field Set- takes as -UnlinkTemplate and -Clear instead, sent by the object's massremove
+            if 'templateUnlink' in entry:
+                unlink = entry['templateUnlink']
+                update = self._request(services, obj, 'update')
+                mass = self._request(services, obj, 'massremove')
+                if set(unlink) != {'replaces', 'targets', 'unlink', 'clear'}:
+                    self.problems.append(f'cmdlets.objects.{obj}.templateUnlink: must name replaces, targets, unlink and clear')
+                elif update is None or unlink['replaces'] not in update.fields:
+                    self.problems.append(f'cmdlets.objects.{obj}.templateUnlink.replaces: {unlink["replaces"]} is not a field of {obj}.update')
+                else:
+                    for key in ('targets', 'unlink', 'clear'):
+                        if mass is None or unlink[key] not in mass.fields:
+                            self.problems.append(f'cmdlets.objects.{obj}.templateUnlink.{key}: {unlink[key]} is not a field of {obj}.massremove')
             # a request's list of records whose secrets New- and Set- take, and the element field that picks the elements
             for wire, when in (entry.get('nestedSecrets') or {}).items():
                 owners = [r for r in requests if wire in r.fields]

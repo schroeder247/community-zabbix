@@ -16,11 +16,19 @@ Get-ZbxHost -Group 'Web servers' | Set-ZbxHost -Description 'Front end pool' -Pa
 
 #region Link a template and set the host's groups
 # -Template and -Group REPLACE the host's current lists (host.update semantics): list every group the host
-# should stay in. -TemplatesClear unlinks a template and deletes what it brought.
+# should stay in. To unlink one template and keep the rest, use -UnlinkTemplate (next example).
 Set-ZbxHost 'web-02' -Group 'Web servers', 'Linux servers' -Template 'Web App'
 Get-ZbxHost -Name 'web-02' -Include HostGroups, ParentTemplates |
     Select-Object HostName, @{ n = 'Groups'; e = { $_.HostGroups.Name -join ', ' } },
         @{ n = 'Templates'; e = { $_.ParentTemplates.HostName -join ', ' } }
+#endregion
+
+#region Unlink a template, keeping or deleting what it created
+# -UnlinkTemplate unlinks the template and leaves its items, triggers and graphs on the host as the host's own.
+# -Clear, which -UnlinkTemplate adds, deletes them too; it asks first unless -Force or -Confirm:$false is given.
+Set-ZbxHost 'web-02' -UnlinkTemplate 'Web App'
+Set-ZbxHost 'web-02' -Template 'Web App'
+Set-ZbxHost 'web-02' -UnlinkTemplate 'Web App' -Clear -Confirm:$false
 #endregion
 
 #region Replace a host's tags

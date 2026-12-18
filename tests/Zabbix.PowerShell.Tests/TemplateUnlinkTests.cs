@@ -1,0 +1,108 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+using System.Management.Automation;
+using System.Text.Json;
+
+namespace Community.Zabbix.PowerShell.Tests;
+
+/// <summary>
+/// Set-ZbxHost and Set-ZbxTemplate unlink templates with -UnlinkTemplate, keeping what they created, and with the
+/// dynamic -Clear beside it delete that too: one host.massremove (template.massremove) after the update.
+/// </summary>
+public sealed class TemplateUnlinkTests
+{
+    private static async Task<FakeZabbix> ServerAsync()
+    {
+        FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", FakeZabbix.Hosts(("10084", "web-01"), ("10085", "web-02")));
+        server.On("template.get", """[{"templateid":"10001","host":"Linux by Zabbix agent","name":"Linux by Zabbix agent"}]""");
+        server.On("host.update", parameters => "{\"hostids\":[" + string.Join(',', parameters.EnumerateArray().Select(request => request.GetProperty("hostid").GetRawText())) + "]}");
+        server.On("host.massremove", """{"hostids":["10084","10085"]}""");
+        return server;
+    }
+
+    private static JsonElement MassRemove(FakeZabbix server) => Assert.Single(server.ParamsOf("host.massremove"));
+
+    [Fact]
+    public async Task UnlinkTemplate_unlinks_and_keeps_what_the_template_created()
+    {
+        await using FakeZabbix server = await ServerAsync();
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Set-ZbxHost -Name web-01, web-02 -UnlinkTemplate 'Linux by Zabbix agent'");
+
+        Assert.Empty(run.Errors);
+        JsonElement sent = MassRemove(server);
+        Assert.Equal(["10084", "10085"], sent.GetProperty("hostids").EnumerateArray().Select(id => id.GetString()));
+        Assert.Equal(["10001"], sent.GetProperty("templateids").EnumerateArray().Select(id => id.GetString()));
+        Assert.False(sent.TryGetProperty("templateids_clear", out _));
+        Assert.All(server.ParamsOf("host.update").SelectMany(update => update.EnumerateArray()), request => Assert.False(request.TryGetProperty("templates_clear", out _)));
+    }
+
+    [Fact]
+    public async Task Clear_beside_UnlinkTemplate_unlinks_and_deletes_what_the_template_created()
+    {
+        await using FakeZabbix server = await ServerAsync();
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Set-ZbxHost -Name web-01 -UnlinkTemplate 10001 -Clear -Force");
+
+        Assert.Empty(run.Errors);
+        JsonElement sent = MassRemove(server);
+        Assert.Equal(["10001"], sent.GetProperty("templateids_clear").EnumerateArray().Select(id => id.GetString()));
+        Assert.False(sent.TryGetProperty("templateids", out _));
+    }
+
+    [Fact]
+    public async Task Clear_exists_only_beside_UnlinkTemplate()
+    {
+        await using FakeZabbix server = await ServerAsync();
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("""
+            (Get-Command Set-ZbxHost).Parameters.ContainsKey('Clear')
+            (Get-Command Set-ZbxHost -ArgumentList @('-UnlinkTemplate', 'x')).Parameters.ContainsKey('Clear')
+            Set-ZbxHost -Name web-01 -Clear
+            """);
+
+        Assert.Equal([false], run.Output.Take(1).Select(o => (bool)o.BaseObject));
+        Assert.IsAssignableFrom<ParameterBindingException>(Assert.Single(run.Errors).Exception);
+        Assert.Empty(server.ParamsOf("host.update"));
+        Assert.Empty(server.ParamsOf("host.massremove"));
+    }
+
+    [Fact]
+    public async Task Clear_asks_first_and_WhatIf_sends_nothing()
+    {
+        await using FakeZabbix server = await ServerAsync();
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Set-ZbxHost -Name web-01 -UnlinkTemplate 10001 -Clear -WhatIf");
+
+        Assert.Empty(run.Errors);
+        Assert.Empty(server.ParamsOf("host.update"));
+        Assert.Empty(server.ParamsOf("host.massremove"));
+    }
+
+    [Fact]
+    public async Task Set_ZbxTemplate_unlinks_through_template_massremove()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("template.get", """[{"templateid":"10001","host":"Linux by Zabbix agent","name":"Linux by Zabbix agent"},{"templateid":"10050","host":"Web","name":"Web"}]""");
+        server.On("template.update", parameters => "{\"templateids\":[" + string.Join(',', parameters.EnumerateArray().Select(request => request.GetProperty("templateid").GetRawText())) + "]}");
+        server.On("template.massremove", """{"templateids":["10050"]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Set-ZbxTemplate -Id 10050 -UnlinkTemplate 10001");
+
+        Assert.Empty(run.Errors);
+        JsonElement sent = Assert.Single(server.ParamsOf("template.massremove"));
+        Assert.Equal(["10050"], sent.GetProperty("templateids").EnumerateArray().Select(id => id.GetString()));
+        Assert.Equal(["10001"], sent.GetProperty("templateids_link").EnumerateArray().Select(id => id.GetString()));
+    }
+}
