@@ -31,7 +31,7 @@ sets (OutputType, IsTestProject, IsRoslynComponent). Those conditions live in Di
          suffix) and every version after it (a baseline set, 1.1.0-beta.1 included) keep what shipped in
          PublicAPI.Shipped.txt. DesignConformanceTests.PublicApi.cs and tools/Test-ZbxReleaseVersion.ps1 hold the rule. -->
     <VersionPrefix>1.0.0</VersionPrefix>
-    <VersionSuffix>alpha.1</VersionSuffix>
+    <VersionSuffix>rc.1</VersionSuffix>
     <ZabbixPackageValidationBaseline></ZabbixPackageValidationBaseline>
     <!-- The assembly identity carries the major version only, as Microsoft.Extensions' does (10.0.0.0 for every
          10.0.x): a MINOR or PATCH never changes the version a dependent was compiled against, so two modules built
