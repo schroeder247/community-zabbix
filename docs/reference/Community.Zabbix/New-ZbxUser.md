@@ -90,7 +90,7 @@ New-ZbxUser -UserName 'jdoe' -FirstName 'John' -LastName 'Doe' -Password $passwo
 $email = Get-ZbxMediaType -Name 'Email'
 $password = ConvertTo-SecureString 'Chang3-me-at-first-login!' -AsPlainText -Force
 $null = New-ZbxUser -UserName 'asmith' -FirstName 'Ann' -LastName 'Smith' -Password $password -Role 'User role' -UserGroup 'Operators' -Media @{ mediatypeid = $email.MediaTypeId; sendto = @('asmith@example.com'); severity = 48; period = '1-5,08:00-18:00' }
-Get-ZbxUser -Name 'asmith' -SelectUserGroups | Select-Object UserName, @{ n = 'Groups'; e = { $_.UserGroups.Name -join ', ' } }
+Get-ZbxUser -Name 'asmith' -Include UserGroups | Select-Object UserName, @{ n = 'Groups'; e = { $_.UserGroups.Name -join ', ' } }
 ```
 
 -Media takes one hashtable per media: the media type's id, the address(es) in sendto, and optionally the severities (a bit mask, 48 = High and Disaster) and the period when it may be used.

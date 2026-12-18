@@ -11,12 +11,9 @@ Gets the user directories that users authenticate against.
 
 ```
 Get-ZbxUserDirectory
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
-   [-SelectUserGroups]
-   [-SelectProvisionMedia]
-   [-SelectProvisionGroups]
+   [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -36,11 +33,8 @@ Get-ZbxUserDirectory
 ```
 Get-ZbxUserDirectory
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
-   [-SelectUserGroups]
-   [-SelectProvisionMedia]
-   [-SelectProvisionGroups]
+   [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -61,9 +55,7 @@ Get-ZbxUserDirectory
 Get-ZbxUserDirectory
    [-SortField <string[]>]
    -Id <ulong[]>
-   [-SelectUserGroups]
-   [-SelectProvisionMedia]
-   [-SelectProvisionGroups]
+   [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -84,9 +76,7 @@ Get-ZbxUserDirectory
 Get-ZbxUserDirectory
    [-SortField <string[]>]
    -Filter <ZabbixUserDirectoryGetParameters>
-   [-SelectUserGroups]
-   [-SelectProvisionMedia]
-   [-SelectProvisionGroups]
+   [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -103,7 +93,7 @@ Get-ZbxUserDirectory
 
 ## DESCRIPTION
 
-A user directory is an LDAP server or a SAML identity provider that users authenticate against and, with provisioning, are created from. The Get-ZbxUserDirectory cmdlet reads them with userdirectory.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole userdirectory.get selection in -Filter. It writes ZabbixUserDirectory objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A user directory is an LDAP server or a SAML identity provider that users authenticate against and, with provisioning, are created from. The Get-ZbxUserDirectory cmdlet reads them with userdirectory.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole userdirectory.get selection in -Filter. It writes ZabbixUserDirectory objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -139,21 +129,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -200,43 +175,13 @@ The full selection, as userdirectory.get's own parameters (a typed record; a has
 | Pipeline input | False |
 | Wildcards | False |
 
-### -SelectUserGroups
+### -Include
 
-Return the user groups that use the directory in a usrgrps property; accepts count to return only their number. Through -Filter, a field list takes only usrgrpid, name, gui_access, users_status, debug_mode, userdirectoryid, mfa_status, mfaid, proxy_mode (Zabbix 8.0 and later) and proxy_group_mode (Zabbix 8.0 and later); the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectProvisionMedia
-
-Return the media type mappings of the directory in a provision_media property. Through -Filter, a field list takes only userdirectory_mediaid, mediatypeid, name, attribute, active, severity and period; the server refuses any other field.
+The related objects to return with every field; each name sends userdirectory.get's select option of that name (UserGroups: selectUsrgrps). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectProvisionGroups
-
-Return the provisioning group mappings of the directory in a provision_groups property. Through -Filter, a field list takes only name, roleid and user_groups; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

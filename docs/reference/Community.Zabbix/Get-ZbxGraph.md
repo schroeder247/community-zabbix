@@ -11,23 +11,13 @@ Gets the graphs that plot item values over time.
 
 ```
 Get-ZbxGraph
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Item <ZabbixReference<ZabbixItem>[]>]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectTemplateGroups]
-   [-SelectTemplates]
-   [-SelectHosts]
-   [-SelectItems]
-   [-SelectGraphItems]
-   [-SelectDiscoveryRule]
-   [-SelectGraphDiscovery]
-   [-SelectDiscoveryData]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -48,22 +38,12 @@ Get-ZbxGraph
 ```
 Get-ZbxGraph
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Item <ZabbixReference<ZabbixItem>[]>]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectTemplateGroups]
-   [-SelectTemplates]
-   [-SelectHosts]
-   [-SelectItems]
-   [-SelectGraphItems]
-   [-SelectDiscoveryRule]
-   [-SelectGraphDiscovery]
-   [-SelectDiscoveryData]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -89,16 +69,7 @@ Get-ZbxGraph
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Item <ZabbixReference<ZabbixItem>[]>]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectTemplateGroups]
-   [-SelectTemplates]
-   [-SelectHosts]
-   [-SelectItems]
-   [-SelectGraphItems]
-   [-SelectDiscoveryRule]
-   [-SelectGraphDiscovery]
-   [-SelectDiscoveryData]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -124,16 +95,7 @@ Get-ZbxGraph
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Item <ZabbixReference<ZabbixItem>[]>]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectTemplateGroups]
-   [-SelectTemplates]
-   [-SelectHosts]
-   [-SelectItems]
-   [-SelectGraphItems]
-   [-SelectDiscoveryRule]
-   [-SelectGraphDiscovery]
-   [-SelectDiscoveryData]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -151,7 +113,7 @@ Get-ZbxGraph
 
 ## DESCRIPTION
 
-A graph plots the values of one or more items over time, as lines, stacked areas, a pie or an exploded pie. The Get-ZbxGraph cmdlet reads them with graph.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole graph.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the graphs of the objects given, each a name, an id or a piped object. It writes ZabbixGraph objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A graph plots the values of one or more items over time, as lines, stacked areas, a pie or an exploded pie. The Get-ZbxGraph cmdlet reads them with graph.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole graph.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the graphs of the objects given, each a name, an id or a piped object. It writes ZabbixGraph objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -166,10 +128,10 @@ Get-ZbxGraph -Host 'web-01' | Select-Object GraphId, Name, Width, Height, GraphT
 ### Example 2: Show which items a graph draws
 
 ```powershell
-(Get-ZbxGraph -Name 'Request rate' -SelectGraphItems).GraphItems | Select-Object ItemId, Color, DrawType
+(Get-ZbxGraph -Name 'Request rate' -Include GraphItems).GraphItems | Select-Object ItemId, Color, DrawType
 ```
 
--SelectGraphItems adds the graph items (item id, colour, draw type); -SelectItems would add the items themselves.
+-Include GraphItems adds the graph items (item id, colour, draw type); -Include Items would add the items themselves.
 
 ### Example 3: Count the graphs a template provides
 
@@ -195,21 +157,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -316,148 +263,13 @@ Filters by item: ids, names, or objects (e.g. from Get-ZbxItem). From the pipeli
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectGroups
+### -Include
 
-Deprecated alias that returns the host groups in the groups property; use SelectHostGroups or SelectTemplateGroups instead. Zabbix 7.4 and later no longer support it.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHostGroups
-
-Return the host groups of the hosts the graph belongs to in the hostgroups property.
+The related objects to return with every field; each name sends graph.get's select option of that name (Groups: selectGroups). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTemplateGroups
-
-Return the template groups of the templates the graph belongs to in the templategroups property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTemplates
-
-Return the templates the graph belongs to in the templates property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHosts
-
-Return the hosts or templates the graph belongs to in the hosts property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectItems
-
-Return the items used in the graph in the items property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectGraphItems
-
-Return the graph items in the gitems property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryRule
-
-Return the discovery rule that created the graph in the discoveryRule property. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, state, error, parameters, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field. Before Zabbix 7.4 it takes any field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectGraphDiscovery
-
-Deprecated; returns the discovery data of a discovered graph in the graphDiscovery property. Use SelectDiscoveryData instead. Through -Filter, a field list takes only parent_graphid, status and ts_delete; the server refuses any other field. Before Zabbix 7.4 it takes any field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryData
-
-Return the discovery data of a discovered graph, such as the parent prototype, status and deletion time, in the discoveryData property. Through -Filter, a field list takes only parent_graphid, status and ts_delete; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

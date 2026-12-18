@@ -13,8 +13,8 @@ Get-ZbxUser -UserGroup 'Operators' | Select-Object UserName, FirstName, LastName
 #endregion
 
 #region Show each user's role and groups
-# -SelectRole and -SelectUserGroups add the related objects to each user (user.get's selectRole, selectUsrgrps).
-Get-ZbxUser -Name 'Admin', 'jdoe' -SelectRole -SelectUserGroups | Select-Object UserName,
+# -Include Role, UserGroups add the related objects to each user (user.get's selectRole, selectUsrgrps).
+Get-ZbxUser -Name 'Admin', 'jdoe' -Include Role, UserGroups | Select-Object UserName,
     @{ n = 'Role'; e = { $_.Role.Name } }, @{ n = 'Groups'; e = { $_.UserGroups.Name -join ', ' } }
 #endregion
 

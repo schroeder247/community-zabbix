@@ -349,7 +349,11 @@ public sealed class HelpTests(HelpFixture fixture) : IClassFixture<HelpFixture>
                 foreach ($set in $c.ParameterSets) {
                     $own = @($set.Parameters | Where-Object { $_.Name -notin $common -and $_.Name -notin $hidden })
                     $names = ($own.Name | Sort-Object) -join ','
-                    $item = $items | Where-Object { ((@($_.parameter) | Where-Object Name -notin $common).Name | Sort-Object) -join ',' -eq $names } | Select-Object -First 1
+                    # Two sets can list the same parameters (a Get-'s All and ById differ only in whether -Id is required): the
+                    # line whose required flags are this set's, else the first with its names.
+                    $candidates = @($items | Where-Object { ((@($_.parameter) | Where-Object Name -notin $common).Name | Sort-Object) -join ',' -eq $names })
+                    $required = (@($own | Where-Object IsMandatory).Name | Sort-Object) -join ','
+                    $item = @($candidates | Where-Object { ((@($_.parameter) | Where-Object { $_.Name -notin $common -and $_.required -eq 'true' }).Name | Sort-Object) -join ',' -eq $required }) + $candidates | Select-Object -First 1
                     if (-not $item) { "$($c.Name)/$($set.Name): no syntax line lists $names"; continue }
                     foreach ($p in $own) {
                         $h = @($item.parameter) | Where-Object Name -eq $p.Name

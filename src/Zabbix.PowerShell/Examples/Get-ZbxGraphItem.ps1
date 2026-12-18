@@ -10,7 +10,7 @@ Gets the items a graph plots, with how it draws each.
 .DESCRIPTION
 The Get-ZbxGraphItem cmdlet reads graph items with graphitem.get: for each item a graph plots, its color, draw style,
 function and Y axis side. It selects by graph (-Id, or a graph piped from Get-ZbxGraph) or by item (-ItemId); graph
-items have no name, so there is no -Name or -Filter. -SelectGraphs adds each graph item's graphs. It writes
+items have no name, so there is no -Name or -Filter. -Include Graphs adds each graph item's graphs. It writes
 ZabbixGraphItem objects and needs a connection made with Connect-ZbxServer.
 #>
 #region Get the items of a graph
@@ -19,6 +19,6 @@ Get-ZbxGraph -Host 'web-01' -Name 'Request rate' | Get-ZbxGraphItem | Select-Obj
 #endregion
 
 #region Find the graphs that plot an item
-# -ItemId selects by item instead; -SelectGraphs adds each graph item's graphs.
-Get-ZbxGraphItem -ItemId $item.ItemId -SelectGraphs | ForEach-Object { $_.Graphs.Name }
+# -ItemId selects by item instead; -Include Graphs adds each graph item's graphs.
+Get-ZbxGraphItem -ItemId $item.ItemId -Include Graphs | ForEach-Object { $_.Graphs.Name }
 #endregion

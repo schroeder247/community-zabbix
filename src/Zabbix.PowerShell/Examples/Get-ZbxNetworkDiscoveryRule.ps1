@@ -13,8 +13,8 @@ Get-ZbxNetworkDiscoveryRule -Name 'Local network' | Select-Object NetworkDiscove
 #endregion
 
 #region Get a rule with its checks
-# -SelectNetworkDiscoveryChecks adds the rule's checks (dchecks) as Checks.
-Get-ZbxNetworkDiscoveryRule -Name 'Local network' -SelectNetworkDiscoveryChecks |
+# -Include NetworkDiscoveryChecks adds the rule's checks (dchecks) as Checks.
+Get-ZbxNetworkDiscoveryRule -Name 'Local network' -Include NetworkDiscoveryChecks |
     ForEach-Object Checks | Select-Object NetworkDiscoveryCheckId, Type, Key, Unique
 #endregion
 
@@ -25,7 +25,7 @@ Get-ZbxNetworkDiscoveryRule -Search @{ iprange = '192.0.2.' } | Where-Object Nam
 #endregion
 
 #region List the devices a rule has discovered
-# -SelectDiscoveredHosts adds the discovered hosts (dhosts); a rule that has not run yet, as here, has none.
-Get-ZbxNetworkDiscoveryRule -Name 'Local network' -SelectDiscoveredHosts |
+# -Include DiscoveredHosts adds the discovered hosts (dhosts); a rule that has not run yet, as here, has none.
+Get-ZbxNetworkDiscoveryRule -Name 'Local network' -Include DiscoveredHosts |
     Select-Object Name, @{ n = 'Discovered'; e = { @($_.DiscoveredHosts).Count } }
 #endregion

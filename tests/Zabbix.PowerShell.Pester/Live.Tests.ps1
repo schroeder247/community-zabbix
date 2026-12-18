@@ -61,7 +61,7 @@ Describe 'Community.Zabbix module against <_.Label> (<_.Url>)' -ForEach $servers
         }
 
         It 'reads hosts as typed records' {
-            $hosts = @(Get-ZbxHost -Limit 5)
+            $hosts = @(Get-ZbxHost -First 5)
             $hosts.Count | Should -BeGreaterThan 0
             $hosts[0] | Should -BeOfType [Community.Zabbix.ZabbixHost]
             $hosts[0].HostId | Should -Match '^\d+$'
@@ -173,7 +173,7 @@ Describe 'Community.Zabbix module against <_.Label> (<_.Url>)' -ForEach $servers
             $item | Set-ZbxItem -Delay '1s' -Confirm:$false -ErrorAction Stop
 
             $interface = Get-ZbxHostInterface -Host $agentHost
-            $value = Wait-Live { $h = @(Get-ZbxHistory -Id $item.ItemId -ValueType Unsigned -Limit 1); if ($h.Count -gt 0) { $h[0] } } 'the server to poll zbxtest.passive' -Seconds 180
+            $value = Wait-Live { $h = @(Get-ZbxHistory -Id $item.ItemId -ValueType Unsigned -First 1); if ($h.Count -gt 0) { $h[0] } } 'the server to poll zbxtest.passive' -Seconds 180
 
             ($status.Items | Where-Object Key -EQ 'zbxtest.passive').HasLocalHandler | Should -BeTrue
             $interface.Dns | Should -Be $fromServer
@@ -243,8 +243,8 @@ Describe 'Community.Zabbix module against <_.Label> (<_.Url>)' -ForEach $servers
 
         It 'reads a page of exactly its limit' {
             $groups = 1..3 | ForEach-Object { New-ZbxHostGroup -Name ('{0}-page-{1}' -f $run, $_) -Confirm:$false }
-            @(Get-ZbxHostGroup -Search @{ name = "$run-page-" } -Limit 3).Count | Should -Be 3
-            @(Get-ZbxHostGroup -Search @{ name = "$run-page-" } -Limit 2).Count | Should -Be 2
+            @(Get-ZbxHostGroup -Search @{ name = "$run-page-" } -First 3).Count | Should -Be 3
+            @(Get-ZbxHostGroup -Search @{ name = "$run-page-" } -First 2).Count | Should -Be 2
             $groups | Remove-ZbxHostGroup -Confirm:$false
             Get-ZbxHostGroup -Search @{ name = "$run-page-" } | Should -BeNullOrEmpty
         }

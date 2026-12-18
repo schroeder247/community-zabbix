@@ -121,7 +121,7 @@ internal static class CommandSourceParser
     /// Every class in <paramref name="source"/> — cmdlet or not — with the <c>[Parameter]</c>-decorated properties it
     /// declares directly, keyed by class name, with its own base type alongside. A cmdlet base class chain can run
     /// several classes deep and mixes framework bases (<c>ZabbixServerCmdlet.Connection</c>, the CRUD bases' own
-    /// <c>-Id</c>/<c>-Filter</c>/<c>-Limit</c>/<c>-Force</c>) with module-specific intermediate ones
+    /// <c>-Id</c>/<c>-Filter</c>/<c>-Force</c>) with module-specific intermediate ones
     /// (<c>ZabbixHostStatusCommand</c>'s <c>-InputObject</c>/<c>-Force</c>, shared by Enable-/Disable-ZbxHost); a
     /// derived <c>[Cmdlet]</c> class inherits every one of those properties without redeclaring them, so
     /// <see cref="ParseFile"/> alone never sees them — <see cref="InheritedParameters"/> walks this map instead.
@@ -241,7 +241,7 @@ internal static class CommandSourceParser
         => type.BaseList?.Types.FirstOrDefault()?.Type is { } baseType ? Identifier(baseType) : string.Empty;
 
     // One ParameterDoc per public property, however many [Parameter] attributes it carries: a property in several
-    // parameter sets has one per set (the Get bases' -Limit is in both All and ByName), and is documented once.
+    // parameter sets has one per set (a Get-'s -Id is in both ById and All), and is documented once.
     private static IEnumerable<ParameterDoc> Parameters(TypeDeclarationSyntax type, IReadOnlyDictionary<string, string> scope)
     {
         foreach (PropertyDeclarationSyntax property in type.Members.OfType<PropertyDeclarationSyntax>())

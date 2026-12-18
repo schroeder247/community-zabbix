@@ -11,7 +11,7 @@ Get-ZbxAction -Name 'Notify on disaster' | Select-Object ActionId, Name, EventSo
 
 #region Show an action's conditions and operations
 # The -Select* switches add the related objects (action.get's selectFilter, selectOperations) to each action.
-$action = Get-ZbxAction -Name 'Notify on disaster' -SelectFilter -SelectOperations
+$action = Get-ZbxAction -Name 'Notify on disaster' -Include Filter, Operations
 $action.Filter.conditions | Format-Table conditiontype, operator, value
 $action.Operations | Format-Table operationtype, esc_step_from, esc_step_to
 #endregion

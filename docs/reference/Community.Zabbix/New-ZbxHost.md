@@ -114,7 +114,7 @@ New-ZbxHost -Host 'web-02' -Group 'Web servers' -InterfaceType Agent -InterfaceI
 ```powershell
 New-ZbxHost -Host 'web-03' -Group 'Web servers' -InterfaceType Agent -InterfaceDns 'web-03.example.com' -UseIP:$false |
     Select-Object HostId, HostName
-Get-ZbxHost -Name 'web-03' -SelectInterfaces | ForEach-Object Interfaces | Select-Object Type, UseIP, Dns, Port
+Get-ZbxHost -Name 'web-03' -Include Interfaces | ForEach-Object Interfaces | Select-Object Type, UseIP, Dns, Port
 ```
 
 -UseIP:$false makes the shorthand interface connect by -InterfaceDns instead of an IP address.
@@ -126,7 +126,7 @@ New-ZbxHost -Host 'web-02' -Group 'Web servers', 'Linux servers' -Template 'Web 
     -Tag @{ tag = 'env'; value = 'test' }, @{ tag = 'team'; value = 'shop' } `
     -Macro @{ macro = '{$APP.PORT}'; value = '9090' } `
     -InterfaceType Agent -InterfaceIP '10.0.0.12' | Out-Null
-Get-ZbxHost -Name 'web-02' -SelectParentTemplates -SelectTags -SelectMacros |
+Get-ZbxHost -Name 'web-02' -Include ParentTemplates, Tags, Macros |
     Select-Object HostName, @{ n = 'Templates'; e = { $_.ParentTemplates.HostName } },
         @{ n = 'Tags'; e = { ($_.Tags | ForEach-Object { '{0}={1}' -f $_.Tag, $_.Value }) -join ', ' } },
         @{ n = 'Macros'; e = { ($_.Macros | ForEach-Object { '{0}={1}' -f $_.Macro, $_.Value }) -join ', ' } }

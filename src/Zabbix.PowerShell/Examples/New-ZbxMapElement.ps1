@@ -14,8 +14,8 @@ New-ZbxMapElement -MapElementId 1 -ElementType Image -ZIndex 2
 #region Bring a map's elements to the front
 # An element with an existing -MapElementId updates that element in place, keeping its label and position;
 # Set-ZbxMap -Element sends them all. -ZIndex (and -ShowLabel) need Zabbix 7.4 or later.
-$elements = (Get-ZbxMap -Name 'Office map' -SelectElements).Elements |
+$elements = (Get-ZbxMap -Name 'Office map' -Include Elements).Elements |
     ForEach-Object { New-ZbxMapElement -MapElementId $_.MapElementId -ElementType $_.ElementType -ZIndex 10 }
 $null = Set-ZbxMap -Name 'Office map' -Element $elements
-(Get-ZbxMap -Name 'Office map' -SelectElements).Elements | Format-Table MapElementId, Label, X, Y, ZIndex
+(Get-ZbxMap -Name 'Office map' -Include Elements).Elements | Format-Table MapElementId, Label, X, Y, ZIndex
 #endregion

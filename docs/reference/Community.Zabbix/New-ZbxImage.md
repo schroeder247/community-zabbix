@@ -51,7 +51,7 @@ An image is an icon or a background picture that maps and map elements show, sto
 ### Example 1: Create an image
 
 ```powershell
-$png = (Get-ZbxImage -Name 'Server_(96)' -SelectImage).ImageData
+$png = (Get-ZbxImage -Name 'Server_(96)' -Include Image).ImageData
 New-ZbxImage -Name 'Rack' -ImageType Icon -ImageData $png
 ```
 

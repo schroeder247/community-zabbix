@@ -12,7 +12,7 @@ Connect-ZbxServer.
 #region Link a template to a host
 # -Host (position 0) takes the host and -Template (position 1) the template, each by name, id or object.
 Add-ZbxHostTemplate -Host 'db-01' -Template 'Web App'
-Get-ZbxHost -Name 'db-01' -SelectParentTemplates | ForEach-Object { $_.ParentTemplates.HostName }
+Get-ZbxHost -Name 'db-01' -Include ParentTemplates | ForEach-Object { $_.ParentTemplates.HostName }
 #endregion
 
 #region Link a template to every host of a group

@@ -6,8 +6,8 @@ Get-ZbxHostGroup -Name 'Linux servers', 'Web servers' | Select-Object GroupId, N
 #endregion
 
 #region List a group's hosts
-# -SelectHosts adds each group's hosts (hostgroup.get's selectHosts) to the Hosts property.
-Get-ZbxHostGroup -Name 'Linux servers' -SelectHosts |
+# -Include Hosts adds each group's hosts (hostgroup.get's selectHosts) to the Hosts property.
+Get-ZbxHostGroup -Name 'Linux servers' -Include Hosts |
     ForEach-Object { '{0}: {1}' -f $_.Name, ($_.Hosts.HostName -join ', ') }
 #endregion
 

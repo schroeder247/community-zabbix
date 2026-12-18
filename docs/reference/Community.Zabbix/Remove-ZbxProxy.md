@@ -77,7 +77,7 @@ Get-ZbxProxy writes proxy objects; Remove-ZbxProxy binds each one and deletes th
 ### Example 3: Delete a proxy that still monitors hosts
 
 ```powershell
-$proxy = Get-ZbxProxy -Name 'proxy-01' -SelectHosts
+$proxy = Get-ZbxProxy -Name 'proxy-01' -Include Hosts
 if ($proxy.Hosts) { Set-ZbxHost -Id $proxy.Hosts.HostId -MonitoredBy Server | Out-Null }
 $proxy | Remove-ZbxProxy -Confirm:$false
 Get-ZbxHost -Name 'web-01' | Select-Object HostName, MonitoredBy

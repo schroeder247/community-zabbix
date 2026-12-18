@@ -11,7 +11,6 @@ Gets the templates that hosts are linked to.
 
 ```
 Get-ZbxTemplate
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-Group <ZabbixReference<ZabbixTemplateGroup>[]>]
@@ -20,22 +19,7 @@ Get-ZbxTemplate
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-Item <ZabbixReference<ZabbixItem>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
-   [-SelectTags]
-   [-SelectValueMaps]
-   [-SelectParentTemplates]
-   [-SelectGroups]
-   [-SelectTemplateGroups]
-   [-SelectHosts]
-   [-SelectTemplates]
-   [-SelectItems]
-   [-SelectDiscoveries]
-   [-SelectTriggers]
-   [-SelectGraphs]
-   [-SelectMacros]
-   [-SelectDashboards]
-   [-SelectHttpTests]
-   [-SelectDiscoveryRules]
-   [-SelectInheritedTags]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -56,7 +40,6 @@ Get-ZbxTemplate
 ```
 Get-ZbxTemplate
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Group <ZabbixReference<ZabbixTemplateGroup>[]>]
    [-ParentTemplate <ZabbixReference<ZabbixTemplate>[]>]
@@ -64,22 +47,7 @@ Get-ZbxTemplate
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-Item <ZabbixReference<ZabbixItem>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
-   [-SelectTags]
-   [-SelectValueMaps]
-   [-SelectParentTemplates]
-   [-SelectGroups]
-   [-SelectTemplateGroups]
-   [-SelectHosts]
-   [-SelectTemplates]
-   [-SelectItems]
-   [-SelectDiscoveries]
-   [-SelectTriggers]
-   [-SelectGraphs]
-   [-SelectMacros]
-   [-SelectDashboards]
-   [-SelectHttpTests]
-   [-SelectDiscoveryRules]
-   [-SelectInheritedTags]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -107,22 +75,7 @@ Get-ZbxTemplate
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-Item <ZabbixReference<ZabbixItem>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
-   [-SelectTags]
-   [-SelectValueMaps]
-   [-SelectParentTemplates]
-   [-SelectGroups]
-   [-SelectTemplateGroups]
-   [-SelectHosts]
-   [-SelectTemplates]
-   [-SelectItems]
-   [-SelectDiscoveries]
-   [-SelectTriggers]
-   [-SelectGraphs]
-   [-SelectMacros]
-   [-SelectDashboards]
-   [-SelectHttpTests]
-   [-SelectDiscoveryRules]
-   [-SelectInheritedTags]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -150,22 +103,7 @@ Get-ZbxTemplate
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-Item <ZabbixReference<ZabbixItem>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
-   [-SelectTags]
-   [-SelectValueMaps]
-   [-SelectParentTemplates]
-   [-SelectGroups]
-   [-SelectTemplateGroups]
-   [-SelectHosts]
-   [-SelectTemplates]
-   [-SelectItems]
-   [-SelectDiscoveries]
-   [-SelectTriggers]
-   [-SelectGraphs]
-   [-SelectMacros]
-   [-SelectDashboards]
-   [-SelectHttpTests]
-   [-SelectDiscoveryRules]
-   [-SelectInheritedTags]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -183,7 +121,7 @@ Get-ZbxTemplate
 
 ## DESCRIPTION
 
-A template is a reusable set of items, triggers, graphs, discovery rules and dashboards; linking it to a host gives the host all of them. The Get-ZbxTemplate cmdlet reads them with template.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole template.get selection in -Filter. -Group, -ParentTemplate, -Host and the other object filters narrow the result to the templates of the objects given, each a name, an id or a piped object. It writes ZabbixTemplate objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A template is a reusable set of items, triggers, graphs, discovery rules and dashboards; linking it to a host gives the host all of them. The Get-ZbxTemplate cmdlet reads them with template.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole template.get selection in -Filter. -Group, -ParentTemplate, -Host and the other object filters narrow the result to the templates of the objects given, each a name, an id or a piped object. It writes ZabbixTemplate objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -206,16 +144,16 @@ Get-ZbxTemplate -Host 'web-01' | Select-Object TemplateId, HostName
 ### Example 3: List the templates of a template group with their items
 
 ```powershell
-Get-ZbxTemplate -Group 'Templates/Web' -SelectItems |
+Get-ZbxTemplate -Group 'Templates/Web' -Include Items |
     ForEach-Object { '{0}: {1}' -f $_.HostName, ($_.Items.Key -join ', ') }
 ```
 
--Group takes template group names, ids or objects; -SelectItems adds each template's items.
+-Group takes template group names, ids or objects; -Include Items adds each template's items.
 
 ### Example 4: Inspect a built-in template's macros
 
 ```powershell
-Get-ZbxTemplate -Name 'Linux by Zabbix agent' -SelectMacros |
+Get-ZbxTemplate -Name 'Linux by Zabbix agent' -Include Macros |
     ForEach-Object Macros | Select-Object -First 5 Macro, Value
 ```
 
@@ -237,21 +175,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -388,238 +311,13 @@ Filters by trigger: ids, names, or objects (e.g. from Get-ZbxTrigger). From the 
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectTags
+### -Include
 
-Return a tags property with the tags of the template. Through -Filter, a field list takes only tag and value; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectValueMaps
-
-Return a valuemaps property with the value maps of the template. Through -Filter, a field list takes only valuemapid, name, mappings and uuid; the server refuses any other field.
+The related objects to return with every field; each name sends template.get's select option of that name (Tags: selectTags). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectParentTemplates
-
-Return a parentTemplates property with the templates linked to the template; supports count. Through -Filter, a field list takes only templateid, host, name, description and uuid; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectGroups
-
-Return a groups property with the template groups of the template; deprecated in favour of selectTemplateGroups and removed in later versions.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTemplateGroups
-
-Adds the template's groups under `templategroups`.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHosts
-
-Return a hosts property with the hosts the template is linked to; supports count.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTemplates
-
-Return a templates property with the child templates, those that link this template; supports count.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectItems
-
-Return an items property with the items of the template; supports count.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveries
-
-Return a discoveries property with the LLD rules of the template; supports count. Deprecated in favour of selectDiscoveryRules. Through -Filter, a field list takes only itemid, type, snmp_oid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, parameters, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field. Before Zabbix 7.4 it takes any field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTriggers
-
-Return a triggers property with the triggers of the template; supports count.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectGraphs
-
-Return a graphs property with the graphs of the template; supports count.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectMacros
-
-Return a macros property with the user macros of the template. Through -Filter, a field list takes only hostmacroid, macro, value, type, description and config; the server refuses any other field. Before Zabbix 7.4 it takes any field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDashboards
-
-Return a dashboards property with the dashboards of the template; supports count.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHttpTests
-
-Return an httpTests property with the web scenarios of the template; supports count.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryRules
-
-Return a discoveryRules property with the LLD rules of the template; supports count. Through -Filter, a field list takes only itemid, type, snmp_oid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, parameters, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectInheritedTags
-
-Return an inheritedTags property with the tags found on linked templates. Through -Filter, a field list takes only tag, value, object and objectid; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

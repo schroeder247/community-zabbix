@@ -94,7 +94,7 @@ New-ZbxMaintenance -Name 'Database upgrade' -Group 'Linux servers' -MaintenanceT
 $now = Get-Date
 $window = New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $now -Period 1h
 $null = New-ZbxMaintenance -Name 'Checkout release' -Host 'web-01', 'db-01' -Tag @{ tag = 'env'; operator = 0; value = 'prod' } -ActiveSince $now -ActiveTill $now.AddHours(1) -TimePeriod $window
-(Get-ZbxMaintenance -Name 'Checkout release' -SelectTags -SelectHosts) | Select-Object Name, @{ n = 'Hosts'; e = { $_.Hosts.HostName -join ', ' } }, @{ n = 'Tags'; e = { $_.Tags | ForEach-Object { '{0}={1}' -f $_.tag, $_.value } } }
+(Get-ZbxMaintenance -Name 'Checkout release' -Include Tags, Hosts) | Select-Object Name, @{ n = 'Hosts'; e = { $_.Hosts.HostName -join ', ' } }, @{ n = 'Tags'; e = { $_.Tags | ForEach-Object { '{0}={1}' -f $_.tag, $_.value } } }
 ```
 
 With data collection on, -Tag limits the maintenance to problems whose tags match; other problems on the same hosts still alert. Each tag is a hashtable (operator 2 = Like, 0 = Equals).

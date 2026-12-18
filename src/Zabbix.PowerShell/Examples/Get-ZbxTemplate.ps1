@@ -14,13 +14,13 @@ Get-ZbxTemplate -Host 'web-01' | Select-Object TemplateId, HostName
 #endregion
 
 #region List the templates of a template group with their items
-# -Group takes template group names, ids or objects; -SelectItems adds each template's items.
-Get-ZbxTemplate -Group 'Templates/Web' -SelectItems |
+# -Group takes template group names, ids or objects; -Include Items adds each template's items.
+Get-ZbxTemplate -Group 'Templates/Web' -Include Items |
     ForEach-Object { '{0}: {1}' -f $_.HostName, ($_.Items.Key -join ', ') }
 #endregion
 
 #region Inspect a built-in template's macros
 # The -Select* switches add related objects; here the macros that tune 'Linux by Zabbix agent'.
-Get-ZbxTemplate -Name 'Linux by Zabbix agent' -SelectMacros |
+Get-ZbxTemplate -Name 'Linux by Zabbix agent' -Include Macros |
     ForEach-Object Macros | Select-Object -First 5 Macro, Value
 #endregion

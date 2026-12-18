@@ -11,19 +11,12 @@ Gets the maintenance periods that cover planned work.
 
 ```
 Get-ZbxMaintenance
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectHosts]
-   [-SelectTags]
-   [-SelectTimePeriods]
-   [-SelectTriggers]
-   [-SelectEventNames]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -44,18 +37,11 @@ Get-ZbxMaintenance
 ```
 Get-ZbxMaintenance
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectHosts]
-   [-SelectTags]
-   [-SelectTimePeriods]
-   [-SelectTriggers]
-   [-SelectEventNames]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -80,13 +66,7 @@ Get-ZbxMaintenance
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectHosts]
-   [-SelectTags]
-   [-SelectTimePeriods]
-   [-SelectTriggers]
-   [-SelectEventNames]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -111,13 +91,7 @@ Get-ZbxMaintenance
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectHosts]
-   [-SelectTags]
-   [-SelectTimePeriods]
-   [-SelectTriggers]
-   [-SelectEventNames]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -135,7 +109,7 @@ Get-ZbxMaintenance
 
 ## DESCRIPTION
 
-A maintenance period suppresses problems, and optionally data collection, for hosts and host groups during planned work. The Get-ZbxMaintenance cmdlet reads them with maintenance.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole maintenance.get selection in -Filter. -Group, -Host and -Trigger narrow the result to the maintenance periods of the objects given, each a name, an id or a piped object. It writes ZabbixMaintenance objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A maintenance period suppresses problems, and optionally data collection, for hosts and host groups during planned work. The Get-ZbxMaintenance cmdlet reads them with maintenance.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole maintenance.get selection in -Filter. -Group, -Host and -Trigger narrow the result to the maintenance periods of the objects given, each a name, an id or a piped object. It writes ZabbixMaintenance objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -159,7 +133,7 @@ Get-ZbxMaintenance -Group 'Web servers' | Select-Object Name
 ### Example 3: Show what a maintenance covers and when
 
 ```powershell
-Get-ZbxMaintenance -Name 'Patch window' -SelectHostGroups -SelectHosts -SelectTimePeriods | ForEach-Object {
+Get-ZbxMaintenance -Name 'Patch window' -Include HostGroups, Hosts, TimePeriods | ForEach-Object {
     [pscustomobject]@{
         Name   = $_.Name
         Groups = $_.HostGroups.Name -join ', '
@@ -196,21 +170,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -302,103 +261,13 @@ Filters by trigger: ids, names, or objects (e.g. from Get-ZbxTrigger). From the 
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectGroups
+### -Include
 
-Return the host groups of the maintenance in a groups property. Deprecated in favour of selectHostGroups, and accepted only by Zabbix 7.0.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHostGroups
-
-Return the host groups in maintenance in a hostgroups property.
+The related objects to return with every field; each name sends maintenance.get's select option of that name (Groups: selectGroups). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHosts
-
-Return the hosts in maintenance in a hosts property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTags
-
-Return the problem tags of the maintenance in a tags property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTimePeriods
-
-Return the time periods of the maintenance in a timeperiods property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTriggers
-
-Return the triggers the maintenance applies to in a triggers property. Through -Filter, a field list takes only triggerid, expression, description, url, status, value, priority, lastchange, comments, error, templateid, type, state, flags, recovery_mode, recovery_expression, correlation_mode, correlation_tag, manual_close, opdata, event_name and url_name; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectEventNames
-
-Return the event name conditions of the maintenance in an event_names property. Through -Filter, a field list takes only operator and value; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

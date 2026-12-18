@@ -47,10 +47,10 @@ LONG DESCRIPTION
     Reading objects
         A Get- cmdlet selects by -Id, by -Name (a * makes it a search), by
         -Filter (the typed .get parameters of that object), or returns all
-        of them (up to -Limit). The -Select* switches add related objects;
+        of them (-First and -Skip page them). -Include adds related objects;
         -CountOutput returns the number of matches instead of the objects.
 
-            Get-ZbxHost -Name 'web-*' -SelectInterfaces
+            Get-ZbxHost -Name 'web-*' -Include Interfaces
             Get-ZbxItem -Host 'web-01' -Search @{ key_ = 'system.cpu' }
 
         Results are typed records (Community.Zabbix.ZabbixHost,

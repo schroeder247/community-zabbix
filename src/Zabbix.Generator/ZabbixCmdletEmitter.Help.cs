@@ -87,7 +87,7 @@ internal sealed partial class ZabbixCmdletEmitter
         var description = new List<string>();
         if (SummarySentence(service) is { } summary) description.Add(summary);
         // -Id exists only where the id is a number (an audit record's is a CUID string: no -Id, nothing to pipe by id).
-        description.Add("The " + command + " cmdlet reads them with " + service.Object + ".get: all of them up to -Limit"
+        description.Add("The " + command + " cmdlet reads them with " + service.Object + ".get: all of them (-First and -Skip page them)"
             + (entity.NameField is null ? string.Empty : ", by name with -Name (* and ? are wildcards)")
             + (entity.IdKind == "id" ? ", by id with -Id or from the pipeline," : string.Empty)
             + (entity.IdKind == "id" ? " or" : ", or") + " with the whole " + service.Object + ".get selection in -Filter.");
@@ -106,7 +106,7 @@ internal sealed partial class ZabbixCmdletEmitter
                 : (scopes.Count > 3 ? string.Join(", ", named) + " and the other object filters" : Series(named)) + " narrow the result to the " + help.Nouns + " of the objects given, each a name, an id or a piped object.");
         }
         description.Add("It writes " + Prefixed(entity.Read.Name) + " objects"
-            + (hasSelect ? ", with their related objects when a -Select switch asks for them," : string.Empty)
+            + (hasSelect ? ", with their related objects when -Include names them," : string.Empty)
             + " or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.");
 
         string required = string.Concat(requiredFilters

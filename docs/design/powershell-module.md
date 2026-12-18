@@ -27,7 +27,7 @@ and loads in a load context of the module's own ([Assembly isolation](#assembly-
 
 ```powershell
 Connect-ZbxServer https://zabbix.example/ -ApiToken (Read-Host -AsSecureString)
-Get-ZbxHost 'web*' -Limit 10                                                        # a pattern (ignores case); a name is exact
+Get-ZbxHost 'web*' -First 10                                                        # a pattern (ignores case); a name is exact
 Get-ZbxHost -Filter @{ limit = 5 }                                                  # binds to ZabbixHostGetParameters
 Get-ZbxContext                                                                      # this runspace's connections
 Set-ZbxContext dr                                                                   # make another connection the current one
@@ -50,9 +50,14 @@ binds by property name in the default set, so a piped record selects itself) / `
 `userdirectory.get`'s do, in one `search` the module narrows to the exact names; a pattern in one `search` with
 `searchWildcardsEnabled`, which ignores case; `*` and `?` are wildcards, brackets are literal, `[SupportsWildcards]`;
 `ZabbixNamePattern`; a name with no wildcard that matches nothing is a non-terminating `ObjectNotFound`,
-`ZabbixNameNotFound`, as `Get-Service` writes, while a pattern that matches nothing writes nothing — not under `-Limit`
-or `-CountOutput`) / `ByFilter` (`-Filter TParameters`, the typed `*GetParameters`), and `-Limit`,
-`-SortField`/`-SortOrder`, `-Search` and its switches, `-CountOutput`. A `.get` that takes a time window gets
+`ZabbixNameNotFound`, as `Get-Service` writes, while a pattern that matches nothing writes nothing — not under `-First`
+or `-CountOutput`) / `ByFilter` (`-Filter TParameters`, the typed `*GetParameters`), and
+`-SortField`/`-SortOrder`, `-Search` and its switches, `-CountOutput`, and `-Include` (one `[ValidateSet]` of the get's
+select options without `select`, each sent as `extend`; a field list goes through `-Filter`). Paging is the engine's
+`SupportsPaging`: `-First` is the most the command writes over the whole pipeline (no query is sent once it is reached),
+`-Skip` passes over that many, and the server's `limit` is what the two still need; there is no `-Limit`. The
+hand-written reads (`Get-ZbxTrend`, `Get-ZbxHttpTest`, `Get-ZbxGraphItem`, `Get-ZbxTask`, `Get-ZbxHANode`,
+`Get-ZbxQueue`) page the same way through `ZabbixServerCmdlet.Paging`. A `.get` that takes a time window gets
 `-From`/`-Till` (`DateTimeOffset`: a date, Unix seconds or `clock.ns` text), and one that takes history's value type gets
 `-ValueType` (a piped item's `ValueType` binds), so `Get-ZbxItem | Get-ZbxHistory` reads each item's
 own table (`Get-ZbxHistory`, `-Trend`, `-Event`, `-Problem`, `-Alert`, `-AuditLog`). `-CountOutput` calls the client's
@@ -235,7 +240,7 @@ generator's own emitted cmdlets follow) rather than a second, hand-maintained Ma
 `ZabbixBuildHelp` target (`../Zabbix.PowerShell.Module.targets`, after `CoreCompile`; one
 `en-US/<assembly>.dll-Help.xml` and one `reference/` per module) hands `Commands/*.cs`,
 the generator's `obj/generated/**/*.g.cs`, and the cmdlet base classes (`ZabbixServerCmdlet.cs`,
-`ZabbixGetCmdlet.cs`/`ZabbixNewCmdlet.cs`/`ZabbixSetCmdlet.cs`/`ZabbixRemoveCmdlet.cs`, `ZabbixSingletonGetCmdlet.cs`/`ZabbixSingletonSetCmdlet.cs` — inherited parameters like `-Connection`, `-Id`/`-Filter`/`-Limit`,
+`ZabbixGetCmdlet.cs`/`ZabbixNewCmdlet.cs`/`ZabbixSetCmdlet.cs`/`ZabbixRemoveCmdlet.cs`, `ZabbixSingletonGetCmdlet.cs`/`ZabbixSingletonSetCmdlet.cs` — inherited parameters like `-Connection`, `-Id`/`-Filter`,
 `-Force` that a derived `[Cmdlet]` class never redeclares) to `Zabbix.PowerShell.HelpGen`'s `ZabbixBuildHelpTask`
 (`tools/Zabbix.PowerShell.HelpGen/`), an MSBuild task that reads that source through the same Roslyn syntax tree
 the manifest task does (never a reflection load of the assembly the same `Build` is

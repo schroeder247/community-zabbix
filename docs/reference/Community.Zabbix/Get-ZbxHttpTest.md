@@ -12,8 +12,10 @@ Gets web scenarios.
 ```
 Get-ZbxHttpTest
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
-   [-Limit <int>]
    [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
    [<CommonParameters>]
 ```
 
@@ -23,6 +25,9 @@ Get-ZbxHttpTest
 Get-ZbxHttpTest
    [-Id] <ulong[]>
    [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
    [<CommonParameters>]
 ```
 
@@ -31,8 +36,10 @@ Get-ZbxHttpTest
 ```
 Get-ZbxHttpTest
    [[-Name] <string>]
-   [-Limit <int>]
    [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
    [<CommonParameters>]
 ```
 
@@ -105,21 +112,6 @@ The hosts to get web scenarios for.
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -Limit
-
-At most this many.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
 ### -Connection
 
 The server to talk to: a connection name from Get-ZbxContext, or the connection object. The current server when omitted.
@@ -134,6 +126,18 @@ The server to talk to: a connection name from Get-ZbxContext, or the connection 
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | False |
+
+### -First
+
+Gets only the first this many objects: the server returns no more.
+
+### -Skip
+
+Passes over this many objects before it writes the rest.
+
+### -IncludeTotalCount
+
+Writes, after the objects, how many objects the selection finds before -First and -Skip.
 
 ### CommonParameters
 

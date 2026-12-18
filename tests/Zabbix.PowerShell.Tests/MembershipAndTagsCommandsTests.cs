@@ -144,7 +144,7 @@ public sealed class MembershipAndTagsCommandsTests
     [Fact]
     public async Task Tag_records_piped_into_Add_ZbxTag_are_its_tags()
     {
-        // The "copy tags from one host to another" idiom, (Get-ZbxHost -SelectTags).Tags | Add-ZbxTag -Host $other. With
+        // The "copy tags from one host to another" idiom, (Get-ZbxHost -Include Tags).Tags | Add-ZbxTag -Host $other. With
         // no -Name on the command line the piped objects are the tags (-Tag): a read tag record and a [pscustomobject]
         // with Name and Value both bind; every piped tag lands in ONE host.update. The line passes neither -Force nor
         // -Confirm: adding a tag is ShouldProcess alone (ConfirmImpact.Medium).

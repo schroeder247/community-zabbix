@@ -63,15 +63,8 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     /// </summary>
     public abstract TParameters? Filter { get; set; }
 
-    /// <summary>
-    /// At most this many objects. Abstract for the reason <see cref="Name"/> is: the derived class declares it in the
-    /// <c>All</c> set, and in <c>ByName</c> only when the entity has a name, so a name-less entity (history, trends,
-    /// alerts) has no <c>ByName</c> set that differs from <c>All</c> by nothing.
-    /// </summary>
-    public abstract int? Limit { get; set; }
-
     // Seven of the ten options IZabbixGetParameters<TRecord> guarantees every *GetParameters carries (CommonGetOptions,
-    // ZabbixApiEmitter) — all but Output/Filter (already ByFilter's whole -Filter) and Limit (above): the sort, as
+    // ZabbixApiEmitter) — all but Output/Filter (already ByFilter's whole -Filter) and Limit (-First sets it): the sort, as
     // -SortField and -SortOrder, search, and count-instead-of-objects. Declared with no ParameterSetName, so they compose
     // with every one of -Id/-Name/-Filter/no-selection at once (all fold into the same request object -Filter builds)
     // rather than gating a fifth exclusive set.
@@ -113,7 +106,7 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     /// <summary>Writes the number of matching objects instead of the objects themselves (<c>countOutput</c>).</summary>
     /// <remarks>
     /// A plain <see cref="SwitchParameter"/>, not a <c>ZabbixOutput</c>-shaped value: <c>countOutput</c> is a plain
-    /// <c>apibool</c> on the wire, not an <c>output</c> field, so unlike <c>-Select*</c> there is no field-list form to
+    /// <c>apibool</c> on the wire, not an <c>output</c> field, so unlike <c>-Include</c> there is no field-list form to
     /// accept.
     /// </remarks>
     [Parameter]
@@ -195,11 +188,11 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
 
     /// <summary>
     /// Folds every bound option that only <c>with</c> on a concrete record can apply without losing whatever
-    /// <see cref="Selection"/> or <c>-Filter</c> already set: the eight common options this class declares besides <see cref="Limit"/>
+    /// <see cref="Selection"/> or <c>-Filter</c> already set: the eight common options this class declares
     /// (<see cref="SortField"/> and <see cref="SortOrder"/> as one sort/<see cref="Search"/>/<see cref="SearchByAny"/>/
     /// <see cref="StartSearch"/>/<see cref="ExcludeSearch"/>/<see cref="SearchWildcardsEnabled"/>/
     /// <see cref="CountOutput"/> — composing with every one of <c>-Id</c>/<c>-Name</c>/<c>-Filter</c>/no-selection
-    /// alike) and, when the entity has any, its own <c>-Select*</c>/<c>-Editable</c> (not on
+    /// alike) and, when the entity has any, its own <c>-Include</c>/<c>-Editable</c> (not on
     /// <see cref="IZabbixGetParameters"/> — mined per entity instead). The base folds nothing; every generated
     /// <c>Get-</c> cmdlet and the hand-written <c>Get-ZbxHost</c> override it.
     /// </summary>
@@ -279,14 +272,14 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     private bool Exhausted => Paged && _firstLeft == 0;
 
     /// <summary>
-    /// The <c>limit</c> the next query sends: <c>-Limit</c> when it is given; else, with <c>-First</c>, what <c>-First</c>
+    /// The <c>limit</c> the next query sends: with <c>-First</c>, what <c>-First</c>
     /// can still let through plus what <c>-Skip</c> still passes over. No query needs more than that, so the limit cuts
     /// off nothing that a later record or query would have written. None when this side matches the names (the
     /// server's limit would count candidates, not matches), and none from <c>-First</c> for a count.
     /// </summary>
     private protected int? ServerLimit => _namesHere is not null ? null
-        : Limit ?? (!Paged || CountOutput.IsPresent ? null
-            : (int)Math.Min(int.MaxValue, Math.Max(1UL, Math.Min(_firstLeft, int.MaxValue)) + Math.Min(_skipLeft, int.MaxValue)));
+        : !Paged || CountOutput.IsPresent ? null
+            : (int)Math.Min(int.MaxValue, Math.Max(1UL, Math.Min(_firstLeft, int.MaxValue)) + Math.Min(_skipLeft, int.MaxValue));
 
     // The reference filters this record bound by a property it only shares the name of (DropForeignReferences).
     private HashSet<string> _foreign = [];
@@ -424,7 +417,6 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     }
 
     private ZabbixNamePattern[]? _namesHere;
-    private int _admitted;
 
     // The -Name values written without a wildcard that no object written so far has matched (Get-Service's rule: a
     // name that finds nothing is an ObjectNotFound error, a pattern that finds nothing is not).
@@ -437,11 +429,10 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     /// (<c>zbx_db_search</c> joins a field's patterns with the same glue as its fields), which ignores case. What the
     /// server cannot say — a <c>?</c>, an escaped <c>`*</c>, a name with no wildcard beside a pattern (the search ignores
     /// its case), or any name next to a caller's own <c>-Search</c>, which needs the fields AND-ed — is matched here
-    /// instead (<see cref="Admits"/>), and <c>-Limit</c> then counts what is admitted rather than what the server sent.
+    /// instead (<see cref="Admits"/>), and <c>-First</c> then counts what is admitted rather than what the server sent.
     /// </summary>
     private TParameters NameSelection(ZabbixEntityShape<TEntity> shape, string[] names)
     {
-        _admitted = 0;                                                                  // -Limit counts per query, as the server's limit does
         ZabbixNamePattern[] patterns = [.. names.Select(ZabbixNamePattern.Parse)];
         _unfound = [.. names.Zip(patterns).Where(name => !name.Second.HasWildcard)];
         bool callerSearch = Search is { Count: > 0 };
@@ -474,7 +465,6 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
             if (_namesHere is not null)
             {
                 if (!_namesHere.Any(pattern => pattern.IsMatch(name))) return false;
-                if (Limit is { } limit && ++_admitted > limit) return false;
             }
             _unfound?.RemoveAll(unfound => unfound.Pattern.IsMatch(name));
         }
@@ -508,7 +498,7 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     /// </summary>
     private bool TryBuffer()
     {
-        if (Limit is not null || CountOutput.IsPresent || PagingParameters.IncludeTotalCount.IsPresent || _written is null) return false;
+        if (CountOutput.IsPresent || PagingParameters.IncludeTotalCount.IsPresent || _written is null) return false;
         if (_written.Contains(nameof(Id)) || _written.Contains(nameof(Name)) || _written.Contains(nameof(Filter))) return false;
         if (MyInvocation.BoundParameters.Keys.Any(key => key is not (nameof(Id) or nameof(InputObject)) && !_written.Contains(key) && !_foreign.Contains(key))) return false;
         ulong[] ids;
@@ -635,8 +625,8 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
         if (Exhausted) return;
         Query(ZabbixClient, parameters);
         // A name with no wildcard that matched nothing is ObjectNotFound, non-terminating, once per name — unless the
-        // read failed (its error says why) or counted, or -Limit or -First may have cut the match off.
-        if (LastRunFailed || CountOutput.IsPresent || Limit is not null || Paged) return;
+        // read failed (its error says why) or counted, or -First may have cut the match off.
+        if (LastRunFailed || CountOutput.IsPresent || Paged) return;
         string noun = ZabbixEntities.Of<TEntity>().Noun;
         foreach ((string written, _) in _unfound ?? [])
         {

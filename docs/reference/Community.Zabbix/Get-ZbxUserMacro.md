@@ -11,18 +11,13 @@ Gets the user macros that items and triggers refer to.
 
 ```
 Get-ZbxUserMacro
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-GlobalMacroId <ulong[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectTemplateGroups]
-   [-SelectHosts]
-   [-SelectTemplates]
+   [-Include <string[]>]
    [-Editable]
    [-Global]
    [-SortOrder <ListSortDirection[]>]
@@ -44,17 +39,12 @@ Get-ZbxUserMacro
 ```
 Get-ZbxUserMacro
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-GlobalMacroId <ulong[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectTemplateGroups]
-   [-SelectHosts]
-   [-SelectTemplates]
+   [-Include <string[]>]
    [-Editable]
    [-Global]
    [-SortOrder <ListSortDirection[]>]
@@ -81,11 +71,7 @@ Get-ZbxUserMacro
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-GlobalMacroId <ulong[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectTemplateGroups]
-   [-SelectHosts]
-   [-SelectTemplates]
+   [-Include <string[]>]
    [-Editable]
    [-Global]
    [-SortOrder <ListSortDirection[]>]
@@ -112,11 +98,7 @@ Get-ZbxUserMacro
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-GlobalMacroId <ulong[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectTemplateGroups]
-   [-SelectHosts]
-   [-SelectTemplates]
+   [-Include <string[]>]
    [-Editable]
    [-Global]
    [-SortOrder <ListSortDirection[]>]
@@ -135,7 +117,7 @@ Get-ZbxUserMacro
 
 ## DESCRIPTION
 
-A user macro is a named value, such as {$APP.PORT}, that items, triggers and other fields refer to; a host or template macro overrides a global one. The Get-ZbxUserMacro cmdlet reads them with usermacro.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole usermacro.get selection in -Filter. -Group, -Host and -Template narrow the result to the user macros of the objects given, each a name, an id or a piped object. It writes ZabbixUserMacro objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A user macro is a named value, such as {$APP.PORT}, that items, triggers and other fields refer to; a host or template macro overrides a global one. The Get-ZbxUserMacro cmdlet reads them with usermacro.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole usermacro.get selection in -Filter. -Group, -Host and -Template narrow the result to the user macros of the objects given, each a name, an id or a piped object. It writes ZabbixUserMacro objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -160,7 +142,7 @@ A piped host binds -Host by its HostId. Macro names are matched here with Where-
 ### Example 3: Search macros by part of their name
 
 ```powershell
-Get-ZbxUserMacro -Host 'web-01', 'db-01' -Search @{ macro = 'APP.' } -SelectHosts |
+Get-ZbxUserMacro -Host 'web-01', 'db-01' -Search @{ macro = 'APP.' } -Include Hosts |
     Select-Object @{ n = 'Host'; e = { $_.Hosts.HostName } }, Macro, Value
 ```
 
@@ -190,21 +172,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -311,73 +278,13 @@ Filters by template: ids, names, or objects (e.g. from Get-ZbxTemplate). From th
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectGroups
+### -Include
 
-Return the host groups and template groups of the host macro in a groups property. Deprecated in favour of selectHostGroups and selectTemplateGroups, and accepted only by Zabbix 7.0.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHostGroups
-
-Return the host groups of the host that owns the macro in a hostgroups property; applies to host macros only.
+The related objects to return with every field; each name sends usermacro.get's select option of that name (Groups: selectGroups). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTemplateGroups
-
-Return the template groups of the template that owns the macro in a templategroups property; applies to template macros only.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHosts
-
-Return the host that owns the macro in a hosts property; applies to host macros only.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTemplates
-
-Return the template that owns the macro in a templates property; applies to host macros only.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

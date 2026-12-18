@@ -11,11 +11,10 @@ Gets the images that maps show.
 
 ```
 Get-ZbxImage
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-Map <ZabbixReference<ZabbixMap>[]>]
-   [-SelectImage]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -36,10 +35,9 @@ Get-ZbxImage
 ```
 Get-ZbxImage
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Map <ZabbixReference<ZabbixMap>[]>]
-   [-SelectImage]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -62,7 +60,7 @@ Get-ZbxImage
    [-SortField <string[]>]
    -Id <ulong[]>
    [-Map <ZabbixReference<ZabbixMap>[]>]
-   [-SelectImage]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -85,7 +83,7 @@ Get-ZbxImage
    [-SortField <string[]>]
    -Filter <ZabbixImageGetParameters>
    [-Map <ZabbixReference<ZabbixMap>[]>]
-   [-SelectImage]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -103,7 +101,7 @@ Get-ZbxImage
 
 ## DESCRIPTION
 
-An image is an icon or a background picture that maps and map elements show, stored on the server as PNG data. The Get-ZbxImage cmdlet reads them with image.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole image.get selection in -Filter. -Map narrows the result to the images of the given network maps, each a name, an id or a piped object. It writes ZabbixImage objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+An image is an icon or a background picture that maps and map elements show, stored on the server as PNG data. The Get-ZbxImage cmdlet reads them with image.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole image.get selection in -Filter. -Map narrows the result to the images of the given network maps, each a name, an id or a piped object. It writes ZabbixImage objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -139,21 +137,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -215,13 +198,13 @@ Filters by map: ids, names, or objects (e.g. from Get-ZbxMap). From the pipeline
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectImage
+### -Include
 
-When set, return the image data, encoded in Base64, in the image property.
+The related objects to return with every field; each name sends image.get's select option of that name (Image: select_image). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

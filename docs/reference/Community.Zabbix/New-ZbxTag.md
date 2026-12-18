@@ -33,7 +33,7 @@ New-ZbxTag writes a hashtable with the API's tag and value keys; nothing is sent
 ```powershell
 $tags = (New-ZbxTag -Tag 'env' -Value 'test'), (New-ZbxTag -Tag 'team' -Value 'shop')
 New-ZbxHost -Host 'web-02' -Group 'Web servers' -Tag $tags | Out-Null
-(Get-ZbxHost -Name 'web-02' -SelectTags).Tags | Select-Object Tag, Value
+(Get-ZbxHost -Name 'web-02' -Include Tags).Tags | Select-Object Tag, Value
 ```
 
 Any -Tag parameter (hosts, templates, items, triggers...) casts from the same shape.
@@ -44,7 +44,7 @@ Any -Tag parameter (hosts, templates, items, triggers...) casts from the same sh
 $hostId = (Get-ZbxHost -Name 'web-01').HostId
 New-ZbxItem -HostId $hostId -Name 'Errors' -Key 'app.errors' -Type Trapper -ValueType Unsigned `
     -Tag (New-ZbxTag -Tag 'component' -Value 'application'), (New-ZbxTag -Tag 'alerting') | Out-Null
-(Get-ZbxItem -Host 'web-01' -Name 'Errors' -SelectTags).Tags | Select-Object Tag, Value
+(Get-ZbxItem -Host 'web-01' -Name 'Errors' -Include Tags).Tags | Select-Object Tag, Value
 ```
 
 The same tag objects work for an item's -Tag; -Value is optional (a tag without a value).

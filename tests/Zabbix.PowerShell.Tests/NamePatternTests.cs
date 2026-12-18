@@ -67,7 +67,7 @@ public sealed class NamePatternTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run exact = shell.Invoke("Get-ZbxHostGroup 'Linux servers' -Limit 3");
+        Run exact = shell.Invoke("Get-ZbxHostGroup 'Linux servers' -First 3");
         Run other = shell.Invoke("Get-ZbxHostGroup 'linux servers'");
 
         Assert.Empty(exact.Errors);
@@ -136,13 +136,13 @@ public sealed class NamePatternTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Get-ZbxHostGroup 'web0?' -Limit 1");
+        Run run = shell.Invoke("Get-ZbxHostGroup 'web0?' -First 1");
 
         Assert.Empty(run.Errors);
         Assert.Equal(["web01"], run.Output.Select(o => ((ZabbixHostGroup)o.BaseObject).Name));
         JsonElement sent = Assert.Single(server.ParamsOf("hostgroup.get"));
         Assert.Equal("""["web0*"]""", sent.GetProperty("search").GetProperty("name").GetRawText());
-        // the server's limit is a page of the read (ADR 0033), never the caller's -Limit, which counts matches here
+        // the server's limit is a page of the read (ADR 0033), never the caller's -First, which counts matches here
         Assert.Equal(5_000, sent.GetProperty("limit").GetInt32());
     }
 

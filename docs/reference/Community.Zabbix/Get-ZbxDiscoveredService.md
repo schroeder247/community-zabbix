@@ -11,15 +11,12 @@ Gets the discovered services that network discovery found on discovered hosts.
 
 ```
 Get-ZbxDiscoveredService
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>]
    [-NetworkDiscoveryCheck <ZabbixReference<ZabbixNetworkDiscoveryCheck>[]>]
    [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>]
-   [-SelectNetworkDiscoveryRules]
-   [-SelectDiscoveredHosts]
-   [-SelectHosts]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -44,9 +41,7 @@ Get-ZbxDiscoveredService
    [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>]
    [-NetworkDiscoveryCheck <ZabbixReference<ZabbixNetworkDiscoveryCheck>[]>]
    [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>]
-   [-SelectNetworkDiscoveryRules]
-   [-SelectDiscoveredHosts]
-   [-SelectHosts]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -71,9 +66,7 @@ Get-ZbxDiscoveredService
    [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>]
    [-NetworkDiscoveryCheck <ZabbixReference<ZabbixNetworkDiscoveryCheck>[]>]
    [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>]
-   [-SelectNetworkDiscoveryRules]
-   [-SelectDiscoveredHosts]
-   [-SelectHosts]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -91,7 +84,7 @@ Get-ZbxDiscoveredService
 
 ## DESCRIPTION
 
-A discovered service is a service network discovery found on a discovered host: its port, the check that found it, and when it was last up or down. The Get-ZbxDiscoveredService cmdlet reads them with dservice.get: all of them up to -Limit, by id with -Id or from the pipeline, or with the whole dservice.get selection in -Filter. -DiscoveredHost, -NetworkDiscoveryCheck and -NetworkDiscoveryRule narrow the result to the discovered services of the objects given, each a name, an id or a piped object. It writes ZabbixDiscoveredService objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A discovered service is a service network discovery found on a discovered host: its port, the check that found it, and when it was last up or down. The Get-ZbxDiscoveredService cmdlet reads them with dservice.get: all of them (-First and -Skip page them), by id with -Id or from the pipeline, or with the whole dservice.get selection in -Filter. -DiscoveredHost, -NetworkDiscoveryCheck and -NetworkDiscoveryRule narrow the result to the discovered services of the objects given, each a name, an id or a piped object. It writes ZabbixDiscoveredService objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -112,21 +105,6 @@ Get-ZbxDiscoveredService -CountOutput
 Writes how many discovered services the server has, without reading them.
 
 ## PARAMETERS
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -218,43 +196,13 @@ Filters by drule: ids, names, or objects (e.g. from Get-ZbxNetworkDiscoveryRule)
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectNetworkDiscoveryRules
+### -Include
 
-Adds the discovery rules that found the service under `drules`.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveredHosts
-
-Adds the discovered hosts that own the service under `dhosts`.
+The related objects to return with every field; each name sends dservice.get's select option of that name (NetworkDiscoveryRules: selectDRules). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHosts
-
-Adds, under `hosts`, the hosts sharing the service's IP address and proxy. Supports count.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

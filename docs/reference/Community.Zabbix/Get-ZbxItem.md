@@ -11,7 +11,6 @@ Gets the items that collect values from hosts.
 
 ```
 Get-ZbxItem
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
@@ -21,17 +20,7 @@ Get-ZbxItem
    [-Interface <ZabbixReference<ZabbixHostInterface>[]>]
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
-   [-SelectValueMap]
-   [-SelectHosts]
-   [-SelectInterfaces]
-   [-SelectTags]
-   [-SelectTriggers]
-   [-SelectGraphs]
-   [-SelectDiscoveryRule]
-   [-SelectItemDiscovery]
-   [-SelectPreprocessing]
-   [-SelectDiscoveryData]
-   [-SelectInheritedTags]
+   [-Include <string[]>]
    [-Editable]
    [-Key <ZabbixItemKey[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -53,7 +42,6 @@ Get-ZbxItem
 ```
 Get-ZbxItem
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
@@ -62,17 +50,7 @@ Get-ZbxItem
    [-Interface <ZabbixReference<ZabbixHostInterface>[]>]
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
-   [-SelectValueMap]
-   [-SelectHosts]
-   [-SelectInterfaces]
-   [-SelectTags]
-   [-SelectTriggers]
-   [-SelectGraphs]
-   [-SelectDiscoveryRule]
-   [-SelectItemDiscovery]
-   [-SelectPreprocessing]
-   [-SelectDiscoveryData]
-   [-SelectInheritedTags]
+   [-Include <string[]>]
    [-Editable]
    [-Key <ZabbixItemKey[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -102,17 +80,7 @@ Get-ZbxItem
    [-Interface <ZabbixReference<ZabbixHostInterface>[]>]
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
-   [-SelectValueMap]
-   [-SelectHosts]
-   [-SelectInterfaces]
-   [-SelectTags]
-   [-SelectTriggers]
-   [-SelectGraphs]
-   [-SelectDiscoveryRule]
-   [-SelectItemDiscovery]
-   [-SelectPreprocessing]
-   [-SelectDiscoveryData]
-   [-SelectInheritedTags]
+   [-Include <string[]>]
    [-Editable]
    [-Key <ZabbixItemKey[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -142,17 +110,7 @@ Get-ZbxItem
    [-Interface <ZabbixReference<ZabbixHostInterface>[]>]
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
-   [-SelectValueMap]
-   [-SelectHosts]
-   [-SelectInterfaces]
-   [-SelectTags]
-   [-SelectTriggers]
-   [-SelectGraphs]
-   [-SelectDiscoveryRule]
-   [-SelectItemDiscovery]
-   [-SelectPreprocessing]
-   [-SelectDiscoveryData]
-   [-SelectInheritedTags]
+   [-Include <string[]>]
    [-Editable]
    [-Key <ZabbixItemKey[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -171,7 +129,7 @@ Get-ZbxItem
 
 ## DESCRIPTION
 
-An item collects one kind of value from a host, such as CPU load, free disk space or a log line, on a schedule or as values are sent to it. The Get-ZbxItem cmdlet reads them with item.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole item.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the items of the objects given, each a name, an id or a piped object. It writes ZabbixItem objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+An item collects one kind of value from a host, such as CPU load, free disk space or a log line, on a schedule or as values are sent to it. The Get-ZbxItem cmdlet reads them with item.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole item.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the items of the objects given, each a name, an id or a piped object. It writes ZabbixItem objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -211,12 +169,12 @@ A piped host binds -Host by its HostId; -Search is item.get's substring search, 
 ### Example 5: Show the triggers that watch an item
 
 ```powershell
-Get-ZbxItem -Host 'web-01' -SelectTriggers |
+Get-ZbxItem -Host 'web-01' -Include Triggers |
     Where-Object { $_.Triggers } |
     ForEach-Object { '{0}: {1}' -f $_.Key, ($_.Triggers.Name -join '; ') }
 ```
 
--SelectTriggers adds each item's triggers to its Triggers property.
+-Include Triggers adds each item's triggers to its Triggers property.
 
 ## PARAMETERS
 
@@ -234,21 +192,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -400,163 +343,13 @@ Filters by trigger: ids, names, or objects (e.g. from Get-ZbxTrigger). From the 
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectValueMap
+### -Include
 
-Return the value map of each item in the valuemap property. Through -Filter, a field list takes only valuemapid, name and mappings; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHosts
-
-Return the host or template that owns each item in the hosts property.
+The related objects to return with every field; each name sends item.get's select option of that name (ValueMap: selectValueMap). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectInterfaces
-
-Return the host interface used by each item in the interfaces property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTags
-
-Return the tags of each item in the tags property. Through -Filter, a field list takes only tag and value; the server refuses any other field. Before Zabbix 8.0 it takes any field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTriggers
-
-Return the triggers that use each item in the triggers property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectGraphs
-
-Return the graphs that contain each item in the graphs property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryRule
-
-Adds, under `discoveryRule`, the low-level discovery rule that produced each item. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, state, error, parameters, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field. Before Zabbix 7.4 it takes any field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectItemDiscovery
-
-Return the discovery data of each item in the itemDiscovery property. Deprecated; use the discovery data selection instead. Through -Filter, a field list takes only parent_itemid, key_, status, ts_delete, ts_disable and disable_source; the server refuses any other field. Before Zabbix 7.4 it takes any field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectPreprocessing
-
-Return the preprocessing steps of each item in the preprocessing property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryData
-
-Return the discovery data of each item in the discoveryData property, which links a discovered item to the item prototype it was created from. Through -Filter, a field list takes only parent_itemid, key_, status, ts_delete, ts_disable and disable_source; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectInheritedTags
-
-Return the tags that each item inherits from its host, template and linked templates in the inheritedTags property. Through -Filter, a field list takes only tag, value, object and objectid; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

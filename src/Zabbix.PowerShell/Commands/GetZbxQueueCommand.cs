@@ -7,14 +7,18 @@ namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
 /// <para type="synopsis">Gets the item queue: how many items are overdue, and by how much (<c>queue.get</c>, super admin only).</para>
-/// <para type="description">An overview grouped by item type (default) or by proxy (<c>-ByProxy</c>); the overdue items themselves with <c>-Details</c>.</para>
+/// <para type="description">
+/// An overview grouped by item type (default) or by proxy (<c>-ByProxy</c>); the overdue items themselves with
+/// <c>-Details</c>. <c>-First</c> and <c>-Skip</c> page the overview's rows, or with <c>-Details</c> the overdue items
+/// (the 100 most overdue when <c>-First</c> is omitted, at most 10,000).
+/// </para>
 /// </summary>
 /// <remarks>
 /// The trapper keys its rows by id. A row by proxy gets the proxy's name as a <c>Proxy</c> note (proxy 0, the server
 /// itself, none), and an overdue item its <c>Item</c> and <c>Host</c> names, from <c>proxy.get</c> and <c>item.get</c>,
 /// best effort: the views show the names, the ids stay on the rows.
 /// </remarks>
-[Cmdlet(VerbsCommon.Get, "ZbxQueue", DefaultParameterSetName = OverviewSet)]
+[Cmdlet(VerbsCommon.Get, "ZbxQueue", DefaultParameterSetName = OverviewSet, SupportsPaging = true)]
 [OutputType(typeof(ZabbixQueueDelays), ParameterSetName = new[] { OverviewSet })]
 [OutputType(ByProxyTypeName, ParameterSetName = new[] { OverviewSet })]
 [OutputType(typeof(ZabbixQueueDetails), ParameterSetName = new[] { DetailsSet })]
@@ -44,19 +48,15 @@ public sealed class GetZbxQueueCommand : ZabbixServerWireCmdlet
     [Parameter(Mandatory = true, ParameterSetName = DetailsSet)]
     public SwitchParameter Details { get; set; }
 
-    /// <summary>How many overdue items to list; 100 by default.</summary>
-    [Parameter(ParameterSetName = DetailsSet)]
-    [ValidateRange(1, 10000)]
-    public int? Limit { get; set; }
-
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
+        if (Paging.Exhausted) return;
         if (ParameterSetName == DetailsSet)
         {
             if (TryRun(async cancellationToken =>
                 {
-                    ZabbixQueueDetails details = await CallWireAsync(Server, (wire, token) => wire.GetQueueDetailsAsync(Limit ?? 100, token), cancellationToken).ConfigureAwait(false);
+                    ZabbixQueueDetails details = await CallWireAsync(Server, (wire, token) => wire.GetQueueDetailsAsync(DetailsCount(), token), cancellationToken).ConfigureAwait(false);
                     return (details, await ItemNamesAsync(details.Items.Select(item => item.ItemId), cancellationToken).ConfigureAwait(false));
                 }, out (ZabbixQueueDetails Details, Dictionary<ulong, (string? Item, string? Host)> Names) answer, Server is null ? Connected.Name : string.Join(", ", Server.Select(ZabbixEndPoint.Format))))
             {
@@ -66,7 +66,8 @@ public sealed class GetZbxQueueCommand : ZabbixServerWireCmdlet
                     Note(item, "Item", name);
                     Note(item, "Host", host);
                 }
-                WriteObject(answer.Details);
+                if (PagingParameters.IncludeTotalCount.IsPresent) WriteObject(PagingParameters.NewTotalCount((ulong)answer.Details.Total, 1.0));
+                WriteObject(answer.Details with { Items = answer.Details.Items.Where(_ => Paging.Admit()).ToArray() });  // an array, which the shell indexes
             }
         }
         else if (TryRun(async cancellationToken =>
@@ -76,18 +77,18 @@ public sealed class GetZbxQueueCommand : ZabbixServerWireCmdlet
                 return (rows, ByProxy ? await ProxyNamesAsync(rows.Select(row => row.ProxyId ?? 0), cancellationToken).ConfigureAwait(false) : []);
             }, out (IReadOnlyList<ZabbixQueueDelays> Rows, Dictionary<ulong, string> Names) queue, Server is null ? Connected.Name : string.Join(", ", Server.Select(ZabbixEndPoint.Format))))
         {
-            foreach (ZabbixQueueDelays row in queue.Rows)
+            WritePaged<object>([.. queue.Rows.Select(row =>
             {
-                if (!ByProxy)
-                {
-                    WriteObject(row);
-                    continue;
-                }
+                if (!ByProxy) return (object)row;
                 // The by-proxy view (Zabbix.PowerShell.format.ps1xml) names the proxy; proxy 0 is the server itself.
                 PSObject shell = Note(row, "Proxy", row.ProxyId is ulong id && queue.Names.TryGetValue(id, out string? name) ? name : null);
                 shell.TypeNames.Insert(0, ByProxyTypeName);
-                WriteObject(shell);
-            }
+                return shell;
+            })]);
         }
     }
+
+    // The overdue items the trapper lists: what -First lets through plus what -Skip passes over, the 100 most overdue
+    // without -First; the trapper lists at most 10,000.
+    private int DetailsCount() => Math.Min(10000, Paging.Limit ?? (PagingParameters.First == ulong.MaxValue ? 100 + (int)Math.Min(PagingParameters.Skip, 10000) : 10000));
 }

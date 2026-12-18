@@ -34,7 +34,7 @@ public sealed class SelectionTests
         Run run = shell.Invoke("""
             Get-ZbxHost -Id 10084, 10085
             Get-ZbxHost 'Zabbix server', web01
-            Get-ZbxHost 'web*' -Limit 5
+            Get-ZbxHost 'web*' -First 5
             Get-ZbxHost -Filter ([Community.Zabbix.Requests.ZabbixHostGetParameters]@{ Limit = 2 })
             Get-ZbxHost
             """);

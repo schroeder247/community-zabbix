@@ -11,13 +11,12 @@ Gets the template groups that organize templates.
 
 ```
 Get-ZbxTemplateGroup
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
-   [-SelectTemplates]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -38,12 +37,11 @@ Get-ZbxTemplateGroup
 ```
 Get-ZbxTemplateGroup
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
-   [-SelectTemplates]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -68,7 +66,7 @@ Get-ZbxTemplateGroup
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
-   [-SelectTemplates]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -93,7 +91,7 @@ Get-ZbxTemplateGroup
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
-   [-SelectTemplates]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -111,7 +109,7 @@ Get-ZbxTemplateGroup
 
 ## DESCRIPTION
 
-A template group is a named set of templates; permissions select templates by their groups. The Get-ZbxTemplateGroup cmdlet reads them with templategroup.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole templategroup.get selection in -Filter. -Template, -Graph and -Trigger narrow the result to the template groups of the objects given, each a name, an id or a piped object. It writes ZabbixTemplateGroup objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A template group is a named set of templates; permissions select templates by their groups. The Get-ZbxTemplateGroup cmdlet reads them with templategroup.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole templategroup.get selection in -Filter. -Template, -Graph and -Trigger narrow the result to the template groups of the objects given, each a name, an id or a piped object. It writes ZabbixTemplateGroup objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -155,21 +153,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -261,13 +244,13 @@ Filters by trigger: ids, names, or objects (e.g. from Get-ZbxTrigger). From the 
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectTemplates
+### -Include
 
-Return a templates property with the templates in the group; supports count. Through -Filter, a field list takes only templateid, host, name, description and uuid; the server refuses any other field.
+The related objects to return with every field; each name sends templategroup.get's select option of that name (Templates: selectTemplates). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

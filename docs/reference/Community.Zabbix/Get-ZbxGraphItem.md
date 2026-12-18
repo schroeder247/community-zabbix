@@ -12,9 +12,11 @@ Gets the items a graph plots, with how it draws each.
 ```
 Get-ZbxGraphItem
    [-Id] <ulong[]>
-   [-Limit <int>]
-   [-SelectGraphs]
+   [-Include <string[]>]
    [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
    [<CommonParameters>]
 ```
 
@@ -23,15 +25,17 @@ Get-ZbxGraphItem
 ```
 Get-ZbxGraphItem
    -ItemId <ulong[]>
-   [-Limit <int>]
-   [-SelectGraphs]
+   [-Include <string[]>]
    [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
    [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Get-ZbxGraphItem cmdlet reads graph items with graphitem.get: for each item a graph plots, its color, draw style, function and Y axis side. It selects by graph (-Id, or a graph piped from Get-ZbxGraph) or by item (-ItemId); graph items have no name, so there is no -Name or -Filter. -SelectGraphs adds each graph item's graphs. It writes ZabbixGraphItem objects and needs a connection made with Connect-ZbxServer.
+The Get-ZbxGraphItem cmdlet reads graph items with graphitem.get: for each item a graph plots, its color, draw style, function and Y axis side. It selects by graph (-Id, or a graph piped from Get-ZbxGraph) or by item (-ItemId); graph items have no name, so there is no -Name or -Filter. -Include Graphs adds each graph item's graphs. It writes ZabbixGraphItem objects and needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -46,10 +50,10 @@ A graph piped from Get-ZbxGraph binds -Id by its GraphId.
 ### Example 2: Find the graphs that plot an item
 
 ```powershell
-Get-ZbxGraphItem -ItemId $item.ItemId -SelectGraphs | ForEach-Object { $_.Graphs.Name }
+Get-ZbxGraphItem -ItemId $item.ItemId -Include Graphs | ForEach-Object { $_.Graphs.Name }
 ```
 
--ItemId selects by item instead; -SelectGraphs adds each graph item's graphs.
+-ItemId selects by item instead; -Include Graphs adds each graph item's graphs.
 
 ## PARAMETERS
 
@@ -83,28 +87,13 @@ The items whose graph items to get, instead of a graph.
 | Pipeline input | False |
 | Wildcards | False |
 
-### -Limit
+### -Include
 
-At most this many.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectGraphs
-
-Returns every field of the related graphs, not just their ids.
+The related objects to return with every field: Graphs, each graph item's graphs.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -127,6 +116,18 @@ The server to talk to: a connection name from Get-ZbxContext, or the connection 
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | False |
+
+### -First
+
+Gets only the first this many objects: the server returns no more.
+
+### -Skip
+
+Passes over this many objects before it writes the rest.
+
+### -IncludeTotalCount
+
+Writes, after the objects, how many objects the selection finds before -First and -Skip.
 
 ### CommonParameters
 

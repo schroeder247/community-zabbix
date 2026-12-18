@@ -25,8 +25,8 @@ Get-ZbxItem -Host 'web-01' -Name 'Requests' | Get-ZbxHistory |
 
 #region Get the newest values of a host's numeric items
 # -Host reads the history of the host's items of one value type (-ValueType, Unsigned when omitted);
-# -SortField/-SortOrder/-Limit keep the newest.
-Get-ZbxHistory -Host 'web-01' -SortField clock -SortOrder Descending -Limit 2 | Select-Object ItemId, Clock, Value
+# -SortField/-SortOrder/-First keep the newest.
+Get-ZbxHistory -Host 'web-01' -SortField clock -SortOrder Descending -First 2 | Select-Object ItemId, Clock, Value
 #endregion
 
 #region Read text values in a time window

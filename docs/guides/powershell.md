@@ -76,7 +76,7 @@ authenticated read, and adds the connection. A refused token or password ends th
 Every API object has generated `Get-`, `New-`, `Set-`, and `Remove-` commands, such as `Get-ZbxHost` and `New-ZbxItem`.
 
 ```powershell
-Get-ZbxHost -Name 'web-0?' -SelectInterfaces                       # * and ? are wildcards; [ and ] are literal
+Get-ZbxHost -Name 'web-0?' -Include Interfaces                       # * and ? are wildcards; [ and ] are literal
 Get-ZbxHostGroup -Filter @{ with_hosts = $true }                    # -Filter takes the typed *GetParameters
 Get-ZbxItem -Host web-01 -Key 'system.cpu.load[all,avg1]'             # a key exactly; -Search finds part of one
 Get-ZbxItem -Host web-01 -Search @{ key_ = 'system.cpu' } -CountOutput
@@ -91,15 +91,20 @@ Get-ZbxItem -Host web-01 -Search @{ key_ = 'system.cpu' } -CountOutput
   an object), or by `-Filter`. An item, a discovery rule and their prototypes are also selected by `-Key`, each key exactly.
 - `-Filter` takes the object's whole `.get` parameters, as the typed record or a hashtable keyed by wire or C# names. A key that names a field of the
   object goes into the API's `filter`. A key the record doesn't know is refused, never dropped.
-- `-Search`, `-SortField`, `-CountOutput`, and the `-Select*` switches work with any selection. A few `Get-` commands read
+- `-Search`, `-SortField`, `-CountOutput`, and `-Include` work with any selection. A few `Get-` commands read
   something else than an object's `.get` and take none of these, nor `-Filter`: `Get-ZbxHttpTest`, `Get-ZbxTrend`,
   `Get-ZbxSli`, `Get-ZbxGraphItem`, `Get-ZbxTask` and `Get-ZbxHANode`.
 - A `Get-` writes its objects to the pipeline as they arrive. A large read comes 5,000 at a time (the SDK's
   `EnumerateAsync`), so the first objects reach the next command before the last are read, memory stays at a page, and
   `Get-ZbxItem | Select-Object -First 10` stops reading after the page it needs.
-- A `-Select*` switch asks for every field the select takes. A field list goes through `-Filter`
+- `-Include` names the related objects to return with every field: `Get-ZbxHost -Include Interfaces, Tags`. Tab
+  completes the names, and a name the `.get` has no select for fails at binding. A field list goes through `-Filter`
   (`-Filter @{ SelectParentTemplates = @('templateid', 'name') }`), and a field the select doesn't take is refused before
-  anything is sent. Each switch's help lists the fields its select takes.
+  anything is sent.
+- Every `Get-` that reads a list pages with PowerShell's `-First`, `-Skip` and `-IncludeTotalCount`. `-First` is the
+  most the command writes over the whole pipeline, so `'web-*', 'db-*' | Get-ZbxHost -First 5` writes five hosts in all,
+  and the server is asked for no more than `-First` and `-Skip` still need. `Get-ZbxQueue -Details -First 10` lists the
+  ten most overdue items.
 
 ## Create and change objects
 

@@ -93,7 +93,7 @@ internal static class ZabbixTypesEmitter
     /// field the cmdlets resolve by), then the record's scalar fields whose wire name is in <see cref="SummaryWires"/>, in
     /// that order, at most <see cref="MaxColumns"/> in all; a record the rule finds fewer than two columns for shows its
     /// first scalar fields instead. The list view is the table's columns followed by every other field a person reads, in
-    /// the record's order (<c>-Select*</c> collections included, but not the <c>AdditionalFields</c> bag, which the adapter
+    /// the record's order (<c>-Include</c> collections included, but not the <c>AdditionalFields</c> bag, which the adapter
     /// already surfaces as properties); the wide view is the name. A nested read record (a host's groups, an item's tags)
     /// gets the same views, unless it has four or fewer fields and none of them machine data, which PowerShell's own table
     /// already shows as it should; a singleton read record (no id, no name) gets a list view; a record with nothing but

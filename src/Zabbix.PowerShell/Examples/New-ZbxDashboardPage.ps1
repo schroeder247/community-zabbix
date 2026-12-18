@@ -16,5 +16,5 @@ $pages = @(
     New-ZbxDashboardPage -Name 'Clock' -DisplayPeriod 30 -Widget (New-ZbxDashboardWidget -Type 'clock' -Width 12 -Height 3)
 )
 $null = New-ZbxDashboard -Name 'Service status' -DisplayPeriod 60 -AutoStart $true -Page $pages
-(Get-ZbxDashboard -Name 'Service status' -SelectPages).Pages | Select-Object Name, DisplayPeriod
+(Get-ZbxDashboard -Name 'Service status' -Include Pages).Pages | Select-Object Name, DisplayPeriod
 #endregion

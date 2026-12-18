@@ -24,5 +24,5 @@ $conditions = @(
     New-ZbxActionCondition -ConditionType HostGroup -Operator Equal -Value (Get-ZbxHostGroup -Name 'Web servers').GroupId
 )
 Set-ZbxAction -Name 'Notify on disaster' -Filter @{ evaltype = 'And'; conditions = $conditions }
-(Get-ZbxAction -Name 'Notify on disaster' -SelectFilter).Filter.conditions | Format-Table conditiontype, operator, value
+(Get-ZbxAction -Name 'Notify on disaster' -Include Filter).Filter.conditions | Format-Table conditiontype, operator, value
 #endregion

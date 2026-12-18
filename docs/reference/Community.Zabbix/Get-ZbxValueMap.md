@@ -11,11 +11,10 @@ Gets the value maps that turn item values into words.
 
 ```
 Get-ZbxValueMap
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
-   [-SelectMappings]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -36,10 +35,9 @@ Get-ZbxValueMap
 ```
 Get-ZbxValueMap
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
-   [-SelectMappings]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -62,7 +60,7 @@ Get-ZbxValueMap
    [-SortField <string[]>]
    -Id <ulong[]>
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
-   [-SelectMappings]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -85,7 +83,7 @@ Get-ZbxValueMap
    [-SortField <string[]>]
    -Filter <ZabbixValueMapGetParameters>
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
-   [-SelectMappings]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -103,7 +101,7 @@ Get-ZbxValueMap
 
 ## DESCRIPTION
 
-A value map turns raw item values into words, such as 1 into Up and 0 into Down, for the frontend and notifications. The Get-ZbxValueMap cmdlet reads them with valuemap.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole valuemap.get selection in -Filter. -Host narrows the result to the value maps of the given hosts, each a name, an id or a piped object. It writes ZabbixValueMap objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A value map turns raw item values into words, such as 1 into Up and 0 into Down, for the frontend and notifications. The Get-ZbxValueMap cmdlet reads them with valuemap.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole valuemap.get selection in -Filter. -Host narrows the result to the value maps of the given hosts, each a name, an id or a piped object. It writes ZabbixValueMap objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -147,21 +145,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -223,13 +206,13 @@ Filters by host: ids, names, or objects (e.g. from Get-ZbxHost). From the pipeli
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectMappings
+### -Include
 
-Return the mapping rules of each value map in the mappings property. Through -Filter, a field list takes only type, value and newvalue; the server refuses any other field.
+The related objects to return with every field; each name sends valuemap.get's select option of that name (Mappings: selectMappings). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

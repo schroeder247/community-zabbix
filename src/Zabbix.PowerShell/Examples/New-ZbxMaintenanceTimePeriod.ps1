@@ -13,11 +13,11 @@ New-ZbxMaintenance -Name 'Patch window' -Host 'web-01' -ActiveSince $start -Acti
 
 #region A weekly window: Sundays 02:00 to 04:00
 # Weekly periods use -DayOfWeek as a bit mask (Monday = 1 ... Sunday = 64), -StartTime as the time of day
-# and -Every as the week interval. -SelectTimePeriods reads the stored periods back.
+# and -Every as the week interval. -Include TimePeriods reads the stored periods back.
 $weekly = New-ZbxMaintenanceTimePeriod -TimePeriodType Weekly -Every 1 -DayOfWeek 64 -StartTime '02:00' -Period 2h
 $since = Get-Date
 $null = New-ZbxMaintenance -Name 'Sunday patching' -Group 'Web servers' -ActiveSince $since -ActiveTill $since.AddDays(90) -TimePeriod $weekly
-(Get-ZbxMaintenance -Name 'Sunday patching' -SelectTimePeriods).TimePeriods | Format-Table timeperiod_type, every, dayofweek, start_time, period
+(Get-ZbxMaintenance -Name 'Sunday patching' -Include TimePeriods).TimePeriods | Format-Table timeperiod_type, every, dayofweek, start_time, period
 #endregion
 
 #region Several windows in one maintenance: the last Friday of every month, and every night
@@ -29,5 +29,5 @@ $periods = @(
 )
 $since = Get-Date
 $null = New-ZbxMaintenance -Name 'Month-end freeze' -Host 'db-01' -ActiveSince $since -ActiveTill $since.AddDays(365) -TimePeriod $periods
-(Get-ZbxMaintenance -Name 'Month-end freeze' -SelectTimePeriods).TimePeriods | Format-Table timeperiod_type, every, dayofweek, month, start_time, period
+(Get-ZbxMaintenance -Name 'Month-end freeze' -Include TimePeriods).TimePeriods | Format-Table timeperiod_type, every, dayofweek, month, start_time, period
 #endregion
