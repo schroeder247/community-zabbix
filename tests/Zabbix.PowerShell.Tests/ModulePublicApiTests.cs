@@ -93,10 +93,16 @@ public sealed class ModulePublicApiTests
             PropertyInfo property => property.IsDefined(typeof(System.Management.Automation.ParameterAttribute), inherit: true)
                 || property.GetMethod is { IsAbstract: true, IsPublic: true }
                 || property.GetAccessors(nonPublic: true).Any(accessor => EngineOverride(accessor)),
-            MethodInfo method => EngineOverride(method)
+            MethodInfo method => EngineOverride(method) || EngineInterface(type, method)
                 || method.Name == nameof(IDisposable.Dispose) && method.GetParameters() is [] or [{ ParameterType.Name: nameof(Boolean) }],
             _ => false,
         };
+
+        // The engine's own interface, which it calls on the command (IDynamicParameters.GetDynamicParameters): an explicit
+        // implementation would hide it from the commands that add their own dynamic parameters (CA1033).
+        static bool EngineInterface(Type type, MethodInfo method) => type.GetInterfaces()
+            .Where(contract => contract.Assembly == typeof(System.Management.Automation.Cmdlet).Assembly)
+            .Any(contract => type.GetInterfaceMap(contract).TargetMethods.Contains(method));
 
         // An override of a member the engine's Cmdlet or PSCmdlet declares (BeginProcessing, ProcessRecord, ...).
         static bool EngineOverride(MethodInfo method)

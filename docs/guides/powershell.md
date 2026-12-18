@@ -156,8 +156,8 @@ What you can count on, wherever the command sits in the pipeline:
 - **With `-BatchSize`**, objects go as they arrive: once `-BatchSize` times `-ThrottleLimit` objects are waiting, a round of batches is sent,
   and the rest go when the input ends. `-PassThru` output flows on after each round, so the next command starts before the input ends.
 - **`-ThrottleLimit`** (default 1, as on `ForEach-Object -Parallel`) sends up to that many batches of a round at once. The results, the
-  error records and their order are the same as with one batch after another. It needs `-BatchSize`: without one, every object
-  goes in one call, so `-ThrottleLimit` alone is refused (error id ZabbixThrottleNeedsBatchSize) before anything is sent.
+  error records and their order are the same as with one batch after another. It's a dynamic parameter that `-BatchSize` adds:
+  without a batch size every object goes in one call, so there's nothing to run at once and the parameter doesn't exist.
 - **Each object is confirmed on its own.** `-WhatIf` and `-Confirm` name every object.
 - **`-FailurePolicy` follows `-ErrorAction` unless you give it.** Under `-ErrorAction Stop` it's `Stop`: the refused batch is one
   error record naming its objects, nothing in it changed, and no later batch is sent. Otherwise it's `Bisect`: the SDK splits the

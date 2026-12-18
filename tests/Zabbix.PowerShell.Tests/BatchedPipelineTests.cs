@@ -195,7 +195,7 @@ public sealed class BatchedPipelineTests
     }
 
     [Fact]
-    public async Task A_throttle_limit_without_a_batch_size_is_a_usage_error_and_sends_nothing()
+    public async Task A_throttle_limit_exists_only_beside_a_batch_size_and_alone_sends_nothing()
     {
         await using FakeZabbix server = await ServerAsync();
         using Shell shell = Shell.Open();
@@ -203,8 +203,11 @@ public sealed class BatchedPipelineTests
 
         Run run = shell.Invoke("'1', '2' | Remove-ZbxHost -ThrottleLimit 2 -Confirm:$false");
 
-        Assert.Contains(run.Errors, error => error.FullyQualifiedErrorId.StartsWith("ZabbixThrottleNeedsBatchSize", StringComparison.Ordinal));
+        // -ThrottleLimit is a dynamic parameter -BatchSize adds: alone, it is no parameter of the command.
+        Assert.IsAssignableFrom<System.Management.Automation.ParameterBindingException>(Assert.Single(run.Errors).Exception);
         Assert.Empty(Sent(server, "host.delete"));
+        Run listed = shell.Invoke("(Get-Command Remove-ZbxHost).Parameters.ContainsKey('ThrottleLimit'); (Get-Command Remove-ZbxHost -ArgumentList '-BatchSize', 5).Parameters.ContainsKey('ThrottleLimit')");
+        Assert.Equal(["False", "True"], listed.Output.Select(o => o.ToString()));
     }
 
     [Fact]

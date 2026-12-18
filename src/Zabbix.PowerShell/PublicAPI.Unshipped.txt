@@ -4,8 +4,6 @@ Community.Zabbix.PowerShell.ZabbixBatchedTargetCmdlet<TEntity>.BatchSize.get -> 
 Community.Zabbix.PowerShell.ZabbixBatchedTargetCmdlet<TEntity>.BatchSize.set -> void
 Community.Zabbix.PowerShell.ZabbixBatchedTargetCmdlet<TEntity>.FailurePolicy.get -> Community.Zabbix.ZabbixBatchFailurePolicy
 Community.Zabbix.PowerShell.ZabbixBatchedTargetCmdlet<TEntity>.FailurePolicy.set -> void
-Community.Zabbix.PowerShell.ZabbixBatchedTargetCmdlet<TEntity>.ThrottleLimit.get -> int
-Community.Zabbix.PowerShell.ZabbixBatchedTargetCmdlet<TEntity>.ThrottleLimit.set -> void
 abstract Community.Zabbix.PowerShell.Sessions.ZabbixSessionCmdlet.Name.get -> string!
 abstract Community.Zabbix.PowerShell.Sessions.ZabbixSessionCmdlet.Name.set -> void
 abstract Community.Zabbix.PowerShell.ZabbixGetCmdlet<TEntity, TParameters>.Filter.get -> TParameters?
@@ -5993,8 +5991,6 @@ Community.Zabbix.PowerShell.ZabbixBatchedCmdlet.BatchSize.get -> int
 Community.Zabbix.PowerShell.ZabbixBatchedCmdlet.BatchSize.set -> void
 Community.Zabbix.PowerShell.ZabbixBatchedCmdlet.FailurePolicy.get -> Community.Zabbix.ZabbixBatchFailurePolicy
 Community.Zabbix.PowerShell.ZabbixBatchedCmdlet.FailurePolicy.set -> void
-Community.Zabbix.PowerShell.ZabbixBatchedCmdlet.ThrottleLimit.get -> int
-Community.Zabbix.PowerShell.ZabbixBatchedCmdlet.ThrottleLimit.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxActionCommand.Include.get -> string![]?
 Community.Zabbix.PowerShell.Commands.GetZbxActionCommand.Include.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxAlertCommand.Include.get -> string![]?
@@ -6091,13 +6087,9 @@ Community.Zabbix.PowerShell.Commands.GetZbxUserMacroCommand.Include.get -> strin
 Community.Zabbix.PowerShell.Commands.GetZbxUserMacroCommand.Include.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxValueMapCommand.Include.get -> string![]?
 Community.Zabbix.PowerShell.Commands.GetZbxValueMapCommand.Include.set -> void
-Community.Zabbix.PowerShell.Commands.SetZbxHostCommand.GetDynamicParameters() -> object?
 Community.Zabbix.PowerShell.Commands.SetZbxHostCommand.UnlinkTemplate.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixTemplate!>![]?
 Community.Zabbix.PowerShell.Commands.SetZbxHostCommand.UnlinkTemplate.set -> void
-Community.Zabbix.PowerShell.Commands.SetZbxTemplateCommand.GetDynamicParameters() -> object?
 Community.Zabbix.PowerShell.Commands.SetZbxTemplateCommand.UnlinkTemplate.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixTemplate!>![]?
 Community.Zabbix.PowerShell.Commands.SetZbxTemplateCommand.UnlinkTemplate.set -> void
-Community.Zabbix.PowerShell.ZabbixClearParameters
-Community.Zabbix.PowerShell.ZabbixClearParameters.Clear.get -> System.Management.Automation.SwitchParameter
-Community.Zabbix.PowerShell.ZabbixClearParameters.Clear.set -> void
-Community.Zabbix.PowerShell.ZabbixClearParameters.ZabbixClearParameters() -> void
+Community.Zabbix.PowerShell.ZabbixBatchedCmdlet.GetDynamicParameters() -> object?
+Community.Zabbix.PowerShell.ZabbixBatchedTargetCmdlet<TEntity>.GetDynamicParameters() -> object?
