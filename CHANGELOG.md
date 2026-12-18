@@ -34,8 +34,8 @@ has is under Removed, with what replaces it.
   every object on its own. Without `-BatchSize`, every object goes in one call when the input ends. `Enable-`/`Disable-ZbxHost`,
   `Unblock-ZbxUser`, `Reset-ZbxUserTotp`, `Invoke-ZbxUserProvision`, `Clear-ZbxHistory` and `Invoke-ZbxCheckNow` take the same three
   and behave the same way, so one object the server refuses no longer fails all the others. A `Stop` run sends nothing more in a
-  later round either, and names every object it didn't send in a `ZabbixBatchNotSent` error, one a round; `-ThrottleLimit` without
-  `-BatchSize` is refused (`ZabbixThrottleNeedsBatchSize`).
+  later round either, and names every object it didn't send in a `ZabbixBatchNotSent` error, one a round. `-ThrottleLimit` is a
+  dynamic parameter that `-BatchSize` adds: without a batch size every object goes in one call, so the parameter does not exist.
 - **Breaking: `New-` creates the pipeline's records together**, in one `.create` when the input ends (or a round of
   `-BatchSize` as it arrives), and takes `-BatchSize`, `-ThrottleLimit` and `-FailurePolicy` as `Set-` and `Remove-` do.
   `Import-Csv hosts.csv | New-ZbxHost` of 1,000 rows is now two calls instead of 2,000; a refused call is bisected down to
