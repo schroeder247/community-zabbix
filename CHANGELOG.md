@@ -21,6 +21,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   a map of the site. Links into `docs/guides/`, `docs/learn/` and `docs/GETTING-STARTED.md` move to the chapters.
 - **The documentation site has its own look**: the project's logo, Zabbix's red and frontend blue, light and dark themes,
   and a home page that leads to each path's quickstart. Its layout matches the Community NetBrain site.
+- **A new logo**: a gauge with its needle in Zabbix red, on the project navy. It replaces the C ring in `assets/logo.svg`
+  (site header, favicon, README and wiki) and in `assets/icon.png`, the packages' icon.
 - **Every PowerShell sample in the documentation is checked.** A test fails when a sample names a parameter the command
   doesn't have or an enum value that doesn't exist.
 - **The learning paths are checked against live servers.** Every chapter's samples and commands ran against Zabbix 7.0,
