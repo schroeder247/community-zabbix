@@ -6,7 +6,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 
 Every public type of the .NET SDK, generated from its XML documentation. Use this reference to look up exactly what a
 member takes, returns and throws. To learn how the pieces fit together, start with the
-[guides](../docs/INDEX.md#guides) or a [learning path](../docs/learn/README.md).
+[guides](../docs/README.md) or a [learning path](../docs/README.md).
 
 Most types are in one namespace, `Community.Zabbix`. The records you send to the API are in `Community.Zabbix.Requests`,
 the test doubles are in `Community.Zabbix.Testing`, and the EF Core store is in `Community.Zabbix.Storage.EntityFrameworkCore`.

@@ -2,14 +2,14 @@
 # License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 <#
 .SYNOPSIS
-    Runs every solution of the PowerShell learning path (docs/learn/powershell.md) against a live, throwaway Zabbix
+    Runs every solution of the PowerShell learning path (the chapters docs/powershell/NN-*.md) against a live, throwaway Zabbix
     server, in the path's order, and checks what each one does, so an exercise that stops working fails here and not in a
     reader's console.
 
 .DESCRIPTION
     Each exercise's solution is the first powershell block inside its <details> after <summary>Solution</summary>. The
     solutions run in one runspace, one after another, as a reader runs them in one shell: an exercise uses what the ones
-    before it created (the Lab group, its hosts, $token). The run first connects as docs/learn/lab.md says, with the
+    before it created (the Lab group, its hosts, $token). The run first connects as docs/start/lab.md says, with the
     server's token as $token. Before each solution runs, it is rewritten:
 
       1. the lab page's addresses (http://localhost:8080/ and https://zabbix.example/, the frontend, and localhost:10051,
@@ -19,8 +19,8 @@
       3. Show-ZbxPage gets -PassThru, so it writes the page's address rather than open a browser on the machine that
          runs this.
 
-    An exercise passes when its solution writes no error and its check below holds. Exercise 5.2 starts from a closed
-    connection, as its text says. Exercise 5.3's script runs as a scheduler runs it, in a pwsh process of its own, where
+    An exercise passes when its solution writes no error and its check below holds. Exercise 8.1 starts from a closed
+    connection, as its text says. Exercise 8.2's script runs as a scheduler runs it, in a pwsh process of its own, where
     Get-Secret is a stand-in that returns the server's token, so the run needs no secret vault: the script must exit 0,
     and exit 1 when its host group doesn't exist. When the path ends, the run deletes what it created. Writes one result
     row per exercise.
@@ -43,8 +43,8 @@ param(
     [Parameter(Mandatory)]
     [string]$Trapper,
 
-    # The learning path whose solutions run.
-    [string]$Path = (Join-Path $PSScriptRoot '../docs/learn/powershell.md'),
+    # The folder of the learning path whose chapters' solutions run, in the order of their file names (01-, 02-, ...).
+    [string]$Path = (Join-Path $PSScriptRoot '../docs/powershell'),
 
     # What every name the run creates starts with: zbx-it-, which live.sh's sweep looks for, and a run id of its own.
     [ValidatePattern('^zbx-it-')]
@@ -72,16 +72,16 @@ $clock = [Diagnostics.Stopwatch]::StartNew()
 # What each exercise must have done, beyond writing no error. $learnOutput is what its solution wrote. The checks name
 # what the path names, and are rewritten as the solutions are.
 $Checks = @{
-    '1.1' = { @($learnOutput | Where-Object { $_ -is [uri] }).Count -eq 1 }
-    '1.2' = { @($learnOutput | Where-Object { $_ -is [Management.Automation.CommandInfo] -and $_.Name -eq 'New-ZbxMaintenance' }).Count -eq 1 }
-    '2.1' = { @(Get-ZbxHost -Group 'Lab').Count -eq 3 }
-    '2.2' = { @((Get-ZbxHost -Name 'lab-web-02' -SelectTags).Tags | Where-Object { $_.Tag -eq 'role' -and $_.Value -eq 'web' }).Count -eq 1 }
-    '2.3' = { @(Get-ZbxMaintenance -Name 'Lab work').Count -eq 1 }
-    '3.1' = { @($learnOutput | Where-Object { $_.PSObject.Properties['Clock'] -and $_.PSObject.Properties['IsSupported'] -and "$($_.Key)" -eq 'app.requests' }).Count -ge 1 }
-    '4.1' = { @($learnOutput | Where-Object { $_.PSObject.Properties['IsSupported'] -and "$($_.Key)" -eq 'app.health' -and $_.Value -eq 'ok' }).Count -eq 2 }
-    '4.2' = { (Get-ZbxItem -Host 'lab-db-01' -Key 'app.version').LastValue -eq '2.4.1' }
-    '5.1' = { (Get-ZbxTemplate -Name 'Lab app').Description -eq 'Kept in lab-app.yaml' -and ($learnOutput -match 'changed by hand') }
-    '5.2' = { @($learnOutput | Where-Object { $_.PSObject.Properties['Items'] }).Count -eq 3 }
+    '2.1' = { @($learnOutput | Where-Object { $_ -is [uri] }).Count -eq 1 }
+    '2.2' = { @($learnOutput | Where-Object { $_ -is [Management.Automation.CommandInfo] -and $_.Name -eq 'New-ZbxMaintenance' }).Count -eq 1 }
+    '3.1' = { @(Get-ZbxHost -Group 'Lab').Count -eq 3 }
+    '3.2' = { @((Get-ZbxHost -Name 'lab-web-02' -Include Tags).Tags | Where-Object { $_.Tag -eq 'role' -and $_.Value -eq 'web' }).Count -eq 1 }
+    '4.1' = { @(Get-ZbxMaintenance -Name 'Lab work').Count -eq 1 }
+    '4.3' = { (Get-ZbxTemplate -Name 'Lab app').Description -eq 'Kept in lab-app.yaml' -and ($learnOutput -match 'changed by hand') }
+    '5.1' = { @($learnOutput | Where-Object { $_.PSObject.Properties['Clock'] -and $_.PSObject.Properties['IsSupported'] -and "$($_.Key)" -eq 'app.requests' }).Count -ge 1 }
+    '6.1' = { @($learnOutput | Where-Object { $_.PSObject.Properties['IsSupported'] -and "$($_.Key)" -eq 'app.health' -and $_.Value -eq 'ok' }).Count -eq 2 }
+    '6.2' = { (Get-ZbxItem -Host 'lab-db-01' -Key 'app.version').LastValue -eq '2.4.1' }
+    '8.1' = { @($learnOutput | Where-Object { $_.PSObject.Properties['Items'] }).Count -eq 3 }
 }
 
 # What the run deletes when the path ends: everything the path creates on the server, by its prefixed names.
@@ -106,7 +106,10 @@ function ConvertTo-Runnable([string]$Code) {
 
 # The solutions, in the path's order: each exercise's first powershell block after its <summary>Solution</summary>,
 # before the next exercise starts.
-$text = Get-Content -Raw -LiteralPath $Path
+$chapters = @(Get-ChildItem -LiteralPath $Path -Filter '[0-9][0-9]-*.md' | Sort-Object Name)
+if ($chapters.Count -eq 0) { throw "Test-ZbxLearningPath: $Path has no chapters (NN-*.md)" }
+$text = ($chapters | ForEach-Object { Get-Content -Raw -LiteralPath $_.FullName }) -join "`n"
+
 $pattern = '(?s)\*\*Exercise (?<number>\d+\.\d+):(?:(?!\*\*Exercise ).)*?<summary>Solution</summary>\s*```powershell\r?\n(?<code>.*?)```'
 $solutions = @([regex]::Matches($text, $pattern) | ForEach-Object { [pscustomobject]@{ Number = $_.Groups['number'].Value; Code = $_.Groups['code'].Value } })
 $expected = [regex]::Matches($text, '<summary>Solution</summary>').Count
@@ -115,7 +118,7 @@ if ($solutions.Count -eq 0 -or $solutions.Count -ne $expected) {
 }
 
 # The modules as an installed copy has them, each in a folder of its own name on PSModulePath, so the parallel
-# runspaces of exercise 5.2 and the process of exercise 5.3 find their commands by name, as a reader's do.
+# runspaces of exercise 8.1 and the process of exercise 8.2 find their commands by name, as a reader's do.
 $work = Join-Path ([IO.Path]::GetTempPath()) ('zbx-learn-' + [guid]::NewGuid().ToString('N'))
 $installed = Join-Path $work 'modules'
 $null = New-Item -ItemType Directory -Path $installed
@@ -166,13 +169,13 @@ function Invoke-ScheduledScript([string]$Code) {
 $results = [Collections.Generic.List[object]]::new()
 try {
     $connect = Invoke-InRunspace (ConvertTo-Runnable "Connect-ZbxServer -Uri http://localhost:8080/ -ApiToken `$token -Trapper localhost:10051")
-    if ($connect.Errors) { throw "Test-ZbxLearningPath: could not connect as docs/learn/lab.md does: $($connect.Errors -join '; ')" }
+    if ($connect.Errors) { throw "Test-ZbxLearningPath: could not connect as docs/start/lab.md does: $($connect.Errors -join '; ')" }
 
     foreach ($solution in $solutions) {
         $watch = [Diagnostics.Stopwatch]::StartNew()
         $code = ConvertTo-Runnable $solution.Code
         $problems = [Collections.Generic.List[string]]::new()
-        if ($solution.Number -eq '5.3') {
+        if ($solution.Number -eq '8.2') {
             $exit = Invoke-ScheduledScript $code
             if ($exit -ne 0) { $problems.Add("the script exited $exit, not 0") }
             $missing = Invoke-ScheduledScript ($code -replace [regex]::Escape("-Group '${Prefix}Lab'"), "-Group '${Prefix}no-such-group'")
@@ -181,7 +184,7 @@ try {
             if ($check.Errors -or $check.Output[0] -ne 0) { $problems.Add("the script didn't describe every host of the group: $($check.Errors -join '; ')") }
         }
         else {
-            if ($solution.Number -eq '5.2') { $null = Invoke-InRunspace 'Disconnect-ZbxServer' }
+            if ($solution.Number -eq '8.1') { $null = Invoke-InRunspace 'Disconnect-ZbxServer' }
             $run = Invoke-InRunspace $code
             foreach ($problem in $run.Errors) { $problems.Add($problem) }
             if (-not $run.Errors -and $Checks.ContainsKey($solution.Number)) {

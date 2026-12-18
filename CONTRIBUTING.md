@@ -88,22 +88,30 @@ topics in each module's `en-US/` folder are hand-written.
 
 ## Writing the documentation
 
-The guides and the README follow the [Microsoft Writing Style Guide](https://learn.microsoft.com/style-guide/top-10-tips-style-voice)
+The documentation is one site with two learning paths, [.NET](docs/sdk/README.md) and [PowerShell](docs/powershell/README.md),
+of numbered chapters ([ADR 0035](docs/adr/0035-documentation-structure.md)). The chapters and the README follow the [Microsoft Writing Style Guide](https://learn.microsoft.com/style-guide/top-10-tips-style-voice)
 and the [Azure SDK README template](https://github.com/Azure/azure-sdk/blob/main/docs/policies/README-TEMPLATE.md):
 [ADR 0011](docs/adr/0011-documentation-structure.md) has the reasons.
 
-- **Lead with what the reader can do.** A guide opens with what the piece is for, in a sentence or two, and the smallest sample
-  that works.
+- **Keep the chapter shape.** A chapter opens with its path header, then *Why it's included* and *What it can do*, then
+  *Start here*, the content, *Try it*, *Check yourself* and *Next*. Copy the shape from a chapter beside it. Add a new
+  chapter to `toc.yml` and to its path's `README.md`; the wiki's navigation follows `toc.yml` on the next push to main.
+- **Put each topic in one place.** Teach it in the chapter for the part it belongs to, in that path's language only. Put
+  lookup material (errors, limits, terms) under `docs/reference/` and link to it.
+- **Lead with what the reader can do.** A section opens with what the piece is for, in a sentence or two, and the smallest
+  sample that works.
 - **Name each section for a task.** Write "Send a value", not "Sending" or "The sender". Use sentence case and no end punctuation.
 - **Show, then explain.** Put the sample first, then only what the reader needs to use it. Prefer short sentences, lists, and tables.
 - **Talk to the reader.** Write "you", start instructions with a verb, and use contractions. Write "you must" when the reader must
   do something. Cut "you can" and "there is" when the sentence works without them.
 - **Keep the design out.** Zabbix's source files, how a class works inside, and why it was built that way belong in
-  [docs/design/](docs/design/decisions.md). A guide says what happens, what to do, and what can go wrong.
+  [docs/design/](docs/design/decisions.md). A chapter says what happens, what to do, and what can go wrong.
 - **Describe the product as it is.** No "now", "new", "previously", or process ids.
 - **One task per sample.** Every C# sample must compile: `DocumentationTests` compiles them and checks every link and heading. A
   whole program goes in [samples/](samples/README.md), which the solution builds.
-- **Run what the PowerShell path teaches.** Every solution in [the PowerShell path](docs/learn/powershell.md) runs against the
+- **Use real parameters.** `DocumentedParametersTests` reads every PowerShell block in the documentation and fails when a
+  command has no such parameter or an enum argument is not a member.
+- **Run what the PowerShell path teaches.** Every solution in [the PowerShell path](docs/powershell/README.md) runs against the
   lab, in the path's order: `tools/Test-ZbxLearningPath.ps1`, `live.sh`'s `learn` suite. Name what an exercise creates
   `lab-…` or `Lab…`, which the runner prefixes, and give the runner a check for an exercise that adds one.
 
@@ -195,7 +203,7 @@ Also once, before the first stable release, in the code (each is a change of its
   with its answer.
 
 After each release: set `ZabbixPackageValidationBaseline` in `Directory.Build.props` to the version just published,
-add a new `## [Unreleased]` heading, and move the `--version` pins in `docs/INSTALL.md`.
+add a new `## [Unreleased]` heading, and move the `--version` pins in `docs/start/install.md`.
 
 ## Code of conduct
 

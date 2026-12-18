@@ -164,7 +164,7 @@ public sealed class AdversarialApiTests
     }
 
     // A record is only as immutable as the lists it is given: its equality compares their contents, so a list the caller
-    // keeps and changes changes what the record equals and its hash (docs/KNOWN-LIMITATIONS.md).
+    // keeps and changes changes what the record equals and its hash (docs/reference/known-limitations.md).
     [Fact]
     public void A_record_compares_the_lists_it_holds_by_their_contents_now_so_a_shared_list_changes_it()
     {

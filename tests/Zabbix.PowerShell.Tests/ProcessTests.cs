@@ -199,7 +199,7 @@ public sealed class ProcessTests
     [Fact]
     public async Task Import_Module_Zabbix_fails_naming_the_version_when_another_module_loaded_an_older_shared_assembly_first_unless_the_runtime_carries_it()
     {
-        // The dependency conflict docs/KNOWN-LIMITATIONS.md names: the session's default load context already holds
+        // The dependency conflict docs/reference/known-limitations.md names: the session's default load context already holds
         // 8.0.0.0, and the module's reference to 10.0.0.0 cannot bind to it or load beside it. The SDK's public types name
         // Microsoft.Extensions.Logging.Abstractions, and a script names the SDK's types, so the assembly stays in the default
         // context with them and no load context of the module's own can take it (docs/adr/0028-module-load-context.md). The

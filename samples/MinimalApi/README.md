@@ -22,6 +22,6 @@ dotnet run --project samples/MinimalApi
 
 ## Read next
 
-[Configuration](../../docs/guides/configuration.md) explains what this sample uses. The [samples](../README.md) list the others.
+[Configuration](../../docs/sdk/13-configuration.md) explains what this sample uses. The [samples](../README.md) list the others.
 
 Provided "as is", without warranty of any kind: use at your own risk.

@@ -246,7 +246,7 @@ over `IZabbixItemsBuilder`, so it needs neither agent's package (`DesignConforma
   - Refusals: an unlisted file is never opened; a missing plugin, a plugin without an entry, and a plugin built against
     a later major version each fail the start.
   - The AOT probe stays unchanged, since it does not reference the plugins package.
-- **Documentation.** The items guide (`docs/guides/items.md`) covers handlers, providers and plugins in C# and
+- **Documentation.** The items guide (`docs/sdk/08-custom-items.md`) covers handlers, providers and plugins in C# and
   PowerShell; the configuration guide gains the `Plugins` rows, and the known limitations a note that a plugin shares
   the agent's process.
 

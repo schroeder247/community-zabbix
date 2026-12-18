@@ -20,6 +20,6 @@ dotnet run --project samples/ReadAgentItem -- web-01 system.uname   # the agent,
 
 ## Read next
 
-[The wire client](../../docs/guides/wire-client.md) explains what this sample uses. The [samples](../README.md) list the others.
+[The wire client](../../docs/sdk/05-wire-client.md) explains what this sample uses. The [samples](../README.md) list the others.
 
 Provided "as is", without warranty of any kind: use at your own risk.

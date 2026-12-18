@@ -11,6 +11,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- **The documentation is one site with two learning paths** ([ADR 0035](docs/adr/0035-documentation-structure.md)). The
+  guides become numbered chapters: 16 on [the .NET path](docs/sdk/README.md), from the API client to testing, and 8 on
+  [the PowerShell path](docs/powershell/README.md), from a first session to automation. Each chapter says why its part is
+  included and what it can do, and ends with exercises and a self-check. Shared pages sit under `docs/start/`, lookup
+  pages under `docs/reference/`. The README keeps a quickstart per language, and the wiki is generated from `toc.yml` as
+  a map of the site. Links into `docs/guides/`, `docs/learn/` and `docs/GETTING-STARTED.md` move to the chapters.
+- **Every PowerShell sample in the documentation is checked.** A test fails when a sample names a parameter the command
+  doesn't have or an enum value that doesn't exist.
+
 ## [1.0.0-rc.1] - 2026-12-18
 
 The release candidate for 1.0.0: the public API is complete, and until 1.0.0 it changes only to fix what the candidate
@@ -21,14 +32,14 @@ has is under Removed, with what replaces it.
 
 ### Added
 
-- **`Enable-ZbxTelemetry`, `Disable-ZbxTelemetry` and `Get-ZbxTelemetry`** ([Telemetry](docs/guides/telemetry.md)). Turn
+- **`Enable-ZbxTelemetry`, `Disable-ZbxTelemetry` and `Get-ZbxTelemetry`** ([Telemetry](docs/sdk/15-telemetry.md)). Turn
   OTLP export on (`-Endpoint`, `-Protocol`, `-Headers`, `-ServiceName`) and off from a script, for the connections and
   sessions opened after them, instead of setting `OTEL_EXPORTER_OTLP_ENDPOINT` before `Import-Module`, which still works.
   A connection says whether it exports (`ExportsTelemetry`).
 - **`WithPsk(key)`**: a pre-shared key whose identity is the component's name, such as a proxy's. A listener refuses its
   own identity allowed again by `AllowPsk` with another key, which a peer could never reach.
 - **Batch sizes for every call over several objects** ([Split a call over many objects into
-  batches](docs/guides/api-client.md#split-a-call-over-many-objects-into-batches)). `ZabbixBatchOptions` (`BatchSize`,
+  batches](docs/sdk/04-api-at-scale.md#split-a-call-over-many-objects-into-batches)). `ZabbixBatchOptions` (`BatchSize`,
   `MaxDegreeOfParallelism`, `FailurePolicy`) splits a list `CreateAsync`, `UpdateAsync`, `DeleteAsync` or other ids call, and every typed query
   action, into calls of at most that many objects, that many calls at once; `BatchSize = 1` goes one at a time. Set it for the client
   (`WithBatchSize`, `WithMaxDegreeOfParallelism`, `Batch:BatchSize`), for a query (`WithBatchSize`, `WithMaxDegreeOfParallelism`, `WithBatchOptions(o => ...)`), or for one call (an
@@ -37,7 +48,7 @@ has is under Removed, with what replaces it.
   splitting policies use the position Zabbix's validator names when it names one. Any failure throws `ZabbixBatchException<T>`,
   which names what succeeded, what failed (with each failure) and what wasn't sent.
 - **`-BatchSize`, `-ThrottleLimit` and `-FailurePolicy` on `Set-` and `Remove-`** ([Change many objects in
-  batches](docs/guides/powershell.md#change-many-objects-in-batches)). Piped objects go in calls of `-BatchSize` as they
+  batches](docs/powershell/03-manage-objects.md#change-many-objects-in-batches)). Piped objects go in calls of `-BatchSize` as they
   arrive, up to `-ThrottleLimit` at once, through the SDK's batch runner. `-FailurePolicy` defaults to `Stop` under
   `-ErrorAction Stop` and `Bisect` otherwise, so a refused call now bisects down to the refused objects instead of retrying
   every object on its own. Without `-BatchSize`, every object goes in one call when the input ends. `Enable-`/`Disable-ZbxHost`,
@@ -60,7 +71,7 @@ has is under Removed, with what replaces it.
   `await foreach`, `AsAsyncEnumerable` and a projection's read go through the client's `EnumerateAsync`: one get for
   5,000 or fewer, page by page past that, and nothing more once the loop is left.
 - **A typed LINQ query on every get** ([ADR 0032](docs/adr/0032-typed-linq-query.md), [Query with
-  LINQ](docs/guides/linq-queries.md)). `zabbix.Problems.Where(p => p.Severity.In(...) && !p.Acknowledged).OrderBy(...)
+  LINQ](docs/sdk/03-linq-queries.md)). `zabbix.Problems.Where(p => p.Severity.In(...) && !p.Acknowledged).OrderBy(...)
   .Take(50).ToListAsync()` sends one get with the parameters each condition stands for: filter, search, ranges, id
   lists, switches, flags, tags and the APM attribute filters. What a get can't send is a `CS0619` compile error that says
   what to write instead. `Select` sets `output`, and `Include` a `select` option. The query also acts on what it selects:
@@ -277,7 +288,7 @@ has is under Removed, with what replaces it.
   message or a `ZabbixApiErrorKind`, `ReplyStatus`) and records every call (`Calls`, `ZabbixApiCall.ParametersAs<T>()`);
   `UseFakeApi(api)` on a client's builder puts it where the connection would be. `FakeZabbixServer` answers `sender
   data`, `agent data` and `active checks` on a loopback port, records what it takes (`Received`), refuses a host
-  (`Refuse`) and runs on a `TimeProvider` of yours. [Test code that uses the SDK](docs/guides/testing.md) shows the
+  (`Refuse`) and runs on a `TimeProvider` of yours. [Test code that uses the SDK](docs/sdk/16-testing.md) shows the
   fakes, replacing a client by subclass and controlling time and telemetry, and `samples/ClientTests` holds every
   snippet as a test.
 - **Telemetry names as constants, and Kestrel's listener instruments.** `ZabbixTelemetryNames` has `Instruments`,
@@ -312,12 +323,12 @@ has is under Removed, with what replaces it.
   sources; `LdapDirectory` answers a directory's searches; `CustomProxy` is an active proxy that discovers sites from an
   inventory of its own, and `PowerShellProxy` the same proxy as a PowerShell session. The Windows samples build on every
   system, their types marked `[SupportedOSPlatform("windows")]`.
-- **Guides for the new parts:** [.NET applications](docs/guides/dotnet-applications.md) and
-  [testing](docs/guides/testing.md). The README starts with the shortest path: install, five lines that read a host,
+- **Guides for the new parts:** [.NET applications](docs/sdk/10-dotnet-applications.md) and
+  [testing](docs/sdk/16-testing.md). The README starts with the shortest path: install, five lines that read a host,
   then the four ways in (the constructor, `CreateBuilder`, `services.AddZabbix…` and `builder.AddZabbix…`).
-  [FEATURES](docs/FEATURES.md) and each package's readme say what is trimming- and native-AOT-compatible.
+  [FEATURES](docs/start/overview.md) and each package's readme say what is trimming- and native-AOT-compatible.
 - **Supported versions and release gates.** .NET 10 and 11 and PowerShell 7.6 LTS and 7.7 are supported
-  ([INSTALL](docs/INSTALL.md)), and a CI job runs the three modules in pwsh 7.7 on .NET 11. Before publishing,
+  ([INSTALL](docs/start/install.md)), and a CI job runs the three modules in pwsh 7.7 on .NET 11. Before publishing,
   `tools/Test-ZbxPackages.ps1` builds against the packed packages from a local feed and checks each holds its readme,
   icon, notices and SBOM, and the PowerShell Gallery's checks (`Test-ModuleManifest`, PSScriptAnalyzer's PSGallery
   rules) run on the staged modules. Every push and pull request builds on three systems and runs a live smoke against
@@ -328,7 +339,7 @@ has is under Removed, with what replaces it.
   every value after, each once. `Start-ZbxWatch` sets it: its job's output starts with the values the watch read
   first, whatever the timing between the read and the job.
 - **Each package that binds rows of the `Zabbix` document ships a configuration schema**
-  ([Configuration](docs/guides/configuration.md#complete-the-keys-in-an-editor)). `Community.Zabbix.Sdk`, `Wire`, `Agent`,
+  ([Configuration](docs/sdk/13-configuration.md#complete-the-keys-in-an-editor)). `Community.Zabbix.Sdk`, `Wire`, `Agent`,
   `Proxy`, `Agent.Plugins` and `Agent.DotNet` carry a `ConfigurationSchema.json` with each key of their rows: its type, the
   names an enum takes, its default and its option's summary. Each adds it to a referencing project as a `JsonSchemaSegment`,
   as Aspire's integrations do, so Visual Studio completes the keys in `appsettings.json`; another editor can be pointed at
@@ -368,15 +379,15 @@ has is under Removed, with what replaces it.
   own async (2.4% fewer bytes allocated per API call, smaller assemblies), compresses and inflates frames with the
   streamless zlib encoder and decoder (144 bytes allocated instead of 16.6 KB to write a 99 KB batch, and no copy of a
   body that arrives in segments; the same bytes on the wire), and looks up a .NET application's process without an
-  exception when it has exited. [Features](docs/FEATURES.md#what-the-net-11-build-adds) lists it.
-- **Learning paths** ([ADR 0030](docs/adr/0030-learning-paths.md)). [docs/learn/](docs/learn/README.md) takes a reader from
+  exception when it has exited. [Features](docs/start/overview.md#what-the-net-11-build-adds) lists it.
+- **Learning paths** ([ADR 0030](docs/adr/0030-learning-paths.md)). [docs/learn/](docs/README.md) takes a reader from
   the basics to the most advanced, a level at a time: six levels for .NET developers and five for PowerShell administrators,
   each with what to read in order, exercises with a hint or a solution, and a list to check yourself against. Both start from
   a page of Zabbix concepts with no code and a lab server; the PowerShell path sends a reader to no C#.
 - **A codespace for the learning paths** ([ADR 0030](docs/adr/0030-learning-paths.md)). `.devcontainer/` opens the repository in
   GitHub Codespaces with the .NET SDK, PowerShell 7.6, the three modules installed by name, and a Zabbix 7.0 LTS lab server at
   `http://localhost:8080/`, the addresses the paths use, with an API token made and `ZABBIX_URL`, `ZABBIX_SERVER` and
-  `ZABBIX_API_TOKEN` set. [Run a lab server](docs/learn/lab.md#use-a-codespace) opens it.
+  `ZABBIX_API_TOKEN` set. [Run a lab server](docs/start/lab.md#use-a-codespace) opens it.
 - **Single-file samples.** `samples/SingleFile/` holds four programs of one C# file each, which `dotnet run` builds with no
   project: list hosts, send a value, watch a group, and answer a key as an active agent. CI builds each from its own lock file.
 - **An active agent registers by the value of one of its own items, Zabbix's `HostMetadataItem`.**
@@ -399,7 +410,7 @@ has is under Removed, with what replaces it.
   that calls the API restores what the application does and runs on .NET's shared framework. `FakeZabbixServer`, in
   `Community.Zabbix.Testing.Server`, which is made of the listener, answers `sender data`, `agent data` and `active checks`
   on a loopback port, records what it takes (`Received`), refuses a host (`Refuse`) and runs on a `TimeProvider` of yours.
-  [Test code that uses the SDK](docs/guides/testing.md) shows the fakes, replacing a client by subclass and controlling time
+  [Test code that uses the SDK](docs/sdk/16-testing.md) shows the fakes, replacing a client by subclass and controlling time
   and telemetry, and `samples/ClientTests` holds every snippet as a test. (Replaces the Unreleased bullet for
   `Community.Zabbix.Testing`.)
 - **The package smoke runs a console application and a worker service at the declared floors.** Beside the probe that
@@ -476,7 +487,7 @@ has is under Removed, with what replaces it.
   hosts from a CSV file, `MaintenanceWindow` puts a group in maintenance, and
   `TriageProblems` lists and acknowledges problems. Every sample has a README that says what it
   shows, how to run it, and what to read next. The .NET learning path has a solution for each exercise of levels 1 to 3
-  and for exercise 5.3. A [glossary](docs/learn/glossary.md) defines the Zabbix, SDK and module terms; the agents,
+  and for exercise 5.3. A [glossary](docs/reference/glossary.md) defines the Zabbix, SDK and module terms; the agents,
   stores and proxies guides have diagrams; the Zabbix concepts link the Zabbix manual; and the README shows the warranty
   notice once.
 - **Every enum value is described.** Each member of the generated enums (all 178) now has a sentence of its own in the
@@ -1001,7 +1012,7 @@ has is under Removed, with what replaces it.
 
 ### Known limitations
 
-The main ones; [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md) lists them all and explains each.
+The main ones; [docs/KNOWN-LIMITATIONS.md](docs/reference/known-limitations.md) lists them all and explains each.
 
 - Zabbix's Windows-only sources (registry, performance counters, services, WMI, event logs), its log file keys and a few
   keys with no source in the framework are not bundled; a template that uses them gets those keys' reasons
@@ -1018,7 +1029,7 @@ The main ones; [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md) lists them
 - A wire client's call that fails is retried for up to 30 seconds by default; the modules' commands try once unless
   `-MaximumRetryCount` is given, and then retry at a constant interval, without backoff.
 - A durable store's `TryWrite` is accepted, not committed: `WriteAsync` waits for the commit, which the store's own loop
-  makes asynchronously, batching what was written meanwhile ([KNOWN-LIMITATIONS](docs/KNOWN-LIMITATIONS.md)).
+  makes asynchronously, batching what was written meanwhile ([KNOWN-LIMITATIONS](docs/reference/known-limitations.md)).
 - The tree has no trends read (`TrendsAsync`) and no template or proxy nodes.
 - `Copy-ZbxHost` retargets graph items and trigger expressions, but not a calculated item's formula that names the
   source host.
@@ -1130,7 +1141,7 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
   systems, their inodes and block devices, files, their owners and types, and directories, network interfaces, sockets
   and service checks, DNS queries of any record type to any server, `zabbix.stats`, web pages and
   `web.certificate.get`, in public providers by family (`Community.Zabbix.Items`), below every other key
-  ([docs/guides/bundled-items.md](docs/guides/bundled-items.md) lists each key's platforms). `system.cpu.util`,
+  ([docs/guides/bundled-items.md](docs/reference/bundled-items.md) lists each key's platforms). `system.cpu.util`,
   `proc.cpu.util` and the per-second `vfs.dev` types are sampled once a second, from a key's first request until it goes
   unrequested. `KeyRules` on both agents'
   options are Zabbix's `AllowKey` and `DenyKey` lines (`ZabbixKeyRules`), `system.run` denied unless allowed, and
@@ -1234,7 +1245,7 @@ its package (`Community.Zabbix.Sdk.dll`), and the namespaces and telemetry names
 - Zabbix's Windows-only sources (registry, performance counters, services, WMI, event logs), its log file keys and a few
   keys with no source in the framework are not bundled; a template that uses them gets those keys' reasons
   (`docs/guides/bundled-items.md`).
-The main ones; [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md) lists them all and explains each.
+The main ones; [docs/KNOWN-LIMITATIONS.md](docs/reference/known-limitations.md) lists them all and explains each.
 
 - Periods of the week stay seconds (an SLA schedule's periods); Zabbix's `0` for "not
   yet" reads as `ZabbixClock.UnixEpoch`.
@@ -1245,7 +1256,7 @@ The main ones; [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md) lists them
 - The passive proxy answers every `active checks` request in full; agent sessions are in memory and do not survive a
   restart.
 - A durable store's `TryWrite` is accepted, not committed: `WriteAsync` waits for the commit, which the store's own loop
-  makes asynchronously, batching what was written meanwhile ([KNOWN-LIMITATIONS](docs/KNOWN-LIMITATIONS.md)).
+  makes asynchronously, batching what was written meanwhile ([KNOWN-LIMITATIONS](docs/reference/known-limitations.md)).
 - The tree has no trends read (`TrendsAsync`) and no template or proxy nodes.
 - `Copy-ZbxHost` retargets graph items and trigger expressions, but not a calculated item's formula that names the
   source host.

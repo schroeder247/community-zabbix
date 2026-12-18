@@ -57,7 +57,7 @@ public sealed partial class DocumentedCommandsTests
     public void The_guide_and_the_changelog_count_each_module_s_commands_as_it_has_them(string module)
     {
         int count = ModuleUnderTest.Named(module).Cmdlets.Count();
-        string guide = File.ReadAllText(Path.Combine(ModuleUnderTest.RepositoryRoot, "docs", "guides", "powershell.md"));
+        string guide = File.ReadAllText(Path.Combine(ModuleUnderTest.RepositoryRoot, "docs", "powershell", "02-connect-and-read.md"));
         string changelog = Unreleased(File.ReadAllText(Path.Combine(ModuleUnderTest.RepositoryRoot, "CHANGELOG.md")));
 
         Match row = Regex.Match(guide, $@"^\| `{Regex.Escape(module)}` \| (\d+) \|", RegexOptions.Multiline);

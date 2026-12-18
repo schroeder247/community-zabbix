@@ -50,7 +50,7 @@ public sealed class ZabbixItemDictionary : IDictionary<string, ZabbixItemCallbac
     /// <summary>
     /// The handlers every agent has: the four every Zabbix agent answers (<c>agent.ping</c>, <c>agent.version</c>,
     /// <c>agent.hostname</c>, <c>system.uname</c>) and the bundled items, Zabbix's own system, process, file, network
-    /// and web keys (<see cref="Items.ZabbixSystemItems"/> and the other families; docs/guides/bundled-items.md).
+    /// and web keys (<see cref="Items.ZabbixSystemItems"/> and the other families; docs/reference/bundled-items.md).
     /// </summary>
     /// <param name="hostName">What <c>agent.hostname</c> answers.</param>
     public static ZabbixItemDictionary BuiltIn(string hostName)

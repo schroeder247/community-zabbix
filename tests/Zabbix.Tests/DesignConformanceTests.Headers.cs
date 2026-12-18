@@ -61,7 +61,7 @@ public sealed class DesignConformanceHeaderTests
         Assert.False(IsHeadered("CODE_OF_CONDUCT.md"));
         Assert.False(IsHeadered("schema/zabbix-api.json"));
         Assert.False(IsHeadered("docs/reference/Community.Zabbix/Get-ZbxHost.md"));
-        Assert.True(IsHeadered("docs/guides/api-client.md"));
+        Assert.True(IsHeadered("docs/sdk/02-api-client.md"));
     }
 
     /// <summary>

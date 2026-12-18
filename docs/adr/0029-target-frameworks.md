@@ -11,7 +11,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 
 ## Context
 
-The libraries targeted `net10.0` only, and `global.json` pinned the .NET 10 SDK. [Install](../INSTALL.md) said a
+The libraries targeted `net10.0` only, and `global.json` pinned the .NET 10 SDK. [Install](../start/install.md) said a
 `net11.0` target would come when a .NET 11 API paid for it. .NET 11 has shipped, and PowerShell 7.7, built on it, the same
 day. The project now asks for a build for the latest LTS release and one for the latest STS release, and
 for the .NET 11 build to take what .NET 11 does better than .NET 10 where this SDK does that work.
@@ -193,7 +193,7 @@ does, and what came of it. "Automatic" means an application on .NET 11 gets it f
 - Building the repository takes the .NET 11 SDK; running the tests also takes the .NET 10 and ASP.NET Core 10 runtimes.
 - Each suite runs twice. On macOS each `net11.0` run took about as long as its `net10.0` run.
 - A test file may assert each target's behaviour under `#if NET11_0_OR_GREATER`; such a test runs on both targets.
-- [Install](../INSTALL.md), [Features](../FEATURES.md#what-the-net-11-build-adds), the README, [Testing](../TESTING.md),
+- [Install](../start/install.md), [Features](../start/overview.md#what-the-net-11-build-adds), the README, [Testing](../TESTING.md),
   CONTRIBUTING and the packages' readmes name both targets.
 
 ## Amendment: the targets follow .NET's support, and what runs at the floors

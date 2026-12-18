@@ -59,7 +59,7 @@ public sealed class AdversarialWireClientTests
 
     // zabbix_sender sends at most 250 values a frame (VALUES_MAX); this sender sends what it is given as one frame, so a
     // caller that wants upstream's batching chunks itself (or drains a store, whose send loop batches). Pinned here and
-    // in docs/KNOWN-LIMITATIONS.md.
+    // in docs/reference/known-limitations.md.
     [Fact]
     public async Task Ten_thousand_values_go_as_one_frame_and_are_counted_as_the_trapper_answers()
     {

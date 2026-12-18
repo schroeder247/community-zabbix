@@ -405,9 +405,9 @@ agent or proxy listen on fixed ports, so they run one at a time. `-ThrottleLimit
 
 ## The learning path
 
-`tools/Test-ZbxLearningPath.ps1` runs every solution of [the PowerShell learning path](learn/powershell.md) against a live
+`tools/Test-ZbxLearningPath.ps1` runs every solution of [the PowerShell learning path](powershell/README.md) against a live
 server, in the path's order and in one runspace, as a reader runs them in one shell, and checks what each did. It connects
-as [Run a lab server](learn/lab.md) says, with the server's token as `$token`, and rewrites each solution first: the lab
+as [Run a lab server](start/lab.md) says, with the server's token as `$token`, and rewrites each solution first: the lab
 page's addresses become the server's, every name that starts with `lab-` or `Lab` gets a `zbx-it-learn-` prefix of the
 run's own, and `Show-ZbxPage` gets `-PassThru`, so no browser opens. Exercise 5.3's script runs in a `pwsh` of its own,
 where `Get-Secret` is a stand-in that returns the token, and must exit 0, and 1 for a host group that doesn't exist. The

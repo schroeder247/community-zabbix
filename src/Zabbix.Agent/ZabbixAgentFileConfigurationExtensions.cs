@@ -13,7 +13,7 @@ namespace Community.Zabbix;
 /// </summary>
 /// <remarks>
 /// The active row is written when the file sets <c>ServerActive</c>, and the passive row when it sets <c>Server</c> and doesn't
-/// set <c>StartAgents=0</c>, as Zabbix's agent runs active checks and listens. docs/guides/configuration.md lists the
+/// set <c>StartAgents=0</c>, as Zabbix's agent runs active checks and listens. docs/sdk/13-configuration.md lists the
 /// parameters read and those passed over. A source added later overrides the file's keys, as with any configuration source.
 /// </remarks>
 /// <example>

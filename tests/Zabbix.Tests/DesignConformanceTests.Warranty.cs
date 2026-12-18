@@ -26,8 +26,8 @@ public sealed partial class DesignConformanceWarrantyTests
     /// <summary>The documents shown to users that are not a package's own page, relative to the root.</summary>
     private static readonly string[] Documents =
     [
-        "README.md", "index.md", "CONTRIBUTING.md", "SECURITY.md", "THIRD-PARTY-NOTICES.md", "docs/GETTING-STARTED.md", "samples/README.md",
-        "src/Zabbix.PowerShell/GETTING-STARTED.md", "src/Zabbix.PowerShell/en-US/about_Community.Zabbix.help.txt",
+        "README.md", "index.md", "CONTRIBUTING.md", "SECURITY.md", "THIRD-PARTY-NOTICES.md", "docs/sdk/01-quickstart.md", "samples/README.md",
+        "docs/powershell/01-quickstart.md", "src/Zabbix.PowerShell/en-US/about_Community.Zabbix.help.txt",
         "src/Zabbix.PowerShell.Agent/en-US/about_Community.Zabbix.Agent.help.txt",
     ];
 

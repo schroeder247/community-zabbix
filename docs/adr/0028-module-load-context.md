@@ -14,7 +14,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 The modules loaded every dependency into the default load context, which PowerShell and every other module share. That
 context holds one copy of each assembly name. Another module that loaded an older copy of a shared dependency first made
 `Import-Module Community.Zabbix` fail, and the module's own copy, once loaded, made another module's load by path fail
-([known limitations](../KNOWN-LIMITATIONS.md), "Shared assemblies across modules, measured"). The register's documented
+([known limitations](../reference/known-limitations.md), "Shared assemblies across modules, measured"). The register's documented
 divergences planned Microsoft's fix: split each module into a cmdlet assembly in the default context and an engine
 assembly in a load context of the module's own, holding "the implementation-only set" (BouncyCastle, Polly,
 OpenTelemetry, the caching and resilience packages).

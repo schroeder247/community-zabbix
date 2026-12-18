@@ -6,7 +6,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 
 This document describes the shape of the SDK: one root, two planes and one sample, the layers they are built from, and
 the behaviour that follows from that shape. It is written for a maintainer. Where the design names something the code
-does not do yet, the section says so; [the known limitations](../KNOWN-LIMITATIONS.md) list them for users.
+does not do yet, the section says so; [the known limitations](../reference/known-limitations.md) list them for users.
 
 The SDK follows the project's design rules (platform first; a hand-written type needs a recorded reason; native
 interfaces; designed errors; full telemetry). [The decisions register](decisions.md) records how those rules apply to

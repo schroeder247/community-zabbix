@@ -7,6 +7,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 - **Status:** Accepted
 - **Date:** 2026-12-11
 - **Amends:** [0005](0005-documentation-set.md) and [0011](0011-documentation-structure.md) (what the user-facing set holds)
+- **Amended by:** [0035](0035-documentation-structure.md): the paths become numbered chapters that hold the material, rather than pages of links over the guides.
 
 ## Context
 

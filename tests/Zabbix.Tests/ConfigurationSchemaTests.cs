@@ -54,7 +54,7 @@ public sealed partial class ConfigurationSchemaTests
     public void Every_key_the_configuration_guide_documents_is_in_a_schema()
     {
         JsonObject[] schemas = [.. s_packages.Select(package => (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(Repository.Root, "src", package, "ConfigurationSchema.json")))!)];
-        string guide = File.ReadAllText(Path.Combine(Repository.Root, "docs", "guides", "configuration.md")).ReplaceLineEndings("\n");
+        string guide = File.ReadAllText(Path.Combine(Repository.Root, "docs", "sdk", "13-configuration.md")).ReplaceLineEndings("\n");
         List<string> documented = [];
 
         // Each JSON sample's keys under Zabbix; a sample that is one row ("prod": { … }) is a row of some section.

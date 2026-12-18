@@ -22,6 +22,6 @@ dotnet run --project samples/QueryApi
 
 ## Read next
 
-[The API client](../../docs/guides/api-client.md) explains what this sample uses. The [samples](../README.md) list the others.
+[The API client](../../docs/sdk/02-api-client.md) explains what this sample uses. The [samples](../README.md) list the others.
 
 Provided "as is", without warranty of any kind: use at your own risk.

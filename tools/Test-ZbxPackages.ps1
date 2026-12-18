@@ -110,7 +110,7 @@ foreach ($id in $ids) {
             if ($others) { $failures.Add("$id.$version.nupkg asks for $($others -join ', '); it takes Community.Zabbix.Sdk alone.") }
             if ($nuspec.package.metadata.SelectSingleNode("*[local-name()='frameworkReferences']")) { $failures.Add("$id.$version.nupkg passes on a framework reference; it runs on .NET's shared framework alone.") }
         }
-        # A package that binds rows of the Zabbix document (docs/guides/configuration.md, "Complete the keys in an editor").
+        # A package that binds rows of the Zabbix document (docs/sdk/13-configuration.md, "Complete the keys in an editor").
         $schema = Join-Path $projects[$id] 'ConfigurationSchema.json'
         if (Test-Path -Path $schema) {
             $schemas.Add($id)

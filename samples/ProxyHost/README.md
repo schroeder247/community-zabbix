@@ -22,6 +22,6 @@ dotnet run --project samples/ProxyHost
 
 ## Read next
 
-[Proxies](../../docs/guides/proxies.md) explains what this sample uses. The [samples](../README.md) list the others.
+[Proxies](../../docs/sdk/11-proxies.md) explains what this sample uses. The [samples](../README.md) list the others.
 
 Provided "as is", without warranty of any kind: use at your own risk.

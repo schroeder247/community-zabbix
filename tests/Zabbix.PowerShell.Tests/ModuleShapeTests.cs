@@ -67,7 +67,7 @@ public sealed partial class ModuleShapeTests
         // feature list's headings.
         int[] counts = [ModuleUnderTest.Zabbix.Cmdlets.Count(), ModuleUnderTest.Agent.Cmdlets.Count(), ModuleUnderTest.Proxy.Cmdlets.Count()];
         string module = File.ReadAllText(Path.Combine(ModuleUnderTest.RepositoryRoot, "docs", "design", "powershell-module.md"));
-        string features = File.ReadAllText(Path.Combine(ModuleUnderTest.RepositoryRoot, "docs", "FEATURES.md"));
+        string features = File.ReadAllText(Path.Combine(ModuleUnderTest.RepositoryRoot, "docs", "start", "overview.md"));
         string[] names = ["Community.Zabbix", "Community.Zabbix.Agent", "Community.Zabbix.Proxy"];
 
         int[] moduleTable = [.. names.Select(name => int.Parse(Regex.Match(module, $@"\| `{Regex.Escape(name)}` \|[^|\n]*\| (\d+) \|").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture))];

@@ -20,7 +20,7 @@ triggers and a dashboard. Zabbix's own agents don't answer these keys.
 The files are generated from `tests/Zabbix.Tests/DotNetTemplate.cs` by `tools/regenerate-templates.sh`: change the generator,
 not the files. Each release attaches them.
 
-[The guide](https://github.com/schroeder247/community-zabbix/blob/main/docs/guides/dotnet-applications.md) gives the items,
+[The guide](https://github.com/schroeder247/community-zabbix/blob/main/docs/sdk/10-dotnet-applications.md) gives the items,
 the triggers and their macros, the dashboard, and what each runtime gives.
 
 Provided "as is", without warranty of any kind: use at your own risk.

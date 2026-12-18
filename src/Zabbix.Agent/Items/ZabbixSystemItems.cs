@@ -20,7 +20,7 @@ namespace Community.Zabbix.Items;
 /// On Linux the keys read the kernel's own files (<c>/proc</c>, <c>/sys</c>), as Zabbix's agent does. On Windows and
 /// macOS a key asks the operating system's own functions where the .NET libraries do not have the figure
 /// (docs/adr/0009-bundled-items.md §6), and is not supported where the system cannot answer as Zabbix's agent does; each
-/// key's platforms are in the bundled items reference (<c>docs/guides/bundled-items.md</c>). <c>system.cpu.util</c> samples once
+/// key's platforms are in the bundled items reference (<c>docs/reference/bundled-items.md</c>). <c>system.cpu.util</c> samples once
 /// a second from its first request, which waits for two samples within the check's deadline; a provider built on its own
 /// stops sampling when it is disposed.
 /// </remarks>

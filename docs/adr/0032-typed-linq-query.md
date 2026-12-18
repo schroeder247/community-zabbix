@@ -264,7 +264,7 @@ field, the generator reads it, and the schema-drift workflow flags a get whose P
 - `Zabbix.Abstractions` gains the condition and field types; `Zabbix.Sdk` the query.
 - Tests: the lowering table in §3 as cases, and §4 as compile-fail tests that build snippets with Roslyn and assert
   the diagnostic and message.
-- A guide, [Query with LINQ](../guides/linq-queries.md), beside the API client guide, opening with what Zabbix can
+- A guide, [Query with LINQ](../sdk/03-linq-queries.md), beside the API client guide, opening with what Zabbix can
   and can't filter.
 
 ## Open questions

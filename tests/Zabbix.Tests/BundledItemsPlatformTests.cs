@@ -9,7 +9,7 @@ namespace Community.Zabbix.Tests;
 /// <summary>
 /// What a bundled key answers on a system that has no way to answer it (docs/design/decisions.md, "Platform-specific code
 /// is annotated, guarded and answered"): not supported, with the systems that answer it and the one the agent runs on,
-/// never a kernel build string. The table in docs/guides/bundled-items.md is the behaviour: every key whose cell is empty for
+/// never a kernel build string. The table in docs/reference/bundled-items.md is the behaviour: every key whose cell is empty for
 /// the system the tests run on answers so here, so the page and the agent can't drift. Runs on every system, each checking
 /// its own column.
 /// </summary>
@@ -86,7 +86,7 @@ public sealed partial class BundledItemsPlatformTests
     private static IEnumerable<(string Family, string Name)> NotAnswered(int column)
     {
         string? family = null;
-        foreach (string line in File.ReadLines(Path.Combine(Repository.Root, "docs", "guides", "bundled-items.md")))
+        foreach (string line in File.ReadLines(Path.Combine(Repository.Root, "docs", "reference", "bundled-items.md")))
         {
             if (line.StartsWith('#'))
             {

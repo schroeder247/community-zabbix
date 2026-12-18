@@ -176,4 +176,4 @@ A review of the batch against the sources above found two defects and a shape ga
 - **Not built: a warning for a call made on another client.** `batch.Add(_ => zabbix.Hosts.GetAsync())` compiles and
   sends the call on its own, at once. A compile-time rule needs an analyzer shipped in the package, which the SDK doesn't
   have; `ZBX1001` and `ZBX1002` are ids of generated `[Obsolete]` members, not analyzer rules
-  ([known limitations](../KNOWN-LIMITATIONS.md#behaviour)).
+  ([known limitations](../reference/known-limitations.md#behaviour)).

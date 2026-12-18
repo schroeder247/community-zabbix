@@ -5,7 +5,7 @@ options, the credential, the API transport (`IZabbixTransport`), the API error k
 telemetry names, and the item contract an agent answers keys through (`ZabbixItemProvider`, `ZabbixAgentAnswer`, the
 plugin entry, and `ZabbixDiscovery`, the rows a discovery item answers). Reference it to implement a transport, to write item providers or a plugin, or to code against the SDK
 without its implementation. The item contract is in the root namespace, `Community.Zabbix`
-([the items guide](https://github.com/schroeder247/community-zabbix/blob/main/docs/guides/items.md)); the store contract
+([the custom items chapter](https://github.com/schroeder247/community-zabbix/blob/main/docs/sdk/08-custom-items.md)); the store contract
 is in `Community.Zabbix.Agent`, the wire's endpoints and TLS options in `Community.Zabbix.Wire`.
 
 ```shell
@@ -19,11 +19,11 @@ var value = new ZabbixValue("web-01", "system.cpu.load[all,avg1]", "0.42", DateT
 Console.WriteLine($"{value.HostName} {value.Key.Name}({value.Key.Parameters[0]}) = {value.Value} at {value.Clock}");
 ```
 
-Requires .NET 10 or .NET 11: the package carries a build for each (`net10.0`, `net11.0`). Works with Zabbix 7.0, 7.4 and 8.0 ([known limitations](https://github.com/schroeder247/community-zabbix/blob/main/docs/KNOWN-LIMITATIONS.md)).
+Requires .NET 10 or .NET 11: the package carries a build for each (`net10.0`, `net11.0`). Works with Zabbix 7.0, 7.4 and 8.0 ([known limitations](https://github.com/schroeder247/community-zabbix/blob/main/docs/reference/known-limitations.md)).
 
 Trimming and native AOT: compatible, and checked by a native AOT publish that roots the whole library.
 
-Documentation: https://github.com/schroeder247/community-zabbix (README, docs/GETTING-STARTED.md).
+Documentation: https://github.com/schroeder247/community-zabbix (README, docs/sdk/01-quickstart.md).
 
 Provided "as is", without warranty of any kind: use at your own risk.
 

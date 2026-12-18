@@ -21,6 +21,6 @@ dotnet run --project samples/RelayHost
 
 ## Read next
 
-[Listeners](../../docs/guides/listeners.md) explains what this sample uses. The [samples](../README.md) list the others.
+[Listeners](../../docs/sdk/12-listeners.md) explains what this sample uses. The [samples](../README.md) list the others.
 
 Provided "as is", without warranty of any kind: use at your own risk.

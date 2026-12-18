@@ -21,6 +21,6 @@ dotnet run --project samples/AppMetrics
 
 ## Read next
 
-[Monitor .NET applications](../../docs/guides/dotnet-applications.md) explains what this sample uses. The [samples](../README.md) list the others.
+[Monitor .NET applications](../../docs/sdk/10-dotnet-applications.md) explains what this sample uses. The [samples](../README.md) list the others.
 
 Provided "as is", without warranty of any kind: use at your own risk.
