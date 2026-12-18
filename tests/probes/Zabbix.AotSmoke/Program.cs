@@ -502,7 +502,7 @@ await using (var asking = new ZabbixWireClient(serverAnswers))
     ZabbixItemTestResult tested = await asking.TestItemAsync(new ZabbixItemTestRequest(new ZabbixItemTestItem { Key = ZabbixItemKey.Parse("agent.ping"), ValueType = 3 })).ConfigureAwait(false);
     ZabbixReportTestResult report = await asking.TestReportAsync(new ZabbixReportTestRequest("smoke", 1, 1)).ConfigureAwait(false);
     ZabbixAlertSendResult alert = await asking.SendAlertAsync(1, "ops", "s", "m").ConfigureAwait(false);
-    if (status is not { TemplateCount: 312, EnabledHostCount: 5, DisabledHostCount: 1, RequiredPerformance: 4.25, Proxies: [{ ProxyId: 12, EnabledHostCount: 2 }] }
+    if (status is not { TemplateCount: 312, EnabledHostCount: 5, DisabledHostCount: 1, RequiredPerformance: 4.25, Proxies: [{ ProxyId.Value: 12, EnabledHostCount: 2 }] }
         || status.Version != new Version(7, 4, 15)
         || statistics.Uptime != TimeSpan.FromHours(1) || statistics.Processes?["trapper"].Count != 5 || statistics.WriteCache?.Values?.FloatCount != 4
         || ((IZabbixAdditionalFields)statistics).AdditionalFields?.ContainsKey("ha") != true
