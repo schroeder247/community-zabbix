@@ -4,7 +4,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 -->
 # 0035. One site, two learning paths of numbered chapters
 
-- **Status:** Accepted
+- **Status:** Accepted; amended 2026-12-18 (the site's theme, below)
 - **Date:** 2026-12-18
 - **Amends:** [0011](0011-documentation-structure.md) (where the guides live) and [0030](0030-learning-paths.md) (the paths become chapters rather than pages over the guides)
 
@@ -77,3 +77,10 @@ project existed before reading how to use it.
 - A new feature's documentation goes into the chapter whose part it extends, with a task row under *What it can do* and,
   where it fits, an exercise.
 - The wiki's navigation can't drift from `toc.yml`; publishing it needs the wiki's first page to exist.
+
+## Amendment (2026-12-18): the site's theme
+
+A small docfx template, `docs/_template/community-zabbix`, sits on top of docfx's modern one. It shares its layout with
+the Community NetBrain site and takes its colours from Zabbix: the red as the accent, the frontend's blue for links, and
+the severity colours on the edge of each alert. The logo is the project's own icon as a vector (`assets/logo.svg`), never
+Zabbix's. The template lives under `docs/` because `templates/` holds the Zabbix templates that ship in a release.

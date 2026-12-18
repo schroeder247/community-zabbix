@@ -19,6 +19,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   included and what it can do, and ends with exercises and a self-check. Shared pages sit under `docs/start/`, lookup
   pages under `docs/reference/`. The README keeps a quickstart per language, and the wiki is generated from `toc.yml` as
   a map of the site. Links into `docs/guides/`, `docs/learn/` and `docs/GETTING-STARTED.md` move to the chapters.
+- **The documentation site has its own look**: the project's logo, Zabbix's red and frontend blue, light and dark themes,
+  and a home page that leads to each path's quickstart. Its layout matches the Community NetBrain site.
 - **Every PowerShell sample in the documentation is checked.** A test fails when a sample names a parameter the command
   doesn't have or an enum value that doesn't exist.
 - **The learning paths are checked against live servers.** Every chapter's samples and commands ran against Zabbix 7.0,

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Community Zabbix">
+  <!-- The project's own icon (icon.png) as a vector: a C ring with a node. It is not Zabbix's logo. -->
+  <rect width="512" height="512" rx="96" fill="#1e3a5f"/>
+  <path d="M369 177A138 138 0 1 0 369 336" fill="none" stroke="#ffffff" stroke-width="44"/>
+  <circle cx="390" cy="160" r="45" fill="#66bb6a" stroke="#ffffff" stroke-width="12"/>
+</svg>
