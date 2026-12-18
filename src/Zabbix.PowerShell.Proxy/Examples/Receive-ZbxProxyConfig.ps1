@@ -1,5 +1,8 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+# SPDX-License-Identifier: MPL-2.0
 # proxy-01 (active) monitors web-01. The server answers a proxy only once its configuration cache has loaded it (up to
 # CacheUpdateFrequency, 60 s by default), and a cache that still holds a deleted proxy-01 or web-01 of the same name
 # answers with their stale ids: wait until a pull returns this web-01's own id. web-01 moves onto proxy-01 only once

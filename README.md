@@ -1,6 +1,9 @@
 <!--
 This Source Code Form is subject to the terms of the Mozilla Public
-License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
 -->
 <p align="center">
   <img src="assets/logo.svg" alt="Community Zabbix logo" width="96">
@@ -82,7 +85,9 @@ only to fix what the candidate shows. One maintainer answers issues, on a best-e
 
 ## License
 
-[Mozilla Public License 2.0](LICENSE). [License, trademark, and warranty](docs/LEGAL.md) explains it.
+[Mozilla Public License 2.0](LICENSE); every file states it, and `reuse lint` checks that. The modules' third-party
+notices are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). [License, trademark, and warranty](docs/LEGAL.md)
+explains it.
 
 > [!WARNING]
 > Provided "as is", without warranty of any kind: use at your own risk. Test in a non-production environment first.

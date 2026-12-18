@@ -1,5 +1,8 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+# SPDX-License-Identifier: MPL-2.0
 #region Create a trapper item on a host
 # A trapper item receives values pushed with Send-ZbxData (Zabbix 8.0 takes them only from the addresses in the
 # {$TRAPPER.ALLOWED_HOSTS} macro, 127.0.0.1 by default); -Host takes the host's name, its id or the host itself. The

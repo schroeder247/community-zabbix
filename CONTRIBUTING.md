@@ -1,6 +1,9 @@
 <!--
 This Source Code Form is subject to the terms of the Mozilla Public
-License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
 -->
 # Contributing to Community Zabbix
 
@@ -33,6 +36,8 @@ dotnet build Zabbix.slnx -warnaserror                  # 0 warnings: every analy
 dotnet format whitespace Zabbix.slnx --verify-no-changes  # formatting; the build enforces style and analyzers
 dotnet test --solution Zabbix.slnx                     # the test suites
 dotnet pack Zabbix.slnx -c Release -warnaserror        # package validation
+python3 -I tools/update-notices.py --check             # the notices match what the module folders carry
+pipx run --spec reuse==6.3.0 reuse lint                # every file states its licence and copyright (REUSE 3.3)
 ```
 
 While you work, `dotnet test --solution Zabbix.slnx -p:ZabbixInnerLoop=true` runs both suites without the slow tests and
@@ -121,14 +126,22 @@ and the [Azure SDK README template](https://github.com/Azure/azure-sdk/blob/main
 ## Source file headers
 
 Every source file (`.cs`, `.ps1`, `.psm1`, `.psd1`, `.sh`, `.py`, `.yml`, the MSBuild files and every hand-written
-`.md`) starts with the MPL-2.0 header in the file's own comment syntax; `DesignConformanceTests.Headers` fails one
-without it. A package's `README.md` (its nuget.org page) and the code of conduct carry none, and generated files carry
-a "do not edit" line instead.
+`.md`) starts with the MPL-2.0 header in the file's own comment syntax: the license's Exhibit A notice word for word,
+then the [REUSE](https://reuse.software/spec-3.3/) tags that `reuse lint` reads. `DesignConformanceTests.Headers` fails a
+file without it. A package's `README.md` (its nuget.org page) and the code of conduct carry none, and generated files
+carry a "do not edit" line instead; those, and every file that takes no comment (JSON, lock files, the API lists), are
+covered by [REUSE.toml](REUSE.toml), with the Zabbix logo and the code of conduct under their own terms. A package
+the module folders carry, added or bumped, needs its notices rendered: build, then `python3 -I tools/update-notices.py`.
 
+<!-- REUSE-IgnoreStart -->
 ```csharp
 // This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+// SPDX-License-Identifier: MPL-2.0
 ```
+<!-- REUSE-IgnoreEnd -->
 
 Code copied from a third-party MPL-2.0-compatible source keeps its original notice, with your attribution beside it.
 

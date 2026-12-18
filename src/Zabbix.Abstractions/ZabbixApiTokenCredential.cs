@@ -1,5 +1,8 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+// SPDX-License-Identifier: MPL-2.0
 namespace Community.Zabbix;
 
 /// <summary>An API token, as created under <i>Users → API tokens</i> or by <c>token.create</c> + <c>token.generate</c>.</summary>

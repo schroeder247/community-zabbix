@@ -84,6 +84,7 @@
           "src/Zabbix.PowerShell/en-US/about_*.help.txt",
           "src/Zabbix.PowerShell.Agent/en-US/about_*.help.txt",
           "LICENSE",
+          "REUSE.toml",
           "assets/icon.png",
           "assets/logo.svg",
           "assets/third-party/zabbix-logo-2025.png"

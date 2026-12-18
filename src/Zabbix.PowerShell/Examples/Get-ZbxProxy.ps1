@@ -1,5 +1,8 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+# SPDX-License-Identifier: MPL-2.0
 # Vocabulary: proxy-02; proxy-
 $null = New-ZbxProxy -Name 'proxy-01' -OperatingMode Active -Host 'web-01'
 $null = New-ZbxProxy -Name 'proxy-02' -OperatingMode Passive -Address '10.0.0.40' -Port '10051'
