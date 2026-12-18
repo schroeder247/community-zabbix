@@ -12,7 +12,8 @@ public sealed record ZabbixConnectorValue : ZabbixConnectorRecord
 {
     /// <summary>The item.</summary>
     [JsonPropertyName("itemid")]
-    public ulong ItemId { get; init; }
+    [JsonConverter(typeof(ZabbixIdNumberJsonConverter<ZabbixItemId>))]
+    public ZabbixItemId ItemId { get; init; }
 
     /// <summary>The item's name.</summary>
     [JsonPropertyName("name")]

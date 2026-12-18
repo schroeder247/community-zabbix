@@ -68,7 +68,7 @@ Set-ZbxTemplate
 
 ```
 Set-ZbxTemplate
-   -Id <ulong[]>
+   -Id <ZabbixTemplateId[]>
    [-Uuid <string>]
    [-NewName <string>]
    [-DisplayName <string>]
@@ -138,7 +138,7 @@ The templates to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixTemplateId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

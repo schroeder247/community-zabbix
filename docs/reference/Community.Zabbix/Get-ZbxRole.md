@@ -12,7 +12,7 @@ Gets the user roles that set what users may see and do.
 ```
 Get-ZbxRole
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixRoleId[]>]
    [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
@@ -56,7 +56,7 @@ Get-ZbxRole
 ```
 Get-ZbxRole
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixRoleId[]>
    [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
@@ -172,7 +172,7 @@ The objects' ids; piped objects carrying RoleId bind here, and a piped id select
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixRoleId[]` |
 | Parameter sets | ById, All |
 | Aliases | RoleId |
 | Required | True, False |
@@ -364,7 +364,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixRoleId[]`: Bound to -Id (ByPropertyName). The id of a user role: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 
 ## OUTPUTS
 

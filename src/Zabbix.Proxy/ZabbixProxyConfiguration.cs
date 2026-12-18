@@ -30,11 +30,11 @@ public sealed class ZabbixProxyConfiguration
     private ZabbixProxyConfiguration(
         long configRevision,
         long hostmapRevision,
-        FrozenDictionary<ulong, ZabbixProxyConfigurationHost> hosts,
-        FrozenDictionary<ulong, ZabbixProxyConfigurationItem> items,
+        FrozenDictionary<ZabbixHostId, ZabbixProxyConfigurationHost> hosts,
+        FrozenDictionary<ZabbixItemId, ZabbixProxyConfigurationItem> items,
         IReadOnlyDictionary<string, string> globalMacros,
-        FrozenDictionary<ulong, IReadOnlyDictionary<string, string>> hostMacros,
-        FrozenDictionary<ulong, ImmutableArray<ulong>> templates,
+        FrozenDictionary<ZabbixHostId, IReadOnlyDictionary<string, string>> hostMacros,
+        FrozenDictionary<ZabbixHostId, ImmutableArray<ZabbixHostId>> templates,
         ZabbixDuration? agentTimeout)
     {
         ConfigurationRevision = configRevision;
@@ -46,7 +46,7 @@ public sealed class ZabbixProxyConfiguration
         HostMacros = hostMacros;
         Templates = templates;
         var byKey = new Dictionary<(string Host, string Key), ZabbixProxyConfigurationItem>(items.Count);
-        var byHost = new Dictionary<ulong, List<ZabbixProxyConfigurationItem>>(hosts.Count);
+        var byHost = new Dictionary<ZabbixHostId, List<ZabbixProxyConfigurationItem>>(hosts.Count);
         foreach (ZabbixProxyConfigurationItem item in items.Values)
         {
             if (hosts.TryGetValue(item.HostId, out ZabbixProxyConfigurationHost? host)) byKey[(host.HostName, item.Key)] = item;
@@ -60,8 +60,8 @@ public sealed class ZabbixProxyConfiguration
 
     /// <summary>Nothing held: revision 0, which asks the server for a full sync.</summary>
     public static ZabbixProxyConfiguration Empty { get; } = new(0, 0,
-        FrozenDictionary<ulong, ZabbixProxyConfigurationHost>.Empty, FrozenDictionary<ulong, ZabbixProxyConfigurationItem>.Empty,
-        FrozenDictionary<string, string>.Empty, FrozenDictionary<ulong, IReadOnlyDictionary<string, string>>.Empty, FrozenDictionary<ulong, ImmutableArray<ulong>>.Empty, null);
+        FrozenDictionary<ZabbixHostId, ZabbixProxyConfigurationHost>.Empty, FrozenDictionary<ZabbixItemId, ZabbixProxyConfigurationItem>.Empty,
+        FrozenDictionary<string, string>.Empty, FrozenDictionary<ZabbixHostId, IReadOnlyDictionary<string, string>>.Empty, FrozenDictionary<ZabbixHostId, ImmutableArray<ZabbixHostId>>.Empty, null);
 
     /// <summary>The configuration revision held: what the next request says it has.</summary>
     public long ConfigurationRevision { get; }
@@ -70,16 +70,16 @@ public sealed class ZabbixProxyConfiguration
     public long HostmapRevision { get; }
 
     /// <summary>The hosts, by id.</summary>
-    public IReadOnlyDictionary<ulong, ZabbixProxyConfigurationHost> Hosts { get; }
+    public IReadOnlyDictionary<ZabbixHostId, ZabbixProxyConfigurationHost> Hosts { get; }
 
     /// <summary>The items, by id.</summary>
-    public IReadOnlyDictionary<ulong, ZabbixProxyConfigurationItem> Items { get; }
+    public IReadOnlyDictionary<ZabbixItemId, ZabbixProxyConfigurationItem> Items { get; }
 
     /// <summary>The items by (host name, key), the key compared literally as Zabbix does.</summary>
     public IReadOnlyDictionary<(string Host, string Key), ZabbixProxyConfigurationItem> ItemsByKey { get; }
 
     /// <summary>Each host's items, by host id: what <c>active checks</c> answers a host from without a scan of every item.</summary>
-    internal FrozenDictionary<ulong, IReadOnlyList<ZabbixProxyConfigurationItem>> ItemsByHost { get; }
+    internal FrozenDictionary<ZabbixHostId, IReadOnlyList<ZabbixProxyConfigurationItem>> ItemsByHost { get; }
 
     /// <summary>The hosts by their technical name: what <c>active checks</c> looks a requesting agent up by.</summary>
     public IReadOnlyDictionary<string, ZabbixProxyConfigurationHost> HostsByName { get; }
@@ -88,10 +88,10 @@ public sealed class ZabbixProxyConfiguration
     public IReadOnlyDictionary<string, string> GlobalMacros { get; }
 
     /// <summary>Host and template user macros, by host id.</summary>
-    public IReadOnlyDictionary<ulong, IReadOnlyDictionary<string, string>> HostMacros { get; }
+    public IReadOnlyDictionary<ZabbixHostId, IReadOnlyDictionary<string, string>> HostMacros { get; }
 
     /// <summary>The templates linked to each host (and template), by host id.</summary>
-    public IReadOnlyDictionary<ulong, ImmutableArray<ulong>> Templates { get; }
+    public IReadOnlyDictionary<ZabbixHostId, ImmutableArray<ZabbixHostId>> Templates { get; }
 
     /// <summary>
     /// The Zabbix agent check timeout this proxy applies to an item without its own, as the server sent it (a user macro
@@ -161,13 +161,13 @@ public sealed class ZabbixProxyConfiguration
     /// <summary>The configuration being built from a basis and a reply, one table at a time, in upstream's order.</summary>
     private sealed class Draft(ZabbixProxyConfiguration basis)
     {
-        public Dictionary<ulong, ZabbixProxyConfigurationHost> Hosts { get; } = new(basis.Hosts);
+        public Dictionary<ZabbixHostId, ZabbixProxyConfigurationHost> Hosts { get; } = new(basis.Hosts);
 
-        public Dictionary<ulong, ZabbixProxyConfigurationItem> Items { get; } = new(basis.Items);
+        public Dictionary<ZabbixItemId, ZabbixProxyConfigurationItem> Items { get; } = new(basis.Items);
 
-        public Dictionary<ulong, IReadOnlyDictionary<string, string>> HostMacros { get; } = basis.HostMacros.ToDictionary(pair => pair.Key, pair => pair.Value);
+        public Dictionary<ZabbixHostId, IReadOnlyDictionary<string, string>> HostMacros { get; } = basis.HostMacros.ToDictionary(pair => pair.Key, pair => pair.Value);
 
-        public Dictionary<ulong, ImmutableArray<ulong>> Templates { get; } = new(basis.Templates);
+        public Dictionary<ZabbixHostId, ImmutableArray<ZabbixHostId>> Templates { get; } = new(basis.Templates);
 
         public IReadOnlyDictionary<string, string> GlobalMacros { get; private set; } = basis.GlobalMacros;
 
@@ -175,7 +175,7 @@ public sealed class ZabbixProxyConfiguration
         public void ApplyHosts(JsonElement data)
         {
             if (!TryTable(data, "hosts", out List<Dictionary<string, JsonElement>>? hostRows)) return;
-            var updated = new HashSet<ulong>();
+            var updated = new HashSet<ZabbixHostId>();
             foreach (Dictionary<string, JsonElement> row in hostRows)
             {
                 if (Id(row, "hostid") is not { } hostId || Text(row, "host") is not { } host) continue;
@@ -199,8 +199,8 @@ public sealed class ZabbixProxyConfiguration
 
         public void DeleteHosts(JsonElement reply)
         {
-            var removed = new HashSet<ulong>(Ids(reply, "del_hostids"));
-            foreach (ulong hostId in removed)
+            var removed = new HashSet<ZabbixHostId>(Ids(reply, "del_hostids").Select(static id => new ZabbixHostId(id)));
+            foreach (ZabbixHostId hostId in removed)
             {
                 Hosts.Remove(hostId);
                 ForgetMacrosOf(hostId);
@@ -218,11 +218,11 @@ public sealed class ZabbixProxyConfiguration
             if (!hostMacrosSent && !templatesSent) return;
             macroRows ??= [];
             templateRows ??= [];
-            foreach (ulong hostId in macroRows.Concat(templateRows).Select(HostOf).ToHashSet()) ForgetMacrosOf(hostId);
-            foreach (IGrouping<ulong, Dictionary<string, JsonElement>> host in macroRows.GroupBy(HostOf))
+            foreach (ZabbixHostId hostId in macroRows.Concat(templateRows).Select(HostOf).ToHashSet()) ForgetMacrosOf(hostId);
+            foreach (IGrouping<ZabbixHostId, Dictionary<string, JsonElement>> host in macroRows.GroupBy(HostOf))
                 HostMacros[host.Key] = Macros(host).ToFrozenDictionary(StringComparer.Ordinal);
-            foreach (IGrouping<ulong, Dictionary<string, JsonElement>> host in templateRows.GroupBy(HostOf))
-                Templates[host.Key] = [.. host.Select(row => Id(row, "templateid") ?? 0UL).Where(id => id != 0)];
+            foreach (IGrouping<ZabbixHostId, Dictionary<string, JsonElement>> host in templateRows.GroupBy(HostOf))
+                Templates[host.Key] = [.. host.Select(row => Id(row, "templateid") ?? 0UL).Where(id => id != 0).Select(static id => new ZabbixHostId(id))];
         }
 
         // Host id 0 is the global host: upstream proxyconfigwrite.c (7.0 :2226, 8.0 :2431) reads it as "the global macros
@@ -240,25 +240,25 @@ public sealed class ZabbixProxyConfiguration
         // name a host by it; a configuration that gives two hosts one name cannot be held, and is refused as a whole.
         public void RefuseSharedNames()
         {
-            var named = new Dictionary<string, ulong>(Hosts.Count, StringComparer.Ordinal);
+            var named = new Dictionary<string, ZabbixHostId>(Hosts.Count, StringComparer.Ordinal);
             foreach (ZabbixProxyConfigurationHost host in Hosts.Values)
                 if (!named.TryAdd(host.HostName, host.HostId))
                     throw new JsonException($"Hosts {named[host.HostName]} and {host.HostId} have one technical name, \"{host.HostName}\".");
         }
 
-        private void ForgetMacrosOf(ulong hostId)
+        private void ForgetMacrosOf(ZabbixHostId hostId)
         {
             HostMacros.Remove(hostId);
             Templates.Remove(hostId);
         }
 
-        private static ulong HostOf(Dictionary<string, JsonElement> row) => Id(row, "hostid") ?? 0UL;
+        private static ZabbixHostId HostOf(Dictionary<string, JsonElement> row) => new(Id(row, "hostid") ?? 0UL);
     }
 
-    private static void RemoveItemsOf(Dictionary<ulong, ZabbixProxyConfigurationItem> items, HashSet<ulong> hostIds)
+    private static void RemoveItemsOf(Dictionary<ZabbixItemId, ZabbixProxyConfigurationItem> items, HashSet<ZabbixHostId> hostIds)
     {
         if (hostIds.Count == 0) return;
-        foreach (ulong itemId in items.Values.Where(item => hostIds.Contains(item.HostId)).Select(item => item.ItemId).ToList()) items.Remove(itemId);
+        foreach (ZabbixItemId itemId in items.Values.Where(item => hostIds.Contains(item.HostId)).Select(item => item.ItemId).ToList()) items.Remove(itemId);
     }
 
     private static IEnumerable<KeyValuePair<string, string>> Macros(IEnumerable<Dictionary<string, JsonElement>> rows)

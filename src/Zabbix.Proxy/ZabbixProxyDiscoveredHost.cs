@@ -22,7 +22,7 @@ public sealed record ZabbixProxyDiscoveredHost
     /// <param name="services">The services found; empty when none answered, which makes the host down.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="networkDiscoveryRuleId"/> is 0.</exception>
     /// <exception cref="ArgumentNullException"><paramref name="ip"/> or <paramref name="services"/> is <see langword="null"/>.</exception>
-    public ZabbixProxyDiscoveredHost(ulong networkDiscoveryRuleId, IPAddress ip, DateTimeOffset clock, IReadOnlyList<ZabbixProxyDiscoveredService> services)
+    public ZabbixProxyDiscoveredHost(ZabbixNetworkDiscoveryRuleId networkDiscoveryRuleId, IPAddress ip, DateTimeOffset clock, IReadOnlyList<ZabbixProxyDiscoveredService> services)
         : this(networkDiscoveryRuleId, ip, clock, services, dns: null)
     {
     }
@@ -35,7 +35,7 @@ public sealed record ZabbixProxyDiscoveredHost
     /// <param name="dns">The address's name, when the rule resolved one.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="networkDiscoveryRuleId"/> is 0.</exception>
     /// <exception cref="ArgumentNullException"><paramref name="ip"/> or <paramref name="services"/> is <see langword="null"/>.</exception>
-    public ZabbixProxyDiscoveredHost(ulong networkDiscoveryRuleId, IPAddress ip, DateTimeOffset clock, IReadOnlyList<ZabbixProxyDiscoveredService> services, string? dns)
+    public ZabbixProxyDiscoveredHost(ZabbixNetworkDiscoveryRuleId networkDiscoveryRuleId, IPAddress ip, DateTimeOffset clock, IReadOnlyList<ZabbixProxyDiscoveredService> services, string? dns)
     {
         NetworkDiscoveryRuleId = networkDiscoveryRuleId != 0 ? networkDiscoveryRuleId : throw new ArgumentOutOfRangeException(nameof(networkDiscoveryRuleId), networkDiscoveryRuleId, "A discovery rule id is not 0.");
         IP = ip ?? throw new ArgumentNullException(nameof(ip));
@@ -45,7 +45,7 @@ public sealed record ZabbixProxyDiscoveredHost
     }
 
     /// <summary>Gets the discovery rule; positive.</summary>
-    public ulong NetworkDiscoveryRuleId { get; init; }
+    public ZabbixNetworkDiscoveryRuleId NetworkDiscoveryRuleId { get; init; }
 
     /// <summary>Gets the address.</summary>
     public IPAddress IP { get; init; }

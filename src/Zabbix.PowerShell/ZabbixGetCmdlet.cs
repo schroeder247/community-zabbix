@@ -36,7 +36,12 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     /// entity's own id member as an alias (<c>HostId</c> on <c>Get-ZbxHost</c>), so piped objects carrying the id
     /// (<c>[pscustomobject]@{ HostId = '10084' } | Get-ZbxHost</c>) bind; a piped id itself is <see cref="InputObject"/>.
     /// </summary>
-    public abstract ulong[]? Id { get; set; }
+    // -Id itself is the derived class's, typed as its object's id (ZabbixHostId[] on a host's command) so a piped record's
+    // typed id binds as itself; the base reads and clears it as numbers here.
+    private protected abstract ulong[]? IdValues { get; set; }
+
+    /// <summary>The <c>-Id</c> parameter's name.</summary>
+    private protected const string IdParameter = "Id";
 
     /// <summary>
     /// A piped id or name, as <c>Get-Service</c> takes a piped name: a decimal id selects by id
@@ -225,12 +230,12 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
             // its own TemplateId "0" to Get-ZbxTemplate -Id by property name, and templateids: [0] would empty the
             // result. -Id alone, or a piped record's own id bound by property name in the default set (the derived -Id's
             // second use).
-            _ when Id is { Length: > 0 } && Id.Any(id => id != 0) => (TParameters)shape.BuildIdSelection([.. Id.Where(id => id != 0)]),
+            _ when IdValues is { Length: > 0 } && IdValues.Any(id => id != 0) => (TParameters)shape.BuildIdSelection([.. IdValues.Where(id => id != 0)]),
             // Every object, narrowed by the reference filters bound: for a command no pipeline feeds and no -Id of zeros
             // names (ProcessRecord reads nothing for one), or a piped record that narrows by a reference filter of its own
             // (a row's HostId beside its TemplateId "0"). A piped record that selects nothing else is refused.
-            _ when (!Piped && _written?.Contains(nameof(Id)) != true) || RecordNarrows() => (TParameters)shape.Materialize(new ZabbixGetSelection { Limit = ServerLimit }),
-            _ => throw new ParameterBindingException(MyInvocation.BoundParameters.ContainsKey(nameof(Id))
+            _ when (!Piped && _written?.Contains(IdParameter) != true) || RecordNarrows() => (TParameters)shape.Materialize(new ZabbixGetSelection { Limit = ServerLimit }),
+            _ => throw new ParameterBindingException(MyInvocation.BoundParameters.ContainsKey(IdParameter)
                 ? $"The piped object binds no parameter: the id it carries is 0, Zabbix's id for no {shape.Noun}, and it carries no other filter to read by."
                 : $"The piped object binds no parameter: it carries no {shape.Api} id, name or filter to read by."),
         };
@@ -332,10 +337,10 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
         // object under another name (an item's TemplateId is the template item it came from, a discovery rule's ItemId is
         // the rule), never an id of this command's object. A command with no filter of the record's object keeps it: a
         // history read's -Id takes an item's ItemId.
-        if (_written?.Contains(nameof(Id)) != true && MyInvocation.BoundParameters.ContainsKey(nameof(Id)))
+        if (_written?.Contains(IdParameter) != true && MyInvocation.BoundParameters.ContainsKey(IdParameter))
         {
-            Id = null;
-            dropped.Add(nameof(Id));
+            IdValues = null;
+            dropped.Add(IdParameter);
         }
         return dropped;
     }
@@ -430,7 +435,7 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     // commands refuse them (ZabbixTargetCmdlet). A filter on piped objects is Where-Object's.
     private void RefuseWrittenSelector(ZabbixEntityShape<TEntity> shape)
     {
-        string? selector = _written is null ? null : Array.Find([nameof(Id), nameof(Name), nameof(Filter)], _written.Contains);
+        string? selector = _written is null ? null : Array.Find([IdParameter, nameof(Name), nameof(Filter)], _written.Contains);
         if (selector is null) return;
         ThrowTerminatingError(ZabbixErrors.From(new ZabbixParameterException("ZabbixTargetConflict", selector,
             $"-{selector} and the pipeline both say which {shape.Noun} to get: give one of them, or filter the piped objects with Where-Object."), MyInvocation.BoundParameters.GetValueOrDefault(selector)));
@@ -519,12 +524,12 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     private bool TryBuffer()
     {
         if (CountOutput.IsPresent || PagingParameters.IncludeTotalCount.IsPresent || _written is null) return false;
-        if (_written.Contains(nameof(Id)) || _written.Contains(nameof(Name)) || _written.Contains(nameof(Filter))) return false;
-        if (MyInvocation.BoundParameters.Keys.Any(key => key is not (nameof(Id) or nameof(InputObject)) && !_written.Contains(key) && !_foreign.Contains(key))) return false;
+        if (_written.Contains(IdParameter) || _written.Contains(nameof(Name)) || _written.Contains(nameof(Filter))) return false;
+        if (MyInvocation.BoundParameters.Keys.Any(key => key is not (IdParameter or nameof(InputObject)) && !_written.Contains(key) && !_foreign.Contains(key))) return false;
         ulong[] ids;
-        if (MyInvocation.BoundParameters.ContainsKey(nameof(Id)) && Id is { Length: > 0 })
+        if (MyInvocation.BoundParameters.ContainsKey(IdParameter) && IdValues is { Length: > 0 })
         {
-            ids = [.. Id.Where(id => id != 0)];
+            ids = [.. IdValues.Where(id => id != 0)];
         }
         else
         {
@@ -595,7 +600,7 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     private void ReadRecord()
     {
         // An -Id of zeros alone selects nothing: 0 is Zabbix's id for none, and no object has it.
-        if (_written?.Contains(nameof(Id)) == true && Id is { } given && given.All(id => id == 0))
+        if (_written?.Contains(IdParameter) == true && IdValues is { } given && given.All(id => id == 0))
         {
             if (CountOutput.IsPresent) WriteObject(0L);
             else if (PagingParameters.IncludeTotalCount.IsPresent) WriteObject(PagingParameters.NewTotalCount(0, 1.0));

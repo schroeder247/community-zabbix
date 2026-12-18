@@ -11,7 +11,7 @@ public sealed partial record ZabbixDiscoveryRule : IZabbixFrontendPage
     ZabbixPageTarget IZabbixFrontendPage.ToPageTarget()
         => new(ZabbixPageKind.DiscoveryRule, ItemId?.Value, Name)
         {
-            HostId = HostId?.Value ?? ZabbixPageTarget.OnlyHost(Hosts)?.HostId?.Value,
+            HostId = HostId ?? ZabbixPageTarget.OnlyHost(Hosts)?.HostId,
             Context = ZabbixPageTarget.ContextOf(Hosts),
         };
 }

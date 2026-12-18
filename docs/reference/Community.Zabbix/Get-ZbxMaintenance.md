@@ -12,7 +12,7 @@ Gets the maintenance periods that cover planned work.
 ```
 Get-ZbxMaintenance
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixMaintenanceId[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
@@ -62,7 +62,7 @@ Get-ZbxMaintenance
 ```
 Get-ZbxMaintenance
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixMaintenanceId[]>
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
@@ -192,7 +192,7 @@ The objects' ids; piped objects carrying MaintenanceId bind here, and a piped id
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixMaintenanceId[]` |
 | Parameter sets | ById, All |
 | Aliases | MaintenanceId |
 | Required | True, False |
@@ -429,7 +429,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixMaintenanceId[]`: Bound to -Id (ByPropertyName). The id of a maintenance period: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixHostGroup>[]`: Bound to -Group (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixHost>[]`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixTrigger>[]`: Bound to -Trigger (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.

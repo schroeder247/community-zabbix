@@ -12,7 +12,7 @@ Gets the templates that hosts are linked to.
 ```
 Get-ZbxTemplate
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixTemplateId[]>]
    [-Group <ZabbixReference<ZabbixTemplateGroup>[]>]
    [-ParentTemplate <ZabbixReference<ZabbixTemplate>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
@@ -68,7 +68,7 @@ Get-ZbxTemplate
 ```
 Get-ZbxTemplate
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixTemplateId[]>
    [-Group <ZabbixReference<ZabbixTemplateGroup>[]>]
    [-ParentTemplate <ZabbixReference<ZabbixTemplate>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
@@ -197,7 +197,7 @@ The objects' ids; piped objects carrying TemplateId bind here, and a piped id se
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixTemplateId[]` |
 | Parameter sets | ById, All |
 | Aliases | TemplateId |
 | Required | True, False |
@@ -479,7 +479,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixTemplateId[]`: Bound to -Id (ByPropertyName). The id of a template: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixTemplateGroup>[]`: Bound to -Group (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixTemplate>[]`: Bound to -ParentTemplate (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixHost>[]`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.

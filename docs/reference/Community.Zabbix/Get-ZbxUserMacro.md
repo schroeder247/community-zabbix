@@ -12,10 +12,10 @@ Gets the user macros that items and triggers refer to.
 ```
 Get-ZbxUserMacro
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixUserMacroId[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
-   [-GlobalMacroId <ulong[]>]
+   [-GlobalMacroId <ZabbixUserMacroId[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-Include <string[]>]
    [-Editable]
@@ -42,7 +42,7 @@ Get-ZbxUserMacro
    [-SortField <string[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
-   [-GlobalMacroId <ulong[]>]
+   [-GlobalMacroId <ZabbixUserMacroId[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-Include <string[]>]
    [-Editable]
@@ -66,10 +66,10 @@ Get-ZbxUserMacro
 ```
 Get-ZbxUserMacro
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixUserMacroId[]>
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
-   [-GlobalMacroId <ulong[]>]
+   [-GlobalMacroId <ZabbixUserMacroId[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-Include <string[]>]
    [-Editable]
@@ -96,7 +96,7 @@ Get-ZbxUserMacro
    -Filter <ZabbixUserMacroGetParameters>
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
-   [-GlobalMacroId <ulong[]>]
+   [-GlobalMacroId <ZabbixUserMacroId[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-Include <string[]>]
    [-Editable]
@@ -194,7 +194,7 @@ The objects' ids; piped objects carrying HostMacroId bind here, and a piped id s
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixUserMacroId[]` |
 | Parameter sets | ById, All |
 | Aliases | HostMacroId |
 | Required | True, False |
@@ -250,11 +250,11 @@ Filters by host: ids, names, or objects (e.g. from Get-ZbxHost). From the pipeli
 
 ### -GlobalMacroId
 
-Filters by raw globalmacroids (ids only: the object type these ids refer to varies, so names cannot be resolved). Wire field globalmacroids.
+Filters by raw globalmacroids (ids only: no command reads the object by name). Wire field globalmacroids.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixUserMacroId[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -461,7 +461,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixUserMacroId[]`: Bound to -Id (ByPropertyName). The id of a user macro: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixHostGroup>[]`: Bound to -Group (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixHost>[]`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixTemplate>[]`: Bound to -Template (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.

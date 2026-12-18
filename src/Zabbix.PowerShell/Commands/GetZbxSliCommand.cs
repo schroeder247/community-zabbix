@@ -37,7 +37,7 @@ public sealed class GetZbxSliCommand : ZabbixServerCmdlet
 
     /// <summary>The services to report on; every service under the SLA when omitted.</summary>
     [Parameter]
-    public ulong[]? ServiceId { get; set; }
+    public ZabbixServiceId[]? ServiceId { get; set; }
 
     /// <inheritdoc/>
     protected override void ProcessRecord()
@@ -52,7 +52,7 @@ public sealed class GetZbxSliCommand : ZabbixServerCmdlet
                     PeriodFrom = PeriodFrom,
                     PeriodTo = PeriodTo,
                     Periods = Periods,
-                    ServiceIds = ZabbixIdValues.Ids<ZabbixServiceId>(ServiceId),
+                    ServiceIds = ServiceId,
                 };
                 return await ZabbixClient.Slas.GetSliAsync(request, cancellationToken).ConfigureAwait(false);
             }, out ZabbixSliReport? result, Sla) && result is not null)

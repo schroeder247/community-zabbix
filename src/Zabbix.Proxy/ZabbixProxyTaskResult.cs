@@ -23,7 +23,7 @@ public sealed record ZabbixProxyTaskResult
     /// <param name="status">How the command ended.</param>
     /// <param name="info">The command's output or the failure reason.</param>
     /// <param name="parentTaskId">The task this is the result of.</param>
-    public ZabbixProxyTaskResult(ZabbixProxyTaskType type, DateTimeOffset clock, TimeSpan ttl, ZabbixProxyTaskResultStatus status, string? info, ulong parentTaskId)
+    public ZabbixProxyTaskResult(ZabbixProxyTaskType type, DateTimeOffset clock, TimeSpan ttl, ZabbixProxyTaskResultStatus status, string? info, ZabbixTaskId parentTaskId)
     {
         Type = type;
         Clock = clock;
@@ -104,5 +104,6 @@ public sealed record ZabbixProxyTaskResult
 
     /// <summary>Gets the task this is the result of.</summary>
     [JsonPropertyName("parent_taskid")]
-    public ulong ParentTaskId { get; init; }
+    [JsonConverter(typeof(ZabbixIdNumberJsonConverter<ZabbixTaskId>))]
+    public ZabbixTaskId ParentTaskId { get; init; }
 }

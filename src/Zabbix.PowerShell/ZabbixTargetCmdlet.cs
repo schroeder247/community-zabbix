@@ -37,7 +37,12 @@ public abstract class ZabbixTargetCmdlet<TEntity> : ZabbixServerCmdlet
     /// The objects' ids. Abstract for the reason <see cref="Name"/> is: the derived class declares it with
     /// <c>[Parameter(Mandatory = true, ParameterSetName = ById)]</c>, at position 0 when the object has no <c>-Name</c>.
     /// </summary>
-    public abstract ulong[]? Id { get; set; }
+    // -Id itself is the derived class's, typed as its object's id (ZabbixHostId[] on a host's command) so a piped record's
+    // typed id binds as itself; the base reads and clears it as numbers here.
+    private protected abstract ulong[]? IdValues { get; set; }
+
+    /// <summary>The <c>-Id</c> parameter's name.</summary>
+    private protected const string IdParameter = "Id";
 
     /// <summary>
     /// The objects to act on, from the pipeline: an object a <c>Get-</c> command wrote, an id (a decimal text or an
@@ -94,7 +99,7 @@ public abstract class ZabbixTargetCmdlet<TEntity> : ZabbixServerCmdlet
         string? selector = ParameterSetName switch
         {
             ZabbixParameterSets.ByName => nameof(Name),
-            ZabbixParameterSets.ById => nameof(Id),
+            ZabbixParameterSets.ById => IdParameter,
             _ => null,
         };
         string? other = selector is null ? null : piped ? "the pipeline" : written ? "-" + nameof(InputObject) : null;
@@ -108,7 +113,7 @@ public abstract class ZabbixTargetCmdlet<TEntity> : ZabbixServerCmdlet
         if (selector is null && !piped && InputObject is not { Length: > 0 })
         {
             string ways = _named ? "its name to -Name, its id to -Id," : "its id to -Id";
-            ThrowTerminatingError(ZabbixErrors.From(new ZabbixParameterException("ZabbixTargetMissing", _named ? nameof(Name) : nameof(Id),
+            ThrowTerminatingError(ZabbixErrors.From(new ZabbixParameterException("ZabbixTargetMissing", _named ? nameof(Name) : IdParameter,
                 $"Say which {noun} to {Doing}: give {ways} or pipe it in.")));
         }
     }
@@ -131,7 +136,7 @@ public abstract class ZabbixTargetCmdlet<TEntity> : ZabbixServerCmdlet
                 references.AddRange((Name ?? []).Select(ZabbixReference<TEntity>.ByName));
                 return references.Count > 0;
             case ZabbixParameterSets.ById:
-                references.AddRange((Id ?? []).Select(ZabbixReference<TEntity>.ById));
+                references.AddRange((IdValues ?? []).Select(ZabbixReference<TEntity>.ById));
                 return references.Count > 0;
         }
         // A piped $null binds the list as nothing at all, and is refused as one object.

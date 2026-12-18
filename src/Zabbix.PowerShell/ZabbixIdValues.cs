@@ -34,6 +34,15 @@ internal static class ZabbixIdValues
         where TId : struct, IZabbixId<TId>
         => ids is null ? null : [.. ids.Select(TId.FromUInt64)];
 
+    // -Id as the base commands read it: the typed parameter's numbers, and back.
+    public static ulong[]? Numbers<TId>(TId[]? ids)
+        where TId : struct, IZabbixId<TId>
+        => ids is null ? null : [.. ids.Select(static id => id.Value)];
+
+    public static TId[]? Typed<TId>(ulong[]? ids)
+        where TId : struct, IZabbixId<TId>
+        => ids is null ? null : [.. ids.Select(TId.FromUInt64)];
+
     public static Task<IReadOnlyList<ulong>> OfAsync(Task<IReadOnlyList<ulong>> ids) => ids;
 
     public static async Task<IReadOnlyList<ulong>> OfAsync<TId>(Task<IReadOnlyList<TId>> ids)

@@ -69,15 +69,30 @@ The generator types an id field by the object it refers to:
 A link request, whose one field is the id of the record it links (`TemplateGroupRequest`, `{ "groupid": … }`), takes
 that record's id type, so `Groups = [new(group)]` and `Groups = [groupId]` both stay typed.
 
-An id that names none of these, such as a sub-object's own id (`operationid`, `widgetid`, a dashboard page's) or a
-polymorphic one (`objectid`, `resourceid`), stays `ulong`: there is no object to name. Lists follow their element
+4. the parts (`idTypes.parts`): a part of an object that Zabbix keys by its own id but reads through its owner, such as
+   an action's operation (`ZabbixActionOperationId`), a dashboard's page and widget, a map's element, link and shape, an
+   HTTP test's step and a value map's mapping. 34 in all; each has its id type, though no client reads it alone.
+
+An id whose object another field says (`objectid` beside `object`, an audit entry's `resourceid`, a map element's
+`elementid`, a page target's `Id` beside its `Kind`) stays `ulong`: no one type names it. Typed accessors sit beside an
+event's, a problem's and a map element's (`ZabbixEvent.TriggerId`, `ZabbixMapElement.ElementHostId`, …): each reads the
+id as its kind's type, and is `null` for another kind. A conformance test lists each
+of these and fails when any other public member of any package, or any module parameter, holds a raw `ulong` id
+(`DesignConformanceTests.Every_public_id_an_object_owns_is_its_objects_id_type`,
+`ModuleShapeTests.Every_module_id_an_object_owns_is_its_objects_id_type`). Lists follow their element
 (`IReadOnlyList<ZabbixHostId>`), and so do the client's verbs: `DeleteAsync(ZabbixHostId)`, `FindAsync(ZabbixHostId)`,
 `CreateAsync` returning `Task<ZabbixHostId>`, the indexers, and the tree's nodes (`ZabbixHostNode.Id` is a
 `ZabbixHostId?`).
 
 On the wire an id is still the string Zabbix sends; `ZabbixIdJsonConverter<TId>` reads a number or a string and
-writes the string. The PowerShell cmdlets keep `-Id` and the other id parameters as `ulong`, as a script writes them,
-and convert: a piped record's typed id binds as its number, the commands write numbers where they wrote ids, and the
+writes the string. The id types live in `Community.Zabbix.Abstractions`, so the wire, agent and proxy libraries use them
+too: a proxy's configuration is keyed by `ZabbixHostId` and `ZabbixItemId`, and its history, task, discovery and
+connector records carry typed ids. Those protocols write an id as a JSON number, as the server does, so their records
+name `ZabbixIdNumberJsonConverter<TId>` on each id.
+
+The PowerShell commands type `-Id` and the other id parameters the same way (`Get-ZbxHost -Id` takes `ZabbixHostId[]`).
+PowerShell binds a number, a decimal text, an `Import-Csv` column and a piped record's typed id to it, through the id's
+conversion from `ulong` and its `Parse`; an id of 0 is refused on the commands that change or remove objects. The
 module's type data serializes an id as its text, so `Export-Clixml`, a job or a remoting session hands on `"10084"`.
 
 ## Consequences

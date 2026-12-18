@@ -82,7 +82,7 @@ public sealed class IdSelectionTests
             static (client, parameters, cancellationToken) => client.HostGroups.GetAsync(parameters, cancellationToken),
             ids => new ZabbixHostGroupGetParameters
             {
-                Filter = ids.Count == 0 ? null : new() { GroupId = ids },
+                Filter = ids.Count == 0 ? null : new() { GroupId = [.. ids] },
             },
             selection => new ZabbixHostGroupGetParameters { Output = selection.Output is { } output ? [.. output.Select(static name => new ZabbixField<ZabbixHostGroup>(name))] : null, Filter = new(selection.Filter), Search = new(selection.Search), SearchByAny = selection.SearchByAny, StartSearch = selection.StartSearch, SearchWildcardsEnabled = selection.SearchWildcardsEnabled, Limit = selection.Limit },
             nameFilterable: true);
@@ -92,7 +92,7 @@ public sealed class IdSelectionTests
 
         Assert.Null(parameters.GroupIds);
         Assert.NotNull(parameters.Filter);
-        Assert.Equal<ulong>([5, 6], parameters.Filter.GroupId!);
+        Assert.Equal<ZabbixHostGroupId>([5, 6], parameters.Filter.GroupId!);
     }
 
     [Fact]

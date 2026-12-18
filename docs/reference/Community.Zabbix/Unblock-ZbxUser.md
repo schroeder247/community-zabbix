@@ -40,7 +40,7 @@ Unblock-ZbxUser
 
 ```
 Unblock-ZbxUser
-   -Id <ulong[]>
+   -Id <ZabbixUserId[]>
    [-PassThru]
    [-Force]
    [-BatchSize <int>]
@@ -96,7 +96,7 @@ The users to unblock, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixUserId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

@@ -62,7 +62,7 @@ Set-ZbxNetworkDiscoveryRule
 
 ```
 Set-ZbxNetworkDiscoveryRule
-   -Id <ulong[]>
+   -Id <ZabbixNetworkDiscoveryRuleId[]>
    [-Proxy <ZabbixReference<ZabbixProxy>>]
    [-NewName <string>]
    [-IPRange <string>]
@@ -129,7 +129,7 @@ The network discovery rules to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixNetworkDiscoveryRuleId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

@@ -38,7 +38,7 @@ Remove-ZbxReport
 
 ```
 Remove-ZbxReport
-   -Id <ulong[]>
+   -Id <ZabbixReportId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The scheduled reports to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixReportId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

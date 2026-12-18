@@ -34,7 +34,7 @@ Set-ZbxHostInterface
 
 ```
 Set-ZbxHostInterface
-   [-Id] <ulong[]>
+   [-Id] <ZabbixHostInterfaceId[]>
    [-HostReference <ZabbixReference<ZabbixHost>>]
    [-Type <ZabbixInterfaceType>]
    [-IP <string>]
@@ -84,7 +84,7 @@ The host interfaces to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixHostInterfaceId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

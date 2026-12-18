@@ -369,7 +369,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         // fields); one that does not (an option like alert.objectids whose target type varies with another field) is
         // left as a plain raw-id string[]? so the option is still reachable, just without name resolution.
         foreach ((FieldDescription field, string concept, EntityInfo? target) in get.Filters)
-            EmitGetFilterParameter(code, field, concept, target, field.Required);
+            EmitGetFilterParameter(code, field, concept, target, field.Required, _ids.ClrType(entity.Object, field.Wire, entity.GetParameters.Name) ?? "ulong");
         EmitGetSwitches(code, get);
         EmitGetWindow(code, get);
         EmitGetKey(code, get);
@@ -416,8 +416,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         if (entity.IdKind != "id")
         {
             // A CUID key (a 25-character string) is not a ulong: the object has no -Id set. Its own ids go through -Filter.
-            code.Append("    /// <summary>Not a parameter: a ").Append(Prose(entity.Noun)).Append("'s id is a CUID string, not a number; select by the other parameters or by <c>-Filter</c>.</summary>\n");
-            code.Append("    public override ulong[]? Id { get; set; }\n\n");
+            code.Append("    // No -Id: a ").Append(Prose(entity.Noun)).Append("'s id is a CUID string, not a number; select by the other parameters or by -Filter.\n");
+            code.Append("    /// <inheritdoc/>\n    private protected override ulong[]? IdValues\n    {\n        get => null;\n        set { }\n    }\n\n");
         }
         else
         {
@@ -434,7 +434,9 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             // there, the id selects, the filter narrows (ZabbixGetCmdlet.Selection).
             code.Append("    [global::System.Management.Automation.Parameter(ParameterSetName = ZabbixParameterSets.All, ValueFromPipelineByPropertyName = true)]\n");
             if (entity.IdMember != "Id") code.Append("    [global::System.Management.Automation.Alias(").Append(Lit(entity.IdMember)).Append(")]\n");
-            code.Append("    [global::Community.Zabbix.PowerShell.ZabbixId]\n    public override ulong[]? Id { get; set; }\n\n");
+            string idType = IdParameterType(entity);
+            code.Append("    [global::Community.Zabbix.PowerShell.ZabbixId]\n    public ").Append(idType).Append("[]? Id { get; set; }\n\n");
+            EmitIdValues(code, idType);
         }
 
         // -Filter is abstract on the base for the same "an attribute cannot take a type parameter" reason -Name is
@@ -622,7 +624,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         return null;
     }
 
-    private void EmitGetFilterParameter(StringBuilder code, FieldDescription field, string concept, EntityInfo? target, bool required)
+    private void EmitGetFilterParameter(StringBuilder code, FieldDescription field, string concept, EntityInfo? target, bool required, string idType)
     {
         if (target is not null)
         {
@@ -655,10 +657,10 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         else
         {
             code.Append("    /// <summary>Filters by raw ").Append(field.Wire)
-                .Append(" (ids only: the object type these ids refer to varies, so names cannot be resolved). Wire field ")
+                .Append(idType == "ulong" ? " (ids only: the object type these ids refer to varies, so names cannot be resolved). Wire field " : " (ids only: no command reads the object by name). Wire field ")
                 .Append(field.Wire).Append(".</summary>\n");
             code.Append(required ? "    [global::System.Management.Automation.Parameter(Mandatory = true)]\n" : "    [global::System.Management.Automation.Parameter]\n");
-            code.Append("    public ulong[]? ").Append(Singular(field)).Append(" { get; set; }\n\n");
+            code.Append("    public ").Append(idType).Append("[]? ").Append(Singular(field)).Append(" { get; set; }\n\n");
         }
     }
 
@@ -1206,8 +1208,27 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append("    [global::System.Management.Automation.Parameter(Mandatory = true").Append(entity.NameField is null ? ", Position = 0" : string.Empty).Append(", ParameterSetName = ZabbixParameterSets.ById)]\n");
         code.Append("    [global::Community.Zabbix.PowerShell.ZabbixId]\n");
         // Id 0 is Zabbix's "none", never an object to change or delete.
-        code.Append("    [global::System.Management.Automation.ValidateRange(global::System.Management.Automation.ValidateRangeKind.Positive)]\n");
-        code.Append("    public override ulong[]? Id { get; set; }\n\n");
+        code.Append("    [global::Community.Zabbix.PowerShell.ZabbixPositiveId]\n");
+        string idType = IdParameterType(entity);
+        code.Append("    public ").Append(idType).Append("[]? Id { get; set; }\n\n");
+        EmitIdValues(code, idType);
+    }
+
+    // -Id's type: the object's own id (ZabbixHostId on a host's commands, so a piped record's typed id binds as itself and a
+    // number or decimal text converts), a ulong where the object has no id type.
+    private string IdParameterType(EntityInfo entity) => entity.IdKind == "id" ? _ids.Of(entity.Object) ?? _ids.ClrType(entity.Object, entity.IdField) ?? "ulong" : "ulong";
+
+    // The base commands read and clear -Id as numbers (ZabbixGetCmdlet, ZabbixTargetCmdlet).
+    private static void EmitIdValues(StringBuilder code, string idType)
+    {
+        code.Append("    /// <inheritdoc/>\n    private protected override ulong[]? IdValues\n    {\n");
+        if (idType == "ulong")
+        {
+            code.Append("        get => Id;\n        set => Id = value;\n    }\n\n");
+            return;
+        }
+        code.Append("        get => global::Community.Zabbix.PowerShell.ZabbixIdValues.Numbers(Id);\n");
+        code.Append("        set => Id = global::Community.Zabbix.PowerShell.ZabbixIdValues.Typed<").Append(idType).Append(">(value);\n    }\n\n");
     }
 
     // The name of a reference-list field's raw-id twin (hosts -> HostIds): the singular of the field name plus "Ids",
@@ -1591,7 +1612,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
                     return new("global::Community.Zabbix.PowerShell.ZabbixReference<" + Qualified(referred.Read.Name) + ">?", false, false, false, Scalar: referred);
                 return InterfaceReference(serviceObject, field) is { } polled
                     ? new("global::Community.Zabbix.PowerShell.ZabbixReference<" + Qualified(polled.Read.Name) + ">?", false, false, false, IdReference: polled)
-                    : new("ulong?", false, true, true);
+                    : new((_ids.ClrType(serviceObject, field.Wire, record) ?? "ulong") + "?", false, true, true);
             case "clock": return new("global::System.DateTimeOffset?", false, false, true, Clock: true);
             case "date": return new("global::System.DateOnly?", false, false, true, Date: true);
             case "timeofday": return new("global::System.TimeOnly?", false, false, true, TimeOfDay: true);
@@ -1631,7 +1652,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             return new(Qualified(name) + "[]?", false, false, false, PairName: PairNameOf(name));
         }
         if (field.Kind == "list:string") return new("string[]?", false, false, false);
-        if (field.Kind == "list:id") return new("ulong[]?", false, false, false);
+        if (field.Kind == "list:id") return new((_ids.ClrType(serviceObject, field.Wire, record) ?? "ulong") + "[]?", false, false, false);
         _problems.Add(new(ZabbixDiagnostics.NotGenerated, "'" + field.Kind + "' is not a kind the cmdlet generator turns into a parameter", record, field.Wire));
         return null;
     }

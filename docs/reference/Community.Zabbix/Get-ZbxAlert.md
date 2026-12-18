@@ -12,7 +12,7 @@ Gets the alerts that actions sent or ran.
 ```
 Get-ZbxAlert
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixAlertId[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-ObjectId <ulong[]>]
@@ -43,7 +43,7 @@ Get-ZbxAlert
 ```
 Get-ZbxAlert
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixAlertId[]>
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-ObjectId <ulong[]>]
@@ -156,7 +156,7 @@ The objects' ids; piped objects carrying AlertId bind here, and a piped id selec
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixAlertId[]` |
 | Parameter sets | ById, All |
 | Aliases | AlertId |
 | Required | True, False |
@@ -483,7 +483,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixAlertId[]`: Bound to -Id (ByPropertyName). The id of an alert: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixHostGroup>[]`: Bound to -Group (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixHost>[]`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixAction>[]`: Bound to -Action (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.

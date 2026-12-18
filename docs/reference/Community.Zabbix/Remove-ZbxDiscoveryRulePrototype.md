@@ -38,7 +38,7 @@ Remove-ZbxDiscoveryRulePrototype
 
 ```
 Remove-ZbxDiscoveryRulePrototype
-   -Id <ulong[]>
+   -Id <ZabbixDiscoveryRulePrototypeId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The discovery rule prototypes to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixDiscoveryRulePrototypeId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

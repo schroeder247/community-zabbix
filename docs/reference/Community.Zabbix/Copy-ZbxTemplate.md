@@ -39,7 +39,7 @@ Copy-ZbxTemplate
 ```
 Copy-ZbxTemplate
    [-NewName] <string>
-   -Id <ulong[]>
+   -Id <ZabbixTemplateId[]>
    [-Force]
    [-PassThru]
    [-Connection <ZabbixConnection>]
@@ -93,7 +93,7 @@ The template to copy, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixTemplateId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

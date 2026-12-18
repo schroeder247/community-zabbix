@@ -48,7 +48,7 @@ Set-ZbxRole
 
 ```
 Set-ZbxRole
-   -Id <ulong[]>
+   -Id <ZabbixRoleId[]>
    [-NewName <string>]
    [-Type <ZabbixRoleType>]
    [-Rules <ZabbixRoleRuleRequest>]
@@ -108,7 +108,7 @@ The user roles to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixRoleId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

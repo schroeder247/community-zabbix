@@ -28,7 +28,7 @@ Set-ZbxModule
 
 ```
 Set-ZbxModule
-   [-Id] <ulong[]>
+   [-Id] <ZabbixModuleId[]>
    [-Status <ZabbixModuleStatus>]
    [-Configuration <JsonElement>]
    [-AdditionalProperty <Hashtable>]
@@ -72,7 +72,7 @@ The frontend modules to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixModuleId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

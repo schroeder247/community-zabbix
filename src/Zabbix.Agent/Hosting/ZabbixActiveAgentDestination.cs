@@ -475,8 +475,8 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         foreach (ZabbixItemAssignment assignment in data)
         {
             rows++;
-            if (byId.ContainsKey(assignment.ItemId) && repeated == 0) repeated = assignment.ItemId;
-            byId[assignment.ItemId] = assignment;
+            if (byId.ContainsKey(assignment.ItemId.Value) && repeated == 0) repeated = assignment.ItemId.Value;
+            byId[assignment.ItemId.Value] = assignment;
         }
         if (repeated != 0) AgentLog.ActiveChecksRepeatItem(_logger, _name, repeated, rows - byId.Count);
         return byId.ToFrozenDictionary();
@@ -540,7 +540,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
             var scheduled = new Dictionary<ulong, Scheduled>(assignments.Count);
             foreach (ZabbixItemAssignment assignment in assignments.Values)
             {
-                scheduled[assignment.ItemId] = _scheduled.TryGetValue(assignment.ItemId, out Scheduled? held) && held.IsAssignedBy(assignment)
+                scheduled[assignment.ItemId.Value] = _scheduled.TryGetValue(assignment.ItemId.Value, out Scheduled? held) && held.IsAssignedBy(assignment)
                     ? held
                     : Prepare(assignment, now, zone);
             }
@@ -556,19 +556,19 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     {
         if (!ZabbixItemKey.TryParse(assignment.Key.ToString(), out ZabbixItemKey key))
         {
-            Admit(assignment.ItemId, "The item key cannot be parsed.", supported: false, now);
+            Admit(assignment.ItemId.Value, "The item key cannot be parsed.", supported: false, now);
             return new Scheduled(assignment, check: null);
         }
         if (!ZabbixItemDelay.TryParse(assignment.Delay.ToString(), out ZabbixItemDelay? delay, out string? error))
         {
-            AgentLog.ItemDelayInvalid(_logger, _name, assignment.ItemId, assignment.Key.ToString(), error);
-            Admit(assignment.ItemId, error, supported: false, now);
+            AgentLog.ItemDelayInvalid(_logger, _name, assignment.ItemId.Value, assignment.Key.ToString(), error);
+            Admit(assignment.ItemId.Value, error, supported: false, now);
             return new Scheduled(assignment, check: null);
         }
         TimeSpan timeout = assignment.Timeout?.Length is { } length && length > TimeSpan.Zero ? length : _options.CheckTimeout;
-        return new Scheduled(assignment, new Check(assignment.ItemId, key, delay, timeout))
+        return new Scheduled(assignment, new Check(assignment.ItemId.Value, key, delay, timeout))
         {
-            At = delay.IsScheduling ? delay.GetNextCheck(now, zone, unchecked((long)assignment.ItemId)) : now,
+            At = delay.IsScheduling ? delay.GetNextCheck(now, zone, unchecked((long)assignment.ItemId.Value)) : now,
         };
     }
 
@@ -635,7 +635,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
                     }
                     _queue.Dequeue();
                     next.Queued = false;
-                    ulong itemId = next.Assignment.ItemId;
+                    ulong itemId = next.Assignment.ItemId.Value;
                     if (_running.ContainsKey(itemId)) continue;                                // the item's earlier form still runs: queued again when it ends
                     next.Running = true;
                     next.At = null;
@@ -727,7 +727,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     /// </summary>
     private void Finish(Scheduled item, ZabbixAgentAnswer? answer, DateTimeOffset clock)
     {
-        ulong itemId = item.Assignment.ItemId;
+        ulong itemId = item.Assignment.ItemId.Value;
         lock (_scheduling)
         {
             DateTimeOffset after = ReadClock();                                                 // a step back meanwhile moved item.Since too

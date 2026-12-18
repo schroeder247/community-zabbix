@@ -12,7 +12,7 @@ Gets the scheduled reports that email dashboards on a schedule.
 ```
 Get-ZbxReport
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixReportId[]>]
    [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -54,7 +54,7 @@ Get-ZbxReport
 ```
 Get-ZbxReport
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixReportId[]>
    [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -151,7 +151,7 @@ The objects' ids; piped objects carrying ReportId bind here, and a piped id sele
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixReportId[]` |
 | Parameter sets | ById, All |
 | Aliases | ReportId |
 | Required | True, False |
@@ -328,7 +328,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixReportId[]`: Bound to -Id (ByPropertyName). The id of a scheduled report: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 
 ## OUTPUTS
 

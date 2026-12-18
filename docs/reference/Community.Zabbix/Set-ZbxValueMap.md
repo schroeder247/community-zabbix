@@ -48,7 +48,7 @@ Set-ZbxValueMap
 
 ```
 Set-ZbxValueMap
-   -Id <ulong[]>
+   -Id <ZabbixValueMapId[]>
    [-Uuid <string>]
    [-NewName <string>]
    [-Mapping <ZabbixValueMapMappingRequest[]>]
@@ -108,7 +108,7 @@ The value maps to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixValueMapId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

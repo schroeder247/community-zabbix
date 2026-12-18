@@ -31,11 +31,11 @@ public sealed class GetZbxGraphItemCommand : ZabbixServerCmdlet
     [Parameter(Mandatory = true, Position = 0, ParameterSetName = ById, ValueFromPipelineByPropertyName = true)]
     [Alias("GraphId")]
     [ZabbixId]
-    public ulong[]? Id { get; set; }
+    public ZabbixGraphId[]? Id { get; set; }
 
     /// <summary>The items whose graph items to get, instead of a graph.</summary>
     [Parameter(Mandatory = true, ParameterSetName = ByItem)]
-    public ulong[]? ItemId { get; set; }
+    public ZabbixItemId[]? ItemId { get; set; }
 
     /// <summary>The related objects to return with every field: <c>Graphs</c>, each graph item's graphs.</summary>
     [Parameter]

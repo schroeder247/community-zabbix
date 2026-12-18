@@ -25,7 +25,7 @@ public sealed class GetZbxHttpTestCommand : ZabbixServerCmdlet
     /// <summary>The web scenario ids. Not by position: <c>-Name</c> is, as on every <c>Get-</c> command.</summary>
     [Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.ById, ValueFromPipelineByPropertyName = true)]
     [ZabbixId]
-    public ulong[]? Id { get; set; }
+    public ZabbixHttpTestId[]? Id { get; set; }
 
     /// <summary>The web scenario's name, matched exactly, as Zabbix stores it; <c>*</c> and <c>?</c> are wildcards, and a pattern ignores case; brackets are literal.</summary>
     [Parameter(Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]

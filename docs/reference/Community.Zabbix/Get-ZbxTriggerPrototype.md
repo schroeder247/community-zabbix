@@ -12,7 +12,7 @@ Gets the trigger prototypes that discovery rules turn into triggers.
 ```
 Get-ZbxTriggerPrototype
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixTriggerPrototypeId[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
@@ -68,7 +68,7 @@ Get-ZbxTriggerPrototype
 ```
 Get-ZbxTriggerPrototype
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixTriggerPrototypeId[]>
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
@@ -187,7 +187,7 @@ The objects' ids; piped objects carrying TriggerId bind here, and a piped id sel
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixTriggerPrototypeId[]` |
 | Parameter sets | ById, All |
 | Aliases | TriggerId |
 | Required | True, False |
@@ -469,7 +469,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixTriggerPrototypeId[]`: Bound to -Id (ByPropertyName). The id of a trigger prototype: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixHostGroup>[]`: Bound to -Group (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixTemplate>[]`: Bound to -Template (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixHost>[]`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.

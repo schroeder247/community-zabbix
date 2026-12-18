@@ -29,7 +29,7 @@ public sealed record ZabbixReportTestRequest : IJsonOnSerializing
     /// <param name="dashboardId">The dashboard the report shows.</param>
     /// <param name="userId">The user whose view of the dashboard the report shows.</param>
     [SetsRequiredMembers]
-    public ZabbixReportTestRequest(string name, ulong dashboardId, ulong userId)
+    public ZabbixReportTestRequest(string name, ZabbixDashboardId dashboardId, ZabbixUserId userId)
     {
         Name = name;
         DashboardId = dashboardId;
@@ -44,12 +44,14 @@ public sealed record ZabbixReportTestRequest : IJsonOnSerializing
     /// <summary>The dashboard the report shows.</summary>
     [JsonPropertyName("dashboardid")]
     [JsonRequired]
-    public required ulong DashboardId { get; set; }
+    [JsonConverter(typeof(ZabbixIdNumberJsonConverter<ZabbixDashboardId>))]
+    public required ZabbixDashboardId DashboardId { get; set; }
 
     /// <summary>The user whose view of the dashboard the report shows.</summary>
     [JsonPropertyName("userid")]
     [JsonRequired]
-    public required ulong UserId { get; set; }
+    [JsonConverter(typeof(ZabbixIdNumberJsonConverter<ZabbixUserId>))]
+    public required ZabbixUserId UserId { get; set; }
 
     /// <summary>The period the report covers, the API's <c>ZabbixReportPeriod</c> as its number: 0 a day, 1 a week, 2 a month, 3 a year.</summary>
     [JsonPropertyName("period")]

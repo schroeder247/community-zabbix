@@ -432,7 +432,7 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>What a webhook returned and logged; empty for the other media types.</returns>
     /// <exception cref="ZabbixServerRefusedException">The server refused, or the message didn't go out (the media type's error).</exception>
-    public Task<ZabbixAlertSendResult> SendAlertAsync(ulong mediaTypeId, string sendTo, string subject, string message, CancellationToken cancellationToken = default)
+    public Task<ZabbixAlertSendResult> SendAlertAsync(ZabbixMediaTypeId mediaTypeId, string sendTo, string subject, string message, CancellationToken cancellationToken = default)
         => SendAlertAsync(mediaTypeId, sendTo, subject, message, null, cancellationToken);
 
     /// <summary>
@@ -448,7 +448,7 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>What a webhook returned and logged; empty for the other media types.</returns>
     /// <exception cref="ZabbixServerRefusedException">The server refused, or the message didn't go out (the media type's error).</exception>
-    public virtual Task<ZabbixAlertSendResult> SendAlertAsync(ulong mediaTypeId, string sendTo, string subject, string message, ZabbixAlertParameters? parameters, CancellationToken cancellationToken = default) => ServerWire.SendAlertAsync(mediaTypeId, sendTo, subject, message, parameters, cancellationToken);
+    public virtual Task<ZabbixAlertSendResult> SendAlertAsync(ZabbixMediaTypeId mediaTypeId, string sendTo, string subject, string message, ZabbixAlertParameters? parameters, CancellationToken cancellationToken = default) => ServerWire.SendAlertAsync(mediaTypeId, sendTo, subject, message, parameters, cancellationToken);
 
     /// <summary><c>report.test</c>: a scheduled report generated now and sent to the session's user.</summary>
     /// <param name="request">The report: its dashboard, the user whose view it shows, its period, and its message.</param>

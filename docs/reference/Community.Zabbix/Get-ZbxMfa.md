@@ -12,7 +12,7 @@ Gets the MFA methods that ask users for a second factor.
 ```
 Get-ZbxMfa
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixMfaMethodId[]>]
    [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -54,7 +54,7 @@ Get-ZbxMfa
 ```
 Get-ZbxMfa
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixMfaMethodId[]>
    [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -151,7 +151,7 @@ The objects' ids; piped objects carrying MfaId bind here, and a piped id selects
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixMfaMethodId[]` |
 | Parameter sets | ById, All |
 | Aliases | MfaId |
 | Required | True, False |
@@ -328,7 +328,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixMfaMethodId[]`: Bound to -Id (ByPropertyName). The id of an MFA method: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 
 ## OUTPUTS
 

@@ -38,7 +38,7 @@ Clear-ZbxHistory
 
 ```
 Clear-ZbxHistory
-   -Id <ulong[]>
+   -Id <ZabbixItemId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The items whose history to clear, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixItemId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

@@ -468,8 +468,8 @@ public sealed class ParameterShapeTests
     public void A_parameter_name_has_one_type_across_the_modules()
     {
         // SD03, "Use Consistent Parameter Types": a name keeps its type on every cmdlet. Compared by shape: a nullable
-        // is its value type, an array its element, a reference a reference whatever it names, each object's own enum
-        // one enum (-Status, -Type), each object's own request record or get parameters one record (-Tag, -Filter) and
+        // is its value type, an array its element, a reference a reference whatever it names, each object's own id one id
+        // (-Id), each object's own enum one enum (-Status, -Type), each object's own request record or get parameters one record (-Tag, -Filter) and
         // each kind's own running session one session (-Session: an agent's, an active proxy's, a passive proxy's). The
         // reviewed differences are listed: the API's own word for two concepts (a report's -ActiveSince is a date, a
         // maintenance's a clock; an item's -Delay is an update interval, a web scenario's a length of time;
@@ -496,7 +496,7 @@ public sealed class ParameterShapeTests
             "Highlight: Boolean, Record",
             "History: ZabbixDuration, ZabbixProxyHistoryItem",
             "HostGroup: Reference, String",
-            "Id: Int64, String, UInt64",
+            "Id: Int64, String, ZabbixId",
             "InputObject: PSObject, String",
             "Interface: Record, Reference",
             "InterfacePort: Int32, ZabbixPort",
@@ -526,6 +526,7 @@ public sealed class ParameterShapeTests
             value = Nullable.GetUnderlyingType(value) ?? value;
             if (value.IsGenericType && value.GetGenericTypeDefinition() == typeof(ZabbixReference<>)) return "Reference";
             if (value.IsEnum && value.Namespace == "Community.Zabbix") return "Enum";
+            if (value.IsValueType && typeof(IZabbixId).IsAssignableFrom(value)) return "ZabbixId";
             if (value.GetInterface("IZabbixSession") is not null) return "Session";
             return value.Namespace == "Community.Zabbix.Requests" && (value.Name.EndsWith("Request", StringComparison.Ordinal) || value.Name.EndsWith("GetParameters", StringComparison.Ordinal)) ? "Record" : value.Name;
         }

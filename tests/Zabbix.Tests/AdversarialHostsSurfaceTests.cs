@@ -249,8 +249,8 @@ public sealed class AdversarialHostsSurfaceTests
         ReadOnlyMemory<byte> answer = ZabbixProxyPaging.ActiveChecks(new ZabbixRequest("""{"request":"active checks","host":"c"}"""u8.ToArray(), null), removed,
             new ZabbixProxyAutoregistrations(TimeProvider.System), autoregistration);
 
-        Assert.Equal<ulong>([102, 103], removed.Items.Keys.Order());
-        Assert.Equal([12L], removed.ItemsByHost.Keys);
+        Assert.Equal<ulong>([102, 103], removed.Items.Keys.Select(static id => id.Value).Order());
+        Assert.Equal([new ZabbixHostId(12)], removed.ItemsByHost.Keys);
         using JsonDocument reply = JsonDocument.Parse(answer);
         Assert.Equal(["c.one", "c.two"], reply.RootElement.GetProperty("data").EnumerateArray().Select(item => item.GetProperty("key").GetString()).Order(StringComparer.Ordinal));
     }

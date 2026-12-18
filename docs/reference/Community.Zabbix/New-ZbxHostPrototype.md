@@ -12,7 +12,7 @@ Creates a host prototype.
 ```
 New-ZbxHostPrototype
    [-Name] <string>
-   -RuleId <ulong>
+   -RuleId <ZabbixDiscoveryRuleId>
    [-Uuid <string>]
    [-DisplayName <string>]
    [-CustomInterfaces <ZabbixHostPrototypeInterfaceMode>]
@@ -39,7 +39,7 @@ New-ZbxHostPrototype
 ```
 New-ZbxHostPrototype
    [[-Name] <string>]
-   [-RuleId <ulong>]
+   [-RuleId <ZabbixDiscoveryRuleId>]
    [-Uuid <string>]
    [-DisplayName <string>]
    [-CustomInterfaces <ZabbixHostPrototypeInterfaceMode>]
@@ -85,7 +85,7 @@ ID of the low-level discovery rule the host prototype belongs to. Required.
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixDiscoveryRuleId` |
 | Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
 | Required | True, False |
@@ -378,7 +378,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong`: Bound to -RuleId (ByPropertyName).
+- `ZabbixDiscoveryRuleId`: Bound to -RuleId (ByPropertyName). The id of a discovery rule: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `string`: Bound to -Uuid (ByPropertyName), -Name (ByPropertyName), -DisplayName (ByPropertyName). Text.
 - `ZabbixHostPrototypeInterfaceMode`: Bound to -CustomInterfaces (ByPropertyName). Where a host prototype's discovered hosts get their interfaces.
 - `ZabbixHostStatus`: Bound to -Status (ByPropertyName). Whether a host is monitored.

@@ -38,7 +38,7 @@ Remove-ZbxMap
 
 ```
 Remove-ZbxMap
-   -Id <ulong[]>
+   -Id <ZabbixMapId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The network maps to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixMapId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

@@ -12,7 +12,7 @@ Gets the value maps that turn item values into words.
 ```
 Get-ZbxValueMap
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixValueMapId[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Include <string[]>]
    [-Editable]
@@ -58,7 +58,7 @@ Get-ZbxValueMap
 ```
 Get-ZbxValueMap
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixValueMapId[]>
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Include <string[]>]
    [-Editable]
@@ -167,7 +167,7 @@ The objects' ids; piped objects carrying ValueMapId bind here, and a piped id se
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixValueMapId[]` |
 | Parameter sets | ById, All |
 | Aliases | ValueMapId |
 | Required | True, False |
@@ -374,7 +374,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixValueMapId[]`: Bound to -Id (ByPropertyName). The id of a value map: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixHost>[]`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 
 ## OUTPUTS

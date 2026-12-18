@@ -100,7 +100,7 @@ Set-ZbxProxy
 
 ```
 Set-ZbxProxy
-   -Id <ulong[]>
+   -Id <ZabbixProxyId[]>
    [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>>]
    [-OperatingMode <ZabbixProxyOperatingMode>]
    [-CustomTimeouts <bool>]
@@ -204,7 +204,7 @@ The proxies to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixProxyId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

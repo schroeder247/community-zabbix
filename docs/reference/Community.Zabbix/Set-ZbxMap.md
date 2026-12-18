@@ -122,7 +122,7 @@ Set-ZbxMap
 
 ```
 Set-ZbxMap
-   -Id <ulong[]>
+   -Id <ZabbixMapId[]>
    [-Line <ZabbixMapUpdateLineRequest[]>]
    [-Element <ZabbixMapElementRequest[]>]
    [-BackgroundScale <ZabbixMapBackgroundScale>]
@@ -219,7 +219,7 @@ The network maps to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixMapId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

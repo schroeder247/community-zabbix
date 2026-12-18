@@ -32,8 +32,15 @@ public sealed class ConfirmZbxProblemCommand : ZabbixBatchedTargetCmdlet<ZabbixP
     /// </summary>
     [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ById)]
     [ZabbixId]
-    [ValidateRange(ValidateRangeKind.Positive)]
-    public override ulong[]? Id { get; set; }
+    [ZabbixPositiveId]
+    public ZabbixEventId[]? Id { get; set; }
+
+    /// <inheritdoc/>
+    private protected override ulong[]? IdValues
+    {
+        get => ZabbixIdValues.Numbers(Id);
+        set => Id = ZabbixIdValues.Typed<ZabbixEventId>(value);
+    }
 
     /// <summary>Adds this message to the problems' update history (at most 2048 characters).</summary>
     [Parameter]
@@ -74,7 +81,7 @@ public sealed class ConfirmZbxProblemCommand : ZabbixBatchedTargetCmdlet<ZabbixP
 
     /// <summary>Marks the problems as symptoms of the problem with this event id.</summary>
     [Parameter]
-    public ulong? CauseEventId { get; set; }
+    public ZabbixEventId? CauseEventId { get; set; }
 
     /// <summary>Marks symptom problems as cause problems again.</summary>
     [Parameter]

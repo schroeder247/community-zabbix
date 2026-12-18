@@ -29,8 +29,15 @@ public abstract class ZabbixHostStatusCommand : ZabbixBatchedTargetCmdlet<Zabbix
     /// <summary>The hosts, by id. A piped id selects the same way.</summary>
     [Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.ById)]
     [ZabbixId]
-    [ValidateRange(ValidateRangeKind.Positive)]
-    public override ulong[]? Id { get; set; }
+    [ZabbixPositiveId]
+    public ZabbixHostId[]? Id { get; set; }
+
+    /// <inheritdoc/>
+    private protected override ulong[]? IdValues
+    {
+        get => ZabbixIdValues.Numbers(Id);
+        set => Id = ZabbixIdValues.Typed<ZabbixHostId>(value);
+    }
 
     /// <summary>Changes the hosts without asking, even when <c>$ConfirmPreference</c> would; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
     [Parameter]

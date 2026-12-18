@@ -38,7 +38,7 @@ Remove-ZbxUserMacro
 
 ```
 Remove-ZbxUserMacro
-   -Id <ulong[]>
+   -Id <ZabbixUserMacroId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -104,7 +104,7 @@ The user macros to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixUserMacroId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

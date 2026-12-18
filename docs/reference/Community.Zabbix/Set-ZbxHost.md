@@ -92,7 +92,7 @@ Set-ZbxHost
 
 ```
 Set-ZbxHost
-   -Id <ulong[]>
+   -Id <ZabbixHostId[]>
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-Tag <ZabbixTagRequest[]>]
    [-Macro <ZabbixHostUpdateMacroRequest[]>]
@@ -205,7 +205,7 @@ The hosts to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixHostId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

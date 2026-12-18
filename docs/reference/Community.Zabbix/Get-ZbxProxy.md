@@ -12,7 +12,7 @@ Gets the proxies that collect data for the server.
 ```
 Get-ZbxProxy
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixProxyId[]>]
    [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>]
    [-Include <string[]>]
    [-Editable]
@@ -58,7 +58,7 @@ Get-ZbxProxy
 ```
 Get-ZbxProxy
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixProxyId[]>
    [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>]
    [-Include <string[]>]
    [-Editable]
@@ -176,7 +176,7 @@ The objects' ids; piped objects carrying ProxyId bind here, and a piped id selec
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixProxyId[]` |
 | Parameter sets | ById, All |
 | Aliases | ProxyId |
 | Required | True, False |
@@ -383,7 +383,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixProxyId[]`: Bound to -Id (ByPropertyName). The id of a proxy: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixProxyGroup>[]`: Bound to -ProxyGroup (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 
 ## OUTPUTS

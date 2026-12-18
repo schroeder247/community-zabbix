@@ -12,7 +12,7 @@ Gets the graphs that plot item values over time.
 ```
 Get-ZbxGraph
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixGraphId[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
@@ -64,7 +64,7 @@ Get-ZbxGraph
 ```
 Get-ZbxGraph
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixGraphId[]>
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
@@ -179,7 +179,7 @@ The objects' ids; piped objects carrying GraphId bind here, and a piped id selec
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixGraphId[]` |
 | Parameter sets | ById, All |
 | Aliases | GraphId |
 | Required | True, False |
@@ -431,7 +431,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixGraphId[]`: Bound to -Id (ByPropertyName). The id of a graph: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixHostGroup>[]`: Bound to -Group (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixTemplate>[]`: Bound to -Template (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixHost>[]`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.

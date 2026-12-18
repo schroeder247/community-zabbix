@@ -12,7 +12,7 @@ Gets the discovered hosts that network discovery found.
 ```
 Get-ZbxDiscoveredHost
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixDiscoveredHostId[]>]
    [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
    [-Include <string[]>]
@@ -36,7 +36,7 @@ Get-ZbxDiscoveredHost
 ```
 Get-ZbxDiscoveredHost
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixDiscoveredHostId[]>
    [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
    [-Include <string[]>]
@@ -124,7 +124,7 @@ The objects' ids; piped objects carrying DiscoveredHostId bind here, and a piped
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixDiscoveredHostId[]` |
 | Parameter sets | ById, All |
 | Aliases | DiscoveredHostId |
 | Required | True, False |
@@ -346,7 +346,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixDiscoveredHostId[]`: Bound to -Id (ByPropertyName). The id of a discovered host: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixNetworkDiscoveryRule>[]`: Bound to -NetworkDiscoveryRule (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixDiscoveredService>[]`: Bound to -DiscoveredService (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 

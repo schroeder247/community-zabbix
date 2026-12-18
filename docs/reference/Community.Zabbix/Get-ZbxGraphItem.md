@@ -11,7 +11,7 @@ Gets the items a graph plots, with how it draws each.
 
 ```
 Get-ZbxGraphItem
-   [-Id] <ulong[]>
+   [-Id] <ZabbixGraphId[]>
    [-Include <string[]>]
    [-Connection <ZabbixConnection>]
    [-First <UInt64>]
@@ -24,7 +24,7 @@ Get-ZbxGraphItem
 
 ```
 Get-ZbxGraphItem
-   -ItemId <ulong[]>
+   -ItemId <ZabbixItemId[]>
    [-Include <string[]>]
    [-Connection <ZabbixConnection>]
    [-First <UInt64>]
@@ -63,7 +63,7 @@ The graphs whose items to get.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixGraphId[]` |
 | Parameter sets | ById |
 | Aliases | GraphId |
 | Required | True |
@@ -78,7 +78,7 @@ The items whose graph items to get, instead of a graph.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixItemId[]` |
 | Parameter sets | ByItem |
 | Aliases | none |
 | Required | True |
@@ -135,7 +135,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixGraphId[]`: Bound to -Id (ByPropertyName). The id of a graph: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 
 ## OUTPUTS
 

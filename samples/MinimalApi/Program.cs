@@ -41,5 +41,5 @@ internal sealed partial class ProblemLog(ILogger<ProblemLog> logger)
     }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Problem {EventId}: {Name}")]
-    private static partial void LogProblem(ILogger logger, ulong eventId, string? name);
+    private static partial void LogProblem(ILogger logger, ZabbixEventId eventId, string? name);
 }

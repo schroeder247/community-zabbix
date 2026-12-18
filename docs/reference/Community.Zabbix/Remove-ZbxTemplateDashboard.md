@@ -38,7 +38,7 @@ Remove-ZbxTemplateDashboard
 
 ```
 Remove-ZbxTemplateDashboard
-   -Id <ulong[]>
+   -Id <ZabbixTemplateDashboardId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The template dashboards to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixTemplateDashboardId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

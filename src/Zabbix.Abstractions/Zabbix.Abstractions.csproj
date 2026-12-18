@@ -22,7 +22,15 @@ SPDX-License-Identifier: MPL-2.0
     <PackageId>Community.Zabbix.Abstractions</PackageId>
     <Description>Contracts shared by the Community Zabbix SDK's packages: the value record and its clock, the item key, options, the credential, the API transport, the error kinds, and the telemetry names.</Description>
     <PackageTags>zabbix;monitoring;abstractions</PackageTags>
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- Every object's id type (docs/adr/0034-typed-ids.md), here so the wire client and the agent take the ids the API
+         answers with: ZabbixItemId, ZabbixProxyId, ZabbixHostId. Zabbix.Api emits the rest of the model. -->
+    <ProjectReference Include="../Zabbix.Generator/Zabbix.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <AdditionalFiles Include="../../schema/zabbix-api.json" ZabbixEmit="Ids" />
+    <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="ZabbixEmit" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
     <!-- [Secret]: a data classification, so a token or password is redacted by the host's pipeline rather than by

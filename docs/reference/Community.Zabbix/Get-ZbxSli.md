@@ -13,7 +13,7 @@ Get-ZbxSli
    [-PeriodFrom <DateTimeOffset>]
    [-PeriodTo <DateTimeOffset>]
    [-Periods <int>]
-   [-ServiceId <ulong[]>]
+   [-ServiceId <ZabbixServiceId[]>]
    [-Connection <ZabbixConnection>]
    [<CommonParameters>]
 ```
@@ -108,7 +108,7 @@ The services to report on; every service under the SLA when omitted.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixServiceId[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

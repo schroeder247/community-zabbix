@@ -12,7 +12,7 @@ Gets the frontend modules that add widgets and pages to the frontend.
 ```
 Get-ZbxModule
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixModuleId[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -32,7 +32,7 @@ Get-ZbxModule
 ```
 Get-ZbxModule
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixModuleId[]>
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -104,7 +104,7 @@ The objects' ids; piped objects carrying ModuleId bind here, and a piped id sele
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixModuleId[]` |
 | Parameter sets | ById, All |
 | Aliases | ModuleId |
 | Required | True, False |
@@ -266,7 +266,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixModuleId[]`: Bound to -Id (ByPropertyName). The id of a frontend module: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 
 ## OUTPUTS
 

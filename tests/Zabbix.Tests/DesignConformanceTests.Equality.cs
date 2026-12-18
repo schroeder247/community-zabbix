@@ -122,6 +122,7 @@ public sealed partial class DesignConformanceTests
         if (bare.IsEnum) return Activator.CreateInstance(bare);
         if (bare.IsPrimitive) return Convert.ChangeType(1, bare, System.Globalization.CultureInfo.InvariantCulture);   // an id, a count: positive
         if (bare == typeof(ulong)) return 1UL;                                    // an id names an object: not 0
+        if (typeof(IZabbixId).IsAssignableFrom(bare)) return Activator.CreateInstance(bare, 1UL);   // a typed id too
         if (bare.IsValueType) return Activator.CreateInstance(bare);
         return bare.GetConstructor(Type.EmptyTypes)?.Invoke(null);
     }

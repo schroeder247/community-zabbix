@@ -251,7 +251,7 @@ internal sealed class ZabbixServerWire : IDisposable
     /// (<c>CControllerMediatypeTestSend</c>): a script media type's parameters as a list of values, a webhook's as an object
     /// of name to value (the server reads <c>parameters</c> as the brackets they are, <c>trapper_process_alert_send</c>).
     /// </summary>
-    public Task<ZabbixAlertSendResult> SendAlertAsync(ulong mediaTypeId, string sendTo, string subject, string message, ZabbixAlertParameters? parameters = null, CancellationToken cancellationToken = default)
+    public Task<ZabbixAlertSendResult> SendAlertAsync(ZabbixMediaTypeId mediaTypeId, string sendTo, string subject, string message, ZabbixAlertParameters? parameters = null, CancellationToken cancellationToken = default)
     {
         return ExchangeAsync("alert.send", writer =>
         {

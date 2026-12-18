@@ -37,5 +37,5 @@ internal sealed partial class RemoteCommands(ILogger<RemoteCommands> logger)
     }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Refused a remote command for host {HostId}")]
-    private static partial void LogRefused(ILogger logger, ulong? hostId);
+    private static partial void LogRefused(ILogger logger, ZabbixHostId? hostId);
 }

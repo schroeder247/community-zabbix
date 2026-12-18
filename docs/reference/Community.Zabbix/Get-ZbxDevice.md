@@ -12,7 +12,7 @@ Gets the devices that users enrolled.
 ```
 Get-ZbxDevice
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixDeviceId[]>]
    [-Role <ZabbixReference<ZabbixRole>[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
    [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
@@ -58,7 +58,7 @@ Get-ZbxDevice
 ```
 Get-ZbxDevice
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixDeviceId[]>
    [-Role <ZabbixReference<ZabbixRole>[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
    [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
@@ -167,7 +167,7 @@ The objects' ids; piped objects carrying DeviceId bind here, and a piped id sele
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixDeviceId[]` |
 | Parameter sets | ById, All |
 | Aliases | DeviceId |
 | Required | True, False |
@@ -374,7 +374,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixDeviceId[]`: Bound to -Id (ByPropertyName). The id of a device: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixRole>[]`: Bound to -Role (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixUser>[]`: Bound to -User (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixUserGroup>[]`: Bound to -UserGroup (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.

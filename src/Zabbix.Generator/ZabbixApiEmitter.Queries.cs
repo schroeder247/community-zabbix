@@ -150,7 +150,7 @@ internal sealed partial class ZabbixApiEmitter
             (FieldDescription? from, FieldDescription? till) = range.Value;
             if (!names.Add(rangeMember)) continue;
             FieldDescription any = from ?? till!;
-            string? type = RangeValueType(any);
+            string? type = RangeValueType(any, get);
             if (type is null || from is null) continue;
             var apply = new StringBuilder(BoundApply(from, get.Method ?? get.Name));
             if (till is not null) apply.Append(BoundApply(till, get.Method ?? get.Name));
@@ -187,7 +187,11 @@ internal sealed partial class ZabbixApiEmitter
         bool filterable = get.Fields.Any(f => f.Wire == "filter"), searchable = get.Fields.Any(f => f.Wire == "search");
         foreach ((string member, string wire, _, _, _, FieldDescription field, _) in filterable ? ConditionMembers(get, model, name, search: false) : [])
         {
-            if (FilterShape(field.Kind, member) is { } shape && field.Deprecated is null) filters[wire] = (member, shape.Element, field);
+            if (FilterShape(field.Kind, member) is not { } shape || field.Deprecated is not null) continue;
+            // an id compares as its object's id type (ADR 0034), as the record's own property and the id lists do:
+            // Where.HostId == hostId, where hostId is a ZabbixHostId; a number still converts to it implicitly
+            string element = field.Kind == "id" && FieldOf(model, wire) is ({ } owner, _) ? ClrType("id", owner.Name, field.Wire) ?? shape.Element : shape.Element;
+            filters[wire] = (member, element, field);
         }
         var searches = new Dictionary<string, (string Member, FieldDescription Field)>(StringComparer.Ordinal);
         foreach ((string member, string wire, _, _, _, FieldDescription field, _) in searchable ? ConditionMembers(get, model, name, search: true) : [])
@@ -284,7 +288,9 @@ internal sealed partial class ZabbixApiEmitter
     };
 
     // the type a range's value takes in a query: the reviewed kind, else the parameter's own
-    private string? RangeValueType(FieldDescription field) => ScalarType(field.Query?.Kind ?? field.Kind);
+    private string? RangeValueType(FieldDescription field, TypeDescription get) => (field.Query?.Kind ?? field.Kind) == "id"
+        ? ClrType("id", get.Name, field.Wire)                                                           // an id range takes the object's id type
+        : ScalarType(field.Query?.Kind ?? field.Kind);
 
     // one bound: the whole value the query lowered it to, as the parameter's member types it
     private static string BoundApply(FieldDescription field, string method)

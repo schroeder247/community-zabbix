@@ -9,14 +9,14 @@ Builds a map link for the -Link of New-ZbxMap and Set-ZbxMap.
 
 ```
 New-ZbxMapLink
-   [-Element1Id <ulong>]
-   [-Element2Id <ulong>]
+   [-Element1Id <ZabbixMapElementId>]
+   [-Element2Id <ZabbixMapElementId>]
    [-Label <string>]
    [-DrawType <ZabbixDrawType>]
    [-Color <string>]
    [-LinkTrigger <ZabbixMapLinkTriggerRequest[]>]
    [-IndicatorType <ZabbixMapIndicatorType>]
-   [-ItemId <ulong>]
+   [-ItemId <ZabbixItemId>]
    [-ShowLabel <ZabbixMapShowElementLabel>]
    [-Threshold <ZabbixMapLinkThresholdRequest[]>]
    [-Highlight <ZabbixMapLinkHighlightRequest[]>]
@@ -59,7 +59,7 @@ The ID of the map element at one end of the link.
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixMapElementId` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -74,7 +74,7 @@ The ID of the map element at the other end of the link.
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixMapElementId` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -164,7 +164,7 @@ The ID of the item whose value drives the link appearance; required when the ind
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixItemId` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

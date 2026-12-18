@@ -38,7 +38,7 @@ Remove-ZbxDiscoveryRule
 
 ```
 Remove-ZbxDiscoveryRule
-   -Id <ulong[]>
+   -Id <ZabbixDiscoveryRuleId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The discovery rules to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixDiscoveryRuleId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

@@ -38,7 +38,7 @@ Remove-ZbxRole
 
 ```
 Remove-ZbxRole
-   -Id <ulong[]>
+   -Id <ZabbixRoleId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The user roles to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixRoleId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

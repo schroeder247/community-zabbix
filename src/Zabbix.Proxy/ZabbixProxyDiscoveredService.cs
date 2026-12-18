@@ -16,7 +16,7 @@ public sealed record ZabbixProxyDiscoveredService
     /// <param name="port">The port checked.</param>
     /// <param name="isUp">Whether the service answered (<c>DOBJECT_STATUS_UP</c>) or not (<c>DOBJECT_STATUS_DOWN</c>).</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="networkDiscoveryCheckId"/> is 0.</exception>
-    public ZabbixProxyDiscoveredService(ulong networkDiscoveryCheckId, int port, bool isUp)
+    public ZabbixProxyDiscoveredService(ZabbixNetworkDiscoveryCheckId networkDiscoveryCheckId, int port, bool isUp)
         : this(networkDiscoveryCheckId, port, isUp, value: null)
     {
     }
@@ -27,7 +27,7 @@ public sealed record ZabbixProxyDiscoveredService
     /// <param name="isUp">Whether the service answered (<c>DOBJECT_STATUS_UP</c>) or not (<c>DOBJECT_STATUS_DOWN</c>).</param>
     /// <param name="value">What the check returned (an agent key's value, an SNMP OID's); <see langword="null"/> when nothing.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="networkDiscoveryCheckId"/> is 0.</exception>
-    public ZabbixProxyDiscoveredService(ulong networkDiscoveryCheckId, int port, bool isUp, string? value)
+    public ZabbixProxyDiscoveredService(ZabbixNetworkDiscoveryCheckId networkDiscoveryCheckId, int port, bool isUp, string? value)
     {
         NetworkDiscoveryCheckId = networkDiscoveryCheckId != 0 ? networkDiscoveryCheckId : throw new ArgumentOutOfRangeException(nameof(networkDiscoveryCheckId), networkDiscoveryCheckId, "A check id is not 0: dcheck 0 is the row that closes a host.");
         Port = port;
@@ -36,7 +36,7 @@ public sealed record ZabbixProxyDiscoveredService
     }
 
     /// <summary>Gets the check within the rule; positive.</summary>
-    public ulong NetworkDiscoveryCheckId { get; init; }
+    public ZabbixNetworkDiscoveryCheckId NetworkDiscoveryCheckId { get; init; }
 
     /// <summary>Gets the port checked.</summary>
     public int Port { get; init; }

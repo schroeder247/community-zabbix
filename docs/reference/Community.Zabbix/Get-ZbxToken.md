@@ -12,7 +12,7 @@ Gets the API tokens that log users in to the API.
 ```
 Get-ZbxToken
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixTokenId[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -54,7 +54,7 @@ Get-ZbxToken
 ```
 Get-ZbxToken
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixTokenId[]>
    [-User <ZabbixReference<ZabbixUser>[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -159,7 +159,7 @@ The objects' ids; piped objects carrying TokenId bind here, and a piped id selec
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixTokenId[]` |
 | Parameter sets | ById, All |
 | Aliases | TokenId |
 | Required | True, False |
@@ -336,7 +336,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixTokenId[]`: Bound to -Id (ByPropertyName). The id of an API token: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixUser>[]`: Bound to -User (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 
 ## OUTPUTS

@@ -483,6 +483,7 @@ public sealed partial class DesignConformanceTests
         if (type == typeof(int)) return 10051;
         if (type == typeof(long)) return 1L;
         if (type == typeof(ulong)) return 1UL;
+        if (typeof(IZabbixId).IsAssignableFrom(type) && type.IsValueType) return Activator.CreateInstance(type, 1UL);
         if (type == typeof(ZabbixClock)) return new ZabbixClock(1, 0);
         if (type.IsEnum) return Enum.GetValues(type).GetValue(0);                     // any declared member is well-formed
         if (type == typeof(Uri)) return new Uri("http://conformance.invalid/api_jsonrpc.php");

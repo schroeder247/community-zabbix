@@ -281,7 +281,7 @@ public sealed class LiveApiDriftTests(ITestOutputHelper output)
                 ZabbixMapElement element = Assert.Single(map.Elements!);
                 Assert.Equal(((ulong?)icon, 10, 20), (element.IconIdOff, element.X, element.Y));
                 Assert.Equal("https://zbx.test/", Assert.Single(map.Urls!).Url);
-                ulong first = Assert.Single(map.Shapes!).ShapeId!.Value;
+                ZabbixMapShapeId first = Assert.Single(map.Shapes!).ShapeId!.Value;
                 await client.Maps.UpdateAsync(new ZabbixMapUpdateRequest
                 {
                     MapId = maps[0],

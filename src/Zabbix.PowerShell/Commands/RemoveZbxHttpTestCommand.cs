@@ -32,8 +32,15 @@ public sealed class RemoveZbxHttpTestCommand : ZabbixRemoveCmdlet<ZabbixHttpTest
     /// <summary>The web scenarios to delete, by id. A piped id selects the same way.</summary>
     [Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.ById)]
     [ZabbixId]
-    [ValidateRange(ValidateRangeKind.Positive)]
-    public override ulong[]? Id { get; set; }
+    [ZabbixPositiveId]
+    public ZabbixHttpTestId[]? Id { get; set; }
+
+    /// <inheritdoc/>
+    private protected override ulong[]? IdValues
+    {
+        get => ZabbixIdValues.Numbers(Id);
+        set => Id = ZabbixIdValues.Typed<ZabbixHttpTestId>(value);
+    }
 
     /// <inheritdoc/>
     private protected override Task<ZabbixBatchIds?> DeleteAsync(ZabbixClient client, IReadOnlyList<ulong> ids, ZabbixBatchOptions options, CancellationToken cancellationToken)

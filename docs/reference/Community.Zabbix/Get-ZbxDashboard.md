@@ -12,7 +12,7 @@ Gets the dashboards of the Zabbix frontend.
 ```
 Get-ZbxDashboard
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixDashboardId[]>]
    [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
@@ -56,7 +56,7 @@ Get-ZbxDashboard
 ```
 Get-ZbxDashboard
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixDashboardId[]>
    [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
@@ -155,7 +155,7 @@ The objects' ids; piped objects carrying DashboardId bind here, and a piped id s
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixDashboardId[]` |
 | Parameter sets | ById, All |
 | Aliases | DashboardId |
 | Required | True, False |
@@ -347,7 +347,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixDashboardId[]`: Bound to -Id (ByPropertyName). The id of a dashboard: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 
 ## OUTPUTS
 

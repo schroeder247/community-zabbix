@@ -38,7 +38,7 @@ Remove-ZbxHttpTest
 
 ```
 Remove-ZbxHttpTest
-   -Id <ulong[]>
+   -Id <ZabbixHttpTestId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The web scenarios to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixHttpTestId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

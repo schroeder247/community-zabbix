@@ -18,7 +18,7 @@ public sealed record ZabbixProxyAvailabilityItem
     /// <summary>Initializes a row that says whether an interface is available.</summary>
     /// <param name="interfaceId">The interface.</param>
     /// <param name="available">Whether the interface is available, as the API's interfaces say it (<c>ZBX_INTERFACE_AVAILABLE_*</c>); <see langword="null"/> to leave it as the server has it.</param>
-    public ZabbixProxyAvailabilityItem(ulong interfaceId, ZabbixAvailability? available)
+    public ZabbixProxyAvailabilityItem(ZabbixHostInterfaceId interfaceId, ZabbixAvailability? available)
         : this(interfaceId, available, error: null)
     {
     }
@@ -28,7 +28,7 @@ public sealed record ZabbixProxyAvailabilityItem
     /// <param name="available">Whether the interface is available, as the API's interfaces say it (<c>ZBX_INTERFACE_AVAILABLE_*</c>); <see langword="null"/> to leave it as the server has it.</param>
     /// <param name="error">The last poll's error, when the interface is not available.</param>
     [JsonConstructor]
-    public ZabbixProxyAvailabilityItem(ulong interfaceId, ZabbixAvailability? available, string? error)
+    public ZabbixProxyAvailabilityItem(ZabbixHostInterfaceId interfaceId, ZabbixAvailability? available, string? error)
     {
         InterfaceId = interfaceId;
         Available = available;
@@ -37,7 +37,8 @@ public sealed record ZabbixProxyAvailabilityItem
 
     /// <summary>Gets the interface.</summary>
     [JsonPropertyName("interfaceid")]
-    public ulong InterfaceId { get; init; }
+    [JsonConverter(typeof(ZabbixIdNumberJsonConverter<ZabbixHostInterfaceId>))]
+    public ZabbixHostInterfaceId InterfaceId { get; init; }
 
     /// <summary>Gets whether the interface is available; <see langword="null"/> leaves it as the server has it.</summary>
     [JsonPropertyName("available")]

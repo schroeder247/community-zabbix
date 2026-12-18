@@ -68,7 +68,7 @@ Set-ZbxHostPrototype
 
 ```
 Set-ZbxHostPrototype
-   -Id <ulong[]>
+   -Id <ZabbixHostPrototypeId[]>
    [-GroupPrototype <ZabbixHostPrototypeUpdateGroupPrototypeRequest[]>]
    [-Uuid <string>]
    [-NewName <string>]
@@ -138,7 +138,7 @@ The host prototypes to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixHostPrototypeId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

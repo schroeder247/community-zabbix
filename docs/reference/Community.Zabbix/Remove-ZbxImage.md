@@ -38,7 +38,7 @@ Remove-ZbxImage
 
 ```
 Remove-ZbxImage
-   -Id <ulong[]>
+   -Id <ZabbixImageId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The images to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixImageId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

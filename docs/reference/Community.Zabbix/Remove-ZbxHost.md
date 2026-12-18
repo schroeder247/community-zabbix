@@ -38,7 +38,7 @@ Remove-ZbxHost
 
 ```
 Remove-ZbxHost
-   -Id <ulong[]>
+   -Id <ZabbixHostId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -94,7 +94,7 @@ The hosts to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixHostId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

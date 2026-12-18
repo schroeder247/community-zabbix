@@ -135,6 +135,14 @@ public sealed class AdversarialJsonReplyTests
         => Assert.Throws<JsonException>(() => JsonSerializer.Deserialize("[{\"status\":\"Disabled, NotSupported\"}]", ZabbixApiJson.Default.IReadOnlyListZabbixItem));
 
     [Fact]
+    public void A_wrong_name_is_refused_with_the_names_that_would_do()
+    {
+        JsonException refused = Assert.Throws<JsonException>(() => JsonSerializer.Deserialize("[{\"status\":\"Off\"}]", ZabbixApiJson.Default.IReadOnlyListZabbixItem));
+
+        Assert.Contains("'Off' is not a ZabbixItemStatus: use Active, Disabled", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_comma_list_of_numbers_is_not_an_enum_value()
         => Assert.Throws<JsonException>(() => JsonSerializer.Deserialize("[{\"status\":\"1, 3\"}]", ZabbixApiJson.Default.IReadOnlyListZabbixItem));
 

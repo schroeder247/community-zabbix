@@ -29,6 +29,9 @@ internal sealed class ZabbixEnumConverter<TEnum> : JsonConverter<TEnum> where TE
     private static readonly FrozenDictionary<string, TEnum> s_names =
         Enum.GetNames<TEnum>().ToFrozenDictionary(name => name, Enum.Parse<TEnum>, StringComparer.OrdinalIgnoreCase);
 
+    // the names a caller may write, for the message that refuses another
+    private static readonly string s_choices = string.Join(", ", Enum.GetNames<TEnum>());
+
     /// <inheritdoc/>
     public override TEnum Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
@@ -37,7 +40,7 @@ internal sealed class ZabbixEnumConverter<TEnum> : JsonConverter<TEnum> where TE
         if (reader.TokenType != JsonTokenType.String) throw new JsonException($"A {reader.TokenType} is not a {typeof(TEnum).Name}.");
         string? text = reader.GetString();
         if (long.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out long number)) return FromNumber(number);
-        return text is not null && s_names.TryGetValue(text, out TEnum named) ? named : throw new JsonException($"'{text}' is not a {typeof(TEnum).Name}.");
+        return text is not null && s_names.TryGetValue(text, out TEnum named) ? named : throw new JsonException($"'{text}' is not a {typeof(TEnum).Name}: use {s_choices}, or the member's number.");
     }
 
     /// <inheritdoc/>

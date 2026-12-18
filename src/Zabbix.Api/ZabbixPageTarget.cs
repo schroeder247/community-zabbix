@@ -52,14 +52,14 @@ public sealed record ZabbixPageTarget : IZabbixFrontendPage
     /// <summary>Whether an item, trigger, graph, discovery rule or web scenario is on a host or a template; <see langword="null"/> when not known.</summary>
     public ZabbixPageContext? Context { get; init; }
 
-    /// <summary>The host or template an item, trigger, graph, discovery rule or web scenario is on.</summary>
-    public ulong? HostId { get; init; }
+    /// <summary>The host or template an item, trigger, graph, discovery rule or web scenario is on (a template is a hosts row, so its id is a host id).</summary>
+    public ZabbixHostId? HostId { get; init; }
 
     /// <summary>An action's event source: its form and list are per source.</summary>
     public ZabbixEventSource? EventSource { get; init; }
 
     /// <summary>The trigger a problem or event is about: the event page is the trigger's.</summary>
-    public ulong? TriggerId { get; init; }
+    public ZabbixTriggerId? TriggerId { get; init; }
 
     /// <summary>The target itself.</summary>
     /// <returns>This target.</returns>
@@ -93,6 +93,6 @@ public sealed record ZabbixPageTarget : IZabbixFrontendPage
     /// <param name="objectType">What the event is about.</param>
     /// <param name="objectId">The object the event is about.</param>
     /// <returns>The trigger's id; <see langword="null"/> when the event isn't a trigger's.</returns>
-    internal static ulong? TriggerOf(ZabbixEventSource? source, ZabbixEventObject? objectType, ulong? objectId)
-        => source == ZabbixEventSource.Triggers && objectType == ZabbixEventObject.Trigger ? objectId : null;
+    internal static ZabbixTriggerId? TriggerOf(ZabbixEventSource? source, ZabbixEventObject? objectType, ulong? objectId)
+        => source == ZabbixEventSource.Triggers && objectType == ZabbixEventObject.Trigger && objectId is { } trigger ? new ZabbixTriggerId(trigger) : null;
 }

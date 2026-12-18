@@ -110,7 +110,7 @@ $provider = {
         $due = $script:nextChecks[$item.ItemId]
         if ($null -ne $due -and $due -gt $now) { continue }
         try {
-            $next = [Community.Zabbix.ZabbixIntervalExtensions]::GetNextCheck($item.Delay, $now, [TimeZoneInfo]::Local, [long]$item.ItemId)
+            $next = [Community.Zabbix.ZabbixIntervalExtensions]::GetNextCheck($item.Delay, $now, [TimeZoneInfo]::Local, [long]$item.ItemId.Value)
         }
         catch [FormatException] {
             $next = $null

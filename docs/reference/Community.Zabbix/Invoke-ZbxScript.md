@@ -26,7 +26,7 @@ Invoke-ZbxScript
 ```
 Invoke-ZbxScript
    [-Script] <ZabbixReference<ZabbixScript>>
-   -EventId <ulong>
+   -EventId <ZabbixEventId>
    [-ManualInput <string>]
    [-Force]
    [-Connection <ZabbixConnection>]
@@ -95,7 +95,7 @@ The event to run it against, instead of a host.
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixEventId` |
 | Parameter sets | Event |
 | Aliases | none |
 | Required | True |

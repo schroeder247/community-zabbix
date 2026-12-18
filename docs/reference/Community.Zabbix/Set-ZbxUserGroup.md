@@ -76,7 +76,7 @@ Set-ZbxUserGroup
 
 ```
 Set-ZbxUserGroup
-   -Id <ulong[]>
+   -Id <ZabbixUserGroupId[]>
    [-NewName <string>]
    [-DebugMode <bool>]
    [-GuiAccess <ZabbixGuiAccess>]
@@ -150,7 +150,7 @@ The user groups to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixUserGroupId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

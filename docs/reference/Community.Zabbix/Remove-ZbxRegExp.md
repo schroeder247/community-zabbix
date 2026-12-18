@@ -38,7 +38,7 @@ Remove-ZbxRegExp
 
 ```
 Remove-ZbxRegExp
-   -Id <ulong[]>
+   -Id <ZabbixRegExpId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The global regular expressions to delete, by id. A piped id selects the same way
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixRegExpId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

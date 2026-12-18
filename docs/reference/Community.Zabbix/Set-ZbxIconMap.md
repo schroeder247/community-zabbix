@@ -48,7 +48,7 @@ Set-ZbxIconMap
 
 ```
 Set-ZbxIconMap
-   -Id <ulong[]>
+   -Id <ZabbixIconMapId[]>
    [-NewName <string>]
    [-DefaultIcon <ZabbixReference<ZabbixImage>>]
    [-Mapping <ZabbixIconMapMappingRequest[]>]
@@ -108,7 +108,7 @@ The icon maps to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixIconMapId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

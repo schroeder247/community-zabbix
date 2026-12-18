@@ -14,13 +14,13 @@ namespace Community.Zabbix.PowerShell.Commands;
 public sealed class ZabbixTrapperEndpoint
 {
     /// <summary>The host's id.</summary>
-    public required ulong HostId { get; init; }
+    public required ZabbixHostId HostId { get; init; }
 
     /// <summary>The host's technical name.</summary>
     public string? HostName { get; init; }
 
     /// <summary>The proxy whose trapper it is (the host's proxy, or the proxy its proxy group assigned it); <see langword="null"/> for the server's.</summary>
-    public ulong? ProxyId { get; init; }
+    public ZabbixProxyId? ProxyId { get; init; }
 
     /// <summary>The address of the first node to try.</summary>
     public required string Address { get; init; }

@@ -58,7 +58,7 @@ Set-ZbxDashboard
 
 ```
 Set-ZbxDashboard
-   -Id <ulong[]>
+   -Id <ZabbixDashboardId[]>
    [-NewName <string>]
    [-Owner <ZabbixReference<ZabbixUser>>]
    [-Private <bool>]
@@ -123,7 +123,7 @@ The dashboards to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixDashboardId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

@@ -45,7 +45,8 @@ public sealed record ZabbixProxyTask
 
     /// <summary>Gets the item to check now (<c>ZBX_TM_TASK_CHECK_NOW</c>).</summary>
     [JsonPropertyName("itemid")]
-    public ulong? ItemId { get; init; }
+    [JsonConverter(typeof(ZabbixIdNumberJsonConverter<ZabbixItemId>))]
+    public ZabbixItemId? ItemId { get; init; }
 
     /// <summary>Gets the remote command's kind: a script, IPMI, SSH or Telnet (<c>ZBX_SCRIPT_TYPE_*</c>).</summary>
     [JsonPropertyName("command_type")]
@@ -86,15 +87,18 @@ public sealed record ZabbixProxyTask
 
     /// <summary>Gets the alert this command answers, when it was sent for one.</summary>
     [JsonPropertyName("alertid")]
-    public ulong? AlertId { get; init; }
+    [JsonConverter(typeof(ZabbixIdNumberJsonConverter<ZabbixAlertId>))]
+    public ZabbixAlertId? AlertId { get; init; }
 
     /// <summary>Gets the host the command targets.</summary>
     [JsonPropertyName("hostid")]
-    public ulong? HostId { get; init; }
+    [JsonConverter(typeof(ZabbixIdNumberJsonConverter<ZabbixHostId>))]
+    public ZabbixHostId? HostId { get; init; }
 
     /// <summary>Gets the task id to echo back in the result (<see cref="ZabbixProxyTaskResult.ParentTaskId"/>).</summary>
     [JsonPropertyName("parent_taskid")]
-    public ulong? ParentTaskId { get; init; }
+    [JsonConverter(typeof(ZabbixIdNumberJsonConverter<ZabbixTaskId>))]
+    public ZabbixTaskId? ParentTaskId { get; init; }
 
     // The text form (ToString, a debugger, a log line that formats the record) carries every member but the password.
     [System.Diagnostics.CodeAnalysis.SuppressMessage("CodeQuality", "IDE0051", Justification = "The record's synthesized ToString calls it; the analyser does not see the call.")]

@@ -13,8 +13,8 @@ Creates a graph.
 New-ZbxGraph
    [-Name] <string>
    [-Uuid <string>]
-   [-YMinItemId <ulong>]
-   [-YMaxItemId <ulong>]
+   [-YMinItemId <ZabbixItemId>]
+   [-YMaxItemId <ZabbixItemId>]
    -GraphItem <ZabbixGraphItemRequest[]>
    [-Width <int>]
    [-Height <int>]
@@ -44,8 +44,8 @@ New-ZbxGraph
 New-ZbxGraph
    [[-Name] <string>]
    [-Uuid <string>]
-   [-YMinItemId <ulong>]
-   [-YMaxItemId <ulong>]
+   [-YMinItemId <ZabbixItemId>]
+   [-YMaxItemId <ZabbixItemId>]
    [-GraphItem <ZabbixGraphItemRequest[]>]
    [-Width <int>]
    [-Height <int>]
@@ -123,7 +123,7 @@ ID of the item whose value sets the minimum of the Y axis when the minimum type 
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixItemId` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -138,7 +138,7 @@ ID of the item whose value sets the maximum of the Y axis when the maximum type 
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixItemId` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -447,7 +447,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `string`: Bound to -Uuid (ByPropertyName), -Name (ByPropertyName). Text.
-- `ulong`: Bound to -YMinItemId (ByPropertyName), -YMaxItemId (ByPropertyName).
+- `ZabbixItemId`: Bound to -YMinItemId (ByPropertyName), -YMaxItemId (ByPropertyName). The id of an item: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixGraphItemRequest[]`: Bound to -GraphItem (ByPropertyName). gitems of a ZabbixGraphCreateRequest.
 - `int`: Bound to -Width (ByPropertyName), -Height (ByPropertyName). A number.
 - `double`: Bound to -YAxisMin (ByPropertyName), -YAxisMax (ByPropertyName), -PercentLeft (ByPropertyName), -PercentRight (ByPropertyName).

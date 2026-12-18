@@ -19,7 +19,7 @@ Confirm-ZbxProblem
    [-Unsuppress]
    [-Unacknowledge]
    [-NoAcknowledge]
-   [-CauseEventId <ulong>]
+   [-CauseEventId <ZabbixEventId>]
    [-ConvertToCause]
    [-PassThru]
    [-Force]
@@ -35,7 +35,7 @@ Confirm-ZbxProblem
 
 ```
 Confirm-ZbxProblem
-   [-Id] <ulong[]>
+   [-Id] <ZabbixEventId[]>
    [-Message <string>]
    [-Severity <ZabbixSeverity>]
    [-Close]
@@ -44,7 +44,7 @@ Confirm-ZbxProblem
    [-Unsuppress]
    [-Unacknowledge]
    [-NoAcknowledge]
-   [-CauseEventId <ulong>]
+   [-CauseEventId <ZabbixEventId>]
    [-ConvertToCause]
    [-PassThru]
    [-Force]
@@ -115,7 +115,7 @@ The problems, by event id. A piped id selects the same way, and so does a proble
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixEventId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |
@@ -250,7 +250,7 @@ Marks the problems as symptoms of the problem with this event id.
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixEventId` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

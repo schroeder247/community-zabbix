@@ -478,6 +478,7 @@ internal static class ZabbixQueryValues
     {
         string text => (ZabbixFieldValue)text,
         ulong id => (ZabbixFieldValue)id,
+        IZabbixId id => (ZabbixFieldValue)id.Value,
         bool flag => (ZabbixFieldValue)(flag ? 1L : 0L),
         Enum member => (ZabbixFieldValue)Convert.ToInt64(member, CultureInfo.InvariantCulture),
         int or long or short or byte or uint or ushort or sbyte => (ZabbixFieldValue)Convert.ToInt64(value, CultureInfo.InvariantCulture),
@@ -515,6 +516,8 @@ internal static class ZabbixQueryValues
                     }
                     return (floor, rest == 0 ? floor : floor + 1);
                 }
+            case IZabbixId typed:
+                return Whole(typed.Value);
             case ulong id:
                 return id > long.MaxValue ? throw new ArgumentOutOfRangeException(nameof(value), id, "Above the largest id Zabbix stores.") : ((long)id, (long)id);
             case Enum member:

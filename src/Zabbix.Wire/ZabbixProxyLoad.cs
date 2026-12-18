@@ -12,7 +12,7 @@ namespace Community.Zabbix;
 public sealed record ZabbixProxyLoad
 {
     /// <summary>The proxy's id.</summary>
-    public ulong ProxyId { get; init; }
+    public ZabbixProxyId ProxyId { get; init; }
 
     /// <summary>How many of the proxy's hosts are enabled.</summary>
     public long? EnabledHostCount { get; init; }

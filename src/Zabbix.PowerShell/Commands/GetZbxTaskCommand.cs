@@ -29,14 +29,14 @@ public sealed class GetZbxTaskCommand : ZabbixServerCmdlet
     [Parameter(Position = 0, ValueFromPipeline = true, ValueFromPipelineByPropertyName = true)]
     [Alias("TaskId")]
     [ZabbixId]
-    public ulong[]? Id { get; set; }
+    public ZabbixTaskId[]? Id { get; set; }
 
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
         // Every task only when none is named: a piped object that names none (a $null, an id of 0, Zabbix's none) is
         // refused as the binder refuses an object it cannot bind, and an -Id of zeros reads nothing.
-        ulong[]? ids = Id is null ? null : [.. Id.Where(id => id != 0)];
+        ZabbixTaskId[]? ids = Id is null ? null : [.. Id.Where(id => id.Value != 0)];
         if (ids is { Length: 0 } || (ids is null && MyInvocation.ExpectingInput))
         {
             if (MyInvocation.ExpectingInput)
@@ -47,7 +47,7 @@ public sealed class GetZbxTaskCommand : ZabbixServerCmdlet
             return;
         }
         if (Paging.Exhausted) return;
-        var parameters = new ZabbixTaskGetParameters { TaskIds = ZabbixIdValues.Ids<ZabbixTaskId>(ids) };
+        var parameters = new ZabbixTaskGetParameters { TaskIds = ids };
         if (TryRun(cancellationToken => ZabbixClient.Tasks.GetAsync(parameters, cancellationToken), out IReadOnlyList<ZabbixTaskRecord>? tasks, parameters)) WritePaged(tasks);
     }
 }

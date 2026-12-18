@@ -12,7 +12,7 @@ Gets the discovered services that network discovery found on discovered hosts.
 ```
 Get-ZbxDiscoveredService
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixDiscoveredServiceId[]>]
    [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>]
    [-NetworkDiscoveryCheck <ZabbixReference<ZabbixNetworkDiscoveryCheck>[]>]
    [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>]
@@ -37,7 +37,7 @@ Get-ZbxDiscoveredService
 ```
 Get-ZbxDiscoveredService
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixDiscoveredServiceId[]>
    [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>]
    [-NetworkDiscoveryCheck <ZabbixReference<ZabbixNetworkDiscoveryCheck>[]>]
    [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>]
@@ -127,7 +127,7 @@ The objects' ids; piped objects carrying DiscoveredServiceId bind here, and a pi
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixDiscoveredServiceId[]` |
 | Parameter sets | ById, All |
 | Aliases | DiscoveredServiceId |
 | Required | True, False |
@@ -364,7 +364,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixDiscoveredServiceId[]`: Bound to -Id (ByPropertyName). The id of a discovered service: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixDiscoveredHost>[]`: Bound to -DiscoveredHost (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixNetworkDiscoveryCheck>[]`: Bound to -NetworkDiscoveryCheck (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixNetworkDiscoveryRule>[]`: Bound to -NetworkDiscoveryRule (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.

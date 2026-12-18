@@ -24,7 +24,7 @@ Remove-ZbxModule
 
 ```
 Remove-ZbxModule
-   [-Id] <ulong[]>
+   [-Id] <ZabbixModuleId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -64,7 +64,7 @@ The frontend modules to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixModuleId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

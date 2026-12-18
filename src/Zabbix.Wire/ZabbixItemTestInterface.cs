@@ -15,7 +15,8 @@ public sealed record ZabbixItemTestInterface : IJsonOnSerializing
 {
     /// <summary>The interface, when it is saved.</summary>
     [JsonPropertyName("interfaceid")]
-    public ulong? InterfaceId { get; set; }
+    [JsonConverter(typeof(ZabbixIdNumberJsonConverter<ZabbixHostInterfaceId>))]
+    public ZabbixHostInterfaceId? InterfaceId { get; set; }
 
     /// <summary>Whether the server connects to the address as an IP address rather than a DNS name.</summary>
     [JsonPropertyName("useip")]

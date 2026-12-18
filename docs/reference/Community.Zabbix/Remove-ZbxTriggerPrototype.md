@@ -38,7 +38,7 @@ Remove-ZbxTriggerPrototype
 
 ```
 Remove-ZbxTriggerPrototype
-   -Id <ulong[]>
+   -Id <ZabbixTriggerPrototypeId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The trigger prototypes to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixTriggerPrototypeId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

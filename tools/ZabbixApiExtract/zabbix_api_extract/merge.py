@@ -1148,10 +1148,17 @@ class Merger:
     def check_id_types(self, id_types: dict, objects: list[str]) -> None:
         """Every object with an id type is an API object, and so is every object an alias or an id field names."""
         known = set(objects)
-        typed = id_types.get('objects') or {}
+        typed = dict(id_types.get('objects') or {})
         for obj in typed:
             if obj not in known:
                 self.problems.append(f'idTypes.objects.{obj}: not an API object')
+        # a part of an object (a dashboard's page, an action's operation) whose rows carry ids of their own
+        for part, name in (id_types.get('parts') or {}).items():
+            if part in known:
+                self.problems.append(f'idTypes.parts.{part}: an API object, which belongs in objects')
+            if name in typed.values():
+                self.problems.append(f'idTypes.parts.{part}: {name} is already an object\'s id type')
+            typed[part] = name
         for section in ('aliases', 'ids', 'fields'):
             for key, obj in (id_types.get(section) or {}).items():
                 if obj not in typed:

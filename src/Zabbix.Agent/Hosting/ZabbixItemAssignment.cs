@@ -23,7 +23,7 @@ public sealed record ZabbixItemAssignment
     /// <param name="key">The key, macros resolved.</param>
     /// <param name="delay">The update interval, macros resolved.</param>
     /// <param name="timeout">The check timeout; <see langword="null"/> leaves the agent's own <c>Timeout</c>.</param>
-    public ZabbixItemAssignment(ulong itemId, ZabbixItemKey key, ZabbixInterval delay, ZabbixDuration? timeout)
+    public ZabbixItemAssignment(ZabbixItemId itemId, ZabbixItemKey key, ZabbixInterval delay, ZabbixDuration? timeout)
         : this(itemId, key, delay, timeout, lastLogSize: 0, modifiedTime: DateTimeOffset.UnixEpoch)
     {
     }
@@ -36,7 +36,7 @@ public sealed record ZabbixItemAssignment
     /// <param name="lastLogSize">How far into its log a log item has read; 0 otherwise.</param>
     /// <param name="modifiedTime">When the log file a log item has read to was last modified (<c>mtime</c>); the Unix epoch otherwise.</param>
     [JsonConstructor]
-    public ZabbixItemAssignment(ulong itemId, ZabbixItemKey key, ZabbixInterval delay, ZabbixDuration? timeout, long lastLogSize, DateTimeOffset modifiedTime)
+    public ZabbixItemAssignment(ZabbixItemId itemId, ZabbixItemKey key, ZabbixInterval delay, ZabbixDuration? timeout, long lastLogSize, DateTimeOffset modifiedTime)
     {
         ItemId = itemId;
         Key = key;
@@ -48,7 +48,8 @@ public sealed record ZabbixItemAssignment
 
     /// <summary>The item.</summary>
     [JsonPropertyName("itemid")]
-    public ulong ItemId { get; init; }
+    [JsonConverter(typeof(ZabbixIdNumberJsonConverter<ZabbixItemId>))]
+    public ZabbixItemId ItemId { get; init; }
 
     /// <summary>The key, macros resolved, as the server wrote it.</summary>
     [JsonPropertyName("key")]

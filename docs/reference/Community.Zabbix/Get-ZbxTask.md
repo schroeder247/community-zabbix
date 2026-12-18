@@ -9,7 +9,7 @@ Gets the tasks the server still tracks.
 
 ```
 Get-ZbxTask
-   [[-Id] <ulong[]>]
+   [[-Id] <ZabbixTaskId[]>]
    [-Connection <ZabbixConnection>]
    [-First <UInt64>]
    [-Skip <UInt64>]
@@ -47,7 +47,7 @@ The task ids, given here or piped (an id, or an object with a TaskId); every tas
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixTaskId[]` |
 | Parameter sets | (All) |
 | Aliases | TaskId |
 | Required | False |
@@ -89,7 +89,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByValue, ByPropertyName).
+- `ZabbixTaskId[]`: Bound to -Id (ByValue, ByPropertyName). The id of a task: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 
 ## OUTPUTS
 

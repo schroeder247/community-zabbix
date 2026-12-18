@@ -24,7 +24,7 @@ public sealed record ZabbixProxyHistoryItem
     /// <param name="clock">When the value was taken, to 100 ns (the wire's <c>clock</c> and <c>ns</c>).</param>
     /// <param name="value">The value; absent (a row that carries no value, <c>ZBX_PROXY_HISTORY_FLAG_NOVALUE</c>) when
     /// <see langword="null"/>.</param>
-    public ZabbixProxyHistoryItem(long sequence, ulong itemId, DateTimeOffset clock, string? value)
+    public ZabbixProxyHistoryItem(long sequence, ZabbixItemId itemId, DateTimeOffset clock, string? value)
         : this(sequence, itemId, clock, value, state: null)
     {
     }
@@ -38,18 +38,18 @@ public sealed record ZabbixProxyHistoryItem
     /// when <see langword="null"/>.</param>
     /// <param name="state"><see cref="ZabbixItemState.NotSupported"/> when the item is not supported; <see langword="null"/> for
     /// a supported value, as upstream writes it only when it is not <c>ITEM_STATE_NORMAL</c>.</param>
-    public ZabbixProxyHistoryItem(long sequence, ulong itemId, DateTimeOffset clock, string? value, ZabbixItemState? state)
+    public ZabbixProxyHistoryItem(long sequence, ZabbixItemId itemId, DateTimeOffset clock, string? value, ZabbixItemState? state)
         : this(sequence, itemId, ZabbixClock.FromDateTimeOffset(clock), value, state)
     {
     }
 
     [JsonConstructor]
-    internal ZabbixProxyHistoryItem(long sequence, ulong itemId, string? value, ZabbixItemState? state)
+    internal ZabbixProxyHistoryItem(long sequence, ZabbixItemId itemId, string? value, ZabbixItemState? state)
         : this(sequence, itemId, default(ZabbixClock), value, state)
     {
     }
 
-    internal ZabbixProxyHistoryItem(long sequence, ulong itemId, ZabbixClock clock, string? value, ZabbixItemState? state = null)
+    internal ZabbixProxyHistoryItem(long sequence, ZabbixItemId itemId, ZabbixClock clock, string? value, ZabbixItemState? state = null)
     {
         Sequence = sequence;
         ItemId = itemId;
@@ -64,7 +64,8 @@ public sealed record ZabbixProxyHistoryItem
 
     /// <summary>Gets the item.</summary>
     [JsonPropertyName("itemid")]
-    public ulong ItemId { get; init; }
+    [JsonConverter(typeof(ZabbixIdNumberJsonConverter<ZabbixItemId>))]
+    public ZabbixItemId ItemId { get; init; }
 
     /// <summary>Gets when the value was taken, to 100 ns.</summary>
     [JsonIgnore]

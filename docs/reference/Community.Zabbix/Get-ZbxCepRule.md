@@ -12,7 +12,7 @@ Gets the event processing rules that process incoming events.
 ```
 Get-ZbxCepRule
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixCepRuleId[]>]
    [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
@@ -56,7 +56,7 @@ Get-ZbxCepRule
 ```
 Get-ZbxCepRule
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixCepRuleId[]>
    [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
@@ -155,7 +155,7 @@ The objects' ids; piped objects carrying CepRuleId bind here, and a piped id sel
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixCepRuleId[]` |
 | Parameter sets | ById, All |
 | Aliases | CepRuleId |
 | Required | True, False |
@@ -347,7 +347,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixCepRuleId[]`: Bound to -Id (ByPropertyName). The id of an event processing rule: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 
 ## OUTPUTS
 

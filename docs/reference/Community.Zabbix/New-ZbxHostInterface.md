@@ -19,7 +19,7 @@ New-ZbxHostInterface
    -UseIP <ZabbixHostInterfaceUseIP>
    -Main <ZabbixInterfacePriority>
    [-Details <ZabbixHostInterfaceDetailRequest>]
-   [-InterfaceId <ulong>]
+   [-InterfaceId <ZabbixHostInterfaceId>]
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -41,7 +41,7 @@ New-ZbxHostInterface
    [-UseIP <ZabbixHostInterfaceUseIP>]
    [-Main <ZabbixInterfacePriority>]
    [-Details <ZabbixHostInterfaceDetailRequest>]
-   [-InterfaceId <ulong>]
+   [-InterfaceId <ZabbixHostInterfaceId>]
    -AdditionalProperty <Hashtable>
    [-Force]
    [-BatchSize <int>]
@@ -214,7 +214,7 @@ ID of an existing interface: the one to update or remove.
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixHostInterfaceId` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -319,7 +319,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixHostInterfaceUseIP`: Bound to -UseIP (ByPropertyName). Whether an interface is reached by its IP address or its DNS name.
 - `ZabbixInterfacePriority`: Bound to -Main (ByPropertyName). Whether an interface is the host's main interface of its type.
 - `ZabbixHostInterfaceDetailRequest`: Bound to -Details (ByPropertyName). details of a ZabbixHostInterfaceRequest.
-- `ulong`: Bound to -InterfaceId (ByPropertyName).
+- `ZabbixHostInterfaceId`: Bound to -InterfaceId (ByPropertyName). The id of a host interface: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 
 ## OUTPUTS
 

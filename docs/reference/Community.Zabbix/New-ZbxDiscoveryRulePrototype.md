@@ -16,7 +16,7 @@ New-ZbxDiscoveryRulePrototype
    [-HostReference <ZabbixReference<ZabbixHost>>]
    [-Template <ZabbixReference<ZabbixTemplate>>]
    [-Uuid <string>]
-   -RuleId <ulong>
+   -RuleId <ZabbixDiscoveryRuleId>
    -Key <ZabbixItemKey>
    [-LifetimeType <ZabbixLowLevelDiscoveryLifetimeType>]
    [-Lifetime <ZabbixDuration>]
@@ -35,7 +35,7 @@ New-ZbxDiscoveryRulePrototype
    [-Delay <ZabbixInterval>]
    [-UserName <string>]
    [-Password <SecureString>]
-   [-MasterItemId <ulong>]
+   [-MasterItemId <ZabbixItemId>]
    [-Interface <ZabbixReference<ZabbixHostInterface>>]
    [-Url <string>]
    [-QueryField <ZabbixDiscoveryRulePrototypeQueryFieldRequest[]>]
@@ -84,7 +84,7 @@ New-ZbxDiscoveryRulePrototype
    [-HostReference <ZabbixReference<ZabbixHost>>]
    [-Template <ZabbixReference<ZabbixTemplate>>]
    [-Uuid <string>]
-   [-RuleId <ulong>]
+   [-RuleId <ZabbixDiscoveryRuleId>]
    [-Key <ZabbixItemKey>]
    [-LifetimeType <ZabbixLowLevelDiscoveryLifetimeType>]
    [-Lifetime <ZabbixDuration>]
@@ -103,7 +103,7 @@ New-ZbxDiscoveryRulePrototype
    [-Delay <ZabbixInterval>]
    [-UserName <string>]
    [-Password <SecureString>]
-   [-MasterItemId <ulong>]
+   [-MasterItemId <ZabbixItemId>]
    [-Interface <ZabbixReference<ZabbixHostInterface>>]
    [-Url <string>]
    [-QueryField <ZabbixDiscoveryRulePrototypeQueryFieldRequest[]>]
@@ -212,7 +212,7 @@ ID of the parent LLD rule or LLD rule prototype that the new prototype belongs t
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixDiscoveryRuleId` |
 | Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
 | Required | True, False |
@@ -527,7 +527,7 @@ ID of the master item whose value a dependent LLD rule prototype processes; requ
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixItemId` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -1078,7 +1078,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixReference<ZabbixHost>`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixTemplate>`: Bound to -Template (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `string`: Bound to -Uuid (ByPropertyName), -Name (ByPropertyName), -Description (ByPropertyName), -TypeParameters (ByPropertyName), -UserName (ByPropertyName), -Url (ByPropertyName), -Posts (ByPropertyName), -StatusCodes (ByPropertyName), -HttpProxy (ByPropertyName), -SslCertificateFile (ByPropertyName), -SslKeyFile (ByPropertyName), -IpmiSensor (ByPropertyName), -JmxEndpoint (ByPropertyName), -SnmpOid (ByPropertyName), -PublicKey (ByPropertyName), -PrivateKey (ByPropertyName). Text.
-- `ulong`: Bound to -RuleId (ByPropertyName), -MasterItemId (ByPropertyName).
+- `ZabbixDiscoveryRuleId`: Bound to -RuleId (ByPropertyName). The id of a discovery rule: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixItemType`: Bound to -Type (ByPropertyName). How an item gets its values: which process collects them, and from where.
 - `ZabbixItemKey`: Bound to -Key (ByPropertyName). Represents a Zabbix item key: its text, verbatim, with a parsed view of its name and parameters.
 - `ZabbixLowLevelDiscoveryLifetimeType`: Bound to -LifetimeType (ByPropertyName). When a discovered object that discovery no longer finds is deleted.
@@ -1092,6 +1092,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixDiscoveryRulePrototypeOverrideRequest[]`: Bound to -Override (ByPropertyName). overrides of a ZabbixDiscoveryRulePrototypeCreateRequest.
 - `ZabbixDiscoveryRulePrototypeParameterRequest[]`: Bound to -Parameter (ByPropertyName). parameters of a ZabbixDiscoveryRulePrototypeCreateRequest.
 - `ZabbixInterval`: Bound to -Delay (ByPropertyName). Represents an update interval as Zabbix spells it: how often an item, an item prototype or a discovery rule is checked.
+- `ZabbixItemId`: Bound to -MasterItemId (ByPropertyName). The id of an item: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixHostInterface>`: Bound to -Interface (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixDiscoveryRulePrototypeQueryFieldRequest[]`: Bound to -QueryField (ByPropertyName). query_fields of a ZabbixDiscoveryRulePrototypeCreateRequest.
 - `ZabbixHttpRequestMethod`: Bound to -RequestMethod (ByPropertyName). The HTTP method of an HTTP agent item's request.

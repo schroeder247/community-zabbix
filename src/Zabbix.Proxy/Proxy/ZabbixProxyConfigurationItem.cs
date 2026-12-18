@@ -16,7 +16,7 @@ public sealed record ZabbixProxyConfigurationItem
     /// <param name="status">Whether it is collected.</param>
     /// <param name="trapperHosts">The hosts that may send traps, macros unresolved; empty when the item names none.</param>
     /// <param name="allowTraps">For an HTTP agent item: whether it also takes traps.</param>
-    public ZabbixProxyConfigurationItem(ulong itemId, ulong hostId, string key, ZabbixItemType type, ZabbixItemStatus status, IReadOnlyList<ZabbixPeer> trapperHosts, bool allowTraps)
+    public ZabbixProxyConfigurationItem(ZabbixItemId itemId, ZabbixHostId hostId, string key, ZabbixItemType type, ZabbixItemStatus status, IReadOnlyList<ZabbixPeer> trapperHosts, bool allowTraps)
         : this(itemId, hostId, key, type, status, trapperHosts, allowTraps, delay: default, timeout: null)
     {
     }
@@ -31,7 +31,7 @@ public sealed record ZabbixProxyConfigurationItem
     /// <param name="allowTraps">For an HTTP agent item: whether it also takes traps.</param>
     /// <param name="delay">The update interval, macros unresolved; what <c>active checks</c> answers with.</param>
     /// <param name="timeout">The item's own check timeout, macros unresolved; <see langword="null"/> when the item has none.</param>
-    public ZabbixProxyConfigurationItem(ulong itemId, ulong hostId, string key, ZabbixItemType type, ZabbixItemStatus status, IReadOnlyList<ZabbixPeer> trapperHosts, bool allowTraps,
+    public ZabbixProxyConfigurationItem(ZabbixItemId itemId, ZabbixHostId hostId, string key, ZabbixItemType type, ZabbixItemStatus status, IReadOnlyList<ZabbixPeer> trapperHosts, bool allowTraps,
         ZabbixInterval delay, ZabbixDuration? timeout)
     {
         ItemId = itemId;
@@ -46,10 +46,10 @@ public sealed record ZabbixProxyConfigurationItem
     }
 
     /// <summary>Gets the item's id: what <c>proxy data</c> carries.</summary>
-    public ulong ItemId { get; init; }
+    public ZabbixItemId ItemId { get; init; }
 
     /// <summary>Gets its host.</summary>
-    public ulong HostId { get; init; }
+    public ZabbixHostId HostId { get; init; }
 
     /// <summary>Gets the key, verbatim: Zabbix matches a sender's key literally.</summary>
     public string Key { get; init; }

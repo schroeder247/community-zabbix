@@ -11,7 +11,7 @@ public sealed partial record ZabbixTrigger : IZabbixFrontendPage
     ZabbixPageTarget IZabbixFrontendPage.ToPageTarget()
         => new(ZabbixPageKind.Trigger, TriggerId?.Value, Name)
         {
-            HostId = ZabbixPageTarget.OnlyHost(Hosts)?.HostId?.Value,
+            HostId = ZabbixPageTarget.OnlyHost(Hosts)?.HostId,
             Context = ZabbixPageTarget.ContextOf(Hosts),
         };
 }

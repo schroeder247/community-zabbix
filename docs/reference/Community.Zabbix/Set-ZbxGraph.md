@@ -13,8 +13,8 @@ Changes a graph.
 Set-ZbxGraph
    [-Uuid <string>]
    [-NewName <string>]
-   [-YMinItemId <ulong>]
-   [-YMaxItemId <ulong>]
+   [-YMinItemId <ZabbixItemId>]
+   [-YMaxItemId <ZabbixItemId>]
    [-Width <int>]
    [-Height <int>]
    [-YAxisMin <double>]
@@ -47,8 +47,8 @@ Set-ZbxGraph
    [-Name] <string[]>
    [-Uuid <string>]
    [-NewName <string>]
-   [-YMinItemId <ulong>]
-   [-YMaxItemId <ulong>]
+   [-YMinItemId <ZabbixItemId>]
+   [-YMaxItemId <ZabbixItemId>]
    [-Width <int>]
    [-Height <int>]
    [-YAxisMin <double>]
@@ -78,11 +78,11 @@ Set-ZbxGraph
 
 ```
 Set-ZbxGraph
-   -Id <ulong[]>
+   -Id <ZabbixGraphId[]>
    [-Uuid <string>]
    [-NewName <string>]
-   [-YMinItemId <ulong>]
-   [-YMaxItemId <ulong>]
+   [-YMinItemId <ZabbixItemId>]
+   [-YMaxItemId <ZabbixItemId>]
    [-Width <int>]
    [-Height <int>]
    [-YAxisMin <double>]
@@ -153,7 +153,7 @@ The graphs to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixGraphId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |
@@ -198,7 +198,7 @@ ID of the item whose value sets the minimum of the Y axis when the minimum type 
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixItemId` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -213,7 +213,7 @@ ID of the item whose value sets the maximum of the Y axis when the maximum type 
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixItemId` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -537,7 +537,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `string`: Bound to -Uuid (ByPropertyName), -NewName (ByPropertyName). Text.
-- `ulong`: Bound to -YMinItemId (ByPropertyName), -YMaxItemId (ByPropertyName).
+- `ZabbixItemId`: Bound to -YMinItemId (ByPropertyName), -YMaxItemId (ByPropertyName). The id of an item: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `int`: Bound to -Width (ByPropertyName), -Height (ByPropertyName). A number.
 - `double`: Bound to -YAxisMin (ByPropertyName), -YAxisMax (ByPropertyName), -PercentLeft (ByPropertyName), -PercentRight (ByPropertyName).
 - `bool`: Bound to -ShowWorkPeriod (ByPropertyName), -ShowTriggers (ByPropertyName), -ShowLegend (ByPropertyName), -Show3d (ByPropertyName). True or false.

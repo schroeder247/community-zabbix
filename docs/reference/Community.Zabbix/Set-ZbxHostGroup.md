@@ -46,7 +46,7 @@ Set-ZbxHostGroup
 
 ```
 Set-ZbxHostGroup
-   -Id <ulong[]>
+   -Id <ZabbixHostGroupId[]>
    [-Uuid <string>]
    [-NewName <string>]
    [-AdditionalProperty <Hashtable>]
@@ -105,7 +105,7 @@ The host groups to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixHostGroupId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

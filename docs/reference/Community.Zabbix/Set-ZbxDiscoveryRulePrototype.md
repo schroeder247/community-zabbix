@@ -32,7 +32,7 @@ Set-ZbxDiscoveryRulePrototype
    [-Delay <ZabbixInterval>]
    [-UserName <string>]
    [-Password <SecureString>]
-   [-MasterItemId <ulong>]
+   [-MasterItemId <ZabbixItemId>]
    [-Interface <ZabbixReference<ZabbixHostInterface>>]
    [-Url <string>]
    [-QueryField <ZabbixDiscoveryRulePrototypeQueryFieldRequest[]>]
@@ -100,7 +100,7 @@ Set-ZbxDiscoveryRulePrototype
    [-Delay <ZabbixInterval>]
    [-UserName <string>]
    [-Password <SecureString>]
-   [-MasterItemId <ulong>]
+   [-MasterItemId <ZabbixItemId>]
    [-Interface <ZabbixReference<ZabbixHostInterface>>]
    [-Url <string>]
    [-QueryField <ZabbixDiscoveryRulePrototypeQueryFieldRequest[]>]
@@ -146,7 +146,7 @@ Set-ZbxDiscoveryRulePrototype
 
 ```
 Set-ZbxDiscoveryRulePrototype
-   -Id <ulong[]>
+   -Id <ZabbixDiscoveryRulePrototypeId[]>
    [-LifetimeType <ZabbixLowLevelDiscoveryLifetimeType>]
    [-Uuid <string>]
    [-NewName <string>]
@@ -168,7 +168,7 @@ Set-ZbxDiscoveryRulePrototype
    [-Delay <ZabbixInterval>]
    [-UserName <string>]
    [-Password <SecureString>]
-   [-MasterItemId <ulong>]
+   [-MasterItemId <ZabbixItemId>]
    [-Interface <ZabbixReference<ZabbixHostInterface>>]
    [-Url <string>]
    [-QueryField <ZabbixDiscoveryRulePrototypeQueryFieldRequest[]>]
@@ -255,7 +255,7 @@ The discovery rule prototypes to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixDiscoveryRulePrototypeId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |
@@ -585,7 +585,7 @@ ID of the master item whose value a dependent LLD rule prototype processes; requ
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixItemId` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -1162,7 +1162,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixDiscoveryRulePrototypeOverrideRequest[]`: Bound to -Override (ByPropertyName). overrides of a ZabbixDiscoveryRulePrototypeCreateRequest.
 - `ZabbixDiscoveryRulePrototypeParameterRequest[]`: Bound to -Parameter (ByPropertyName). parameters of a ZabbixDiscoveryRulePrototypeCreateRequest.
 - `ZabbixInterval`: Bound to -Delay (ByPropertyName). Represents an update interval as Zabbix spells it: how often an item, an item prototype or a discovery rule is checked.
-- `ulong`: Bound to -MasterItemId (ByPropertyName).
+- `ZabbixItemId`: Bound to -MasterItemId (ByPropertyName). The id of an item: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixHostInterface>`: Bound to -Interface (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixDiscoveryRulePrototypeQueryFieldRequest[]`: Bound to -QueryField (ByPropertyName). query_fields of a ZabbixDiscoveryRulePrototypeCreateRequest.
 - `ZabbixHttpRequestMethod`: Bound to -RequestMethod (ByPropertyName). The HTTP method of an HTTP agent item's request.

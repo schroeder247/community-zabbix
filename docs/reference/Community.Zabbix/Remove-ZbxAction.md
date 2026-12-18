@@ -38,7 +38,7 @@ Remove-ZbxAction
 
 ```
 Remove-ZbxAction
-   -Id <ulong[]>
+   -Id <ZabbixActionId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The actions to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixActionId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

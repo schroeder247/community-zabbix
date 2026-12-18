@@ -12,7 +12,7 @@ Gets the icon maps that pick map icons from host inventory.
 ```
 Get-ZbxIconMap
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixIconMapId[]>]
    [-Map <ZabbixReference<ZabbixMap>[]>]
    [-Include <string[]>]
    [-Editable]
@@ -58,7 +58,7 @@ Get-ZbxIconMap
 ```
 Get-ZbxIconMap
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixIconMapId[]>
    [-Map <ZabbixReference<ZabbixMap>[]>]
    [-Include <string[]>]
    [-Editable]
@@ -159,7 +159,7 @@ The objects' ids; piped objects carrying IconMapId bind here, and a piped id sel
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixIconMapId[]` |
 | Parameter sets | ById, All |
 | Aliases | IconMapId |
 | Required | True, False |
@@ -366,7 +366,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixIconMapId[]`: Bound to -Id (ByPropertyName). The id of an icon map: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixMap>[]`: Bound to -Map (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 
 ## OUTPUTS

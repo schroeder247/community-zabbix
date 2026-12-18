@@ -12,7 +12,7 @@ Gets the user directories that users authenticate against.
 ```
 Get-ZbxUserDirectory
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixUserDirectoryId[]>]
    [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -54,7 +54,7 @@ Get-ZbxUserDirectory
 ```
 Get-ZbxUserDirectory
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixUserDirectoryId[]>
    [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -151,7 +151,7 @@ The objects' ids; piped objects carrying UserDirectoryId bind here, and a piped 
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixUserDirectoryId[]` |
 | Parameter sets | ById, All |
 | Aliases | UserDirectoryId |
 | Required | True, False |
@@ -328,7 +328,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixUserDirectoryId[]`: Bound to -Id (ByPropertyName). The id of a user directory: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 
 ## OUTPUTS
 

@@ -12,7 +12,7 @@ Gets the problems that are still unresolved.
 ```
 Get-ZbxProblem
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixEventId[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-ObjectId <ulong[]>]
@@ -72,7 +72,7 @@ Get-ZbxProblem
 ```
 Get-ZbxProblem
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixEventId[]>
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-ObjectId <ulong[]>]
@@ -215,7 +215,7 @@ The objects' ids; piped objects carrying EventId bind here, and a piped id selec
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixEventId[]` |
 | Parameter sets | ById, All |
 | Aliases | EventId |
 | Required | True, False |
@@ -527,7 +527,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixEventId[]`: Bound to -Id (ByPropertyName). The id of an event: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixHostGroup>[]`: Bound to -Group (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixHost>[]`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixUser>[]`: Bound to -ActionUser (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.

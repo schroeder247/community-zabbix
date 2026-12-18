@@ -24,7 +24,7 @@ Remove-ZbxHostInterface
 
 ```
 Remove-ZbxHostInterface
-   [-Id] <ulong[]>
+   [-Id] <ZabbixHostInterfaceId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -64,7 +64,7 @@ The host interfaces to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixHostInterfaceId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |
