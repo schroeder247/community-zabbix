@@ -1,5 +1,8 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+# SPDX-License-Identifier: MPL-2.0
 # Vocabulary: Templates/Applications
 #region Create a template group
 # Writes the created group (templategroup.create, read back with templategroup.get). A / in the name nests it.

@@ -1,6 +1,9 @@
 <!--
 This Source Code Form is subject to the terms of the Mozilla Public
-License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
 
 CONTRIBUTORS: read CONTRIBUTING.md, docs/design/architecture.md and docs/design/decisions.md before adding code. This file is evaluated BEFORE each project body, so nothing here may depend on a property a project
 sets (OutputType, IsTestProject, IsRoslynComponent). Those conditions live in Directory.Build.targets.
@@ -121,5 +124,7 @@ sets (OutputType, IsTestProject, IsRoslynComponent). Those conditions live in Di
     <None Include="$(MSBuildThisFileDirectory)assets/icon.png" Pack="true" PackagePath="\" Visible="false" />
     <!-- The credits and the licences of what the project rests on (THIRD-PARTY-NOTICES.md), in every package. -->
     <None Include="$(MSBuildThisFileDirectory)THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="\" Visible="false" />
+    <!-- The license text beside its SPDX expression (PackageLicenseExpression), as the .NET packages carry LICENSE.TXT. -->
+    <None Include="$(MSBuildThisFileDirectory)LICENSE" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
 </Project>

@@ -1,5 +1,8 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+# SPDX-License-Identifier: MPL-2.0
 # Setup: a webhook media type that only returns "OK" and a disabled one (its alerts fail), a user with both, an
 # action on the trigger 'Too many requests on web-01', and values over and under the threshold until the server has written the alerts
 # (values sent before the new objects reach the server's configuration cache are dropped or find no action).

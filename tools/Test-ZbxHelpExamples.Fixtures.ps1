@@ -1,5 +1,8 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+# SPDX-License-Identifier: MPL-2.0
 #
 # The fixtures every help example may assume. tools/Test-ZbxHelpExamples.ps1 runs this text, under the run's prefixed
 # names, in a connected runspace before each example file. It is a script of its own, not text inside the harness, so

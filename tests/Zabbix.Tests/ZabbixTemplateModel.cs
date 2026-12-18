@@ -1,5 +1,8 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+// SPDX-License-Identifier: MPL-2.0
 using System.Security.Cryptography;
 using System.Text;
 using System.Xml.Linq;
@@ -284,8 +287,13 @@ internal static class ZabbixTemplateWriter
     /// <returns>The comment's lines.</returns>
     public static string[] Comments(string name, string generator) =>
     [
+        // REUSE-IgnoreStart
         "This Source Code Form is subject to the terms of the Mozilla Public",
-        "License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0",
+        "License, v. 2.0. If a copy of the MPL was not distributed with this",
+        "file, You can obtain one at https://mozilla.org/MPL/2.0/.",
+        "SPDX-FileCopyrightText: 2026 Community Zabbix contributors",
+        "SPDX-License-Identifier: MPL-2.0",
+        // REUSE-IgnoreEnd
         string.Empty,
         $"{name}: Zabbix's 7.0 export format, which 7.0, 7.4 and 8.0 import.",
         $"Generated from tests/Zabbix.Tests/{generator} by tools/regenerate-templates.sh: edit the generator, not this file.",

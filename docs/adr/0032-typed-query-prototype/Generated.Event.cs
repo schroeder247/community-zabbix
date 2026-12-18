@@ -1,5 +1,8 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+// SPDX-License-Identifier: MPL-2.0
 //
 // What src/Zabbix.Generator would emit for event.get and alert.get: their parameters beyond filter and search, each
 // typed from schema/zabbix-api.json and, for a range's bounds, from the reviewed overlay (ADR 0032, section 9).

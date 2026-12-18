@@ -1,12 +1,15 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+# SPDX-License-Identifier: MPL-2.0
 <#
 .SYNOPSIS
     Checks the packed .nupkg files as a consumer gets them, before anything is published.
 
 .DESCRIPTION
     Every packable project under src/ (one with a PackageId) must have its .nupkg at the packages' version in -Packages,
-    and each must hold README.md, icon.png, THIRD-PARTY-NOTICES.md and its SPDX SBOM
+    and each must hold README.md, icon.png, LICENSE, THIRD-PARTY-NOTICES.md and its SPDX SBOM
     (_manifest/spdx_2.2/manifest.spdx.json, packed with -p:ZabbixSbom=true). Each must carry a build for every target
     framework the packages build for (lib/net10.0/ and lib/net11.0/, docs/adr/0029-target-frameworks.md), and its net11.0
     dependency group must leave out the Microsoft.Extensions packages .NET 11's shared framework carries. A package whose
@@ -72,7 +75,7 @@ if (Compare-Object $ids $referenced) {
 }
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$required = 'README.md', 'icon.png', 'THIRD-PARTY-NOTICES.md', '_manifest/spdx_2.2/manifest.spdx.json'
+$required = 'README.md', 'icon.png', 'LICENSE', 'THIRD-PARTY-NOTICES.md', '_manifest/spdx_2.2/manifest.spdx.json'
 $failures = [Collections.Generic.List[string]]::new()
 $schemas = [Collections.Generic.List[string]]::new()
 # What the packages ask for, per target framework: each dependency outside the family at the highest floor any package
