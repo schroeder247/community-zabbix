@@ -266,7 +266,7 @@ public sealed class ZabbixWireClientTests
         await using FramesTests.Peer peer = Pinged();
         string server = $"{peer.Node};zbx-server-02";
         using var configured = new ZabbixWireClient(new ZabbixWireClientOptions { Server = server, Token = "the-session", AllowUnencryptedCredentials = true });
-        using ZabbixWireClient built = ZabbixWireClient.CreateBuilder().WithServer(server).WithToken("the-session").AllowUnencryptedCredentials().Build();
+        using ZabbixWireClient built = ZabbixWireClient.CreateBuilder().WithServer(peer.Node).WithServer("zbx-server-02").WithToken("the-session").AllowUnencryptedCredentials().Build();
 
         await configured.PingAsync(TestContext.Current.CancellationToken);
         await built.PingAsync(TestContext.Current.CancellationToken);

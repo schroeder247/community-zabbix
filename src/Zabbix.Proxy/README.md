@@ -14,7 +14,7 @@ using Community.Zabbix;
 
 // A trapper that relays what it takes to zbx-server-01:
 await using ZabbixPushAgent relay = ZabbixPushAgent.CreateBuilder("relay")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .WithTrapper(t => t.ListenAnyIP(10051).AllowPeer(IPNetwork.Parse("10.0.0.0/8")))
     .Build();
 await relay.StartAsync();
@@ -28,7 +28,7 @@ await agent.StartAsync();
 
 // An active proxy that reports to an HA cluster:
 await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01")
-    .WithServer("zbx-server-01;zbx-server-02")
+    .WithServer("zbx-server-01").WithServer("zbx-server-02")
     .ListenAnyIP(10051)
     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
     .Build();

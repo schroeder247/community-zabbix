@@ -54,7 +54,7 @@ public sealed class LiveProxyTests
                 return rows.Count > 0 ? rows : null;
             }, "a proxied zbxtest.trap value in history.get");
             agent = await LiveHosting.StartAsync(services => services.AddZabbixActiveAgent("zbx")
-                .AddServer(new DnsEndPoint("127.0.0.1", port))
+                .AddServerActive(new DnsEndPoint("127.0.0.1", port))
                 .AddItem("zbxtest.answer", _ => "44")
                 .Configure(o => { o.HostName = host.Host; o.RefreshInterval = TimeSpan.FromSeconds(1); o.HeartbeatInterval = TimeSpan.Zero; o.Send.FlushInterval = TimeSpan.FromSeconds(1); }));
 

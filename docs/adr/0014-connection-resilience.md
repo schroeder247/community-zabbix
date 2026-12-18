@@ -139,11 +139,11 @@ timeout as a `TimeoutException` and any other refusal, such as an open circuit, 
 exception inside, so refusals and failures stay [two families](../design/decisions.md#refusals-and-failures-are-two-families).
 
 ```csharp
-ZabbixPushAgent.CreateBuilder("web-01").AddServer("zbx-1;zbx-2")
+ZabbixPushAgent.CreateBuilder("web-01").AddServerActive(cluster => cluster.AddNode("zbx-1").AddNode("zbx-2"))
     .ConfigureResilience(resilience => resilience.Upload.Retry.MaxDelay = TimeSpan.FromMinutes(1))
     .Build();
 
-services.AddZabbixActiveAgent("web-01").AddServer("zbx-1;zbx-2")
+services.AddZabbixActiveAgent("web-01").AddServerActive(cluster => cluster.AddNode("zbx-1").AddNode("zbx-2"))
     .Bind(section)                                      // "Resilience": { "Config": { "Retry": { "MaxDelay": "00:02:00" } } }
     .AddResilience((pipeline, _) => pipeline.AddCircuitBreaker(new CircuitBreakerStrategyOptions()));
 ```

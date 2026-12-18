@@ -26,10 +26,10 @@ public sealed class ZabbixComponentTests
         var (directPort, directReceived) = MockTrapper.Collect(2);
         // A short flush, the same for both: the default waits 5 seconds before it sends the two values.
         TimeSpan flush = TimeSpan.FromMilliseconds(50);
-        using IHost host = await TestHost.StartAsync(services => services.AddZabbixPushAgent("edge").AddSource(_ => TwoValues()).AddServer(new DnsEndPoint("127.0.0.1", hostPort))
+        using IHost host = await TestHost.StartAsync(services => services.AddZabbixPushAgent("edge").AddSource(_ => TwoValues()).AddServerActive(new DnsEndPoint("127.0.0.1", hostPort))
             .Configure(options => options.Send.FlushInterval = flush), Ct);
 
-        await using ZabbixPushAgent direct = ZabbixPushAgent.CreateBuilder("edge").AddSource(_ => TwoValues()).AddServer(new DnsEndPoint("127.0.0.1", directPort))
+        await using ZabbixPushAgent direct = ZabbixPushAgent.CreateBuilder("edge").AddSource(_ => TwoValues()).AddServerActive(new DnsEndPoint("127.0.0.1", directPort))
             .Configure(options => options.Send.FlushInterval = flush).Build();
         await direct.StartAsync(Ct);
 

@@ -38,7 +38,7 @@ string buffer = Environment.GetEnvironmentVariable("ZABBIX_BUFFER")!;          /
 ZabbixItemKey<long> memory = new("app.memory");
 
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")    // the store's name comes from the agent's
-    .AddServer("zabbix.example")
+    .AddServerActive("zabbix.example")
     .AddPoll(memory, TimeSpan.FromSeconds(30), () => GC.GetTotalMemory(false))
     .UseEntityFrameworkStore(db => db.UseNpgsql(buffer))
     .Build();
@@ -216,7 +216,7 @@ The constructor takes EF Core's own options builder, so the provider is your cho
 using Microsoft.EntityFrameworkCore;
 
 builder.Services.AddZabbixPushAgent("edge-01")
-    .AddServer("zabbix.example")
+    .AddServerActive("zabbix.example")
     .UseEntityFrameworkStore(db => db.UseNpgsql(builder.Configuration.GetConnectionString("buffer")));
 ```
 

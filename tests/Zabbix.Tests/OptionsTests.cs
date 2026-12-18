@@ -119,7 +119,7 @@ public sealed class OptionsTests
             ["MaxConcurrentConnections"] = "500",
         }).Build();
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("edge").AddServer("zbx1").WithTrapper(section);
+        services.AddZabbixPushAgent("edge").AddServerActive("zbx1").WithTrapper(section);
         using ServiceProvider provider = services.BuildValidated();
 
         ZabbixListenerOptions options = provider.GetRequiredService<IOptionsMonitor<ZabbixListenerOptions>>().Get("edge");

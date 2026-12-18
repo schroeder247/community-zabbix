@@ -23,7 +23,7 @@ namespace Community.Zabbix;
 /// <code language="csharp">
 /// ZabbixItemKey&lt;long&gt; pending = new("orders.pending");
 /// await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
-///     .AddServer("zbx-server-01")
+///     .AddServerActive("zbx-server-01")
 ///     .AddItem(pending, () =&gt; queue.Count)
 ///     .Build();
 /// await agent.StartAsync();

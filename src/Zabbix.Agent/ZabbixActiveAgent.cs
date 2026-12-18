@@ -29,7 +29,7 @@ namespace Community.Zabbix;
 /// <example>
 /// <code language="csharp">
 /// await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
-///     .AddServer("zbx-server-01")
+///     .AddServerActive("zbx-server-01")
 ///     .AddItem("app.version", _ =&gt; "2.4.1")
 ///     .Build();
 /// await agent.StartAsync();
@@ -103,7 +103,7 @@ public class ZabbixActiveAgent : ZabbixComponent
     /// <example>
     /// <code language="csharp">
     /// await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
-    ///     .AddServer("zbx-server-01")
+    ///     .AddServerActive("zbx-server-01")
     ///     .AddItem(pending, () =&gt; queue.Count)
     ///     .Build();
     /// </code>

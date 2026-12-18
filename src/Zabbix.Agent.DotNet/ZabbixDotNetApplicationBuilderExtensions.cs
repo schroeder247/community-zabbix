@@ -39,7 +39,7 @@ public static class ZabbixDotNetApplicationBuilderExtensions
         /// <returns>The builder.</returns>
         /// <example>
         /// <code language="csharp">
-        /// builder.Services.AddZabbixActiveAgent("web-01").AddServer("zbx-server-01").AddDotNetApplications();
+        /// builder.Services.AddZabbixActiveAgent("web-01").AddServerActive("zbx-server-01").AddDotNetApplications();
         /// </code>
         /// </example>
         [RequiresUnreferencedCode(Reason)]

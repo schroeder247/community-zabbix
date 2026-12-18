@@ -65,7 +65,7 @@ Each verb is written once, as an extension of the interface with a generic recei
 ```csharp
 extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPushAgentBuilder
 {
-    public TBuilder AddServer(DnsEndPoint server) { /* register through builder.Services */ return builder; }
+    public TBuilder AddServerActive(DnsEndPoint server) { /* register through builder.Services */ return builder; }
 }
 ```
 
@@ -79,7 +79,7 @@ extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPushAgentBuilder
 
 | Verb | Means | Examples |
 | --- | --- | --- |
-| `Add…` | One more, never a replacement | `AddServer` (an agent's destinations), `AddPoll`, `AddItem`, `AddItems<T>`, `AddSource`, `AddMeter`, `AddPlugins`, `AddResilience` |
+| `Add…` | One more, never a replacement | `AddServerActive` (an agent's destinations), `AddPoll`, `AddItem`, `AddItems<T>`, `AddSource`, `AddMeter`, `AddPlugins`, `AddResilience` |
 | `Use…` | The one component of its kind; a later call replaces an earlier one | `UseStore`, `UseMemoryStore`, `UseEntityFrameworkStore`, `UseLogging`, `UseTimeProvider` |
 | `With…` | One attribute of what's built | `WithServer` (the one server of the wire client or an active proxy), `WithEndpoint`, `WithToken`, `WithCredential`, `WithPsk`, `WithCertificate`, `WithTimeout`, `WithCompression`, `WithTrapper`, `WithVersion` |
 | `Allow…` | Who may connect | `AllowPeer`, `AllowPsk`, `AllowUnencryptedCredentials` |
@@ -91,7 +91,7 @@ extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPushAgentBuilder
 
 | Was | Is |
 | --- | --- |
-| `WithServer(...)`, `SendTo(...)` | `AddServer(...)` on an agent, which sends to every server it has; `WithServer(...)` on the wire client and an active proxy, which have one. Several nodes in one call are one HA cluster either way |
+| `WithServer(...)`, `SendTo(...)` | `AddServerActive(...)` on an agent, which sends to every server it has; `WithServer(...)` on the wire client and an active proxy, which have one. Several nodes in one call are one HA cluster either way |
 | `AddStore(...)` | `UseStore(...)`, `UseMemoryStore()` or `UseEntityFrameworkStore(db => ...)` |
 | `WithSession(token)` | `WithToken(token)` |
 | `WithLogging(...)`, `WithTimeProvider(...)` | `UseLogging(...)`, `UseTimeProvider(...)` |
@@ -138,7 +138,7 @@ await zabbix.Hosts["web-02"].UpdateAsync(h => h.Status = ZabbixHostStatus.Disabl
 
 | Was | Is |
 | --- | --- |
-| A server as text: `WithServer("zbx-1:10051")` | `AddServer(DnsEndPoint)`, or `AddServer("zbx-1:10051")` in Zabbix's spelling |
+| A server as text: `WithServer("zbx-1:10051")` | `AddServerActive(DnsEndPoint)`, or `AddServerActive("zbx-1:10051")` in Zabbix's spelling |
 | Allowed peers as text: `"10.0.0.0/8,::1"` | `AllowPeer(IPNetwork)`, `AllowPeer(IPAddress)`, or `AllowPeer("monitor.example")` for a host name |
 | A pre-shared key as hex text | `WithPsk(identity, key)`, with the key as bytes |
 | An item's trapper hosts as text | A list of `ZabbixPeer`, which converts from an `IPAddress` or an `IPNetwork`; `ZabbixPeer.Parse` takes a host name or a macro |
@@ -190,7 +190,7 @@ await wire.SendAsync("web-01", Pending, 42);
 
 // An agent on its own
 await using var agent = ZabbixPushAgent.CreateBuilder("web-01")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .AddPoll(Pending, TimeSpan.FromMinutes(1), () => queue.Count)
     .AddMeter("MyApp.Orders")
     .Build();
@@ -200,7 +200,7 @@ await agent.StartAsync();
 var builder = Host.CreateApplicationBuilder(args);
 
 builder.Services.AddZabbixActiveAgent("web-01")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .AddItem(Pending, (IOrderQueue queue) => queue.Count)
     .AddItem(ByStatus, key => orders.Count(key[0]))
     .AddItems<DiskItems>();

@@ -37,7 +37,7 @@ public static class ZabbixPushAgentServiceCollectionExtensions
     /// <example>
     /// <code language="csharp">
     /// builder.Services.AddZabbixPushAgent("web-01")
-    ///     .AddServer("zbx-server-01")
+    ///     .AddServerActive("zbx-server-01")
     ///     .AddPoll(requests, TimeSpan.FromSeconds(30), () =&gt; counter.Value);
     /// builder.Services.AddHealthChecks().AddZabbixPushAgent("web-01");
     /// </code>

@@ -24,7 +24,7 @@ namespace Community.Zabbix;
 /// <code language="csharp">
 /// ZabbixItemKey&lt;long&gt; pending = new("orders.pending");
 /// await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-///     .AddServer("zbx-server-01")
+///     .AddServerActive("zbx-server-01")
 ///     .AddPoll(pending, TimeSpan.FromMinutes(1), () =&gt; queue.Count)
 ///     .Build();
 /// await agent.StartAsync();

@@ -2,7 +2,6 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.CodeAnalysis;
 using System.Net;
-using System.Runtime.CompilerServices;
 using Community.Zabbix.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,61 +26,56 @@ public static class ZabbixWireClientBuilderExtensions
     extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixWireClientBuilder
     {
         /// <summary>
-        /// Sets the server or proxy the client talks to, in Zabbix's spelling: one node, or the nodes of one HA cluster joined
-        /// by <c>;</c>, tried in order. The client moves to the next node only when it can't connect to one. A client has one
-        /// server, so a later call replaces it.
+        /// Adds a node to the one server or proxy the client talks to: a server's own address, or one node of its HA cluster. Each call adds
+        /// the next node, and the nodes are tried in the order they were added; the first call replaces a server that configuration
+        /// set. The client moves to the next node only when it can't connect to one.
         /// </summary>
-        /// <param name="server">
-        /// The server: <c>host</c> or <c>host:port</c>, on port 10051 when it names none, or the nodes of one HA cluster:
-        /// <c>"zbx-1;zbx-2"</c>. An IPv6 address with a port is bracketed: <c>[::1]:10051</c>.
+        /// <param name="node">
+        /// The node: <c>host</c> or <c>host:port</c>, on port 10051 when it names none. An IPv6 address with a port is
+        /// bracketed: <c>[::1]:10051</c>. Zabbix's <c>;</c>- and <c>,</c>-joined text is configuration's, never a node's.
         /// </param>
         /// <returns>The builder.</returns>
-        /// <exception cref="ArgumentException"><paramref name="server"/> is empty, isn't a node, names a node twice, or names more than one server (<c>,</c>).</exception>
-        /// <exception cref="ArgumentNullException"><paramref name="server"/> is <see langword="null"/>.</exception>
-        public TBuilder WithServer(string server)
-        {
-            ArgumentNullException.ThrowIfNull(builder);
-            string text = ZabbixServerActiveText.Server(server, nameof(server));
-            builder.Services.Configure<ZabbixWireClientOptions>(builder.Name, options => options.Server = text);
-            return builder;
-        }
-
-        /// <summary>
-        /// Sets the server or proxy the client talks to: one node, or the nodes of one HA cluster, tried in order. A client has
-        /// one server, so a later call replaces it.
-        /// </summary>
-        /// <param name="nodes">The server's nodes, in failover order: their host names or IP addresses, and their ports.</param>
-        /// <returns>The builder.</returns>
-        /// <exception cref="ArgumentException">No node, a node named twice, or a node that isn't a host and port.</exception>
+        /// <exception cref="ArgumentException"><paramref name="node"/> is empty, names more than one node, or isn't a host and port.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="null"/>.</exception>
         /// <example>
         /// <code language="csharp">
-        /// builder.WithServer(new DnsEndPoint("zbx-1", 10051), new DnsEndPoint("zbx-2", 10051));
+        /// builder.WithServer("zbx-server-01").WithServer("zbx-server-02");   // one HA cluster: tried in this order
         /// </code>
         /// </example>
-        // An empty call, WithServer(), is the host-name form's: the endpoint form is for what a listener hands out.
-        [OverloadResolutionPriority(1)]
-        public TBuilder WithServer(params ReadOnlySpan<DnsEndPoint> nodes)
+        public TBuilder WithServer(string node)
         {
             ArgumentNullException.ThrowIfNull(builder);
-            string text = ZabbixServerActiveText.Destination(nodes, nameof(nodes));
-            builder.Services.Configure<ZabbixWireClientOptions>(builder.Name, options => options.Server = text);
+            string text = ZabbixServerActiveText.Node(node, nameof(node));
+            builder.Services.Configure<ZabbixWireClientOptions>(builder.Name, options =>
+            {
+                options.Server = ZabbixServerActiveText.AddNode(options.Server, options.ServerFromVerb, text);
+                options.ServerFromVerb = true;
+            });
             return builder;
         }
 
         /// <summary>
-        /// Sets the server or proxy the client talks to, as <c>WithServer(params ReadOnlySpan&lt;DnsEndPoint&gt;)</c> does. Takes a <see cref="DnsEndPoint"/> or an <see cref="IPEndPoint"/>, such as a
-        /// listener's <c>LocalEndPoints[0]</c>, for each node.
+        /// Adds a node to the one server or proxy the client talks to, as <c>WithServer(string)</c> does: each call adds the next node, tried in
+        /// the order they were added.
         /// </summary>
-        /// <param name="nodes">The nodes, in failover order: each a <see cref="DnsEndPoint"/> or an <see cref="IPEndPoint"/>.</param>
+        /// <param name="node">The node: a <see cref="DnsEndPoint"/>, or an <see cref="IPEndPoint"/> such as a listener's <c>LocalEndPoints[0]</c>.</param>
         /// <returns>The builder.</returns>
-        /// <exception cref="ArgumentException">No node, a node that is neither a <see cref="DnsEndPoint"/> nor an <see cref="IPEndPoint"/>, a node named twice, or a node on port 0.</exception>
-        public TBuilder WithServer(params ReadOnlySpan<EndPoint> nodes)
+        /// <exception cref="ArgumentException"><paramref name="node"/> is neither a <see cref="DnsEndPoint"/> nor an <see cref="IPEndPoint"/>, or is on port 0.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="null"/>.</exception>
+        public TBuilder WithServer(EndPoint node)
         {
             ArgumentNullException.ThrowIfNull(builder);
-            string text = ZabbixServerActiveText.Destination(nodes, nameof(nodes));
-            builder.Services.Configure<ZabbixWireClientOptions>(builder.Name, options => options.Server = text);
+            string text = ZabbixServerActiveText.Node(node, nameof(node));
+            builder.Services.Configure<ZabbixWireClientOptions>(builder.Name, options =>
+            {
+                options.Server = ZabbixServerActiveText.AddNode(options.Server, options.ServerFromVerb, text);
+                options.ServerFromVerb = true;
+            });
             return builder;
         }
+
+
+
 
         /// <summary>
         /// Sets the API token that the server's requests carry: the ping, the status, the queue, and the tests. A

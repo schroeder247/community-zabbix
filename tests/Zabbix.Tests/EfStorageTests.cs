@@ -223,7 +223,7 @@ public sealed class EfStorageTests
     {
         // The durable store sheds the oldest or refuses the incoming; it can't drop the newest. Build() says so, rather than
         // the agent's start failing halfway.
-        ZabbixPushAgentBuilder builder = ZabbixPushAgent.CreateBuilder("web-01").AddServer("zbx-1")
+        ZabbixPushAgentBuilder builder = ZabbixPushAgent.CreateBuilder("web-01").AddServerActive("zbx-1")
             .UseEntityFrameworkStore(options => options.UseSqlite("Data Source=:memory:"))
             .Configure(options => options.FullMode = System.Threading.Channels.BoundedChannelFullMode.DropNewest);
 

@@ -56,7 +56,7 @@ await using ZabbixClient client = ZabbixClient.CreateBuilder()
     .UseLogging(loggers)                                                              // where the client logs
     .Build();
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .UseLogging(loggers)                                                              // where the agent logs
     .Build();
 ```

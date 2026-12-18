@@ -23,7 +23,7 @@ public sealed class ZabbixPushAgentOptions
     /// Where the agent sends, in Zabbix's <c>ServerActive</c> grammar: <c>zbx1;zbx2</c> is
     /// one HA destination tried in order, <c>zbx1,proxy-b</c> two independent destinations that each get every value, over
     /// their own store and connection. Each element is <c>host</c>, <c>host:port</c> or <c>[ipv6]:port</c>. A builder's
-    /// <c>AddServer</c> adds one destination to it.
+    /// <c>AddServerActive</c> adds one destination to it.
     /// </summary>
     public string? ServerActive { get; set; }
 

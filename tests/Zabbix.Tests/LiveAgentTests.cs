@@ -25,7 +25,7 @@ public sealed class LiveAgentTests
         LiveFixtures.LiveItem ping = await LiveFixtures.ItemAsync(scope, host, "agent.ping", ZabbixItemValueType.Unsigned, ZabbixItemType.ZabbixActive, ""","delay":"1s" """);
 
         IHost app = await LiveHosting.StartAsync(services => services.AddZabbixActiveAgent("zbx")
-            .AddServer(new DnsEndPoint(trapper.Host, trapper.Port))
+            .AddServerActive(new DnsEndPoint(trapper.Host, trapper.Port))
             .AddItem("zbxtest.answer", _ => "42")
             .Configure(o =>
             {
@@ -174,7 +174,7 @@ public sealed class LiveAgentTests
         await using var relay = new LiveRelay(trapper, payload => payload.Contains("\"agent data\"", StringComparison.Ordinal) && Interlocked.Exchange(ref cuts, 1) == 0);
 
         IHost app = await LiveHosting.StartAsync(services => services.AddZabbixActiveAgent("zbx")
-            .AddServer(new DnsEndPoint(relay.Node.Host, relay.Node.Port))
+            .AddServerActive(new DnsEndPoint(relay.Node.Host, relay.Node.Port))
             .AddItem("zbxtest.seq", _ => Interlocked.Increment(ref collected).ToString(System.Globalization.CultureInfo.InvariantCulture))
             .Configure(o =>
             {
@@ -215,7 +215,7 @@ public sealed class LiveAgentTests
         LiveFixtures.LiveItem answered = await LiveFixtures.ItemAsync(scope, host, "zbxtest.answer", ZabbixItemValueType.Unsigned, ZabbixItemType.ZabbixActive, ""","delay":"1s" """);
 
         IHost app = await LiveHosting.StartAsync(services => services.AddZabbixActiveAgent("zbx")
-            .AddServer(new DnsEndPoint(trapper.Host, trapper.Port))
+            .AddServerActive(new DnsEndPoint(trapper.Host, trapper.Port))
             .AddItem("zbxtest.answer", _ => "43")
             .Configure(o =>
             {

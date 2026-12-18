@@ -216,7 +216,7 @@ public sealed class FluentApiTests
     public void A_wire_builder_sets_what_a_wire_client_reads()
     {
         using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
-            .WithServer("zbx-1;zbx-2:10052")
+            .WithServer("zbx-1").WithServer("zbx-2:10052")
             .WithToken("token")
             .WithPsk("web-01", Convert.FromHexString("0123456789ABCDEF0123456789ABCDEF"))
             .WithTimeout(TimeSpan.FromSeconds(5))
@@ -241,7 +241,7 @@ public sealed class FluentApiTests
     public void A_wire_builder_takes_endpoints_and_certificates()
     {
         using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
-            .WithServer(new System.Net.DnsEndPoint("zbx-1", 10052), new System.Net.DnsEndPoint("::1", 10051))
+            .WithServer(new System.Net.DnsEndPoint("zbx-1", 10052)).WithServer(new System.Net.DnsEndPoint("::1", 10051))
             .WithCertificate("c.pem", "k.pem", "ca.pem")
             .Build();
 
@@ -250,39 +250,39 @@ public sealed class FluentApiTests
     }
 
     [Fact]
-    public void With_server_sets_the_one_server_and_a_later_call_replaces_it()
+    public void With_server_replaces_a_server_configuration_set_and_each_later_call_adds_the_next_node()
     {
         using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
             .Configure(options => options.Server = "zbx-0")
             .WithServer("zbx-1")
-            .WithServer(new System.Net.DnsEndPoint("zbx-2", 10052), new System.Net.DnsEndPoint("zbx-3", 10052))
+            .WithServer(new System.Net.DnsEndPoint("zbx-2", 10052)).WithServer(new System.Net.DnsEndPoint("zbx-3", 10052))
             .Build();
 
-        Assert.Equal("zbx-2:10052;zbx-3:10052", wire.Options.Server);    // one HA cluster, in failover order
+        Assert.Equal("zbx-1:10051;zbx-2:10052;zbx-3:10052", wire.Options.Server);    // one HA cluster, in failover order
     }
 
     [Fact]
     public void With_server_takes_the_nodes_of_one_cluster_in_zabbix_s_spelling()
     {
-        using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder().WithServer("zbx-1;zbx-2:10052").Build();
+        using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder().WithServer("zbx-1").WithServer("zbx-2:10052").Build();
 
         Assert.Equal("zbx-1:10051;zbx-2:10052", wire.Options.Server);
     }
 
     [Theory]
     [InlineData("zbx-1,zbx-2")]      // two destinations are two clients
-    [InlineData("zbx-1;zbx-1")]      // a node named twice
+    [InlineData("zbx-1;zbx-2")]      // a cluster's nodes are a call each
     [InlineData("a b")]
     [InlineData(" ")]
-    public void With_server_takes_one_server_and_refuses_anything_else_where_it_is_passed(string server)
-        => Assert.Equal("server", Assert.ThrowsAny<ArgumentException>(() => ZabbixWireClient.CreateBuilder().WithServer(server)).ParamName);
+    public void With_server_takes_one_node_and_refuses_anything_else_where_it_is_passed(string node)
+        => Assert.Equal("node", Assert.ThrowsAny<ArgumentException>(() => ZabbixWireClient.CreateBuilder().WithServer(node)).ParamName);
 
     [Fact]
-    public void With_server_refuses_no_node_or_a_node_named_twice_where_they_are_passed()
+    public void With_server_refuses_a_node_on_port_zero_where_it_is_passed_and_a_node_added_twice_at_build()
     {
-        Assert.Equal("nodes", Assert.Throws<ArgumentException>(() => ZabbixWireClient.CreateBuilder().WithServer(Array.Empty<System.Net.DnsEndPoint>())).ParamName);
-        Assert.Equal("nodes", Assert.Throws<ArgumentException>(() => ZabbixWireClient.CreateBuilder()
-            .WithServer(new System.Net.DnsEndPoint("zbx-1", 10051), new System.Net.DnsEndPoint("zbx-1", 10051))).ParamName);
+        Assert.Equal("node", Assert.Throws<ArgumentException>(() => ZabbixWireClient.CreateBuilder().WithServer(new System.Net.DnsEndPoint("zbx-1", 0))).ParamName);
+        Assert.ThrowsAny<Exception>(() => ZabbixWireClient.CreateBuilder()
+            .WithServer(new System.Net.DnsEndPoint("zbx-1", 10051)).WithServer(new System.Net.DnsEndPoint("zbx-1", 10051)).Build().Dispose());
     }
 
     [Theory]
@@ -340,7 +340,7 @@ public sealed class FluentApiTests
     {
         var services = new ServiceCollection();
         IZabbixWireClientBuilder prod = services.AddZabbixWireClient("prod")
-            .WithServer(new System.Net.DnsEndPoint("zbx-1", 10051), new System.Net.DnsEndPoint("zbx-2", 10052))
+            .WithServer(new System.Net.DnsEndPoint("zbx-1", 10051)).WithServer(new System.Net.DnsEndPoint("zbx-2", 10052))
             .WithToken("token")
             .WithBatchSize(10);
         services.AddZabbixWireClient("lab").WithServer("zbx-lab");
@@ -369,7 +369,7 @@ public sealed class FluentApiTests
         ZabbixWireClient wire = provider.GetRequiredService<ZabbixWireClient>();
 
         Assert.Same(wire, provider.GetRequiredService<IZabbixWireClientFactory>().CreateClient(Options.DefaultName));
-        Assert.Equal("zbx-2:10051", wire.Options.Server);                 // the second registration's verb replaces the first's server
+        Assert.Equal("zbx-1:10051;zbx-2:10051", wire.Options.Server);     // the second registration's verb adds the next node
         Assert.Single(services, descriptor => descriptor.IsKeyedService && descriptor.ServiceType == typeof(ZabbixWireClient));
     }
 
@@ -421,8 +421,8 @@ public sealed class FluentApiTests
     [Fact]
     public async Task Each_agent_s_builder_builds_the_agent_it_describes()
     {
-        await using ZabbixPushAgent push = ZabbixPushAgent.CreateBuilder("web-01").AddServer("zbx-1").Configure(o => o.Send.BatchSize = 10).Build();
-        await using ZabbixActiveAgent active = ZabbixActiveAgent.CreateBuilder("web-02").AddServer("zbx-1").Configure(o => o.HostMetadata = "Linux").Build();
+        await using ZabbixPushAgent push = ZabbixPushAgent.CreateBuilder("web-01").AddServerActive("zbx-1").Configure(o => o.Send.BatchSize = 10).Build();
+        await using ZabbixActiveAgent active = ZabbixActiveAgent.CreateBuilder("web-02").AddServerActive("zbx-1").Configure(o => o.HostMetadata = "Linux").Build();
         await using ZabbixPassiveAgent passive = ZabbixPassiveAgent.CreateBuilder("web-03").AllowPeer(IPAddress.Loopback).Build();
 
         Assert.Equal(("web-01", "web-01", "zbx-1:10051", 10), (push.Name, push.Options.HostName, push.Options.ServerActive, push.Options.Send.BatchSize));
@@ -433,11 +433,11 @@ public sealed class FluentApiTests
     [Fact]
     public void An_agent_s_builder_builds_once_and_what_it_built_does_not_change()
     {
-        ZabbixActiveAgentBuilder builder = ZabbixActiveAgent.CreateBuilder("web-01").AddServer("zbx-1");
+        ZabbixActiveAgentBuilder builder = ZabbixActiveAgent.CreateBuilder("web-01").AddServerActive("zbx-1");
         using ZabbixActiveAgent agent = builder.Build();
 
         Assert.Throws<InvalidOperationException>(() => builder.Build().Dispose());
-        Assert.Throws<InvalidOperationException>(() => builder.AddServer("zbx-2"));
+        Assert.Throws<InvalidOperationException>(() => builder.AddServerActive("zbx-2"));
         Assert.Throws<InvalidOperationException>(() => builder.AddItem(Pending, () => 1L));
         Assert.Throws<InvalidOperationException>(() => builder.UseTimeProvider(TimeProvider.System));
         Assert.Equal("zbx-1:10051", agent.Options.ServerActive);
@@ -447,7 +447,7 @@ public sealed class FluentApiTests
     public void An_agent_s_builder_checks_the_options_with_the_rules_a_host_checks_at_start()
     {
         InvalidOperationException push = Assert.Throws<InvalidOperationException>(() => ZabbixPushAgent.CreateBuilder("web-01").Build().Dispose());
-        InvalidOperationException active = Assert.Throws<InvalidOperationException>(() => ZabbixActiveAgent.CreateBuilder("web-01").AddServer("zbx-1")
+        InvalidOperationException active = Assert.Throws<InvalidOperationException>(() => ZabbixActiveAgent.CreateBuilder("web-01").AddServerActive("zbx-1")
             .Configure(o => o.HeartbeatInterval = TimeSpan.FromMilliseconds(1500)).Build().Dispose());
         InvalidOperationException passive = Assert.Throws<InvalidOperationException>(() => ZabbixPassiveAgent.CreateBuilder("web-01").Build().Dispose());
 
@@ -460,7 +460,7 @@ public sealed class FluentApiTests
     [Fact]
     public void An_agent_s_builder_refuses_a_provider_whose_constructor_needs_what_its_container_lacks()
     {
-        ZabbixActiveAgentBuilder builder = ZabbixActiveAgent.CreateBuilder("web-01").AddServer("zbx-1").AddItems<NeedsAReader>();
+        ZabbixActiveAgentBuilder builder = ZabbixActiveAgent.CreateBuilder("web-01").AddServerActive("zbx-1").AddItems<NeedsAReader>();
 
         InvalidOperationException refused = Assert.Throws<InvalidOperationException>(() => builder.Build().Dispose());
 
@@ -473,13 +473,13 @@ public sealed class FluentApiTests
     public void The_name_is_the_agent_s_host_unless_configure_or_bind_sets_another()
     {
         IConfiguration section = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Hostname"] = "bound", ["ServerActive"] = "zbx-1" }).Build();
-        using ZabbixActiveAgent named = ZabbixActiveAgent.CreateBuilder("web-01").AddServer("zbx-1").Build();
-        using ZabbixActiveAgent configured = ZabbixActiveAgent.CreateBuilder("web-01").AddServer("zbx-1").Configure(o => o.HostName = "other").Build();
+        using ZabbixActiveAgent named = ZabbixActiveAgent.CreateBuilder("web-01").AddServerActive("zbx-1").Build();
+        using ZabbixActiveAgent configured = ZabbixActiveAgent.CreateBuilder("web-01").AddServerActive("zbx-1").Configure(o => o.HostName = "other").Build();
         using ZabbixActiveAgent bound = ZabbixActiveAgent.CreateBuilder("web-01").Bind(section).Build();
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("edge-01").AddServer("zbx-1");
+        services.AddZabbixPushAgent("edge-01").AddServerActive("zbx-1");
         services.AddZabbixPassiveAgent("probe-01").AllowPeer(IPAddress.Loopback);
-        services.AddZabbixActiveAgent("roaming-01").AddServer("zbx-1").Configure(o => o.HostName = "roamer");
+        services.AddZabbixActiveAgent("roaming-01").AddServerActive("zbx-1").Configure(o => o.HostName = "roamer");
         services.AddZabbixActiveAgent("roaming-01");                                             // a name registered again keeps what was set
         using ServiceProvider provider = services.BuildValidated();
 
@@ -494,10 +494,10 @@ public sealed class FluentApiTests
     public void The_same_verbs_set_up_an_agent_on_its_own_container_and_in_an_application_s()
     {
         static TBuilder Push<TBuilder>(TBuilder builder) where TBuilder : IZabbixPushAgentBuilder
-            => builder.AddServer("zbx-1;zbx-2").AddServer(new DnsEndPoint("proxy-b", 10052)).AddPoll(Pending, TimeSpan.FromMinutes(1), () => 42L)
+            => builder.AddServerActive(cluster => cluster.AddNode("zbx-1").AddNode("zbx-2")).AddServerActive(new DnsEndPoint("proxy-b", 10052)).AddPoll(Pending, TimeSpan.FromMinutes(1), () => 42L)
                 .UseMemoryStore().Configure(o => o.Send.BatchSize = 10);
         static TBuilder Active<TBuilder>(TBuilder builder) where TBuilder : IZabbixActiveAgentBuilder
-            => builder.AddServer("zbx-1;zbx-2").AddServer(new DnsEndPoint("proxy-b", 10052)).Configure(o => o.HostMetadata = "Linux")
+            => builder.AddServerActive(cluster => cluster.AddNode("zbx-1").AddNode("zbx-2")).AddServerActive(new DnsEndPoint("proxy-b", 10052)).Configure(o => o.HostMetadata = "Linux")
                 .AddItem(Pending, () => 42L).AddItem("app.version", _ => "2.4.1").AddItems(new ItemProviderTests.FixedItems("1", "app.fixed"));
         static TBuilder Passive<TBuilder>(TBuilder builder) where TBuilder : IZabbixPassiveAgentBuilder
             => builder.AllowPeer(IPNetwork.Parse("10.0.0.0/8")).AllowPeer(IPAddress.IPv6Loopback).AllowPeer("zbx.example")
@@ -531,9 +531,9 @@ public sealed class FluentApiTests
         ZabbixActiveAgentBuilder active = ZabbixActiveAgent.CreateBuilder("web-01").AddItems<ItemProviderTests.QueueItems>();
         ZabbixPassiveAgentBuilder passive = ZabbixPassiveAgent.CreateBuilder("web-01").AddItems<ItemProviderTests.QueueItems>();
         var services = new ServiceCollection();
-        IZabbixActiveAgentBuilder hostedActive = services.AddZabbixActiveAgent("web-01").AddItems<ItemProviderTests.QueueItems>().AddServer("zbx-1");
+        IZabbixActiveAgentBuilder hostedActive = services.AddZabbixActiveAgent("web-01").AddItems<ItemProviderTests.QueueItems>().AddServerActive("zbx-1");
         IZabbixPassiveAgentBuilder hostedPassive = services.AddZabbixPassiveAgent("web-02").AddItems<ItemProviderTests.QueueItems>().AllowPeer(IPAddress.Loopback);
-        using ZabbixActiveAgent built = active.AddServer("zbx-1").Build();
+        using ZabbixActiveAgent built = active.AddServerActive("zbx-1").Build();
         using ServiceProvider provider = services.BuildValidated();
 
         Assert.True(built.Items.ContainsKey("app.queue.depth"));
@@ -546,7 +546,7 @@ public sealed class FluentApiTests
     public void An_active_and_a_passive_agent_of_one_name_answer_the_same_items()
     {
         var services = new ServiceCollection();
-        services.AddZabbixActiveAgent("web-01").AddServer("zbx-1").AddItem(Pending, () => 42L);
+        services.AddZabbixActiveAgent("web-01").AddServerActive("zbx-1").AddItem(Pending, () => 42L);
         services.AddZabbixPassiveAgent("web-01").AllowPeer(IPAddress.Loopback).AddItem("app.version", _ => "2.4.1");
         using ServiceProvider provider = services.BuildValidated();
 
@@ -560,10 +560,10 @@ public sealed class FluentApiTests
     {
         using var owned = new LoggingProbe();
         using var given = new LoggingProbe();
-        ZabbixPushAgentBuilder builder = ZabbixPushAgent.CreateBuilder("web-01").AddServer("zbx-1");
+        ZabbixPushAgentBuilder builder = ZabbixPushAgent.CreateBuilder("web-01").AddServerActive("zbx-1");
         builder.Services.AddSingleton<ILoggerFactory>(_ => owned);                     // the container makes it, so the container disposes it
         ZabbixPushAgent agent = builder.Build();
-        ZabbixActiveAgent active = ZabbixActiveAgent.CreateBuilder("web-01").AddServer("zbx-1").UseLogging(given).Build();
+        ZabbixActiveAgent active = ZabbixActiveAgent.CreateBuilder("web-01").AddServerActive("zbx-1").UseLogging(given).Build();
 
         Assert.False(owned.Disposed);
         await agent.DisposeAsync();
@@ -614,7 +614,7 @@ public sealed class FluentApiTests
     public async Task Each_proxy_s_builder_builds_the_proxy_it_describes()
     {
         await using ZabbixActiveProxy active = ZabbixActiveProxy.CreateBuilder("proxy-01")
-            .WithServer("zbx-1;zbx-2:10052")
+            .WithServer("zbx-1").WithServer("zbx-2:10052")
             .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
             .ListenAnyIP(10060)
             .Configure(o => o.OfflineBuffer = TimeSpan.FromHours(24))
@@ -663,25 +663,26 @@ public sealed class FluentApiTests
     }
 
     [Fact]
-    public void A_proxy_reports_to_one_server_or_one_cluster_so_a_later_with_server_replaces_it()
+    public void A_proxy_reports_to_one_server_and_each_with_server_adds_the_next_node_of_its_cluster()
     {
         // Zabbix's active proxy takes one Server, a node or one HA cluster's nodes joined by ';', and refuses a ',' at start
-        // (proxy.c zbx_validate_config). WithServer sets that one server, so a second call replaces the first.
-        using ZabbixActiveProxy joined = ZabbixActiveProxy.CreateBuilder("proxy-01").WithServer("zbx-1;zbx-2").AllowPeer(IPAddress.Loopback).Build();
-        using ZabbixActiveProxy nodes = ZabbixActiveProxy.CreateBuilder("proxy-01").WithServer(new DnsEndPoint("zbx-1", 10051), new DnsEndPoint("zbx-2", 10052)).AllowPeer(IPAddress.Loopback).Build();
-        using ZabbixActiveProxy replaced = ZabbixActiveProxy.CreateBuilder("proxy-01").WithServer("zbx-1").WithServer("zbx-2").AllowPeer(IPAddress.Loopback).Build();
+        // (proxy.c zbx_validate_config). Each WithServer adds the next node of that one server; the ';' and ','
+        // spelling is configuration's.
+        using ZabbixActiveProxy joined = ZabbixActiveProxy.CreateBuilder("proxy-01").WithServer("zbx-1").WithServer("zbx-2").AllowPeer(IPAddress.Loopback).Build();
+        using ZabbixActiveProxy nodes = ZabbixActiveProxy.CreateBuilder("proxy-01").WithServer(new DnsEndPoint("zbx-1", 10051)).WithServer(new DnsEndPoint("zbx-2", 10052)).AllowPeer(IPAddress.Loopback).Build();
         var services = new ServiceCollection();
-        services.AddZabbixActiveProxy("proxy-02").WithServer("zbx-1").WithServer("zbx-2;zbx-3").AllowPeer(IPAddress.Loopback);
+        services.AddZabbixActiveProxy("proxy-02").WithServer("zbx-1").WithServer("zbx-2").WithServer("zbx-3").AllowPeer(IPAddress.Loopback);
         using ServiceProvider provider = services.BuildServiceProvider();
         IConfiguration bound = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Server"] = "zbx-1,zbx-2", ["Trapper:AllowedPeers:0"] = "127.0.0.1" }).Build();
 
         Assert.Equal("zbx-1:10051;zbx-2:10051", joined.Options.Server);
         Assert.Equal("zbx-1:10051;zbx-2:10052", nodes.Options.Server);
-        Assert.Equal("zbx-2:10051", replaced.Options.Server);
-        Assert.Equal("zbx-2:10051;zbx-3:10051", provider.GetRequiredService<IOptionsMonitor<ZabbixProxyOptions>>().Get("proxy-02").Server);
+        Assert.Equal("zbx-1:10051;zbx-2:10051;zbx-3:10051", provider.GetRequiredService<IOptionsMonitor<ZabbixProxyOptions>>().Get("proxy-02").Server);
         InvalidOperationException comma = Assert.Throws<InvalidOperationException>(() => ZabbixActiveProxy.CreateBuilder("proxy-03").Bind(bound).Build().Dispose());  // a file's comma
         Assert.Contains("names 2 servers", comma.Message, StringComparison.Ordinal);
-        Assert.Equal("server", Assert.Throws<ArgumentException>(() => ZabbixActiveProxy.CreateBuilder("proxy-04").WithServer("zbx-1,zbx-2")).ParamName);   // where it's passed
+        Assert.Throws<InvalidOperationException>(() => ZabbixActiveProxy.CreateBuilder("proxy-04").WithServer("zbx-1").WithServer("zbx-1").AllowPeer(IPAddress.Loopback).Build().Dispose());   // a node added twice
+        Assert.Equal("node", Assert.Throws<ArgumentException>(() => ZabbixActiveProxy.CreateBuilder("proxy-05").WithServer("zbx-1,zbx-2")).ParamName);   // where it's passed
+        Assert.Contains("a call of its own", Assert.Throws<ArgumentException>(() => ZabbixActiveProxy.CreateBuilder("proxy-06").WithServer("zbx-1;zbx-2")).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -809,7 +810,7 @@ public sealed class FluentApiTests
     {
         Action<ZabbixListenerOptions> trapper = o => { o.AllowedPeers.Add("10.0.0.0/8"); o.MaxConcurrentConnections = 64; };
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("relay").AddServer("zbx-1").WithTrapper(t => t.ListenAnyIP(10052).Services.Configure(t.Name, trapper));
+        services.AddZabbixPushAgent("relay").AddServerActive("zbx-1").WithTrapper(t => t.ListenAnyIP(10052).Services.Configure(t.Name, trapper));
         services.AddZabbixActiveProxy("proxy-01").WithServer("zbx-1").ListenAnyIP(10053).Configure(o => trapper(o.Trapper));
         services.AddZabbixPassiveProxy("proxy-dmz").WithVersion("7.4").ListenAnyIP(10054).Configure(o => trapper(o.Trapper));
         using ServiceProvider provider = services.BuildValidated();
@@ -827,7 +828,7 @@ public sealed class FluentApiTests
         // The verbs take the .NET type and write the text configuration spells.
         Action<ZabbixListenerOptions> trapper = o => o.AllowedPeers.Add("10.0.0.0/8");
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("relay").AddServer("zbx-1").WithTrapper(t => t.Listen(new IPEndPoint(IPAddress.Loopback, 10052)).AllowPeer(IPNetwork.Parse("10.0.0.0/8")));
+        services.AddZabbixPushAgent("relay").AddServerActive("zbx-1").WithTrapper(t => t.Listen(new IPEndPoint(IPAddress.Loopback, 10052)).AllowPeer(IPNetwork.Parse("10.0.0.0/8")));
         services.AddZabbixActiveProxy("proxy-01").WithServer("zbx-1").Listen(new IPEndPoint(IPAddress.IPv6Loopback, 10053)).Configure(o => trapper(o.Trapper));
         services.AddZabbixPassiveProxy("proxy-dmz").WithVersion("7.4").Listen(new IPEndPoint(IPAddress.Loopback, 10054)).AllowPeer(IPAddress.Loopback);
         using ServiceProvider provider = services.BuildValidated();
@@ -847,7 +848,7 @@ public sealed class FluentApiTests
                 .UseStore((policy, loggers, time, meters) => new ZabbixMemoryStore<ZabbixValue>(policy, loggers, time, meters))
                 .AddProvider((_, _) => ValueTask.FromResult<ZabbixProxyDataPage?>(null)).Configure(o => o.PageSize = 10);
         static TBuilder Active<TBuilder>(TBuilder builder) where TBuilder : IZabbixActiveProxyBuilder
-            => Shared(builder).WithServer("zbx-1;zbx-2").WithPsk("proxy-01", Psk);
+            => Shared(builder).WithServer("zbx-1").WithServer("zbx-2").WithPsk("proxy-01", Psk);
         static TBuilder Passive<TBuilder>(TBuilder builder) where TBuilder : IZabbixPassiveProxyBuilder
             => Shared(builder).WithVersion(new Version(7, 4)).WithPsk("proxy-dmz", Psk).OnConfiguration((_, _, _) => ValueTask.FromResult(ZabbixProxyConfigurationVerdict.Accepted));
 

@@ -243,7 +243,7 @@ public sealed class RedirectTests
         await using var target = Answering(_ => """{"response":"success","data":[{"itemid":"100","key":"agent.ping","delay":"1h"}],"config_revision":2}"""u8.ToArray());
         await using var moved = Answering(_ => RedirectTo(target.Node, 4));
         var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
-        services.AddZabbixActiveAgent("moved").AddServer(new DnsEndPoint(moved.Node.Host, moved.Node.Port))
+        services.AddZabbixActiveAgent("moved").AddServerActive(new DnsEndPoint(moved.Node.Host, moved.Node.Port))
             .Configure(options => { options.HeartbeatInterval = TimeSpan.Zero; options.RefreshInterval = TimeSpan.FromDays(1); options.WaitForServerAtStart = true; });
         await using Microsoft.Extensions.DependencyInjection.ServiceProvider provider = services.BuildValidated();
         ZabbixActiveAgent component = Microsoft.Extensions.DependencyInjection.ServiceProviderKeyedServiceExtensions.GetRequiredKeyedService<ZabbixActiveAgent>(provider, "moved");

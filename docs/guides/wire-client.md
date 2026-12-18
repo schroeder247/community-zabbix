@@ -106,14 +106,15 @@ To batch, retry, and survive restarts, drain a store into the client with `Drain
 
 ## HA nodes and redirects
 
-Name the nodes of an HA cluster, or a proxy and its fallback, in order of preference: joined with `;`, as Zabbix spells them, or as
-`DnsEndPoint` nodes. The constructors take them too: `new ZabbixWireClient("zbx-server-01;zbx-server-02")`, or
+Name the nodes of an HA cluster, or a proxy and its fallback, in order of preference: each `WithServer` adds the next node,
+as a string or a `DnsEndPoint`. The constructors take Zabbix's own `;`-joined spelling, as configuration does:
+`new ZabbixWireClient("zbx-server-01;zbx-server-02")`, or
 `new ZabbixWireClient(new DnsEndPoint("zbx-server-01", 10051), new DnsEndPoint("zbx-server-02", 10051))`, which also takes an
 `IPEndPoint`, such as a listener's `LocalEndPoints[0]`.
 
 ```csharp
 await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
-    .WithServer("zbx-server-01;zbx-server-02:10051")
+    .WithServer("zbx-server-01").WithServer("zbx-server-02:10051")
     .WithTimeout(TimeSpan.FromSeconds(5))
     .Build();
 ```
@@ -151,7 +152,7 @@ another attempt would present the same certificate or key.
 
 ```csharp
 await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
-    .WithServer("zbx-server-01;zbx-server-02")
+    .WithServer("zbx-server-01").WithServer("zbx-server-02")
     .ConfigureResilience(resilience =>
     {
         resilience.Request.Retry.MaxRetryAttempts = 5;
@@ -423,7 +424,7 @@ so a client from a container of its own counts on that container's meters too.
 ```csharp
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 builder.Services.AddZabbixWireClient("prod")
-    .WithServer("zbx-server-01;zbx-server-02")
+    .WithServer("zbx-server-01").WithServer("zbx-server-02")
     .WithTimeout(TimeSpan.FromSeconds(5));
 
 using IHost app = builder.Build();

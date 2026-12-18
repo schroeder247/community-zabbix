@@ -19,7 +19,7 @@ settings alone. Only the connector endpoint runs in a web application.
 
 ```csharp
 await using ZabbixPushAgent relay = ZabbixPushAgent.CreateBuilder("relay")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .WithTrapper(t => t.ListenAnyIP(10051)
         .AllowPeer(IPNetwork.Parse("10.0.0.0/8")))                  // required: an empty list is refused
     .Build();
@@ -295,7 +295,7 @@ Console.WriteLine(string.Join(", ", listener.LocalEndPoints));
 
 ```csharp
 builder.Services.AddZabbixPushAgent("relay")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .WithTrapper(t => t.ListenAnyIP(10051).AllowPeer(IPNetwork.Parse("10.0.0.0/8")));
 ```
 

@@ -76,9 +76,9 @@ public sealed class ServerActiveTests
     public void Each_AddServer_is_one_destination_and_its_nodes_are_its_ha_cluster()
     {
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("edge").AddServer(new DnsEndPoint("zbx1", 10051), new DnsEndPoint("zbx2", 10051)).AddServer("proxy-b").AddServer("dr:10052");
-        services.AddZabbixActiveAgent("active").AddServer(new DnsEndPoint("zbx1", 10052)).AddServer("zbx2;zbx3");
-        services.AddZabbixActiveProxy("proxy").WithServer(new DnsEndPoint("zbx1", 10051), new DnsEndPoint("zbx2", 10051)).AllowPeer(IPAddress.Loopback);
+        services.AddZabbixPushAgent("edge").AddServerActive(cluster => cluster.AddNode(new DnsEndPoint("zbx1", 10051)).AddNode(new DnsEndPoint("zbx2", 10051))).AddServerActive("proxy-b").AddServerActive("dr:10052");
+        services.AddZabbixActiveAgent("active").AddServerActive(new DnsEndPoint("zbx1", 10052)).AddServerActive(cluster => cluster.AddNode("zbx2").AddNode("zbx3"));
+        services.AddZabbixActiveProxy("proxy").WithServer(new DnsEndPoint("zbx1", 10051)).WithServer(new DnsEndPoint("zbx2", 10051)).AllowPeer(IPAddress.Loopback);
         using ServiceProvider provider = services.BuildServiceProvider();
 
         Assert.Equal("zbx1:10051;zbx2:10051,proxy-b:10051,dr:10052", provider.GetRequiredService<IOptionsMonitor<ZabbixPushAgentOptions>>().Get("edge").ServerActive);
@@ -87,11 +87,11 @@ public sealed class ServerActiveTests
     }
 
     [Fact]
-    public void Add_server_appends_a_destination_after_the_ones_set_before_it()
+    public void Add_server_active_appends_a_destination_after_the_ones_set_before_it()
     {
         IConfiguration section = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["ServerActive"] = "zbx-0;zbx-00" }).Build();
 
-        using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("edge").Bind(section).AddServer("zbx-1").Build();
+        using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("edge").Bind(section).AddServerActive("zbx-1").Build();
 
         Assert.Equal("zbx-0;zbx-00,zbx-1:10051", agent.Options.ServerActive);
         Assert.Equal(2, ZabbixEndPoint.ParseServerActive(agent.Options.ServerActive!).Count);
@@ -99,29 +99,31 @@ public sealed class ServerActiveTests
 
     [Theory]
     [InlineData("zbx-1,zbx-2")]       // two destinations are two calls
-    [InlineData("zbx-1;zbx-1")]       // a node named twice
+    [InlineData("zbx-1;zbx-2")]       // a cluster is AddServerActive(cluster => ...)
     [InlineData("a b")]
     [InlineData(" ")]
-    public void Add_server_takes_one_destination_and_refuses_anything_else_where_it_is_passed(string server)
+    public void Add_server_active_takes_one_node_and_refuses_anything_else_where_it_is_passed(string node)
     {
-        Assert.Equal("server", Assert.ThrowsAny<ArgumentException>(() => ZabbixPushAgent.CreateBuilder("edge").AddServer(server)).ParamName);
-        Assert.Equal("server", Assert.ThrowsAny<ArgumentException>(() => new ServiceCollection().AddZabbixActiveAgent("edge").AddServer(server)).ParamName);
+        Assert.Equal("node", Assert.ThrowsAny<ArgumentException>(() => ZabbixPushAgent.CreateBuilder("edge").AddServerActive(node)).ParamName);
+        Assert.Equal("node", Assert.ThrowsAny<ArgumentException>(() => new ServiceCollection().AddZabbixActiveAgent("edge").AddServerActive(node)).ParamName);
+        Assert.Equal("cluster", Assert.ThrowsAny<ArgumentException>(() => ZabbixPushAgent.CreateBuilder("edge").AddServerActive(cluster => cluster.AddNode("zbx-1").AddNode("zbx-1"))).ParamName);   // a node added twice
+        Assert.Equal("cluster", Assert.ThrowsAny<ArgumentException>(() => ZabbixPushAgent.CreateBuilder("edge").AddServerActive(_ => { })).ParamName);                                  // no node
     }
 
     [Fact]
-    public void Add_server_refuses_no_node_and_a_node_named_twice_where_they_are_passed()
+    public void Add_server_active_refuses_no_node_and_a_node_named_twice_where_they_are_passed()
     {
-        Assert.Equal("nodes", Assert.Throws<ArgumentException>(() => ZabbixActiveAgent.CreateBuilder("edge").AddServer()).ParamName);
-        Assert.Equal("nodes", Assert.Throws<ArgumentException>(() => ZabbixPushAgent.CreateBuilder("edge").AddServer(new DnsEndPoint("zbx1", 10051), new DnsEndPoint("zbx1", 10051))).ParamName);
-        Assert.Equal("nodes", Assert.Throws<ArgumentException>(() => ZabbixPushAgent.CreateBuilder("edge").AddServer(new DnsEndPoint("zbx1", 0))).ParamName);
+        Assert.Equal("cluster", Assert.Throws<ArgumentException>(() => ZabbixActiveAgent.CreateBuilder("edge").AddServerActive(_ => { })).ParamName);
+        Assert.Equal("cluster", Assert.Throws<ArgumentException>(() => ZabbixPushAgent.CreateBuilder("edge").AddServerActive(cluster => cluster.AddNode(new DnsEndPoint("zbx1", 10051)).AddNode(new DnsEndPoint("zbx1", 10051)))).ParamName);
+        Assert.Equal("node", Assert.Throws<ArgumentException>(() => ZabbixPushAgent.CreateBuilder("edge").AddServerActive(new DnsEndPoint("zbx1", 0))).ParamName);
     }
 
     [Fact]
     public async Task Two_calls_are_two_destinations_each_with_a_status_of_its_own()
     {
         await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("edge")
-            .AddServer(new DnsEndPoint("127.0.0.1", FramesTests.ClosedPort()), new DnsEndPoint("127.0.0.2", FramesTests.ClosedPort()))
-            .AddServer(new DnsEndPoint("127.0.0.3", FramesTests.ClosedPort()))
+            .AddServerActive(cluster => cluster.AddNode(new DnsEndPoint("127.0.0.1", FramesTests.ClosedPort())).AddNode(new DnsEndPoint("127.0.0.2", FramesTests.ClosedPort())))
+            .AddServerActive(new DnsEndPoint("127.0.0.3", FramesTests.ClosedPort()))
             .Build();
 
         await agent.StartAsync(TestContext.Current.CancellationToken);
@@ -135,7 +137,7 @@ public sealed class ServerActiveTests
     public void An_agent_s_server_active_that_does_not_parse_stops_the_host_at_start()
     {
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("edge").AddServer("zbx1").AddServer("zbx1");
+        services.AddZabbixPushAgent("edge").AddServerActive("zbx1").AddServerActive("zbx1");
         using ServiceProvider provider = services.BuildValidated();
 
         OptionsValidationException failure = Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptionsMonitor<ZabbixPushAgentOptions>>().Get("edge"));
@@ -152,8 +154,8 @@ public sealed class ServerActiveTests
         int n = 0;
         services.AddZabbixPushAgent("edge")
             .AddPoll(TimeSpan.FromMilliseconds(20), _ => new ValueTask<IEnumerable<ZabbixValue>>([new ZabbixValue("web01", "cpu", (++n).ToString(CultureInfo.InvariantCulture), DateTimeOffset.UnixEpoch)]))
-            .AddServer(new DnsEndPoint("127.0.0.1", first))
-            .AddServer(new DnsEndPoint("127.0.0.1", second))
+            .AddServerActive(new DnsEndPoint("127.0.0.1", first))
+            .AddServerActive(new DnsEndPoint("127.0.0.1", second))
             .Configure(options => { options.Send.BatchSize = 1; options.Send.DrainTimeout = TimeSpan.FromMilliseconds(200); });
         using ServiceProvider provider = services.BuildValidated();
         IHostedService hosted = provider.GetServices<IHostedService>().Single();
@@ -175,8 +177,8 @@ public sealed class ServerActiveTests
     {
         var services = new ServiceCollection();
         services.AddZabbixClient("prod").Configure(options => options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"));
-        services.AddZabbixPushAgent("edge").AddServer("zbx1");
-        services.AddZabbixActiveAgent("active").AddServer("zbx1");
+        services.AddZabbixPushAgent("edge").AddServerActive("zbx1");
+        services.AddZabbixActiveAgent("active").AddServerActive("zbx1");
         using ServiceProvider provider = services.BuildValidated();
         IMeterFactory meters = provider.GetRequiredService<IMeterFactory>();
         using var redirects = new MetricCollector<long>(meters, ZabbixTelemetryNames.Wire, ZabbixWireTelemetry.RedirectInstrument);
@@ -195,7 +197,7 @@ public sealed class ServerActiveTests
         await using var one = new FramesTests.Peer((stream, frame, stopping) => Answer(first, stream, frame, stopping));
         await using var two = new FramesTests.Peer((stream, frame, stopping) => Answer(second, stream, frame, stopping));
         var services = new ServiceCollection();
-        services.AddZabbixActiveAgent("active").AddServer(new DnsEndPoint(one.Node.Host, one.Node.Port)).AddServer(new DnsEndPoint(two.Node.Host, two.Node.Port))
+        services.AddZabbixActiveAgent("active").AddServerActive(new DnsEndPoint(one.Node.Host, one.Node.Port)).AddServerActive(new DnsEndPoint(two.Node.Host, two.Node.Port))
             .Configure(options => { options.HeartbeatInterval = TimeSpan.Zero; options.RefreshInterval = TimeSpan.FromDays(1); options.WaitForServerAtStart = true; });
         await using ServiceProvider provider = services.BuildValidated();
         var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();

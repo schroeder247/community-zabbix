@@ -92,7 +92,7 @@ public sealed class ActiveAgentTests
         services.AddSingleton<TimeProvider>(time);
         services.AddLogging(logging => logging.AddProvider(logs).SetMinimumLevel(LogLevel.Trace));
         services.AddMetrics();
-        services.AddZabbixActiveAgent(name).AddServer(new DnsEndPoint(node.Host, node.Port)).AddItem("custom.fast", _ => "42")
+        services.AddZabbixActiveAgent(name).AddServerActive(new DnsEndPoint(node.Host, node.Port)).AddItem("custom.fast", _ => "42")
             .Configure(o =>
             {
                 o.HostName = "edge-01";
@@ -284,7 +284,7 @@ public sealed class ActiveAgentTests
     public void A_host_metadata_item_that_is_not_a_key_or_would_ask_itself_is_refused(string item, string reason)
     {
         var services = new ServiceCollection();
-        services.AddZabbixActiveAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.HostMetadataItem = item);
+        services.AddZabbixActiveAgent("edge").AddServerActive(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.HostMetadataItem = item);
         using ServiceProvider provider = services.BuildServiceProvider();
 
         OptionsValidationException refused = Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptionsMonitor<ZabbixActiveAgentOptions>>().Get("edge"));
@@ -295,7 +295,7 @@ public sealed class ActiveAgentTests
     public void With_host_metadata_item_writes_the_keys_text_and_refuses_the_empty_key_and_agent_hostmetadata()
     {
         var services = new ServiceCollection();
-        IZabbixActiveAgentBuilder builder = services.AddZabbixActiveAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", 10051)).WithHostMetadataItem(ZabbixItemKey.Parse("system.uname"));
+        IZabbixActiveAgentBuilder builder = services.AddZabbixActiveAgent("edge").AddServerActive(new DnsEndPoint("127.0.0.1", 10051)).WithHostMetadataItem(ZabbixItemKey.Parse("system.uname"));
         using ServiceProvider provider = services.BuildServiceProvider();
 
         Assert.Equal("system.uname", provider.GetRequiredService<IOptionsMonitor<ZabbixActiveAgentOptions>>().Get("edge").HostMetadataItem);
@@ -337,7 +337,7 @@ public sealed class ActiveAgentTests
         services.AddSingleton<TimeProvider>(clock);
         services.AddLogging(logging => logging.AddProvider(logs).SetMinimumLevel(LogLevel.Trace));
         services.AddMetrics();
-        services.AddZabbixActiveAgent("stepped").AddServer(new DnsEndPoint(server.Node.Host, server.Node.Port)).Configure(o =>
+        services.AddZabbixActiveAgent("stepped").AddServerActive(new DnsEndPoint(server.Node.Host, server.Node.Port)).Configure(o =>
         {
             o.HostName = "edge-01";
             o.Connection.Timeout = TimeSpan.FromDays(1);
@@ -577,7 +577,7 @@ public sealed class ActiveAgentTests
     public void An_active_agent_registered_twice_under_one_name_is_one_hosted_service()
     {
         var services = new ServiceCollection();
-        services.AddZabbixActiveAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", 10051));
+        services.AddZabbixActiveAgent("edge").AddServerActive(new DnsEndPoint("127.0.0.1", 10051));
         services.AddZabbixActiveAgent("edge").Configure(o => o.MaxItems = 5);
         using ServiceProvider provider = services.BuildValidated();
 
@@ -589,7 +589,7 @@ public sealed class ActiveAgentTests
     public void Wait_is_refused_as_the_overflow_of_an_active_agent()
     {
         var services = new ServiceCollection();
-        services.AddZabbixActiveAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.FullMode = BoundedChannelFullMode.Wait);
+        services.AddZabbixActiveAgent("edge").AddServerActive(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.FullMode = BoundedChannelFullMode.Wait);
         using ServiceProvider provider = services.BuildServiceProvider();
 
         Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptionsMonitor<ZabbixActiveAgentOptions>>().Get("edge"));
@@ -603,7 +603,7 @@ public sealed class ActiveAgentTests
     {
         // trapper.c 8.0:1136 takes heartbeat_freq 1..3600 whole seconds; anything else is dropped there.
         var services = new ServiceCollection();
-        services.AddZabbixActiveAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.HeartbeatInterval = TimeSpan.FromSeconds(seconds));
+        services.AddZabbixActiveAgent("edge").AddServerActive(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.HeartbeatInterval = TimeSpan.FromSeconds(seconds));
         using ServiceProvider provider = services.BuildServiceProvider();
 
         OptionsValidationException refused = Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptionsMonitor<ZabbixActiveAgentOptions>>().Get("edge"));
@@ -617,7 +617,7 @@ public sealed class ActiveAgentTests
     public void A_heartbeat_interval_of_whole_seconds_up_to_an_hour_or_zero_is_taken(int seconds)
     {
         var services = new ServiceCollection();
-        services.AddZabbixActiveAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.HeartbeatInterval = TimeSpan.FromSeconds(seconds));
+        services.AddZabbixActiveAgent("edge").AddServerActive(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.HeartbeatInterval = TimeSpan.FromSeconds(seconds));
         using ServiceProvider provider = services.BuildServiceProvider();
 
         Assert.Equal(TimeSpan.FromSeconds(seconds), provider.GetRequiredService<IOptionsMonitor<ZabbixActiveAgentOptions>>().Get("edge").HeartbeatInterval);

@@ -32,7 +32,7 @@ public sealed class AdversarialAgentHostTests
                 await Task.Yield();
             }
         }
-        services.AddZabbixPushAgent("edge").AddSource(_ => Endless()).AddServer(new DnsEndPoint("127.0.0.1", port)).Configure(o => o.Send.BatchSize = 1);
+        services.AddZabbixPushAgent("edge").AddSource(_ => Endless()).AddServerActive(new DnsEndPoint("127.0.0.1", port)).Configure(o => o.Send.BatchSize = 1);
         ServiceProvider provider = services.BuildValidated();
         var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();
         await hosted.StartingAsync(TestContext.Current.CancellationToken);
@@ -78,7 +78,7 @@ public sealed class AdversarialAgentHostTests
         int running = 0, most = 0, done = 0;
         var all = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var services = new ServiceCollection();
-        services.AddZabbixActiveAgent("many").AddServer(new DnsEndPoint(server.Node.Host, server.Node.Port)).AddItem("slow", async (key, cancellationToken) =>
+        services.AddZabbixActiveAgent("many").AddServerActive(new DnsEndPoint(server.Node.Host, server.Node.Port)).AddItem("slow", async (key, cancellationToken) =>
         {
             int now = Interlocked.Increment(ref running);
             int seen;

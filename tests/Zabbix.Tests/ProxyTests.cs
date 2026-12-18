@@ -659,7 +659,7 @@ public sealed class ProxyTests
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddMetrics();
-        services.AddZabbixActiveAgent("edge").AddServer(new DnsEndPoint(bound.Address.ToString(), bound.Port)).AddItem("agent.answer", _ => "44")
+        services.AddZabbixActiveAgent("edge").AddServerActive(new DnsEndPoint(bound.Address.ToString(), bound.Port)).AddItem("agent.answer", _ => "44")
             .Configure(o => { o.HostName = "web-01"; o.RefreshInterval = TimeSpan.FromMinutes(1); o.HeartbeatInterval = TimeSpan.Zero; o.Send.FlushInterval = TimeSpan.FromMilliseconds(50); });
         await using ServiceProvider agent = services.BuildValidated();
         var hosted = (IHostedLifecycleService)agent.GetServices<IHostedService>().Single();

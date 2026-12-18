@@ -15,7 +15,7 @@ Console.CancelKeyPress += (_, press) =>
 ZabbixItemKey<long> memory = new("app.memory");
 
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-    .AddServer(server)
+    .AddServerActive(server)
     .AddPoll(memory, TimeSpan.FromSeconds(30), () => GC.GetTotalMemory(false))
     .Build();
 

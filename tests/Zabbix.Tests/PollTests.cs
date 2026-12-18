@@ -127,7 +127,7 @@ public sealed class PollTests
     public async Task A_poll_takes_one_value_sync_or_async_as_well_as_a_batch()
     {
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("edge").AddServer("zbx1")
+        services.AddZabbixPushAgent("edge").AddServerActive("zbx1")
             .AddPoll(TimeSpan.FromSeconds(1), () => new ZabbixValue("h", "a", 1L, ZabbixClock.UnixEpoch))
             .AddPoll(TimeSpan.FromSeconds(1), async ct => { await Task.Yield(); return new ZabbixValue("h", "b", 2L, ZabbixClock.UnixEpoch); })
             .AddPoll(TimeSpan.FromSeconds(1), _ => ValueTask.FromResult<IEnumerable<ZabbixValue>>([new ZabbixValue("h", "c", 3L, ZabbixClock.UnixEpoch)]));

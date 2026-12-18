@@ -88,7 +88,7 @@ revocation, protocol versions, and how the key is held) and how redirects are he
 
 ```csharp
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("edge-01")
-    .AddServer("zabbix.example")
+    .AddServerActive("zabbix.example")
     .WithPsk("edge-01", edgeKey)
     .Build();
 await agent.StartAsync();
@@ -182,7 +182,7 @@ check that goes degraded, then unhealthy.
 
 ```csharp
 await using ZabbixPushAgent relay = ZabbixPushAgent.CreateBuilder("relay")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .WithTrapper(t => t.ListenAnyIP(10051)
         .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
         .AllowPsk("web-01", web01Key)                                      // one identity per sending host, its key's bytes

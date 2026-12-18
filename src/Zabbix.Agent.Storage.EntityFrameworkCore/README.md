@@ -16,7 +16,7 @@ using Community.Zabbix;                         // UseEntityFrameworkStore, besi
 
 string buffer = Environment.GetEnvironmentVariable("ZABBIX_BUFFER")!;          // the database's connection string
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .AddPoll(new ZabbixItemKey<long>("app.memory"), TimeSpan.FromSeconds(30), () => GC.GetTotalMemory(false))
     .UseEntityFrameworkStore(db => db.UseNpgsql(buffer))                        // one table per destination
     .Build();

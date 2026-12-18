@@ -147,7 +147,7 @@ public sealed class KeyRulesTests
     public void The_verbs_write_Zabbix_s_lines_in_the_order_of_the_calls_on_an_active_and_a_passive_agent()
     {
         var services = new ServiceCollection();
-        services.AddZabbixActiveAgent("web-01").AddServer("zbx-server-01").AllowKey("agent.*").DenyKey("*");
+        services.AddZabbixActiveAgent("web-01").AddServerActive("zbx-server-01").AllowKey("agent.*").DenyKey("*");
         services.AddZabbixPassiveAgent("db-01").AllowPeer(IPAddress.Loopback).AllowKey("agent.*").DenyKey("*");
         using ServiceProvider provider = services.BuildServiceProvider();
 
@@ -160,7 +160,7 @@ public sealed class KeyRulesTests
     {
         var services = new ServiceCollection();
         services.AddZabbixActiveAgent("edge-01")
-            .AddServer("zbx-server-01")
+            .AddServerActive("zbx-server-01")
             .Configure(o => o.KeyRules.Add("DenyKey=vfs.dir.*[*]"))                                // the text form, in call order
             .DenyKey(ZabbixItemKeys.File.Contents("/etc/shadow").Key)
             .DenyKey(ZabbixItemKey.Parse("vfs.file.contents[*]"))

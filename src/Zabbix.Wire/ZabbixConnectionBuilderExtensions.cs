@@ -61,6 +61,30 @@ public static class ZabbixConnectionBuilderExtensions
         }
 
         /// <summary>
+        /// Protects the connection with a pre-shared key whose identity is the component's name, the builder's
+        /// <c>Name</c>, as <c>WithPsk(Name, key)</c> does: a proxy's or an agent's name as the server knows it. Call
+        /// <c>WithPsk(identity, key)</c> when the identity differs from the name, or for a component without one, such as
+        /// the unnamed wire client. A later <c>WithPsk</c> or <c>WithCertificate</c> replaces it.
+        /// </summary>
+        /// <param name="key">
+        /// The key, 16 to 256 bytes: what Zabbix's <c>TLSPSKFile</c> holds as hex digits. The options keep it as that text.
+        /// </param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentException">The component has no name, or <paramref name="key"/> isn't 16 to 256 bytes.</exception>
+        /// <example>
+        /// <code language="csharp">
+        /// ZabbixPassiveProxy.CreateBuilder("dmz-proxy").WithVersion("7.4").WithPsk(key);   // identity "dmz-proxy"
+        /// </code>
+        /// </example>
+        public TBuilder WithPsk([ZabbixSecret] ReadOnlySpan<byte> key)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            if (string.IsNullOrEmpty(builder.Name))
+                throw new ArgumentException("This component has no name to use as the key's identity: call WithPsk(identity, key).", nameof(key));
+            return builder.WithPsk(builder.Name, key);
+        }
+
+        /// <summary>
         /// Protects the connection with certificates, read from their PEM files once, when the component first needs them, as
         /// Zabbix's <c>TLSCertFile</c>, <c>TLSKeyFile</c> and <c>TLSCAFile</c> are. The authorities in
         /// <paramref name="caFile"/> are the only trust anchor. A later <c>WithPsk</c> replaces it, and a later

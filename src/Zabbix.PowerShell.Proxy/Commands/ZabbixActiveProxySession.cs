@@ -166,8 +166,9 @@ public sealed class ZabbixActiveProxySession : IZabbixSessionKind<ZabbixActivePr
         ZabbixSessionHost session = await ZabbixSessionHost.StartAsync("ActiveProxy", name, time, (loggers, meters) =>
         {
             ILogger log = loggers.CreateLogger("Community.Zabbix.PowerShell.Sessions.ActiveProxy");
-            proxy = ZabbixActiveProxy.CreateBuilder(proxyName)
-                .WithServer([.. nodes])
+            ZabbixActiveProxyBuilder builder = ZabbixActiveProxy.CreateBuilder(proxyName);
+            foreach (DnsEndPoint node in nodes) builder.WithServer(node);
+            proxy = builder
                 .Configure(options =>
                 {
                     options.UseTrapper = false;

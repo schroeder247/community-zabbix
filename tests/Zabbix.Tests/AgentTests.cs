@@ -173,8 +173,8 @@ public sealed class AgentTests
     public void Two_agents_registered_by_name_are_two_hosted_services_with_their_own_options()
     {
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("edge-01").AddServer(new DnsEndPoint("trapper-a", 10051));
-        services.AddZabbixPushAgent("edge-02").AddServer(new DnsEndPoint("trapper-b", 10052));
+        services.AddZabbixPushAgent("edge-01").AddServerActive(new DnsEndPoint("trapper-a", 10051));
+        services.AddZabbixPushAgent("edge-02").AddServerActive(new DnsEndPoint("trapper-b", 10052));
         services.AddZabbixPushAgent("edge-01").Configure(options => options.MaxItems = 5);    // continues the first
         using ServiceProvider provider = services.BuildValidated();
 
@@ -195,7 +195,7 @@ public sealed class AgentTests
         int n = 0;
         services.AddZabbixPushAgent("edge")
             .AddPoll(TimeSpan.FromMilliseconds(20), _ => new ValueTask<IEnumerable<ZabbixValue>>([new ZabbixValue("web01", "cpu", (++n).ToString(System.Globalization.CultureInfo.InvariantCulture), DateTimeOffset.UnixEpoch)]))
-            .AddServer(new DnsEndPoint("127.0.0.1", port))
+            .AddServerActive(new DnsEndPoint("127.0.0.1", port))
             .Configure(options => { options.Send.BatchSize = 1; options.Send.DrainTimeout = TimeSpan.FromMilliseconds(200); });
         using ServiceProvider provider = services.BuildValidated();
         IHostedService hosted = provider.GetServices<IHostedService>().Single();

@@ -38,7 +38,7 @@ public static class ZabbixWireClientServiceCollectionExtensions
     /// <example>
     /// <code language="csharp">
     /// builder.Services.AddZabbixWireClient("prod")
-    ///     .WithServer("zbx-server-01;zbx-server-02")
+    ///     .WithServer("zbx-server-01").WithServer("zbx-server-02")
     ///     .WithTimeout(TimeSpan.FromSeconds(5));
     /// // later, from the container
     /// ZabbixWireClient prod = services.GetRequiredService&lt;IZabbixWireClientFactory&gt;().CreateClient("prod");

@@ -148,7 +148,7 @@ public sealed class AdversarialHostTests
         services.AddSingleton(time);
         services.AddLogging();
         services.AddMetrics();
-        services.AddZabbixActiveAgent("adv").AddServer(new DnsEndPoint(node.Host, node.Port)).AddItem("adv.one", _ => "1").AddItem("adv.two", _ => "2")
+        services.AddZabbixActiveAgent("adv").AddServerActive(new DnsEndPoint(node.Host, node.Port)).AddItem("adv.one", _ => "1").AddItem("adv.two", _ => "2")
             .Configure(o =>
             {
                 o.HostName = "adv-01";
@@ -480,7 +480,7 @@ public sealed class AdversarialHostTests
             yield break;
         }
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("adv").AddSource(_ => Source()).AddServer(new DnsEndPoint("127.0.0.1", port));
+        services.AddZabbixPushAgent("adv").AddSource(_ => Source()).AddServerActive(new DnsEndPoint("127.0.0.1", port));
         using ServiceProvider provider = services.BuildValidated();
         IHostedLifecycleService hosted = Hosted(provider);
         await hosted.StartingAsync(TestContext.Current.CancellationToken);
@@ -520,7 +520,7 @@ public sealed class AdversarialHostTests
         var builder = new HostApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true });
         builder.Services.AddZabbixPushAgent("adv")
             .WithTrapper(t => t.Listen(IPAddress.Loopback, 0).AllowPeer(IPAddress.Loopback))
-            .AddServer(new DnsEndPoint(destination.Node.Host, destination.Node.Port))
+            .AddServerActive(new DnsEndPoint(destination.Node.Host, destination.Node.Port))
             .UseStore((_, _, _, _) => new AdversarialRowStore<ZabbixValue>(new ZabbixStorePolicy<ZabbixValue> { MaxItems = 1, FullMode = System.Threading.Channels.BoundedChannelFullMode.Wait }))
             .Configure(o => { o.Send.BatchSize = 1; o.Send.DrainTimeout = TimeSpan.FromSeconds(10); });
         using IHost host = builder.Build();
@@ -562,7 +562,7 @@ public sealed class AdversarialHostTests
         });
         builder.Services.AddZabbixPushAgent("concurrent")
             .WithTrapper(t => t.Listen(IPAddress.Loopback, 0).AllowPeer(IPAddress.Loopback))
-            .AddServer(new DnsEndPoint(destination.Node.Host, destination.Node.Port))
+            .AddServerActive(new DnsEndPoint(destination.Node.Host, destination.Node.Port))
             .Configure(o => { o.Send.BatchSize = 1; o.Send.DrainTimeout = TimeSpan.FromSeconds(10); });
         using IHost host = builder.Build();
         await host.StartAsync(TestContext.Current.CancellationToken);

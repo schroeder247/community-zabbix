@@ -55,6 +55,6 @@ internal sealed class HostReport(ZabbixClient zabbix)
     /// </summary>
     public static ZabbixPushAgentBuilder Agent(string hostName, EndPoint server, Func<long> busyCount)
         => ZabbixPushAgent.CreateBuilder(hostName)
-            .AddServer(server)
+            .AddServerActive(server)
             .AddPoll(BusyHostsKey, TimeSpan.FromMinutes(1), busyCount);
 }

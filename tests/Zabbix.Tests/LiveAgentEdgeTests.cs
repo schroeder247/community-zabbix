@@ -23,7 +23,7 @@ public sealed class LiveAgentEdgeTests
         LiveFixtures.LiveItem answered = await LiveFixtures.ItemAsync(scope, host, "zbxtest.answer", ZabbixItemValueType.Unsigned, ZabbixItemType.ZabbixActive, ""","delay":"1s" """);
 
         IHost app = await LiveHosting.StartAsync(services => services.AddZabbixActiveAgent("zbx")
-            .AddServer(new DnsEndPoint(trapper.Host, trapper.Port))
+            .AddServerActive(new DnsEndPoint(trapper.Host, trapper.Port))
             .AddItem("zbxtest.broken", string (_) => throw new InvalidOperationException("The probe's device is gone."))
             .AddItem("zbxtest.answer", _ => "42")
             .Configure(o =>
@@ -96,7 +96,7 @@ public sealed class LiveAgentEdgeTests
         IHost app = await LiveHosting.StartAsync(services =>
         {
             services.AddZabbixActiveAgent("zbx")
-                .AddServer(new DnsEndPoint(trapper.Host, trapper.Port))
+                .AddServerActive(new DnsEndPoint(trapper.Host, trapper.Port))
                 .AddItem("zbxtest.first", _ => "1")
                 .Configure(o =>
                 {

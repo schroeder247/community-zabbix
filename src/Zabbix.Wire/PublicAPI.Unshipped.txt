@@ -743,8 +743,6 @@ Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder)
 Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder).Configure(System.Action<Community.Zabbix.ZabbixWireClientOptions!>! configure) -> TBuilder
 Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder).WithBatchSize(int batchSize) -> TBuilder
 Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder).WithCheckTimeout(System.TimeSpan timeout) -> TBuilder
-Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder).WithServer(params System.ReadOnlySpan<System.Net.DnsEndPoint!> nodes) -> TBuilder
-Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder).WithServer(string! server) -> TBuilder
 Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder).WithToken(string! token) -> TBuilder
 Community.Zabbix.ZabbixWireClientOptions
 Community.Zabbix.ZabbixWireClientOptions.AllowUnencryptedCredentials.get -> bool
@@ -994,8 +992,6 @@ static Community.Zabbix.ZabbixWireClientBuilderExtensions.Bind<TBuilder>(this TB
 static Community.Zabbix.ZabbixWireClientBuilderExtensions.Configure<TBuilder>(this TBuilder builder, System.Action<Community.Zabbix.ZabbixWireClientOptions!>! configure) -> TBuilder
 static Community.Zabbix.ZabbixWireClientBuilderExtensions.WithBatchSize<TBuilder>(this TBuilder builder, int batchSize) -> TBuilder
 static Community.Zabbix.ZabbixWireClientBuilderExtensions.WithCheckTimeout<TBuilder>(this TBuilder builder, System.TimeSpan timeout) -> TBuilder
-static Community.Zabbix.ZabbixWireClientBuilderExtensions.WithServer<TBuilder>(this TBuilder builder, params System.ReadOnlySpan<System.Net.DnsEndPoint!> nodes) -> TBuilder
-static Community.Zabbix.ZabbixWireClientBuilderExtensions.WithServer<TBuilder>(this TBuilder builder, string! server) -> TBuilder
 static Community.Zabbix.ZabbixWireClientBuilderExtensions.WithToken<TBuilder>(this TBuilder builder, string! token) -> TBuilder
 static Community.Zabbix.ZabbixWireClientServiceCollectionExtensions.AddZabbixWireClient(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Community.Zabbix.IZabbixWireClientBuilder!
 static Community.Zabbix.ZabbixWireClientServiceCollectionExtensions.AddZabbixWireClient(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! name) -> Community.Zabbix.IZabbixWireClientBuilder!
@@ -1036,8 +1032,6 @@ Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions.extension<TBui
 static Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions.AddZabbixWireClient(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, string! name) -> Community.Zabbix.IZabbixWireClientBuilder!
 static Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions.AddZabbixWireClients(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
 static Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions.Bind<TBuilder>(this TBuilder builder, string! configurationSectionPath) -> TBuilder
-Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder).WithServer(params System.ReadOnlySpan<System.Net.EndPoint!> nodes) -> TBuilder
-static Community.Zabbix.ZabbixWireClientBuilderExtensions.WithServer<TBuilder>(this TBuilder builder, params System.ReadOnlySpan<System.Net.EndPoint!> nodes) -> TBuilder
 static Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions.AddZabbixWireClient(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Community.Zabbix.IZabbixWireClientBuilder!
 Community.Zabbix.ZabbixWireClient.ZabbixWireClient(params System.ReadOnlySpan<System.Net.DnsEndPoint!> nodes) -> void
 Community.Zabbix.ZabbixWireClient.ZabbixWireClient(params System.ReadOnlySpan<System.Net.EndPoint!> nodes) -> void
@@ -1061,3 +1055,13 @@ Community.Zabbix.ZabbixQueueWhere
 Community.Zabbix.ZabbixQueueWhere.Delay.get -> Community.Zabbix.ZabbixRangeField<Community.Zabbix.ZabbixQueuedItem!, System.TimeSpan>!
 override Community.Zabbix.ZabbixQueueRange.ToString() -> string!
 virtual Community.Zabbix.ZabbixWireClient.Queue.get -> Community.Zabbix.ZabbixQueue!
+Community.Zabbix.ZabbixClusterBuilder
+Community.Zabbix.ZabbixClusterBuilder.AddNode(System.Net.EndPoint! node) -> Community.Zabbix.ZabbixClusterBuilder!
+Community.Zabbix.ZabbixClusterBuilder.AddNode(string! node) -> Community.Zabbix.ZabbixClusterBuilder!
+Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder).WithServer(System.Net.EndPoint! node) -> TBuilder
+Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder).WithServer(string! node) -> TBuilder
+override Community.Zabbix.ZabbixClusterBuilder.ToString() -> string!
+static Community.Zabbix.ZabbixWireClientBuilderExtensions.WithServer<TBuilder>(this TBuilder builder, System.Net.EndPoint! node) -> TBuilder
+static Community.Zabbix.ZabbixWireClientBuilderExtensions.WithServer<TBuilder>(this TBuilder builder, string! node) -> TBuilder
+Community.Zabbix.ZabbixConnectionBuilderExtensions.extension<TBuilder>(TBuilder).WithPsk(System.ReadOnlySpan<byte> key) -> TBuilder
+static Community.Zabbix.ZabbixConnectionBuilderExtensions.WithPsk<TBuilder>(this TBuilder builder, System.ReadOnlySpan<byte> key) -> TBuilder

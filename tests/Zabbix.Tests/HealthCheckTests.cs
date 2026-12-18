@@ -129,7 +129,7 @@ public sealed class HealthCheckTests
     public async Task A_push_agent_s_check_is_added_to_the_health_checks_by_its_name_with_its_thresholds()
     {
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", 10051));
+        services.AddZabbixPushAgent("edge").AddServerActive(new DnsEndPoint("127.0.0.1", 10051));
         services.AddHealthChecks().AddZabbixPushAgent("edge", configure: o => o.StaleAfter = TimeSpan.FromSeconds(30));
         using ServiceProvider provider = services.BuildValidated();
 
@@ -144,7 +144,7 @@ public sealed class HealthCheckTests
     public async Task An_active_agent_s_check_is_added_to_the_health_checks_by_its_name()
     {
         var services = new ServiceCollection();
-        services.AddZabbixActiveAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", 10051));
+        services.AddZabbixActiveAgent("edge").AddServerActive(new DnsEndPoint("127.0.0.1", 10051));
         services.AddHealthChecks().AddZabbixActiveAgent("edge");
         using ServiceProvider provider = services.BuildValidated();
 
@@ -382,8 +382,8 @@ public sealed class HealthCheckTests
     public void Every_named_host_is_resolved_by_its_name()
     {
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("edge").AddServer("zbx1").AddServer("zbx2");
-        services.AddZabbixActiveAgent("roamer").AddServer("zbx1");
+        services.AddZabbixPushAgent("edge").AddServerActive("zbx1").AddServerActive("zbx2");
+        services.AddZabbixActiveAgent("roamer").AddServerActive("zbx1");
         services.AddZabbixActiveProxy("proxy").WithServer("zbx1").Listen(System.Net.IPAddress.Any, 0).AllowPeer(System.Net.IPAddress.Loopback);
         using ServiceProvider provider = services.BuildValidated();
 

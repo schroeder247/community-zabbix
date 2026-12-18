@@ -50,7 +50,7 @@ public sealed class DocumentTests
         services.AddZabbixClient("prod").Configure(options => { options.Endpoint = new Uri("https://prod.example/api_jsonrpc.php"); options.ApiToken = "tok-prod"; options.MaxConnectionsPerServer = 7; });
         services.Configure<HttpStandardResilienceOptions>(ZabbixHttp.GetResilienceName("prod"), options => options.Retry.MaxRetryAttempts = 5);
         services.AddZabbixClient("staging").Configure(options => options.Endpoint = new Uri("https://staging.example/api_jsonrpc.php"));
-        services.AddZabbixPushAgent("edge-01").AddServer(new ZabbixServerNode("zbx-server-01"), new ZabbixServerNode("zbx-server-02", 10052)).Configure(options =>
+        services.AddZabbixPushAgent("edge-01").AddServerActive(cluster => cluster.AddNode(new ZabbixServerNode("zbx-server-01")).AddNode(new ZabbixServerNode("zbx-server-02", 10052))).Configure(options =>
         {
             options.MaxItems = 10000;
             options.Send.BatchSize = 100;
@@ -58,7 +58,7 @@ public sealed class DocumentTests
             options.Connection.Timeout = TimeSpan.FromSeconds(3);
             options.Connection.Tls = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Psk, PskIdentity = "edge", Psk = "0123456789abcdef0123456789abcdef" };
         }).WithTrapper(t => t.ListenAnyIP(0).AllowPeer(System.Net.IPAddress.Loopback));
-        services.AddZabbixActiveAgent("roaming-01").AddServer("zbx-server-01").Configure(o => o.HostName = "roamer");
+        services.AddZabbixActiveAgent("roaming-01").AddServerActive("zbx-server-01").Configure(o => o.HostName = "roamer");
         services.AddZabbixPassiveAgent("probe-01").Configure(o => { o.Port = 0; o.AllowedPeers.Add("127.0.0.1"); o.HostName = "prober"; });
         services.AddZabbixPassiveProxy("proxy-01").WithVersion("7.4.15").Listen(System.Net.IPAddress.Any, 0).AllowPeer(System.Net.IPAddress.Loopback);
         return services.BuildValidated();

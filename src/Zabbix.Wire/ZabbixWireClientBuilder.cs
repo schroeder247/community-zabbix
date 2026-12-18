@@ -24,7 +24,7 @@ namespace Community.Zabbix;
 /// <example>
 /// <code language="csharp">
 /// using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
-///     .WithServer("zbx-server-01;zbx-server-02")
+///     .WithServer("zbx-server-01").WithServer("zbx-server-02")
 ///     .WithPsk("web-01", key)
 ///     .WithTimeout(TimeSpan.FromSeconds(5))
 ///     .Build();

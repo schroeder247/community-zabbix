@@ -59,11 +59,11 @@ public sealed class ConnectionBuilderTests : IDisposable
     [Fact]
     public void An_agent_s_builders_take_the_connection_verbs()
     {
-        using ZabbixPushAgent push = Connect(ZabbixPushAgent.CreateBuilder("edge-01")).AddServer("zbx-1").Build();
-        using ZabbixActiveAgent active = Connect(ZabbixActiveAgent.CreateBuilder("edge-01")).AddServer("zbx-1").Build();
+        using ZabbixPushAgent push = Connect(ZabbixPushAgent.CreateBuilder("edge-01")).AddServerActive("zbx-1").Build();
+        using ZabbixActiveAgent active = Connect(ZabbixActiveAgent.CreateBuilder("edge-01")).AddServerActive("zbx-1").Build();
         var services = new ServiceCollection();
-        Connect(services.AddZabbixPushAgent("push")).AddServer("zbx-1");
-        Connect(services.AddZabbixActiveAgent("active")).AddServer("zbx-1");
+        Connect(services.AddZabbixPushAgent("push")).AddServerActive("zbx-1");
+        Connect(services.AddZabbixActiveAgent("active")).AddServerActive("zbx-1");
         using ServiceProvider provider = services.BuildValidated();
 
         AssertConnected(push.Options.Connection);

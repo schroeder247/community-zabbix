@@ -44,7 +44,7 @@ public static class ZabbixResilienceBuilderExtensions
         /// <example>
         /// <code language="csharp">
         /// await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-        ///     .AddServer("zbx-1;zbx-2")
+        ///     .AddServerActive(cluster =&gt; cluster.AddNode("zbx-1").AddNode("zbx-2"))
         ///     .ConfigureResilience(resilience =&gt; resilience.Upload.Retry.MaxDelay = TimeSpan.FromMinutes(1))
         ///     .Build();
         /// </code>
@@ -70,7 +70,7 @@ public static class ZabbixResilienceBuilderExtensions
         /// <example>
         /// <code language="csharp">
         /// services.AddZabbixActiveAgent("web-01")
-        ///     .AddServer("zbx-1;zbx-2")
+        ///     .AddServerActive(cluster =&gt; cluster.AddNode("zbx-1").AddNode("zbx-2"))
         ///     .AddResilience((pipeline, _) =&gt; pipeline.AddCircuitBreaker(new CircuitBreakerStrategyOptions()));
         /// </code>
         /// </example>

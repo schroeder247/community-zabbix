@@ -222,7 +222,7 @@ public sealed class TlsTests : IDisposable
     public void An_agent_with_certificate_tls_and_no_ca_file_fails_at_start()
     {
         var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
-        Community.Zabbix.ZabbixPushAgentServiceCollectionExtensions.AddZabbixPushAgent(services, "edge").AddServer("127.0.0.1").Configure(options =>
+        Community.Zabbix.ZabbixPushAgentServiceCollectionExtensions.AddZabbixPushAgent(services, "edge").AddServerActive("127.0.0.1").Configure(options =>
             options.Connection.Tls = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Certificate, CertificateFile = "c.pem", KeyFile = "c.key" });
         using Microsoft.Extensions.DependencyInjection.ServiceProvider provider = services.BuildValidated();
 
