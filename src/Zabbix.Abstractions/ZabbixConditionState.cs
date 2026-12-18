@@ -475,6 +475,7 @@ internal static class ZabbixQueryValues
     {
         string text => (ZabbixFieldValue)text,
         ulong id => (ZabbixFieldValue)id,
+        IZabbixId id => (ZabbixFieldValue)id.Value,
         bool flag => (ZabbixFieldValue)(flag ? 1L : 0L),
         Enum member => (ZabbixFieldValue)Convert.ToInt64(member, CultureInfo.InvariantCulture),
         int or long or short or byte or uint or ushort or sbyte => (ZabbixFieldValue)Convert.ToInt64(value, CultureInfo.InvariantCulture),

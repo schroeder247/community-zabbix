@@ -26,6 +26,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   what the project is and how to start. The wiki holds recipes, a cheat sheet, a guide from Zabbix's own tools, version
   notes, common fixes and an FAQ, kept in `docs/wiki/` and checked like the other pages. The site teaches and holds the
   reference.
+- **A query's id filters take the object's id type** ([ADR 0034](docs/adr/0034-typed-ids.md)). `Where(h => h.HostId == hostId)`
+  takes the `ZabbixHostId` that `CreateAsync` returned, as the id lists (`h.GroupId.In(groupId)`) already did; a number still
+  converts. 118 filter fields across the gets change from `ulong`; polymorphic ids stay `ulong`. Found in beta testing.
+- **An enum name the API doesn't know is refused with the names that would do**: `'Equals' is not a
+  ZabbixMaintenanceTagOperator: use Equal, NotEqual, Like, NotLike, or the member's number.`
 - **A new logo**: a gauge with its needle in Zabbix red, on the project navy. It replaces the C ring in `assets/logo.svg`
   (site header, favicon, README and wiki) and in `assets/icon.png`, the packages' icon.
 - **Every PowerShell sample in the documentation is checked.** A test fails when a sample names a parameter the command
@@ -37,6 +42,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **The .NET quickstart didn't compile when its watch was added to the program**: the watch declared a second `stop`.
+  It is now `watchFor`.
+- **`New-ZbxMaintenance`'s tag example named an operator that doesn't exist** (`Equals`) and passed a bare number: it now
+  writes `operator = 'Equal'` and lists the four names.
 - **`CustomProxy.ps1 -Server`, the PowerShellProxy sample, failed at once** with "Unable to find type": its data provider
   builds the proxy library's pages before any command has loaded that library. `Community.Zabbix.Proxy` now loads it at
   the import.

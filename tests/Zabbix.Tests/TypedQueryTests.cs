@@ -40,6 +40,24 @@ public sealed class TypedQueryTests
     }
 
     [Fact]
+    public async Task An_id_filter_takes_the_objects_id_type_and_sends_what_a_number_sends()
+    {
+        ZabbixHostId created = new(10084);
+        JsonElement typed = await SentAsync(ZabbixApiMethod.HostGet, zabbix => zabbix.Hosts
+            .Where(h => h.HostId == created)
+            .ToListAsync(Cancel));
+        JsonElement number = await SentAsync(ZabbixApiMethod.HostGet, zabbix => zabbix.Hosts
+            .Where(h => h.HostId.In(10084UL, 10085UL))
+            .ToListAsync(Cancel));
+
+        Assert.Equal(Json(typed, "filter"), Json(await SentAsync(ZabbixApiMethod.HostGet, zabbix => zabbix.Hosts
+            .Where(h => h.HostId == 10084UL)
+            .ToListAsync(Cancel)), "filter"));
+        Assert.Contains("10084", Json(typed, "filter"), StringComparison.Ordinal);
+        Assert.Contains("10085", Json(number, "filter"), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Two_conditions_on_one_field_intersect()
     {
         JsonElement sent = await SentAsync(ZabbixApiMethod.HostGet, zabbix => zabbix.Hosts
