@@ -44,8 +44,9 @@ public sealed class AgentTests
     }
 
     [Fact]
-    public async Task A_value_the_server_refuses_is_dropped_and_logged()
+    public async Task A_value_of_a_host_the_server_does_not_know_is_counted_failed_and_logged()
     {
+        // As a Zabbix server answers a host it doesn't know: the batch is taken, its values counted failed.
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         await using var server = new FakeZabbixServer();
         server.Refuse("web-01");
@@ -57,9 +58,9 @@ public sealed class AgentTests
         await agent.StartAsync(cancellationToken);
         await values.WaitForMeasurementsAsync(1, cancellationToken);
 
-        Assert.Equal("rejected", values.LastMeasurement!.Tags[ZabbixTelemetryNames.Tags.AgentDeliveryOutcome]);
+        Assert.Equal("delivered", values.LastMeasurement!.Tags[ZabbixTelemetryNames.Tags.AgentDeliveryOutcome]);
         Assert.Contains(services.GetFakeLogCollector().GetSnapshot(),
-            record => record.Level == LogLevel.Warning && record.Message.Contains("rejected", StringComparison.Ordinal));
+            record => record.Level == LogLevel.Warning && record.Message.Contains("failed", StringComparison.Ordinal));
     }
 
     /// <summary>The application's agent, given the test's clock, logging and meters.</summary>

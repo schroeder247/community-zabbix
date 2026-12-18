@@ -170,8 +170,8 @@ public sealed partial class AdversarialPowerShellConformanceTests
     // ================================================================================================================
 
     // ModuleShapeTests.SecretName's rule: a private key with its owner in front (SPPrivateKey) is a secret, an SSH check's
-    // bare PrivateKey (the name of its key file) is not.
-    [GeneratedRegex(@"(password|passwd|passphrase|secret|apikey|psk|token|.privatekey)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    // bare PrivateKey (the name of its key file) is not, and an SNMP community (SnmpCommunity) is one.
+    [GeneratedRegex(@"(password|passwd|passphrase|secret|apikey|psk|token|.privatekey|community)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SecretParameter();
 
     [GeneratedRegex(@"(url|uri|endpoint)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

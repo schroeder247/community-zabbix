@@ -194,7 +194,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     /// <summary>
     /// The field a user names the object by: <c>host</c> (the technical, unique name of an object in the hosts table)
     /// before <c>name</c> (a display name that need not be unique; Host and Template carry both). <c>username</c> only names a user:
-    /// the user object itself, and a record of no object of its own that carries a user's <c>name</c> or <c>surname</c>
+    /// the user object itself, and a record of no object of its own that carries a user's <c>surname</c>
     /// beside it (who a login or a user directory test found), whose <c>name</c> is the first name. Many unrelated records
     /// (an item's HTTP auth, a media type's SMTP account, a script's run-as account) also carry a <c>username</c> field. A user macro is named by its <c>macro</c> (<c>{$NAME}</c>), not its free-text
     /// <c>description</c>, as <c>Get-ZbxUserMacro -Name</c> takes it. Shared with <see cref="ZabbixTypesEmitter.GenerateFormat"/>.
@@ -202,7 +202,9 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     public static FieldDescription? EntityNameField(string apiObject, TypeDescription read)
     {
         if (read is null) throw new ArgumentNullException(nameof(read));
-        bool aUser = apiObject == "user" || (apiObject.Length == 0 && read.Fields.Any(f => f.Wire is "name" or "surname"));
+        // A user's record beside an object's: its "surname" says so, which a configuration import's missing-object row
+        // (name, host, key, username) lacks: that row is named by its object's name.
+        bool aUser = apiObject == "user" || (apiObject.Length == 0 && read.Fields.Any(f => f.Wire == "surname"));
         FieldDescription? nameField = aUser ? read.Fields.FirstOrDefault(f => f.Wire == "username") : null;
         // "host" is the technical name only of the objects in the hosts table (host, template, host prototype); a user
         // directory's "host" is its LDAP server, and userdirectory.get refuses a search on it ('Invalid parameter
@@ -416,7 +418,12 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         }
         else
         {
-            code.Append("    /// <summary>The objects' ids; piped objects carrying <c>").Append(entity.IdMember).Append("</c> bind here, and a piped id selects the same way.</summary>\n");
+            // An object whose records many share one id (history by itemid, cmdlets.objects.<object>.manyPerId) takes that
+            // object's ids: a history record has no id of its own.
+            string ids = LimitsById(get.Service.Object, entity) && CmdletsOf(get.Service.Object)?.ManyPerId is { } many
+                ? "The ids of the " + Prose(many.EndsWith("id", StringComparison.Ordinal) ? many[..^2] : many) + "s whose records to read (each gives many)"
+                : "The objects' ids";
+            code.Append("    /// <summary>").Append(ids).Append("; piped objects carrying <c>").Append(entity.IdMember).Append("</c> bind here, and a piped id selects the same way.</summary>\n");
             code.Append("    [global::System.Management.Automation.Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.ById, ValueFromPipelineByPropertyName = true)]\n");
             // Also by property name in the default set: PowerShell binds a piped record in the default set first, so without
             // the id bound there a reference filter takes the record's HostId and the record's own id is never bound (Get-ZbxItem -Id 23 |
@@ -999,7 +1006,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append("    [global::System.Management.Automation.Parameter(ValueFromPipelineByPropertyName = true)]\n    public string? InterfaceIP { get; set; }\n\n");
         code.Append("    /// <summary>The shorthand interface's DNS name.</summary>\n");
         code.Append("    [global::System.Management.Automation.Parameter(ValueFromPipelineByPropertyName = true)]\n    public string? InterfaceDns { get; set; }\n\n");
-        code.Append("    /// <summary>The shorthand interface's port. Default 10050 (161 for -InterfaceType Snmp).</summary>\n");
+        code.Append("    /// <summary>The shorthand interface's port. Default 10050, or the port Zabbix fills in for the type: 161 for Snmp, 623 for Ipmi, 12345 for Jmx. An Snmp interface is SNMPv2c with the community <c>{$SNMP_COMMUNITY}</c>, as Zabbix's frontend fills it in; pass -Interface with its details for another.</summary>\n");
         code.Append("    [global::System.Management.Automation.Parameter(ValueFromPipelineByPropertyName = true)]\n").Append(ZabbixValueAttribute("global::Community.Zabbix.ZabbixPort")).Append("    public global::Community.Zabbix.ZabbixPort? InterfacePort { get; set; }\n\n");
         code.Append("    /// <summary>Connect by IP instead of DNS for the shorthand interface. Default: by IP, or by DNS when only -InterfaceDns is given.</summary>\n");
         code.Append("    [global::System.Management.Automation.Parameter(ValueFromPipelineByPropertyName = true)]\n    [global::Community.Zabbix.PowerShell.ZabbixSwitchText]\n    public global::System.Management.Automation.SwitchParameter UseIP { get; set; }\n\n");
@@ -1023,7 +1030,14 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append("        var shorthand = new global::Community.Zabbix.Requests.ZabbixHostInterfaceRequest\n        {\n");
         code.Append("            Type = type,\n            Main = global::Community.Zabbix.ZabbixInterfacePriority.Primary,\n            UseIP = useIP ? global::Community.Zabbix.ZabbixHostInterfaceUseIP.IP : global::Community.Zabbix.ZabbixHostInterfaceUseIP.Dns,\n");
         code.Append("            IP = InterfaceIP ?? (useIP ? \"127.0.0.1\" : string.Empty),\n            Dns = InterfaceDns ?? string.Empty,\n");
-        code.Append("            Port = InterfacePort is null ? (type == global::Community.Zabbix.ZabbixInterfaceType.Snmp ? 161 : 10050) : InterfacePort.Value,\n");
+        // The port and details Zabbix's frontend fills in for the type (the SDK's ZabbixInterface): Zabbix refuses an SNMP
+        // interface without its details ("Incorrect arguments passed to function").
+        code.Append("            Port = InterfacePort is { } port ? port : type switch\n            {\n");
+        code.Append("                global::Community.Zabbix.ZabbixInterfaceType.Snmp => 161,\n                global::Community.Zabbix.ZabbixInterfaceType.Ipmi => 623,\n");
+        code.Append("                global::Community.Zabbix.ZabbixInterfaceType.Jmx => 12345,\n                _ => 10050,\n            },\n");
+        code.Append("            Details = type == global::Community.Zabbix.ZabbixInterfaceType.Snmp\n");
+        code.Append("                ? new global::Community.Zabbix.Requests.ZabbixHostInterfaceDetailRequest { Version = global::Community.Zabbix.ZabbixSnmpVersion.V2c, Community = \"{$SNMP_COMMUNITY}\" }\n");
+        code.Append("                : null,\n");
         code.Append("        };\n");
         code.Append("        return interfaces is null ? [shorthand] : [.. interfaces, shorthand];\n    }\n");
     }
@@ -1080,7 +1094,10 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
                 }
                 else
                 {
-                    code.Append("        _resolved").Append(field.Name).Append(" = ").Append(property).Append(" is null ? null : ").Append(ScalarResolution(info.Scalar!, property)).Append(";\n");
+                    // A scalar reference given 0 (Zabbix's "none", which the reference drops: -ProxyGroup 0, -Proxy 0 for the
+                    // server, -IconMap 0) is still sent, as -Interface 0 is: it is how the field is cleared.
+                    code.Append("        _resolved").Append(field.Name).Append(" = ").Append(property).Append(" is null ? (IsBound(nameof(").Append(property)
+                        .Append(")) ? 0UL : null) : ").Append(ScalarResolution(info.Scalar!, property)).Append(";\n");
                 }
             }
             if (unlink is not null)

@@ -239,6 +239,36 @@ public sealed class ConfigurationCommandsTests
         Assert.Contains("{$SNMP_AUTH}", redacted, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("json", """{"zabbix_export":{"hosts":[{"interfaces":[{"details":{"community":"{#SNMP_COMMUNITY}","authpassphrase":"{$AUTH: \"core\"}","privpassphrase":"{$PRIV:regex:\"^c\"}"}}]}]}}""")]
+    [InlineData("xml", """<zabbix_export><hosts><host><interfaces><interface><details><community>{#SNMP_COMMUNITY}</community><authpassphrase>{$AUTH: "core"}</authpassphrase><privpassphrase>{$PRIV:regex:"^c"}</privpassphrase></details></interface></interfaces></host></hosts></zabbix_export>""")]
+    [InlineData("yaml", "zabbix_export:\n  hosts:\n    - interfaces:\n        - details:\n            community: '{#SNMP_COMMUNITY}'\n            authpassphrase: '{$AUTH: \"core\"}'\n            privpassphrase: '{$PRIV:regex:\"^c\"}'\n")]
+    public void ZabbixDocumentSecrets_keeps_a_secret_that_is_one_macro_as_the_api_reads_it_in_every_format(string format, string document)
+    {
+        // The SDK's macro grammar decides, for JSON and the module's XML and YAML alike: a context after a space, a regex
+        // context and a host prototype's LLD macro are macros, whose names disclose nothing and which an import needs.
+        (string redacted, int count) = ZabbixDocumentSecrets.Redact(document, format);
+
+        Assert.Equal(0, count);
+        Assert.Equal(document, redacted);
+    }
+
+    [Theory]
+    [InlineData("json")]
+    [InlineData("xml")]
+    [InlineData("yaml")]
+    public void ZabbixDocumentSecrets_counts_the_secrets_a_redaction_left_and_no_plaintext_among_them(string format)
+    {
+        // What Import-ZbxConfiguration refuses: the export the module wrote, in each format, read back.
+        string document = format switch { "xml" => SecretsXml, "yaml" => SecretsYaml, _ => SecretsJson };
+        (string redacted, _) = ZabbixDocumentSecrets.Redact(document, format);
+
+        Assert.Equal(5, ZabbixDocumentSecrets.Redacted(redacted, format));
+        Assert.Equal(0, ZabbixDocumentSecrets.Count(redacted, format));
+        Assert.Equal(0, ZabbixDocumentSecrets.Redacted(document, format));
+        Assert.Equal(0, ZabbixDocumentSecrets.Redacted("""{"password":"hunter2" """, "json"));    // one it cannot read
+    }
+
     [Fact]
     public void ZabbixDocumentSecrets_redacts_a_json_secret_whole_however_it_is_written()
     {
@@ -353,6 +383,34 @@ public sealed class ConfigurationCommandsTests
         Assert.Empty(run.Errors);
         JsonElement request = Assert.Single(server.ParamsOf("configuration.import"));
         Assert.True(request.GetProperty("rules").GetProperty("hosts").GetProperty("createMissing").GetBoolean());
+    }
+
+    [Theory]
+    [InlineData("json")]
+    [InlineData("xml")]
+    [InlineData("yaml")]
+    public async Task Import_ZbxConfiguration_refuses_a_redacted_document_in_any_format_unless_AllowRedacted(string format)
+    {
+        // Export-ZbxConfiguration redacts by default; importing its output under UpdateExisting would write
+        // ***REDACTED*** over every password, passphrase and SNMP community it names.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("configuration.import", "true");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+        string document = format switch { "xml" => SecretsXml, "yaml" => SecretsYaml, _ => SecretsJson };
+        (string redacted, _) = ZabbixDocumentSecrets.Redact(document, format);
+        var variables = new Dictionary<string, object?> { ["doc"] = redacted, ["format"] = format };
+
+        Run refused = shell.Invoke("$doc | Import-ZbxConfiguration -Format $format -Rules @{ Hosts = @{ UpdateExisting = $true } } -Force", variables);
+        Run allowed = shell.Invoke("$doc | Import-ZbxConfiguration -Format $format -Rules @{ Hosts = @{ UpdateExisting = $true } } -Force -AllowRedacted", variables);
+
+        ErrorRecord error = Assert.Single(refused.Errors);
+        Assert.StartsWith("ZabbixConfigurationRedacted,", error.FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Equal(ErrorCategory.InvalidData, error.CategoryInfo.Category);
+        Assert.Contains("5 secret(s)", error.Exception.Message, StringComparison.Ordinal);
+        Assert.Contains("-AllowRedacted", error.Exception.Message, StringComparison.Ordinal);
+        Assert.Empty(allowed.Errors);
+        Assert.Equal(redacted, Assert.Single(server.ParamsOf("configuration.import")).GetProperty("source").GetString());
     }
 
     [Fact]

@@ -158,13 +158,15 @@ internal static class ZabbixProxyPaging
         {
             if (item.Type == ZabbixItemType.ZabbixActive && item.Status == ZabbixItemStatus.Active)
             {
-                // Delay and timeout with the host's user macros resolved, as zbx_dc_expand_user_and_func_macros does; an
-                // item without its own timeout carries the proxy's agent timeout (dbconfig.c timeout_orig), and none is
-                // sent only while the server has sent none (the agent's own Timeout then applies).
+                // Key, delay and timeout with the host's user macros resolved, as zbx_dc_expand_user_and_func_macros does
+                // (the protocol's "key": "item key with expanded macros"), {HOST.HOST} and {HOST.NAME} too; an item without
+                // its own timeout carries the proxy's agent timeout (dbconfig.c timeout_orig), and none is sent only while
+                // the server has sent none (the agent's own Timeout then applies).
                 ZabbixInterval delay = ZabbixInterval.FromReply(ZabbixProxyAdmission.ResolveMacros(item.Delay.ToString(), found, config));
                 ZabbixDuration? held = item.Timeout ?? config.AgentTimeout;
                 ZabbixDuration? timeout = held is { } text ? ZabbixDuration.FromReply(ZabbixProxyAdmission.ResolveMacros(text.ToString(), found, config)) : null;
-                assignments.Add(new ZabbixItemAssignment(item.ItemId, ZabbixItemKey.FromReply(item.Key), delay, timeout));
+                ZabbixItemKey key = ZabbixItemKey.FromReply(ZabbixProxyAdmission.ResolveMacros(item.Key.ToString(), found, config));
+                assignments.Add(new ZabbixItemAssignment(item.ItemId, key, delay, timeout));
             }
         }
         var response = new ZabbixActiveChecksResponse("success", assignments, config.ConfigurationRevision, null);
@@ -299,6 +301,9 @@ internal static class ZabbixProxyPaging
         return ZabbixProxyDataProviders.Merge(page, provided);
     }
 
+    /// <summary>The result of a remote command that expired before it ran, in upstream's words.</summary>
+    internal const string ExpiredCommand = "The remote command has been expired.";
+
     /// <summary>
     /// Runs <paramref name="handler"/> over every task in <paramref name="response"/> (<see cref="ZabbixProxyResponse.Tasks"/>),
     /// writing each result to <paramref name="tasksStore"/> for the next turn to upload, and nothing for a task the handler
@@ -309,7 +314,7 @@ internal static class ZabbixProxyPaging
     /// handler the tasks are only logged (7015).
     /// </summary>
     public static async Task HandleTasksAsync(ZabbixProxyResponse response, ZabbixProxyTaskCallback? handler, ZabbixStore<ZabbixProxyTaskResult> tasksStore,
-        ILogger logger, string proxy, CancellationToken cancellationToken)
+        ILogger logger, string proxy, CancellationToken cancellationToken, TimeProvider? time = null)
     {
         if (response.TaskCount == 0) return;
         if (handler is null)
@@ -320,6 +325,15 @@ internal static class ZabbixProxyPaging
         foreach (ZabbixProxyTask task in response.Tasks ?? [])
         {
             ZabbixProxyTaskResult? result;
+            // A remote command past its time to live is not run, as upstream's task manager answers it: queued behind a long
+            // one, it would otherwise run after the server stopped waiting for it.
+            if (task.Type == ZabbixProxyTaskType.RemoteCommand && task.Ttl > TimeSpan.Zero && task.Clock + task.Ttl < (time ?? TimeProvider.System).GetUtcNow())
+            {
+                ProxyLog.ProxyTaskExpired(logger, proxy, task.Type);
+                if (!tasksStore.TryWrite(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, ZabbixProxyTaskResultStatus.Failed, ExpiredCommand, task.ParentTaskId ?? 0UL)))
+                    ProxyLog.ProxyTaskResultDropped(logger, proxy, task.Type);
+                continue;
+            }
             try
             {
                 result = await handler(task, cancellationToken).ConfigureAwait(false);

@@ -760,4 +760,37 @@ public sealed class AgentHostCommandsTests
             shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
         }
     }
+
+    [Fact]
+    public async Task An_agent_host_stays_usable_after_connecting_to_its_server_again()
+    {
+        // Connect-ZbxServer once more makes a new connection to the same server: the host's ids are still that server's.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", parameters => parameters.TryGetProperty("hostids", out _)
+            ? FullHost("100", ("1", "agent.ping"), ("2", "agent.version"), ("3", "agent.hostname"), ("4", "system.uname"))
+            : "[]");
+        server.On("hostgroup.get", "[]");
+        server.On("hostgroup.create", CreatedGroup);
+        server.On("host.create", CreatedHost);
+        server.On("hostinterface.get", """[{"interfaceid":"10","hostid":"100","type":1}]""");
+        server.On("item.get", "[]");
+        ScriptItemCreate(server, "1");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+        shell.Invoke("Start-ZbxPassiveAgent probe web-01 127.0.0.1 -Port 0 -Confirm:$false");
+        try
+        {
+            Assert.Empty(shell.Invoke("Initialize-ZbxAgentHost probe -Confirm:$false").Errors);
+            shell.Connect(server);                                                        // the same server, reached again
+
+            Run run = shell.Invoke("Get-ZbxAgentHost probe");
+
+            Assert.Empty(run.Errors);
+            Assert.Single(run.Output);
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+        }
+    }
 }

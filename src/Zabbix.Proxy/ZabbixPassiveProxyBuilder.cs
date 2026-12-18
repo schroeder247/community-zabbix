@@ -23,6 +23,7 @@ namespace Community.Zabbix;
 /// <code language="csharp">
 /// await using ZabbixPassiveProxy proxy = ZabbixPassiveProxy.CreateBuilder("proxy-dmz")
 ///     .WithVersion("7.4")
+///     .AllowServer(IPAddress.Parse("10.0.0.5"))
 ///     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
 ///     .Build();
 /// await proxy.StartAsync();

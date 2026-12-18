@@ -248,7 +248,7 @@ public class ZabbixActiveProxy : ZabbixComponent
         // What the builder's AddProvider and OnTask gave, read with the rest of the options at start.
         IReadOnlyList<ZabbixProxyDataCallback> providers = [.. Options.Providers];
         ZabbixProxyTaskCallback? onTask = Options.TaskHandler;
-        var taskRunner = new ZabbixProxyTaskRunner(Name, () => onTask, stores.Tasks, _logger);
+        var taskRunner = new ZabbixProxyTaskRunner(Name, () => onTask, stores.Tasks, _logger, Time);
         _taskRunner = taskRunner;
         var sender = new ZabbixProxyDataSender(Name, stores, Options.PageSize, () => Configuration, () => providers, taskRunner, _telemetry, _logger, Time, Status);
         var running = new Running(stores, uplink, trapper, sender, providers, pipelines.Get(ZabbixConnectionRole.Config), pipelines.Get(ZabbixConnectionRole.Upload));
@@ -354,6 +354,7 @@ public class ZabbixActiveProxy : ZabbixComponent
         {
             _stoppingConfig.Cancel();
             _stoppingUpload.Cancel();
+            _taskRunner?.Dispose();                                                     // cancels a running task; the queued ones are dropped
             _trapper?.Dispose();
             _stores?.Dispose();
             Interlocked.Exchange(ref _link, null)?.Dispose();
@@ -469,10 +470,9 @@ public class ZabbixActiveProxy : ZabbixComponent
         // PeriodicTimer allows exactly one outstanding WaitForNextTickAsync at a time: a second call while one is still
         // pending throws. `tick` is the single call in flight, shared between the "nothing leased yet" wait below and the
         // "wait for the next turn" wait at the loop's end, and is never discarded uncompleted. `waiting` (the store's own
-        // SingleReader signal) needs the same discipline: a `tick` that keeps winning (with a registered provider the
-        // "just the cadence" `continue` below is never taken) would otherwise call `store.WaitToLeaseAsync` fresh every
-        // iteration, leaving two outstanding reads on a SingleReader channel, which hangs inside the channel's own lock
-        // rather than throwing. So `waiting` is cached like `tick` and only replaced once awaited to completion.
+        // SingleReader signal) needs the same discipline: a `tick` that keeps winning (an idle proxy's beat every interval)
+        // would otherwise call `store.WaitToLeaseAsync` fresh every iteration, leaving two outstanding reads on a
+        // SingleReader channel, which hangs inside the channel's own lock rather than throwing. So `waiting` is cached like `tick` and only replaced once awaited to completion.
         Task<bool>? tick = null;
         Task<bool>? waiting = null;
         while (true)
@@ -489,9 +489,10 @@ public class ZabbixActiveProxy : ZabbixComponent
                 {
                     if (!await tick.ConfigureAwait(false)) return;                          // the timer was disposed: stopping
                     tick = null;
-                    // Nothing new to upload: an empty page all the same, as datasender.c sends one every interval, since the
-                    // server hands its tasks (remote commands) to a proxy only in its reply to proxy data.
-                    beat = !AnyPending() && running.Providers.Count == 0;
+                    // Nothing new to upload: a page all the same, empty when the providers give nothing, as datasender.c
+                    // sends one every interval, since the server hands its tasks (remote commands) to a proxy only in its
+                    // reply to proxy data. A registered provider is asked for that page, and gives nothing as often as not.
+                    beat = !AnyPending();
                 }
                 else
                 {

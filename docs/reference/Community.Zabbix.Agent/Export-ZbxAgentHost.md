@@ -79,7 +79,7 @@ Remove-Item $path
 
 ### -Format
 
-Export format: Json (default), Xml or Yaml.
+Export format: Json, Xml or Yaml. When omitted, a file's extension names it (.json, .xml, .yaml/.yml), else Json; given with a file whose extension names another format, it is refused (ZabbixConfigurationFormatMismatch), so Import-ZbxConfiguration reads the file back as written.
 
 | | |
 | --- | --- |
@@ -88,7 +88,7 @@ Export format: Json (default), Xml or Yaml.
 | Aliases | none |
 | Required | False |
 | Position | Named |
-| Default value | Json |
+| Default value | None |
 | Pipeline input | False |
 | Wildcards | False |
 
@@ -169,7 +169,7 @@ The running agent session whose handler keys become items, and which remembers w
 
 ### -Connection
 
-The server to talk to: a connection name from Get-ZbxContext, or the connection object. The current server when omitted.
+The server to talk to: a connection name from Get-ZbxContext, or the connection object. The current server when omitted. A $null given (a Connect-ZbxServer -PassThru that failed, a misspelt variable) is refused, never taken as the current server: a command meant for one server must not reach another.
 
 | | |
 | --- | --- |

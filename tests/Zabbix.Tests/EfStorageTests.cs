@@ -197,6 +197,35 @@ public sealed class EfStorageTests
 
     [Theory]
     [MemberData(nameof(Providers))]
+    public async Task One_record_written_twice_in_one_commit_is_two_rows_each_with_its_own_sequence_after_a_restart_too(string provider)
+    {
+        await using Database database = await Database.OpenAsync(provider);
+        string name = UniqueName();
+        ZabbixValue value = Value(1);
+        var before = new List<long>();
+        await using (ZabbixEntityFrameworkStore<ZabbixValue> first = database.Store(name))
+        {
+            // The store opens its table before its first commit, so both writes are one commit of one instance, which EF
+            // tracks by reference.
+            Assert.True(first.TryWrite(value));
+            Assert.True(first.TryWrite(value));
+            Assert.True(await first.WaitToLeaseAsync(TestContext.Current.CancellationToken));
+            while (first.TryLease(out ZabbixStoreEntry<ZabbixValue> entry)) before.Add(entry.Sequence);
+        }
+
+        await using ZabbixEntityFrameworkStore<ZabbixValue> restarted = database.Store(name);
+        Assert.True(await restarted.WaitToLeaseAsync(TestContext.Current.CancellationToken));
+        var after = new List<ZabbixStoreEntry<ZabbixValue>>();
+        while (restarted.TryLease(out ZabbixStoreEntry<ZabbixValue> entry)) after.Add(entry);
+
+        Assert.Equal(2, before.Distinct().Count());                                     // every sequence exceeds the one before
+        Assert.Equal(before, after.Select(entry => entry.Sequence));                    // and the restart loses neither
+        Assert.All(after, entry => Assert.Equal(value, entry.Record));
+        Assert.Equal(2, restarted.Count);
+    }
+
+    [Theory]
+    [MemberData(nameof(Providers))]
     public async Task Sequences_continue_above_every_id_after_the_table_empties_and_the_process_restarts(string provider)
     {
         await using Database database = await Database.OpenAsync(provider);
@@ -230,6 +259,35 @@ public sealed class EfStorageTests
         InvalidOperationException refused = Assert.Throws<InvalidOperationException>(() => builder.Build().Dispose());
 
         Assert.Contains("DropNewest", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_later_store_takes_the_entity_framework_store_s_refusal_of_drop_newest_away_with_it()
+    {
+        // A later Use…Store replaces the durable store, and the refusal was the durable store's alone: the memory store
+        // drops the newest as asked.
+        ZabbixPushAgentBuilder builder = ZabbixPushAgent.CreateBuilder("web-01").AddServerActive("zbx-1")
+            .UseEntityFrameworkStore(options => options.UseSqlite("Data Source=:memory:"))
+            .UseMemoryStore()
+            .Configure(options => options.FullMode = System.Threading.Channels.BoundedChannelFullMode.DropNewest);
+
+        using ZabbixPushAgent agent = builder.Build();
+
+        Assert.Equal(System.Threading.Channels.BoundedChannelFullMode.DropNewest, agent.Options.FullMode);
+    }
+
+    [Fact]
+    public void A_proxy_on_the_entity_framework_store_refuses_drop_newest_when_it_is_built()
+    {
+        // The proxy's history store would refuse it at start, halfway through: the build says so, with the rules a host
+        // checks.
+        ZabbixActiveProxyBuilder builder = ZabbixActiveProxy.CreateBuilder("proxy-01").WithServer("zbx-1")
+            .UseEntityFrameworkStore(options => options.UseSqlite("Data Source=:memory:"))
+            .Configure(options => options.FullMode = System.Threading.Channels.BoundedChannelFullMode.DropNewest);
+
+        InvalidOperationException refused = Assert.Throws<InvalidOperationException>(() => builder.Build().Dispose());
+
+        Assert.Contains("FullMode cannot be DropNewest on a durable store", refused.Message, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -179,7 +179,7 @@ How the connection to the trapper is protected (Zabbix's TLSConnect): Unencrypte
 
 ### -PskIdentity
 
-The pre-shared-key identity (Zabbix's TLSPSKIdentity), at most 512 bytes of UTF-8. With -Psk, TLS with a pre-shared key.
+The pre-shared-key identity (Zabbix's TLSPSKIdentity), at most 128 characters, as Zabbix documents it. With -Psk, TLS with a pre-shared key.
 
 | | |
 | --- | --- |
@@ -299,7 +299,7 @@ The subject the peer's certificate must carry, RFC 2253 as OpenSSL prints it (Za
 
 ### -Connection
 
-The server to talk to: a connection name from Get-ZbxContext, or the connection object. The current server when omitted.
+The server to talk to: a connection name from Get-ZbxContext, or the connection object. The current server when omitted. A $null given (a Connect-ZbxServer -PassThru that failed, a misspelt variable) is refused, never taken as the current server: a command meant for one server must not reach another.
 
 | | |
 | --- | --- |

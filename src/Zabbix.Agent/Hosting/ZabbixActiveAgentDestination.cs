@@ -2,6 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Collections.Frozen;
 using System.Diagnostics.Metrics;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Community.Zabbix.Diagnostics;
@@ -18,16 +19,18 @@ namespace Community.Zabbix.Hosting;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A refresh loop asks for the item list on its cadence; when the revision moves, a new check loop replaces the old one. A
-/// refresh that fails, or that the server refuses, is asked again through the agent's <see cref="ZabbixConnectionRole.Config"/>
-/// pipeline, from 2 to 60 seconds with jitter until the server answers, as upstream's agent backs off (<c>active_checks.c</c>,
-/// <c>RETRY_INTERVAL_MIN</c> and <c>RETRY_INTERVAL_MAX</c>), rather than at the next tick. The uploads go through its
-/// <see cref="ZabbixConnectionRole.Upload"/> pipeline; the heartbeat has none. The check loop
-/// keeps the items on a due queue keyed by the instant on the injected <see cref="TimeProvider"/> and schedules each by
-/// its <see cref="ZabbixItemDelay"/>, as upstream's <c>active_checks.c</c> does. A reply other than <c>success</c> keeps
-/// the batch and retries it, and <c>"upload":"disabled"</c> holds history until a later reply says otherwise. A delay
-/// that does not parse makes the item not supported, and it is not scheduled. The due queue is the loop's local state,
-/// not a scheduler type: a refresh replaces the loop rather than editing the queue, so there is no coordination to own.
+/// A refresh loop asks for the item list on its cadence; a list the server sends patches the check schedule, as upstream's
+/// <c>add_check</c> does: an item it repeats unchanged keeps its next due instant and its check in flight, a new or changed
+/// one is due at once, and one it leaves out is dropped. A refresh that fails, or that the server refuses, is asked again
+/// through the agent's <see cref="ZabbixConnectionRole.Config"/> pipeline, from 2 to 60 seconds with jitter until the server
+/// answers, as upstream's agent backs off (<c>active_checks.c</c>, <c>RETRY_INTERVAL_MIN</c> and <c>RETRY_INTERVAL_MAX</c>),
+/// rather than at the next tick. The uploads go through its <see cref="ZabbixConnectionRole.Upload"/> pipeline; the heartbeat
+/// has none. The schedule keeps the items on a due queue keyed by the instant on the injected <see cref="TimeProvider"/>
+/// and schedules each by its <see cref="ZabbixItemDelay"/>, as upstream's <c>active_checks.c</c> does. The check loop hands
+/// each due check to one of <see cref="ZabbixActiveAgentOptions.MaxConcurrentChecks"/> workers, and an item is queued again
+/// from its own delay when its check ends, so a slow check holds up only itself, as upstream's agent 2 runs each item on its
+/// own. A reply other than <c>success</c> keeps the batch and retries it, and <c>"upload":"disabled"</c> holds history until
+/// a later reply says otherwise. A delay that does not parse makes the item not supported, and it is not scheduled.
 /// </para>
 /// <para>
 /// The start makes no call (docs/adr/0020-start-without-the-server.md): the first <c>active checks</c> is the refresh loop's
@@ -66,7 +69,6 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     private ZabbixNotificationCallback? _notify;
     private ZabbixStore<ZabbixAgentDataItem>? _store;
     private FrozenDictionary<ulong, ZabbixItemAssignment> _assignments = FrozenDictionary<ulong, ZabbixItemAssignment>.Empty;
-    private Dictionary<ulong, Due> _due = [];
     private long _configRevision;
     private long _nextId;
     private readonly Lock _admitting = new();                                           // an id and its place in the store, together
@@ -74,10 +76,17 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     // The longest wait the check loop hands a timer at once: a day, far below a timer's limit (about 49.7 days).
     private static readonly TimeSpan s_longestWait = TimeSpan.FromDays(1);
     private int _uploadPaused;
-    // The check loop's own token source, linked to _stoppingLoops. Whoever takes it out from under the gate owns it (the
-    // refresh replacing it, a disposal ending it) and is the only one to cancel or dispose it.
-    private readonly Lock _generationGate = new();
-    private CancellationTokenSource? _generation;
+    // The check schedule, all under _scheduling: the items held by id, the due queue of those waiting, the item whose check
+    // runs by id (an item a list changed or dropped is still there until its check ends), the last paired reading of the
+    // clocks, and the signal that wakes the check loop when the schedule changes.
+    private readonly Lock _scheduling = new();
+    private Dictionary<ulong, Scheduled> _scheduled = [];
+    private readonly PriorityQueue<Scheduled, DateTimeOffset> _queue = new();
+    private readonly Dictionary<ulong, Scheduled> _running = [];
+    private TaskCompletionSource _changed = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private DateTimeOffset _lastWall;
+    private long _lastAt;
+    private bool _clockRead;
     private Task _checking = Task.CompletedTask;
     private Task _refreshing = Task.CompletedTask;
     private Task _heartbeat = Task.CompletedTask;
@@ -253,7 +262,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
                     return null;
                 }
             }, linked.Token).ConfigureAwait(false);
-            if (response is not null) await ApplyAsync(response).ConfigureAwait(false);
+            if (response is not null) Apply(response);
         }
         ZabbixStore<ZabbixAgentDataItem> store = _store ?? throw new System.Diagnostics.UnreachableException("StartingAsync builds the store.");
         _draining = ZabbixAgentLoop.PassAsync(_name, "send", Status, _logger,
@@ -261,6 +270,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
                 stopping, _abandoningDrain.Token).ConfigureAwait(false),
             _stoppingDrain.Token);
         _refreshing = RefreshLoopAsync(askFirst: !waited || refused is not null, refused, _stoppingLoops.Token);
+        _checking = ZabbixAgentLoop.PassAsync(_name, "checks", Status, _logger, CheckLoopAsync, _stoppingLoops.Token);   // a defect that ends it shows on the status
         _heartbeat = _options.HeartbeatInterval > TimeSpan.Zero ? HeartbeatLoopAsync(_stoppingLoops.Token) : Task.CompletedTask;
     }
 
@@ -316,7 +326,6 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         // The checks and the drain end before the store and the link they use are disposed. Disposal is not a stop: the
         // drain window is closed at once, and a batch in flight goes back to the store. Faults were logged where they happened.
         foreach (Task loop in new[] { _checking, _refreshing, _heartbeat, _draining }) await loop.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
-        TakeGeneration()?.Dispose();
         if (_store is not null) await _store.DisposeAsync().ConfigureAwait(false);
         Interlocked.Exchange(ref _link, null)?.Dispose();
         if (_ownPipelines is not null) await _ownPipelines.DisposeAsync().ConfigureAwait(false);
@@ -333,7 +342,6 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         _stoppingLoops.Cancel();
         _stoppingDrain.Cancel();
         _abandoningDrain.Cancel();
-        TakeGeneration()?.Dispose();
         Interlocked.Exchange(ref _link, null)?.Dispose();
         _ownPipelines?.Dispose();
         _stoppingLoops.Dispose();
@@ -370,7 +378,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
             if (!IsRefreshFailure(failure, cancellationToken)) throw;
             return;                                                                       // the retries stopped: each attempt was logged
         }
-        await ApplyAsync(response).ConfigureAwait(false);
+        Apply(response);
     }
 
     // One attempt: the exchange and its reply. A failure and a refusal are logged here, once each, and thrown, so the pipeline
@@ -378,7 +386,12 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     private async ValueTask<ZabbixActiveChecksResponse> AskAsync(CancellationToken cancellationToken)
     {
         string? metadata = _options.HostMetadata ?? (_options.GetHostMetadataItemKey() is { } item ? await HostMetadataAsync(item, cancellationToken).ConfigureAwait(false) : null);
-        var request = new ZabbixActiveChecksRequest(ActiveChecks, _options.HostName, metadata, ZabbixWire.AgentVersion, ZabbixWire.AgentVariant, Volatile.Read(ref _configRevision), Session);
+        // Where the host's passive agent listens, as Zabbix's agent sends it: ListenIP's first address, and a ListenPort other than 10050.
+        var request = new ZabbixActiveChecksRequest(ActiveChecks, _options.HostName, metadata, ZabbixWire.AgentVersion, ZabbixWire.AgentVariant, Volatile.Read(ref _configRevision), Session)
+        {
+            IP = _options.ListenAddress,
+            Port = _options.ListenPort is { } port && port != ZabbixWireClient.DefaultAgentPort ? port : null,
+        };
         ZabbixOperation exchange = _telemetry.StartExchange(_name, request.Request);
         ZabbixActiveChecksResponse? response;
         try
@@ -434,8 +447,8 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     private static bool IsRefreshFailure(Exception failure, CancellationToken cancellationToken)
         => failure is ZabbixServerRefusedException || ZabbixAgentLoop.IsExchangeFailure(failure, cancellationToken);
 
-    // A list the server handed over: its word on uploads, and its items when the revision moved.
-    private async Task ApplyAsync(ZabbixActiveChecksResponse response)
+    // A list the server handed over: its word on uploads, and its items when the revision moved, which patch the schedule.
+    private void Apply(ZabbixActiveChecksResponse response)
     {
         Status.Configured(_time.GetUtcNow());
         Upload(response.Upload);
@@ -444,7 +457,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         Volatile.Write(ref _configRevision, response.ConfigurationRevision ?? 0);
         Volatile.Write(ref _assignments, assignments);
         AgentLog.ActiveChecksReceived(_logger, _name, assignments.Count, response.ConfigurationRevision ?? 0);
-        await RestartChecksAsync(assignments).ConfigureAwait(false);
+        Schedule(assignments);
     }
 
     /// <summary>
@@ -476,119 +489,185 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
 
     // ----- the checks ------------------------------------------------------------------------------------------
 
-    /// <summary>A check's next due instant, kept across a refresh for as long as its key and delay do not change.</summary>
-    private readonly record struct Due(ZabbixItemKey Key, ZabbixInterval Delay, DateTimeOffset At);
-
     /// <summary>An assigned item ready to collect.</summary>
-    private sealed record Check(ulong ItemId, ZabbixItemKey Key, ZabbixItemDelay Delay, TimeSpan Timeout, ZabbixItemAssignment Assignment);
+    private sealed record Check(ulong ItemId, ZabbixItemKey Key, ZabbixItemDelay Delay, TimeSpan Timeout);
 
-    private async Task RestartChecksAsync(FrozenDictionary<ulong, ZabbixItemAssignment> assignments)
+    /// <summary>
+    /// One item the schedule holds, for as long as the lists assign it with the same key, delay and timeout: its check (none
+    /// when its key or delay cannot be read, and then it is never due), when it is next due, and whether its check runs. A
+    /// list that changes the item holds a new entry instead. Its state is the schedule's, read and written under its gate.
+    /// </summary>
+    private sealed class Scheduled(ZabbixItemAssignment assignment, Check? check)
     {
-        if (TakeGeneration() is { } previous)
-        {
-            await previous.CancelAsync().ConfigureAwait(false);
-            try { await _checking.ConfigureAwait(false); } catch (OperationCanceledException) when (previous.IsCancellationRequested) { /* replaced */ }
-            previous.Dispose();
-        }
-        CancellationToken token;
-        lock (_generationGate)
-        {
-            if (Volatile.Read(ref _disposed)) return;                                 // disposed while the old loop ended
-            _generation = CancellationTokenSource.CreateLinkedTokenSource(_stoppingLoops.Token);
-            token = _generation.Token;
-        }
-        _checking = CheckLoopAsync(assignments, _due, token);
+        /// <summary>The row of the list it was scheduled from.</summary>
+        public ZabbixItemAssignment Assignment { get; } = assignment;
+
+        /// <summary>The check; <see langword="null"/> when the item cannot be collected.</summary>
+        public Check? Check { get; } = check;
+
+        /// <summary>When it is next due, while it waits; <see langword="null"/> while it runs, or when it is never due again.</summary>
+        public DateTimeOffset? At { get; set; }
+
+        /// <summary>Whether the due queue holds it.</summary>
+        public bool Queued { get; set; }
+
+        /// <summary>Whether its check runs.</summary>
+        public bool Running { get; set; }
+
+        /// <summary>When its running check started on the wall clock, moved with a step back: its next due instant counts from it.</summary>
+        public DateTimeOffset Since { get; set; }
+
+        /// <summary>Whether <paramref name="row"/> assigns the item as this entry has it: the same key, delay and timeout.</summary>
+        public bool IsAssignedBy(ZabbixItemAssignment row) => Assignment.Key == row.Key && Assignment.Delay == row.Delay && Assignment.Timeout == row.Timeout;
     }
 
-    private CancellationTokenSource? TakeGeneration()
+    /// <summary>
+    /// Patches the schedule with a new item list, as upstream's <c>add_check</c> does: an item the list repeats with the same
+    /// key, delay and timeout keeps its next due instant and its check in flight; a new or changed one is due at once, or at
+    /// the first instant of a scheduling delay, and is not supported when its key or delay cannot be read; one the list
+    /// leaves out is dropped. A check still running for an item the list changed or dropped is not reported, and the item's
+    /// new form waits for it, so an item never runs twice at once.
+    /// </summary>
+    private void Schedule(FrozenDictionary<ulong, ZabbixItemAssignment> assignments)
     {
-        lock (_generationGate)
+        lock (_scheduling)
         {
-            CancellationTokenSource? taken = _generation;
-            _generation = null;
-            return taken;
+            DateTimeOffset now = ReadClock();
+            TimeZoneInfo zone = _time.LocalTimeZone;
+            var scheduled = new Dictionary<ulong, Scheduled>(assignments.Count);
+            foreach (ZabbixItemAssignment assignment in assignments.Values)
+            {
+                scheduled[assignment.ItemId] = _scheduled.TryGetValue(assignment.ItemId, out Scheduled? held) && held.IsAssignedBy(assignment)
+                    ? held
+                    : Prepare(assignment, now, zone);
+            }
+            _scheduled = scheduled;
+            Requeue();
+            _changed.TrySetResult();
         }
     }
 
-    private async Task CheckLoopAsync(FrozenDictionary<ulong, ZabbixItemAssignment> assignments, Dictionary<ulong, Due> previous, CancellationToken stopping)
+    // A new or changed item: its check, due at once (or at the first instant of a scheduling delay, which waits for it); an
+    // item whose key or delay cannot be read is not supported, said once, and never due.
+    private Scheduled Prepare(ZabbixItemAssignment assignment, DateTimeOffset now, TimeZoneInfo zone)
     {
-        TimeZoneInfo zone = _time.LocalTimeZone;
+        if (!ZabbixItemKey.TryParse(assignment.Key.ToString(), out ZabbixItemKey key))
+        {
+            Admit(assignment.ItemId, "The item key cannot be parsed.", supported: false, now);
+            return new Scheduled(assignment, check: null);
+        }
+        if (!ZabbixItemDelay.TryParse(assignment.Delay.ToString(), out ZabbixItemDelay? delay, out string? error))
+        {
+            AgentLog.ItemDelayInvalid(_logger, _name, assignment.ItemId, assignment.Key.ToString(), error);
+            Admit(assignment.ItemId, error, supported: false, now);
+            return new Scheduled(assignment, check: null);
+        }
+        TimeSpan timeout = assignment.Timeout?.Length is { } length && length > TimeSpan.Zero ? length : _options.CheckTimeout;
+        return new Scheduled(assignment, new Check(assignment.ItemId, key, delay, timeout))
+        {
+            At = delay.IsScheduling ? delay.GetNextCheck(now, zone, unchecked((long)assignment.ItemId)) : now,
+        };
+    }
+
+    // The due queue anew, from the items that wait: after a list, and after a step back moved their instants.
+    private void Requeue()
+    {
+        foreach ((Scheduled queued, _) in _queue.UnorderedItems) queued.Queued = false;
+        _queue.Clear();
+        foreach (Scheduled item in _scheduled.Values)
+        {
+            if (!item.Running) Enqueue(item);
+        }
+    }
+
+    private void Enqueue(Scheduled item)
+    {
+        if (item.At is not { } at) return;
+        _queue.Enqueue(item, at);
+        item.Queued = true;
+    }
+
+    /// <summary>
+    /// One paired reading of the wall and monotonic clocks, under the schedule's gate so the readings are in order: a step
+    /// back since the last one moves the schedule with it (<see cref="Shift"/>).
+    /// </summary>
+    private DateTimeOffset ReadClock()
+    {
         DateTimeOffset now = _time.GetUtcNow();
-        var queue = new PriorityQueue<Check, DateTimeOffset>(assignments.Count);
-        var due = new Dictionary<ulong, Due>(assignments.Count);
-        foreach (ZabbixItemAssignment assignment in assignments.Values)
-        {
-            if (!ZabbixItemKey.TryParse(assignment.Key.ToString(), out ZabbixItemKey key))
-            {
-                Admit(assignment.ItemId, "The item key cannot be parsed.", supported: false, now);
-                continue;
-            }
-            if (!ZabbixItemDelay.TryParse(assignment.Delay.ToString(), out ZabbixItemDelay? delay, out string? error))
-            {
-                AgentLog.ItemDelayInvalid(_logger, _name, assignment.ItemId, assignment.Key.ToString(), error);
-                Admit(assignment.ItemId, error, supported: false, now);
-                continue;
-            }
-            TimeSpan timeout = assignment.Timeout?.Length is { } length && length > TimeSpan.Zero ? length : _options.CheckTimeout;
-            var check = new Check(assignment.ItemId, key, delay, timeout, assignment);
-            // Upstream (add_check): an unchanged item keeps its schedule; a new one is collected at once, unless its
-            // delay is a scheduling one, which waits for its first instant.
-            DateTimeOffset? first = previous.TryGetValue(assignment.ItemId, out Due kept) && kept.Key == assignment.Key && kept.Delay == assignment.Delay
-                ? kept.At
-                : delay.IsScheduling ? delay.GetNextCheck(now, zone, unchecked((long)assignment.ItemId)) : now;
-            if (first is not { } at) continue;
-            queue.Enqueue(check, at);
-            due[assignment.ItemId] = new Due(assignment.Key, assignment.Delay, at);
-        }
-        _due = due;
+        long nowAt = _time.GetTimestamp();
+        if (_clockRead && Step(_lastWall, _lastAt, now, nowAt) is { } back) Shift(back);
+        (_lastWall, _lastAt, _clockRead) = (now, nowAt, true);
+        return now;
+    }
 
-        DateTimeOffset last = now;                                                       // the last wall reading, and its monotonic twin
-        long lastAt = _time.GetTimestamp();
-        while (queue.TryPeek(out _, out DateTimeOffset next))
+    // The check loop: each due check runs as soon as one of MaxConcurrentChecks workers is free, on its own, and its item is
+    // queued again from its own delay when it ends, so a slow check holds up only itself; upstream's agent 2 runs each item
+    // on its own too. Stopping cancels the checks that run and waits for them.
+    private Task CheckLoopAsync(CancellationToken stopping)
+        => Parallel.ForEachAsync(DueAsync(stopping), new ParallelOptions { MaxDegreeOfParallelism = _options.MaxConcurrentChecks, CancellationToken = stopping }, CollectAsync);
+
+    /// <summary>
+    /// The checks as they fall due, earliest first, each marked running as it is handed out. A worker asks for the next only
+    /// when it is free, so a due check waits for a free worker, never for another check's round.
+    /// </summary>
+    private async IAsyncEnumerable<(Scheduled Item, DateTimeOffset Clock)> DueAsync([EnumeratorCancellation] CancellationToken stopping)
+    {
+        while (true)
         {
-            TimeSpan wait = next - _time.GetUtcNow();
-            if (wait > s_longestWait)
+            Task changed;
+            TimeSpan? wait = null;
+            Scheduled? due = null;
+            DateTimeOffset now;
+            lock (_scheduling)
             {
-                // A scheduling interval can put the next check months away (md31 in February); a timer takes at most about
-                // 49.7 days, so the loop waits a day at a time until the check is due.
-                await Task.Delay(s_longestWait, _time, stopping).ConfigureAwait(false);
+                now = ReadClock();
+                if (_changed.Task.IsCompleted) _changed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                changed = _changed.Task;
+                while (_queue.TryPeek(out Scheduled? next, out DateTimeOffset at))
+                {
+                    if (at > now)
+                    {
+                        wait = at - now;
+                        break;
+                    }
+                    _queue.Dequeue();
+                    next.Queued = false;
+                    ulong itemId = next.Assignment.ItemId;
+                    if (_running.ContainsKey(itemId)) continue;                                // the item's earlier form still runs: queued again when it ends
+                    next.Running = true;
+                    next.At = null;
+                    next.Since = now;
+                    _running[itemId] = next;
+                    due = next;
+                    break;
+                }
+            }
+            if (due is not null)
+            {
+                yield return (due, now);
                 continue;
             }
-            if (wait > TimeSpan.Zero) await Task.Delay(wait, _time, stopping).ConfigureAwait(false);
-            now = _time.GetUtcNow();                                                     // one clock read per round
-            long nowAt = _time.GetTimestamp();
-            if (Step(last, lastAt, now, nowAt) is { } back) Shift(queue, due, back);
-            var round = new List<Check>();
-            while (queue.TryPeek(out Check? check, out DateTimeOffset at) && at <= now) round.Add(queue.Dequeue());
-            DateTimeOffset tick = now;
-            await ZabbixAgentLoop.PassAsync(_name, "checks", Status, _logger,
-                token => Parallel.ForEachAsync(round, new ParallelOptions { MaxDegreeOfParallelism = _options.MaxConcurrentChecks, CancellationToken = token },
-                    (check, cancellation) => CollectAsync(check, tick, cancellation)), stopping).ConfigureAwait(false);
-            DateTimeOffset after = _time.GetUtcNow();
-            long afterAt = _time.GetTimestamp();
-            if (Step(now, nowAt, after, afterAt) is { } during)                          // stepped back during the collection
-            {
-                Shift(queue, due, during);
-                now += during;
-            }
-            last = after;
-            lastAt = afterAt;
-            foreach (Check check in round)
-            {
-                long seed = unchecked((long)check.ItemId);
-                DateTimeOffset? again = check.Delay.GetNextCheck(now, zone, seed);
-                if (again <= after) again = check.Delay.GetNextCheck(after, zone, seed);      // the collection overran its next check
-                if (again is { } at)
-                {
-                    queue.Enqueue(check, at);
-                    due[check.ItemId] = new Due(check.Assignment.Key, check.Assignment.Delay, at);
-                }
-                else
-                {
-                    due.Remove(check.ItemId);                                           // never due again (upstream's ZBX_JAN_2038)
-                }
-            }
+            await WaitAsync(wait, changed, stopping).ConfigureAwait(false);
         }
+    }
+
+    /// <summary>
+    /// Waits until the next check is due, <paramref name="wait"/> from now (a day at a time at most: a scheduling interval
+    /// can put it months away, md31 in February, and a timer takes at most about 49.7 days), or until the schedule changes
+    /// (a list applied, a check ended); with nothing queued, until it changes.
+    /// </summary>
+    private async Task WaitAsync(TimeSpan? wait, Task changed, CancellationToken stopping)
+    {
+        if (wait is not { } span)
+        {
+            await changed.WaitAsync(stopping).ConfigureAwait(false);
+            return;
+        }
+        using var waiting = CancellationTokenSource.CreateLinkedTokenSource(stopping);
+        Task due = Task.Delay(span > s_longestWait ? s_longestWait : span, _time, waiting.Token);
+        await Task.WhenAny(due, changed).ConfigureAwait(false);
+        await waiting.CancelAsync().ConfigureAwait(false);                                     // the schedule changed first: its timer goes
+        stopping.ThrowIfCancellationRequested();
     }
 
     /// <summary>
@@ -600,38 +679,88 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         => (to - from) - _time.GetElapsedTime(fromAt, toAt) is var step && step < -TimeSpan.FromSeconds(1) ? step : null;
 
     /// <summary>
-    /// The wall clock was stepped back by <paramref name="delta"/> (negative, from <see cref="Step"/>): every due instant
-    /// moves with it, so collection goes on at its cadence instead of pausing for the size of the step. Upstream
-    /// active_checks.c does the same ("the system time has been pushed back, adjusting active check schedule",
-    /// <c>update_schedule</c>). The due instants stay on the wall clock because a scheduling delay (<c>md1-5h9</c>) names
-    /// wall-clock instants; a forward step needs nothing, since the overdue checks are collected once and rescheduled
-    /// from the new time.
+    /// The wall clock was stepped back by <paramref name="delta"/> (negative, from <see cref="Step"/>): every due instant,
+    /// and the start a running check's next due counts from, moves with it, so collection goes on at its cadence instead of
+    /// pausing for the size of the step. Upstream active_checks.c does the same ("the system time has been pushed back,
+    /// adjusting active check schedule", <c>update_schedule</c>). The due instants stay on the wall clock because a
+    /// scheduling delay (<c>md1-5h9</c>) names wall-clock instants; a forward step needs nothing, since the overdue checks
+    /// are collected once and rescheduled from the new time.
     /// </summary>
-    private void Shift(PriorityQueue<Check, DateTimeOffset> queue, Dictionary<ulong, Due> due, TimeSpan delta)
+    private void Shift(TimeSpan delta)
     {
         AgentLog.ClockSteppedBack(_logger, _name, -delta);
-        (Check Check, DateTimeOffset At)[] held = [.. queue.UnorderedItems.Select(entry => (entry.Element, entry.Priority))];
-        queue.Clear();
-        foreach ((Check check, DateTimeOffset at) in held)
+        foreach (Scheduled item in _scheduled.Values)
         {
-            queue.Enqueue(check, at + delta);
-            if (due.TryGetValue(check.ItemId, out Due kept)) due[check.ItemId] = kept with { At = at + delta };
+            if (item.At is { } at) item.At = at + delta;
+            if (item.Running) item.Since += delta;
+        }
+        Requeue();
+    }
+
+    private async ValueTask CollectAsync((Scheduled Item, DateTimeOffset Clock) due, CancellationToken cancellationToken)
+    {
+        (Scheduled item, DateTimeOffset clock) = due;
+        ZabbixAgentAnswer? answer = null;
+        try
+        {
+            if (item.Check is { } check)
+            {
+                await ZabbixAgentLoop.PassAsync(_name, "checks", Status, _logger, async token =>
+                {
+                    answer = await _handlers.AnswerLoggedAsync(check.Key, check.Timeout, _time, _logger, token).ConfigureAwait(false);
+                }, cancellationToken).ConfigureAwait(false);
+            }
+        }
+        finally
+        {
+            Finish(item, answer, clock);
         }
     }
 
-    private async ValueTask CollectAsync(Check check, DateTimeOffset now, CancellationToken cancellationToken)
+    /// <summary>
+    /// A check ended: its answer is reported when the schedule still holds the item as the check found it, and the item is
+    /// queued again from its own delay, counted from when the check started, or from now when the check overran it. An
+    /// item a list changed or dropped meanwhile is not reported; its new form, which waited for this check, is queued.
+    /// </summary>
+    private void Finish(Scheduled item, ZabbixAgentAnswer? answer, DateTimeOffset clock)
     {
-        ZabbixAgentAnswer answer = await _handlers.AnswerLoggedAsync(check.Key, check.Timeout, _time, _logger, cancellationToken).ConfigureAwait(false);
+        ulong itemId = item.Assignment.ItemId;
+        lock (_scheduling)
+        {
+            DateTimeOffset after = ReadClock();                                                 // a step back meanwhile moved item.Since too
+            item.Running = false;
+            _running.Remove(itemId);
+            if (_scheduled.TryGetValue(itemId, out Scheduled? held) && ReferenceEquals(held, item) && item.Check is { } check)
+            {
+                if (answer is not null) Report(check, answer, clock);
+                TimeZoneInfo zone = _time.LocalTimeZone;
+                long seed = unchecked((long)itemId);
+                DateTimeOffset? again = check.Delay.GetNextCheck(item.Since, zone, seed);
+                if (again <= after) again = check.Delay.GetNextCheck(after, zone, seed);         // the check overran its next one
+                item.At = again;                                                                 // none: never due again (upstream's ZBX_JAN_2038)
+                Enqueue(item);
+            }
+            else if (held is { Running: false, Queued: false })
+            {
+                Enqueue(held);
+            }
+            _changed.TrySetResult();
+        }
+    }
+
+    // What a check answered, as the server reads it: a value, or not supported with the reason. A supported key with no
+    // value this time sends nothing: the item keeps its last value and its state.
+    private void Report(Check check, ZabbixAgentAnswer answer, DateTimeOffset clock)
+    {
         if (!answer.IsSupported)
         {
             AgentLog.CheckNotSupported(_logger, _name, check.Key, answer.Error ?? "not supported");
-            Admit(check.ItemId, answer.Error ?? "not supported", supported: false, now);
+            Admit(check.ItemId, answer.Error ?? "not supported", supported: false, clock);
         }
         else if (answer.Value is { } value)
         {
-            Admit(check.ItemId, value, supported: true, now);
+            Admit(check.ItemId, value, supported: true, clock);
         }
-        // A supported key with no value this time sends nothing: the item keeps its last value and its state.
     }
 
     /// <summary>

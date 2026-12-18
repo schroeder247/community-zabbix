@@ -180,6 +180,8 @@ What to expect:
   server can't be reached.
 - A value that reaches the server's history later than `AllowedLateness` after the watcher read a newer value, such as a proxy
   delivering a backlog, isn't seen by the watcher. `GetHistoryAsync` over that window reads it.
+- The newest clock seen is never later than your clock: a value stamped in the future, by a collector whose clock runs fast, doesn't
+  move the read window past the other items' values.
 
 ## Read a typed item
 

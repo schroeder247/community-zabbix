@@ -166,7 +166,8 @@ public class ZabbixHostNode : ZabbixNode
         ZabbixHostId id = source.HostId ?? throw Selection.AbsentHost();
         string name = source.HostName ?? throw new InvalidDataException($"The server answered the read of host {id} without its technical name.");
         ZabbixConfigurationDocument document = await Client.Configuration.ExportDocumentAsync(new ZabbixConfigurationExportOptionRequest { Hosts = [id.Value] }, cancellationToken).ConfigureAwait(false);
-        await Client.Configuration.ImportDocumentAsync(document.RenameHost(name, newName), rules, cancellationToken).ConfigureAwait(false);
+        // The server's own export: a secret that reads as the placeholder is the value the server holds, and the copy keeps it.
+        await Client.Configuration.ImportDocumentAsync(document.RenameHost(name, newName), rules, allowRedacted: true, cancellationToken).ConfigureAwait(false);
         return await Client.Hosts[newName].GetAsync(cancellationToken).ConfigureAwait(false);
     }
 

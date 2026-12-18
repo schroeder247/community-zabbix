@@ -267,7 +267,7 @@ public sealed class AdversarialStressHostTests
     public async Task A_passive_proxy_pulled_while_trapping_and_stopped_mid_traffic_never_hands_a_value_out_twice()
     {
         HostApplicationBuilder builder = Builder();
-        builder.Services.AddZabbixPassiveProxy("stress-passive").Listen(IPAddress.Loopback, 0).AllowPeer(IPAddress.Loopback).WithVersion("7.4.0").Configure(o => o.PageSize = 25);
+        builder.Services.AddZabbixPassiveProxy("stress-passive").Listen(IPAddress.Loopback, 0).AllowServer(IPAddress.Loopback).AllowPeer(IPAddress.Loopback).WithVersion("7.4.0").Configure(o => o.PageSize = 25);
         using IHost host = builder.Build();
         await host.StartAsync(TestContext.Current.CancellationToken);
         var bound = (IPEndPoint)host.Services.GetRequiredKeyedService<ZabbixPassiveProxy>("stress-passive").Listener!.LocalEndPoints[0]!;

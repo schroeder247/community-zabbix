@@ -315,6 +315,18 @@ public sealed class AdversarialFrameTests
         Assert.Equal(Outcome.Refused, Read(Small(0x03, (uint)garbage.Length, 10, garbage)));
     }
 
+    // A zlib header that asks for a preset dictionary (FDICT): zlib's uncompress() turns inflate's Z_NEED_DICT into
+    // Z_DATA_ERROR (uncompr.c), so upstream refuses the frame as any body it cannot inflate. .NET 10's ZLibStream throws its
+    // own ZLibException for it, an IOException that is not the InvalidDataException the reader promises for a frame that
+    // breaks the rules; .NET 11's decoder answers InvalidData. Both builds must refuse it the same way.
+    [Fact]
+    public void A_compressed_frame_whose_zlib_header_asks_for_a_preset_dictionary_is_invalid_data()
+    {
+        byte[] body = [0x78, 0xBB, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00];          // FDICT set, a dictionary id, then nothing zlib reads without it
+
+        Assert.Equal(Outcome.Refused, Read(Small(0x03, (uint)body.Length, 10, body)));
+    }
+
     [Fact]
     public void A_compressed_frame_with_a_wrong_adler32_is_refused_as_zlib_refuses_it()
     {

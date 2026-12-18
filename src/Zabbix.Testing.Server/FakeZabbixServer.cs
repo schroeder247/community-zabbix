@@ -117,9 +117,11 @@ public sealed class FakeZabbixServer : IAsyncDisposable
     }
 
     /// <summary>
-    /// Refuses <paramref name="hostName"/> from now on, as a server refuses a host it doesn't know: its values, its agent's
-    /// data and its active checks get <c>"response":"failed"</c> with an <c>info</c> that names the host, and nothing it
-    /// sends is taken.
+    /// Treats <paramref name="hostName"/> from now on as a host the server doesn't know, and answers it as the trapper does:
+    /// a sender's values of the host fail, each counted in <c>failed</c> of a <c>"response":"success"</c>, beside the
+    /// frame's other values; its agent's <c>agent data</c> is answered <c>"response":"success"</c> with nothing taken, so the
+    /// agent doesn't send it again; and its <c>active checks</c> get <c>"response":"failed"</c>. Those two answers carry an
+    /// <c>info</c> in the fake's own words that names the host. Nothing it sends is taken.
     /// </summary>
     /// <param name="hostName">The host, as the agent or sender names it.</param>
     /// <returns>The server.</returns>
@@ -165,7 +167,7 @@ public sealed class FakeZabbixServer : IAsyncDisposable
         {
             JsonElement root = frame.RootElement;
             string? kind = root.ValueKind == JsonValueKind.Object && root.TryGetProperty("request", out JsonElement named) && named.ValueKind == JsonValueKind.String ? named.GetString() : null;
-            if (Refused(root) is { } refusal) return ValueTask.FromResult(refusal);
+            if (Unknown(root, kind) is { } unknown) return ValueTask.FromResult(unknown);
             ReadOnlyMemory<byte> reply = kind switch
             {
                 "sender data" or "agent data" => Take(root, started),
@@ -178,13 +180,13 @@ public sealed class FakeZabbixServer : IAsyncDisposable
     }
 
     // The trapper's reading of a frame's rows (proxy.c, parse_history_data_row_value): a row names its item by host and key,
-    // or an agent's by the id its checks gave it, the host being the frame's; clock and ns default to arrival; state 1 makes
-    // the value the reason the item isn't supported; and an agent's row whose id its session already sent is a duplicate.
+    // or an agent's by the id its checks gave it, whichever host that item is of (upstream doesn't compare it with the
+    // frame's); a row of a host the server doesn't know fails; clock and ns default to arrival; state 1 makes the value the
+    // reason the item isn't supported; and an agent's row whose id its session already sent is a duplicate.
     private ReadOnlyMemory<byte> Take(JsonElement frame, long started)
     {
         if (!frame.TryGetProperty("data", out JsonElement rows) || rows.ValueKind != JsonValueKind.Array)
             return s_noData;
-        string? frameHost = Text(frame, "host");
         string session = Text(frame, "session") ?? string.Empty;
         DateTimeOffset now = _time.GetUtcNow();
         int processed = 0, failed = 0;
@@ -193,7 +195,7 @@ public sealed class FakeZabbixServer : IAsyncDisposable
             long last = _lastIds.GetValueOrDefault(session);
             foreach (JsonElement row in rows.EnumerateArray())
             {
-                if (Read(row, frameHost, last, now) is not (true, var value)) { failed++; continue; }
+                if (Read(row, last, now) is not (true, var value)) { failed++; continue; }
                 processed++;
                 if (value is not null) _received.Add(value);
                 if (row.ValueKind == JsonValueKind.Object && row.TryGetProperty("id", out JsonElement id) && id.TryGetInt64(out long valueId))
@@ -207,7 +209,7 @@ public sealed class FakeZabbixServer : IAsyncDisposable
     }
 
     // Whether the row is taken, and the value it writes: none for a row that carries no value, which the server processes.
-    private (bool Taken, ZabbixValue? Value) Read(JsonElement row, string? frameHost, long lastId, DateTimeOffset now)
+    private (bool Taken, ZabbixValue? Value) Read(JsonElement row, long lastId, DateTimeOffset now)
     {
         if (row.ValueKind != JsonValueKind.Object) return (false, null);
         if (row.TryGetProperty("id", out JsonElement id) && id.TryGetInt64(out long valueId) && valueId != 0 && valueId <= lastId) return (false, null);
@@ -216,7 +218,7 @@ public sealed class FakeZabbixServer : IAsyncDisposable
         if (row.TryGetProperty("itemid", out JsonElement itemId) && Unsigned(itemId) is { } assigned)
         {
             (ulong Id, string HostName, ZabbixItemKey Key, TimeSpan Delay) item = _items.Find(candidate => candidate.Id == assigned);
-            if (item.Id == 0 || (frameHost is not null && item.HostName != frameHost)) return (false, null);
+            if (item.Id == 0) return (false, null);
             (hostName, key) = (item.HostName, item.Key);
         }
         else
@@ -224,6 +226,8 @@ public sealed class FakeZabbixServer : IAsyncDisposable
             hostName = Text(row, "host");
             if (string.IsNullOrEmpty(hostName) || !ZabbixItemKey.TryParse(Text(row, "key"), out key)) return (false, null);
         }
+
+        if (_refused.Contains(hostName)) return (false, null);
 
         if (Text(row, "value") is not { } text) return (true, null);
         DateTimeOffset time = row.TryGetProperty("clock", out JsonElement clock) && clock.TryGetInt64(out long unix)
@@ -267,28 +271,27 @@ public sealed class FakeZabbixServer : IAsyncDisposable
         return buffer.ToArray();
     }
 
-    // A refusal of a host the server doesn't know, as the trapper refuses one, in the fake's own words: the frame's host, or any row's.
-    private ReadOnlyMemory<byte>? Refused(JsonElement frame)
+    // The trapper's answer to a frame that names a host it doesn't know: active checks fail (zbx_get_active_checks), and an
+    // agent's data is answered success with nothing taken (zbx_process_agent_history_data), so the agent doesn't send again
+    // what no one will take. Sender data names a host on each row, and Read fails a row of a host the server doesn't know.
+    private ReadOnlyMemory<byte>? Unknown(JsonElement frame, string? kind)
     {
-        if (frame.ValueKind != JsonValueKind.Object) return null;
+        if (kind is not ("active checks" or "agent data") || Text(frame, "host") is not { } hostName) return null;
         lock (_gate)
         {
-            if (_refused.Count == 0) return null;
-            string? hostName = Text(frame, "host");
-            if ((hostName is null || !_refused.Contains(hostName)) && frame.TryGetProperty("data", out JsonElement rows) && rows.ValueKind == JsonValueKind.Array)
-                hostName = rows.EnumerateArray().Select(row => row.ValueKind == JsonValueKind.Object ? Text(row, "host") : null).FirstOrDefault(name => name is not null && _refused.Contains(name));
-            if (hostName is null || !_refused.Contains(hostName)) return null;
-            using var buffer = new MemoryStream();
-            using (var writer = new Utf8JsonWriter(buffer))
-            {
-                writer.WriteStartObject();
-                writer.WriteString("response", "failed");
-                writer.WriteString("info", $"The fake server refuses the host {hostName}.");
-                writer.WriteEndObject();
-            }
-
-            return buffer.ToArray();
+            if (!_refused.Contains(hostName)) return null;
         }
+
+        using var buffer = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(buffer))
+        {
+            writer.WriteStartObject();
+            writer.WriteString("response", kind == "active checks" ? "failed" : "success");
+            writer.WriteString("info", $"The fake server doesn't know the host {hostName}.");
+            writer.WriteEndObject();
+        }
+
+        return buffer.ToArray();
     }
 
     // A member's text as the trapper reads it: a string, or a number's or a literal's own text.

@@ -121,7 +121,7 @@
                   },
                   "CrlFile": {
                     "type": "string",
-                    "description": "Certificate revocation lists, PEM (TLSCRLFile). When set, every certificate in the peer's chain below the CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked, as upstream checks only against this file."
+                    "description": "Certificate revocation lists, PEM (TLSCRLFile). When set, every certificate in the peer's chain below the CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked, as upstream checks only against this file. Of an issuer's lists, the one current now with the latest thisUpdate counts, as OpenSSL chooses it, and a delta list counts for nothing."
                   },
                   "KeyFile": {
                     "type": "string",
@@ -151,7 +151,7 @@
                   },
                   "PskIdentity": {
                     "type": "string",
-                    "description": "The PSK identity (TLSPSKIdentity), at most 512 bytes of UTF-8."
+                    "description": "The PSK identity (TLSPSKIdentity), at most 128 characters, as Zabbix documents it, and 512 bytes of UTF-8."
                   }
                 }
               },
@@ -272,7 +272,7 @@
                   },
                   "CrlFile": {
                     "type": "string",
-                    "description": "Certificate revocation lists, PEM (TLSCRLFile). When set, every certificate in the peer's chain below the CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked, as upstream checks only against this file."
+                    "description": "Certificate revocation lists, PEM (TLSCRLFile). When set, every certificate in the peer's chain below the CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked, as upstream checks only against this file. Of an issuer's lists, the one current now with the latest thisUpdate counts, as OpenSSL chooses it, and a delta list counts for nothing."
                   },
                   "KeyFile": {
                     "type": "string",
@@ -302,7 +302,7 @@
                   },
                   "PskIdentity": {
                     "type": "string",
-                    "description": "The PSK identity (TLSPSKIdentity), at most 512 bytes of UTF-8."
+                    "description": "The PSK identity (TLSPSKIdentity), at most 128 characters, as Zabbix documents it, and 512 bytes of UTF-8."
                   }
                 }
               },
@@ -372,7 +372,7 @@
                       },
                       "CrlFile": {
                         "type": "string",
-                        "description": "Certificate revocation lists, PEM (TLSCRLFile). When set, every certificate in the peer's chain below the CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked, as upstream checks only against this file."
+                        "description": "Certificate revocation lists, PEM (TLSCRLFile). When set, every certificate in the peer's chain below the CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked, as upstream checks only against this file. Of an issuer's lists, the one current now with the latest thisUpdate counts, as OpenSSL chooses it, and a delta list counts for nothing."
                       },
                       "KeyFile": {
                         "type": "string",
@@ -402,7 +402,7 @@
                       },
                       "PskIdentity": {
                         "type": "string",
-                        "description": "The PSK identity (TLSPSKIdentity), at most 512 bytes of UTF-8."
+                        "description": "The PSK identity (TLSPSKIdentity), at most 128 characters, as Zabbix documents it, and 512 bytes of UTF-8."
                       }
                     }
                   }
@@ -515,7 +515,7 @@
                   },
                   "Request": {
                     "type": "object",
-                    "description": "Gets or sets the pipeline of the wire client's calls: three retries, from 2 seconds with exponential backoff and jitter, within 30 seconds in all. The gate retries a request no node received, and a read the server may have received (status.get, queue.get, zabbix.stats, expressions.evaluate, an agent's item); never a committed sender data, alert.send, report.test, item.test or a request it doesn't know, never the server's refusal, and never a TLS handshake either end refused (a certificate, a pin or a pre-shared key that doesn't match, an AuthenticationException), which no retry can change.",
+                    "description": "Gets or sets the pipeline of the wire client's calls: three retries, from 2 seconds with exponential backoff and jitter, within 30 seconds in all; a read from an agent gets at least what one read may take with the client's CheckTimeout (the connect, the check's timeout and a second). The gate retries a request no node received, and a read the server may have received (status.get, queue.get, zabbix.stats, expressions.evaluate, an agent's item other than system.run); never a committed sender data, an agent's system.run the agent may have received, alert.send, report.test, item.test or a request it doesn't know, never the server's refusal, and never a TLS handshake either end refused (a certificate, a pin or a pre-shared key that doesn't match, an AuthenticationException), which no retry can change.",
                     "properties": {
                       "Retry": {
                         "type": "object",
@@ -623,7 +623,7 @@
               },
               "Server": {
                 "type": "string",
-                "description": "The server an active proxy reports to, as Zabbix's Server spells it: host, host:port or [ipv6]:port, on port 10051 when it names none, or the nodes of one HA cluster joined by ;, tried in order. A proxy reports to one server or one cluster, so a , is refused, as Zabbix's proxy refuses it. A builder's WithServer adds each node to it."
+                "description": "The server, as Zabbix's proxy reads its Server line in either mode. An active proxy's is the server it reports to: host, host:port or [ipv6]:port, on port 10051 when it names none, or the nodes of one HA cluster joined by ;, tried in order; a proxy reports to one server or one cluster, so a , is refused, as Zabbix's proxy refuses it (a builder's WithServer adds each node to it). A passive proxy's is required: the addresses, CIDR blocks and DNS names its server connects from, comma-separated (a builder's AllowServer adds one). Only they may push proxy config and pull proxy data and proxy tasks; the agents and senders the trapper's allowed peers admit may not. The listener admits them beside its allowed peers."
               },
               "Trapper": {
                 "type": "object",
@@ -693,7 +693,7 @@
                       },
                       "CrlFile": {
                         "type": "string",
-                        "description": "Certificate revocation lists, PEM (TLSCRLFile). When set, every certificate in the peer's chain below the CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked, as upstream checks only against this file."
+                        "description": "Certificate revocation lists, PEM (TLSCRLFile). When set, every certificate in the peer's chain below the CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked, as upstream checks only against this file. Of an issuer's lists, the one current now with the latest thisUpdate counts, as OpenSSL chooses it, and a delta list counts for nothing."
                       },
                       "KeyFile": {
                         "type": "string",
@@ -723,7 +723,7 @@
                       },
                       "PskIdentity": {
                         "type": "string",
-                        "description": "The PSK identity (TLSPSKIdentity), at most 512 bytes of UTF-8."
+                        "description": "The PSK identity (TLSPSKIdentity), at most 128 characters, as Zabbix documents it, and 512 bytes of UTF-8."
                       }
                     }
                   },
@@ -837,7 +837,7 @@
                       },
                       "CrlFile": {
                         "type": "string",
-                        "description": "Certificate revocation lists, PEM (TLSCRLFile). When set, every certificate in the peer's chain below the CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked, as upstream checks only against this file."
+                        "description": "Certificate revocation lists, PEM (TLSCRLFile). When set, every certificate in the peer's chain below the CA must be covered by a current list from its issuer and not be on it; when unset, revocation is not checked, as upstream checks only against this file. Of an issuer's lists, the one current now with the latest thisUpdate counts, as OpenSSL chooses it, and a delta list counts for nothing."
                       },
                       "KeyFile": {
                         "type": "string",
@@ -867,7 +867,7 @@
                       },
                       "PskIdentity": {
                         "type": "string",
-                        "description": "The PSK identity (TLSPSKIdentity), at most 512 bytes of UTF-8."
+                        "description": "The PSK identity (TLSPSKIdentity), at most 128 characters, as Zabbix documents it, and 512 bytes of UTF-8."
                       }
                     }
                   },

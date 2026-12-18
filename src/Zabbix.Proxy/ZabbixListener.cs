@@ -645,11 +645,17 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
             PipeReader reader = accepted.Transport.Input;
             PipeWriter writer = accepted.Transport.Output;
             ReadOnlyMemory<byte> request = await ZabbixHeader.ReadAsync(reader, _options.MaxPayloadBytes, cancellationToken: deadline).ConfigureAwait(false);
+            TimeSpan granted = _options.Timeout;                                                  // the deadline, from the connection's start
             var conversation = new ZabbixConversationContext(new ZabbixRequest(request, connection.RemoteEndPoint), reader, writer, _options.MaxPayloadBytes, _options.Compress)
             {
                 Lengthen = timeout =>
                 {
-                    if (!expiry.IsCancellationRequested) expiry.CancelAfter(timeout);              // the timer is the listener's clock
+                    // Lengthened, never shortened: a conversation asks for at least this much more, and the listener's own
+                    // deadline still holds when it is later. The timer is the listener's clock.
+                    TimeSpan elapsed = _time.GetElapsedTime(started);
+                    if (expiry.IsCancellationRequested || elapsed + timeout <= granted) return;
+                    expiry.CancelAfter(timeout);
+                    granted = elapsed + timeout;
                 },
             };
             Volatile.Write(ref conversing.Value, conversation);

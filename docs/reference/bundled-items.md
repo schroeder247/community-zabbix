@@ -116,7 +116,8 @@ Zabbix's agent answers on that platform, and a note names what's left out.
 
 | Key | Linux | Windows | macOS | Notes |
 | --- | --- | --- | --- | --- |
-| `agent.ping`, `agent.version`, `agent.hostname`, `system.uname` | ✓ | ✓ | ✓ | the four every agent answers, also without the bundled set |
+| `agent.ping`, `agent.version`, `agent.hostname` | ✓ | ✓ | ✓ | three of the four every agent answers, also without the bundled set |
+| `system.uname` | ✓ | ✓ | ✓ | the fourth: `uname()`'s system, host, release, version and machine on Linux and macOS, joined as Zabbix's agent joins them (`Linux web-01 6.8.0-45-generic #45-Ubuntu SMP x86_64`); on Windows, Zabbix's Windows line: `Windows`, the computer's name, the version, the registry's `ProductName` and service pack, and the system's architecture (`x86`, `x64`) |
 | `agent.variant` | ✓ | ✓ | ✓ | `2`, as Zabbix agent 2 |
 | `agent.hostmetadata` | ✓ | ✓ | ✓ | the active agent's `HostMetadata`; empty for a passive agent |
 
@@ -137,7 +138,7 @@ Zabbix's agent answers on that platform, and a note names what's left out.
 | `system.swap.size[<device>,<type>]` | ✓ | `total`, `free`, `pfree`, `used` | ✓ | Windows has commit and physical memory, so swap is the difference, as Zabbix works it out; macOS `vm.swapusage`, where Zabbix's agent has no such key |
 | `system.swap.in[<device>,<type>]`, `system.swap.out[…]` | ✓ | | | |
 | `system.hw.cpu[<cpu>,<info>]` | ✓ | | | |
-| `system.hw.macaddr[<interface>,<format>]` | ✓ | ✓ | ✓ | the .NET interface list |
+| `system.hw.macaddr[<interface>,<format>]` | ✓ | ✓ | ✓ | the .NET interface list, each `[name] address` sorted by name, a name with a space in it (`Ethernet 2`) kept whole |
 | `kernel.maxfiles`, `kernel.maxproc` | ✓ | | ✓ | |
 | `kernel.openfiles` | ✓ | | | |
 | `vm.memory.size[<mode>]` | ✓ | `total`, `free`, `used`, `pused`, `available`, `pavailable`, `cached` | `total`, `active`, `inactive`, `wired`, `free`, `used`, `pused`, `available`, `pavailable` | each system's modes, as Zabbix; `shared` is Linux 2.4's only |

@@ -262,11 +262,31 @@ public sealed class HostInterfaceEmulationTests
 
         ZabbixApiException refused = await Assert.ThrowsAsync<ZabbixApiException>(() => client.HostInterfaces.DeleteAsync(31, TestContext.Current.CancellationToken));
 
-        // Classified as the removed method's own answer is, so a caller handles a 7.x server and an 8.0 server alike.
+        // The removed method's own answer, code and all (ZBX_API_ERROR_PERMISSIONS, measured), so a caller handles a 7.x
+        // server and an 8.0 server alike.
         Assert.Equal(ZabbixApiErrorKind.PermissionOrNotFound, refused.Kind);
+        Assert.Equal((-32500, "Application error."), (refused.Code, refused.ServerMessage));
         Assert.Equal("hostinterface.delete", refused.Method);
         Assert.Equal("No permissions to referred object or it does not exist!", refused.Detail);
         Assert.Equal(["apiinfo.version", "hostinterface.get"], api.Calls.Select(c => c.Method.Name));
+    }
+
+    [Fact]
+    public async Task Updating_an_interface_that_is_not_there_is_refused_on_8_0_with_the_removed_methods_permission_error()
+    {
+        var api = new FakeZabbixApi()
+            .On("apiinfo.version", "\"8.0.0\"")
+            .On("hostinterface.get", "[]");
+        (ZabbixClient client, _) = Build(api);
+
+        ZabbixApiException refused = await Assert.ThrowsAsync<ZabbixApiException>(() => client.HostInterfaces.UpdateAsync(new ZabbixHostInterfaceUpdateRequest(31) { Port = 10051 }, TestContext.Current.CancellationToken));
+
+        // 7.x answers it as -32500 "Application error.", not as a parameter error: a handler that tells the two apart by
+        // code sees the same on 8.0.
+        Assert.Equal(ZabbixApiErrorKind.PermissionOrNotFound, refused.Kind);
+        Assert.Equal((-32500, "Application error."), (refused.Code, refused.ServerMessage));
+        Assert.Equal("hostinterface.update", refused.Method);
+        Assert.Empty(api.ParamsOf("host.update"));
     }
 
     [Fact]

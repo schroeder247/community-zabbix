@@ -15,7 +15,7 @@
                 "properties": {
                   "Applications": {
                     "type": "array",
-                    "description": "Gets the applications the agent answers for, by name: a name, ignoring case, or a pattern with one * for any text. Empty: every application.",
+                    "description": "Gets the applications the agent answers for, by name: a name, ignoring case, or a pattern with one * for any text. Empty: every application. One the filter leaves out is never read: dotnet.app.running still answers 1 while it runs, and its other keys say the filter leaves it out.",
                     "items": {
                       "type": "string"
                     }
@@ -164,7 +164,7 @@
                 "properties": {
                   "Applications": {
                     "type": "array",
-                    "description": "Gets the applications the agent answers for, by name: a name, ignoring case, or a pattern with one * for any text. Empty: every application.",
+                    "description": "Gets the applications the agent answers for, by name: a name, ignoring case, or a pattern with one * for any text. Empty: every application. One the filter leaves out is never read: dotnet.app.running still answers 1 while it runs, and its other keys say the filter leaves it out.",
                     "items": {
                       "type": "string"
                     }

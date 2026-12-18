@@ -63,10 +63,8 @@ public sealed class AdversarialTrapperRowTests
 
     [Theory]
     [InlineData(0L)]
-    [InlineData(-1L)]
-    [InlineData(4_102_444_800L)]                                                                  // 2100-01-01
-    [InlineData(long.MaxValue)]
-    public async Task A_clock_far_in_the_past_or_the_future_is_kept_as_sent_by_a_memory_store(long clock)
+    [InlineData(2_147_483_647L)]                                                                  // uint31's last second, in 2038
+    public async Task A_clock_in_zabbix_s_uint31_range_is_kept_as_sent(long clock)
     {
         await using var store = new ZabbixMemoryStore<ZabbixValue>();
         var trapper = new ZabbixTrapper(store);
@@ -77,6 +75,25 @@ public sealed class AdversarialTrapperRowTests
         Assert.StartsWith(Counts(1, 0), info, StringComparison.Ordinal);
         Assert.True(store.TryLease(out ZabbixStoreEntry<ZabbixValue> kept));
         Assert.Equal(clock, kept.Record.Instant.Seconds);
+    }
+
+    [Theory]
+    [InlineData(-1L)]
+    [InlineData(2_147_483_648L)]
+    [InlineData(4_102_444_800L)]                                                                  // 2100-01-01
+    [InlineData(long.MaxValue)]
+    public async Task A_clock_outside_zabbix_s_uint31_range_fails_its_row_alone(long clock)
+    {
+        // Upstream's row parser reads a clock as a uint31 and fails the row otherwise: one outside it the server refuses
+        // anyway, so it is never counted processed.
+        await using var store = new ZabbixMemoryStore<ZabbixValue>();
+        var trapper = new ZabbixTrapper(store);
+
+        (string response, string info) = await SendAsync(trapper, $$"""{"request":"sender data","data":[{"host":"h","key":"a","value":"1","clock":{{clock}}},{"host":"h","key":"b","value":"2","clock":1700000000}]}""");
+
+        Assert.Equal("success", response);
+        Assert.StartsWith(Counts(1, 1), info, StringComparison.Ordinal);
+        Assert.Equal(1, store.Count);
     }
 
     [Fact]
@@ -90,7 +107,8 @@ public sealed class AdversarialTrapperRowTests
             {
                 var trapper = new ZabbixTrapper(store);
 
-                // A clock past the year 2262 has no nanoseconds-since-the-epoch column value (ZabbixClock.ToUnixNanoseconds overflows).
+                // A clock past the year 2262 (which has no nanoseconds-since-the-epoch column value) is outside uint31 too,
+                // so it fails its row before it reaches the store.
                 (string response, string info) = await SendAsync(trapper, """{"request":"sender data","data":[{"host":"h","key":"a","value":"1","clock":1700000000},{"host":"h","key":"b","value":"2","clock":9999999999},{"host":"h","key":"c","value":"3","clock":1700000001}]}""");
 
                 Assert.Equal("success", response);

@@ -17,7 +17,8 @@ namespace Community.Zabbix;
 /// <remarks>
 /// A plugin runs in the agent's process, with its account. A handler that throws is answered as not supported, as any
 /// handler is; a crash on a thread of the plugin's own ends the process. Nothing unloads: a plugin is updated by
-/// restarting the process. On Linux and macOS a plugin whose files other accounts can write is refused.
+/// restarting the process. On Linux and macOS a plugin whose files other accounts can write, or another account than root
+/// or the agent's own owns, is refused, as is one under a folder they could replace it from.
 /// </remarks>
 [SuppressMessage("Design", "CA1034:Nested types should not be visible",
     Justification = "The extension block is C# 14 syntax for extension members; the type the compiler emits for it is not one a caller names.")]
@@ -73,7 +74,9 @@ public static class ZabbixPluginBuilderExtensions
         /// <param name="options">The folder and the names.</param>
         /// <param name="configuration">Where each plugin's settings are, one subsection per plugin.</param>
         /// <returns>The builder.</returns>
-        /// <exception cref="InvalidOperationException">A listed plugin cannot be loaded, or its entry fails to register.</exception>
+        /// <exception cref="InvalidOperationException">A listed plugin cannot be loaded, or its entry fails to register; or
+        /// <paramref name="options"/> list none and <paramref name="configuration"/>'s <c>Assemblies</c> is a comma-separated list,
+        /// which a configuration binder leaves out of the options it fills.</exception>
         [RequiresUnreferencedCode(Reason)]
         [RequiresDynamicCode(Reason)]
         public TBuilder AddPlugins(ZabbixPluginOptions options, IConfiguration configuration)

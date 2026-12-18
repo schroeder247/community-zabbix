@@ -148,6 +148,23 @@ public sealed class AdversarialProxyHardeningTests
         Assert.Contains(logs.GetSnapshot(), record => record.Id.Id == 7019 && record.Level == LogLevel.Warning);
     }
 
+    [Fact]
+    public async Task Tasks_the_server_sends_once_the_task_runner_stopped_are_logged_not_lost_silently()
+    {
+        // The server marked them in progress: they wait until their time to live with nothing in the proxy's log otherwise.
+        var logs = new FakeLogCollector();
+        await using var tasks = new ZabbixMemoryStore<ZabbixProxyTaskResult>();
+        var runner = new ZabbixProxyTaskRunner("proxy-01", () => (task, _) => ValueTask.FromResult<ZabbixProxyTaskResult?>(null), tasks, new FakeLogger(logs), TimeProvider.System);
+        await runner.DisposeAsync();
+        ZabbixProxyResponse response = JsonSerializer.Deserialize("""{"response":"success","tasks":[{"type":2,"clock":1,"ttl":0,"command":"echo"},{"type":6,"clock":1,"ttl":0,"itemid":5}]}""", ZabbixProxyJson.Default.ZabbixProxyResponse)!;
+
+        runner.Enqueue(response);
+
+        FakeLogRecord dropped = Assert.Single(logs.GetSnapshot(), record => record.Id.Id == 7022);
+        Assert.Equal(LogLevel.Warning, dropped.Level);
+        Assert.Contains("2 task(s)", dropped.Message, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("cannot process proxy data", "The server refused proxy data: cannot process proxy data.")]
     [InlineData("proxy \"p\" not found.", "The server refused proxy data: proxy \"p\" not found.")]

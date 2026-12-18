@@ -25,6 +25,10 @@ public class ZabbixListenerOptions : IValidatableObject
     // Upstream's HOST_TLS_PSK_IDENTITY_LEN (include/zbxcommon.h, 7.0/7.4/8.0 alike), as ZabbixTlsOptions holds it.
     private const int MaxPskIdentityBytes = 512;
 
+    // Zabbix's documented limit for an identity (manual, "Using pre-shared keys": 128 UTF-8 characters), as the wire
+    // options hold a connection's own (ZabbixTlsOptions), counted in Unicode scalar values.
+    private const int MaxPskIdentityCharacters = 128;
+
     /// <summary>
     /// The endpoints to bind, a socket each, which the builders' <c>Listen</c>, <c>ListenLocalhost</c> and
     /// <c>ListenAnyIP</c> add. When it holds any, <see cref="Address"/> and <see cref="Port"/> are not read. An endpoint at
@@ -121,8 +125,16 @@ public class ZabbixListenerOptions : IValidatableObject
     /// <exception cref="FormatException">The list is empty, or an entry is neither an address, a CIDR block nor a DNS name.</exception>
     public IReadOnlyList<ZabbixPeer> ParseAllowedPeers() => Allowed().Peers;
 
-    // The list the listener matches a peer against.
-    internal ZabbixAllowedPeers Allowed() => ZabbixAllowedPeers.Parse(string.Join(',', AllowedPeers), null);
+    // The list the listener matches a peer against: the allowed peers and, on a passive proxy's trapper, its servers.
+    internal ZabbixAllowedPeers Allowed() => ZabbixAllowedPeers.Parse(AllowedText(), null);
+
+    /// <summary>
+    /// A passive proxy's <see cref="ZabbixProxyOptions.Server"/>, admitted beside <see cref="AllowedPeers"/>; code only, set
+    /// by the proxy's validator. A passive proxy that serves only its server needs no allowed peer of its own.
+    /// </summary>
+    internal string? Servers { get; set; }
+
+    private string AllowedText() => string.Join(',', string.IsNullOrWhiteSpace(Servers) ? AllowedPeers : AllowedPeers.Append(Servers));
 
     /// <summary>
     /// What answers a connection of a listener <c>AddZabbixListener</c> registered, which its <c>OnRequest</c> or <c>OnConnection</c> sets; code
@@ -147,7 +159,7 @@ public class ZabbixListenerOptions : IValidatableObject
             yield return new ValidationResult($"Address \"{wrong}\" is not an IP address: Address is a comma-delimited list of them, as Zabbix's ListenIP is.", [nameof(Address)]);
         if (EndPoints.Any(endPoint => endPoint is null))
             yield return new ValidationResult("EndPoints holds a null endpoint.", [nameof(EndPoints)]);
-        if (!ZabbixAllowedPeers.TryParse(string.Join(',', AllowedPeers), out _, out string? peers))
+        if (!ZabbixAllowedPeers.TryParse(AllowedText(), out _, out string? peers))
             yield return new ValidationResult(peers, [nameof(AllowedPeers)]);                  // the validator names the member
     }
 
@@ -215,8 +227,8 @@ public class ZabbixListenerOptions : IValidatableObject
         {
             if (string.IsNullOrEmpty(identity))
                 yield return new ValidationResult("A PSK identity is never empty.", [nameof(AllowedPsks)]);
-            else if (Encoding.UTF8.GetByteCount(identity) > MaxPskIdentityBytes)
-                yield return new ValidationResult($"A PSK identity is at most {MaxPskIdentityBytes} bytes of UTF-8, as upstream reads it.", [nameof(AllowedPsks)]);
+            else if (identity.EnumerateRunes().Count() > MaxPskIdentityCharacters || Encoding.UTF8.GetByteCount(identity) > MaxPskIdentityBytes)
+                yield return new ValidationResult($"A PSK identity is at most {MaxPskIdentityCharacters} characters, as Zabbix documents it, and {MaxPskIdentityBytes} bytes of UTF-8.", [nameof(AllowedPsks)]);
             else if (!IsPsk(key))
                 yield return new ValidationResult($"The PSK for identity \"{identity}\" is not an even number of hex digits, 32 to 512.", [nameof(AllowedPsks)]);
         }

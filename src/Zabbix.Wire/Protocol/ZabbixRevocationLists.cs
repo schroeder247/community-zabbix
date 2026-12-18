@@ -11,7 +11,11 @@ namespace Community.Zabbix.Protocol;
 /// peer's chain against, the way upstream sets its store (<c>X509_V_FLAG_CRL_CHECK | X509_V_FLAG_CRL_CHECK_ALL</c>,
 /// <c>src/libs/zbxcomms/tls_openssl.c</c>): every certificate of the chain, the trust anchor included, must be covered
 /// by a list its issuer signed that is current (<c>thisUpdate</c> passed, <c>nextUpdate</c> not), and must not be on it.
-/// A list whose signature this check cannot verify covers nothing, so it fails closed.
+/// Of an issuer's lists, the one that counts is OpenSSL's choice (<c>get_crl_sk</c>, <c>crypto/x509/x509_vfy.c</c>): the
+/// list current now with the latest <c>thisUpdate</c>, or, when none is current, the latest, whose dates then refuse the
+/// chain; the order of the file does not matter. A delta list (<c>deltaCRLIndicator</c>) covers nothing, as OpenSSL
+/// ignores one unless <c>X509_V_FLAG_USE_DELTAS</c> is set, which upstream does not set. A list whose signature this
+/// check cannot verify covers nothing either, so it fails closed.
 /// </summary>
 /// <remarks>
 /// Owned because .NET cannot be handed a CRL: <see cref="X509ChainPolicy.ExtraStore"/> and
@@ -58,7 +62,7 @@ internal sealed class ZabbixRevocationLists
         {
             X509Certificate2 certificate = elements[i].Certificate;
             X509Certificate2 issuer = i + 1 < elements.Count ? elements[i + 1].Certificate : certificate;
-            RevocationList? list = _lists.FirstOrDefault(candidate => candidate.IsFrom(issuer));
+            RevocationList? list = Choose(issuer, now);
             if (list is null) { reason = $"no CRL signed by {issuer.Subject} covers {certificate.Subject}"; return false; }
             if (now < list.ThisUpdate) { reason = $"the CRL of {issuer.Subject} is not valid until {list.ThisUpdate:O}"; return false; }
             if (list.NextUpdate is { } next && now > next) { reason = $"the CRL of {issuer.Subject} expired at {next:O}"; return false; }
@@ -72,8 +76,29 @@ internal sealed class ZabbixRevocationLists
         return true;
     }
 
+    // get_crl_sk: of the issuer's full lists, a current one beats one that is not, and among equals a strictly later
+    // thisUpdate wins, so the first of two lists issued at the same instant stays.
+    private RevocationList? Choose(X509Certificate2 issuer, DateTimeOffset now)
+    {
+        RevocationList? chosen = null;
+        foreach (RevocationList candidate in _lists)
+        {
+            if (candidate.IsDelta || !candidate.IsFrom(issuer)) continue;
+            if (chosen is null) { chosen = candidate; continue; }
+            bool current = candidate.IsCurrent(now);
+            if (current != chosen.IsCurrent(now))
+            {
+                if (current) chosen = candidate;
+            }
+            else if (candidate.ThisUpdate > chosen.ThisUpdate) chosen = candidate;
+        }
+        return chosen;
+    }
+
     private sealed class RevocationList
     {
+        private const string DeltaCrlIndicator = "2.5.29.27";
+
         private ReadOnlyMemory<byte> Issuer { get; init; }
 
         private ReadOnlyMemory<byte> Signed { get; init; }
@@ -87,6 +112,11 @@ internal sealed class ZabbixRevocationLists
         public DateTimeOffset? NextUpdate { get; private init; }
 
         public HashSet<string> Revoked { get; } = new(StringComparer.Ordinal);
+
+        /// <summary>Whether the list is a delta list (RFC 5280 §5.2.4): only the changes since a base list.</summary>
+        public bool IsDelta { get; private set; }
+
+        public bool IsCurrent(DateTimeOffset now) => now >= ThisUpdate && (NextUpdate is not { } next || now <= next);
 
         // CertificateList ::= SEQUENCE { tbsCertList, signatureAlgorithm, signatureValue } (RFC 5280 §5.1).
         public static RevocationList Read(byte[] der)
@@ -108,6 +138,14 @@ internal sealed class ZabbixRevocationLists
                 AsnReader revoked = tbs.ReadSequence();
                 while (revoked.HasData)
                     list.Revoked.Add(Convert.ToHexString(revoked.ReadSequence().ReadIntegerBytes().Span));
+            }
+            // crlExtensions [0] EXPLICIT Extensions: a deltaCRLIndicator makes the list a delta list.
+            var extensionsTag = new Asn1Tag(TagClass.ContextSpecific, 0, isConstructed: true);
+            if (tbs.HasData && tbs.PeekTag().HasSameClassAndValue(extensionsTag))
+            {
+                AsnReader extensions = tbs.ReadSequence(extensionsTag).ReadSequence();
+                while (extensions.HasData)
+                    list.IsDelta |= extensions.ReadSequence().ReadObjectIdentifier() == DeltaCrlIndicator;
             }
             return list;
         }

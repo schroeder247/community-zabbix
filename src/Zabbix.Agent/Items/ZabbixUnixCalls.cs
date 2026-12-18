@@ -89,6 +89,28 @@ internal static partial class ZabbixUnixCalls
         return true;
     }
 
+    /// <summary>
+    /// What <c>uname</c> says about the system: its name, the node's (the host name), the release, the version and the
+    /// machine; <see langword="null"/> when the call fails.
+    /// </summary>
+    public static (string System, string Node, string Release, string Version, string Machine)? Uname()
+    {
+        // struct utsname: six fields of 65 bytes on Linux (_UTSNAME_LENGTH), five of 256 on macOS (_SYS_NAMELEN), each a
+        // NUL-terminated string.
+        int field = OperatingSystem.IsMacOS() ? 256 : 65;
+        Span<byte> buffer = stackalloc byte[6 * 256];
+        buffer.Clear();
+        if (UnameCall(ref buffer[0]) != 0) return null;
+        return (Text(buffer, 0, field), Text(buffer, 1, field), Text(buffer, 2, field), Text(buffer, 3, field), Text(buffer, 4, field));
+
+        static string Text(ReadOnlySpan<byte> buffer, int index, int field)
+        {
+            ReadOnlySpan<byte> bytes = buffer.Slice(index * field, field);
+            int end = bytes.IndexOf((byte)0);
+            return System.Text.Encoding.UTF8.GetString(end < 0 ? bytes : bytes[..end]);
+        }
+    }
+
     /// <summary>The name of the account with this id, or <see langword="null"/> when it has none.</summary>
     public static string? UserName(uint id) => Account(id, static (uint number, nint entry, nint buffer, nuint length, out nint result) => UserById(number, entry, buffer, length, out result));
 
@@ -188,6 +210,9 @@ internal static partial class ZabbixUnixCalls
 
     [LibraryImport(LibC, EntryPoint = "statvfs", StringMarshalling = StringMarshalling.Utf8, SetLastError = true)]
     private static partial int StatVfs(string path, ref byte buffer);
+
+    [LibraryImport(LibC, EntryPoint = "uname")]
+    private static partial int UnameCall(ref byte buffer);
 
     [LibraryImport(LibC, EntryPoint = "getpwuid_r")]
     private static partial int UserById(uint id, nint entry, nint buffer, nuint length, out nint result);

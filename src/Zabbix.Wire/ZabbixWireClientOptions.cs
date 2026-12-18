@@ -63,7 +63,8 @@ public sealed class ZabbixWireClientOptions : IValidatableObject
     /// How long a read from an agent may take, which the request carries: whole seconds, 1 to 600; 3 seconds, Zabbix's
     /// default. Once connected, the read may take this and a second more, past <see cref="ZabbixConnectionOptions.Timeout"/>,
     /// as <c>zabbix_get</c> allows, so a slow check isn't cut short and asked again. The request pipeline's
-    /// <see cref="ZabbixPipelineOptions.TotalTimeout"/> still bounds the call, and over a given exchange its own deadline rules.
+    /// <see cref="ZabbixPipelineOptions.TotalTimeout"/> bounds the call, but never to less than one such read (the connect,
+    /// this and the second), and over a given exchange its own deadline rules.
     /// </summary>
     public TimeSpan CheckTimeout { get; set; } = TimeSpan.FromSeconds(3);
 

@@ -19,8 +19,8 @@ namespace Community.Zabbix.PowerShell.Commands;
 [OutputType(typeof(ZabbixHttpTest))]
 public sealed class GetZbxHttpTestCommand : ZabbixServerCmdlet
 {
-    /// <summary>The web scenario ids.</summary>
-    [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ById, ValueFromPipelineByPropertyName = true)]
+    /// <summary>The web scenario ids. Not by position: <c>-Name</c> is, as on every <c>Get-</c> command.</summary>
+    [Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.ById, ValueFromPipelineByPropertyName = true)]
     [ZabbixId]
     public ulong[]? Id { get; set; }
 
@@ -41,6 +41,20 @@ public sealed class GetZbxHttpTestCommand : ZabbixServerCmdlet
     protected override void ProcessRecord()
     {
         if (Paging.Exhausted) return;
+
+        // Every host's web scenarios only when -HostReference is not given at all: a piped row whose HostId is empty or 0, or
+        // a variable that held no host, names none, and reading without it would read every web scenario.
+        if (ParameterSetName == ZabbixParameterSets.All && HostReference is null && (MyInvocation.ExpectingInput || MyInvocation.BoundParameters.ContainsKey(nameof(HostReference))))
+        {
+            if (!MyInvocation.ExpectingInput)
+            {
+                ThrowTerminatingError(ZabbixErrors.From(new ZabbixParameterException("ZabbixReferenceEmpty", nameof(HostReference),
+                    "-Host was given $null, an empty name or 0, which names no host: leave -Host out to read every web scenario."), null));
+            }
+            WriteError(new ErrorRecord(new ParameterBindingException("The input object cannot be bound to any parameter of the command: it names no host."),
+                ZabbixPipedRecord.EngineInputNotBound, ErrorCategory.InvalidArgument, null));
+            return;
+        }
         TryRun(async cancellationToken =>
         {
             IReadOnlyList<ulong>? hostIds = null;

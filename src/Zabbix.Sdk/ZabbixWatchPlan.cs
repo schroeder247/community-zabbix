@@ -41,10 +41,10 @@ public sealed record ZabbixWatchPlan
 
     /// <summary>
     /// How late a value may reach the server's history, after a newer value of the same node was read, and still be
-    /// yielded: each tick reads from the newest clock it has seen minus this. History is read by clock and the API has no
-    /// insertion cursor, so a value that arrives later than this (a proxy delivering a backlog) is not seen by the
-    /// watcher; <see cref="ZabbixNode.GetHistoryAsync(DateTimeOffset, DateTimeOffset?, CancellationToken)"/> over the window reads it. One <see cref="Interval"/> when
-    /// <see langword="null"/>.
+    /// yielded: each tick reads from the newest clock it has seen (never later than the client's clock) minus this. History
+    /// is read by clock and the API has no insertion cursor, so a value that arrives later than this (a proxy delivering a
+    /// backlog) is not seen by the watcher; <see cref="ZabbixNode.GetHistoryAsync(DateTimeOffset, DateTimeOffset?, CancellationToken)"/>
+    /// over the window reads it. One <see cref="Interval"/> when <see langword="null"/>.
     /// </summary>
     public TimeSpan? AllowedLateness { get; init; }
 }

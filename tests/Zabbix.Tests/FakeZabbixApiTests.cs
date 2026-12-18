@@ -178,6 +178,23 @@ public sealed class FakeZabbixApiTests
     }
 
     [Fact]
+    public async Task Every_call_of_a_batch_a_status_answers_is_recorded_in_order()
+    {
+        var api = new FakeZabbixApi().ReplyStatus(ZabbixApiMethod.HostGet, System.Net.HttpStatusCode.ServiceUnavailable);
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).Build();
+        ZabbixBatch batch = zabbix.CreateBatch();
+        batch.Add(z => z.HostGroups.GetAsync(TestContext.Current.CancellationToken));
+        batch.Add(z => z.Hosts.GetAsync(TestContext.Current.CancellationToken));
+        batch.Add(z => z.HostGroups.CreateAsync("web servers", TestContext.Current.CancellationToken));   // a write: sent once
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => batch.SendAsync(TestContext.Current.CancellationToken));
+
+        // The status is the whole batch's answer, and the fake was sent every call of it, the ones after host.get too.
+        Assert.Equal([ZabbixApiMethod.HostGroupGet, ZabbixApiMethod.HostGet, ZabbixApiMethod.HostGroupCreate],
+            api.Calls.Select(call => call.Method).Where(method => method != ZabbixApiMethod.ApiInfoGetVersion));
+    }
+
+    [Fact]
     public async Task A_call_s_parameters_read_back_as_the_request_record()
     {
         var api = new FakeZabbixApi().Reply(ZabbixApiMethod.HostGet, Array.Empty<ZabbixHost>());

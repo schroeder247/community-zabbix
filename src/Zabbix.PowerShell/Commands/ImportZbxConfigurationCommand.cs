@@ -53,6 +53,15 @@ public sealed class ImportZbxConfigurationCommand : ZabbixServerCmdlet
     [Parameter]
     public SwitchParameter Force { get; set; }
 
+    /// <summary>
+    /// Imports a document whose secrets were redacted (<c>***REDACTED***</c>, as <c>Export-ZbxConfiguration</c> writes them
+    /// without <c>-Unredacted</c>): each object it creates, or updates under -Rules, then has that text as its password,
+    /// passphrase or SNMP community until it is set again. Without it such a document is refused
+    /// (<c>ZabbixConfigurationRedacted</c>) and the other documents go on.
+    /// </summary>
+    [Parameter]
+    public SwitchParameter AllowRedacted { get; set; }
+
     private bool _yesToAll;
     private bool _noToAll;
 
@@ -93,9 +102,17 @@ public sealed class ImportZbxConfigurationCommand : ZabbixServerCmdlet
             || rules.Triggers?.DeleteMissing is true || rules.ValueMaps?.DeleteMissing is true;
     }
 
-    // One document: confirmed, then imported.
+    // One document: checked for redacted secrets, confirmed, then imported.
     private void Import(string text, string target, ZabbixConfigurationFormat? format)
     {
+        ZabbixConfigurationFormat wire = format ?? ZabbixConfigurationFormatWire.Detect(text);
+        if (!AllowRedacted && ZabbixDocumentSecrets.Redacted(text, wire.ToWire()) is > 0 and int redacted)
+        {
+            WriteError(new ErrorRecord(
+                new PSArgumentException($"'{target}' holds {redacted} secret(s) redacted to '***REDACTED***', as Export-ZbxConfiguration writes them without -Unredacted: importing it would write that text over each real password, passphrase or SNMP community. Import an export made with -Unredacted, or pass -AllowRedacted to import the placeholders as they are."),
+                "ZabbixConfigurationRedacted", ErrorCategory.InvalidData, target));
+            return;
+        }
         if (DeletesMissing(Rules!)
             ? !ShouldChange(target, "Import configuration, deleting what the document does not name", Force, ref _yesToAll, ref _noToAll)
             : !ShouldProcessUnlessForced(target, "Import configuration", Force))
@@ -104,6 +121,6 @@ public sealed class ImportZbxConfigurationCommand : ZabbixServerCmdlet
         }
 
         TryRun(cancellationToken => ZabbixClient.Configuration.ImportAsync(
-            new ZabbixConfigurationImportRequest { Format = format ?? ZabbixConfigurationFormatWire.Detect(text), Source = text, Rules = Rules! }, cancellationToken), out ZabbixConfigurationImportResult? _, target);
+            new ZabbixConfigurationImportRequest { Format = wire, Source = text, Rules = Rules! }, cancellationToken), out ZabbixConfigurationImportResult? _, target);
     }
 }

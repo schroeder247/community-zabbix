@@ -23,7 +23,7 @@ namespace Community.Zabbix;
 /// <param name="Host">The host, for a row named by host and key.</param>
 /// <param name="Key">The item key, for a row named by host and key.</param>
 /// <param name="Value">The value, or the not-supported reason; <see langword="null"/> when the row carries none.</param>
-/// <param name="Clock">Unix seconds; arrival when absent.</param>
+/// <param name="Clock">Unix seconds, 0 to 2^31-1 as upstream reads them (a row outside fails); arrival when absent.</param>
 /// <param name="Ns">Nanoseconds within the second.</param>
 /// <param name="ItemId">The item, for an agent's row named by id.</param>
 /// <param name="Id">The agent's value id in its session, which the receiver de-duplicates on.</param>
@@ -222,6 +222,9 @@ public sealed class ZabbixTrapper
     {
         value = null;
         if (row.Ns is < 0 or >= 1_000_000_000) return false;
+        // A clock upstream's row parser takes as a uint31 (0 to 2^31-1 seconds) or fails the row: one outside it the server
+        // refuses anyway, and a store could not keep it (nanoseconds since 1970 overflow past 2262).
+        if (row.Clock is < 0 or > int.MaxValue) return false;
         bool supported = row.State != NotSupported;
         if (row.Value is not { } text) return supported;                                     // no value: processed, nothing to write; a not-supported row without a reason is failed (upstream's THIS_SHOULD_NEVER_HAPPEN)
         ZabbixClock clock = row.Clock is { } unix ? new ZabbixClock(unix, row.Ns ?? clocks.Shift()) : clocks.Arrival();

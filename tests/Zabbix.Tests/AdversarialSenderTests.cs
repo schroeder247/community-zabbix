@@ -232,14 +232,16 @@ public sealed class AdversarialSenderTests
     }
 
     [Fact]
-    public async Task A_clock_at_the_edge_of_long_is_taken_as_sent()
+    public async Task A_clock_before_the_epoch_fails_its_row_as_zabbix_reads_a_clock_as_a_uint31()
     {
+        // Upstream's row parser fails a row whose clock is not 0 to 2^31-1: the server would refuse it anyway.
         Channel<ZabbixValue> edge = Channel.CreateUnbounded<ZabbixValue>();
         var trapper = new ZabbixTrapper(edge.Writer);
 
         (string response, string info) = await TrapAsync(trapper, """{"request":"sender data","data":[{"host":"h","key":"k","value":"v","clock":-1,"ns":0}]}""");
 
-        Assert.Equal(("success", true), (response, info.StartsWith("processed: 1;", StringComparison.Ordinal)));
+        Assert.Equal(("success", true), (response, info.StartsWith("processed: 0; failed: 1;", StringComparison.Ordinal)));
+        Assert.False(edge.Reader.TryRead(out _));
     }
 
     // A frame with a null element in `data` (`"data":[null]`) is not a handler fault: upstream skips an element it cannot
