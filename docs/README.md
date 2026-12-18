@@ -6,13 +6,14 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 
 A .NET SDK and PowerShell modules for Zabbix 7.0, 7.4 and 8.0. The documentation is organized as two learning paths,
 one for C# developers and one for PowerShell administrators, plus reference material. Read it here on GitHub, or on the
-[documentation site](https://schroeder247.github.io/community-zabbix/), which adds search and the .NET API reference.
+[documentation site](https://schroeder247.github.io/community-zabbix/), which adds search and the .NET API reference. For a
+recipe or a quick answer, use the [wiki](https://github.com/schroeder247/community-zabbix/wiki).
 
 ## Start
 
 | Page | What it covers |
 | --- | --- |
-| [Overview](start/overview.md) | Why the project exists, what each package and module is for, and every feature |
+| [Overview](start/overview.md) | Why the project exists, what each package and module is for, and how they fit together |
 | [Zabbix concepts](start/zabbix-concepts.md) | Hosts, items, keys, templates, triggers and the two protocols, for readers new to Zabbix |
 | [Install](start/install.md) | Supported versions, and installing from nuget.org, the PowerShell Gallery, a release or source |
 | [Run a lab server](start/lab.md) | A Zabbix server to practise on, in a codespace or in containers on your machine |
@@ -45,6 +46,7 @@ one for C# developers and one for PowerShell administrators, plus reference mate
 | --- | --- |
 | [.NET API reference](https://schroeder247.github.io/community-zabbix/api/) | Every public type and member, on the documentation site |
 | Command reference: [Community.Zabbix](reference/Community.Zabbix/README.md), [Community.Zabbix.Agent](reference/Community.Zabbix.Agent/README.md), [Community.Zabbix.Proxy](reference/Community.Zabbix.Proxy/README.md) | One page per command, the text `Get-Help -Full` shows |
+| [Features](reference/features.md) | Everything each package and module can do |
 | [Bundled items](reference/bundled-items.md) | Zabbix's own item keys that every agent answers, by platform |
 | [Troubleshooting](reference/troubleshooting.md) | What an error means, how to fix it, and how to turn on logging |
 | [Known limitations](reference/known-limitations.md) | Known gaps and deliberate limits |

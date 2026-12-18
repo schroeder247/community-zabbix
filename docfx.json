@@ -43,12 +43,14 @@
           "api/**.yml",
           "api/index.md",
           "docs/**/*.md",
+          "docs/**/toc.yml",
           "samples/README.md",
           "src/*/README.md",
           "tools/ZabbixApiExtract/README.md"
         ],
         "exclude": [
           "_site/**",
+          "docs/wiki/**",
           "docs/reference/Community.Zabbix/**",
           "docs/reference/Community.Zabbix.Agent/**",
           "docs/reference/Community.Zabbix.Proxy/**"

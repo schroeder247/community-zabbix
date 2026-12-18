@@ -20,7 +20,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   pages under `docs/reference/`. The README keeps a quickstart per language, and the wiki is generated from `toc.yml` as
   a map of the site. Links into `docs/guides/`, `docs/learn/` and `docs/GETTING-STARTED.md` move to the chapters.
 - **The documentation site has its own look**: the project's logo, Zabbix's red and frontend blue, light and dark themes,
-  and a home page that leads to each path's quickstart. Its layout matches the Community NetBrain site.
+  and a home page that leads to each path's quickstart. Its layout matches the Community NetBrain site, and each
+  path has its own sidebar. The feature list moves from the overview to its own page, `docs/reference/features.md`.
+- **The README, the wiki and the site each have one job** ([ADR 0036](docs/adr/0036-readme-wiki-site.md)). The README says
+  what the project is and how to start. The wiki holds recipes, a cheat sheet, a guide from Zabbix's own tools, version
+  notes, common fixes and an FAQ, kept in `docs/wiki/` and checked like the other pages. The site teaches and holds the
+  reference.
 - **Every PowerShell sample in the documentation is checked.** A test fails when a sample names a parameter the command
   doesn't have or an enum value that doesn't exist.
 - **The learning paths are checked against live servers.** Every chapter's samples and commands ran against Zabbix 7.0,
@@ -393,7 +398,7 @@ has is under Removed, with what replaces it.
   own async (2.4% fewer bytes allocated per API call, smaller assemblies), compresses and inflates frames with the
   streamless zlib encoder and decoder (144 bytes allocated instead of 16.6 KB to write a 99 KB batch, and no copy of a
   body that arrives in segments; the same bytes on the wire), and looks up a .NET application's process without an
-  exception when it has exited. [Features](docs/start/overview.md#what-the-net-11-build-adds) lists it.
+  exception when it has exited. [Features](docs/reference/features.md#what-the-net-11-build-adds) lists it.
 - **Learning paths** ([ADR 0030](docs/adr/0030-learning-paths.md)). [docs/learn/](docs/README.md) takes a reader from
   the basics to the most advanced, a level at a time: six levels for .NET developers and five for PowerShell administrators,
   each with what to read in order, exercises with a hint or a solution, and a list to check yourself against. Both start from

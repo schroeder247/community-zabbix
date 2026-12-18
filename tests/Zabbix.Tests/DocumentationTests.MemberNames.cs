@@ -20,7 +20,7 @@ public sealed partial class DocumentationTests
             .SelectMany(file => Identifier().Matches(File.ReadAllText(file)).Select(match => match.Value))];
 
         List<string> unknown = [];
-        foreach (string guide in new[] { "sdk", "start", "reference" }.SelectMany(folder => Directory.EnumerateFiles(Path.Combine(root, "docs", folder), "*.md")))
+        foreach (string guide in new[] { "sdk", "start", "reference", "wiki" }.SelectMany(folder => Directory.EnumerateFiles(Path.Combine(root, "docs", folder), "*.md")))
         {
             string prose = Fence().Replace(File.ReadAllText(guide), string.Empty);
             foreach (Match code in InlineCode().Matches(prose))

@@ -66,8 +66,10 @@ New to Zabbix or to this project? Read [the overview](docs/start/overview.md) an
 | --- | --- |
 | Look up a command | [Community.Zabbix](docs/reference/Community.Zabbix/README.md), [Community.Zabbix.Agent](docs/reference/Community.Zabbix.Agent/README.md), [Community.Zabbix.Proxy](docs/reference/Community.Zabbix.Proxy/README.md) |
 | Look up a type or member | [The .NET API reference](api/index.md) |
+| See everything each part can do | [Features](docs/reference/features.md) |
 | Fix something | [Troubleshooting](docs/reference/troubleshooting.md) and [known limitations](docs/reference/known-limitations.md) |
 | Start from working code | [The samples](samples/README.md) |
+| Copy a recipe, or get a quick answer | [The wiki](https://github.com/schroeder247/community-zabbix/wiki) |
 | Follow the project | The [changelog](CHANGELOG.md), [security](SECURITY.md), and [contributing](CONTRIBUTING.md) |
 
 Provided "as is", without warranty of any kind: use at your own risk. See the

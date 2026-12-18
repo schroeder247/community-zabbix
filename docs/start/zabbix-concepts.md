@@ -117,7 +117,7 @@ In the Zabbix manual: [the API](https://www.zabbix.com/documentation/7.0/en/manu
 | Run a proxy | `Community.Zabbix.Proxy`: `ZabbixActiveProxy`, `ZabbixPassiveProxy` | `Community.Zabbix.Proxy`: `Start-ZbxActiveProxy`, `Start-ZbxPassiveProxy` |
 | Take values from senders, or a connector's stream | `Community.Zabbix.Proxy`: a push agent's trapper, the connector endpoint | `Community.Zabbix.Proxy`: `Read-ZbxConnectorStream` |
 
-[Features](overview.md) lists everything each package and module does.
+[Features](../reference/features.md) lists everything each package and module does.
 
 ## Next steps
 
