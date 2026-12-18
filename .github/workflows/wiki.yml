@@ -1,0 +1,64 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+name: Wiki
+
+# The wiki is a map of the documentation site, generated from toc.yml (docs/adr/0035-documentation-structure.md). Every
+# push to main that changes the table of contents or a page rewrites its three navigation pages.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'toc.yml'
+      - 'docs/**'
+      - 'tools/Build-ZbxWiki.ps1'
+      - '.github/workflows/wiki.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: wiki
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write   # a wiki is pushed with the repository's contents permission
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Clone the wiki
+        id: clone
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # GitHub creates a wiki's repository when its first page is saved in the browser. Until then there is nothing
+          # to push to, and the run says so rather than fail.
+          if git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::The wiki has no pages yet. Save any first page under the repository's Wiki tab, then run this workflow again."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Write the navigation pages
+        if: steps.clone.outputs.ready == 'true'
+        shell: pwsh
+        run: |
+          $site = "https://$($env:GITHUB_REPOSITORY_OWNER).github.io/$($env:GITHUB_REPOSITORY.Split('/')[1])/"
+          ./tools/Build-ZbxWiki.ps1 -OutputPath wiki -SiteUrl $site
+      - name: Push
+        if: steps.clone.outputs.ready == 'true'
+        working-directory: wiki
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The wiki is up to date."
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Update navigation from toc.yml at ${GITHUB_SHA::7}"
+          git push

@@ -1,0 +1,67 @@
+<!--
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+-->
+# Community Zabbix documentation
+
+A .NET SDK and PowerShell modules for Zabbix 7.0, 7.4 and 8.0. The documentation is organized as two learning paths,
+one for C# developers and one for PowerShell administrators, plus reference material. Read it here on GitHub, or on the
+[documentation site](https://schroeder247.github.io/community-zabbix/), which adds search and the .NET API reference.
+
+## Start
+
+| Page | What it covers |
+| --- | --- |
+| [Overview](start/overview.md) | Why the project exists, what each package and module is for, and every feature |
+| [Zabbix concepts](start/zabbix-concepts.md) | Hosts, items, keys, templates, triggers and the two protocols, for readers new to Zabbix |
+| [Install](start/install.md) | Supported versions, and installing from nuget.org, the PowerShell Gallery, a release or source |
+| [Run a lab server](start/lab.md) | A Zabbix server to practise on, in a codespace or in containers on your machine |
+
+## Learn
+
+### The .NET path
+
+| Level | Chapters |
+| --- | --- |
+| Beginner: manage Zabbix through its API | [1. Your first program](sdk/01-quickstart.md) · [2. The API client](sdk/02-api-client.md) · [3. Query with LINQ](sdk/03-linq-queries.md) · [4. The API at scale](sdk/04-api-at-scale.md) |
+| Intermediate: monitoring data and agents | [5. The wire client](sdk/05-wire-client.md) · [6. Read and watch values](sdk/06-read-and-watch-values.md) · [7. Agents](sdk/07-agents.md) · [8. Custom items](sdk/08-custom-items.md) · [9. Stores](sdk/09-stores.md) · [10. .NET applications](sdk/10-dotnet-applications.md) |
+| Advanced: extend Zabbix, run in production | [11. Proxies](sdk/11-proxies.md) · [12. Listeners](sdk/12-listeners.md) · [13. Configuration](sdk/13-configuration.md) · [14. TLS and PSK](sdk/14-tls-and-psk.md) · [15. Telemetry](sdk/15-telemetry.md) · [16. Test your code](sdk/16-testing.md) |
+
+[About the .NET path](sdk/README.md) explains how the chapters work.
+
+### The PowerShell path
+
+| Level | Chapters |
+| --- | --- |
+| Administer Zabbix | [1. Your first commands](powershell/01-quickstart.md) · [2. Connect and read](powershell/02-connect-and-read.md) · [3. Manage objects](powershell/03-manage-objects.md) · [4. Administration tasks](powershell/04-admin-tasks.md) · [5. Send, read and watch values](powershell/05-values.md) |
+| Run agents and proxies | [6. Agents](powershell/06-agents.md) · [7. Proxies and connectors](powershell/07-proxies.md) |
+| Automate | [8. Automation](powershell/08-automation.md) |
+
+[About the PowerShell path](powershell/README.md) explains how the chapters work.
+
+## Reference
+
+| Reference | What it is |
+| --- | --- |
+| [.NET API reference](https://schroeder247.github.io/community-zabbix/api/) | Every public type and member, on the documentation site |
+| Command reference: [Community.Zabbix](reference/Community.Zabbix/README.md), [Community.Zabbix.Agent](reference/Community.Zabbix.Agent/README.md), [Community.Zabbix.Proxy](reference/Community.Zabbix.Proxy/README.md) | One page per command, the text `Get-Help -Full` shows |
+| [Bundled items](reference/bundled-items.md) | Zabbix's own item keys that every agent answers, by platform |
+| [Troubleshooting](reference/troubleshooting.md) | What an error means, how to fix it, and how to turn on logging |
+| [Known limitations](reference/known-limitations.md) | Known gaps and deliberate limits |
+| [Glossary](reference/glossary.md) | Every Zabbix, SDK and module term these pages use |
+| [Generator diagnostics](generator-diagnostics.md) | The source generator's diagnostics and obsolete-member ids |
+| [Samples](../samples/README.md) | Complete programs and scripts, one task each |
+| [Changelog](../CHANGELOG.md) | What each release changes |
+
+## The project
+
+| Page | What it covers |
+| --- | --- |
+| [Contributing](../CONTRIBUTING.md) | Reporting problems, the gates, conventions, pull requests and releases |
+| [Building and testing](TESTING.md) | The test suites, the live lab and regenerating the API model |
+| [Architecture](design/architecture.md) and [design decisions](design/decisions.md) | How the SDK is built and why |
+| [The PowerShell module contract](design/powershell-module.md) and [binding](design/powershell-binding.md) | How the modules are built on the SDK |
+| [Platform survey](design/platform-survey.md) | The Microsoft libraries the agents, proxies and listeners are built on |
+| [Architecture decision records](adr/README.md) | Every design decision, with its context |
+| [The API model extractor](../tools/ZabbixApiExtract/README.md) | How the API model is extracted from Zabbix's source |
+| [Security](../SECURITY.md), [License, trademark and warranty](LEGAL.md), [Third-party notices](../THIRD-PARTY-NOTICES.md), [Code of conduct](../CODE_OF_CONDUCT.md) | Policies and legal terms |

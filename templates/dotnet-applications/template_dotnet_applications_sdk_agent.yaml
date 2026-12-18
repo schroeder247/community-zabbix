@@ -23,7 +23,7 @@ zabbix_export:
 
         The dotnet.health items read the health checks of the application the agent runs in, when it's built with AddHealthReports().
 
-        Guide: https://github.com/schroeder247/community-zabbix/blob/main/docs/guides/dotnet-applications.md
+        Guide: https://github.com/schroeder247/community-zabbix/blob/main/docs/sdk/10-dotnet-applications.md
 
         This project is not affiliated with, endorsed by or sponsored by Zabbix LLC. Zabbix is a registered trademark of Zabbix LLC.
       vendor:

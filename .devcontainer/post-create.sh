@@ -4,7 +4,7 @@
 #
 # The codespace's tools, once, when it's created (devcontainer.json, postCreateCommand): the .NET SDK global.json pins
 # and the .NET 10 runtimes the modules and samples run on, in ~/.dotnet; PowerShell 7.6 as a .NET tool; and the three
-# modules built and staged into PowerShell's own modules folder, so Import-Module finds them by name, as docs/INSTALL.md
+# modules built and staged into PowerShell's own modules folder, so Import-Module finds them by name, as docs/start/install.md
 # ("From source") describes.
 set -euo pipefail
 

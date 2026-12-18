@@ -24,7 +24,7 @@ zabbix_export:
         requests, connections and queues count from the agent's attach, so they can be offset. The .NET applications template
         can be linked to the same host.
 
-        Guide: https://github.com/schroeder247/community-zabbix/blob/main/docs/guides/dotnet-applications.md#aspnet-core
+        Guide: https://github.com/schroeder247/community-zabbix/blob/main/docs/sdk/10-dotnet-applications.md#aspnet-core
 
         This project is not affiliated with, endorsed by or sponsored by Zabbix LLC. Zabbix is a registered trademark of Zabbix LLC.
       vendor:

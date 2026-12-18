@@ -22,7 +22,7 @@ public sealed partial class DesignConformanceTests
         string root = Repository.Root;
         string shown = string.Join('\n', Directory.EnumerateFiles(Path.Combine(root, "samples"), "*.cs", SearchOption.AllDirectories)
                 .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
-                .Concat(Directory.EnumerateFiles(Path.Combine(root, "docs", "guides"), "*.md"))
+                .Concat(Directory.EnumerateFiles(Path.Combine(root, "docs", "sdk"), "*.md"))
                 .Append(Path.Combine(root, "README.md"))
                 .Select(File.ReadAllText));
         List<string> offenders = [];

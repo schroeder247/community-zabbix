@@ -84,7 +84,7 @@ internal static class DotNetTemplate
     public const string DashboardName = ".NET applications";
 
     /// <summary>The guide the description points to.</summary>
-    public const string Guide = "https://github.com/schroeder247/community-zabbix/blob/main/docs/guides/dotnet-applications.md";
+    public const string Guide = "https://github.com/schroeder247/community-zabbix/blob/main/docs/sdk/10-dotnet-applications.md";
 
     private const string ApplicationState = ".NET application state";
     private const string GcMode = ".NET GC mode";

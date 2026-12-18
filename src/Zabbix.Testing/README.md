@@ -29,14 +29,14 @@ answered as that version answers one: 7.0 and 7.4 in the order of the calls, 8.0
 
 `api.ReplyError(method, kind)` answers with the error the server writes for a `ZabbixApiErrorKind`,
 `api.ReplyStatus(method, status)` with an HTTP status, and `call.ParametersAs<T>()` reads a recorded call's parameters as the
-request record. [The testing guide](https://github.com/schroeder247/community-zabbix/blob/main/docs/guides/testing.md) shows
+request record. [The testing chapter](https://github.com/schroeder247/community-zabbix/blob/main/docs/sdk/16-testing.md) shows
 the fake beside a subclass of the client, a clock you move and the SDK's meters.
 
-Requires .NET 10 or .NET 11: the package carries a build for each (`net10.0`, `net11.0`). Works with Zabbix 7.0, 7.4 and 8.0 ([known limitations](https://github.com/schroeder247/community-zabbix/blob/main/docs/KNOWN-LIMITATIONS.md)).
+Requires .NET 10 or .NET 11: the package carries a build for each (`net10.0`, `net11.0`). Works with Zabbix 7.0, 7.4 and 8.0 ([known limitations](https://github.com/schroeder247/community-zabbix/blob/main/docs/reference/known-limitations.md)).
 
 Trimming and native AOT: compatible, and checked by a native AOT publish that roots the whole library.
 
-Documentation: https://github.com/schroeder247/community-zabbix (README, docs/GETTING-STARTED.md).
+Documentation: https://github.com/schroeder247/community-zabbix (README, docs/sdk/01-quickstart.md).
 
 Provided "as is", without warranty of any kind: use at your own risk.
 

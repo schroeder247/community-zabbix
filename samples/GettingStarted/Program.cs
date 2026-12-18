@@ -3,7 +3,7 @@
 using System.Net;
 using Community.Zabbix;
 
-// The program docs/GETTING-STARTED.md builds step by step. It creates and deletes objects, so run it against a lab server.
+// The program docs/sdk/01-quickstart.md builds step by step. It creates and deletes objects, so run it against a lab server.
 // args: <frontend address> <token file> <trapper address> [name prefix]
 var endpoint = new Uri(args[0]);                               // https://zabbix.example/
 string token = (await File.ReadAllTextAsync(args[1])).Trim();  // zabbix.token

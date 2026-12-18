@@ -142,7 +142,7 @@ public sealed class TrapperTests
     }
 
     /// <summary>
-    /// The limitation docs/KNOWN-LIMITATIONS.md records: a <see cref="ChannelWriter{T}"/> does not say its full mode, so
+    /// The limitation docs/reference/known-limitations.md records: a <see cref="ChannelWriter{T}"/> does not say its full mode, so
     /// the trapper cannot refuse a drop-mode channel, and that channel's <c>TryWrite</c> answers <see langword="true"/>
     /// for the value it drops. A channel in <see cref="BoundedChannelFullMode.Wait"/> mode, or a store, answers the truth.
     /// </summary>

@@ -45,12 +45,13 @@
           "docs/**/*.md",
           "samples/README.md",
           "src/*/README.md",
-          "src/Zabbix.PowerShell/GETTING-STARTED.md",
           "tools/ZabbixApiExtract/README.md"
         ],
         "exclude": [
           "_site/**",
-          "docs/reference/**"
+          "docs/reference/Community.Zabbix/**",
+          "docs/reference/Community.Zabbix.Agent/**",
+          "docs/reference/Community.Zabbix.Proxy/**"
         ]
       },
       {

@@ -10,7 +10,7 @@ namespace Community.Zabbix;
 /// <c>Zabbix:ActiveAgents:{Name}</c> and <c>Zabbix:PassiveAgents:{Name}</c> rows.
 /// </summary>
 /// <remarks>
-/// <c>AddZabbixAgentFile</c> adds one. docs/guides/configuration.md lists the parameters read and those passed over.
+/// <c>AddZabbixAgentFile</c> adds one. docs/sdk/13-configuration.md lists the parameters read and those passed over.
 /// </remarks>
 public sealed class ZabbixAgentFileConfigurationSource : FileConfigurationSource
 {

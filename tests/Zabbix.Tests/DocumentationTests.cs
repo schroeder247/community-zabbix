@@ -53,11 +53,13 @@ public sealed partial class DocumentationTests
     private static IEnumerable<string> ReaderPages()
     {
         string root = Repository.Root;
-        IEnumerable<string> pages = [Path.Combine(root, "README.md"), Path.Combine(root, "samples", "README.md"), Path.Combine(root, "src", "Zabbix.PowerShell", "GETTING-STARTED.md")];
+        IEnumerable<string> pages = [Path.Combine(root, "README.md"), Path.Combine(root, "samples", "README.md")];
         return pages
             .Concat(Directory.EnumerateFiles(Path.Combine(root, "docs"), "*.md"))
-            .Concat(Directory.EnumerateFiles(Path.Combine(root, "docs", "guides"), "*.md"))
-            .Concat(Directory.EnumerateFiles(Path.Combine(root, "docs", "learn"), "*.md"))
+            .Concat(Directory.EnumerateFiles(Path.Combine(root, "docs", "start"), "*.md"))
+            .Concat(Directory.EnumerateFiles(Path.Combine(root, "docs", "sdk"), "*.md"))
+            .Concat(Directory.EnumerateFiles(Path.Combine(root, "docs", "powershell"), "*.md"))
+            .Concat(Directory.EnumerateFiles(Path.Combine(root, "docs", "reference"), "*.md"))
             .Concat(Directory.EnumerateDirectories(Path.Combine(root, "src")).Select(project => Path.Combine(project, "README.md")).Where(File.Exists))
             .Concat(Directory.EnumerateDirectories(Path.Combine(root, "samples")).Select(sample => Path.Combine(sample, "README.md")).Where(File.Exists));
     }

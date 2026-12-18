@@ -18,7 +18,7 @@
 #   examples tools/Test-ZbxHelpExamples.ps1 per server: every Get-Help example of the three modules, the help scripts
 #            run whole and each generated example on its own
 #   learn    tools/Test-ZbxLearningPath.ps1 per server: every solution of the PowerShell learning path
-#            (docs/learn/powershell.md), in the path's order, each checked for what it does
+#            (docs/powershell/README.md), in the path's order, each checked for what it does
 #   sweep    Invoke-LabLeakSweep for zbx-it- (and zbx-doc-ex-, under which every examples run names its
 #            objects) on every server; anything found is a failure
 #

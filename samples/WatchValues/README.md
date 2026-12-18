@@ -22,6 +22,6 @@ dotnet run --project samples/WatchValues -- "Linux servers"   # the host group t
 
 ## Read next
 
-[The tree and the watcher](../../docs/guides/tree-and-watcher.md) explains what this sample uses. The [samples](../README.md) list the others.
+[The tree and the watcher](../../docs/sdk/06-read-and-watch-values.md) explains what this sample uses. The [samples](../README.md) list the others.
 
 Provided "as is", without warranty of any kind: use at your own risk.

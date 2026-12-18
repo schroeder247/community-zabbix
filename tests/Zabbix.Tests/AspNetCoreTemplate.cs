@@ -129,7 +129,7 @@ internal static class AspNetCoreTemplate
     public const string DashboardName = "ASP.NET Core";
 
     /// <summary>The guide the description points to.</summary>
-    public const string Guide = "https://github.com/schroeder247/community-zabbix/blob/main/docs/guides/dotnet-applications.md#aspnet-core";
+    public const string Guide = "https://github.com/schroeder247/community-zabbix/blob/main/docs/sdk/10-dotnet-applications.md#aspnet-core";
 
     /// <summary>The master: every application's instruments of ASP.NET Core's hosting and Kestrel, filtered by the shared macros.</summary>
     public static string MasterKey { get; } = $"{ZabbixDotNetKeys.Get}[{{$DOTNET.APP.MATCHES}},{{$DOTNET.APP.NOT_MATCHES}},{HostingMeter},{KestrelMeter}]";

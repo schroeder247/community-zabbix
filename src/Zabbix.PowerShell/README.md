@@ -6,7 +6,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 
 This project builds the PowerShell module `Community.Zabbix`; its build output is the module folder.
 
-- Using the module: [the PowerShell walk-through](GETTING-STARTED.md), the [PowerShell guide](../../docs/guides/powershell.md)
+- Using the module: [the PowerShell quickstart](../../docs/powershell/01-quickstart.md), then [the PowerShell path](../../docs/powershell/README.md)
   and the [command reference](../../docs/reference/Community.Zabbix/README.md).
 - Working on the module: [the contributor contract](../../docs/design/powershell-module.md).
 

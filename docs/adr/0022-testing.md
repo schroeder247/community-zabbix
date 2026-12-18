@@ -25,7 +25,7 @@ The SDK has the seams a test needs:
 
 The fakes that use them are internal to the repository's tests: `FakeZabbixServer` (a loopback trapper, active
 checks and proxy peer, on the public `ZabbixListener`), `MockTrapper`, `ScriptedApi` (a handler that answers JSON-RPC
-by method) and `FakeHistory`. `docs/guides/testing.md` and `samples/ClientTests` show three seams: a subclass, an HTTP
+by method) and `FakeHistory`. `docs/sdk/16-testing.md` and `samples/ClientTests` show three seams: a subclass, an HTTP
 handler and a wire exchange. Nothing shows an agent against a loopback listener, a fake clock or the SDK's meters, and
 a test of code that runs an agent or a proxy writes its fakes by hand.
 
@@ -49,7 +49,7 @@ Two exceptions can't be built with their data by a fake: `ZabbixVersionException
 
 ### 1. First, a guide and a sample
 
-- `docs/guides/testing.md`, "Test code that uses the SDK", in three parts:
+- `docs/sdk/16-testing.md`, "Test code that uses the SDK", in three parts:
   - **Replace a client.** A subclass of `ZabbixClient` that overrides `Hosts`, and a subclass of `ZabbixHostClient`
     that overrides `GetAsync`.
   - **Fake the server.** The API client over a fake handler, through `ConfigureHttpClientBuilder`; a wire client over

@@ -36,7 +36,7 @@ public sealed class ZabbixPassiveAgentOptions : ZabbixListenerOptions, IValidata
 
     /// <summary>
     /// Whether the agent answers the bundled items, Zabbix's own system, process, file, network and web keys, beside the
-    /// four every agent answers (docs/guides/bundled-items.md); on by default. A handler or a provider of the same name
+    /// four every agent answers (docs/reference/bundled-items.md); on by default. A handler or a provider of the same name
     /// is answered instead.
     /// </summary>
     public bool IncludeBundledItems { get; set; } = true;

@@ -8,7 +8,7 @@ This page is for contributors: the contracts the generated and hand-written cmdl
 since a public cmdlet needs an accessible base, but they are not a contract for other code: their constructors and the
 members a command overrides or calls are `private protected`, so only the three modules derive from them (the agent and
 proxy modules through `InternalsVisibleTo`), and only their parameters are public. To use the module, start with
-[the PowerShell walk-through](../../src/Zabbix.PowerShell/GETTING-STARTED.md) and `Get-Help about_Community.Zabbix`.
+[the PowerShell walk-through](../powershell/01-quickstart.md) and `Get-Help about_Community.Zabbix`.
 
 The PowerShell surface is three modules ([ADR 0003](../adr/0003-powershell-module-split.md)), each a project whose build
 output is its module folder:
@@ -561,7 +561,7 @@ Measured on pwsh 7.6.9 (.NET 10) and 7.7.0 (.NET 11):
   against 8.0 binds to the loaded 10.0, but loading the 8.0 file by path (`Add-Type -Path`, a module's
   `RequiredAssemblies`) fails with `Assembly with same name is already loaded`. On 7.7 both loads are answered with the
   runtime's copy. The scenarios, siblings and `Remove-Module` included, are tests in `ProcessTests` and a table in
-  `docs/KNOWN-LIMITATIONS.md`.
+  `docs/reference/known-limitations.md`.
 - The OpenTelemetry SDK loads inside pwsh and exports all three signals over OTLP/HTTP; it is loaded only when the
   endpoint is set (the JIT loads the export with the first method that uses it, and those calls are guarded). Another
   module's `OpenTelemetry.Api` loaded first, 1.17.0 or 1.21.0, stays that module's and the export runs on the module's own

@@ -26,7 +26,7 @@ agent's `MaxHistograms` to see more routes, at a cost in the application's memor
 The files are generated from `tests/Zabbix.Tests/AspNetCoreTemplate.cs` by `tools/regenerate-templates.sh`: change the
 generator, not the files. Each release attaches them.
 
-[The guide](https://github.com/schroeder247/community-zabbix/blob/main/docs/guides/dotnet-applications.md#aspnet-core) gives
+[The guide](https://github.com/schroeder247/community-zabbix/blob/main/docs/sdk/10-dotnet-applications.md#aspnet-core) gives
 the items, the triggers and their macros, the dashboard, and what an attached application gives.
 
 Provided "as is", without warranty of any kind: use at your own risk.

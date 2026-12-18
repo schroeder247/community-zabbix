@@ -33,10 +33,10 @@ It prints `created`, `exists` or `skipped` for each line. Run it again after you
 
 > [!CAUTION]
 > This sample changes objects on the server it connects to. Run it against a lab server first: see
-> [Run a lab server](../../docs/learn/lab.md).
+> [Run a lab server](../../docs/start/lab.md).
 
 ## Read next
 
-[Create and update objects](../../docs/guides/api-client.md#create-and-update-objects) explains what this sample uses. The [samples](../README.md) list the others.
+[Create and update objects](../../docs/sdk/02-api-client.md#create-and-update-objects) explains what this sample uses. The [samples](../README.md) list the others.
 
 Provided "as is", without warranty of any kind: use at your own risk.

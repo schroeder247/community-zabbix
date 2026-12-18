@@ -20,6 +20,6 @@ dotnet build samples/ItemPlugin
 
 ## Read next
 
-[Plugins](../../docs/guides/plugins.md) explains what this sample uses. The [samples](../README.md) list the others.
+[Plugins](../../docs/sdk/08-custom-items.md#load-keys-from-plugins) explains what this sample uses. The [samples](../README.md) list the others.
 
 Provided "as is", without warranty of any kind: use at your own risk.

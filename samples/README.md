@@ -9,7 +9,7 @@ says what it shows, how to run it, and what to read next.
 
 | Sample | What it shows | Entry point | Needs |
 | --- | --- | --- | --- |
-| [GettingStarted](https://github.com/schroeder247/community-zabbix/tree/main/samples/GettingStarted) | The whole program from [Get started](../docs/GETTING-STARTED.md): create a host, send a value, read it back, and clean up | `new ZabbixClient`, `new ZabbixWireClient` | A lab server, and its address and token as arguments |
+| [GettingStarted](https://github.com/schroeder247/community-zabbix/tree/main/samples/GettingStarted) | The whole program from [Get started](../docs/sdk/01-quickstart.md): create a host, send a value, read it back, and clean up | `new ZabbixClient`, `new ZabbixWireClient` | A lab server, and its address and token as arguments |
 | [QueryApi](https://github.com/schroeder247/community-zabbix/tree/main/samples/QueryApi) | List hosts and read their latest values through the API | `new ZabbixClient`; `ZabbixClient.CreateBuilder` with `WithProxy` | `ZABBIX_URL`, `ZABBIX_API_TOKEN` |
 | [ProvisionHosts](https://github.com/schroeder247/community-zabbix/tree/main/samples/ProvisionHosts) | Create hosts from a CSV file, with their group, agent interface and template, skipping the ones that exist | `Hosts.CreateAsync`, `Hosts[name].ExistsAsync`, `Templates[name]` | `ZABBIX_URL`, `ZABBIX_API_TOKEN`, and a CSV file as an argument |
 | [MaintenanceWindow](https://github.com/schroeder247/community-zabbix/tree/main/samples/MaintenanceWindow) | Put a host group in maintenance for a few hours, and list the active maintenance periods | `Maintenances.CreateAsync` | `ZABBIX_URL`, `ZABBIX_API_TOKEN`; a group name and hours as arguments |
@@ -26,7 +26,7 @@ says what it shows, how to run it, and what to read next.
 | [WorkerService](https://github.com/schroeder247/community-zabbix/tree/main/samples/WorkerService) | Named clients and a hosted agent bound from `appsettings.json` | `services.AddZabbixClients`, `AddZabbixAgents`, `AddZabbixActiveAgent` | `Zabbix__Clients__prod__ApiToken` |
 | [PushWorker](https://github.com/schroeder247/community-zabbix/tree/main/samples/PushWorker) | A worker service whose push agent, registered by the host builder's door, sends the application's meter and an item of its own | `builder.AddZabbixPushAgent` | `ConnectionStrings__web-01`, or the server in `appsettings.json` |
 | [MinimalApi](https://github.com/schroeder247/community-zabbix/tree/main/samples/MinimalApi) | An ASP.NET Core application: a keyed client from configuration injected into an endpoint, a connector's events handled by a service, and the client's health check at `/healthz` | `builder.AddZabbixClient`, `builder.AddZabbixConnector`, `MapZabbixConnector` | `Zabbix__Clients__prod__ApiToken`, or `ConnectionStrings__prod` as `Endpoint=…;ApiToken=…` |
-| [ClientTests](https://github.com/schroeder247/community-zabbix/tree/main/samples/ClientTests) | Tests of code that uses the SDK, with no Zabbix server and no mocking library: the API client faked by subclass and over `FakeZabbixApi` (Community.Zabbix.Testing), the wire client over an exchange, and a push agent against `FakeZabbixServer` (Community.Zabbix.Testing.Server) and a loopback listener on a fake clock, its logs and meters read by the test. See [Test code that uses the SDK](../docs/guides/testing.md) | `FakeZabbixApi`, `FakeZabbixServer`, `UseFakeApi` | Nothing: `dotnet test --project samples/ClientTests` |
+| [ClientTests](https://github.com/schroeder247/community-zabbix/tree/main/samples/ClientTests) | Tests of code that uses the SDK, with no Zabbix server and no mocking library: the API client faked by subclass and over `FakeZabbixApi` (Community.Zabbix.Testing), the wire client over an exchange, and a push agent against `FakeZabbixServer` (Community.Zabbix.Testing.Server) and a loopback listener on a fake clock, its logs and meters read by the test. See [Test code that uses the SDK](../docs/sdk/16-testing.md) | `FakeZabbixApi`, `FakeZabbixServer`, `UseFakeApi` | Nothing: `dotnet test --project samples/ClientTests` |
 | [PerfCounters](https://github.com/schroeder247/community-zabbix/tree/main/samples/PerfCounters) | Answer Windows performance counters: a category's instances as discovery rows, and every counter of every instance as one JSON document for dependent items | `ZabbixPassiveAgent.CreateBuilder` | Windows; `ZABBIX_SERVER`; an item timeout of 5 s |
 | [WindowsServices](https://github.com/schroeder247/community-zabbix/tree/main/samples/WindowsServices) | Answer Windows services as discovery rows and states, and restart a listed service when Zabbix runs a remote command, held to the rules in its [README](https://github.com/schroeder247/community-zabbix/tree/main/samples/WindowsServices) | `ZabbixPassiveAgent.CreateBuilder` | Windows; `ZABBIX_SERVER`; for restarts, `ZABBIX_RESTARTABLE_SERVICES` and the host's pre-shared key |
 | [WmiQueries](https://github.com/schroeder247/community-zabbix/tree/main/samples/WmiQueries) | Answer named WMI queries, on this machine or another, as JSON and discovery rows: IIS's worker processes by application pool, a DNS server's zones | `ZabbixPassiveAgent.CreateBuilder` | Windows; `ZABBIX_SERVER`; `queries.json` |
@@ -45,13 +45,13 @@ dotnet run --project samples/SendValues
 ```
 
 The samples reference the projects in this repository. In your own application, add the packages instead, as
-[Install](../docs/INSTALL.md) shows.
+[Install](../docs/start/install.md) shows.
 
 ## Single-file programs
 
 [SingleFile](https://github.com/schroeder247/community-zabbix/tree/main/samples/SingleFile) holds programs of one C# file each,
 which `dotnet run` builds and runs with no project: list hosts, send a value, watch a group, and answer a key as an active
-agent. They're the quickest way to try the SDK, and in [a codespace](../docs/learn/lab.md#use-a-codespace) each runs as it is.
+agent. They're the quickest way to try the SDK, and in [a codespace](../docs/start/lab.md#use-a-codespace) each runs as it is.
 
 ```bash
 dotnet run samples/SingleFile/ListHosts.cs
@@ -68,7 +68,7 @@ CA1416: This call site is reachable on all platforms. 'CounterItems' is only sup
 ```
 
 LdapDirectory runs everywhere and lists its keys everywhere. Its Windows-only key answers, on another system, which system it's
-answered on: "Answered on Windows only; this agent runs on Linux (x64)." [Items](../docs/guides/items.md#keys-for-one-platform)
+answered on: "Answered on Windows only; this agent runs on Linux (x64)." [Items](../docs/sdk/08-custom-items.md#keys-for-one-platform)
 describes both patterns.
 
 These samples answer keys of their own. Zabbix's own `perf_counter`, `service.*` and `wmi.*` keys are planned for the

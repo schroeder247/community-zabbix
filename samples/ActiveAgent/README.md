@@ -22,6 +22,6 @@ dotnet run --project samples/ActiveAgent
 
 ## Read next
 
-[Agents](../../docs/guides/zabbix-agents.md) explains what this sample uses. The [samples](../README.md) list the others.
+[Agents](../../docs/sdk/07-agents.md) explains what this sample uses. The [samples](../README.md) list the others.
 
 Provided "as is", without warranty of any kind: use at your own risk.

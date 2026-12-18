@@ -237,7 +237,7 @@ platform calls and the DNS client; 4, the Windows package; 5, the log keys.
     those legs.
 - **Native AOT.** The AOT probe composes an agent, so the bundled set is trim- and AOT-safe: regular expressions from
   key parameters run on the interpreter, and the platform calls are source-generated.
-- **Documentation.** The bundled items reference (`docs/guides/bundled-items.md`) lists each family's keys, their
+- **Documentation.** The bundled items reference (`docs/reference/bundled-items.md`) lists each family's keys, their
   platforms and their differences from Zabbix's agent. The items guide's row "The four keys every agent answers" becomes the bundled set, and the
   agent module's about topic gains the new parameters.
 
@@ -265,7 +265,7 @@ platform calls and the DNS client; 4, the Windows package; 5, the log keys.
   "Design standard"; the [decisions register](../design/decisions.md#zabbixs-trademark-and-licences)), so "texts" in the
   test plan above means the SDK's own.
 - **Corrections to section 4's table.** `system.sw.os` is not answered on macOS; `net.if.list` is answered on Windows
-  only; `kernel.openfiles` is not answered on macOS. [The bundled items guide](../guides/bundled-items.md) has them right.
+  only; `kernel.openfiles` is not answered on macOS. [The bundled items guide](../reference/bundled-items.md) has them right.
 - **An addition to section 6.** On macOS the bundled items also read the C library's `mach_task_self_`, which is a
   variable rather than a function, through `NativeLibrary.GetExport`, to release what `host_processor_info` allocates.
 
