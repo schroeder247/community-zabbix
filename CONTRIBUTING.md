@@ -95,7 +95,10 @@ and the [Azure SDK README template](https://github.com/Azure/azure-sdk/blob/main
 
 - **Keep the chapter shape.** A chapter opens with its path header, then *Why it's included* and *What it can do*, then
   *Start here*, the content, *Try it*, *Check yourself* and *Next*. Copy the shape from a chapter beside it. Add a new
-  chapter to `toc.yml` and to its path's `README.md`; the wiki's navigation follows `toc.yml` on the next push to main.
+  chapter to the `toc.yml` beside it and to its path's `README.md`.
+- **Put each page where its reader looks** ([ADR 0036](docs/adr/0036-readme-wiki-site.md)). The README says what the project
+  is and how to start. A short answer, a recipe, or a comparison is a wiki page in `docs/wiki/`, which a push to main
+  publishes. Teaching and reference belong to the site.
 - **Put each topic in one place.** Teach it in the chapter for the part it belongs to, in that path's language only. Put
   lookup material (errors, limits, terms) under `docs/reference/` and link to it.
 - **Lead with what the reader can do.** A section opens with what the piece is for, in a sentence or two, and the smallest

@@ -1,0 +1,20 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+- name: About the path
+  href: README.md
+- name: 1. Your first commands
+  href: 01-quickstart.md
+- name: 2. Connect and read
+  href: 02-connect-and-read.md
+- name: 3. Manage objects
+  href: 03-manage-objects.md
+- name: 4. Administration tasks
+  href: 04-admin-tasks.md
+- name: 5. Send, read and watch values
+  href: 05-values.md
+- name: 6. Agents
+  href: 06-agents.md
+- name: 7. Proxies and connectors
+  href: 07-proxies.md
+- name: 8. Automation
+  href: 08-automation.md
