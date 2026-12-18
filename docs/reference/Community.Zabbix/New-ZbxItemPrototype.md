@@ -16,13 +16,13 @@ New-ZbxItemPrototype
    [-HostReference <ZabbixReference<ZabbixHost>>]
    [-Template <ZabbixReference<ZabbixTemplate>>]
    [-Uuid <string>]
-   -RuleId <ulong>
+   -RuleId <ZabbixDiscoveryRuleId>
    -Key <ZabbixItemKey>
    -ValueType <ZabbixItemValueType>
    [-Units <string>]
    [-History <ZabbixDuration>]
    [-Trends <ZabbixDuration>]
-   [-ValueMapId <ulong>]
+   [-ValueMapId <ZabbixValueMapId>]
    [-LogTimeFormat <string>]
    [-Description <string>]
    [-Status <ZabbixItemStatus>]
@@ -35,7 +35,7 @@ New-ZbxItemPrototype
    [-Delay <ZabbixInterval>]
    [-UserName <string>]
    [-Password <SecureString>]
-   [-MasterItemId <ulong>]
+   [-MasterItemId <ZabbixItemId>]
    [-Interface <ZabbixReference<ZabbixHostInterface>>]
    [-Url <string>]
    [-QueryField <ZabbixItemPrototypeQueryFieldRequest[]>]
@@ -84,13 +84,13 @@ New-ZbxItemPrototype
    [-HostReference <ZabbixReference<ZabbixHost>>]
    [-Template <ZabbixReference<ZabbixTemplate>>]
    [-Uuid <string>]
-   [-RuleId <ulong>]
+   [-RuleId <ZabbixDiscoveryRuleId>]
    [-Key <ZabbixItemKey>]
    [-ValueType <ZabbixItemValueType>]
    [-Units <string>]
    [-History <ZabbixDuration>]
    [-Trends <ZabbixDuration>]
-   [-ValueMapId <ulong>]
+   [-ValueMapId <ZabbixValueMapId>]
    [-LogTimeFormat <string>]
    [-Description <string>]
    [-Status <ZabbixItemStatus>]
@@ -103,7 +103,7 @@ New-ZbxItemPrototype
    [-Delay <ZabbixInterval>]
    [-UserName <string>]
    [-Password <SecureString>]
-   [-MasterItemId <ulong>]
+   [-MasterItemId <ZabbixItemId>]
    [-Interface <ZabbixReference<ZabbixHostInterface>>]
    [-Url <string>]
    [-QueryField <ZabbixItemPrototypeQueryFieldRequest[]>]
@@ -212,7 +212,7 @@ ID of the low-level discovery rule the item prototype belongs to. Required.
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixDiscoveryRuleId` |
 | Parameter sets | Fields, AdditionalProperty |
 | Aliases | none |
 | Required | True, False |
@@ -332,7 +332,7 @@ Value map id applied to the discovered items.
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixValueMapId` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -527,7 +527,7 @@ Master item id for a dependent item prototype. Required when Type is Dependent i
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixItemId` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -1078,17 +1078,19 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixReference<ZabbixHost>`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixTemplate>`: Bound to -Template (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `string`: Bound to -Uuid (ByPropertyName), -Name (ByPropertyName), -Units (ByPropertyName), -LogTimeFormat (ByPropertyName), -Description (ByPropertyName), -TypeParameters (ByPropertyName), -UserName (ByPropertyName), -Url (ByPropertyName), -Posts (ByPropertyName), -StatusCodes (ByPropertyName), -HttpProxy (ByPropertyName), -SslCertificateFile (ByPropertyName), -SslKeyFile (ByPropertyName), -IpmiSensor (ByPropertyName), -JmxEndpoint (ByPropertyName), -SnmpOid (ByPropertyName), -PublicKey (ByPropertyName), -PrivateKey (ByPropertyName). Text.
-- `ulong`: Bound to -RuleId (ByPropertyName), -ValueMapId (ByPropertyName), -MasterItemId (ByPropertyName).
+- `ZabbixDiscoveryRuleId`: Bound to -RuleId (ByPropertyName). The id of a discovery rule: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixItemType`: Bound to -Type (ByPropertyName). How an item gets its values: which process collects them, and from where.
 - `ZabbixItemKey`: Bound to -Key (ByPropertyName). Represents a Zabbix item key: its text, verbatim, with a parsed view of its name and parameters.
 - `ZabbixItemValueType`: Bound to -ValueType (ByPropertyName). The type of an item's values, which decides where its history is kept.
 - `ZabbixDuration`: Bound to -History (ByPropertyName), -Trends (ByPropertyName), -Timeout (ByPropertyName), -TimeShift (ByPropertyName), -LookbackLimit (ByPropertyName), -Granularity (ByPropertyName). Represents a length of time as Zabbix spells it: how long an item's history and trends are kept, how long a check or a script may take, how long an escalation step or a session lasts.
+- `ZabbixValueMapId`: Bound to -ValueMapId (ByPropertyName). The id of a value map: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixItemStatus`: Bound to -Status (ByPropertyName). Whether an item is collected.
 - `ZabbixItemDiscoverMode`: Bound to -Discover (ByPropertyName). Whether a prototype creates objects when its discovery rule runs.
 - `ZabbixTagRequest[]`: Bound to -Tag (ByPropertyName). A tag to set on an object: a name with an optional value, such as env=prod.
 - `ZabbixPreprocessingStepRequest[]`: Bound to -Preprocessing (ByPropertyName). A preprocessing step to set on an item, an item prototype or a discovery rule.
 - `ZabbixItemPrototypeParameterRequest[]`: Bound to -Parameter (ByPropertyName). parameters of a ZabbixItemPrototypeCreateRequest.
 - `ZabbixInterval`: Bound to -Delay (ByPropertyName). Represents an update interval as Zabbix spells it: how often an item, an item prototype or a discovery rule is checked.
+- `ZabbixItemId`: Bound to -MasterItemId (ByPropertyName). The id of an item: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixHostInterface>`: Bound to -Interface (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixItemPrototypeQueryFieldRequest[]`: Bound to -QueryField (ByPropertyName). query_fields of a ZabbixItemPrototypeCreateRequest.
 - `ZabbixHttpRequestMethod`: Bound to -RequestMethod (ByPropertyName). The HTTP method of an HTTP agent item's request.

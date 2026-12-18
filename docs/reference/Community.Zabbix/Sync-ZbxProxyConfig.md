@@ -34,7 +34,7 @@ Sync-ZbxProxyConfig
 
 ```
 Sync-ZbxProxyConfig
-   -Id <ulong[]>
+   -Id <ZabbixProxyId[]>
    [-Force]
    [-Connection <ZabbixConnection>]
    [-WhatIf]
@@ -87,7 +87,7 @@ The proxies to push the configuration to, by id. A piped id selects the same way
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixProxyId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

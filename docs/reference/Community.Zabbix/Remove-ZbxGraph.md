@@ -38,7 +38,7 @@ Remove-ZbxGraph
 
 ```
 Remove-ZbxGraph
-   -Id <ulong[]>
+   -Id <ZabbixGraphId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The graphs to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixGraphId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

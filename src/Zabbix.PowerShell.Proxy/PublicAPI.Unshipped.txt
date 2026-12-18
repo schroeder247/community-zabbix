@@ -34,7 +34,7 @@ Community.Zabbix.PowerShell.Commands.NewZbxProxyHistoryItemCommand.Clock.get -> 
 Community.Zabbix.PowerShell.Commands.NewZbxProxyHistoryItemCommand.Clock.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxProxyHistoryItemCommand.Id.get -> long?
 Community.Zabbix.PowerShell.Commands.NewZbxProxyHistoryItemCommand.Id.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxProxyHistoryItemCommand.ItemId.get -> ulong
+Community.Zabbix.PowerShell.Commands.NewZbxProxyHistoryItemCommand.ItemId.get -> Community.Zabbix.ZabbixItemId
 Community.Zabbix.PowerShell.Commands.NewZbxProxyHistoryItemCommand.ItemId.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxProxyHistoryItemCommand.NewZbxProxyHistoryItemCommand() -> void
 Community.Zabbix.PowerShell.Commands.NewZbxProxyHistoryItemCommand.NotSupported.get -> System.Management.Automation.SwitchParameter

@@ -76,7 +76,7 @@ Set-ZbxUser
 
 ```
 Set-ZbxUser
-   -Id <ulong[]>
+   -Id <ZabbixUserId[]>
    [-NewName <string>]
    [-FirstName <string>]
    [-LastName <string>]
@@ -158,7 +158,7 @@ The users to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixUserId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

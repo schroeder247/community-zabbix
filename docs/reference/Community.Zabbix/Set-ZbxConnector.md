@@ -92,7 +92,7 @@ Set-ZbxConnector
 
 ```
 Set-ZbxConnector
-   -Id <ulong[]>
+   -Id <ZabbixConnectorId[]>
    [-NewName <string>]
    [-Protocol <ZabbixConnectorProtocol>]
    [-DataType <ZabbixConnectorDataType>]
@@ -174,7 +174,7 @@ The connectors to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixConnectorId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

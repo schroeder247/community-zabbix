@@ -12,7 +12,7 @@ Gets the scripts that users and actions run.
 ```
 Get-ZbxScript
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixScriptId[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
@@ -62,7 +62,7 @@ Get-ZbxScript
 ```
 Get-ZbxScript
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixScriptId[]>
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
@@ -175,7 +175,7 @@ The objects' ids; piped objects carrying ScriptId bind here, and a piped id sele
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixScriptId[]` |
 | Parameter sets | ById, All |
 | Aliases | ScriptId |
 | Required | True, False |
@@ -412,7 +412,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixScriptId[]`: Bound to -Id (ByPropertyName). The id of a script: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixHost>[]`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixHostGroup>[]`: Bound to -Group (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixUserGroup>[]`: Bound to -UserGroup (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.

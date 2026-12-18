@@ -64,7 +64,7 @@ Set-ZbxAction
 
 ```
 Set-ZbxAction
-   -Id <ulong[]>
+   -Id <ZabbixActionId[]>
    [-NewName <string>]
    [-EventSource <ZabbixEventSource>]
    [-Status <ZabbixActionStatus>]
@@ -145,7 +145,7 @@ The actions to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixActionId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

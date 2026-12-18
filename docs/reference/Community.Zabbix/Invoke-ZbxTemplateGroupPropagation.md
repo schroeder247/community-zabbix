@@ -36,7 +36,7 @@ Invoke-ZbxTemplateGroupPropagation
 
 ```
 Invoke-ZbxTemplateGroupPropagation
-   -Id <ulong[]>
+   -Id <ZabbixTemplateGroupId[]>
    [-Permissions]
    [-Force]
    [-Connection <ZabbixConnection>]
@@ -90,7 +90,7 @@ The template groups to propagate, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixTemplateGroupId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

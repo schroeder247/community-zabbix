@@ -46,7 +46,7 @@ Set-ZbxTemplateGroup
 
 ```
 Set-ZbxTemplateGroup
-   -Id <ulong[]>
+   -Id <ZabbixTemplateGroupId[]>
    [-Uuid <string>]
    [-NewName <string>]
    [-AdditionalProperty <Hashtable>]
@@ -105,7 +105,7 @@ The template groups to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixTemplateGroupId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

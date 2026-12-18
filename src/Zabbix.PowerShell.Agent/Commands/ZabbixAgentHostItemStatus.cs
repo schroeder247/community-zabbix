@@ -9,7 +9,7 @@ public sealed record ZabbixAgentHostItemStatus
     public required ZabbixItemKey Key { get; init; }
 
     /// <summary>Gets the item's id.</summary>
-    public required ulong ItemId { get; init; }
+    public required ZabbixItemId ItemId { get; init; }
 
     /// <summary>Gets whether the session this status was read through answers this key.</summary>
     public required bool HasLocalHandler { get; init; }

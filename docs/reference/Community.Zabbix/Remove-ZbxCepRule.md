@@ -38,7 +38,7 @@ Remove-ZbxCepRule
 
 ```
 Remove-ZbxCepRule
-   -Id <ulong[]>
+   -Id <ZabbixCepRuleId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The event processing rules to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixCepRuleId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

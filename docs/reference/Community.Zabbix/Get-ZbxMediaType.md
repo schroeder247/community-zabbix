@@ -12,8 +12,8 @@ Gets the media types that deliver messages.
 ```
 Get-ZbxMediaType
    [-SortField <string[]>]
-   [-Id <ulong[]>]
-   [-MediaId <ulong[]>]
+   [-Id <ZabbixMediaTypeId[]>]
+   [-MediaId <ZabbixUserMediaId[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
    [-Include <string[]>]
    [-Editable]
@@ -37,7 +37,7 @@ Get-ZbxMediaType
 Get-ZbxMediaType
    [-Name] <string[]>
    [-SortField <string[]>]
-   [-MediaId <ulong[]>]
+   [-MediaId <ZabbixUserMediaId[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
    [-Include <string[]>]
    [-Editable]
@@ -60,8 +60,8 @@ Get-ZbxMediaType
 ```
 Get-ZbxMediaType
    [-SortField <string[]>]
-   -Id <ulong[]>
-   [-MediaId <ulong[]>]
+   -Id <ZabbixMediaTypeId[]>
+   [-MediaId <ZabbixUserMediaId[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
    [-Include <string[]>]
    [-Editable]
@@ -85,7 +85,7 @@ Get-ZbxMediaType
 Get-ZbxMediaType
    [-SortField <string[]>]
    -Filter <ZabbixMediaTypeGetParameters>
-   [-MediaId <ulong[]>]
+   [-MediaId <ZabbixUserMediaId[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
    [-Include <string[]>]
    [-Editable]
@@ -171,7 +171,7 @@ The objects' ids; piped objects carrying MediaTypeId bind here, and a piped id s
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixMediaTypeId[]` |
 | Parameter sets | ById, All |
 | Aliases | MediaTypeId |
 | Required | True, False |
@@ -197,11 +197,11 @@ The full selection, as mediatype.get's own parameters (a typed record; a hashtab
 
 ### -MediaId
 
-Filters by raw mediaids (ids only: the object type these ids refer to varies, so names cannot be resolved). Wire field mediaids.
+Filters by raw mediaids (ids only: no command reads the object by name). Wire field mediaids.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixUserMediaId[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -393,7 +393,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixMediaTypeId[]`: Bound to -Id (ByPropertyName). The id of a media type: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixUser>[]`: Bound to -User (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 
 ## OUTPUTS

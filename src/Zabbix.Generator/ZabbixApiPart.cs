@@ -8,6 +8,9 @@ internal enum ZabbixApiPart
     /// <summary>The records, enums, requests and the capability table (Zabbix.Api).</summary>
     Models,
 
+    /// <summary>The id types (Zabbix.Abstractions), so the wire client and the agent take the same ids the API does.</summary>
+    Ids,
+
     /// <summary>The clients and the aggregate (Zabbix).</summary>
     Clients,
 }

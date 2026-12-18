@@ -38,7 +38,7 @@ Remove-ZbxMediaType
 
 ```
 Remove-ZbxMediaType
-   -Id <ulong[]>
+   -Id <ZabbixMediaTypeId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The media types to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixMediaTypeId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

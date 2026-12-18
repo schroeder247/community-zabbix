@@ -50,7 +50,7 @@ Set-ZbxRegExp
 
 ```
 Set-ZbxRegExp
-   -Id <ulong[]>
+   -Id <ZabbixRegExpId[]>
    [-NewName <string>]
    [-TestString <string>]
    [-Expression <ZabbixRegExpExpressionRequest[]>]
@@ -111,7 +111,7 @@ The global regular expressions to change, by id. A piped id selects the same way
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixRegExpId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

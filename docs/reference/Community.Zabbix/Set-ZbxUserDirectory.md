@@ -122,7 +122,7 @@ Set-ZbxUserDirectory
 
 ```
 Set-ZbxUserDirectory
-   -Id <ulong[]>
+   -Id <ZabbixUserDirectoryId[]>
    [-IdpType <ZabbixIdpType>]
    [-ProvisionStatus <bool>]
    [-NewName <string>]
@@ -219,7 +219,7 @@ The user directories to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixUserDirectoryId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

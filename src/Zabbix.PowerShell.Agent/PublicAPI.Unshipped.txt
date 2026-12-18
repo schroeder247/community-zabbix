@@ -147,7 +147,7 @@ Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus.<Clone>$() -> Com
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus.Equals(Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus? other) -> bool
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus.HasLocalHandler.get -> bool
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus.HasLocalHandler.init -> void
-Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus.ItemId.get -> ulong
+Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus.ItemId.get -> Community.Zabbix.ZabbixItemId
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus.ItemId.init -> void
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus.Key.get -> Community.Zabbix.ZabbixItemKey
 Community.Zabbix.PowerShell.Commands.ZabbixAgentHostItemStatus.Key.init -> void

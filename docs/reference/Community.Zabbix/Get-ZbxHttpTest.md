@@ -23,7 +23,7 @@ Get-ZbxHttpTest
 
 ```
 Get-ZbxHttpTest
-   [-Id] <ulong[]>
+   [-Id] <ZabbixHttpTestId[]>
    [-Connection <ZabbixConnection>]
    [-First <UInt64>]
    [-Skip <UInt64>]
@@ -73,7 +73,7 @@ The web scenario ids.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixHttpTestId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |
@@ -145,7 +145,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixHttpTestId[]`: Bound to -Id (ByPropertyName). The id of a web scenario: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixHost>[]`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 
 ## OUTPUTS

@@ -9,7 +9,7 @@ Builds one value for the history data of a proxy data request.
 
 ```
 New-ZbxProxyHistoryItem
-   [-ItemId] <ulong>
+   [-ItemId] <ZabbixItemId>
    [-Value] <string>
    [-Clock <DateTimeOffset>]
    [-Ns <int>]
@@ -80,7 +80,7 @@ The item's id.
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixItemId` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | True |
@@ -170,7 +170,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong`: Bound to -ItemId (ByPropertyName).
+- `ZabbixItemId`: Bound to -ItemId (ByPropertyName). The id of an item: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `string`: Bound to -Value (ByPropertyName). Text.
 - `DateTimeOffset`: Bound to -Clock (ByPropertyName).
 - `int`: Bound to -Ns (ByPropertyName). A number.

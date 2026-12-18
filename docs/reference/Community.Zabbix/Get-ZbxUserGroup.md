@@ -12,7 +12,7 @@ Gets the user groups that set users' permissions.
 ```
 Get-ZbxUserGroup
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixUserGroupId[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
    [-Mfa <ZabbixReference<ZabbixMfaMethod>[]>]
    [-Proxy <ZabbixReference<ZabbixProxy>[]>]
@@ -64,7 +64,7 @@ Get-ZbxUserGroup
 ```
 Get-ZbxUserGroup
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixUserGroupId[]>
    [-User <ZabbixReference<ZabbixUser>[]>]
    [-Mfa <ZabbixReference<ZabbixMfaMethod>[]>]
    [-Proxy <ZabbixReference<ZabbixProxy>[]>]
@@ -188,7 +188,7 @@ The objects' ids; piped objects carrying UserGroupId bind here, and a piped id s
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixUserGroupId[]` |
 | Parameter sets | ById, All |
 | Aliases | UserGroupId |
 | Required | True, False |
@@ -440,7 +440,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixUserGroupId[]`: Bound to -Id (ByPropertyName). The id of a user group: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixUser>[]`: Bound to -User (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixMfaMethod>[]`: Bound to -Mfa (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixProxy>[]`: Bound to -Proxy (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.

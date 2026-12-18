@@ -38,7 +38,7 @@ Remove-ZbxHostGroup
 
 ```
 Remove-ZbxHostGroup
-   -Id <ulong[]>
+   -Id <ZabbixHostGroupId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -94,7 +94,7 @@ The host groups to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixHostGroupId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

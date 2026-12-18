@@ -38,7 +38,7 @@ Remove-ZbxProxyGroup
 
 ```
 Remove-ZbxProxyGroup
-   -Id <ulong[]>
+   -Id <ZabbixProxyGroupId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The proxy groups to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixProxyGroupId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

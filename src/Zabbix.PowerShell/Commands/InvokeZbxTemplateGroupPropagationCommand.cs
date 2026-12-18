@@ -20,8 +20,15 @@ public sealed class InvokeZbxTemplateGroupPropagationCommand : ZabbixTargetCmdle
     /// <summary>The template groups to propagate, by id. A piped id selects the same way.</summary>
     [Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.ById)]
     [ZabbixId]
-    [ValidateRange(ValidateRangeKind.Positive)]
-    public override ulong[]? Id { get; set; }
+    [ZabbixPositiveId]
+    public ZabbixTemplateGroupId[]? Id { get; set; }
+
+    /// <inheritdoc/>
+    private protected override ulong[]? IdValues
+    {
+        get => ZabbixIdValues.Numbers(Id);
+        set => Id = ZabbixIdValues.Typed<ZabbixTemplateGroupId>(value);
+    }
 
     /// <summary>Propagates the group's user permissions to its subgroups.</summary>
     [Parameter]

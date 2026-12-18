@@ -66,7 +66,7 @@ Set-ZbxMaintenance
 
 ```
 Set-ZbxMaintenance
-   -Id <ulong[]>
+   -Id <ZabbixMaintenanceId[]>
    [-NewName <string>]
    [-MaintenanceType <ZabbixMaintenanceDataCollectionType>]
    [-Description <string>]
@@ -148,7 +148,7 @@ The maintenance periods to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixMaintenanceId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

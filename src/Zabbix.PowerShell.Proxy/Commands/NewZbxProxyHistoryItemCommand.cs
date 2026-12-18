@@ -23,7 +23,7 @@ public sealed class NewZbxProxyHistoryItemCommand : ZabbixCmdlet
 {
     /// <summary>The item's id.</summary>
     [Parameter(Mandatory = true, Position = 0, ValueFromPipelineByPropertyName = true)]
-    public ulong ItemId { get; set; }
+    public ZabbixItemId ItemId { get; set; }
 
     /// <summary>The value.</summary>
     [Parameter(Mandatory = true, Position = 1, ValueFromPipelineByPropertyName = true)]

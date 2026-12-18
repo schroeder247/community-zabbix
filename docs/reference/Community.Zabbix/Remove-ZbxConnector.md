@@ -38,7 +38,7 @@ Remove-ZbxConnector
 
 ```
 Remove-ZbxConnector
-   -Id <ulong[]>
+   -Id <ZabbixConnectorId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The connectors to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixConnectorId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

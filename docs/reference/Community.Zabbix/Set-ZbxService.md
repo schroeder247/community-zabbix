@@ -68,7 +68,7 @@ Set-ZbxService
 
 ```
 Set-ZbxService
-   -Id <ulong[]>
+   -Id <ZabbixServiceId[]>
    [-Uuid <string>]
    [-NewName <string>]
    [-Algorithm <ZabbixServiceStatusCalculation>]
@@ -138,7 +138,7 @@ The services to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixServiceId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

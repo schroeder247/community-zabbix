@@ -10,7 +10,7 @@ public sealed record ZabbixProxyConfigurationHost
     /// <param name="hostName">The technical name, which senders and agents use.</param>
     /// <param name="name">The visible name.</param>
     /// <param name="status">Whether it is monitored.</param>
-    public ZabbixProxyConfigurationHost(ulong hostId, string hostName, string name, ZabbixHostStatus status)
+    public ZabbixProxyConfigurationHost(ZabbixHostId hostId, string hostName, string name, ZabbixHostStatus status)
     {
         HostId = hostId;
         HostName = hostName;
@@ -19,7 +19,7 @@ public sealed record ZabbixProxyConfigurationHost
     }
 
     /// <summary>Gets the host's id.</summary>
-    public ulong HostId { get; init; }
+    public ZabbixHostId HostId { get; init; }
 
     /// <summary>Gets the technical name, which senders and agents use.</summary>
     public string HostName { get; init; }

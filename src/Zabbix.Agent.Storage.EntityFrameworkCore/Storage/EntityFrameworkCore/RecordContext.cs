@@ -11,7 +11,7 @@ namespace Community.Zabbix.Storage.EntityFrameworkCore;
 /// shadow <c>__stored</c> keeps when it arrived, without a field on the record; a
 /// <see cref="ZabbixItemKey"/> column is its text, a <see cref="DateTimeOffset"/> column is its UTC ticks (one ordered
 /// <c>bigint</c> on every provider) and a <see cref="ulong"/> column is a <c>bigint</c> as Zabbix's own tables keep ids
-/// (the unsigned number's 64 bits, unchanged). A <see cref="ZabbixValue"/> keeps its exact instant, to the nanosecond, as
+/// (the unsigned number's 64 bits, unchanged), and so is a typed id (<see cref="ZabbixItemId"/>). A <see cref="ZabbixValue"/> keeps its exact instant, to the nanosecond, as
 /// nanoseconds since the epoch: history's key is <c>(itemid, clock, ns)</c>, so a relayed value's time must not round.
 /// </summary>
 internal sealed class RecordContext<T>(DbContextOptions<RecordContext<T>> options, string table) : DbContext(options), IRecordTable
@@ -32,6 +32,12 @@ internal sealed class RecordContext<T>(DbContextOptions<RecordContext<T>> option
         configurationBuilder.Properties<ZabbixClock>().HaveConversion<ZabbixClockConverter>();
         configurationBuilder.Properties<DateTimeOffset>().HaveConversion<UtcTicksConverter>();
         configurationBuilder.Properties<ulong>().HaveConversion<ZabbixIdConverter>();
+        // A typed id (ZabbixItemId on a history item) is the same bigint: one convention for each id type the record holds.
+        foreach (Type id in typeof(T).GetProperties().Select(property => Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType)
+            .Where(type => type.IsValueType && typeof(IZabbixId).IsAssignableFrom(type)).Distinct())
+        {
+            configurationBuilder.Properties(id).HaveConversion(typeof(TypedIdConverter<>).MakeGenericType(typeof(T), id));   // nested in RecordContext<T>: both arguments
+        }
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -60,6 +66,18 @@ internal sealed class RecordContext<T>(DbContextOptions<RecordContext<T>> option
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "EF Core instantiates the converter from HaveConversion<TConverter>() in ConfigureConventions.")]
     private sealed class UtcTicksConverter() : Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<DateTimeOffset, long>(
         time => time.UtcTicks, ticks => new DateTimeOffset(ticks, TimeSpan.Zero));
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "EF Core instantiates the converter from the convention.")]
+    private sealed class TypedIdConverter<TId>() : Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<TId, long>(
+        id => unchecked((long)id.Value), number => TypedId<TId>.From(number))
+        where TId : struct, IZabbixId<TId>;
+
+    // An expression tree can't call a static abstract member, so the converter calls this.
+    private static class TypedId<TId>
+        where TId : struct, IZabbixId<TId>
+    {
+        public static TId From(long number) => TId.FromUInt64(unchecked((ulong)number));
+    }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "EF Core instantiates the converter from the convention.")]
     private sealed class ZabbixIdConverter() : Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<ulong, long>(

@@ -141,7 +141,7 @@ Community.Zabbix.ZabbixItemTestHost.<Clone>$() -> Community.Zabbix.ZabbixItemTes
 Community.Zabbix.ZabbixItemTestHost.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
 Community.Zabbix.ZabbixItemTestHost.AdditionalFields.set -> void
 Community.Zabbix.ZabbixItemTestHost.Equals(Community.Zabbix.ZabbixItemTestHost? other) -> bool
-Community.Zabbix.ZabbixItemTestHost.HostId.get -> ulong?
+Community.Zabbix.ZabbixItemTestHost.HostId.get -> Community.Zabbix.ZabbixHostId?
 Community.Zabbix.ZabbixItemTestHost.HostId.set -> void
 Community.Zabbix.ZabbixItemTestHost.HostName.get -> string?
 Community.Zabbix.ZabbixItemTestHost.HostName.set -> void
@@ -159,7 +159,7 @@ Community.Zabbix.ZabbixItemTestHost.MaintenanceStatus.get -> int?
 Community.Zabbix.ZabbixItemTestHost.MaintenanceStatus.set -> void
 Community.Zabbix.ZabbixItemTestHost.MaintenanceType.get -> int?
 Community.Zabbix.ZabbixItemTestHost.MaintenanceType.set -> void
-Community.Zabbix.ZabbixItemTestHost.ProxyId.get -> ulong?
+Community.Zabbix.ZabbixItemTestHost.ProxyId.get -> Community.Zabbix.ZabbixProxyId?
 Community.Zabbix.ZabbixItemTestHost.ProxyId.set -> void
 Community.Zabbix.ZabbixItemTestHost.TlsConnect.get -> Community.Zabbix.ZabbixTlsConnectMode?
 Community.Zabbix.ZabbixItemTestHost.TlsConnect.set -> void
@@ -183,7 +183,7 @@ Community.Zabbix.ZabbixItemTestInterface.Available.set -> void
 Community.Zabbix.ZabbixItemTestInterface.Details.get -> Community.Zabbix.ZabbixItemTestSnmpDetails?
 Community.Zabbix.ZabbixItemTestInterface.Details.set -> void
 Community.Zabbix.ZabbixItemTestInterface.Equals(Community.Zabbix.ZabbixItemTestInterface? other) -> bool
-Community.Zabbix.ZabbixItemTestInterface.InterfaceId.get -> ulong?
+Community.Zabbix.ZabbixItemTestInterface.InterfaceId.get -> Community.Zabbix.ZabbixHostInterfaceId?
 Community.Zabbix.ZabbixItemTestInterface.InterfaceId.set -> void
 Community.Zabbix.ZabbixItemTestInterface.Port.get -> Community.Zabbix.ZabbixPort?
 Community.Zabbix.ZabbixItemTestInterface.Port.set -> void
@@ -425,7 +425,7 @@ Community.Zabbix.ZabbixProxyLoad.EnabledHostCount.init -> void
 Community.Zabbix.ZabbixProxyLoad.EnabledItemCount.get -> long?
 Community.Zabbix.ZabbixProxyLoad.EnabledItemCount.init -> void
 Community.Zabbix.ZabbixProxyLoad.Equals(Community.Zabbix.ZabbixProxyLoad? other) -> bool
-Community.Zabbix.ZabbixProxyLoad.ProxyId.get -> ulong
+Community.Zabbix.ZabbixProxyLoad.ProxyId.get -> Community.Zabbix.ZabbixProxyId
 Community.Zabbix.ZabbixProxyLoad.ProxyId.init -> void
 Community.Zabbix.ZabbixProxyLoad.RequiredPerformance.get -> double?
 Community.Zabbix.ZabbixProxyLoad.RequiredPerformance.init -> void
@@ -449,9 +449,8 @@ Community.Zabbix.ZabbixQueueDelays.Delay600.init -> void
 Community.Zabbix.ZabbixQueueDelays.Equals(Community.Zabbix.ZabbixQueueDelays? other) -> bool
 Community.Zabbix.ZabbixQueueDelays.ItemType.get -> int?
 Community.Zabbix.ZabbixQueueDelays.ItemType.init -> void
-Community.Zabbix.ZabbixQueueDelays.ProxyId.get -> ulong?
+Community.Zabbix.ZabbixQueueDelays.ProxyId.get -> Community.Zabbix.ZabbixProxyId?
 Community.Zabbix.ZabbixQueueDelays.ProxyId.init -> void
-Community.Zabbix.ZabbixQueueDelays.ZabbixQueueDelays(int? itemType, ulong? proxyId, long delay5, long delay10, long delay30, long delay60, long delay300, long delay600) -> void
 Community.Zabbix.ZabbixQueueDetails
 Community.Zabbix.ZabbixQueueDetails.<Clone>$() -> Community.Zabbix.ZabbixQueueDetails!
 Community.Zabbix.ZabbixQueueDetails.Equals(Community.Zabbix.ZabbixQueueDetails? other) -> bool
@@ -463,11 +462,10 @@ Community.Zabbix.ZabbixQueueDetails.ZabbixQueueDetails(System.Collections.Generi
 Community.Zabbix.ZabbixQueuedItem
 Community.Zabbix.ZabbixQueuedItem.<Clone>$() -> Community.Zabbix.ZabbixQueuedItem!
 Community.Zabbix.ZabbixQueuedItem.Equals(Community.Zabbix.ZabbixQueuedItem? other) -> bool
-Community.Zabbix.ZabbixQueuedItem.ItemId.get -> ulong
+Community.Zabbix.ZabbixQueuedItem.ItemId.get -> Community.Zabbix.ZabbixItemId
 Community.Zabbix.ZabbixQueuedItem.ItemId.init -> void
 Community.Zabbix.ZabbixQueuedItem.NextCheck.get -> System.DateTimeOffset
 Community.Zabbix.ZabbixQueuedItem.NextCheck.init -> void
-Community.Zabbix.ZabbixQueuedItem.ZabbixQueuedItem(ulong itemId, System.DateTimeOffset nextCheck) -> void
 Community.Zabbix.ZabbixQueueOverview
 Community.Zabbix.ZabbixQueueOverview.ByItemType = 0 -> Community.Zabbix.ZabbixQueueOverview
 Community.Zabbix.ZabbixQueueOverview.ByProxy = 1 -> Community.Zabbix.ZabbixQueueOverview
@@ -485,7 +483,7 @@ Community.Zabbix.ZabbixReportTestRequest
 Community.Zabbix.ZabbixReportTestRequest.<Clone>$() -> Community.Zabbix.ZabbixReportTestRequest!
 Community.Zabbix.ZabbixReportTestRequest.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
 Community.Zabbix.ZabbixReportTestRequest.AdditionalFields.set -> void
-Community.Zabbix.ZabbixReportTestRequest.DashboardId.get -> ulong
+Community.Zabbix.ZabbixReportTestRequest.DashboardId.get -> Community.Zabbix.ZabbixDashboardId
 Community.Zabbix.ZabbixReportTestRequest.DashboardId.set -> void
 Community.Zabbix.ZabbixReportTestRequest.Equals(Community.Zabbix.ZabbixReportTestRequest? other) -> bool
 Community.Zabbix.ZabbixReportTestRequest.Name.get -> string!
@@ -496,10 +494,9 @@ Community.Zabbix.ZabbixReportTestRequest.Parameters.get -> System.Collections.Ge
 Community.Zabbix.ZabbixReportTestRequest.Parameters.set -> void
 Community.Zabbix.ZabbixReportTestRequest.Period.get -> int
 Community.Zabbix.ZabbixReportTestRequest.Period.set -> void
-Community.Zabbix.ZabbixReportTestRequest.UserId.get -> ulong
+Community.Zabbix.ZabbixReportTestRequest.UserId.get -> Community.Zabbix.ZabbixUserId
 Community.Zabbix.ZabbixReportTestRequest.UserId.set -> void
 Community.Zabbix.ZabbixReportTestRequest.ZabbixReportTestRequest() -> void
-Community.Zabbix.ZabbixReportTestRequest.ZabbixReportTestRequest(string! name, ulong dashboardId, ulong userId) -> void
 Community.Zabbix.ZabbixReportTestResult
 Community.Zabbix.ZabbixReportTestResult.<Clone>$() -> Community.Zabbix.ZabbixReportTestResult!
 Community.Zabbix.ZabbixReportTestResult.Equals(Community.Zabbix.ZabbixReportTestResult? other) -> bool
@@ -1016,8 +1013,6 @@ Community.Zabbix.ZabbixWireClient.GetQueueSizeAsync(System.TimeSpan fromDelay, S
 virtual Community.Zabbix.ZabbixWireClient.GetStatisticsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixServerStatistics!>!
 virtual Community.Zabbix.ZabbixWireClient.GetStatusAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixServerStatus!>!
 virtual Community.Zabbix.ZabbixWireClient.PingAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-virtual Community.Zabbix.ZabbixWireClient.SendAlertAsync(ulong mediaTypeId, string! sendTo, string! subject, string! message, Community.Zabbix.ZabbixAlertParameters? parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixAlertSendResult!>!
-Community.Zabbix.ZabbixWireClient.SendAlertAsync(ulong mediaTypeId, string! sendTo, string! subject, string! message, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixAlertSendResult!>!
 virtual Community.Zabbix.ZabbixWireClient.SendAsync(System.Action<Community.Zabbix.ZabbixSendBatch!>! build, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixSenderResponse!>!
 virtual Community.Zabbix.ZabbixWireClient.SendAsync(System.Collections.Generic.IReadOnlyCollection<Community.Zabbix.ZabbixValue!>! values, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixSenderResponse!>!
 virtual Community.Zabbix.ZabbixWireClient.SendAsync<T>(string! hostName, Community.Zabbix.ZabbixItemKey<T> key, T value, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixSenderResponse!>!
@@ -1065,3 +1060,8 @@ static Community.Zabbix.ZabbixWireClientBuilderExtensions.WithServer<TBuilder>(t
 static Community.Zabbix.ZabbixWireClientBuilderExtensions.WithServer<TBuilder>(this TBuilder builder, string! node) -> TBuilder
 Community.Zabbix.ZabbixConnectionBuilderExtensions.extension<TBuilder>(TBuilder).WithPsk(System.ReadOnlySpan<byte> key) -> TBuilder
 static Community.Zabbix.ZabbixConnectionBuilderExtensions.WithPsk<TBuilder>(this TBuilder builder, System.ReadOnlySpan<byte> key) -> TBuilder
+Community.Zabbix.ZabbixQueueDelays.ZabbixQueueDelays(int? itemType, Community.Zabbix.ZabbixProxyId? proxyId, long delay5, long delay10, long delay30, long delay60, long delay300, long delay600) -> void
+Community.Zabbix.ZabbixQueuedItem.ZabbixQueuedItem(Community.Zabbix.ZabbixItemId itemId, System.DateTimeOffset nextCheck) -> void
+Community.Zabbix.ZabbixReportTestRequest.ZabbixReportTestRequest(string! name, Community.Zabbix.ZabbixDashboardId dashboardId, Community.Zabbix.ZabbixUserId userId) -> void
+Community.Zabbix.ZabbixWireClient.SendAlertAsync(Community.Zabbix.ZabbixMediaTypeId mediaTypeId, string! sendTo, string! subject, string! message, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixAlertSendResult!>!
+virtual Community.Zabbix.ZabbixWireClient.SendAlertAsync(Community.Zabbix.ZabbixMediaTypeId mediaTypeId, string! sendTo, string! subject, string! message, Community.Zabbix.ZabbixAlertParameters? parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixAlertSendResult!>!

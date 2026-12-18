@@ -459,8 +459,8 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         foreach (ZabbixItemAssignment assignment in data)
         {
             rows++;
-            if (byId.ContainsKey(assignment.ItemId) && repeated == 0) repeated = assignment.ItemId;
-            byId[assignment.ItemId] = assignment;
+            if (byId.ContainsKey(assignment.ItemId.Value) && repeated == 0) repeated = assignment.ItemId.Value;
+            byId[assignment.ItemId.Value] = assignment;
         }
         if (repeated != 0) AgentLog.ActiveChecksRepeatItem(_logger, _name, repeated, rows - byId.Count);
         return byId.ToFrozenDictionary();
@@ -520,25 +520,25 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         {
             if (!ZabbixItemKey.TryParse(assignment.Key.ToString(), out ZabbixItemKey key))
             {
-                Admit(assignment.ItemId, "The item key cannot be parsed.", supported: false, now);
+                Admit(assignment.ItemId.Value, "The item key cannot be parsed.", supported: false, now);
                 continue;
             }
             if (!ZabbixItemDelay.TryParse(assignment.Delay.ToString(), out ZabbixItemDelay? delay, out string? error))
             {
-                AgentLog.ItemDelayInvalid(_logger, _name, assignment.ItemId, assignment.Key.ToString(), error);
-                Admit(assignment.ItemId, error, supported: false, now);
+                AgentLog.ItemDelayInvalid(_logger, _name, assignment.ItemId.Value, assignment.Key.ToString(), error);
+                Admit(assignment.ItemId.Value, error, supported: false, now);
                 continue;
             }
             TimeSpan timeout = assignment.Timeout?.Length is { } length && length > TimeSpan.Zero ? length : _options.CheckTimeout;
-            var check = new Check(assignment.ItemId, key, delay, timeout, assignment);
+            var check = new Check(assignment.ItemId.Value, key, delay, timeout, assignment);
             // Upstream (add_check): an unchanged item keeps its schedule; a new one is collected at once, unless its
             // delay is a scheduling one, which waits for its first instant.
-            DateTimeOffset? first = previous.TryGetValue(assignment.ItemId, out Due kept) && kept.Key == assignment.Key && kept.Delay == assignment.Delay
+            DateTimeOffset? first = previous.TryGetValue(assignment.ItemId.Value, out Due kept) && kept.Key == assignment.Key && kept.Delay == assignment.Delay
                 ? kept.At
-                : delay.IsScheduling ? delay.GetNextCheck(now, zone, unchecked((long)assignment.ItemId)) : now;
+                : delay.IsScheduling ? delay.GetNextCheck(now, zone, unchecked((long)assignment.ItemId.Value)) : now;
             if (first is not { } at) continue;
             queue.Enqueue(check, at);
-            due[assignment.ItemId] = new Due(assignment.Key, assignment.Delay, at);
+            due[assignment.ItemId.Value] = new Due(assignment.Key, assignment.Delay, at);
         }
         _due = due;
 

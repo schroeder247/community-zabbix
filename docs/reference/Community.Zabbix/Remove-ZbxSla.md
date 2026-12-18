@@ -38,7 +38,7 @@ Remove-ZbxSla
 
 ```
 Remove-ZbxSla
-   -Id <ulong[]>
+   -Id <ZabbixSlaId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The SLAs to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixSlaId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

@@ -12,7 +12,7 @@ Gets the hosts that Zabbix monitors.
 ```
 Get-ZbxHost
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixHostId[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-Proxy <ZabbixReference<ZabbixProxy>[]>]
    [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>]
@@ -23,7 +23,7 @@ Get-ZbxHost
    [-Maintenance <ZabbixReference<ZabbixMaintenance>[]>]
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
-   [-HttpTestId <ulong[]>]
+   [-HttpTestId <ZabbixHttpTestId[]>]
    [-Include <string[]>]
    [-Editable]
    [-Severity <ZabbixSeverity[]>]
@@ -57,7 +57,7 @@ Get-ZbxHost
    [-Maintenance <ZabbixReference<ZabbixMaintenance>[]>]
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
-   [-HttpTestId <ulong[]>]
+   [-HttpTestId <ZabbixHttpTestId[]>]
    [-Include <string[]>]
    [-Editable]
    [-Severity <ZabbixSeverity[]>]
@@ -80,7 +80,7 @@ Get-ZbxHost
 ```
 Get-ZbxHost
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixHostId[]>
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-Proxy <ZabbixReference<ZabbixProxy>[]>]
    [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>]
@@ -91,7 +91,7 @@ Get-ZbxHost
    [-Maintenance <ZabbixReference<ZabbixMaintenance>[]>]
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
-   [-HttpTestId <ulong[]>]
+   [-HttpTestId <ZabbixHttpTestId[]>]
    [-Include <string[]>]
    [-Editable]
    [-Severity <ZabbixSeverity[]>]
@@ -125,7 +125,7 @@ Get-ZbxHost
    [-Maintenance <ZabbixReference<ZabbixMaintenance>[]>]
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
-   [-HttpTestId <ulong[]>]
+   [-HttpTestId <ZabbixHttpTestId[]>]
    [-Include <string[]>]
    [-Editable]
    [-Severity <ZabbixSeverity[]>]
@@ -220,7 +220,7 @@ The objects' ids; piped objects carrying HostId bind here, and a piped id select
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixHostId[]` |
 | Parameter sets | ById, All |
 | Aliases | HostId |
 | Required | True, False |
@@ -396,11 +396,11 @@ Filters by dservice: ids, names, or objects (e.g. from Get-ZbxDiscoveredService)
 
 ### -HttpTestId
 
-Filters by raw httptestids (ids only: the object type these ids refer to varies, so names cannot be resolved). Wire field httptestids.
+Filters by raw httptestids (ids only: no command reads the object by name). Wire field httptestids.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixHttpTestId[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -592,7 +592,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixHostId[]`: Bound to -Id (ByPropertyName). The id of a host: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixHostGroup>[]`: Bound to -Group (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixProxy>[]`: Bound to -Proxy (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixProxyGroup>[]`: Bound to -ProxyGroup (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.

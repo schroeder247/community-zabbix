@@ -14,8 +14,8 @@ New-ZbxGraphPrototype
    [-Name] <string>
    [-Uuid <string>]
    [-Discover <ZabbixDiscoverMode>]
-   [-YMinItemId <ulong>]
-   [-YMaxItemId <ulong>]
+   [-YMinItemId <ZabbixItemId>]
+   [-YMaxItemId <ZabbixItemId>]
    -GraphItem <ZabbixGraphPrototypeGraphItemRequest[]>
    [-Width <int>]
    [-Height <int>]
@@ -46,8 +46,8 @@ New-ZbxGraphPrototype
    [[-Name] <string>]
    [-Uuid <string>]
    [-Discover <ZabbixDiscoverMode>]
-   [-YMinItemId <ulong>]
-   [-YMaxItemId <ulong>]
+   [-YMinItemId <ZabbixItemId>]
+   [-YMaxItemId <ZabbixItemId>]
    [-GraphItem <ZabbixGraphPrototypeGraphItemRequest[]>]
    [-Width <int>]
    [-Height <int>]
@@ -140,7 +140,7 @@ The item whose value sets the Y axis minimum when the minimum type is item; if t
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixItemId` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -155,7 +155,7 @@ The item whose value sets the Y axis maximum when the maximum type is item; if t
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixItemId` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -465,7 +465,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 - `string`: Bound to -Uuid (ByPropertyName), -Name (ByPropertyName). Text.
 - `ZabbixDiscoverMode`: Bound to -Discover (ByPropertyName). Whether a prototype creates objects when its discovery rule runs.
-- `ulong`: Bound to -YMinItemId (ByPropertyName), -YMaxItemId (ByPropertyName).
+- `ZabbixItemId`: Bound to -YMinItemId (ByPropertyName), -YMaxItemId (ByPropertyName). The id of an item: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixGraphPrototypeGraphItemRequest[]`: Bound to -GraphItem (ByPropertyName). gitems of a ZabbixGraphPrototypeCreateRequest.
 - `int`: Bound to -Width (ByPropertyName), -Height (ByPropertyName). A number.
 - `double`: Bound to -YAxisMin (ByPropertyName), -YAxisMax (ByPropertyName), -PercentLeft (ByPropertyName), -PercentRight (ByPropertyName).

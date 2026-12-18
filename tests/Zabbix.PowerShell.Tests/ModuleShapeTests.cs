@@ -536,8 +536,8 @@ public sealed partial class ModuleShapeTests
                     offenders.Add($"{name}/{set.Name}: no hidden by-value -InputObject <PSObject[]>");
                 if (set.Name == "ByName" && set.Parameters.Single(p => p.Name == "Name") is { IsMandatory: false } or { Position: not 0 })
                     offenders.Add($"{name}: -Name is not mandatory at position 0");
-                if (set.Name == "ById" && set.Parameters.Single(p => p.Name == "Id") is var id && (!id.IsMandatory || id.ParameterType != typeof(ulong[]) || id.Position != (named ? int.MinValue : 0)))
-                    offenders.Add($"{name}: -Id is not a mandatory ulong[]{(named ? string.Empty : " at position 0")}");
+                if (set.Name == "ById" && set.Parameters.Single(p => p.Name == "Id") is var id && (!id.IsMandatory || id.ParameterType.GetElementType() is not { IsValueType: true } element || !typeof(IZabbixId).IsAssignableFrom(element) || id.Position != (named ? int.MinValue : 0)))
+                    offenders.Add($"{name}: -Id is not a mandatory id array{(named ? string.Empty : " at position 0")}");
             }
             if (!info.Parameters["InputObject"].Attributes.OfType<ParameterAttribute>().All(use => use.DontShow)) offenders.Add($"{name}: -InputObject is shown");
         }

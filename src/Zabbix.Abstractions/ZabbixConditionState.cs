@@ -513,6 +513,8 @@ internal static class ZabbixQueryValues
                     }
                     return (floor, rest == 0 ? floor : floor + 1);
                 }
+            case IZabbixId typed:
+                return Whole(typed.Value);
             case ulong id:
                 return id > long.MaxValue ? throw new ArgumentOutOfRangeException(nameof(value), id, "Above the largest id Zabbix stores.") : ((long)id, (long)id);
             case Enum member:

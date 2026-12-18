@@ -12,7 +12,7 @@ Gets the network maps that draw hosts and their problems.
 ```
 Get-ZbxMap
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixMapId[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
    [-Include <string[]>]
    [-Editable]
@@ -58,7 +58,7 @@ Get-ZbxMap
 ```
 Get-ZbxMap
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixMapId[]>
    [-User <ZabbixReference<ZabbixUser>[]>]
    [-Include <string[]>]
    [-Editable]
@@ -167,7 +167,7 @@ The objects' ids; piped objects carrying MapId bind here, and a piped id selects
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixMapId[]` |
 | Parameter sets | ById, All |
 | Aliases | MapId |
 | Required | True, False |
@@ -374,7 +374,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixMapId[]`: Bound to -Id (ByPropertyName). The id of a network map: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixUser>[]`: Bound to -User (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 
 ## OUTPUTS

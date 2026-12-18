@@ -31,7 +31,7 @@ public sealed record ZabbixProxyDiscoveryItem
     /// <param name="port">The port checked.</param>
     /// <param name="value">What the check returned.</param>
     /// <param name="status">0 up, 1 down (<c>DOBJECT_STATUS_UP</c>/<c>DOWN</c>).</param>
-    public ZabbixProxyDiscoveryItem(DateTimeOffset clock, ulong networkDiscoveryRuleId, ulong networkDiscoveryCheckId, IPAddress ip, string? dns, int port, string? value, int status)
+    public ZabbixProxyDiscoveryItem(DateTimeOffset clock, ZabbixNetworkDiscoveryRuleId networkDiscoveryRuleId, ZabbixNetworkDiscoveryCheckId networkDiscoveryCheckId, IPAddress ip, string? dns, int port, string? value, int status)
         : this(clock, networkDiscoveryRuleId, networkDiscoveryCheckId, ip, dns, port, value, status, error: null)
     {
     }
@@ -51,7 +51,7 @@ public sealed record ZabbixProxyDiscoveryItem
     /// <param name="status">0 up, 1 down (<c>DOBJECT_STATUS_UP</c>/<c>DOWN</c>); 2 is a finalized rule (<c>DOBJECT_STATUS_FINALIZED</c>, <paramref name="error"/> instead of <paramref name="value"/>).</param>
     /// <param name="error">Why a finalized rule stopped, when it did.</param>
     [JsonConstructor]
-    public ZabbixProxyDiscoveryItem(DateTimeOffset clock, ulong networkDiscoveryRuleId, ulong networkDiscoveryCheckId, IPAddress ip, string? dns, int port, string? value, int status, string? error)
+    public ZabbixProxyDiscoveryItem(DateTimeOffset clock, ZabbixNetworkDiscoveryRuleId networkDiscoveryRuleId, ZabbixNetworkDiscoveryCheckId networkDiscoveryCheckId, IPAddress ip, string? dns, int port, string? value, int status, string? error)
     {
         Clock = clock;
         NetworkDiscoveryRuleId = networkDiscoveryRuleId;
@@ -71,11 +71,13 @@ public sealed record ZabbixProxyDiscoveryItem
 
     /// <summary>Gets the discovery rule (wire tag <c>drule</c>).</summary>
     [JsonPropertyName("drule")]
-    public ulong NetworkDiscoveryRuleId { get; init; }
+    [JsonConverter(typeof(ZabbixIdNumberJsonConverter<ZabbixNetworkDiscoveryRuleId>))]
+    public ZabbixNetworkDiscoveryRuleId NetworkDiscoveryRuleId { get; init; }
 
     /// <summary>Gets the check within the rule (wire tag <c>dcheck</c>); 0 for the row that closes a host and for a finalized rule's row.</summary>
     [JsonPropertyName("dcheck")]
-    public ulong NetworkDiscoveryCheckId { get; init; }
+    [JsonConverter(typeof(ZabbixIdNumberJsonConverter<ZabbixNetworkDiscoveryCheckId>))]
+    public ZabbixNetworkDiscoveryCheckId NetworkDiscoveryCheckId { get; init; }
 
     /// <summary>Gets the address checked.</summary>
     [JsonPropertyName("ip")]

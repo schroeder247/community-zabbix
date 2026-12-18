@@ -14,8 +14,8 @@ Set-ZbxGraphPrototype
    [-Uuid <string>]
    [-NewName <string>]
    [-Discover <ZabbixDiscoverMode>]
-   [-YMinItemId <ulong>]
-   [-YMaxItemId <ulong>]
+   [-YMinItemId <ZabbixItemId>]
+   [-YMaxItemId <ZabbixItemId>]
    [-Width <int>]
    [-Height <int>]
    [-YAxisMin <double>]
@@ -49,8 +49,8 @@ Set-ZbxGraphPrototype
    [-Uuid <string>]
    [-NewName <string>]
    [-Discover <ZabbixDiscoverMode>]
-   [-YMinItemId <ulong>]
-   [-YMaxItemId <ulong>]
+   [-YMinItemId <ZabbixItemId>]
+   [-YMaxItemId <ZabbixItemId>]
    [-Width <int>]
    [-Height <int>]
    [-YAxisMin <double>]
@@ -80,12 +80,12 @@ Set-ZbxGraphPrototype
 
 ```
 Set-ZbxGraphPrototype
-   -Id <ulong[]>
+   -Id <ZabbixGraphPrototypeId[]>
    [-Uuid <string>]
    [-NewName <string>]
    [-Discover <ZabbixDiscoverMode>]
-   [-YMinItemId <ulong>]
-   [-YMaxItemId <ulong>]
+   [-YMinItemId <ZabbixItemId>]
+   [-YMaxItemId <ZabbixItemId>]
    [-Width <int>]
    [-Height <int>]
    [-YAxisMin <double>]
@@ -156,7 +156,7 @@ The graph prototypes to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixGraphPrototypeId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |
@@ -216,7 +216,7 @@ The item whose value sets the Y axis minimum when the minimum type is item; if t
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixItemId` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -231,7 +231,7 @@ The item whose value sets the Y axis maximum when the maximum type is item; if t
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixItemId` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -556,7 +556,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 - `string`: Bound to -Uuid (ByPropertyName), -NewName (ByPropertyName). Text.
 - `ZabbixDiscoverMode`: Bound to -Discover (ByPropertyName). Whether a prototype creates objects when its discovery rule runs.
-- `ulong`: Bound to -YMinItemId (ByPropertyName), -YMaxItemId (ByPropertyName).
+- `ZabbixItemId`: Bound to -YMinItemId (ByPropertyName), -YMaxItemId (ByPropertyName). The id of an item: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `int`: Bound to -Width (ByPropertyName), -Height (ByPropertyName). A number.
 - `double`: Bound to -YAxisMin (ByPropertyName), -YAxisMax (ByPropertyName), -PercentLeft (ByPropertyName), -PercentRight (ByPropertyName).
 - `bool`: Bound to -ShowWorkPeriod (ByPropertyName), -ShowTriggers (ByPropertyName), -ShowLegend (ByPropertyName), -Show3d (ByPropertyName). True or false.

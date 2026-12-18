@@ -38,7 +38,7 @@ Remove-ZbxDashboard
 
 ```
 Remove-ZbxDashboard
-   -Id <ulong[]>
+   -Id <ZabbixDashboardId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The dashboards to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixDashboardId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

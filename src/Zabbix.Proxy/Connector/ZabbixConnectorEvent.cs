@@ -9,7 +9,8 @@ public sealed record ZabbixConnectorEvent : ZabbixConnectorRecord
 {
     /// <summary>The event.</summary>
     [JsonPropertyName("eventid")]
-    public ulong EventId { get; init; }
+    [JsonConverter(typeof(ZabbixIdNumberJsonConverter<ZabbixEventId>))]
+    public ZabbixEventId EventId { get; init; }
 
     /// <summary>The event's name.</summary>
     [JsonPropertyName("name")]
@@ -25,7 +26,8 @@ public sealed record ZabbixConnectorEvent : ZabbixConnectorRecord
 
     /// <summary>The problem this recovers, when it is a recovery.</summary>
     [JsonPropertyName("p_eventid")]
-    public ulong? ProblemEventId { get; init; }
+    [JsonConverter(typeof(ZabbixIdNumberJsonConverter<ZabbixEventId>))]
+    public ZabbixEventId? ProblemEventId { get; init; }
 
     /// <summary>The hosts.</summary>
     [JsonPropertyName("hosts")]

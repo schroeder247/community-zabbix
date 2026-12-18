@@ -80,7 +80,7 @@ Set-ZbxTriggerPrototype
 
 ```
 Set-ZbxTriggerPrototype
-   -Id <ulong[]>
+   -Id <ZabbixTriggerPrototypeId[]>
    [-NewName <string>]
    [-Expression <string>]
    [-EventName <string>]
@@ -156,7 +156,7 @@ The trigger prototypes to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixTriggerPrototypeId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

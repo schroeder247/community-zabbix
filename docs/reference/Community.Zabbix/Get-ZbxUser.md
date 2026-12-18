@@ -12,9 +12,9 @@ Gets the users that log in to Zabbix.
 ```
 Get-ZbxUser
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixUserId[]>]
    [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
-   [-MediaId <ulong[]>]
+   [-MediaId <ZabbixUserMediaId[]>]
    [-MediaType <ZabbixReference<ZabbixMediaType>[]>]
    [-Include <string[]>]
    [-Editable]
@@ -39,7 +39,7 @@ Get-ZbxUser
    [-Name] <string[]>
    [-SortField <string[]>]
    [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
-   [-MediaId <ulong[]>]
+   [-MediaId <ZabbixUserMediaId[]>]
    [-MediaType <ZabbixReference<ZabbixMediaType>[]>]
    [-Include <string[]>]
    [-Editable]
@@ -62,9 +62,9 @@ Get-ZbxUser
 ```
 Get-ZbxUser
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixUserId[]>
    [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
-   [-MediaId <ulong[]>]
+   [-MediaId <ZabbixUserMediaId[]>]
    [-MediaType <ZabbixReference<ZabbixMediaType>[]>]
    [-Include <string[]>]
    [-Editable]
@@ -89,7 +89,7 @@ Get-ZbxUser
    [-SortField <string[]>]
    -Filter <ZabbixUserGetParameters>
    [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
-   [-MediaId <ulong[]>]
+   [-MediaId <ZabbixUserMediaId[]>]
    [-MediaType <ZabbixReference<ZabbixMediaType>[]>]
    [-Include <string[]>]
    [-Editable]
@@ -184,7 +184,7 @@ The objects' ids; piped objects carrying UserId bind here, and a piped id select
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixUserId[]` |
 | Parameter sets | ById, All |
 | Aliases | UserId |
 | Required | True, False |
@@ -225,11 +225,11 @@ Filters by usergroup: ids, names, or objects (e.g. from Get-ZbxUserGroup). From 
 
 ### -MediaId
 
-Filters by raw mediaids (ids only: the object type these ids refer to varies, so names cannot be resolved). Wire field mediaids.
+Filters by raw mediaids (ids only: no command reads the object by name). Wire field mediaids.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixUserMediaId[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -421,7 +421,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixUserId[]`: Bound to -Id (ByPropertyName). The id of a user: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixUserGroup>[]`: Bound to -UserGroup (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixMediaType>[]`: Bound to -MediaType (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 

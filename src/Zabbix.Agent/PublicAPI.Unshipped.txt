@@ -30,7 +30,7 @@ Community.Zabbix.Hosting.ZabbixItemAssignment.<Clone>$() -> Community.Zabbix.Hos
 Community.Zabbix.Hosting.ZabbixItemAssignment.Delay.get -> Community.Zabbix.ZabbixInterval
 Community.Zabbix.Hosting.ZabbixItemAssignment.Delay.init -> void
 Community.Zabbix.Hosting.ZabbixItemAssignment.Equals(Community.Zabbix.Hosting.ZabbixItemAssignment? other) -> bool
-Community.Zabbix.Hosting.ZabbixItemAssignment.ItemId.get -> ulong
+Community.Zabbix.Hosting.ZabbixItemAssignment.ItemId.get -> Community.Zabbix.ZabbixItemId
 Community.Zabbix.Hosting.ZabbixItemAssignment.ItemId.init -> void
 Community.Zabbix.Hosting.ZabbixItemAssignment.Key.get -> Community.Zabbix.ZabbixItemKey
 Community.Zabbix.Hosting.ZabbixItemAssignment.Key.init -> void
@@ -40,8 +40,6 @@ Community.Zabbix.Hosting.ZabbixItemAssignment.ModifiedTime.get -> System.DateTim
 Community.Zabbix.Hosting.ZabbixItemAssignment.ModifiedTime.init -> void
 Community.Zabbix.Hosting.ZabbixItemAssignment.Timeout.get -> Community.Zabbix.ZabbixDuration?
 Community.Zabbix.Hosting.ZabbixItemAssignment.Timeout.init -> void
-Community.Zabbix.Hosting.ZabbixItemAssignment.ZabbixItemAssignment(ulong itemId, Community.Zabbix.ZabbixItemKey key, Community.Zabbix.ZabbixInterval delay, Community.Zabbix.ZabbixDuration? timeout) -> void
-Community.Zabbix.Hosting.ZabbixItemAssignment.ZabbixItemAssignment(ulong itemId, Community.Zabbix.ZabbixItemKey key, Community.Zabbix.ZabbixInterval delay, Community.Zabbix.ZabbixDuration? timeout, long lastLogSize, System.DateTimeOffset modifiedTime) -> void
 Community.Zabbix.Hosting.ZabbixSendLoop
 Community.Zabbix.ZabbixSendLoopContext
 Community.Zabbix.ZabbixSendLoopContext.<Clone>$() -> Community.Zabbix.ZabbixSendLoopContext!
@@ -580,3 +578,5 @@ static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.AddServerActive<TBuil
 static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddServerActive<TBuilder>(this TBuilder builder, System.Action<Community.Zabbix.ZabbixClusterBuilder!>! cluster) -> TBuilder
 static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddServerActive<TBuilder>(this TBuilder builder, System.Net.EndPoint! node) -> TBuilder
 static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddServerActive<TBuilder>(this TBuilder builder, string! node) -> TBuilder
+Community.Zabbix.Hosting.ZabbixItemAssignment.ZabbixItemAssignment(Community.Zabbix.ZabbixItemId itemId, Community.Zabbix.ZabbixItemKey key, Community.Zabbix.ZabbixInterval delay, Community.Zabbix.ZabbixDuration? timeout) -> void
+Community.Zabbix.Hosting.ZabbixItemAssignment.ZabbixItemAssignment(Community.Zabbix.ZabbixItemId itemId, Community.Zabbix.ZabbixItemKey key, Community.Zabbix.ZabbixInterval delay, Community.Zabbix.ZabbixDuration? timeout, long lastLogSize, System.DateTimeOffset modifiedTime) -> void

@@ -12,7 +12,7 @@ Gets the connectors that stream item values and events to other systems.
 ```
 Get-ZbxConnector
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixConnectorId[]>]
    [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -54,7 +54,7 @@ Get-ZbxConnector
 ```
 Get-ZbxConnector
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixConnectorId[]>
    [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -151,7 +151,7 @@ The objects' ids; piped objects carrying ConnectorId bind here, and a piped id s
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixConnectorId[]` |
 | Parameter sets | ById, All |
 | Aliases | ConnectorId |
 | Required | True, False |
@@ -328,7 +328,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixConnectorId[]`: Bound to -Id (ByPropertyName). The id of a connector: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 
 ## OUTPUTS
 

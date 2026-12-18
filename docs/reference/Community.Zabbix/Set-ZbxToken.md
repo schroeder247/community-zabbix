@@ -50,7 +50,7 @@ Set-ZbxToken
 
 ```
 Set-ZbxToken
-   -Id <ulong[]>
+   -Id <ZabbixTokenId[]>
    [-NewName <string>]
    [-Description <string>]
    [-Status <ZabbixAuthenticationToken>]
@@ -111,7 +111,7 @@ The API tokens to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixTokenId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

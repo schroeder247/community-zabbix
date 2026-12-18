@@ -12,7 +12,7 @@ Gets the global regular expressions that log items and discovery filters refer t
 ```
 Get-ZbxRegExp
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixRegExpId[]>]
    [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -54,7 +54,7 @@ Get-ZbxRegExp
 ```
 Get-ZbxRegExp
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixRegExpId[]>
    [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -151,7 +151,7 @@ The objects' ids; piped objects carrying RegExpId bind here, and a piped id sele
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixRegExpId[]` |
 | Parameter sets | ById, All |
 | Aliases | RegExpId |
 | Required | True, False |
@@ -328,7 +328,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixRegExpId[]`: Bound to -Id (ByPropertyName). The id of a global regular expression: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 
 ## OUTPUTS
 

@@ -27,7 +27,7 @@ public sealed class InvokeZbxScriptCommand : ZabbixServerCmdlet
 
     /// <summary>The event to run it against, instead of a host.</summary>
     [Parameter(Mandatory = true, ParameterSetName = ParameterSets.Event)]
-    public ulong? EventId { get; set; }
+    public ZabbixEventId? EventId { get; set; }
 
     /// <summary>The manual input the script's <c>{MANUALINPUT}</c> macro reads, when the script asks for one.</summary>
     [Parameter]

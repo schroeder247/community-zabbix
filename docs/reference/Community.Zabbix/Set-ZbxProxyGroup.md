@@ -50,7 +50,7 @@ Set-ZbxProxyGroup
 
 ```
 Set-ZbxProxyGroup
-   -Id <ulong[]>
+   -Id <ZabbixProxyGroupId[]>
    [-NewName <string>]
    [-FailoverDelay <ZabbixDuration>]
    [-MinOnline <string>]
@@ -111,7 +111,7 @@ The proxy groups to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixProxyGroupId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

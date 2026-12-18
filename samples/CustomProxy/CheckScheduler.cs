@@ -21,8 +21,8 @@ namespace CustomProxy;
 /// <param name="zone">The zone a flexible or scheduling interval is read in: the proxy's local time.</param>
 internal sealed class CheckScheduler(Func<ZabbixProxyConfiguration> configuration, ZabbixItemDictionary table, ChannelWriter<ZabbixValue> store, TimeProvider time, TimeZoneInfo zone)
 {
-    private readonly Dictionary<ulong, DateTimeOffset> _due = [];
-    private readonly Dictionary<ulong, Task> _running = [];
+    private readonly Dictionary<ZabbixItemId, DateTimeOffset> _due = [];
+    private readonly Dictionary<ZabbixItemId, Task> _running = [];
 
     /// <summary>The deadline of an item that names none, Zabbix's default.</summary>
     public static TimeSpan DefaultTimeout { get; } = TimeSpan.FromSeconds(3);
@@ -77,8 +77,8 @@ internal sealed class CheckScheduler(Func<ZabbixProxyConfiguration> configuratio
             checks.Add(check);
         }
 
-        foreach (ulong gone in _due.Keys.Where(itemId => !config.Items.ContainsKey(itemId)).ToList()) _due.Remove(gone);
-        foreach (ulong ended in _running.Where(entry => entry.Value.IsCompleted).Select(entry => entry.Key).ToList()) _running.Remove(ended);
+        foreach (ZabbixItemId gone in _due.Keys.Where(itemId => !config.Items.ContainsKey(itemId)).ToList()) _due.Remove(gone);
+        foreach (ZabbixItemId ended in _running.Where(entry => entry.Value.IsCompleted).Select(entry => entry.Key).ToList()) _running.Remove(ended);
         return checks;
     }
 
@@ -88,7 +88,7 @@ internal sealed class CheckScheduler(Func<ZabbixProxyConfiguration> configuratio
     {
         try
         {
-            return item.Delay.GetNextCheck(now, zone, unchecked((long)item.ItemId));
+            return item.Delay.GetNextCheck(now, zone, unchecked((long)item.ItemId.Value));
         }
         catch (FormatException)
         {

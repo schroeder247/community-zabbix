@@ -72,7 +72,7 @@ Set-ZbxReport
 
 ```
 Set-ZbxReport
-   -Id <ulong[]>
+   -Id <ZabbixReportId[]>
    [-Owner <ZabbixReference<ZabbixUser>>]
    [-NewName <string>]
    [-Description <string>]
@@ -144,7 +144,7 @@ The scheduled reports to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixReportId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

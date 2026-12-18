@@ -23,8 +23,15 @@ public sealed class InvokeZbxCheckNowCommand : ZabbixBatchedTargetCmdlet<ZabbixI
     /// <summary>The items to poll now, by id. A piped id selects the same way.</summary>
     [Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.ById)]
     [ZabbixId]
-    [ValidateRange(ValidateRangeKind.Positive)]
-    public override ulong[]? Id { get; set; }
+    [ZabbixPositiveId]
+    public ZabbixItemId[]? Id { get; set; }
+
+    /// <inheritdoc/>
+    private protected override ulong[]? IdValues
+    {
+        get => ZabbixIdValues.Numbers(Id);
+        set => Id = ZabbixIdValues.Typed<ZabbixItemId>(value);
+    }
 
     /// <summary>Asks for the checks without the confirmation prompt a lowered <c>$ConfirmPreference</c> would raise; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
     [Parameter]

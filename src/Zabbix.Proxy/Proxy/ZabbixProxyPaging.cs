@@ -100,7 +100,7 @@ internal static class ZabbixProxyPaging
         public bool TryGetHost(string host, out ulong hostId)
         {
             bool found = config.HostsByName.TryGetValue(host, out ZabbixProxyConfigurationHost? known);
-            hostId = known?.HostId ?? 0UL;
+            hostId = known?.HostId.Value ?? 0UL;
             return found;
         }
 

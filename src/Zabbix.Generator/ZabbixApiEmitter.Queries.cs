@@ -147,7 +147,7 @@ internal sealed partial class ZabbixApiEmitter
             (FieldDescription? from, FieldDescription? till) = range.Value;
             if (!names.Add(rangeMember)) continue;
             FieldDescription any = from ?? till!;
-            string? type = RangeValueType(any);
+            string? type = RangeValueType(any, get);
             if (type is null || from is null) continue;
             var apply = new StringBuilder(BoundApply(from, get.Method ?? get.Name));
             if (till is not null) apply.Append(BoundApply(till, get.Method ?? get.Name));
@@ -285,7 +285,9 @@ internal sealed partial class ZabbixApiEmitter
     };
 
     // the type a range's value takes in a query: the reviewed kind, else the parameter's own
-    private string? RangeValueType(FieldDescription field) => ScalarType(field.Query?.Kind ?? field.Kind);
+    private string? RangeValueType(FieldDescription field, TypeDescription get) => (field.Query?.Kind ?? field.Kind) == "id"
+        ? ClrType("id", get.Name, field.Wire)                                                           // an id range takes the object's id type
+        : ScalarType(field.Query?.Kind ?? field.Kind);
 
     // one bound: the whole value the query lowered it to, as the parameter's member types it
     private static string BoundApply(FieldDescription field, string method)

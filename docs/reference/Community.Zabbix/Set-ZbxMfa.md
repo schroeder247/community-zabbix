@@ -56,7 +56,7 @@ Set-ZbxMfa
 
 ```
 Set-ZbxMfa
-   -Id <ulong[]>
+   -Id <ZabbixMfaMethodId[]>
    [-Type <ZabbixMfaType>]
    [-NewName <string>]
    [-HashFunction <ZabbixMfaHashFunction>]
@@ -120,7 +120,7 @@ The MFA methods to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixMfaMethodId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

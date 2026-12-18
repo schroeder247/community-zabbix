@@ -38,7 +38,7 @@ Remove-ZbxHostPrototype
 
 ```
 Remove-ZbxHostPrototype
-   -Id <ulong[]>
+   -Id <ZabbixHostPrototypeId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The host prototypes to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixHostPrototypeId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

@@ -12,7 +12,7 @@ Gets the event correlations that close problems when new events match them.
 ```
 Get-ZbxCorrelation
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixCorrelationId[]>]
    [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
@@ -56,7 +56,7 @@ Get-ZbxCorrelation
 ```
 Get-ZbxCorrelation
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixCorrelationId[]>
    [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
@@ -155,7 +155,7 @@ The objects' ids; piped objects carrying CorrelationId bind here, and a piped id
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixCorrelationId[]` |
 | Parameter sets | ById, All |
 | Aliases | CorrelationId |
 | Required | True, False |
@@ -347,7 +347,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixCorrelationId[]`: Bound to -Id (ByPropertyName). The id of an event correlation: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 
 ## OUTPUTS
 

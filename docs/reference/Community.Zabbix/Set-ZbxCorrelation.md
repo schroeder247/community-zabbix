@@ -52,7 +52,7 @@ Set-ZbxCorrelation
 
 ```
 Set-ZbxCorrelation
-   -Id <ulong[]>
+   -Id <ZabbixCorrelationId[]>
    [-NewName <string>]
    [-Description <string>]
    [-Status <ZabbixCorrelationStatus>]
@@ -114,7 +114,7 @@ The event correlations to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixCorrelationId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

@@ -41,10 +41,10 @@ namespace Community.Zabbix.Proxy;
 public sealed partial class ZabbixProxyAdmission
 {
     private readonly ZabbixProxyConfiguration _config;
-    private readonly FrozenDictionary<ulong, PeerList> _peers;              // by item id, trap items only
+    private readonly FrozenDictionary<ZabbixItemId, PeerList> _peers;              // by item id, trap items only
     private readonly FrozenDictionary<string, IPNetwork[]> _names;          // each name in the lists, as the last lookup that worked found it
 
-    private ZabbixProxyAdmission(ZabbixProxyConfiguration config, ZabbixComponentVersion protocol, FrozenDictionary<ulong, PeerList> peers, FrozenDictionary<string, IPNetwork[]> names)
+    private ZabbixProxyAdmission(ZabbixProxyConfiguration config, ZabbixComponentVersion protocol, FrozenDictionary<ZabbixItemId, PeerList> peers, FrozenDictionary<string, IPNetwork[]> names)
     {
         _config = config;
         ProtocolVersion = protocol;
@@ -53,7 +53,7 @@ public sealed partial class ZabbixProxyAdmission
     }
 
     /// <summary>Nothing is admitted: no configuration yet.</summary>
-    public static ZabbixProxyAdmission Empty { get; } = new(ZabbixProxyConfiguration.Empty, ZabbixProxyProtocol.Default, FrozenDictionary<ulong, PeerList>.Empty, FrozenDictionary<string, IPNetwork[]>.Empty);
+    public static ZabbixProxyAdmission Empty { get; } = new(ZabbixProxyConfiguration.Empty, ZabbixProxyProtocol.Default, FrozenDictionary<ZabbixItemId, PeerList>.Empty, FrozenDictionary<string, IPNetwork[]>.Empty);
 
     /// <summary>The configuration the rule was built from.</summary>
     public ZabbixProxyConfiguration Configuration => _config;
@@ -129,7 +129,7 @@ public sealed partial class ZabbixProxyAdmission
     {
         bool strict = ZabbixProxyProtocol.DeniesEmptyTrapperHosts(protocol);
         var byText = new Dictionary<string, PeerList>(StringComparer.Ordinal);
-        var peers = new Dictionary<ulong, PeerList>();
+        var peers = new Dictionary<ZabbixItemId, PeerList>();
         foreach (ZabbixProxyConfigurationItem item in config.Items.Values)
         {
             if (item.Type is not (ZabbixItemType.Trapper or ZabbixItemType.HttpAgent)) continue;
@@ -260,19 +260,19 @@ public sealed partial class ZabbixProxyAdmission
             _ => UserMacro(match.Value, host.HostId, config) ?? match.Value,
         });
 
-    private static string? UserMacro(string macro, ulong hostId, ZabbixProxyConfiguration config)
+    private static string? UserMacro(string macro, ZabbixHostId hostId, ZabbixProxyConfiguration config)
     {
         int colon = macro.IndexOf(':', StringComparison.Ordinal);
         string? plain = colon < 0 ? null : string.Concat(macro.AsSpan(0, colon), "}");
         foreach (string name in plain is null ? [macro] : new[] { macro, plain })
         {
-            var seen = new HashSet<ulong>();
-            var queue = new Queue<ulong>([hostId]);
-            while (queue.TryDequeue(out ulong id))
+            var seen = new HashSet<ZabbixHostId>();
+            var queue = new Queue<ZabbixHostId>([hostId]);
+            while (queue.TryDequeue(out ZabbixHostId id))
             {
                 if (!seen.Add(id)) continue;
                 if (config.HostMacros.TryGetValue(id, out IReadOnlyDictionary<string, string>? macros) && macros.TryGetValue(name, out string? value)) return value;
-                if (config.Templates.TryGetValue(id, out ImmutableArray<ulong> templates)) foreach (ulong template in templates) queue.Enqueue(template);
+                if (config.Templates.TryGetValue(id, out ImmutableArray<ZabbixHostId> templates)) foreach (ZabbixHostId template in templates) queue.Enqueue(template);
             }
             if (config.GlobalMacros.TryGetValue(name, out string? global)) return global;
         }

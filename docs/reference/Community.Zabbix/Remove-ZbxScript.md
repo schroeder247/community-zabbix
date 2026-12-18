@@ -38,7 +38,7 @@ Remove-ZbxScript
 
 ```
 Remove-ZbxScript
-   -Id <ulong[]>
+   -Id <ZabbixScriptId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The scripts to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixScriptId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

@@ -38,7 +38,7 @@ Remove-ZbxTemplateGroup
 
 ```
 Remove-ZbxTemplateGroup
-   -Id <ulong[]>
+   -Id <ZabbixTemplateGroupId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The template groups to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixTemplateGroupId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

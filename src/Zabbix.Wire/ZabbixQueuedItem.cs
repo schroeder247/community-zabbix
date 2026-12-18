@@ -10,7 +10,7 @@ public sealed record ZabbixQueuedItem
     /// <summary>Initializes an overdue item.</summary>
     /// <param name="itemId">The item.</param>
     /// <param name="nextCheck">When it was due.</param>
-    public ZabbixQueuedItem(ulong itemId, DateTimeOffset nextCheck)
+    public ZabbixQueuedItem(ZabbixItemId itemId, DateTimeOffset nextCheck)
     {
         ItemId = itemId;
         NextCheck = nextCheck;
@@ -18,7 +18,8 @@ public sealed record ZabbixQueuedItem
 
     /// <summary>Gets the item's id.</summary>
     [JsonPropertyName("itemid")]
-    public ulong ItemId { get; init; }
+    [JsonConverter(typeof(ZabbixIdNumberJsonConverter<ZabbixItemId>))]
+    public ZabbixItemId ItemId { get; init; }
 
     /// <summary>Gets when the item was due: the wire's <c>nextcheck</c>, Unix seconds.</summary>
     [JsonPropertyName("nextcheck")]

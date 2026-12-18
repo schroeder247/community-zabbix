@@ -13,7 +13,7 @@ New-ZbxCorrelationCondition
    [-FormulaId <string>]
    [-Operator <ZabbixConditionOperator>]
    [-Tag <string>]
-   [-GroupId <ulong>]
+   [-GroupId <ZabbixHostGroupId>]
    [-OldTag <string>]
    [-NewTag <string>]
    [-Value <string>]
@@ -118,7 +118,7 @@ The ID of the host group that the condition tests; used by new event host group 
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixHostGroupId` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

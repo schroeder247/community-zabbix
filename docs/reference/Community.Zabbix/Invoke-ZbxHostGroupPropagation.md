@@ -38,7 +38,7 @@ Invoke-ZbxHostGroupPropagation
 
 ```
 Invoke-ZbxHostGroupPropagation
-   -Id <ulong[]>
+   -Id <ZabbixHostGroupId[]>
    [-Permissions]
    [-TagFilters]
    [-Force]
@@ -93,7 +93,7 @@ The host groups to propagate, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixHostGroupId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

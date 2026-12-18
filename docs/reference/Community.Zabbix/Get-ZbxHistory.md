@@ -12,7 +12,7 @@ Gets the history records of the values items collected.
 ```
 Get-ZbxHistory
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixItemId[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Editable]
    [-From <DateTimeOffset>]
@@ -37,7 +37,7 @@ Get-ZbxHistory
 ```
 Get-ZbxHistory
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixItemId[]>
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Editable]
    [-From <DateTimeOffset>]
@@ -142,7 +142,7 @@ The objects' ids; piped objects carrying ItemId bind here, and a piped id select
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixItemId[]` |
 | Parameter sets | ById, All |
 | Aliases | ItemId |
 | Required | True, False |
@@ -379,7 +379,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixItemId[]`: Bound to -Id (ByPropertyName). The id of an item: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixHost>[]`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixItemValueType`: Bound to -ValueType (ByPropertyName). The type of an item's values, which decides where its history is kept.
 

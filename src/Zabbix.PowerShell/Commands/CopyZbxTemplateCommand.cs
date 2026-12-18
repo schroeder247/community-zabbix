@@ -32,8 +32,15 @@ public sealed class CopyZbxTemplateCommand : ZabbixTargetCmdlet<ZabbixTemplate>
     /// <summary>The template to copy, by id. A piped id selects the same way.</summary>
     [Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.ById)]
     [ZabbixId]
-    [ValidateRange(ValidateRangeKind.Positive)]
-    public override ulong[]? Id { get; set; }
+    [ZabbixPositiveId]
+    public ZabbixTemplateId[]? Id { get; set; }
+
+    /// <inheritdoc/>
+    private protected override ulong[]? IdValues
+    {
+        get => ZabbixIdValues.Numbers(Id);
+        set => Id = ZabbixIdValues.Typed<ZabbixTemplateId>(value);
+    }
 
     /// <summary>The technical name for the copy.</summary>
     [Parameter(Mandatory = true, Position = 1)]

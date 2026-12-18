@@ -13,7 +13,8 @@ public sealed record ZabbixItemTestHost : IJsonOnSerializing
 {
     /// <summary>The host, when it is saved.</summary>
     [JsonPropertyName("hostid")]
-    public ulong? HostId { get; set; }
+    [JsonConverter(typeof(ZabbixIdNumberJsonConverter<ZabbixHostId>))]
+    public ZabbixHostId? HostId { get; set; }
 
     /// <summary>The host's technical name; a calculated item's formula reads it.</summary>
     [JsonPropertyName("host")]
@@ -21,7 +22,8 @@ public sealed record ZabbixItemTestHost : IJsonOnSerializing
 
     /// <summary>The proxy that collects the value; 0 or absent for the server itself.</summary>
     [JsonPropertyName("proxyid")]
-    public ulong? ProxyId { get; set; }
+    [JsonConverter(typeof(ZabbixIdNumberJsonConverter<ZabbixProxyId>))]
+    public ZabbixProxyId? ProxyId { get; set; }
 
     /// <summary>The interface the server connects to.</summary>
     [JsonPropertyName("interface")]

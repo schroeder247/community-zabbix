@@ -38,7 +38,7 @@ Remove-ZbxGraphPrototype
 
 ```
 Remove-ZbxGraphPrototype
-   -Id <ulong[]>
+   -Id <ZabbixGraphPrototypeId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The graph prototypes to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixGraphPrototypeId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

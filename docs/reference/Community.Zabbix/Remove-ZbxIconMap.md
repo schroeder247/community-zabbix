@@ -38,7 +38,7 @@ Remove-ZbxIconMap
 
 ```
 Remove-ZbxIconMap
-   -Id <ulong[]>
+   -Id <ZabbixIconMapId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The icon maps to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixIconMapId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

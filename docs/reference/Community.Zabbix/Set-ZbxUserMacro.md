@@ -54,7 +54,7 @@ Set-ZbxUserMacro
 
 ```
 Set-ZbxUserMacro
-   -Id <ulong[]>
+   -Id <ZabbixUserMacroId[]>
    [-NewName <string>]
    [-Type <ZabbixMacroType>]
    [-Value <string>]
@@ -117,7 +117,7 @@ The user macros to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixUserMacroId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

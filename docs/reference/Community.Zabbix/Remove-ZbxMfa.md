@@ -38,7 +38,7 @@ Remove-ZbxMfa
 
 ```
 Remove-ZbxMfa
-   -Id <ulong[]>
+   -Id <ZabbixMfaMethodId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The MFA methods to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixMfaMethodId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

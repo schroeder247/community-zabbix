@@ -213,7 +213,7 @@ public sealed class PipelineMatrixTests
         }
 
         // The entity a parameter refers to: ZabbixReference<T>'s T; the hidden -InputObject a ZabbixTargetCmdlet<T> routes
-        // (objects, ids and names of T) is T; a ulong on a Get-'s -Id is the Get's entity; a ulong whose name or alias is
+        // (objects, ids and names of T) is T; an id (a ulong or a typed id) on a Get-'s -Id is the Get's entity; an id whose name or alias is
         // an entity's own id member (New-ZbxItem -HostId) is that entity.
         private static Type? EntityOf(Type cmdlet, PropertyInfo property)
         {
@@ -221,7 +221,7 @@ public sealed class PipelineMatrixTests
             if (type.IsArray) type = type.GetElementType()!;
             if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(ZabbixReference<>)) return type.GetGenericArguments()[0];
             if (Routes(cmdlet, property)) return TargetOf(cmdlet);
-            if (type != typeof(ulong)) return null;
+            if (!IsId(type)) return null;                                          // a ulong, or the object's id type
             for (Type? t = cmdlet; t is not null; t = t.BaseType)
                 if (t.IsGenericType && t.GetGenericTypeDefinition() == typeof(ZabbixGetCmdlet<,>) && property.Name == "Id") return t.GetGenericArguments()[0];
             string[] names = [property.Name, .. property.GetCustomAttributes<AliasAttribute>(true).SelectMany(a => a.AliasNames)];
@@ -501,7 +501,7 @@ public sealed class PipelineMatrixTests
                 if (t == typeof(string)) return "'zbx-x'";
                 if (t == typeof(System.Security.SecureString)) return "(ConvertTo-SecureString 'x' -AsPlainText -Force)";
                 if (t.IsEnum) return "'" + Enum.GetNames(t)[0] + "'";
-                if (t == typeof(ulong) || t.IsGenericType) return "'1'";
+                if (IsId(t) || t.IsGenericType) return "'1'";
                 if (t == typeof(int) || t == typeof(long)) return "1";
                 if (t == typeof(Hashtable)) return "@{}";
                 return "$null";

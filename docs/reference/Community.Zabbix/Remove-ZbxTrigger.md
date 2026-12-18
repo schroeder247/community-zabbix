@@ -38,7 +38,7 @@ Remove-ZbxTrigger
 
 ```
 Remove-ZbxTrigger
-   -Id <ulong[]>
+   -Id <ZabbixTriggerId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The triggers to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixTriggerId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

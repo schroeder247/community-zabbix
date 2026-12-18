@@ -39,7 +39,7 @@ Copy-ZbxHost
 ```
 Copy-ZbxHost
    [-NewName] <string>
-   -Id <ulong[]>
+   -Id <ZabbixHostId[]>
    [-Force]
    [-PassThru]
    [-Connection <ZabbixConnection>]
@@ -94,7 +94,7 @@ The host to copy, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixHostId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

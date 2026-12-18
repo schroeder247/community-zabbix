@@ -113,7 +113,7 @@ public sealed record ZabbixServerStatus
         var proxies = new SortedSet<ulong>();
         foreach (ZabbixStatusEntry entry in (sections.Hosts ?? []).Concat(sections.Items ?? []).Concat(sections.RequiredPerformance ?? []))
         {
-            if (entry.Attributes?.ProxyId is ulong proxy and not 0) proxies.Add(proxy);
+            if (entry.Attributes?.ProxyId is { Value: not 0 } proxy) proxies.Add(proxy.Value);
         }
         return new ZabbixServerStatus
         {
@@ -204,7 +204,8 @@ internal sealed record ZabbixStatusAttributes
     public static ZabbixStatusAttributes None { get; } = new();
 
     [JsonPropertyName("proxyid")]
-    public ulong? ProxyId { get; init; }
+    [JsonConverter(typeof(ZabbixIdNumberJsonConverter<ZabbixProxyId>))]
+    public ZabbixProxyId? ProxyId { get; init; }
 
     [JsonPropertyName("status")]
     public int? Status { get; init; }

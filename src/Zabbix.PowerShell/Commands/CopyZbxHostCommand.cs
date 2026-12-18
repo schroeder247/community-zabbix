@@ -32,8 +32,15 @@ public sealed class CopyZbxHostCommand : ZabbixTargetCmdlet<ZabbixHost>
     /// <summary>The host to copy, by id. A piped id selects the same way.</summary>
     [Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.ById)]
     [ZabbixId]
-    [ValidateRange(ValidateRangeKind.Positive)]
-    public override ulong[]? Id { get; set; }
+    [ZabbixPositiveId]
+    public ZabbixHostId[]? Id { get; set; }
+
+    /// <inheritdoc/>
+    private protected override ulong[]? IdValues
+    {
+        get => ZabbixIdValues.Numbers(Id);
+        set => Id = ZabbixIdValues.Typed<ZabbixHostId>(value);
+    }
 
     /// <summary>The technical name for the copy.</summary>
     [Parameter(Mandatory = true, Position = 1)]

@@ -30,6 +30,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   takes the `ZabbixHostId` that `CreateAsync` returned, as the id lists (`h.GroupId.In(groupId)`) already did; a number still
   converts. 118 filter fields across the gets change from `ulong`; polymorphic ids stay `ulong`. The lambda filter records
   match: `q.Filter.HostId = [hostId]` takes `ZabbixHostId` too (117 members). Found in beta testing.
+- **Every id is typed, across every package and the PowerShell modules** ([ADR 0034](docs/adr/0034-typed-ids.md)). 34 parts
+  that Zabbix keys by their own id get id types (`ZabbixActionOperationId`, `ZabbixDashboardPageId`, `ZabbixMapElementId`,
+  …), and the remaining references are typed (`assigned_proxyid`, `creator_userid`, a user group's rights, an event id
+  range in `Where`). The id types move to `Community.Zabbix.Abstractions`, so the wire, agent and proxy libraries use them:
+  the proxy configuration's dictionaries, history, task, discovery and connector records, queue and status entries, and
+  item assignments. Those protocols still write ids as JSON numbers. In PowerShell, `-Id` and every id parameter take
+  the object's id type; numbers, text, CSV columns and piped records bind as before. A test now fails the build when a
+  raw `ulong` id appears in a public surface; the ids whose object another field names (`objectid`, `resourceid`,
+  `elementid`) are listed there and stay `ulong`.
 - **An enum name the API doesn't know is refused with the names that would do**: `'Equals' is not a
   ZabbixMaintenanceTagOperator: use Equal, NotEqual, Like, NotLike, or the member's number.`
 - **A new logo**: a gauge with its needle in Zabbix red, on the project navy. It replaces the C ring in `assets/logo.svg`

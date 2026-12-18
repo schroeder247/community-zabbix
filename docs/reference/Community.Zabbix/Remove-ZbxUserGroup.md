@@ -38,7 +38,7 @@ Remove-ZbxUserGroup
 
 ```
 Remove-ZbxUserGroup
-   -Id <ulong[]>
+   -Id <ZabbixUserGroupId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The user groups to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixUserGroupId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

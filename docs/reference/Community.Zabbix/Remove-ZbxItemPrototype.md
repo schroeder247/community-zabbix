@@ -38,7 +38,7 @@ Remove-ZbxItemPrototype
 
 ```
 Remove-ZbxItemPrototype
-   -Id <ulong[]>
+   -Id <ZabbixItemPrototypeId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The item prototypes to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixItemPrototypeId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

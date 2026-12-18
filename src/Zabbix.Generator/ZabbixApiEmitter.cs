@@ -67,7 +67,11 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         _jsonRoots.Clear();
         _sendableBags.Clear();
         var files = new List<GeneratedSource>();
-        if (part == ZabbixApiPart.Models)
+        if (part == ZabbixApiPart.Ids)
+        {
+            files.AddRange(EmitIdTypes());
+        }
+        else if (part == ZabbixApiPart.Models)
         {
             foreach (EnumDescription e in api.Enums)
             {
@@ -80,7 +84,6 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
                 cancellationToken.ThrowIfCancellationRequested();
                 files.Add(new(Prefixed(t.Name) + ".g.cs", EmitRecord(t)));
             }
-            files.AddRange(EmitIdTypes());
             files.AddRange(EmitFieldGrammar());
             files.AddRange(EmitQueries());
             files.Add(new("ZabbixApiMethods.g.cs", EmitCapabilities()));

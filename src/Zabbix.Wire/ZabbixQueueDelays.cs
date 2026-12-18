@@ -23,7 +23,7 @@ public sealed record ZabbixQueueDelays
     /// <param name="delay60">How many items are overdue 60 to 300 seconds.</param>
     /// <param name="delay300">How many items are overdue 300 to 600 seconds.</param>
     /// <param name="delay600">How many items are overdue more than 600 seconds.</param>
-    public ZabbixQueueDelays(int? itemType, ulong? proxyId, long delay5, long delay10, long delay30, long delay60, long delay300, long delay600)
+    public ZabbixQueueDelays(int? itemType, ZabbixProxyId? proxyId, long delay5, long delay10, long delay30, long delay60, long delay300, long delay600)
     {
         ItemType = itemType;
         ProxyId = proxyId;
@@ -41,7 +41,8 @@ public sealed record ZabbixQueueDelays
 
     /// <summary>Gets the proxy, when the rows are grouped by proxy; 0 is the server itself.</summary>
     [JsonPropertyName("proxyid")]
-    public ulong? ProxyId { get; init; }
+    [JsonConverter(typeof(ZabbixIdNumberJsonConverter<ZabbixProxyId>))]
+    public ZabbixProxyId? ProxyId { get; init; }
 
     /// <summary>Gets how many items are overdue 5 to 10 seconds.</summary>
     [JsonPropertyName("delay5")]

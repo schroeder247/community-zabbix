@@ -38,7 +38,7 @@ Remove-ZbxTemplate
 
 ```
 Remove-ZbxTemplate
-   -Id <ulong[]>
+   -Id <ZabbixTemplateId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -95,7 +95,7 @@ The templates to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixTemplateId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

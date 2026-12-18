@@ -12,7 +12,7 @@ Gets the SLAs that set the uptime services should reach.
 ```
 Get-ZbxSla
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixSlaId[]>]
    [-Service <ZabbixReference<ZabbixService>[]>]
    [-Include <string[]>]
    [-Editable]
@@ -58,7 +58,7 @@ Get-ZbxSla
 ```
 Get-ZbxSla
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixSlaId[]>
    [-Service <ZabbixReference<ZabbixService>[]>]
    [-Include <string[]>]
    [-Editable]
@@ -167,7 +167,7 @@ The objects' ids; piped objects carrying SlaId bind here, and a piped id selects
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixSlaId[]` |
 | Parameter sets | ById, All |
 | Aliases | SlaId |
 | Required | True, False |
@@ -374,7 +374,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixSlaId[]`: Bound to -Id (ByPropertyName). The id of an SLA: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixService>[]`: Bound to -Service (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 
 ## OUTPUTS

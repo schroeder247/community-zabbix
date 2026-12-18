@@ -20,7 +20,8 @@ internal sealed partial class ZabbixApiEmitter
     private string EmitIdType(string apiObject, string type)
     {
         string noun = api.Services.FirstOrDefault(s => s.Object == apiObject) is { } service ? Nouns(service).WithArticle : "an object";
-        var code = new StringBuilder(Opening(api.Range));
+        // no using of the requests' namespace: the ids live in Zabbix.Abstractions, below the records
+        var code = new StringBuilder("// Emitted by Zabbix.Generator from the Zabbix " + api.Range + " API description (schema/zabbix-api.json). Do not edit.\n#nullable enable\nnamespace Community.Zabbix;\n\n");
         code.Append("/// <summary>\n/// The id of ").Append(CodeText.Doc(noun, apiObject)).Append(" (<c>").Append(apiObject).Append("</c>): the number the server gives it, typed so that another object's id\n")
             .Append("/// doesn't compile where this one belongs. A <see cref=\"ulong\"/> converts to one implicitly; one converts back with an\n")
             .Append("/// explicit cast or <see cref=\"Value\"/>. On the wire it is the decimal string Zabbix sends.\n/// </summary>\n")

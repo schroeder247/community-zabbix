@@ -38,7 +38,7 @@ Remove-ZbxUserDirectory
 
 ```
 Remove-ZbxUserDirectory
-   -Id <ulong[]>
+   -Id <ZabbixUserDirectoryId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The user directories to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixUserDirectoryId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

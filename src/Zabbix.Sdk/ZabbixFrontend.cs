@@ -293,7 +293,7 @@ public sealed class ZabbixFrontend
                 ? Missing(page, "whether it is on a host or a template (read it with selectHosts, or set Context)")
                 : new ArgumentException("An item on a template has no latest data; only a host's item has.", nameof(page));
         }
-        return page.HostId is ulong host and not 0 ? host.ToString(CultureInfo.InvariantCulture) : throw Missing(page, "its host (read it with selectHosts, or set HostId)");
+        return page.HostId?.Value is ulong host and not 0 ? host.ToString(CultureInfo.InvariantCulture) : throw Missing(page, "its host (read it with selectHosts, or set HostId)");
     }
 
     private static string NameOf(ZabbixPageTarget page)
@@ -305,7 +305,7 @@ public sealed class ZabbixFrontend
             : throw Missing(page, "its event source (read it with eventsource, or set EventSource)");
 
     private static string TriggerOf(ZabbixPageTarget page)
-        => page.TriggerId is ulong trigger and not 0
+        => page.TriggerId?.Value is ulong trigger and not 0
             ? trigger.ToString(CultureInfo.InvariantCulture)
             : throw Missing(page, "its trigger: only a trigger's problem or event has a page (read it with source, object and objectid, or set TriggerId)");
 

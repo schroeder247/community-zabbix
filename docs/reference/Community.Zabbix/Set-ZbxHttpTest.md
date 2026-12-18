@@ -80,7 +80,7 @@ Set-ZbxHttpTest
 
 ```
 Set-ZbxHttpTest
-   -Id <ulong[]>
+   -Id <ZabbixHttpTestId[]>
    [-NewName <string>]
    [-Delay <ZabbixDuration>]
    [-Retries <int>]
@@ -159,7 +159,7 @@ The web scenarios to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixHttpTestId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

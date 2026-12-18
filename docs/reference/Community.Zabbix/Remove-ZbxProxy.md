@@ -38,7 +38,7 @@ Remove-ZbxProxy
 
 ```
 Remove-ZbxProxy
-   -Id <ulong[]>
+   -Id <ZabbixProxyId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -105,7 +105,7 @@ The proxies to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixProxyId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

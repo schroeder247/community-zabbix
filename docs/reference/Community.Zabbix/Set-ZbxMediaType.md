@@ -126,7 +126,7 @@ Set-ZbxMediaType
 
 ```
 Set-ZbxMediaType
-   -Id <ulong[]>
+   -Id <ZabbixMediaTypeId[]>
    [-Type <ZabbixMediaTypeKind>]
    [-NewName <string>]
    [-SmtpServer <string>]
@@ -225,7 +225,7 @@ The media types to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixMediaTypeId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

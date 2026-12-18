@@ -62,7 +62,7 @@ Set-ZbxSla
 
 ```
 Set-ZbxSla
-   -Id <ulong[]>
+   -Id <ZabbixSlaId[]>
    [-NewName <string>]
    [-Period <ZabbixSlaPeriod>]
    [-Slo <double>]
@@ -129,7 +129,7 @@ The SLAs to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixSlaId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

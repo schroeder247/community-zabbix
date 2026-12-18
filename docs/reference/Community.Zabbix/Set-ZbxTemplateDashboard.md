@@ -52,7 +52,7 @@ Set-ZbxTemplateDashboard
 
 ```
 Set-ZbxTemplateDashboard
-   -Id <ulong[]>
+   -Id <ZabbixTemplateDashboardId[]>
    [-Uuid <string>]
    [-NewName <string>]
    [-DisplayPeriod <int>]
@@ -114,7 +114,7 @@ The template dashboards to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixTemplateDashboardId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

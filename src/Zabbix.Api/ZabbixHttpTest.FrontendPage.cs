@@ -8,7 +8,7 @@ public sealed partial record ZabbixHttpTest : IZabbixFrontendPage
     ZabbixPageTarget IZabbixFrontendPage.ToPageTarget()
         => new(ZabbixPageKind.WebScenario, HttpTestId?.Value, Name)
         {
-            HostId = HostId?.Value ?? ZabbixPageTarget.OnlyHost(Hosts)?.HostId?.Value,
+            HostId = HostId ?? ZabbixPageTarget.OnlyHost(Hosts)?.HostId,
             Context = ZabbixPageTarget.ContextOf(Hosts),
         };
 }

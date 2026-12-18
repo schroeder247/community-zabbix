@@ -60,7 +60,7 @@ Set-ZbxCepRule
 
 ```
 Set-ZbxCepRule
-   -Id <ulong[]>
+   -Id <ZabbixCepRuleId[]>
    [-NewName <string>]
    [-Filter <ZabbixCepRuleFilterRequest>]
    [-WindowType <ZabbixCepRuleWindowType>]
@@ -126,7 +126,7 @@ The event processing rules to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixCepRuleId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

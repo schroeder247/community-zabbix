@@ -20,8 +20,15 @@ public sealed class InvokeZbxHostGroupPropagationCommand : ZabbixTargetCmdlet<Za
     /// <summary>The host groups to propagate, by id. A piped id selects the same way.</summary>
     [Parameter(Mandatory = true, ParameterSetName = ZabbixParameterSets.ById)]
     [ZabbixId]
-    [ValidateRange(ValidateRangeKind.Positive)]
-    public override ulong[]? Id { get; set; }
+    [ZabbixPositiveId]
+    public ZabbixHostGroupId[]? Id { get; set; }
+
+    /// <inheritdoc/>
+    private protected override ulong[]? IdValues
+    {
+        get => ZabbixIdValues.Numbers(Id);
+        set => Id = ZabbixIdValues.Typed<ZabbixHostGroupId>(value);
+    }
 
     /// <summary>Propagates the group's user permissions to its subgroups.</summary>
     [Parameter]

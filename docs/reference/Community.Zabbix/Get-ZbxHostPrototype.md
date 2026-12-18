@@ -12,7 +12,7 @@ Gets the host prototypes that discovery rules turn into hosts.
 ```
 Get-ZbxHostPrototype
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixHostPrototypeId[]>]
    [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>]
    [-Include <string[]>]
    [-Editable]
@@ -58,7 +58,7 @@ Get-ZbxHostPrototype
 ```
 Get-ZbxHostPrototype
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixHostPrototypeId[]>
    [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>]
    [-Include <string[]>]
    [-Editable]
@@ -167,7 +167,7 @@ The objects' ids; piped objects carrying HostId bind here, and a piped id select
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixHostPrototypeId[]` |
 | Parameter sets | ById, All |
 | Aliases | HostId |
 | Required | True, False |
@@ -374,7 +374,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixHostPrototypeId[]`: Bound to -Id (ByPropertyName). The id of a host prototype: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixDiscoveryRule>[]`: Bound to -Discovery (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 
 ## OUTPUTS

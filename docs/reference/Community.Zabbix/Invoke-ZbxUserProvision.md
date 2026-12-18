@@ -38,7 +38,7 @@ Invoke-ZbxUserProvision
 
 ```
 Invoke-ZbxUserProvision
-   -Id <ulong[]>
+   -Id <ZabbixUserId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The users to provision, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixUserId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

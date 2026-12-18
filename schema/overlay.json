@@ -31549,7 +31549,11 @@
    "TemplateMassRemoveRequest.templateids_link": "template",
    "ConfigurationExportOptionRequest.global_regexes": "regexp",
    "UserGroupHostGroupRight.id": "hostgroup",
-   "UserGroupTemplateGroupRight.id": "templategroup"
+   "UserGroupTemplateGroupRight.id": "templategroup",
+   "UserGroupRight.id": "hostgroup",
+   "UserGroupRightRequest.id": "hostgroup",
+   "UserGroupHostGroupRightRequest.id": "hostgroup",
+   "UserGroupTemplateGroupRightRequest.id": "templategroup"
   }
  }
 }

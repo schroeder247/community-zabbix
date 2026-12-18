@@ -9,7 +9,7 @@ Builds a map link trigger for the -LinkTrigger of New-ZbxMapLink.
 
 ```
 New-ZbxMapLinkTrigger
-   [-TriggerId] <ulong>
+   [-TriggerId] <ZabbixTriggerId>
    [-DrawType <ZabbixDrawType>]
    [-Color <string>]
    [<CommonParameters>]
@@ -47,7 +47,7 @@ ID of the trigger whose problem state changes how the link is drawn.
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixTriggerId` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | True |

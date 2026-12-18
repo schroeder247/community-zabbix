@@ -38,7 +38,7 @@ Remove-ZbxUser
 
 ```
 Remove-ZbxUser
-   -Id <ulong[]>
+   -Id <ZabbixUserId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -95,7 +95,7 @@ The users to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixUserId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

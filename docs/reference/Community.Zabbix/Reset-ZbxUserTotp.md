@@ -40,7 +40,7 @@ Reset-ZbxUserTotp
 
 ```
 Reset-ZbxUserTotp
-   -Id <ulong[]>
+   -Id <ZabbixUserId[]>
    [-PassThru]
    [-Force]
    [-BatchSize <int>]
@@ -96,7 +96,7 @@ The users whose TOTP secret to reset, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixUserId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

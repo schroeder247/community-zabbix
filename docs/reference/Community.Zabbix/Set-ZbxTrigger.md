@@ -78,7 +78,7 @@ Set-ZbxTrigger
 
 ```
 Set-ZbxTrigger
-   -Id <ulong[]>
+   -Id <ZabbixTriggerId[]>
    [-NewName <string>]
    [-Expression <string>]
    [-EventName <string>]
@@ -162,7 +162,7 @@ The triggers to change, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixTriggerId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

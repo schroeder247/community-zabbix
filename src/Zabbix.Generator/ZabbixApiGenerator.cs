@@ -20,7 +20,7 @@ public sealed class ZabbixApiGenerator : IIncrementalGenerator
     {
         // A generator's output is invisible to the other generators, so the records go to one assembly
         // (ZabbixEmit=Models) and the clients that System.Text.Json's context must serialize them for go to another
-        // (ZabbixEmit=Clients); the context itself is written before CoreCompile by the build step in Zabbix.Sdk.csproj,
+        // (ZabbixEmit=Clients), and the id types to the assembly every protocol shares (ZabbixEmit=Ids); the context itself is written before CoreCompile by the build step in Zabbix.Sdk.csproj,
         // from this same emitter.
         // The members the last release shipped (PublicAPI.Shipped.txt, which the public-API analyzers read already): a member
         // renamed since keeps its shipped name as an [Obsolete] forwarder (ZabbixApiEmitter.EmitRenamedForwarder).
@@ -30,12 +30,12 @@ public sealed class ZabbixApiGenerator : IIncrementalGenerator
             .Collect()
             .Select(static (texts, _) => ShippedMembers(texts));
         IncrementalValuesProvider<GeneratorOutput> output = DescriptionPipeline.Select(context, static name => name == "zabbix-api.json")
-            .Select(static (selected, cancellationToken) => DescriptionPipeline.Parse(selected.Text, selected.Part == "Clients" ? "Clients" : "Models", cancellationToken))
+            .Select(static (selected, cancellationToken) => DescriptionPipeline.Parse(selected.Text, selected.Part is "Clients" or "Ids" ? selected.Part : "Models", cancellationToken))
             .WithTrackingName(DescriptionPipeline.ParseStep)
             .Combine(shipped)
             .Select(static (pair, cancellationToken) => DescriptionPipeline.Emit(
                 pair.Left,
-                (api, part, token) => new ZabbixApiEmitter(api, pair.Right).Emit(part == "Clients" ? ZabbixApiPart.Clients : ZabbixApiPart.Models, token),
+                (api, part, token) => new ZabbixApiEmitter(api, pair.Right).Emit(part switch { "Clients" => ZabbixApiPart.Clients, "Ids" => ZabbixApiPart.Ids, _ => ZabbixApiPart.Models }, token),
                 cancellationToken))
             .WithTrackingName(DescriptionPipeline.EmitStep);
 

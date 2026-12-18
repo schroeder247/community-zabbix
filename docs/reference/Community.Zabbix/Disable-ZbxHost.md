@@ -40,7 +40,7 @@ Disable-ZbxHost
 
 ```
 Disable-ZbxHost
-   -Id <ulong[]>
+   -Id <ZabbixHostId[]>
    [-Force]
    [-PassThru]
    [-BatchSize <int>]
@@ -97,7 +97,7 @@ The hosts, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixHostId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

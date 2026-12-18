@@ -12,7 +12,7 @@ Gets the item prototypes that discovery rules turn into items.
 ```
 Get-ZbxItemPrototype
    [-SortField <string[]>]
-   [-Id <ulong[]>]
+   [-Id <ZabbixItemPrototypeId[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>]
@@ -68,7 +68,7 @@ Get-ZbxItemPrototype
 ```
 Get-ZbxItemPrototype
    [-SortField <string[]>]
-   -Id <ulong[]>
+   -Id <ZabbixItemPrototypeId[]>
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>]
@@ -187,7 +187,7 @@ The objects' ids; piped objects carrying ItemId bind here, and a piped id select
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixItemPrototypeId[]` |
 | Parameter sets | ById, All |
 | Aliases | ItemId |
 | Required | True, False |
@@ -469,7 +469,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ulong[]`: Bound to -Id (ByPropertyName).
+- `ZabbixItemPrototypeId[]`: Bound to -Id (ByPropertyName). The id of an item prototype: the number the server gives it, typed so that another object's id doesn't compile where this one belongs.
 - `ZabbixReference<ZabbixTemplate>[]`: Bound to -Template (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixHost>[]`: Bound to -HostReference (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixReference<ZabbixDiscoveryRule>[]`: Bound to -Discovery (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.

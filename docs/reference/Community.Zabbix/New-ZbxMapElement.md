@@ -11,18 +11,18 @@ Builds a map element for the -Element of New-ZbxMap and Set-ZbxMap.
 New-ZbxMapElement
    [-EvaluationType <ZabbixConditionEvaluationType>]
    [-Tag <ZabbixMapElementTagRequest[]>]
-   [-MapElementId <ulong>]
+   [-MapElementId <ZabbixMapElementId>]
    [-ShowLabel <ZabbixMapShowElementLabel>]
    [-ZIndex <int>]
    [-ElementType <ZabbixMapElementType>]
-   [-IconIdOff <ulong>]
-   [-IconIdOn <ulong>]
+   [-IconIdOff <ZabbixImageId>]
+   [-IconIdOn <ZabbixImageId>]
    [-Label <string>]
    [-LabelLocation <ZabbixMapLabelLocation>]
    [-X <int>]
    [-Y <int>]
-   [-IconIdDisabled <ulong>]
-   [-IconIdMaintenance <ulong>]
+   [-IconIdDisabled <ZabbixImageId>]
+   [-IconIdMaintenance <ZabbixImageId>]
    [-ElementSubType <ZabbixMapElementSubType>]
    [-AreaType <ZabbixMapElementAreaType>]
    [-Width <int>]
@@ -97,7 +97,7 @@ ID of an existing map element; omit it to add a new element.
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixMapElementId` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -157,7 +157,7 @@ ID of the image used as the element icon in the default (OK) state.
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixImageId` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -172,7 +172,7 @@ ID of the image used as the element icon when the element has a problem.
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixImageId` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -247,7 +247,7 @@ ID of the image used as the element icon when the element is disabled.
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixImageId` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -262,7 +262,7 @@ ID of the image used as the element icon when the element is in maintenance.
 
 | | |
 | --- | --- |
-| Type | `ulong` |
+| Type | `ZabbixImageId` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

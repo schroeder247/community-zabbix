@@ -38,7 +38,7 @@ Remove-ZbxToken
 
 ```
 Remove-ZbxToken
-   -Id <ulong[]>
+   -Id <ZabbixTokenId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The API tokens to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixTokenId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

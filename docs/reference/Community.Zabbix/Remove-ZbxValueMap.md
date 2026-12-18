@@ -38,7 +38,7 @@ Remove-ZbxValueMap
 
 ```
 Remove-ZbxValueMap
-   -Id <ulong[]>
+   -Id <ZabbixValueMapId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The value maps to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixValueMapId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |

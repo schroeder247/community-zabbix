@@ -38,7 +38,7 @@ Remove-ZbxService
 
 ```
 Remove-ZbxService
-   -Id <ulong[]>
+   -Id <ZabbixServiceId[]>
    [-Force]
    [-BatchSize <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
@@ -93,7 +93,7 @@ The services to delete, by id. A piped id selects the same way.
 
 | | |
 | --- | --- |
-| Type | `ulong[]` |
+| Type | `ZabbixServiceId[]` |
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |
