@@ -3,94 +3,18 @@
 - name: Home
   href: index.md
 - name: Start
-  items:
-  - name: Documentation home
-    href: docs/README.md
-  - name: Overview
-    href: docs/start/overview.md
-  - name: Zabbix concepts
-    href: docs/start/zabbix-concepts.md
-  - name: Install
-    href: docs/start/install.md
-  - name: Run a lab server
-    href: docs/start/lab.md
-- name: .NET path
-  items:
-  - name: About the path
-    href: docs/sdk/README.md
-  - name: 1. Your first program
-    href: docs/sdk/01-quickstart.md
-  - name: 2. The API client
-    href: docs/sdk/02-api-client.md
-  - name: 3. Query with LINQ
-    href: docs/sdk/03-linq-queries.md
-  - name: 4. The API at scale
-    href: docs/sdk/04-api-at-scale.md
-  - name: 5. The wire client
-    href: docs/sdk/05-wire-client.md
-  - name: 6. Read and watch values
-    href: docs/sdk/06-read-and-watch-values.md
-  - name: 7. Agents
-    href: docs/sdk/07-agents.md
-  - name: 8. Custom items
-    href: docs/sdk/08-custom-items.md
-  - name: 9. Stores
-    href: docs/sdk/09-stores.md
-  - name: 10. .NET applications
-    href: docs/sdk/10-dotnet-applications.md
-  - name: 11. Proxies
-    href: docs/sdk/11-proxies.md
-  - name: 12. Listeners
-    href: docs/sdk/12-listeners.md
-  - name: 13. Configuration
-    href: docs/sdk/13-configuration.md
-  - name: 14. TLS and PSK
-    href: docs/sdk/14-tls-and-psk.md
-  - name: 15. Telemetry
-    href: docs/sdk/15-telemetry.md
-  - name: 16. Test your code
-    href: docs/sdk/16-testing.md
+  href: docs/start/
 - name: PowerShell path
-  items:
-  - name: About the path
-    href: docs/powershell/README.md
-  - name: 1. Your first commands
-    href: docs/powershell/01-quickstart.md
-  - name: 2. Connect and read
-    href: docs/powershell/02-connect-and-read.md
-  - name: 3. Manage objects
-    href: docs/powershell/03-manage-objects.md
-  - name: 4. Administration tasks
-    href: docs/powershell/04-admin-tasks.md
-  - name: 5. Send, read and watch values
-    href: docs/powershell/05-values.md
-  - name: 6. Agents
-    href: docs/powershell/06-agents.md
-  - name: 7. Proxies and connectors
-    href: docs/powershell/07-proxies.md
-  - name: 8. Automation
-    href: docs/powershell/08-automation.md
+  href: docs/powershell/
+- name: .NET path
+  href: docs/sdk/
 - name: Samples
   href: samples/README.md
 - name: Reference
-  items:
-  - name: .NET API
-    href: api/
-  - name: Community.Zabbix commands
-    href: docs/reference/Community.Zabbix/README.md
-  - name: Community.Zabbix.Agent commands
-    href: docs/reference/Community.Zabbix.Agent/README.md
-  - name: Community.Zabbix.Proxy commands
-    href: docs/reference/Community.Zabbix.Proxy/README.md
-  - name: Bundled items
-    href: docs/reference/bundled-items.md
-  - name: Troubleshooting
-    href: docs/reference/troubleshooting.md
-  - name: Known limitations
-    href: docs/reference/known-limitations.md
-  - name: Glossary
-    href: docs/reference/glossary.md
-  - name: Generator diagnostics
-    href: docs/generator-diagnostics.md
-  - name: Changelog
-    href: CHANGELOG.md
+  href: docs/reference/
+- name: .NET API
+  href: api/
+- name: Project
+  href: docs/
+- name: Wiki
+  href: https://github.com/schroeder247/community-zabbix/wiki

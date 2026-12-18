@@ -27,9 +27,13 @@ until November 14, 2028 ([.NET support policy](https://dotnet.microsoft.com/plat
 `net12.0`. A target leaves in the first release after its .NET's end of support, never before, so an application on a
 supported .NET always gets a build, and that release is a minor version. The modules build for the .NET the oldest
 supported PowerShell runs on, PowerShell 7.6 on .NET 10, and move with it. The build moves to a newer SDK in one reviewed
-change. [Features](overview.md#what-the-net-11-build-adds) lists what the `net11.0` build does differently.
+change. [Features](../reference/features.md#what-the-net-11-build-adds) lists what the `net11.0` build does differently.
 
-The current release is 1.0.0-rc.1, the release candidate for 1.0.0. A prerelease installs only when you ask for one:
+> [!IMPORTANT]
+> No release has been published yet. Until 1.0.0-rc.1 is, use [your own build](#use-your-own-build) of the packages, or
+> [build the modules from source](#from-source). The sections on feeds and releases below apply from that release on.
+
+The first release will be 1.0.0-rc.1, the release candidate for 1.0.0. A prerelease installs only when you ask for one:
 add `--prerelease` to `dotnet add package`, `-Prerelease` to `Install-PSResource`, or name the version
 (`--version 1.0.0-rc.1`, `-Version 1.0.0-rc1`). Every section below carries the same files.
 
@@ -57,7 +61,7 @@ Install-PSResource Community.Zabbix.Agent -Prerelease   # agent sessions; instal
 Install-PSResource Community.Zabbix.Proxy -Prerelease   # proxy sessions and the connector stream; installs Community.Zabbix
 ```
 
-`Update-PSResource Community.Zabbix* -Prerelease` updates all three. While 1.0.0-rc.1 is the newest release, `--prerelease` and `-Prerelease` pick it; from 1.0.0 on, leave them out. `Install-Module` (PowerShellGet 2) works too.
+`Update-PSResource Community.Zabbix* -Prerelease` updates all three. Until 1.0.0 is out, `--prerelease` and `-Prerelease` pick it; from 1.0.0 on, leave them out. `Install-Module` (PowerShellGet 2) works too.
 
 ## From a GitHub release
 

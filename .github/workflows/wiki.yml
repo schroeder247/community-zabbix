@@ -2,14 +2,13 @@
 # License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 name: Wiki
 
-# The wiki is a map of the documentation site, generated from toc.yml (docs/adr/0035-documentation-structure.md). Every
-# push to main that changes the table of contents or a page rewrites its three navigation pages.
+# The wiki's pages are kept in docs/wiki/ (docs/adr/0036-readme-wiki-site.md). Every push to main that changes one publishes
+# them, with their links pointed at the wiki or the documentation site.
 on:
   push:
     branches: [main]
     paths:
-      - 'toc.yml'
-      - 'docs/**'
+      - 'docs/wiki/**'
       - 'tools/Build-ZbxWiki.ps1'
       - 'Directory.Build.props'   # the notices in the footer
       - '.github/workflows/wiki.yml'
@@ -45,7 +44,7 @@ jobs:
             echo "::warning::The wiki has no pages yet. Save any first page under the repository's Wiki tab, then run this workflow again."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           fi
-      - name: Write the navigation pages
+      - name: Write the pages
         if: steps.clone.outputs.ready == 'true'
         shell: pwsh
         run: |
@@ -61,5 +60,5 @@ jobs:
             exit 0
           fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit -m "Update navigation from toc.yml at ${GITHUB_SHA::7}"
+            commit -m "Publish docs/wiki at ${GITHUB_SHA::7}"
           git push

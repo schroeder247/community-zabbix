@@ -5,6 +5,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 # 0035. One site, two learning paths of numbered chapters
 
 - **Status:** Accepted; amended 2026-12-18 (the site's theme, below)
+- **Amended by:** [0036](0036-readme-wiki-site.md): what the README and the wiki hold (§5), and where the feature list lives
 - **Date:** 2026-12-18
 - **Amends:** [0011](0011-documentation-structure.md) (where the guides live) and [0030](0030-learning-paths.md) (the paths become chapters rather than pages over the guides)
 

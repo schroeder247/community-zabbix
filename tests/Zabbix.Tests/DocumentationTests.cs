@@ -60,6 +60,7 @@ public sealed partial class DocumentationTests
             .Concat(Directory.EnumerateFiles(Path.Combine(root, "docs", "sdk"), "*.md"))
             .Concat(Directory.EnumerateFiles(Path.Combine(root, "docs", "powershell"), "*.md"))
             .Concat(Directory.EnumerateFiles(Path.Combine(root, "docs", "reference"), "*.md"))
+            .Concat(Directory.EnumerateFiles(Path.Combine(root, "docs", "wiki"), "*.md"))
             .Concat(Directory.EnumerateDirectories(Path.Combine(root, "src")).Select(project => Path.Combine(project, "README.md")).Where(File.Exists))
             .Concat(Directory.EnumerateDirectories(Path.Combine(root, "samples")).Select(sample => Path.Combine(sample, "README.md")).Where(File.Exists));
     }
