@@ -254,7 +254,7 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
                 MediaTypes = ZabbixIdValues.Ids<ZabbixMediaTypeId>(await IdsAsync(nameof(MediaType), MediaType, _mediaTypes, cancellationToken).ConfigureAwait(false)),
                 Dashboards = ZabbixIdValues.Ids<ZabbixTemplateDashboardId>(await IdsAsync(nameof(Dashboard), Dashboard, _dashboards, cancellationToken).ConfigureAwait(false)),
                 Images = ZabbixIdValues.Ids<ZabbixImageId>(await IdsAsync(nameof(Image), Image, _images, cancellationToken).ConfigureAwait(false)),
-                GlobalRegexes = await IdsAsync(nameof(RegExp), RegExp, _regExps, cancellationToken).ConfigureAwait(false),
+                GlobalRegexes = ZabbixIdValues.Ids<ZabbixRegExpId>(await IdsAsync(nameof(RegExp), RegExp, _regExps, cancellationToken).ConfigureAwait(false)),
             };
             // Objects named and none of one kind found (each a not-found error already): an export of the rest would leave
             // out what was asked for, and one of nothing would replace -Path with an empty document.

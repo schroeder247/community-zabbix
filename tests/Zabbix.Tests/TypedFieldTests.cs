@@ -70,11 +70,11 @@ public sealed class TypedFieldTests
         services.AddZabbixClient().UseFakeApi(fake);
         await using ServiceProvider provider = services.BuildValidated();
 
-        IReadOnlyDictionary<ulong, IReadOnlyList<ZabbixScript>> scripts = await provider.GetRequiredService<ZabbixClient>().Scripts
+        IReadOnlyDictionary<ZabbixHostId, IReadOnlyList<ZabbixScript>> scripts = await provider.GetRequiredService<ZabbixClient>().Scripts
             .GetByHostAsync([new(10084), new(10085)], TestContext.Current.CancellationToken);
 
-        Assert.Equal([10084UL, 10085UL], scripts.Keys.Order());
-        Assert.Equal("Ping", Assert.Single(scripts[10084]).Name);
-        Assert.Empty(scripts[10085]);
+        Assert.Equal([10084UL, 10085UL], scripts.Keys.Select(key => key.Value).Order());
+        Assert.Equal("Ping", Assert.Single(scripts[new ZabbixHostId(10084)]).Name);
+        Assert.Empty(scripts[new ZabbixHostId(10085)]);
     }
 }

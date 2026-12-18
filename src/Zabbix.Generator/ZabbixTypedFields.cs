@@ -20,7 +20,7 @@ namespace Community.Zabbix.Generator;
 /// <item><c>output:</c> and <c>list:field:</c>: a get's <c>output</c>, its <c>select</c> options and its <c>sortfield</c>,
 /// typed by the record whose fields they name (<c>output:object:Host</c>), or <c>json</c> where the SDK reads that
 /// object as JSON.</item>
-/// <item><see cref="IdMap"/>: a method's reply keyed by the ids it was asked about (<c>script.getscriptsbyhosts</c>).</item>
+/// <item><see cref="IdMap"/>: a method's reply keyed by the ids it was asked about, then the object they're of (<c>idmap:host:list:object:Script</c>, <c>script.getscriptsbyhosts</c>).</item>
 /// </list>
 /// </summary>
 internal static class ZabbixTypedFields
@@ -37,7 +37,7 @@ internal static class ZabbixTypedFields
     /// <summary>An item key: its name and parameters, as the item's <c>key_</c> holds them.</summary>
     public const string ItemKey = "itemkey";
 
-    /// <summary>A reply keyed by the ids the request named, before the kind of each entry: <c>idmap:list:object:Script</c>.</summary>
+    /// <summary>A reply keyed by the ids the request named, then their object and the kind of each entry: <c>idmap:host:list:object:Script</c>.</summary>
     public const string IdMap = "idmap:";
 
     /// <summary>The hosts that may send to a trapper, as Zabbix's comma-separated list (<c>API_IP_RANGES</c>).</summary>
@@ -51,7 +51,8 @@ internal static class ZabbixTypedFields
 
     // The methods whose reply is keyed by the ids the request named: the scripts a user may run on each host, and on each
     // event (CScript.php 7.0: getScriptsByHosts and getScriptsByEvents key their result by host id and by event id).
-    private static readonly HashSet<string> s_idKeyedReplies = new(StringComparer.Ordinal) { "script.getscriptsbyhosts", "script.getscriptsbyevents" };
+    // The replies keyed by the ids their request named, and the object those ids are of.
+    private static readonly Dictionary<string, string> s_idKeyedReplies = new(StringComparer.Ordinal) { ["script.getscriptsbyhosts"] = "host", ["script.getscriptsbyevents"] = "event" };
 
     // A select option whose name doesn't spell the member of the read record it fills: a graph's items are its gitems.
     private static readonly (string Object, string Select, string Member)[] s_selects =
@@ -97,7 +98,7 @@ internal static class ZabbixTypedFields
 
     // A reply keyed by the ids its request named is keyed by those ids, not by their text.
     private static string ReplyOf(MethodDescription method)
-        => s_idKeyedReplies.Contains(method.Api) && method.Result.StartsWith("map:", StringComparison.Ordinal) ? IdMap + method.Result.Substring(4) : method.Result;
+        => s_idKeyedReplies.TryGetValue(method.Api, out string? keys) && method.Result.StartsWith("map:", StringComparison.Ordinal) ? IdMap + keys + ":" + method.Result.Substring(4) : method.Result;
 
     // The record an output or select option names the fields of: a get's output names its record's, a select the record
     // the member it fills holds, found by the select's name without "select", case and underscores aside

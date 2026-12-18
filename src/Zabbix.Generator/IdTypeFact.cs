@@ -23,7 +23,7 @@ internal sealed record IdTypeFact(string Kind, string Key, string Value)
     {
         if (!root.TryGetProperty("idTypes", out JsonElement section) || section.ValueKind != JsonValueKind.Object) return [];
         var list = new List<IdTypeFact>();
-        foreach ((string kind, string property) in (ReadOnlySpan<(string, string)>)[("object", "objects"), ("alias", "aliases"), ("id", "ids"), ("field", "fields")])
+        foreach ((string kind, string property) in (ReadOnlySpan<(string, string)>)[("object", "objects"), ("object", "parts"), ("alias", "aliases"), ("id", "ids"), ("field", "fields")])
         {
             if (!section.TryGetProperty(property, out JsonElement map) || map.ValueKind != JsonValueKind.Object) continue;
             foreach (JsonProperty entry in map.EnumerateObject())

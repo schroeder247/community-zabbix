@@ -97,7 +97,7 @@ public sealed class ResolveZbxTrapperEndpointCommand : ZabbixServerCmdlet
     private static ulong? ProxyOf(ZabbixHost host) => host.MonitoredBy switch
     {
         ZabbixMonitoredBy.Proxy when host.ProxyId is { Value: not 0 } id => id.Value,
-        ZabbixMonitoredBy.ProxyGroup when host.AssignedProxyId is ulong id and not 0 => id,
+        ZabbixMonitoredBy.ProxyGroup when host.AssignedProxyId is { Value: not 0 } assigned => assigned.Value,
         _ => null,
     };
 

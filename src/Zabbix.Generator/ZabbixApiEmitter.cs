@@ -241,8 +241,10 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         // a reply keyed by the ids its request named: the host's id, the event's id
         if (kind.StartsWith(ZabbixTypedFields.IdMap, StringComparison.Ordinal))
         {
-            string? element = ClrType(kind[ZabbixTypedFields.IdMap.Length..], record, wire);
-            return element is null ? null : "global::System.Collections.Generic.IReadOnlyDictionary<ulong, " + element + ">";
+            string rest = kind[ZabbixTypedFields.IdMap.Length..];
+            int colon = rest.IndexOf(':');
+            string? element = colon < 0 ? null : ClrType(rest[(colon + 1)..], record, wire);
+            return element is null ? null : "global::System.Collections.Generic.IReadOnlyDictionary<" + (_ids.Of(rest[..colon]) ?? "ulong") + ", " + element + ">";
         }
         _problems.Add(new(ZabbixDiagnostics.UnknownKind, $"'{kind}' is not a kind the generator knows", record, wire));
         return null;
@@ -1421,7 +1423,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         }
         else if (m.Parameters is "list:id" or "list:string")
         {
-            type = m.Parameters == "list:id" ? "global::System.Collections.Generic.IEnumerable<" + OwnId(service) + ">" : "global::System.Collections.Generic.IEnumerable<string>";
+            type = m.Parameters == "list:id" ? "global::System.Collections.Generic.IEnumerable<" + TakenId(service, m) + ">" : "global::System.Collections.Generic.IEnumerable<string>";
             (name, argument, info, doc) = ("ids", "ids", Root(type), "The ids of the objects <c>" + m.Api + "</c> acts on.");
         }
         else if (m.Parameters.StartsWith("object:", StringComparison.Ordinal) || m.Parameters.StartsWith("list:object:", StringComparison.Ordinal))
@@ -1454,7 +1456,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         EmitOne(code, service, m, type, name, argument, info, optional, doc, batchElement is not null && OneId(service, m) is { } one ? one : result.Value, many: false, overloaded);
         if (deletesOne)
         {
-            string own = OwnId(service);
+            string own = TakenId(service, m);
             string Ids = "global::System.Collections.Generic.IEnumerable<" + own + ">";
             EmitOne(code, service, m, own, "id", "new " + own + "[] { id }", Root(Ids), false, "The id of the object <c>" + m.Api + "</c> acts on.",
                 ("global::System.Threading.Tasks.Task", null, send => "_ = global::Community.Zabbix.ZabbixIds.ReadOne(await " + send + ".ConfigureAwait(false), " + Lit(m.Result[4..]) + ");", "A task that completes when the server has answered with the object's id."), many: false, overloaded);
@@ -1530,7 +1532,14 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
     private string OwnId(ServiceDescription service) => _ids.Of(service.Object) ?? "ulong";
 
     // The id type of the ids a write answers in a field (hostids): its object's, by the field's name.
-    private string AnsweredId(ServiceDescription service, string field) => _ids.ClrType(service.Object, field) ?? "ulong";
+    // A write's answer names its own objects, so a field the facts don't name (itemprototype.delete's prototypeids) is
+    // the service's own id.
+    private string AnsweredId(ServiceDescription service, string field) => _ids.ClrType(service.Object, field) ?? _ids.Of(service.Object) ?? "ulong";
+
+    // The ids a method takes: its object's own, or, for an object with no ids of its own (history.clear takes items), the
+    // ids it answers with.
+    private string TakenId(ServiceDescription service, MethodDescription m)
+        => _ids.Of(service.Object) ?? (m.Result.StartsWith("ids:", StringComparison.Ordinal) ? AnsweredId(service, m.Result[4..]) : "ulong");
 
     // The single-object form of a write that answers ids: the one id, checked to be one.
     private (string ReturnType, string? ResultInfo, Func<string, string> Body, string Returns)? OneId(ServiceDescription service, MethodDescription m)
@@ -2017,7 +2026,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         if (!time)
         {
             code.Append("        return ").Append(Read).Append(".ByIdAsync<").Append(p.Record).Append(">((cursor, limit, token) => GetAsync(paged with { ").Append(from).Append(" = cursor, ").Append(limit).Append(" = limit }, token), static found => found.")
-                .Append(ordered).Append(_ids.ClrType(service.Object, p.Ordered.Wire) is null ? string.Empty : "?.Value").Append(", parameters.").Append(from).Append(", parameters.").Append(limit).Append(", cancellationToken);\n    }\n");
+                .Append(ordered).Append(_ids.ClrType(service.Object, p.Ordered.Wire) is null ? string.Empty : "?.Value").Append(", parameters.").Append(from).Append(_ids.ClrType(service.Object, p.From.Wire) is null ? string.Empty : "?.Value").Append(", parameters.").Append(limit).Append(", cancellationToken);\n    }\n");
             return;
         }
         string till = Member(p.Till!.Name);

@@ -47,6 +47,6 @@ public sealed class ClearZbxHistoryCommand : ZabbixBatchedTargetCmdlet<ZabbixIte
         List<ulong> ids = [];
         foreach ((ulong id, string target) in targets.DistinctBy(target => target.Id))
             if (ShouldChange(target, "Clear history", Force, ref _yesToAll, ref _noToAll)) ids.Add(id);
-        ChangeInBatches(ids, Batch, ThrottleLimit, Policy, (ids, options, cancellationToken) => ZabbixBatchIds.OfAsync<ulong>(ZabbixClient.History.ClearAsync(ids, options, cancellationToken), id => id));
+        ChangeInBatches(ids, Batch, ThrottleLimit, Policy, (ids, options, cancellationToken) => ZabbixBatchIds.OfAsync<ZabbixItemId>(ZabbixClient.History.ClearAsync([.. ids], options, cancellationToken), id => id.Value));
     }
 }
