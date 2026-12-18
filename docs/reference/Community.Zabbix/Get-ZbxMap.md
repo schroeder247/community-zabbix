@@ -11,18 +11,10 @@ Gets the network maps that draw hosts and their problems.
 
 ```
 Get-ZbxMap
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
-   [-SelectElements]
-   [-SelectShapes]
-   [-SelectLines]
-   [-SelectLinks]
-   [-SelectIconMap]
-   [-SelectUrls]
-   [-SelectUsers]
-   [-SelectUserGroups]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -43,17 +35,9 @@ Get-ZbxMap
 ```
 Get-ZbxMap
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
-   [-SelectElements]
-   [-SelectShapes]
-   [-SelectLines]
-   [-SelectLinks]
-   [-SelectIconMap]
-   [-SelectUrls]
-   [-SelectUsers]
-   [-SelectUserGroups]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -76,14 +60,7 @@ Get-ZbxMap
    [-SortField <string[]>]
    -Id <ulong[]>
    [-User <ZabbixReference<ZabbixUser>[]>]
-   [-SelectElements]
-   [-SelectShapes]
-   [-SelectLines]
-   [-SelectLinks]
-   [-SelectIconMap]
-   [-SelectUrls]
-   [-SelectUsers]
-   [-SelectUserGroups]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -106,14 +83,7 @@ Get-ZbxMap
    [-SortField <string[]>]
    -Filter <ZabbixMapGetParameters>
    [-User <ZabbixReference<ZabbixUser>[]>]
-   [-SelectElements]
-   [-SelectShapes]
-   [-SelectLines]
-   [-SelectLinks]
-   [-SelectIconMap]
-   [-SelectUrls]
-   [-SelectUsers]
-   [-SelectUserGroups]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -131,7 +101,7 @@ Get-ZbxMap
 
 ## DESCRIPTION
 
-A network map draws hosts, host groups, triggers and other maps as icons joined by links, colored by the problems behind them. The Get-ZbxMap cmdlet reads them with map.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole map.get selection in -Filter. -User narrows the result to the network maps of the given users, each a name, an id or a piped object. It writes ZabbixMap objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A network map draws hosts, host groups, triggers and other maps as icons joined by links, colored by the problems behind them. The Get-ZbxMap cmdlet reads them with map.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole map.get selection in -Filter. -User narrows the result to the network maps of the given users, each a name, an id or a piped object. It writes ZabbixMap objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -175,21 +145,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -251,118 +206,13 @@ Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeli
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectElements
+### -Include
 
-Adds the map's elements under `selements`.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectShapes
-
-Adds the map's shapes under `shapes`.
+The related objects to return with every field; each name sends map.get's select option of that name (Elements: selectSelements). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectLines
-
-Adds the map's lines under `lines`.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectLinks
-
-Return a links property with the links between map elements.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectIconMap
-
-Adds the map's icon map under `iconmap`.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectUrls
-
-Adds the map's URLs under `urls`.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectUsers
-
-Return a users property with the users the map is shared with.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectUserGroups
-
-Return a userGroups property with the user groups the map is shared with.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

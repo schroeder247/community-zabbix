@@ -133,7 +133,7 @@ A `New-` command creates the object and writes it back as the server stored it.
 Get-ZbxHost -Name 'web-*' | Set-ZbxHost -Description 'Front-end web server' -WhatIf
 Get-ZbxHost -Name 'web-*' | Set-ZbxHost -Description 'Front-end web server' -PassThru | Select-Object HostName, Description
 Add-ZbxTag -Host 'web-01' -Name 'team' -Value 'platform'
-(Get-ZbxHost -Name 'web-01' -SelectTags).Tags | Select-Object Tag, Value
+(Get-ZbxHost -Name 'web-01' -Include Tags).Tags | Select-Object Tag, Value
 ```
 
 ```text
@@ -166,7 +166,7 @@ do {
 } while ($sent.Processed -eq 0)
 $sent
 
-do { $last = $item | Get-ZbxHistory -Limit 1 -SortField clock -SortOrder Descending } until ($last)
+do { $last = $item | Get-ZbxHistory -First 1 -SortField clock -SortOrder Descending } until ($last)
 $last
 ```
 

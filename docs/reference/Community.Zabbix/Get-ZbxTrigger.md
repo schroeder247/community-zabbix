@@ -11,7 +11,6 @@ Gets the triggers that turn item values into problems.
 
 ```
 Get-ZbxTrigger
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
@@ -19,19 +18,7 @@ Get-ZbxTrigger
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Item <ZabbixReference<ZabbixItem>[]>]
    [-Maintenance <ZabbixReference<ZabbixMaintenance>[]>]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectTemplateGroups]
-   [-SelectHosts]
-   [-SelectItems]
-   [-SelectFunctions]
-   [-SelectDependencies]
-   [-SelectDiscoveryRule]
-   [-SelectLastEvent]
-   [-SelectTags]
-   [-SelectTriggerDiscovery]
-   [-SelectDiscoveryData]
-   [-SelectInheritedTags]
+   [-Include <string[]>]
    [-Editable]
    [-ExpandExpression]
    [-SortOrder <ListSortDirection[]>]
@@ -53,26 +40,13 @@ Get-ZbxTrigger
 ```
 Get-ZbxTrigger
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Item <ZabbixReference<ZabbixItem>[]>]
    [-Maintenance <ZabbixReference<ZabbixMaintenance>[]>]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectTemplateGroups]
-   [-SelectHosts]
-   [-SelectItems]
-   [-SelectFunctions]
-   [-SelectDependencies]
-   [-SelectDiscoveryRule]
-   [-SelectLastEvent]
-   [-SelectTags]
-   [-SelectTriggerDiscovery]
-   [-SelectDiscoveryData]
-   [-SelectInheritedTags]
+   [-Include <string[]>]
    [-Editable]
    [-ExpandExpression]
    [-SortOrder <ListSortDirection[]>]
@@ -100,19 +74,7 @@ Get-ZbxTrigger
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Item <ZabbixReference<ZabbixItem>[]>]
    [-Maintenance <ZabbixReference<ZabbixMaintenance>[]>]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectTemplateGroups]
-   [-SelectHosts]
-   [-SelectItems]
-   [-SelectFunctions]
-   [-SelectDependencies]
-   [-SelectDiscoveryRule]
-   [-SelectLastEvent]
-   [-SelectTags]
-   [-SelectTriggerDiscovery]
-   [-SelectDiscoveryData]
-   [-SelectInheritedTags]
+   [-Include <string[]>]
    [-Editable]
    [-ExpandExpression]
    [-SortOrder <ListSortDirection[]>]
@@ -140,19 +102,7 @@ Get-ZbxTrigger
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Item <ZabbixReference<ZabbixItem>[]>]
    [-Maintenance <ZabbixReference<ZabbixMaintenance>[]>]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectTemplateGroups]
-   [-SelectHosts]
-   [-SelectItems]
-   [-SelectFunctions]
-   [-SelectDependencies]
-   [-SelectDiscoveryRule]
-   [-SelectLastEvent]
-   [-SelectTags]
-   [-SelectTriggerDiscovery]
-   [-SelectDiscoveryData]
-   [-SelectInheritedTags]
+   [-Include <string[]>]
    [-Editable]
    [-ExpandExpression]
    [-SortOrder <ListSortDirection[]>]
@@ -171,7 +121,7 @@ Get-ZbxTrigger
 
 ## DESCRIPTION
 
-A trigger is a problem expression over item values; when it becomes true the trigger goes into the problem state and raises an event. The Get-ZbxTrigger cmdlet reads them with trigger.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole trigger.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the triggers of the objects given, each a name, an id or a piped object. It writes ZabbixTrigger objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A trigger is a problem expression over item values; when it becomes true the trigger goes into the problem state and raises an event. The Get-ZbxTrigger cmdlet reads them with trigger.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole trigger.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the triggers of the objects given, each a name, an id or a piped object. It writes ZabbixTrigger objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -186,7 +136,7 @@ Get-ZbxTrigger -Host 'web-01' | Select-Object TriggerId, Name, Severity, Value
 ### Example 2: Get a trigger by its name
 
 ```powershell
-Get-ZbxTrigger -Name 'Too many requests on web-01' -SelectHosts |
+Get-ZbxTrigger -Name 'Too many requests on web-01' -Include Hosts |
     Select-Object Name, @{ n = 'Host'; e = { $_.Hosts.HostName } }, Severity
 ```
 
@@ -203,16 +153,16 @@ Zabbix stores an expression with function ids ({36115}>100); -ExpandExpression a
 ### Example 4: Get the triggers that watch an item, through the pipeline
 
 ```powershell
-Get-ZbxItem -Host 'web-01' -Name 'Requests' | Get-ZbxTrigger -SelectItems |
+Get-ZbxItem -Host 'web-01' -Name 'Requests' | Get-ZbxTrigger -Include Items |
     Select-Object Name, @{ n = 'Items'; e = { $_.Items.Key -join ', ' } }
 ```
 
-A piped item binds -Item by its ItemId; -SelectItems adds the items each trigger reads.
+A piped item binds -Item by its ItemId; -Include Items adds the items each trigger reads.
 
 ### Example 5: Find the triggers of a group that are in the problem state
 
 ```powershell
-Get-ZbxTrigger -Group 'Web servers' -SelectHosts |
+Get-ZbxTrigger -Group 'Web servers' -Include Hosts |
     Where-Object Value -EQ 'Problem' |
     Sort-Object Severity -Descending |
     Select-Object @{ n = 'Host'; e = { $_.Hosts.HostName } }, Name, Severity
@@ -236,21 +186,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -372,193 +307,13 @@ Filters by maintenance: ids, names, or objects (e.g. from Get-ZbxMaintenance). F
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectGroups
+### -Include
 
-Deprecated alias that returns the host groups in the groups property; use SelectHostGroups or SelectTemplateGroups instead. Zabbix 7.4 and later no longer support it.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHostGroups
-
-Adds the host groups of the trigger's hosts under `hostgroups`.
+The related objects to return with every field; each name sends trigger.get's select option of that name (Groups: selectGroups). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTemplateGroups
-
-Adds, under `templategroups`, the template groups of the trigger's templates.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHosts
-
-Adds the trigger's owning hosts or templates under `hosts`.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectItems
-
-Return the items used in the trigger expressions in the items property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectFunctions
-
-Adds the functions found in the trigger expressions under `functions`.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDependencies
-
-Return the triggers this trigger depends on in the dependencies property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryRule
-
-Adds the trigger's originating discovery rule under `discoveryRule`. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, state, error, parameters, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field. Before Zabbix 7.4 it takes any field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectLastEvent
-
-Return the most recent event of the trigger in the lastEvent property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTags
-
-Return the tags of the trigger in the tags property. Through -Filter, a field list takes only tag, value and automatic; the server refuses any other field. Before Zabbix 8.0 it takes any field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTriggerDiscovery
-
-Deprecated; returns the discovery data of a discovered trigger in the triggerDiscovery property. Use SelectDiscoveryData instead. Through -Filter, a field list takes only parent_triggerid, status, ts_delete, ts_disable and disable_source; the server refuses any other field. Before Zabbix 7.4 it takes any field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryData
-
-Return the discovery data of a discovered trigger, such as the parent prototype and the deletion schedule, in the discoveryData property. Through -Filter, a field list takes only parent_triggerid, status, ts_delete, ts_disable and disable_source; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectInheritedTags
-
-Return the tags the trigger inherits from its items, hosts and templates in the inheritedTags property. Through -Filter, a field list takes only tag, value, object and objectid; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

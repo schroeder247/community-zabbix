@@ -11,18 +11,12 @@ Gets the services that model business services.
 
 ```
 Get-ZbxService
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-Parent <ZabbixReference<ZabbixService>[]>]
    [-Child <ZabbixReference<ZabbixService>[]>]
    [-Sla <ZabbixReference<ZabbixSla>[]>]
-   [-SelectParents]
-   [-SelectChildren]
-   [-SelectTags]
-   [-SelectProblemTags]
-   [-SelectProblemEvents]
-   [-SelectStatusRules]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -43,17 +37,11 @@ Get-ZbxService
 ```
 Get-ZbxService
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Parent <ZabbixReference<ZabbixService>[]>]
    [-Child <ZabbixReference<ZabbixService>[]>]
    [-Sla <ZabbixReference<ZabbixSla>[]>]
-   [-SelectParents]
-   [-SelectChildren]
-   [-SelectTags]
-   [-SelectProblemTags]
-   [-SelectProblemEvents]
-   [-SelectStatusRules]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -78,12 +66,7 @@ Get-ZbxService
    [-Parent <ZabbixReference<ZabbixService>[]>]
    [-Child <ZabbixReference<ZabbixService>[]>]
    [-Sla <ZabbixReference<ZabbixSla>[]>]
-   [-SelectParents]
-   [-SelectChildren]
-   [-SelectTags]
-   [-SelectProblemTags]
-   [-SelectProblemEvents]
-   [-SelectStatusRules]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -108,12 +91,7 @@ Get-ZbxService
    [-Parent <ZabbixReference<ZabbixService>[]>]
    [-Child <ZabbixReference<ZabbixService>[]>]
    [-Sla <ZabbixReference<ZabbixSla>[]>]
-   [-SelectParents]
-   [-SelectChildren]
-   [-SelectTags]
-   [-SelectProblemTags]
-   [-SelectProblemEvents]
-   [-SelectStatusRules]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -131,7 +109,7 @@ Get-ZbxService
 
 ## DESCRIPTION
 
-A service models a business service as a tree whose status follows its child services and the problems tagged for it, for SLA reporting. The Get-ZbxService cmdlet reads them with service.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole service.get selection in -Filter. -Parent, -Child and -Sla narrow the result to the services of the objects given, each a name, an id or a piped object. It writes ZabbixService objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A service models a business service as a tree whose status follows its child services and the problems tagged for it, for SLA reporting. The Get-ZbxService cmdlet reads them with service.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole service.get selection in -Filter. -Parent, -Child and -Sla narrow the result to the services of the objects given, each a name, an id or a piped object. It writes ZabbixService objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -154,7 +132,7 @@ Get-ZbxService -Parent 'Web checkout' | Select-Object Name, Status
 ### Example 3: Show how a service computes its status
 
 ```powershell
-Get-ZbxService -Name 'Checkout', 'Web checkout' -SelectProblemTags -SelectStatusRules | ForEach-Object {
+Get-ZbxService -Name 'Checkout', 'Web checkout' -Include ProblemTags, StatusRules | ForEach-Object {
     [pscustomobject]@{
         Service     = $_.Name
         ProblemTags = ($_.ProblemTags | ForEach-Object { '{0}={1}' -f $_.Tag, $_.Value }) -join ', '
@@ -189,21 +167,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -295,88 +258,13 @@ Filters by sla: ids, names, or objects (e.g. from Get-ZbxSla). From the pipeline
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectParents
+### -Include
 
-Adds the parent services under `parents`. Supports count. Through -Filter, a field list takes only serviceid, uuid, name, status, algorithm, sortorder, weight, propagation_rule, propagation_value, description, created_at and readonly; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectChildren
-
-Adds the service's children under `children`. Supports count. Through -Filter, a field list takes only serviceid, uuid, name, status, algorithm, sortorder, weight, propagation_rule, propagation_value, description, created_at and readonly; the server refuses any other field.
+The related objects to return with every field; each name sends service.get's select option of that name (Parents: selectParents). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTags
-
-Adds the service's tags under `tags`. Supports count. Through -Filter, a field list takes only tag and value; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectProblemTags
-
-Adds the service's problem tags under `problem_tags`. Supports count. Through -Filter, a field list takes only tag, operator and value; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectProblemEvents
-
-Return a problem_events property with the problem events affecting the service, each with its event ID, severity and name. Supports count. Through -Filter, a field list takes only eventid, severity and name; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectStatusRules
-
-Adds the status rules under `status_rules`. Supports count. Through -Filter, a field list takes only type, limit_value, limit_status and new_status; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

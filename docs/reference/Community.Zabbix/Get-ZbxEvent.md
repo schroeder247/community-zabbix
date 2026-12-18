@@ -11,21 +11,13 @@ Gets the events that triggers, discovery and the server raised.
 
 ```
 Get-ZbxEvent
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-ObjectId <ulong[]>]
    [-ActionUser <ZabbixReference<ZabbixUser>[]>]
-   [-SelectAcknowledgesAlias]
-   [-SelectAcknowledges]
-   [-SelectAlertsAlias]
-   [-SelectAlerts]
-   [-SelectHosts]
-   [-SelectRelatedObject]
-   [-SelectSuppressionData]
-   [-SelectTags]
+   [-Include <string[]>]
    [-Editable]
    [-Severity <ZabbixSeverity[]>]
    [-From <DateTimeOffset>]
@@ -49,20 +41,12 @@ Get-ZbxEvent
 ```
 Get-ZbxEvent
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-ObjectId <ulong[]>]
    [-ActionUser <ZabbixReference<ZabbixUser>[]>]
-   [-SelectAcknowledgesAlias]
-   [-SelectAcknowledges]
-   [-SelectAlertsAlias]
-   [-SelectAlerts]
-   [-SelectHosts]
-   [-SelectRelatedObject]
-   [-SelectSuppressionData]
-   [-SelectTags]
+   [-Include <string[]>]
    [-Editable]
    [-Severity <ZabbixSeverity[]>]
    [-From <DateTimeOffset>]
@@ -91,14 +75,7 @@ Get-ZbxEvent
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-ObjectId <ulong[]>]
    [-ActionUser <ZabbixReference<ZabbixUser>[]>]
-   [-SelectAcknowledgesAlias]
-   [-SelectAcknowledges]
-   [-SelectAlertsAlias]
-   [-SelectAlerts]
-   [-SelectHosts]
-   [-SelectRelatedObject]
-   [-SelectSuppressionData]
-   [-SelectTags]
+   [-Include <string[]>]
    [-Editable]
    [-Severity <ZabbixSeverity[]>]
    [-From <DateTimeOffset>]
@@ -127,14 +104,7 @@ Get-ZbxEvent
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-ObjectId <ulong[]>]
    [-ActionUser <ZabbixReference<ZabbixUser>[]>]
-   [-SelectAcknowledgesAlias]
-   [-SelectAcknowledges]
-   [-SelectAlertsAlias]
-   [-SelectAlerts]
-   [-SelectHosts]
-   [-SelectRelatedObject]
-   [-SelectSuppressionData]
-   [-SelectTags]
+   [-Include <string[]>]
    [-Editable]
    [-Severity <ZabbixSeverity[]>]
    [-From <DateTimeOffset>]
@@ -155,7 +125,7 @@ Get-ZbxEvent
 
 ## DESCRIPTION
 
-An event is something that happened: a trigger changed state, network discovery or autoregistration found something, or an internal object became unsupported. The Get-ZbxEvent cmdlet reads them with event.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole event.get selection in -Filter. -Group, -Host and -ActionUser narrow the result to the events of the objects given, each a name, an id or a piped object. It writes ZabbixEvent objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+An event is something that happened: a trigger changed state, network discovery or autoregistration found something, or an internal object became unsupported. The Get-ZbxEvent cmdlet reads them with event.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole event.get selection in -Filter. -Group, -Host and -ActionUser narrow the result to the events of the objects given, each a name, an id or a piped object. It writes ZabbixEvent objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -170,16 +140,16 @@ Get-ZbxEvent -Host 'web-01' -From (Get-Date).AddDays(-1) | Select-Object EventId
 ### Example 2: Get the newest trigger events with their tags
 
 ```powershell
-Get-ZbxEvent -Group 'Linux servers' -SortField clock -SortOrder Descending -Limit 10 -SelectTags |
+Get-ZbxEvent -Group 'Linux servers' -SortField clock -SortOrder Descending -First 10 -Include Tags |
     Select-Object Name, Severity, @{ n = 'Tags'; e = { ($_.Tags | ForEach-Object { '{0}={1}' -f $_.Tag, $_.Value }) -join ', ' } }
 ```
 
--SortField and -SortOrder sort on the server; -Limit keeps the first ten, and -SelectTags adds each event's tags.
+-SortField and -SortOrder sort on the server; -First keeps the first ten, and -Include Tags adds each event's tags.
 
 ### Example 3: Find the events with a name
 
 ```powershell
-Get-ZbxEvent -Name 'Too many requests*' -Limit 5 | Select-Object EventId, Name, Clock
+Get-ZbxEvent -Name 'Too many requests*' -First 5 | Select-Object EventId, Name, Clock
 ```
 
 A * in -Name searches instead of matching exactly.
@@ -200,21 +170,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -321,118 +276,13 @@ Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeli
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectAcknowledgesAlias
+### -Include
 
-The 7.0 spelling of selectAcknowledges (SelectAcknowledges): the same selection, deprecated in 7.0 (API_DEPRECATED) and refused from 7.4 (CEvent.php). Through -Filter, a field list takes only acknowledgeid, userid, clock, message, action, old_severity, new_severity, suppress_until, taskid, username, name and surname; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectAcknowledges
-
-Return an acknowledges property with the updates made to the event, newest first; supports count. Through -Filter, a field list takes only acknowledgeid, userid, clock, message, action, old_severity, new_severity, suppress_until, taskid, username, name, surname, maintenanceid (Zabbix 8.0 and later), details (Zabbix 8.0 and later) and cep_ruleid (Zabbix 8.0 and later); the server refuses any other field.
+The related objects to return with every field; each name sends event.get's select option of that name (AcknowledgesAlias: select_acknowledges). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectAlertsAlias
-
-The 7.0 spelling of selectAlerts (SelectAlerts): the same selection, deprecated in 7.0 (API_DEPRECATED) and refused from 7.4 (CEvent.php). Through -Filter, a field list takes only alertid, actionid, userid, clock, mediatypeid, sendto, subject, message, status, retries, error, esc_step, alerttype, p_eventid and acknowledgeid; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectAlerts
-
-Adds the alerts the event produced under `alerts`, newest first. Through -Filter, a field list takes only alertid, actionid, userid, clock, mediatypeid, sendto, subject, message, status, retries, error, esc_step, alerttype, p_eventid and acknowledgeid; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHosts
-
-Adds, under `hosts`, the hosts holding the event's source object. Works for trigger, item and LLD rule events. Through -Filter, a field list takes only hostid, host, monitored_by, proxyid, proxy_groupid, assigned_proxyid, status, ipmi_authtype, ipmi_privilege, ipmi_username, ipmi_password, maintenanceid, maintenance_status, maintenance_type, maintenance_from, name, flags, description, tls_connect, tls_accept, tls_issuer, tls_subject, inventory_mode and active_available; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectRelatedObject
-
-Adds the event's originating object under `relatedObject`. The event source determines what kind of object it is.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectSuppressionData
-
-Return a suppression_data property with the active maintenances and manual suppressions of the event. Through -Filter, a field list takes only maintenanceid, suppress_until, userid and cep_ruleid (Zabbix 8.0 and later); the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTags
-
-Return a tags property with the tags of the event. Through -Filter, a field list takes only tag and value; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

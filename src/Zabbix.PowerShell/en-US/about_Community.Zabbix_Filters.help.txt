@@ -2,8 +2,8 @@ TOPIC
     about_Community.Zabbix_Filters
 
 SHORT DESCRIPTION
-    Selecting Zabbix objects: -Name patterns, -Filter, -Search and the -Select
-    options of the Get- commands.
+    Selecting Zabbix objects: -Name patterns, -Filter, -Search, -Include and
+    -First/-Skip paging on the Get- commands.
 
 LONG DESCRIPTION
   -NAME
@@ -19,7 +19,7 @@ LONG DESCRIPTION
     carry them (item keys, 'Proxy [name]' triggers). A backtick escapes * and ?.
     Several names select any of them. The server matches * itself; a ? or an
     escaped * is narrowed on this side after the server's broader answer, and
-    -Limit then counts what is kept.
+    -First then counts what is kept.
 
   -FILTER
     -Filter takes the object's whole .get parameters, as the typed record or a
@@ -43,9 +43,20 @@ LONG DESCRIPTION
     Get-ZbxGraphItem, Get-ZbxTask and Get-ZbxHANode read something else
     than an object's .get and take none of these.
 
-  -SELECT OPTIONS
-    A -SelectX switch asks the server to return the related objects too
-    (Get-ZbxHost -SelectHostGroups fills HostGroups).
+  -INCLUDE
+    -Include names the related objects the server returns too, with every
+    field (Get-ZbxHost -Include HostGroups, Tags fills HostGroups and Tags).
+    Each name is the .get's select option without "select"; Tab completes
+    them. A field list instead of every field goes through -Filter
+    (-Filter @{ selectTags = 'tag', 'value' }).
+
+  -FIRST AND -SKIP
+    Every Get- that reads a list takes PowerShell's paging parameters. -First
+    is the most objects the command writes, over the whole pipeline: piped
+    names or objects read one after another, and no query is sent once
+    -First is reached. -Skip passes over that many first. The server's limit
+    is set to what -First and -Skip still need, so a read asks for no more.
+    -IncludeTotalCount writes the number of matches first.
 
   REFERENCE FILTERS
     A Get- takes the ids option of its .get as a reference parameter

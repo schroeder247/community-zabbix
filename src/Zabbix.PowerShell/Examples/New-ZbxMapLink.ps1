@@ -8,17 +8,17 @@ $null = Invoke-ZbxApi -Method map.create -Body @{ name = 'Office map'; width = 6
 
 #region Link two elements of a map
 # The builder writes one link hashtable between two element ids (-Element1Id/-Element2Id, read with
-# Get-ZbxMap -SelectElements); Set-ZbxMap -Link replaces the map's links with it.
-$router, $switch = (Get-ZbxMap -Name 'Office map' -SelectElements).Elements
+# Get-ZbxMap -Include Elements); Set-ZbxMap -Link replaces the map's links with it.
+$router, $switch = (Get-ZbxMap -Name 'Office map' -Include Elements).Elements
 $uplink = New-ZbxMapLink -Element1Id $router.MapElementId -Element2Id $switch.MapElementId -Label 'uplink' -Color '00AA00'
 $null = Set-ZbxMap -Name 'Office map' -Link $uplink
-(Get-ZbxMap -Name 'Office map' -SelectLinks).Links | Format-Table LinkId, Color, DrawType
+(Get-ZbxMap -Name 'Office map' -Include Links).Links | Format-Table LinkId, Color, DrawType
 #endregion
 
 #region Draw a link as a dashed line
 # -DrawType picks the line style (Line, BoldLine, Dot, DashedLine ...); -Link replaces the previous link.
-$router, $switch = (Get-ZbxMap -Name 'Office map' -SelectElements).Elements
+$router, $switch = (Get-ZbxMap -Name 'Office map' -Include Elements).Elements
 $uplink = New-ZbxMapLink -Element1Id $router.MapElementId -Element2Id $switch.MapElementId -Label 'backup' -Color 'CC0000' -DrawType DashedLine
 $null = Set-ZbxMap -Name 'Office map' -Link $uplink
-(Get-ZbxMap -Name 'Office map' -SelectLinks).Links | Format-Table LinkId, Color, DrawType
+(Get-ZbxMap -Name 'Office map' -Include Links).Links | Format-Table LinkId, Color, DrawType
 #endregion

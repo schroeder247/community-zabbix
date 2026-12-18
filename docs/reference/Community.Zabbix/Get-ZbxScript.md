@@ -11,16 +11,12 @@ Gets the scripts that users and actions run.
 
 ```
 Get-ZbxScript
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectHosts]
-   [-SelectActions]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -41,15 +37,11 @@ Get-ZbxScript
 ```
 Get-ZbxScript
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectHosts]
-   [-SelectActions]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -74,10 +66,7 @@ Get-ZbxScript
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectHosts]
-   [-SelectActions]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -102,10 +91,7 @@ Get-ZbxScript
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectHosts]
-   [-SelectActions]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -123,7 +109,7 @@ Get-ZbxScript
 
 ## DESCRIPTION
 
-A script is a command, webhook or URL users run from a host or event menu, or an action runs as an operation. The Get-ZbxScript cmdlet reads them with script.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole script.get selection in -Filter. -Host, -Group and -UserGroup narrow the result to the scripts of the objects given, each a name, an id or a piped object. It writes ZabbixScript objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A script is a command, webhook or URL users run from a host or event menu, or an action runs as an operation. The Get-ZbxScript cmdlet reads them with script.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole script.get selection in -Filter. -Host, -Group and -UserGroup narrow the result to the scripts of the objects given, each a name, an id or a piped object. It writes ZabbixScript objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -167,21 +153,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -273,58 +244,13 @@ Filters by usergroup: ids, names, or objects (e.g. from Get-ZbxUserGroup). From 
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectGroups
+### -Include
 
-Return a groups property with the host groups the script can run on; deprecated in favour of selectHostGroups and removed in later versions. Through -Filter, a field list takes only groupid, name, flags and uuid; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHostGroups
-
-Adds, under `hostgroups`, the host groups where the script is allowed to run. Through -Filter, a field list takes only groupid, name, flags and uuid; the server refuses any other field.
+The related objects to return with every field; each name sends script.get's select option of that name (Groups: selectGroups). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHosts
-
-Adds, under `hosts`, the hosts where the script may run. Through -Filter, a field list takes only hostid, host, name, description, status, proxyid, inventory_mode, flags, ipmi_authtype, ipmi_privilege, ipmi_username, ipmi_password, maintenanceid, maintenance_status, maintenance_type, maintenance_from, tls_connect, tls_accept, tls_issuer and tls_subject; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectActions
-
-Adds the actions that reference the script under `actions`. Through -Filter, a field list takes only actionid, name, eventsource, status, esc_period, pause_suppressed, notify_if_canceled and pause_symptoms; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

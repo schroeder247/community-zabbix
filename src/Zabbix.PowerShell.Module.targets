@@ -185,8 +185,7 @@ fails CI's clean-tree check.
     csproj records why not reflection over the assembly this build is writing, docs/design/decisions.md why not
     PlatyPS). The cmdlet base
     classes live in the Community.Zabbix module (ZabbixServerCmdlet: -Connection; the wire bases: the TLS parameters; the CRUD and
-    singleton bases: -Id, -Filter,
-    -Limit, -Force), so every module reads them from there to document what its cmdlets inherit.
+    singleton bases: -Id, -Filter, -Force), so every module reads them from there to document what its cmdlets inherit.
   -->
   <Target Name="ZabbixBuildHelp" DependsOnTargets="ZabbixModulePaths;CoreCompile">
     <ItemGroup>

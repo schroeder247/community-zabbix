@@ -421,6 +421,16 @@ has is under Removed, with what replaces it.
 
 ### Changed
 
+- **Breaking:** every PowerShell `Get-` pages with the engine's `-First` and `-Skip` (and `-IncludeTotalCount`), and
+  `-Limit` is gone. `-First` counts what the command writes over the whole pipeline, where `-Limit` counted per piped
+  record: `'web-*', 'db-*' | Get-ZbxHost -First 1` writes one host, and sends no query once `-First` is reached. The
+  server's `limit` is what `-First` and `-Skip` still need. `Get-ZbxTrend`, `Get-ZbxHttpTest`, `Get-ZbxGraphItem`,
+  `Get-ZbxTask`, `Get-ZbxHANode` and `Get-ZbxQueue` take them too (`Get-ZbxQueue -Details -First 10` lists the ten
+  most overdue items). For the API's own `limit`, use `-Filter @{ limit = N }`.
+- **Breaking:** the 248 `-Select*` switches of the PowerShell `Get-` commands are one `-Include` parameter that names
+  the related objects to return, completed by Tab: `Get-ZbxHost -Include Interfaces, Tags` replaces
+  `Get-ZbxHost -SelectInterfaces -SelectTags`. A name that is not one of the get's select options fails at binding.
+
 - **Breaking: an id says which object it names** ([ADR 0034](docs/adr/0034-typed-ids.md)). Each API object has its
   id type, `ZabbixHostId`, `ZabbixHostGroupId`, `ZabbixItemId` and the rest, a `readonly record struct` over the
   number. Records, requests, gets, the clients' verbs (`FindAsync`, `DeleteAsync`, `CreateAsync`'s result), the indexers

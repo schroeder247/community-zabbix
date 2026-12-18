@@ -25,6 +25,33 @@ public abstract class ZabbixServerCmdlet : ZabbixCmdlet
     [ZabbixConnectionCompleter]
     public ZabbixConnection? Connection { get; set; }
 
+    /// <summary>Whether <c>-Include</c> names <paramref name="name"/>, in any case (its <c>ValidateSet</c> ignores case too).</summary>
+    /// <param name="include">The names given.</param>
+    /// <param name="name">The related objects' name.</param>
+    private protected static bool Includes(string[]? include, string name) => include?.Contains(name, StringComparer.OrdinalIgnoreCase) == true;
+
+    private ZabbixPage? _page;
+
+    /// <summary>The engine's <c>-First</c>/<c>-Skip</c> over what a hand-written read writes; only a command declared with <c>SupportsPaging</c> uses it.</summary>
+    private protected ZabbixPage Paging => _page ??= new(PagingParameters);
+
+    /// <summary>
+    /// Writes a read's answer through <see cref="Paging"/>: its total first with <c>-IncludeTotalCount</c>, then what
+    /// <c>-Skip</c> and <c>-First</c> let through.
+    /// </summary>
+    /// <typeparam name="T">The element.</typeparam>
+    /// <param name="found">The read's answer.</param>
+    private protected void WritePaged<T>(IReadOnlyList<T> found)
+    {
+        ArgumentNullException.ThrowIfNull(found);
+        if (PagingParameters.IncludeTotalCount.IsPresent) WriteObject(PagingParameters.NewTotalCount((ulong)found.Count, 1.0));
+        foreach (T item in found)
+        {
+            if (Paging.Exhausted) return;
+            if (Paging.Admit()) WriteObject(item);
+        }
+    }
+
     /// <summary>The connection this command talks to; a terminating error when the session is not connected.</summary>
     private protected ZabbixConnection Connected => _connection ??= Connection ?? ZabbixContext.Current ?? NotConnected();
 

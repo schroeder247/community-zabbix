@@ -10,8 +10,8 @@ Get-ZbxGraph -Host 'web-01' | Select-Object GraphId, Name, Width, Height, GraphT
 #endregion
 
 #region Show which items a graph draws
-# -SelectGraphItems adds the graph items (item id, colour, draw type); -SelectItems would add the items themselves.
-(Get-ZbxGraph -Name 'Request rate' -SelectGraphItems).GraphItems | Select-Object ItemId, Color, DrawType
+# -Include GraphItems adds the graph items (item id, colour, draw type); -Include Items would add the items themselves.
+(Get-ZbxGraph -Name 'Request rate' -Include GraphItems).GraphItems | Select-Object ItemId, Color, DrawType
 #endregion
 
 #region Count the graphs a template provides

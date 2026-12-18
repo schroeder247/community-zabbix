@@ -14,12 +14,12 @@ Get-ZbxRole | Select-Object RoleId, Name, Type, ReadOnly
 #endregion
 
 #region Show which users have a role
-# -SelectUsers adds the role's users to each role.
-Get-ZbxRole -Name 'User role' -SelectUsers | Select-Object -ExpandProperty Users | Select-Object UserName
+# -Include Users adds the role's users to each role.
+Get-ZbxRole -Name 'User role' -Include Users | Select-Object -ExpandProperty Users | Select-Object UserName
 #endregion
 
 #region Check whether a role may use the API
-# -SelectRules adds the role's rules; they keep the API's dotted names, so read them with PSObject.Properties.
-$rules = (Get-ZbxRole -Name 'User role' -SelectRules).Rules
+# -Include Rules adds the role's rules; they keep the API's dotted names, so read them with PSObject.Properties.
+$rules = (Get-ZbxRole -Name 'User role' -Include Rules).Rules
 $rules.PSObject.Properties['api.access'].Value
 #endregion

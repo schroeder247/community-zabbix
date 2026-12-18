@@ -12,14 +12,16 @@ Get-ZbxTrend
    [[-Item] <ZabbixReference<ZabbixItem>[]>]
    [-From <DateTimeOffset>]
    [-Till <DateTimeOffset>]
-   [-Limit <int>]
    [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
    [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Get-ZbxTrend cmdlet reads trends with trend.get: for each hour, the minimum, average and maximum of an item's numeric values and how many there were, which the server keeps after the raw history ages out. It selects by item (-Item: names, ids or piped items) and by time (-From and -Till), at most -Limit records; trends have no -Filter. It writes ZabbixTrendRecord objects and needs a connection made with Connect-ZbxServer.
+The Get-ZbxTrend cmdlet reads trends with trend.get: for each hour, the minimum, average and maximum of an item's numeric values and how many there were, which the server keeps after the raw history ages out. It selects by item (-Item: names, ids or piped items) and by time (-From and -Till), at most -First records; trends have no -Filter. It writes ZabbixTrendRecord objects and needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -88,21 +90,6 @@ The window's end; every trend from -From onward when omitted.
 | Pipeline input | False |
 | Wildcards | False |
 
-### -Limit
-
-At most this many.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
 ### -Connection
 
 The server to talk to: a connection name from Get-ZbxContext, or the connection object. The current server when omitted.
@@ -117,6 +104,18 @@ The server to talk to: a connection name from Get-ZbxContext, or the connection 
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | False |
+
+### -First
+
+Gets only the first this many objects: the server returns no more.
+
+### -Skip
+
+Passes over this many objects before it writes the rest.
+
+### -IncludeTotalCount
+
+Writes, after the objects, how many objects the selection finds before -First and -Skip.
 
 ### CommonParameters
 

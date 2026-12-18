@@ -11,11 +11,9 @@ Gets the user roles that set what users may see and do.
 
 ```
 Get-ZbxRole
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
-   [-SelectRules]
-   [-SelectUsers]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -36,10 +34,8 @@ Get-ZbxRole
 ```
 Get-ZbxRole
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
-   [-SelectRules]
-   [-SelectUsers]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -61,8 +57,7 @@ Get-ZbxRole
 Get-ZbxRole
    [-SortField <string[]>]
    -Id <ulong[]>
-   [-SelectRules]
-   [-SelectUsers]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -84,8 +79,7 @@ Get-ZbxRole
 Get-ZbxRole
    [-SortField <string[]>]
    -Filter <ZabbixRoleGetParameters>
-   [-SelectRules]
-   [-SelectUsers]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -103,7 +97,7 @@ Get-ZbxRole
 
 ## DESCRIPTION
 
-A user role sets what its users may see and do: the user type, the frontend sections, the API methods and the actions they may run. The Get-ZbxRole cmdlet reads them with role.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole role.get selection in -Filter. It writes ZabbixRole objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A user role sets what its users may see and do: the user type, the frontend sections, the API methods and the actions they may run. The Get-ZbxRole cmdlet reads them with role.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole role.get selection in -Filter. It writes ZabbixRole objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -126,19 +120,19 @@ New-ZbxUser and Set-ZbxUser take the role by name too (-Role 'User role'); its i
 ### Example 3: Show which users have a role
 
 ```powershell
-Get-ZbxRole -Name 'User role' -SelectUsers | Select-Object -ExpandProperty Users | Select-Object UserName
+Get-ZbxRole -Name 'User role' -Include Users | Select-Object -ExpandProperty Users | Select-Object UserName
 ```
 
--SelectUsers adds the role's users to each role.
+-Include Users adds the role's users to each role.
 
 ### Example 4: Check whether a role may use the API
 
 ```powershell
-$rules = (Get-ZbxRole -Name 'User role' -SelectRules).Rules
+$rules = (Get-ZbxRole -Name 'User role' -Include Rules).Rules
 $rules.PSObject.Properties['api.access'].Value
 ```
 
--SelectRules adds the role's rules; they keep the API's dotted names, so read them with PSObject.Properties.
+-Include Rules adds the role's rules; they keep the API's dotted names, so read them with PSObject.Properties.
 
 ## PARAMETERS
 
@@ -156,21 +150,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -217,28 +196,13 @@ The full selection, as role.get's own parameters (a typed record; a hashtable wi
 | Pipeline input | False |
 | Wildcards | False |
 
-### -SelectRules
+### -Include
 
-Return the access rules of the role in the rules property. Through -Filter, a field list takes only ui, ui.default_access, profile.redirect.enforce (Zabbix 8.0 and later), profile.redirect.url (Zabbix 8.0 and later), services.read.mode, services.read.list, services.read.tag, services.write.mode, services.write.list, services.write.tag, modules, modules.default_access, api.access, api.mode, api, actions, actions.default_access, devices.access (Zabbix 8.0 and later), devices.actions (Zabbix 8.0 and later) and devices.actions.default_access (Zabbix 8.0 and later); the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectUsers
-
-Return the users that have the role in the users property; supports count. Through -Filter, a field list takes only userid, username, name, surname, url, autologin, autologout, lang, default_maintenance_period (Zabbix 8.0 and later), refresh, theme, attempt_failed, attempt_ip, attempt_clock, rows_per_page, timezone, roleid, userdirectoryid, ts_provisioned and provisioned; the server refuses any other field.
+The related objects to return with every field; each name sends role.get's select option of that name (Rules: selectRules). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

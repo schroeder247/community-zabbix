@@ -59,7 +59,7 @@ Describe 'The PowerShell proxy sample against <_.Label> (<_.Url>)' -ForEach $ser
 
         $value = Wait-Live {
             $item = Get-ZbxItem -Host "$run-sites" -ErrorAction SilentlyContinue | Where-Object Key -EQ 'site.http.status[frontend]'
-            if ($item) { $h = @(Get-ZbxHistory -Id $item.ItemId -ValueType Unsigned -Limit 1); if ($h.Count -gt 0) { $h[0] } }
+            if ($item) { $h = @(Get-ZbxHistory -Id $item.ItemId -ValueType Unsigned -First 1); if ($h.Count -gt 0) { $h[0] } }
         } 'a value of the discovered item site.http.status[frontend]' -Seconds 120
 
         $created.HostId | Should -Not -BeNullOrEmpty

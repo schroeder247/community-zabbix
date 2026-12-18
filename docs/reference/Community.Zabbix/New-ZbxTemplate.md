@@ -80,7 +80,7 @@ New-ZbxTemplate -Host 'Nginx by HTTP' -Group 'Templates/Web' | Select-Object Tem
 New-ZbxTemplate -Host 'Web App Nginx' -Group 'Templates/Web' -LinkedTemplate 'Nginx by HTTP' `
     -Description 'Nginx in front of the shop' -Tag @{ tag = 'class'; value = 'software' } `
     -Macro @{ macro = '{$NGINX.PORT}'; value = '8080' } | Out-Null
-Get-ZbxTemplate -Name 'Web App Nginx' -SelectParentTemplates -SelectTags -SelectMacros |
+Get-ZbxTemplate -Name 'Web App Nginx' -Include ParentTemplates, Tags, Macros |
     Select-Object HostName, Description,
         @{ n = 'Links'; e = { $_.ParentTemplates.HostName } },
         @{ n = 'Macros'; e = { $_.Macros.Macro } }

@@ -6,7 +6,7 @@ Gets the hourly trends of items.
 .DESCRIPTION
 The Get-ZbxTrend cmdlet reads trends with trend.get: for each hour, the minimum, average and maximum of an item's
 numeric values and how many there were, which the server keeps after the raw history ages out. It selects by item
-(-Item: names, ids or piped items) and by time (-From and -Till), at most -Limit records; trends have no -Filter.
+(-Item: names, ids or piped items) and by time (-From and -Till), at most -First records; trends have no -Filter.
 It writes ZabbixTrendRecord objects and needs a connection made with Connect-ZbxServer.
 #>
 #region Get a day of an item's trends

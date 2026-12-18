@@ -11,7 +11,6 @@ Gets the API tokens that log users in to the API.
 
 ```
 Get-ZbxToken
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
@@ -34,7 +33,6 @@ Get-ZbxToken
 ```
 Get-ZbxToken
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -95,7 +93,7 @@ Get-ZbxToken
 
 ## DESCRIPTION
 
-An API token logs a user in to the API without a password; it is created without its secret, which the server generates once (token.generate). The Get-ZbxToken cmdlet reads them with token.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole token.get selection in -Filter. -User narrows the result to the API tokens of the given users, each a name, an id or a piped object. It writes ZabbixToken objects or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+An API token logs a user in to the API without a password; it is created without its secret, which the server generates once (token.generate). The Get-ZbxToken cmdlet reads them with token.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole token.get selection in -Filter. -User narrows the result to the API tokens of the given users, each a name, an id or a piped object. It writes ZabbixToken objects or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -139,21 +137,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 

@@ -60,7 +60,7 @@ LONG DESCRIPTION
           Add-ZbxTag and Remove-ZbxTag given no -Name take piped tags:
 
               Get-ZbxHost -Name 'web-*' | Add-ZbxHostGroupMember -Group 'Web'
-              (Get-ZbxHost -Name 'web-01' -SelectTags).Tags |
+              (Get-ZbxHost -Name 'web-01' -Include Tags).Tags |
                   Add-ZbxTag -Host 'web-02'
 
         - Builder cmdlets (New-ZbxActionCondition, New-ZbxMapElement,

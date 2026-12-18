@@ -11,7 +11,6 @@ Gets the actions that react to events.
 
 ```
 Get-ZbxAction
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
@@ -21,10 +20,7 @@ Get-ZbxAction
    [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
    [-Script <ZabbixReference<ZabbixScript>[]>]
-   [-SelectFilter]
-   [-SelectOperations]
-   [-SelectRecoveryOperations]
-   [-SelectUpdateOperations]
+   [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -44,7 +40,6 @@ Get-ZbxAction
 ```
 Get-ZbxAction
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
@@ -53,10 +48,7 @@ Get-ZbxAction
    [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
    [-Script <ZabbixReference<ZabbixScript>[]>]
-   [-SelectFilter]
-   [-SelectOperations]
-   [-SelectRecoveryOperations]
-   [-SelectUpdateOperations]
+   [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -84,10 +76,7 @@ Get-ZbxAction
    [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
    [-Script <ZabbixReference<ZabbixScript>[]>]
-   [-SelectFilter]
-   [-SelectOperations]
-   [-SelectRecoveryOperations]
-   [-SelectUpdateOperations]
+   [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -115,10 +104,7 @@ Get-ZbxAction
    [-UserGroup <ZabbixReference<ZabbixUserGroup>[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
    [-Script <ZabbixReference<ZabbixScript>[]>]
-   [-SelectFilter]
-   [-SelectOperations]
-   [-SelectRecoveryOperations]
-   [-SelectUpdateOperations]
+   [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -135,7 +121,7 @@ Get-ZbxAction
 
 ## DESCRIPTION
 
-An action reacts to events: when its conditions match a trigger, discovery, autoregistration, internal or service event, it sends messages, runs scripts or changes hosts. The Get-ZbxAction cmdlet reads them with action.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole action.get selection in -Filter. -Group, -Host, -Trigger and the other object filters narrow the result to the actions of the objects given, each a name, an id or a piped object. It writes ZabbixAction objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+An action reacts to events: when its conditions match a trigger, discovery, autoregistration, internal or service event, it sends messages, runs scripts or changes hosts. The Get-ZbxAction cmdlet reads them with action.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole action.get selection in -Filter. -Group, -Host, -Trigger and the other object filters narrow the result to the actions of the objects given, each a name, an id or a piped object. It writes ZabbixAction objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -150,7 +136,7 @@ Get-ZbxAction -Name 'Notify on disaster' | Select-Object ActionId, Name, EventSo
 ### Example 2: Show an action's conditions and operations
 
 ```powershell
-$action = Get-ZbxAction -Name 'Notify on disaster' -SelectFilter -SelectOperations
+$action = Get-ZbxAction -Name 'Notify on disaster' -Include Filter, Operations
 $action.Filter.conditions | Format-Table conditiontype, operator, value
 $action.Operations | Format-Table operationtype, esc_step_from, esc_step_to
 ```
@@ -189,21 +175,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -355,58 +326,13 @@ Filters by script: ids, names, or objects (e.g. from Get-ZbxScript). From the pi
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectFilter
+### -Include
 
-Return the condition filter of each action in the filter property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectOperations
-
-Return the operations of each action in the operations property.
+The related objects to return with every field; each name sends action.get's select option of that name (Filter: selectFilter). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectRecoveryOperations
-
-Return the recovery operations of each action in the recovery_operations property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectUpdateOperations
-
-Return the update operations of each action in the update_operations property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

@@ -11,16 +11,13 @@ Gets the problems that are still unresolved.
 
 ```
 Get-ZbxProblem
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-ObjectId <ulong[]>]
    [-ActionUser <ZabbixReference<ZabbixUser>[]>]
-   [-SelectAcknowledges]
-   [-SelectSuppressionData]
-   [-SelectTags]
+   [-Include <string[]>]
    [-Editable]
    [-Recent]
    [-Severity <ZabbixSeverity[]>]
@@ -45,15 +42,12 @@ Get-ZbxProblem
 ```
 Get-ZbxProblem
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-ObjectId <ulong[]>]
    [-ActionUser <ZabbixReference<ZabbixUser>[]>]
-   [-SelectAcknowledges]
-   [-SelectSuppressionData]
-   [-SelectTags]
+   [-Include <string[]>]
    [-Editable]
    [-Recent]
    [-Severity <ZabbixSeverity[]>]
@@ -83,9 +77,7 @@ Get-ZbxProblem
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-ObjectId <ulong[]>]
    [-ActionUser <ZabbixReference<ZabbixUser>[]>]
-   [-SelectAcknowledges]
-   [-SelectSuppressionData]
-   [-SelectTags]
+   [-Include <string[]>]
    [-Editable]
    [-Recent]
    [-Severity <ZabbixSeverity[]>]
@@ -115,9 +107,7 @@ Get-ZbxProblem
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-ObjectId <ulong[]>]
    [-ActionUser <ZabbixReference<ZabbixUser>[]>]
-   [-SelectAcknowledges]
-   [-SelectSuppressionData]
-   [-SelectTags]
+   [-Include <string[]>]
    [-Editable]
    [-Recent]
    [-Severity <ZabbixSeverity[]>]
@@ -139,7 +129,7 @@ Get-ZbxProblem
 
 ## DESCRIPTION
 
-A problem is a trigger, item or discovery event that is still unresolved, with its severity, acknowledgements and tags. The Get-ZbxProblem cmdlet reads them with problem.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole problem.get selection in -Filter. -Group, -Host and -ActionUser narrow the result to the problems of the objects given, each a name, an id or a piped object. It writes ZabbixProblem objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A problem is a trigger, item or discovery event that is still unresolved, with its severity, acknowledgements and tags. The Get-ZbxProblem cmdlet reads them with problem.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole problem.get selection in -Filter. -Group, -Host and -ActionUser narrow the result to the problems of the objects given, each a name, an id or a piped object. It writes ZabbixProblem objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -155,10 +145,10 @@ Get-ZbxProblem -Host 'web-01' |
 ### Example 2: Get the problems of every host in a group, through the pipeline
 
 ```powershell
-Get-ZbxHostGroup -Name 'Web servers' | Get-ZbxProblem -SelectTags | Select-Object Name, Severity, Acknowledged
+Get-ZbxHostGroup -Name 'Web servers' | Get-ZbxProblem -Include Tags | Select-Object Name, Severity, Acknowledged
 ```
 
-A piped host group binds -Group by its GroupId; -SelectTags adds each problem's tags.
+A piped host group binds -Group by its GroupId; -Include Tags adds each problem's tags.
 
 ### Example 3: Find a problem by name
 
@@ -203,21 +193,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -324,43 +299,13 @@ Filters by user: ids, names, or objects (e.g. from Get-ZbxUser). From the pipeli
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectAcknowledges
+### -Include
 
-Return the update history of the problem, newest first, in an acknowledges property; accepts count to return only the number of updates. Through -Filter, a field list takes only acknowledgeid, userid, clock, message, action, old_severity, new_severity, suppress_until, taskid, maintenanceid (Zabbix 8.0 and later), details (Zabbix 8.0 and later) and cep_ruleid (Zabbix 8.0 and later); the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectSuppressionData
-
-Return the active maintenances and manual suppressions of the problem in a suppression_data property. Through -Filter, a field list takes only maintenanceid, suppress_until, userid and cep_ruleid (Zabbix 8.0 and later); the server refuses any other field.
+The related objects to return with every field; each name sends problem.get's select option of that name (Acknowledges: selectAcknowledges). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTags
-
-Return the tags of the problem in a tags property. Through -Filter, a field list takes only tag and value; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

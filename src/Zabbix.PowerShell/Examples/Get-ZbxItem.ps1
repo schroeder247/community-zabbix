@@ -31,8 +31,8 @@ Get-ZbxHost -Group 'Web servers' | Get-ZbxItem -Search @{ key_ = 'app.' } | Sele
 #endregion
 
 #region Show the triggers that watch an item
-# -SelectTriggers adds each item's triggers to its Triggers property.
-Get-ZbxItem -Host 'web-01' -SelectTriggers |
+# -Include Triggers adds each item's triggers to its Triggers property.
+Get-ZbxItem -Host 'web-01' -Include Triggers |
     Where-Object { $_.Triggers } |
     ForEach-Object { '{0}: {1}' -f $_.Key, ($_.Triggers.Name -join '; ') }
 #endregion

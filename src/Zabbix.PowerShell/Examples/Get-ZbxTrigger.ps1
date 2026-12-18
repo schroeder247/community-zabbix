@@ -15,7 +15,7 @@ Get-ZbxTrigger -Host 'web-01' | Select-Object TriggerId, Name, Severity, Value
 
 #region Get a trigger by its name
 # -Name matches the trigger's description (its name in the frontend) exactly; a * makes it a search.
-Get-ZbxTrigger -Name 'Too many requests on web-01' -SelectHosts |
+Get-ZbxTrigger -Name 'Too many requests on web-01' -Include Hosts |
     Select-Object Name, @{ n = 'Host'; e = { $_.Hosts.HostName } }, Severity
 #endregion
 
@@ -26,14 +26,14 @@ Get-ZbxTrigger -Name 'Too many requests on web-01' -ExpandExpression | Select-Ob
 #endregion
 
 #region Get the triggers that watch an item, through the pipeline
-# A piped item binds -Item by its ItemId; -SelectItems adds the items each trigger reads.
-Get-ZbxItem -Host 'web-01' -Name 'Requests' | Get-ZbxTrigger -SelectItems |
+# A piped item binds -Item by its ItemId; -Include Items adds the items each trigger reads.
+Get-ZbxItem -Host 'web-01' -Name 'Requests' | Get-ZbxTrigger -Include Items |
     Select-Object Name, @{ n = 'Items'; e = { $_.Items.Key -join ', ' } }
 #endregion
 
 #region Find the triggers of a group that are in the problem state
 # A realistic check for a script: every trigger of the group whose Value is Problem, most severe first.
-Get-ZbxTrigger -Group 'Web servers' -SelectHosts |
+Get-ZbxTrigger -Group 'Web servers' -Include Hosts |
     Where-Object Value -EQ 'Problem' |
     Sort-Object Severity -Descending |
     Select-Object @{ n = 'Host'; e = { $_.Hosts.HostName } }, Name, Severity

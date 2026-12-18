@@ -60,7 +60,7 @@ The tag is merged with the host's current tags (host.update with the full list),
 
 ```powershell
 Get-ZbxHost -Group 'Linux servers' | Add-ZbxTag -Name 'backup' -Value 'daily'
-Get-ZbxHost -Group 'Linux servers' -SelectTags |
+Get-ZbxHost -Group 'Linux servers' -Include Tags |
     Select-Object HostName, @{ n = 'Tags'; e = { ($_.Tags | ForEach-Object { '{0}={1}' -f $_.Tag, $_.Value }) -join ', ' } }
 ```
 
@@ -70,7 +70,7 @@ Get-ZbxHost writes host objects; Add-ZbxTag binds each one.
 
 ```powershell
 Add-ZbxTag 'maintenance' -Host 'db-01'
-(Get-ZbxHost -Name 'db-01' -SelectTags).Tags | Select-Object Tag, Value
+(Get-ZbxHost -Name 'db-01' -Include Tags).Tags | Select-Object Tag, Value
 ```
 
 -Name and -Value are positions 0 and 1 (-Value may be left out); the hosts come from the pipeline or -Host.

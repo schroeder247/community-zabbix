@@ -8,7 +8,7 @@ $null = New-ZbxMaintenance -Name 'Patch window' -Host 'web-01' -ActiveSince $now
 #region Extend a maintenance by an hour
 # -Name takes the maintenance's name (-Id its id, the pipeline the object); only the parameters given are sent
 # (maintenance.update). With -PassThru the changed maintenance is read back and written to the pipeline.
-$m = Get-ZbxMaintenance -Name 'Patch window' -SelectTimePeriods
+$m = Get-ZbxMaintenance -Name 'Patch window' -Include TimePeriods
 $period = New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $m.ActiveSince -Period 2h
 Set-ZbxMaintenance -Name 'Patch window' -ActiveTill ($m.ActiveSince + [TimeSpan]::FromHours(2)) -TimePeriod $period -PassThru |
     Select-Object Name, ActiveSince, ActiveTill
@@ -18,7 +18,7 @@ Set-ZbxMaintenance -Name 'Patch window' -ActiveTill ($m.ActiveSince + [TimeSpan]
 # -Host (the alias of -HostReference) and -Group replace the whole list, they do not add to it: include every host
 # that should stay covered.
 Set-ZbxMaintenance -Name 'Patch window' -Host 'web-01', 'db-01'
-(Get-ZbxMaintenance -Name 'Patch window' -SelectHosts).Hosts.HostName
+(Get-ZbxMaintenance -Name 'Patch window' -Include Hosts).Hosts.HostName
 #endregion
 
 #region Update every maintenance a search finds, through the pipeline

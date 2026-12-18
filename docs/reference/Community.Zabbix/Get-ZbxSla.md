@@ -11,13 +11,10 @@ Gets the SLAs that set the uptime services should reach.
 
 ```
 Get-ZbxSla
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-Service <ZabbixReference<ZabbixService>[]>]
-   [-SelectServiceTags]
-   [-SelectSchedule]
-   [-SelectExcludedDowntimes]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -38,12 +35,9 @@ Get-ZbxSla
 ```
 Get-ZbxSla
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Service <ZabbixReference<ZabbixService>[]>]
-   [-SelectServiceTags]
-   [-SelectSchedule]
-   [-SelectExcludedDowntimes]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -66,9 +60,7 @@ Get-ZbxSla
    [-SortField <string[]>]
    -Id <ulong[]>
    [-Service <ZabbixReference<ZabbixService>[]>]
-   [-SelectServiceTags]
-   [-SelectSchedule]
-   [-SelectExcludedDowntimes]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -91,9 +83,7 @@ Get-ZbxSla
    [-SortField <string[]>]
    -Filter <ZabbixSlaGetParameters>
    [-Service <ZabbixReference<ZabbixService>[]>]
-   [-SelectServiceTags]
-   [-SelectSchedule]
-   [-SelectExcludedDowntimes]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -111,7 +101,7 @@ Get-ZbxSla
 
 ## DESCRIPTION
 
-A service level agreement sets the uptime a set of services should reach in each reporting period, and reports what they reached. The Get-ZbxSla cmdlet reads them with sla.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole sla.get selection in -Filter. -Service narrows the result to the SLAs of the given services, each a name, an id or a piped object. It writes ZabbixSla objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A service level agreement sets the uptime a set of services should reach in each reporting period, and reports what they reached. The Get-ZbxSla cmdlet reads them with sla.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole sla.get selection in -Filter. -Service narrows the result to the SLAs of the given services, each a name, an id or a piped object. It writes ZabbixSla objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -155,21 +145,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -231,43 +206,13 @@ Filters by service: ids, names, or objects (e.g. from Get-ZbxService). From the 
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectServiceTags
+### -Include
 
-Return a service_tags property with the service tags of the SLA; supports count. Through -Filter, a field list takes only tag, operator and value; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectSchedule
-
-Return a schedule property with the weekly schedule of the SLA; supports count. Through -Filter, a field list takes only period_from and period_to; the server refuses any other field.
+The related objects to return with every field; each name sends sla.get's select option of that name (ServiceTags: selectServiceTags). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectExcludedDowntimes
-
-Return an excluded_downtimes property with the excluded downtimes of the SLA; supports count. Through -Filter, a field list takes only name, period_from and period_to; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

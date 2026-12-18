@@ -137,7 +137,7 @@ public sealed class HelpGenTests
     public void An_array_initializer_in_an_OutputType_attribute_does_not_hide_the_cmdlets_own_parameters()
     {
         // The class body starts at the class's own '{', not the first '{' after [Cmdlet]: otherwise Get-ZbxQueue's -Server,
-        // -ByProxy, -Details and -Limit go undocumented behind OutputType's "new[] { ... }".
+        // -ByProxy, -Details and -First go undocumented behind OutputType's "new[] { ... }".
         CmdletDoc cmdlet = Assert.Single(Read("""
             [Cmdlet(VerbsCommon.Get, "Queue", DefaultParameterSetName = "Overview")]
             [OutputType(typeof(QueueOverview), ParameterSetName = new[] { "Overview" })]

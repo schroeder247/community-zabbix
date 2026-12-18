@@ -32,10 +32,71 @@ public sealed class ParameterShapeTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Get-ZbxTrend -Limit 5");
+        Run run = shell.Invoke("Get-ZbxTrend -First 5");
 
         Assert.Empty(run.Errors);
         Assert.Equal("""{"limit":5}""", Assert.Single(server.ParamsOf("trend.get")).GetRawText());
+    }
+
+    [Fact]
+    public async Task Get_ZbxTrend_pages_with_Skip_and_First_and_asks_the_server_for_no_more()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("trend.get", """[{"itemid":"1","clock":"1","num":"1","value_min":"1","value_avg":"1","value_max":"1"},{"itemid":"1","clock":"2","num":"1","value_min":"2","value_avg":"2","value_max":"2"},{"itemid":"1","clock":"3","num":"1","value_min":"3","value_avg":"3","value_max":"3"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Get-ZbxTrend -Skip 1 -First 1 | ForEach-Object { $_.Clock.ToUnixTimeSeconds() }");
+
+        Assert.Empty(run.Errors);
+        Assert.Equal(["2"], run.Output.Select(o => o.ToString()));
+        Assert.Equal("""{"limit":2}""", Assert.Single(server.ParamsOf("trend.get")).GetRawText());
+    }
+
+    [Fact]
+    public async Task Get_ZbxTask_takes_First_and_IncludeTotalCount()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("task.get", """[{"taskid":"1","type":"7","status":"1","clock":"1","ttl":"3600","proxyid":"0"},{"taskid":"2","type":"7","status":"1","clock":"1","ttl":"3600","proxyid":"0"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Get-ZbxTask -IncludeTotalCount -First 1");
+
+        Assert.Empty(run.Errors);
+        Assert.Equal(2, run.Output.Count);
+        Assert.Equal(2UL, run.Output[0].BaseObject);                                          // the total, first
+    }
+
+    [Fact]
+    public async Task Include_sends_each_named_select_option_as_extend_in_any_case()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", "[]");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Get-ZbxHost -Include interfaces, Tags");
+
+        Assert.Empty(run.Errors);
+        System.Text.Json.JsonElement request = Assert.Single(server.ParamsOf("host.get"));
+        Assert.Equal("extend", request.GetProperty("selectInterfaces").GetString());
+        Assert.Equal("extend", request.GetProperty("selectTags").GetString());
+        Assert.False(request.TryGetProperty("selectMacros", out _));
+    }
+
+    [Fact]
+    public async Task Include_refuses_a_name_that_is_not_a_select_option_at_binding()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+        int before = server.Calls.Count;
+
+        Run run = shell.Invoke("Get-ZbxHost -Include Bogus");
+
+        Assert.IsAssignableFrom<System.Management.Automation.ParameterBindingException>(Assert.Single(run.Errors).Exception);
+        Assert.Equal(before, server.Calls.Count);
     }
 
     [Fact]
@@ -710,7 +771,7 @@ public sealed class ParameterShapeTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke($"Get-ZbxTrend -From ({from}) -Limit 1");
+        Run run = shell.Invoke($"Get-ZbxTrend -From ({from}) -First 1");
 
         Assert.Empty(run.Errors);
         Assert.Equal(seconds, Assert.Single(server.ParamsOf("trend.get")).GetProperty("time_from").GetInt64());

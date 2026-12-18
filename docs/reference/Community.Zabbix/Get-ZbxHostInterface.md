@@ -11,14 +11,12 @@ Gets the host interfaces that hosts are polled on.
 
 ```
 Get-ZbxHostInterface
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Item <ZabbixReference<ZabbixItem>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
-   [-SelectHosts]
-   [-SelectItems]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -43,8 +41,7 @@ Get-ZbxHostInterface
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Item <ZabbixReference<ZabbixItem>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
-   [-SelectHosts]
-   [-SelectItems]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -69,8 +66,7 @@ Get-ZbxHostInterface
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Item <ZabbixReference<ZabbixItem>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
-   [-SelectHosts]
-   [-SelectItems]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -88,7 +84,7 @@ Get-ZbxHostInterface
 
 ## DESCRIPTION
 
-A host interface is an address a host is polled on: a Zabbix agent, SNMP, IPMI or JMX endpoint with its IP address or DNS name and port. The Get-ZbxHostInterface cmdlet reads them with hostinterface.get: all of them up to -Limit, by id with -Id or from the pipeline, or with the whole hostinterface.get selection in -Filter. -Host, -Item and -Trigger narrow the result to the host interfaces of the objects given, each a name, an id or a piped object. It writes ZabbixHostInterface objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A host interface is an address a host is polled on: a Zabbix agent, SNMP, IPMI or JMX endpoint with its IP address or DNS name and port. The Get-ZbxHostInterface cmdlet reads them with hostinterface.get: all of them (-First and -Skip page them), by id with -Id or from the pipeline, or with the whole hostinterface.get selection in -Filter. -Host, -Item and -Trigger narrow the result to the host interfaces of the objects given, each a name, an id or a piped object. It writes ZabbixHostInterface objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -109,21 +105,6 @@ Get-ZbxHostInterface -CountOutput
 Writes how many host interfaces the server has, without reading them.
 
 ## PARAMETERS
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -215,28 +196,13 @@ Filters by trigger: ids, names, or objects (e.g. from Get-ZbxTrigger). From the 
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectHosts
+### -Include
 
-Return the host that owns each interface in the hosts property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectItems
-
-Return the items that use each interface in the items property.
+The related objects to return with every field; each name sends hostinterface.get's select option of that name (Hosts: selectHosts). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

@@ -11,11 +11,11 @@ New-ZbxMap -Name 'Office map' -Width 600 -Height 400 -Shape $title | Select-Obje
 
 #region Group elements visually with ellipses
 # -Shape takes an array; shapes are drawn under the map's elements and -ZIndex orders overlapping ones.
-# -TextVAlign places the label inside the shape. -SelectShapes reads them back.
+# -TextVAlign places the label inside the shape. -Include Shapes reads them back.
 $shapes = @(
     New-ZbxMapShape -Type Ellipse -X 20 -Y 60 -Width 260 -Height 300 -Text 'Web tier' -TextVAlign Top -BorderType Dashed -BorderColor '009900' -ZIndex 0
     New-ZbxMapShape -Type Ellipse -X 320 -Y 60 -Width 260 -Height 300 -Text 'Data tier' -TextVAlign Top -BorderType Dashed -BorderColor '990000' -ZIndex 1
 )
 $null = New-ZbxMap -Name 'Data center map' -Width 600 -Height 400 -Shape $shapes
-(Get-ZbxMap -Name 'Data center map' -SelectShapes).Shapes | Format-Table Type, X, Y, Width, Height, Text
+(Get-ZbxMap -Name 'Data center map' -Include Shapes).Shapes | Format-Table Type, X, Y, Width, Height, Text
 #endregion

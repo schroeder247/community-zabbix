@@ -11,11 +11,10 @@ Gets the template dashboards that templates define for their hosts.
 
 ```
 Get-ZbxTemplateDashboard
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
-   [-SelectPages]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -36,10 +35,9 @@ Get-ZbxTemplateDashboard
 ```
 Get-ZbxTemplateDashboard
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
-   [-SelectPages]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -62,7 +60,7 @@ Get-ZbxTemplateDashboard
    [-SortField <string[]>]
    -Id <ulong[]>
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
-   [-SelectPages]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -85,7 +83,7 @@ Get-ZbxTemplateDashboard
    [-SortField <string[]>]
    -Filter <ZabbixTemplateDashboardGetParameters>
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
-   [-SelectPages]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -103,7 +101,7 @@ Get-ZbxTemplateDashboard
 
 ## DESCRIPTION
 
-A template dashboard is a dashboard a template defines; each host linked to the template shows it with that host's data. The Get-ZbxTemplateDashboard cmdlet reads them with templatedashboard.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole templatedashboard.get selection in -Filter. -Template narrows the result to the template dashboards of the given templates, each a name, an id or a piped object. It writes ZabbixTemplateDashboard objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A template dashboard is a dashboard a template defines; each host linked to the template shows it with that host's data. The Get-ZbxTemplateDashboard cmdlet reads them with templatedashboard.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole templatedashboard.get selection in -Filter. -Template narrows the result to the template dashboards of the given templates, each a name, an id or a piped object. It writes ZabbixTemplateDashboard objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -147,21 +145,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -223,13 +206,13 @@ Filters by template: ids, names, or objects (e.g. from Get-ZbxTemplate). From th
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectPages
+### -Include
 
-Adds the dashboard pages under `pages`, ordered as displayed. Through -Filter, a field list takes only dashboard_pageid, name, display_period and widgets; the server refuses any other field.
+The related objects to return with every field; each name sends templatedashboard.get's select option of that name (Pages: selectPages). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

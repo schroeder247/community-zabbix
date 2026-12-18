@@ -15,8 +15,8 @@ Get-ZbxProxy -Name 'proxy-*' | Select-Object Name, OperatingMode, Address, Port
 #endregion
 
 #region List the hosts each proxy monitors
-# -SelectHosts adds the hosts to each proxy; they are host records (HostName is the host's technical name).
-Get-ZbxProxy -Name 'proxy-*' -SelectHosts |
+# -Include Hosts adds the hosts to each proxy; they are host records (HostName is the host's technical name).
+Get-ZbxProxy -Name 'proxy-*' -Include Hosts |
     Select-Object Name, @{ n = 'Hosts'; e = { $_.Hosts.HostName -join ', ' } }
 #endregion
 

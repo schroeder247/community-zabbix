@@ -21,7 +21,7 @@ $checks = @(
 )
 New-ZbxNetworkDiscoveryRule -Name 'Local network' -IPRange '192.0.2.0/24' -Check $checks -ConcurrencyMax 10 -Status Disabled |
     Out-Null
-Get-ZbxNetworkDiscoveryRule -Name 'Local network' -SelectNetworkDiscoveryChecks |
+Get-ZbxNetworkDiscoveryRule -Name 'Local network' -Include NetworkDiscoveryChecks |
     ForEach-Object Checks | Select-Object Type, Key, Ports, Unique
 #endregion
 
