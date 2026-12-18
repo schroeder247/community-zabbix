@@ -126,6 +126,19 @@
       </ListItems></ListEntry></ListEntries></ListControl>
     </View>
     <View>
+      <Name>ZabbixTelemetrySettings.List</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.PowerShell.ZabbixTelemetrySettings</TypeName></ViewSelectedBy>
+      <ListControl><ListEntries><ListEntry><ListItems>
+        <ListItem><PropertyName>Enabled</PropertyName></ListItem>
+        <ListItem><PropertyName>Source</PropertyName></ListItem>
+        <ListItem><PropertyName>Endpoint</PropertyName></ListItem>
+        <ListItem><PropertyName>Protocol</PropertyName></ListItem>
+        <ListItem><PropertyName>ServiceName</PropertyName></ListItem>
+        <ListItem><Label>Headers</Label><ScriptBlock>$_.HeaderNames -join ', '</ScriptBlock></ListItem>
+        <ListItem><PropertyName>Exporting</PropertyName></ListItem>
+      </ListItems></ListEntry></ListEntries></ListControl>
+    </View>
+    <View>
       <Name>ZabbixWatchJob.Table</Name>
       <ViewSelectedBy><TypeName>Community.Zabbix.PowerShell.Commands.ZabbixWatchJob</TypeName></ViewSelectedBy>
       <TableControl>

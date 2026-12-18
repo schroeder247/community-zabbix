@@ -151,6 +151,22 @@ public sealed class ConnectionBuilderTests : IDisposable
     }
 
     [Fact]
+    public void With_psk_without_an_identity_presents_the_components_name_and_a_listener_refuses_its_own_identity_allowed_with_another_key()
+    {
+        byte[] key = Convert.FromHexString("0123456789abcdef0123456789abcdef");
+        byte[] other = Convert.FromHexString("fedcba9876543210fedcba9876543210");
+
+        using ZabbixPassiveProxy named = ZabbixPassiveProxy.CreateBuilder("dmz-proxy").WithVersion("7.4").AllowPeer(IPAddress.Loopback).WithPsk(key).AllowPsk("web-01", other).Build();
+        using ZabbixPassiveProxy same = ZabbixPassiveProxy.CreateBuilder("dmz-proxy").WithVersion("7.4").AllowPeer(IPAddress.Loopback).WithPsk(key).AllowPsk("dmz-proxy", key).Build();
+        Exception shadowed = Assert.ThrowsAny<Exception>(() => ZabbixPassiveProxy.CreateBuilder("dmz-proxy").WithVersion("7.4").AllowPeer(IPAddress.Loopback)
+            .WithPsk(key).AllowPsk("dmz-proxy", other).Build().Dispose());
+
+        Assert.Equal("dmz-proxy", named.Options.Trapper.Tls!.PskIdentity);
+        Assert.Equal("key", Assert.Throws<ArgumentException>(() => ZabbixWireClient.CreateBuilder().WithPsk(key)).ParamName);   // the unnamed client has no name
+        Assert.Contains("Give each its own identity", shadowed.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_verbs_refuse_what_no_connection_could_use_where_it_is_passed()
     {
         using X509Certificate2 bare = X509CertificateLoader.LoadCertificate(_certificate.RawData);   // the certificate without its key

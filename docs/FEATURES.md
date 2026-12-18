@@ -219,7 +219,7 @@ The PowerShell modules run inside `pwsh`, which isn't trimmed or AOT-compiled.
 
 ## PowerShell modules
 
-### `Community.Zabbix` (265 cmdlets)
+### `Community.Zabbix` (268 cmdlets)
 
 - `Connect-ZbxServer` with an API token or a user name and password, and several named connections in one session;
   `Set-ZbxContext` makes one of them the current server.
@@ -231,6 +231,7 @@ The PowerShell modules run inside `pwsh`, which isn't trimmed or AOT-compiled.
 - `-MaximumRetryCount` and `-RetryIntervalSec` on `Connect-ZbxServer` and every command that speaks a Zabbix protocol, as
   `Invoke-RestMethod` takes them: a call is tried once unless you ask for retries.
 - `Show-ZbxPage` opens any object's page in the web frontend.
+- `Enable-ZbxTelemetry`, `Disable-ZbxTelemetry` and `Get-ZbxTelemetry` export the logs, spans and metrics over OTLP.
 - Help with examples for every command.
 
 ### `Community.Zabbix.Agent` (19 cmdlets)

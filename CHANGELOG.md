@@ -18,6 +18,12 @@ has is under Removed, with what replaces it.
 
 ### Added
 
+- **`Enable-ZbxTelemetry`, `Disable-ZbxTelemetry` and `Get-ZbxTelemetry`** ([Telemetry](docs/guides/telemetry.md)). Turn
+  OTLP export on (`-Endpoint`, `-Protocol`, `-Headers`, `-ServiceName`) and off from a script, for the connections and
+  sessions opened after them, instead of setting `OTEL_EXPORTER_OTLP_ENDPOINT` before `Import-Module`, which still works.
+  A connection says whether it exports (`ExportsTelemetry`).
+- **`WithPsk(key)`**: a pre-shared key whose identity is the component's name, such as a proxy's. A listener refuses its
+  own identity allowed again by `AllowPsk` with another key, which a peer could never reach.
 - **Batch sizes for every call over several objects** ([Split a call over many objects into
   batches](docs/guides/api-client.md#split-a-call-over-many-objects-into-batches)). `ZabbixBatchOptions` (`BatchSize`,
   `MaxDegreeOfParallelism`, `FailurePolicy`) splits a list `CreateAsync`, `UpdateAsync`, `DeleteAsync` or other ids call, and every typed query
@@ -421,6 +427,12 @@ has is under Removed, with what replaces it.
 
 ### Changed
 
+- **Breaking:** no builder verb takes Zabbix's `;`- or `,`-joined server text; each call takes one node, and the verbs are
+  named for Zabbix's keys. A wire client's or active proxy's `WithServer("zbx-1").WithServer("zbx-2")` adds the next HA
+  node of its one server (`Server=`), the first call replacing one configuration set. An agent's `AddServer` is
+  `AddServerActive` (`ServerActive=`): `AddServerActive("proxy-b")` adds a destination, and
+  `AddServerActive(cluster => cluster.AddNode("zbx-1").AddNode("zbx-2"))` one HA cluster. Configuration and the
+  `ZabbixWireClient` constructors keep Zabbix's spelling.
 - **Breaking: an id says which object it names** ([ADR 0034](docs/adr/0034-typed-ids.md)). Each API object has its
   id type, `ZabbixHostId`, `ZabbixHostGroupId`, `ZabbixItemId` and the rest, a `readonly record struct` over the
   number. Records, requests, gets, the clients' verbs (`FindAsync`, `DeleteAsync`, `CreateAsync`'s result), the indexers

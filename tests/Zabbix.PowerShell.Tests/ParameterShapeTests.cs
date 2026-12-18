@@ -442,6 +442,7 @@ public sealed class ParameterShapeTests
             "Period: Enum, ZabbixDuration",
             "Port: Int32, ZabbixPort",
             "Posts: JsonElement, String",
+            "Protocol: Enum, ZabbixOtlpProtocol",
             "Proxy: Reference, Uri",
             "Script: Reference, String",
             "Server: DnsEndPoint, String",

@@ -54,20 +54,29 @@ internal sealed class ZabbixOtlpExporters : IDisposable
     /// <summary>Composes and starts the exporters of the sources and meters <paramref name="subscription"/> names.</summary>
     /// <param name="serviceName">The service name exported when <c>OTEL_SERVICE_NAME</c> does not name one.</param>
     /// <param name="subscription">The sources and meters exported (a name or a wildcard, as <c>AddSource</c> takes it).</param>
-    public static ZabbixOtlpExporters Create(string serviceName, string subscription)
+    /// <param name="settings">
+    /// <c>OTEL_*</c> settings that take the place of the environment's, by their variable names
+    /// (<c>Enable-ZbxTelemetry</c>'s endpoint, protocol, headers and service name); empty to read the environment alone.
+    /// </param>
+    public static ZabbixOtlpExporters Create(string serviceName, string subscription, IReadOnlyDictionary<string, string?> settings)
     {
-        // The exported level is configuration, not code: Information unless Logging__LogLevel__* says otherwise.
+        ArgumentNullException.ThrowIfNull(settings);
+        // The exported level is configuration, not code: Information unless Logging__LogLevel__* says otherwise. The
+        // OpenTelemetry SDK reads its OTEL_* settings from the container's IConfiguration when it holds one, so the
+        // settings a command gave override the environment's without writing the process's environment.
         IConfiguration configuration = new ConfigurationBuilder()
             .AddEnvironmentVariables()
+            .AddInMemoryCollection(settings)
             .Build();
         var services = new ServiceCollection();
+        services.AddSingleton(configuration);
         services.AddLogging(logging => logging
             .SetMinimumLevel(LogLevel.Information)
             .AddConfiguration(configuration.GetSection("Logging")));
         services.AddOpenTelemetry()
             .ConfigureResource(resource =>
             {
-                if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("OTEL_SERVICE_NAME"))) resource.AddService(serviceName);
+                if (string.IsNullOrWhiteSpace(configuration["OTEL_SERVICE_NAME"])) resource.AddService(serviceName);
             })
             .WithTracing(tracing => tracing.AddSource(subscription))
             .WithMetrics(metrics => metrics.AddMeter(subscription))

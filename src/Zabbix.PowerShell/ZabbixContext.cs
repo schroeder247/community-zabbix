@@ -40,7 +40,6 @@ public sealed class ZabbixContext : IDisposable
     private ZabbixContext(Runspace runspace)
     {
         _runspace = runspace;
-        ExportsTelemetry = ZabbixModuleTelemetry.IsRequested();
         Completions = new MemoryCache(new MemoryCacheOptions { SizeLimit = 64 });
         Sessions = new ZabbixSessions();
         runspace.StateChanged += OnStateChanged;
@@ -58,8 +57,14 @@ public sealed class ZabbixContext : IDisposable
     /// </summary>
     public int SessionCount => Sessions.Count;
 
-    /// <summary>Whether connections export telemetry over OTLP: decided when the module was imported.</summary>
-    public bool ExportsTelemetry { get; }
+    /// <summary>
+    /// Whether the connections and sessions opened now export telemetry over OTLP: <c>Enable-ZbxTelemetry</c> turns it on,
+    /// <c>Disable-ZbxTelemetry</c> off, and <c>OTEL_EXPORTER_OTLP_ENDPOINT</c> set when the module loaded starts it on.
+    /// Each connection's own is <see cref="ZabbixConnection.ExportsTelemetry"/>; <c>Get-ZbxTelemetry</c> shows where.
+    /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static",
+        Justification = "A property of the context a script reads, (Get-ZbxContext).ExportsTelemetry, as it did before the setting could change.")]
+    public bool ExportsTelemetry => ZabbixModuleTelemetry.IsRequested();
 
     /// <summary>
     /// The clock every connection and session of this runspace runs on: <see cref="TimeProvider.System"/>, or a test's
