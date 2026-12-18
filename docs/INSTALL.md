@@ -29,35 +29,35 @@ supported .NET always gets a build, and that release is a minor version. The mod
 supported PowerShell runs on, PowerShell 7.6 on .NET 10, and move with it. The build moves to a newer SDK in one reviewed
 change. [Features](FEATURES.md#what-the-net-11-build-adds) lists what the `net11.0` build does differently.
 
-There's no release yet. Community Zabbix is in alpha: nothing is on nuget.org, the PowerShell Gallery, a GitHub release or
-GitHub Packages. Until 1.0.0, build it [from source](#from-source). The other sections describe how you'll install a release,
-and they all carry the same files.
+The current release is 1.0.0-rc.1, the release candidate for 1.0.0. A prerelease installs only when you ask for one:
+add `--prerelease` to `dotnet add package`, `-Prerelease` to `Install-PSResource`, or name the version
+(`--version 1.0.0-rc.1`, `-Version 1.0.0-rc1`). Every section below carries the same files.
 
 ## From nuget.org and the PowerShell Gallery
 
 Add the packages you use. Each one brings the packages it depends on:
 
 ```bash
-dotnet add package Community.Zabbix.Sdk                                 # the API client and the tree
-dotnet add package Community.Zabbix.Wire                                # ZabbixWireClient
-dotnet add package Community.Zabbix.Agent                               # agents, the send loop and the stores
-dotnet add package Community.Zabbix.Proxy                               # trapper, passive agent, proxies, connector
-dotnet add package Community.Zabbix.Agent.Storage.EntityFrameworkCore   # a durable store on EF Core
-dotnet add package Community.Zabbix.Agent.Plugins                       # item providers loaded from a folder
-dotnet add package Community.Zabbix.Agent.DotNet                        # the host's .NET applications as an agent's keys
-dotnet add package Community.Zabbix.Testing                             # a fake API, for your tests
-dotnet add package Community.Zabbix.Testing.Server                      # a fake server, for your agents' tests
+dotnet add package Community.Zabbix.Sdk --prerelease                                # the API client and the tree
+dotnet add package Community.Zabbix.Wire --prerelease                               # ZabbixWireClient
+dotnet add package Community.Zabbix.Agent --prerelease                              # agents, the send loop and the stores
+dotnet add package Community.Zabbix.Proxy --prerelease                              # trapper, passive agent, proxies, connector
+dotnet add package Community.Zabbix.Agent.Storage.EntityFrameworkCore --prerelease  # a durable store on EF Core
+dotnet add package Community.Zabbix.Agent.Plugins --prerelease                      # item providers loaded from a folder
+dotnet add package Community.Zabbix.Agent.DotNet --prerelease                       # the host's .NET applications as an agent's keys
+dotnet add package Community.Zabbix.Testing --prerelease                            # a fake API, for your tests
+dotnet add package Community.Zabbix.Testing.Server --prerelease                     # a fake server, for your agents' tests
 ```
 
 Install the modules for the current user:
 
 ```powershell
-Install-PSResource Community.Zabbix
-Install-PSResource Community.Zabbix.Agent      # agent sessions; installs Community.Zabbix
-Install-PSResource Community.Zabbix.Proxy      # proxy sessions and the connector stream; installs Community.Zabbix
+Install-PSResource Community.Zabbix -Prerelease
+Install-PSResource Community.Zabbix.Agent -Prerelease   # agent sessions; installs Community.Zabbix
+Install-PSResource Community.Zabbix.Proxy -Prerelease   # proxy sessions and the connector stream; installs Community.Zabbix
 ```
 
-`Update-PSResource Community.Zabbix*` updates all three. `Install-Module` (PowerShellGet 2) works too.
+`Update-PSResource Community.Zabbix* -Prerelease` updates all three. While 1.0.0-rc.1 is the newest release, `--prerelease` and `-Prerelease` pick it; from 1.0.0 on, leave them out. `Install-Module` (PowerShellGet 2) works too.
 
 ## From a GitHub release
 
@@ -77,7 +77,7 @@ the feeds receive:
 and PowerShell's execution policy can then refuse to load the module.
 
 ```powershell
-$version = '1.0.0'
+$version = '1.0.0-rc.1'
 $modules = ($env:PSModulePath -split [IO.Path]::PathSeparator)[0]   # Documents\PowerShell\Modules on Windows,
                                                                      # ~/.local/share/powershell/Modules elsewhere
 foreach ($module in 'Community.Zabbix', 'Community.Zabbix.Agent', 'Community.Zabbix.Proxy') {
@@ -97,9 +97,9 @@ extract the new release: extracting over an older one can leave its files behind
 package depends on its siblings at exactly its own version. Its other dependencies still come from nuget.org.
 
 ```bash
-gh release download v1.0.0 --repo schroeder247/community-zabbix --pattern '*.nupkg' --dir ./zabbix-packages
+gh release download v1.0.0-rc.1 --repo schroeder247/community-zabbix --pattern '*.nupkg' --dir ./zabbix-packages
 dotnet nuget add source "$PWD/zabbix-packages" --name zabbix-release
-dotnet add package Community.Zabbix.Sdk --version 1.0.0
+dotnet add package Community.Zabbix.Sdk --version 1.0.0-rc.1
 ```
 
 ## From GitHub Packages
@@ -122,7 +122,7 @@ Every file on a release has a build-provenance attestation: a signed statement o
 that produced it. The GitHub CLI (signed in) checks one:
 
 ```bash
-gh attestation verify Community.Zabbix-1.0.0.zip --repo schroeder247/community-zabbix
+gh attestation verify Community.Zabbix-1.0.0-rc.1.zip --repo schroeder247/community-zabbix
 ```
 
 A file that was altered, or built anywhere but this repository's release workflow, fails the check. The `.spdx.json`
@@ -157,8 +157,8 @@ dotnet pack community-zabbix/Zabbix.slnx -c Release -o zabbix-packages
 dotnet new nugetconfig -o Hello                         # nuget.org, for the packages' dependencies
 dotnet nuget add source "$PWD/zabbix-packages" --name zabbix-local --configfile Hello/nuget.config
 export NUGET_PACKAGES="$PWD/zabbix-packages-cache"      # a private package cache; keep it set for later builds
-dotnet add Hello package Community.Zabbix.Sdk --version 1.0.0-alpha.1   # the version the pack wrote: Directory.Build.props
-dotnet add Hello package Community.Zabbix.Wire --version 1.0.0-alpha.1
+dotnet add Hello package Community.Zabbix.Sdk --version 1.0.0-rc.1      # the version the pack wrote: Directory.Build.props
+dotnet add Hello package Community.Zabbix.Wire --version 1.0.0-rc.1
 ```
 
 NuGet caches a package by its id and version in `~/.nuget/packages`, and never reads that version from a source again. So without the

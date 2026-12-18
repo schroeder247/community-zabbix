@@ -28,7 +28,7 @@ zabbix_export:
         This project is not affiliated with, endorsed by or sponsored by Zabbix LLC. Zabbix is a registered trademark of Zabbix LLC.
       vendor:
         name: Community.Zabbix
-        version: 1.0.0-alpha.1
+        version: 1.0.0-rc.1
       groups:
         - name: Templates/Applications
       items:
