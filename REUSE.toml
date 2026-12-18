@@ -1,0 +1,59 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+# SPDX-License-Identifier: MPL-2.0
+#
+# Licence information for the files that cannot carry a comment, whose readers take their first lines whole, or that a
+# generator rewrites; every other file carries the header itself (CONTRIBUTING.md, "Source file headers"). `reuse lint`
+# (REUSE Specification 3.3, https://reuse.software/spec-3.3/) checks that every tracked file is covered, in CI and in
+# CONTRIBUTING.md's gates.
+version = 1
+
+[[annotations]]
+path = [
+    # JSON, lock and solution files, which take no comment or are rewritten by the tools that own them.
+    "**/*.json",
+    "**/packages.lock.json",
+    "samples/SingleFile/*.lock.json",
+    "Zabbix.slnx",
+    # Plain lists the analyzers, the API tools, the tests and the scripts read whole.
+    "ApiCompatExcludedAttributes.txt",
+    "CodeMetricsConfig.txt",
+    "**/BannedSymbols.txt",
+    "**/PublicAPI.Shipped.txt",
+    "**/PublicAPI.Unshipped.txt",
+    "src/Zabbix.Generator/AnalyzerReleases.*.md",
+    "tests/Zabbix.Tests/events.txt",
+    "tools/doc-wording-allow.txt",
+    "tools/zabbix-sources.lock",
+    # A package's README is its nuget.org page, which shows a comment as text.
+    "src/*/README.md",
+    # Generated: the cmdlet reference pages (they carry their "generated, do not edit" line), and the help-generator
+    # test's sample input and expected MAML.
+    "docs/reference/**",
+    "tests/Zabbix.PowerShell.Tests/HelpGenSample/**",
+    # The about topics Get-Help prints as they are, which take no comment.
+    "src/*/en-US/*.help.txt",
+    # The project's own icon and logo (not the Zabbix logo).
+    "assets/icon.png",
+    "assets/logo.svg",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Community Zabbix contributors"
+SPDX-License-Identifier = "MPL-2.0"
+
+# The code of conduct is the Contributor Covenant 2.1, adapted with this project's reporting channel.
+[[annotations]]
+path = "CODE_OF_CONDUCT.md"
+precedence = "override"
+SPDX-FileCopyrightText = "Contributor Covenant contributors (https://www.contributor-covenant.org)"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# The Zabbix logo, unaltered: Zabbix LLC's registered trademark, shown as its trademark policy allows, under no licence
+# from this project (assets/third-party/README.md, LICENSES/LicenseRef-Zabbix-Trademark.txt).
+[[annotations]]
+path = ["assets/third-party/zabbix-logo-2025.png", "assets/third-party/zabbix-logo-2025.svg"]
+precedence = "override"
+SPDX-FileCopyrightText = "Zabbix LLC"
+SPDX-License-Identifier = "LicenseRef-Zabbix-Trademark"

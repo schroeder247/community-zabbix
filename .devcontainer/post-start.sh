@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+# SPDX-License-Identifier: MPL-2.0
 #
 # At every start of the codespace (devcontainer.json, postStartCommand): waits for the lab's API, makes an API token for
 # Admin unless the saved one still works, and writes the settings the samples and the learning paths read to

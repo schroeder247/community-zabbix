@@ -1,6 +1,9 @@
 #!/bin/bash
 # This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+# SPDX-License-Identifier: MPL-2.0
 #
 # Claude Code cloud sessions start without .NET, so every compile error, analyzer rule, format slip and clean-tree
 # failure was found by CI, twenty minutes a round. This installs the SDK global.json pins and the .NET 10 runtime the
