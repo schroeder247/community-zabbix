@@ -126,6 +126,8 @@ $footer = @"
 New-Item -ItemType Directory -Force -Path $OutputPath | Out-Null
 foreach ($page in $pages) {
     $text = ConvertTo-WikiPage (Get-Content -Raw (Join-Path $source "$page.md"))
+    # GitHub shows a page's name as its title, so the page's own first heading would repeat it.
+    $text = $text -replace '\A\s*# [^\n]*\n', ''
     Set-Content -Path (Join-Path $OutputPath "$page.md") -Value $text.Trim() -Encoding utf8NoBOM
 }
 Set-Content -Path (Join-Path $OutputPath '_Sidebar.md') -Value $sidebar.Trim() -Encoding utf8NoBOM

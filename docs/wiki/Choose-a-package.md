@@ -7,22 +7,20 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 Start from what you want to do. Each package brings the ones it depends on, so you add only the ones you use.
 
 ```mermaid
-flowchart TD
-    start{"What do you want to do?"}
-    start -- "Manage Zabbix: hosts, items, problems" --> lang1{"From"}
-    start -- "Send values, or read an agent" --> lang2{"From"}
-    start -- "Run an agent" --> who{"Who connects?"}
-    start -- "Run a proxy or a listener" --> lang3{"From"}
-    lang1 -- "C#" --> sdk["Community.Zabbix.Sdk"]
-    lang1 -- "PowerShell" --> mod["Community.Zabbix module"]
-    lang2 -- "C#" --> wire["Community.Zabbix.Wire"]
-    lang2 -- "PowerShell" --> mod
-    who -- "The agent, from C#" --> agent["Community.Zabbix.Agent"]
-    who -- "The server, from C#" --> proxy["Community.Zabbix.Proxy"]
-    who -- "Either, from PowerShell" --> amod["Community.Zabbix.Agent module"]
-    lang3 -- "C#" --> proxy
-    lang3 -- "PowerShell" --> pmod["Community.Zabbix.Proxy module"]
+flowchart LR
+    manage["Manage Zabbix"] --> sdk["Community.Zabbix.Sdk"]
+    values["Send values, or read an agent"] --> wire["Community.Zabbix.Wire"]
+    agent["Run an agent that connects to the server"] --> agentp["Community.Zabbix.Agent"]
+    listen["Run a proxy, a listener, or a passive agent"] --> proxy["Community.Zabbix.Proxy"]
 ```
+
+In PowerShell, there are three modules:
+
+| To | Module |
+| --- | --- |
+| Manage Zabbix, send values, or read an agent | `Community.Zabbix` |
+| Run an active or a passive agent in your session | `Community.Zabbix.Agent` |
+| Run a proxy in your session, or read a connector's stream | `Community.Zabbix.Proxy` |
 
 ## Two clients, two protocols
 
