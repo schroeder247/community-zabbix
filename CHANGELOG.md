@@ -36,6 +36,17 @@ has is under Removed, with what replaces it.
   and behave the same way, so one object the server refuses no longer fails all the others. A `Stop` run sends nothing more in a
   later round either, and names every object it didn't send in a `ZabbixBatchNotSent` error, one a round; `-ThrottleLimit` without
   `-BatchSize` is refused (`ZabbixThrottleNeedsBatchSize`).
+- **Breaking: `New-` creates the pipeline's records together**, in one `.create` when the input ends (or a round of
+  `-BatchSize` as it arrives), and takes `-BatchSize`, `-ThrottleLimit` and `-FailurePolicy` as `Set-` and `Remove-` do.
+  `Import-Csv hosts.csv | New-ZbxHost` of 1,000 rows is now two calls instead of 2,000; a refused call is bisected down to
+  the rows the server refuses, each its own error. The created objects are written when their call returns, in the order of
+  the records, not one by one as each record arrives. `Add-`/`Remove-ZbxHostGroupMember`, `Add-`/`Remove-ZbxHostTemplate`,
+  `Add-`/`Remove-ZbxTag` and `Confirm-ZbxProblem` take the same three parameters and bisect a refused call the same way,
+  instead of failing every object for one.
+- **Batched mass add and remove, and batched `event.acknowledge`, on the clients.** `zabbix.Hosts.MassAddAsync(request,
+  o => o.BatchSize = 100)` (and `MassRemoveAsync`, on hosts, templates and their groups) splits the request's records into
+  batches, each the rest of the request with its part of the list; `Events.AcknowledgeAsync(request, options)` and
+  `Problems.AcknowledgeAsync(request, options)` split the event ids the same way.
 - **`await foreach` over a typed query pages** ([ADR 0033](docs/adr/0033-enumerate-by-ids.md)). A query's
   `await foreach`, `AsAsyncEnumerable` and a projection's read go through the client's `EnumerateAsync`: one get for
   5,000 or fewer, page by page past that, and nothing more once the loop is left.

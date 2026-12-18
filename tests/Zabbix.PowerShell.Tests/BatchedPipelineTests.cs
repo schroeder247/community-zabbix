@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Management.Automation;
+using System.Text.Json;
 
 namespace Community.Zabbix.PowerShell.Tests;
 
@@ -220,7 +221,7 @@ public sealed class BatchedPipelineTests
 
         ErrorRecord error = Assert.Single(run.Errors);
         Assert.Equal(2UL, error.TargetObject);
-        Assert.Equal(["1,2", "1", "2", "3,4", "5"], Sent(server, "host.update").Select(sent => string.Join(',', System.Text.Json.JsonElement.Parse(sent).EnumerateArray().Select(request => request.GetProperty("hostid").GetString()))));
+        Assert.Equal(["1,2", "1", "2", "3,4", "5"], Sent(server, "host.update").Select(sent => string.Join(',', JsonElement.Parse(sent).EnumerateArray().Select(request => request.GetProperty("hostid").GetString()))));
     }
 
     [Fact]
@@ -235,5 +236,63 @@ public sealed class BatchedPipelineTests
 
         Assert.Empty(run.Errors);
         Assert.Equal(["""["1","2"]""", """["3"]"""], Sent(server, "user.unblock"));
+    }
+
+    [Fact]
+    public async Task New_creates_piped_records_in_calls_of_batch_size_and_a_refused_record_is_its_own_error()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        int next = 100;
+        server.On("hostgroup.create", parameters =>
+        {
+            JsonElement[] requests = parameters.ValueKind == JsonValueKind.Array ? [.. parameters.EnumerateArray()] : [parameters];
+            if (requests.Any(request => request.GetProperty("name").GetString() == "bad"))
+                return FakeZabbix.Error(-32602, "Invalid params.", "Host group bad already exists.");
+            return "{\"groupids\":[" + string.Join(',', requests.Select(_ => "\"" + Interlocked.Increment(ref next) + "\"")) + "]}";
+        });
+        server.On("hostgroup.get", parameters => "[" + string.Join(',', parameters.GetProperty("groupids").EnumerateArray().Select(id => "{\"groupid\":" + id.GetRawText() + ",\"name\":\"g" + id.GetString() + "\"}")) + "]");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("'a', 'bad', 'c', 'd', 'e' | ForEach-Object { [pscustomobject]@{ Name = $_ } } | New-ZbxHostGroup -BatchSize 2 -Confirm:$false");
+
+        // [a, bad] is refused and bisected into [a] and [bad]; [c, d] and [e] go as they are.
+        Assert.Equal(["a,bad", "a", "bad", "c,d", "e"], server.ParamsOf("hostgroup.create").Select(sent => string.Join(',', (sent.ValueKind == JsonValueKind.Array ? [.. sent.EnumerateArray()] : new[] { sent }).Select(request => request.GetProperty("name").GetString()))));
+        Assert.True(run.Errors.Count == 1, string.Join('\n', run.Errors.Select(error => error.FullyQualifiedErrorId + ": " + error)));
+        Assert.Equal("hostgroup 'bad'", run.Errors[0].TargetObject);
+        Assert.Equal(4, run.Output.Count);
+    }
+
+    [Fact]
+    public async Task Without_a_batch_size_New_creates_every_record_in_one_call_when_the_input_ends()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("hostgroup.create", """{"groupids":["7","8","9"]}""");
+        server.On("hostgroup.get", """[{"groupid":"9","name":"c"},{"groupid":"7","name":"a"},{"groupid":"8","name":"b"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("'a', 'b', 'c' | ForEach-Object { [pscustomobject]@{ Name = $_ } } | New-ZbxHostGroup -Confirm:$false");
+
+        Assert.True(run.Errors.Count == 0, string.Join('\n', run.Errors.Select(error => error.FullyQualifiedErrorId + ": " + error)));
+        JsonElement sent = Assert.Single(server.ParamsOf("hostgroup.create"));
+        Assert.Equal(3, sent.GetArrayLength());
+        // Written in the order of the records, whatever order the read-back answered.
+        Assert.Equal(["a", "b", "c"], run.Output.Select(written => ((ZabbixHostGroup)written.BaseObject).Name));
+    }
+
+    [Fact]
+    public async Task Add_ZbxHostGroupMember_streams_hosts_in_batches_of_host_massadd()
+    {
+        await using FakeZabbix server = await ServerAsync();
+        server.On("hostgroup.get", """[{"groupid":"4","name":"Linux servers"}]""");
+        server.On("host.massadd", parameters => "{\"hostids\":[" + string.Join(',', parameters.GetProperty("hosts").EnumerateArray().Select(host => host.GetProperty("hostid").GetRawText())) + "]}");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("'1', '2', '3' | Add-ZbxHostGroupMember -Group 'Linux servers' -BatchSize 2 -Confirm:$false");
+
+        Assert.Empty(run.Errors);
+        Assert.Equal(["""[{"hostid":"1"},{"hostid":"2"}]""", """[{"hostid":"3"}]"""], server.ParamsOf("host.massadd").Select(sent => sent.GetProperty("hosts").GetRawText()));
     }
 }

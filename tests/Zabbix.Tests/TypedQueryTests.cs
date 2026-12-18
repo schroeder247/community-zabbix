@@ -557,4 +557,35 @@ public sealed class TypedQueryTests
 
         Assert.Equal(3, parameters?.Limit);
     }
+
+    [Fact]
+    public async Task The_clients_mass_add_splits_its_records_into_batches_and_keeps_the_rest_of_the_request()
+    {
+        var api = new FakeZabbixApi().Reply(ZabbixApiMethod.HostMassAdd, call => JsonElement.Parse("""{"hostids":[""" + string.Join(',', call.GetProperty("hosts").EnumerateArray().Select(host => host.GetProperty("hostid").GetRawText())) + "]}"));
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
+
+        IReadOnlyList<ZabbixHostId> added = await zabbix.Hosts.MassAddAsync(new ZabbixHostMassAddRequest
+        {
+            Hosts = [new() { HostId = 10 }, new() { HostId = 11 }, new() { HostId = 12 }],
+            Groups = [new() { GroupId = 4 }],
+        }, o => o.BatchSize = 2, Cancel);
+
+        Assert.Equal([new ZabbixHostId(10), new ZabbixHostId(11), new ZabbixHostId(12)], added);
+        JsonElement[] sent = [.. api.Calls.Where(call => call.Method == ZabbixApiMethod.HostMassAdd).Select(call => call.Parameters)];
+        Assert.Equal(["""[{"hostid":"10"},{"hostid":"11"}]""", """[{"hostid":"12"}]"""], sent.Select(call => Json(call, "hosts")));
+        Assert.All(sent, call => Assert.Equal("""[{"groupid":"4"}]""", Json(call, "groups")));
+    }
+
+    [Fact]
+    public async Task The_clients_acknowledge_splits_its_events_into_batches()
+    {
+        var api = new FakeZabbixApi().Reply(ZabbixApiMethod.EventAcknowledge, call => JsonElement.Parse("""{"eventids":""" + call.GetProperty("eventids").GetRawText() + "}"));
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).WithToken("tok").Build();
+
+        IReadOnlyList<ZabbixEventId> acknowledged = await zabbix.Events.AcknowledgeAsync(
+            new ZabbixEventAcknowledgeRequest(ZabbixEventActions.Acknowledge, [new ZabbixEventId(1), new ZabbixEventId(2), new ZabbixEventId(3)]), o => o.BatchSize = 2, Cancel);
+
+        Assert.Equal([new ZabbixEventId(1), new ZabbixEventId(2), new ZabbixEventId(3)], acknowledged);
+        Assert.Equal(["""["1","2"]""", """["3"]"""], api.Calls.Where(call => call.Method == ZabbixApiMethod.EventAcknowledge).Select(call => Json(call.Parameters, "eventids")));
+    }
 }

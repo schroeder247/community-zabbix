@@ -179,7 +179,7 @@ internal sealed partial class ZabbixCmdletEmitter
 
         var description = new List<string>();
         if (SummarySentence(service) is { } summary) description.Add(summary);
-        description.Add("The " + command + " cmdlet sends " + service.Object + ".create with one request field per parameter, then reads the new " + help.Noun + " back with " + service.Object + ".get and writes it.");
+        description.Add("The " + command + " cmdlet sends " + service.Object + ".create with one request field per parameter, every " + help.Noun + " the pipeline brings in one call when the pipeline ends, then reads the new " + help.Nouns + " back with " + service.Object + ".get and writes them.");
         description.Add(requiredNames.Count == 0
             ? "-AdditionalProperty sets any other field by its API name and wins over a parameter."
             : Series(requiredNames) + (requiredNames.Count == 1 ? " is" : " are") + " required, as the server requires " + (requiredNames.Count == 1 ? "it" : "them")

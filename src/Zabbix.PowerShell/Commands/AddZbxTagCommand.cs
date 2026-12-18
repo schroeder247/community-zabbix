@@ -27,32 +27,23 @@ public sealed class AddZbxTagCommand : ZabbixTagCommand
     public SwitchParameter Force { get; set; }
 
     /// <inheritdoc/>
-    protected override void EndProcessing()
+    /// <remarks>Adding a tag merges, it removes nothing, so there is no second ShouldContinue gate (ConfirmImpact Medium).</remarks>
+    private protected override string Action => $"Add tag {ZabbixTagCommandText.TagList(TagPairs)} to host";
+
+    /// <inheritdoc/>
+    private protected override bool Forced => Force;
+
+    /// <inheritdoc/>
+    private protected override List<ZabbixTagRequest> Retag(IReadOnlyList<ZabbixTag> tags)
     {
-        // Resolved first, then confirmed per host by name (ConfirmImpact Medium): adding a tag merges, it removes
-        // nothing, so there is no second ShouldContinue gate.
-        if (!TryConfirm(Hosts, $"Add tag {ZabbixTagCommandText.TagList(TagPairs)} to host", Force, out IReadOnlyList<ulong> ids)) return;
-        if (!TryRun(async cancellationToken =>
+        var requests = tags.Select(tag => tag.ToRequest()).ToList();
+        // host.update refuses a repeated (tag, value) pair (CHost.php:2600 makes the pair unique in the tags rule): a pair
+        // the host already carries is kept once.
+        foreach ((string name, string? value) in TagPairs)
         {
-            var parameters = new ZabbixHostGetParameters { HostIds = [.. ids.Distinct()], SelectTags = ZabbixOutput.Extend };
-            IReadOnlyList<ZabbixHost> hosts = await ZabbixClient.Hosts.GetAsync(parameters, cancellationToken).ConfigureAwait(false);
-            var requests = hosts.Select(host =>
-            {
-                var tags = (host.Tags ?? []).Select(tag => tag.ToRequest()).ToList();
-                // host.update refuses a repeated (tag, value) pair (CHost.php:2600 makes the pair unique in the tags rule):
-                // a pair the host already carries is kept once.
-                foreach ((string name, string? value) in TagPairs)
-                {
-                    var tag = new ZabbixTagRequest { Tag = name, Value = value ?? string.Empty };
-                    if (!tags.Contains(tag)) tags.Add(tag);
-                }
-                return new ZabbixHostUpdateRequest { HostId = host.HostId!.Value, Tags = tags };
-            });
-            IReadOnlyList<ZabbixHostId> updated = await ZabbixClient.Hosts.UpdateAsync(requests, cancellationToken).ConfigureAwait(false);
-            // The -PassThru re-read selects the tags it just changed.
-            return updated.Count == 0 ? [] : await ZabbixClient.Hosts.GetAsync(new ZabbixHostGetParameters { HostIds = updated, SelectTags = ZabbixOutput.Extend }, cancellationToken).ConfigureAwait(false);
-        }, out IReadOnlyList<ZabbixHost>? changed, ids)) return;
-        if (!PassThru.IsPresent) return;
-        foreach (ZabbixHost host in changed) WriteObject(host);
+            var tag = new ZabbixTagRequest { Tag = name, Value = value ?? string.Empty };
+            if (!requests.Contains(tag)) requests.Add(tag);
+        }
+        return requests;
     }
 }

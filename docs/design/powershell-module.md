@@ -84,10 +84,13 @@ hand-written commands that act on the objects they are given (`Enable-`/`Disable
 `Copy-ZbxTemplate`, `Clear-ZbxHistory`, `Confirm-ZbxProblem`, `Invoke-ZbxCheckNow`, the two propagations,
 `Invoke-ZbxUserProvision`, `Reset-ZbxUserTotp`, `Unblock-ZbxUser`, `Sync-ZbxProxyConfig`, `Set-`/`Remove-ZbxHttpTest`).
 `Set-`, `Remove-`, `Enable-`/`Disable-ZbxHost`, `Unblock-ZbxUser`, `Reset-ZbxUserTotp`, `Invoke-ZbxUserProvision`,
-`Clear-ZbxHistory` and `Invoke-ZbxCheckNow` derive `ZabbixBatchedTargetCmdlet<TEntity>`, so each takes
+`Clear-ZbxHistory`, `Invoke-ZbxCheckNow` and `Confirm-ZbxProblem` derive `ZabbixBatchedTargetCmdlet<TEntity>`, so each takes
 `-BatchSize`, `-ThrottleLimit` and `-FailurePolicy` and changes its objects through `ChangeInBatches` (the SDK's batch
 runner): `Gather` in `ProcessRecord` holds the objects and sends a full round as it arrives, `Release` in `EndProcessing`
-sends the rest, and `ConfirmAndChange` resolves, confirms and sends one round. The base says which objects in `Get-`'s shape: three parameter sets, `-Name` (`ByName`, position 0: exact, as Zabbix stores it, one object per
+sends the rest, and `ConfirmAndChange` resolves, confirms and sends one round. `New-` and the relationship commands
+(`Add-`/`Remove-ZbxHostGroupMember`, `Add-`/`Remove-ZbxHostTemplate`, `Add-`/`Remove-ZbxTag`), which are not told
+their objects this way, take the same three parameters from `ZabbixBatchedCmdlet` and send through the clients' batched
+calls (`CreateAsync`, `MassAddAsync`/`MassRemoveAsync`, `UpdateAsync` with options). The base says which objects in `Get-`'s shape: three parameter sets, `-Name` (`ByName`, position 0: exact, as Zabbix stores it, one object per
 name, a name two objects share is `ZabbixReferenceAmbiguous`; patterns go through `Get- … |`), `-Id` (`ById`, `ulong[]`,
 the type `Get-`'s `-Id` has) and the pipeline (`Pipeline`, the default), where a hidden `-InputObject <PSObject[]>`, the
 only by-value parameter in every set, routes each piped object as `ZabbixReference<T>.TryFrom` reads it: the object, a
@@ -162,9 +165,13 @@ change, as on `Get-`). The generated class supplies `CreateAsync` (New) or `Buil
 field all or nothing (`ResolveFieldAsync`: a name that does not resolve stops that record with a
 `ZabbixParameterException` and sends nothing, because a request's list REPLACES the object's). Both
 bases confirm with `ShouldProcessUnlessForced` (`ConfirmImpact.Medium`; `-Force` skips a prompt a lowered
-`$ConfirmPreference` would raise) and run the call with `TryRun`. **New** is per record: each piped record is one
-`.create`, whose objects are read back in one `.get` and written, so it has no `-PassThru`; when a call after `.create`
-answered fails, the error names the created ids (its target and its message), because those objects exist. **Set** is a
+`$ConfirmPreference` would raise) and run the call with `TryRun`. **New** builds each piped record's request from
+that record's own bound values and holds it; the held requests go to the client's batched `CreateAsync` as **Set**'s
+and **Remove**'s do (`ZabbixBatchedCmdlet`: one `.create` when the input ends, or a round of `-BatchSize` as it arrives,
+a refused call bisected unless `-ErrorAction Stop`, a refused record's error named as its confirmation was), and the
+created objects are read back in one `.get` and written in the order of the records, so it has no `-PassThru`; when a
+call after `.create` answered fails, the error names the created ids (its target and its message), because those
+objects exist. **Set** is a
 sink: it builds each piped record's request from that record's own bound values, updates in one call (one call per
 object when the server refuses that batch for one of them, as **Remove** deletes), and writes nothing unless
 `-PassThru`, which reads the changed objects back in one `.get` and writes them (Microsoft Learn, "Support the PassThru

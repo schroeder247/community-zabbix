@@ -6602,3 +6602,10 @@ Community.Zabbix.PowerShell.Commands.GetZbxItemCommand.Key.get -> Community.Zabb
 Community.Zabbix.PowerShell.Commands.GetZbxItemCommand.Key.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxItemPrototypeCommand.Key.get -> Community.Zabbix.ZabbixItemKey[]?
 Community.Zabbix.PowerShell.Commands.GetZbxItemPrototypeCommand.Key.set -> void
+Community.Zabbix.PowerShell.ZabbixBatchedCmdlet
+Community.Zabbix.PowerShell.ZabbixBatchedCmdlet.BatchSize.get -> int
+Community.Zabbix.PowerShell.ZabbixBatchedCmdlet.BatchSize.set -> void
+Community.Zabbix.PowerShell.ZabbixBatchedCmdlet.FailurePolicy.get -> Community.Zabbix.ZabbixBatchFailurePolicy
+Community.Zabbix.PowerShell.ZabbixBatchedCmdlet.FailurePolicy.set -> void
+Community.Zabbix.PowerShell.ZabbixBatchedCmdlet.ThrottleLimit.get -> int
+Community.Zabbix.PowerShell.ZabbixBatchedCmdlet.ThrottleLimit.set -> void
