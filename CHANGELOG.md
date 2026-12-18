@@ -13,6 +13,37 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **Breaking: importing a redacted document is refused.** `ImportDocumentAsync` throws `ArgumentException` for a document
+  that holds a secret redacted to `***REDACTED***`, which used to overwrite the real passwords and SNMP communities on
+  import; pass rules and `allowRedacted: true` to import the placeholders anyway. `Import-ZbxConfiguration` refuses one in
+  JSON, XML or YAML (`ZabbixConfigurationRedacted`) unless `-AllowRedacted` is given. `ZabbixConfigurationDocument.SecretCount`
+  (and `Test-ZbxConfiguration`'s `PlaintextSecretCount`) no longer counts a placeholder; `RedactedSecretCount` does.
+- **Breaking: on Zabbix 8.0, the host and template group mass updates are the removed methods' again.**
+  `HostGroups.MassUpdateAsync` and `TemplateGroups.MassUpdateAsync` leave discovered hosts alone and refuse a group, host
+  or template that doesn't exist or isn't editable, as 7.x did, instead of skipping it; each call makes one more read.
+- **Breaking: a PSK identity is at most 128 characters**, the limit Zabbix documents: `ZabbixTlsOptions.PskIdentity`, a
+  listener's allowed identities, and the modules' `-PskIdentity` and `-TrapperPskIdentity` refuse a longer one (512 bytes
+  of UTF-8 stays the byte bound).
+- **Breaking: plugins and the .NET agent follow their docs.** On Linux and macOS a plugin is refused when a file of it,
+  its folder or a folder above it is owned by an account other than root and the agent's own (only the group and other
+  write bits were checked). `AddPlugins(options, configuration)` throws when the options list no plugins but the
+  section's `Assemblies` is a comma-separated list, which a binder leaves out. `dotnet.app.running` answers 1 for a
+  running application the `Applications` filter leaves out, and its other keys say the filter leaves it out.
+- **Breaking: the agents check what Zabbix checks, and answer as its agent does.** The active agent refuses to start
+  with a `HostName` Zabbix would refuse (empty, over 128 characters, or characters other than letters, digits, spaces,
+  `.`, `_` and `-`) or a `RefreshInterval` that isn't whole seconds from 1 to 86400, naming the setting. `system.uname`
+  answers uname()'s fields (`Linux web-01 6.8.0-45-generic #45-Ubuntu SMP x86_64`), and on Windows Zabbix's Windows line,
+  instead of the distribution's name.
+- **Breaking: `FakeZabbixServer.Refuse` answers as a server answers an unknown host**: a sender's values of that host are
+  counted failed in a success reply, its agent's data is answered success with nothing taken, and only its active checks
+  fail. An agent's value of another host's item is taken by item id.
+- **Breaking: a passive proxy takes the server's requests from its server only.** `proxy config`, `proxy data` and
+  `proxy tasks` are answered to the addresses `ZabbixProxyOptions.Server` names (Zabbix's `Server=` line for a passive
+  proxy), which a passive proxy now requires: the builders' `AllowServer` adds one, `Start-ZbxPassiveProxy` takes them as
+  `-AllowedServer` (mandatory, position 1), and the listener admits them beside its allowed peers. Anyone else asking is
+  answered `failed` (event 7035). An agent or sender the trapper admitted could pull the history and answer `success`,
+  deleting it before the server saw it, or push an empty configuration. `-AllowedPeer` is now optional: the agents and
+  senders that report to the proxy.
 - **The documentation is one site with two learning paths** ([ADR 0035](docs/adr/0035-documentation-structure.md)). The
   guides become numbered chapters: 16 on [the .NET path](docs/sdk/README.md), from the API client to testing, and 8 on
   [the PowerShell path](docs/powershell/README.md), from a first session to automation. Each chapter says why its part is
@@ -37,6 +68,58 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **The wire client, again.** The server's own requests (status, queue, item tests) no longer keep going to a dead
+  configured node after a send was redirected to a proxy: the failed node moves behind the other configured nodes.
+  `TLSCRLFile` uses, for each issuer, the list that is current with the latest thisUpdate, as OpenSSL does, and ignores
+  delta lists: an older list no longer hides a newer revocation, nor an expired one refuses every peer. Subject and
+  issuer pins match names with attributes such as telephoneNumber, unstructuredName, role, mail or uid, printed by
+  OpenSSL's short names instead of `OID=#hex`. A failed or cancelled later frame of a multi-frame send hands its values
+  back in `ZabbixSenderIncompleteException` whatever their keys, instead of throwing `FormatException`. A passive check
+  whose `CheckTimeout` outlasts the Request pipeline's 30-second total is no longer cut short. On .NET 10 a compressed
+  frame asking for a zlib preset dictionary is refused with `InvalidDataException`, as on .NET 11.
+- **The API client, again.** `RenameHost`, `RenameTemplate`, `Copy-ZbxHost` and `Copy-ZbxTemplate` rewrite only a trigger
+  expression's item queries, not the same text in an item key's parameters or a string (`last(/nginx/vfs.file.exists[/etc/nginx/nginx.conf])`).
+  On 8.0 the emulated interface update and delete refuse a missing interface with Zabbix's own code (-32500). A batch
+  holding `user.logout` no longer logs in again for an expired session, and a generated logout forgets the session the
+  server ended. A watcher's read window never starts later than the client's clock, so one value stamped ahead hides no
+  other item's values. Redaction keeps a secret written as a user macro with a spaced or regex context, or as an LLD macro.
+- **Agents, again.** The active agent runs each check on its own, up to `MaxConcurrentChecks` at once, so a slow check
+  no longer delays the other items; an item list the server repeats no longer cancels the checks in progress (unchanged
+  items keep their schedule and running check, new or changed ones are collected at once, and a removed item's value in
+  progress is not sent). A passive agent keeps the connection open for as long as each key's own timeout (1 to 600 s)
+  needs, past the listener's `Timeout` (`ZabbixPassiveCheckResponder.Conversation`). `system.hw.macaddr` keeps an
+  interface name with a space whole (`[Ethernet 2] …`). The active agent sends where its host's passive agent listens
+  with active checks (`ListenAddress`, `ListenPort`, an agent file's `ListenIP` and `ListenPort`), so autoregistration
+  takes that address and port.
+- **The .NET agent, the stores and the test fakes.** A .NET application that restarts as a new process is found again by
+  the next scan, at most one interval later, instead of its tombstone answering "exited" for up to an hour. The Entity
+  Framework store keeps every write of one record instance as its own row and sequence (writing one instance twice
+  before a commit stored one row, and lost one write at a restart). DropNewest is refused only while the Entity Framework
+  store is the one chosen, and a proxy on it is refused at Build instead of at start. `FakeZabbixApi.Calls` records
+  every call of a batch a `ReplyStatus` status answers.
+- **Proxies, again.** An idle active proxy with a provider registered (every PowerShell session has one) still sends its
+  page every data interval, so the server's tasks reach it. The active checks it answers carry each key with its macros
+  expanded (user macros, `{HOST.HOST}`, `{HOST.NAME}`), as the protocol defines the key. A `trapper_hosts` entry the
+  resolver refuses outright (longer than 255 characters, as a macro holding a list resolves to) admits no one instead of
+  ending the configuration loop. A trapped row whose clock is outside Zabbix's uint31 range fails alone, as the server
+  fails it. A synchronous `Dispose()` cancels a running task as `DisposeAsync()` does; a remote command past its time to
+  live is reported expired without running (event 7021); tasks the server sends as the proxy stops are logged (event
+  7022). In a PowerShell active proxy session, the task handler runs on a runspace of its own, so a long command holds
+  no provider.
+- **The modules, again.** `-Connection $null` is refused instead of taken as the current server. A reference filter
+  written with `$null`, an empty name or `0` (`Get-ZbxItem -Host $h.HostId` for a host that was not found) is refused
+  (`ZabbixReferenceEmpty`) instead of read as no filter, which read every object; `Get-ZbxTrend` and `Get-ZbxHttpTest`
+  refuse a piped row whose id names nothing. A `Set-` sends a scalar reference given `0` (`Set-ZbxProxy -ProxyGroup 0`,
+  `-Proxy 0` for the server, `-IconMap 0`), which clears it, instead of dropping it. An agent host stays usable after
+  `Connect-ZbxServer` reaches its server again. A batched YAML export keeps the empty lines of a literal block. The
+  value table's `Host` column shows the host. `Get-ZbxHttpTest` takes `-Name` by position and a piped id or
+  `HttpTestId`. An empty Clock cell in a row piped to `Send-ZbxData` stamps the value now. `Export-ZbxAgentHost` takes
+  its format from `-Path`'s extension unless `-Format` names it, and refuses a mismatch, as `Export-ZbxConfiguration`
+  does. `New-ZbxHost`'s interface shorthand gives an SNMP interface its SNMPv2c details (`{$SNMP_COMMUNITY}`), which
+  Zabbix requires, and an IPMI or JMX interface its own default port (623, 12345). `Compare-ZbxConfiguration`'s missing
+  objects are named by their name again, not an empty user name.
+- **Known limitation stated.** A proxy in a proxy group doesn't redirect an agent or a sender to the group's proxy for
+  its host ([known limitations](docs/reference/known-limitations.md)).
 - **`CustomProxy.ps1 -Server`, the PowerShellProxy sample, failed at once** with "Unable to find type": its data provider
   builds the proxy library's pages before any command has loaded that library. `Community.Zabbix.Proxy` now loads it at
   the import.
@@ -835,9 +918,9 @@ has is under Removed, with what replaces it.
   `Microsoft.EntityFrameworkCore.Relational` from 10.0.12 to 10.0.0, `BouncyCastle.Cryptography` from 2.7.0 to 2.3.1 and
   `Microsoft.Diagnostics.Tracing.TraceEvent` from 4.0.2 to 4.0.0, in `Community.Zabbix.Abstractions`, `.Wire`, `.Sdk`,
   `.Agent`, `.Agent.DotNet` and `.Agent.Storage.EntityFrameworkCore`; `Polly.Core` and `Polly.Extensions` stay at 8.4.2.
-  The modules still ship the current release of every package in their folders, BouncyCastle 2.7.0 among them, from a
-  `Directory.Packages.props` of their own (the entry on the modules' dependencies below lists the others), and are built
-  against PowerShell 7.6.8 (from 7.6.9).
+  The modules still ship the current release of every package in their folders (Microsoft.Extensions 10.0.12,
+  dotnet/extensions 10.10.0, BouncyCastle 2.7.0, OpenTelemetry 1.19.1, `System.Threading.RateLimiting` 10.0.12), from a
+  `Directory.Packages.props` of their own, and are built against PowerShell 7.6.8 (from 7.6.9).
 - **For contributors.** Every asynchronous member takes an optional cancellation token last, so the libraries suppress
   RS0026 and RS0027 with that reason, and conformance tests hold the rest of what the two rules held: no other parameter
   of an overload is optional unless it's on the longest one, a public constructor takes no default argument, a public
@@ -893,37 +976,6 @@ has is under Removed, with what replaces it.
 - **Task results go up while the server holds history.** A proxy whose server answered `upload: disabled` sends its task
   results with the probe it asks with, as Zabbix's data sender does, so a remote command's result no longer waits for the
   server's history cache to drain.
-- **Breaking: importing a redacted document is refused.** `ImportDocumentAsync` throws `ArgumentException` for a document
-  that holds a secret redacted to `***REDACTED***`, which used to overwrite the real passwords and SNMP communities on
-  import; pass rules and `allowRedacted: true` to import the placeholders anyway. `Import-ZbxConfiguration` refuses one in
-  JSON, XML or YAML (`ZabbixConfigurationRedacted`) unless `-AllowRedacted` is given. `ZabbixConfigurationDocument.SecretCount`
-  (and `Test-ZbxConfiguration`'s `PlaintextSecretCount`) no longer counts a placeholder; `RedactedSecretCount` does.
-- **Breaking: on Zabbix 8.0, the host and template group mass updates are the removed methods' again.**
-  `HostGroups.MassUpdateAsync` and `TemplateGroups.MassUpdateAsync` leave discovered hosts alone and refuse a group, host
-  or template that doesn't exist or isn't editable, as 7.x did, instead of skipping it; each call makes one more read.
-- **Breaking: a PSK identity is at most 128 characters**, the limit Zabbix documents: `ZabbixTlsOptions.PskIdentity`, a
-  listener's allowed identities, and the modules' `-PskIdentity` and `-TrapperPskIdentity` refuse a longer one (512 bytes
-  of UTF-8 stays the byte bound).
-- **Breaking: plugins and the .NET agent follow their docs.** On Linux and macOS a plugin is refused when a file of it,
-  its folder or a folder above it is owned by an account other than root and the agent's own (only the group and other
-  write bits were checked). `AddPlugins(options, configuration)` throws when the options list no plugins but the
-  section's `Assemblies` is a comma-separated list, which a binder leaves out. `dotnet.app.running` answers 1 for a
-  running application the `Applications` filter leaves out, and its other keys say the filter leaves it out.
-- **Breaking: the agents check what Zabbix checks, and answer as its agent does.** The active agent refuses to start
-  with a `HostName` Zabbix would refuse (empty, over 128 characters, or characters other than letters, digits, spaces,
-  `.`, `_` and `-`) or a `RefreshInterval` that isn't whole seconds from 1 to 86400, naming the setting. `system.uname`
-  answers uname()'s fields (`Linux web-01 6.8.0-45-generic #45-Ubuntu SMP x86_64`), and on Windows Zabbix's Windows line,
-  instead of the distribution's name.
-- **Breaking: `FakeZabbixServer.Refuse` answers as a server answers an unknown host**: a sender's values of that host are
-  counted failed in a success reply, its agent's data is answered success with nothing taken, and only its active checks
-  fail. An agent's value of another host's item is taken by item id.
-- **Breaking: a passive proxy takes the server's requests from its server only.** `proxy config`, `proxy data` and
-  `proxy tasks` are answered to the addresses `ZabbixProxyOptions.Server` names (Zabbix's `Server=` line for a passive
-  proxy), which a passive proxy now requires: the builders' `AllowServer` adds one, `Start-ZbxPassiveProxy` takes them as
-  `-AllowedServer` (mandatory, position 1), and the listener admits them beside its allowed peers. Anyone else asking is
-  answered `failed` (event 7035). An agent or sender the trapper admitted could pull the history and answer `success`,
-  deleting it before the server saw it, or push an empty configuration. `-AllowedPeer` is now optional: the agents and
-  senders that report to the proxy.
 - **Breaking: an agent's default host name is the machine's whole host name**, as Zabbix's agent registers
   (`system.hostname`): `ZabbixActiveAgentOptions.HostName`, `ZabbixPassiveAgentOptions.HostName` and the agent module's
   `-HostName` default to `web01.example.com` on Linux and macOS, not `Environment.MachineName`'s `web01`. On Windows it
@@ -1011,15 +1063,6 @@ has is under Removed, with what replaces it.
 
 ### Fixed
 
-- **The wire client, again.** The server's own requests (status, queue, item tests) no longer keep going to a dead
-  configured node after a send was redirected to a proxy: the failed node moves behind the other configured nodes.
-  `TLSCRLFile` uses, for each issuer, the list that is current with the latest thisUpdate, as OpenSSL does, and ignores
-  delta lists: an older list no longer hides a newer revocation, nor an expired one refuses every peer. Subject and
-  issuer pins match names with attributes such as telephoneNumber, unstructuredName, role, mail or uid, printed by
-  OpenSSL's short names instead of `OID=#hex`. A failed or cancelled later frame of a multi-frame send hands its values
-  back in `ZabbixSenderIncompleteException` whatever their keys, instead of throwing `FormatException`. A passive check
-  whose `CheckTimeout` outlasts the Request pipeline's 30-second total is no longer cut short. On .NET 10 a compressed
-  frame asking for a zlib preset dictionary is refused with `InvalidDataException`, as on .NET 11.
 - **The wire client.** A sender redirected to a proxy of a proxy group no longer sends the server's own requests
   (`status.get`, `queue.get`, `item.test`, `alert.send`), which carry the session token, to that proxy: they stay on the
   configured nodes. A passive check of `system.run` is never retried once the agent may have received it, so a timeout
@@ -1038,25 +1081,11 @@ has is under Removed, with what replaces it.
   timestamps, so the server keeps both. A passive proxy's `proxy config` conversation takes up to 600 seconds, as the
   active proxy's does, instead of the listener's 30. A proxy answers `zabbix.stats` for the queue with the count beside
   `response`, as the server's trapper does. A passive proxy's `proxy tasks` pull no longer takes the task results of a
-  refused page that is being taken apart, whose acknowledgement settled them before they were sent. An idle active proxy
-  with a provider registered (every PowerShell session has one) still sends its page every data interval, so the
-  server's tasks reach it. The active checks it answers carry each key with its macros expanded (user macros,
-  `{HOST.HOST}`, `{HOST.NAME}`), as the protocol defines the key. A `trapper_hosts` entry the resolver refuses outright
-  (longer than 255 characters, as a macro holding a list resolves to) admits no one instead of ending the configuration
-  loop. A trapped row whose clock is outside Zabbix's uint31 range fails alone, as the server fails it. A synchronous
-  `Dispose()` cancels a running task as `DisposeAsync()` does; a remote command past its time to live is reported
-  expired without running (event 7021); tasks the server sends as the proxy stops are logged (event 7022). In a
-  PowerShell active proxy session, the task handler runs on a runspace of its own, so a long command holds no provider.
+  refused page that is being taken apart, whose acknowledgement settled them before they were sent.
 - **An SNMP community is kept like a secret.** No view shows an interface's or a discovery check's community, a
   record's, filter's or search's text form prints it as `***` (`ZabbixItemTestSnmpDetails` too), and a configuration
   export redacts it unless `-Unredacted`. A secret whose value is only a user macro (`{$SNMP_COMMUNITY}`) is no longer
   redacted: the macro's name discloses nothing, and an import needs it.
-- **The API client, again.** `RenameHost`, `RenameTemplate`, `Copy-ZbxHost` and `Copy-ZbxTemplate` rewrite only a trigger
-  expression's item queries, not the same text in an item key's parameters or a string (`last(/nginx/vfs.file.exists[/etc/nginx/nginx.conf])`).
-  On 8.0 the emulated interface update and delete refuse a missing interface with Zabbix's own code (-32500). A batch
-  holding `user.logout` no longer logs in again for an expired session, and a generated logout forgets the session the
-  server ended. A watcher's read window never starts later than the client's clock, so one value stamped ahead hides no
-  other item's values. Redaction keeps a secret written as a user macro with a spaced or regex context, or as an LLD macro.
 - **The API client.** An event or problem enumeration capped at a multiple of 5,000 no longer ends with a page of
   `limit: 0`, which the server refuses. Logging off a session the server already ended no longer logs in again only to log
   out, and forgets the dead session. The raw `SendAsync` text form takes JSON that holds U+FFFD. The "no value" message
@@ -1076,32 +1105,6 @@ has is under Removed, with what replaces it.
   identifies a problem. A tag written as `@{ Name = 'env'; Value = 'prod' }` is one tag. Every view hides a nested record
   made only of ids (an action operation's message groups), and `Test-ZbxUserDirectory`'s result is named by its user
   name. A generated record's `ToString()` prints a raw JSON member as its kind, not its text, which may hold a password.
-  `-Connection $null` is refused instead of taken as the current server. A reference filter written with `$null`, an
-  empty name or `0` (`Get-ZbxItem -Host $h.HostId` for a host that was not found) is refused (`ZabbixReferenceEmpty`)
-  instead of read as no filter, which read every object; `Get-ZbxTrend` and `Get-ZbxHttpTest` refuse a piped row whose
-  id names nothing. A `Set-` sends a scalar reference given `0` (`Set-ZbxProxy -ProxyGroup 0`, `-Proxy 0` for the
-  server, `-IconMap 0`), which clears it, instead of dropping it. An agent host stays usable after `Connect-ZbxServer`
-  reaches its server again. A batched YAML export keeps the empty lines of a literal block. The value table's `Host`
-  column shows the host. `Get-ZbxHttpTest` takes `-Name` by position and a piped id or `HttpTestId`. An empty Clock cell
-  in a row piped to `Send-ZbxData` stamps the value now. `Export-ZbxAgentHost` takes its format from `-Path`'s
-  extension unless `-Format` names it, and refuses a mismatch, as `Export-ZbxConfiguration` does. `New-ZbxHost`'s
-  interface shorthand gives an SNMP interface its SNMPv2c details (`{$SNMP_COMMUNITY}`), which Zabbix requires, and an
-  IPMI or JMX interface its own default port (623, 12345). `Compare-ZbxConfiguration`'s missing objects are named by
-  their name again, not an empty user name.
-- **Agents, again.** The active agent runs each check on its own, up to `MaxConcurrentChecks` at once, so a slow check
-  no longer delays the other items; an item list the server repeats no longer cancels the checks in progress (unchanged
-  items keep their schedule and running check, new or changed ones are collected at once, and a removed item's value in
-  progress is not sent). A passive agent keeps the connection open for as long as each key's own timeout (1 to 600 s)
-  needs, past the listener's `Timeout` (`ZabbixPassiveCheckResponder.Conversation`). `system.hw.macaddr` keeps an
-  interface name with a space whole (`[Ethernet 2] …`). The active agent sends where its host's passive agent listens
-  with active checks (`ListenAddress`, `ListenPort`, an agent file's `ListenIP` and `ListenPort`), so autoregistration
-  takes that address and port.
-- **The .NET agent, the stores and the test fakes.** A .NET application that restarts as a new process is found again by
-  the next scan, at most one interval later, instead of its tombstone answering "exited" for up to an hour. The Entity
-  Framework store keeps every write of one record instance as its own row and sequence (writing one instance twice
-  before a commit stored one row, and lost one write at a restart). DropNewest is refused only while the Entity Framework
-  store is the one chosen, and a proxy on it is refused at Build instead of at start. `FakeZabbixApi.Calls` records
-  every call of a batch a `ReplyStatus` status answers.
 - **The live matrix.** The learning path's runner ends with exit 0 when every exercise passed, and so does the help
   examples' runner: the `learn` suite read the exit 1 of the exercise whose script must fail, and failed `live.sh` on
   every server.
@@ -1126,7 +1129,7 @@ The main ones; [docs/KNOWN-LIMITATIONS.md](docs/reference/known-limitations.md) 
 - Version gating is at run time only (`ZabbixVersionException`); there is no compile-time version analyzer.
 - The 8.0 emulations of the removed mass-update and host interface methods are not atomic (reads, then a write).
 - The proxy answers every `active checks` request in full; proxy and agent sessions are in memory and do not survive a
-  restart. A proxy in a proxy group doesn't redirect an agent or a sender to the group's proxy for its host.
+  restart.
 - A wire client's call that fails is retried for up to 30 seconds by default; the modules' commands try once unless
   `-MaximumRetryCount` is given, and then retry at a constant interval, without backoff.
 - A durable store's `TryWrite` is accepted, not committed: `WriteAsync` waits for the commit, which the store's own loop
