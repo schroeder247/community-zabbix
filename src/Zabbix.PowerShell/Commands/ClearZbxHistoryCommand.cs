@@ -8,7 +8,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <para type="synopsis">Deletes items' history and trends (<c>history.clear</c>) — the heaviest delete the server runs.</para>
 /// </summary>
 [Cmdlet(VerbsCommon.Clear, "ZbxHistory", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.High)]
-public sealed class ClearZbxHistoryCommand : ZabbixTargetCmdlet<ZabbixItem>
+public sealed class ClearZbxHistoryCommand : ZabbixBatchedTargetCmdlet<ZabbixItem>
 {
     /// <summary>The items whose history to clear, by name: exact, as Zabbix stores it, with no wildcards; a name two items share (on two hosts) is an error, and neither is cleared. A piped name selects the same way.</summary>
     [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
@@ -27,7 +27,6 @@ public sealed class ClearZbxHistoryCommand : ZabbixTargetCmdlet<ZabbixItem>
     [Parameter]
     public SwitchParameter Force { get; set; }
 
-    private readonly List<ZabbixReference<ZabbixItem>> _items = [];
     private bool _yesToAll;
     private bool _noToAll;
 
@@ -35,22 +34,19 @@ public sealed class ClearZbxHistoryCommand : ZabbixTargetCmdlet<ZabbixItem>
     private protected override string Doing => "clear the history of";
 
     /// <inheritdoc/>
-    protected override void ProcessRecord()
-    {
-        if (TryTargets(out List<ZabbixReference<ZabbixItem>> references)) _items.AddRange(references);
-    }
+    protected override void ProcessRecord() => Gather(Clear);
 
     /// <inheritdoc/>
-    protected override void EndProcessing()
+    protected override void EndProcessing() => Release(Clear);
+
+    private void Clear(IReadOnlyList<ZabbixReference<ZabbixItem>> arrived)
     {
         // Resolved first, then confirmed per item by name: ShouldProcess (ConfirmImpact High) and, as the heaviest
         // delete the server runs, the second ShouldContinue question (Yes to All answers the rest), unless -Force.
-        if (_items.Count == 0) return;
-        if (!TryRun(cancellationToken => ResolveTargetsAsync(_items, cancellationToken), out IReadOnlyList<(ulong Id, string Target)>? targets, _items.ToArray())) return;
+        if (!TryRun(cancellationToken => ResolveTargetsAsync(arrived, cancellationToken), out IReadOnlyList<(ulong Id, string Target)>? targets, arrived.ToArray())) return;
         List<ulong> ids = [];
         foreach ((ulong id, string target) in targets.DistinctBy(target => target.Id))
             if (ShouldChange(target, "Clear history", Force, ref _yesToAll, ref _noToAll)) ids.Add(id);
-        if (ids.Count == 0) return;
-        TryRun(cancellationToken => ZabbixClient.History.ClearAsync(ids, cancellationToken), out _, ids);
+        ChangeInBatches(ids, Batch, ThrottleLimit, Policy, (ids, options, cancellationToken) => ZabbixBatchIds.OfAsync<ulong>(ZabbixClient.History.ClearAsync(ids, options, cancellationToken), id => id));
     }
 }

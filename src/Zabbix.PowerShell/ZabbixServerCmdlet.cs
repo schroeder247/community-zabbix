@@ -169,8 +169,19 @@ public abstract class ZabbixServerCmdlet : ZabbixCmdlet
         ArgumentNullException.ThrowIfNull(ids);
         ArgumentNullException.ThrowIfNull(change);
         if (ids.Count == 0) return [];
+        // A run the Stop policy ended sends nothing more, in this call or in a later round of the same pipeline: the
+        // objects are each named as not sent, as the SDK names the batches it did not start.
+        if (BatchStopped)
+        {
+            WriteNotSent(ids);
+            return [];
+        }
         var options = new ZabbixBatchOptions { BatchSize = batchSize, MaxDegreeOfParallelism = Math.Max(1, throttleLimit), FailurePolicy = failurePolicy ?? (StopsOnError() ? ZabbixBatchFailurePolicy.Stop : ZabbixBatchFailurePolicy.Bisect) };
-        if (!TryRun(cancellationToken => change(ids, options, cancellationToken), out ZabbixBatchIds? outcome, ids.ToArray())) return [];
+        if (!TryRun(cancellationToken => change(ids, options, cancellationToken), out ZabbixBatchIds? outcome, ids.ToArray()))
+        {
+            BatchStopped = options.FailurePolicy == ZabbixBatchFailurePolicy.Stop;
+            return [];
+        }
         if (outcome is null) return ids;
         // One record per failed call, naming the objects it carried, in input order.
         foreach (IGrouping<Exception, ulong> refused in outcome.Failures.GroupBy(pair => pair.Value, pair => pair.Key, ReferenceEqualityComparer.Instance as IEqualityComparer<Exception>))
@@ -178,7 +189,30 @@ public abstract class ZabbixServerCmdlet : ZabbixCmdlet
             ulong[] targets = [.. refused];
             WriteError(ZabbixErrors.From(refused.Key, targets.Length == 1 ? targets[0] : targets));
         }
+        if (options.FailurePolicy == ZabbixBatchFailurePolicy.Stop && outcome.Failures.Count > 0) BatchStopped = true;
+        if (outcome.NotSent.Count > 0) WriteNotSent(outcome.NotSent);
         return outcome.Succeeded;
+    }
+
+    /// <summary>
+    /// Whether a batch the server refused under <see cref="ZabbixBatchFailurePolicy.Stop"/> ended this command's run:
+    /// <see cref="ChangeInBatches"/> then sends nothing more, and names each object it is given as not sent.
+    /// </summary>
+    private protected bool BatchStopped { get; private set; }
+
+    /// <summary>
+    /// Writes the one error record that names the objects a run ended by <see cref="ZabbixBatchFailurePolicy.Stop"/> did not
+    /// send (<c>ZabbixBatchNotSent</c>, <see cref="ErrorCategory.OperationStopped"/>): nothing was asked of the server for
+    /// them, so a script can send exactly those again.
+    /// </summary>
+    /// <param name="ids">The objects not sent.</param>
+    private protected void WriteNotSent(IReadOnlyList<ulong> ids)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        if (ids.Count == 0) return;
+        var stopped = new InvalidOperationException(
+            $"{ids.Count} object(s) not sent ({string.Join(", ", ids)}): an earlier batch was refused and the failure policy is Stop");
+        WriteError(new ErrorRecord(stopped, "ZabbixBatchNotSent", ErrorCategory.OperationStopped, ids.Count == 1 ? ids[0] : ids.ToArray()));
     }
 
     /// <summary>
@@ -188,7 +222,8 @@ public abstract class ZabbixServerCmdlet : ZabbixCmdlet
     /// </summary>
     /// <param name="Succeeded">The ids changed, in input order.</param>
     /// <param name="Failures">Each id that failed, with its call's failure, in input order.</param>
-    private protected sealed record ZabbixBatchIds(IReadOnlyList<ulong> Succeeded, IReadOnlyList<KeyValuePair<ulong, Exception>> Failures)
+    /// <param name="NotSent">The ids of the batches a <see cref="ZabbixBatchFailurePolicy.Stop"/> run did not start, in input order.</param>
+    private protected sealed record ZabbixBatchIds(IReadOnlyList<ulong> Succeeded, IReadOnlyList<KeyValuePair<ulong, Exception>> Failures, IReadOnlyList<ulong> NotSent)
     {
         /// <summary>Runs <paramref name="call"/>; <see langword="null"/> when every object changed, else what its batch exception says.</summary>
         /// <typeparam name="TItem">What the SDK call took a list of.</typeparam>
@@ -206,7 +241,7 @@ public abstract class ZabbixServerCmdlet : ZabbixCmdlet
             }
             catch (ZabbixBatchException<TItem> failure)
             {
-                return new([.. failure.Succeeded.Select(idOf)], [.. failure.Failures.Select(pair => new KeyValuePair<ulong, Exception>(idOf(pair.Key), pair.Value))]);
+                return new([.. failure.Succeeded.Select(idOf)], [.. failure.Failures.Select(pair => new KeyValuePair<ulong, Exception>(idOf(pair.Key), pair.Value))], [.. failure.NotSent.Select(idOf)]);
             }
         }
     }

@@ -6,9 +6,10 @@ namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
 /// What <c>Disable-ZbxHost</c> and <c>Enable-ZbxHost</c> share: the hosts named by <c>-Name</c>, <c>-Id</c> or the pipeline
-/// (<see cref="ZabbixTargetCmdlet{TEntity}"/>), resolved, confirmed each, and updated in one call.
+/// (<see cref="ZabbixTargetCmdlet{TEntity}"/>), resolved, confirmed each, and updated through the SDK's batch runner
+/// (<see cref="ZabbixBatchedTargetCmdlet{TEntity}"/>: <c>-BatchSize</c>, <c>-ThrottleLimit</c>, <c>-FailurePolicy</c>).
 /// </summary>
-public abstract class ZabbixHostStatusCommand : ZabbixTargetCmdlet<ZabbixHost>
+public abstract class ZabbixHostStatusCommand : ZabbixBatchedTargetCmdlet<ZabbixHost>
 {
     /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
     private protected ZabbixHostStatusCommand()
@@ -36,32 +37,24 @@ public abstract class ZabbixHostStatusCommand : ZabbixTargetCmdlet<ZabbixHost>
     [Parameter]
     public SwitchParameter PassThru { get; set; }
 
-    private readonly List<ZabbixReference<ZabbixHost>> _references = [];
-
     private protected abstract ZabbixHostStatus Status { get; }
 
     private protected abstract string Action { get; }
 
     /// <inheritdoc/>
-    protected override void ProcessRecord()
-    {
-        if (TryTargets(out List<ZabbixReference<ZabbixHost>> references)) _references.AddRange(references);
-    }
+    protected override void ProcessRecord() => Gather(Change);
 
     /// <inheritdoc/>
-    protected override void EndProcessing()
+    protected override void EndProcessing() => Release(Change);
+
+    // Resolved first, then confirmed per host by name (one ShouldProcess per object, ConfirmImpact Medium, no second
+    // ShouldContinue question), then host.update for the confirmed ones, in batches.
+    private void Change(IReadOnlyList<ZabbixReference<ZabbixHost>> arrived)
     {
-        // Resolved first, then confirmed per host by name (one ShouldProcess per object, ConfirmImpact Medium, no
-        // second ShouldContinue question), then one host.update for the confirmed ones.
-        if (_references.Count == 0) return;
-        if (!TryRun(cancellationToken => ResolveTargetsAsync(_references, cancellationToken), out IReadOnlyList<(ulong Id, string Target)>? targets, _references.ToArray())) return;
-        IReadOnlyList<ulong> ids = Confirmed(targets, Action, Force);
-        if (ids.Count == 0) return;
-        if (!TryRun(cancellationToken => ZabbixClient.Hosts.UpdateAsync(
-                ids.Select(id => new ZabbixHostUpdateRequest { HostId = id, Status = Status }), cancellationToken),
-            out IReadOnlyList<ZabbixHostId>? updated, ids)) return;
+        IReadOnlyList<ulong> updated = ConfirmAndChange(arrived, Action, Force, (ids, options, cancellationToken) => ZabbixBatchIds.OfAsync<ZabbixHostUpdateRequest>(
+            ZabbixClient.Hosts.UpdateAsync(ids.Select(id => new ZabbixHostUpdateRequest { HostId = id, Status = Status }), options, cancellationToken), request => request.HostId.Value));
         if (!PassThru.IsPresent || updated.Count == 0) return;
-        if (TryRun(cancellationToken => ZabbixClient.Hosts.GetAsync(new ZabbixHostGetParameters { HostIds = updated }, cancellationToken), out IReadOnlyList<ZabbixHost>? hosts, updated))
+        if (TryRun(cancellationToken => ZabbixEntities.Of<ZabbixHost>().SelectByIdAsync(ZabbixClient, updated, cancellationToken), out IReadOnlyList<ZabbixHost>? hosts, updated.ToArray()))
         {
             foreach (ZabbixHost host in hosts) WriteObject(host);
         }

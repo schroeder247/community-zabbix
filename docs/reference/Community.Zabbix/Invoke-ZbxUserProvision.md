@@ -12,6 +12,9 @@ Updates users from their user directory now.
 ```
 Invoke-ZbxUserProvision
    [-Force]
+   [-BatchSize <int>]
+   [-ThrottleLimit <int>]
+   [-FailurePolicy <ZabbixBatchFailurePolicy>]
    [-Connection <ZabbixConnection>]
    [-WhatIf]
    [-Confirm]
@@ -24,6 +27,9 @@ Invoke-ZbxUserProvision
 Invoke-ZbxUserProvision
    [-Name] <string[]>
    [-Force]
+   [-BatchSize <int>]
+   [-ThrottleLimit <int>]
+   [-FailurePolicy <ZabbixBatchFailurePolicy>]
    [-Connection <ZabbixConnection>]
    [-WhatIf]
    [-Confirm]
@@ -36,6 +42,9 @@ Invoke-ZbxUserProvision
 Invoke-ZbxUserProvision
    -Id <ulong[]>
    [-Force]
+   [-BatchSize <int>]
+   [-ThrottleLimit <int>]
+   [-FailurePolicy <ZabbixBatchFailurePolicy>]
    [-Connection <ZabbixConnection>]
    [-WhatIf]
    [-Confirm]
@@ -103,6 +112,51 @@ Provisions without the confirmation prompt a lowered $ConfirmPreference would ra
 | | |
 | --- | --- |
 | Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -BatchSize
+
+Sends the objects in calls of at most this many, as they arrive on the pipeline: a batch goes once -BatchSize times -ThrottleLimit objects are waiting, and the rest when the input ends. Unset, every object waits for the end of the input and goes in one call (ZabbixBatchOptions.BatchSize in the SDK).
+
+| | |
+| --- | --- |
+| Type | `int` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ThrottleLimit
+
+The most batches in flight at once, as ForEach-Object -Parallel takes it; 1, the default, sends each after the last one answered. It needs -BatchSize (ZabbixBatchOptions.MaxDegreeOfParallelism in the SDK).
+
+| | |
+| --- | --- |
+| Type | `int` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | 1 |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -FailurePolicy
+
+What happens after the server refuses a batch (ZabbixBatchOptions.FailurePolicy in the SDK): Stop writes the batch's error and sends nothing more; Continue writes it and goes on; Bisect and RetryIndividually send the batch again in parts, so only the objects the server refuses are errors. Unset, it follows the error preference: Stop under -ErrorAction Stop, else Bisect.
+
+| | |
+| --- | --- |
+| Type | `ZabbixBatchFailurePolicy` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

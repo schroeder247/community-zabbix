@@ -53,4 +53,70 @@ public abstract class ZabbixBatchedTargetCmdlet<TEntity> : ZabbixTargetCmdlet<TE
     /// <summary>Whether <paramref name="waiting"/> objects make a flush: <c>-BatchSize</c> is bound and a full round of batches waits.</summary>
     /// <param name="waiting">The objects buffered since the last flush.</param>
     private protected bool FullRound(int waiting) => Batch is { } size && waiting >= (long)size * ThrottleLimit;
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// <c>-ThrottleLimit</c> above 1 without <c>-BatchSize</c> would be one call, so nothing to run at once: a usage error,
+    /// before anything is read or sent, rather than a parameter silently ignored.
+    /// </remarks>
+    protected override void BeginProcessing()
+    {
+        if (ThrottleLimit > 1 && Batch is null)
+        {
+            ThrowTerminatingError(ZabbixErrors.From(new ZabbixParameterException("ZabbixThrottleNeedsBatchSize", nameof(ThrottleLimit),
+                $"-ThrottleLimit {ThrottleLimit} runs batches at once, and without -BatchSize every object goes in one call: give -BatchSize too."), ThrottleLimit));
+        }
+        base.BeginProcessing();
+    }
+
+    // The objects named since the last flush (Gather).
+    private readonly List<ZabbixReference<TEntity>> _arrived = [];
+
+    /// <summary>
+    /// The <c>ProcessRecord</c> of a command that changes the objects it is given and nothing per record: gathers this
+    /// record's objects and, with <c>-BatchSize</c>, hands a full round of them to <paramref name="change"/> as soon as it
+    /// has arrived, so a long pipeline streams. The command's <c>EndProcessing</c> calls <see cref="Release"/> with the
+    /// same <paramref name="change"/>.
+    /// </summary>
+    /// <param name="change">Resolves, confirms and changes the objects (through <see cref="ZabbixServerCmdlet.ChangeInBatches"/>).</param>
+    private protected void Gather(Action<IReadOnlyList<ZabbixReference<TEntity>>> change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        try
+        {
+            if (TryTargets(out List<ZabbixReference<TEntity>> references)) _arrived.AddRange(references);
+        }
+        finally
+        {
+            ZabbixPipedRecord.Forget(this, Written);
+        }
+        if (FullRound(_arrived.Count)) Release(change);
+    }
+
+    /// <summary>Hands what <see cref="Gather"/> holds to <paramref name="change"/>, if anything: at a full round, and at the end of the input.</summary>
+    /// <param name="change">Resolves, confirms and changes the objects.</param>
+    private protected void Release(Action<IReadOnlyList<ZabbixReference<TEntity>>> change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        if (_arrived.Count == 0) return;
+        ZabbixReference<TEntity>[] arrived = [.. _arrived];
+        _arrived.Clear();
+        change(arrived);
+    }
+
+    /// <summary>
+    /// The usual change: resolves <paramref name="arrived"/> (one <c>.get</c> for the names), confirms each object by name,
+    /// and sends the confirmed ones through the SDK's batch runner (<see cref="ZabbixServerCmdlet.ChangeInBatches"/>).
+    /// </summary>
+    /// <param name="arrived">The objects gathered.</param>
+    /// <param name="action">The change, as the prompt says it (<c>Unblock user</c>).</param>
+    /// <param name="force">Whether <c>-Force</c> was given.</param>
+    /// <param name="change">The SDK call over the confirmed ids, with the batch options.</param>
+    /// <returns>The ids changed, in input order.</returns>
+    private protected IReadOnlyList<ulong> ConfirmAndChange(IReadOnlyList<ZabbixReference<TEntity>> arrived, string action, bool force,
+        Func<IReadOnlyList<ulong>, ZabbixBatchOptions, CancellationToken, Task<ZabbixBatchIds?>> change)
+    {
+        if (!TryConfirm(arrived, action, force, out IReadOnlyList<ulong> ids)) return [];
+        return ChangeInBatches(ids, Batch, ThrottleLimit, Policy, change);
+    }
 }

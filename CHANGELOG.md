@@ -31,7 +31,11 @@ has is under Removed, with what replaces it.
   batches](docs/guides/powershell.md#change-many-objects-in-batches)). Piped objects go in calls of `-BatchSize` as they
   arrive, up to `-ThrottleLimit` at once, through the SDK's batch runner. `-FailurePolicy` defaults to `Stop` under
   `-ErrorAction Stop` and `Bisect` otherwise, so a refused call now bisects down to the refused objects instead of retrying
-  every object on its own. Without `-BatchSize`, every object goes in one call when the input ends.
+  every object on its own. Without `-BatchSize`, every object goes in one call when the input ends. `Enable-`/`Disable-ZbxHost`,
+  `Unblock-ZbxUser`, `Reset-ZbxUserTotp`, `Invoke-ZbxUserProvision`, `Clear-ZbxHistory` and `Invoke-ZbxCheckNow` take the same three
+  and behave the same way, so one object the server refuses no longer fails all the others. A `Stop` run sends nothing more in a
+  later round either, and names every object it didn't send in a `ZabbixBatchNotSent` error, one a round; `-ThrottleLimit` without
+  `-BatchSize` is refused (`ZabbixThrottleNeedsBatchSize`).
 - **`await foreach` over a typed query pages** ([ADR 0033](docs/adr/0033-enumerate-by-ids.md)). A query's
   `await foreach`, `AsAsyncEnumerable` and a projection's read go through the client's `EnumerateAsync`: one get for
   5,000 or fewer, page by page past that, and nothing more once the loop is left.
