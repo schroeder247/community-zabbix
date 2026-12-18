@@ -2,6 +2,7 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.ComponentModel.DataAnnotations;
 using System.Threading.Channels;
+using Community.Zabbix.Listening;
 using Community.Zabbix.Proxy;
 using Microsoft.Extensions.Options;
 
@@ -24,10 +25,13 @@ public sealed class ZabbixProxyOptions : IValidatableObject
     public string? Name { get; set; }
 
     /// <summary>
-    /// The server an active proxy reports to, as Zabbix's <c>Server</c> spells it: <c>host</c>, <c>host:port</c> or
-    /// <c>[ipv6]:port</c>, on port 10051 when it names none, or the nodes of one HA cluster joined by <c>;</c>, tried in
-    /// order. A proxy reports to one server or one cluster, so a <c>,</c> is refused, as Zabbix's proxy refuses it. A
-    /// builder's <c>WithServer</c> adds each node to it.
+    /// The server, as Zabbix's proxy reads its <c>Server</c> line in either mode. An active proxy's is the server it reports
+    /// to: <c>host</c>, <c>host:port</c> or <c>[ipv6]:port</c>, on port 10051 when it names none, or the nodes of one HA
+    /// cluster joined by <c>;</c>, tried in order; a proxy reports to one server or one cluster, so a <c>,</c> is refused,
+    /// as Zabbix's proxy refuses it (a builder's <c>WithServer</c> adds each node to it). A passive proxy's is <b>required</b>: the
+    /// addresses, CIDR blocks and DNS names its server connects from, comma-separated (a builder's <c>AllowServer</c>
+    /// adds one). Only they may push <c>proxy config</c> and pull <c>proxy data</c> and <c>proxy tasks</c>; the agents and
+    /// senders the trapper's allowed peers admit may not. The listener admits them beside its allowed peers.
     /// </summary>
     public string? Server { get; set; }
 
@@ -125,6 +129,9 @@ public sealed class ZabbixProxyOptions : IValidatableObject
     /// <summary>A store other than the in-memory default; code only.</summary>
     internal ZabbixStoreFactory? Storage { get; set; }
 
+    /// <summary>Whether <see cref="Storage"/> is a durable store, which refuses <see cref="BoundedChannelFullMode.DropNewest"/>; code only.</summary>
+    internal bool StorageRefusesDropNewest { get; set; }
+
     /// <summary>The data providers asked for a page before each upload, in the order they were added; code only.</summary>
     internal List<ZabbixProxyDataCallback> Providers { get; } = [];
 
@@ -142,6 +149,9 @@ public sealed class ZabbixProxyOptions : IValidatableObject
 
     /// <summary>DNS for the names in items' allowed hosts; code only (tests).</summary>
     internal ZabbixPeerResolverCallback? Resolve { get; set; }
+
+    /// <summary>Why a passive proxy without <see cref="Server"/> is refused, as the validator and the host say it.</summary>
+    internal const string PassiveServerRequired = "Server is required for a passive proxy: set it to the addresses, CIDR blocks or DNS names its Zabbix server connects from (AllowServer), as Zabbix's Server= line for a passive proxy. Only they may push the configuration and pull data and tasks.";
 
     /// <summary>Why a passive proxy without <see cref="Version"/> is refused, as the validator and the host say it.</summary>
     internal const string PassiveVersionRequired = "Version is required for a passive proxy: set it to the server's version (major.minor[.patch]). The server never tells a passive proxy its own, and one of another major.minor is never configured.";
@@ -179,7 +189,9 @@ public sealed class ZabbixProxyOptions : IValidatableObject
             Hosting.ZabbixOptionsRanges.Duration(ConfigurationInterval, nameof(ConfigurationInterval)),
             Hosting.ZabbixOptionsRanges.Duration(DataInterval, nameof(DataInterval)),
             Hosting.ZabbixOptionsRanges.Duration(OfflineBuffer, nameof(OfflineBuffer), longest: TimeSpan.FromHours(720), shortest: TimeSpan.FromHours(1)),   // ProxyOfflineBuffer's 1 to 720 hours
-            Hosting.ZabbixOptionsRanges.Duration(DrainTimeout, nameof(DrainTimeout), zeroAllowed: true));
+            Hosting.ZabbixOptionsRanges.Duration(DrainTimeout, nameof(DrainTimeout), zeroAllowed: true),
+            // The history store refuses it at its construction, at start: the proxy's build says so first.
+            FullMode == BoundedChannelFullMode.DropNewest && StorageRefusesDropNewest ? new ValidationResult(ZabbixStoreBuilderExtensions.DropNewestRefused, [nameof(FullMode)]) : null);
 }
 
 /// <summary>
@@ -206,10 +218,17 @@ internal sealed class ZabbixProxyOptionsValidator : IValidateOptions<ZabbixProxy
     public ValidateOptionsResult Validate(string? name, ZabbixProxyOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
+        if (_passive) options.Trapper.Servers = options.Server;                        // the listener admits the server beside its allowed peers
         ValidateOptionsResult members = s_members.Validate(name, options);
         if (!options.UseTrapper && !_passive) return members;
         var results = new ValidateOptionsResultBuilder();
         results.AddResult(members);
+        if (_passive)
+        {
+            string server = string.IsNullOrEmpty(name) ? $"{nameof(ZabbixProxyOptions)}.{nameof(ZabbixProxyOptions.Server)}" : $"{name}.{nameof(ZabbixProxyOptions.Server)}";
+            if (string.IsNullOrWhiteSpace(options.Server)) results.AddError(ZabbixProxyOptions.PassiveServerRequired, server);
+            else if (!ZabbixAllowedPeers.TryParse(options.Server, out _, out string? error)) results.AddError($"Server: {error}", server);
+        }
         // Named as the options generator names a nested member's failures.
         string trapper = string.IsNullOrEmpty(name) ? $"{nameof(ZabbixProxyOptions)}.{nameof(ZabbixProxyOptions.Trapper)}" : $"{name}.{nameof(ZabbixProxyOptions.Trapper)}";
         ValidateOptionsResult listener = s_trapper.Validate(trapper, options.Trapper);

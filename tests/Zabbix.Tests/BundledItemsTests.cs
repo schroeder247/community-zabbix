@@ -739,6 +739,38 @@ public sealed class BundledItemsTests : IDisposable
     public async Task A_mac_address_pattern_that_cannot_be_read_is_the_key_s_reason()
         => Assert.StartsWith("The first parameter is not a valid regular expression", await ErrorAsync(_system, "system.hw.macaddr[(]"), StringComparison.Ordinal);
 
+    [Fact]
+    public void Each_mac_address_is_named_in_brackets_and_a_name_with_a_space_stays_whole()
+    {
+        // system_hw_macaddr's "[name] address", sorted by name. Windows names an adapter "Ethernet 2", and turning the first
+        // space into ']' made it "[Ethernet]2  aa:bb:…". The short form lists each address once.
+        (string Name, string Address)[] adapters = [("Ethernet 2", "aa:bb:cc:dd:ee:02"), ("Ethernet", "aa:bb:cc:dd:ee:01"), ("eth0", "aa:bb:cc:dd:ee:01")];
+
+        string full = ZabbixSystemItems.MacAddressList(adapters, names: true);
+        string brief = ZabbixSystemItems.MacAddressList(adapters, names: false);
+
+        Assert.Equal("[Ethernet] aa:bb:cc:dd:ee:01, [Ethernet 2] aa:bb:cc:dd:ee:02, [eth0] aa:bb:cc:dd:ee:01", full);
+        Assert.Equal("aa:bb:cc:dd:ee:01, aa:bb:cc:dd:ee:02", brief);
+    }
+
+    [Theory]
+    [InlineData("FreeBSD", "localhost", "4.2-RELEASE", "FreeBSD 4.2-RELEASE #0: Mon Nov", "i386", "FreeBSD localhost 4.2-RELEASE FreeBSD 4.2-RELEASE #0: Mon Nov i386")]   // Zabbix's own example
+    [InlineData("Linux", "web-01", "6.8.0-45-generic", "#45-Ubuntu SMP PREEMPT_DYNAMIC", "x86_64", "Linux web-01 6.8.0-45-generic #45-Ubuntu SMP PREEMPT_DYNAMIC x86_64")]
+    public void System_uname_is_uname_s_five_fields_as_zabbix_s_agent_joins_them(string system, string node, string release, string version, string machine, string expected)
+        => Assert.Equal(expected, ZabbixSystemItems.Uname(system, node, release, version, machine));
+
+    [Fact]
+    public void System_uname_on_windows_is_zabbix_s_windows_line()
+    {
+        // The manual's example: "Windows", the computer's name, the version, the system's name, its service pack, and the
+        // system's architecture.
+        string line = ZabbixSystemItems.WindowsUname("ZABBIX-WIN", new Version(6, 0, 6001, 0), "Microsoft® Windows Server® 2008 Standard", "Service Pack 1", "x86");
+        string noServicePack = ZabbixSystemItems.WindowsUname("WEB-01", new Version(10, 0, 22631, 0), "Windows 10 Pro", null, "x64");
+
+        Assert.Equal("Windows ZABBIX-WIN 6.0.6001 Microsoft® Windows Server® 2008 Standard Service Pack 1 x86", line);
+        Assert.Equal("Windows WEB-01 10.0.22631 Windows 10 Pro x64", noServicePack);
+    }
+
     private static async Task<string> ValueAsync(ZabbixItemProvider items, string key)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(Ct);

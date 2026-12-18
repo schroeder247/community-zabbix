@@ -14,8 +14,9 @@ Zabbix templates for the .NET applications on a host, read by an agent built wit
 | `template_dotnet_applications_sdk_agent.yaml` | .NET applications by SDK agent | Zabbix agent: a passive agent the server polls |
 
 Import one in Data collection → Templates → Import, and link it to the host the agent answers for. Each .NET application
-the agent finds gets its CPU and memory, the GC, the thread pool, lock contentions, exceptions, JIT and assemblies, seven
-triggers and a dashboard. Zabbix's own agents don't answer these keys.
+the agent finds gets its CPU and memory, the GC, the thread pool, lock contentions, exceptions, JIT and assemblies, and six
+triggers. One template dashboard shows every application: a line each on its Overview page, and a graph each on its
+Applications page. Zabbix's own agents don't answer these keys.
 
 The files are generated from `tests/Zabbix.Tests/DotNetTemplate.cs` by `tools/regenerate-templates.sh`: change the generator,
 not the files. Each release attaches them.

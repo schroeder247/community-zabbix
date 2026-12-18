@@ -251,6 +251,8 @@ public sealed class AgentFileConfigurationTests : IDisposable
         Assert.Equal("web-01 psk", active.Connection.Tls?.PskIdentity);
         Assert.Equal(Psk, active.Connection.Tls?.Psk);
         Assert.Null(active.Connection.Tls?.CertificateFile);                     // TLSConnect=psk: the certificate is the listener's
+        Assert.Equal("127.0.0.1", active.ListenAddress);                         // ListenIP's first address, which active checks sends
+        Assert.Equal(20050, active.ListenPort);
 
         Assert.NotNull(passive);
         Assert.Equal("web-01.example", passive.HostName);

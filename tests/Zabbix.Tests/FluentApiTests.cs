@@ -621,6 +621,7 @@ public sealed class FluentApiTests
             .Build();
         await using ZabbixPassiveProxy passive = ZabbixPassiveProxy.CreateBuilder("proxy-dmz")
             .WithVersion("7.4")
+            .AllowServer(IPAddress.Loopback)
             .AllowPeer(IPAddress.Loopback)
             .Build();
 
@@ -726,10 +727,10 @@ public sealed class FluentApiTests
             .WithPsk("proxy-01", Psk)
             .AllowPsk("web-01", Psk)
             .Build();
-        using ZabbixPassiveProxy passive = ZabbixPassiveProxy.CreateBuilder("proxy-dmz").WithVersion("7.4").AllowPeer(IPAddress.Loopback)
+        using ZabbixPassiveProxy passive = ZabbixPassiveProxy.CreateBuilder("proxy-dmz").WithVersion("7.4").AllowServer(IPAddress.Loopback).AllowPeer(IPAddress.Loopback)
             .WithPsk("proxy-dmz", Psk)
             .Build();
-        using ZabbixPassiveProxy mixed = ZabbixPassiveProxy.CreateBuilder("proxy-dmz").WithVersion("7.4").AllowPeer(IPAddress.Loopback)
+        using ZabbixPassiveProxy mixed = ZabbixPassiveProxy.CreateBuilder("proxy-dmz").WithVersion("7.4").AllowServer(IPAddress.Loopback).AllowPeer(IPAddress.Loopback)
             .Configure(o => o.Trapper.TlsAccept = ZabbixTlsAcceptModes.Unencrypted | ZabbixTlsAcceptModes.Psk)
             .AllowPsk("web-01", Psk)
             .Build();
@@ -758,6 +759,7 @@ public sealed class FluentApiTests
         await using ZabbixPassiveProxy proxy = ZabbixPassiveProxy.CreateBuilder("proxy-dmz")
             .WithVersion("7.4")
             .Listen(IPAddress.Loopback, 0)
+            .AllowServer(IPAddress.Loopback)
             .AllowPeer(IPAddress.Loopback)
             .OnTask(onTask)
             .OnConfiguration(onConfig)
@@ -783,6 +785,7 @@ public sealed class FluentApiTests
         await using ZabbixPassiveProxy proxy = ZabbixPassiveProxy.CreateBuilder("proxy-dmz")
             .WithVersion("7.4")
             .Listen(IPAddress.Loopback, 0)
+            .AllowServer(IPAddress.Loopback)
             .AllowPeer(IPAddress.Loopback)
             .OnStatistics((_, _) => throw new InvalidOperationException("replaced"))
             .OnStatistics((_, _) => ValueTask.FromResult<ZabbixServerStatistics?>(new ZabbixServerStatistics { HostCount = 7 }))

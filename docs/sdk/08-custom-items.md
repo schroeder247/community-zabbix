@@ -260,7 +260,8 @@ agent.Items["agent.hostname"] = (key, cancellationToken) =>           // the ind
 - **Meters come after.** An active agent with meters answers its instruments' keys for names the table doesn't hold, after
   `KeyRules`. See [Agents](07-agents.md#send-or-answer-your-applications-metrics).
 - **Deadlines and concurrency.** Each check runs within the item's timeout, or the agent's `CheckTimeout` (3 s) for a key without
-  one, which reaches the handler's cancellation token. The active agent runs up to `MaxConcurrentChecks` checks at once.
+  one, which reaches the handler's cancellation token. The active agent runs up to `MaxConcurrentChecks` checks at once, each on
+  its own, so a slow check delays only its own item.
 
 ## In an application with a host
 
@@ -438,9 +439,11 @@ the agent doesn't start, when:
 - `Assemblies` names plugins and `Path` isn't set, or `Assemblies` lists a plugin twice or holds a name that isn't a folder name.
 - A plugin's entry can't be created, or its `Register` fails.
 - On Linux or macOS, other accounts can write to a plugin's files, or to a folder above it whose sticky bit doesn't stop them
-  replacing the plugin.
+  replacing the plugin, or an account other than root and the agent's own owns one of them.
+- `AddPlugins(options, configuration)` finds no plugins in the options but the section's `Assemblies` is a comma-separated
+  list, which a configuration binder leaves out: list each plugin as its own array element.
 
-The permission check reads the file mode, so it runs on Linux and macOS. On Windows, the folder's access list is what keeps a
+The permission check reads the file mode and owner, so it runs on Linux and macOS. On Windows, the folder's access list is what keeps a
 plugin the agent's.
 
 ### Know what a plugin shares with the agent

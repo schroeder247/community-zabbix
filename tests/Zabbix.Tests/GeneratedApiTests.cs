@@ -1152,9 +1152,10 @@ public sealed class GeneratedApiTests
     {
         var api = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
+            .On("hostgroup.get", """[{"groupid":"5"}]""")
             .On("host.get", p => p.TryGetProperty("hostids", out _)
-                ? """[{"hostid":"1","hostgroups":[{"groupid":"7"}]}]"""
-                : """[{"hostid":"2","hostgroups":[{"groupid":"5"},{"groupid":"8"}]}]""")
+                ? """[{"hostid":"1","flags":"0","hostgroups":[{"groupid":"7"}]}]"""
+                : """[{"hostid":"2","flags":"0","hostgroups":[{"groupid":"5"},{"groupid":"8"}]}]""")
             .On("host.update", """{"hostids":["1","2"]}""");
         (ZabbixClient client, _) = Build(api);
 
@@ -1171,7 +1172,8 @@ public sealed class GeneratedApiTests
 
         FakeZabbixApi lonely = new FakeZabbixApi()
             .On("apiinfo.version", "\"8.0.0\"")
-            .On("host.get", p => p.TryGetProperty("hostids", out _) ? "[]" : """[{"hostid":"2","hostgroups":[{"groupid":"5"}]}]""");
+            .On("hostgroup.get", """[{"groupid":"5"}]""")
+            .On("host.get", p => p.TryGetProperty("hostids", out _) ? "[]" : """[{"hostid":"2","flags":"0","hostgroups":[{"groupid":"5"}]}]""");
         (ZabbixClient refusing, _) = Build(lonely);
         ZabbixApiException refused = await Assert.ThrowsAsync<ZabbixApiException>(() => refusing.HostGroups.MassUpdateAsync(new ZabbixHostGroupMassUpdateRequest { Groups = [new ZabbixHostGroupMassGroupRequest { GroupId = 5 }], Hosts = [] }, TestContext.Current.CancellationToken));
         Assert.Equal(ZabbixApiErrorKind.Validation, refused.Kind);

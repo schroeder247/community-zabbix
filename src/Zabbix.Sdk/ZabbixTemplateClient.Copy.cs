@@ -84,7 +84,8 @@ public partial class ZabbixTemplateClient
             : throw ZabbixNotFoundException.ForId("template", templateId.Value);
         string name = source.HostName ?? throw new InvalidDataException($"The server answered the read of template {templateId} without its technical name.");
         ZabbixConfigurationDocument document = await root.Configuration.ExportDocumentAsync(new ZabbixConfigurationExportOptionRequest { Templates = [templateId] }, cancellationToken).ConfigureAwait(false);
-        await root.Configuration.ImportDocumentAsync(document.RenameTemplate(name, newName), rules, cancellationToken).ConfigureAwait(false);
+        // The server's own export: a secret that reads as the placeholder is the value the server holds, and the copy keeps it.
+        await root.Configuration.ImportDocumentAsync(document.RenameTemplate(name, newName), rules, allowRedacted: true, cancellationToken).ConfigureAwait(false);
         return (await GetAsync(new ZabbixTemplateGetParameters { Filter = new() { HostName = [newName] } }, cancellationToken).ConfigureAwait(false)) is [{ } copy, ..]
             ? copy
             : throw ZabbixNotFoundException.ForName("template", newName);

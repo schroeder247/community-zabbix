@@ -19,8 +19,13 @@ public abstract class ZabbixServerCmdlet : ZabbixCmdlet
 
     private ZabbixConnection? _connection;
 
-    /// <summary>The server to talk to: a connection name from <c>Get-ZbxContext</c>, or the connection object. The current server when omitted.</summary>
+    /// <summary>
+    /// The server to talk to: a connection name from <c>Get-ZbxContext</c>, or the connection object. The current server when
+    /// omitted. A <c>$null</c> given (a <c>Connect-ZbxServer -PassThru</c> that failed, a misspelt variable) is refused, never
+    /// taken as the current server: a command meant for one server must not reach another.
+    /// </summary>
     [Parameter]
+    [ValidateNotNull]
     [ZabbixConnectionTransformation]
     [ZabbixConnectionCompleter]
     public ZabbixConnection? Connection { get; set; }

@@ -20,6 +20,8 @@ namespace Community.Zabbix.Protocol;
 /// inside the walk. The list is upstream's <c>addrs</c> vector: ordered
 /// entries, the first is where the next call starts, a failed first entry moves behind the others
 /// (<c>zbx_addrs_failover</c>), and a followed redirect is an entry with a revision in front (<c>comms_check_redirect</c>).
+/// An exchange that does not follow redirects (the server's own requests) walks the configured entries alone, so its
+/// failed first configured entry moves behind the other configured entries and the redirect keeps its place.
 /// It is a <see cref="List{T}"/> under a <see cref="Lock"/>: the agent's refresh, upload and heartbeat share one list, as
 /// upstream's active-checks thread shares its <c>addrs</c> between the three.
 /// </summary>
@@ -95,6 +97,9 @@ internal sealed class ZabbixNodeLink : IDisposable
         get { lock (_gate) return [.. _entries.Select(entry => (entry.Node, entry.Revision))]; }
     }
 
+    /// <summary>The deadline of one node's connect and exchange, unless an exchange was given longer once connected.</summary>
+    public TimeSpan Timeout => _options.Timeout;
+
     /// <summary>What certificate mode trusts and presents; <see langword="null"/> in any other mode.</summary>
     internal ZabbixCertificateTrust? Trust => _trust;
 
@@ -147,7 +152,7 @@ internal sealed class ZabbixNodeLink : IDisposable
         catch (Exception failure) when (attempt is not null)
         {
             Exception surfaced = Translate(failure, attempt, cancellationToken);
-            Fail(operation, attempt, surfaced);
+            Fail(operation, attempt, surfaced, configuredOnly: !followRedirects);
             if (surfaced == failure) throw;
             throw surfaced;
         }
@@ -197,7 +202,7 @@ internal sealed class ZabbixNodeLink : IDisposable
         catch (Exception failure) when (attempt is not null)
         {
             Exception surfaced = Translate(failure, attempt, cancellationToken);
-            Fail(operation, attempt, surfaced);
+            Fail(operation, attempt, surfaced, configuredOnly: false);
             if (surfaced == failure) throw;
             throw surfaced;
         }
@@ -317,7 +322,8 @@ internal sealed class ZabbixNodeLink : IDisposable
     // The connect phase: TCP, then TLS. A node that fails here is logged and the next is tried, in order from the node
     // that last answered; the first node moves past the failed one. The last node's failure is the caller's. With `only`,
     // that one entry is tried and nothing else (a redirect's target, "without failover logic"), and the list stays. With
-    // `configuredOnly`, the nodes the options name, in the list's order, and no redirect's target.
+    // `configuredOnly`, the nodes the options name, in the list's order, and no redirect's target: a failed one moves
+    // behind the other configured nodes, and the redirect stays where it is.
     private async ValueTask<Attempt> ConnectAsync(ZabbixOperation operation, Entry? only, CancellationToken cancellationToken, bool configuredOnly = false)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
@@ -342,7 +348,7 @@ internal sealed class ZabbixNodeLink : IDisposable
             {
                 Exception surfaced = attempt.Expired ? Deadline(attempt, failure) : failure;
                 await attempt.DisposeAsync().ConfigureAwait(false);
-                if (only is null) Rotate(entry);
+                if (only is null) Rotate(entry, configuredOnly);
                 if (step + 1 >= order.Length)
                 {
                     surfaced.Data[NodeDataKey] = attempt.Node.ToString();                    // the last node tried
@@ -379,14 +385,14 @@ internal sealed class ZabbixNodeLink : IDisposable
         return failure as TimeoutException ?? new TimeoutException($"The exchange with {attempt.Node} passed its {attempt.Budget.TotalSeconds:F1} s deadline.", failure);
     }
 
-    private void Fail(in ZabbixOperation operation, Attempt attempt, Exception failure)
+    private void Fail(in ZabbixOperation operation, Attempt attempt, Exception failure, bool configuredOnly)
     {
         if (failure is TimeoutException) ZabbixLayerTelemetry.Event(operation, ZabbixWireTelemetry.DeadlineEvent);
         else if (failure is InvalidDataException) ZabbixLayerTelemetry.Event(operation, ZabbixWireTelemetry.FrameRefusedEvent);
         if (failure is not OperationCanceledException)
         {
             failure.Data[NodeDataKey] = attempt.Node.ToString();
-            if (!attempt.KeepList) Rotate(attempt.Entry);
+            if (!attempt.KeepList) Rotate(attempt.Entry, configuredOnly);
             if (_logger.IsEnabled(LogLevel.Debug))
             {
                 string errorType = ZabbixErrorType.Of(failure);
@@ -405,14 +411,17 @@ internal sealed class ZabbixNodeLink : IDisposable
     }
 
     // commshigh.c zbx_addrs_failover: the failed entry goes behind the others — only while it is still first, so two
-    // calls failing on the same node move the list once.
-    private void Rotate(Entry failed)
+    // calls failing on the same node move the list once. "The others" and "first" are those of the walk that failed: an
+    // exchange over the configured nodes alone starts at the first configured node, which a followed redirect may stand
+    // in front of, so its failed node goes behind the other configured nodes and the redirect keeps its place.
+    private void Rotate(Entry failed, bool configuredOnly)
     {
         lock (_gate)
         {
-            if (_entries.Count < 2 || !ReferenceEquals(_entries[0], failed)) return;
-            _entries.RemoveAt(0);
-            _entries.Add(failed);
+            int[] walked = [.. Enumerable.Range(0, _entries.Count).Where(index => !configuredOnly || _entries[index].Revision == 0)];
+            if (walked.Length < 2 || !ReferenceEquals(_entries[walked[0]], failed)) return;
+            for (int step = 1; step < walked.Length; step++) _entries[walked[step - 1]] = _entries[walked[step]];
+            _entries[walked[^1]] = failed;
         }
     }
 

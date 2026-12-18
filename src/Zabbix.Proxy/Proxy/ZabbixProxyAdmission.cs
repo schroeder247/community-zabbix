@@ -153,6 +153,8 @@ public sealed partial class ZabbixProxyAdmission
 
     // Each name looked up now. A lookup that fails (the resolver's SocketException: no answer, no such name) keeps the
     // addresses the last one that worked found; a name never found admits no one, as upstream's getaddrinfo that fails.
+    // A name the resolver refuses outright (ArgumentException: longer than 255 characters, as a macro that held a list
+    // resolves to) is one that finds no one: it never ends the configuration loop that looks it up.
     private static async ValueTask<FrozenDictionary<string, IPNetwork[]>> LookUpAsync(IEnumerable<string> names, ZabbixPeerResolverCallback? resolve, FrozenDictionary<string, IPNetwork[]> last,
         CancellationToken cancellationToken)
     {
@@ -170,6 +172,10 @@ public sealed partial class ZabbixProxyAdmission
             catch (SocketException)
             {
                 found[name] = last.GetValueOrDefault(name) ?? [];
+            }
+            catch (ArgumentException)
+            {
+                found[name] = [];
             }
         }
         return found.ToFrozenDictionary(StringComparer.Ordinal);

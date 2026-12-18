@@ -196,6 +196,10 @@ Community.Zabbix.ZabbixActiveAgentOptions.HostName.set -> void
 Community.Zabbix.ZabbixActiveAgentOptions.IncludeBundledItems.get -> bool
 Community.Zabbix.ZabbixActiveAgentOptions.IncludeBundledItems.set -> void
 Community.Zabbix.ZabbixActiveAgentOptions.KeyRules.get -> System.Collections.Generic.IList<string!>!
+Community.Zabbix.ZabbixActiveAgentOptions.ListenAddress.get -> string?
+Community.Zabbix.ZabbixActiveAgentOptions.ListenAddress.set -> void
+Community.Zabbix.ZabbixActiveAgentOptions.ListenPort.get -> int?
+Community.Zabbix.ZabbixActiveAgentOptions.ListenPort.set -> void
 Community.Zabbix.ZabbixActiveAgentOptions.MaxConcurrentChecks.get -> int
 Community.Zabbix.ZabbixActiveAgentOptions.MaxConcurrentChecks.set -> void
 Community.Zabbix.ZabbixActiveAgentOptions.MaxItems.get -> int?

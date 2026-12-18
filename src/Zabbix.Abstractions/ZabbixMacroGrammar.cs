@@ -24,6 +24,14 @@ internal static class ZabbixMacroGrammar
     /// <param name="text">The text to read, from its first character.</param>
     public static int UserOrLldMacro(ReadOnlySpan<char> text) => UserMacro(text) is var user and > 0 ? user : LldMacro(text);
 
+    /// <summary>
+    /// Whether <paramref name="text"/> is one user macro or one LLD macro and nothing else (<c>{$PASS}</c>,
+    /// <c>{$PASS: "db"}</c>, <c>{$PASS:regex:"^db"}</c>, <c>{#SNMP_COMMUNITY}</c>); a macro function is not one.
+    /// </summary>
+    /// <param name="text">The text to read, whole.</param>
+    public static bool IsUserOrLldMacro(ReadOnlySpan<char> text)
+        => !text.IsEmpty && (UserMacroOnly(text) == text.Length || LldMacroOnly(text) == text.Length);
+
     /// <summary>The length of the built-in macro among <paramref name="names"/>, or the function of one, <paramref name="text"/> starts with, or 0.</summary>
     /// <param name="text">The text to read, from its first character.</param>
     /// <param name="names">The macros the field allows, each with its braces: <c>{HOST.HOST}</c>.</param>

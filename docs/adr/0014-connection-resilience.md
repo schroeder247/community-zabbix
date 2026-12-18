@@ -80,7 +80,8 @@ Which outcomes are retried is decided first by an internal gate and then by the 
 
 - a request that was unsent;
 - a committed read (`active checks`, `proxy config`, `status.get`, `queue.get`, `zabbix.stats`, `expressions.evaluate`, an
-  agent's item) or a request the server de-duplicates (`agent data`, `proxy data`);
+  agent's item other than `system.run`, which runs a command and goes again only unsent) or a request the server
+  de-duplicates (`agent data`, `proxy data`);
 - on `Config`, any failure and any refusal: an unreadable reply, a timeout, a host or proxy the server doesn't know, a
   version it refuses, as upstream's agent backs off on any failed refresh. A refusal's text is the only way to tell
   refusals apart, and a proxy refused for its version takes the server's version on the next pull;

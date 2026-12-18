@@ -20,7 +20,18 @@ member is left out. Each message is a sentence that starts with the entry it is 
 **A kind the generator does not know** (error). A field's, parameter's or result's `kind` is none of `string`, `id`,
 `clock`, `date`, `timeofday`, `packedversion` (a release packed into one integer, 70002 for 7.0.2), `int`, `long`,
 `ulong`, `double`, `seconds`, `milliseconds`, `bool`, `apibool`, `json`, `output`, `filter`, `enum:X`, `object:X`,
-`list:K` or `map:K`. A method's result can also be one of these:
+`list:K` or `map:K`, or one of the typed grammars (ADR 0013, section 5) that the overlay's `fieldKinds` give a field:
+
+- `interval`: an update interval, a `ZabbixInterval`.
+- `duration`: a length of time with Zabbix's suffix, or a macro, a `ZabbixDuration`.
+- `port`: a port, or a macro, a `ZabbixPort`.
+- `itemkey`: an item key, a `ZabbixItemKey`.
+- `list:peer`: the hosts that may send to a trapper, a list of `ZabbixPeer` (`peer` is its element).
+
+The generator also writes three forms of its own before it maps a kind; the description doesn't use them. `output:K` is
+a get's `output` and `select` options (`output` in the description) and `list:field:K` its `sortfield`, each naming the
+fields of `K`: `output:object:Host`, or `output:json` where the SDK reads that object as JSON. `idmap:K` is a reply keyed
+by the ids its request named (`script.getscriptsbyhosts`). A method's result can also be one of these:
 
 - `ids:field`: the ids the API answers in `field`.
 - `version`: a Zabbix version the API answers as its text (`8.0.0`); the method returns a `System.Version`.
@@ -29,6 +40,8 @@ member is left out. Each message is a sentence that starts with the entry it is 
   those read as an empty record.
 - `or-text:object:X:field`: the record `X`, which the API answers as the text of its field `field` unless the request
   asks for the whole record; the text reads as a record that holds it in that field.
+
+A method's parameters take fewer kinds: `none`, `json`, `list:id`, `list:string`, `object:X` or `list:object:X`.
 
 The member is left out rather than typed as untyped JSON.
 
@@ -57,7 +70,10 @@ client. The later method is left out. The message names the method's entry in `s
 **A cmdlet, parameter or nested-record builder the cmdlet generator could not emit** (warning). The PowerShell
 generator left out a shape it cannot express (a non-string field whose name reads as a secret, a builder whose record
 is not described); the SDK type is still generated. The objects the description's `cmdlets` section leaves out on
-purpose (`skip`) raise no diagnostic, so under `-warnaserror` a new omission fails the build.
+purpose (`skip`) raise no diagnostic, so under `-warnaserror` a new omission fails the build. Neither does an object
+whose `get` record is not queryable (no `getParameters`: `graphitem`, `hanode`, `httptest`, `task` and `trend`): it gets
+no generated cmdlet at all, its commands being hand-written, so a new object of that shape needs its commands written
+too.
 
 ## ZBX0008
 

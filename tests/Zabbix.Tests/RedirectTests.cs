@@ -279,6 +279,53 @@ public sealed class RedirectTests
     }
 
     [Fact]
+    public async Task A_configured_node_that_fails_a_server_request_goes_behind_the_other_configured_nodes_while_the_redirect_stays_first()
+    {
+        // The server's own requests walk only the configured nodes, so after a send's redirect the list is [target, a, b]
+        // and their walk starts at a, which is not the list's first. A failed a must still go behind b, or every server
+        // request after it starts at the dead node again; the redirect keeps its place for the sends.
+        await using var target = Success();
+        int calls = 0;
+        await using var failing = new FramesTests.Peer((stream, frame, stopping) => Interlocked.Increment(ref calls) == 1
+            ? ZabbixHeader.WriteAsync(stream, RedirectTo(target.Node, 1), stopping)
+            : FramesTests.Peer.Reset(stream, frame, stopping));
+        await using var healthy = Success();
+        using var link = new ZabbixNodeLink([failing.Node, healthy.Node], null, null, null, null);
+        ZabbixExchangeCallback sending = link.Exchange(followRedirects: true);
+        ZabbixExchangeCallback asking = link.Exchange(followRedirects: false);
+        await sending("{}"u8.ToArray(), TestContext.Current.CancellationToken);
+
+        await Assert.ThrowsAnyAsync<IOException>(async () => await asking("{}"u8.ToArray(), TestContext.Current.CancellationToken));   // written, so not sent again
+        await asking("{}"u8.ToArray(), TestContext.Current.CancellationToken);
+        await sending("{}"u8.ToArray(), TestContext.Current.CancellationToken);
+
+        Assert.Equal(2, failing.Frames.Reader.Count);                                     // the redirect and the one request that failed there
+        Assert.Equal(1, healthy.Frames.Reader.Count);
+        Assert.Equal(2, target.Frames.Reader.Count);                                      // both sends
+        Assert.Equal([(target.Node, 1UL), (healthy.Node, 0UL), (failing.Node, 0UL)], link.Entries);
+    }
+
+    [Fact]
+    public async Task A_configured_node_that_refuses_the_connect_of_a_server_request_goes_behind_the_other_configured_nodes()
+    {
+        // The connect phase's failover moves the list the same way: the next server request starts at the node that answered.
+        await using var target = Success();
+        await using var healthy = Success();
+        FramesTests.Peer moved = Answering(_ => RedirectTo(target.Node, 1));
+        ZabbixServerNode gone = moved.Node;
+        using var link = new ZabbixNodeLink([gone, healthy.Node], null, null, null, null);
+        await using (moved)
+        {
+            await link.Exchange(followRedirects: true)("{}"u8.ToArray(), TestContext.Current.CancellationToken);
+        }                                                                                 // then the node stops listening
+
+        await link.Exchange(followRedirects: false)("{}"u8.ToArray(), TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, healthy.Frames.Reader.Count);
+        Assert.Equal([(target.Node, 1UL), (healthy.Node, 0UL), (gone, 0UL)], link.Entries);
+    }
+
+    [Fact]
     public void A_passive_check_of_system_run_is_never_asked_again_once_the_agent_may_have_it()
     {
         // system.run runs a command on the agent: a retry after the request was written would run it twice.

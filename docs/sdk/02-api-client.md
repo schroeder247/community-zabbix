@@ -179,7 +179,8 @@ await using var client = new ZabbixClient("https://zabbix.example/", new Network
 
 - The client logs in once, however many requests race for it.
 - A session the server has ended (`SessionTerminated`) is renewed once per refused request, and the request goes again. That's safe
-  for a write, because Zabbix authenticates before it runs the method.
+  for a write, because Zabbix authenticates before it runs the method. A `user.logout`, sent alone or in a batch, is never sent
+  again: the client forgets the ended session, the refusal is yours, and the next request logs in afresh.
 - A refused login is answered from memory for `LoginBackoff` (30 seconds), because Zabbix blocks an account after repeated failures.
 - A user whose group requires multi-factor authentication can't log in through the API. The login throws
   `ZabbixMfaRequiredException`, an `AuthenticationException` whose `error.type` is `mfa_required`. Use an API token.

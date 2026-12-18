@@ -27,12 +27,14 @@ history to an HTTP endpoint (a connector), and the module parses that stream int
 The `Community.Zabbix.Proxy` module runs a proxy as a session, kept under its `-Name`:
 
 ```powershell
-Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedPeer '10.0.0.0/24' -Version '7.4'
+Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer 'zbx-server-01' -AllowedPeer '10.0.0.0/24' -Version '7.4'
 Get-ZbxPassiveProxy -Name 'dmz-proxy'
 Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 ```
 
-- `Start-ZbxPassiveProxy` listens on `-Port` (10051), and requires `-AllowedPeer` and `-Version`. `Write-ZbxPassiveProxyHistory`
+- `Start-ZbxPassiveProxy` listens on `-Port` (10051), and requires `-AllowedServer` and `-Version`.
+  Only the `-AllowedServer` addresses may push the configuration and pull the data; `-AllowedPeer` admits the agents and
+  senders that report to the proxy. `Write-ZbxPassiveProxyHistory`
   queues values for the server to pull.
 - `Start-ZbxActiveProxy` runs a `ZabbixActiveProxy` with no trapper (`UseTrapper` off). It pulls the configuration every
   `-RefreshInterval` (60 s), which `Set-ZbxActiveProxy` changes from the next pull, and uploads what

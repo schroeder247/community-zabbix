@@ -232,6 +232,10 @@ internal static partial class ZabbixAgentFile
             Set(data, row + nameof(ZabbixActiveAgentOptions.HostMetadata), Get("HostMetadata")?.Value);
             // Zabbix's agents ask HostMetadataItem only when HostMetadata is unset; the agent asks it at each registration.
             if (Get("HostMetadata") is null) Set(data, row + nameof(ZabbixActiveAgentOptions.HostMetadataItem), Get("HostMetadataItem")?.Value);
+
+            // Sent with active checks, as Zabbix's agent sends ListenIP's first address and ListenPort, for autoregistration.
+            Set(data, row + nameof(ZabbixActiveAgentOptions.ListenAddress), Get("ListenIP") is { } listenIp ? List(listenIp.Value, ",").Split(',')[0] : null);
+            Set(data, row + nameof(ZabbixActiveAgentOptions.ListenPort), port?.ToString(CultureInfo.InvariantCulture));
             Set(data, row + nameof(ZabbixActiveAgentOptions.RefreshInterval), refresh);
             Set(data, row + nameof(ZabbixActiveAgentOptions.HeartbeatInterval), heartbeat);
             Set(data, row + nameof(ZabbixActiveAgentOptions.CheckTimeout), timeout);

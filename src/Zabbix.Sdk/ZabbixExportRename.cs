@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Globalization;
+using System.Text;
 using System.Text.Json.Nodes;
 
 namespace Community.Zabbix;
@@ -39,6 +40,105 @@ internal static class ZabbixExportRename
         return export.Root.ToJsonString();
     }
 
+    /// <summary>
+    /// <paramref name="expression"/> with each item query of host <paramref name="oldName"/> (<c>/oldName/key</c>) naming
+    /// <paramref name="newName"/> instead. An item query is a function's parameter (the expression syntax, 7.0–8.0): it
+    /// starts right after <c>(</c> or <c>,</c> and any white space, outside a string constant. The same text elsewhere is
+    /// left as it is: in a string constant, in an item key's parameters (<c>vfs.file.exists[/etc/oldName/x.conf]</c>) and
+    /// in a query's filter (<c>?[group="x"]</c>), so a renamed trigger still names its items' keys.
+    /// </summary>
+    /// <param name="expression">A trigger expression or recovery expression.</param>
+    /// <param name="oldName">The host's technical name.</param>
+    /// <param name="newName">The new technical name.</param>
+    internal static string RenameInExpression(string expression, string oldName, string newName)
+    {
+        string query = "/" + oldName + "/";
+        var renamed = new StringBuilder(expression.Length);
+        bool parameter = false;                                        // right after "(" or ",", where an item query starts
+        for (int at = 0; at < expression.Length; at++)
+        {
+            char c = expression[at];
+            if (c == '"')
+            {
+                // A string constant, a backslash escaping the character after it.
+                int end = at + 1;
+                while (end < expression.Length && expression[end] != '"') end += expression[end] == '\\' ? 2 : 1;
+                end = Math.Min(end + 1, expression.Length);
+                renamed.Append(expression, at, end - at);
+                at = end - 1;
+                parameter = false;
+            }
+            else if (c == '[')
+            {
+                // An item key's parameters, or a query's filter after "?": copied whole.
+                int end = at > 0 && expression[at - 1] == '?' ? FilterEnd(expression, at) : KeyParametersEnd(expression, at);
+                renamed.Append(expression, at, end - at);
+                at = end - 1;
+                parameter = false;
+            }
+            else if (c == '/' && parameter && string.CompareOrdinal(expression, at, query, 0, query.Length) == 0)
+            {
+                renamed.Append('/').Append(newName).Append('/');
+                at += query.Length - 1;
+                parameter = false;
+            }
+            else
+            {
+                renamed.Append(c);
+                if (c is '(' or ',') parameter = true;
+                else if (!char.IsWhiteSpace(c)) parameter = false;
+            }
+        }
+        return renamed.ToString();
+    }
+
+    // Just past the "]" that closes the item key parameters opened at start: parameters separated by commas, each quoted
+    // (a backslash before a quote escapes it), an array of parameters in brackets, or unquoted up to a comma or a "]".
+    private static int KeyParametersEnd(string expression, int start)
+    {
+        int depth = 0;
+        bool parameterStart = true;
+        for (int at = start; at < expression.Length; at++)
+        {
+            char c = expression[at];
+            if (parameterStart && c == ' ') continue;
+            if (parameterStart && c == '"')
+            {
+                at++;
+                while (at < expression.Length && expression[at] != '"') at += expression[at] == '\\' && at + 1 < expression.Length && expression[at + 1] == '"' ? 2 : 1;
+                parameterStart = false;
+                continue;
+            }
+            if (c == '[' && parameterStart)
+            {
+                depth++;
+                parameterStart = true;
+                continue;
+            }
+            parameterStart = c == ',';
+            if (c == ']' && --depth == 0) return at + 1;
+        }
+        return expression.Length;
+    }
+
+    // Just past the "]" that closes the filter opened at start, its string constants read as an expression's.
+    private static int FilterEnd(string expression, int start)
+    {
+        for (int at = start + 1; at < expression.Length; at++)
+        {
+            if (expression[at] == '"')
+            {
+                at++;
+                while (at < expression.Length && expression[at] != '"') at += expression[at] == '\\' ? 2 : 1;
+            }
+            else if (expression[at] == ']')
+            {
+                return at + 1;
+            }
+        }
+        return expression.Length;
+    }
+
     private static void Retarget(JsonNode? node, string oldName, string newName, bool renewIds)
     {
         switch (node)
@@ -54,7 +154,7 @@ internal static class ZabbixExportRename
                         if (member == "host" && text == oldName) value[member] = newName;
                         else if (member == "uuid" && renewIds) value[member] = Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture);
                         // A trigger expression names an item's host as "/<technical name>/<key>".
-                        else if (member is "expression" or "recovery_expression") value[member] = text.Replace($"/{oldName}/", $"/{newName}/", StringComparison.Ordinal);
+                        else if (member is "expression" or "recovery_expression") value[member] = RenameInExpression(text, oldName, newName);
                     }
                     else
                     {

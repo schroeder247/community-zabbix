@@ -14,13 +14,15 @@ namespace Community.Zabbix.DotNet;
 /// its process exits or no key has named it for an hour. The agent's own process is one application, read in-process.
 /// </summary>
 /// <remarks>
-/// <para>A scan runs for <c>dotnet.app.discovery</c>, and for a key that names an unknown application at most once an
-/// interval; concurrent requests share the scan running. Probes run at most eight at a time, each command within its
+/// <para>A scan runs for <c>dotnet.app.discovery</c>, and for a key that names an unknown or an exited application at most
+/// once an interval; concurrent requests share the scan running. Probes run at most eight at a time, each command within its
 /// deadline. Discovery answers once every port the scan found is probed or failed, so it never leaves out an application still
-/// being probed: a rule may disable a lost resource at once.</para>
+/// being probed: a rule may disable a lost resource at once. A process the filter by name leaves out is remembered by its
+/// name and port, never read, so <c>dotnet.app.running</c> answers for it.</para>
 /// <para>Each application's session runs on a loop of its own: a session that ends while the process still answers reconnects
 /// after 1, 2, 4, … 60 seconds, the delay reset after a minute of health; one whose process is gone leaves a tombstone, which
-/// answers "exited" for an hour. One timer on the agent's clock sweeps the idle applications and the old tombstones.</para>
+/// answers "exited" for an hour, or until a scan finds an application of its name again. One timer on the agent's clock
+/// sweeps the idle applications and the old tombstones.</para>
 /// <para>The maps are guarded by one lock, held for lookups and changes only, never across a wait, a scan's listing or a log:
 /// what it decides to log is written after it. An application's own state has its own lock.</para>
 /// </remarks>
@@ -67,6 +69,7 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
     private readonly Dictionary<string, ZabbixDotNetApplication> _byName = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ZabbixDotNetApplication> _byEndpoint = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Skipped> _skipped = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Filtered> _filtered = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Tombstone> _tombstones = new(StringComparer.Ordinal);
     private readonly HashSet<string> _admitted = new(StringComparer.Ordinal);
     private readonly HashSet<string> _leftOut = new(StringComparer.Ordinal);
@@ -153,8 +156,9 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
     }
 
     /// <summary>
-    /// The application a key names: the agent's own for an empty name; for a name no application holds, a scan first, at
-    /// most once an interval, and then the application, its tombstone, or the names the agent sees.
+    /// The application a key names: the agent's own for an empty name; for a name no application holds, a tombstone's
+    /// included, a scan first, at most once an interval, and then the application, its tombstone, that the filter by name
+    /// leaves it out, or the names the agent sees. A tombstone answers while the scan outlasts the budget.
     /// </summary>
     /// <param name="name">The key's application parameter.</param>
     /// <param name="cancellationToken">The check's deadline.</param>
@@ -163,7 +167,8 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
     {
         if (name.Length == 0) return OwnAdmitted ? new ZabbixDotNetLookup(Own, null, null, null) : new ZabbixDotNetLookup(null, null, null, Names());
         ZabbixDotNetLookup found = Look(name);
-        if (found.Application is not null || found.Exited is not null) return found;
+        // A tombstone's name is looked for too: an application that exited may have started again, as a new process.
+        if (found.Application is not null || found.FilteredOut) return found;
         Task<ZabbixDotNetScanOutcome> scan = ScanningAsync(force: false);
         try
         {
@@ -178,25 +183,33 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
 
     /// <summary>
     /// Whether an application of <paramref name="name"/> runs on the host, whether or not the agent reads it (past
-    /// <c>MaxApplications</c> too): an empty name is the agent's own process, which runs; a name a tombstone holds has exited;
-    /// a name no application holds is looked for by a scan first, at most once an interval. An application without a session,
+    /// <c>MaxApplications</c>, or left out by the filter by name, too): an empty name is the agent's own process, which runs;
+    /// a name no application holds, a tombstone's included, is looked for by a scan first, at most once an interval, and a
+    /// tombstone's has exited unless the scan finds an application of that name again. An application without a session,
     /// whose exit no stream ends, is asked at its port: a Unix socket a crashed process left behind refuses, and a scan keeps
     /// listing it.
     /// </summary>
     /// <param name="name">The key's application parameter.</param>
     /// <param name="cancellationToken">The check's deadline.</param>
-    /// <returns>Whether it runs; <see langword="null"/> while the scan's probes outlast the budget.</returns>
+    /// <returns>
+    /// Whether it runs; <see langword="null"/> while the scan's probes outlast the budget for a name the agent knows nothing
+    /// of, where a tombstone answers <see langword="false"/>.
+    /// </returns>
     public async Task<bool?> IsRunningAsync(string name, CancellationToken cancellationToken)
     {
         if (name.Length == 0) return true;
         ZabbixDotNetApplication? known;
+        List<Filtered> filtered;
+        bool exited;
         lock (_gate)
         {
             known = _byName.GetValueOrDefault(name);
-            if (known is null && _tombstones.ContainsKey(name)) return false;
+            filtered = FilteredLocked(name);
+            exited = _tombstones.ContainsKey(name);
         }
-        if (known is null)
+        if (known is null && filtered.Count == 0)
         {
+            // A tombstone's name is looked for too: an application that exited may have started again, as a new process.
             Task<ZabbixDotNetScanOutcome> scan = ScanningAsync(force: false);
             try
             {
@@ -204,10 +217,15 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
             }
             catch (TimeoutException)
             {
-                return null;
+                return exited ? false : null;
             }
-            lock (_gate) return _byName.ContainsKey(name);
+            lock (_gate)
+            {
+                if (_byName.ContainsKey(name)) return true;
+                filtered = FilteredLocked(name);
+            }
         }
+        if (known is null) return await AnyFilteredRunsAsync(filtered, cancellationToken).ConfigureAwait(false);
         if (known.IsOwn || known.Loop is not null || known.Endpoint is not { } endpoint) return true;
         if (await _probe.CheckAsync(endpoint, known.Info.RuntimeCookie, cancellationToken).ConfigureAwait(false) != ZabbixDotNetLiveness.Exited) return true;
         List<Action> logs = [];
@@ -217,6 +235,21 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
             if (_byName.TryGetValue(name, out ZabbixDotNetApplication? live) && ReferenceEquals(live, known) && live.Loop is null) ExitedLocked(live, _time.GetUtcNow(), logs);
         }
         Write(logs);
+        return false;
+    }
+
+    // The processes of a name the filter leaves out have no session, so each is asked at its port, as an application without
+    // one is; one that has exited is forgotten, its port still skipped.
+    private async Task<bool> AnyFilteredRunsAsync(List<Filtered> filtered, CancellationToken cancellationToken)
+    {
+        foreach (Filtered process in filtered)
+        {
+            if (await _probe.CheckAsync(process.Endpoint, process.Cookie, cancellationToken).ConfigureAwait(false) != ZabbixDotNetLiveness.Exited) return true;
+            lock (_gate)
+            {
+                if (_filtered.TryGetValue(process.Endpoint.Identity, out Filtered? held) && ReferenceEquals(held, process)) _filtered.Remove(process.Endpoint.Identity);
+            }
+        }
         return false;
     }
 
@@ -285,15 +318,19 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
         {
             if (_byName.TryGetValue(name, out ZabbixDotNetApplication? application))
             {
-                if (application.IsOwn) return OwnAdmitted ? new ZabbixDotNetLookup(application, null, null, null) : new ZabbixDotNetLookup(null, null, null, NamesLocked());
+                if (application.IsOwn) return OwnAdmitted ? new ZabbixDotNetLookup(application, null, null, null) : new ZabbixDotNetLookup(null, null, null, null) { FilteredOut = true };
                 if (_admitted.Contains(name)) return new ZabbixDotNetLookup(application, null, null, null);
                 return new ZabbixDotNetLookup(null, null, _settings.MaxApplications, NamesLocked());
             }
+            if (FilteredLocked(name).Count > 0) return new ZabbixDotNetLookup(null, null, null, null) { FilteredOut = true };
             return _tombstones.TryGetValue(name, out Tombstone? exited)
                 ? new ZabbixDotNetLookup(null, exited, null, null)
                 : new ZabbixDotNetLookup(null, null, null, NamesLocked());
         }
     }
+
+    // The processes the filter by name left out under this name: a few at most, one per port of that name.
+    private List<Filtered> FilteredLocked(string name) => [.. _filtered.Values.Where(process => process.Name == name)];
 
     private List<string> NamesLocked()
         => [.. _byName.Values.Where(app => app.IsOwn ? OwnAdmitted : _admitted.Contains(app.Name)).Select(app => app.Name).Order(StringComparer.Ordinal)];
@@ -357,6 +394,7 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
                 ExitedLocked(gone, now, logs);
             // A port that's gone takes what the agent noted of it along, so nothing grows with every process the host ran.
             foreach (string identity in _skipped.Keys.Where(identity => !present.Contains(identity)).ToList()) _skipped.Remove(identity);
+            foreach (string identity in _filtered.Keys.Where(identity => !present.Contains(identity)).ToList()) _filtered.Remove(identity);
             _probeWarned.RemoveWhere(identity => !present.Contains(identity));
             foreach (ZabbixDotNetEndpoint endpoint in endpoints)
             {
@@ -456,6 +494,9 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
         if (!ZabbixDotNetNaming.Admits(_settings.Applications, chosen))
         {
             _skipped[endpoint.Identity] = new Skipped(null, 0);
+            // Kept by its name, so dotnet.app.running answers for it as for any application on the host, and its other keys
+            // say why the agent doesn't read it.
+            _filtered[endpoint.Identity] = new Filtered(chosen, endpoint, info.RuntimeCookie);
             Skip(logs, endpoint, "the agent's filter by name leaves it out");
             return;
         }
@@ -784,6 +825,12 @@ internal sealed class ZabbixDotNetApplicationRegistry : IAsyncDisposable
     /// <param name="RetryAt">When it may be probed again.</param>
     /// <param name="Failures">How many probes in a row failed.</param>
     private sealed record Skipped(DateTimeOffset? RetryAt, int Failures);
+
+    /// <summary>A process the filter by name leaves out: its name, its port and its runtime, to ask whether it still runs.</summary>
+    /// <param name="Name">The name it would have.</param>
+    /// <param name="Endpoint">Its port.</param>
+    /// <param name="Cookie">Its runtime's instance.</param>
+    private sealed record Filtered(string Name, ZabbixDotNetEndpoint Endpoint, Guid Cookie);
 }
 
 /// <summary>An exited application, which answers "exited" for an hour.</summary>
@@ -809,4 +856,7 @@ internal sealed record ZabbixDotNetLookup(ZabbixDotNetApplication? Application, 
 {
     /// <summary>Whether a scan for the name was still running at the deadline.</summary>
     public bool Pending { get; init; }
+
+    /// <summary>Whether an application of the name runs and the filter by name (<c>Applications</c>) leaves it out.</summary>
+    public bool FilteredOut { get; init; }
 }

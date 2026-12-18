@@ -44,6 +44,20 @@ public sealed class GetZbxTrendCommand : ZabbixServerCmdlet
     protected override void ProcessRecord()
     {
         if (Paging.Exhausted) return;
+
+        // Every item's trends only when -Item is not given at all: one given $null, an empty name or 0 (a row whose ItemId
+        // cell is empty, a variable that held no item) names none, and reading without it would read every trend.
+        if (Item is null && (MyInvocation.ExpectingInput || MyInvocation.BoundParameters.ContainsKey(nameof(Item))))
+        {
+            if (!MyInvocation.ExpectingInput)
+            {
+                ThrowTerminatingError(ZabbixErrors.From(new ZabbixParameterException("ZabbixReferenceEmpty", nameof(Item),
+                    "-Item was given $null, an empty name or 0, which names no item: leave -Item out to read every item's trends."), null));
+            }
+            WriteError(new ErrorRecord(new ParameterBindingException("The input object cannot be bound to any parameter of the command: it names no item."),
+                ZabbixPipedRecord.EngineInputNotBound, ErrorCategory.InvalidArgument, null));
+            return;
+        }
         TryRun(async cancellationToken =>
         {
             IReadOnlyList<ulong>? ids = Item is null ? null : await ResolveAsync(Item, cancellationToken).ConfigureAwait(false);

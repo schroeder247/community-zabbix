@@ -24,6 +24,9 @@ internal sealed class ZabbixClockAttribute : ArgumentTransformationAttribute
             return input switch
             {
                 null or DateTimeOffset => input,
+                // An empty cell (Import-Csv's "" for a row that leaves Clock blank) is no clock, as an omitted -Clock is:
+                // the value is stamped now, as an empty switch or reference cell is not given (ZabbixPipedRecord).
+                string blank when string.IsNullOrWhiteSpace(blank) => null,
                 // The BCL's rule: a date without a kind is local time, as one marked local (DateTimeOffset(DateTime)).
                 DateTime time => new DateTimeOffset(time),
                 sbyte or byte or short or ushort or int or uint or long or ulong or float or double or decimal => FromUnixSeconds(Convert.ToDecimal(input, CultureInfo.InvariantCulture)),

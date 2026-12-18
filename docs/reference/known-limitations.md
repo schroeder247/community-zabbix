@@ -182,6 +182,10 @@ These are the known gaps and deliberate limits of the release candidate, before 
   keep a value's item, time, value and state only. A log item's read position is not kept (an agent's active checks
   are answered with `lastlogsize` and `mtime` 0, so an agent that reconnects reads its log from the start), and a log
   value's metadata (its source, severity and event id) is not forwarded.
+- **A proxy in a proxy group doesn't redirect.** Zabbix 7.0 and later can put proxies in a group and spread the group's
+  hosts across them, sending each proxy the group's host map. An SDK proxy keeps only the map's revision: an agent or a
+  sender that reaches it for a host another proxy of the group monitors is answered as for a host it doesn't know (the
+  agent is offered to autoregistration, the sender's values fail) instead of being redirected to that proxy.
 - **No rate limiter, and one interval per watch.** Nothing in front of the API limits the request rate per endpoint;
   an application that needs one adds it to the server's pipeline (`AddZabbixClient(...).ConfigureHttpClientBuilder(...)`). The
   standard resilience handler's concurrency limiter admits 1,000 calls at once and queues none: the next call fails at
@@ -198,8 +202,8 @@ These are the known gaps and deliberate limits of the release candidate, before 
 - **A plugin shares the agent's process and stays loaded.** `Community.Zabbix.Agent.Plugins` loads each plugin into the
   agent's process, with its account, as Zabbix's loadable modules are: a handler that throws answers not supported,
   but a crash on a thread of the plugin's own ends the process. A plugin is not unloaded; replacing one means
-  restarting the process. The check that refuses a plugin other accounts can write reads the file mode, so it runs on
-  Linux and macOS; on Windows the folder's access list is what keeps it the agent's. Plugins as processes of their own,
+  restarting the process. The check that refuses a plugin other accounts can write or own reads the file mode and owner, so it
+  runs on Linux and macOS; on Windows the folder's access list is what keeps it the agent's. Plugins as processes of their own,
   and command items (Zabbix's `UserParameter`), are not provided. Loading plugins rules out native AOT
   ([items.md](../sdk/08-custom-items.md#load-keys-from-plugins)).
 - **An attached .NET application gives what its runtime aggregates.** `Community.Zabbix.Agent.DotNet` reads another process

@@ -108,9 +108,11 @@ public sealed class InitializeZbxAgentHostCommand : ZabbixServerCmdlet
         {
             ZabbixAgentHostRecord record = await ZabbixAgentHostProvisioning.EnsureHostAsync(ZabbixClient, hostName, HostGroup, address, port, cancellationToken).ConfigureAwait(false);
             record.Connection = Connected;                                              // its ids are this server's
-            // A second run for the session's own host finds what the first created as existing: the session keeps owning it.
-            if (session?.HostRecord is { } earlier && earlier.HostId == record.HostId)
+            // A second run for the session's own host, on the same server, finds what the first created as existing: the
+            // session keeps owning it, through this run's connection (a reconnect makes a new one).
+            if (session?.HostRecord is { } earlier && earlier.HostId == record.HostId && (earlier.Connection is null || earlier.Connection.Endpoint == Connected.Endpoint))
             {
+                earlier.Connection = Connected;
                 if (record.InterfaceCreated)
                 {
                     earlier.InterfaceId = record.InterfaceId;

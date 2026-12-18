@@ -1,6 +1,6 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
-#Requires -Version 7.4
+#Requires -Version 7.6
 #Requires -Modules Community.Zabbix, Community.Zabbix.Proxy
 
 <#

@@ -184,6 +184,31 @@ public sealed class WatcherTests
     }
 
     [Fact]
+    public async Task A_value_stamped_ahead_of_the_clock_does_not_hide_the_other_items_values_until_the_clocks_meet()
+    {
+        // A collector whose clock runs an hour fast stamps mem's value at T0+3600. The read window starts from the newest
+        // clock seen, so without a bound every later read would start an hour ahead and skip cpu's values until then.
+        FakeHistory history = new FakeHistory()
+            .Add("1", ZabbixItemValueType.Float, T0 + 20, 0, "2")
+            .Add("7", ZabbixItemValueType.Float, T0 + 3600, 0, "9");
+        using Watched w = Build(new FakeZabbixApi().On("item.get", $"[{Item()},{Item("7", "mem")}]").On("history.get", history.Answer));
+        await using ZabbixWatcher watcher = w.Server.Hosts["web-01"].Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
+        await w.TicksAsync(1);
+        await using IAsyncEnumerator<ZabbixValue> reading = watcher.GetAsyncEnumerator(TestContext.Current.CancellationToken);
+
+        w.Time.Advance(TimeSpan.FromSeconds(30));
+        await w.TicksAsync(2);
+        history.Add("1", ZabbixItemValueType.Float, T0 + 50, 0, "3");
+        w.Time.Advance(TimeSpan.FromSeconds(30));
+        await w.TicksAsync(3);
+
+        var values = new List<string>();
+        for (int n = 0; n < 3; n++) { Assert.True(await reading.MoveNextAsync().AsTask().WaitAsync(Wait, TestContext.Current.CancellationToken)); values.Add(reading.Current.Value); }
+        Assert.Equal(["2", "9", "3"], values);                                               // cpu's next value, read once; mem's not again
+        Assert.Equal("3", watcher.Current[("web-01", ZabbixItemKey.Parse("cpu"))].Value);
+    }
+
+    [Fact]
     public async Task Every_reader_gets_every_value()
     {
         using Watched w = Build(new FakeZabbixApi().On("item.get", $"[{Item()}]").On("history.get", Collected(1).Answer));

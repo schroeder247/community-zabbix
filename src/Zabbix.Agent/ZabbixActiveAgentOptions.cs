@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.ComponentModel.DataAnnotations;
+using System.Net;
 using System.Threading.Channels;
 using Community.Zabbix.Hosting;
 using Community.Zabbix.Protocol;
@@ -22,7 +23,8 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
     /// <summary>
     /// The host name as the server knows it: the agent's name in a builder, unless set, and the machine's host name for an
     /// agent constructed directly, as Zabbix's agent registers by it (<c>system.hostname</c>: the whole name on Linux and
-    /// macOS, the NetBIOS name on Windows).
+    /// macOS, the NetBIOS name on Windows). Letters, digits, spaces, '.', '_' and '-', at most 128 characters, as Zabbix's
+    /// <c>Hostname</c> takes it: the server refuses any other name.
     /// </summary>
     public string HostName { get; set; } = ZabbixLocalHost.Name;
 
@@ -41,6 +43,21 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
     public string? HostMetadataItem { get; set; }
 
     /// <summary>
+    /// The IP address the host's passive agent listens on, Zabbix's first <c>ListenIP</c>, which the agent sends with
+    /// <c>active checks</c>: autoregistration gives the host's agent interface that address. None by default: the server
+    /// takes the address the request comes from.
+    /// </summary>
+    public string? ListenAddress { get; set; }
+
+    /// <summary>
+    /// The port the host's passive agent listens on, Zabbix's <c>ListenPort</c>, which the agent sends with
+    /// <c>active checks</c> when it isn't 10050, as Zabbix's agent does: autoregistration gives the host's agent interface
+    /// that port. None by default: 10050.
+    /// </summary>
+    [Range(1, 65_535)]
+    public int? ListenPort { get; set; }
+
+    /// <summary>
     /// Where the agent talks to, in Zabbix's <c>ServerActive</c> grammar: <c>zbx1;zbx2</c>
     /// is one HA destination, <c>zbx1,proxy-b</c> two independent destinations, each with its own item list, session,
     /// buffer and heartbeat — upstream starts one active-checks thread per destination. A builder's <c>AddServerActive</c> adds one
@@ -52,7 +69,7 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
     [Microsoft.Extensions.Options.ValidateObjectMembers(typeof(ZabbixConnectionOptionsValidator))]
     public ZabbixConnectionOptions Connection { get; set; } = new();
 
-    /// <summary>How often the item list is refreshed; Zabbix's <c>RefreshActiveChecks</c>.</summary>
+    /// <summary>How often the item list is refreshed; Zabbix's <c>RefreshActiveChecks</c>: whole seconds, 1 to 86400.</summary>
     public TimeSpan RefreshInterval { get; set; } = TimeSpan.FromSeconds(5);
 
     /// <summary>
@@ -90,8 +107,9 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
     public bool IncludeBundledItems { get; set; } = true;
 
     /// <summary>
-    /// How many checks of one round run at once; four per processor by default. Upstream's agent 2 runs a bounded pool of
-    /// plugin workers too: ten thousand items falling due together must not start ten thousand handlers.
+    /// How many checks run at once; four per processor by default. Each check runs on its own and its item is scheduled again
+    /// when it ends, so a slow check delays only its own item, and a due check waits only for a free slot. Upstream's agent 2
+    /// runs a bounded pool of plugin workers too: ten thousand items falling due together must not start ten thousand handlers.
     /// </summary>
     [Range(1, 65_536)]
     public int MaxConcurrentChecks { get; set; } = Math.Max(4, 4 * Environment.ProcessorCount);
@@ -134,11 +152,15 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
 
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
         => ZabbixOptionsRanges.Failures(
-            ZabbixOptionsRanges.Duration(RefreshInterval, nameof(RefreshInterval)),
+            ZabbixOptionsRanges.HostName(HostName, nameof(HostName)),
+            ZabbixOptionsRanges.Seconds(RefreshInterval, nameof(RefreshInterval), 1, 86_400, "RefreshActiveChecks"),
             ZabbixOptionsRanges.Duration(HeartbeatInterval, nameof(HeartbeatInterval), zeroAllowed: true, longest: TimeSpan.FromHours(1)),
             ZabbixOptionsRanges.Duration(CheckTimeout, nameof(CheckTimeout)),
             ZabbixOptionsRanges.KeyRules(KeyRules, nameof(KeyRules)),
-            HostMetadataItemFailure());
+            HostMetadataItemFailure(),
+            ListenAddress is { } address && !IPAddress.TryParse(address, out _)
+                ? new ValidationResult($"{nameof(ListenAddress)} \"{address}\" is not an IP address: it is the first address of Zabbix's ListenIP, which active checks sends.", [nameof(ListenAddress)])
+                : null);
 
     // An item key, and not agent.hostmetadata, which answers HostMetadataItem itself and so would ask itself without end.
     private ValidationResult? HostMetadataItemFailure()

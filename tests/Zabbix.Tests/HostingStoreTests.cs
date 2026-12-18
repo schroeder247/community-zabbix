@@ -189,6 +189,7 @@ public sealed class HostingStoreTests
         var services = new ServiceCollection();
         services.AddZabbixPassiveProxy("proxy-01")
             .Listen(IPAddress.Loopback, 0)
+            .AllowServer(System.Net.IPAddress.Loopback)
             .AllowPeer(System.Net.IPAddress.Loopback)
             .WithVersion("7.4.15")
             .Configure(o => o.MaxItems = 9)

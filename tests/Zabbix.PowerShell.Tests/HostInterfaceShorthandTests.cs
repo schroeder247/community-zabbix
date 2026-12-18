@@ -108,6 +108,31 @@ public sealed class HostInterfaceShorthandTests
         JsonElement iface = Assert.Single(request.GetProperty("interfaces").EnumerateArray());
         Assert.Equal(2, iface.GetProperty("type").GetInt32());
         Assert.Equal("161", iface.GetProperty("port").GetString());
+        // Zabbix refuses an SNMP interface without its details ("Incorrect arguments passed to function"): SNMPv2c with the
+        // community macro, as the frontend and the SDK's ZabbixInterface.Snmp fill them in.
+        JsonElement details = iface.GetProperty("details");
+        Assert.Equal(2, details.GetProperty("version").GetInt32());
+        Assert.Equal("{$SNMP_COMMUNITY}", details.GetProperty("community").GetString());
+    }
+
+    [Theory]
+    [InlineData("Ipmi", 3, "623")]
+    [InlineData("Jmx", 4, "12345")]
+    [InlineData("Agent", 1, "10050")]
+    public async Task New_ZbxHost_shorthand_defaults_each_type_to_the_port_Zabbix_fills_in(string type, int wire, string port)
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.create", """{"hostids":["10084"]}""");
+        server.On("host.get", FakeZabbix.Hosts(("10084", "web-01")));
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke($"New-ZbxHost -Host web-01 -Group @('7') -InterfaceType {type} -InterfaceIP '10.0.0.1' -Confirm:$false");
+
+        Assert.Empty(run.Errors);
+        JsonElement iface = Assert.Single(Assert.Single(server.ParamsOf("host.create")).GetProperty("interfaces").EnumerateArray());
+        Assert.Equal((wire, port), (iface.GetProperty("type").GetInt32(), iface.GetProperty("port").GetString()));
+        Assert.False(iface.TryGetProperty("details", out _));
     }
 
     [Fact]

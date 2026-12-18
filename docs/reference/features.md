@@ -127,7 +127,7 @@ What each package and module can do, in detail. For what each part is for, read 
 - Loads item providers from a folder the configuration names, as Zabbix's agent loads modules: only listed
   plugins, each in a load context of its own, so plugins can depend on different versions of one package.
 - A plugin that cannot be loaded stops the agent from starting; on Linux and macOS, so does a plugin whose files, or a
-  folder above it, other accounts can write.
+  folder above it, other accounts can write or own.
 
 ### `Community.Zabbix.Agent.DotNet`: the host's .NET applications
 

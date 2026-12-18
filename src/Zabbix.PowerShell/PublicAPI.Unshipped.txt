@@ -4462,6 +4462,8 @@ Community.Zabbix.PowerShell.Commands.GetZbxTrendCommand.Item.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxTrendCommand.Till.get -> System.DateTimeOffset?
 Community.Zabbix.PowerShell.Commands.GetZbxTrendCommand.Till.set -> void
 Community.Zabbix.PowerShell.Commands.ImportZbxConfigurationCommand
+Community.Zabbix.PowerShell.Commands.ImportZbxConfigurationCommand.AllowRedacted.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.ImportZbxConfigurationCommand.AllowRedacted.set -> void
 Community.Zabbix.PowerShell.Commands.ImportZbxConfigurationCommand.Force.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.ImportZbxConfigurationCommand.Force.set -> void
 Community.Zabbix.PowerShell.Commands.ImportZbxConfigurationCommand.Format.set -> void

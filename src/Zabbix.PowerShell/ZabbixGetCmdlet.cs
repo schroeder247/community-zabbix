@@ -256,12 +256,29 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
     protected override void BeginProcessing()
     {
         _written = [.. MyInvocation.BoundParameters.Keys];
+        RefuseEmptyReferences();
         // The engine's paging (-First, -Skip, -IncludeTotalCount), counted here (Admits) across every query and every piped
         // record: -Skip passes over the first objects, then -First lets through at most its count. A query asks the server
         // for no more than that (ServerLimit).
         _firstLeft = PagingParameters.First;
         _skipLeft = PagingParameters.Skip;
         base.BeginProcessing();
+    }
+
+    // A reference filter written with $null, an empty name or 0 (a variable that held no host: -Host $h.HostId) names
+    // nothing, and read as not given it would read every object, which a Remove- after it would delete. Refused, as -Id
+    // $null and -Name '' are. A piped record's empty cell is another matter: it binds nothing (ZabbixPipedRecord).
+    private void RefuseEmptyReferences()
+    {
+        foreach ((string key, object? value) in MyInvocation.BoundParameters)
+        {
+            if (value is not null || !MyInvocation.MyCommand.Parameters.TryGetValue(key, out ParameterMetadata? parameter) || !IsReference(parameter.ParameterType)) continue;
+            ThrowTerminatingError(ZabbixErrors.From(new ZabbixParameterException("ZabbixReferenceEmpty", key,
+                $"-{key} was given $null, an empty name or 0, which names nothing: reading without it would read every {ZabbixEntities.Of<TEntity>().Noun}. Leave -{key} out to read them all."), null));
+        }
+
+        static bool IsReference(Type type) => (type.IsArray ? type.GetElementType()! : type) is { IsGenericType: true } element
+            && element.GetGenericTypeDefinition() == typeof(ZabbixReference<>);
     }
 
     // The objects -Skip still passes over.

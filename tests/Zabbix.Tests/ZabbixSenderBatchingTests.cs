@@ -188,6 +188,53 @@ public sealed class ZabbixSenderBatchingTests
         Assert.Equal(values.Skip(2), cancelled.Unconfirmed);
     }
 
+    // A key read from a server's reply keeps the server's text even where the grammar refuses it (ZabbixItemKey.FromReply),
+    // and a value may carry the default key: the values handed back after a later frame fails are the ones given, not a
+    // FormatException from reading their keys again that loses what the server already took.
+    private static IReadOnlyList<ZabbixValue> ValuesWithKeysTheGrammarRefuses() =>
+    [
+        new ZabbixValue("web-01", "agent.ping", "1", DateTimeOffset.UnixEpoch),
+        new ZabbixValue("web-01", ZabbixItemKey.FromReply("key with space"), "2", DateTimeOffset.UnixEpoch),
+        new ZabbixValue("web-01", default(ZabbixItemKey), "3", DateTimeOffset.UnixEpoch),
+    ];
+
+    [Fact]
+    public async Task A_failed_later_frame_hands_back_values_whose_keys_the_grammar_refuses_as_they_were_given()
+    {
+        int calls = 0;
+        ZabbixExchangeCallback exchange = (_, _) => ++calls == 1
+            ? ValueTask.FromResult<ReadOnlyMemory<byte>>(System.Text.Encoding.UTF8.GetBytes(MockTrapper.Success(1, 0)))
+            : ValueTask.FromException<ReadOnlyMemory<byte>>(new IOException("The connection was reset."));
+        using var sender = new ZabbixSender(exchange, "scripted") { BatchSize = 1 };
+        IReadOnlyList<ZabbixValue> values = ValuesWithKeysTheGrammarRefuses();
+
+        ZabbixSenderIncompleteException stopped = await Assert.ThrowsAsync<ZabbixSenderIncompleteException>(() => sender.SendAsync(values, TestContext.Current.CancellationToken));
+
+        Assert.Equal(1, stopped.Delivered!.Total);                                        // frame 1 was taken
+        Assert.Equal(values.Skip(1), stopped.Unconfirmed);
+    }
+
+    [Fact]
+    public async Task A_cancelled_later_frame_hands_back_values_whose_keys_the_grammar_refuses_as_they_were_given()
+    {
+        using var stop = new CancellationTokenSource();
+        int calls = 0;
+        ZabbixExchangeCallback exchange = async (_, token) =>
+        {
+            if (++calls == 1) return System.Text.Encoding.UTF8.GetBytes(MockTrapper.Success(1, 0));
+            await stop.CancelAsync();
+            token.ThrowIfCancellationRequested();
+            return default;
+        };
+        using var sender = new ZabbixSender(exchange, "scripted") { BatchSize = 1 };
+        IReadOnlyList<ZabbixValue> values = ValuesWithKeysTheGrammarRefuses();
+
+        ZabbixSenderCanceledException cancelled = await Assert.ThrowsAsync<ZabbixSenderCanceledException>(() => sender.SendAsync(values, stop.Token));
+
+        Assert.Equal(1, cancelled.Delivered!.Total);
+        Assert.Equal(values.Skip(1), cancelled.Unconfirmed);
+    }
+
     [Fact]
     public async Task A_cancellation_before_any_frame_was_taken_is_a_plain_cancellation()
     {

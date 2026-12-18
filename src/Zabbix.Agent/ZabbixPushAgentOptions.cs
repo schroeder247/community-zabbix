@@ -69,6 +69,9 @@ public sealed class ZabbixPushAgentOptions
     /// <summary>A store other than the in-memory default, built per destination from the agent's policy and services; code only.</summary>
     internal ZabbixStoreFactory? Storage { get; set; }
 
+    /// <summary>Whether <see cref="Storage"/> is a durable store, which refuses <see cref="BoundedChannelFullMode.DropNewest"/>; code only.</summary>
+    internal bool StorageRefusesDropNewest { get; set; }
+
     /// <summary>Whether a source reports for <see cref="HostName"/> (a typed poll, a meter), which the validator then requires.</summary>
     internal bool ReportsForHost { get; set; }
 
