@@ -16,6 +16,7 @@ on:
       - 'Directory.Packages.props'
       - 'global.json'
       - 'docs/**'
+      - 'assets/**'
       - '*.md'
       - 'api/index.md'
       - 'docfx.json'

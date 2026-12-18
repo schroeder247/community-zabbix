@@ -83,6 +83,7 @@
           "src/Zabbix.PowerShell.Agent/en-US/about_*.help.txt",
           "LICENSE",
           "assets/icon.png",
+          "assets/logo.svg",
           "assets/third-party/zabbix-logo-2025.png"
         ]
       }
@@ -93,12 +94,19 @@
     ],
     "template": [
       "default",
-      "modern"
+      "modern",
+      "docs/_template/community-zabbix"
     ],
+    "sitemap": {
+      "baseUrl": "https://schroeder247.github.io/community-zabbix/",
+      "changefreq": "weekly"
+    },
     "globalMetadata": {
       "_appName": "Community Zabbix",
       "_appTitle": "Community Zabbix",
       "_appFooter": "Community Zabbix: an unofficial .NET SDK and PowerShell modules for Zabbix 7.0, 7.4 and 8.0. Provided \"as is\", without warranty of any kind: use at your own risk. This project is not affiliated with, endorsed by or sponsored by Zabbix LLC. Zabbix is a registered trademark of Zabbix LLC.",
+      "_appLogoPath": "assets/logo.svg",
+      "_appFaviconPath": "assets/logo.svg",
       "_enableSearch": true,
       "pdf": false
     }
