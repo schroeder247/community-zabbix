@@ -11,6 +11,7 @@ on:
       - 'toc.yml'
       - 'docs/**'
       - 'tools/Build-ZbxWiki.ps1'
+      - 'Directory.Build.props'   # the notices in the footer
       - '.github/workflows/wiki.yml'
   workflow_dispatch:
 
