@@ -756,7 +756,7 @@ Community.Zabbix.Requests.ZabbixActionFilterRequest.Formula.init -> void
 Community.Zabbix.Requests.ZabbixActionFilterRequest.ZabbixActionFilterRequest() -> void
 Community.Zabbix.Requests.ZabbixActionFilterRequest.ZabbixActionFilterRequest(Community.Zabbix.ZabbixConditionEvaluationType evaluationType) -> void
 Community.Zabbix.Requests.ZabbixActionGetFilter
-Community.Zabbix.Requests.ZabbixActionGetFilter.ActionId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixActionGetFilter.ActionId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixActionId>?
 Community.Zabbix.Requests.ZabbixActionGetFilter.ActionId.set -> void
 Community.Zabbix.Requests.ZabbixActionGetFilter.Equals(Community.Zabbix.Requests.ZabbixActionGetFilter? other) -> bool
 Community.Zabbix.Requests.ZabbixActionGetFilter.EscalationPeriod.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDuration>?
@@ -1337,18 +1337,18 @@ Community.Zabbix.ZabbixAlertFields
 Community.Zabbix.Requests.ZabbixAlertGetFilter
 Community.Zabbix.Requests.ZabbixAlertGetFilter.AcknowledgeId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
 Community.Zabbix.Requests.ZabbixAlertGetFilter.AcknowledgeId.set -> void
-Community.Zabbix.Requests.ZabbixAlertGetFilter.ActionId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixAlertGetFilter.ActionId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixActionId>?
 Community.Zabbix.Requests.ZabbixAlertGetFilter.ActionId.set -> void
-Community.Zabbix.Requests.ZabbixAlertGetFilter.AlertId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixAlertGetFilter.AlertId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixAlertId>?
 Community.Zabbix.Requests.ZabbixAlertGetFilter.AlertId.set -> void
 Community.Zabbix.Requests.ZabbixAlertGetFilter.Equals(Community.Zabbix.Requests.ZabbixAlertGetFilter? other) -> bool
-Community.Zabbix.Requests.ZabbixAlertGetFilter.EventId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixAlertGetFilter.EventId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixEventId>?
 Community.Zabbix.Requests.ZabbixAlertGetFilter.EventId.set -> void
-Community.Zabbix.Requests.ZabbixAlertGetFilter.MediaTypeId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixAlertGetFilter.MediaTypeId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixMediaTypeId>?
 Community.Zabbix.Requests.ZabbixAlertGetFilter.MediaTypeId.set -> void
 Community.Zabbix.Requests.ZabbixAlertGetFilter.Status.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixAlertStatus>?
 Community.Zabbix.Requests.ZabbixAlertGetFilter.Status.set -> void
-Community.Zabbix.Requests.ZabbixAlertGetFilter.UserId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixAlertGetFilter.UserId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixUserId>?
 Community.Zabbix.Requests.ZabbixAlertGetFilter.UserId.set -> void
 Community.Zabbix.Requests.ZabbixAlertGetFilter.ZabbixAlertGetFilter() -> void
 Community.Zabbix.Requests.ZabbixAlertGetFilter.ZabbixAlertGetFilter(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, Community.Zabbix.ZabbixFieldValue>>? fields) -> void
@@ -2241,7 +2241,7 @@ Community.Zabbix.Requests.ZabbixAuditLogGetFilter.ResourceName.get -> System.Col
 Community.Zabbix.Requests.ZabbixAuditLogGetFilter.ResourceName.set -> void
 Community.Zabbix.Requests.ZabbixAuditLogGetFilter.ResourceType.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixAuditResource>?
 Community.Zabbix.Requests.ZabbixAuditLogGetFilter.ResourceType.set -> void
-Community.Zabbix.Requests.ZabbixAuditLogGetFilter.UserId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixAuditLogGetFilter.UserId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixUserId>?
 Community.Zabbix.Requests.ZabbixAuditLogGetFilter.UserId.set -> void
 Community.Zabbix.Requests.ZabbixAuditLogGetFilter.UserName.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixAuditLogGetFilter.UserName.set -> void
@@ -2672,7 +2672,7 @@ Community.Zabbix.Requests.ZabbixCepRuleFilterRequest.Formula.init -> void
 Community.Zabbix.Requests.ZabbixCepRuleFilterRequest.ZabbixCepRuleFilterRequest() -> void
 Community.Zabbix.Requests.ZabbixCepRuleFilterRequest.ZabbixCepRuleFilterRequest(Community.Zabbix.ZabbixConditionEvaluationType evaluationType, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Requests.ZabbixCepRuleFilterConditionRequest!>! conditions) -> void
 Community.Zabbix.Requests.ZabbixCepRuleGetFilter
-Community.Zabbix.Requests.ZabbixCepRuleGetFilter.CepRuleId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixCepRuleGetFilter.CepRuleId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixCepRuleId>?
 Community.Zabbix.Requests.ZabbixCepRuleGetFilter.CepRuleId.set -> void
 Community.Zabbix.Requests.ZabbixCepRuleGetFilter.Equals(Community.Zabbix.Requests.ZabbixCepRuleGetFilter? other) -> bool
 Community.Zabbix.Requests.ZabbixCepRuleGetFilter.Name.get -> System.Collections.Generic.IReadOnlyList<string!>?
@@ -3413,7 +3413,7 @@ Community.Zabbix.Requests.ZabbixConnectorGetFilter.AttemptInterval.get -> System
 Community.Zabbix.Requests.ZabbixConnectorGetFilter.AttemptInterval.set -> void
 Community.Zabbix.Requests.ZabbixConnectorGetFilter.AuthenticationType.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixHttpAuthentication>?
 Community.Zabbix.Requests.ZabbixConnectorGetFilter.AuthenticationType.set -> void
-Community.Zabbix.Requests.ZabbixConnectorGetFilter.ConnectorId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixConnectorGetFilter.ConnectorId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixConnectorId>?
 Community.Zabbix.Requests.ZabbixConnectorGetFilter.ConnectorId.set -> void
 Community.Zabbix.Requests.ZabbixConnectorGetFilter.DataType.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixConnectorDataType>?
 Community.Zabbix.Requests.ZabbixConnectorGetFilter.DataType.set -> void
@@ -3652,7 +3652,7 @@ Community.Zabbix.Requests.ZabbixCorrelationFilterRequest.Formula.init -> void
 Community.Zabbix.Requests.ZabbixCorrelationFilterRequest.ZabbixCorrelationFilterRequest() -> void
 Community.Zabbix.Requests.ZabbixCorrelationFilterRequest.ZabbixCorrelationFilterRequest(Community.Zabbix.ZabbixConditionEvaluationType evaluationType, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Requests.ZabbixCorrelationFilterConditionRequest!>! conditions) -> void
 Community.Zabbix.Requests.ZabbixCorrelationGetFilter
-Community.Zabbix.Requests.ZabbixCorrelationGetFilter.CorrelationId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixCorrelationGetFilter.CorrelationId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixCorrelationId>?
 Community.Zabbix.Requests.ZabbixCorrelationGetFilter.CorrelationId.set -> void
 Community.Zabbix.Requests.ZabbixCorrelationGetFilter.Description.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixCorrelationGetFilter.Description.set -> void
@@ -3855,7 +3855,7 @@ Community.Zabbix.ZabbixDashboardFields
 Community.Zabbix.Requests.ZabbixDashboardGetFilter
 Community.Zabbix.Requests.ZabbixDashboardGetFilter.AutoStart.get -> System.Collections.Generic.IReadOnlyList<bool>?
 Community.Zabbix.Requests.ZabbixDashboardGetFilter.AutoStart.set -> void
-Community.Zabbix.Requests.ZabbixDashboardGetFilter.DashboardId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixDashboardGetFilter.DashboardId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDashboardId>?
 Community.Zabbix.Requests.ZabbixDashboardGetFilter.DashboardId.set -> void
 Community.Zabbix.Requests.ZabbixDashboardGetFilter.DisplayPeriod.get -> System.Collections.Generic.IReadOnlyList<int>?
 Community.Zabbix.Requests.ZabbixDashboardGetFilter.DisplayPeriod.set -> void
@@ -3864,7 +3864,7 @@ Community.Zabbix.Requests.ZabbixDashboardGetFilter.Name.get -> System.Collection
 Community.Zabbix.Requests.ZabbixDashboardGetFilter.Name.set -> void
 Community.Zabbix.Requests.ZabbixDashboardGetFilter.Private.get -> System.Collections.Generic.IReadOnlyList<bool>?
 Community.Zabbix.Requests.ZabbixDashboardGetFilter.Private.set -> void
-Community.Zabbix.Requests.ZabbixDashboardGetFilter.UserId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixDashboardGetFilter.UserId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixUserId>?
 Community.Zabbix.Requests.ZabbixDashboardGetFilter.UserId.set -> void
 Community.Zabbix.Requests.ZabbixDashboardGetFilter.ZabbixDashboardGetFilter() -> void
 Community.Zabbix.Requests.ZabbixDashboardGetFilter.ZabbixDashboardGetFilter(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, Community.Zabbix.ZabbixFieldValue>>? fields) -> void
@@ -4102,14 +4102,14 @@ Community.Zabbix.ZabbixDeviceFields
 Community.Zabbix.Requests.ZabbixDeviceGetFilter
 Community.Zabbix.Requests.ZabbixDeviceGetFilter.ActivatedAt.get -> System.Collections.Generic.IReadOnlyList<System.DateTimeOffset>?
 Community.Zabbix.Requests.ZabbixDeviceGetFilter.ActivatedAt.set -> void
-Community.Zabbix.Requests.ZabbixDeviceGetFilter.DeviceId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixDeviceGetFilter.DeviceId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDeviceId>?
 Community.Zabbix.Requests.ZabbixDeviceGetFilter.DeviceId.set -> void
 Community.Zabbix.Requests.ZabbixDeviceGetFilter.Equals(Community.Zabbix.Requests.ZabbixDeviceGetFilter? other) -> bool
 Community.Zabbix.Requests.ZabbixDeviceGetFilter.Name.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixDeviceGetFilter.Name.set -> void
 Community.Zabbix.Requests.ZabbixDeviceGetFilter.Status.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDeviceStatus>?
 Community.Zabbix.Requests.ZabbixDeviceGetFilter.Status.set -> void
-Community.Zabbix.Requests.ZabbixDeviceGetFilter.UserId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixDeviceGetFilter.UserId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixUserId>?
 Community.Zabbix.Requests.ZabbixDeviceGetFilter.UserId.set -> void
 Community.Zabbix.Requests.ZabbixDeviceGetFilter.Uuid.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixDeviceGetFilter.Uuid.set -> void
@@ -4293,14 +4293,14 @@ Community.Zabbix.ZabbixDiscoveredHost.Status.init -> void
 Community.Zabbix.ZabbixDiscoveredHost.ZabbixDiscoveredHost() -> void
 Community.Zabbix.ZabbixDiscoveredHostFields
 Community.Zabbix.Requests.ZabbixDiscoveredHostGetFilter
-Community.Zabbix.Requests.ZabbixDiscoveredHostGetFilter.DiscoveredHostId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixDiscoveredHostGetFilter.DiscoveredHostId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveredHostId>?
 Community.Zabbix.Requests.ZabbixDiscoveredHostGetFilter.DiscoveredHostId.set -> void
 Community.Zabbix.Requests.ZabbixDiscoveredHostGetFilter.Equals(Community.Zabbix.Requests.ZabbixDiscoveredHostGetFilter? other) -> bool
 Community.Zabbix.Requests.ZabbixDiscoveredHostGetFilter.LastDown.get -> System.Collections.Generic.IReadOnlyList<System.DateTimeOffset>?
 Community.Zabbix.Requests.ZabbixDiscoveredHostGetFilter.LastDown.set -> void
 Community.Zabbix.Requests.ZabbixDiscoveredHostGetFilter.LastUp.get -> System.Collections.Generic.IReadOnlyList<System.DateTimeOffset>?
 Community.Zabbix.Requests.ZabbixDiscoveredHostGetFilter.LastUp.set -> void
-Community.Zabbix.Requests.ZabbixDiscoveredHostGetFilter.NetworkDiscoveryRuleId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixDiscoveredHostGetFilter.NetworkDiscoveryRuleId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixNetworkDiscoveryRuleId>?
 Community.Zabbix.Requests.ZabbixDiscoveredHostGetFilter.NetworkDiscoveryRuleId.set -> void
 Community.Zabbix.Requests.ZabbixDiscoveredHostGetFilter.Status.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveredHostStatus>?
 Community.Zabbix.Requests.ZabbixDiscoveredHostGetFilter.Status.set -> void
@@ -4389,9 +4389,9 @@ Community.Zabbix.ZabbixDiscoveredService.Value.init -> void
 Community.Zabbix.ZabbixDiscoveredService.ZabbixDiscoveredService() -> void
 Community.Zabbix.ZabbixDiscoveredServiceFields
 Community.Zabbix.Requests.ZabbixDiscoveredServiceGetFilter
-Community.Zabbix.Requests.ZabbixDiscoveredServiceGetFilter.DiscoveredHostId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixDiscoveredServiceGetFilter.DiscoveredHostId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveredHostId>?
 Community.Zabbix.Requests.ZabbixDiscoveredServiceGetFilter.DiscoveredHostId.set -> void
-Community.Zabbix.Requests.ZabbixDiscoveredServiceGetFilter.DiscoveredServiceId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixDiscoveredServiceGetFilter.DiscoveredServiceId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveredServiceId>?
 Community.Zabbix.Requests.ZabbixDiscoveredServiceGetFilter.DiscoveredServiceId.set -> void
 Community.Zabbix.Requests.ZabbixDiscoveredServiceGetFilter.Dns.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixDiscoveredServiceGetFilter.Dns.set -> void
@@ -4402,7 +4402,7 @@ Community.Zabbix.Requests.ZabbixDiscoveredServiceGetFilter.LastDown.get -> Syste
 Community.Zabbix.Requests.ZabbixDiscoveredServiceGetFilter.LastDown.set -> void
 Community.Zabbix.Requests.ZabbixDiscoveredServiceGetFilter.LastUp.get -> System.Collections.Generic.IReadOnlyList<System.DateTimeOffset>?
 Community.Zabbix.Requests.ZabbixDiscoveredServiceGetFilter.LastUp.set -> void
-Community.Zabbix.Requests.ZabbixDiscoveredServiceGetFilter.NetworkDiscoveryCheckId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixDiscoveredServiceGetFilter.NetworkDiscoveryCheckId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixNetworkDiscoveryCheckId>?
 Community.Zabbix.Requests.ZabbixDiscoveredServiceGetFilter.NetworkDiscoveryCheckId.set -> void
 Community.Zabbix.Requests.ZabbixDiscoveredServiceGetFilter.Port.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixPort>?
 Community.Zabbix.Requests.ZabbixDiscoveredServiceGetFilter.Port.set -> void
@@ -4782,15 +4782,15 @@ Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.FollowRedirects.get -> Sy
 Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.FollowRedirects.set -> void
 Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.Granularity.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDuration>?
 Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.Granularity.set -> void
-Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.HostId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.HostId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixHostId>?
 Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.HostId.set -> void
 Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.HttpProxy.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.HttpProxy.set -> void
-Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.InterfaceId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.InterfaceId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixHostInterfaceId>?
 Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.InterfaceId.set -> void
 Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.IpmiSensor.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.IpmiSensor.set -> void
-Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.ItemId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.ItemId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRuleId>?
 Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.ItemId.set -> void
 Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.JmxEndpoint.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.JmxEndpoint.set -> void
@@ -4802,7 +4802,7 @@ Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.LifetimeType.get -> Syste
 Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.LifetimeType.set -> void
 Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.LookbackLimit.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDuration>?
 Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.LookbackLimit.set -> void
-Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.MasterItemId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.MasterItemId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixItemId>?
 Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.MasterItemId.set -> void
 Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.Name.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.Name.set -> void
@@ -4832,7 +4832,7 @@ Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.Status.get -> System.Coll
 Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.Status.set -> void
 Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.StatusCodes.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.StatusCodes.set -> void
-Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.TemplateId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.TemplateId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTemplateId>?
 Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.TemplateId.set -> void
 Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.Timeout.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDuration>?
 Community.Zabbix.Requests.ZabbixDiscoveryRuleGetFilter.Timeout.set -> void
@@ -5474,15 +5474,15 @@ Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.FollowRedirects.
 Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.FollowRedirects.set -> void
 Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.Granularity.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDuration>?
 Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.Granularity.set -> void
-Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.HostId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.HostId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixHostId>?
 Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.HostId.set -> void
 Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.HttpProxy.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.HttpProxy.set -> void
-Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.InterfaceId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.InterfaceId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixHostInterfaceId>?
 Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.InterfaceId.set -> void
 Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.IpmiSensor.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.IpmiSensor.set -> void
-Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.ItemId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.ItemId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryRulePrototypeId>?
 Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.ItemId.set -> void
 Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.JmxEndpoint.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.JmxEndpoint.set -> void
@@ -5494,7 +5494,7 @@ Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.LifetimeType.get
 Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.LifetimeType.set -> void
 Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.LookbackLimit.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDuration>?
 Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.LookbackLimit.set -> void
-Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.MasterItemId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.MasterItemId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixItemId>?
 Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.MasterItemId.set -> void
 Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.Name.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.Name.set -> void
@@ -5522,7 +5522,7 @@ Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.Status.get -> Sy
 Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.Status.set -> void
 Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.StatusCodes.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.StatusCodes.set -> void
-Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.TemplateId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.TemplateId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTemplateId>?
 Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.TemplateId.set -> void
 Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.Timeout.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDuration>?
 Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeGetFilter.Timeout.set -> void
@@ -6506,10 +6506,10 @@ Community.Zabbix.ZabbixEventFields
 Community.Zabbix.Requests.ZabbixEventGetFilter
 Community.Zabbix.Requests.ZabbixEventGetFilter.Acknowledged.get -> System.Collections.Generic.IReadOnlyList<bool>?
 Community.Zabbix.Requests.ZabbixEventGetFilter.Acknowledged.set -> void
-Community.Zabbix.Requests.ZabbixEventGetFilter.CauseEventId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixEventGetFilter.CauseEventId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixEventId>?
 Community.Zabbix.Requests.ZabbixEventGetFilter.CauseEventId.set -> void
 Community.Zabbix.Requests.ZabbixEventGetFilter.Equals(Community.Zabbix.Requests.ZabbixEventGetFilter? other) -> bool
-Community.Zabbix.Requests.ZabbixEventGetFilter.EventId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixEventGetFilter.EventId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixEventId>?
 Community.Zabbix.Requests.ZabbixEventGetFilter.EventId.set -> void
 Community.Zabbix.Requests.ZabbixEventGetFilter.Name.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixEventGetFilter.Name.set -> void
@@ -6819,7 +6819,7 @@ Community.Zabbix.Requests.ZabbixGraphGetFilter
 Community.Zabbix.Requests.ZabbixGraphGetFilter.DiscoveryKind.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryKinds>?
 Community.Zabbix.Requests.ZabbixGraphGetFilter.DiscoveryKind.set -> void
 Community.Zabbix.Requests.ZabbixGraphGetFilter.Equals(Community.Zabbix.Requests.ZabbixGraphGetFilter? other) -> bool
-Community.Zabbix.Requests.ZabbixGraphGetFilter.GraphId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixGraphGetFilter.GraphId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixGraphId>?
 Community.Zabbix.Requests.ZabbixGraphGetFilter.GraphId.set -> void
 Community.Zabbix.Requests.ZabbixGraphGetFilter.GraphType.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixGraphType>?
 Community.Zabbix.Requests.ZabbixGraphGetFilter.GraphType.set -> void
@@ -6839,7 +6839,7 @@ Community.Zabbix.Requests.ZabbixGraphGetFilter.ShowTriggers.get -> System.Collec
 Community.Zabbix.Requests.ZabbixGraphGetFilter.ShowTriggers.set -> void
 Community.Zabbix.Requests.ZabbixGraphGetFilter.ShowWorkPeriod.get -> System.Collections.Generic.IReadOnlyList<bool>?
 Community.Zabbix.Requests.ZabbixGraphGetFilter.ShowWorkPeriod.set -> void
-Community.Zabbix.Requests.ZabbixGraphGetFilter.TemplateId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixGraphGetFilter.TemplateId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTemplateId>?
 Community.Zabbix.Requests.ZabbixGraphGetFilter.TemplateId.set -> void
 Community.Zabbix.Requests.ZabbixGraphGetFilter.Uuid.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixGraphGetFilter.Uuid.set -> void
@@ -6849,11 +6849,11 @@ Community.Zabbix.Requests.ZabbixGraphGetFilter.YAxisMax.get -> System.Collection
 Community.Zabbix.Requests.ZabbixGraphGetFilter.YAxisMax.set -> void
 Community.Zabbix.Requests.ZabbixGraphGetFilter.YAxisMin.get -> System.Collections.Generic.IReadOnlyList<double>?
 Community.Zabbix.Requests.ZabbixGraphGetFilter.YAxisMin.set -> void
-Community.Zabbix.Requests.ZabbixGraphGetFilter.YMaxItemId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixGraphGetFilter.YMaxItemId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixItemId>?
 Community.Zabbix.Requests.ZabbixGraphGetFilter.YMaxItemId.set -> void
 Community.Zabbix.Requests.ZabbixGraphGetFilter.YMaxType.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixGraphYAxisType>?
 Community.Zabbix.Requests.ZabbixGraphGetFilter.YMaxType.set -> void
-Community.Zabbix.Requests.ZabbixGraphGetFilter.YMinItemId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixGraphGetFilter.YMinItemId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixItemId>?
 Community.Zabbix.Requests.ZabbixGraphGetFilter.YMinItemId.set -> void
 Community.Zabbix.Requests.ZabbixGraphGetFilter.YMinType.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixGraphYAxisType>?
 Community.Zabbix.Requests.ZabbixGraphGetFilter.YMinType.set -> void
@@ -7136,7 +7136,7 @@ Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.Discover.set -> void
 Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.DiscoveryKind.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryKinds>?
 Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.DiscoveryKind.set -> void
 Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.Equals(Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter? other) -> bool
-Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.GraphId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.GraphId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixGraphPrototypeId>?
 Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.GraphId.set -> void
 Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.GraphType.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixGraphType>?
 Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.GraphType.set -> void
@@ -7156,7 +7156,7 @@ Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.ShowTriggers.get -> Syst
 Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.ShowTriggers.set -> void
 Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.ShowWorkPeriod.get -> System.Collections.Generic.IReadOnlyList<bool>?
 Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.ShowWorkPeriod.set -> void
-Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.TemplateId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.TemplateId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTemplateId>?
 Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.TemplateId.set -> void
 Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.Uuid.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.Uuid.set -> void
@@ -7166,11 +7166,11 @@ Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.YAxisMax.get -> System.C
 Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.YAxisMax.set -> void
 Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.YAxisMin.get -> System.Collections.Generic.IReadOnlyList<double>?
 Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.YAxisMin.set -> void
-Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.YMaxItemId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.YMaxItemId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixItemId>?
 Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.YMaxItemId.set -> void
 Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.YMaxType.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixGraphYAxisType>?
 Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.YMaxType.set -> void
-Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.YMinItemId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.YMinItemId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixItemId>?
 Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.YMinItemId.set -> void
 Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.YMinType.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixGraphYAxisType>?
 Community.Zabbix.Requests.ZabbixGraphPrototypeGetFilter.YMinType.set -> void
@@ -7464,7 +7464,7 @@ Community.Zabbix.Requests.ZabbixHistoryGetFilter
 Community.Zabbix.Requests.ZabbixHistoryGetFilter.Clock.get -> System.Collections.Generic.IReadOnlyList<System.DateTimeOffset>?
 Community.Zabbix.Requests.ZabbixHistoryGetFilter.Clock.set -> void
 Community.Zabbix.Requests.ZabbixHistoryGetFilter.Equals(Community.Zabbix.Requests.ZabbixHistoryGetFilter? other) -> bool
-Community.Zabbix.Requests.ZabbixHistoryGetFilter.ItemId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixHistoryGetFilter.ItemId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixItemId>?
 Community.Zabbix.Requests.ZabbixHistoryGetFilter.ItemId.set -> void
 Community.Zabbix.Requests.ZabbixHistoryGetFilter.LogEventId.get -> System.Collections.Generic.IReadOnlyList<int>?
 Community.Zabbix.Requests.ZabbixHistoryGetFilter.LogEventId.set -> void
@@ -7737,14 +7737,14 @@ Community.Zabbix.ZabbixHostDashboardFields
 Community.Zabbix.Requests.ZabbixHostDashboardGetFilter
 Community.Zabbix.Requests.ZabbixHostDashboardGetFilter.AutoStart.get -> System.Collections.Generic.IReadOnlyList<int>?
 Community.Zabbix.Requests.ZabbixHostDashboardGetFilter.AutoStart.set -> void
-Community.Zabbix.Requests.ZabbixHostDashboardGetFilter.DashboardId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixHostDashboardGetFilter.DashboardId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTemplateDashboardId>?
 Community.Zabbix.Requests.ZabbixHostDashboardGetFilter.DashboardId.set -> void
 Community.Zabbix.Requests.ZabbixHostDashboardGetFilter.DisplayPeriod.get -> System.Collections.Generic.IReadOnlyList<int>?
 Community.Zabbix.Requests.ZabbixHostDashboardGetFilter.DisplayPeriod.set -> void
 Community.Zabbix.Requests.ZabbixHostDashboardGetFilter.Equals(Community.Zabbix.Requests.ZabbixHostDashboardGetFilter? other) -> bool
 Community.Zabbix.Requests.ZabbixHostDashboardGetFilter.Name.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixHostDashboardGetFilter.Name.set -> void
-Community.Zabbix.Requests.ZabbixHostDashboardGetFilter.TemplateId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixHostDashboardGetFilter.TemplateId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTemplateId>?
 Community.Zabbix.Requests.ZabbixHostDashboardGetFilter.TemplateId.set -> void
 Community.Zabbix.Requests.ZabbixHostDashboardGetFilter.ZabbixHostDashboardGetFilter() -> void
 Community.Zabbix.Requests.ZabbixHostDashboardGetFilter.ZabbixHostDashboardGetFilter(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, Community.Zabbix.ZabbixFieldValue>>? fields) -> void
@@ -7883,7 +7883,7 @@ Community.Zabbix.Requests.ZabbixHostGetFilter.Dns.set -> void
 Community.Zabbix.Requests.ZabbixHostGetFilter.Equals(Community.Zabbix.Requests.ZabbixHostGetFilter? other) -> bool
 Community.Zabbix.Requests.ZabbixHostGetFilter.ErrorsFrom.get -> System.Collections.Generic.IReadOnlyList<System.DateTimeOffset>?
 Community.Zabbix.Requests.ZabbixHostGetFilter.ErrorsFrom.set -> void
-Community.Zabbix.Requests.ZabbixHostGetFilter.HostId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixHostGetFilter.HostId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixHostId>?
 Community.Zabbix.Requests.ZabbixHostGetFilter.HostId.set -> void
 Community.Zabbix.Requests.ZabbixHostGetFilter.HostName.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixHostGetFilter.HostName.set -> void
@@ -7901,7 +7901,7 @@ Community.Zabbix.Requests.ZabbixHostGetFilter.Main.get -> System.Collections.Gen
 Community.Zabbix.Requests.ZabbixHostGetFilter.Main.set -> void
 Community.Zabbix.Requests.ZabbixHostGetFilter.MaintenanceFrom.get -> System.Collections.Generic.IReadOnlyList<System.DateTimeOffset>?
 Community.Zabbix.Requests.ZabbixHostGetFilter.MaintenanceFrom.set -> void
-Community.Zabbix.Requests.ZabbixHostGetFilter.MaintenanceId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixHostGetFilter.MaintenanceId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixMaintenanceId>?
 Community.Zabbix.Requests.ZabbixHostGetFilter.MaintenanceId.set -> void
 Community.Zabbix.Requests.ZabbixHostGetFilter.MaintenanceStatus.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixHostMaintenanceStatus>?
 Community.Zabbix.Requests.ZabbixHostGetFilter.MaintenanceStatus.set -> void
@@ -7911,9 +7911,9 @@ Community.Zabbix.Requests.ZabbixHostGetFilter.MonitoredBy.get -> System.Collecti
 Community.Zabbix.Requests.ZabbixHostGetFilter.MonitoredBy.set -> void
 Community.Zabbix.Requests.ZabbixHostGetFilter.Port.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixPort>?
 Community.Zabbix.Requests.ZabbixHostGetFilter.Port.set -> void
-Community.Zabbix.Requests.ZabbixHostGetFilter.ProxyGroupId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixHostGetFilter.ProxyGroupId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixProxyGroupId>?
 Community.Zabbix.Requests.ZabbixHostGetFilter.ProxyGroupId.set -> void
-Community.Zabbix.Requests.ZabbixHostGetFilter.ProxyId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixHostGetFilter.ProxyId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixProxyId>?
 Community.Zabbix.Requests.ZabbixHostGetFilter.ProxyId.set -> void
 Community.Zabbix.Requests.ZabbixHostGetFilter.Status.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixHostStatus>?
 Community.Zabbix.Requests.ZabbixHostGetFilter.Status.set -> void
@@ -8133,7 +8133,7 @@ Community.Zabbix.Requests.ZabbixHostGroupGetFilter
 Community.Zabbix.Requests.ZabbixHostGroupGetFilter.DiscoveryKind.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryKinds>?
 Community.Zabbix.Requests.ZabbixHostGroupGetFilter.DiscoveryKind.set -> void
 Community.Zabbix.Requests.ZabbixHostGroupGetFilter.Equals(Community.Zabbix.Requests.ZabbixHostGroupGetFilter? other) -> bool
-Community.Zabbix.Requests.ZabbixHostGroupGetFilter.GroupId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixHostGroupGetFilter.GroupId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixHostGroupId>?
 Community.Zabbix.Requests.ZabbixHostGroupGetFilter.GroupId.set -> void
 Community.Zabbix.Requests.ZabbixHostGroupGetFilter.Name.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixHostGroupGetFilter.Name.set -> void
@@ -8460,9 +8460,9 @@ Community.Zabbix.Requests.ZabbixHostInterfaceGetFilter.Error.get -> System.Colle
 Community.Zabbix.Requests.ZabbixHostInterfaceGetFilter.Error.set -> void
 Community.Zabbix.Requests.ZabbixHostInterfaceGetFilter.ErrorsFrom.get -> System.Collections.Generic.IReadOnlyList<System.DateTimeOffset>?
 Community.Zabbix.Requests.ZabbixHostInterfaceGetFilter.ErrorsFrom.set -> void
-Community.Zabbix.Requests.ZabbixHostInterfaceGetFilter.HostId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixHostInterfaceGetFilter.HostId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixHostId>?
 Community.Zabbix.Requests.ZabbixHostInterfaceGetFilter.HostId.set -> void
-Community.Zabbix.Requests.ZabbixHostInterfaceGetFilter.InterfaceId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixHostInterfaceGetFilter.InterfaceId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixHostInterfaceId>?
 Community.Zabbix.Requests.ZabbixHostInterfaceGetFilter.InterfaceId.set -> void
 Community.Zabbix.Requests.ZabbixHostInterfaceGetFilter.IP.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixHostInterfaceGetFilter.IP.set -> void
@@ -9117,7 +9117,7 @@ Community.Zabbix.Requests.ZabbixHostPrototypeGetFilter
 Community.Zabbix.Requests.ZabbixHostPrototypeGetFilter.DiscoveryKind.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDiscoveryKinds>?
 Community.Zabbix.Requests.ZabbixHostPrototypeGetFilter.DiscoveryKind.set -> void
 Community.Zabbix.Requests.ZabbixHostPrototypeGetFilter.Equals(Community.Zabbix.Requests.ZabbixHostPrototypeGetFilter? other) -> bool
-Community.Zabbix.Requests.ZabbixHostPrototypeGetFilter.HostId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixHostPrototypeGetFilter.HostId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixHostPrototypeId>?
 Community.Zabbix.Requests.ZabbixHostPrototypeGetFilter.HostId.set -> void
 Community.Zabbix.Requests.ZabbixHostPrototypeGetFilter.HostName.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixHostPrototypeGetFilter.HostName.set -> void
@@ -9125,7 +9125,7 @@ Community.Zabbix.Requests.ZabbixHostPrototypeGetFilter.InventoryMode.get -> Syst
 Community.Zabbix.Requests.ZabbixHostPrototypeGetFilter.InventoryMode.set -> void
 Community.Zabbix.Requests.ZabbixHostPrototypeGetFilter.Status.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixHostStatus>?
 Community.Zabbix.Requests.ZabbixHostPrototypeGetFilter.Status.set -> void
-Community.Zabbix.Requests.ZabbixHostPrototypeGetFilter.TemplateId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixHostPrototypeGetFilter.TemplateId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTemplateId>?
 Community.Zabbix.Requests.ZabbixHostPrototypeGetFilter.TemplateId.set -> void
 Community.Zabbix.Requests.ZabbixHostPrototypeGetFilter.VisibleName.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixHostPrototypeGetFilter.VisibleName.set -> void
@@ -9957,10 +9957,10 @@ Community.Zabbix.Requests.ZabbixIconMapCreateRequest.Name.set -> void
 Community.Zabbix.Requests.ZabbixIconMapCreateRequest.ZabbixIconMapCreateRequest() -> void
 Community.Zabbix.ZabbixIconMapFields
 Community.Zabbix.Requests.ZabbixIconMapGetFilter
-Community.Zabbix.Requests.ZabbixIconMapGetFilter.DefaultIconId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixIconMapGetFilter.DefaultIconId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixImageId>?
 Community.Zabbix.Requests.ZabbixIconMapGetFilter.DefaultIconId.set -> void
 Community.Zabbix.Requests.ZabbixIconMapGetFilter.Equals(Community.Zabbix.Requests.ZabbixIconMapGetFilter? other) -> bool
-Community.Zabbix.Requests.ZabbixIconMapGetFilter.IconMapId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixIconMapGetFilter.IconMapId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixIconMapId>?
 Community.Zabbix.Requests.ZabbixIconMapGetFilter.IconMapId.set -> void
 Community.Zabbix.Requests.ZabbixIconMapGetFilter.Name.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixIconMapGetFilter.Name.set -> void
@@ -10087,7 +10087,7 @@ Community.Zabbix.Requests.ZabbixImageGetFilter
 Community.Zabbix.Requests.ZabbixImageGetFilter.Equals(Community.Zabbix.Requests.ZabbixImageGetFilter? other) -> bool
 Community.Zabbix.Requests.ZabbixImageGetFilter.ImageData.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixImageGetFilter.ImageData.set -> void
-Community.Zabbix.Requests.ZabbixImageGetFilter.ImageId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixImageGetFilter.ImageId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixImageId>?
 Community.Zabbix.Requests.ZabbixImageGetFilter.ImageId.set -> void
 Community.Zabbix.Requests.ZabbixImageGetFilter.ImageType.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixImageType>?
 Community.Zabbix.Requests.ZabbixImageGetFilter.ImageType.set -> void
@@ -10513,17 +10513,17 @@ Community.Zabbix.Requests.ZabbixItemGetFilter.Granularity.get -> System.Collecti
 Community.Zabbix.Requests.ZabbixItemGetFilter.Granularity.set -> void
 Community.Zabbix.Requests.ZabbixItemGetFilter.History.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDuration>?
 Community.Zabbix.Requests.ZabbixItemGetFilter.History.set -> void
-Community.Zabbix.Requests.ZabbixItemGetFilter.HostId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixItemGetFilter.HostId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixHostId>?
 Community.Zabbix.Requests.ZabbixItemGetFilter.HostId.set -> void
 Community.Zabbix.Requests.ZabbixItemGetFilter.HttpProxy.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixItemGetFilter.HttpProxy.set -> void
-Community.Zabbix.Requests.ZabbixItemGetFilter.InterfaceId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixItemGetFilter.InterfaceId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixHostInterfaceId>?
 Community.Zabbix.Requests.ZabbixItemGetFilter.InterfaceId.set -> void
 Community.Zabbix.Requests.ZabbixItemGetFilter.InventoryLink.get -> System.Collections.Generic.IReadOnlyList<int>?
 Community.Zabbix.Requests.ZabbixItemGetFilter.InventoryLink.set -> void
 Community.Zabbix.Requests.ZabbixItemGetFilter.IpmiSensor.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixItemGetFilter.IpmiSensor.set -> void
-Community.Zabbix.Requests.ZabbixItemGetFilter.ItemId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixItemGetFilter.ItemId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixItemId>?
 Community.Zabbix.Requests.ZabbixItemGetFilter.ItemId.set -> void
 Community.Zabbix.Requests.ZabbixItemGetFilter.JmxEndpoint.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixItemGetFilter.JmxEndpoint.set -> void
@@ -10537,7 +10537,7 @@ Community.Zabbix.Requests.ZabbixItemGetFilter.LogTimeFormat.get -> System.Collec
 Community.Zabbix.Requests.ZabbixItemGetFilter.LogTimeFormat.set -> void
 Community.Zabbix.Requests.ZabbixItemGetFilter.LookbackLimit.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDuration>?
 Community.Zabbix.Requests.ZabbixItemGetFilter.LookbackLimit.set -> void
-Community.Zabbix.Requests.ZabbixItemGetFilter.MasterItemId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixItemGetFilter.MasterItemId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixItemId>?
 Community.Zabbix.Requests.ZabbixItemGetFilter.MasterItemId.set -> void
 Community.Zabbix.Requests.ZabbixItemGetFilter.Name.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixItemGetFilter.Name.set -> void
@@ -10571,7 +10571,7 @@ Community.Zabbix.Requests.ZabbixItemGetFilter.Status.get -> System.Collections.G
 Community.Zabbix.Requests.ZabbixItemGetFilter.Status.set -> void
 Community.Zabbix.Requests.ZabbixItemGetFilter.StatusCodes.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixItemGetFilter.StatusCodes.set -> void
-Community.Zabbix.Requests.ZabbixItemGetFilter.TemplateId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixItemGetFilter.TemplateId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTemplateId>?
 Community.Zabbix.Requests.ZabbixItemGetFilter.TemplateId.set -> void
 Community.Zabbix.Requests.ZabbixItemGetFilter.Timeout.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDuration>?
 Community.Zabbix.Requests.ZabbixItemGetFilter.Timeout.set -> void
@@ -10593,7 +10593,7 @@ Community.Zabbix.Requests.ZabbixItemGetFilter.UserName.get -> System.Collections
 Community.Zabbix.Requests.ZabbixItemGetFilter.UserName.set -> void
 Community.Zabbix.Requests.ZabbixItemGetFilter.Uuid.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixItemGetFilter.Uuid.set -> void
-Community.Zabbix.Requests.ZabbixItemGetFilter.ValueMapId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixItemGetFilter.ValueMapId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixValueMapId>?
 Community.Zabbix.Requests.ZabbixItemGetFilter.ValueMapId.set -> void
 Community.Zabbix.Requests.ZabbixItemGetFilter.ValueType.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixItemValueType>?
 Community.Zabbix.Requests.ZabbixItemGetFilter.ValueType.set -> void
@@ -11059,15 +11059,15 @@ Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.Granularity.get -> System
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.Granularity.set -> void
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.History.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDuration>?
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.History.set -> void
-Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.HostId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.HostId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixHostId>?
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.HostId.set -> void
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.HttpProxy.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.HttpProxy.set -> void
-Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.InterfaceId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.InterfaceId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixHostInterfaceId>?
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.InterfaceId.set -> void
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.IpmiSensor.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.IpmiSensor.set -> void
-Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.ItemId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.ItemId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixItemPrototypeId>?
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.ItemId.set -> void
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.JmxEndpoint.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.JmxEndpoint.set -> void
@@ -11077,7 +11077,7 @@ Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.LogTimeFormat.get -> Syst
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.LogTimeFormat.set -> void
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.LookbackLimit.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDuration>?
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.LookbackLimit.set -> void
-Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.MasterItemId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.MasterItemId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixItemId>?
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.MasterItemId.set -> void
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.Name.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.Name.set -> void
@@ -11105,7 +11105,7 @@ Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.Status.get -> System.Coll
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.Status.set -> void
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.StatusCodes.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.StatusCodes.set -> void
-Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.TemplateId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.TemplateId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTemplateId>?
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.TemplateId.set -> void
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.Timeout.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDuration>?
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.Timeout.set -> void
@@ -11127,7 +11127,7 @@ Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.UserName.get -> System.Co
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.UserName.set -> void
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.Uuid.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.Uuid.set -> void
-Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.ValueMapId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.ValueMapId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixValueMapId>?
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.ValueMapId.set -> void
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.ValueType.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixItemValueType>?
 Community.Zabbix.Requests.ZabbixItemPrototypeGetFilter.ValueType.set -> void
@@ -11993,7 +11993,7 @@ Community.Zabbix.Requests.ZabbixMaintenanceGetFilter.ActiveTill.set -> void
 Community.Zabbix.Requests.ZabbixMaintenanceGetFilter.Description.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixMaintenanceGetFilter.Description.set -> void
 Community.Zabbix.Requests.ZabbixMaintenanceGetFilter.Equals(Community.Zabbix.Requests.ZabbixMaintenanceGetFilter? other) -> bool
-Community.Zabbix.Requests.ZabbixMaintenanceGetFilter.MaintenanceId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixMaintenanceGetFilter.MaintenanceId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixMaintenanceId>?
 Community.Zabbix.Requests.ZabbixMaintenanceGetFilter.MaintenanceId.set -> void
 Community.Zabbix.Requests.ZabbixMaintenanceGetFilter.MaintenanceType.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixMaintenanceDataCollectionType>?
 Community.Zabbix.Requests.ZabbixMaintenanceGetFilter.MaintenanceType.set -> void
@@ -12544,7 +12544,7 @@ Community.Zabbix.ZabbixMapExpandProblem.ProblemsNumberCritical = 2 -> Community.
 Community.Zabbix.ZabbixMapExpandProblem.SingleProblem = 1 -> Community.Zabbix.ZabbixMapExpandProblem
 Community.Zabbix.ZabbixMapFields
 Community.Zabbix.Requests.ZabbixMapGetFilter
-Community.Zabbix.Requests.ZabbixMapGetFilter.BackgroundId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixMapGetFilter.BackgroundId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixImageId>?
 Community.Zabbix.Requests.ZabbixMapGetFilter.BackgroundId.set -> void
 Community.Zabbix.Requests.ZabbixMapGetFilter.BackgroundScale.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixMapBackgroundScale>?
 Community.Zabbix.Requests.ZabbixMapGetFilter.BackgroundScale.set -> void
@@ -12563,7 +12563,7 @@ Community.Zabbix.Requests.ZabbixMapGetFilter.Height.get -> System.Collections.Ge
 Community.Zabbix.Requests.ZabbixMapGetFilter.Height.set -> void
 Community.Zabbix.Requests.ZabbixMapGetFilter.Highlight.get -> System.Collections.Generic.IReadOnlyList<bool>?
 Community.Zabbix.Requests.ZabbixMapGetFilter.Highlight.set -> void
-Community.Zabbix.Requests.ZabbixMapGetFilter.IconMapId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixMapGetFilter.IconMapId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixIconMapId>?
 Community.Zabbix.Requests.ZabbixMapGetFilter.IconMapId.set -> void
 Community.Zabbix.Requests.ZabbixMapGetFilter.LabelFormat.get -> System.Collections.Generic.IReadOnlyList<bool>?
 Community.Zabbix.Requests.ZabbixMapGetFilter.LabelFormat.set -> void
@@ -12591,7 +12591,7 @@ Community.Zabbix.Requests.ZabbixMapGetFilter.LabelTypeMap.get -> System.Collecti
 Community.Zabbix.Requests.ZabbixMapGetFilter.LabelTypeMap.set -> void
 Community.Zabbix.Requests.ZabbixMapGetFilter.LabelTypeTrigger.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixMapLabelType>?
 Community.Zabbix.Requests.ZabbixMapGetFilter.LabelTypeTrigger.set -> void
-Community.Zabbix.Requests.ZabbixMapGetFilter.MapId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixMapGetFilter.MapId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixMapId>?
 Community.Zabbix.Requests.ZabbixMapGetFilter.MapId.set -> void
 Community.Zabbix.Requests.ZabbixMapGetFilter.MarkElements.get -> System.Collections.Generic.IReadOnlyList<int>?
 Community.Zabbix.Requests.ZabbixMapGetFilter.MarkElements.set -> void
@@ -12609,7 +12609,7 @@ Community.Zabbix.Requests.ZabbixMapGetFilter.ShowSuppressed.get -> System.Collec
 Community.Zabbix.Requests.ZabbixMapGetFilter.ShowSuppressed.set -> void
 Community.Zabbix.Requests.ZabbixMapGetFilter.ShowUnacknowledged.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixMapShowUnacknowledged>?
 Community.Zabbix.Requests.ZabbixMapGetFilter.ShowUnacknowledged.set -> void
-Community.Zabbix.Requests.ZabbixMapGetFilter.UserId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixMapGetFilter.UserId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixUserId>?
 Community.Zabbix.Requests.ZabbixMapGetFilter.UserId.set -> void
 Community.Zabbix.Requests.ZabbixMapGetFilter.Width.get -> System.Collections.Generic.IReadOnlyList<int>?
 Community.Zabbix.Requests.ZabbixMapGetFilter.Width.set -> void
@@ -13382,7 +13382,7 @@ Community.Zabbix.Requests.ZabbixMediaTypeGetFilter.MaxAttempts.get -> System.Col
 Community.Zabbix.Requests.ZabbixMediaTypeGetFilter.MaxAttempts.set -> void
 Community.Zabbix.Requests.ZabbixMediaTypeGetFilter.MaxSessions.get -> System.Collections.Generic.IReadOnlyList<int>?
 Community.Zabbix.Requests.ZabbixMediaTypeGetFilter.MaxSessions.set -> void
-Community.Zabbix.Requests.ZabbixMediaTypeGetFilter.MediaTypeId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixMediaTypeGetFilter.MediaTypeId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixMediaTypeId>?
 Community.Zabbix.Requests.ZabbixMediaTypeGetFilter.MediaTypeId.set -> void
 Community.Zabbix.Requests.ZabbixMediaTypeGetFilter.MessageFormat.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixMediaMessageFormat>?
 Community.Zabbix.Requests.ZabbixMediaTypeGetFilter.MessageFormat.set -> void
@@ -13689,7 +13689,7 @@ Community.Zabbix.Requests.ZabbixMfaCreateRequest.ZabbixMfaCreateRequest() -> voi
 Community.Zabbix.Requests.ZabbixMfaCreateRequest.ZabbixMfaCreateRequest(Community.Zabbix.ZabbixMfaType type, string! name) -> void
 Community.Zabbix.Requests.ZabbixMfaGetFilter
 Community.Zabbix.Requests.ZabbixMfaGetFilter.Equals(Community.Zabbix.Requests.ZabbixMfaGetFilter? other) -> bool
-Community.Zabbix.Requests.ZabbixMfaGetFilter.MfaId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixMfaGetFilter.MfaId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixMfaMethodId>?
 Community.Zabbix.Requests.ZabbixMfaGetFilter.MfaId.set -> void
 Community.Zabbix.Requests.ZabbixMfaGetFilter.Type.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixMfaType>?
 Community.Zabbix.Requests.ZabbixMfaGetFilter.Type.set -> void
@@ -13846,7 +13846,7 @@ Community.Zabbix.Requests.ZabbixModuleCreateRequest.ZabbixModuleCreateRequest(st
 Community.Zabbix.ZabbixModuleFields
 Community.Zabbix.Requests.ZabbixModuleGetFilter
 Community.Zabbix.Requests.ZabbixModuleGetFilter.Equals(Community.Zabbix.Requests.ZabbixModuleGetFilter? other) -> bool
-Community.Zabbix.Requests.ZabbixModuleGetFilter.ModuleId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixModuleGetFilter.ModuleId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixModuleId>?
 Community.Zabbix.Requests.ZabbixModuleGetFilter.ModuleId.set -> void
 Community.Zabbix.Requests.ZabbixModuleGetFilter.ModuleIdentifier.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixModuleGetFilter.ModuleIdentifier.set -> void
@@ -13983,9 +13983,9 @@ Community.Zabbix.Requests.ZabbixNetworkDiscoveryCheckGetFilter.Key.get -> System
 Community.Zabbix.Requests.ZabbixNetworkDiscoveryCheckGetFilter.Key.set -> void
 Community.Zabbix.Requests.ZabbixNetworkDiscoveryCheckGetFilter.NameSource.get -> System.Collections.Generic.IReadOnlyList<int>?
 Community.Zabbix.Requests.ZabbixNetworkDiscoveryCheckGetFilter.NameSource.set -> void
-Community.Zabbix.Requests.ZabbixNetworkDiscoveryCheckGetFilter.NetworkDiscoveryCheckId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixNetworkDiscoveryCheckGetFilter.NetworkDiscoveryCheckId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixNetworkDiscoveryCheckId>?
 Community.Zabbix.Requests.ZabbixNetworkDiscoveryCheckGetFilter.NetworkDiscoveryCheckId.set -> void
-Community.Zabbix.Requests.ZabbixNetworkDiscoveryCheckGetFilter.NetworkDiscoveryRuleId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixNetworkDiscoveryCheckGetFilter.NetworkDiscoveryRuleId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixNetworkDiscoveryRuleId>?
 Community.Zabbix.Requests.ZabbixNetworkDiscoveryCheckGetFilter.NetworkDiscoveryRuleId.set -> void
 Community.Zabbix.Requests.ZabbixNetworkDiscoveryCheckGetFilter.Ports.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixNetworkDiscoveryCheckGetFilter.Ports.set -> void
@@ -14176,9 +14176,9 @@ Community.Zabbix.Requests.ZabbixNetworkDiscoveryRuleGetFilter.IPRange.get -> Sys
 Community.Zabbix.Requests.ZabbixNetworkDiscoveryRuleGetFilter.IPRange.set -> void
 Community.Zabbix.Requests.ZabbixNetworkDiscoveryRuleGetFilter.Name.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixNetworkDiscoveryRuleGetFilter.Name.set -> void
-Community.Zabbix.Requests.ZabbixNetworkDiscoveryRuleGetFilter.NetworkDiscoveryRuleId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixNetworkDiscoveryRuleGetFilter.NetworkDiscoveryRuleId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixNetworkDiscoveryRuleId>?
 Community.Zabbix.Requests.ZabbixNetworkDiscoveryRuleGetFilter.NetworkDiscoveryRuleId.set -> void
-Community.Zabbix.Requests.ZabbixNetworkDiscoveryRuleGetFilter.ProxyId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixNetworkDiscoveryRuleGetFilter.ProxyId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixProxyId>?
 Community.Zabbix.Requests.ZabbixNetworkDiscoveryRuleGetFilter.ProxyId.set -> void
 Community.Zabbix.Requests.ZabbixNetworkDiscoveryRuleGetFilter.Status.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixNetworkDiscoveryRuleStatus>?
 Community.Zabbix.Requests.ZabbixNetworkDiscoveryRuleGetFilter.Status.set -> void
@@ -14498,12 +14498,12 @@ Community.Zabbix.ZabbixProblemFields
 Community.Zabbix.Requests.ZabbixProblemGetFilter
 Community.Zabbix.Requests.ZabbixProblemGetFilter.Acknowledged.get -> System.Collections.Generic.IReadOnlyList<bool>?
 Community.Zabbix.Requests.ZabbixProblemGetFilter.Acknowledged.set -> void
-Community.Zabbix.Requests.ZabbixProblemGetFilter.CauseEventId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixProblemGetFilter.CauseEventId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixEventId>?
 Community.Zabbix.Requests.ZabbixProblemGetFilter.CauseEventId.set -> void
-Community.Zabbix.Requests.ZabbixProblemGetFilter.CorrelationId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixProblemGetFilter.CorrelationId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixCorrelationId>?
 Community.Zabbix.Requests.ZabbixProblemGetFilter.CorrelationId.set -> void
 Community.Zabbix.Requests.ZabbixProblemGetFilter.Equals(Community.Zabbix.Requests.ZabbixProblemGetFilter? other) -> bool
-Community.Zabbix.Requests.ZabbixProblemGetFilter.EventId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixProblemGetFilter.EventId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixEventId>?
 Community.Zabbix.Requests.ZabbixProblemGetFilter.EventId.set -> void
 Community.Zabbix.Requests.ZabbixProblemGetFilter.Name.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixProblemGetFilter.Name.set -> void
@@ -14511,13 +14511,13 @@ Community.Zabbix.Requests.ZabbixProblemGetFilter.ObjectId.get -> System.Collecti
 Community.Zabbix.Requests.ZabbixProblemGetFilter.ObjectId.set -> void
 Community.Zabbix.Requests.ZabbixProblemGetFilter.ObjectType.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixEventObject>?
 Community.Zabbix.Requests.ZabbixProblemGetFilter.ObjectType.set -> void
-Community.Zabbix.Requests.ZabbixProblemGetFilter.RecoveryEventId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixProblemGetFilter.RecoveryEventId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixEventId>?
 Community.Zabbix.Requests.ZabbixProblemGetFilter.RecoveryEventId.set -> void
 Community.Zabbix.Requests.ZabbixProblemGetFilter.Severity.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixSeverity>?
 Community.Zabbix.Requests.ZabbixProblemGetFilter.Severity.set -> void
 Community.Zabbix.Requests.ZabbixProblemGetFilter.Source.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixEventSource>?
 Community.Zabbix.Requests.ZabbixProblemGetFilter.Source.set -> void
-Community.Zabbix.Requests.ZabbixProblemGetFilter.UserId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixProblemGetFilter.UserId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixUserId>?
 Community.Zabbix.Requests.ZabbixProblemGetFilter.UserId.set -> void
 Community.Zabbix.Requests.ZabbixProblemGetFilter.ZabbixProblemGetFilter() -> void
 Community.Zabbix.Requests.ZabbixProblemGetFilter.ZabbixProblemGetFilter(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, Community.Zabbix.ZabbixFieldValue>>? fields) -> void
@@ -14878,9 +14878,9 @@ Community.Zabbix.Requests.ZabbixProxyGetFilter.OperatingMode.get -> System.Colle
 Community.Zabbix.Requests.ZabbixProxyGetFilter.OperatingMode.set -> void
 Community.Zabbix.Requests.ZabbixProxyGetFilter.Port.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixPort>?
 Community.Zabbix.Requests.ZabbixProxyGetFilter.Port.set -> void
-Community.Zabbix.Requests.ZabbixProxyGetFilter.ProxyGroupId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixProxyGetFilter.ProxyGroupId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixProxyGroupId>?
 Community.Zabbix.Requests.ZabbixProxyGetFilter.ProxyGroupId.set -> void
-Community.Zabbix.Requests.ZabbixProxyGetFilter.ProxyId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixProxyGetFilter.ProxyId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixProxyId>?
 Community.Zabbix.Requests.ZabbixProxyGetFilter.ProxyId.set -> void
 Community.Zabbix.Requests.ZabbixProxyGetFilter.State.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixProxyState>?
 Community.Zabbix.Requests.ZabbixProxyGetFilter.State.set -> void
@@ -15040,7 +15040,7 @@ Community.Zabbix.Requests.ZabbixProxyGroupGetFilter.MinOnline.get -> System.Coll
 Community.Zabbix.Requests.ZabbixProxyGroupGetFilter.MinOnline.set -> void
 Community.Zabbix.Requests.ZabbixProxyGroupGetFilter.Name.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixProxyGroupGetFilter.Name.set -> void
-Community.Zabbix.Requests.ZabbixProxyGroupGetFilter.ProxyGroupId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixProxyGroupGetFilter.ProxyGroupId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixProxyGroupId>?
 Community.Zabbix.Requests.ZabbixProxyGroupGetFilter.ProxyGroupId.set -> void
 Community.Zabbix.Requests.ZabbixProxyGroupGetFilter.State.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixProxyGroupState>?
 Community.Zabbix.Requests.ZabbixProxyGroupGetFilter.State.set -> void
@@ -15283,7 +15283,7 @@ Community.Zabbix.Requests.ZabbixRegExpGetFilter
 Community.Zabbix.Requests.ZabbixRegExpGetFilter.Equals(Community.Zabbix.Requests.ZabbixRegExpGetFilter? other) -> bool
 Community.Zabbix.Requests.ZabbixRegExpGetFilter.Name.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixRegExpGetFilter.Name.set -> void
-Community.Zabbix.Requests.ZabbixRegExpGetFilter.RegExpId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixRegExpGetFilter.RegExpId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixRegExpId>?
 Community.Zabbix.Requests.ZabbixRegExpGetFilter.RegExpId.set -> void
 Community.Zabbix.Requests.ZabbixRegExpGetFilter.ZabbixRegExpGetFilter() -> void
 Community.Zabbix.Requests.ZabbixRegExpGetFilter.ZabbixRegExpGetFilter(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, Community.Zabbix.ZabbixFieldValue>>? fields) -> void
@@ -15434,18 +15434,18 @@ Community.Zabbix.ZabbixReportCycle.Weekly = 1 -> Community.Zabbix.ZabbixReportCy
 Community.Zabbix.ZabbixReportCycle.Yearly = 3 -> Community.Zabbix.ZabbixReportCycle
 Community.Zabbix.ZabbixReportFields
 Community.Zabbix.Requests.ZabbixReportGetFilter
-Community.Zabbix.Requests.ZabbixReportGetFilter.DashboardId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixReportGetFilter.DashboardId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDashboardId>?
 Community.Zabbix.Requests.ZabbixReportGetFilter.DashboardId.set -> void
 Community.Zabbix.Requests.ZabbixReportGetFilter.Equals(Community.Zabbix.Requests.ZabbixReportGetFilter? other) -> bool
 Community.Zabbix.Requests.ZabbixReportGetFilter.Name.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixReportGetFilter.Name.set -> void
-Community.Zabbix.Requests.ZabbixReportGetFilter.ReportId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixReportGetFilter.ReportId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixReportId>?
 Community.Zabbix.Requests.ZabbixReportGetFilter.ReportId.set -> void
 Community.Zabbix.Requests.ZabbixReportGetFilter.State.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixReportState>?
 Community.Zabbix.Requests.ZabbixReportGetFilter.State.set -> void
 Community.Zabbix.Requests.ZabbixReportGetFilter.Status.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixReportStatus>?
 Community.Zabbix.Requests.ZabbixReportGetFilter.Status.set -> void
-Community.Zabbix.Requests.ZabbixReportGetFilter.UserId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixReportGetFilter.UserId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixUserId>?
 Community.Zabbix.Requests.ZabbixReportGetFilter.UserId.set -> void
 Community.Zabbix.Requests.ZabbixReportGetFilter.ZabbixReportGetFilter() -> void
 Community.Zabbix.Requests.ZabbixReportGetFilter.ZabbixReportGetFilter(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, Community.Zabbix.ZabbixFieldValue>>? fields) -> void
@@ -15617,7 +15617,7 @@ Community.Zabbix.Requests.ZabbixRoleGetFilter.Name.get -> System.Collections.Gen
 Community.Zabbix.Requests.ZabbixRoleGetFilter.Name.set -> void
 Community.Zabbix.Requests.ZabbixRoleGetFilter.ReadOnly.get -> System.Collections.Generic.IReadOnlyList<int>?
 Community.Zabbix.Requests.ZabbixRoleGetFilter.ReadOnly.set -> void
-Community.Zabbix.Requests.ZabbixRoleGetFilter.RoleId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixRoleGetFilter.RoleId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixRoleId>?
 Community.Zabbix.Requests.ZabbixRoleGetFilter.RoleId.set -> void
 Community.Zabbix.Requests.ZabbixRoleGetFilter.Type.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixRoleType>?
 Community.Zabbix.Requests.ZabbixRoleGetFilter.Type.set -> void
@@ -15991,7 +15991,7 @@ Community.Zabbix.Requests.ZabbixScriptGetFilter.Confirmation.set -> void
 Community.Zabbix.Requests.ZabbixScriptGetFilter.Equals(Community.Zabbix.Requests.ZabbixScriptGetFilter? other) -> bool
 Community.Zabbix.Requests.ZabbixScriptGetFilter.ExecuteOn.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixScriptExecuteOn>?
 Community.Zabbix.Requests.ZabbixScriptGetFilter.ExecuteOn.set -> void
-Community.Zabbix.Requests.ZabbixScriptGetFilter.GroupId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixScriptGetFilter.GroupId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixHostGroupId>?
 Community.Zabbix.Requests.ZabbixScriptGetFilter.GroupId.set -> void
 Community.Zabbix.Requests.ZabbixScriptGetFilter.HostAccess.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixPermissionLevel>?
 Community.Zabbix.Requests.ZabbixScriptGetFilter.HostAccess.set -> void
@@ -16013,13 +16013,13 @@ Community.Zabbix.Requests.ZabbixScriptGetFilter.NewWindow.get -> System.Collecti
 Community.Zabbix.Requests.ZabbixScriptGetFilter.NewWindow.set -> void
 Community.Zabbix.Requests.ZabbixScriptGetFilter.Scope.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixScriptScope>?
 Community.Zabbix.Requests.ZabbixScriptGetFilter.Scope.set -> void
-Community.Zabbix.Requests.ZabbixScriptGetFilter.ScriptId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixScriptGetFilter.ScriptId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixScriptId>?
 Community.Zabbix.Requests.ZabbixScriptGetFilter.ScriptId.set -> void
 Community.Zabbix.Requests.ZabbixScriptGetFilter.Type.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixScriptType>?
 Community.Zabbix.Requests.ZabbixScriptGetFilter.Type.set -> void
 Community.Zabbix.Requests.ZabbixScriptGetFilter.Url.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixScriptGetFilter.Url.set -> void
-Community.Zabbix.Requests.ZabbixScriptGetFilter.UserGroupId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixScriptGetFilter.UserGroupId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixUserGroupId>?
 Community.Zabbix.Requests.ZabbixScriptGetFilter.UserGroupId.set -> void
 Community.Zabbix.Requests.ZabbixScriptGetFilter.ZabbixScriptGetFilter() -> void
 Community.Zabbix.Requests.ZabbixScriptGetFilter.ZabbixScriptGetFilter(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, Community.Zabbix.ZabbixFieldValue>>? fields) -> void
@@ -16284,7 +16284,7 @@ Community.Zabbix.Requests.ZabbixServiceGetFilter.Algorithm.set -> void
 Community.Zabbix.Requests.ZabbixServiceGetFilter.Equals(Community.Zabbix.Requests.ZabbixServiceGetFilter? other) -> bool
 Community.Zabbix.Requests.ZabbixServiceGetFilter.Name.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixServiceGetFilter.Name.set -> void
-Community.Zabbix.Requests.ZabbixServiceGetFilter.ServiceId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixServiceGetFilter.ServiceId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixServiceId>?
 Community.Zabbix.Requests.ZabbixServiceGetFilter.ServiceId.set -> void
 Community.Zabbix.Requests.ZabbixServiceGetFilter.Status.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixServiceStatus>?
 Community.Zabbix.Requests.ZabbixServiceGetFilter.Status.set -> void
@@ -16973,7 +16973,7 @@ Community.Zabbix.Requests.ZabbixSlaGetFilter.Name.get -> System.Collections.Gene
 Community.Zabbix.Requests.ZabbixSlaGetFilter.Name.set -> void
 Community.Zabbix.Requests.ZabbixSlaGetFilter.Period.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixSlaPeriod>?
 Community.Zabbix.Requests.ZabbixSlaGetFilter.Period.set -> void
-Community.Zabbix.Requests.ZabbixSlaGetFilter.SlaId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixSlaGetFilter.SlaId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixSlaId>?
 Community.Zabbix.Requests.ZabbixSlaGetFilter.SlaId.set -> void
 Community.Zabbix.Requests.ZabbixSlaGetFilter.Slo.get -> System.Collections.Generic.IReadOnlyList<double>?
 Community.Zabbix.Requests.ZabbixSlaGetFilter.Slo.set -> void
@@ -17654,14 +17654,14 @@ Community.Zabbix.ZabbixTemplateDashboardFields
 Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter
 Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter.AutoStart.get -> System.Collections.Generic.IReadOnlyList<bool>?
 Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter.AutoStart.set -> void
-Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter.DashboardId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter.DashboardId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTemplateDashboardId>?
 Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter.DashboardId.set -> void
 Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter.DisplayPeriod.get -> System.Collections.Generic.IReadOnlyList<int>?
 Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter.DisplayPeriod.set -> void
 Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter.Equals(Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter? other) -> bool
 Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter.Name.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter.Name.set -> void
-Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter.TemplateId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter.TemplateId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTemplateId>?
 Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter.TemplateId.set -> void
 Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter.Uuid.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter.Uuid.set -> void
@@ -17866,7 +17866,7 @@ Community.Zabbix.Requests.ZabbixTemplateGetFilter.LinkType.get -> System.Collect
 Community.Zabbix.Requests.ZabbixTemplateGetFilter.LinkType.set -> void
 Community.Zabbix.Requests.ZabbixTemplateGetFilter.Readme.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixTemplateGetFilter.Readme.set -> void
-Community.Zabbix.Requests.ZabbixTemplateGetFilter.TemplateId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixTemplateGetFilter.TemplateId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTemplateId>?
 Community.Zabbix.Requests.ZabbixTemplateGetFilter.TemplateId.set -> void
 Community.Zabbix.Requests.ZabbixTemplateGetFilter.Uuid.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixTemplateGetFilter.Uuid.set -> void
@@ -18005,7 +18005,7 @@ Community.Zabbix.Requests.ZabbixTemplateGroupCreateRequest.ZabbixTemplateGroupCr
 Community.Zabbix.ZabbixTemplateGroupFields
 Community.Zabbix.Requests.ZabbixTemplateGroupGetFilter
 Community.Zabbix.Requests.ZabbixTemplateGroupGetFilter.Equals(Community.Zabbix.Requests.ZabbixTemplateGroupGetFilter? other) -> bool
-Community.Zabbix.Requests.ZabbixTemplateGroupGetFilter.GroupId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixTemplateGroupGetFilter.GroupId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTemplateGroupId>?
 Community.Zabbix.Requests.ZabbixTemplateGroupGetFilter.GroupId.set -> void
 Community.Zabbix.Requests.ZabbixTemplateGroupGetFilter.Name.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixTemplateGroupGetFilter.Name.set -> void
@@ -18544,9 +18544,9 @@ Community.Zabbix.Requests.ZabbixTokenGetFilter.Name.get -> System.Collections.Ge
 Community.Zabbix.Requests.ZabbixTokenGetFilter.Name.set -> void
 Community.Zabbix.Requests.ZabbixTokenGetFilter.Status.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixAuthenticationToken>?
 Community.Zabbix.Requests.ZabbixTokenGetFilter.Status.set -> void
-Community.Zabbix.Requests.ZabbixTokenGetFilter.TokenId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixTokenGetFilter.TokenId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTokenId>?
 Community.Zabbix.Requests.ZabbixTokenGetFilter.TokenId.set -> void
-Community.Zabbix.Requests.ZabbixTokenGetFilter.UserId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixTokenGetFilter.UserId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixUserId>?
 Community.Zabbix.Requests.ZabbixTokenGetFilter.UserId.set -> void
 Community.Zabbix.Requests.ZabbixTokenGetFilter.ZabbixTokenGetFilter() -> void
 Community.Zabbix.Requests.ZabbixTokenGetFilter.ZabbixTokenGetFilter(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, Community.Zabbix.ZabbixFieldValue>>? fields) -> void
@@ -18857,9 +18857,9 @@ Community.Zabbix.Requests.ZabbixTriggerGetFilter.State.get -> System.Collections
 Community.Zabbix.Requests.ZabbixTriggerGetFilter.State.set -> void
 Community.Zabbix.Requests.ZabbixTriggerGetFilter.Status.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTriggerStatus>?
 Community.Zabbix.Requests.ZabbixTriggerGetFilter.Status.set -> void
-Community.Zabbix.Requests.ZabbixTriggerGetFilter.TemplateId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixTriggerGetFilter.TemplateId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTemplateId>?
 Community.Zabbix.Requests.ZabbixTriggerGetFilter.TemplateId.set -> void
-Community.Zabbix.Requests.ZabbixTriggerGetFilter.TriggerId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixTriggerGetFilter.TriggerId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTriggerId>?
 Community.Zabbix.Requests.ZabbixTriggerGetFilter.TriggerId.set -> void
 Community.Zabbix.Requests.ZabbixTriggerGetFilter.Type.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTriggerType>?
 Community.Zabbix.Requests.ZabbixTriggerGetFilter.Type.set -> void
@@ -19209,9 +19209,9 @@ Community.Zabbix.Requests.ZabbixTriggerPrototypeGetFilter.Severity.get -> System
 Community.Zabbix.Requests.ZabbixTriggerPrototypeGetFilter.Severity.set -> void
 Community.Zabbix.Requests.ZabbixTriggerPrototypeGetFilter.Status.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTriggerStatus>?
 Community.Zabbix.Requests.ZabbixTriggerPrototypeGetFilter.Status.set -> void
-Community.Zabbix.Requests.ZabbixTriggerPrototypeGetFilter.TemplateId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixTriggerPrototypeGetFilter.TemplateId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTemplateId>?
 Community.Zabbix.Requests.ZabbixTriggerPrototypeGetFilter.TemplateId.set -> void
-Community.Zabbix.Requests.ZabbixTriggerPrototypeGetFilter.TriggerId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixTriggerPrototypeGetFilter.TriggerId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTriggerPrototypeId>?
 Community.Zabbix.Requests.ZabbixTriggerPrototypeGetFilter.TriggerId.set -> void
 Community.Zabbix.Requests.ZabbixTriggerPrototypeGetFilter.Type.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTriggerType>?
 Community.Zabbix.Requests.ZabbixTriggerPrototypeGetFilter.Type.set -> void
@@ -19728,7 +19728,7 @@ Community.Zabbix.Requests.ZabbixUserDirectoryGetFilter.IdpType.get -> System.Col
 Community.Zabbix.Requests.ZabbixUserDirectoryGetFilter.IdpType.set -> void
 Community.Zabbix.Requests.ZabbixUserDirectoryGetFilter.ProvisionStatus.get -> System.Collections.Generic.IReadOnlyList<bool>?
 Community.Zabbix.Requests.ZabbixUserDirectoryGetFilter.ProvisionStatus.set -> void
-Community.Zabbix.Requests.ZabbixUserDirectoryGetFilter.UserDirectoryId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixUserDirectoryGetFilter.UserDirectoryId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixUserDirectoryId>?
 Community.Zabbix.Requests.ZabbixUserDirectoryGetFilter.UserDirectoryId.set -> void
 Community.Zabbix.Requests.ZabbixUserDirectoryGetFilter.ZabbixUserDirectoryGetFilter() -> void
 Community.Zabbix.Requests.ZabbixUserDirectoryGetFilter.ZabbixUserDirectoryGetFilter(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, Community.Zabbix.ZabbixFieldValue>>? fields) -> void
@@ -20119,7 +20119,7 @@ Community.Zabbix.Requests.ZabbixUserGetFilter.ProvisionedTime.get -> System.Coll
 Community.Zabbix.Requests.ZabbixUserGetFilter.ProvisionedTime.set -> void
 Community.Zabbix.Requests.ZabbixUserGetFilter.Refresh.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDuration>?
 Community.Zabbix.Requests.ZabbixUserGetFilter.Refresh.set -> void
-Community.Zabbix.Requests.ZabbixUserGetFilter.RoleId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixUserGetFilter.RoleId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixRoleId>?
 Community.Zabbix.Requests.ZabbixUserGetFilter.RoleId.set -> void
 Community.Zabbix.Requests.ZabbixUserGetFilter.RowsPerPage.get -> System.Collections.Generic.IReadOnlyList<int>?
 Community.Zabbix.Requests.ZabbixUserGetFilter.RowsPerPage.set -> void
@@ -20129,9 +20129,9 @@ Community.Zabbix.Requests.ZabbixUserGetFilter.Timezone.get -> System.Collections
 Community.Zabbix.Requests.ZabbixUserGetFilter.Timezone.set -> void
 Community.Zabbix.Requests.ZabbixUserGetFilter.Url.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixUserGetFilter.Url.set -> void
-Community.Zabbix.Requests.ZabbixUserGetFilter.UserDirectoryId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixUserGetFilter.UserDirectoryId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixUserDirectoryId>?
 Community.Zabbix.Requests.ZabbixUserGetFilter.UserDirectoryId.set -> void
-Community.Zabbix.Requests.ZabbixUserGetFilter.UserId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixUserGetFilter.UserId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixUserId>?
 Community.Zabbix.Requests.ZabbixUserGetFilter.UserId.set -> void
 Community.Zabbix.Requests.ZabbixUserGetFilter.UserName.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixUserGetFilter.UserName.set -> void
@@ -20315,7 +20315,7 @@ Community.Zabbix.Requests.ZabbixUserGroupGetFilter.DebugMode.set -> void
 Community.Zabbix.Requests.ZabbixUserGroupGetFilter.Equals(Community.Zabbix.Requests.ZabbixUserGroupGetFilter? other) -> bool
 Community.Zabbix.Requests.ZabbixUserGroupGetFilter.GuiAccess.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixGuiAccess>?
 Community.Zabbix.Requests.ZabbixUserGroupGetFilter.GuiAccess.set -> void
-Community.Zabbix.Requests.ZabbixUserGroupGetFilter.MfaId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixUserGroupGetFilter.MfaId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixMfaMethodId>?
 Community.Zabbix.Requests.ZabbixUserGroupGetFilter.MfaId.set -> void
 Community.Zabbix.Requests.ZabbixUserGroupGetFilter.MfaStatus.get -> System.Collections.Generic.IReadOnlyList<bool>?
 Community.Zabbix.Requests.ZabbixUserGroupGetFilter.MfaStatus.set -> void
@@ -20325,9 +20325,9 @@ Community.Zabbix.Requests.ZabbixUserGroupGetFilter.ProxyGroupMode.get -> System.
 Community.Zabbix.Requests.ZabbixUserGroupGetFilter.ProxyGroupMode.set -> void
 Community.Zabbix.Requests.ZabbixUserGroupGetFilter.ProxyMode.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixProxyMode>?
 Community.Zabbix.Requests.ZabbixUserGroupGetFilter.ProxyMode.set -> void
-Community.Zabbix.Requests.ZabbixUserGroupGetFilter.UserDirectoryId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixUserGroupGetFilter.UserDirectoryId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixUserDirectoryId>?
 Community.Zabbix.Requests.ZabbixUserGroupGetFilter.UserDirectoryId.set -> void
-Community.Zabbix.Requests.ZabbixUserGroupGetFilter.UserGroupId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixUserGroupGetFilter.UserGroupId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixUserGroupId>?
 Community.Zabbix.Requests.ZabbixUserGroupGetFilter.UserGroupId.set -> void
 Community.Zabbix.Requests.ZabbixUserGroupGetFilter.UsersStatus.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixGroupStatus>?
 Community.Zabbix.Requests.ZabbixUserGroupGetFilter.UsersStatus.set -> void
@@ -20700,9 +20700,9 @@ Community.Zabbix.Requests.ZabbixUserMacroGetFilter
 Community.Zabbix.Requests.ZabbixUserMacroGetFilter.Description.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixUserMacroGetFilter.Description.set -> void
 Community.Zabbix.Requests.ZabbixUserMacroGetFilter.Equals(Community.Zabbix.Requests.ZabbixUserMacroGetFilter? other) -> bool
-Community.Zabbix.Requests.ZabbixUserMacroGetFilter.HostId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixUserMacroGetFilter.HostId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixHostId>?
 Community.Zabbix.Requests.ZabbixUserMacroGetFilter.HostId.set -> void
-Community.Zabbix.Requests.ZabbixUserMacroGetFilter.HostMacroId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixUserMacroGetFilter.HostMacroId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixUserMacroId>?
 Community.Zabbix.Requests.ZabbixUserMacroGetFilter.HostMacroId.set -> void
 Community.Zabbix.Requests.ZabbixUserMacroGetFilter.Macro.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixUserMacroGetFilter.Macro.set -> void
@@ -20941,11 +20941,11 @@ Community.Zabbix.Requests.ZabbixValueMapCreateRequest.ZabbixValueMapCreateReques
 Community.Zabbix.ZabbixValueMapFields
 Community.Zabbix.Requests.ZabbixValueMapGetFilter
 Community.Zabbix.Requests.ZabbixValueMapGetFilter.Equals(Community.Zabbix.Requests.ZabbixValueMapGetFilter? other) -> bool
-Community.Zabbix.Requests.ZabbixValueMapGetFilter.HostId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixValueMapGetFilter.HostId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixHostId>?
 Community.Zabbix.Requests.ZabbixValueMapGetFilter.HostId.set -> void
 Community.Zabbix.Requests.ZabbixValueMapGetFilter.Name.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixValueMapGetFilter.Name.set -> void
-Community.Zabbix.Requests.ZabbixValueMapGetFilter.ValueMapId.get -> System.Collections.Generic.IReadOnlyList<ulong>?
+Community.Zabbix.Requests.ZabbixValueMapGetFilter.ValueMapId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixValueMapId>?
 Community.Zabbix.Requests.ZabbixValueMapGetFilter.ValueMapId.set -> void
 Community.Zabbix.Requests.ZabbixValueMapGetFilter.ZabbixValueMapGetFilter() -> void
 Community.Zabbix.Requests.ZabbixValueMapGetFilter.ZabbixValueMapGetFilter(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, Community.Zabbix.ZabbixFieldValue>>? fields) -> void

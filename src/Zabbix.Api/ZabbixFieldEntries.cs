@@ -81,6 +81,19 @@ internal static class ZabbixFieldEntries
         return read;
     }
 
+    /// <summary>A condition's values read back as typed ids; <see langword="null"/> where one isn't an id.</summary>
+    /// <typeparam name="T">The id type.</typeparam>
+    /// <param name="value">The condition, as the wire writes it.</param>
+    /// <param name="convert">Makes the id from its number.</param>
+    /// <returns>The values, or <see langword="null"/>.</returns>
+    public static IReadOnlyList<T>? Ids<T>(ZabbixFieldValue value, Func<ulong, T> convert)
+    {
+        if (Ids(value) is not { } ids) return null;
+        var read = new List<T>(ids.Count);
+        foreach (ulong id in ids) read.Add(convert(id));
+        return read;
+    }
+
     /// <summary>A condition's values read back as floats (numbers or their decimal text); <see langword="null"/> where one isn't.</summary>
     /// <param name="value">The condition, as the wire writes it.</param>
     /// <returns>The values, or <see langword="null"/>.</returns>

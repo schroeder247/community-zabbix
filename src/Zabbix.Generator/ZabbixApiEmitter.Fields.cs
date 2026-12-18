@@ -57,6 +57,15 @@ internal sealed partial class ZabbixApiEmitter
         return bare.StartsWith("object:", StringComparison.Ordinal) && _types.TryGetValue(bare[7..], out TypeDescription? nested) ? nested : null;
     }
 
+    // An id a filter compares as its object's id type (ADR 0034), as the read record types the field: sent as its decimal
+    // text, read back through the id's number; null for an id with no type of its own (a polymorphic objectid).
+    private (string Element, string Value, string Read)? IdFilterShape(TypeDescription owner, FieldDescription field, string member)
+    {
+        if (field.Kind != "id" || ClrType("id", owner.Name, field.Wire) is not { } type || type == "ulong") return null;
+        const string Entries = "global::Community.Zabbix.ZabbixFieldEntries";
+        return (type, Entries + ".Of(" + Local(member) + ", static value => value.Value.ToString(global::System.Globalization.CultureInfo.InvariantCulture))", Entries + ".Ids(wireValue, static id => new " + type + "(id))");
+    }
+
     // How a filter sends one field's values: the element type a caller writes and the conversion to ZabbixFieldValue; and
     // how it reads them back from a condition set by wire name (TrySetMember's wireValue), null where they aren't the
     // element's. A kind with no scalar wire form (a list, a record, JSON) is not a filter's to type.
@@ -171,7 +180,7 @@ internal sealed partial class ZabbixApiEmitter
                 if (field.Kind is not ("string" or ZabbixTypedFields.Interval or ZabbixTypedFields.Duration or ZabbixTypedFields.Port or ZabbixTypedFields.ItemKey or ZabbixTypedFields.Peers) || !seen.Add(member)) continue;
                 members.Add((member, wire, "string", "global::Community.Zabbix.ZabbixFieldValue.FromString(" + Local(member) + ")", "global::Community.Zabbix.ZabbixFieldEntries.Text(wireValue)", field, Prefixed(owner.Name) + "." + Member(field.Name).TrimStart('@')));
             }
-            else if (FilterShape(field.Kind, member) is { } shape && seen.Add(member))
+            else if ((IdFilterShape(owner, field, member) ?? FilterShape(field.Kind, member)) is { } shape && seen.Add(member))
             {
                 members.Add((member, wire, "global::System.Collections.Generic.IReadOnlyList<" + shape.Element + ">", shape.Value, shape.Read, field, Prefixed(owner.Name) + "." + Member(field.Name).TrimStart('@')));
             }

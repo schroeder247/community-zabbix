@@ -28,7 +28,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   reference.
 - **A query's id filters take the object's id type** ([ADR 0034](docs/adr/0034-typed-ids.md)). `Where(h => h.HostId == hostId)`
   takes the `ZabbixHostId` that `CreateAsync` returned, as the id lists (`h.GroupId.In(groupId)`) already did; a number still
-  converts. 118 filter fields across the gets change from `ulong`; polymorphic ids stay `ulong`. Found in beta testing.
+  converts. 118 filter fields across the gets change from `ulong`; polymorphic ids stay `ulong`. The lambda filter records
+  match: `q.Filter.HostId = [hostId]` takes `ZabbixHostId` too (117 members). Found in beta testing.
 - **An enum name the API doesn't know is refused with the names that would do**: `'Equals' is not a
   ZabbixMaintenanceTagOperator: use Equal, NotEqual, Like, NotLike, or the member's number.`
 - **A new logo**: a gauge with its needle in Zabbix red, on the project navy. It replaces the C ring in `assets/logo.svg`
