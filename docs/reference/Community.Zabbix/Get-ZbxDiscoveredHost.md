@@ -11,13 +11,11 @@ Gets the discovered hosts that network discovery found.
 
 ```
 Get-ZbxDiscoveredHost
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
-   [-SelectNetworkDiscoveryRules]
-   [-SelectDiscoveredServices]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -41,8 +39,7 @@ Get-ZbxDiscoveredHost
    -Id <ulong[]>
    [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
-   [-SelectNetworkDiscoveryRules]
-   [-SelectDiscoveredServices]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -66,8 +63,7 @@ Get-ZbxDiscoveredHost
    -Filter <ZabbixDiscoveredHostGetParameters>
    [-NetworkDiscoveryRule <ZabbixReference<ZabbixNetworkDiscoveryRule>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
-   [-SelectNetworkDiscoveryRules]
-   [-SelectDiscoveredServices]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -85,7 +81,7 @@ Get-ZbxDiscoveredHost
 
 ## DESCRIPTION
 
-A discovered host is an address network discovery found, with when it was last up or down and the services found on it. The Get-ZbxDiscoveredHost cmdlet reads them with dhost.get: all of them up to -Limit, by id with -Id or from the pipeline, or with the whole dhost.get selection in -Filter. -NetworkDiscoveryRule and -DiscoveredService narrow the result to the discovered hosts of the objects given, each a name, an id or a piped object. It writes ZabbixDiscoveredHost objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A discovered host is an address network discovery found, with when it was last up or down and the services found on it. The Get-ZbxDiscoveredHost cmdlet reads them with dhost.get: all of them (-First and -Skip page them), by id with -Id or from the pipeline, or with the whole dhost.get selection in -Filter. -NetworkDiscoveryRule and -DiscoveredService narrow the result to the discovered hosts of the objects given, each a name, an id or a piped object. It writes ZabbixDiscoveredHost objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -106,21 +102,6 @@ Get-ZbxDiscoveredHost -CountOutput
 Writes how many discovered hosts the server has, without reading them.
 
 ## PARAMETERS
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -197,28 +178,13 @@ Filters by dservice: ids, names, or objects (e.g. from Get-ZbxDiscoveredService)
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectNetworkDiscoveryRules
+### -Include
 
-Adds the discovery rules that found the host under `drules`.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveredServices
-
-Adds the services found on the host under `dservices`; supports count.
+The related objects to return with every field; each name sends dhost.get's select option of that name (NetworkDiscoveryRules: selectDRules). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

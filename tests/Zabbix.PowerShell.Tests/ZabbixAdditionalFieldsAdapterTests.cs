@@ -115,7 +115,7 @@ public sealed class ZabbixAdditionalFieldsAdapterTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("(Get-ZbxAction -Id 7 -SelectFilter).Filter.conditions[0].conditiontype");
+        Run run = shell.Invoke("(Get-ZbxAction -Id 7 -Include Filter).Filter.conditions[0].conditiontype");
 
         Assert.Empty(run.Errors);
         Assert.Equal(ZabbixActionConditionType.HostGroup, Assert.Single(run.Output).BaseObject);

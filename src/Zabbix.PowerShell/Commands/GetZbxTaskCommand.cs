@@ -10,7 +10,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// By id (a piped id, or a piped object with a <c>TaskId</c>, e.g. from <c>New-ZbxTask</c>, <c>Invoke-ZbxDiagnostic</c> or
 /// <c>Sync-ZbxProxyConfig</c>), or every task the server still tracks. There is no name, <c>-Filter</c> or search
 /// selection. The server answers only diagnostic and configuration reload tasks, and only to a super admin: a check-now
-/// task's id selects nothing.
+/// task's id selects nothing. <c>-First</c> and <c>-Skip</c> page the answer.
 /// </para>
 /// </summary>
 /// <remarks>
@@ -18,7 +18,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// it cannot implement <see cref="IZabbixGetParameters"/>. <c>task.get</c> selects <c>t.type=ZBX_TM_TASK_DATA</c>
 /// (<c>CTask.php</c>, 7.0 to 8.0), the type <c>task.create</c> gives the diagnostic and reload tasks, never a check-now.
 /// </remarks>
-[Cmdlet(VerbsCommon.Get, "ZbxTask")]
+[Cmdlet(VerbsCommon.Get, "ZbxTask", SupportsPaging = true)]
 [OutputType(typeof(ZabbixTaskRecord))]
 public sealed class GetZbxTaskCommand : ZabbixServerCmdlet
 {
@@ -43,7 +43,8 @@ public sealed class GetZbxTaskCommand : ZabbixServerCmdlet
             }
             return;
         }
+        if (Paging.Exhausted) return;
         var parameters = new ZabbixTaskGetParameters { TaskIds = ZabbixIdValues.Ids<ZabbixTaskId>(ids) };
-        WriteAll(cancellationToken => ZabbixClient.Tasks.GetAsync(parameters, cancellationToken), parameters);
+        if (TryRun(cancellationToken => ZabbixClient.Tasks.GetAsync(parameters, cancellationToken), out IReadOnlyList<ZabbixTaskRecord>? tasks, parameters)) WritePaged(tasks);
     }
 }

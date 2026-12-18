@@ -14,5 +14,5 @@ $tags = @(
     New-ZbxServiceProblemTag -Tag 'env' -Operator Like -Value 'prod'
 )
 $null = Set-ZbxService -Name 'Checkout' -ProblemTag $tags
-(Get-ZbxService -Name 'Checkout' -SelectProblemTags).ProblemTags | Format-Table Tag, Operator, Value
+(Get-ZbxService -Name 'Checkout' -Include ProblemTags).ProblemTags | Format-Table Tag, Operator, Value
 #endregion

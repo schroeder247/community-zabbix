@@ -8,14 +8,14 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <para type="synopsis">Gets the server's HA cluster nodes (<c>hanode.get</c>).</para>
 /// <para type="description">
 /// All nodes, the nodes with the given ids, or the nodes whose <c>-Name</c>, <c>-Address</c> and <c>-Status</c> match
-/// exactly (no wildcards: <c>hanode.get</c> has no search).
+/// exactly (no wildcards: <c>hanode.get</c> has no search). <c>-First</c> and <c>-Skip</c> page the answer.
 /// </para>
 /// </summary>
 /// <remarks>
 /// Hand-written: <c>ZabbixHANodeGetParameters</c> has <c>filter</c> but no <c>search</c>, so it cannot implement
 /// <see cref="IZabbixGetParameters"/>.
 /// </remarks>
-[Cmdlet(VerbsCommon.Get, "ZbxHANode", DefaultParameterSetName = ZabbixParameterSets.All)]
+[Cmdlet(VerbsCommon.Get, "ZbxHANode", DefaultParameterSetName = ZabbixParameterSets.All, SupportsPaging = true)]
 [OutputType(typeof(ZabbixHANode))]
 public sealed class GetZbxHANodeCommand : ZabbixServerCmdlet
 {
@@ -39,6 +39,7 @@ public sealed class GetZbxHANodeCommand : ZabbixServerCmdlet
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
+        if (Paging.Exhausted) return;
         Dictionary<string, ZabbixFieldValue>? filter = null;
         if (Name is not null || Address is not null || Status is not null)
         {
@@ -51,7 +52,8 @@ public sealed class GetZbxHANodeCommand : ZabbixServerCmdlet
         {
             HANodeIds = ParameterSetName == ZabbixParameterSets.ById ? [.. Id!] : null,
             Filter = new(filter),
+            Limit = Paging.Limit,
         };
-        WriteAll(cancellationToken => ZabbixClient.HANodes.GetAsync(parameters, cancellationToken), parameters);
+        if (TryRun(cancellationToken => ZabbixClient.HANodes.GetAsync(parameters, cancellationToken), out IReadOnlyList<ZabbixHANode>? nodes, parameters)) WritePaged(nodes);
     }
 }

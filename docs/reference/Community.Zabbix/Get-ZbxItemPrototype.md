@@ -11,7 +11,6 @@ Gets the item prototypes that discovery rules turn into items.
 
 ```
 Get-ZbxItemPrototype
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
@@ -19,16 +18,7 @@ Get-ZbxItemPrototype
    [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>]
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
-   [-SelectValueMap]
-   [-SelectHosts]
-   [-SelectTriggers]
-   [-SelectGraphs]
-   [-SelectDiscoveryRule]
-   [-SelectPreprocessing]
-   [-SelectTags]
-   [-SelectDiscoveryRulePrototype]
-   [-SelectDiscoveryData]
-   [-SelectInheritedTags]
+   [-Include <string[]>]
    [-Editable]
    [-Key <ZabbixItemKey[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -50,23 +40,13 @@ Get-ZbxItemPrototype
 ```
 Get-ZbxItemPrototype
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>]
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
-   [-SelectValueMap]
-   [-SelectHosts]
-   [-SelectTriggers]
-   [-SelectGraphs]
-   [-SelectDiscoveryRule]
-   [-SelectPreprocessing]
-   [-SelectTags]
-   [-SelectDiscoveryRulePrototype]
-   [-SelectDiscoveryData]
-   [-SelectInheritedTags]
+   [-Include <string[]>]
    [-Editable]
    [-Key <ZabbixItemKey[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -94,16 +74,7 @@ Get-ZbxItemPrototype
    [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>]
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
-   [-SelectValueMap]
-   [-SelectHosts]
-   [-SelectTriggers]
-   [-SelectGraphs]
-   [-SelectDiscoveryRule]
-   [-SelectPreprocessing]
-   [-SelectTags]
-   [-SelectDiscoveryRulePrototype]
-   [-SelectDiscoveryData]
-   [-SelectInheritedTags]
+   [-Include <string[]>]
    [-Editable]
    [-Key <ZabbixItemKey[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -131,16 +102,7 @@ Get-ZbxItemPrototype
    [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>]
    [-Graph <ZabbixReference<ZabbixGraph>[]>]
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
-   [-SelectValueMap]
-   [-SelectHosts]
-   [-SelectTriggers]
-   [-SelectGraphs]
-   [-SelectDiscoveryRule]
-   [-SelectPreprocessing]
-   [-SelectTags]
-   [-SelectDiscoveryRulePrototype]
-   [-SelectDiscoveryData]
-   [-SelectInheritedTags]
+   [-Include <string[]>]
    [-Editable]
    [-Key <ZabbixItemKey[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -159,7 +121,7 @@ Get-ZbxItemPrototype
 
 ## DESCRIPTION
 
-An item prototype is the pattern a discovery rule turns into one item per entity it finds, such as the used space of each file system. The Get-ZbxItemPrototype cmdlet reads them with itemprototype.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole itemprototype.get selection in -Filter. -Template, -Host, -Discovery and the other object filters narrow the result to the item prototypes of the objects given, each a name, an id or a piped object. It writes ZabbixItemPrototype objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+An item prototype is the pattern a discovery rule turns into one item per entity it finds, such as the used space of each file system. The Get-ZbxItemPrototype cmdlet reads them with itemprototype.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole itemprototype.get selection in -Filter. -Template, -Host, -Discovery and the other object filters narrow the result to the item prototypes of the objects given, each a name, an id or a piped object. It writes ZabbixItemPrototype objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -203,21 +165,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -339,148 +286,13 @@ Filters by trigger: ids, names, or objects (e.g. from Get-ZbxTrigger). From the 
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectValueMap
+### -Include
 
-Return a valuemap property with the value map of the item prototype. Through -Filter, a field list takes only valuemapid, name and mappings; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHosts
-
-Return a hosts property with the host the item prototype belongs to.
+The related objects to return with every field; each name sends itemprototype.get's select option of that name (ValueMap: selectValueMap). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTriggers
-
-Adds, under `triggers`, the trigger prototypes that reference the item prototype. Supports count.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectGraphs
-
-Adds the graph prototypes that reference the item prototype under `graphs`. Supports count.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryRule
-
-Adds the item prototype's parent low-level discovery rule under `discoveryRule`. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, state, error, parameters, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field. Before Zabbix 7.4 it takes any field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectPreprocessing
-
-Return a preprocessing property with the preprocessing steps of the item prototype.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTags
-
-Return a tags property with the item prototype tags. Through -Filter, a field list takes only tag and value; the server refuses any other field. Before Zabbix 8.0 it takes any field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryRulePrototype
-
-Return a discoveryRulePrototype property with the parent low-level discovery rule prototype the item prototype belongs to. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, parameters, discover, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryData
-
-Return a discoveryData property linking a discovered item prototype to the prototype it came from, with its discovery status and pending delete or disable times. Through -Filter, a field list takes only parent_itemid, key_, status, ts_delete, ts_disable and disable_source; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectInheritedTags
-
-Return an inheritedTags property with the tags found on the template or host and its linked templates. Through -Filter, a field list takes only tag, value, object and objectid; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

@@ -44,10 +44,10 @@ $conditions = @(
 )
 $notify = New-ZbxActionOperation -OperationType Message -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage @{ default_msg = 1 }
 $null = New-ZbxAction -Name 'Web alerts' -EventSource Triggers -Filter @{ evaltype = 'Expression'; formula = 'A and (B or C)'; conditions = $conditions } -Operation $notify
-(Get-ZbxAction -Name 'Web alerts' -SelectFilter).Filter.conditions | Format-Table formulaid, conditiontype, operator, value, value2
+(Get-ZbxAction -Name 'Web alerts' -Include Filter).Filter.conditions | Format-Table formulaid, conditiontype, operator, value, value2
 ```
 
--FormulaId labels each condition so the filter's formula can refer to it; -Value2 carries the tag name of an EventTagValue condition, -Value its value. Get-ZbxAction -SelectFilter reads the stored filter back.
+-FormulaId labels each condition so the filter's formula can refer to it; -Value2 carries the tag name of an EventTagValue condition, -Value its value. Get-ZbxAction -Include Filter reads the stored filter back.
 
 ## PARAMETERS
 

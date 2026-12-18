@@ -11,7 +11,6 @@ Gets the graph prototypes that discovery rules turn into graphs.
 
 ```
 Get-ZbxGraphPrototype
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
@@ -19,16 +18,7 @@ Get-ZbxGraphPrototype
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Item <ZabbixReference<ZabbixItem>[]>]
    [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectTemplateGroups]
-   [-SelectTemplates]
-   [-SelectHosts]
-   [-SelectItems]
-   [-SelectGraphItems]
-   [-SelectDiscoveryRule]
-   [-SelectDiscoveryRulePrototype]
-   [-SelectDiscoveryData]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -49,23 +39,13 @@ Get-ZbxGraphPrototype
 ```
 Get-ZbxGraphPrototype
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Item <ZabbixReference<ZabbixItem>[]>]
    [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectTemplateGroups]
-   [-SelectTemplates]
-   [-SelectHosts]
-   [-SelectItems]
-   [-SelectGraphItems]
-   [-SelectDiscoveryRule]
-   [-SelectDiscoveryRulePrototype]
-   [-SelectDiscoveryData]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -92,16 +72,7 @@ Get-ZbxGraphPrototype
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Item <ZabbixReference<ZabbixItem>[]>]
    [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectTemplateGroups]
-   [-SelectTemplates]
-   [-SelectHosts]
-   [-SelectItems]
-   [-SelectGraphItems]
-   [-SelectDiscoveryRule]
-   [-SelectDiscoveryRulePrototype]
-   [-SelectDiscoveryData]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -128,16 +99,7 @@ Get-ZbxGraphPrototype
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Item <ZabbixReference<ZabbixItem>[]>]
    [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>]
-   [-SelectGroups]
-   [-SelectHostGroups]
-   [-SelectTemplateGroups]
-   [-SelectTemplates]
-   [-SelectHosts]
-   [-SelectItems]
-   [-SelectGraphItems]
-   [-SelectDiscoveryRule]
-   [-SelectDiscoveryRulePrototype]
-   [-SelectDiscoveryData]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -155,7 +117,7 @@ Get-ZbxGraphPrototype
 
 ## DESCRIPTION
 
-A graph prototype is the pattern a discovery rule turns into one graph per entity it finds. The Get-ZbxGraphPrototype cmdlet reads them with graphprototype.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole graphprototype.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the graph prototypes of the objects given, each a name, an id or a piped object. It writes ZabbixGraphPrototype objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A graph prototype is the pattern a discovery rule turns into one graph per entity it finds. The Get-ZbxGraphPrototype cmdlet reads them with graphprototype.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole graphprototype.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the graph prototypes of the objects given, each a name, an id or a piped object. It writes ZabbixGraphPrototype objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -199,21 +161,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -335,148 +282,13 @@ Filters by discoveryrule: ids, names, or objects (e.g. from Get-ZbxDiscoveryRule
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectGroups
+### -Include
 
-Return the host groups and template groups of the graph prototype in a groups property. Deprecated in favour of selectHostGroups and selectTemplateGroups, and accepted only by Zabbix 7.0.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHostGroups
-
-Adds the graph prototype's host groups under `hostgroups`.
+The related objects to return with every field; each name sends graphprototype.get's select option of that name (Groups: selectGroups). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTemplateGroups
-
-Adds the graph prototype's template groups under `templategroups`.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTemplates
-
-Return the templates that the graph prototype belongs to in a templates property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHosts
-
-Return the hosts that the graph prototype belongs to in a hosts property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectItems
-
-Return the items and item prototypes drawn in the graph prototype in an items property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectGraphItems
-
-Return the graph items of the graph prototype in a gitems property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryRule
-
-Return the low-level discovery rule that the graph prototype belongs to in a discoveryRule property. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, state, error, parameters, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field. Before Zabbix 7.4 it takes any field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryRulePrototype
-
-Return the parent low-level discovery rule prototype of the graph prototype in a discoveryRulePrototype property. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, parameters, discover, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryData
-
-Return, for a discovered graph prototype, the link to the prototype it was discovered from and its discovery status in a discoveryData property. Through -Filter, a field list takes only parent_graphid, status and ts_delete; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

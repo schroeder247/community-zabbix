@@ -11,14 +11,10 @@ Gets the proxies that collect data for the server.
 
 ```
 Get-ZbxProxy
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>]
-   [-SelectAssignedHosts]
-   [-SelectHosts]
-   [-SelectProxyGroup]
-   [-SelectApm]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -39,13 +35,9 @@ Get-ZbxProxy
 ```
 Get-ZbxProxy
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>]
-   [-SelectAssignedHosts]
-   [-SelectHosts]
-   [-SelectProxyGroup]
-   [-SelectApm]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -68,10 +60,7 @@ Get-ZbxProxy
    [-SortField <string[]>]
    -Id <ulong[]>
    [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>]
-   [-SelectAssignedHosts]
-   [-SelectHosts]
-   [-SelectProxyGroup]
-   [-SelectApm]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -94,10 +83,7 @@ Get-ZbxProxy
    [-SortField <string[]>]
    -Filter <ZabbixProxyGetParameters>
    [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>]
-   [-SelectAssignedHosts]
-   [-SelectHosts]
-   [-SelectProxyGroup]
-   [-SelectApm]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -115,7 +101,7 @@ Get-ZbxProxy
 
 ## DESCRIPTION
 
-A proxy collects data for the server from the hosts assigned to it, so a remote site needs only one connection to the server. The Get-ZbxProxy cmdlet reads them with proxy.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole proxy.get selection in -Filter. -ProxyGroup narrows the result to the proxies of the given proxy groups, each a name, an id or a piped object. It writes ZabbixProxy objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A proxy collects data for the server from the hosts assigned to it, so a remote site needs only one connection to the server. The Get-ZbxProxy cmdlet reads them with proxy.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole proxy.get selection in -Filter. -ProxyGroup narrows the result to the proxies of the given proxy groups, each a name, an id or a piped object. It writes ZabbixProxy objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -138,11 +124,11 @@ A * in -Name turns the exact match into a search.
 ### Example 3: List the hosts each proxy monitors
 
 ```powershell
-Get-ZbxProxy -Name 'proxy-*' -SelectHosts |
+Get-ZbxProxy -Name 'proxy-*' -Include Hosts |
     Select-Object Name, @{ n = 'Hosts'; e = { $_.Hosts.HostName -join ', ' } }
 ```
 
--SelectHosts adds the hosts to each proxy; they are host records (HostName is the host's technical name).
+-Include Hosts adds the hosts to each proxy; they are host records (HostName is the host's technical name).
 
 ### Example 4: Count proxies without reading them
 
@@ -168,21 +154,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -244,58 +215,13 @@ Filters by proxygroup: ids, names, or objects (e.g. from Get-ZbxProxyGroup). Fro
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectAssignedHosts
+### -Include
 
-Return the hosts that the proxy group has assigned to the proxy in the assignedHosts property; supports count. Through -Filter, a field list takes only hostid, host, monitored_by, status, ipmi_authtype, ipmi_privilege, ipmi_username, ipmi_password, maintenanceid, maintenance_status, maintenance_type, maintenance_from, name, flags, description, tls_connect, tls_accept, tls_issuer, tls_subject, inventory_mode and active_available; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHosts
-
-Return the hosts monitored directly by the proxy in the hosts property; supports count. Through -Filter, a field list takes only hostid, host, monitored_by, status, ipmi_authtype, ipmi_privilege, ipmi_username, ipmi_password, maintenanceid, maintenance_status, maintenance_type, maintenance_from, name, flags, description, tls_connect, tls_accept, tls_issuer, tls_subject, inventory_mode and active_available; the server refuses any other field.
+The related objects to return with every field; each name sends proxy.get's select option of that name (AssignedHosts: selectAssignedHosts). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectProxyGroup
-
-Return the proxy group of the proxy in the proxyGroup property. Through -Filter, a field list takes only name, failover_delay, min_online, description and state; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectApm
-
-Return the proxy's APM data collection settings in the apm property. Through -Filter, a field list takes only data_collection_status, max_messages_per_second and additional_resource_attributes; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

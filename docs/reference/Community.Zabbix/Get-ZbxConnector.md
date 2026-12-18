@@ -11,10 +11,9 @@ Gets the connectors that stream item values and events to other systems.
 
 ```
 Get-ZbxConnector
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
-   [-SelectTags]
+   [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -34,9 +33,8 @@ Get-ZbxConnector
 ```
 Get-ZbxConnector
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
-   [-SelectTags]
+   [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -57,7 +55,7 @@ Get-ZbxConnector
 Get-ZbxConnector
    [-SortField <string[]>]
    -Id <ulong[]>
-   [-SelectTags]
+   [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -78,7 +76,7 @@ Get-ZbxConnector
 Get-ZbxConnector
    [-SortField <string[]>]
    -Filter <ZabbixConnectorGetParameters>
-   [-SelectTags]
+   [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -95,7 +93,7 @@ Get-ZbxConnector
 
 ## DESCRIPTION
 
-A connector streams item values or events to an external HTTP endpoint as newline-delimited JSON, for a system outside Zabbix to consume. The Get-ZbxConnector cmdlet reads them with connector.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole connector.get selection in -Filter. It writes ZabbixConnector objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A connector streams item values or events to an external HTTP endpoint as newline-delimited JSON, for a system outside Zabbix to consume. The Get-ZbxConnector cmdlet reads them with connector.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole connector.get selection in -Filter. It writes ZabbixConnector objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -131,21 +129,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -192,13 +175,13 @@ The full selection, as connector.get's own parameters (a typed record; a hashtab
 | Pipeline input | False |
 | Wildcards | False |
 
-### -SelectTags
+### -Include
 
-Return the tag conditions of each connector in the tags property. Through -Filter, a field list takes only tag, operator and value; the server refuses any other field.
+The related objects to return with every field; each name sends connector.get's select option of that name (Tags: selectTags). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

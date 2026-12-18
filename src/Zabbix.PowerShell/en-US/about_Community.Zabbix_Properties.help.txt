@@ -42,7 +42,7 @@ LONG DESCRIPTION
             Get-ZbxItem -Filter @{ hostids = '10084'; search = @{ key_ = 'vfs.fs' } }
 
         -Filter is its own parameter set: it cannot be combined with -Id or
-        -Name, but the sort, search, -Select* and reference-filter
+        -Name, but the sort, search, -Include and reference-filter
         parameters (-Group, -Host, ...) still add to it.
 
     -AdditionalProperty: any field, last word

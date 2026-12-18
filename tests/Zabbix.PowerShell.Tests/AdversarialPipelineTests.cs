@@ -130,7 +130,7 @@ public sealed class AdversarialPipelineTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Get-ZbxTemplate -SelectGroups -SelectTemplates | Set-ZbxTemplate -Description 'reviewed' -Confirm:$false");
+        Run run = shell.Invoke("Get-ZbxTemplate -Include Groups, Templates | Set-ZbxTemplate -Description 'reviewed' -Confirm:$false");
 
         Assert.Empty(run.Errors);
         foreach (JsonElement request in Assert.Single(server.ParamsOf("template.update")).EnumerateArray())

@@ -12,11 +12,11 @@ New-ZbxService -Name 'Web checkout' -Algorithm MostCritical -Position 0 -Child '
 
 #region Combine rules by count and by percentage
 # The Percent types compare -LimitValue as a percentage of the children; each rule sets -NewStatus when it
-# matches, and the highest resulting status wins. -SelectStatusRules reads the rules back.
+# matches, and the highest resulting status wins. -Include StatusRules reads the rules back.
 $rules = @(
     New-ZbxServiceStatusRule -Type AtLeastPercentWithStatusOrAbove -LimitValue 50 -LimitStatus Average -NewStatus High
     New-ZbxServiceStatusRule -Type AtLeastNWithStatusOrAbove -LimitValue 2 -LimitStatus Disaster -NewStatus Disaster
 )
 $null = Set-ZbxService -Name 'Web checkout' -StatusRule $rules
-(Get-ZbxService -Name 'Web checkout' -SelectStatusRules).StatusRules | Format-Table Type, LimitValue, LimitStatus, NewStatus
+(Get-ZbxService -Name 'Web checkout' -Include StatusRules).StatusRules | Format-Table Type, LimitValue, LimitStatus, NewStatus
 #endregion

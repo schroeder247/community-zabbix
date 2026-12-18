@@ -11,11 +11,10 @@ Gets the proxy groups that share hosts among proxies.
 
 ```
 Get-ZbxProxyGroup
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-Proxy <ZabbixReference<ZabbixProxy>[]>]
-   [-SelectProxies]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -36,10 +35,9 @@ Get-ZbxProxyGroup
 ```
 Get-ZbxProxyGroup
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Proxy <ZabbixReference<ZabbixProxy>[]>]
-   [-SelectProxies]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -62,7 +60,7 @@ Get-ZbxProxyGroup
    [-SortField <string[]>]
    -Id <ulong[]>
    [-Proxy <ZabbixReference<ZabbixProxy>[]>]
-   [-SelectProxies]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -85,7 +83,7 @@ Get-ZbxProxyGroup
    [-SortField <string[]>]
    -Filter <ZabbixProxyGroupGetParameters>
    [-Proxy <ZabbixReference<ZabbixProxy>[]>]
-   [-SelectProxies]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -103,7 +101,7 @@ Get-ZbxProxyGroup
 
 ## DESCRIPTION
 
-A proxy group shares its hosts among its proxies and moves them to another proxy of the group when one goes offline (Zabbix 7.0 and later). The Get-ZbxProxyGroup cmdlet reads them with proxygroup.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole proxygroup.get selection in -Filter. -Proxy narrows the result to the proxy groups of the given proxies, each a name, an id or a piped object. It writes ZabbixProxyGroup objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A proxy group shares its hosts among its proxies and moves them to another proxy of the group when one goes offline (Zabbix 7.0 and later). The Get-ZbxProxyGroup cmdlet reads them with proxygroup.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole proxygroup.get selection in -Filter. -Proxy narrows the result to the proxy groups of the given proxies, each a name, an id or a piped object. It writes ZabbixProxyGroup objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -147,21 +145,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -223,13 +206,13 @@ Filters by proxy: ids, names, or objects (e.g. from Get-ZbxProxy). From the pipe
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectProxies
+### -Include
 
-Return a proxies property with the proxies in the group. Supports count. Through -Filter, a field list takes only proxyid, name, local_address, local_port, operating_mode, allowed_addresses, address, port, description, tls_connect, tls_accept, tls_issuer, tls_subject, custom_timeouts, timeout_zabbix_agent, timeout_simple_check, timeout_snmp_agent, timeout_external_check, timeout_db_monitor, timeout_http_agent, timeout_ssh_agent, timeout_telnet_agent, timeout_script, timeout_browser, timeout_telemetry_query (Zabbix 8.0 and later), lastaccess, version, compatibility and state; the server refuses any other field.
+The related objects to return with every field; each name sends proxygroup.get's select option of that name (Proxies: selectProxies). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

@@ -11,12 +11,9 @@ Gets the dashboards of the Zabbix frontend.
 
 ```
 Get-ZbxDashboard
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
-   [-SelectUsers]
-   [-SelectUserGroups]
-   [-SelectPages]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -37,11 +34,8 @@ Get-ZbxDashboard
 ```
 Get-ZbxDashboard
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
-   [-SelectUsers]
-   [-SelectUserGroups]
-   [-SelectPages]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -63,9 +57,7 @@ Get-ZbxDashboard
 Get-ZbxDashboard
    [-SortField <string[]>]
    -Id <ulong[]>
-   [-SelectUsers]
-   [-SelectUserGroups]
-   [-SelectPages]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -87,9 +79,7 @@ Get-ZbxDashboard
 Get-ZbxDashboard
    [-SortField <string[]>]
    -Filter <ZabbixDashboardGetParameters>
-   [-SelectUsers]
-   [-SelectUserGroups]
-   [-SelectPages]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -107,7 +97,7 @@ Get-ZbxDashboard
 
 ## DESCRIPTION
 
-A dashboard is a page of widgets in the Zabbix frontend, such as graphs, problem lists and maps, shared with users and user groups. The Get-ZbxDashboard cmdlet reads them with dashboard.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole dashboard.get selection in -Filter. It writes ZabbixDashboard objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A dashboard is a page of widgets in the Zabbix frontend, such as graphs, problem lists and maps, shared with users and user groups. The Get-ZbxDashboard cmdlet reads them with dashboard.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole dashboard.get selection in -Filter. It writes ZabbixDashboard objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -143,21 +133,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -204,43 +179,13 @@ The full selection, as dashboard.get's own parameters (a typed record; a hashtab
 | Pipeline input | False |
 | Wildcards | False |
 
-### -SelectUsers
+### -Include
 
-Adds, under `users`, everyone the dashboard is shared with. Through -Filter, a field list takes only userid and permission; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectUserGroups
-
-Adds the user groups that can see the shared dashboard under `userGroups`. Through -Filter, a field list takes only usrgrpid and permission; the server refuses any other field.
+The related objects to return with every field; each name sends dashboard.get's select option of that name (Users: selectUsers). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectPages
-
-Return a pages property with the dashboard pages in display order. Through -Filter, a field list takes only dashboard_pageid, name, display_period and widgets; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

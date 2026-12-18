@@ -11,7 +11,6 @@ Gets the discovery rule prototypes that discovery rules create for what they fin
 
 ```
 Get-ZbxDiscoveryRulePrototype
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
@@ -19,19 +18,7 @@ Get-ZbxDiscoveryRulePrototype
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>]
    [-Interface <ZabbixReference<ZabbixHostInterface>[]>]
-   [-SelectDiscoveryRule]
-   [-SelectDiscoveryRulePrototype]
-   [-SelectDiscoveryData]
-   [-SelectDiscoveryRulePrototypes]
-   [-SelectHosts]
-   [-SelectItems]
-   [-SelectTriggers]
-   [-SelectGraphs]
-   [-SelectHostPrototypes]
-   [-SelectFilter]
-   [-SelectLowLevelDiscoveryMacroPaths]
-   [-SelectPreprocessing]
-   [-SelectOverrides]
+   [-Include <string[]>]
    [-Editable]
    [-Key <ZabbixItemKey[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -53,26 +40,13 @@ Get-ZbxDiscoveryRulePrototype
 ```
 Get-ZbxDiscoveryRulePrototype
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Group <ZabbixReference<ZabbixHostGroup>[]>]
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>]
    [-Interface <ZabbixReference<ZabbixHostInterface>[]>]
-   [-SelectDiscoveryRule]
-   [-SelectDiscoveryRulePrototype]
-   [-SelectDiscoveryData]
-   [-SelectDiscoveryRulePrototypes]
-   [-SelectHosts]
-   [-SelectItems]
-   [-SelectTriggers]
-   [-SelectGraphs]
-   [-SelectHostPrototypes]
-   [-SelectFilter]
-   [-SelectLowLevelDiscoveryMacroPaths]
-   [-SelectPreprocessing]
-   [-SelectOverrides]
+   [-Include <string[]>]
    [-Editable]
    [-Key <ZabbixItemKey[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -100,19 +74,7 @@ Get-ZbxDiscoveryRulePrototype
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>]
    [-Interface <ZabbixReference<ZabbixHostInterface>[]>]
-   [-SelectDiscoveryRule]
-   [-SelectDiscoveryRulePrototype]
-   [-SelectDiscoveryData]
-   [-SelectDiscoveryRulePrototypes]
-   [-SelectHosts]
-   [-SelectItems]
-   [-SelectTriggers]
-   [-SelectGraphs]
-   [-SelectHostPrototypes]
-   [-SelectFilter]
-   [-SelectLowLevelDiscoveryMacroPaths]
-   [-SelectPreprocessing]
-   [-SelectOverrides]
+   [-Include <string[]>]
    [-Editable]
    [-Key <ZabbixItemKey[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -140,19 +102,7 @@ Get-ZbxDiscoveryRulePrototype
    [-HostReference <ZabbixReference<ZabbixHost>[]>]
    [-Discovery <ZabbixReference<ZabbixDiscoveryRule>[]>]
    [-Interface <ZabbixReference<ZabbixHostInterface>[]>]
-   [-SelectDiscoveryRule]
-   [-SelectDiscoveryRulePrototype]
-   [-SelectDiscoveryData]
-   [-SelectDiscoveryRulePrototypes]
-   [-SelectHosts]
-   [-SelectItems]
-   [-SelectTriggers]
-   [-SelectGraphs]
-   [-SelectHostPrototypes]
-   [-SelectFilter]
-   [-SelectLowLevelDiscoveryMacroPaths]
-   [-SelectPreprocessing]
-   [-SelectOverrides]
+   [-Include <string[]>]
    [-Editable]
    [-Key <ZabbixItemKey[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -171,7 +121,7 @@ Get-ZbxDiscoveryRulePrototype
 
 ## DESCRIPTION
 
-A discovery rule prototype is a discovery rule that a parent discovery rule creates for each entity it finds, for nested discovery (Zabbix 7.4 and later). The Get-ZbxDiscoveryRulePrototype cmdlet reads them with discoveryruleprototype.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole discoveryruleprototype.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the discovery rule prototypes of the objects given, each a name, an id or a piped object. It writes ZabbixDiscoveryRulePrototype objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A discovery rule prototype is a discovery rule that a parent discovery rule creates for each entity it finds, for nested discovery (Zabbix 7.4 and later). The Get-ZbxDiscoveryRulePrototype cmdlet reads them with discoveryruleprototype.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole discoveryruleprototype.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the discovery rule prototypes of the objects given, each a name, an id or a piped object. It writes ZabbixDiscoveryRulePrototype objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -215,21 +165,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -351,193 +286,13 @@ Filters by hostinterface: ids, names, or objects (e.g. from Get-ZbxHostInterface
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectDiscoveryRule
+### -Include
 
-Return a discoveryRule property with the parent LLD rule; it is empty when the parent is itself an LLD rule prototype. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, state, error, parameters, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryRulePrototype
-
-Return a discoveryRulePrototype property with the parent LLD rule prototype; it is empty when the parent is an LLD rule. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, parameters, discover, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field.
+The related objects to return with every field; each name sends discoveryruleprototype.get's select option of that name (DiscoveryRule: selectDiscoveryRule). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryData
-
-Return a discoveryData property with the low-level discovery details of a discovered LLD rule prototype, such as its parent prototype, discovery status and scheduled deletion and disabling times. Through -Filter, a field list takes only parent_itemid, key_, status, ts_delete, ts_disable and disable_source; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectDiscoveryRulePrototypes
-
-Return a discoveryRulePrototypes property with the child LLD rule prototypes of each prototype; supports count. Through -Filter, a field list takes only itemid, type, snmp_oid, hostid, name, key_, delay, status, trapper_hosts, templateid, params, ipmi_sensor, authtype, username, password, publickey, privatekey, flags, interfaceid, description, lifetime_type, lifetime, enabled_lifetime_type, enabled_lifetime, jmx_endpoint, master_itemid, timeout, url, query_fields, posts, status_codes, follow_redirects, post_type, http_proxy, headers, retrieve_mode, request_method, output_format (Zabbix 8.0 and later), ssl_cert_file, ssl_key_file, ssl_key_password, verify_peer, verify_host, allow_traps, parameters, discover, uuid, time_shift (Zabbix 8.0 and later), lookback_limit (Zabbix 8.0 and later), granularity (Zabbix 8.0 and later) and query (Zabbix 8.0 and later); the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHosts
-
-Return a hosts property with the host or template that the LLD rule prototype belongs to.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectItems
-
-Return an items property with the item prototypes of the LLD rule prototype; supports count.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTriggers
-
-Return a triggers property with the trigger prototypes of the LLD rule prototype; supports count.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectGraphs
-
-Return a graphs property with the graph prototypes of the LLD rule prototype; supports count.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHostPrototypes
-
-Return a hostPrototypes property with the host prototypes of the LLD rule prototype; supports count.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectFilter
-
-Return a filter property with the filter of the LLD rule prototype.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectLowLevelDiscoveryMacroPaths
-
-Return an lld_macro_paths property with the LLD macros and the paths that supply their values.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectPreprocessing
-
-Return a preprocessing property with the preprocessing steps of the LLD rule prototype.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectOverrides
-
-Return an overrides property with the override filters, conditions and operations applied to prototype objects.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

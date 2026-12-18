@@ -11,13 +11,11 @@ Gets the network discovery rules that scan IP ranges for hosts and services.
 
 ```
 Get-ZbxNetworkDiscoveryRule
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
-   [-SelectDiscoveredHosts]
-   [-SelectNetworkDiscoveryChecks]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -38,12 +36,10 @@ Get-ZbxNetworkDiscoveryRule
 ```
 Get-ZbxNetworkDiscoveryRule
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
-   [-SelectDiscoveredHosts]
-   [-SelectNetworkDiscoveryChecks]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -67,8 +63,7 @@ Get-ZbxNetworkDiscoveryRule
    -Id <ulong[]>
    [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
-   [-SelectDiscoveredHosts]
-   [-SelectNetworkDiscoveryChecks]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -92,8 +87,7 @@ Get-ZbxNetworkDiscoveryRule
    -Filter <ZabbixNetworkDiscoveryRuleGetParameters>
    [-DiscoveredHost <ZabbixReference<ZabbixDiscoveredHost>[]>]
    [-DiscoveredService <ZabbixReference<ZabbixDiscoveredService>[]>]
-   [-SelectDiscoveredHosts]
-   [-SelectNetworkDiscoveryChecks]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -111,7 +105,7 @@ Get-ZbxNetworkDiscoveryRule
 
 ## DESCRIPTION
 
-A network discovery rule scans IP ranges on a schedule with its checks and reports the hosts and services it finds, for discovery actions to act on. The Get-ZbxNetworkDiscoveryRule cmdlet reads them with drule.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole drule.get selection in -Filter. -DiscoveredHost and -DiscoveredService narrow the result to the network discovery rules of the objects given, each a name, an id or a piped object. It writes ZabbixNetworkDiscoveryRule objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A network discovery rule scans IP ranges on a schedule with its checks and reports the hosts and services it finds, for discovery actions to act on. The Get-ZbxNetworkDiscoveryRule cmdlet reads them with drule.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole drule.get selection in -Filter. -DiscoveredHost and -DiscoveredService narrow the result to the network discovery rules of the objects given, each a name, an id or a piped object. It writes ZabbixNetworkDiscoveryRule objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -126,11 +120,11 @@ Get-ZbxNetworkDiscoveryRule -Name 'Local network' | Select-Object NetworkDiscove
 ### Example 2: Get a rule with its checks
 
 ```powershell
-Get-ZbxNetworkDiscoveryRule -Name 'Local network' -SelectNetworkDiscoveryChecks |
+Get-ZbxNetworkDiscoveryRule -Name 'Local network' -Include NetworkDiscoveryChecks |
     ForEach-Object Checks | Select-Object NetworkDiscoveryCheckId, Type, Key, Unique
 ```
 
--SelectNetworkDiscoveryChecks adds the rule's checks (dchecks) as Checks.
+-Include NetworkDiscoveryChecks adds the rule's checks (dchecks) as Checks.
 
 ### Example 3: Find rules by part of their range
 
@@ -144,11 +138,11 @@ Get-ZbxNetworkDiscoveryRule -Search @{ iprange = '192.0.2.' } | Where-Object Nam
 ### Example 4: List the devices a rule has discovered
 
 ```powershell
-Get-ZbxNetworkDiscoveryRule -Name 'Local network' -SelectDiscoveredHosts |
+Get-ZbxNetworkDiscoveryRule -Name 'Local network' -Include DiscoveredHosts |
     Select-Object Name, @{ n = 'Discovered'; e = { @($_.DiscoveredHosts).Count } }
 ```
 
--SelectDiscoveredHosts adds the discovered hosts (dhosts); a rule that has not run yet, as here, has none.
+-Include DiscoveredHosts adds the discovered hosts (dhosts); a rule that has not run yet, as here, has none.
 
 ## PARAMETERS
 
@@ -166,21 +160,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -257,28 +236,13 @@ Filters by dservice: ids, names, or objects (e.g. from Get-ZbxDiscoveredService)
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectDiscoveredHosts
+### -Include
 
-Return the hosts found by the rule in the dhosts property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectNetworkDiscoveryChecks
-
-Return the checks of the rule in the dchecks property.
+The related objects to return with every field; each name sends drule.get's select option of that name (DiscoveredHosts: selectDHosts). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

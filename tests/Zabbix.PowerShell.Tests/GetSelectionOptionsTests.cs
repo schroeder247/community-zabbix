@@ -22,7 +22,7 @@ public sealed class GetSelectionOptionsTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Get-ZbxHostGroup -SelectHosts");
+        Run run = shell.Invoke("Get-ZbxHostGroup -Include Hosts");
 
         Assert.Empty(run.Errors);
         JsonElement request = Assert.Single(server.ParamsOf("hostgroup.get"));
@@ -118,7 +118,7 @@ public sealed class GetSelectionOptionsTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Get-ZbxHost -SelectInterfaces");
+        Run run = shell.Invoke("Get-ZbxHost -Include Interfaces");
 
         Assert.Empty(run.Errors);
         JsonElement request = Assert.Single(server.ParamsOf("host.get"));
@@ -321,7 +321,7 @@ public sealed class GetSelectionOptionsTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("(Get-ZbxService -Id 3 -SelectStatusRules).StatusRules[0].Type");
+        Run run = shell.Invoke("(Get-ZbxService -Id 3 -Include StatusRules).StatusRules[0].Type");
 
         Assert.Empty(run.Errors);
         Assert.Equal(ZabbixServiceStatusRuleType.AtLeastNWithStatusOrAbove, Assert.Single(run.Output).BaseObject);
@@ -330,14 +330,16 @@ public sealed class GetSelectionOptionsTests
     [Fact]
     public void Get_ZbxHost_offers_every_current_select_option_host_get_takes()
     {
-        // The hand-written Get-ZbxHost offers every select option, -SelectDiscoveryData/-SelectDiscoveryRules included,
+        // The hand-written Get-ZbxHost offers every select option, DiscoveryData and DiscoveryRules included,,
         // as every generated Get- does from its parameters record. Deprecated options (Obsolete) are the generated cmdlets' only.
         string[] options = [.. typeof(ZabbixHostGetParameters).GetProperties()
             .Where(p => p.Name.StartsWith("Select", StringComparison.Ordinal) && !p.IsDefined(typeof(ObsoleteAttribute), inherit: false)
                 && !p.IsDefined(typeof(ZabbixUnsupportedAttribute), inherit: false))
             .Select(p => p.Name)];
-        string[] parameters = [.. typeof(Community.Zabbix.PowerShell.Commands.GetZbxHostCommand).GetProperties().Select(p => p.Name)];
+        string[] includes = [.. typeof(Community.Zabbix.PowerShell.Commands.GetZbxHostCommand).GetProperty("Include")!
+            .GetCustomAttributes(typeof(System.Management.Automation.ValidateSetAttribute), inherit: false)
+            .Cast<System.Management.Automation.ValidateSetAttribute>().SelectMany(set => set.ValidValues).Select(name => "Select" + name)];
 
-        Assert.Empty(options.Except(parameters));
+        Assert.Empty(options.Except(includes));
     }
 }

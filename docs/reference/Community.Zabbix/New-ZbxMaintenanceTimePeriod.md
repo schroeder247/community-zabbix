@@ -43,10 +43,10 @@ A Onetime period starts at -StartDate (a date; Unix seconds bind too) and lasts 
 $weekly = New-ZbxMaintenanceTimePeriod -TimePeriodType Weekly -Every 1 -DayOfWeek 64 -StartTime '02:00' -Period 2h
 $since = Get-Date
 $null = New-ZbxMaintenance -Name 'Sunday patching' -Group 'Web servers' -ActiveSince $since -ActiveTill $since.AddDays(90) -TimePeriod $weekly
-(Get-ZbxMaintenance -Name 'Sunday patching' -SelectTimePeriods).TimePeriods | Format-Table timeperiod_type, every, dayofweek, start_time, period
+(Get-ZbxMaintenance -Name 'Sunday patching' -Include TimePeriods).TimePeriods | Format-Table timeperiod_type, every, dayofweek, start_time, period
 ```
 
-Weekly periods use -DayOfWeek as a bit mask (Monday = 1 ... Sunday = 64), -StartTime as the time of day and -Every as the week interval. -SelectTimePeriods reads the stored periods back.
+Weekly periods use -DayOfWeek as a bit mask (Monday = 1 ... Sunday = 64), -StartTime as the time of day and -Every as the week interval. -Include TimePeriods reads the stored periods back.
 
 ### Example 3: Several windows in one maintenance: the last Friday of every month, and every night
 
@@ -57,7 +57,7 @@ $periods = @(
 )
 $since = Get-Date
 $null = New-ZbxMaintenance -Name 'Month-end freeze' -Host 'db-01' -ActiveSince $since -ActiveTill $since.AddDays(365) -TimePeriod $periods
-(Get-ZbxMaintenance -Name 'Month-end freeze' -SelectTimePeriods).TimePeriods | Format-Table timeperiod_type, every, dayofweek, month, start_time, period
+(Get-ZbxMaintenance -Name 'Month-end freeze' -Include TimePeriods).TimePeriods | Format-Table timeperiod_type, every, dayofweek, month, start_time, period
 ```
 
 A Monthly period with -Every 5 (the API's "last" week) and -DayOfWeek 16 (Friday) means "the last Friday"; -Month is a bit mask of months (4095 = all twelve). -TimePeriod takes an array, so one maintenance can hold several windows.

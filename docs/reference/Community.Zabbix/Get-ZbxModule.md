@@ -11,7 +11,6 @@ Gets the frontend modules that add widgets and pages to the frontend.
 
 ```
 Get-ZbxModule
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -70,7 +69,7 @@ Get-ZbxModule
 
 ## DESCRIPTION
 
-A frontend module adds widgets or pages to the Zabbix frontend; it is listed once its files are in the frontend's modules folder, and runs once enabled. The Get-ZbxModule cmdlet reads them with module.get: all of them up to -Limit, by id with -Id or from the pipeline, or with the whole module.get selection in -Filter. It writes ZabbixModule objects or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A frontend module adds widgets or pages to the Zabbix frontend; it is listed once its files are in the frontend's modules folder, and runs once enabled. The Get-ZbxModule cmdlet reads them with module.get: all of them (-First and -Skip page them), by id with -Id or from the pipeline, or with the whole module.get selection in -Filter. It writes ZabbixModule objects or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -83,21 +82,6 @@ Get-ZbxModule -CountOutput
 Writes how many frontend modules the server has, without reading them.
 
 ## PARAMETERS
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 

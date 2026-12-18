@@ -22,6 +22,6 @@ Get-ZbxQueue -Server 'zabbix.example:10051' -ByProxy
 #endregion
 
 #region List the most overdue items
-# -Details lists the items themselves, each with its host and how long it has been overdue; -Limit caps the list (100 by default).
-(Get-ZbxQueue -Server 'zabbix.example:10051' -Details -Limit 10).Items
+# -Details lists the items themselves, each with its host and how long it has been overdue; -First caps the list (100 by default).
+(Get-ZbxQueue -Server 'zabbix.example:10051' -Details -First 10).Items
 #endregion

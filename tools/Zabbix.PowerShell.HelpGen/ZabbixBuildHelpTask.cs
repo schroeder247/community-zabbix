@@ -24,7 +24,7 @@ public sealed class ZabbixBuildHelpTask : MSBuildTask
     public ITaskItem[] Sources { get; set; } = [];
 
     /// <summary>The files declaring the cmdlet base classes (<c>ZabbixCmdlet.cs</c>, <c>ZabbixServerCmdlet.cs</c>,
-    /// <c>ZabbixCrudCmdlets.cs</c>): <c>-Connection</c>, and the CRUD bases' own <c>-Id</c>/<c>-Filter</c>/<c>-Limit</c>/
+    /// <c>ZabbixCrudCmdlets.cs</c>): <c>-Connection</c>, and the CRUD bases' own <c>-Id</c>/<c>-Filter</c>/
     /// <c>-Force</c>, which a derived <c>[Cmdlet]</c> class inherits rather than redeclares.</summary>
     [Required]
     public ITaskItem[] BaseClassSources { get; set; } = [];

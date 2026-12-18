@@ -27,9 +27,9 @@ Get-ZbxAlert -Action 'Notify on disaster' | Select-Object AlertId, SendTo, Subje
 #endregion
 
 #region Get the latest alerts about a host, with the media type used
-# -Host narrows to alerts about the host's events; sort by clock, newest first, and keep ten. -SelectMediaTypes
+# -Host narrows to alerts about the host's events; sort by clock, newest first, and keep ten. -Include MediaTypes
 # adds the media type to each alert.
-Get-ZbxAlert -Host 'web-01' -SelectMediaTypes -SortField clock -SortOrder Descending -Limit 10 |
+Get-ZbxAlert -Host 'web-01' -Include MediaTypes -SortField clock -SortOrder Descending -First 10 |
     Select-Object Time, SendTo,
         @{ n = 'Media'; e = { $_.MediaTypes.Name } }, Status
 #endregion
@@ -37,6 +37,6 @@ Get-ZbxAlert -Host 'web-01' -SelectMediaTypes -SortField clock -SortOrder Descen
 #region Find alerts that failed to go out
 # Status is an enum on the record; failed alerts carry the reason in Error (here: the 'Mail relay' media type is
 # disabled).
-Get-ZbxAlert -Limit 100 -SortField clock -SortOrder Descending | Where-Object Status -EQ Failed |
+Get-ZbxAlert -First 100 -SortField clock -SortOrder Descending | Where-Object Status -EQ Failed |
     Select-Object AlertId, SendTo, Error
 #endregion

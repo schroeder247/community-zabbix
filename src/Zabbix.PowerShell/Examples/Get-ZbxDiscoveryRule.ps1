@@ -21,7 +21,7 @@ Get-ZbxDiscoveryRule -Template 'Linux by Zabbix agent' | Select-Object Name, Key
 #endregion
 
 #region Get the rules of the hosts a search finds, through the pipeline
-# Get-ZbxHost writes host objects; Get-ZbxDiscoveryRule binds each one to -Host. -SelectHosts adds the owning host.
-Get-ZbxHost -Name 'web-01' | Get-ZbxDiscoveryRule -SelectHosts |
+# Get-ZbxHost writes host objects; Get-ZbxDiscoveryRule binds each one to -Host. -Include Hosts adds the owning host.
+Get-ZbxHost -Name 'web-01' | Get-ZbxDiscoveryRule -Include Hosts |
     Select-Object @{ n = 'Host'; e = { $_.Hosts.HostName } }, Name, Key
 #endregion

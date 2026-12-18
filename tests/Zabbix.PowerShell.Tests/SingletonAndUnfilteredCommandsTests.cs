@@ -211,13 +211,13 @@ public sealed class SingletonAndUnfilteredCommandsTests
     [Fact]
     public async Task Get_ZbxGraphItem_SelectGraphs_extends_the_related_graphs()
     {
-        // The -SelectGraphs switch.
+        // The -Include Graphs switch.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("graphitem.get", "[]");
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Get-ZbxGraphItem -Id 42 -SelectGraphs");
+        Run run = shell.Invoke("Get-ZbxGraphItem -Id 42 -Include Graphs");
 
         Assert.Empty(run.Errors);
         JsonElement request = Assert.Single(server.ParamsOf("graphitem.get"));
@@ -319,7 +319,7 @@ public sealed class SingletonAndUnfilteredCommandsTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Get-ZbxTrend agent.ping -From ([DateTimeOffset]::FromUnixTimeSeconds(1690000000)) -Till ([DateTimeOffset]::FromUnixTimeSeconds(1700000000)) -Limit 10");
+        Run run = shell.Invoke("Get-ZbxTrend agent.ping -From ([DateTimeOffset]::FromUnixTimeSeconds(1690000000)) -Till ([DateTimeOffset]::FromUnixTimeSeconds(1700000000)) -First 10");
 
         Assert.Empty(run.Errors);
         Assert.Single(run.Output);

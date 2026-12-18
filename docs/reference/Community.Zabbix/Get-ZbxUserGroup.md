@@ -11,21 +11,13 @@ Gets the user groups that set users' permissions.
 
 ```
 Get-ZbxUserGroup
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
    [-Mfa <ZabbixReference<ZabbixMfaMethod>[]>]
    [-Proxy <ZabbixReference<ZabbixProxy>[]>]
    [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>]
-   [-SelectUsers]
-   [-SelectRights]
-   [-SelectHostGroupRights]
-   [-SelectTemplateGroupRights]
-   [-SelectTagFilters]
-   [-SelectApmFilters]
-   [-SelectProxies]
-   [-SelectProxyGroups]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -46,20 +38,12 @@ Get-ZbxUserGroup
 ```
 Get-ZbxUserGroup
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
    [-Mfa <ZabbixReference<ZabbixMfaMethod>[]>]
    [-Proxy <ZabbixReference<ZabbixProxy>[]>]
    [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>]
-   [-SelectUsers]
-   [-SelectRights]
-   [-SelectHostGroupRights]
-   [-SelectTemplateGroupRights]
-   [-SelectTagFilters]
-   [-SelectApmFilters]
-   [-SelectProxies]
-   [-SelectProxyGroups]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -85,14 +69,7 @@ Get-ZbxUserGroup
    [-Mfa <ZabbixReference<ZabbixMfaMethod>[]>]
    [-Proxy <ZabbixReference<ZabbixProxy>[]>]
    [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>]
-   [-SelectUsers]
-   [-SelectRights]
-   [-SelectHostGroupRights]
-   [-SelectTemplateGroupRights]
-   [-SelectTagFilters]
-   [-SelectApmFilters]
-   [-SelectProxies]
-   [-SelectProxyGroups]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -118,14 +95,7 @@ Get-ZbxUserGroup
    [-Mfa <ZabbixReference<ZabbixMfaMethod>[]>]
    [-Proxy <ZabbixReference<ZabbixProxy>[]>]
    [-ProxyGroup <ZabbixReference<ZabbixProxyGroup>[]>]
-   [-SelectUsers]
-   [-SelectRights]
-   [-SelectHostGroupRights]
-   [-SelectTemplateGroupRights]
-   [-SelectTagFilters]
-   [-SelectApmFilters]
-   [-SelectProxies]
-   [-SelectProxyGroups]
+   [-Include <string[]>]
    [-Editable]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
@@ -143,7 +113,7 @@ Get-ZbxUserGroup
 
 ## DESCRIPTION
 
-A user group is a named set of users that sets their permissions on host and template groups, their frontend access and their authentication. The Get-ZbxUserGroup cmdlet reads them with usergroup.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole usergroup.get selection in -Filter. -User, -Mfa, -Proxy and the other object filters narrow the result to the user groups of the objects given, each a name, an id or a piped object. It writes ZabbixUserGroup objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A user group is a named set of users that sets their permissions on host and template groups, their frontend access and their authentication. The Get-ZbxUserGroup cmdlet reads them with usergroup.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole usergroup.get selection in -Filter. -User, -Mfa, -Proxy and the other object filters narrow the result to the user groups of the objects given, each a name, an id or a piped object. It writes ZabbixUserGroup objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -158,10 +128,10 @@ Get-ZbxUserGroup -Name 'Operators' | Select-Object UserGroupId, Name, GuiAccess,
 ### Example 2: List a group's members
 
 ```powershell
-(Get-ZbxUserGroup -Name 'Operators' -SelectUsers).Users | Select-Object UserName
+(Get-ZbxUserGroup -Name 'Operators' -Include Users).Users | Select-Object UserName
 ```
 
--SelectUsers adds the group's users to each group.
+-Include Users adds the group's users to each group.
 
 ### Example 3: Find the groups a user is in
 
@@ -174,7 +144,7 @@ Get-ZbxUserGroup -User 'jdoe' | Select-Object Name
 ### Example 4: Report every group with its member count
 
 ```powershell
-Get-ZbxUserGroup -SelectUsers | Select-Object Name, @{ n = 'Members'; e = { @($_.Users).Count } } |
+Get-ZbxUserGroup -Include Users | Select-Object Name, @{ n = 'Members'; e = { @($_.Users).Count } } |
     Sort-Object Members -Descending
 ```
 
@@ -196,21 +166,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -317,118 +272,13 @@ Filters by proxygroup: ids, names, or objects (e.g. from Get-ZbxProxyGroup). Fro
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -SelectUsers
+### -Include
 
-Return the members of each user group in the users property. Through -Filter, a field list takes only userid, username, name, surname, url, autologin, autologout, lang, default_maintenance_period (Zabbix 8.0 and later), refresh, theme, attempt_failed, attempt_ip, attempt_clock, rows_per_page, timezone, roleid, userdirectoryid, ts_provisioned and provisioned; the server refuses any other field. Before Zabbix 7.4 it takes any field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectRights
-
-Return the host group permissions of each user group in the rights property. Deprecated in Zabbix 7.0 and removed in 7.4; use the host group rights selection instead.
+The related objects to return with every field; each name sends usergroup.get's select option of that name (Users: selectUsers). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectHostGroupRights
-
-Return the host group permissions of each user group in the hostgroup_rights property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTemplateGroupRights
-
-Return the template group permissions of each user group in the templategroup_rights property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectTagFilters
-
-Return the tag-based permissions of each user group in the tag_filters property.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectApmFilters
-
-Return the APM resource attribute filters of each user group in the apm_filters property. Through -Filter, a field list takes only key, value and signal_type; the server refuses any other field.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectProxies
-
-Return the proxy access list of each user group in the proxies property. Available only to super admins.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -SelectProxyGroups
-
-Return the proxy group access list of each user group in the proxy_groups property. Available only to super admins.
-
-| | |
-| --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

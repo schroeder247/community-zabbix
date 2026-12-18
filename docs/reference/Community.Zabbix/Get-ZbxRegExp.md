@@ -11,10 +11,9 @@ Gets the global regular expressions that log items and discovery filters refer t
 
 ```
 Get-ZbxRegExp
-   [-Limit <int>]
    [-SortField <string[]>]
    [-Id <ulong[]>]
-   [-SelectExpressions]
+   [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -34,9 +33,8 @@ Get-ZbxRegExp
 ```
 Get-ZbxRegExp
    [-Name] <string[]>
-   [-Limit <int>]
    [-SortField <string[]>]
-   [-SelectExpressions]
+   [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -57,7 +55,7 @@ Get-ZbxRegExp
 Get-ZbxRegExp
    [-SortField <string[]>]
    -Id <ulong[]>
-   [-SelectExpressions]
+   [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -78,7 +76,7 @@ Get-ZbxRegExp
 Get-ZbxRegExp
    [-SortField <string[]>]
    -Filter <ZabbixRegExpGetParameters>
-   [-SelectExpressions]
+   [-Include <string[]>]
    [-SortOrder <ListSortDirection[]>]
    [-Search <Hashtable>]
    [-SearchByAny]
@@ -95,7 +93,7 @@ Get-ZbxRegExp
 
 ## DESCRIPTION
 
-A global regular expression is a named set of expressions that log items, low-level discovery filters and other fields refer to as @name. The Get-ZbxRegExp cmdlet reads them with regexp.get: all of them up to -Limit, by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole regexp.get selection in -Filter. It writes ZabbixRegExp objects, with their related objects when a -Select switch asks for them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+A global regular expression is a named set of expressions that log items, low-level discovery filters and other fields refer to as @name. The Get-ZbxRegExp cmdlet reads them with regexp.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole regexp.get selection in -Filter. It writes ZabbixRegExp objects, with their related objects when -Include names them, or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -131,21 +129,6 @@ The objects' names, each matched exactly, as Zabbix stores it; * and ? are wildc
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All, ByName |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
@@ -192,13 +175,13 @@ The full selection, as regexp.get's own parameters (a typed record; a hashtable 
 | Pipeline input | False |
 | Wildcards | False |
 
-### -SelectExpressions
+### -Include
 
-Return an expressions property with the expressions of the global regular expression. Through -Filter, a field list takes only expression, expression_type, exp_delimiter and case_sensitive; the server refuses any other field.
+The related objects to return with every field; each name sends regexp.get's select option of that name (Expressions: selectExpressions). Tab completes the names.
 
 | | |
 | --- | --- |
-| Type | `SwitchParameter` |
+| Type | `string[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |

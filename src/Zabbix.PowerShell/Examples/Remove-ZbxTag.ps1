@@ -23,12 +23,12 @@ $null = Add-ZbxTag -Host 'web-01' -Name 'team' -Value 'checkout'
 #region Remove only one value of a tag
 # With -Value, only the tag with that exact name and value is removed.
 Remove-ZbxTag 'team' 'checkout' -Host 'web-01'
-(Get-ZbxHost -Name 'web-01' -SelectTags).Tags | Select-Object Tag, Value
+(Get-ZbxHost -Name 'web-01' -Include Tags).Tags | Select-Object Tag, Value
 #endregion
 
 #region Remove a tag from every host of a group, through the pipeline
 # Get-ZbxHost writes host objects; Remove-ZbxTag binds each one. Hosts without the tag are left as they are.
 Get-ZbxHost -Group 'Web servers' | Remove-ZbxTag -Name 'env' -WhatIf
 Get-ZbxHost -Group 'Web servers' | Remove-ZbxTag -Name 'env'
-Get-ZbxHost -Group 'Web servers' -SelectTags | Select-Object HostName, @{ n = 'TagCount'; e = { @($_.Tags).Count } }
+Get-ZbxHost -Group 'Web servers' -Include Tags | Select-Object HostName, @{ n = 'TagCount'; e = { @($_.Tags).Count } }
 #endregion

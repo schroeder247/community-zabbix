@@ -31,7 +31,6 @@ public sealed class AdversarialParameterTests
     [InlineData("Get-ZbxHost -Id 'web-01'")]
     [InlineData("Get-ZbxHost -Id -1")]
     [InlineData("Get-ZbxHost -Id 18446744073709551616")]
-    [InlineData("Get-ZbxHost -Limit 0")]
     [InlineData("Get-ZbxHost -SortOrder Sideways")]
     [InlineData("Get-ZbxHost -Filter $null")]
     [InlineData("Get-ZbxHost 10084")]

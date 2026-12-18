@@ -61893,7 +61893,7 @@
     "create": "-ImageType Icon -ImageData $png",
     "change": "-NewName 'Server rack'",
     "changeNote": "Renames {target} to Server rack.",
-    "createSetup": "$png = (Get-ZbxImage -Name 'Server_(96)' -SelectImage).ImageData",
+    "createSetup": "$png = (Get-ZbxImage -Name 'Server_(96)' -Include Image).ImageData",
     "createNote": "-ImageData is the PNG as Base64 text, here a copy of a stock icon; [Convert]::ToBase64String([IO.File]::ReadAllBytes('rack.png')) reads one from a file."
    },
    "model": "Image",

@@ -4,9 +4,9 @@ $null = New-ZbxHost -Host 'web-02' -Group 'Web servers'
 $null = Set-ZbxHost -Name 'web-02' -Status Disabled
 
 #region Show the latest changes
-# Audit records are returned oldest first unless sorted; -SortField clock -SortOrder Descending with -Limit gives
+# Audit records are returned oldest first unless sorted; -SortField clock -SortOrder Descending with -First gives
 # the newest. Action is a number (0 add, 1 update, 2 delete, 8 login ...).
-Get-ZbxAuditLog -SortField clock -SortOrder Descending -Limit 5 |
+Get-ZbxAuditLog -SortField clock -SortOrder Descending -First 5 |
     Select-Object Time, UserName, Action, ResourceName
 #endregion
 

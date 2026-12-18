@@ -54,7 +54,7 @@ $operations = @(
 )
 $condition = New-ZbxActionCondition -ConditionType Trigger -Operator Equal -Value $trigger.TriggerId
 $null = New-ZbxAction -Name 'Escalate web problems' -EventSource Triggers -EscalationPeriod '15m' -Filter @{ evaltype = 'AndOr'; conditions = @($condition) } -Operation $operations
-(Get-ZbxAction -Name 'Escalate web problems' -SelectOperations).Operations | Format-Table operationtype, esc_step_from, esc_step_to
+(Get-ZbxAction -Name 'Escalate web problems' -Include Operations).Operations | Format-Table operationtype, esc_step_from, esc_step_to
 ```
 
 -EscalationStepFrom/-EscalationStepTo place an operation on the escalation ladder; step 2 starts one -EscalationPeriod after step 1. -OperationCommand names the global script (scope Action) and -OperationCommandHost the host to run it on.

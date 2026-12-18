@@ -72,7 +72,7 @@ $checks = @(
     New-ZbxNetworkDiscoveryCheck -Type ZabbixAgent -CheckKey 'system.hostname' -Ports 10050 -Unique 1
 )
 New-ZbxNetworkDiscoveryRule -Name 'Local network' -IPRange '192.0.2.1-254' -Check $checks -Status Disabled | Out-Null
-Get-ZbxNetworkDiscoveryRule -Name 'Local network' -SelectNetworkDiscoveryChecks |
+Get-ZbxNetworkDiscoveryRule -Name 'Local network' -Include NetworkDiscoveryChecks |
     ForEach-Object Checks | Select-Object Type, Key, Ports, Unique
 ```
 

@@ -15,6 +15,9 @@ Get-ZbxHANode
    [-Address <string>]
    [-Status <ZabbixHANodeStatus>]
    [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
    [<CommonParameters>]
 ```
 
@@ -24,6 +27,9 @@ Get-ZbxHANode
 Get-ZbxHANode
    [-Id] <string[]>
    [-Connection <ZabbixConnection>]
+   [-First <UInt64>]
+   [-Skip <UInt64>]
+   [-IncludeTotalCount]
    [<CommonParameters>]
 ```
 
@@ -125,6 +131,18 @@ The server to talk to: a connection name from Get-ZbxContext, or the connection 
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | False |
+
+### -First
+
+Gets only the first this many objects: the server returns no more.
+
+### -Skip
+
+Passes over this many objects before it writes the rest.
+
+### -IncludeTotalCount
+
+Writes, after the objects, how many objects the selection finds before -First and -Skip.
 
 ### CommonParameters
 

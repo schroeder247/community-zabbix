@@ -11,7 +11,6 @@ Gets the audit log records that say who changed what.
 
 ```
 Get-ZbxAuditLog
-   [-Limit <int>]
    [-SortField <string[]>]
    [-User <ZabbixReference<ZabbixUser>[]>]
    [-From <DateTimeOffset>]
@@ -55,18 +54,18 @@ Get-ZbxAuditLog
 
 ## DESCRIPTION
 
-An audit log record says who changed what and when: the user, the action, the object and the old and new values. The Get-ZbxAuditLog cmdlet reads them with auditlog.get: all of them up to -Limit, or with the whole auditlog.get selection in -Filter. -User narrows the result to the audit log records of the given users, each a name, an id or a piped object. It writes ZabbixAuditLogEntry objects or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
+An audit log record says who changed what and when: the user, the action, the object and the old and new values. The Get-ZbxAuditLog cmdlet reads them with auditlog.get: all of them (-First and -Skip page them), or with the whole auditlog.get selection in -Filter. -User narrows the result to the audit log records of the given users, each a name, an id or a piped object. It writes ZabbixAuditLogEntry objects or, with -CountOutput, the number of matches; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
 ### Example 1: Show the latest changes
 
 ```powershell
-Get-ZbxAuditLog -SortField clock -SortOrder Descending -Limit 5 |
+Get-ZbxAuditLog -SortField clock -SortOrder Descending -First 5 |
     Select-Object Time, UserName, Action, ResourceName
 ```
 
-Audit records are returned oldest first unless sorted; -SortField clock -SortOrder Descending with -Limit gives the newest. Action is a number (0 add, 1 update, 2 delete, 8 login ...).
+Audit records are returned oldest first unless sorted; -SortField clock -SortOrder Descending with -First gives the newest. Action is a number (0 add, 1 update, 2 delete, 8 login ...).
 
 ### Example 2: Show what changed on one object
 
@@ -87,21 +86,6 @@ Get-ZbxAuditLog -User 'Admin' -Filter @{ filter = @{ action = 8 }; limit = 5 } -
 -User takes a user name, id or object; with -Filter the server keeps only action 8 (login), newest first.
 
 ## PARAMETERS
-
-### -Limit
-
-At most this many objects.
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | All |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
 
 ### -SortField
 
