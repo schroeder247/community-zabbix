@@ -38,7 +38,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   item assignments. Those protocols still write ids as JSON numbers. In PowerShell, `-Id` and every id parameter take
   the object's id type; numbers, text, CSV columns and piped records bind as before. A test now fails the build when a
   raw `ulong` id appears in a public surface; the ids whose object another field names (`objectid`, `resourceid`,
-  `elementid`) are listed there and stay `ulong`.
+  `elementid`) are listed there and stay `ulong`. Beside them, typed accessors read the id by its kind:
+  `ZabbixEvent.TriggerId`, `ItemId`, `DiscoveryRuleId`, `ServiceId`, `DiscoveredHostId` and `DiscoveredServiceId` (and the
+  first four on `ZabbixProblem`), and `ZabbixMapElement.ElementHostId`, `ElementMapId`, `ElementTriggerId`,
+  `ElementHostGroupId` and `ElementImageId`; each is `null` when the object is another kind.
 - **An enum name the API doesn't know is refused with the names that would do**: `'Equals' is not a
   ZabbixMaintenanceTagOperator: use Equal, NotEqual, Like, NotLike, or the member's number.`
 - **A new logo**: a gauge with its needle in Zabbix red, on the project navy. It replaces the C ring in `assets/logo.svg`

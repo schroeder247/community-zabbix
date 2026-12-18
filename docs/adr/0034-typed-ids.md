@@ -71,7 +71,9 @@ that record's id type, so `Groups = [new(group)]` and `Groups = [groupId]` both 
    HTTP test's step and a value map's mapping. 34 in all; each has its id type, though no client reads it alone.
 
 An id whose object another field says (`objectid` beside `object`, an audit entry's `resourceid`, a map element's
-`elementid`, a page target's `Id` beside its `Kind`) stays `ulong`: no one type names it. A conformance test lists each
+`elementid`, a page target's `Id` beside its `Kind`) stays `ulong`: no one type names it. Typed accessors sit beside an
+event's, a problem's and a map element's (`ZabbixEvent.TriggerId`, `ZabbixMapElement.ElementHostId`, …): each reads the
+id as its kind's type, and is `null` for another kind. A conformance test lists each
 of these and fails when any other public member of any package, or any module parameter, holds a raw `ulong` id
 (`DesignConformanceTests.Every_public_id_an_object_owns_is_its_objects_id_type`,
 `ModuleShapeTests.Every_module_id_an_object_owns_is_its_objects_id_type`). Lists follow their element

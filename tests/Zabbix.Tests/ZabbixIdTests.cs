@@ -108,4 +108,20 @@ public sealed class ZabbixIdTests
         Assert.Equal("""["1","2"]""", many.Element.GetRawText());
         Assert.Equal("""["5"]""", new ZabbixHostGetFilter { HostId = [5] }["hostid"].Element.GetRawText());
     }
+
+    [Fact]
+    public void A_polymorphic_id_reads_as_the_type_its_kind_names_and_as_no_other()
+    {
+        var trigger = new ZabbixEvent { ObjectType = ZabbixEventObject.Trigger, ObjectId = 13491 };
+        var item = new ZabbixProblem { ObjectType = ZabbixEventObject.Item, ObjectId = 42237 };
+        var map = new ZabbixMapElement { ElementType = ZabbixMapElementType.Map, ElementId = 3 };
+
+        Assert.Equal(new ZabbixTriggerId(13491), trigger.TriggerId);
+        Assert.Null(trigger.ItemId);
+        Assert.Equal(new ZabbixItemId(42237), item.ItemId);
+        Assert.Null(item.TriggerId);
+        Assert.Equal(new ZabbixMapId(3), map.ElementMapId);
+        Assert.Null(map.ElementHostId);
+        Assert.DoesNotContain("triggerid", JsonSerializer.Serialize(trigger, ZabbixApiJson.Default.ZabbixEvent), StringComparison.OrdinalIgnoreCase);   // read from objectid, never sent
+    }
 }

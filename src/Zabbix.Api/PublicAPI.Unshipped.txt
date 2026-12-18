@@ -29012,3 +29012,18 @@ Community.Zabbix.Requests.ZabbixUserMacroUpdateGlobalRequest.ZabbixUserMacroUpda
 Community.Zabbix.Requests.ZabbixUserGroupTemplateGroupRightRequest.ZabbixUserGroupTemplateGroupRightRequest(Community.Zabbix.ZabbixTemplateGroupId id, Community.Zabbix.ZabbixPermissionLevel permission) -> void
 Community.Zabbix.Requests.ZabbixUserGroupRightRequest.ZabbixUserGroupRightRequest(Community.Zabbix.ZabbixHostGroupId id, Community.Zabbix.ZabbixPermissionLevel permission) -> void
 Community.Zabbix.Requests.ZabbixUserGroupHostGroupRightRequest.ZabbixUserGroupHostGroupRightRequest(Community.Zabbix.ZabbixHostGroupId id, Community.Zabbix.ZabbixPermissionLevel permission) -> void
+Community.Zabbix.ZabbixProblem.TriggerId.get -> Community.Zabbix.ZabbixTriggerId?
+Community.Zabbix.ZabbixProblem.ItemId.get -> Community.Zabbix.ZabbixItemId?
+Community.Zabbix.ZabbixProblem.DiscoveryRuleId.get -> Community.Zabbix.ZabbixDiscoveryRuleId?
+Community.Zabbix.ZabbixProblem.ServiceId.get -> Community.Zabbix.ZabbixServiceId?
+Community.Zabbix.ZabbixMapElement.ElementHostId.get -> Community.Zabbix.ZabbixHostId?
+Community.Zabbix.ZabbixMapElement.ElementMapId.get -> Community.Zabbix.ZabbixMapId?
+Community.Zabbix.ZabbixMapElement.ElementTriggerId.get -> Community.Zabbix.ZabbixTriggerId?
+Community.Zabbix.ZabbixMapElement.ElementImageId.get -> Community.Zabbix.ZabbixImageId?
+Community.Zabbix.ZabbixMapElement.ElementHostGroupId.get -> Community.Zabbix.ZabbixHostGroupId?
+Community.Zabbix.ZabbixEvent.TriggerId.get -> Community.Zabbix.ZabbixTriggerId?
+Community.Zabbix.ZabbixEvent.ItemId.get -> Community.Zabbix.ZabbixItemId?
+Community.Zabbix.ZabbixEvent.DiscoveryRuleId.get -> Community.Zabbix.ZabbixDiscoveryRuleId?
+Community.Zabbix.ZabbixEvent.ServiceId.get -> Community.Zabbix.ZabbixServiceId?
+Community.Zabbix.ZabbixEvent.DiscoveredHostId.get -> Community.Zabbix.ZabbixDiscoveredHostId?
+Community.Zabbix.ZabbixEvent.DiscoveredServiceId.get -> Community.Zabbix.ZabbixDiscoveredServiceId?
