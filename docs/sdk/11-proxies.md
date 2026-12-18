@@ -147,13 +147,17 @@ using System.Net;
 
 await using ZabbixPassiveProxy proxy = ZabbixPassiveProxy.CreateBuilder("dmz-proxy")
     .WithVersion("7.4")                                           // the server's major.minor
-    .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))                     // the server, and the agents and senders that report here
+    .AllowServer("zbx-server-01")                                 // only the server may push config and pull data
+    .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))                     // the agents and senders that report here
     .Build();
 await proxy.StartAsync();
 ```
 
 One listener answers the server, the agents, and the senders:
 
+- A passive proxy requires `AllowServer`, Zabbix's `Server=` line: each call adds an address, a network or a DNS name. Only
+  the server may push `proxy config` and pull `proxy data` and `proxy tasks`; anyone else is answered `failed` (event 7035).
+  The listener admits the server beside the peers `AllowPeer` admits.
 - The server pushes `proxy config`. The proxy merges it and answers `success`.
 - The server pulls `proxy data`, one page per visit, and `proxy tasks`.
 - Only the server's `success` acknowledges a page. An unacknowledged page is the next pull's, with the same ids.
@@ -301,6 +305,7 @@ byte[] key = Convert.FromHexString(File.ReadAllText("/etc/zabbix/dmz-proxy.psk")
 
 await using ZabbixPassiveProxy proxy = ZabbixPassiveProxy.CreateBuilder("dmz-proxy")
     .WithVersion("7.4")
+    .AllowServer("zbx-server-01")
     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
     .WithPsk("dmz-proxy", key)                                    // the server connects with the proxy's key
     .AllowPsk("web-01", web01Key)                                 // an agent connects with its own
@@ -359,6 +364,7 @@ builder.Services.AddZabbixActiveProxy("proxy-01")
 
 builder.Services.AddZabbixPassiveProxy("dmz-proxy")
     .WithVersion("7.4")
+    .AllowServer("zbx-server-01")
     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"));
 
 builder.Services.AddHealthChecks()
