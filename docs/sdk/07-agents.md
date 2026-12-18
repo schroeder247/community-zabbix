@@ -798,6 +798,32 @@ See [Send or answer your application's metrics](#send-or-answer-your-application
 
 </details>
 
+<details>
+<summary>Solution</summary>
+
+On the server, give the host `web-01` a trapper item with the key `lab.jobs`. Then:
+
+```csharp
+using System.Diagnostics.Metrics;
+
+Meter meter = new("Lab");
+Counter<long> jobs = meter.CreateCounter<long>("lab.jobs");
+
+await using (ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
+    .AddServerActive("zbx-server-01")
+    .AddMeter("Lab")
+    .Build())
+{
+    await agent.StartAsync();
+    for (int i = 0; i < 3; i++) jobs.Add(1);
+}                                                          // disposing sends what the agent still holds
+```
+
+The item's latest value is `3`: the agent sends a counter's total under the instrument's name. A counter with tags goes to a
+key with the tags' values as its parameters, such as `lab.jobs[eu]`.
+
+</details>
+
 **Exercise 7.2: Survive an outage.** Run a push agent, stop the Zabbix server for a minute, start it again, and check that no
 value is missing from the item's history.
 
@@ -805,6 +831,29 @@ value is missing from the item's history.
 <summary>Hint</summary>
 
 See [Tune how an agent retries](#tune-how-an-agent-retries) and [9. Stores](09-stores.md).
+
+</details>
+
+<details>
+<summary>Solution</summary>
+
+Give `web-01` a trapper item `lab.tick`, and run an agent that sends a new number every five seconds:
+
+```csharp
+long ticks = 0;
+await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
+    .AddServerActive("zbx-server-01")
+    .AddPoll(new ZabbixItemKey<long>("lab.tick"), TimeSpan.FromSeconds(5), () => Interlocked.Increment(ref ticks))
+    .Build();
+await agent.StartAsync();
+Console.ReadLine();
+Console.WriteLine($"polled {Interlocked.Read(ref ticks)} values");
+```
+
+While it runs, stop the server (`docker stop zabbix-server` in the [lab](../start/lab.md)), wait a minute, and start it again.
+After the agent's next send, the item's history holds every number from 1 up, with none missing: the store kept the values
+while the server was away, and sent them, with their own clocks, when it came back. The default store is in memory, so it keeps
+values through an outage but not through a restart of the agent; [9. Stores](09-stores.md) keeps them on disk.
 
 </details>
 

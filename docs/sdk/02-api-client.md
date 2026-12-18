@@ -148,6 +148,7 @@ with `ConfigureHttpClientBuilder`. It runs inside the SDK's pipeline, once for e
 
 ```csharp
 using System.Net;
+using Microsoft.Extensions.DependencyInjection;    // AddHttpMessageHandler
 
 builder.Services.AddZabbixClient("prod")
     .WithProxy(new WebProxy("http://proxy.example:3128"))
@@ -227,8 +228,8 @@ long webHosts = await zabbix.Hosts.CountAsync(q => q.Search.VisibleName = "web")
 
 ZabbixHost host = await zabbix.Hosts["web-01"].GetAsync();         // one host, by name
 ZabbixHost same = await zabbix.Hosts[10084].GetAsync();            // the same node, by id
-ZabbixItem item = await zabbix.Items[itemId].GetAsync();           // one object of any client, by id
-await zabbix.Items[itemId].DeleteAsync();
+ZabbixItem item = await zabbix.Items[42245].GetAsync();            // one object of any client, by id
+await zabbix.Items[42245].DeleteAsync();
 ```
 
 | Method | What it does | What it returns |
@@ -301,7 +302,7 @@ ZabbixItemKey<ulong> pending = new("orders.pending");
 ZabbixItemId pendingId = await zabbix.Items.CreateAsync(id, pending, ZabbixItemType.Trapper);
 
 await zabbix.Hosts["web-02"].UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled);
-await zabbix.Items[itemId].UpdateAsync(i => i.Delay = TimeSpan.FromMinutes(5));
+await zabbix.Items[pendingId].UpdateAsync(i => i.History = TimeSpan.FromDays(30));
 await zabbix.HostGroups["Linux servers"].UpdateAsync(g => g.Name = "Linux");
 ```
 
@@ -352,7 +353,8 @@ ZabbixHostId web04 = await zabbix.Hosts.CreateAsync(new("web-04", [new(servers)]
   `ZabbixHostInterfaceDetailRequest` for SNMPv1 or SNMPv3.
 - To add an interface to a host that exists, pass one with the host's id:
   `await zabbix.HostInterfaces.CreateAsync(hostId, ZabbixInterface.Snmp(IPAddress.Parse("10.0.0.2")))`.
-- An interval, a length, a port, and a trapper's hosts read back as the server wrote them, and `ToString()` gives that text.
+- An interval, a length, a port, and a trapper's hosts read back as the server wrote them, and `ToString()` gives that text: for a
+  trapper's hosts, a list, each host's `ToString()`.
   `item.Delay?.UpdateInterval` and `item.History?.Length` are `TimeSpan` values, and `null` for a macro. An empty list of trapper
   hosts lets any host send.
 - `ZabbixInterval`, `ZabbixDuration`, `ZabbixPort`, `ZabbixPeer`, `ZabbixItemKey`, and `ZabbixApiMethod` parse and format as
@@ -391,17 +393,18 @@ Filter on `Kind` (`ZabbixApiErrorKind`) instead of parsing the message. It comes
 `LoginFailed`, `Permission`, `PermissionOrNotFound`, `MethodNotFound`, `AuthorizationHeaderRefused`, `Transient`, `Database`, and
 `Unknown`. [Troubleshooting](../reference/troubleshooting.md) says what to do about them.
 
-When the server refuses a parameter, `ParameterPath` and `Reason` say which and why, from `Invalid parameter "/2/interfaces/1/ip": an IP
-address is expected.` The path counts from 1, as the server writes it, so `/2/...` is the second object of a batch:
+When the server refuses a parameter, `ParameterPath` and `Reason` say which and why, from `Invalid parameter "/1/delay": value must
+be 0.` The path counts from 1, as the server writes it, so `/2/...` is the second object of a batch. An error that names no
+parameter, such as a duplicate name, leaves both `null`:
 
 ```csharp
 try
 {
-    await zabbix.HostGroups.CreateAsync("Linux servers");
+    await zabbix.Items[pendingId].UpdateAsync(i => i.Delay = TimeSpan.FromMinutes(5));   // a trapper item has no interval
 }
 catch (ZabbixApiException e) when (e.ParameterPath is not null)
 {
-    Console.WriteLine($"{e.ParameterPath}: {e.Reason}");   // /2/interfaces/1/ip: an IP address is expected
+    Console.WriteLine($"{e.ParameterPath}: {e.Reason}");   // /1/delay: value must be 0
 }
 ```
 

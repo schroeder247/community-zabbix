@@ -29,13 +29,13 @@ New-ZbxHost -Name web-02 -Group 'Linux servers' -InterfaceType Agent -InterfaceI
 Get-ZbxHost -Group 'Linux servers' | New-ZbxItem -Name Uptime -Key system.uptime -Type Zabbix -ValueType Unsigned -Delay 1m
 Get-ZbxHost -Name 'web-*' | Set-ZbxHost -Description 'web tier' -PassThru
 Set-ZbxHostGroup -Name 'Databases' -NewName 'SQL servers'
-Remove-ZbxHost -Id 10084
+Remove-ZbxHost -Id 10612                                  # a host's id, as Get-ZbxHost shows it
 ```
 
 - `New-` writes the object as the server stored it. `Set-` writes nothing unless you pass `-PassThru`.
 - `Set-` and `Remove-` take their objects by `-Name` (exact names, no wildcards), by `-Id`, or from the pipeline (objects, ids, or names), one of
   the three: a pipeline beside `-Name` or `-Id` is refused. They resolve them all, and change them in one call when the pipeline ends, unless you pass `-BatchSize` (below).
-- `Set-` renames with `-NewName`. `-Name` takes names only: an id goes to `-Id` (`Remove-ZbxHost 10084` is refused; `'10084'` quoted is a name).
+- `Set-` renames with `-NewName`. `-Name` takes names only: an id goes to `-Id` (`Remove-ZbxHost 10612` is refused; `'10612'` quoted is a name).
 - A name that matches no object, or several, is an error and is left out. A name never picks one of many.
 - A parameter the connected server's version doesn't have fails before the call is sent.
 - `-AdditionalProperty`, on every generated `New-` and `Set-`, adds any field the command has no parameter for. It's merged last and wins over a named
@@ -60,7 +60,7 @@ The module hands them to the SDK's own batch runner, so a list splits and fails 
 
 ```powershell
 Get-ZbxHost -Name 'tmp-*' | Remove-ZbxHost -BatchSize 1 -Confirm:$false            # one host a call, in order
-Import-Csv hosts.csv | Set-ZbxHost -BatchSize 200 -ThrottleLimit 3 -PassThru | Export-Csv done.csv
+Import-Csv hosts.csv | Set-ZbxHost -BatchSize 200 -ThrottleLimit 3 -PassThru | Export-Csv done.csv   # columns Name or HostId, and what to set
 Import-Csv new-hosts.csv | New-ZbxHost -BatchSize 100                               # 100 hosts a host.create
 ```
 

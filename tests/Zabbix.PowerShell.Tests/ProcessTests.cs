@@ -501,6 +501,25 @@ public sealed class ProcessTests
     }
 
     [Fact]
+    public async Task The_proxy_librarys_types_resolve_right_after_the_import()
+    {
+        // samples/PowerShellProxy runs its data provider once before it starts a session, so the page and row types must
+        // resolve with only the module imported: no cmdlet has run yet to load the proxy library.
+        (int exit, string output) = await PwshAsync($$"""
+            $PSStyle.OutputRendering = 'PlainText'
+            $ErrorActionPreference = 'Stop'
+            {{await ModulePathAsync()}}
+            Import-Module Community.Zabbix.Proxy
+            $rows = [System.Collections.Generic.List[Community.Zabbix.ZabbixProxyHistoryItem]]::new()
+            $rows.Add([Community.Zabbix.ZabbixProxyHistoryItem]::new(0, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), '1'))
+            [Community.Zabbix.ZabbixProxyDataPage]::new($rows).GetType().FullName
+            """, environment: []);
+
+        Assert.True(exit == 0, output);
+        Assert.Contains("Community.Zabbix.ZabbixProxyDataPage", output, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_proxy_sessions_data_provider_uses_the_agent_library_without_Add_Type()
     {
         // An active proxy session never loads the agent library itself, and a data provider that keeps each item on its own

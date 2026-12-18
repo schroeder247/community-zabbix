@@ -344,6 +344,60 @@ See [Answer the API client from a fake API](#answer-the-api-client-from-a-fake-a
 
 </details>
 
+<details>
+<summary>Solution</summary>
+
+The code under test, and two xunit tests of it, in a project that references `Community.Zabbix.Testing`:
+
+```csharp
+using Community.Zabbix.Testing;
+using Xunit;
+
+public static class HostReport
+{
+    public static async Task<string> DescribeAsync(ZabbixClient zabbix, string name)
+    {
+        try
+        {
+            ZabbixHost host = await zabbix.Hosts[name].GetAsync();
+            return $"{host.HostName} ({host.VisibleName})";
+        }
+        catch (ZabbixApiException e) when (e.Kind == ZabbixApiErrorKind.PermissionOrNotFound)
+        {
+            return $"{name}: no access";
+        }
+    }
+}
+
+public class HostReportTests
+{
+    [Fact]
+    public async Task Describes_a_host()
+    {
+        FakeZabbixApi api = new FakeZabbixApi()
+            .Reply(ZabbixApiMethod.HostGet, new[] { new ZabbixHost { HostId = 10084, HostName = "web-01", VisibleName = "Web 1" } });
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).Build();
+
+        Assert.Equal("web-01 (Web 1)", await HostReport.DescribeAsync(zabbix, "web-01"));
+        Assert.Single(api.Calls);
+    }
+
+    [Fact]
+    public async Task Says_when_the_server_refuses()
+    {
+        FakeZabbixApi api = new FakeZabbixApi().ReplyError(ZabbixApiMethod.HostGet, ZabbixApiErrorKind.PermissionOrNotFound);
+        await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).Build();
+
+        Assert.Equal("web-01: no access", await HostReport.DescribeAsync(zabbix, "web-01"));
+    }
+}
+```
+
+The client sends each call to the fake as it would to a server: it builds the request, reads the reply, and throws the
+`ZabbixApiException` of an error, so the code under test runs as it does in production, with no network.
+
+</details>
+
 ## Check yourself
 
 - Your tests run without a network.

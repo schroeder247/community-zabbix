@@ -188,7 +188,7 @@ IReadOnlyDictionary<ulong, long> perTrigger = await zabbix.Events
 
 ### One record at a time, or in batches
 
-An action sends one call for every record it selects, unless the query or the client sets a batch size. `WithBatchSize(1)`
+An action sends one call for all the records it selects, unless the query or the client sets a batch size. `WithBatchSize(1)`
 acts on one record a call, in the order the query reads them, and stops at the first failure:
 
 ```csharp
@@ -312,7 +312,7 @@ untranslatable operator is found only at run time ([ADR 0032](../adr/0032-typed-
 | `ExecuteUpdate` (EF Core's) | `UpdateAsync(set)` | the get for the ids, then one `*.update` with the same change for each |
 | | `AcknowledgeAsync` on events and problems | the get for the ids, then `event.acknowledge` |
 | | `MassAddAsync`, `MassRemoveAsync` on hosts, templates and their groups | the get for the ids, then one `*.massadd` or `*.massremove` |
-| `Distinct`, `Sum`, `Min`, `Max`, `Join`, `Last` | none: Zabbix computes none of them | `CS1061`. Read with `AsAsyncEnumerable()` and use LINQ on it |
+| `Distinct`, `Sum`, `Min`, `Max`, `Join`, `Last` | none: Zabbix computes none of them | A compile error, `CS0411`: .NET's own async LINQ can't take a query. Read with `AsAsyncEnumerable()` and use LINQ on it |
 
 An action (`DeleteAsync` and the rest) on a query with no `Where` throws before anything is sent.
 
@@ -418,6 +418,25 @@ and read the compiler's message.
 <summary>Hint</summary>
 
 See [What doesn't compile, and what to write instead](#what-doesnt-compile-and-what-to-write-instead).
+
+</details>
+
+<details>
+<summary>Solution</summary>
+
+The build fails with `CS0619`, and the message says what to write instead:
+
+```text
+'ZabbixFilterField<ZabbixHost, ZabbixHostStatus>.operator !=(ZabbixFilterField<ZabbixHost, ZabbixHostStatus>, ZabbixHostStatus)' is obsolete: 'Zabbix's filter has no 'not equal': list the values you want with In(...).'
+```
+
+List the statuses you want. A host is enabled or disabled, so `!= Enabled` is `== Disabled`, and with more values it's `In`:
+
+```csharp
+var notEnabled = await zabbix.Hosts
+    .Where(h => h.Status.In(ZabbixHostStatus.Disabled))
+    .ToListAsync();
+```
 
 </details>
 

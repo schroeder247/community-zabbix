@@ -169,7 +169,7 @@ Both proxies have the same members:
 | Member | What it holds |
 | --- | --- |
 | `Configuration` | The configuration held now, which `Admission` admits values by. |
-| `Status` | Its store, the pages the server took, and its faults, as an agent's `Status` reports them. |
+| `Status` | Its store, the pages the server took, and its faults, as an agent's `Status` reports them. A passive proxy asks for no configuration, so its `LastConfigured` stays `null`: to know it has one, read `Configuration`. |
 | `IsHeld` | Whether the server has disabled uploads and the proxy holds its history. |
 | `Session` | The session the server de-duplicates the proxy's history on, one per process. |
 | `Listener` | The trapper's listener once the proxy has started: its local endpoint and the connections in flight. |
@@ -417,6 +417,60 @@ certificate's days to expiry, and see its values arrive on the server.
 <summary>Hint</summary>
 
 See [Run an active proxy](#run-an-active-proxy) and [Handle tasks and add your own data](#handle-tasks-and-add-your-own-data).
+
+</details>
+
+<details>
+<summary>Solution</summary>
+
+Add a provider to the sample's table that answers `site.tls.days[<site>]` from the site's certificate:
+
+```csharp
+using System.Globalization;
+using System.Net.Security;
+using System.Net.Sockets;
+using System.Security.Cryptography.X509Certificates;
+
+internal sealed class CertificateChecks(Inventory inventory, TimeProvider time) : ZabbixItemProvider
+{
+    public override IReadOnlyList<ZabbixItemDefinition> Items { get; } =
+    [
+        new("site.tls.days", "Days until a site's TLS certificate expires; negative once it has."),
+    ];
+
+    public override async ValueTask<ZabbixAgentAnswer> GetValueAsync(ZabbixItemKey key, CancellationToken cancellationToken = default)
+    {
+        if (key.Parameters.Count != 1) return ZabbixAgentAnswer.NotSupported(key, "The key takes a site's name: site.tls.days[example].");
+        if (!inventory.TryGet(key[0], out Site? site)) return ZabbixAgentAnswer.NotSupported(key, $"No site is named {key[0]} in the inventory.");
+        if (site.Url.Scheme != Uri.UriSchemeHttps) return ZabbixAgentAnswer.NotSupported(key, $"{site.Name} isn't served over HTTPS.");
+
+        using var tcp = new TcpClient();
+        await tcp.ConnectAsync(site.Url.Host, site.Url.Port, cancellationToken);
+        // Read the certificate whatever its state: an expired one must still answer, with a negative count.
+        await using var tls = new SslStream(tcp.GetStream(), leaveInnerStreamOpen: false, (_, _, _, _) => true);
+        await tls.AuthenticateAsClientAsync(new SslClientAuthenticationOptions { TargetHost = site.Url.Host }, cancellationToken);
+        using X509Certificate2 certificate = new(tls.RemoteCertificate!);
+        double days = (certificate.NotAfter.ToUniversalTime() - time.GetUtcNow().UtcDateTime).TotalDays;
+        return ZabbixAgentAnswer.Supported(key, Math.Floor(days).ToString(CultureInfo.InvariantCulture));
+    }
+}
+```
+
+Then add it to the table in `SiteChecks.CreateTable`, `.Add(new CertificateChecks(inventory, time))`, and a third item prototype
+to `Setup.RunAsync`:
+
+```csharp
+new ZabbixItemPrototypeCreateRequest(hostId, ruleId, "{#SITE}: certificate expires in", ZabbixItemType.External,
+    ZabbixItemKey.Parse("site.tls.days[{#SITE}]"), ZabbixItemValueType.Float)
+{
+    Delay = checks,
+    Units = "d",
+},
+```
+
+The scheduler checks every External check item whose key the table answers, so nothing else changes. After the next discovery,
+each HTTPS site's item shows its days to expiry, and a plain-HTTP site's is not supported, with the reason. The item keeps
+floats because Zabbix has no signed integer type, and an expired certificate's count is negative.
 
 </details>
 

@@ -148,8 +148,9 @@ Point `$env:PSModulePath` at the staged folder, or copy its three folders into y
 
 ## Use your own build
 
-To use packages you built yourself in a project, add the folder as a package source. Run these from the folder that holds your project,
-`Hello`:
+To use packages you built yourself in a project, add the folder as a package source. Run these from the parent folder of your
+project's folder, `Hello` (in [1. Your first program](../sdk/01-quickstart.md#create-the-project), the folder you ran
+`dotnet new console` in), not from `Hello` itself:
 
 ```bash
 git clone https://github.com/schroeder247/community-zabbix

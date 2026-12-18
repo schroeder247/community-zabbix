@@ -332,6 +332,48 @@ public sealed class ZabbixFormatPs1XmlTests
         Assert.True(violations.Count == 0, string.Join('\n', violations));
     }
 
+    [Fact]
+    public void Every_hand_written_view_reads_properties_its_type_has()
+    {
+        // A column whose PropertyName the object lacks prints empty, with no error. The note properties a command adds to
+        // a .NET type it writes are listed: a queued item's host and item names, and the name of a proxy in a load.
+        string[] files =
+        [
+            Path.Combine(AppContext.BaseDirectory, "Zabbix.PowerShell.format.ps1xml"),
+            Path.Combine(AppContext.BaseDirectory, "Community.Zabbix.Agent.format.ps1xml"),
+            Path.Combine(AppContext.BaseDirectory, "Community.Zabbix.Proxy.format.ps1xml"),
+        ];
+        HashSet<string> notes = ["Community.Zabbix.ZabbixQueuedItem Host", "Community.Zabbix.ZabbixQueuedItem Item", "Community.Zabbix.ZabbixProxyLoad Proxy"];
+        var read = new List<string>();
+        foreach (string file in files)
+        {
+            foreach (XElement view in XDocument.Load(file).Descendants("View"))
+            {
+                foreach (string type in view.Element("ViewSelectedBy")!.Elements("TypeName").Select(t => t.Value))
+                {
+                    foreach (string member in view.Descendants("PropertyName").Select(p => p.Value).Distinct())
+                    {
+                        if (!notes.Contains(type + " " + member) && !notes.Contains(view.Element("Name")!.Value + " " + member))
+                            read.Add(type + " " + member);
+                    }
+                }
+            }
+        }
+
+        using Shell shell = Shell.Open();
+        Run run = shell.Invoke("$read = @('" + string.Join("', '", read) + "')\n" + """
+            foreach ($entry in $read) {
+                $type, $member = $entry -split ' '
+                $t = ($type -replace '#.*$') -as [type]
+                if (-not $t) { continue }    # a type name a command gives an object of note properties, such as Get-ZbxServerInfo's
+                if (-not ($t.GetProperties([Reflection.BindingFlags]'Public,Instance,FlattenHierarchy') | Where-Object Name -EQ $member)) { "$($entry): no such property" }
+            }
+            """);
+
+        Assert.Empty(run.Errors);
+        Assert.True(run.Output.Count == 0, string.Join('\n', run.Output));
+    }
+
     // A member name that reads as machine data: an id, a list of ids, a uuid, a hash, a token, a secret, a password, a key.
     private const string MachineNames = "(Id|Ids|Uuid|Hash|Token|Secret|Password|Psk)$";
 

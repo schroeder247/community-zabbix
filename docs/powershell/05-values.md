@@ -25,7 +25,7 @@ behave like PowerShell jobs.
 ## Send, read and watch
 
 ```powershell
-$watch = Start-ZbxWatch -Name cpu -Host 'web-01' -Key 'system.cpu.load'
+$watch = Start-ZbxWatch -Name cpu -Host 'web-01' -Key 'system.cpu.load[all,avg1]'
 Receive-Job $watch                                       # the values that arrived so far
 Receive-Job $watch -Wait | Select-Object -First 5        # waits for each value
 Stop-Job $watch; Remove-Job $watch

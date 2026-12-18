@@ -34,7 +34,7 @@ the ids, and the clock.
 Install the module from the PowerShell Gallery:
 
 ```powershell
-Install-PSResource Community.Zabbix
+Install-PSResource Community.Zabbix -Prerelease
 ```
 
 Or build it from the repository with the .NET 11 SDK, and import the built manifest. [Install](../start/install.md) has the other ways, including
@@ -186,9 +186,9 @@ Processed Failed Total TimeSpent        HasFailures
 --------- ------ ----- ---------        -----------
 1         0      1     00:00:00.0000470 False
 
-ItemId Clock                Value
------- -----                -----
-54301  9/28/2026 2:33:57 PM 42
+Clock                Value
+-----                -----
+9/28/2026 2:33:57 PM 42
 ```
 
 - The first loop sends until the value is processed. The server learns about a new item at its next configuration-cache refresh, so the first

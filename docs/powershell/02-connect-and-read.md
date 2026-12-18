@@ -28,9 +28,9 @@ chapter covers connecting to one or several servers and reading anything the API
 Three PowerShell modules, for PowerShell 7.6 and 7.7, put the SDK in a shell.
 
 ```powershell
-Install-PSResource Community.Zabbix
-Install-PSResource Community.Zabbix.Agent      # agent sessions (optional)
-Install-PSResource Community.Zabbix.Proxy      # proxy sessions, proxy protocol builders, the connector stream (optional)
+Install-PSResource Community.Zabbix -Prerelease
+Install-PSResource Community.Zabbix.Agent -Prerelease      # agent sessions (optional)
+Install-PSResource Community.Zabbix.Proxy -Prerelease      # proxy sessions, proxy protocol builders, the connector stream (optional)
 ```
 
 ```powershell

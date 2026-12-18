@@ -5,7 +5,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 # Run a lab server
 
 Both learning paths create and delete objects on a Zabbix server. Use a lab server of your own, never production: in a codespace in
-your browser, with nothing to install, or in three containers on any machine with Docker.
+your browser, with nothing to install, or in four containers on any machine with Docker.
 
 > [!CAUTION]
 > Provided "as is", without warranty of any kind: use at your own risk. The walk-throughs and exercises change the server they
@@ -20,6 +20,7 @@ serves both paths, and has everything ready when it opens:
 
 - A Zabbix 7.0 LTS server and its frontend. The frontend is on port 8080, which the codespace forwards to your browser: sign in
   as `Admin`, with the password `zabbix`.
+- A Zabbix agent 2, at `localhost:10060`, for the exercises that read an agent. Port 10050 stays free for the agents you run.
 - An API token for Admin, in `~/.zabbix-lab/token`, and the settings the samples and scripts read, in every terminal:
   `ZABBIX_URL`, `ZABBIX_SERVER`, and `ZABBIX_API_TOKEN`.
 - The .NET SDK, PowerShell 7.6, and the three PowerShell modules, built from this repository and installed by name.
@@ -43,19 +44,26 @@ create another. A codespace uses your GitHub account's Codespaces hours: stop it
 
 ## Start the server
 
-To run the lab on your own machine instead, start the three containers.
+To run the lab on your own machine instead, start the four containers: a database, the server, the frontend, and an agent.
 
 ```bash
 docker network create zabbix
 docker run -d --name zabbix-db --network zabbix -e POSTGRES_USER=zabbix -e POSTGRES_PASSWORD=zabbix postgres:16
-docker run -d --name zabbix-server --network zabbix -p 10051:10051 \
+docker run -d --name zabbix-server --network zabbix -p 10051:10051 -e ZBX_STATSALLOWEDIP=0.0.0.0/0 \
   -e DB_SERVER_HOST=zabbix-db -e POSTGRES_USER=zabbix -e POSTGRES_PASSWORD=zabbix zabbix/zabbix-server-pgsql:alpine-7.0-latest
 docker run -d --name zabbix-web --network zabbix -p 8080:8080 -e ZBX_SERVER_HOST=zabbix-server \
   -e DB_SERVER_HOST=zabbix-db -e POSTGRES_USER=zabbix -e POSTGRES_PASSWORD=zabbix zabbix/zabbix-web-nginx-pgsql:alpine-7.0-latest
+docker run -d --name zabbix-agent --network zabbix -p 10060:10050 -e ZBX_HOSTNAME=lab-agent \
+  -e ZBX_SERVER_HOST=zabbix-server -e ZBX_PASSIVESERVERS=0.0.0.0/0 -e ZBX_ACTIVE_ALLOW=false zabbix/zabbix-agent2:alpine-7.0-latest
 ```
 
-- The frontend is `http://localhost:8080/`, with the user `Admin` and the password `zabbix`.
+- The frontend is `http://localhost:8080/`, with the user `Admin` and the password `zabbix`. The server takes a minute to create
+  its database the first time.
 - The trapper is `localhost:10051`.
+- The agent answers your machine at `localhost:10060`, and the server at `zabbix-agent:10050`. Port 10050 on your machine stays
+  free for the agents the paths run.
+- `ZBX_STATSALLOWEDIP` lets any address read the server's statistics and queue (`zabbix.stats`), and `ZBX_PASSIVESERVERS` lets any
+  address read the agent. Both are right only on a lab server.
 - Over plain `http`, the SDK and the modules send a credential only to a loopback host, such as `localhost`. To reach a lab server on
   another machine, give it HTTPS.
 - [Zabbix's container guide](https://www.zabbix.com/documentation/current/en/manual/installation/containers) has the images for 7.4
@@ -99,7 +107,7 @@ lab server.
 Removing the containers deletes everything the server holds.
 
 ```bash
-docker rm -f zabbix-web zabbix-server zabbix-db
+docker rm -f zabbix-agent zabbix-web zabbix-server zabbix-db
 docker network rm zabbix
 ```
 
