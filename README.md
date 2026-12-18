@@ -7,7 +7,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 [![CI](https://github.com/schroeder247/community-zabbix/actions/workflows/ci.yml/badge.svg)](https://github.com/schroeder247/community-zabbix/actions/workflows/ci.yml)
 [![Docs](https://github.com/schroeder247/community-zabbix/actions/workflows/docs.yml/badge.svg)](https://github.com/schroeder247/community-zabbix/actions/workflows/docs.yml)
 [![License: MPL-2.0](https://img.shields.io/badge/license-MPL--2.0-blue.svg)](LICENSE)
-[![Status: alpha](https://img.shields.io/badge/status-alpha-orange.svg)](#status)
+[![Status: release candidate](https://img.shields.io/badge/status-release%20candidate-yellow.svg)](#status)
 
 A .NET SDK and PowerShell modules for Zabbix 7.0, 7.4, and 8.0.
 
@@ -29,9 +29,9 @@ This project is not affiliated with, endorsed by or sponsored by Zabbix LLC. Zab
 
 ## Status
 
-Community Zabbix is in alpha, and there's no release yet. The packages aren't on nuget.org and the modules aren't on the
-PowerShell Gallery: to try them, build them [from source](docs/INSTALL.md#from-source). Until 1.0.0, the API can change in
-any commit.
+1.0.0-rc.1 is the release candidate for 1.0.0. Its public API is complete, and until 1.0.0 it changes only to fix what
+the candidate shows; from 1.0.0 on it follows [Semantic Versioning](https://semver.org). It's a prerelease, so name it
+when you install it, as below.
 
 ## Getting started
 
@@ -45,9 +45,6 @@ any commit.
 - **Zabbix:** a 7.0, 7.4, or 8.0 server, and an API token if you use the API.
 
 ### Install
-
-There's no release yet. Until 1.0.0, [build the packages and modules from source](docs/INSTALL.md#from-source); the commands
-below are how you'll install a release.
 
 Pick what you need. Each package brings the ones it depends on.
 
@@ -64,11 +61,11 @@ Pick what you need. Each package brings the ones it depends on.
 | Test code that runs an agent or sends values with no Zabbix server: a fake server | `Community.Zabbix.Testing.Server` | |
 
 ```bash
-dotnet add package Community.Zabbix.Sdk
+dotnet add package Community.Zabbix.Sdk --prerelease
 ```
 
 ```powershell
-Install-PSResource Community.Zabbix
+Install-PSResource Community.Zabbix -Prerelease
 ```
 
 To install from a GitHub release or from source, see [Install](docs/INSTALL.md).

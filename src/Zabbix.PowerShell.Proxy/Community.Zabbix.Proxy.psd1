@@ -38,7 +38,7 @@
     FormatsToProcess     = @('Community.Zabbix.Proxy.format.ps1xml')
     PrivateData          = @{
         PSData = @{
-            Prerelease   = 'alpha1'
+            Prerelease   = 'rc1'
             Tags         = @('Zabbix', 'Monitoring', 'Observability', 'Proxy', 'PSEdition_Core', 'Linux', 'Windows', 'MacOS')
             LicenseUri   = 'https://mozilla.org/MPL/2.0/'
             ProjectUri   = 'https://github.com/schroeder247/community-zabbix'

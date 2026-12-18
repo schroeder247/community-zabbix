@@ -32,7 +32,7 @@ dotnet run samples/SingleFile/ActiveAgent.cs -- lab-db-01
   *Zabbix agent (active)* with the key `app.version` and the type of information *Character*. Create it in the frontend, through
   [the API](../../docs/guides/api-client.md#create-and-update-objects), or with the PowerShell module.
 - Each program names the library it uses with `#:project`, so it runs from a clone of this repository. A program of your own
-  names the package instead, `#:package Community.Zabbix.Sdk@1.0.0-alpha.1`, from a feed that has it, as
+  names the package instead, `#:package Community.Zabbix.Sdk@1.0.0-rc.1`, from a feed that has it, as
   [Install](../../docs/INSTALL.md) shows.
 
 The programs build with the samples' rules, warnings as errors included, and CI builds each one. Each restores from a lock file of

@@ -11,8 +11,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-What changed since 1.0.0-alpha.1, the repository's first commit and the only release so far; its own notes are the
-section below, kept as they were written. An entry that starts **Breaking:** changes something
+## [1.0.0-rc.1] - 2026-12-18
+
+The release candidate for 1.0.0: the public API is complete, and until 1.0.0 it changes only to fix what the candidate
+shows. What changed since 1.0.0-alpha.1, the repository's first commit; its own notes are the section below, kept as
+they were written. An entry that starts **Breaking:** changes something
 1.0.0-alpha.1 had so that code or a script written for it needs a change; what 1.0.0-alpha.1 had and the SDK no longer
 has is under Removed, with what replaces it.
 
@@ -1235,5 +1238,6 @@ The main ones; [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md) lists them
   master build with that API.
 - The APM objects (`apmlog`, `apmmetric`, `apmspan`, `apmtrace`) have SDK clients and no cmdlets.
 
-[Unreleased]: https://github.com/schroeder247/community-zabbix/commits/main
+[Unreleased]: https://github.com/schroeder247/community-zabbix/compare/v1.0.0-rc.1...main
+[1.0.0-rc.1]: https://github.com/schroeder247/community-zabbix/releases/tag/v1.0.0-rc.1
 [1.0.0-alpha.1]: https://github.com/schroeder247/community-zabbix/commit/8dc56caeb24e70241a0440438f09ca7068cdb6f8
