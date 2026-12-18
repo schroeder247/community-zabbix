@@ -21,6 +21,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   a map of the site. Links into `docs/guides/`, `docs/learn/` and `docs/GETTING-STARTED.md` move to the chapters.
 - **Every PowerShell sample in the documentation is checked.** A test fails when a sample names a parameter the command
   doesn't have or an enum value that doesn't exist.
+- **The learning paths are checked against live servers.** Every chapter's samples and commands ran against Zabbix 7.0,
+  and the version-specific claims against 7.4 and 8.0. The samples that didn't work as written are fixed, the setup each
+  exercise needs is stated, and every exercise has a solution. The lab adds a Zabbix agent at `localhost:10060`, and lets
+  the wire client read the server's statistics and queue.
+
+### Fixed
+
+- **`CustomProxy.ps1 -Server`, the PowerShellProxy sample, failed at once** with "Unable to find type": its data provider
+  builds the proxy library's pages before any command has loaded that library. `Community.Zabbix.Proxy` now loads it at
+  the import.
+- **The `Host` column of a watch's values was empty** in PowerShell: the view read a property `ZabbixValue` doesn't have.
+  A test now checks that every column of the modules' own views reads a property its type has.
 
 ## [1.0.0-rc.1] - 2026-12-18
 

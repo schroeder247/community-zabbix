@@ -395,6 +395,36 @@ See [Relay values from senders](#relay-values-from-senders) and
 
 </details>
 
+<details>
+<summary>Solution</summary>
+
+Give the host `web-01` a trapper item `relay.test`, then run the relay against the lab, on port 10061 so it doesn't take the
+server's 10051. Docker's networks are in `172.16.0.0/12`:
+
+```bash
+export ConnectionStrings__relay=localhost:10051
+export Zabbix__PushAgents__relay__Trapper__Port=10061
+export Zabbix__PushAgents__relay__Trapper__AllowedPeers__0=127.0.0.1
+export Zabbix__PushAgents__relay__Trapper__AllowedPeers__1=172.16.0.0/12
+dotnet run --project samples/RelayHost
+```
+
+In another terminal, send a value, stop the server, send three more, and start it again:
+
+```bash
+zabbix_sender -z 127.0.0.1 -p 10061 -s web-01 -k relay.test -o 1
+docker stop zabbix-server
+for v in 2 3 4; do zabbix_sender -z 127.0.0.1 -p 10061 -s web-01 -k relay.test -o $v; done
+docker start zabbix-server
+```
+
+The relay answers every send `processed: 1`, also while the server is down: it took the value into its store. It logs each
+retry while the server is away, and once the server is back, the item's history holds all four values, each at the time the
+relay received it. Without `zabbix_sender` on your machine, run it in the lab's agent container:
+`docker exec zabbix-agent zabbix_sender -z <your machine's address on the Docker network> -p 10061 …`.
+
+</details>
+
 ## Check yourself
 
 - You can say which keys a relay can't take, and why.

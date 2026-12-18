@@ -70,11 +70,12 @@ describes. `Show-ZbxPage` opens a problem's page.
 ```powershell
 Add-ZbxHostTemplate -Host 'web-01', 'web-02' -Template 'Linux by Zabbix agent active'
 Set-ZbxHost -Name 'web-01' -UnlinkTemplate 'Linux by Zabbix agent active'          # unlink, keep the items it created
-Set-ZbxHost -Name 'web-02' -UnlinkTemplate 'Linux by Zabbix agent active' -Clear   # unlink and delete what it created
+Set-ZbxHost -Name 'web-02' -UnlinkTemplate 'Linux by Zabbix agent active' -Clear -Confirm:$false   # unlink and delete what it created
 ```
 
 `-UnlinkTemplate` detaches a template and keeps the entities it brought, now owned by the host. `-Clear` appears only
-beside `-UnlinkTemplate`, and deletes those entities as well. `Set-ZbxTemplate` takes the same two parameters for a
+beside `-UnlinkTemplate`, and deletes those entities as well, so it asks for confirmation first, as a `Remove-` does:
+`-Confirm:$false` skips the question. `Set-ZbxTemplate` takes the same two parameters for a
 template's own linked templates.
 
 ## Manage users

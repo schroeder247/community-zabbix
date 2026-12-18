@@ -299,8 +299,8 @@ IReadOnlyList<ZabbixQueueDelays> byProxy = await wire.Queue.CountByAsync(q => q.
 
 | Query | Sends |
 | --- | --- |
-| `Queue.Where(q => q.Delay ...).CountAsync()` | `zabbix.stats` with `type: queue` and `from`/`to` in whole seconds, `from` inclusive and `to` exclusive. An empty range answers 0 without a request. |
-| `Queue.CountAsync()` | `zabbix.stats` with `type: queue` and no range |
+| `Queue.Where(q => q.Delay ...).CountAsync()` | `zabbix.stats` with `type: queue` and `from`/`to` in whole seconds, `from` inclusive and `to` exclusive. An empty range answers 0 without a request. Needs an address `StatsAllowedIP` admits. |
+| `Queue.CountAsync()` | `zabbix.stats` with `type: queue` and no range. Needs an address `StatsAllowedIP` admits. |
 | `Queue.Take(n).ToListAsync()` | `queue.get` with `type: details` and `limit: n` |
 | `Queue.CountByAsync(q => q.ItemType)` or `q => q.Proxy` | `queue.get` with `type: overview` or `overview by proxy` |
 
@@ -349,11 +349,14 @@ ZabbixItemTestResult result = await wire.TestItemAsync(new ZabbixItemTestRequest
 {
     ItemType = 15,                          // a calculated item
     ValueType = 0,                          // a float
+    Key = ZabbixItemKey.Parse("calc"),      // any key: the server refuses a test without one
     Parameters = "1+1",
 }));
-Console.WriteLine(result.Item?.Result ?? result.Item?.Error);
-Console.WriteLine(result.Preprocessing?.Result ?? result.Preprocessing?.Error);
+Console.WriteLine(result.Item?.Result ?? result.Item?.Error);                    // 2.000000
+Console.WriteLine(result.Preprocessing?.Result ?? result.Preprocessing?.Error);  // 2
 ```
+
+Without a key, Zabbix 7.0 answers "Value was not provided for the preprocessing test."
 
 A field the request doesn't model goes in `AdditionalFields`, by its wire name. `ZabbixWireJson.Options` reads and writes the
 wire's records as the client does, so a request saved as JSON reads back as it was sent.
@@ -557,13 +560,31 @@ Each drive's name becomes the `{#DRIVE}` macro, so the prototype's key `app.driv
 
 </details>
 
-**Exercise 5.2: Read an agent.** Read `system.uname` and `agent.version` from the lab's agent, and print `not supported` for a
-key the agent doesn't have.
+**Exercise 5.2: Read an agent.** Read `system.uname` and `agent.version` from the [lab's agent](../start/lab.md), at
+`localhost:10060`, and print `not supported` for a key the agent doesn't have.
 
 <details>
 <summary>Hint</summary>
 
 See [Read an item from an agent](#read-an-item-from-an-agent).
+
+</details>
+
+<details>
+<summary>Solution</summary>
+
+```csharp
+await using var wire = new ZabbixWireClient();
+foreach (string key in new[] { "system.uname", "agent.version", "app.nothing" })
+{
+    ZabbixAgentAnswer answer = await wire.GetAgentItemAsync("localhost:10060", key);
+    Console.WriteLine($"{key}: {(answer.IsSupported ? answer.Value : "not supported")}");
+}
+```
+
+A key the agent doesn't have isn't an exception: the answer's `IsSupported` is
+`false`, and its `Error` says why. The typed read, `GetAgentItemAsync(endpoint, ZabbixItemKey<T>)`, throws
+`ZabbixItemNotSupportedException` instead.
 
 </details>
 

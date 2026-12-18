@@ -162,13 +162,18 @@ A batch sends calls that don't depend on each other in one request, as one JSON-
 lambda is given, then send the batch:
 
 ```csharp
+using System.Net;
+
 await using ZabbixBatch batch = zabbix.CreateBatch();
 ZabbixBatchCall<IReadOnlyList<ZabbixHostGroup>> groups = batch.Add(z => z.HostGroups.GetAsync(q => q.Filter.Name = ["Linux servers"]));
 ZabbixBatchCall<IReadOnlyList<ZabbixTemplate>> templates = batch.Add(z => z.Templates.GetAsync(q => q.Filter.HostName = ["Linux by Zabbix agent"]));
 await batch.SendAsync();
 
 ZabbixHostId hostId = await zabbix.Hosts.CreateAsync("web-03", [groups.Value[0].GroupId!.Value], h =>
-    h.Templates = [templates.Value[0].TemplateId!.Value]);
+{
+    h.Interfaces = [ZabbixInterface.Agent(IPAddress.Parse("10.0.0.3"))];   // the template's items need an agent interface
+    h.Templates = [templates.Value[0].TemplateId!.Value];
+});
 ```
 
 - `Add` runs the lambda at once. The call's arguments are checked then, as when it's sent alone, and its request is held.
@@ -181,8 +186,8 @@ ZabbixHostId hostId = await zabbix.Hosts.CreateAsync("web-03", [groups.Value[0].
   has `Exception`.
 - One call's error doesn't fail the others. Zabbix runs the calls one after another, each in its own transaction, so a batch
   saves round trips and isn't a transaction: a call that fails rolls back only itself, and the calls after it still run.
-- Each answer is matched to its call by its id. The server may answer in any order: Zabbix 8.0 answers the calls it refuses
-  first.
+- Each answer is matched to its call by its id. The server may answer in any order: Zabbix 8.0 answers a call it refuses before
+  running it, such as an unknown method, first.
 - `SendAsync` throws only when the batch fails as a whole: an HTTP failure, a deadline, a reply that isn't the batch's, the
   server refusing the array, or a read of the server's version that failed, which the calls waited for, so the batch isn't
   sent. Every call fails with the same exception. An empty reply means the frontend stopped while it ran the calls, so those
@@ -269,7 +274,8 @@ ZabbixTemplate template = await zabbix.Templates.CopyAsync(10001, "Template App 
 
 ## Try it
 
-**Exercise 4.1: Copy a host.** Export a host, and import it under another name.
+**Exercise 4.1: Copy a host.** Export a host, and import it under another name. The solution copies `web-01`: put the name of
+one of your hosts in its place.
 
 <details>
 <summary>Hint</summary>
@@ -331,7 +337,8 @@ saves round trips, but it isn't a transaction.
 </details>
 
 **Exercise 4.3: Backfill an hour.** Write sixty values to a trapper item, one for each minute of the last hour, and read them
-back as history.
+back as history. The solution writes to `gs-web-01`'s item `app.requests`, which [chapter 1](01-quickstart.md) creates: run its
+program without the clean-up first.
 
 <details>
 <summary>Hint</summary>
@@ -350,7 +357,7 @@ await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment
 ZabbixItemKey<ulong> requests = new("app.requests");
 DateTimeOffset now = DateTimeOffset.UtcNow;
 List<ZabbixValue> values = [.. Enumerable.Range(1, 60).Select(minute =>
-    new ZabbixValue("gs-web-01", "app.requests", 100 + minute, now.AddMinutes(minute - 61)))];
+    new ZabbixValue("gs-web-01", "app.requests", 100 + minute, now.AddMinutes(minute - 60)))];
 
 ZabbixHistoryPushResult result = await zabbix.History.PushAsync(values);
 int refused = (result.Values ?? []).Count(row => row.Error is not null);
@@ -361,7 +368,9 @@ await foreach (ZabbixSample<ulong> sample in zabbix.Hosts["gs-web-01"].GetHistor
 ```
 
 `history.push` stores each value at the clock you give it, which a send over the Zabbix protocol can't. A refused value
-doesn't throw: its row in `Values` holds the error, and the others are stored.
+doesn't throw: its row in `Values` holds the error, and the others are stored. As with a send, the server refuses values for an
+item it doesn't know yet, so push again after its next configuration refresh if all sixty come back refused. It writes history a
+moment after it stores it, so a read right after the push can come back short.
 
 </details>
 

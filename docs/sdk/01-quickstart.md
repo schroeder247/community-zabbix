@@ -34,9 +34,9 @@ The whole program is the [GettingStarted sample](https://github.com/schroeder247
 ## Create the project
 
 ```bash
-dotnet new console -o Hello -f net10.0 && cd Hello      # or net11.0
-dotnet add package Community.Zabbix.Sdk
-dotnet add package Community.Zabbix.Wire
+dotnet new console -o Hello && cd Hello      # targets the .NET of your SDK: net10.0 or net11.0
+dotnet add package Community.Zabbix.Sdk --prerelease
+dotnet add package Community.Zabbix.Wire --prerelease
 ```
 
 `Community.Zabbix.Sdk` is the API client. `Community.Zabbix.Wire` is the client that sends values. To use a build of your own,
@@ -246,19 +246,24 @@ read, such as `GetLatestAsync`, of a name that matches nothing throws `ZabbixNot
 A push agent samples on a schedule and sends what it collects, keeping each value in a store until the server has it. Add the package:
 
 ```bash
-dotnet add package Community.Zabbix.Agent
+dotnet add package Community.Zabbix.Agent --prerelease
 ```
+
+The agent sends to a host and a trapper item that must exist on the server, as `zabbix_sender`'s values must. This one sends to
+`gs-web-01` and its item `app.requests`, which the first program deletes when it ends: run it again without its clean-up, or create
+them in the frontend, before you start the agent.
 
 Replace `Program.cs` with this program. It runs until you press Enter, and disposing the agent sends what it still holds.
 
 ```csharp
 using Community.Zabbix;
 
+long handled = 0;                                                                 // your application counts its requests here
 ZabbixItemKey<long> requests = new("app.requests");
 
-await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")       // the host, as Zabbix knows it
+await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("gs-web-01")    // the host, as Zabbix knows it
     .AddServerActive("zbx-server-01")
-    .AddPoll(requests, TimeSpan.FromSeconds(30), () => Environment.ProcessorCount)
+    .AddPoll(requests, TimeSpan.FromSeconds(30), () => Interlocked.Read(ref handled))
     .Build();
 await agent.StartAsync();
 
@@ -275,7 +280,7 @@ using Community.Zabbix;
 Meter meter = new("MyApp");
 Counter<long> requests = meter.CreateCounter<long>("app.requests");
 
-await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
+await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("gs-web-01")
     .AddServerActive("zbx-server-01")
     .AddMeter("MyApp")
     .Build();
@@ -368,10 +373,11 @@ Then `app.Services.GetRequiredService<IZabbixWireClientFactory>().CreateClient("
 An agent is a hosted service in the same application. Add this before `builder.Build()`, and end the program with `await app.RunAsync()`:
 
 ```csharp
-builder.Services.AddZabbixPushAgent("web-01")
+long handled = 0;    // the application's request count, which its endpoints add to
+builder.Services.AddZabbixPushAgent("gs-web-01")
     .AddServerActive("zbx-server-01")
-    .AddPoll(new ZabbixItemKey<long>("app.requests"), TimeSpan.FromSeconds(30), () => Environment.ProcessorCount);
-builder.Services.AddHealthChecks().AddZabbixPushAgent("web-01");
+    .AddPoll(new ZabbixItemKey<long>("app.requests"), TimeSpan.FromSeconds(30), () => Interlocked.Read(ref handled));
+builder.Services.AddHealthChecks().AddZabbixPushAgent("gs-web-01");
 ```
 
 The API's standard resilience handler logs one `Polly` line per call at `Information`. To quiet it, raise the `Polly` category to
@@ -379,7 +385,8 @@ The API's standard resilience handler logs one `Polly` line per call at `Informa
 
 ## Try it
 
-**Exercise 1.1: Send a number with a fraction.** Create a trapper item that keeps floats, and send it `0.5`.
+**Exercise 1.1: Send a number with a fraction.** Create a trapper item that keeps floats, and send it `0.5`. The solution adds
+the item to `gs-web-01`: run the first program without its clean-up first, so the host is there.
 
 <details>
 <summary>Hint</summary>

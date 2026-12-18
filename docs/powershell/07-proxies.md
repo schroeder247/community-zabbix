@@ -62,6 +62,28 @@ Get-Content connector.ndjson | Read-ZbxConnectorStream -ItemHandler { '{0} = {1}
 sample. Its `-Setup` step is configuration: it creates the proxy and what it monitors with `Community.Zabbix` commands. Its
 `-Server` step starts the active proxy session that checks the web sites.
 
+<details>
+<summary>Solution</summary>
+
+Against the [lab](../start/lab.md), with an inventory of one site, the lab's own frontend:
+
+```powershell
+Import-Module Community.Zabbix, Community.Zabbix.Proxy
+Connect-ZbxServer -Uri http://localhost:8080/ -ApiToken (Read-Host -AsSecureString 'API token')
+'{ "sites": [ { "name": "frontend", "url": "http://localhost:8080/" } ] }' | Set-Content ./inventory.json
+./samples/PowerShellProxy/CustomProxy.ps1 -Setup
+./samples/PowerShellProxy/CustomProxy.ps1 -Server localhost:10051 -Inventory ./inventory.json
+Start-Sleep -Seconds 120
+Get-ZbxItem -Host sites | Format-Table Key, LastValue
+Stop-ZbxActiveProxy -Name sites-proxy
+```
+
+After the server takes the new proxy into its configuration and the session's first discovery, the host `sites` has the items
+`site.http.status[frontend]`, with `200`, and `site.http.time[frontend]`, with the seconds the frontend took to answer. The
+session logs a warning first, as the server refuses the proxy's version and names its own, which the session then uses.
+
+</details>
+
 ## Check yourself
 
 - You can say when a remote site needs a proxy rather than agents that reach the server.

@@ -361,8 +361,8 @@ dotnet user-secrets set "Zabbix:Clients:prod:ApiToken" "<token>"           # use
 
 ## Try it
 
-**Exercise 13.1: Host your agent.** Move the agent from chapter 7 into a worker service. Bind its server from `appsettings.json`,
-keep the token in user secrets, and add its health check.
+**Exercise 13.1: Host your agent.** Move the push agent from chapter 7 into a worker service. Bind its server from
+`appsettings.json`, keep any secret it needs (a pre-shared key, if it encrypts) in user secrets, and add its health check.
 
 <details>
 <summary>Hint</summary>
@@ -370,6 +370,44 @@ keep the token in user secrets, and add its health check.
 See [Register from the host builder](#register-from-the-host-builder),
 [Keep secrets out of the document](#keep-secrets-out-of-the-document), and
 [Add a health check](07-agents.md#add-a-health-check).
+
+</details>
+
+<details>
+<summary>Solution</summary>
+
+`appsettings.json`:
+
+```json
+{
+  "Zabbix": {
+    "PushAgents": {
+      "web-01": { "ServerActive": "zbx-server-01:10051" }
+    }
+  }
+}
+```
+
+`Program.cs`:
+
+```csharp
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+
+HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
+
+long requests = 0;                                                           // your service counts here
+builder.AddZabbixPushAgent("web-01")                                         // Zabbix:PushAgents:web-01
+    .AddPoll(new ZabbixItemKey<long>("app.requests"), TimeSpan.FromSeconds(30), () => Interlocked.Read(ref requests));
+builder.Services.AddHealthChecks().AddZabbixPushAgent("web-01");
+
+await builder.Build().RunAsync();
+```
+
+The door reads the server from the row, so changing it needs no rebuild. The health check reports
+`zabbix-push-agent-web-01: Healthy` with what the agent delivered and holds. An agent that encrypts takes its key from
+`Zabbix:PushAgents:web-01:Connection:Tls:Psk`: set it with `dotnet user-secrets set`, never in the file
+([TLS and PSK](14-tls-and-psk.md)).
 
 </details>
 

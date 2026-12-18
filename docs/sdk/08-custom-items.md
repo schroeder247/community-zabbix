@@ -518,6 +518,41 @@ See [Try a key without a server](#try-a-key-without-a-server).
 
 </details>
 
+<details>
+<summary>Solution</summary>
+
+```csharp
+using System.Globalization;
+
+ZabbixItemDictionary table = ZabbixItemDictionary.BuiltIn("web-01")
+    .Add("app.version", _ => "2.4.1")
+    .Add("app.drive.free", key => new DriveInfo(key[0]).AvailableFreeSpace.ToString(CultureInfo.InvariantCulture));
+
+foreach (string key in new[] { "app.version", "app.drive.free[/]", "app.drive.free", "app.drive.free[/no/such/drive]", "app.nothing", "agent.ping" })
+{
+    ZabbixAgentAnswer answer = await table.AnswerAsync(ZabbixItemKey.Parse(key), TimeSpan.FromSeconds(3));
+    Console.WriteLine($"{key}: {(answer.IsSupported ? answer.Value : "not supported: " + answer.Error)}");
+}
+```
+
+On Linux it prints:
+
+```text
+app.version: 2.4.1
+app.drive.free[/]: 54822490112
+app.drive.free: not supported: index ('0') must be less than '0'. (Parameter 'index')
+Actual value was 0.
+app.drive.free[/no/such/drive]: not supported: Could not find the drive '/no/such/drive'. The drive might not be ready or might not be mapped.
+app.nothing: not supported: This agent does not answer the key.
+agent.ping: 1
+```
+
+A handler that throws answers not supported with the exception's message, which is what the server shows on the item. Check a
+key's parameters yourself to give a clearer reason, as the CustomProxy sample's `SiteChecks` does with
+`ZabbixAgentAnswer.NotSupported(key, reason)`.
+
+</details>
+
 ## Check yourself
 
 - You can answer a key with a lambda, a handler or a provider, and say when each fits.

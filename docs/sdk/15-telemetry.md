@@ -351,12 +351,48 @@ builder.Services.AddOpenTelemetry()
 ## Try it
 
 **Exercise 15.1: See a retry.** Point a client at a port where nothing listens, collect its traces with a local collector, and
-find the retries in one call's trace.
+find the retries of one call.
 
 <details>
 <summary>Hint</summary>
 
 See [See a retry](#see-a-retry) and [Run a local collector](#run-a-local-collector).
+
+</details>
+
+<details>
+<summary>Solution</summary>
+
+Each attempt is a `zabbix.wire.exchange` span of its own, and with no span around the call, each starts a trace of its own. Start
+a span of your own around the call, and every attempt is its child, in one trace:
+
+```csharp
+using System.Diagnostics;
+using System.Net.Sockets;
+using OpenTelemetry;
+using OpenTelemetry.Trace;
+
+using ActivitySource lab = new("Lab");
+using TracerProvider traces = Sdk.CreateTracerProviderBuilder()
+    .AddSource("Lab").AddSource(ZabbixTelemetryNames.Subscription).AddOtlpExporter().Build();
+
+await using var wire = new ZabbixWireClient("localhost:10099");              // nothing listens here
+using (Activity? call = lab.StartActivity("send one value"))
+{
+    try
+    {
+        await wire.SendAsync("web-01", new ZabbixItemKey<long>("app.requests"), 1);
+    }
+    catch (SocketException failure)
+    {
+        call?.SetStatus(ActivityStatusCode.Error, failure.Message);
+    }
+}
+```
+
+In the collector, the trace of `send one value` holds the four attempts of the wire client's default retry policy, each
+`zabbix.wire.exchange` with an error status. A request your application already traces, such as an ASP.NET Core request, is that
+span: its trace holds the retries with no span of your own.
 
 </details>
 

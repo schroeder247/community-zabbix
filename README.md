@@ -62,6 +62,7 @@ Pick what you need. Each package brings the ones it depends on.
 
 ```bash
 dotnet add package Community.Zabbix.Sdk --prerelease
+dotnet add package Community.Zabbix.Wire --prerelease     # ZabbixWireClient, for the sample below
 ```
 
 ```powershell

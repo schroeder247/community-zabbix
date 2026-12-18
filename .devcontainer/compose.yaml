@@ -7,7 +7,8 @@
 # trapper at localhost:10051, the addresses the learning paths use, and the server reaches an agent the workspace runs.
 #
 # Beyond the image defaults: ZBX_CACHEUPDATEFREQUENCY=1, so an item created through the API takes values within a second
-# rather than ten. The database is a named volume, so the lab keeps its hosts when the codespace stops and starts again; a
+# rather than ten, and ZBX_STATSALLOWEDIP, so the wire client's statistics and queue reads are answered. The agent listens on
+# 10060, leaving 10050 to the agents the learning paths run. The database is a named volume, so the lab keeps its hosts when the codespace stops and starts again; a
 # new codespace starts from an empty server.
 name: community-zabbix-lab
 services:
@@ -40,6 +41,17 @@ services:
       POSTGRES_PASSWORD: zabbix
       POSTGRES_DB: zabbix
       ZBX_CACHEUPDATEFREQUENCY: "1"
+      ZBX_STATSALLOWEDIP: 127.0.0.1
+  agent:
+    # zabbix-agent2:alpine-7.0.32
+    image: docker.io/zabbix/zabbix-agent2@sha256:05cd379394196587868f0a2e9d247725542c2b998f8d6e15ab4da2d90e17e852
+    network_mode: service:workspace
+    restart: unless-stopped
+    environment:
+      ZBX_HOSTNAME: lab-agent
+      ZBX_SERVER_HOST: 127.0.0.1
+      ZBX_LISTENPORT: "10060"
+      ZBX_ACTIVE_ALLOW: "false"
   web:
     # zabbix-web-nginx-pgsql:alpine-7.0.32
     image: docker.io/zabbix/zabbix-web-nginx-pgsql@sha256:a54ce2e19aaf0a61609e4bbc7ec01c16bef504e6e1c51e3854120ac76d2dbaeb

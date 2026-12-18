@@ -200,6 +200,9 @@ await foreach (ZabbixSample<long> sample in zabbix.Hosts["web-01"].GetHistoryAsy
 
 - `GetLastAsync` throws `ZabbixNotFoundException` when the item has no value, and `FindLastAsync` returns `null`.
 - A value that isn't a `T` throws `FormatException`.
+- The key must be an item of the host. Both reads throw `ZabbixNotFoundException` for a key the host doesn't have. Zabbix's own
+  *Linux by Zabbix agent* template, for one, has no `vfs.fs.size[/,pfree]`: it discovers each file system's space as
+  `vfs.fs.dependent.size[/,pused]` and the like, so add the item yourself to read it so.
 
 ## Use a value, its key, and its time
 
@@ -290,10 +293,12 @@ See [Watch values](#watch-values) and [5. The wire client](05-wire-client.md#sen
 <details>
 <summary>Solution</summary>
 
-Run each in its own terminal, from the repository root:
+The SendValues sample sends `42` to the trapper item `app.requests` of the host `web-01`. Create them first, if your lab
+doesn't have them: the host in the group `Linux servers`, and the item as [chapter 1](01-quickstart.md#create-a-host-and-an-item)
+does. Then run each program in its own terminal, from the repository root:
 
 ```bash
-dotnet run --project samples/WatchValues -- "Getting started"
+dotnet run --project samples/WatchValues -- "Linux servers"
 ```
 
 ```bash
