@@ -3247,8 +3247,6 @@ Community.Zabbix.PowerShell.Commands.SetZbxHostCommand.Tag.get -> Community.Zabb
 Community.Zabbix.PowerShell.Commands.SetZbxHostCommand.Tag.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxHostCommand.Template.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixTemplate!>![]?
 Community.Zabbix.PowerShell.Commands.SetZbxHostCommand.Template.set -> void
-Community.Zabbix.PowerShell.Commands.SetZbxHostCommand.TemplatesClear.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixTemplate!>![]?
-Community.Zabbix.PowerShell.Commands.SetZbxHostCommand.TemplatesClear.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxHostCommand.TlsAccept.get -> Community.Zabbix.ZabbixTlsAcceptModes?
 Community.Zabbix.PowerShell.Commands.SetZbxHostCommand.TlsAccept.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxHostCommand.TlsConnect.get -> Community.Zabbix.ZabbixTlsConnectMode?
@@ -4065,8 +4063,6 @@ Community.Zabbix.PowerShell.Commands.SetZbxTemplateCommand.Readme.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxTemplateCommand.SetZbxTemplateCommand() -> void
 Community.Zabbix.PowerShell.Commands.SetZbxTemplateCommand.Tag.get -> Community.Zabbix.Requests.ZabbixTagRequest![]?
 Community.Zabbix.PowerShell.Commands.SetZbxTemplateCommand.Tag.set -> void
-Community.Zabbix.PowerShell.Commands.SetZbxTemplateCommand.TemplatesClear.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixTemplate!>![]?
-Community.Zabbix.PowerShell.Commands.SetZbxTemplateCommand.TemplatesClear.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxTemplateCommand.Uuid.get -> string?
 Community.Zabbix.PowerShell.Commands.SetZbxTemplateCommand.Uuid.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxTemplateCommand.VendorName.get -> string?
@@ -6095,3 +6091,13 @@ Community.Zabbix.PowerShell.Commands.GetZbxUserMacroCommand.Include.get -> strin
 Community.Zabbix.PowerShell.Commands.GetZbxUserMacroCommand.Include.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxValueMapCommand.Include.get -> string![]?
 Community.Zabbix.PowerShell.Commands.GetZbxValueMapCommand.Include.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxHostCommand.GetDynamicParameters() -> object?
+Community.Zabbix.PowerShell.Commands.SetZbxHostCommand.UnlinkTemplate.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixTemplate!>![]?
+Community.Zabbix.PowerShell.Commands.SetZbxHostCommand.UnlinkTemplate.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxTemplateCommand.GetDynamicParameters() -> object?
+Community.Zabbix.PowerShell.Commands.SetZbxTemplateCommand.UnlinkTemplate.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixTemplate!>![]?
+Community.Zabbix.PowerShell.Commands.SetZbxTemplateCommand.UnlinkTemplate.set -> void
+Community.Zabbix.PowerShell.ZabbixClearParameters
+Community.Zabbix.PowerShell.ZabbixClearParameters.Clear.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.ZabbixClearParameters.Clear.set -> void
+Community.Zabbix.PowerShell.ZabbixClearParameters.ZabbixClearParameters() -> void

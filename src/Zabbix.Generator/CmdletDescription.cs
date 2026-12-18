@@ -64,7 +64,10 @@ internal sealed record CmdletDescription(EquatableArray<CmdletObject> Objects, E
         ApiDescription.Strings(entry, "view"),
         [.. Pairs(entry, "credentials").Select(p => Credential(p.Wire, p.Value))],
         [.. Pairs(entry, "referenceNames").Select(p => new NamedReference(p.Wire, p.Value.GetString() ?? throw new InvalidOperationException("a reference's parameter name is not a string")))],
-        [.. Pairs(entry, "nestedSecrets").Select(p => NestedSecrets(p.Wire, p.Value))]);
+        [.. Pairs(entry, "nestedSecrets").Select(p => NestedSecrets(p.Wire, p.Value))],
+        entry.TryGetProperty("templateUnlink", out JsonElement unlink)
+            ? new TemplateUnlink(Required(unlink, "replaces"), Required(unlink, "targets"), Required(unlink, "unlink"), Required(unlink, "clear"))
+            : null);
 
     private static CredentialPair Credential(string parameter, JsonElement wires)
         => wires.ValueKind == JsonValueKind.Array && wires.GetArrayLength() == 2
