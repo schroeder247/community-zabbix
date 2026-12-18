@@ -4,7 +4,7 @@ License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-
 -->
 # Known limitations
 
-These are the known gaps and deliberate limits of the alpha, before 1.0.0.
+These are the known gaps and deliberate limits of the release candidate, before 1.0.0.
 
 ## Platform
 

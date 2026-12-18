@@ -64428,6 +64428,12 @@
     ]
    },
    "host": {
+    "templateUnlink": {
+     "replaces": "templates_clear",
+     "targets": "hostids",
+     "unlink": "templateids",
+     "clear": "templateids_clear"
+    },
     "view": [
      "host",
      "name",
@@ -64638,6 +64644,12 @@
     ]
    },
    "template": {
+    "templateUnlink": {
+     "replaces": "templates_clear",
+     "targets": "templateids",
+     "unlink": "templateids_link",
+     "clear": "templateids_clear"
+    },
     "view": [
      "host",
      "name",

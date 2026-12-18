@@ -11,11 +11,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-What changed since 1.0.0-alpha.1, the repository's first commit and the only release so far; its own notes are the
-section below, kept as they were written. An entry that starts **Breaking:** changes something
-1.0.0-alpha.1 had so that code or a script written for it needs a change; what 1.0.0-alpha.1 had and the SDK no longer
-has is under Removed, with what replaces it.
-
 ### Added
 
 - **`Enable-ZbxTelemetry`, `Disable-ZbxTelemetry` and `Get-ZbxTelemetry`** ([Telemetry](docs/guides/telemetry.md)). Turn
@@ -24,6 +19,26 @@ has is under Removed, with what replaces it.
   A connection says whether it exports (`ExportsTelemetry`).
 - **`WithPsk(key)`**: a pre-shared key whose identity is the component's name, such as a proxy's. A listener refuses its
   own identity allowed again by `AllowPsk` with another key, which a peer could never reach.
+
+### Changed
+
+- **Breaking:** no builder verb takes Zabbix's `;`- or `,`-joined server text; each call takes one node, and the verbs are
+  named for Zabbix's keys. A wire client's or active proxy's `WithServer("zbx-1").WithServer("zbx-2")` adds the next HA
+  node of its one server (`Server=`), the first call replacing one configuration set. An agent's `AddServer` is
+  `AddServerActive` (`ServerActive=`): `AddServerActive("proxy-b")` adds a destination, and
+  `AddServerActive(cluster => cluster.AddNode("zbx-1").AddNode("zbx-2"))` one HA cluster. Configuration and the
+  `ZabbixWireClient` constructors keep Zabbix's spelling.
+
+## [1.0.0-rc.1] - 2026-12-18
+
+The release candidate for 1.0.0: the public API is complete, and until 1.0.0 it changes only to fix what the candidate
+shows. What changed since 1.0.0-alpha.1, the repository's first commit; its own notes are the section below, kept as
+they were written. An entry that starts **Breaking:** changes something
+1.0.0-alpha.1 had so that code or a script written for it needs a change; what 1.0.0-alpha.1 had and the SDK no longer
+has is under Removed, with what replaces it.
+
+### Added
+
 - **Batch sizes for every call over several objects** ([Split a call over many objects into
   batches](docs/guides/api-client.md#split-a-call-over-many-objects-into-batches)). `ZabbixBatchOptions` (`BatchSize`,
   `MaxDegreeOfParallelism`, `FailurePolicy`) splits a list `CreateAsync`, `UpdateAsync`, `DeleteAsync` or other ids call, and every typed query
@@ -427,12 +442,12 @@ has is under Removed, with what replaces it.
 
 ### Changed
 
-- **Breaking:** no builder verb takes Zabbix's `;`- or `,`-joined server text; each call takes one node, and the verbs are
-  named for Zabbix's keys. A wire client's or active proxy's `WithServer("zbx-1").WithServer("zbx-2")` adds the next HA
-  node of its one server (`Server=`), the first call replacing one configuration set. An agent's `AddServer` is
-  `AddServerActive` (`ServerActive=`): `AddServerActive("proxy-b")` adds a destination, and
-  `AddServerActive(cluster => cluster.AddNode("zbx-1").AddNode("zbx-2"))` one HA cluster. Configuration and the
-  `ZabbixWireClient` constructors keep Zabbix's spelling.
+- **Breaking:** `Set-ZbxHost` and `Set-ZbxTemplate` unlink templates with `-UnlinkTemplate`, which keeps what the
+  templates created on the object, and `-TemplatesClear` is gone. `-Clear`, a dynamic parameter that exists only beside
+  `-UnlinkTemplate`, deletes it too, and asks first unless `-Force` or `-Confirm:$false` is given:
+  `Set-ZbxHost web-01 -UnlinkTemplate 'Web App' -Clear`. Both are sent in one `host.massremove`
+  (`template.massremove`) after the update.
+
 - **Breaking:** every PowerShell `Get-` pages with the engine's `-First` and `-Skip` (and `-IncludeTotalCount`), and
   `-Limit` is gone. `-First` counts what the command writes over the whole pipeline, where `-Limit` counted per piped
   record: `'web-*', 'db-*' | Get-ZbxHost -First 1` writes one host, and sends no query once `-First` is reached. The
@@ -1247,5 +1262,6 @@ The main ones; [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md) lists them
   master build with that API.
 - The APM objects (`apmlog`, `apmmetric`, `apmspan`, `apmtrace`) have SDK clients and no cmdlets.
 
-[Unreleased]: https://github.com/schroeder247/community-zabbix/commits/main
+[Unreleased]: https://github.com/schroeder247/community-zabbix/compare/v1.0.0-rc.1...main
+[1.0.0-rc.1]: https://github.com/schroeder247/community-zabbix/releases/tag/v1.0.0-rc.1
 [1.0.0-alpha.1]: https://github.com/schroeder247/community-zabbix/commit/8dc56caeb24e70241a0440438f09ca7068cdb6f8

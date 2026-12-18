@@ -129,8 +129,9 @@ public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixBatchedTargetCm
             // A reference a field names that resolves to nothing stops these objects' change: the request would
             // otherwise REPLACE the field with the part that resolved (-Template 'typo' would unlink all).
             if (!TryRun(PrepareRequestAsync, references.ToArray())) continue;
-            // Confirmed per object by name (host 'web-01' (10084)), so -WhatIf lists what would change.
-            foreach (ulong id in Confirmed(targets, $"Set {api}", Force))
+            // Confirmed per object by name (host 'web-01' (10084)), so -WhatIf lists what would change. A change that also
+            // deletes (Consequence) asks even where the impact is below $ConfirmPreference, as Clear-ZbxHistory does.
+            foreach (ulong id in Consequence is { } deletes ? ConfirmedDeleting(targets, $"Set {api} and {deletes}") : Confirmed(targets, $"Set {api}", Force))
             {
                 // A request these values cannot make (a credential beside its own user name or password) is these
                 // objects' error, as an argument the server refuses is: the other runs of records go on.
@@ -150,6 +151,7 @@ public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixBatchedTargetCm
         var idOfRequest = requests.ToDictionary(pair => (object)pair.Value!, pair => pair.Key, ReferenceEqualityComparer.Instance);
         IReadOnlyList<ulong> changed = ChangeInBatches([.. requests.Keys], Batch, ThrottleLimit, Policy,
             (ids, options, cancellationToken) => ZabbixBatchIds.OfAsync<TRequest>(UpdateAsync(ZabbixClient, [.. ids.Select(id => requests[id])], options, cancellationToken), request => idOfRequest[request!]));
+        if (changed.Count > 0) TryRun(cancellationToken => AfterChangeAsync(changed, cancellationToken), changed.ToArray());
         if (!PassThru || changed.Count == 0) return;
         if (TryRun(cancellationToken => ZabbixEntities.Of<TEntity>().SelectByIdAsync(ZabbixClient, changed, cancellationToken), out IReadOnlyList<TEntity>? updated, changed.ToArray()))
         {
@@ -166,6 +168,32 @@ public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixBatchedTargetCm
     /// </summary>
     /// <param name="cancellationToken">The operation's token.</param>
     private protected virtual Task PrepareRequestAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    /// <summary>
+    /// What this run of records' change also deletes, as the confirmation says it (<c>delete what the unlinked templates
+    /// created</c>); <see langword="null"/> when it deletes nothing. Read after <see cref="PrepareRequestAsync"/>.
+    /// </summary>
+    private protected virtual string? Consequence => null;
+
+    /// <summary>
+    /// What follows the update for the objects it changed, before <c>-PassThru</c> reads them back: a generated
+    /// <c>Set-</c> with <c>-UnlinkTemplate</c> unlinks there. The base does nothing.
+    /// </summary>
+    /// <param name="changed">The ids the update changed.</param>
+    /// <param name="cancellationToken">The stop token.</param>
+    private protected virtual Task AfterChangeAsync(IReadOnlyList<ulong> changed, CancellationToken cancellationToken) => Task.CompletedTask;
+
+    // Confirms each object of a change that also deletes: ShouldProcess, then ShouldContinue unless -Force.
+    private List<ulong> ConfirmedDeleting(IEnumerable<(ulong Id, string Target)> targets, string action)
+    {
+        bool yesToAll = false, noToAll = false;
+        List<ulong> confirmed = [];
+        foreach ((ulong id, string target) in targets.DistinctBy(target => target.Id))
+        {
+            if (ShouldChange(target, action, Force, ref yesToAll, ref noToAll)) confirmed.Add(id);
+        }
+        return confirmed;
+    }
 
     /// <summary>The confirmed id's request: <c>new TRequest { IdField = id.ToString(), Field = Field, ... }</c> (only bound parameters set).</summary>
     /// <param name="id">The confirmed id.</param>

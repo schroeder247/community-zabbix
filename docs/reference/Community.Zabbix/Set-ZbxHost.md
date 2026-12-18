@@ -12,7 +12,6 @@ Changes a host.
 ```
 Set-ZbxHost
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
-   [-TemplatesClear <ZabbixReference<ZabbixTemplate>[]>]
    [-Tag <ZabbixTagRequest[]>]
    [-Macro <ZabbixHostUpdateMacroRequest[]>]
    [-MonitoredBy <ZabbixMonitoredBy>]
@@ -37,6 +36,7 @@ Set-ZbxHost
    [-Interface <ZabbixHostInterfaceRequest[]>]
    [-IpmiCredential <PSCredential>]
    [-AdditionalProperty <Hashtable>]
+   [-UnlinkTemplate <ZabbixReference<ZabbixTemplate>[]>]
    [-Force]
    [-PassThru]
    [-BatchSize <int>]
@@ -54,7 +54,6 @@ Set-ZbxHost
 Set-ZbxHost
    [-Name] <string[]>
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
-   [-TemplatesClear <ZabbixReference<ZabbixTemplate>[]>]
    [-Tag <ZabbixTagRequest[]>]
    [-Macro <ZabbixHostUpdateMacroRequest[]>]
    [-MonitoredBy <ZabbixMonitoredBy>]
@@ -79,6 +78,7 @@ Set-ZbxHost
    [-Interface <ZabbixHostInterfaceRequest[]>]
    [-IpmiCredential <PSCredential>]
    [-AdditionalProperty <Hashtable>]
+   [-UnlinkTemplate <ZabbixReference<ZabbixTemplate>[]>]
    [-Force]
    [-PassThru]
    [-BatchSize <int>]
@@ -96,7 +96,6 @@ Set-ZbxHost
 Set-ZbxHost
    -Id <ulong[]>
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
-   [-TemplatesClear <ZabbixReference<ZabbixTemplate>[]>]
    [-Tag <ZabbixTagRequest[]>]
    [-Macro <ZabbixHostUpdateMacroRequest[]>]
    [-MonitoredBy <ZabbixMonitoredBy>]
@@ -121,6 +120,7 @@ Set-ZbxHost
    [-Interface <ZabbixHostInterfaceRequest[]>]
    [-IpmiCredential <PSCredential>]
    [-AdditionalProperty <Hashtable>]
+   [-UnlinkTemplate <ZabbixReference<ZabbixTemplate>[]>]
    [-Force]
    [-PassThru]
    [-BatchSize <int>]
@@ -164,9 +164,19 @@ Get-ZbxHost -Name 'web-02' -Include HostGroups, ParentTemplates |
         @{ n = 'Templates'; e = { $_.ParentTemplates.HostName -join ', ' } }
 ```
 
--Template and -Group REPLACE the host's current lists (host.update semantics): list every group the host should stay in. -TemplatesClear unlinks a template and deletes what it brought.
+-Template and -Group REPLACE the host's current lists (host.update semantics): list every group the host should stay in. To unlink one template and keep the rest, use -UnlinkTemplate (next example).
 
-### Example 4: Replace a host's tags
+### Example 4: Unlink a template, keeping or deleting what it created
+
+```powershell
+Set-ZbxHost 'web-02' -UnlinkTemplate 'Web App'
+Set-ZbxHost 'web-02' -Template 'Web App'
+Set-ZbxHost 'web-02' -UnlinkTemplate 'Web App' -Clear -Confirm:$false
+```
+
+-UnlinkTemplate unlinks the template and leaves its items, triggers and graphs on the host as the host's own. -Clear, which -UnlinkTemplate adds, deletes them too; it asks first unless -Force or -Confirm:$false is given.
+
+### Example 5: Replace a host's tags
 
 ```powershell
 Set-ZbxHost 'web-02' -Tag @{ tag = 'env'; value = 'staging' }, @{ tag = 'team'; value = 'shop' }
@@ -210,21 +220,6 @@ The hosts to change, by id. A piped id selects the same way.
 ### -Template
 
 Templates to link to the host; replaces the current set. Templates left out are unlinked but the entities they created stay on the host. Ids, names, or objects (e.g. from Get-ZbxTemplate).
-
-| | |
-| --- | --- |
-| Type | `ZabbixReference<ZabbixTemplate>[]` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | None |
-| Pipeline input | True (ByPropertyName) |
-| Wildcards | False |
-
-### -TemplatesClear
-
-Templates to unlink from the host and whose inherited entities are deleted from it. Ids, names, or objects (e.g. from Get-ZbxTemplate).
 
 | | |
 | --- | --- |
@@ -597,6 +592,21 @@ Extra fields merged onto the request last, winning over every parameter: keys ar
 | Pipeline input | False |
 | Wildcards | False |
 
+### -UnlinkTemplate
+
+Templates to unlink from the host: ids, names, or objects (e.g. from Get-ZbxTemplate). What they created stays on the host unless -Clear, which this parameter adds, is given too.
+
+| | |
+| --- | --- |
+| Type | `ZabbixReference<ZabbixTemplate>[]` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
 ### -Force
 
 Changes without a confirmation prompt even where $ConfirmPreference is at or below ConfirmImpact.Medium; -WhatIf and an explicit -Confirm still apply (ShouldProcessUnlessForced).
@@ -701,7 +711,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixTemplate>[]`: Bound to -Template (ByPropertyName), -TemplatesClear (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
+- `ZabbixReference<ZabbixTemplate>[]`: Bound to -Template (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixTagRequest[]`: Bound to -Tag (ByPropertyName). A tag to set on an object: a name with an optional value, such as env=prod.
 - `ZabbixHostUpdateMacroRequest[]`: Bound to -Macro (ByPropertyName). macros of a ZabbixHostUpdateRequest.
 - `ZabbixMonitoredBy`: Bound to -MonitoredBy (ByPropertyName). What collects a host's data: the server, a proxy, or a proxy group.

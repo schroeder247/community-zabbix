@@ -35,7 +35,9 @@ public sealed class PipedRecordBindingTests
         Type type = ModuleUnderTest.Zabbix.Cmdlets.Single(t => t.GetCustomAttribute<CmdletAttribute>() is { } c && $"{c.VerbName}-{c.NounName}" == command);
         // A switch that says what the command does (New-ZbxToken -Generate asks for the secret too) is not a field: a
         // column of that name must not turn it on.
-        string[] notFields = ["AdditionalProperty", "Force", "PassThru", "Generate", "InputObject", "Connection", "BatchSize", "ThrottleLimit", "FailurePolicy"];
+        // -UnlinkTemplate is not a field either: it adds the dynamic -Clear, and PowerShell asks for dynamic parameters
+        // before pipeline input binds, so a parameter that adds one must come from the command line.
+        string[] notFields = ["AdditionalProperty", "Force", "PassThru", "Generate", "InputObject", "Connection", "BatchSize", "ThrottleLimit", "FailurePolicy", "UnlinkTemplate"];
         List<string> violations = [];
         foreach (PropertyInfo property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
         {

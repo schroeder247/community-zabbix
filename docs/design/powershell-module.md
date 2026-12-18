@@ -57,7 +57,10 @@ select options without `select`, each sent as `extend`; a field list goes throug
 `SupportsPaging`: `-First` is the most the command writes over the whole pipeline (no query is sent once it is reached),
 `-Skip` passes over that many, and the server's `limit` is what the two still need; there is no `-Limit`. The
 hand-written reads (`Get-ZbxTrend`, `Get-ZbxHttpTest`, `Get-ZbxGraphItem`, `Get-ZbxTask`, `Get-ZbxHANode`,
-`Get-ZbxQueue`) page the same way through `ZabbixServerCmdlet.Paging`. A `.get` that takes a time window gets
+`Get-ZbxQueue`) page the same way through `ZabbixServerCmdlet.Paging`. A parameter that only means something beside another one is
+dynamic (`IDynamicParameters`, the cmdlet guidelines' pattern): `Set-ZbxHost`/`Set-ZbxTemplate -UnlinkTemplate` adds
+`-Clear` (`ZabbixClearParameters`), described by `cmdlets.objects.<object>.templateUnlink` in the overlay. A dynamic
+parameter has no syntax line of its own, so its help is in the description of the parameter that adds it. A `.get` that takes a time window gets
 `-From`/`-Till` (`DateTimeOffset`: a date, Unix seconds or `clock.ns` text), and one that takes history's value type gets
 `-ValueType` (a piped item's `ValueType` binds), so `Get-ZbxItem | Get-ZbxHistory` reads each item's
 own table (`Get-ZbxHistory`, `-Trend`, `-Event`, `-Problem`, `-Alert`, `-AuditLog`). `-CountOutput` calls the client's
