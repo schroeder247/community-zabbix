@@ -15,6 +15,7 @@ Import-ZbxConfiguration
    [-Format <ZabbixConfigurationFormat>]
    -Rules <ZabbixConfigurationImportRuleRequest>
    [-Force]
+   [-AllowRedacted]
    [-Connection <ZabbixConnection>]
    [-WhatIf]
    [-Confirm]
@@ -29,6 +30,7 @@ Import-ZbxConfiguration
    [-Format <ZabbixConfigurationFormat>]
    -Rules <ZabbixConfigurationImportRuleRequest>
    [-Force]
+   [-AllowRedacted]
    [-Connection <ZabbixConnection>]
    [-WhatIf]
    [-Confirm]
@@ -43,6 +45,7 @@ Import-ZbxConfiguration
    [-Format <ZabbixConfigurationFormat>]
    -Rules <ZabbixConfigurationImportRuleRequest>
    [-Force]
+   [-AllowRedacted]
    [-Connection <ZabbixConnection>]
    [-WhatIf]
    [-Confirm]
@@ -51,7 +54,7 @@ Import-ZbxConfiguration
 
 ## DESCRIPTION
 
-The Import-ZbxConfiguration cmdlet applies a configuration document (text, or files with -Path, which takes wildcards, or -LiteralPath) in JSON, XML or YAML (-Format, else a file's extension, else the text's first character) with configuration.import, creating or changing the hosts, templates, groups, maps, media types and other objects it holds. -Rules says, for each kind of object, whether the import creates what is missing, updates what exists and deletes what the document leaves out. Compare-ZbxConfiguration shows what an import would change first. It asks for confirmation only with -Confirm or a $ConfirmPreference of Medium or lower, and once more when a rule deletes what the document leaves out (DeleteMissing), unless -Confirm:$false or -Force is given.
+The Import-ZbxConfiguration cmdlet applies a configuration document (text, or files with -Path, which takes wildcards, or -LiteralPath) in JSON, XML or YAML (-Format, else a file's extension, else the text's first character) with configuration.import, creating or changing the hosts, templates, groups, maps, media types and other objects it holds. -Rules says, for each kind of object, whether the import creates what is missing, updates what exists and deletes what the document leaves out. Compare-ZbxConfiguration shows what an import would change first. It asks for confirmation only with -Confirm or a $ConfirmPreference of Medium or lower, and once more when a rule deletes what the document leaves out (DeleteMissing), unless -Confirm:$false or -Force is given. A document whose secrets were redacted, as Export-ZbxConfiguration writes them without -Unredacted, is refused rather than written over the real passwords, unless -AllowRedacted is given.
 
 ## EXAMPLES
 
@@ -73,14 +76,14 @@ Get-ZbxTemplate -Name 'Web App' | Select-Object TemplateId, HostName
 
 ```powershell
 $path = Join-Path ([IO.Path]::GetTempPath()) 'web-01.yaml'
-Export-ZbxConfiguration -Host 'web-01' -Path $path
+Export-ZbxConfiguration -Host 'web-01' -Path $path -Unredacted
 Set-ZbxHost 'web-01' -Description 'changed by hand' | Out-Null
 Import-ZbxConfiguration -Path $path -Rules @{ Hosts = @{ UpdateExisting = $true } } | Out-Null
 Get-ZbxHost -Name 'web-01' | Select-Object HostName, Description
 Remove-Item $path
 ```
 
--Path reads the document from a file, in the format its extension names (.yaml here, as Export-ZbxConfiguration wrote it). UpdateExisting overwrites the host's current settings with the file's.
+-Path reads the document from a file, in the format its extension names (.yaml here, as Export-ZbxConfiguration wrote it). UpdateExisting overwrites the host's current settings with the file's. -Unredacted keeps the host's passwords in the file, so the import puts them back too; a redacted file would be refused.
 
 ### Example 3: Preview an import
 
@@ -170,6 +173,21 @@ What each object family does when the document names an object that exists, or d
 ### -Force
 
 Skips the confirmations, the second one a rule that deletes asks for included; -WhatIf and an explicit -Confirm still apply.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -AllowRedacted
+
+Imports a document whose secrets were redacted (***REDACTED***, as Export-ZbxConfiguration writes them without -Unredacted): each object it creates, or updates under -Rules, then has that text as its password, passphrase or SNMP community until it is set again. Without it such a document is refused (ZabbixConfigurationRedacted) and the other documents go on.
 
 | | |
 | --- | --- |

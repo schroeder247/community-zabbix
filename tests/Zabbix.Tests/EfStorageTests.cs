@@ -266,7 +266,7 @@ public sealed class EfStorageTests
     {
         // A later Use…Store replaces the durable store, and the refusal was the durable store's alone: the memory store
         // drops the newest as asked.
-        ZabbixPushAgentBuilder builder = ZabbixPushAgent.CreateBuilder("web-01").AddServer("zbx-1")
+        ZabbixPushAgentBuilder builder = ZabbixPushAgent.CreateBuilder("web-01").AddServerActive("zbx-1")
             .UseEntityFrameworkStore(options => options.UseSqlite("Data Source=:memory:"))
             .UseMemoryStore()
             .Configure(options => options.FullMode = System.Threading.Channels.BoundedChannelFullMode.DropNewest);

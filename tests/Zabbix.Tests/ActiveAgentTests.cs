@@ -809,7 +809,7 @@ public sealed class ActiveAgentTests
         // RefreshActiveChecks is whole seconds from 1 to 86400 (zabbix_agentd.conf); ten milliseconds would ask the server
         // for the list a hundred times a second.
         var services = new ServiceCollection();
-        services.AddZabbixActiveAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.RefreshInterval = TimeSpan.FromSeconds(seconds));
+        services.AddZabbixActiveAgent("edge").AddServerActive(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.RefreshInterval = TimeSpan.FromSeconds(seconds));
         using ServiceProvider provider = services.BuildServiceProvider();
 
         OptionsValidationException refused = Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptionsMonitor<ZabbixActiveAgentOptions>>().Get("edge"));
@@ -835,8 +835,8 @@ public sealed class ActiveAgentTests
     public void A_host_name_is_at_most_128_characters()
     {
         var services = new ServiceCollection();
-        services.AddZabbixActiveAgent("longest").AddServer(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.HostName = new string('h', 128));
-        services.AddZabbixActiveAgent("too-long").AddServer(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.HostName = new string('h', 129));
+        services.AddZabbixActiveAgent("longest").AddServerActive(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.HostName = new string('h', 128));
+        services.AddZabbixActiveAgent("too-long").AddServerActive(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.HostName = new string('h', 129));
         using ServiceProvider provider = services.BuildServiceProvider();
         IOptionsMonitor<ZabbixActiveAgentOptions> options = provider.GetRequiredService<IOptionsMonitor<ZabbixActiveAgentOptions>>();
 
@@ -853,7 +853,7 @@ public sealed class ActiveAgentTests
     public void A_host_name_of_the_characters_zabbix_allows_is_taken(string hostName)
     {
         var services = new ServiceCollection();
-        services.AddZabbixActiveAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.HostName = hostName);
+        services.AddZabbixActiveAgent("edge").AddServerActive(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.HostName = hostName);
         using ServiceProvider provider = services.BuildServiceProvider();
 
         Assert.Equal(hostName, provider.GetRequiredService<IOptionsMonitor<ZabbixActiveAgentOptions>>().Get("edge").HostName);
@@ -891,7 +891,7 @@ public sealed class ActiveAgentTests
     public void A_listen_address_that_is_not_an_ip_address_is_refused_at_start(string address)
     {
         var services = new ServiceCollection();
-        services.AddZabbixActiveAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.ListenAddress = address);
+        services.AddZabbixActiveAgent("edge").AddServerActive(new DnsEndPoint("127.0.0.1", 10051)).Configure(o => o.ListenAddress = address);
         using ServiceProvider provider = services.BuildServiceProvider();
 
         OptionsValidationException refused = Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptionsMonitor<ZabbixActiveAgentOptions>>().Get("edge"));

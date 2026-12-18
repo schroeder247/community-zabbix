@@ -23,7 +23,7 @@ Get-ZbxHttpTest
 
 ```
 Get-ZbxHttpTest
-   [-Id] <ulong[]>
+   -Id <ulong[]>
    [-Connection <ZabbixConnection>]
    [-First <UInt64>]
    [-Skip <UInt64>]
@@ -69,7 +69,7 @@ Each step is one request: its order, name, URL and the status codes it expects.
 
 ### -Id
 
-The web scenario ids.
+The web scenario ids. Not by position: -Name is, as on every Get- command.
 
 | | |
 | --- | --- |
@@ -77,7 +77,7 @@ The web scenario ids.
 | Parameter sets | ById |
 | Aliases | none |
 | Required | True |
-| Position | 0 |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
