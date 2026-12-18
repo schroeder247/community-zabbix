@@ -59,7 +59,8 @@ select options without `select`, each sent as `extend`; a field list goes throug
 hand-written reads (`Get-ZbxTrend`, `Get-ZbxHttpTest`, `Get-ZbxGraphItem`, `Get-ZbxTask`, `Get-ZbxHANode`,
 `Get-ZbxQueue`) page the same way through `ZabbixServerCmdlet.Paging`. A parameter that only means something beside another one is
 dynamic (`IDynamicParameters`, the cmdlet guidelines' pattern): `Set-ZbxHost`/`Set-ZbxTemplate -UnlinkTemplate` adds
-`-Clear` (`ZabbixClearParameters`), described by `cmdlets.objects.<object>.templateUnlink` in the overlay. A dynamic
+`-Clear`, and every batched command's `-BatchSize` adds `-ThrottleLimit` (`ZabbixServerCmdlet.AddDynamicParameters`,
+one `RuntimeDefinedParameterDictionary` so a command's own and its base's compose). `-Clear` is described by `cmdlets.objects.<object>.templateUnlink` in the overlay. A dynamic
 parameter has no syntax line of its own, so its help is in the description of the parameter that adds it. A `.get` that takes a time window gets
 `-From`/`-Till` (`DateTimeOffset`: a date, Unix seconds or `clock.ns` text), and one that takes history's value type gets
 `-ValueType` (a piped item's `ValueType` binds), so `Get-ZbxItem | Get-ZbxHistory` reads each item's
@@ -337,7 +338,6 @@ the command is decided by what failed, never by the command's mood; `SourceConfo
 | A binding: a parameter set, a validation, a transformation (`ZabbixReferenceAttribute`, `ulong`) | the engine's (`AmbiguousParameterSet`, `MissingMandatoryParameter`, `ParameterArgumentTransformationError`, …) | yes |
 | A usage the command checks after binding: `-Search` values (`ZabbixGetCmdlet`), `-CountOutput` with a client-side `-Name`, `Confirm-ZbxProblem` changes Zabbix refuses in one update (`-Suppress` with `-Unsuppress`, `-Close` with a suppression) or no change at all | `ZabbixSearchValueInvalid`, `ZabbixCountOutputNameNotServerSide`, `ZabbixParameterInvalid` | yes |
 | A command that acts on the objects it is given (a `Set-`, a `Remove-`, `Disable-ZbxHost`) told which objects twice (a pipeline beside `-Name` or `-Id`) or not at all (`ZabbixTargetCmdlet.BeginProcessing`, before the connection is needed) | `ZabbixTargetConflict`, `ZabbixTargetMissing` | yes |
-| `-ThrottleLimit` above 1 without `-BatchSize` on a batched command (`ZabbixBatchedTargetCmdlet.BeginProcessing`) | `ZabbixThrottleNeedsBatchSize` | yes |
 | Objects a `-FailurePolicy Stop` run did not send, because an earlier batch was refused (`ZabbixServerCmdlet.ChangeInBatches`; in this round or a later one) | `ZabbixBatchNotSent` (`OperationStopped`, target the ids) | no: nothing more is sent |
 | A piped object that names no object of such a command's kind (`ZabbixTargetCmdlet`: an item piped to `Remove-ZbxHost`, a hashtable, `0`, `$null`), or nothing `Export-ZbxConfiguration` exports | the engine's `InputObjectNotBound` | no: the next piped object goes on |
 | A credential given beside either half of the user name and password it stands for (`-Credential` with `-UserName`), or a secret of a list's elements given with no element to take it (`-Snmpv3AuthenticationPassphrase` with no SNMPv3 check in `-Check`) | `ZabbixCredentialConflict`, `ZabbixSecretUnused` | no: that record's change is not sent |

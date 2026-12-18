@@ -1046,8 +1046,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         EmitSetHelp(code, service, entity, parameters, siblingNames);
         code.Append("[global::System.Management.Automation.Cmdlet(global::System.Management.Automation.VerbsCommon.Set, \"Zbx").Append(entity.Noun).Append("\", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = global::System.Management.Automation.ConfirmImpact.Medium)]\n");
         code.Append("[global::System.Management.Automation.OutputType(typeof(").Append(entityType).Append("))]\n");
-        code.Append(GeneratedCode).Append("public sealed class SetZbx").Append(entity.Noun).Append("Command : ZabbixSetCmdlet<").Append(entityType).Append(", ").Append(requestType).Append('>')
-            .Append(unlink is null ? string.Empty : ", global::System.Management.Automation.IDynamicParameters").Append("\n{\n");
+        code.Append(GeneratedCode).Append("public sealed class SetZbx").Append(entity.Noun).Append("Command : ZabbixSetCmdlet<").Append(entityType).Append(", ").Append(requestType).Append(">\n{\n");
         EmitTargetSelection(code, service, entity, entityType, "change", "changed");
         // The object's own name field is -NewName, named only (a second positional argument that renames is what Set-
         // took before; Rename-Item's -NewName is PowerShell's word for it): -Name selects, as on Get-.
@@ -1114,7 +1113,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         return null;
     }
 
-    // -UnlinkTemplate, and -Clear as a dynamic parameter beside it (ZabbixClearParameters): the update's own
+    // -UnlinkTemplate, and -Clear as a dynamic parameter beside it (ZabbixServerCmdlet.AddDynamicParameters): the update's own
     // unlink-and-clear field would offer one of the two outcomes and name it backwards. Both go in one massremove after
     // the update (AfterChangeAsync), batched as the update is; -Clear asks first (Consequence).
     private void EmitUnlinkTemplate(StringBuilder code, ServiceDescription service, EntityInfo entity, TypeDescription mass, FieldDescription targets, FieldDescription unlinks, FieldDescription clears)
@@ -1126,17 +1125,19 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append("    [ZabbixReference<global::Community.Zabbix.ZabbixTemplate>]\n");
         code.Append("    [ZabbixCompleter<global::Community.Zabbix.ZabbixTemplate>]\n");
         code.Append("    public global::Community.Zabbix.PowerShell.ZabbixReference<global::Community.Zabbix.ZabbixTemplate>[]? UnlinkTemplate { get; set; }\n\n");
-        code.Append("    private readonly global::Community.Zabbix.PowerShell.ZabbixClearParameters _clear = new();\n");
         code.Append("    private global::System.Collections.Generic.IReadOnlyList<ulong>? _unlinked;\n\n");
-        code.Append("    /// <summary>-Clear, only when -UnlinkTemplate is given.</summary>\n");
-        code.Append("    /// <returns>The dynamic parameters, or <see langword=\"null\"/> when there are none.</returns>\n");
-        code.Append("    public object? GetDynamicParameters() => UnlinkTemplate is null ? null : _clear;\n\n");
+        code.Append("    // -Clear: also delete what the unlinked templates created. Only beside -UnlinkTemplate, whose help describes it.\n");
+        code.Append("    private bool Clear => DynamicValue(\"Clear\") is global::System.Management.Automation.SwitchParameter clear && clear.IsPresent;\n\n");
         code.Append("    /// <inheritdoc/>\n");
-        code.Append("    private protected override string? Consequence => _clear.Clear.IsPresent && UnlinkTemplate is not null ? \"delete what the unlinked templates created\" : null;\n\n");
+        code.Append("    private protected override void AddDynamicParameters(global::System.Management.Automation.RuntimeDefinedParameterDictionary dynamic)\n    {\n");
+        code.Append("        base.AddDynamicParameters(dynamic);\n");
+        code.Append("        if (UnlinkTemplate is not null) dynamic.Add(\"Clear\", DynamicParameter(\"Clear\", typeof(global::System.Management.Automation.SwitchParameter)));\n    }\n\n");
+        code.Append("    /// <inheritdoc/>\n");
+        code.Append("    private protected override string? Consequence => Clear && UnlinkTemplate is not null ? \"delete what the unlinked templates created\" : null;\n\n");
         code.Append("    /// <inheritdoc/>\n");
         code.Append("    private protected override async global::System.Threading.Tasks.Task AfterChangeAsync(global::System.Collections.Generic.IReadOnlyList<ulong> changed, global::System.Threading.CancellationToken cancellationToken)\n    {\n");
         code.Append("        if (_unlinked is not { Count: > 0 } templates) return;\n");
-        code.Append("        bool clear = _clear.Clear.IsPresent;\n");
+        code.Append("        bool clear = Clear;\n");
         code.Append("        await ZabbixClient.").Append(service.Property).Append(".MassRemoveAsync(new ").Append(Qualified(mass.Name)).Append("\n        {\n");
         code.Append("            ").Append(targets.Name).Append(" = [.. changed],\n");
         code.Append("            ").Append(unlinks.Name).Append(" = clear ? null : [.. templates],\n");

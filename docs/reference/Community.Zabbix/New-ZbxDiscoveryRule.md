@@ -66,7 +66,6 @@ New-ZbxDiscoveryRule
    [-Credential <PSCredential>]
    [-Force]
    [-BatchSize <int>]
-   [-ThrottleLimit <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
    [-Connection <ZabbixConnection>]
    [-WhatIf]
@@ -134,7 +133,6 @@ New-ZbxDiscoveryRule
    -AdditionalProperty <Hashtable>
    [-Force]
    [-BatchSize <int>]
-   [-ThrottleLimit <int>]
    [-FailurePolicy <ZabbixBatchFailurePolicy>]
    [-Connection <ZabbixConnection>]
    [-WhatIf]
@@ -1004,7 +1002,7 @@ Creates without a confirmation prompt even where $ConfirmPreference is at or bel
 
 ### -BatchSize
 
-Sends the objects in calls of at most this many, as they arrive on the pipeline: a batch goes once -BatchSize times -ThrottleLimit objects are waiting, and the rest when the input ends. Unset, every object waits for the end of the input and goes in one call (ZabbixBatchOptions.BatchSize in the SDK).
+Sends the objects in calls of at most this many, as they arrive on the pipeline: a batch goes once -BatchSize times -ThrottleLimit objects are waiting, and the rest when the input ends. Unset, every object waits for the end of the input and goes in one call (ZabbixBatchOptions.BatchSize in the SDK). It adds -ThrottleLimit, the most batches in flight at once (1, the default, sends each after the last one answered), as ForEach-Object -Parallel takes it.
 
 | | |
 | --- | --- |
@@ -1014,21 +1012,6 @@ Sends the objects in calls of at most this many, as they arrive on the pipeline:
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
-| Wildcards | False |
-
-### -ThrottleLimit
-
-The most batches in flight at once, as ForEach-Object -Parallel takes it; 1, the default, sends each after the last one answered. It needs -BatchSize (ZabbixBatchOptions.MaxDegreeOfParallelism in the SDK).
-
-| | |
-| --- | --- |
-| Type | `int` |
-| Parameter sets | (All) |
-| Aliases | none |
-| Required | False |
-| Position | Named |
-| Default value | 1 |
 | Pipeline input | False |
 | Wildcards | False |
 

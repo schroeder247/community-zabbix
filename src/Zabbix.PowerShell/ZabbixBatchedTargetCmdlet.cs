@@ -11,7 +11,7 @@ namespace Community.Zabbix.PowerShell;
 /// objects its call carried, and the outcome, the records and their order are the same whatever <c>-ThrottleLimit</c> is.
 /// </summary>
 /// <typeparam name="TEntity">The record the command changes.</typeparam>
-public abstract class ZabbixBatchedTargetCmdlet<TEntity> : ZabbixTargetCmdlet<TEntity>
+public abstract class ZabbixBatchedTargetCmdlet<TEntity> : ZabbixTargetCmdlet<TEntity>, IDynamicParameters
 {
     /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
     private protected ZabbixBatchedTargetCmdlet()
@@ -22,18 +22,31 @@ public abstract class ZabbixBatchedTargetCmdlet<TEntity> : ZabbixTargetCmdlet<TE
     /// Sends the objects in calls of at most this many, as they arrive on the pipeline: a batch goes once
     /// <c>-BatchSize</c> times <c>-ThrottleLimit</c> objects are waiting, and the rest when the input ends. Unset, every
     /// object waits for the end of the input and goes in one call (<c>ZabbixBatchOptions.BatchSize</c> in the SDK).
+    /// It adds <c>-ThrottleLimit</c>, the most batches in flight at once (1, the default, sends each after the last one
+    /// answered), as <c>ForEach-Object -Parallel</c> takes it.
     /// </summary>
     [Parameter]
     [ValidateRange(1, int.MaxValue)]
     public int BatchSize { get; set; }
 
     /// <summary>
-    /// The most batches in flight at once, as <c>ForEach-Object -Parallel</c> takes it; 1, the default, sends each after
-    /// the last one answered. It needs <c>-BatchSize</c> (<c>ZabbixBatchOptions.MaxDegreeOfParallelism</c> in the SDK).
+    /// The most batches in flight at once: <c>-ThrottleLimit</c>, a dynamic parameter that <c>-BatchSize</c> adds, as
+    /// <c>ForEach-Object -Parallel</c> takes it; 1, the default, sends each after the last one answered
+    /// (<c>ZabbixBatchOptions.MaxDegreeOfParallelism</c> in the SDK). Without a batch size every object goes in one call,
+    /// so there is nothing to run at once, and the parameter does not exist.
     /// </summary>
-    [Parameter]
-    [ValidateRange(1, int.MaxValue)]
-    public int ThrottleLimit { get; set; } = 1;
+    private protected int ThrottleLimit => DynamicValue(nameof(ThrottleLimit)) is int limit ? limit : 1;
+
+    /// <summary>The dynamic parameters: <c>-ThrottleLimit</c> beside <c>-BatchSize</c>, and the command's own.</summary>
+    /// <returns>The parameters, or <see langword="null"/> when there are none.</returns>
+    public object? GetDynamicParameters() => DynamicParameters();
+
+    /// <inheritdoc/>
+    private protected override void AddDynamicParameters(RuntimeDefinedParameterDictionary dynamic)
+    {
+        base.AddDynamicParameters(dynamic);
+        if (BatchSize > 0) dynamic.Add(nameof(ThrottleLimit), DynamicParameter(nameof(ThrottleLimit), typeof(int), new ValidateRangeAttribute(1, int.MaxValue)));
+    }
 
     /// <summary>
     /// What happens after the server refuses a batch (<c>ZabbixBatchOptions.FailurePolicy</c> in the SDK): <c>Stop</c>
@@ -53,14 +66,6 @@ public abstract class ZabbixBatchedTargetCmdlet<TEntity> : ZabbixTargetCmdlet<TE
     /// <summary>Whether <paramref name="waiting"/> objects make a flush: <c>-BatchSize</c> is bound and a full round of batches waits.</summary>
     /// <param name="waiting">The objects buffered since the last flush.</param>
     private protected bool FullRound(int waiting) => Batch is { } size && waiting >= (long)size * ThrottleLimit;
-
-    /// <inheritdoc/>
-    /// <remarks>Refuses <c>-ThrottleLimit</c> without <c>-BatchSize</c> (<see cref="ZabbixServerCmdlet.RefuseThrottleWithoutBatch"/>).</remarks>
-    protected override void BeginProcessing()
-    {
-        RefuseThrottleWithoutBatch(ThrottleLimit, Batch);
-        base.BeginProcessing();
-    }
 
     // The objects named since the last flush (Gather).
     private readonly List<ZabbixReference<TEntity>> _arrived = [];
