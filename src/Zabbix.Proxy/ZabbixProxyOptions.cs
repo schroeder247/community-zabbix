@@ -27,9 +27,15 @@ public sealed class ZabbixProxyOptions : IValidatableObject
     /// The server an active proxy reports to, as Zabbix's <c>Server</c> spells it: <c>host</c>, <c>host:port</c> or
     /// <c>[ipv6]:port</c>, on port 10051 when it names none, or the nodes of one HA cluster joined by <c>;</c>, tried in
     /// order. A proxy reports to one server or one cluster, so a <c>,</c> is refused, as Zabbix's proxy refuses it. A
-    /// builder's <c>WithServer</c> sets it.
+    /// builder's <c>WithServer</c> adds each node to it.
     /// </summary>
     public string? Server { get; set; }
+
+    /// <summary>
+    /// Whether a builder's <c>WithServer</c> wrote <see cref="Server"/>: the first <c>WithServer</c> replaces a server that
+    /// configuration set, and each later one adds the next node.
+    /// </summary>
+    internal bool ServerFromVerb { get; set; }
 
     /// <inheritdoc cref="ZabbixConnectionOptions"/>
     [ValidateObjectMembers(typeof(Protocol.ZabbixConnectionOptionsValidator))]

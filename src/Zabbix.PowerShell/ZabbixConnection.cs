@@ -10,7 +10,7 @@ namespace Community.Zabbix.PowerShell;
 /// <summary>
 /// Represents one server the session is connected to: the SDK's <see cref="ZabbixClient"/> and the container that composed
 /// it through <c>AddZabbixClient</c> — logging to the host's streams, the shell's telemetry, and OTLP export when the module
-/// was imported with <c>OTEL_EXPORTER_OTLP_ENDPOINT</c> set. A command holds a lease on it for the length of its call,
+/// exported when it opened (<see cref="ExportsTelemetry"/>). A command holds a lease on it for the length of its call,
 /// so closing it (a reconnect, <c>Disconnect-ZbxServer</c>, a closing runspace) never disposes the container under a
 /// call still in flight in this or another runspace: the last lease out disposes it.
 /// </summary>
@@ -42,6 +42,12 @@ public sealed class ZabbixConnection : IDisposable
 
     /// <summary>The name the session knows this server by.</summary>
     public string Name { get; }
+
+    /// <summary>
+    /// Whether this connection exports its logs, spans and metrics over OTLP: decided when it opened, by
+    /// <c>Enable-ZbxTelemetry</c> or the environment's <c>OTEL_EXPORTER_OTLP_ENDPOINT</c>.
+    /// </summary>
+    public bool ExportsTelemetry => _exports;
 
     /// <summary>The JSON-RPC endpoint.</summary>
     public Uri Endpoint { get; }
@@ -117,7 +123,7 @@ public sealed class ZabbixConnection : IDisposable
     /// <param name="name">The session's name for the server.</param>
     /// <param name="endpoint">The JSON-RPC endpoint.</param>
     /// <param name="credential">How requests prove who they are.</param>
-    /// <param name="exportTelemetry">Whether the module was imported with an OTLP endpoint.</param>
+    /// <param name="exportTelemetry">Whether the module exports (<c>Enable-ZbxTelemetry</c>, or an OTLP endpoint in the environment at load).</param>
     /// <param name="time">The clock the connection runs on (the runspace context's).</param>
     /// <param name="frontend">The web frontend, when it is not at the endpoint's folder (<see cref="ZabbixClientOptions.FrontendUri"/>).</param>
     /// <param name="http">The HTTP knobs that differ from the SDK's pipeline (<see cref="ZabbixHttpSettings"/>); without them, the SDK's deadlines and no retry.</param>
@@ -143,7 +149,8 @@ public sealed class ZabbixConnection : IDisposable
         // The module's own rule, whatever the caller gave: a request is tried once unless retries were asked for.
         (http ?? new ZabbixHttpSettings(SkipCertificateCheck: false, Timeout: null, Proxy: null, ProxyCredential: null)).ApplyTo(server);
         services.AddSingleton<ZabbixPowerShellTelemetry>();
-        if (exportTelemetry) ZabbixModuleTelemetry.AddOtlpExport(services);
+        // A Disable-ZbxTelemetry since the caller read the setting leaves the connection unexported, and without a lease.
+        if (exportTelemetry) exportTelemetry = ZabbixModuleTelemetry.AddOtlpExport(services);
 
         ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
         try

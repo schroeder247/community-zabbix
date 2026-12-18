@@ -154,7 +154,7 @@ public sealed class LiveDotNetTests
         meter.CreateObservableCounter("zbxtest.dotnet.sold",
             () => new Measurement<long>(3, new KeyValuePair<string, object?>("colour", "dark,blue"), new KeyValuePair<string, object?>("app", application)));
         IHost app = await LiveHosting.StartAsync(services => services.AddZabbixActiveAgent("zbx")
-            .AddServer(new DnsEndPoint(trapper.Host, trapper.Port))
+            .AddServerActive(new DnsEndPoint(trapper.Host, trapper.Port))
             .AddDotNetApplications(application)
             .ConfigureDotNetApplications(dotnet =>
             {

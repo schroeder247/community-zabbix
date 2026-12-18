@@ -88,15 +88,15 @@ For its values, the proxy:
 using System.Net;
 
 await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01")
-    .WithServer("zbx-server-01;zbx-server-02")                    // one cluster: its nodes, in the order they're tried
+    .WithServer("zbx-server-01").WithServer("zbx-server-02")                    // one cluster: its nodes, in the order they're tried
     .ListenAnyIP(10051)
     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
     .Build();
 ```
 
-A proxy reports to one server or one HA cluster, as Zabbix's proxy does. Give `WithServer` all of a cluster's nodes at once: joined
-by `;`, or as `DnsEndPoint`s. A later `WithServer` replaces the server, and a `,` in a bound `Server` setting fails at start, as
-Zabbix's proxy refuses it. The proxy walks the nodes as [the wire client](wire-client.md#ha-nodes-and-redirects) does, but it never
+A proxy reports to one server or one HA cluster, as Zabbix's proxy does. Each `WithServer` adds the next node of
+that server, as a string or a `DnsEndPoint`, as Zabbix's `Server` key lists them; its `;`-joined spelling belongs in a bound
+`Server` setting. A `,` in a bound `Server` setting fails at start, as Zabbix's proxy refuses it. The proxy walks the nodes as [the wire client](wire-client.md#ha-nodes-and-redirects) does, but it never
 follows a redirect.
 
 ### Tune how an active proxy retries
@@ -105,7 +105,7 @@ follows a redirect.
 using System.Net;
 
 await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01")
-    .WithServer("zbx-server-01;zbx-server-02")
+    .WithServer("zbx-server-01").WithServer("zbx-server-02")
     .ListenAnyIP(10051)
     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
     .ConfigureResilience(resilience => resilience.Config.Retry.MaxDelay = TimeSpan.FromMinutes(5))

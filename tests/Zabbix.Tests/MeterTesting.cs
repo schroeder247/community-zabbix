@@ -28,7 +28,7 @@ internal static class MeterTesting
         collection.AddSingleton(time);
         collection.AddLogging(logging => logging.AddFakeLogging().SetMinimumLevel(LogLevel.Debug));
         collection.AddMetrics();
-        collection.AddZabbixPushAgent(agent).AddServer("zbx-1").Configure(o => o.HostName = "web-01").AddMeter(meter).ConfigureMeters(meters ?? (_ => { }));
+        collection.AddZabbixPushAgent(agent).AddServerActive("zbx-1").Configure(o => o.HostName = "web-01").AddMeter(meter).ConfigureMeters(meters ?? (_ => { }));
         services?.Invoke(collection);
         return Started(collection);
     }
@@ -40,7 +40,7 @@ internal static class MeterTesting
         collection.AddSingleton(time);
         collection.AddLogging(logging => logging.AddFakeLogging().SetMinimumLevel(LogLevel.Debug));
         collection.AddMetrics();
-        IZabbixActiveAgentBuilder builder = collection.AddZabbixActiveAgent(agent).AddServer("zbx-1").AddMeter(meter).ConfigureMeters(meters ?? (_ => { }));
+        IZabbixActiveAgentBuilder builder = collection.AddZabbixActiveAgent(agent).AddServerActive("zbx-1").AddMeter(meter).ConfigureMeters(meters ?? (_ => { }));
         agentBuilder?.Invoke(builder);
         return Started(collection);
     }

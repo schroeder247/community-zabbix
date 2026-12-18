@@ -460,7 +460,7 @@ public sealed class PushMeterTests
             ["Meters:Instruments:app.size:MaxSeries"] = "3",
         }).Build();
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("web-01").AddServer("zbx-1").Bind(section).AddMeter(name);
+        services.AddZabbixPushAgent("web-01").AddServerActive("zbx-1").Bind(section).AddMeter(name);
         using ServiceProvider provider = MeterTesting.Started(services);
 
         ZabbixMeterOptions meters = provider.GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<ZabbixPushAgentOptions>>().Get("web-01").Meters;
@@ -479,7 +479,7 @@ public sealed class PushMeterTests
     [InlineData("MaxSeries")]
     public void Meters_options_that_can_t_work_fail_the_build_and_name_what_s_wrong(string wrong)
     {
-        ZabbixPushAgentBuilder builder = ZabbixPushAgent.CreateBuilder("web-01").AddServer("127.0.0.1").Configure(o => o.HostName = "web-01").AddMeter(MeterTesting.UniqueMeter())
+        ZabbixPushAgentBuilder builder = ZabbixPushAgent.CreateBuilder("web-01").AddServerActive("127.0.0.1").Configure(o => o.HostName = "web-01").AddMeter(MeterTesting.UniqueMeter())
             .ConfigureMeters(meters =>
             {
                 switch (wrong)
@@ -553,7 +553,7 @@ public sealed class PushMeterTests
         var services = new ServiceCollection();
         services.AddSingleton<TimeProvider>(time);
         services.AddLogging(logging => logging.AddFakeLogging());
-        services.AddZabbixPushAgent("web-01").AddServer("zbx-1").Configure(o => o.HostName = null);
+        services.AddZabbixPushAgent("web-01").AddServerActive("zbx-1").Configure(o => o.HostName = null);
         services.AddMetrics(metrics => metrics.EnableMetrics(name, instrumentName: null, listenerName: "web-01"));
         using ServiceProvider provider = MeterTesting.Started(services);
         using Meter meter = new(name);

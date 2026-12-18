@@ -175,7 +175,7 @@ dotnet add package Community.Zabbix.Agent.DotNet
 using Community.Zabbix;
 
 await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .AddDotNetApplications("orders-*", "billing")              // and the agent's own process, if its name matches
     .ConfigureDotNetApplications(dotnet => dotnet.MeterNames.Add("Orders"))
     .Build();

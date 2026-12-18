@@ -36,7 +36,7 @@ services.AddZabbixClient("smoke").WithEndpoint("http://127.0.0.1:9/api_jsonrpc.p
             return default;
         };
     });
-services.AddZabbixPushAgent("relay").WithTrapper(t => t.ListenAnyIP(10099).AllowPeer(IPAddress.Loopback)).AddServer("127.0.0.1:9");
+services.AddZabbixPushAgent("relay").WithTrapper(t => t.ListenAnyIP(10099).AllowPeer(IPAddress.Loopback)).AddServerActive("127.0.0.1:9");
 services.AddZabbixWireClient("smoke").WithServer("127.0.0.1:9").WithTimeout(TimeSpan.FromSeconds(5))
     .ConfigureResilience(resilience =>
     {
@@ -266,7 +266,7 @@ await using (var direct = new ZabbixClient("http://127.0.0.1:9/", ZabbixCredenti
 // and an item, the trapper the push agent starts after itself, and the items answered through the agent's table.
 ZabbixItemKey<long> pending = new("smoke.pending");
 ZabbixPushAgentBuilder pushing = ZabbixPushAgent.CreateBuilder("smoke")
-    .AddServer("127.0.0.1:9")
+    .AddServerActive("127.0.0.1:9")
     .WithTimeout(TimeSpan.FromSeconds(5))
     .WithCompression()
     .WithTrapper(t => t.ListenAnyIP(10098).AllowPeer(IPAddress.Loopback))
@@ -279,7 +279,7 @@ await using (ZabbixPushAgent relay = pushing.Build())
 }
 
 ZabbixActiveAgentBuilder answering = ZabbixActiveAgent.CreateBuilder("smoke")
-    .AddServer("127.0.0.1:9")
+    .AddServerActive("127.0.0.1:9")
     .AddItem(pending, (Counter counter) => counter.Value)
     .AddItem(new ZabbixItemKey<long>("smoke.length"), key => key[0].Length);
 answering.Services.AddSingleton(new Counter(7));
@@ -302,7 +302,7 @@ using (Meter smokeMeter = new("Smoke.Meter"))
 {
     Histogram<double> latency = smokeMeter.CreateHistogram("smoke.latency", "s", null, null, new InstrumentAdvice<double> { HistogramBucketBoundaries = [0.1, 0.5, 1] });
     await using ZabbixActiveAgent metered = ZabbixActiveAgent.CreateBuilder("smoke-meters")
-        .AddServer("127.0.0.1:9")
+        .AddServerActive("127.0.0.1:9")
         .AddMeter("Smoke.Meter")
         .ConfigureMeters(meters => meters.Interval = TimeSpan.FromSeconds(1))
         .Build();

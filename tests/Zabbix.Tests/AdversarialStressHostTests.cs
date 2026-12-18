@@ -139,7 +139,7 @@ public sealed class AdversarialStressHostTests
         HostApplicationBuilder builder = Builder();
         builder.Services.AddZabbixPushAgent("stress")
             .WithTrapper(t => t.Listen(IPAddress.Loopback, 0).AllowPeer(IPAddress.Loopback))                    // its intake holds the agent's MaxItems, 100,000
-            .AddServer(new DnsEndPoint(destination.Node.Host, destination.Node.Port))
+            .AddServerActive(new DnsEndPoint(destination.Node.Host, destination.Node.Port))
             .Configure(o => { o.Send.BatchSize = 50; o.Send.FlushInterval = TimeSpan.FromMilliseconds(20); o.Send.DrainTimeout = TimeSpan.FromSeconds(5); });
         using IHost host = builder.Build();
         await host.StartAsync(TestContext.Current.CancellationToken);
@@ -177,7 +177,7 @@ public sealed class AdversarialStressHostTests
         await using AdversarialScriptedServer second = await AdversarialScriptedServer.StartAsync((kind, _, frame) => Script(kind, frame));
         HostApplicationBuilder builder = Builder();
         builder.Services.AddZabbixActiveAgent("stress")
-            .AddServer(new DnsEndPoint(first.Node.Host, first.Node.Port)).AddServer(new DnsEndPoint(second.Node.Host, second.Node.Port))
+            .AddServerActive(new DnsEndPoint(first.Node.Host, first.Node.Port)).AddServerActive(new DnsEndPoint(second.Node.Host, second.Node.Port))
             .AddItem("stress.value", key => key.Parameters.Count > 0 ? key.Parameters[0] : "0")
             .Configure(o => { o.HostName = "stress-01"; o.HeartbeatInterval = TimeSpan.Zero; o.Send.BatchSize = 10; o.Send.FlushInterval = TimeSpan.FromMilliseconds(20); });
         using IHost host = builder.Build();
@@ -427,8 +427,8 @@ public sealed class AdversarialStressHostTests
         services.AddLogging();
         _ = registration switch
         {
-            "agent" => (object)services.AddZabbixPushAgent("never").WithTrapper(t => t.ListenAnyIP(0).AllowPeer(IPAddress.Loopback)).AddServer(new DnsEndPoint("127.0.0.1", 1)),
-            "active agent" => services.AddZabbixActiveAgent("never").AddServer(new DnsEndPoint("127.0.0.1", 1)),
+            "agent" => (object)services.AddZabbixPushAgent("never").WithTrapper(t => t.ListenAnyIP(0).AllowPeer(IPAddress.Loopback)).AddServerActive(new DnsEndPoint("127.0.0.1", 1)),
+            "active agent" => services.AddZabbixActiveAgent("never").AddServerActive(new DnsEndPoint("127.0.0.1", 1)),
             "proxy" => services.AddZabbixActiveProxy("never").WithServer(new DnsEndPoint("127.0.0.1", 1)).Listen(IPAddress.Any, 0).AllowPeer(IPAddress.Loopback),
             "passive proxy" => services.AddZabbixPassiveProxy("never").Listen(IPAddress.Any, 0).AllowPeer(IPAddress.Loopback).WithVersion("7.4.0"),
             "passive agent" => services.AddZabbixPassiveAgent("never").Configure(o => { o.Port = 0; o.AllowedPeers.Add("127.0.0.1"); }),

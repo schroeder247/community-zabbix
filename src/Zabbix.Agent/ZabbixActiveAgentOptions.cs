@@ -43,7 +43,7 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
     /// <summary>
     /// Where the agent talks to, in Zabbix's <c>ServerActive</c> grammar: <c>zbx1;zbx2</c>
     /// is one HA destination, <c>zbx1,proxy-b</c> two independent destinations, each with its own item list, session,
-    /// buffer and heartbeat — upstream starts one active-checks thread per destination. A builder's <c>AddServer</c> adds one
+    /// buffer and heartbeat — upstream starts one active-checks thread per destination. A builder's <c>AddServerActive</c> adds one
     /// destination to it.
     /// </summary>
     public string? ServerActive { get; set; }

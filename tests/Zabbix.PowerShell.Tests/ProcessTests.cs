@@ -81,7 +81,7 @@ public sealed class ProcessTests
 
         Assert.True(exit == 0, output);
         string[] lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        Assert.Equal(["265", "Default", "7.0.31", "0", "0"], lines);   // 265 cmdlets, no alias; no host, listener, EF or export assembly
+        Assert.Equal(["268", "Default", "7.0.31", "0", "0"], lines);   // 268 cmdlets, no alias; no host, listener, EF or export assembly
     }
 
     [Theory]
@@ -626,6 +626,41 @@ public sealed class ProcessTests
         Assert.True(exit == 0, output);
         Assert.Contains("traces", server.OtlpPaths);
         Assert.Contains("metrics", server.OtlpPaths);
+        Assert.Contains("logs", server.OtlpPaths);
+    }
+
+    [Fact]
+    public async Task Enable_ZbxTelemetry_exports_the_connections_opened_after_it_and_Disable_ZbxTelemetry_the_ones_after_it_not()
+    {
+        // The command, not the environment: nothing is set before Import-Module. A second endpoint is refused while the
+        // connection still exports, as the exporters serve the whole process.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        string endpoint = server.BaseAddress.ToString().TrimEnd('/');
+        (int exit, string output) = await PwshAsync($$"""
+            $PSStyle.OutputRendering = 'PlainText'
+            $ErrorActionPreference = 'Stop'
+            {{await ModulePathAsync()}}
+            Import-Module Community.Zabbix
+            (Get-ZbxTelemetry).Enabled
+            Enable-ZbxTelemetry -Endpoint '{{endpoint}}' -Protocol HttpProtobuf -ServiceName zabbix-scripts -Headers @{ 'api-key' = 'secret' }
+            $settings = Get-ZbxTelemetry
+            "$($settings.Source)|$($settings.ServiceName)|$($settings.HeaderNames -join ',')|$($settings.Protocol)"
+            Connect-ZbxServer -Uri '{{server.Endpoint}}' -ApiToken (ConvertTo-SecureString 't' -AsPlainText -Force)
+            (Get-ZbxContext).Current.ExportsTelemetry
+            Get-ZbxApiVersion | Out-Null
+            try { Enable-ZbxTelemetry -Endpoint 'http://localhost:1' } catch { $_.FullyQualifiedErrorId.Split(',')[0] }
+            (Get-ZbxTelemetry).Exporting
+            Disconnect-ZbxServer
+            Disable-ZbxTelemetry
+            Connect-ZbxServer -Uri '{{server.Endpoint}}' -ApiToken (ConvertTo-SecureString 't' -AsPlainText -Force)
+            (Get-ZbxContext).Current.ExportsTelemetry
+            Disconnect-ZbxServer
+            """, environment: []);
+
+        Assert.True(exit == 0, output);
+        Assert.Equal(["False", "Enable-ZbxTelemetry|zabbix-scripts|api-key|HttpProtobuf", "True", "ZabbixTelemetryInUse", "1", "False"],
+            output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+        Assert.Contains("traces", server.OtlpPaths);
         Assert.Contains("logs", server.OtlpPaths);
     }
 

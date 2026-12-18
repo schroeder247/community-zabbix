@@ -16,7 +16,7 @@ dotnet add package Community.Zabbix.Agent.Plugins
 using Community.Zabbix;
 
 await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .AddPlugins(new ZabbixPluginOptions { Path = "/opt/zabbix-dotnet/plugins", Assemblies = { "Queues" } })
     .Build();
 await agent.StartAsync();

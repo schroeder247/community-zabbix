@@ -12,7 +12,7 @@ string server = Environment.GetEnvironmentVariable("ZABBIX_SERVER") ?? "localhos
 ZabbixItemKey<string> version = new("app.version");
 
 await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder(host)
-    .AddServer(server)
+    .AddServerActive(server)
     .AddItem(version, () => "2.4.1")
     .Build();
 await agent.StartAsync();

@@ -148,8 +148,8 @@ public sealed class CertificateTrustOwnershipTests : IDisposable
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddZabbixPushAgent("edge").AddSource(_ => AsyncEnumerable.Empty<ZabbixValue>())
-            .AddServer(new DnsEndPoint("127.0.0.1", ports[0]))
-            .AddServer(new DnsEndPoint("127.0.0.1", ports[1]))
+            .AddServerActive(new DnsEndPoint("127.0.0.1", ports[0]))
+            .AddServerActive(new DnsEndPoint("127.0.0.1", ports[1]))
             .Configure(o => o.Connection.Tls = _certificate);
         ServiceProvider provider = services.BuildServiceProvider();
         var host = provider.GetRequiredKeyedService<ZabbixPushAgent>("edge");
@@ -168,7 +168,7 @@ public sealed class CertificateTrustOwnershipTests : IDisposable
     {
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddZabbixActiveAgent("edge").AddServer(new DnsEndPoint("127.0.0.1", ClosedPort())).Configure(o => o.Connection.Tls = _certificate);
+        services.AddZabbixActiveAgent("edge").AddServerActive(new DnsEndPoint("127.0.0.1", ClosedPort())).Configure(o => o.Connection.Tls = _certificate);
         ServiceProvider provider = services.BuildServiceProvider();
         ZabbixActiveAgent agent = provider.GetRequiredKeyedService<ZabbixActiveAgent>("edge");
         await agent.HostStartingAsync(TestContext.Current.CancellationToken);                  // the refresh fails to connect, and is logged

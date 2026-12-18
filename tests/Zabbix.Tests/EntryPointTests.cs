@@ -136,7 +136,7 @@ public sealed class EntryPointTests
         Assert.Equal(new ZabbixServerNode("zbx-server", 10052).ToString(), options.Get("proxy-01").Server);
         Assert.Equal(new ZabbixServerNode("zbx-server").ToString(), options.Get("proxy-02").Server);
         ArgumentException refused = Assert.Throws<ArgumentException>(() => new ServiceCollection().AddZabbixActiveProxy("proxy-03").WithServer("zbx-server:port"));
-        Assert.Equal("server", refused.ParamName);
+        Assert.Equal("node", refused.ParamName);
     }
 
     [Fact]

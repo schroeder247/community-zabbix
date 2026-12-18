@@ -97,7 +97,7 @@ public sealed class ActiveAgentStartTests
         HostApplicationBuilder builder = Microsoft.Extensions.Hosting.Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
         builder.Services.AddSingleton<TimeProvider>(time);
         builder.Services.AddLogging(logging => logging.AddProvider(logs));
-        builder.Services.AddZabbixActiveAgent("edge-01").AddServer(new DnsEndPoint(node.Host, node.Port)).Configure(o =>
+        builder.Services.AddZabbixActiveAgent("edge-01").AddServerActive(new DnsEndPoint(node.Host, node.Port)).Configure(o =>
         {
             o.IncludeBundledItems = false;
             o.Connection.Timeout = TimeSpan.FromDays(1);                                     // the clock never moves: nothing times out

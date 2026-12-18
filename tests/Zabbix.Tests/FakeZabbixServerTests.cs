@@ -18,7 +18,7 @@ public sealed class FakeZabbixServerTests
         await server.StartAsync(cancellationToken);
 
         await using (ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-            .AddServer(server.EndPoint)
+            .AddServerActive(server.EndPoint)
             .AddPoll(new ZabbixItemKey<long>("app.busy.hosts"), TimeSpan.FromMinutes(1), () => 2)
             .Configure(options => options.Send.BatchSize = 1)
             .Build())
@@ -41,7 +41,7 @@ public sealed class FakeZabbixServerTests
         await server.StartAsync(cancellationToken);
 
         await using (ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
-            .AddServer(server.EndPoint)
+            .AddServerActive(server.EndPoint)
             .AddItem("app.queue", key => key.Parameters[0] == "orders" ? "7" : "0")
             .Configure(options => options.Send.BatchSize = 1)
             .Build())

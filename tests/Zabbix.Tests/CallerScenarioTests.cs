@@ -73,7 +73,7 @@ public sealed class CallerScenarioTests
         _ = load + free;
 
         using ZabbixWireClient secured = ZabbixWireClient.CreateBuilder()
-            .WithServer("zbx-1;zbx-2")
+            .WithServer("zbx-1").WithServer("zbx-2")
             .WithPsk("web-01", Convert.FromHexString("0123456789abcdef0123456789abcdef"))
             .WithTimeout(TimeSpan.FromSeconds(5))
             .Build();
@@ -85,7 +85,7 @@ public sealed class CallerScenarioTests
         Counter<long> requests = meter.CreateCounter<long>("app.requests");
         var queue = new Queue<string>();
         await using ZabbixPushAgent push = ZabbixPushAgent.CreateBuilder("web-01")
-            .AddServer("zbx-server-01")
+            .AddServerActive("zbx-server-01")
             .AddPoll(Pending, TimeSpan.FromMinutes(1), () => queue.Count)
             .AddMeter("MyApp")
             .Build();
@@ -93,7 +93,7 @@ public sealed class CallerScenarioTests
         requests.Add(1);
 
         await using ZabbixActiveAgent active = ZabbixActiveAgent.CreateBuilder("web-01")
-            .AddServer("zbx-1;zbx-2")
+            .AddServerActive(cluster => cluster.AddNode("zbx-1").AddNode("zbx-2"))
             .AddItem(new ZabbixItemKey<string>("app.version"), () => "2.4.1")
             .AddItem(new ZabbixItemKey<long>("app.disk.free"), key => new DriveInfo(key[0]).AvailableFreeSpace)
             .AddItem(new ZabbixItemKey<ZabbixDiscovery>("app.disk.discovery"), () => ZabbixDiscovery.Create(DriveInfo.GetDrives(), drive => [("{#FSNAME}", drive.Name)]))
@@ -105,7 +105,7 @@ public sealed class CallerScenarioTests
         HostApplicationBuilder builder = Host.CreateApplicationBuilder();
         builder.Services.AddSingleton<IOrders, Orders>();
         builder.Services.AddZabbixActiveAgent("web-01")
-            .AddServer("zbx-server-01")
+            .AddServerActive("zbx-server-01")
             .AddItem(Pending, (IOrders orders) => orders.Pending)
             .AddItem(ByStatus, key => key[0].Length)
             .AddItems<Community.Zabbix.Items.ZabbixFileSystemItems>();

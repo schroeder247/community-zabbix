@@ -8,12 +8,14 @@ namespace Community.Zabbix.PowerShell.Diagnostics;
 
 /// <summary>
 /// Composes the module's logging and configures OTLP export of the SDK's and the module's logs, traces and metrics
-/// (the <c>Zabbix.*</c> sources) when <c>OTEL_EXPORTER_OTLP_ENDPOINT</c> is set; when it is unset, nothing is loaded or
-/// exported.
+/// (the <c>Zabbix.*</c> sources) when export is asked for: by <c>Enable-ZbxTelemetry</c>, or by
+/// <c>OTEL_EXPORTER_OTLP_ENDPOINT</c> set when the module loaded. Until then, nothing is loaded or exported.
 /// </summary>
 /// <remarks>
-/// Inside <c>pwsh</c> the module is the application, so it makes the telemetry decision at import. The exporters read
-/// every other <c>OTEL_*</c> variable themselves (protocol, headers, service name). The exporters and the OpenTelemetry
+/// Inside <c>pwsh</c> the module is the application, so it makes the telemetry decision: once at load from the
+/// environment, and again at each <c>Enable-ZbxTelemetry</c> or <c>Disable-ZbxTelemetry</c>, for the connections and
+/// sessions opened after it. The exporters read every <c>OTEL_*</c> variable the command didn't set themselves
+/// (protocol, headers, service name). The exporters and the OpenTelemetry
 /// SDK are another assembly's (<see cref="ZabbixOtlpExporters"/>), which the module loads in a load context of its own
 /// (<see cref="ZabbixModuleDependencies"/>, docs/adr/0028-module-load-context.md), so they never meet another module's copy.
 /// One set of exporters serves the process: a tracer and a meter provider subscribe process-wide (an
@@ -46,8 +48,30 @@ internal static class ZabbixModuleTelemetry
     // connections, never read by a runspace for anything else.
     private static readonly Leases s_shared = new();
 
-    /// <summary>Whether the environment asks for export.</summary>
-    public static bool IsRequested() => !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(EndpointVariable));
+    /// <summary>Whether the connections and sessions opened now export.</summary>
+    public static bool IsRequested() => s_shared.Request is not null;
+
+    /// <summary>What the module exports to now: the settings <c>Get-ZbxTelemetry</c> shows.</summary>
+    public static ZabbixTelemetrySettings Current()
+    {
+        ZabbixTelemetryRequest? request = s_shared.Request;
+        return request is null ? ZabbixTelemetrySettings.Off(s_shared.Count) : request.Describe(ServiceName, s_shared.Count);
+    }
+
+    /// <summary>
+    /// Exports the connections and sessions opened from now on to <paramref name="request"/>'s endpoint. The exporters
+    /// serve the whole process, so while connections or sessions export elsewhere, another endpoint is refused.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">Connections or sessions still export to other settings.</exception>
+    public static void Enable(ZabbixTelemetryRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        s_shared.Admit(request);
+        s_shared.Request = request;
+    }
+
+    /// <summary>Stops export for the connections and sessions opened from now on; those exporting go on until they close.</summary>
+    public static void Disable() => s_shared.Request = null;
 
     /// <summary>
     /// The module's one logging composition: no other provider, every level (the host's streams filter by preference),
@@ -73,12 +97,12 @@ internal static class ZabbixModuleTelemetry
     public static ILoggerFactory CreateLoggers(ZabbixPowerShellLoggerProvider host)
     {
         ArgumentNullException.ThrowIfNull(host);
-        bool export = IsRequested();
+        ZabbixTelemetryRequest? export = s_shared.Request;
         return LoggerFactory.Create(logging =>
         {
             logging.Services.AddSingleton(host);
             AddModuleLogging(logging);
-            if (export) AddLeasedExport(logging.Services);
+            if (export is not null) AddLeasedExport(logging.Services, export);
         });
     }
 
@@ -95,23 +119,27 @@ internal static class ZabbixModuleTelemetry
         ArgumentNullException.ThrowIfNull(host);
         services.AddSingleton(host);
         services.AddLogging(logging => AddModuleLogging(logging));
-        if (IsRequested()) AddLeasedExport(services);
+        if (s_shared.Request is { } export) AddLeasedExport(services, export);
     }
 
     // Kept apart from CreateLoggers: the export's assembly and the OpenTelemetry SDK load only when this method is compiled.
-    private static void AddLeasedExport(IServiceCollection services)
-        => services.AddSingleton<ILoggerProvider>(_ => new LeasedForwarding(s_shared));
+    private static void AddLeasedExport(IServiceCollection services, ZabbixTelemetryRequest request)
+        => services.AddSingleton<ILoggerProvider>(_ => new LeasedForwarding(s_shared, request));
 
     /// <summary>
     /// Takes a lease on the process's exporters, creating them on first use, and adds the export of the connection's
     /// logs to its container. The connection returns the lease with <see cref="Release"/> when its container goes.
+    /// Without a request (one <c>Disable-ZbxTelemetry</c> withdrew since the caller checked), nothing is added.
     /// </summary>
     /// <param name="services">The connection's container.</param>
-    public static void AddOtlpExport(IServiceCollection services)
+    /// <returns>Whether the connection exports, and so holds a lease to return.</returns>
+    public static bool AddOtlpExport(IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
-        ZabbixOtlpExporters exporters = s_shared.Take();
+        if (s_shared.Request is not { } request) return false;
+        ZabbixOtlpExporters exporters = s_shared.Take(request);
         services.AddSingleton<ILoggerProvider>(_ => new Forwarding(exporters.Loggers));
+        return true;
     }
 
     /// <summary>
@@ -126,13 +154,48 @@ internal static class ZabbixModuleTelemetry
     {
         private readonly Lock _gate = new();
         private ZabbixOtlpExporters? _exporters;
+        private ZabbixTelemetryRequest? _settings;
+        private ZabbixTelemetryRequest? _request = ZabbixTelemetryRequest.FromEnvironment();
         private int _count;
 
-        public ZabbixOtlpExporters Take()
+        // What the module exports to, for the connections and sessions opened from now on: the environment's at load,
+        // then Enable-ZbxTelemetry's; null for no export. Process-wide, as the exporters are.
+        public ZabbixTelemetryRequest? Request
+        {
+            get => Volatile.Read(ref _request);
+            set => Volatile.Write(ref _request, value);
+        }
+
+        /// <summary>The leases out: the connections and sessions exporting now.</summary>
+        public int Count
+        {
+            get
+            {
+                lock (_gate) return _count;
+            }
+        }
+
+        // The exporters serve the process, so the ones alive keep the settings they were made with until the last lease
+        // returns: a request for others is refused while any is out.
+        public void Admit(ZabbixTelemetryRequest request)
         {
             lock (_gate)
             {
-                _exporters ??= ZabbixOtlpExporters.Create(ServiceName, ZabbixTelemetryNames.Subscription);
+                if (_count > 0 && _settings is not null && !_settings.Equals(request))
+                    throw new InvalidOperationException(
+                        $"{_count} connection(s) or session(s) still export to {_settings.EndpointText}: close them (Disconnect-ZbxServer, and the Stop- command of each session) before exporting elsewhere.");
+            }
+        }
+
+        public ZabbixOtlpExporters Take(ZabbixTelemetryRequest request)
+        {
+            lock (_gate)
+            {
+                if (_exporters is null)
+                {
+                    _exporters = ZabbixOtlpExporters.Create(ServiceName, ZabbixTelemetryNames.Subscription, request.Settings);
+                    _settings = request;
+                }
                 _count++;
                 return _exporters;
             }
@@ -147,7 +210,11 @@ internal static class ZabbixModuleTelemetry
                 if (_count == 0 || _exporters is null) return;
                 exporters = _exporters;
                 last = --_count == 0;
-                if (last) _exporters = null;
+                if (last)
+                {
+                    _exporters = null;
+                    _settings = null;
+                }
             }
             if (last) exporters.Dispose();
             else exporters.Flush();
@@ -163,10 +230,10 @@ internal static class ZabbixModuleTelemetry
         private readonly ILoggerFactory _shared;
         private bool _returned;
 
-        public LeasedForwarding(Leases leases)
+        public LeasedForwarding(Leases leases, ZabbixTelemetryRequest request)
         {
             _leases = leases;
-            _shared = leases.Take().Loggers;
+            _shared = leases.Take(request).Loggers;
         }
 
         public ILogger CreateLogger(string categoryName) => _shared.CreateLogger(categoryName);

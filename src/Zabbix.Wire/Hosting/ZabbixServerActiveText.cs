@@ -6,9 +6,10 @@ using System.Net;
 namespace Community.Zabbix.Hosting;
 
 /// <summary>
-/// Server text written by the builders' verbs: an agent's <c>AddServer</c> adds one destination, <c>,</c>-joined after the
-/// ones before it, and a <c>WithServer</c> sets the one server of a wire client or an active proxy. A destination's HA
-/// nodes are <c>;</c>-joined. The options' validator parses the whole at start.
+/// Server text written by the builders' verbs: an agent's <c>AddServerActive</c> adds one destination, <c>,</c>-joined after the
+/// ones before it, and a <c>WithServer</c> adds the next HA node of the one server of a wire client or an active proxy. A verb takes each HA
+/// node as an argument of its own, and the options keep them <c>;</c>-joined, as configuration spells them. The options'
+/// validator parses the whole at start.
 /// </summary>
 internal static class ZabbixServerActiveText
 {
@@ -18,24 +19,41 @@ internal static class ZabbixServerActiveText
     public static string Add(string? serverActive, string destination)
         => string.IsNullOrWhiteSpace(serverActive) ? destination : $"{serverActive},{destination}";
 
-    /// <summary>One destination in Zabbix's spelling, for an agent's <c>AddServer</c>: a node, or the HA nodes of one cluster, <c>;</c>-joined.</summary>
-    /// <param name="server">The text: a node, or the nodes of one cluster joined by <c>;</c>.</param>
-    /// <param name="parameter">The caller's parameter, which an exception names.</param>
-    /// <returns>The destination's nodes, each with its port.</returns>
-    /// <exception cref="ArgumentException">The text isn't one destination.</exception>
-    public static string Destination(string server, string parameter)
-        => One(server, parameter, "and each AddServer adds one: call it once for each");
-
     /// <summary>
-    /// The one server of a wire client or an active proxy, in Zabbix's spelling, for <c>WithServer</c>: a node, or the HA
-    /// nodes of one cluster, <c>;</c>-joined.
+    /// The text with <paramref name="node"/> after the HA nodes of the one server it names, for <c>WithServer</c>: the first
+    /// call replaces a server that configuration set, and each later one adds the next node.
     /// </summary>
-    /// <param name="server">The text: a node, or the nodes of one cluster joined by <c>;</c>.</param>
+    /// <param name="server">The options' text.</param>
+    /// <param name="fromVerb">Whether a <c>WithServer</c> wrote <paramref name="server"/>.</param>
+    /// <param name="node">One node's text.</param>
+    public static string AddNode(string? server, bool fromVerb, string node)
+        => !fromVerb || string.IsNullOrWhiteSpace(server) ? node : $"{server};{node}";
+
+    /// <summary>One node, for the verbs that take a node's text: <c>host</c> or <c>host:port</c>.</summary>
+    /// <param name="node">The node's text.</param>
     /// <param name="parameter">The caller's parameter, which an exception names.</param>
-    /// <returns>The server's nodes, each with its port.</returns>
-    /// <exception cref="ArgumentException">The text isn't one server.</exception>
-    public static string Server(string server, string parameter)
-        => One(server, parameter, "and this talks to one server or proxy: you must join the nodes of an HA cluster with ';'");
+    /// <returns>The node with its port.</returns>
+    /// <exception cref="ArgumentException">The text is empty, names more than one node, or isn't a host and port.</exception>
+    public static string Node(string node, string parameter)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(node, parameter);
+        if (node.AsSpan().ContainsAny(';', ','))
+            throw new ArgumentException($"\"{node}\" names more than one node: add each node with a call of its own.", parameter);
+        if (!ZabbixServerNode.TryParse(node, CultureInfo.InvariantCulture, out ZabbixServerNode parsed))
+            throw new ArgumentException($"\"{node}\" isn't a node: host or host:port, with an IPv6 address bracketed, [::1]:10051.", parameter);
+        return parsed.ToString();
+    }
+
+    /// <summary>One node, for the verbs that take an <see cref="EndPoint"/>.</summary>
+    /// <param name="node">A <see cref="DnsEndPoint"/>, or an <see cref="IPEndPoint"/> such as a listener's <c>LocalEndPoints[0]</c>.</param>
+    /// <param name="parameter">The caller's parameter, which an exception names.</param>
+    /// <returns>The node with its port.</returns>
+    /// <exception cref="ArgumentException">The node is of another kind, or on port 0.</exception>
+    public static string Node(EndPoint node, string parameter)
+    {
+        ArgumentNullException.ThrowIfNull(node, parameter);
+        return Destination([node], parameter);
+    }
 
     /// <summary>One destination of <paramref name="nodes"/>, in failover order.</summary>
     /// <param name="nodes">The nodes; two or more are one HA cluster.</param>
@@ -84,15 +102,5 @@ internal static class ZabbixServerActiveText
             };
         }
         return Destination(named, parameter);
-    }
-
-    private static string One(string server, string parameter, string why)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(server, parameter);
-        if (!ZabbixServerActive.TryParse(server, CultureInfo.InvariantCulture, out ZabbixServerActive? parsed, out string? error))
-            throw new ArgumentException(error, parameter);
-        if (parsed.Count != 1)
-            throw new ArgumentException($"\"{server}\" names {parsed.Count} destinations, {why}.", parameter);
-        return parsed.ToString();
     }
 }

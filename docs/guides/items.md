@@ -18,7 +18,7 @@ using Community.Zabbix;
 ZabbixItemKey<string> version = new("app.version");
 
 await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")   // the host, as the server knows it
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .AddItem(version, () => "2.4.1")
     .Build();
 await agent.StartAsync();
@@ -49,7 +49,7 @@ ZabbixItemKey<long> queueDepth = new("app.queue.depth");
 ZabbixItemKey<long> diskFree = new("app.disk.free");
 ZabbixItemKey<long> pending = new("orders.pending");
 
-ZabbixActiveAgentBuilder builder = ZabbixActiveAgent.CreateBuilder("web-01").AddServer("zbx-server-01");
+ZabbixActiveAgentBuilder builder = ZabbixActiveAgent.CreateBuilder("web-01").AddServerActive("zbx-server-01");
 builder.Services.AddSingleton<IOrderQueue, OrderQueue>();
 builder
     .AddItem(queueDepth, () => Environment.ProcessorCount)                              // a value at hand
@@ -112,7 +112,7 @@ For a key named only at run time, give its name and answer with text, or with th
 
 ```csharp
 ZabbixActiveAgentBuilder builder = ZabbixActiveAgent.CreateBuilder("web-01")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .AddItem("app.version", _ => "2.4.1")                                     // text
     .AddItem("app.orders", async (key, ct) => (await Orders.CountAsync(ct)).ToString())    // asynchronous, within the deadline
     .AddItem("app.feature", (key, cancellationToken) => ValueTask.FromResult(
@@ -169,7 +169,7 @@ The active and passive agents' builders take it with `AddItems`, and a running a
 
 ```csharp
 ZabbixActiveAgentBuilder builder = ZabbixActiveAgent.CreateBuilder("web-01")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .AddItems(new QueueItems(new QueueReader("Server=mq-01")));       // a provider you built, which stays yours
 
 agent.Items.Add(new QueueItems(new QueueReader("Server=mq-02")));     // the same, while the agent runs
@@ -245,7 +245,7 @@ The builders `AddZabbixActiveAgent` and `AddZabbixPassiveAgent` return have the 
 ZabbixItemKey<string> version = new("app.version");
 
 builder.Services.AddZabbixActiveAgent("web-01")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .AddItems(new QueueItems(new QueueReader("Server=mq-01")))
     .AddItem(version, () => "2.4.1");
 ```

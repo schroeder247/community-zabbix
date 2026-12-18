@@ -214,7 +214,7 @@ builder.Services.AddZabbixPassiveAgents(builder.Configuration);    // PassiveAge
 - **A row's name.** It's the agent's name, and its host name unless the row sets `HostName`, which binds from Zabbix's spelling,
   `Hostname`, too.
 - **`ServerActive`.** `;` separates the nodes of one high-availability destination, and `,` separates one destination from another.
-  In code, each `AddServer` adds one destination to it.
+  In code, each `AddServerActive` adds one destination to it.
 - **`AllowedPeers`.** Every listener fails closed. A trapper, passive agent, or proxy with an empty `AllowedPeers` fails validation at
   start, so you must write out "everyone" (`0.0.0.0/0,::/0`).
 - **A proxy's `Server`.** One server, or the nodes of one high-availability cluster joined by `;`, as Zabbix's proxy reads its

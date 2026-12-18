@@ -42,7 +42,7 @@ public static class ZabbixHealthReportsAgentBuilderExtensions
         /// <example>
         /// <code language="csharp">
         /// builder.Services.AddHealthChecks().AddCheck&lt;DatabaseCheck&gt;("db");
-        /// builder.Services.AddZabbixActiveAgent("web-01").AddServer("zabbix.example").AddHealthReports();
+        /// builder.Services.AddZabbixActiveAgent("web-01").AddServerActive("zabbix.example").AddHealthReports();
         /// </code>
         /// </example>
         public TBuilder AddHealthReports() => builder.AddHealthReports(null);

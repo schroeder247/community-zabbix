@@ -25,6 +25,12 @@ public sealed class ZabbixWireClientOptions : IValidatableObject
     public string? Server { get; set; }
 
     /// <summary>
+    /// Whether a builder's <c>WithServer</c> wrote <see cref="Server"/>: the first <c>WithServer</c> replaces a server that
+    /// configuration set, and each later one adds the next node.
+    /// </summary>
+    internal bool ServerFromVerb { get; set; }
+
+    /// <summary>
     /// The API token the server's requests carry, for the ones that need one: the ping, the status, the queue, and the tests.
     /// A <c>user.login</c> session's id works too. It's never logged.
     /// </summary>

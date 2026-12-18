@@ -132,7 +132,7 @@ public sealed class AgentResilienceTests
         }).Build();
         var services = new ServiceCollection();
         services.AddSingleton<TimeProvider>(time);
-        services.AddZabbixPushAgent("configured").AddServer("zbx-1").ConfigureResilience(resilience =>
+        services.AddZabbixPushAgent("configured").AddServerActive("zbx-1").ConfigureResilience(resilience =>
         {
             resilience.Upload.Retry.Delay = TimeSpan.FromSeconds(3);
             resilience.Upload.Retry.BackoffType = DelayBackoffType.Constant;
@@ -272,7 +272,7 @@ public sealed class AgentResilienceTests
         var time = new WatchedClock();
         var services = new ServiceCollection();
         services.AddSingleton<TimeProvider>(time);
-        services.AddZabbixActiveAgent("two-destinations").AddServer(new DnsEndPoint(a.Node.Host, a.Node.Port)).AddServer(new DnsEndPoint(b.Node.Host, b.Node.Port))
+        services.AddZabbixActiveAgent("two-destinations").AddServerActive(new DnsEndPoint(a.Node.Host, a.Node.Port)).AddServerActive(new DnsEndPoint(b.Node.Host, b.Node.Port))
             .Configure(o =>
             {
                 o.RefreshInterval = TimeSpan.FromDays(1);
@@ -306,7 +306,7 @@ public sealed class AgentResilienceTests
     [Fact]
     public async Task An_agent_s_own_sends_never_run_through_a_wire_client_s_request_pipeline()
     {
-        await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("unstacked").AddServer($"127.0.0.1:{FramesTests.ClosedPort()}").Build();
+        await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("unstacked").AddServerActive($"127.0.0.1:{FramesTests.ClosedPort()}").Build();
 
         await agent.StartAsync(Cancel);
 

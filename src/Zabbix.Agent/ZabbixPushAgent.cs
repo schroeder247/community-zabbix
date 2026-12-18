@@ -39,7 +39,7 @@ namespace Community.Zabbix;
 /// <code language="csharp">
 /// ZabbixItemKey&lt;long&gt; memory = new("app.memory");
 /// await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-///     .AddServer("zbx-server-01")
+///     .AddServerActive("zbx-server-01")
 ///     .AddPoll(memory, TimeSpan.FromSeconds(30), () =&gt; GC.GetTotalMemory(false))
 ///     .Build();
 /// await agent.StartAsync();
@@ -133,7 +133,7 @@ public class ZabbixPushAgent : ZabbixComponent
     /// <example>
     /// <code language="csharp">
     /// await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-    ///     .AddServer("zbx-server-01")
+    ///     .AddServerActive("zbx-server-01")
     ///     .AddMeter("MyApp.Orders")
     ///     .Build();
     /// </code>

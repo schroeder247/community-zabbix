@@ -32,7 +32,7 @@ public sealed class HealthReportItemsTests
             services.AddHealthChecks()
                 .AddCheck("web", () => HealthCheckResult.Healthy())
                 .AddCheck("db", () => HealthCheckResult.Unhealthy(Secret, new InvalidOperationException(Secret)));
-            services.AddZabbixPushAgent("zbx").AddServer("127.0.0.1:" + trapper.Port).AddHealthReports()
+            services.AddZabbixPushAgent("zbx").AddServerActive("127.0.0.1:" + trapper.Port).AddHealthReports()
                 .Configure(o =>
                 {
                     o.HostName = "web-01";
@@ -147,9 +147,9 @@ public sealed class HealthReportItemsTests
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddMetrics();
-        services.AddZabbixActiveAgent("a").AddServer("zbx-1").AddHealthReports();
-        services.AddZabbixActiveAgent("b").AddServer("zbx-1").AddHealthReports();
-        services.AddZabbixPushAgent("c").AddServer("zbx-1").Configure(o => o.HostName = "web-01").AddHealthReports();
+        services.AddZabbixActiveAgent("a").AddServerActive("zbx-1").AddHealthReports();
+        services.AddZabbixActiveAgent("b").AddServerActive("zbx-1").AddHealthReports();
+        services.AddZabbixPushAgent("c").AddServerActive("zbx-1").Configure(o => o.HostName = "web-01").AddHealthReports();
         using ServiceProvider provider = services.BuildServiceProvider();
 
         Assert.Single(provider.GetServices<IHealthCheckPublisher>().OfType<ZabbixHealthReportPublisher>());
@@ -161,7 +161,7 @@ public sealed class HealthReportItemsTests
         services.AddLogging();
         services.AddMetrics();
         checks(services);
-        verb(services.AddZabbixActiveAgent("web-01").AddServer("zbx-1"));
+        verb(services.AddZabbixActiveAgent("web-01").AddServerActive("zbx-1"));
         return services.BuildValidated();
     }
 

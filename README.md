@@ -243,7 +243,7 @@ A push agent samples on your schedule and retries through outages:
 ZabbixItemKey<long> memory = new("app.memory");
 
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .AddPoll(memory, TimeSpan.FromSeconds(30), () => GC.GetTotalMemory(false))
     .Build();
 
@@ -261,7 +261,7 @@ ZabbixItemKey<string> version = new("app.version");
 ZabbixItemKey<long> diskFree = new("app.disk.free");
 
 await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .AddItem(version, () => "2.4.1")
     .AddItem(diskFree, key => new DriveInfo(key[0]).AvailableFreeSpace)
     .Build();

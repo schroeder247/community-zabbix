@@ -45,7 +45,7 @@ using Community.Zabbix;
 ZabbixItemKey<long> memory = new("app.memory");
 
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .AddPoll(memory, TimeSpan.FromSeconds(30), () => GC.GetTotalMemory(false))
     .Build();
 await agent.StartAsync();
@@ -72,7 +72,7 @@ Meter meter = new("Orders");
 Counter<long> placed = meter.CreateCounter<long>("orders.placed", "{order}");
 
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .AddMeter("Orders", "Microsoft.AspNetCore.Hosting")
     .ConfigureMeters(meters => meters.Instruments["orders.placed"] = new ZabbixInstrumentOptions { Tags = { "region", "status" } })
     .Build();
@@ -119,7 +119,7 @@ On the active agent, the same verbs make the instruments' keys answer the server
 
 ```csharp
 await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .AddMeter("Orders")
     .Build();
 ```
@@ -175,7 +175,7 @@ using System.Threading.Channels;
 Channel<ZabbixValue> orders = Channel.CreateUnbounded<ZabbixValue>();
 
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .AddSource(_ => orders.Reader)                                     // a channel your application writes to
     .WithTrapper(t => t.ListenAnyIP(10051)
         .AllowPeer(IPNetwork.Parse("10.0.0.0/8")))                     // values from senders, with Community.Zabbix.Proxy
@@ -199,7 +199,7 @@ A poll's delegate can take a service from the agent's container. The builder's `
 ```csharp
 ZabbixItemKey<long> pending = new("orders.pending");
 
-ZabbixPushAgentBuilder builder = ZabbixPushAgent.CreateBuilder("web-01").AddServer("zbx-server-01");
+ZabbixPushAgentBuilder builder = ZabbixPushAgent.CreateBuilder("web-01").AddServerActive("zbx-server-01");
 builder.Services.AddSingleton<OrderQueue>();
 builder.AddPoll(pending, TimeSpan.FromMinutes(1), (OrderQueue queue) => queue.Count);
 
@@ -220,15 +220,16 @@ A service the container doesn't have fails `Build()`.
 
 ```csharp
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-    .AddServer("zbx1;zbx2")                     // one destination: the HA nodes of one cluster, tried in order
-    .AddServer("proxy-b:10051")                 // a second destination, which gets every value too
+    .AddServerActive(cluster => cluster.AddNode("zbx1").AddNode("zbx2"))  // one destination: the HA nodes of one cluster, tried in order
+    .AddServerActive("proxy-b:10051")                                      // a second destination, which gets every value too
     .Configure(o => o.Send.BatchSize = 100)
     .Build();
 ```
 
-Each `AddServer` adds a destination, with its own store and connection, and each destination gets every value. Several nodes in one
-call are one HA cluster: `"zbx1;zbx2"` in Zabbix's spelling, or `AddServer(node1, node2)` with `DnsEndPoint` nodes. The nodes of a
-cluster are tried in order, with failover at connect only, never after the request is written. See
+Each `AddServerActive` adds a destination, with its own store and connection, and each destination gets every value. An HA cluster is one
+destination, its nodes added in the lambda: `AddServerActive(cluster => cluster.AddNode("zbx1").AddNode("zbx2"))`, as strings or
+`DnsEndPoint`s. `AddServerActive("zbx1").AddServerActive("zbx2")` is two destinations, each sent everything. The verb is named for
+Zabbix's `ServerActive` key; the agent's `Server` key, who may connect, is `AllowPeer`. The nodes of a cluster are tried in order, with failover at connect only, never after the request is written. See
 [HA nodes and redirects](wire-client.md#ha-nodes-and-redirects).
 
 The options keep the destinations as Zabbix's `ServerActive` text, `zbx1:10051;zbx2:10051,proxy-b:10051`, so configuration can
@@ -242,7 +243,7 @@ certificate, `WithTimeout` for one attempt on one node, and `WithCompression`. T
 | `ZabbixPushAgentOptions` | Default | Meaning |
 | --- | --- | --- |
 | `HostName` | The builder's name | The host typed polls and meters report for. A `ZabbixValue` names its own host. |
-| `ServerActive` | None | The destinations, which `AddServer` adds to. |
+| `ServerActive` | None | The destinations, which `AddServerActive` adds to. |
 | `Connection` | 10 s, no TLS | Timeout, [TLS](tls-and-psk.md), compression, and reply cap. |
 | `MaxItems` | 100,000 | The store's cap, per destination, and the most values a trapper's intake holds. |
 | `FullMode` | `DropOldest` | What a full store sheds. `Wait` is refused, because sources run on a schedule. |
@@ -308,7 +309,7 @@ ZabbixItemKey<long> cpus = new("app.cpu.count");
 ZabbixItemKey<long> diskFree = new("app.disk.free");
 
 await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")    // the host, as the server knows it
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .Configure(o => o.HostMetadata = "Linux web")                                   // what autoregistration matches on
     .AddItem(cpus, () => Environment.ProcessorCount)
     .AddItem(diskFree, key => new DriveInfo(key[0]).AvailableFreeSpace)
@@ -341,7 +342,7 @@ On the server, `web-01` must have items of type "Zabbix agent (active)" with the
 - **The upload.** Values go through an in-memory store per destination and the send loop, as `agent data`. A reply other than
   `success` keeps and retries the batch (event 3203). A server that answers `"upload":"disabled"` holds history until it says
   otherwise (event 3206). The agent follows a redirect from an HA cluster, as Zabbix's agent does.
-- **The sessions.** Each destination, each `AddServer`, has its own item list, session, buffer, and heartbeat. The session id is
+- **The sessions.** Each destination, each `AddServerActive`, has its own item list, session, buffer, and heartbeat. The session id is
   random and new in each process, and the server de-duplicates values within a session, so a restart starts a new session. The
   buffer is in memory: values not yet sent are lost when the process stops. See [Known limitations](../KNOWN-LIMITATIONS.md).
 
@@ -374,7 +375,7 @@ Each destination of a push or active agent retries on its own resilience pipelin
 using Polly.CircuitBreaker;
 
 await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
-    .AddServer("zbx1;zbx2")
+    .AddServerActive(cluster => cluster.AddNode("zbx1").AddNode("zbx2"))
     .ConfigureResilience(resilience => resilience.Upload.Retry.MaxDelay = TimeSpan.FromMinutes(1))
     .AddResilience((pipeline, _) => pipeline.AddCircuitBreaker(new CircuitBreakerStrategyOptions()))
     .Build();
@@ -463,7 +464,7 @@ and their meters, over each process's local diagnostics port, and its own proces
 
 ```csharp
 await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .AddDotNetApplications("orders-*")                       // Community.Zabbix.Agent.DotNet
     .Build();
 ```
@@ -506,7 +507,7 @@ whose instruments the agent's metrics rules can enable. Your application keeps o
 using ILoggerFactory loggers = LoggerFactory.Create(logging => logging.AddConsole());   // your application's own logging
 
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .UseLogging(loggers)
     .Build();
 ```
@@ -562,11 +563,11 @@ ZabbixItemKey<string> version = new("app.version");
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 
 builder.Services.AddZabbixPushAgent("edge-01")
-    .AddServer("zbx-server-01;zbx-server-02")
+    .AddServerActive(cluster => cluster.AddNode("zbx-server-01").AddNode("zbx-server-02"))
     .AddPoll(memory, TimeSpan.FromSeconds(30), () => GC.GetTotalMemory(false));
 
 builder.Services.AddZabbixActiveAgent("web-01")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .AddItem(version, () => "2.4.1");
 
 builder.Services.AddZabbixPassiveAgent("web-01")
@@ -638,11 +639,11 @@ builder.Services.AddHealthChecks()
 builder.Services.Configure<HealthCheckPublisherOptions>(options => options.Period = TimeSpan.FromMinutes(1));
 
 builder.Services.AddZabbixPushAgent("edge-01")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .AddHealthReports();
 
 builder.Services.AddZabbixActiveAgent("web-01")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .AddHealthReports(check => check.Tags.Contains("ready"));
 
 await builder.Build().RunAsync();

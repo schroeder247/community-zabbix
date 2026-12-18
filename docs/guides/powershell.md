@@ -25,7 +25,7 @@ Get-ZbxHost -Name web-01 | Show-ZbxPage                  # the host's page in th
 
 | Module | Commands | What it holds |
 | --- | --- | --- |
-| `Community.Zabbix` | 265 | The per-runspace context, the generated object commands, the admin, `Send-ZbxData`, `Get-ZbxAgentItem`, history, watch, and configuration commands, and `Show-ZbxPage` |
+| `Community.Zabbix` | 268 | The per-runspace context, the generated object commands, the admin, `Send-ZbxData`, `Get-ZbxAgentItem`, history, watch, and configuration commands, and `Show-ZbxPage` |
 | `Community.Zabbix.Agent` | 19 | Active and passive agent sessions, scriptblock item handlers, and agent-host provisioning |
 | `Community.Zabbix.Proxy` | 22 | Active and passive proxy sessions, the proxy protocol's builders, and the connector stream |
 

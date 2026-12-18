@@ -59,11 +59,11 @@ public sealed class ConnectionBuilderTests : IDisposable
     [Fact]
     public void An_agent_s_builders_take_the_connection_verbs()
     {
-        using ZabbixPushAgent push = Connect(ZabbixPushAgent.CreateBuilder("edge-01")).AddServer("zbx-1").Build();
-        using ZabbixActiveAgent active = Connect(ZabbixActiveAgent.CreateBuilder("edge-01")).AddServer("zbx-1").Build();
+        using ZabbixPushAgent push = Connect(ZabbixPushAgent.CreateBuilder("edge-01")).AddServerActive("zbx-1").Build();
+        using ZabbixActiveAgent active = Connect(ZabbixActiveAgent.CreateBuilder("edge-01")).AddServerActive("zbx-1").Build();
         var services = new ServiceCollection();
-        Connect(services.AddZabbixPushAgent("push")).AddServer("zbx-1");
-        Connect(services.AddZabbixActiveAgent("active")).AddServer("zbx-1");
+        Connect(services.AddZabbixPushAgent("push")).AddServerActive("zbx-1");
+        Connect(services.AddZabbixActiveAgent("active")).AddServerActive("zbx-1");
         using ServiceProvider provider = services.BuildValidated();
 
         AssertConnected(push.Options.Connection);
@@ -148,6 +148,22 @@ public sealed class ConnectionBuilderTests : IDisposable
 
         Assert.Equal((ZabbixTlsConnectMode.Psk, null), (psk.Options.Connection.Tls!.Mode, psk.Options.Connection.Tls.CertificateFile));
         Assert.Equal((ZabbixTlsConnectMode.Certificate, null), (certificate.Options.Connection.Tls!.Mode, certificate.Options.Connection.Tls.Psk));
+    }
+
+    [Fact]
+    public void With_psk_without_an_identity_presents_the_components_name_and_a_listener_refuses_its_own_identity_allowed_with_another_key()
+    {
+        byte[] key = Convert.FromHexString("0123456789abcdef0123456789abcdef");
+        byte[] other = Convert.FromHexString("fedcba9876543210fedcba9876543210");
+
+        using ZabbixPassiveProxy named = ZabbixPassiveProxy.CreateBuilder("dmz-proxy").WithVersion("7.4").AllowPeer(IPAddress.Loopback).WithPsk(key).AllowPsk("web-01", other).Build();
+        using ZabbixPassiveProxy same = ZabbixPassiveProxy.CreateBuilder("dmz-proxy").WithVersion("7.4").AllowPeer(IPAddress.Loopback).WithPsk(key).AllowPsk("dmz-proxy", key).Build();
+        Exception shadowed = Assert.ThrowsAny<Exception>(() => ZabbixPassiveProxy.CreateBuilder("dmz-proxy").WithVersion("7.4").AllowPeer(IPAddress.Loopback)
+            .WithPsk(key).AllowPsk("dmz-proxy", other).Build().Dispose());
+
+        Assert.Equal("dmz-proxy", named.Options.Trapper.Tls!.PskIdentity);
+        Assert.Equal("key", Assert.Throws<ArgumentException>(() => ZabbixWireClient.CreateBuilder().WithPsk(key)).ParamName);   // the unnamed client has no name
+        Assert.Contains("Give each its own identity", shadowed.Message, StringComparison.Ordinal);
     }
 
     [Fact]

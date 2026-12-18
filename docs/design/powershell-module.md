@@ -15,12 +15,12 @@ output is its module folder:
 
 | Module | Project | Cmdlets | What |
 | --- | --- | --- | --- |
-| `Community.Zabbix` | `src/Zabbix.PowerShell` (`Community.Zabbix.PowerShell.dll`) | 265 | the API (generated CRUD), connections, `Send-ZbxData` and `Get-ZbxAgentItem`, the server's diagnostics, history, watches, configuration documents, frontend page links (`Show-ZbxPage`); the shared infrastructure below |
+| `Community.Zabbix` | `src/Zabbix.PowerShell` (`Community.Zabbix.PowerShell.dll`) | 268 | the API (generated CRUD), connections, `Send-ZbxData` and `Get-ZbxAgentItem`, the server's diagnostics, history, watches, configuration documents, frontend page links (`Show-ZbxPage`); the shared infrastructure below |
 | `Community.Zabbix.Agent` | `src/Zabbix.PowerShell.Agent` (`Community.Zabbix.PowerShell.Agent.dll`) | 19 | active and passive agent sessions, item handlers, agent-host provisioning |
 | `Community.Zabbix.Proxy` | `src/Zabbix.PowerShell.Proxy` (`Community.Zabbix.PowerShell.Proxy.dll`) | 22 | active and passive proxy sessions, proxy protocol builders, the connector stream |
 
 `Import-Module src/Zabbix.PowerShell/bin/Debug/net10.0/Community.Zabbix.psd1` (pwsh 7.6+, the first PowerShell on .NET 10); the siblings declare
-`RequiredModules = Community.Zabbix`, pinned to its GUID and the same version in a release build and checked against the build at import in a prerelease (`ZabbixModuleFamily`); no command is hidden behind an experimental feature. Together the three export 306 cmdlets, each documented in its module's built MAML and in one reference page (built under each project's `obj/`, published by docfx).
+`RequiredModules = Community.Zabbix`, pinned to its GUID and the same version in a release build and checked against the build at import in a prerelease (`ZabbixModuleFamily`); no command is hidden behind an experimental feature. Together the three export 309 cmdlets, each documented in its module's built MAML and in one reference page (built under each project's `obj/`, published by docfx).
 `tools/Stage-ZbxModules.ps1` lays the three out as installed module folders (what the release publishes).
 `src/Zabbix.PowerShell.Otlp` builds the module's OTLP export, which `Community.Zabbix`'s folder carries in `dependencies/`
 and loads in a load context of the module's own ([Assembly isolation](#assembly-isolation)).
@@ -259,7 +259,7 @@ reads come from two seams, never a template:
   written and reviewed apart from the command's C#. The script's `#region` blocks are the examples: the leading `#` lines
   are the remarks (a wrapped comment is one paragraph, a bare `#` starts the next) and the rest is the code; the text
   before the first region is setup and after the last is teardown, which `tools/Test-ZbxHelpExamples.ps1` runs with
-  the examples against a live server. Every hand-written command has one: 185 help scripts across the three modules.
+  the examples against a live server. Every hand-written command has one: 188 help scripts across the three modules.
 - **A generated command** gets its synopsis, description and examples from `Zabbix.Generator`
   (`ZabbixCmdletEmitter.Help.cs`), written as the class's doc comment (`<para type="synopsis">`,
   `<para type="description">`, `<example title="..."><code>...</code><para>...</para></example>`). They are composed from
@@ -302,7 +302,7 @@ where supported) with typed values, positions, pipeline input and globbing, INPU
 Version" link. A parameter whose every `[Parameter]` says `DontShow` (the `-InputObject` a `Get-`, `New-`, `Set-` or
 `Remove-` takes piped objects through) is hidden from the user, so no syntax line, parameter entry or input type
 names it. The same run writes **one Markdown reference page per command** (PlatyPS's section order) into
-`docs/reference/<module>/` (265, 19 and 22 pages, each folder with its `README.md` index), committed so it reads on GitHub;
+`docs/reference/<module>/` (268, 19 and 22 pages, each folder with its `README.md` index), committed so it reads on GitHub;
 docfx publishes it as `reference/<module>/`, the page `Get-Help <cmdlet> -Online` opens.
 Six `about_` topics ship in `en-US/`: `about_Community.Zabbix` (the module in one page), `about_Community.Zabbix_Sessions`,
 `about_Community.Zabbix_Properties`, `about_Community.Zabbix_Pipeline`, `about_Community.Zabbix_Filters`, and
@@ -345,6 +345,7 @@ the command is decided by what failed, never by the command's mood; `SourceConfo
 | The server refuses `Connect-ZbxServer`'s token or password: an operation's failure a command ends on (`ZabbixCmdlet.Terminating`) | `ZabbixApi.SessionTerminated`, `ZabbixApi.NotAuthorized`, `ZabbixApi.TokenExpired`, `ZabbixApi.LoginFailed` (`AuthenticationError`) | yes: nothing is added |
 | TLS words without a mode to choose: a key and a certificate without `-Tls` (`ZabbixWireCmdlet`, `ZabbixServerWireCmdlet`) | `ZabbixTlsModeAmbiguous` | yes |
 | A second confirmation a host cannot prompt for (`ZabbixCmdlet.ShouldChange`) | `ZabbixConfirmationUnavailable` | yes |
+| `Enable-ZbxTelemetry` given an endpoint that isn't an absolute `http` or `https` URI, or another endpoint while connections or sessions still export (`EnableZbxTelemetryCommand`) | `ZabbixTelemetryInvalid`, `ZabbixTelemetryInUse` | yes: the setting is unchanged |
 | `Test-ZbxAgentItem -Session` names no running session (`TestZbxAgentItemCommand`; a `Test-` otherwise writes its finding, never an error) | `ZabbixAgentNotFound` | yes |
 | `Start-ZbxActiveAgent` waited `-Timeout` and the server sent no item list (`StartZbxActiveAgentCommand`); the agent was stopped | `ZabbixAgentStartTimeout` (`OperationTimeout`) | yes: no session is kept |
 | `Start-ZbxActiveProxy` waited `-Timeout` and the server didn't answer the first pull (`StartZbxActiveProxyCommand`); the proxy was stopped | `ZabbixActiveProxyStartTimeout` (`OperationTimeout`) | yes: no session is kept |
@@ -483,7 +484,7 @@ The module's decisions in full are in [docs/design/decisions.md](decisions.md).
 | The pipeline thread drains a `BlockingCollection` | The cmdlet contract is synchronous; a channel reader would need sync-over-async (RS0030) | every command test |
 | One `ILoggerProvider`: Trace→Verbose, Debug→Debug, Information→Information (tagged), Warning→Warning, Error→`ErrorRecord` `ZabbixLog.<event name>`; the resilience pipeline's `Polly` category→Verbose at every level | Every SDK log line reaches the PowerShell stream a user already watches; routed by an `AsyncLocal` to the command that caused the line, in its runspace; a retried call's tries narrate its one result or error record, so they never print as warnings | `Each_log_level_reaches_its_own_stream`, `Sdk_logs_of_two_runspaces_reach_their_own_commands`, `An_unreachable_server_is_one_error_and_its_tries_are_verbose_not_warnings` |
 | Errors: id = `ZabbixApi.<Kind>` or the telemetry's `error.type`; category from the kind | One word names a failure in `$Error`, a span and a metric; never from prose | `An_api_error_is_one_error_record_named_by_its_kind` |
-| OTLP export only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set at import; the OpenTelemetry SDK is never loaded otherwise, and when it is, it loads with the export in the module's own load context | Telemetry costs nothing until asked for; an unloaded dependency cannot conflict, and a loaded one is the module's own | `Otlp_export_follows_the_endpoint_set_at_import`, `The_module_imports_in_a_fresh_pwsh_process`, `The_OTLP_export_runs_on_the_modules_own_OpenTelemetry_when_another_module_loaded_its_copy_first` |
+| OTLP export only when `Enable-ZbxTelemetry` asks for it, or `OTEL_EXPORTER_OTLP_ENDPOINT` is set at import; the OpenTelemetry SDK is never loaded otherwise, and when it is, it loads with the export in the module's own load context | Telemetry costs nothing until asked for; an unloaded dependency cannot conflict, and a loaded one is the module's own | `Otlp_export_follows_the_endpoint_set_at_import`, `The_module_imports_in_a_fresh_pwsh_process`, `The_OTLP_export_runs_on_the_modules_own_OpenTelemetry_when_another_module_loaded_its_copy_first` |
 | Input binding is a `PSTypeConverter` per record over the SDK's JSON contract, registered by a generated `Community.Zabbix.types.ps1xml` | `LanguagePrimitives` fails on `IReadOnlyList<T>` properties and on `PSCustomObject` → `Hashtable`; PowerShell's JSON writes C# names; a converter needs no call site | `ZabbixRecordConverterTests`, `ZabbixTypesPs1XmlTests` |
 | `-AdditionalProperty` wins over a named parameter; a required field is `Mandatory` in a `New-`'s default set and checked after the merge in its `AdditionalProperty` set | PowerShell asks for what the server requires, and the `-AdditionalProperty`-only idiom keeps a set of its own | `New_ZbxHostGroup_Properties_wins_over_the_named_parameter`, `A_generated_New_makes_a_required_field_Mandatory_unless_AdditionalProperty_is_given` |
 | `-Id` and the New/Set read-back select by the entity's `*ids` option | `template.get` answers `[]` to `filter.templateid` | `Every_generated_entitys_id_selection_uses_its_own_ids_option_when_its_GetParameters_carries_one` |

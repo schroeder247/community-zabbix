@@ -13,7 +13,7 @@ string packed = args.Length == 1 ? args[0] : throw new ArgumentException("usage:
 
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { EnvironmentName = Environments.Development });
 builder.AddZabbixPushAgent("web-01")
-    .AddServer(new DnsEndPoint("127.0.0.1", ClosedPort()))
+    .AddServerActive(new DnsEndPoint("127.0.0.1", ClosedPort()))
     .AddPoll(new ZabbixItemKey<long>("app.busy"), TimeSpan.FromSeconds(1), () => 1)
     .AddHealthReports();
 builder.Services.AddHealthChecks().AddZabbixPushAgent("web-01");

@@ -81,7 +81,7 @@ public sealed class TrapperTests
     {
         var (port, received) = MockTrapper.Collect(2);
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("relay").WithTrapper(t => t.Listen(IPAddress.Loopback, 0).AllowPeer(IPAddress.Loopback)).AddServer(new DnsEndPoint("127.0.0.1", port)).Configure(o => o.Send.BatchSize = 2);
+        services.AddZabbixPushAgent("relay").WithTrapper(t => t.Listen(IPAddress.Loopback, 0).AllowPeer(IPAddress.Loopback)).AddServerActive(new DnsEndPoint("127.0.0.1", port)).Configure(o => o.Send.BatchSize = 2);
         using ServiceProvider provider = services.BuildValidated();
         IHostedLifecycleService[] hosted = [.. provider.GetServices<IHostedService>().Cast<IHostedLifecycleService>()];
         foreach (IHostedLifecycleService service in hosted) await service.StartingAsync(TestContext.Current.CancellationToken);
@@ -239,7 +239,7 @@ public sealed class TrapperTests
         services.AddZabbixPushAgent("relay")
             .WithTrapper(t => t.AllowPeer(IPAddress.Loopback).Services.Configure<ZabbixListenerOptions>(t.Name, o => o.MaxConcurrentConnections = 5))
             .WithTrapper(t => t.Services.Configure<ZabbixListenerOptions>(t.Name, o => o.MaxConcurrentConnections = 50))
-            .AddServer(new DnsEndPoint("127.0.0.1", 10051));
+            .AddServerActive(new DnsEndPoint("127.0.0.1", 10051));
         using ServiceProvider provider = services.BuildValidated();
 
         Assert.Single(provider.GetServices<IHostedService>(), service => service is ZabbixTrapperSource);
@@ -250,7 +250,7 @@ public sealed class TrapperTests
     public async Task A_relay_s_intake_holds_as_many_values_as_each_of_its_stores()
     {
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("relay").AddServer("zbx-1").WithTrapper(t => t.ListenAnyIP(0).AllowPeer(IPAddress.Loopback)).Configure(o => o.MaxItems = 1);
+        services.AddZabbixPushAgent("relay").AddServerActive("zbx-1").WithTrapper(t => t.ListenAnyIP(0).AllowPeer(IPAddress.Loopback)).Configure(o => o.MaxItems = 1);
         await using ServiceProvider provider = services.BuildValidated();
         ZabbixTrapperSource source = provider.GetRequiredKeyedService<ZabbixTrapperSource>(new ZabbixTrapperKey("relay"));
 
@@ -264,7 +264,7 @@ public sealed class TrapperTests
     {
         var (port, received) = MockTrapper.Collect(2);
         await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("relay")
-            .AddServer(new DnsEndPoint("127.0.0.1", port))
+            .AddServerActive(new DnsEndPoint("127.0.0.1", port))
             .WithTrapper(t => t.Listen(IPAddress.Loopback, 0).AllowPeer(IPAddress.Loopback))
             .Configure(o => o.Send.BatchSize = 2)
             .Build();

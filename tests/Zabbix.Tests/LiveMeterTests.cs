@@ -32,7 +32,7 @@ public sealed class LiveMeterTests
         using Meter meter = new(meterName);
         using Recording recording = Record(meter);
         IHost app = await LiveHosting.StartAsync(services => services.AddZabbixActiveAgent("zbx")
-            .AddServer(new DnsEndPoint(trapper.Host, trapper.Port))
+            .AddServerActive(new DnsEndPoint(trapper.Host, trapper.Port))
             .AddMeter(meterName)
             .ConfigureMeters(meters =>
             {
@@ -82,7 +82,7 @@ public sealed class LiveMeterTests
         using Meter meter = new(meterName);
         using Recording recording = Record(meter);
         IHost app = await LiveHosting.StartAsync(services => services.AddZabbixPushAgent("zbx")
-            .AddServer(new DnsEndPoint(trapper.Host, trapper.Port))
+            .AddServerActive(new DnsEndPoint(trapper.Host, trapper.Port))
             .AddMeter(meterName)
             .ConfigureMeters(meters =>
             {
@@ -142,7 +142,7 @@ public sealed class LiveMeterTests
         int recorded = 0;
         using ITimer recording = TimeProvider.System.CreateTimer(_ => spread.Record(cycle[Interlocked.Increment(ref recorded) % cycle.Length]), null, TimeSpan.Zero, TimeSpan.FromMilliseconds(100));
         IHost app = await LiveHosting.StartAsync(services => services.AddZabbixPushAgent("zbx")
-            .AddServer(new DnsEndPoint(trapper.Host, trapper.Port))
+            .AddServerActive(new DnsEndPoint(trapper.Host, trapper.Port))
             .AddMeter(meterName)
             .ConfigureMeters(meters =>
             {

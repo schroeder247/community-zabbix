@@ -64,7 +64,7 @@ public sealed class AgentLifecycleTests
             yield return new ZabbixValue("web01", "b", "2", DateTimeOffset.UnixEpoch);
             await gate.WaitAsync(token);                                              // runs until the host stops the sources
         }
-        services.AddZabbixPushAgent("edge").AddSource(_ => Source()).AddServer(new DnsEndPoint("127.0.0.1", port)).Configure(o => o.Send.BatchSize = 2);
+        services.AddZabbixPushAgent("edge").AddSource(_ => Source()).AddServerActive(new DnsEndPoint("127.0.0.1", port)).Configure(o => o.Send.BatchSize = 2);
         using ServiceProvider provider = services.BuildValidated();
         IHostedLifecycleService hosted = Assert.IsAssignableFrom<IHostedLifecycleService>(provider.GetServices<IHostedService>().Single());
 
@@ -95,7 +95,7 @@ public sealed class AgentLifecycleTests
             await Task.Delay(Timeout.InfiniteTimeSpan, token);
         }
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("edge").AddSource(_ => Source()).AddServer(new DnsEndPoint("127.0.0.1", port)).Configure(o => o.Send.BatchSize = 1);
+        services.AddZabbixPushAgent("edge").AddSource(_ => Source()).AddServerActive(new DnsEndPoint("127.0.0.1", port)).Configure(o => o.Send.BatchSize = 1);
         await using ServiceProvider provider = services.BuildValidated();
         ZabbixPushAgent agent = provider.GetRequiredKeyedService<ZabbixPushAgent>("edge");
         await agent.StartAsync(TestContext.Current.CancellationToken);
@@ -125,7 +125,7 @@ public sealed class AgentLifecycleTests
             throw new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout.");
         }
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("edge").AddSource(_ => TimesOut()).AddServer(new DnsEndPoint("127.0.0.1", port));
+        services.AddZabbixPushAgent("edge").AddSource(_ => TimesOut()).AddServerActive(new DnsEndPoint("127.0.0.1", port));
         services.AddHealthChecks().AddZabbixPushAgent("edge");
         using ServiceProvider provider = services.BuildValidated();
         IHostedLifecycleService hosted = new Hosting.ZabbixHostedComponent(provider.GetRequiredKeyedService<ZabbixPushAgent>("edge"));
@@ -158,7 +158,7 @@ public sealed class AgentLifecycleTests
             await Task.Delay(Timeout.InfiniteTimeSpan, token);
         }
         ZabbixMemoryStore<ZabbixValue>? store = null;
-        services.AddZabbixPushAgent("edge").AddSource(_ => Source()).AddServer(new DnsEndPoint("127.0.0.1", silent.Node.Port))
+        services.AddZabbixPushAgent("edge").AddSource(_ => Source()).AddServerActive(new DnsEndPoint("127.0.0.1", silent.Node.Port))
             .UseStore((policy, loggers, time, meters) => store = new ZabbixMemoryStore<ZabbixValue>(policy, loggers, time, meters))
             .Configure(o => { o.Send.BatchSize = 1; o.Connection.Timeout = TimeSpan.FromMinutes(5); });
         using ServiceProvider provider = services.BuildValidated();

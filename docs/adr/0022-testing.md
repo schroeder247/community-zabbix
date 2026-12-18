@@ -137,7 +137,7 @@ public static class ZabbixTestingBuilderExtensions
 - `UseFakeApi` is `Use…` in 0013 §2's sense: the one transport. It sets the endpoint to a loopback address and needs
   no token.
 - `FakeZabbixServer` speaks the trapper and the active-checks side of the wire on a loopback port, through the public
-  `ZabbixListener`. A component reaches it with the verbs it already has: `AddServer(fake.EndPoint)`.
+  `ZabbixListener`. A component reaches it with the verbs it already has: `AddServerActive(fake.EndPoint)`.
 - The package references `Community.Zabbix.Sdk` and `Community.Zabbix.Proxy` (which brings the agent and the wire),
   and no test framework: it asserts nothing, it records.
 - The proxy side of the fake server (`proxy config`, `proxy data`) stays internal to the repository's tests for 1.0,

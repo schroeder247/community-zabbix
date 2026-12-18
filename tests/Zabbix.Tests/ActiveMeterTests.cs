@@ -24,7 +24,7 @@ public sealed class ActiveMeterTests
 
     private static ZabbixActiveAgent Build(string meter, FakeTimeProvider time, Action<ZabbixMeterOptions>? meters = null, Action<ZabbixActiveAgentBuilder>? more = null)
     {
-        ZabbixActiveAgentBuilder builder = ZabbixActiveAgent.CreateBuilder("web-01").AddServer("127.0.0.1").UseTimeProvider(time)
+        ZabbixActiveAgentBuilder builder = ZabbixActiveAgent.CreateBuilder("web-01").AddServerActive("127.0.0.1").UseTimeProvider(time)
             .AddMeter(meter).ConfigureMeters(options =>
             {
                 options.Interval = Interval;
@@ -244,7 +244,7 @@ public sealed class ActiveMeterTests
         string name = MeterTesting.UniqueMeter();
         TimeSpan interval = TimeSpan.FromSeconds(7);
         var clock = new HandTickedClock();
-        using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01").AddServer("127.0.0.1").UseTimeProvider(clock)
+        using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01").AddServerActive("127.0.0.1").UseTimeProvider(clock)
             .AddMeter(name).ConfigureMeters(options => options.Interval = interval).Build();
         using Meter meter = new(name);
         using var entered = new ManualResetEventSlim();
@@ -291,7 +291,7 @@ public sealed class ActiveMeterTests
         services.AddSingleton<TimeProvider>(time);
         services.AddLogging(logging => logging.AddProvider(logs).SetMinimumLevel(LogLevel.Trace));
         services.AddMetrics();
-        services.AddZabbixActiveAgent("meters").AddServer(new DnsEndPoint(server.Node.Host, server.Node.Port)).AddMeter(name)
+        services.AddZabbixActiveAgent("meters").AddServerActive(new DnsEndPoint(server.Node.Host, server.Node.Port)).AddMeter(name)
             .ConfigureMeters(meters => meters.Interval = TimeSpan.FromSeconds(1))
             .Configure(o =>
             {

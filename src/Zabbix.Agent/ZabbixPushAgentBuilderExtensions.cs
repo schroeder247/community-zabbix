@@ -2,7 +2,6 @@
 // License, v. 2.0. Copyright (c) 2026 Community Zabbix contributors. SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.CodeAnalysis;
 using System.Net;
-using System.Runtime.CompilerServices;
 using System.Threading.Channels;
 using Community.Zabbix.Hosting;
 using Microsoft.Extensions.Configuration;
@@ -31,56 +30,62 @@ public static class ZabbixPushAgentBuilderExtensions
     extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPushAgentBuilder
     {
         /// <summary>
-        /// Adds a destination, a server or proxy that receives every value, in Zabbix's spelling. Each call adds one
-        /// destination, with its own store and connection. The nodes of one HA cluster are one destination, joined by
-        /// <c>;</c>: <c>"zbx-1;zbx-2"</c>.
+        /// Adds a server or proxy that receives every value, with its own store and connection, at one address. Each call adds another server, and each server is sent
+        /// everything. For an HA cluster, whose nodes are one server tried in order, call
+        /// <c>AddServerActive(cluster =&gt; cluster.AddNode(...).AddNode(...))</c>.
         /// </summary>
-        /// <param name="server">
-        /// The destination: <c>host</c> or <c>host:port</c>, on port 10051 when it names none, or the nodes of one HA cluster,
-        /// tried in order. An IPv6 address with a port is bracketed: <c>[::1]:10051</c>.
+        /// <param name="node">
+        /// The node: <c>host</c> or <c>host:port</c>, on port 10051 when it names none. An IPv6 address with a port is
+        /// bracketed: <c>[::1]:10051</c>. Zabbix's <c>;</c>- and <c>,</c>-joined text is configuration's, never a node's.
         /// </param>
         /// <returns>The builder.</returns>
-        /// <exception cref="ArgumentException"><paramref name="server"/> is empty, isn't a node, names a node twice, or names more than one destination (<c>,</c>).</exception>
-        /// <exception cref="ArgumentNullException"><paramref name="server"/> is <see langword="null"/>.</exception>
-        public TBuilder AddServer(string server)
+        /// <exception cref="ArgumentException"><paramref name="node"/> is empty, names more than one node, or isn't a host and port.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="null"/>.</exception>
+        public TBuilder AddServerActive(string node)
         {
             ArgumentNullException.ThrowIfNull(builder);
-            string destination = ZabbixServerActiveText.Destination(server, nameof(server));
-            builder.Services.Configure<ZabbixPushAgentOptions>(builder.Name, options => options.ServerActive = ZabbixServerActiveText.Add(options.ServerActive, destination));
-            return builder;
-        }
-
-        /// <summary>
-        /// Adds a destination that receives every value: one server or proxy, or the nodes of one HA cluster, tried in order.
-        /// Each call adds one destination, with its own store and connection.
-        /// </summary>
-        /// <param name="nodes">The destination's nodes, in failover order.</param>
-        /// <returns>The builder.</returns>
-        /// <exception cref="ArgumentException">No node, a node named twice, or a node that isn't a host and port.</exception>
-        // An empty call, AddServer(), is the host-name form's: the endpoint form is for what a listener hands out.
-        [OverloadResolutionPriority(1)]
-        public TBuilder AddServer(params ReadOnlySpan<DnsEndPoint> nodes)
-        {
-            ArgumentNullException.ThrowIfNull(builder);
-            string destination = ZabbixServerActiveText.Destination(nodes, nameof(nodes));
-            builder.Services.Configure<ZabbixPushAgentOptions>(builder.Name, options => options.ServerActive = ZabbixServerActiveText.Add(options.ServerActive, destination));
-            return builder;
-        }
-
-        /// <summary>
-        /// Adds a destination that receives every value, as <c>AddServer(params ReadOnlySpan&lt;DnsEndPoint&gt;)</c> does. Takes a <see cref="DnsEndPoint"/> or an <see cref="IPEndPoint"/>, such as a
-        /// listener's <c>LocalEndPoints[0]</c>, for each node.
-        /// </summary>
-        /// <param name="nodes">The nodes, in failover order: each a <see cref="DnsEndPoint"/> or an <see cref="IPEndPoint"/>.</param>
-        /// <returns>The builder.</returns>
-        /// <exception cref="ArgumentException">No node, a node that is neither a <see cref="DnsEndPoint"/> nor an <see cref="IPEndPoint"/>, a node named twice, or a node on port 0.</exception>
-        public TBuilder AddServer(params ReadOnlySpan<EndPoint> nodes)
-        {
-            ArgumentNullException.ThrowIfNull(builder);
-            string text = ZabbixServerActiveText.Destination(nodes, nameof(nodes));
+            string text = ZabbixServerActiveText.Node(node, nameof(node));
             builder.Services.Configure<ZabbixPushAgentOptions>(builder.Name, options => options.ServerActive = ZabbixServerActiveText.Add(options.ServerActive, text));
             return builder;
         }
+
+        /// <summary>Adds a server or proxy that receives every value, with its own store and connection, at one address, as <c>AddServerActive(string)</c> does.</summary>
+        /// <param name="node">The node: a <see cref="DnsEndPoint"/>, or an <see cref="IPEndPoint"/> such as a listener's <c>LocalEndPoints[0]</c>.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentException"><paramref name="node"/> is neither a <see cref="DnsEndPoint"/> nor an <see cref="IPEndPoint"/>, or is on port 0.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="null"/>.</exception>
+        public TBuilder AddServerActive(EndPoint node)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            string text = ZabbixServerActiveText.Node(node, nameof(node));
+            builder.Services.Configure<ZabbixPushAgentOptions>(builder.Name, options => options.ServerActive = ZabbixServerActiveText.Add(options.ServerActive, text));
+            return builder;
+        }
+
+        /// <summary>
+        /// Adds a server or proxy that receives every value, with its own store and connection that is an HA cluster: the nodes <paramref name="cluster"/> adds are one server,
+        /// tried in the order they were added. Each call adds another server, and each server is sent everything.
+        /// </summary>
+        /// <param name="cluster">Adds the cluster's nodes: <c>cluster =&gt; cluster.AddNode("zbx-1").AddNode("zbx-2")</c>.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentException"><paramref name="cluster"/> adds no node, or adds one twice.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="cluster"/> is <see langword="null"/>.</exception>
+        /// <example>
+        /// <code language="csharp">
+        /// builder.AddServerActive(cluster =&gt; cluster.AddNode("zbx-1").AddNode("zbx-2")).AddServerActive("proxy-b");   // two servers
+        /// </code>
+        /// </example>
+        public TBuilder AddServerActive(Action<ZabbixClusterBuilder> cluster)
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            ArgumentNullException.ThrowIfNull(cluster);
+            string text = ZabbixClusterBuilder.Build(cluster, nameof(cluster));
+            builder.Services.Configure<ZabbixPushAgentOptions>(builder.Name, options => options.ServerActive = ZabbixServerActiveText.Add(options.ServerActive, text));
+            return builder;
+        }
+
+
+
 
         /// <summary>Sends <paramref name="read"/>'s value of <paramref name="key"/> every <paramref name="interval"/>, for the agent's host.</summary>
         /// <typeparam name="T">The item's value type, which fixes what <paramref name="read"/> returns.</typeparam>

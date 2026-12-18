@@ -39,8 +39,8 @@ public sealed class MeterRuleTests
         string second = MeterTesting.UniqueMeter();
         using ServiceProvider provider = Agents(services =>
         {
-            services.AddZabbixPushAgent("a").AddServer("zbx-1").Configure(o => o.HostName = "a").AddMeter(first);
-            services.AddZabbixActiveAgent("b").AddServer("zbx-1").AddMeter(second);
+            services.AddZabbixPushAgent("a").AddServerActive("zbx-1").Configure(o => o.HostName = "a").AddMeter(first);
+            services.AddZabbixActiveAgent("b").AddServerActive("zbx-1").AddMeter(second);
         });
         using Meter one = new(first);
         using Meter other = new(second);
@@ -57,7 +57,7 @@ public sealed class MeterRuleTests
     {
         string first = MeterTesting.UniqueMeter();
         string second = MeterTesting.UniqueMeter();
-        using ServiceProvider provider = Agents(services => services.AddZabbixActiveAgent("web-01").AddServer("zbx-1").AddMeter(first, second));
+        using ServiceProvider provider = Agents(services => services.AddZabbixActiveAgent("web-01").AddServerActive("zbx-1").AddMeter(first, second));
         using Meter one = new(first);
         using Meter other = new(second);
 
@@ -73,7 +73,7 @@ public sealed class MeterRuleTests
         string name = MeterTesting.UniqueMeter();
         using ServiceProvider provider = Agents(services =>
         {
-            services.AddZabbixActiveAgent("web-01").AddServer("zbx-1");
+            services.AddZabbixActiveAgent("web-01").AddServerActive("zbx-1");
             services.AddMetrics(metrics => metrics.EnableMetrics(name, "app.a", "web-01"));
         });
         using Meter meter = new(name);
@@ -89,7 +89,7 @@ public sealed class MeterRuleTests
     {
         string name = MeterTesting.UniqueMeter();
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { [$"Metrics:web-01:EnabledMetrics:{name}"] = "true" }).Build();
-        using ServiceProvider provider = Agents(services => services.AddZabbixActiveAgent("web-01").AddServer("zbx-1"), configuration);
+        using ServiceProvider provider = Agents(services => services.AddZabbixActiveAgent("web-01").AddServerActive("zbx-1"), configuration);
         using Meter meter = new(name);
 
         meter.CreateCounter<long>("app.a");
@@ -107,8 +107,8 @@ public sealed class MeterRuleTests
             [$"Metrics:EnabledMetrics:{name}"] = "true",
             ["Metrics:web-01:EnabledMetrics:Default"] = "false",
         }).Build();
-        using ServiceProvider reached = Agents(services => services.AddZabbixActiveAgent("web-01").AddServer("zbx-1"), wide);
-        using ServiceProvider apart = Agents(services => services.AddZabbixActiveAgent("web-01").AddServer("zbx-1"), kept);
+        using ServiceProvider reached = Agents(services => services.AddZabbixActiveAgent("web-01").AddServerActive("zbx-1"), wide);
+        using ServiceProvider apart = Agents(services => services.AddZabbixActiveAgent("web-01").AddServerActive("zbx-1"), kept);
         using Meter meter = new(name);
 
         meter.CreateCounter<long>("app.a");
@@ -123,7 +123,7 @@ public sealed class MeterRuleTests
         string name = MeterTesting.UniqueMeter();
         using ServiceProvider provider = Agents(services =>
         {
-            services.AddZabbixActiveAgent("web-01").AddServer("zbx-1").AddMeter(name);
+            services.AddZabbixActiveAgent("web-01").AddServerActive("zbx-1").AddMeter(name);
             services.AddMetrics(metrics => metrics.DisableMetrics(name, "app.secret", "web-01"));
         });
         using Meter meter = new(name);
@@ -139,7 +139,7 @@ public sealed class MeterRuleTests
     {
         // Microsoft's rules match a prefix, not a whole segment: Orders enables Orders.Archive and OrdersX alike.
         string name = MeterTesting.UniqueMeter();
-        using ServiceProvider provider = Agents(services => services.AddZabbixActiveAgent("web-01").AddServer("zbx-1").AddMeter(name, name.Replace("Meter.Tests.", "Wild.*.", StringComparison.Ordinal)));
+        using ServiceProvider provider = Agents(services => services.AddZabbixActiveAgent("web-01").AddServerActive("zbx-1").AddMeter(name, name.Replace("Meter.Tests.", "Wild.*.", StringComparison.Ordinal)));
         using Meter archive = new(name + ".Archive");
         using Meter suffixed = new(name + "X");
         using Meter wild = new(name.Replace("Meter.Tests.", "Wild.Card.", StringComparison.Ordinal));
@@ -170,7 +170,7 @@ public sealed class MeterRuleTests
     {
         string name = MeterTesting.UniqueMeter();
         IConfigurationRoot configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { [$"Metrics:web-01:EnabledMetrics:{name}"] = "true" }).Build();
-        using ServiceProvider provider = Agents(services => services.AddZabbixActiveAgent("web-01").AddServer("zbx-1"), configuration);
+        using ServiceProvider provider = Agents(services => services.AddZabbixActiveAgent("web-01").AddServerActive("zbx-1"), configuration);
         using Meter meter = new(name);
         meter.CreateCounter<long>("app.a").Add(1);
         Assert.Single(provider.ActiveListener().Instruments);
@@ -189,8 +189,8 @@ public sealed class MeterRuleTests
         using ServiceProvider application = new ServiceCollection().AddMetrics().BuildServiceProvider();
         IMeterFactory meters = application.GetRequiredService<IMeterFactory>();
         FakeTimeProvider time = MeterTesting.Clock();
-        using ZabbixActiveAgent shared = ZabbixActiveAgent.CreateBuilder("web-01").AddServer("127.0.0.1").UseTimeProvider(time).UseMeterFactory(meters).AddMeter(name).Build();
-        using ZabbixActiveAgent apart = ZabbixActiveAgent.CreateBuilder("web-02").AddServer("127.0.0.1").UseTimeProvider(time).AddMeter(name).Build();
+        using ZabbixActiveAgent shared = ZabbixActiveAgent.CreateBuilder("web-01").AddServerActive("127.0.0.1").UseTimeProvider(time).UseMeterFactory(meters).AddMeter(name).Build();
+        using ZabbixActiveAgent apart = ZabbixActiveAgent.CreateBuilder("web-02").AddServerActive("127.0.0.1").UseTimeProvider(time).AddMeter(name).Build();
 
         using Meter local = meters.Create(name);
         local.CreateCounter<long>("app.local");

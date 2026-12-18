@@ -6093,3 +6093,37 @@ Community.Zabbix.PowerShell.Commands.SetZbxTemplateCommand.UnlinkTemplate.get ->
 Community.Zabbix.PowerShell.Commands.SetZbxTemplateCommand.UnlinkTemplate.set -> void
 Community.Zabbix.PowerShell.ZabbixBatchedCmdlet.GetDynamicParameters() -> object?
 Community.Zabbix.PowerShell.ZabbixBatchedTargetCmdlet<TEntity>.GetDynamicParameters() -> object?
+Community.Zabbix.PowerShell.Commands.DisableZbxTelemetryCommand
+Community.Zabbix.PowerShell.Commands.DisableZbxTelemetryCommand.DisableZbxTelemetryCommand() -> void
+Community.Zabbix.PowerShell.Commands.DisableZbxTelemetryCommand.PassThru.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.DisableZbxTelemetryCommand.PassThru.set -> void
+Community.Zabbix.PowerShell.Commands.EnableZbxTelemetryCommand
+Community.Zabbix.PowerShell.Commands.EnableZbxTelemetryCommand.EnableZbxTelemetryCommand() -> void
+Community.Zabbix.PowerShell.Commands.EnableZbxTelemetryCommand.Endpoint.get -> System.Uri?
+Community.Zabbix.PowerShell.Commands.EnableZbxTelemetryCommand.Endpoint.set -> void
+Community.Zabbix.PowerShell.Commands.EnableZbxTelemetryCommand.PassThru.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.EnableZbxTelemetryCommand.PassThru.set -> void
+Community.Zabbix.PowerShell.Commands.EnableZbxTelemetryCommand.Protocol.get -> Community.Zabbix.PowerShell.ZabbixOtlpProtocol
+Community.Zabbix.PowerShell.Commands.EnableZbxTelemetryCommand.Protocol.set -> void
+Community.Zabbix.PowerShell.Commands.EnableZbxTelemetryCommand.ServiceName.get -> string?
+Community.Zabbix.PowerShell.Commands.EnableZbxTelemetryCommand.ServiceName.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxTelemetryCommand
+Community.Zabbix.PowerShell.Commands.GetZbxTelemetryCommand.GetZbxTelemetryCommand() -> void
+Community.Zabbix.PowerShell.ZabbixConnection.ExportsTelemetry.get -> bool
+Community.Zabbix.PowerShell.ZabbixOtlpProtocol
+Community.Zabbix.PowerShell.ZabbixOtlpProtocol.Grpc = 0 -> Community.Zabbix.PowerShell.ZabbixOtlpProtocol
+Community.Zabbix.PowerShell.ZabbixOtlpProtocol.HttpProtobuf = 1 -> Community.Zabbix.PowerShell.ZabbixOtlpProtocol
+Community.Zabbix.PowerShell.ZabbixTelemetrySettings
+Community.Zabbix.PowerShell.ZabbixTelemetrySettings.Enabled.get -> bool
+Community.Zabbix.PowerShell.ZabbixTelemetrySettings.Endpoint.get -> System.Uri?
+Community.Zabbix.PowerShell.ZabbixTelemetrySettings.Exporting.get -> int
+Community.Zabbix.PowerShell.ZabbixTelemetrySettings.HeaderNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Community.Zabbix.PowerShell.ZabbixTelemetrySettings.Protocol.get -> Community.Zabbix.PowerShell.ZabbixOtlpProtocol?
+Community.Zabbix.PowerShell.ZabbixTelemetrySettings.ServiceName.get -> string?
+Community.Zabbix.PowerShell.ZabbixTelemetrySettings.Source.get -> string!
+Community.Zabbix.PowerShell.Commands.DisableZbxTelemetryCommand.Force.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.DisableZbxTelemetryCommand.Force.set -> void
+Community.Zabbix.PowerShell.Commands.EnableZbxTelemetryCommand.Force.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.EnableZbxTelemetryCommand.Force.set -> void
+Community.Zabbix.PowerShell.Commands.EnableZbxTelemetryCommand.Headers.get -> System.Collections.Hashtable?
+Community.Zabbix.PowerShell.Commands.EnableZbxTelemetryCommand.Headers.set -> void

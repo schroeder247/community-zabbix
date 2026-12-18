@@ -56,7 +56,7 @@ await using ZabbixClient client = ZabbixClient.CreateBuilder()
     .UseLogging(loggers)                                                              // where the client logs
     .Build();
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .UseLogging(loggers)                                                              // where the agent logs
     .Build();
 ```
@@ -338,19 +338,23 @@ The modules write the SDK's log to PowerShell's streams:
 | Information | Information records |
 | Warning, error | Warnings and errors |
 
-To export over OTLP, set `OTEL_EXPORTER_OTLP_ENDPOINT` before `Import-Module`. Otherwise, the OpenTelemetry SDK is never loaded.
-When it is, it loads in a load context of the module's own, so another module's OpenTelemetry, older or newer, doesn't
-conflict with it.
+To export over OTLP, call `Enable-ZbxTelemetry` before you connect. The connections and sessions opened after it export;
+`Disable-ZbxTelemetry` stops export for the ones opened after it, and `Get-ZbxTelemetry` shows the setting. Until something
+exports, the OpenTelemetry SDK is never loaded. When it is, it loads in a load context of the module's own, so another
+module's OpenTelemetry, older or newer, doesn't conflict with it.
 
 ```powershell
-$env:OTEL_EXPORTER_OTLP_ENDPOINT = 'http://localhost:4317'
-$env:OTEL_SERVICE_NAME = 'zabbix-scripts'          # optional; Community.Zabbix.PowerShell when unset
-Import-Module Community.Zabbix
-(Get-ZbxContext).ExportsTelemetry                  # True
+Enable-ZbxTelemetry -Endpoint http://localhost:4317 -ServiceName zabbix-scripts   # gRPC; -Protocol HttpProtobuf for :4318
+Connect-ZbxServer -Uri https://zabbix.example/api_jsonrpc.php -ApiToken $token
+(Get-ZbxContext).Current.ExportsTelemetry                                          # True
+Get-ZbxTelemetry                                                                   # Endpoint, Protocol, ServiceName, Exporting
 ```
 
-- One set of exporters serves the process and every connection and session in it.
-- The exporters read the other `OTEL_*` variables themselves (protocol, headers).
+- A collector that asks for a key takes it as a header: `-Headers @{ 'api-key' = $key }`. `Get-ZbxTelemetry` shows header names only.
+- What a parameter leaves out, the `OTEL_*` environment variables give, as for any .NET application. Setting
+  `OTEL_EXPORTER_OTLP_ENDPOINT` before `Import-Module` turns export on at load without the command, as in a container.
+- One set of exporters serves the process and every connection and session in it, so `Enable-ZbxTelemetry` refuses another
+  endpoint while connections or sessions still export: close them first.
 - Exported logs start at `Information`. Configure them with `Logging__LogLevel__Default` and `Logging__LogLevel__<category>` in the environment.
 - Pending telemetry is flushed when a connection closes (`Disconnect-ZbxServer`, a closing runspace, `Remove-Module`), within 10 seconds.
 

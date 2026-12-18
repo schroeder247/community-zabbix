@@ -638,7 +638,7 @@ public sealed class BundledItemsTests : IDisposable
         }).Build();
         var services = new ServiceCollection();
         services.AddZabbixActiveAgent("roaming-01").Bind(row);
-        services.AddZabbixActiveAgent("default-01").AddServer("zbx-1");
+        services.AddZabbixActiveAgent("default-01").AddServerActive("zbx-1");
         using ServiceProvider provider = services.BuildValidated();
         Microsoft.Extensions.Options.IOptionsMonitor<ZabbixActiveAgentOptions> options = provider.GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<ZabbixActiveAgentOptions>>();
 

@@ -26,7 +26,7 @@ public sealed class DotNetRegistrationTests
     public async Task The_active_and_the_passive_agent_answer_the_seven_keys_and_share_one_provider()
     {
         var services = new ServiceCollection();
-        services.AddZabbixActiveAgent("web-01").AddServer("127.0.0.1").AddDotNetApplications();
+        services.AddZabbixActiveAgent("web-01").AddServerActive("127.0.0.1").AddDotNetApplications();
         services.AddZabbixPassiveAgent("web-01").AllowPeer(IPAddress.Loopback).AddDotNetApplications();
         await using ServiceProvider provider = services.BuildValidated();
 
@@ -115,7 +115,7 @@ public sealed class DotNetRegistrationTests
     [InlineData("a tag named twice", "names a tag twice")]
     public void Each_rule_of_the_options_fails_the_build_naming_it(string mistake, string message)
     {
-        ZabbixActiveAgentBuilder builder = ZabbixActiveAgent.CreateBuilder("web-01").AddServer("127.0.0.1").AddDotNetApplications().ConfigureDotNetApplications(options =>
+        ZabbixActiveAgentBuilder builder = ZabbixActiveAgent.CreateBuilder("web-01").AddServerActive("127.0.0.1").AddDotNetApplications().ConfigureDotNetApplications(options =>
         {
             switch (mistake)
             {

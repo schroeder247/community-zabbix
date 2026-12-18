@@ -30,7 +30,7 @@ public sealed class TrapperBuilderTests
     public void A_peer_allowed_in_the_trapper_s_builder_reads_back_from_its_options()
     {
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("relay").AddServer("zbx-1")
+        services.AddZabbixPushAgent("relay").AddServerActive("zbx-1")
             .WithTrapper(t => t.AllowPeer(IPNetwork.Parse("10.0.0.0/8")).AllowPeer(IPAddress.Loopback));
         using ServiceProvider provider = services.BuildValidated();
 
@@ -42,7 +42,7 @@ public sealed class TrapperBuilderTests
     {
         var services = new ServiceCollection();
         IZabbixTrapperBuilder? seen = null;
-        services.AddZabbixPushAgent("relay").AddServer("zbx-1").WithTrapper(t => seen = t.AllowPeer(IPAddress.Loopback));
+        services.AddZabbixPushAgent("relay").AddServerActive("zbx-1").WithTrapper(t => seen = t.AllowPeer(IPAddress.Loopback));
 
         Assert.Equal("relay", seen!.Name);
         Assert.Same(services, seen.Services);
@@ -52,7 +52,7 @@ public sealed class TrapperBuilderTests
     public void A_port_alone_listens_on_every_interface_as_ListenAnyIP_does()
     {
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("relay").AddServer("zbx-1").WithTrapper(10075).WithTrapper(t => t.AllowPeer(IPAddress.Loopback));
+        services.AddZabbixPushAgent("relay").AddServerActive("zbx-1").WithTrapper(10075).WithTrapper(t => t.AllowPeer(IPAddress.Loopback));
         using ServiceProvider provider = services.BuildValidated();
 
         Assert.Equal([new IPEndPoint(IPAddress.IPv6Any, 10075)], Trapper(provider, "relay").GetEndPoints());
@@ -62,7 +62,7 @@ public sealed class TrapperBuilderTests
     public void A_second_WithTrapper_adds_endpoints_to_the_one_trapper()
     {
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("relay").AddServer("zbx-1")
+        services.AddZabbixPushAgent("relay").AddServerActive("zbx-1")
             .WithTrapper(t => t.Listen(IPAddress.Loopback, 10075).AllowPeer(IPAddress.Loopback))
             .WithTrapper(t => t.ListenLocalhost(10076));
         using ServiceProvider provider = services.BuildValidated();
@@ -75,7 +75,7 @@ public sealed class TrapperBuilderTests
     public void A_trapper_without_a_listen_verb_listens_where_its_options_say()
     {
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("relay").AddServer("zbx-1").WithTrapper(t => t.AllowPeer(IPAddress.Loopback));
+        services.AddZabbixPushAgent("relay").AddServerActive("zbx-1").WithTrapper(t => t.AllowPeer(IPAddress.Loopback));
         using ServiceProvider provider = services.BuildValidated();
 
         Assert.Equal([new IPEndPoint(IPAddress.Any, ZabbixServerNode.DefaultPort)], Trapper(provider, "relay").GetEndPoints());
@@ -85,7 +85,7 @@ public sealed class TrapperBuilderTests
     public void The_connection_verbs_set_the_trapper_and_leave_the_agent_s_own_connection_alone()
     {
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("relay").AddServer("zbx-1")
+        services.AddZabbixPushAgent("relay").AddServerActive("zbx-1")
             .WithTrapper(t => t.ListenAnyIP(0).AllowPeer(IPAddress.Loopback).WithPsk("relay", Convert.FromHexString(Key)).WithTimeout(TimeSpan.FromSeconds(7)));
         using ServiceProvider provider = services.BuildValidated();
         ZabbixListenerOptions trapper = Trapper(provider, "relay");
@@ -109,7 +109,7 @@ public sealed class TrapperBuilderTests
     public async Task A_key_allowed_in_the_trapper_s_builder_reaches_the_trapper_s_TLS()
     {
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("relay").AddServer("zbx-1")
+        services.AddZabbixPushAgent("relay").AddServerActive("zbx-1")
             .WithTrapper(t => t.Listen(IPAddress.Loopback, 0).AllowPeer(IPAddress.Loopback).AllowPsk("sender-01", Convert.FromHexString(Key)));
         await using ServiceProvider provider = services.BuildValidated();
         ZabbixTrapperSource source = provider.GetRequiredKeyedService<ZabbixTrapperSource>(new ZabbixTrapperKey("relay"));

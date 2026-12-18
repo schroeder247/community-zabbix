@@ -27,7 +27,7 @@ if (agentFile is not null)
 }
 else
 {
-    builder.AddServer(server);
+    builder.AddServerActive(server);
 }
 
 await using ZabbixActiveAgent agent = builder

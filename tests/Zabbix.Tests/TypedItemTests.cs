@@ -142,7 +142,7 @@ public sealed class TypedItemTests
     public void Adding_items_chains_and_keeps_the_builder_s_own_type()
     {
         using ZabbixActiveAgent active = ZabbixActiveAgent.CreateBuilder("web-01")
-            .AddServer("zbx")
+            .AddServerActive("zbx")
             .AddItem(Version, () => "2.4.1")
             .AddItem(DiskFree, key => key[0].Length)
             .Build();
@@ -168,7 +168,7 @@ public sealed class TypedItemTests
     {
         var services = new ServiceCollection();
         services.AddSingleton<IOrders>(new Orders(7));
-        Shapes(services.AddZabbixActiveAgent("web-01").AddServer("zbx-1"));
+        Shapes(services.AddZabbixActiveAgent("web-01").AddServerActive("zbx-1"));
         using ServiceProvider provider = services.BuildValidated();
 
         await AssertShapesAsync(provider.GetRequiredKeyedService<ZabbixActiveAgent>("web-01").Items);
@@ -178,7 +178,7 @@ public sealed class TypedItemTests
     public async Task A_service_an_item_reads_is_resolved_in_a_scope_of_its_own_for_each_check()
     {
         var scopes = new ScopeLog();
-        ZabbixActiveAgentBuilder builder = ZabbixActiveAgent.CreateBuilder("web-01").AddServer("zbx-1")
+        ZabbixActiveAgentBuilder builder = ZabbixActiveAgent.CreateBuilder("web-01").AddServerActive("zbx-1")
             .AddItem(new ZabbixItemKey<string>("app.scope"), (Scoped scoped) => scoped.Id);
         builder.Services.AddSingleton(scopes).AddScoped<Scoped>();
         using ZabbixActiveAgent agent = builder.Build();
@@ -196,7 +196,7 @@ public sealed class TypedItemTests
         // Microsoft's container refuses to end a scope synchronously over a service that is only IAsyncDisposable, so each
         // check's scope ends asynchronously.
         var scopes = new ScopeLog();
-        ZabbixActiveAgentBuilder builder = ZabbixActiveAgent.CreateBuilder("web-01").AddServer("zbx-1")
+        ZabbixActiveAgentBuilder builder = ZabbixActiveAgent.CreateBuilder("web-01").AddServerActive("zbx-1")
             .AddItem(new ZabbixItemKey<string>("app.scope"), (AsyncScoped scoped) => scoped.Id);
         builder.Services.AddSingleton(scopes).AddScoped<AsyncScoped>();
         using ZabbixActiveAgent agent = builder.Build();
@@ -210,8 +210,8 @@ public sealed class TypedItemTests
     [Fact]
     public void An_item_or_a_poll_that_reads_a_service_the_container_lacks_fails_the_build()
     {
-        ZabbixActiveAgentBuilder item = ZabbixActiveAgent.CreateBuilder("web-01").AddServer("zbx-1").AddItem(Requests, (IOrders orders) => orders.Pending);
-        ZabbixPushAgentBuilder poll = ZabbixPushAgent.CreateBuilder("web-01").AddServer("zbx-1").AddPoll(Requests, TimeSpan.FromMinutes(1), (IOrders orders, CancellationToken ct) => orders.CountAsync(ct));
+        ZabbixActiveAgentBuilder item = ZabbixActiveAgent.CreateBuilder("web-01").AddServerActive("zbx-1").AddItem(Requests, (IOrders orders) => orders.Pending);
+        ZabbixPushAgentBuilder poll = ZabbixPushAgent.CreateBuilder("web-01").AddServerActive("zbx-1").AddPoll(Requests, TimeSpan.FromMinutes(1), (IOrders orders, CancellationToken ct) => orders.CountAsync(ct));
 
         InvalidOperationException refusedItem = Assert.Throws<InvalidOperationException>(() => item.Build().Dispose());
         InvalidOperationException refusedPoll = Assert.Throws<InvalidOperationException>(() => poll.Build().Dispose());
@@ -260,7 +260,7 @@ public sealed class TypedItemTests
     [Fact]
     public void A_typed_poll_or_a_meter_needs_a_host_and_the_build_says_so()
     {
-        ZabbixPushAgentBuilder builder = ZabbixPushAgent.CreateBuilder("edge").AddServer("127.0.0.1").AddMeter("Not.Used").Configure(o => o.HostName = null);
+        ZabbixPushAgentBuilder builder = ZabbixPushAgent.CreateBuilder("edge").AddServerActive("127.0.0.1").AddMeter("Not.Used").Configure(o => o.HostName = null);
 
         InvalidOperationException refused = Assert.Throws<InvalidOperationException>(() => builder.Build().Dispose());
 
@@ -281,7 +281,7 @@ public sealed class TypedItemTests
         // its stop at once instead of waiting out its drain against a closed port.
         await using RecordingTrapper trapper = MockTrapper.Recording(1);
         await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-            .AddServer($"127.0.0.1:{trapper.Port}")
+            .AddServerActive($"127.0.0.1:{trapper.Port}")
             .AddPoll(Requests, TimeSpan.FromMilliseconds(50), () => 42L)
             .Configure(o => o.Send.FlushInterval = TimeSpan.FromMilliseconds(50))
             .Build();
@@ -298,7 +298,7 @@ public sealed class TypedItemTests
         var services = new ServiceCollection();
         services.AddSingleton<IOrders>(new Orders(7));
         TimeSpan minute = TimeSpan.FromMinutes(1);                                                // a poll's first cycle runs at once
-        services.AddZabbixPushAgent("web-01").AddServer("zbx-1")
+        services.AddZabbixPushAgent("web-01").AddServerActive("zbx-1")
             .AddPoll(new ZabbixItemKey<long>("poll.value"), minute, () => 1L)
             .AddPoll(new ZabbixItemKey<long>("poll.async"), minute, ct => ValueTask.FromResult(2L))
             .AddPoll(new ZabbixItemKey<long>("poll.service"), minute, (IOrders orders) => orders.Pending)
@@ -324,7 +324,7 @@ public sealed class TypedItemTests
     {
         (int port, Task<IReadOnlyList<byte[]>> frames) = MockTrapper.Record(1);
         ZabbixPushAgentBuilder builder = ZabbixPushAgent.CreateBuilder("web-01")
-            .AddServer($"127.0.0.1:{port}")
+            .AddServerActive($"127.0.0.1:{port}")
             .AddPoll(Requests, TimeSpan.FromMinutes(1), (IOrders orders) => orders.Pending)
             .Configure(o => o.Send.FlushInterval = TimeSpan.FromMilliseconds(50));
         builder.Services.AddSingleton<IOrders>(new Orders(7));
@@ -344,7 +344,7 @@ public sealed class TypedItemTests
         Counter<long> sold = meter.CreateCounter<long>("app.sold");
         await using RecordingTrapper trapper = MockTrapper.Recording(3);
         await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-            .AddServer($"127.0.0.1:{trapper.Port}")
+            .AddServerActive($"127.0.0.1:{trapper.Port}")
             .AddMeter(name)
             .ConfigureMeters(m => m.Interval = TimeSpan.FromMilliseconds(50))
             .Configure(o => o.Send.FlushInterval = TimeSpan.FromMilliseconds(50))
@@ -371,7 +371,7 @@ public sealed class TypedItemTests
         Histogram<double> latency = meter.CreateHistogram<double>("app.latency");
         await using RecordingTrapper trapper = MockTrapper.Recording(3);
         await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-            .AddServer($"127.0.0.1:{trapper.Port}")
+            .AddServerActive($"127.0.0.1:{trapper.Port}")
             .AddMeter(name)
             .ConfigureMeters(m => m.Interval = TimeSpan.FromMilliseconds(50))
             .Configure(o => o.Send.FlushInterval = TimeSpan.FromMilliseconds(50))
@@ -404,7 +404,7 @@ public sealed class TypedItemTests
         using var loggers = new LoggerFactory([provider]);
         await using RecordingTrapper trapper = MockTrapper.Recording(1);
         await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-            .AddServer($"127.0.0.1:{trapper.Port}")
+            .AddServerActive($"127.0.0.1:{trapper.Port}")
             .AddMeter(name)
             .ConfigureMeters(m => m.Interval = TimeSpan.FromMilliseconds(50))
             .Configure(o => o.Send.FlushInterval = TimeSpan.FromMilliseconds(50))

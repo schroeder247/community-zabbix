@@ -19,7 +19,7 @@ await using var server = new FakeZabbixServer();
 await server.StartAsync();
 
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-    .AddServer(server.EndPoint)
+    .AddServerActive(server.EndPoint)
     .AddPoll(new ZabbixItemKey<long>("app.busy.hosts"), TimeSpan.FromMinutes(1), () => 2)
     .Build();
 await agent.StartAsync();

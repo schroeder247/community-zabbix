@@ -429,7 +429,7 @@
               },
               "ServerActive": {
                 "type": "string",
-                "description": "Where the agent talks to, in Zabbix's ServerActive grammar: zbx1;zbx2 is one HA destination, zbx1,proxy-b two independent destinations, each with its own item list, session, buffer and heartbeat — upstream starts one active-checks thread per destination. A builder's AddServer adds one destination to it."
+                "description": "Where the agent talks to, in Zabbix's ServerActive grammar: zbx1;zbx2 is one HA destination, zbx1,proxy-b two independent destinations, each with its own item list, session, buffer and heartbeat — upstream starts one active-checks thread per destination. A builder's AddServerActive adds one destination to it."
               },
               "WaitForServerAtStart": {
                 "type": "boolean",
@@ -822,7 +822,7 @@
               },
               "ServerActive": {
                 "type": "string",
-                "description": "Where the agent sends, in Zabbix's ServerActive grammar: zbx1;zbx2 is one HA destination tried in order, zbx1,proxy-b two independent destinations that each get every value, over their own store and connection. Each element is host, host:port or [ipv6]:port. A builder's AddServer adds one destination to it."
+                "description": "Where the agent sends, in Zabbix's ServerActive grammar: zbx1;zbx2 is one HA destination tried in order, zbx1,proxy-b two independent destinations that each get every value, over their own store and connection. Each element is host, host:port or [ipv6]:port. A builder's AddServerActive adds one destination to it."
               }
             }
           }

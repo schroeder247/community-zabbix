@@ -23,7 +23,7 @@ public sealed class WithTrapperTests
     public void A_push_agent_s_trapper_from_a_section_after_one_in_code_sets_the_one_trapper_again()
     {
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("relay").AddServer("zbx-1")
+        services.AddZabbixPushAgent("relay").AddServerActive("zbx-1")
             .WithTrapper(t => t.AllowPeer(IPAddress.Loopback).Services.Configure<ZabbixListenerOptions>(t.Name, o => o.MaxConcurrentConnections = 5))
             .WithTrapper(Section(("Port", "10075"), ("MaxConcurrentConnections", "40")));
         using ServiceProvider provider = services.BuildValidated();

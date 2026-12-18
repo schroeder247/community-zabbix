@@ -26,8 +26,8 @@ public sealed class ServerEndPointTests
         EndPoint bound = new IPEndPoint(IPAddress.Loopback, 20051);
         EndPoint v6 = new IPEndPoint(IPAddress.IPv6Loopback, 20052);
 
-        Assert.Equal("127.0.0.1:20051", Options<ZabbixPushAgentOptions>(new ServiceCollection().AddZabbixPushAgent("web-01").AddServer(bound).Services, "web-01").ServerActive);
-        Assert.Equal("127.0.0.1:20051;[::1]:20052", Options<ZabbixActiveAgentOptions>(new ServiceCollection().AddZabbixActiveAgent("web-01").AddServer(bound, v6).Services, "web-01").ServerActive);
+        Assert.Equal("127.0.0.1:20051", Options<ZabbixPushAgentOptions>(new ServiceCollection().AddZabbixPushAgent("web-01").AddServerActive(bound).Services, "web-01").ServerActive);
+        Assert.Equal("127.0.0.1:20051;[::1]:20052", Options<ZabbixActiveAgentOptions>(new ServiceCollection().AddZabbixActiveAgent("web-01").AddServerActive(cluster => cluster.AddNode(bound).AddNode(v6)).Services, "web-01").ServerActive);
         Assert.Equal("127.0.0.1:20051", Options<ZabbixProxyOptions>(new ServiceCollection().AddZabbixActiveProxy("proxy-01").WithServer(bound).Services, "proxy-01").Server);
         Assert.Equal("[::1]:20052", Options<ZabbixWireClientOptions>(new ServiceCollection().AddZabbixWireClient("trapper").WithServer(v6).Services, "trapper").Server);
     }
@@ -36,8 +36,8 @@ public sealed class ServerEndPointTests
     public void A_DnsEndPoint_still_binds_to_its_own_overload_and_mixes_with_an_IPEndPoint()
     {
         IServiceCollection services = new ServiceCollection().AddZabbixPushAgent("web-01")
-            .AddServer(new DnsEndPoint("zbx-1", 10051))
-            .AddServer(new DnsEndPoint("zbx-2", 10051), new IPEndPoint(IPAddress.Loopback, 10052))
+            .AddServerActive(new DnsEndPoint("zbx-1", 10051))
+            .AddServerActive(cluster => cluster.AddNode(new DnsEndPoint("zbx-2", 10051)).AddNode(new IPEndPoint(IPAddress.Loopback, 10052)))
             .Services;
 
         Assert.Equal("zbx-1:10051,zbx-2:10051;127.0.0.1:10052", Options<ZabbixPushAgentOptions>(services, "web-01").ServerActive);
@@ -48,9 +48,9 @@ public sealed class ServerEndPointTests
     {
         IZabbixPushAgentBuilder agent = new ServiceCollection().AddZabbixPushAgent("web-01");
 
-        ArgumentException refused = Assert.Throws<ArgumentException>(() => agent.AddServer(new UnixDomainSocketEndPoint("zabbix.sock")));
+        ArgumentException refused = Assert.Throws<ArgumentException>(() => agent.AddServerActive(new UnixDomainSocketEndPoint("zabbix.sock")));
 
-        Assert.Equal("nodes", refused.ParamName);
+        Assert.Equal("node", refused.ParamName);
         Assert.Throws<ArgumentException>(() => ZabbixWireClient.CreateBuilder().WithServer(new UnixDomainSocketEndPoint("zabbix.sock")));
     }
 }

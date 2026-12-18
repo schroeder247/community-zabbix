@@ -23,7 +23,7 @@ string[] queues = ["orders", "refunds"];
 ZabbixItemKey<ZabbixDiscovery> queueDiscovery = new("orders.queue.discovery");
 
 await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
-    .AddServer(server)
+    .AddServerActive(server)
     .AddMeter("Orders")
     .ConfigureMeters(meters =>
     {

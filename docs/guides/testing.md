@@ -203,7 +203,7 @@ server.AddItem("web-01", ZabbixItemKey.Parse("app.queue[orders]"), TimeSpan.From
 await server.StartAsync();
 
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-    .AddServer(server.EndPoint)
+    .AddServerActive(server.EndPoint)
     .AddPoll(new ZabbixItemKey<long>("app.busy.hosts"), TimeSpan.FromMinutes(1), () => 2)
     .Configure(options => options.Send.BatchSize = 1)
     .Build();
@@ -242,7 +242,7 @@ await server.StartAsync();
 var bound = (IPEndPoint)server.LocalEndPoints[0];
 
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-    .AddServer(new DnsEndPoint(bound.Address.ToString(), bound.Port))
+    .AddServerActive(new DnsEndPoint(bound.Address.ToString(), bound.Port))
     .AddPoll(new ZabbixItemKey<long>("app.busy.hosts"), TimeSpan.FromMinutes(1), () => 2)
     .Configure(options => options.Send.BatchSize = 1)
     .Build();
@@ -282,7 +282,7 @@ using var values = new MetricCollector<long>(meters, ZabbixTelemetryNames.Agent,
 var time = new FakeTimeProvider();
 
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-    .AddServer(new DnsEndPoint(bound.Address.ToString(), bound.Port))     // the loopback listener above, or a FakeZabbixServer's EndPoint
+    .AddServerActive(new DnsEndPoint(bound.Address.ToString(), bound.Port))     // the loopback listener above, or a FakeZabbixServer's EndPoint
     .AddPoll(new ZabbixItemKey<long>("app.busy.hosts"), TimeSpan.FromMinutes(1), () => 2)
     .Configure(options => options.Send.BatchSize = 1)
     .UseTimeProvider(time)

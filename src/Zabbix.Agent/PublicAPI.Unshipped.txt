@@ -176,10 +176,8 @@ Community.Zabbix.ZabbixActiveAgentBuilderExtensions.extension(Community.Zabbix.I
 Community.Zabbix.ZabbixActiveAgentBuilderExtensions.extension(Community.Zabbix.ZabbixActiveAgentBuilder!)
 Community.Zabbix.ZabbixActiveAgentBuilderExtensions.extension(Community.Zabbix.ZabbixActiveAgentBuilder!).AddItems<TProvider>() -> Community.Zabbix.ZabbixActiveAgentBuilder!
 Community.Zabbix.ZabbixActiveAgentBuilderExtensions.extension<TBuilder>(TBuilder)
-Community.Zabbix.ZabbixActiveAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddServer(params System.ReadOnlySpan<System.Net.DnsEndPoint!> nodes) -> TBuilder
 Community.Zabbix.ZabbixActiveAgentBuilderExtensions.extension<TBuilder>(TBuilder).AllowKey(Community.Zabbix.ZabbixItemKey key) -> TBuilder
 Community.Zabbix.ZabbixActiveAgentBuilderExtensions.extension<TBuilder>(TBuilder).AllowKey(string! key) -> TBuilder
-Community.Zabbix.ZabbixActiveAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddServer(string! server) -> TBuilder
 Community.Zabbix.ZabbixActiveAgentBuilderExtensions.extension<TBuilder>(TBuilder).Bind(Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
 Community.Zabbix.ZabbixActiveAgentBuilderExtensions.extension<TBuilder>(TBuilder).DenyKey(Community.Zabbix.ZabbixItemKey key) -> TBuilder
 Community.Zabbix.ZabbixActiveAgentBuilderExtensions.extension<TBuilder>(TBuilder).DenyKey(string! key) -> TBuilder
@@ -342,8 +340,6 @@ Community.Zabbix.ZabbixPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).
 Community.Zabbix.ZabbixPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddPoll<T, TService>(Community.Zabbix.ZabbixItemKey<T> key, System.TimeSpan interval, System.Func<TService, T>! read) -> TBuilder
 Community.Zabbix.ZabbixPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddPoll<T>(Community.Zabbix.ZabbixItemKey<T> key, System.TimeSpan interval, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<T>>! read) -> TBuilder
 Community.Zabbix.ZabbixPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddPoll<T>(Community.Zabbix.ZabbixItemKey<T> key, System.TimeSpan interval, System.Func<T>! read) -> TBuilder
-Community.Zabbix.ZabbixPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddServer(params System.ReadOnlySpan<System.Net.DnsEndPoint!> nodes) -> TBuilder
-Community.Zabbix.ZabbixPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddServer(string! server) -> TBuilder
 Community.Zabbix.ZabbixPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddSource(System.Func<System.IServiceProvider!, System.Collections.Generic.IAsyncEnumerable<Community.Zabbix.ZabbixValue!>!>! source) -> TBuilder
 Community.Zabbix.ZabbixPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddSource(System.Func<System.IServiceProvider!, System.Threading.Channels.ChannelReader<Community.Zabbix.ZabbixValue!>!>! source) -> TBuilder
 Community.Zabbix.ZabbixPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).Bind(Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
@@ -469,10 +465,8 @@ static Community.Zabbix.ZabbixStorePolicy<T>.operator !=(Community.Zabbix.Zabbix
 static Community.Zabbix.ZabbixStorePolicy<T>.operator ==(Community.Zabbix.ZabbixStorePolicy<T>? left, Community.Zabbix.ZabbixStorePolicy<T>? right) -> bool
 static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.AddItems<TProvider>(this Community.Zabbix.IZabbixActiveAgentBuilder! builder) -> Community.Zabbix.IZabbixActiveAgentBuilder!
 static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.AddItems<TProvider>(this Community.Zabbix.ZabbixActiveAgentBuilder! builder) -> Community.Zabbix.ZabbixActiveAgentBuilder!
-static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.AddServer<TBuilder>(this TBuilder builder, params System.ReadOnlySpan<System.Net.DnsEndPoint!> nodes) -> TBuilder
 static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.AllowKey<TBuilder>(this TBuilder builder, Community.Zabbix.ZabbixItemKey key) -> TBuilder
 static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.AllowKey<TBuilder>(this TBuilder builder, string! key) -> TBuilder
-static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.AddServer<TBuilder>(this TBuilder builder, string! server) -> TBuilder
 static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.Bind<TBuilder>(this TBuilder builder, Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
 static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.DenyKey<TBuilder>(this TBuilder builder, Community.Zabbix.ZabbixItemKey key) -> TBuilder
 static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.DenyKey<TBuilder>(this TBuilder builder, string! key) -> TBuilder
@@ -504,8 +498,6 @@ static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddPoll<TBuilder, T>(th
 static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddPoll<TBuilder>(this TBuilder builder, System.TimeSpan interval, System.Func<Community.Zabbix.ZabbixValue!>! read) -> TBuilder
 static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddPoll<TBuilder>(this TBuilder builder, System.TimeSpan interval, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Community.Zabbix.ZabbixValue!>>! read) -> TBuilder
 static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddPoll<TBuilder>(this TBuilder builder, System.TimeSpan interval, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.Collections.Generic.IEnumerable<Community.Zabbix.ZabbixValue!>!>>! read) -> TBuilder
-static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddServer<TBuilder>(this TBuilder builder, params System.ReadOnlySpan<System.Net.DnsEndPoint!> nodes) -> TBuilder
-static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddServer<TBuilder>(this TBuilder builder, string! server) -> TBuilder
 static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddSource<TBuilder>(this TBuilder builder, System.Func<System.IServiceProvider!, System.Collections.Generic.IAsyncEnumerable<Community.Zabbix.ZabbixValue!>!>! source) -> TBuilder
 static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddSource<TBuilder>(this TBuilder builder, System.Func<System.IServiceProvider!, System.Threading.Channels.ChannelReader<Community.Zabbix.ZabbixValue!>!>! source) -> TBuilder
 static Community.Zabbix.ZabbixPushAgentBuilderExtensions.Bind<TBuilder>(this TBuilder builder, Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
@@ -549,10 +541,6 @@ Community.Zabbix.ZabbixHealthReportsPushAgentBuilderExtensions.extension<TBuilde
 Community.Zabbix.ZabbixHealthReportsPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddHealthReports(System.Func<Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckRegistration!, bool>? predicate) -> TBuilder
 static Community.Zabbix.ZabbixHealthReportsPushAgentBuilderExtensions.AddHealthReports<TBuilder>(this TBuilder builder) -> TBuilder
 static Community.Zabbix.ZabbixHealthReportsPushAgentBuilderExtensions.AddHealthReports<TBuilder>(this TBuilder builder, System.Func<Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckRegistration!, bool>? predicate) -> TBuilder
-Community.Zabbix.ZabbixActiveAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddServer(params System.ReadOnlySpan<System.Net.EndPoint!> nodes) -> TBuilder
-Community.Zabbix.ZabbixPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddServer(params System.ReadOnlySpan<System.Net.EndPoint!> nodes) -> TBuilder
-static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.AddServer<TBuilder>(this TBuilder builder, params System.ReadOnlySpan<System.Net.EndPoint!> nodes) -> TBuilder
-static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddServer<TBuilder>(this TBuilder builder, params System.ReadOnlySpan<System.Net.EndPoint!> nodes) -> TBuilder
 Community.Zabbix.ZabbixAgentFileConfigurationExtensions
 Community.Zabbix.ZabbixAgentFileConfigurationProvider
 Community.Zabbix.ZabbixAgentFileConfigurationProvider.ZabbixAgentFileConfigurationProvider(Community.Zabbix.ZabbixAgentFileConfigurationSource! source) -> void
@@ -580,3 +568,15 @@ Community.Zabbix.ZabbixActiveAgentBuilderExtensions.extension<TBuilder>(TBuilder
 Community.Zabbix.ZabbixActiveAgentOptions.HostMetadataItem.get -> string?
 Community.Zabbix.ZabbixActiveAgentOptions.HostMetadataItem.set -> void
 static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.WithHostMetadataItem<TBuilder>(this TBuilder builder, Community.Zabbix.ZabbixItemKey key) -> TBuilder
+Community.Zabbix.ZabbixActiveAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddServerActive(System.Action<Community.Zabbix.ZabbixClusterBuilder!>! cluster) -> TBuilder
+Community.Zabbix.ZabbixActiveAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddServerActive(System.Net.EndPoint! node) -> TBuilder
+Community.Zabbix.ZabbixActiveAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddServerActive(string! node) -> TBuilder
+Community.Zabbix.ZabbixPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddServerActive(System.Action<Community.Zabbix.ZabbixClusterBuilder!>! cluster) -> TBuilder
+Community.Zabbix.ZabbixPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddServerActive(System.Net.EndPoint! node) -> TBuilder
+Community.Zabbix.ZabbixPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddServerActive(string! node) -> TBuilder
+static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.AddServerActive<TBuilder>(this TBuilder builder, System.Action<Community.Zabbix.ZabbixClusterBuilder!>! cluster) -> TBuilder
+static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.AddServerActive<TBuilder>(this TBuilder builder, System.Net.EndPoint! node) -> TBuilder
+static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.AddServerActive<TBuilder>(this TBuilder builder, string! node) -> TBuilder
+static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddServerActive<TBuilder>(this TBuilder builder, System.Action<Community.Zabbix.ZabbixClusterBuilder!>! cluster) -> TBuilder
+static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddServerActive<TBuilder>(this TBuilder builder, System.Net.EndPoint! node) -> TBuilder
+static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddServerActive<TBuilder>(this TBuilder builder, string! node) -> TBuilder

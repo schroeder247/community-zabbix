@@ -247,7 +247,7 @@ using Community.Zabbix;
 ZabbixItemKey<long> requests = new("app.requests");
 
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")       // the host, as Zabbix knows it
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .AddPoll(requests, TimeSpan.FromSeconds(30), () => Environment.ProcessorCount)
     .Build();
 await agent.StartAsync();
@@ -266,7 +266,7 @@ Meter meter = new("MyApp");
 Counter<long> requests = meter.CreateCounter<long>("app.requests");
 
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .AddMeter("MyApp")
     .Build();
 await agent.StartAsync();
@@ -288,7 +288,7 @@ ZabbixItemKey<string> version = new("app.version");
 ZabbixItemKey<long> diskFree = new("app.disk.free");
 
 await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .AddItem(version, () => "2.4.1")
     .AddItem(diskFree, key => new DriveInfo(key[0]).AvailableFreeSpace)          // key[0]: the / in app.disk.free[/]
     .Build();
@@ -359,7 +359,7 @@ An agent is a hosted service in the same application. Add this before `builder.B
 
 ```csharp
 builder.Services.AddZabbixPushAgent("web-01")
-    .AddServer("zbx-server-01")
+    .AddServerActive("zbx-server-01")
     .AddPoll(new ZabbixItemKey<long>("app.requests"), TimeSpan.FromSeconds(30), () => Environment.ProcessorCount);
 builder.Services.AddHealthChecks().AddZabbixPushAgent("web-01");
 ```

@@ -206,6 +206,11 @@ public class ZabbixListenerOptions : IValidatableObject
         IReadOnlyList<KeyValuePair<string, string>> keys = PskTable();
         if (keys.Count == 0)
             yield return new ValidationResult("TlsAccept includes psk: Tls.PskIdentity and Tls.Psk, or AllowedPsks, are required.", [nameof(Tls), nameof(AllowedPsks)]);
+        // The listener answers an identity with the first key it holds for it, so a second key for the same identity would
+        // never be used: the listener's own (WithPsk) and an allowed peer's (AllowPsk) can't share one.
+        if (Tls?.PskIdentity is { Length: > 0 } own && AllowedPsks.TryGetValue(own, out string? allowed)
+            && !string.Equals(allowed, Tls.Psk, StringComparison.OrdinalIgnoreCase))
+            yield return new ValidationResult($"The PSK identity \"{own}\" is the listener's own (Tls.PskIdentity, WithPsk) and an allowed peer's (AllowedPsks, AllowPsk) with another key: a peer presenting it would only ever match the first. Give each its own identity.", [nameof(Tls), nameof(AllowedPsks)]);
         foreach ((string identity, string key) in keys)
         {
             if (string.IsNullOrEmpty(identity))

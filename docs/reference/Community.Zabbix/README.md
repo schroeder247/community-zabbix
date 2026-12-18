@@ -216,6 +216,9 @@ One page per command, the same text `Get-Help <command> -Full` shows; `Get-Help 
 | [Remove-ZbxTag](Remove-ZbxTag.md) | Removes a tag from hosts and keeps their other tags. |
 | [Get-ZbxTask](Get-ZbxTask.md) | Gets the tasks the server still tracks. |
 | [New-ZbxTask](New-ZbxTask.md) | Creates a task for the server to run now. |
+| [Disable-ZbxTelemetry](Disable-ZbxTelemetry.md) | Stops exporting the module's telemetry for the connections and sessions opened from now on. |
+| [Enable-ZbxTelemetry](Enable-ZbxTelemetry.md) | Exports the module's logs, spans and metrics to an OpenTelemetry collector over OTLP. |
+| [Get-ZbxTelemetry](Get-ZbxTelemetry.md) | Gets where the module exports its logs, spans and metrics over OTLP. |
 | [Copy-ZbxTemplate](Copy-ZbxTemplate.md) | Copies a template to a new name on the same server. |
 | [Get-ZbxTemplate](Get-ZbxTemplate.md) | Gets the templates that hosts are linked to. |
 | [New-ZbxTemplate](New-ZbxTemplate.md) | Creates a template. |

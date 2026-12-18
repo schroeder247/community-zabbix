@@ -11,7 +11,7 @@ namespace Community.Zabbix.Testing;
 /// <summary>
 /// Represents a Zabbix server on a loopback port, for an agent or a sender under test: it answers <c>sender data</c>,
 /// <c>agent data</c> and <c>active checks</c> as the server's trapper does, and records every value it takes. A component
-/// reaches it with the verbs it already has: <c>AddServer(server.EndPoint)</c>.
+/// reaches it with the verbs it already has: <c>AddServerActive(server.EndPoint)</c>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -30,7 +30,7 @@ namespace Community.Zabbix.Testing;
 /// <code language="csharp">
 /// await using var server = new FakeZabbixServer();
 /// await server.StartAsync();
-/// await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01").AddServer(server.EndPoint).Build();
+/// await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01").AddServerActive(server.EndPoint).Build();
 /// </code>
 /// </example>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
@@ -80,7 +80,7 @@ public sealed class FakeZabbixServer : IAsyncDisposable
         _listener = Listener();
     }
 
-    /// <summary>Gets where the server listens, for a component's <c>AddServer</c>.</summary>
+    /// <summary>Gets where the server listens, for a component's <c>AddServerActive</c>.</summary>
     /// <value>The loopback address and the port the system picked.</value>
     /// <exception cref="InvalidOperationException">The server hasn't started.</exception>
     public DnsEndPoint EndPoint

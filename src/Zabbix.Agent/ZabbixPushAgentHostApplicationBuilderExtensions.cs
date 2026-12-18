@@ -21,7 +21,7 @@ public static class ZabbixPushAgentHostApplicationBuilderExtensions
     /// the options monitor; then <c>ConnectionStrings:{name}</c> when the configuration has one, which is its server in
     /// Zabbix's own spelling, <c>host:port</c> with the nodes of a cluster separated by <c>;</c>, and replaces the row's
     /// <c>ServerActive</c>; then the verbs chained on the returned builder. A push agent that ends with no server fails when the
-    /// host starts, with a message that names both places. A server the verbs add with <c>AddServer</c> is one more destination.
+    /// host starts, with a message that names both places. A server the verbs add with <c>AddServerActive</c> is one more destination.
     /// </summary>
     /// <param name="builder">The host's builder.</param>
     /// <param name="name">The push agent's name: its row, its connection string, and the key it's registered under.</param>

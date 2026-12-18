@@ -623,7 +623,7 @@
               },
               "Server": {
                 "type": "string",
-                "description": "The server an active proxy reports to, as Zabbix's Server spells it: host, host:port or [ipv6]:port, on port 10051 when it names none, or the nodes of one HA cluster joined by ;, tried in order. A proxy reports to one server or one cluster, so a , is refused, as Zabbix's proxy refuses it. A builder's WithServer sets it."
+                "description": "The server an active proxy reports to, as Zabbix's Server spells it: host, host:port or [ipv6]:port, on port 10051 when it names none, or the nodes of one HA cluster joined by ;, tried in order. A proxy reports to one server or one cluster, so a , is refused, as Zabbix's proxy refuses it. A builder's WithServer adds each node to it."
               },
               "Trapper": {
                 "type": "object",

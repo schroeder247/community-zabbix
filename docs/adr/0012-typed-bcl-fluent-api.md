@@ -137,7 +137,7 @@ Agents chain: `new ZabbixActiveAgent(...).AddItem(...).AddItem(...)`. A client w
 
 ```csharp
 using var wire = new ZabbixWireClientBuilder()
-    .WithServer("zbx-1", "zbx-2")
+    .WithServer("zbx-1").WithServer("zbx-2")
     .WithPsk("web-01", key)
     .WithTimeout(TimeSpan.FromSeconds(5))
     .Build();

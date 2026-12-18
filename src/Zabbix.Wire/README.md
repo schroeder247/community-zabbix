@@ -19,7 +19,7 @@ ZabbixSenderResponse response = await wire.SendAsync("web-01", new ZabbixItemKey
 Console.WriteLine($"processed {response.Processed}, failed {response.Failed}");
 ```
 
-`ZabbixWireClient.CreateBuilder().WithServer("zbx-1;zbx-2")` sets more than the server, such as an HA cluster's nodes, a token,
+`ZabbixWireClient.CreateBuilder().WithServer("zbx-1").WithServer("zbx-2")` sets more than the server, such as an HA cluster's nodes, a token,
 TLS and the retries (`ConfigureResilience`), and `AddZabbixWireClient("prod")` registers a named client in a host with the same verbs. The container owns the client it
 hands out, so disposing it leaves it running for the rest of the application.
 

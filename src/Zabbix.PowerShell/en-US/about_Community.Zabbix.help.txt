@@ -120,8 +120,11 @@ LONG DESCRIPTION
     Logging and telemetry
         The SDK's log reaches the usual streams: -Verbose shows trace
         records, -Debug debug records, warnings go to the warning stream.
-        When OTEL_EXPORTER_OTLP_ENDPOINT is set before Import-Module, the
-        module also exports its logs, traces and metrics over OTLP.
+        Enable-ZbxTelemetry -Endpoint http://localhost:4317 exports the logs,
+        traces and metrics of the connections and sessions opened after it
+        over OTLP; Disable-ZbxTelemetry stops it and Get-ZbxTelemetry shows
+        it. OTEL_EXPORTER_OTLP_ENDPOINT set before Import-Module turns it on
+        at load.
 
 EXAMPLES
     Connect, list the current problems, and disable the Linux servers:

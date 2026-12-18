@@ -84,7 +84,7 @@ What each package and module does. To choose one, see [Key concepts](../README.m
 - The active agent runs Zabbix active checks: the server says which item keys to collect, and your items answer them.
   `AddItem` takes a delegate whose shape says what it needs (a value at hand, the key's parameters, a read that waits on
   I/O, or a service), and the key's type fixes the type of the value.
-- `AddServer` adds a destination, and several nodes in one call are an HA cluster. An agent sends to every destination it has,
+- `AddServerActive` adds a destination, and several nodes in one call are an HA cluster. An agent sends to every destination it has,
   over the connection the connection verbs set (`WithPsk`, `WithCertificate`, `WithTimeout` and the rest).
 - Item providers: a library's keys, implemented against `Community.Zabbix.Abstractions` alone, added to an active or a
   passive agent with `AddItems`, or `agent.Items.Add` while it runs.
@@ -165,7 +165,7 @@ What each package and module does. To choose one, see [Key concepts](../README.m
   the API restores what the application does and runs on .NET's shared framework alone.
 - `FakeZabbixServer` (`Community.Zabbix.Testing.Server`) listens on a loopback port and answers `sender data`, `agent data`
   and an active agent's `active checks` as the server's trapper does, recording every value it takes:
-  `AddServer(server.EndPoint)` on an agent's builder. It's made of the listener, so its tests run on ASP.NET Core's shared
+  `AddServerActive(server.EndPoint)` on an agent's builder. It's made of the listener, so its tests run on ASP.NET Core's shared
   framework.
 - Built on the other packages' public API only, with no test framework: the fakes record, and a test asserts with the
   framework it has. A proxy's side of the server isn't answered.
@@ -219,7 +219,7 @@ The PowerShell modules run inside `pwsh`, which isn't trimmed or AOT-compiled.
 
 ## PowerShell modules
 
-### `Community.Zabbix` (265 cmdlets)
+### `Community.Zabbix` (268 cmdlets)
 
 - `Connect-ZbxServer` with an API token or a user name and password, and several named connections in one session;
   `Set-ZbxContext` makes one of them the current server.
@@ -231,6 +231,7 @@ The PowerShell modules run inside `pwsh`, which isn't trimmed or AOT-compiled.
 - `-MaximumRetryCount` and `-RetryIntervalSec` on `Connect-ZbxServer` and every command that speaks a Zabbix protocol, as
   `Invoke-RestMethod` takes them: a call is tried once unless you ask for retries.
 - `Show-ZbxPage` opens any object's page in the web frontend.
+- `Enable-ZbxTelemetry`, `Disable-ZbxTelemetry` and `Get-ZbxTelemetry` export the logs, spans and metrics over OTLP.
 - Help with examples for every command.
 
 ### `Community.Zabbix.Agent` (19 cmdlets)
