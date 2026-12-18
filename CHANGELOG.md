@@ -26,6 +26,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   what the project is and how to start. The wiki holds recipes, a cheat sheet, a guide from Zabbix's own tools, version
   notes, common fixes and an FAQ, kept in `docs/wiki/` and checked like the other pages. The site teaches and holds the
   reference.
+- **A new logo**: a gauge with its needle in Zabbix red, on the project navy. It replaces the C ring in `assets/logo.svg`
+  (site header, favicon, README and wiki) and in `assets/icon.png`, the packages' icon.
 - **Every PowerShell sample in the documentation is checked.** A test fails when a sample names a parameter the command
   doesn't have or an enum value that doesn't exist.
 - **The learning paths are checked against live servers.** Every chapter's samples and commands ran against Zabbix 7.0,

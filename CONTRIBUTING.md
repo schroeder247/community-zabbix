@@ -140,7 +140,7 @@ This project is not affiliated with, endorsed by or sponsored by Zabbix LLC. Zab
 
 Every artefact that ships or is shown to users carries those two sentences word for word, and
 `DesignConformanceTrademarkTests` fails one that lacks them or words them differently. A contribution never adds the
-Zabbix logo, Zabbix's red, or wording that suggests an official link ("official", "certified", "approved",
+Zabbix logo, or wording that suggests an official link ("official", "certified", "approved",
 "endorsed").
 
 ## Pull requests

@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Community Zabbix">
-  <!-- The project's own icon (icon.png) as a vector: a C ring with a node. It is not Zabbix's logo. -->
-  <rect width="512" height="512" rx="96" fill="#1e3a5f"/>
-  <path d="M369 177A138 138 0 1 0 369 336" fill="none" stroke="#ffffff" stroke-width="44"/>
-  <circle cx="390" cy="160" r="45" fill="#66bb6a" stroke="#ffffff" stroke-width="12"/>
+  <!-- The project's own icon: a gauge with its needle in the alert zone, on the project navy. It is not Zabbix's logo. -->
+  <rect width="512" height="512" rx="112" fill="#1e3a5f"/>
+  <path d="M104 320A152 152 0 0 1 408 320" fill="none" stroke="#ffffff" stroke-width="44" stroke-linecap="round"/>
+  <path d="M363.5 212.5A152 152 0 0 1 408 320" fill="none" stroke="#d40000" stroke-width="44" stroke-linecap="round"/>
+  <line x1="256" y1="320" x2="342" y2="246" stroke="#d40000" stroke-width="32" stroke-linecap="round"/>
+  <circle cx="256" cy="320" r="42" fill="#ffffff"/>
 </svg>
