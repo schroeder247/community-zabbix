@@ -892,7 +892,7 @@ Community.Zabbix.PowerShell.Commands.NewZbxDashboardCommand.AdditionalProperty.g
 Community.Zabbix.PowerShell.Commands.NewZbxDashboardCommand.AdditionalProperty.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxDashboardCommand.AutoStart.get -> bool?
 Community.Zabbix.PowerShell.Commands.NewZbxDashboardCommand.AutoStart.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxDashboardCommand.DisplayPeriod.get -> int?
+Community.Zabbix.PowerShell.Commands.NewZbxDashboardCommand.DisplayPeriod.get -> System.TimeSpan?
 Community.Zabbix.PowerShell.Commands.NewZbxDashboardCommand.DisplayPeriod.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxDashboardCommand.Name.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxDashboardCommand.Name.set -> void
@@ -908,7 +908,7 @@ Community.Zabbix.PowerShell.Commands.NewZbxDashboardCommand.User.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxDashboardCommand.UserGroup.get -> Community.Zabbix.Requests.ZabbixDashboardUserGroupRequest![]?
 Community.Zabbix.PowerShell.Commands.NewZbxDashboardCommand.UserGroup.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxDashboardPageCommand
-Community.Zabbix.PowerShell.Commands.NewZbxDashboardPageCommand.DisplayPeriod.get -> int?
+Community.Zabbix.PowerShell.Commands.NewZbxDashboardPageCommand.DisplayPeriod.get -> System.TimeSpan?
 Community.Zabbix.PowerShell.Commands.NewZbxDashboardPageCommand.DisplayPeriod.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxDashboardPageCommand.Name.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxDashboardPageCommand.Name.set -> void
@@ -1752,7 +1752,7 @@ Community.Zabbix.PowerShell.Commands.NewZbxMapCommand.Line.get -> Community.Zabb
 Community.Zabbix.PowerShell.Commands.NewZbxMapCommand.Line.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxMapCommand.Link.get -> Community.Zabbix.Requests.ZabbixMapLinkRequest![]?
 Community.Zabbix.PowerShell.Commands.NewZbxMapCommand.Link.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxMapCommand.MarkElements.get -> int?
+Community.Zabbix.PowerShell.Commands.NewZbxMapCommand.MarkElements.get -> bool?
 Community.Zabbix.PowerShell.Commands.NewZbxMapCommand.MarkElements.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxMapCommand.Name.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxMapCommand.Name.set -> void
@@ -1912,7 +1912,7 @@ Community.Zabbix.PowerShell.Commands.NewZbxMapShapeCommand.Y.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxMapShapeCommand.ZIndex.get -> int?
 Community.Zabbix.PowerShell.Commands.NewZbxMapShapeCommand.ZIndex.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxMediaTypeCommand
-Community.Zabbix.PowerShell.Commands.NewZbxMediaTypeCommand.AccessExpiresIn.get -> int?
+Community.Zabbix.PowerShell.Commands.NewZbxMediaTypeCommand.AccessExpiresIn.get -> System.TimeSpan?
 Community.Zabbix.PowerShell.Commands.NewZbxMediaTypeCommand.AccessExpiresIn.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxMediaTypeCommand.AccessToken.get -> System.Security.SecureString?
 Community.Zabbix.PowerShell.Commands.NewZbxMediaTypeCommand.AccessToken.set -> void
@@ -2378,7 +2378,7 @@ Community.Zabbix.PowerShell.Commands.NewZbxTemplateDashboardCommand.AdditionalPr
 Community.Zabbix.PowerShell.Commands.NewZbxTemplateDashboardCommand.AdditionalProperty.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxTemplateDashboardCommand.AutoStart.get -> bool?
 Community.Zabbix.PowerShell.Commands.NewZbxTemplateDashboardCommand.AutoStart.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxTemplateDashboardCommand.DisplayPeriod.get -> int?
+Community.Zabbix.PowerShell.Commands.NewZbxTemplateDashboardCommand.DisplayPeriod.get -> System.TimeSpan?
 Community.Zabbix.PowerShell.Commands.NewZbxTemplateDashboardCommand.DisplayPeriod.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxTemplateDashboardCommand.Name.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxTemplateDashboardCommand.Name.set -> void
@@ -2890,7 +2890,7 @@ Community.Zabbix.PowerShell.Commands.SetZbxDashboardCommand.AdditionalProperty.g
 Community.Zabbix.PowerShell.Commands.SetZbxDashboardCommand.AdditionalProperty.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxDashboardCommand.AutoStart.get -> bool?
 Community.Zabbix.PowerShell.Commands.SetZbxDashboardCommand.AutoStart.set -> void
-Community.Zabbix.PowerShell.Commands.SetZbxDashboardCommand.DisplayPeriod.get -> int?
+Community.Zabbix.PowerShell.Commands.SetZbxDashboardCommand.DisplayPeriod.get -> System.TimeSpan?
 Community.Zabbix.PowerShell.Commands.SetZbxDashboardCommand.DisplayPeriod.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxDashboardCommand.NewName.get -> string?
 Community.Zabbix.PowerShell.Commands.SetZbxDashboardCommand.NewName.set -> void
@@ -3628,7 +3628,7 @@ Community.Zabbix.PowerShell.Commands.SetZbxMapCommand.Line.get -> Community.Zabb
 Community.Zabbix.PowerShell.Commands.SetZbxMapCommand.Line.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxMapCommand.Link.get -> Community.Zabbix.Requests.ZabbixMapUpdateLinkRequest![]?
 Community.Zabbix.PowerShell.Commands.SetZbxMapCommand.Link.set -> void
-Community.Zabbix.PowerShell.Commands.SetZbxMapCommand.MarkElements.get -> int?
+Community.Zabbix.PowerShell.Commands.SetZbxMapCommand.MarkElements.get -> bool?
 Community.Zabbix.PowerShell.Commands.SetZbxMapCommand.MarkElements.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxMapCommand.NewName.get -> string?
 Community.Zabbix.PowerShell.Commands.SetZbxMapCommand.NewName.set -> void
@@ -3658,7 +3658,7 @@ Community.Zabbix.PowerShell.Commands.SetZbxMapCommand.UserGroup.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxMapCommand.Width.get -> int?
 Community.Zabbix.PowerShell.Commands.SetZbxMapCommand.Width.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxMediaTypeCommand
-Community.Zabbix.PowerShell.Commands.SetZbxMediaTypeCommand.AccessExpiresIn.get -> int?
+Community.Zabbix.PowerShell.Commands.SetZbxMediaTypeCommand.AccessExpiresIn.get -> System.TimeSpan?
 Community.Zabbix.PowerShell.Commands.SetZbxMediaTypeCommand.AccessExpiresIn.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxMediaTypeCommand.AccessToken.get -> System.Security.SecureString?
 Community.Zabbix.PowerShell.Commands.SetZbxMediaTypeCommand.AccessToken.set -> void
@@ -4070,7 +4070,7 @@ Community.Zabbix.PowerShell.Commands.SetZbxTemplateDashboardCommand.AdditionalPr
 Community.Zabbix.PowerShell.Commands.SetZbxTemplateDashboardCommand.AdditionalProperty.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxTemplateDashboardCommand.AutoStart.get -> bool?
 Community.Zabbix.PowerShell.Commands.SetZbxTemplateDashboardCommand.AutoStart.set -> void
-Community.Zabbix.PowerShell.Commands.SetZbxTemplateDashboardCommand.DisplayPeriod.get -> int?
+Community.Zabbix.PowerShell.Commands.SetZbxTemplateDashboardCommand.DisplayPeriod.get -> System.TimeSpan?
 Community.Zabbix.PowerShell.Commands.SetZbxTemplateDashboardCommand.DisplayPeriod.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxTemplateDashboardCommand.NewName.get -> string?
 Community.Zabbix.PowerShell.Commands.SetZbxTemplateDashboardCommand.NewName.set -> void

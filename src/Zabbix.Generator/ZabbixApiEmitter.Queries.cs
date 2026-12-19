@@ -293,7 +293,7 @@ internal sealed partial class ZabbixApiEmitter
         : ScalarType(field.Query?.Kind ?? field.Kind);
 
     // one bound: the whole value the query lowered it to, as the parameter's member types it
-    private static string BoundApply(FieldDescription field, string method)
+    private string BoundApply(FieldDescription field, string method)
     {
         string property = Member(field.Name);
         string local = Local(property);
@@ -302,6 +302,8 @@ internal sealed partial class ZabbixApiEmitter
             "clock" => "global::Community.Zabbix.ZabbixQueryParameters.Time(" + local + ")",
             "id" or "ulong" => "checked((ulong)" + local + ")",
             "int" => "checked((int)" + local + ")",
+            // an enum range (a trigger's min_severity) bounds the member's number
+            _ when field.Kind.StartsWith("enum:", StringComparison.Ordinal) && ClrType(field.Kind, "query", null) is { } type => "(" + type + ")checked((int)" + local + ")",
             _ => local,
         };
         return "        if (query.Bound(" + Lit(field.Wire) + ") is { } " + local + ") parameters." + property + " = " + value + Required(field, method, field.Query?.Member ?? property) + ";\n";

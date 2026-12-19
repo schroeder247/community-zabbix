@@ -16,7 +16,7 @@ New-ZbxDashboard
    [-Private <bool>]
    [-User <ZabbixDashboardUserRequest[]>]
    [-UserGroup <ZabbixDashboardUserGroupRequest[]>]
-   [-DisplayPeriod <int>]
+   [-DisplayPeriod <TimeSpan>]
    [-AutoStart <bool>]
    -Page <ZabbixDashboardPageRequest[]>
    [-Force]
@@ -37,7 +37,7 @@ New-ZbxDashboard
    [-Private <bool>]
    [-User <ZabbixDashboardUserRequest[]>]
    [-UserGroup <ZabbixDashboardUserGroupRequest[]>]
-   [-DisplayPeriod <int>]
+   [-DisplayPeriod <TimeSpan>]
    [-AutoStart <bool>]
    [-Page <ZabbixDashboardPageRequest[]>]
    -AdditionalProperty <Hashtable>
@@ -147,7 +147,7 @@ Default time each page is shown in a slideshow, in seconds: 10, 30, 60, 120, 600
 
 | | |
 | --- | --- |
-| Type | `int` |
+| Type | `TimeSpan` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -280,7 +280,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `bool`: Bound to -Private (ByPropertyName), -AutoStart (ByPropertyName). True or false.
 - `ZabbixDashboardUserRequest[]`: Bound to -User (ByPropertyName). users of a ZabbixDashboardCreateRequest.
 - `ZabbixDashboardUserGroupRequest[]`: Bound to -UserGroup (ByPropertyName). userGroups of a ZabbixDashboardCreateRequest.
-- `int`: Bound to -DisplayPeriod (ByPropertyName). A number.
+- `TimeSpan`: Bound to -DisplayPeriod (ByPropertyName).
 - `ZabbixDashboardPageRequest[]`: Bound to -Page (ByPropertyName). pages of a ZabbixDashboardCreateRequest.
 
 ## OUTPUTS

@@ -50,7 +50,7 @@ New-ZbxMediaType
    [-TokensStatus <int>]
    [-AccessToken <SecureString>]
    [-AccessTokenUpdated <DateTimeOffset>]
-   [-AccessExpiresIn <int>]
+   [-AccessExpiresIn <TimeSpan>]
    [-RefreshToken <SecureString>]
    [-Credential <PSCredential>]
    [-Force]
@@ -105,7 +105,7 @@ New-ZbxMediaType
    [-TokensStatus <int>]
    [-AccessToken <SecureString>]
    [-AccessTokenUpdated <DateTimeOffset>]
-   [-AccessExpiresIn <int>]
+   [-AccessExpiresIn <TimeSpan>]
    [-RefreshToken <SecureString>]
    [-Credential <PSCredential>]
    -AdditionalProperty <Hashtable>
@@ -736,7 +736,7 @@ The lifetime of the OAuth access token, in seconds.
 
 | | |
 | --- | --- |
-| Type | `int` |
+| Type | `TimeSpan` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -872,13 +872,14 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `bool`: Bound to -SmtpVerifyPeer (ByPropertyName), -SmtpVerifyHost (ByPropertyName), -ProcessTags (ByPropertyName). True or false.
 - `ZabbixSmtpAuthentication`: Bound to -SmtpAuthentication (ByPropertyName). How an email media type logs on to the SMTP server.
 - `ZabbixMediaTypeEmailProvider`: Bound to -Provider (ByPropertyName). Which mail service an email media type is set up for.
-- `int`: Bound to -MaxSessions (ByPropertyName), -MaxAttempts (ByPropertyName), -TokensStatus (ByPropertyName), -AccessExpiresIn (ByPropertyName). A number.
+- `int`: Bound to -MaxSessions (ByPropertyName), -MaxAttempts (ByPropertyName), -TokensStatus (ByPropertyName). A number.
 - `ZabbixDuration`: Bound to -AttemptInterval (ByPropertyName), -Timeout (ByPropertyName). Represents a length of time as Zabbix spells it: how long an item's history and trends are kept, how long a check or a script may take, how long an escalation step or a session lasts.
 - `ZabbixMediaMessageFormat`: Bound to -ContentType (ByPropertyName), -MessageFormat (ByPropertyName). The format of an email notification.
 - `ZabbixEventMenu`: Bound to -ShowEventMenu (ByPropertyName). Whether a webhook's link shows in the event menu.
 - `ZabbixMediaTypeParameterRequest[]`: Bound to -Parameter (ByPropertyName). parameters of a ZabbixMediaTypeCreateRequest.
 - `ZabbixMediaTypeMessageTemplateRequest[]`: Bound to -MessageTemplate (ByPropertyName). message_templates of a ZabbixMediaTypeCreateRequest.
 - `DateTimeOffset`: Bound to -AccessTokenUpdated (ByPropertyName).
+- `TimeSpan`: Bound to -AccessExpiresIn (ByPropertyName).
 
 ## OUTPUTS
 

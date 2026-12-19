@@ -16,6 +16,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **Breaking: more fields are typed.** Codes are enums: a correlation's operation `Type` (`CepRuleOperationType`) and
+  `ExecuteWhen` (`CepRuleOperationTrigger`) and its filter conditions' `Type` (`CepRuleOperationConditionType`), a
+  message template's `Recovery`, a user group's `GuiAccess` in MFA and user directory mappings, a proxy host's
+  `IpmiPrivilege`, `Triggers.Where(t => t.MinSeverity ...)`, and a trigger's last event `Source`, `Object`, `Value` and
+  `Severity`. Switches are `bool`: a map's `MarkElements` (`-MarkElements $true`) and a script action's
+  `NotifyIfCanceled`. Seconds are `TimeSpan`: dashboard and page `DisplayPeriod`, a media type's `AccessExpiresIn`,
+  `ServerCheckInterval`, a task's `Ttl` and an SLA schedule's `PeriodFrom`/`PeriodTo`; the modules' `-DisplayPeriod 30`
+  and `-AccessExpiresIn 3600` still mean seconds.
 - **Breaking: importing a redacted document is refused.** `ImportDocumentAsync` throws `ArgumentException` for a document
   that holds a secret redacted to `***REDACTED***`, which used to overwrite the real passwords and SNMP communities on
   import; pass rules and `allowRedacted: true` to import the placeholders anyway. `Import-ZbxConfiguration` refuses one in

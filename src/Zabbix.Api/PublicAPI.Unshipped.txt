@@ -2529,6 +2529,13 @@ Community.Zabbix.Requests.ZabbixAutoregistrationUpdateRequest.TlsPsk.set -> void
 Community.Zabbix.Requests.ZabbixAutoregistrationUpdateRequest.TlsPskIdentity.get -> string?
 Community.Zabbix.Requests.ZabbixAutoregistrationUpdateRequest.TlsPskIdentity.set -> void
 Community.Zabbix.Requests.ZabbixAutoregistrationUpdateRequest.ZabbixAutoregistrationUpdateRequest() -> void
+Community.Zabbix.Requests.ZabbixCepRuleOperationFilterConditionRequest.Type.get -> Community.Zabbix.ZabbixCepRuleOperationConditionType
+Community.Zabbix.Requests.ZabbixCepRuleOperationFilterConditionRequest.ZabbixCepRuleOperationFilterConditionRequest(Community.Zabbix.ZabbixCepRuleOperationConditionType type, Community.Zabbix.ZabbixConditionOperator operator) -> void
+Community.Zabbix.Requests.ZabbixCepRuleOperationRequest.ExecuteWhen.get -> Community.Zabbix.ZabbixCepRuleOperationTrigger
+Community.Zabbix.Requests.ZabbixCepRuleOperationRequest.Type.get -> Community.Zabbix.ZabbixCepRuleOperationType
+Community.Zabbix.Requests.ZabbixCepRuleOperationRequest.ZabbixCepRuleOperationRequest(int position, Community.Zabbix.ZabbixCepRuleOperationTrigger executeWhen, Community.Zabbix.ZabbixCepRuleOperationType type) -> void
+Community.Zabbix.Requests.ZabbixCepRuleOperationScopeFilterConditionRequest.Type.get -> Community.Zabbix.ZabbixCepRuleOperationConditionType
+Community.Zabbix.Requests.ZabbixCepRuleOperationScopeFilterConditionRequest.ZabbixCepRuleOperationScopeFilterConditionRequest(Community.Zabbix.ZabbixCepRuleOperationConditionType type, Community.Zabbix.ZabbixConditionOperator operator) -> void
 Community.Zabbix.ZabbixAvailability
 Community.Zabbix.ZabbixAvailability.False = 2 -> Community.Zabbix.ZabbixAvailability
 Community.Zabbix.ZabbixAvailability.Mixed = 3 -> Community.Zabbix.ZabbixAvailability
@@ -2711,7 +2718,6 @@ Community.Zabbix.ZabbixCepRuleOperation.<Clone>$() -> Community.Zabbix.ZabbixCep
 Community.Zabbix.ZabbixCepRuleOperation.Equals(Community.Zabbix.ZabbixCepRuleOperation? other) -> bool
 Community.Zabbix.ZabbixCepRuleOperation.EventName.get -> string?
 Community.Zabbix.ZabbixCepRuleOperation.EventName.init -> void
-Community.Zabbix.ZabbixCepRuleOperation.ExecuteWhen.get -> int?
 Community.Zabbix.ZabbixCepRuleOperation.ExecuteWhen.init -> void
 Community.Zabbix.ZabbixCepRuleOperation.Filter.get -> System.Text.Json.JsonElement?
 Community.Zabbix.ZabbixCepRuleOperation.Filter.init -> void
@@ -2731,7 +2737,6 @@ Community.Zabbix.ZabbixCepRuleOperation.Tag.get -> string?
 Community.Zabbix.ZabbixCepRuleOperation.Tag.init -> void
 Community.Zabbix.ZabbixCepRuleOperation.TagValue.get -> string?
 Community.Zabbix.ZabbixCepRuleOperation.TagValue.init -> void
-Community.Zabbix.ZabbixCepRuleOperation.Type.get -> int?
 Community.Zabbix.ZabbixCepRuleOperation.Type.init -> void
 Community.Zabbix.ZabbixCepRuleOperation.ZabbixCepRuleOperation() -> void
 Community.Zabbix.ZabbixCepRuleOperationFields
@@ -2746,10 +2751,8 @@ Community.Zabbix.Requests.ZabbixCepRuleOperationFilterConditionRequest.Tag.get -
 Community.Zabbix.Requests.ZabbixCepRuleOperationFilterConditionRequest.Tag.init -> void
 Community.Zabbix.Requests.ZabbixCepRuleOperationFilterConditionRequest.TagValue.get -> string?
 Community.Zabbix.Requests.ZabbixCepRuleOperationFilterConditionRequest.TagValue.init -> void
-Community.Zabbix.Requests.ZabbixCepRuleOperationFilterConditionRequest.Type.get -> int
 Community.Zabbix.Requests.ZabbixCepRuleOperationFilterConditionRequest.Type.init -> void
 Community.Zabbix.Requests.ZabbixCepRuleOperationFilterConditionRequest.ZabbixCepRuleOperationFilterConditionRequest() -> void
-Community.Zabbix.Requests.ZabbixCepRuleOperationFilterConditionRequest.ZabbixCepRuleOperationFilterConditionRequest(int type, Community.Zabbix.ZabbixConditionOperator operator) -> void
 Community.Zabbix.Requests.ZabbixCepRuleOperationFilterRequest
 Community.Zabbix.Requests.ZabbixCepRuleOperationFilterRequest.<Clone>$() -> Community.Zabbix.Requests.ZabbixCepRuleOperationFilterRequest!
 Community.Zabbix.Requests.ZabbixCepRuleOperationFilterRequest.Conditions.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.Requests.ZabbixCepRuleOperationFilterConditionRequest!>!
@@ -2766,7 +2769,6 @@ Community.Zabbix.Requests.ZabbixCepRuleOperationRequest.<Clone>$() -> Community.
 Community.Zabbix.Requests.ZabbixCepRuleOperationRequest.Equals(Community.Zabbix.Requests.ZabbixCepRuleOperationRequest? other) -> bool
 Community.Zabbix.Requests.ZabbixCepRuleOperationRequest.EventName.get -> string?
 Community.Zabbix.Requests.ZabbixCepRuleOperationRequest.EventName.init -> void
-Community.Zabbix.Requests.ZabbixCepRuleOperationRequest.ExecuteWhen.get -> int
 Community.Zabbix.Requests.ZabbixCepRuleOperationRequest.ExecuteWhen.init -> void
 Community.Zabbix.Requests.ZabbixCepRuleOperationRequest.Filter.get -> Community.Zabbix.Requests.ZabbixCepRuleOperationFilterRequest?
 Community.Zabbix.Requests.ZabbixCepRuleOperationRequest.Filter.init -> void
@@ -2786,10 +2788,8 @@ Community.Zabbix.Requests.ZabbixCepRuleOperationRequest.Tag.get -> string?
 Community.Zabbix.Requests.ZabbixCepRuleOperationRequest.Tag.init -> void
 Community.Zabbix.Requests.ZabbixCepRuleOperationRequest.TagValue.get -> string?
 Community.Zabbix.Requests.ZabbixCepRuleOperationRequest.TagValue.init -> void
-Community.Zabbix.Requests.ZabbixCepRuleOperationRequest.Type.get -> int
 Community.Zabbix.Requests.ZabbixCepRuleOperationRequest.Type.init -> void
 Community.Zabbix.Requests.ZabbixCepRuleOperationRequest.ZabbixCepRuleOperationRequest() -> void
-Community.Zabbix.Requests.ZabbixCepRuleOperationRequest.ZabbixCepRuleOperationRequest(int position, int executeWhen, int type) -> void
 Community.Zabbix.Requests.ZabbixCepRuleOperationScopeFilterConditionRequest
 Community.Zabbix.Requests.ZabbixCepRuleOperationScopeFilterConditionRequest.<Clone>$() -> Community.Zabbix.Requests.ZabbixCepRuleOperationScopeFilterConditionRequest!
 Community.Zabbix.Requests.ZabbixCepRuleOperationScopeFilterConditionRequest.Equals(Community.Zabbix.Requests.ZabbixCepRuleOperationScopeFilterConditionRequest? other) -> bool
@@ -2801,10 +2801,8 @@ Community.Zabbix.Requests.ZabbixCepRuleOperationScopeFilterConditionRequest.Tag.
 Community.Zabbix.Requests.ZabbixCepRuleOperationScopeFilterConditionRequest.Tag.init -> void
 Community.Zabbix.Requests.ZabbixCepRuleOperationScopeFilterConditionRequest.TagValue.get -> string?
 Community.Zabbix.Requests.ZabbixCepRuleOperationScopeFilterConditionRequest.TagValue.init -> void
-Community.Zabbix.Requests.ZabbixCepRuleOperationScopeFilterConditionRequest.Type.get -> int
 Community.Zabbix.Requests.ZabbixCepRuleOperationScopeFilterConditionRequest.Type.init -> void
 Community.Zabbix.Requests.ZabbixCepRuleOperationScopeFilterConditionRequest.ZabbixCepRuleOperationScopeFilterConditionRequest() -> void
-Community.Zabbix.Requests.ZabbixCepRuleOperationScopeFilterConditionRequest.ZabbixCepRuleOperationScopeFilterConditionRequest(int type, Community.Zabbix.ZabbixConditionOperator operator) -> void
 Community.Zabbix.Requests.ZabbixCepRuleOperationScopeFilterRequest
 Community.Zabbix.Requests.ZabbixCepRuleOperationScopeFilterRequest.<Clone>$() -> Community.Zabbix.Requests.ZabbixCepRuleOperationScopeFilterRequest!
 Community.Zabbix.Requests.ZabbixCepRuleOperationScopeFilterRequest.Conditions.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.Requests.ZabbixCepRuleOperationScopeFilterConditionRequest!>?
@@ -3747,13 +3745,13 @@ Community.Zabbix.Requests.ZabbixCorrelationUpdateRequest.Operations.set -> void
 Community.Zabbix.Requests.ZabbixCorrelationUpdateRequest.Status.get -> Community.Zabbix.ZabbixCorrelationStatus?
 Community.Zabbix.Requests.ZabbixCorrelationUpdateRequest.Status.set -> void
 Community.Zabbix.Requests.ZabbixCorrelationUpdateRequest.ZabbixCorrelationUpdateRequest() -> void
+Community.Zabbix.Requests.ZabbixDashboardCreateRequest.DisplayPeriod.get -> System.TimeSpan?
 Community.Zabbix.ZabbixDashboard
 Community.Zabbix.ZabbixDashboard.<Clone>$() -> Community.Zabbix.ZabbixDashboard!
 Community.Zabbix.ZabbixDashboard.AutoStart.get -> bool?
 Community.Zabbix.ZabbixDashboard.AutoStart.init -> void
 Community.Zabbix.ZabbixDashboard.DashboardId.get -> Community.Zabbix.ZabbixDashboardId?
 Community.Zabbix.ZabbixDashboard.DashboardId.init -> void
-Community.Zabbix.ZabbixDashboard.DisplayPeriod.get -> int?
 Community.Zabbix.ZabbixDashboard.DisplayPeriod.init -> void
 Community.Zabbix.ZabbixDashboard.Equals(Community.Zabbix.ZabbixDashboard? other) -> bool
 Community.Zabbix.ZabbixDashboard.Name.get -> string?
@@ -3775,7 +3773,6 @@ Community.Zabbix.Requests.ZabbixDashboardCreateRequest.AdditionalFields.get -> S
 Community.Zabbix.Requests.ZabbixDashboardCreateRequest.AdditionalFields.set -> void
 Community.Zabbix.Requests.ZabbixDashboardCreateRequest.AutoStart.get -> bool?
 Community.Zabbix.Requests.ZabbixDashboardCreateRequest.AutoStart.set -> void
-Community.Zabbix.Requests.ZabbixDashboardCreateRequest.DisplayPeriod.get -> int?
 Community.Zabbix.Requests.ZabbixDashboardCreateRequest.DisplayPeriod.set -> void
 Community.Zabbix.Requests.ZabbixDashboardCreateRequest.Equals(Community.Zabbix.Requests.ZabbixDashboardCreateRequest? other) -> bool
 Community.Zabbix.Requests.ZabbixDashboardCreateRequest.Name.get -> string!
@@ -3797,8 +3794,6 @@ Community.Zabbix.Requests.ZabbixDashboardGetFilter.AutoStart.get -> System.Colle
 Community.Zabbix.Requests.ZabbixDashboardGetFilter.AutoStart.set -> void
 Community.Zabbix.Requests.ZabbixDashboardGetFilter.DashboardId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDashboardId>?
 Community.Zabbix.Requests.ZabbixDashboardGetFilter.DashboardId.set -> void
-Community.Zabbix.Requests.ZabbixDashboardGetFilter.DisplayPeriod.get -> System.Collections.Generic.IReadOnlyList<int>?
-Community.Zabbix.Requests.ZabbixDashboardGetFilter.DisplayPeriod.set -> void
 Community.Zabbix.Requests.ZabbixDashboardGetFilter.Equals(Community.Zabbix.Requests.ZabbixDashboardGetFilter? other) -> bool
 Community.Zabbix.Requests.ZabbixDashboardGetFilter.Name.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixDashboardGetFilter.Name.set -> void
@@ -3847,11 +3842,13 @@ Community.Zabbix.Requests.ZabbixDashboardGetSearch.Name.get -> string?
 Community.Zabbix.Requests.ZabbixDashboardGetSearch.Name.set -> void
 Community.Zabbix.Requests.ZabbixDashboardGetSearch.ZabbixDashboardGetSearch() -> void
 Community.Zabbix.Requests.ZabbixDashboardGetSearch.ZabbixDashboardGetSearch(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, Community.Zabbix.ZabbixFieldValue>>? fields) -> void
+Community.Zabbix.Requests.ZabbixDashboardPageRequest.DisplayPeriod.get -> System.TimeSpan?
+Community.Zabbix.Requests.ZabbixDashboardUpdatePageRequest.DisplayPeriod.get -> System.TimeSpan?
+Community.Zabbix.Requests.ZabbixDashboardUpdateRequest.DisplayPeriod.get -> System.TimeSpan?
 Community.Zabbix.ZabbixDashboardPage
 Community.Zabbix.ZabbixDashboardPage.<Clone>$() -> Community.Zabbix.ZabbixDashboardPage!
 Community.Zabbix.ZabbixDashboardPage.DashboardPageId.get -> Community.Zabbix.ZabbixDashboardPageId?
 Community.Zabbix.ZabbixDashboardPage.DashboardPageId.init -> void
-Community.Zabbix.ZabbixDashboardPage.DisplayPeriod.get -> int?
 Community.Zabbix.ZabbixDashboardPage.DisplayPeriod.init -> void
 Community.Zabbix.ZabbixDashboardPage.Equals(Community.Zabbix.ZabbixDashboardPage? other) -> bool
 Community.Zabbix.ZabbixDashboardPage.Name.get -> string?
@@ -3862,7 +3859,6 @@ Community.Zabbix.ZabbixDashboardPage.ZabbixDashboardPage() -> void
 Community.Zabbix.ZabbixDashboardPageFields
 Community.Zabbix.Requests.ZabbixDashboardPageRequest
 Community.Zabbix.Requests.ZabbixDashboardPageRequest.<Clone>$() -> Community.Zabbix.Requests.ZabbixDashboardPageRequest!
-Community.Zabbix.Requests.ZabbixDashboardPageRequest.DisplayPeriod.get -> int?
 Community.Zabbix.Requests.ZabbixDashboardPageRequest.DisplayPeriod.init -> void
 Community.Zabbix.Requests.ZabbixDashboardPageRequest.Equals(Community.Zabbix.Requests.ZabbixDashboardPageRequest? other) -> bool
 Community.Zabbix.Requests.ZabbixDashboardPageRequest.Name.get -> string?
@@ -3940,7 +3936,6 @@ Community.Zabbix.Requests.ZabbixDashboardUpdatePageRequest
 Community.Zabbix.Requests.ZabbixDashboardUpdatePageRequest.<Clone>$() -> Community.Zabbix.Requests.ZabbixDashboardUpdatePageRequest!
 Community.Zabbix.Requests.ZabbixDashboardUpdatePageRequest.DashboardPageId.get -> Community.Zabbix.ZabbixDashboardPageId?
 Community.Zabbix.Requests.ZabbixDashboardUpdatePageRequest.DashboardPageId.init -> void
-Community.Zabbix.Requests.ZabbixDashboardUpdatePageRequest.DisplayPeriod.get -> int?
 Community.Zabbix.Requests.ZabbixDashboardUpdatePageRequest.DisplayPeriod.init -> void
 Community.Zabbix.Requests.ZabbixDashboardUpdatePageRequest.Equals(Community.Zabbix.Requests.ZabbixDashboardUpdatePageRequest? other) -> bool
 Community.Zabbix.Requests.ZabbixDashboardUpdatePageRequest.Name.get -> string?
@@ -3977,7 +3972,6 @@ Community.Zabbix.Requests.ZabbixDashboardUpdateRequest.AdditionalFields.set -> v
 Community.Zabbix.Requests.ZabbixDashboardUpdateRequest.AutoStart.get -> bool?
 Community.Zabbix.Requests.ZabbixDashboardUpdateRequest.AutoStart.set -> void
 Community.Zabbix.Requests.ZabbixDashboardUpdateRequest.DashboardId.init -> void
-Community.Zabbix.Requests.ZabbixDashboardUpdateRequest.DisplayPeriod.get -> int?
 Community.Zabbix.Requests.ZabbixDashboardUpdateRequest.DisplayPeriod.set -> void
 Community.Zabbix.Requests.ZabbixDashboardUpdateRequest.Equals(Community.Zabbix.Requests.ZabbixDashboardUpdateRequest? other) -> bool
 Community.Zabbix.Requests.ZabbixDashboardUpdateRequest.Name.get -> string?
@@ -6481,6 +6475,11 @@ Community.Zabbix.Requests.ZabbixEventGetSearch.Name.get -> string?
 Community.Zabbix.Requests.ZabbixEventGetSearch.Name.set -> void
 Community.Zabbix.Requests.ZabbixEventGetSearch.ZabbixEventGetSearch() -> void
 Community.Zabbix.Requests.ZabbixEventGetSearch.ZabbixEventGetSearch(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, Community.Zabbix.ZabbixFieldValue>>? fields) -> void
+Community.Zabbix.Requests.ZabbixMapCreateRequest.MarkElements.get -> bool?
+Community.Zabbix.Requests.ZabbixMapGetFilter.MarkElements.get -> System.Collections.Generic.IReadOnlyList<bool>?
+Community.Zabbix.Requests.ZabbixMapUpdateRequest.MarkElements.get -> bool?
+Community.Zabbix.Requests.ZabbixMediaTypeCreateRequest.AccessExpiresIn.get -> System.TimeSpan?
+Community.Zabbix.Requests.ZabbixMediaTypeUpdateRequest.AccessExpiresIn.get -> System.TimeSpan?
 Community.Zabbix.ZabbixEventMenu
 Community.Zabbix.ZabbixEventMenu.Hide = 0 -> Community.Zabbix.ZabbixEventMenu
 Community.Zabbix.ZabbixEventMenu.Show = 1 -> Community.Zabbix.ZabbixEventMenu
@@ -7541,7 +7540,6 @@ Community.Zabbix.ZabbixHostDashboard.AutoStart.get -> int?
 Community.Zabbix.ZabbixHostDashboard.AutoStart.init -> void
 Community.Zabbix.ZabbixHostDashboard.DashboardId.get -> Community.Zabbix.ZabbixTemplateDashboardId?
 Community.Zabbix.ZabbixHostDashboard.DashboardId.init -> void
-Community.Zabbix.ZabbixHostDashboard.DisplayPeriod.get -> int?
 Community.Zabbix.ZabbixHostDashboard.DisplayPeriod.init -> void
 Community.Zabbix.ZabbixHostDashboard.Equals(Community.Zabbix.ZabbixHostDashboard? other) -> bool
 Community.Zabbix.ZabbixHostDashboard.HostId.get -> Community.Zabbix.ZabbixHostId?
@@ -7559,8 +7557,6 @@ Community.Zabbix.Requests.ZabbixHostDashboardGetFilter.AutoStart.get -> System.C
 Community.Zabbix.Requests.ZabbixHostDashboardGetFilter.AutoStart.set -> void
 Community.Zabbix.Requests.ZabbixHostDashboardGetFilter.DashboardId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTemplateDashboardId>?
 Community.Zabbix.Requests.ZabbixHostDashboardGetFilter.DashboardId.set -> void
-Community.Zabbix.Requests.ZabbixHostDashboardGetFilter.DisplayPeriod.get -> System.Collections.Generic.IReadOnlyList<int>?
-Community.Zabbix.Requests.ZabbixHostDashboardGetFilter.DisplayPeriod.set -> void
 Community.Zabbix.Requests.ZabbixHostDashboardGetFilter.Equals(Community.Zabbix.Requests.ZabbixHostDashboardGetFilter? other) -> bool
 Community.Zabbix.Requests.ZabbixHostDashboardGetFilter.Name.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixHostDashboardGetFilter.Name.set -> void
@@ -7608,7 +7604,6 @@ Community.Zabbix.ZabbixHostDashboardPage
 Community.Zabbix.ZabbixHostDashboardPage.<Clone>$() -> Community.Zabbix.ZabbixHostDashboardPage!
 Community.Zabbix.ZabbixHostDashboardPage.DashboardPageId.get -> Community.Zabbix.ZabbixDashboardPageId?
 Community.Zabbix.ZabbixHostDashboardPage.DashboardPageId.init -> void
-Community.Zabbix.ZabbixHostDashboardPage.DisplayPeriod.get -> int?
 Community.Zabbix.ZabbixHostDashboardPage.DisplayPeriod.init -> void
 Community.Zabbix.ZabbixHostDashboardPage.Equals(Community.Zabbix.ZabbixHostDashboardPage? other) -> bool
 Community.Zabbix.ZabbixHostDashboardPage.Name.get -> string?
@@ -11992,7 +11987,6 @@ Community.Zabbix.ZabbixMap.Links.get -> System.Collections.Generic.IReadOnlyList
 Community.Zabbix.ZabbixMap.Links.init -> void
 Community.Zabbix.ZabbixMap.MapId.get -> Community.Zabbix.ZabbixMapId?
 Community.Zabbix.ZabbixMap.MapId.init -> void
-Community.Zabbix.ZabbixMap.MarkElements.get -> int?
 Community.Zabbix.ZabbixMap.MarkElements.init -> void
 Community.Zabbix.ZabbixMap.Name.get -> string?
 Community.Zabbix.ZabbixMap.Name.init -> void
@@ -12079,7 +12073,6 @@ Community.Zabbix.Requests.ZabbixMapCreateRequest.Lines.get -> System.Collections
 Community.Zabbix.Requests.ZabbixMapCreateRequest.Lines.set -> void
 Community.Zabbix.Requests.ZabbixMapCreateRequest.Links.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.Requests.ZabbixMapLinkRequest!>?
 Community.Zabbix.Requests.ZabbixMapCreateRequest.Links.set -> void
-Community.Zabbix.Requests.ZabbixMapCreateRequest.MarkElements.get -> int?
 Community.Zabbix.Requests.ZabbixMapCreateRequest.MarkElements.set -> void
 Community.Zabbix.Requests.ZabbixMapCreateRequest.Name.get -> string!
 Community.Zabbix.Requests.ZabbixMapCreateRequest.Name.set -> void
@@ -12293,7 +12286,6 @@ Community.Zabbix.Requests.ZabbixMapGetFilter.LabelTypeTrigger.get -> System.Coll
 Community.Zabbix.Requests.ZabbixMapGetFilter.LabelTypeTrigger.set -> void
 Community.Zabbix.Requests.ZabbixMapGetFilter.MapId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixMapId>?
 Community.Zabbix.Requests.ZabbixMapGetFilter.MapId.set -> void
-Community.Zabbix.Requests.ZabbixMapGetFilter.MarkElements.get -> System.Collections.Generic.IReadOnlyList<int>?
 Community.Zabbix.Requests.ZabbixMapGetFilter.MarkElements.set -> void
 Community.Zabbix.Requests.ZabbixMapGetFilter.Name.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixMapGetFilter.Name.set -> void
@@ -12727,7 +12719,6 @@ Community.Zabbix.Requests.ZabbixMapUpdateRequest.Lines.set -> void
 Community.Zabbix.Requests.ZabbixMapUpdateRequest.Links.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.Requests.ZabbixMapUpdateLinkRequest!>?
 Community.Zabbix.Requests.ZabbixMapUpdateRequest.Links.set -> void
 Community.Zabbix.Requests.ZabbixMapUpdateRequest.MapId.init -> void
-Community.Zabbix.Requests.ZabbixMapUpdateRequest.MarkElements.get -> int?
 Community.Zabbix.Requests.ZabbixMapUpdateRequest.MarkElements.set -> void
 Community.Zabbix.Requests.ZabbixMapUpdateRequest.Name.get -> string?
 Community.Zabbix.Requests.ZabbixMapUpdateRequest.Name.set -> void
@@ -12864,7 +12855,6 @@ Community.Zabbix.ZabbixMediaStatus.Active = 0 -> Community.Zabbix.ZabbixMediaSta
 Community.Zabbix.ZabbixMediaStatus.Disabled = 1 -> Community.Zabbix.ZabbixMediaStatus
 Community.Zabbix.ZabbixMediaType
 Community.Zabbix.ZabbixMediaType.<Clone>$() -> Community.Zabbix.ZabbixMediaType!
-Community.Zabbix.ZabbixMediaType.AccessExpiresIn.get -> int?
 Community.Zabbix.ZabbixMediaType.AccessExpiresIn.init -> void
 Community.Zabbix.ZabbixMediaType.AccessToken.get -> string?
 Community.Zabbix.ZabbixMediaType.AccessToken.init -> void
@@ -12954,7 +12944,6 @@ Community.Zabbix.ZabbixMediaType.Users.init -> void
 Community.Zabbix.ZabbixMediaType.ZabbixMediaType() -> void
 Community.Zabbix.Requests.ZabbixMediaTypeCreateRequest
 Community.Zabbix.Requests.ZabbixMediaTypeCreateRequest.<Clone>$() -> Community.Zabbix.Requests.ZabbixMediaTypeCreateRequest!
-Community.Zabbix.Requests.ZabbixMediaTypeCreateRequest.AccessExpiresIn.get -> int?
 Community.Zabbix.Requests.ZabbixMediaTypeCreateRequest.AccessExpiresIn.set -> void
 Community.Zabbix.Requests.ZabbixMediaTypeCreateRequest.AccessToken.get -> string?
 Community.Zabbix.Requests.ZabbixMediaTypeCreateRequest.AccessToken.set -> void
@@ -13049,8 +13038,6 @@ Community.Zabbix.ZabbixMediaTypeEmailProvider.Office365Relay = 4 -> Community.Za
 Community.Zabbix.ZabbixMediaTypeEmailProvider.Smtp = 0 -> Community.Zabbix.ZabbixMediaTypeEmailProvider
 Community.Zabbix.ZabbixMediaTypeFields
 Community.Zabbix.Requests.ZabbixMediaTypeGetFilter
-Community.Zabbix.Requests.ZabbixMediaTypeGetFilter.AccessExpiresIn.get -> System.Collections.Generic.IReadOnlyList<int>?
-Community.Zabbix.Requests.ZabbixMediaTypeGetFilter.AccessExpiresIn.set -> void
 Community.Zabbix.Requests.ZabbixMediaTypeGetFilter.AccessTokenUpdated.get -> System.Collections.Generic.IReadOnlyList<System.DateTimeOffset>?
 Community.Zabbix.Requests.ZabbixMediaTypeGetFilter.AccessTokenUpdated.set -> void
 Community.Zabbix.Requests.ZabbixMediaTypeGetFilter.AttemptInterval.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDuration>?
@@ -13206,7 +13193,6 @@ Community.Zabbix.ZabbixMediaTypeMessageTemplate.MediaTypeMessageId.get -> Commun
 Community.Zabbix.ZabbixMediaTypeMessageTemplate.MediaTypeMessageId.init -> void
 Community.Zabbix.ZabbixMediaTypeMessageTemplate.Message.get -> string?
 Community.Zabbix.ZabbixMediaTypeMessageTemplate.Message.init -> void
-Community.Zabbix.ZabbixMediaTypeMessageTemplate.Recovery.get -> int?
 Community.Zabbix.ZabbixMediaTypeMessageTemplate.Recovery.init -> void
 Community.Zabbix.ZabbixMediaTypeMessageTemplate.Subject.get -> string?
 Community.Zabbix.ZabbixMediaTypeMessageTemplate.Subject.init -> void
@@ -13250,7 +13236,6 @@ Community.Zabbix.ZabbixMediaTypeStatus.Active = 0 -> Community.Zabbix.ZabbixMedi
 Community.Zabbix.ZabbixMediaTypeStatus.Disabled = 1 -> Community.Zabbix.ZabbixMediaTypeStatus
 Community.Zabbix.Requests.ZabbixMediaTypeUpdateRequest
 Community.Zabbix.Requests.ZabbixMediaTypeUpdateRequest.<Clone>$() -> Community.Zabbix.Requests.ZabbixMediaTypeUpdateRequest!
-Community.Zabbix.Requests.ZabbixMediaTypeUpdateRequest.AccessExpiresIn.get -> int?
 Community.Zabbix.Requests.ZabbixMediaTypeUpdateRequest.AccessExpiresIn.set -> void
 Community.Zabbix.Requests.ZabbixMediaTypeUpdateRequest.AccessToken.get -> string?
 Community.Zabbix.Requests.ZabbixMediaTypeUpdateRequest.AccessToken.set -> void
@@ -13435,7 +13420,6 @@ Community.Zabbix.ZabbixMfaMethodUserGroup.<Clone>$() -> Community.Zabbix.ZabbixM
 Community.Zabbix.ZabbixMfaMethodUserGroup.DebugMode.get -> bool?
 Community.Zabbix.ZabbixMfaMethodUserGroup.DebugMode.init -> void
 Community.Zabbix.ZabbixMfaMethodUserGroup.Equals(Community.Zabbix.ZabbixMfaMethodUserGroup? other) -> bool
-Community.Zabbix.ZabbixMfaMethodUserGroup.GuiAccess.get -> int?
 Community.Zabbix.ZabbixMfaMethodUserGroup.GuiAccess.init -> void
 Community.Zabbix.ZabbixMfaMethodUserGroup.MfaStatus.get -> bool?
 Community.Zabbix.ZabbixMfaMethodUserGroup.MfaStatus.init -> void
@@ -14385,7 +14369,6 @@ Community.Zabbix.ZabbixProxyAssignedHost.IpmiAuthenticationType.get -> Community
 Community.Zabbix.ZabbixProxyAssignedHost.IpmiAuthenticationType.init -> void
 Community.Zabbix.ZabbixProxyAssignedHost.IpmiPassword.get -> string?
 Community.Zabbix.ZabbixProxyAssignedHost.IpmiPassword.init -> void
-Community.Zabbix.ZabbixProxyAssignedHost.IpmiPrivilege.get -> int?
 Community.Zabbix.ZabbixProxyAssignedHost.IpmiPrivilege.init -> void
 Community.Zabbix.ZabbixProxyAssignedHost.IpmiUserName.get -> string?
 Community.Zabbix.ZabbixProxyAssignedHost.IpmiUserName.init -> void
@@ -15440,7 +15423,6 @@ Community.Zabbix.ZabbixScriptAction.EventSource.get -> int?
 Community.Zabbix.ZabbixScriptAction.EventSource.init -> void
 Community.Zabbix.ZabbixScriptAction.Name.get -> string?
 Community.Zabbix.ZabbixScriptAction.Name.init -> void
-Community.Zabbix.ZabbixScriptAction.NotifyIfCanceled.get -> int?
 Community.Zabbix.ZabbixScriptAction.NotifyIfCanceled.init -> void
 Community.Zabbix.ZabbixScriptAction.PauseSuppressed.get -> int?
 Community.Zabbix.ZabbixScriptAction.PauseSuppressed.init -> void
@@ -16237,7 +16219,6 @@ Community.Zabbix.ZabbixSettings.ScriptTimeout.get -> Community.Zabbix.ZabbixDura
 Community.Zabbix.ZabbixSettings.ScriptTimeout.init -> void
 Community.Zabbix.ZabbixSettings.SearchLimit.get -> int?
 Community.Zabbix.ZabbixSettings.SearchLimit.init -> void
-Community.Zabbix.ZabbixSettings.ServerCheckInterval.get -> int?
 Community.Zabbix.ZabbixSettings.ServerCheckInterval.init -> void
 Community.Zabbix.ZabbixSettings.ServerId.get -> string?
 Community.Zabbix.ZabbixSettings.ServerId.init -> void
@@ -16392,7 +16373,7 @@ Community.Zabbix.Requests.ZabbixSettingsUpdateRequest.ScriptTimeout.get -> Commu
 Community.Zabbix.Requests.ZabbixSettingsUpdateRequest.ScriptTimeout.set -> void
 Community.Zabbix.Requests.ZabbixSettingsUpdateRequest.SearchLimit.get -> int?
 Community.Zabbix.Requests.ZabbixSettingsUpdateRequest.SearchLimit.set -> void
-Community.Zabbix.Requests.ZabbixSettingsUpdateRequest.ServerCheckInterval.get -> int?
+Community.Zabbix.Requests.ZabbixSettingsUpdateRequest.ServerCheckInterval.get -> System.TimeSpan?
 Community.Zabbix.Requests.ZabbixSettingsUpdateRequest.ServerCheckInterval.set -> void
 Community.Zabbix.Requests.ZabbixSettingsUpdateRequest.SeverityColor0.get -> string?
 Community.Zabbix.Requests.ZabbixSettingsUpdateRequest.SeverityColor0.set -> void
@@ -16589,6 +16570,34 @@ Community.Zabbix.Requests.ZabbixSlaGetSliRequest.PeriodTo.set -> void
 Community.Zabbix.Requests.ZabbixSlaGetSliRequest.ServiceIds.set -> void
 Community.Zabbix.Requests.ZabbixSlaGetSliRequest.SlaId.init -> void
 Community.Zabbix.Requests.ZabbixSlaGetSliRequest.ZabbixSlaGetSliRequest() -> void
+Community.Zabbix.Requests.ZabbixSlaScheduleRequest.PeriodFrom.get -> System.TimeSpan
+Community.Zabbix.Requests.ZabbixSlaScheduleRequest.PeriodTo.get -> System.TimeSpan
+Community.Zabbix.Requests.ZabbixSlaScheduleRequest.ZabbixSlaScheduleRequest(System.TimeSpan periodFrom, System.TimeSpan periodTo) -> void
+Community.Zabbix.ZabbixCepRuleOperationConditionType.Tag = 25 -> Community.Zabbix.ZabbixCepRuleOperationConditionType
+Community.Zabbix.ZabbixCepRuleOperationConditionType.Type = 23 -> Community.Zabbix.ZabbixCepRuleOperationConditionType
+Community.Zabbix.ZabbixCepRuleOperationTrigger.EventAdded = 1 -> Community.Zabbix.ZabbixCepRuleOperationTrigger
+Community.Zabbix.ZabbixCepRuleOperationTrigger.EventClosed = 5 -> Community.Zabbix.ZabbixCepRuleOperationTrigger
+Community.Zabbix.ZabbixCepRuleOperationTrigger.EventEvicted = 2 -> Community.Zabbix.ZabbixCepRuleOperationTrigger
+Community.Zabbix.ZabbixCepRuleOperationTrigger.PatternMatched = 4 -> Community.Zabbix.ZabbixCepRuleOperationTrigger
+Community.Zabbix.ZabbixCepRuleOperationType
+Community.Zabbix.ZabbixCepRuleOperationType.CloneFirst = 9 -> Community.Zabbix.ZabbixCepRuleOperationType
+Community.Zabbix.ZabbixCepRuleOperationType.CloseEvent = 2 -> Community.Zabbix.ZabbixCepRuleOperationType
+Community.Zabbix.ZabbixCepRuleOperationType.DecreaseSeverity = 6 -> Community.Zabbix.ZabbixCepRuleOperationType
+Community.Zabbix.ZabbixCepRuleOperationType.Discard = 3 -> Community.Zabbix.ZabbixCepRuleOperationType
+Community.Zabbix.ZabbixCepRuleOperationType.IncreaseTagValue = 14 -> Community.Zabbix.ZabbixCepRuleOperationType
+Community.Zabbix.ZabbixCepRuleOperationType.None = 0 -> Community.Zabbix.ZabbixCepRuleOperationType
+Community.Zabbix.ZabbixCepRuleOperationType.RemoveTag = 17 -> Community.Zabbix.ZabbixCepRuleOperationType
+Community.Zabbix.ZabbixCepRuleOperationType.SetCause = 19 -> Community.Zabbix.ZabbixCepRuleOperationType
+Community.Zabbix.ZabbixCepRuleOperationType.SetSeverity = 4 -> Community.Zabbix.ZabbixCepRuleOperationType
+Community.Zabbix.ZabbixCepRuleOperationType.SetTagValue = 13 -> Community.Zabbix.ZabbixCepRuleOperationType
+Community.Zabbix.ZabbixCepRuleOperationType.Unsuppress = 8 -> Community.Zabbix.ZabbixCepRuleOperationType
+Community.Zabbix.ZabbixDashboardPage.DisplayPeriod.get -> System.TimeSpan?
+Community.Zabbix.ZabbixHostDashboardPage.DisplayPeriod.get -> System.TimeSpan?
+Community.Zabbix.ZabbixMapWhere.MarkElements.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixMap!, bool>!
+Community.Zabbix.ZabbixMediaType.AccessExpiresIn.get -> System.TimeSpan?
+Community.Zabbix.ZabbixMediaTypeMessageTemplate.Recovery.get -> Community.Zabbix.ZabbixActionOperationPhase?
+Community.Zabbix.ZabbixProxyAssignedHost.IpmiPrivilege.get -> Community.Zabbix.ZabbixIpmiPrivilege?
+Community.Zabbix.ZabbixSettings.ServerCheckInterval.get -> System.TimeSpan?
 Community.Zabbix.ZabbixSla.SlaId.get -> Community.Zabbix.ZabbixSlaId?
 Community.Zabbix.ZabbixSlaPeriod
 Community.Zabbix.ZabbixSlaPeriod.Annually = 4 -> Community.Zabbix.ZabbixSlaPeriod
@@ -16636,9 +16645,8 @@ Community.Zabbix.ZabbixSlaFields
 Community.Zabbix.ZabbixSlaSchedule
 Community.Zabbix.ZabbixSlaSchedule.<Clone>$() -> Community.Zabbix.ZabbixSlaSchedule!
 Community.Zabbix.ZabbixSlaSchedule.Equals(Community.Zabbix.ZabbixSlaSchedule? other) -> bool
-Community.Zabbix.ZabbixSlaSchedule.PeriodFrom.get -> int?
 Community.Zabbix.ZabbixSlaSchedule.PeriodFrom.init -> void
-Community.Zabbix.ZabbixSlaSchedule.PeriodTo.get -> int?
+Community.Zabbix.ZabbixSlaSchedule.PeriodTo.get -> System.TimeSpan?
 Community.Zabbix.ZabbixSlaSchedule.PeriodTo.init -> void
 Community.Zabbix.ZabbixSlaSchedule.ZabbixSlaSchedule() -> void
 Community.Zabbix.ZabbixSlaScheduleFields
@@ -16656,12 +16664,9 @@ Community.Zabbix.ZabbixSlaServiceTagFields
 Community.Zabbix.Requests.ZabbixSlaScheduleRequest
 Community.Zabbix.Requests.ZabbixSlaScheduleRequest.<Clone>$() -> Community.Zabbix.Requests.ZabbixSlaScheduleRequest!
 Community.Zabbix.Requests.ZabbixSlaScheduleRequest.Equals(Community.Zabbix.Requests.ZabbixSlaScheduleRequest? other) -> bool
-Community.Zabbix.Requests.ZabbixSlaScheduleRequest.PeriodFrom.get -> int
 Community.Zabbix.Requests.ZabbixSlaScheduleRequest.PeriodFrom.init -> void
-Community.Zabbix.Requests.ZabbixSlaScheduleRequest.PeriodTo.get -> int
 Community.Zabbix.Requests.ZabbixSlaScheduleRequest.PeriodTo.init -> void
 Community.Zabbix.Requests.ZabbixSlaScheduleRequest.ZabbixSlaScheduleRequest() -> void
-Community.Zabbix.Requests.ZabbixSlaScheduleRequest.ZabbixSlaScheduleRequest(int periodFrom, int periodTo) -> void
 Community.Zabbix.ZabbixSlaServiceTagOperator
 Community.Zabbix.ZabbixSlaServiceTagOperator.Equal = 0 -> Community.Zabbix.ZabbixSlaServiceTagOperator
 Community.Zabbix.ZabbixSlaServiceTagOperator.Like = 2 -> Community.Zabbix.ZabbixSlaServiceTagOperator
@@ -16706,6 +16711,8 @@ Community.Zabbix.Requests.ZabbixSlaUpdateRequest.Status.set -> void
 Community.Zabbix.Requests.ZabbixSlaUpdateRequest.Timezone.get -> string?
 Community.Zabbix.Requests.ZabbixSlaUpdateRequest.Timezone.set -> void
 Community.Zabbix.Requests.ZabbixSlaUpdateRequest.ZabbixSlaUpdateRequest() -> void
+Community.Zabbix.ZabbixCepRuleOperationConditionType.Suppressed = 35 -> Community.Zabbix.ZabbixCepRuleOperationConditionType
+Community.Zabbix.ZabbixCepRuleOperationType.Suppress = 7 -> Community.Zabbix.ZabbixCepRuleOperationType
 Community.Zabbix.ZabbixSlaWhere.ServiceId.get -> Community.Zabbix.ZabbixListField<Community.Zabbix.ZabbixSla!, Community.Zabbix.ZabbixServiceId>!
 Community.Zabbix.ZabbixSliPeriod
 Community.Zabbix.ZabbixSliPeriod.<Clone>$() -> Community.Zabbix.ZabbixSliPeriod!
@@ -16898,7 +16905,6 @@ Community.Zabbix.ZabbixTaskRecord.Status.get -> Community.Zabbix.ZabbixTaskStatu
 Community.Zabbix.ZabbixTaskRecord.Status.init -> void
 Community.Zabbix.ZabbixTaskRecord.TaskId.get -> Community.Zabbix.ZabbixTaskId?
 Community.Zabbix.ZabbixTaskRecord.TaskId.init -> void
-Community.Zabbix.ZabbixTaskRecord.Ttl.get -> int?
 Community.Zabbix.ZabbixTaskRecord.Ttl.init -> void
 Community.Zabbix.ZabbixTaskRecord.Type.get -> Community.Zabbix.ZabbixTaskType?
 Community.Zabbix.ZabbixTaskRecord.Type.init -> void
@@ -17135,13 +17141,13 @@ Community.Zabbix.Requests.ZabbixTemplateCreateRequest.WizardReady.get -> Communi
 Community.Zabbix.Requests.ZabbixTemplateCreateRequest.WizardReady.set -> void
 Community.Zabbix.Requests.ZabbixTemplateCreateRequest.ZabbixTemplateCreateRequest() -> void
 Community.Zabbix.Requests.ZabbixTemplateCreateRequest.ZabbixTemplateCreateRequest(string! hostName, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Requests.ZabbixTemplateGroupRequest!>! groups) -> void
+Community.Zabbix.Requests.ZabbixTemplateDashboardCreateRequest.DisplayPeriod.get -> System.TimeSpan?
 Community.Zabbix.ZabbixTemplateDashboard
 Community.Zabbix.ZabbixTemplateDashboard.<Clone>$() -> Community.Zabbix.ZabbixTemplateDashboard!
 Community.Zabbix.ZabbixTemplateDashboard.AutoStart.get -> bool?
 Community.Zabbix.ZabbixTemplateDashboard.AutoStart.init -> void
 Community.Zabbix.ZabbixTemplateDashboard.DashboardId.get -> Community.Zabbix.ZabbixTemplateDashboardId?
 Community.Zabbix.ZabbixTemplateDashboard.DashboardId.init -> void
-Community.Zabbix.ZabbixTemplateDashboard.DisplayPeriod.get -> int?
 Community.Zabbix.ZabbixTemplateDashboard.DisplayPeriod.init -> void
 Community.Zabbix.ZabbixTemplateDashboard.Equals(Community.Zabbix.ZabbixTemplateDashboard? other) -> bool
 Community.Zabbix.ZabbixTemplateDashboard.Name.get -> string?
@@ -17159,7 +17165,6 @@ Community.Zabbix.Requests.ZabbixTemplateDashboardCreateRequest.AdditionalFields.
 Community.Zabbix.Requests.ZabbixTemplateDashboardCreateRequest.AdditionalFields.set -> void
 Community.Zabbix.Requests.ZabbixTemplateDashboardCreateRequest.AutoStart.get -> bool?
 Community.Zabbix.Requests.ZabbixTemplateDashboardCreateRequest.AutoStart.set -> void
-Community.Zabbix.Requests.ZabbixTemplateDashboardCreateRequest.DisplayPeriod.get -> int?
 Community.Zabbix.Requests.ZabbixTemplateDashboardCreateRequest.DisplayPeriod.set -> void
 Community.Zabbix.Requests.ZabbixTemplateDashboardCreateRequest.Equals(Community.Zabbix.Requests.ZabbixTemplateDashboardCreateRequest? other) -> bool
 Community.Zabbix.Requests.ZabbixTemplateDashboardCreateRequest.Name.get -> string!
@@ -17176,8 +17181,6 @@ Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter.AutoStart.get -> Syst
 Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter.AutoStart.set -> void
 Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter.DashboardId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTemplateDashboardId>?
 Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter.DashboardId.set -> void
-Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter.DisplayPeriod.get -> System.Collections.Generic.IReadOnlyList<int>?
-Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter.DisplayPeriod.set -> void
 Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter.Equals(Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter? other) -> bool
 Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter.Name.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixTemplateDashboardGetFilter.Name.set -> void
@@ -17223,11 +17226,11 @@ Community.Zabbix.Requests.ZabbixTemplateDashboardGetSearch.Name.get -> string?
 Community.Zabbix.Requests.ZabbixTemplateDashboardGetSearch.Name.set -> void
 Community.Zabbix.Requests.ZabbixTemplateDashboardGetSearch.ZabbixTemplateDashboardGetSearch() -> void
 Community.Zabbix.Requests.ZabbixTemplateDashboardGetSearch.ZabbixTemplateDashboardGetSearch(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, Community.Zabbix.ZabbixFieldValue>>? fields) -> void
+Community.Zabbix.ZabbixTemplateDashboard.DisplayPeriod.get -> System.TimeSpan?
 Community.Zabbix.ZabbixTemplateDashboardPage
 Community.Zabbix.ZabbixTemplateDashboardPage.<Clone>$() -> Community.Zabbix.ZabbixTemplateDashboardPage!
 Community.Zabbix.ZabbixTemplateDashboardPage.DashboardPageId.get -> Community.Zabbix.ZabbixDashboardPageId?
 Community.Zabbix.ZabbixTemplateDashboardPage.DashboardPageId.init -> void
-Community.Zabbix.ZabbixTemplateDashboardPage.DisplayPeriod.get -> int?
 Community.Zabbix.ZabbixTemplateDashboardPage.DisplayPeriod.init -> void
 Community.Zabbix.ZabbixTemplateDashboardPage.Equals(Community.Zabbix.ZabbixTemplateDashboardPage? other) -> bool
 Community.Zabbix.ZabbixTemplateDashboardPage.Name.get -> string?
@@ -17238,7 +17241,7 @@ Community.Zabbix.ZabbixTemplateDashboardPage.ZabbixTemplateDashboardPage() -> vo
 Community.Zabbix.ZabbixTemplateDashboardPageFields
 Community.Zabbix.Requests.ZabbixTemplateDashboardPageRequest
 Community.Zabbix.Requests.ZabbixTemplateDashboardPageRequest.<Clone>$() -> Community.Zabbix.Requests.ZabbixTemplateDashboardPageRequest!
-Community.Zabbix.Requests.ZabbixTemplateDashboardPageRequest.DisplayPeriod.get -> int?
+Community.Zabbix.Requests.ZabbixTemplateDashboardPageRequest.DisplayPeriod.get -> System.TimeSpan?
 Community.Zabbix.Requests.ZabbixTemplateDashboardPageRequest.DisplayPeriod.init -> void
 Community.Zabbix.Requests.ZabbixTemplateDashboardPageRequest.Equals(Community.Zabbix.Requests.ZabbixTemplateDashboardPageRequest? other) -> bool
 Community.Zabbix.Requests.ZabbixTemplateDashboardPageRequest.Name.get -> string?
@@ -17316,7 +17319,7 @@ Community.Zabbix.Requests.ZabbixTemplateDashboardUpdatePageRequest
 Community.Zabbix.Requests.ZabbixTemplateDashboardUpdatePageRequest.<Clone>$() -> Community.Zabbix.Requests.ZabbixTemplateDashboardUpdatePageRequest!
 Community.Zabbix.Requests.ZabbixTemplateDashboardUpdatePageRequest.DashboardPageId.get -> Community.Zabbix.ZabbixDashboardPageId?
 Community.Zabbix.Requests.ZabbixTemplateDashboardUpdatePageRequest.DashboardPageId.init -> void
-Community.Zabbix.Requests.ZabbixTemplateDashboardUpdatePageRequest.DisplayPeriod.get -> int?
+Community.Zabbix.Requests.ZabbixTemplateDashboardUpdatePageRequest.DisplayPeriod.get -> System.TimeSpan?
 Community.Zabbix.Requests.ZabbixTemplateDashboardUpdatePageRequest.DisplayPeriod.init -> void
 Community.Zabbix.Requests.ZabbixTemplateDashboardUpdatePageRequest.Equals(Community.Zabbix.Requests.ZabbixTemplateDashboardUpdatePageRequest? other) -> bool
 Community.Zabbix.Requests.ZabbixTemplateDashboardUpdatePageRequest.Name.get -> string?
@@ -17353,7 +17356,7 @@ Community.Zabbix.Requests.ZabbixTemplateDashboardUpdateRequest.AdditionalFields.
 Community.Zabbix.Requests.ZabbixTemplateDashboardUpdateRequest.AutoStart.get -> bool?
 Community.Zabbix.Requests.ZabbixTemplateDashboardUpdateRequest.AutoStart.set -> void
 Community.Zabbix.Requests.ZabbixTemplateDashboardUpdateRequest.DashboardId.init -> void
-Community.Zabbix.Requests.ZabbixTemplateDashboardUpdateRequest.DisplayPeriod.get -> int?
+Community.Zabbix.Requests.ZabbixTemplateDashboardUpdateRequest.DisplayPeriod.get -> System.TimeSpan?
 Community.Zabbix.Requests.ZabbixTemplateDashboardUpdateRequest.DisplayPeriod.set -> void
 Community.Zabbix.Requests.ZabbixTemplateDashboardUpdateRequest.Equals(Community.Zabbix.Requests.ZabbixTemplateDashboardUpdateRequest? other) -> bool
 Community.Zabbix.Requests.ZabbixTemplateDashboardUpdateRequest.Name.get -> string?
@@ -17925,6 +17928,8 @@ Community.Zabbix.Requests.ZabbixTemplateUpdateRequest.VisibleName.set -> void
 Community.Zabbix.Requests.ZabbixTemplateUpdateRequest.WizardReady.get -> Community.Zabbix.ZabbixTemplateWizardReady?
 Community.Zabbix.Requests.ZabbixTemplateUpdateRequest.WizardReady.set -> void
 Community.Zabbix.Requests.ZabbixTemplateUpdateRequest.ZabbixTemplateUpdateRequest() -> void
+Community.Zabbix.ZabbixCepRuleOperationConditionType.Open = 30 -> Community.Zabbix.ZabbixCepRuleOperationConditionType
+Community.Zabbix.ZabbixCepRuleOperationType.CloneLast = 10 -> Community.Zabbix.ZabbixCepRuleOperationType
 Community.Zabbix.ZabbixTemplateValueMap
 Community.Zabbix.ZabbixTemplateValueMap.<Clone>$() -> Community.Zabbix.ZabbixTemplateValueMap!
 Community.Zabbix.ZabbixTemplateValueMap.Equals(Community.Zabbix.ZabbixTemplateValueMap? other) -> bool
@@ -18104,6 +18109,37 @@ Community.Zabbix.Requests.ZabbixTrendGetParameters.TimeFrom.set -> void
 Community.Zabbix.Requests.ZabbixTrendGetParameters.TimeTo.get -> System.DateTimeOffset?
 Community.Zabbix.Requests.ZabbixTrendGetParameters.TimeTo.set -> void
 Community.Zabbix.Requests.ZabbixTrendGetParameters.ZabbixTrendGetParameters() -> void
+Community.Zabbix.Requests.ZabbixTriggerGetParameters.MinSeverity.get -> Community.Zabbix.ZabbixSeverity?
+Community.Zabbix.Requests.ZabbixTriggerPrototypeGetParameters.MinSeverity.get -> Community.Zabbix.ZabbixSeverity?
+Community.Zabbix.ZabbixCepRuleOperation.ExecuteWhen.get -> Community.Zabbix.ZabbixCepRuleOperationTrigger?
+Community.Zabbix.ZabbixCepRuleOperation.Type.get -> Community.Zabbix.ZabbixCepRuleOperationType?
+Community.Zabbix.ZabbixCepRuleOperationConditionType
+Community.Zabbix.ZabbixCepRuleOperationConditionType.Acknowledged = 14 -> Community.Zabbix.ZabbixCepRuleOperationConditionType
+Community.Zabbix.ZabbixCepRuleOperationConditionType.Copied = 34 -> Community.Zabbix.ZabbixCepRuleOperationConditionType
+Community.Zabbix.ZabbixCepRuleOperationConditionType.First = 31 -> Community.Zabbix.ZabbixCepRuleOperationConditionType
+Community.Zabbix.ZabbixCepRuleOperationConditionType.Last = 32 -> Community.Zabbix.ZabbixCepRuleOperationConditionType
+Community.Zabbix.ZabbixCepRuleOperationConditionType.Name = 3 -> Community.Zabbix.ZabbixCepRuleOperationConditionType
+Community.Zabbix.ZabbixCepRuleOperationConditionType.None = 0 -> Community.Zabbix.ZabbixCepRuleOperationConditionType
+Community.Zabbix.ZabbixCepRuleOperationConditionType.Symptom = 33 -> Community.Zabbix.ZabbixCepRuleOperationConditionType
+Community.Zabbix.ZabbixCepRuleOperationConditionType.TagValue = 26 -> Community.Zabbix.ZabbixCepRuleOperationConditionType
+Community.Zabbix.ZabbixCepRuleOperationTrigger
+Community.Zabbix.ZabbixCepRuleOperationTrigger.EventOccurred = 0 -> Community.Zabbix.ZabbixCepRuleOperationTrigger
+Community.Zabbix.ZabbixCepRuleOperationTrigger.WindowClosed = 3 -> Community.Zabbix.ZabbixCepRuleOperationTrigger
+Community.Zabbix.ZabbixCepRuleOperationType.AddTag = 11 -> Community.Zabbix.ZabbixCepRuleOperationType
+Community.Zabbix.ZabbixCepRuleOperationType.CloseWindow = 18 -> Community.Zabbix.ZabbixCepRuleOperationType
+Community.Zabbix.ZabbixCepRuleOperationType.DecreaseTagValue = 15 -> Community.Zabbix.ZabbixCepRuleOperationType
+Community.Zabbix.ZabbixCepRuleOperationType.IncreaseSeverity = 5 -> Community.Zabbix.ZabbixCepRuleOperationType
+Community.Zabbix.ZabbixCepRuleOperationType.RenameTag = 16 -> Community.Zabbix.ZabbixCepRuleOperationType
+Community.Zabbix.ZabbixCepRuleOperationType.SetName = 1 -> Community.Zabbix.ZabbixCepRuleOperationType
+Community.Zabbix.ZabbixCepRuleOperationType.SetTag = 12 -> Community.Zabbix.ZabbixCepRuleOperationType
+Community.Zabbix.ZabbixDashboard.DisplayPeriod.get -> System.TimeSpan?
+Community.Zabbix.ZabbixHostDashboard.DisplayPeriod.get -> System.TimeSpan?
+Community.Zabbix.ZabbixMap.MarkElements.get -> bool?
+Community.Zabbix.ZabbixMfaMethodUserGroup.GuiAccess.get -> Community.Zabbix.ZabbixGuiAccess?
+Community.Zabbix.ZabbixScriptAction.NotifyIfCanceled.get -> bool?
+Community.Zabbix.ZabbixSlaSchedule.PeriodFrom.get -> System.TimeSpan?
+Community.Zabbix.ZabbixTaskRecord.Ttl.get -> System.TimeSpan?
+Community.Zabbix.ZabbixTemplateDashboardPage.DisplayPeriod.get -> System.TimeSpan?
 Community.Zabbix.ZabbixTrendRecord
 Community.Zabbix.ZabbixTrendRecord.<Clone>$() -> Community.Zabbix.ZabbixTrendRecord!
 Community.Zabbix.ZabbixTrendRecord.Clock.get -> System.DateTimeOffset?
@@ -18392,7 +18428,6 @@ Community.Zabbix.Requests.ZabbixTriggerGetParameters.LimitSelects.set -> void
 Community.Zabbix.Requests.ZabbixTriggerGetParameters.Maintenance.get -> bool?
 Community.Zabbix.Requests.ZabbixTriggerGetParameters.Maintenance.set -> void
 Community.Zabbix.Requests.ZabbixTriggerGetParameters.MaintenanceIds.set -> void
-Community.Zabbix.Requests.ZabbixTriggerGetParameters.MinSeverity.get -> int?
 Community.Zabbix.Requests.ZabbixTriggerGetParameters.MinSeverity.set -> void
 Community.Zabbix.Requests.ZabbixTriggerGetParameters.Monitored.get -> bool?
 Community.Zabbix.Requests.ZabbixTriggerGetParameters.Monitored.set -> void
@@ -18492,13 +18527,9 @@ Community.Zabbix.ZabbixTriggerLastEvent.Name.get -> string?
 Community.Zabbix.ZabbixTriggerLastEvent.Name.init -> void
 Community.Zabbix.ZabbixTriggerLastEvent.ObjectId.get -> ulong?
 Community.Zabbix.ZabbixTriggerLastEvent.ObjectId.init -> void
-Community.Zabbix.ZabbixTriggerLastEvent.ObjectType.get -> int?
 Community.Zabbix.ZabbixTriggerLastEvent.ObjectType.init -> void
-Community.Zabbix.ZabbixTriggerLastEvent.Severity.get -> int?
 Community.Zabbix.ZabbixTriggerLastEvent.Severity.init -> void
-Community.Zabbix.ZabbixTriggerLastEvent.Source.get -> int?
 Community.Zabbix.ZabbixTriggerLastEvent.Source.init -> void
-Community.Zabbix.ZabbixTriggerLastEvent.Value.get -> int?
 Community.Zabbix.ZabbixTriggerLastEvent.Value.init -> void
 Community.Zabbix.ZabbixTriggerLastEvent.ZabbixTriggerLastEvent() -> void
 Community.Zabbix.ZabbixTriggerLastEventFields
@@ -18716,7 +18747,6 @@ Community.Zabbix.Requests.ZabbixTriggerPrototypeGetParameters.LimitSelects.get -
 Community.Zabbix.Requests.ZabbixTriggerPrototypeGetParameters.LimitSelects.set -> void
 Community.Zabbix.Requests.ZabbixTriggerPrototypeGetParameters.Maintenance.get -> bool?
 Community.Zabbix.Requests.ZabbixTriggerPrototypeGetParameters.Maintenance.set -> void
-Community.Zabbix.Requests.ZabbixTriggerPrototypeGetParameters.MinSeverity.get -> int?
 Community.Zabbix.Requests.ZabbixTriggerPrototypeGetParameters.MinSeverity.set -> void
 Community.Zabbix.Requests.ZabbixTriggerPrototypeGetParameters.Monitored.get -> bool?
 Community.Zabbix.Requests.ZabbixTriggerPrototypeGetParameters.Monitored.set -> void
@@ -19508,7 +19538,6 @@ Community.Zabbix.ZabbixUserDirectoryUserGroup.<Clone>$() -> Community.Zabbix.Zab
 Community.Zabbix.ZabbixUserDirectoryUserGroup.DebugMode.get -> bool?
 Community.Zabbix.ZabbixUserDirectoryUserGroup.DebugMode.init -> void
 Community.Zabbix.ZabbixUserDirectoryUserGroup.Equals(Community.Zabbix.ZabbixUserDirectoryUserGroup? other) -> bool
-Community.Zabbix.ZabbixUserDirectoryUserGroup.GuiAccess.get -> int?
 Community.Zabbix.ZabbixUserDirectoryUserGroup.GuiAccess.init -> void
 Community.Zabbix.ZabbixUserDirectoryUserGroup.MfaId.get -> Community.Zabbix.ZabbixMfaMethodId?
 Community.Zabbix.ZabbixUserDirectoryUserGroup.MfaId.init -> void
@@ -20423,6 +20452,11 @@ Community.Zabbix.Requests.ZabbixValueMapUpdateRequest.Uuid.get -> string?
 Community.Zabbix.Requests.ZabbixValueMapUpdateRequest.Uuid.set -> void
 Community.Zabbix.Requests.ZabbixValueMapUpdateRequest.ValueMapId.init -> void
 Community.Zabbix.Requests.ZabbixValueMapUpdateRequest.ZabbixValueMapUpdateRequest() -> void
+Community.Zabbix.ZabbixTriggerLastEvent.ObjectType.get -> Community.Zabbix.ZabbixEventObject?
+Community.Zabbix.ZabbixTriggerLastEvent.Severity.get -> Community.Zabbix.ZabbixSeverity?
+Community.Zabbix.ZabbixTriggerLastEvent.Source.get -> Community.Zabbix.ZabbixEventSource?
+Community.Zabbix.ZabbixTriggerLastEvent.Value.get -> Community.Zabbix.ZabbixTriggerValue?
+Community.Zabbix.ZabbixUserDirectoryUserGroup.GuiAccess.get -> Community.Zabbix.ZabbixGuiAccess?
 Community.Zabbix.ZabbixVaultProvider
 Community.Zabbix.ZabbixVaultProvider.CyberArk = 1 -> Community.Zabbix.ZabbixVaultProvider
 Community.Zabbix.ZabbixVaultProvider.HashiCorp = 0 -> Community.Zabbix.ZabbixVaultProvider
@@ -27945,7 +27979,6 @@ Community.Zabbix.ZabbixDashboardSort.Name.get -> Community.Zabbix.ZabbixField<Co
 Community.Zabbix.ZabbixDashboardWhere
 Community.Zabbix.ZabbixDashboardWhere.AutoStart.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixDashboard!, bool>!
 Community.Zabbix.ZabbixDashboardWhere.DashboardId.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixDashboard!, Community.Zabbix.ZabbixDashboardId>!
-Community.Zabbix.ZabbixDashboardWhere.DisplayPeriod.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixDashboard!, int>!
 Community.Zabbix.ZabbixDashboardWhere.Name.get -> Community.Zabbix.ZabbixTextField<Community.Zabbix.ZabbixDashboard!, string!>!
 Community.Zabbix.ZabbixDashboardWhere.Private.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixDashboard!, bool>!
 Community.Zabbix.ZabbixDashboardWhere.UserId.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixDashboard!, Community.Zabbix.ZabbixUserId>!
@@ -28195,7 +28228,6 @@ Community.Zabbix.ZabbixHostDashboardSort.Name.get -> Community.Zabbix.ZabbixFiel
 Community.Zabbix.ZabbixHostDashboardWhere
 Community.Zabbix.ZabbixHostDashboardWhere.AutoStart.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixHostDashboard!, int>!
 Community.Zabbix.ZabbixHostDashboardWhere.DashboardId.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixHostDashboard!, Community.Zabbix.ZabbixTemplateDashboardId>!
-Community.Zabbix.ZabbixHostDashboardWhere.DisplayPeriod.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixHostDashboard!, int>!
 Community.Zabbix.ZabbixHostDashboardWhere.Name.get -> Community.Zabbix.ZabbixTextField<Community.Zabbix.ZabbixHostDashboard!, string!>!
 Community.Zabbix.ZabbixHostDashboardWhere.TemplateId.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixHostDashboard!, Community.Zabbix.ZabbixTemplateId>!
 Community.Zabbix.ZabbixHostGroupSort
@@ -28493,7 +28525,6 @@ Community.Zabbix.ZabbixMapWhere.LabelTypeImage.get -> Community.Zabbix.ZabbixFil
 Community.Zabbix.ZabbixMapWhere.LabelTypeMap.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixMap!, Community.Zabbix.ZabbixMapLabelType>!
 Community.Zabbix.ZabbixMapWhere.LabelTypeTrigger.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixMap!, Community.Zabbix.ZabbixMapLabelType>!
 Community.Zabbix.ZabbixMapWhere.MapId.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixMap!, Community.Zabbix.ZabbixMapId>!
-Community.Zabbix.ZabbixMapWhere.MarkElements.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixMap!, int>!
 Community.Zabbix.ZabbixMapWhere.Name.get -> Community.Zabbix.ZabbixTextField<Community.Zabbix.ZabbixMap!, string!>!
 Community.Zabbix.ZabbixMapWhere.Private.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixMap!, bool>!
 Community.Zabbix.ZabbixMapWhere.SeverityMin.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixMap!, Community.Zabbix.ZabbixSeverity>!
@@ -28506,7 +28537,6 @@ Community.Zabbix.ZabbixMapWhere.Width.get -> Community.Zabbix.ZabbixFilterField<
 Community.Zabbix.ZabbixMediaTypeSort
 Community.Zabbix.ZabbixMediaTypeSort.MediaTypeId.get -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixMediaType!>
 Community.Zabbix.ZabbixMediaTypeWhere
-Community.Zabbix.ZabbixMediaTypeWhere.AccessExpiresIn.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixMediaType!, int>!
 Community.Zabbix.ZabbixMediaTypeWhere.AccessTokenUpdated.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixMediaType!, System.DateTimeOffset>!
 Community.Zabbix.ZabbixMediaTypeWhere.AttemptInterval.get -> Community.Zabbix.ZabbixTextField<Community.Zabbix.ZabbixMediaType!, Community.Zabbix.ZabbixDuration>!
 Community.Zabbix.ZabbixMediaTypeWhere.AuthorizationUrl.get -> Community.Zabbix.ZabbixTextField<Community.Zabbix.ZabbixMediaType!, string!>!
@@ -28744,7 +28774,6 @@ Community.Zabbix.ZabbixTemplateDashboardSort.Name.get -> Community.Zabbix.Zabbix
 Community.Zabbix.ZabbixTemplateDashboardWhere
 Community.Zabbix.ZabbixTemplateDashboardWhere.AutoStart.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixTemplateDashboard!, bool>!
 Community.Zabbix.ZabbixTemplateDashboardWhere.DashboardId.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixTemplateDashboard!, Community.Zabbix.ZabbixTemplateDashboardId>!
-Community.Zabbix.ZabbixTemplateDashboardWhere.DisplayPeriod.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixTemplateDashboard!, int>!
 Community.Zabbix.ZabbixTemplateDashboardWhere.Name.get -> Community.Zabbix.ZabbixTextField<Community.Zabbix.ZabbixTemplateDashboard!, string!>!
 Community.Zabbix.ZabbixTemplateDashboardWhere.TemplateId.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixTemplateDashboard!, Community.Zabbix.ZabbixTemplateId>!
 Community.Zabbix.ZabbixTemplateDashboardWhere.Uuid.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixTemplateDashboard!, string!>!

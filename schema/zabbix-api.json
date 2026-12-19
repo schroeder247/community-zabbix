@@ -801,6 +801,150 @@
    ]
   },
   {
+   "name": "CepRuleOperationType",
+   "family": "CCepRuleHelper::OP",
+   "flags": false,
+   "summary": "What an event processing rule operation does to the events in its scope (<c>CCepRuleHelper::OP_*</c>, <c>CCepRuleHelper.php</c>).",
+   "fields": [
+    "CepRuleOperation.type"
+   ],
+   "members": [
+    {
+     "name": "SetName",
+     "value": 1,
+     "define": "CCepRuleHelper::OP_SET_NAME",
+     "summary": "Sets the event's name.",
+     "since": "8.0"
+    },
+    {
+     "name": "CloseEvent",
+     "value": 2,
+     "define": "CCepRuleHelper::OP_CLOSE_EVENT",
+     "summary": "Closes the event.",
+     "since": "8.0"
+    },
+    {
+     "name": "Discard",
+     "value": 3,
+     "define": "CCepRuleHelper::OP_DISCARD",
+     "summary": "Discards the event.",
+     "since": "8.0"
+    },
+    {
+     "name": "SetSeverity",
+     "value": 4,
+     "define": "CCepRuleHelper::OP_SET_SEVERITY",
+     "summary": "Sets the event's severity.",
+     "since": "8.0"
+    },
+    {
+     "name": "IncreaseSeverity",
+     "value": 5,
+     "define": "CCepRuleHelper::OP_INCREASE_SEVERITY",
+     "summary": "Raises the event's severity.",
+     "since": "8.0"
+    },
+    {
+     "name": "DecreaseSeverity",
+     "value": 6,
+     "define": "CCepRuleHelper::OP_DECREASE_SEVERITY",
+     "summary": "Lowers the event's severity.",
+     "since": "8.0"
+    },
+    {
+     "name": "Suppress",
+     "value": 7,
+     "define": "CCepRuleHelper::OP_SUPPRESS",
+     "summary": "Suppresses the event.",
+     "since": "8.0"
+    },
+    {
+     "name": "Unsuppress",
+     "value": 8,
+     "define": "CCepRuleHelper::OP_UNSUPPRESS",
+     "summary": "Ends the event's suppression.",
+     "since": "8.0"
+    },
+    {
+     "name": "CloneFirst",
+     "value": 9,
+     "define": "CCepRuleHelper::OP_CLONE_FIRST",
+     "summary": "Clones the window's first event.",
+     "since": "8.0"
+    },
+    {
+     "name": "CloneLast",
+     "value": 10,
+     "define": "CCepRuleHelper::OP_CLONE_LAST",
+     "summary": "Clones the window's last event.",
+     "since": "8.0"
+    },
+    {
+     "name": "AddTag",
+     "value": 11,
+     "define": "CCepRuleHelper::OP_ADD_TAG",
+     "summary": "Adds a tag.",
+     "since": "8.0"
+    },
+    {
+     "name": "SetTag",
+     "value": 12,
+     "define": "CCepRuleHelper::OP_SET_TAG",
+     "summary": "Sets a tag.",
+     "since": "8.0"
+    },
+    {
+     "name": "SetTagValue",
+     "value": 13,
+     "define": "CCepRuleHelper::OP_SET_TAG_VALUE",
+     "summary": "Sets a tag's value.",
+     "since": "8.0"
+    },
+    {
+     "name": "IncreaseTagValue",
+     "value": 14,
+     "define": "CCepRuleHelper::OP_INCREASE_TAG_VALUE",
+     "summary": "Raises a numeric tag value.",
+     "since": "8.0"
+    },
+    {
+     "name": "DecreaseTagValue",
+     "value": 15,
+     "define": "CCepRuleHelper::OP_DECREASE_TAG_VALUE",
+     "summary": "Lowers a numeric tag value.",
+     "since": "8.0"
+    },
+    {
+     "name": "RenameTag",
+     "value": 16,
+     "define": "CCepRuleHelper::OP_RENAME_TAG",
+     "summary": "Renames a tag.",
+     "since": "8.0"
+    },
+    {
+     "name": "RemoveTag",
+     "value": 17,
+     "define": "CCepRuleHelper::OP_REMOVE_TAG",
+     "summary": "Removes a tag.",
+     "since": "8.0"
+    },
+    {
+     "name": "CloseWindow",
+     "value": 18,
+     "define": "CCepRuleHelper::OP_CLOSE_WINDOW",
+     "summary": "Closes the window.",
+     "since": "8.0"
+    },
+    {
+     "name": "SetCause",
+     "value": 19,
+     "define": "CCepRuleHelper::OP_SET_CAUSE",
+     "summary": "Makes the event the cause of the others.",
+     "since": "8.0"
+    }
+   ]
+  },
+  {
    "name": "CepRuleScope",
    "family": "CCepRuleHelper::SCOPE",
    "flags": false,
@@ -853,6 +997,59 @@
      "value": 1,
      "define": "CCepRuleHelper::STATUS_DISABLED",
      "summary": "The rule does not run.",
+     "since": "8.0"
+    }
+   ]
+  },
+  {
+   "name": "CepRuleOperationTrigger",
+   "family": "CCepRuleHelper::WHEN",
+   "flags": false,
+   "summary": "When an event processing rule operation runs (<c>CCepRuleHelper::WHEN_*</c>, <c>CCepRuleHelper.php</c>).",
+   "fields": [
+    "CepRuleOperation.execute_when"
+   ],
+   "members": [
+    {
+     "name": "EventOccurred",
+     "value": 0,
+     "define": "CCepRuleHelper::WHEN_EVENT_OCCURRED",
+     "summary": "When an event occurs.",
+     "since": "8.0"
+    },
+    {
+     "name": "EventAdded",
+     "value": 1,
+     "define": "CCepRuleHelper::WHEN_EVENT_ADDED",
+     "summary": "When an event is added to the window.",
+     "since": "8.0"
+    },
+    {
+     "name": "EventEvicted",
+     "value": 2,
+     "define": "CCepRuleHelper::WHEN_EVENT_EVICTED",
+     "summary": "When an event is evicted from the window.",
+     "since": "8.0"
+    },
+    {
+     "name": "WindowClosed",
+     "value": 3,
+     "define": "CCepRuleHelper::WHEN_WINDOW_CLOSED",
+     "summary": "When the window closes.",
+     "since": "8.0"
+    },
+    {
+     "name": "PatternMatched",
+     "value": 4,
+     "define": "CCepRuleHelper::WHEN_PATTERN_MATCHED",
+     "summary": "When the window's pattern matches.",
+     "since": "8.0"
+    },
+    {
+     "name": "EventClosed",
+     "value": 5,
+     "define": "CCepRuleHelper::WHEN_EVENT_CLOSED",
+     "summary": "When an event closes.",
      "since": "8.0"
     }
    ]
@@ -4874,6 +5071,90 @@
      "value": 37,
      "define": "ZBX_CONDITION_TYPE_HOST_GROUP_NAME",
      "summary": "The host group's name.",
+     "since": "8.0"
+    }
+   ]
+  },
+  {
+   "name": "CepRuleOperationConditionType",
+   "family": "ZBX_CONDITION_TYPE_EVENT",
+   "flags": false,
+   "summary": "What a condition of an event processing rule operation's filter or scope filter tests (<c>ZBX_CONDITION_TYPE_EVENT_*</c>, <c>CCepRuleHelper::OPERATION_CONDITION_TYPES</c>).",
+   "fields": [
+    "CepRuleOperationFilterConditionRequest.type",
+    "CepRuleOperationScopeFilterConditionRequest.type"
+   ],
+   "members": [
+    {
+     "name": "Name",
+     "value": 3,
+     "define": "ZBX_CONDITION_TYPE_EVENT_NAME",
+     "summary": "The event's name; an action condition, which a rule operation's filter refuses."
+    },
+    {
+     "name": "Acknowledged",
+     "value": 14,
+     "define": "ZBX_CONDITION_TYPE_EVENT_ACKNOWLEDGED",
+     "summary": "Whether the event is acknowledged; an action condition, which a rule operation's filter refuses."
+    },
+    {
+     "name": "Type",
+     "value": 23,
+     "define": "ZBX_CONDITION_TYPE_EVENT_TYPE",
+     "summary": "The kind of internal event; an action condition, which a rule operation's filter refuses."
+    },
+    {
+     "name": "Tag",
+     "value": 25,
+     "define": "ZBX_CONDITION_TYPE_EVENT_TAG",
+     "summary": "Whether the event has a tag."
+    },
+    {
+     "name": "TagValue",
+     "value": 26,
+     "define": "ZBX_CONDITION_TYPE_EVENT_TAG_VALUE",
+     "summary": "The value of one of the event's tags."
+    },
+    {
+     "name": "Open",
+     "value": 30,
+     "define": "ZBX_CONDITION_TYPE_EVENT_OPEN",
+     "summary": "Whether the event is open.",
+     "since": "8.0"
+    },
+    {
+     "name": "First",
+     "value": 31,
+     "define": "ZBX_CONDITION_TYPE_EVENT_FIRST",
+     "summary": "Whether the event is the window's first.",
+     "since": "8.0"
+    },
+    {
+     "name": "Last",
+     "value": 32,
+     "define": "ZBX_CONDITION_TYPE_EVENT_LAST",
+     "summary": "Whether the event is the window's last.",
+     "since": "8.0"
+    },
+    {
+     "name": "Symptom",
+     "value": 33,
+     "define": "ZBX_CONDITION_TYPE_EVENT_SYMPTOM",
+     "summary": "Whether the event is a symptom.",
+     "since": "8.0"
+    },
+    {
+     "name": "Copied",
+     "value": 34,
+     "define": "ZBX_CONDITION_TYPE_EVENT_COPIED",
+     "summary": "Whether the event is a copy.",
+     "since": "8.0"
+    },
+    {
+     "name": "Suppressed",
+     "value": 35,
+     "define": "ZBX_CONDITION_TYPE_EVENT_SUPPRESSED",
+     "summary": "Whether the event is suppressed.",
      "since": "8.0"
     }
    ]
@@ -12283,7 +12564,7 @@
     {
      "name": "ExecuteWhen",
      "wire": "execute_when",
-     "kind": "int",
+     "kind": "enum:CepRuleOperationTrigger",
      "summary": "When the operation runs: 0 when an event occurs, 1 when an event is added to the window, 2 when an event is evicted from the window, 3 when the window closes, 4 when the pattern is matched. The allowed values depend on the window type of the rule."
     },
     {
@@ -12295,7 +12576,7 @@
     {
      "name": "Type",
      "wire": "type",
-     "kind": "int",
+     "kind": "enum:CepRuleOperationType",
      "summary": "The action that the operation performs: 1 set the event name, 2 close the event, 3 discard the event, 4 set severity, 5 increase severity, 6 decrease severity, 7 suppress, 8 unsuppress, 9 clone the first event, 10 clone the last event, 11 add a tag, 12 set a tag, 13 set a tag value, 14 increase a tag value, 15 decrease a tag value, 16 rename a tag, 17 remove a tag, 18 close the window, 19 set the event as cause."
     },
     {
@@ -12363,7 +12644,7 @@
     {
      "name": "Type",
      "wire": "type",
-     "kind": "int",
+     "kind": "enum:CepRuleOperationConditionType",
      "required": true,
      "since": "8.0",
      "summary": "Type of the condition: event tag, event tag value, or whether the event is open, the first, the last, a symptom, a copy, or suppressed."
@@ -12438,7 +12719,7 @@
     {
      "name": "ExecuteWhen",
      "wire": "execute_when",
-     "kind": "int",
+     "kind": "enum:CepRuleOperationTrigger",
      "required": true,
      "since": "8.0",
      "summary": "When the operation runs: 0 when the event occurs, 1 when the event is added to the window, 2 when it is evicted from the window, 3 when the window closes, 4 when the pattern matches. The moments allowed depend on the rule's window type."
@@ -12453,7 +12734,7 @@
     {
      "name": "Type",
      "wire": "type",
-     "kind": "int",
+     "kind": "enum:CepRuleOperationType",
      "required": true,
      "since": "8.0",
      "summary": "Operation to perform: 1 set name, 2 close event, 3 discard, 4 set severity, 5 increase severity, 6 decrease severity, 7 suppress, 8 unsuppress, 9 clone first, 10 clone last, 11 add tag, 12 set tag, 13 set tag value, 14 increase tag value, 15 decrease tag value, 16 rename tag, 17 remove tag, 18 close window, 19 set cause."
@@ -12531,7 +12812,7 @@
     {
      "name": "Type",
      "wire": "type",
-     "kind": "int",
+     "kind": "enum:CepRuleOperationConditionType",
      "required": true,
      "since": "8.0",
      "summary": "Type of the condition: event tag, event tag value, or whether the event is open, the first, the last, a symptom, a copy, or suppressed; the types allowed depend on when the operation runs."
@@ -14935,7 +15216,7 @@
     {
      "name": "DisplayPeriod",
      "wire": "display_period",
-     "kind": "int",
+     "kind": "seconds",
      "summary": "Default time each page is shown in a slideshow, in seconds: 10, 30, 60, 120, 600, 1800 or 3600; defaults to 30."
     },
     {
@@ -15006,7 +15287,7 @@
     {
      "name": "DisplayPeriod",
      "wire": "display_period",
-     "kind": "int",
+     "kind": "seconds",
      "summary": "Default time each page is shown in a slideshow, in seconds: 10, 30, 60, 120, 600, 1800 or 3600; defaults to 30."
     },
     {
@@ -15192,7 +15473,7 @@
     {
      "name": "DisplayPeriod",
      "wire": "display_period",
-     "kind": "int",
+     "kind": "seconds",
      "summary": "Seconds the page stays on screen in slideshow mode: 10, 30, 60, 120, 600, 1800 or 3600; 0 uses the dashboard's display period."
     },
     {
@@ -15218,7 +15499,7 @@
     {
      "name": "DisplayPeriod",
      "wire": "display_period",
-     "kind": "int",
+     "kind": "seconds",
      "summary": "How long the page is shown in slideshow mode, in seconds: 0 uses the dashboard default, or one of 10, 30, 60, 120, 600, 1800 or 3600."
     },
     {
@@ -15428,7 +15709,7 @@
     {
      "name": "DisplayPeriod",
      "wire": "display_period",
-     "kind": "int",
+     "kind": "seconds",
      "summary": "Time the page is shown during a slideshow, in seconds: 10, 30, 60, 120, 600, 1800, or 3600, or 0 to use the default page display period of the dashboard."
     },
     {
@@ -15550,7 +15831,7 @@
     {
      "name": "DisplayPeriod",
      "wire": "display_period",
-     "kind": "int",
+     "kind": "seconds",
      "summary": "Default time each page is shown in a slideshow, in seconds: 10, 30, 60, 120, 600, 1800 or 3600; defaults to 30."
     },
     {
@@ -25481,7 +25762,7 @@
     {
      "name": "DisplayPeriod",
      "wire": "display_period",
-     "kind": "int",
+     "kind": "seconds",
      "summary": "Default time each page is shown in slideshow mode, in seconds."
     },
     {
@@ -25655,7 +25936,7 @@
     {
      "name": "DisplayPeriod",
      "wire": "display_period",
-     "kind": "int",
+     "kind": "seconds",
      "summary": "Seconds the page stays on screen in slideshow mode; 0 uses the dashboard's display period."
     },
     {
@@ -37824,7 +38105,7 @@
     {
      "name": "MarkElements",
      "wire": "markelements",
-     "kind": "int",
+     "kind": "bool",
      "summary": "Whether elements that recently changed status are highlighted: 0 does not mark them, 1 marks them. Defaults to 0."
     },
     {
@@ -38154,7 +38435,7 @@
     {
      "name": "MarkElements",
      "wire": "markelements",
-     "kind": "int",
+     "kind": "bool",
      "summary": "Whether elements that recently changed status are highlighted: 0 does not mark them, 1 marks them. Defaults to 0."
     },
     {
@@ -39647,7 +39928,7 @@
     {
      "name": "MarkElements",
      "wire": "markelements",
-     "kind": "int",
+     "kind": "bool",
      "summary": "Whether elements that recently changed status are highlighted: 0 does not mark them, 1 marks them. Defaults to 0."
     },
     {
@@ -40321,7 +40602,7 @@
     {
      "name": "AccessExpiresIn",
      "wire": "access_expires_in",
-     "kind": "int",
+     "kind": "seconds",
      "since": "7.4",
      "summary": "The lifetime of the OAuth access token, in seconds."
     },
@@ -40633,7 +40914,7 @@
     {
      "name": "AccessExpiresIn",
      "wire": "access_expires_in",
-     "kind": "int",
+     "kind": "seconds",
      "since": "7.4",
      "summary": "The lifetime of the OAuth access token, in seconds."
     },
@@ -40908,7 +41189,7 @@
     {
      "name": "Recovery",
      "wire": "recovery",
-     "kind": "int",
+     "kind": "enum:ActionOperationPhase",
      "summary": "The operation mode that the template is used for: 0 problem operations, 1 recovery operations, 2 update operations."
     },
     {
@@ -41299,7 +41580,7 @@
     {
      "name": "AccessExpiresIn",
      "wire": "access_expires_in",
-     "kind": "int",
+     "kind": "seconds",
      "since": "7.4",
      "summary": "The lifetime of the OAuth access token, in seconds."
     },
@@ -41571,7 +41852,7 @@
     {
      "name": "GuiAccess",
      "wire": "gui_access",
-     "kind": "int",
+     "kind": "enum:GuiAccess",
      "summary": "Frontend authentication method for the group's users: 0 system default, 1 internal, 2 LDAP, 3 frontend access disabled."
     },
     {
@@ -43615,7 +43896,7 @@
     {
      "name": "IpmiPrivilege",
      "wire": "ipmi_privilege",
-     "kind": "int",
+     "kind": "enum:IpmiPrivilege",
      "summary": "IPMI privilege level: 1 callback, 2 user, 3 operator, 4 admin, 5 OEM."
     },
     {
@@ -46348,7 +46629,7 @@
     {
      "name": "NotifyIfCanceled",
      "wire": "notify_if_canceled",
-     "kind": "int",
+     "kind": "bool",
      "summary": "Whether users are notified when the escalation is canceled: 0 no, 1 yes."
     },
     {
@@ -48051,7 +48332,7 @@
     {
      "name": "ServerCheckInterval",
      "wire": "server_check_interval",
-     "kind": "int",
+     "kind": "seconds",
      "summary": "How often, in seconds, the frontend checks that Zabbix server is reachable and warns when it is not; 0 turns the warning off and 10, the default, turns it on."
     },
     {
@@ -48664,7 +48945,7 @@
     {
      "name": "ServerCheckInterval",
      "wire": "server_check_interval",
-     "kind": "int",
+     "kind": "seconds",
      "summary": "How often, in seconds, the frontend checks that Zabbix server is reachable and warns when it is not; 0 turns the warning off and 10, the default, turns it on."
     },
     {
@@ -49536,13 +49817,13 @@
     {
      "name": "PeriodFrom",
      "wire": "period_from",
-     "kind": "int",
+     "kind": "seconds",
      "summary": "The start of the scheduled period, in seconds from the start of the week (Sunday 00:00), from 0 to 604800."
     },
     {
      "name": "PeriodTo",
      "wire": "period_to",
-     "kind": "int",
+     "kind": "seconds",
      "summary": "The end of the scheduled period, in seconds from the start of the week (Sunday 00:00), from 0 to 604800; later than the start."
     }
    ]
@@ -49555,14 +49836,14 @@
     {
      "name": "PeriodFrom",
      "wire": "period_from",
-     "kind": "int",
+     "kind": "seconds",
      "required": true,
      "summary": "The start of the scheduled period, in seconds from the start of the week (Sunday 00:00), from 0 to 604800."
     },
     {
      "name": "PeriodTo",
      "wire": "period_to",
-     "kind": "int",
+     "kind": "seconds",
      "required": true,
      "summary": "The end of the scheduled period, in seconds from the start of the week (Sunday 00:00), from 0 to 604800; later than the start."
     }
@@ -50051,7 +50332,7 @@
     {
      "name": "Ttl",
      "wire": "ttl",
-     "kind": "int",
+     "kind": "seconds",
      "summary": "Time in seconds for which the task remains valid after it is created."
     },
     {
@@ -50674,7 +50955,7 @@
     {
      "name": "DisplayPeriod",
      "wire": "display_period",
-     "kind": "int",
+     "kind": "seconds",
      "summary": "Default time each page is shown in slideshow mode, in seconds: 10, 30, 60, 120, 600, 1800 or 3600. Defaults to 30."
     },
     {
@@ -50728,7 +51009,7 @@
     {
      "name": "DisplayPeriod",
      "wire": "display_period",
-     "kind": "int",
+     "kind": "seconds",
      "summary": "Default time each page is shown in slideshow mode, in seconds: 10, 30, 60, 120, 600, 1800 or 3600. Defaults to 30."
     },
     {
@@ -50906,7 +51187,7 @@
     {
      "name": "DisplayPeriod",
      "wire": "display_period",
-     "kind": "int",
+     "kind": "seconds",
      "summary": "Seconds the page stays on screen in slideshow mode: 10, 30, 60, 120, 600, 1800 or 3600; 0 uses the dashboard's display period."
     },
     {
@@ -50932,7 +51213,7 @@
     {
      "name": "DisplayPeriod",
      "wire": "display_period",
-     "kind": "int",
+     "kind": "seconds",
      "summary": "How long the page is shown in slideshow mode, in seconds: 0 uses the dashboard default, or one of 10, 30, 60, 120, 600, 1800 or 3600."
     },
     {
@@ -51142,7 +51423,7 @@
     {
      "name": "DisplayPeriod",
      "wire": "display_period",
-     "kind": "int",
+     "kind": "seconds",
      "summary": "Seconds the page stays on screen in slideshow mode: 10, 30, 60, 120, 600, 1800 or 3600; 0 uses the dashboard's display period."
     },
     {
@@ -51246,7 +51527,7 @@
     {
      "name": "DisplayPeriod",
      "wire": "display_period",
-     "kind": "int",
+     "kind": "seconds",
      "summary": "Default time each page is shown in slideshow mode, in seconds: 10, 30, 60, 120, 600, 1800 or 3600. Defaults to 30."
     },
     {
@@ -54058,7 +54339,7 @@
     {
      "name": "MinSeverity",
      "wire": "min_severity",
-     "kind": "int",
+     "kind": "enum:Severity",
      "summary": "Return only triggers with a severity equal to or higher than the given one (0 not classified to 5 disaster).",
      "query": {
       "range": "from",
@@ -54411,13 +54692,13 @@
     {
      "name": "Source",
      "wire": "source",
-     "kind": "int",
+     "kind": "enum:EventSource",
      "summary": "The kind of event: 0 a trigger event, 1 discovery, 2 autoregistration, 3 internal, 4 a service event."
     },
     {
      "name": "ObjectType",
      "wire": "object",
-     "kind": "int",
+     "kind": "enum:EventObject",
      "summary": "The kind of object that created the event: 0 trigger, 1 discovered host, 2 discovered service, 3 autoregistered host, 4 item, 5 low-level discovery rule, 6 service."
     },
     {
@@ -54435,7 +54716,7 @@
     {
      "name": "Value",
      "wire": "value",
-     "kind": "int",
+     "kind": "enum:TriggerValue",
      "summary": "The state of the object that the event records; for trigger events, 0 OK and 1 problem."
     },
     {
@@ -54459,7 +54740,7 @@
     {
      "name": "Severity",
      "wire": "severity",
-     "kind": "int",
+     "kind": "enum:Severity",
      "summary": "The current severity of the event, from 0 (not classified) to 5 (disaster)."
     },
     {
@@ -54981,7 +55262,7 @@
     {
      "name": "MinSeverity",
      "wire": "min_severity",
-     "kind": "int",
+     "kind": "enum:Severity",
      "summary": "Return only trigger prototypes whose severity is at least the given value, from 0 (not classified) to 5 (disaster).",
      "query": {
       "range": "from",
@@ -57445,7 +57726,7 @@
     {
      "name": "GuiAccess",
      "wire": "gui_access",
-     "kind": "int",
+     "kind": "enum:GuiAccess",
      "summary": "Frontend authentication method of the group members: 0 system default, 1 internal, 2 LDAP, 3 frontend access disabled."
     },
     {

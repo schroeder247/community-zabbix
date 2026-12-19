@@ -25,7 +25,7 @@ Set-ZbxMap
    [-LabelLocation <ZabbixMapLabelLocation>]
    [-Highlight <bool>]
    [-ExpandProblem <ZabbixMapExpandProblem>]
-   [-MarkElements <int>]
+   [-MarkElements <bool>]
    [-ShowUnacknowledged <ZabbixMapShowUnacknowledged>]
    [-GridSize <int>]
    [-GridShow <bool>]
@@ -81,7 +81,7 @@ Set-ZbxMap
    [-LabelLocation <ZabbixMapLabelLocation>]
    [-Highlight <bool>]
    [-ExpandProblem <ZabbixMapExpandProblem>]
-   [-MarkElements <int>]
+   [-MarkElements <bool>]
    [-ShowUnacknowledged <ZabbixMapShowUnacknowledged>]
    [-GridSize <int>]
    [-GridShow <bool>]
@@ -137,7 +137,7 @@ Set-ZbxMap
    [-LabelLocation <ZabbixMapLabelLocation>]
    [-Highlight <bool>]
    [-ExpandProblem <ZabbixMapExpandProblem>]
-   [-MarkElements <int>]
+   [-MarkElements <bool>]
    [-ShowUnacknowledged <ZabbixMapShowUnacknowledged>]
    [-GridSize <int>]
    [-GridShow <bool>]
@@ -444,7 +444,7 @@ Whether elements that recently changed status are highlighted: 0 does not mark t
 
 | | |
 | --- | --- |
-| Type | `int` |
+| Type | `bool` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -938,11 +938,11 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixMapShowElementLabel`: Bound to -ShowElementLabel (ByPropertyName), -ShowLinkLabel (ByPropertyName). When a map shows labels.
 - `ZabbixMapUpdateLinkRequest[]`: Bound to -Link (ByPropertyName). links of a ZabbixMapUpdateRequest.
 - `string`: Bound to -NewName (ByPropertyName), -LabelStringHost (ByPropertyName), -LabelStringHostGroup (ByPropertyName), -LabelStringTrigger (ByPropertyName), -LabelStringMap (ByPropertyName), -LabelStringImage (ByPropertyName). Text.
-- `int`: Bound to -Width (ByPropertyName), -Height (ByPropertyName), -MarkElements (ByPropertyName), -GridSize (ByPropertyName). A number.
+- `int`: Bound to -Width (ByPropertyName), -Height (ByPropertyName), -GridSize (ByPropertyName). A number.
 - `ZabbixReference<ZabbixImage>`: Bound to -Background (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
 - `ZabbixMapLabelType`: Bound to -LabelType (ByPropertyName), -LabelTypeHost (ByPropertyName), -LabelTypeHostGroup (ByPropertyName), -LabelTypeTrigger (ByPropertyName), -LabelTypeMap (ByPropertyName), -LabelTypeImage (ByPropertyName). What a map element's label shows.
 - `ZabbixMapLabelLocation`: Bound to -LabelLocation (ByPropertyName). Where a map element's label is placed.
-- `bool`: Bound to -Highlight (ByPropertyName), -GridShow (ByPropertyName), -GridAlign (ByPropertyName), -LabelFormat (ByPropertyName), -ExpandMacros (ByPropertyName), -Private (ByPropertyName), -ShowSuppressed (ByPropertyName). True or false.
+- `bool`: Bound to -Highlight (ByPropertyName), -MarkElements (ByPropertyName), -GridShow (ByPropertyName), -GridAlign (ByPropertyName), -LabelFormat (ByPropertyName), -ExpandMacros (ByPropertyName), -Private (ByPropertyName), -ShowSuppressed (ByPropertyName). True or false.
 - `ZabbixMapExpandProblem`: Bound to -ExpandProblem (ByPropertyName). How a map shows the problems of an element.
 - `ZabbixMapShowUnacknowledged`: Bound to -ShowUnacknowledged (ByPropertyName). Which problems a map shows by acknowledgement.
 - `ZabbixReference<ZabbixIconMap>`: Bound to -IconMap (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.

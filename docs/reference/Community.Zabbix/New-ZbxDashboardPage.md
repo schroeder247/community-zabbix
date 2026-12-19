@@ -10,7 +10,7 @@ Builds a dashboard page for the -Page of New-ZbxDashboard and Set-ZbxDashboard.
 ```
 New-ZbxDashboardPage
    [[-Name] <string>]
-   [-DisplayPeriod <int>]
+   [-DisplayPeriod <TimeSpan>]
    [-Widget <ZabbixDashboardPageWidgetRequest[]>]
    [<CommonParameters>]
 ```
@@ -67,7 +67,7 @@ How long the page is shown in slideshow mode, in seconds: 0 uses the dashboard d
 
 | | |
 | --- | --- |
-| Type | `int` |
+| Type | `TimeSpan` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
