@@ -14,7 +14,7 @@ New-ZbxTemplateDashboard
    [-Name] <string>
    [-Uuid <string>]
    -Template <ZabbixReference<ZabbixTemplate>>
-   [-DisplayPeriod <int>]
+   [-DisplayPeriod <TimeSpan>]
    [-AutoStart <bool>]
    -Page <ZabbixTemplateDashboardPageRequest[]>
    [-Force]
@@ -33,7 +33,7 @@ New-ZbxTemplateDashboard
    [[-Name] <string>]
    [-Uuid <string>]
    [-Template <ZabbixReference<ZabbixTemplate>>]
-   [-DisplayPeriod <int>]
+   [-DisplayPeriod <TimeSpan>]
    [-AutoStart <bool>]
    [-Page <ZabbixTemplateDashboardPageRequest[]>]
    -AdditionalProperty <Hashtable>
@@ -113,7 +113,7 @@ Default time each page is shown in slideshow mode, in seconds: 10, 30, 60, 120, 
 
 | | |
 | --- | --- |
-| Type | `int` |
+| Type | `TimeSpan` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -243,7 +243,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 - `string`: Bound to -Uuid (ByPropertyName), -Name (ByPropertyName). Text.
 - `ZabbixReference<ZabbixTemplate>`: Bound to -Template (ByPropertyName). Represents a reference to an API object: a parameter that points at an API object takes its id, its name, or the object itself piped from a Get- cmdlet, and becomes an id before the call — one parameter, three spellings, one resolution.
-- `int`: Bound to -DisplayPeriod (ByPropertyName). A number.
+- `TimeSpan`: Bound to -DisplayPeriod (ByPropertyName).
 - `bool`: Bound to -AutoStart (ByPropertyName). True or false.
 - `ZabbixTemplateDashboardPageRequest[]`: Bound to -Page (ByPropertyName). pages of a ZabbixTemplateDashboardCreateRequest.
 

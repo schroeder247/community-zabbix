@@ -28,10 +28,19 @@ internal sealed class ZabbixDurationAttribute : ArgumentTransformationAttribute
     /// <summary>The longest duration taken, in seconds; no limit when 0.</summary>
     public double MaximumSeconds { get; set; }
 
+    /// <summary>
+    /// A field of a Zabbix record (<c>-DisplayPeriod</c>, <c>-AccessExpiresIn</c>), not a wait of the modules: zero is a value
+    /// the server takes (a dashboard page's 0 is the dashboard's own period), and an empty one is not given, as a piped
+    /// record's unset field or an empty <c>Import-Csv</c> cell is.
+    /// </summary>
+    public bool RecordField { get; set; }
+
     /// <inheritdoc/>
     public override object? Transform(EngineIntrinsics engineIntrinsics, object? inputData)
     {
         object? input = inputData is PSObject wrapped ? wrapped.BaseObject : inputData;
+        if (RecordField && (input is null || (input is string blank && string.IsNullOrWhiteSpace(blank))))
+            return null;
         TimeSpan? duration = input switch
         {
             TimeSpan given => given,
@@ -44,8 +53,8 @@ internal sealed class ZabbixDurationAttribute : ArgumentTransformationAttribute
         };
         if (duration is not { } value)
             throw new ArgumentTransformationMetadataException($"'{input}' is not a duration: give seconds (30), a Zabbix time suffix ('30s', '5m', '1h') or a time span ('00:00:30').");
-        if (value <= TimeSpan.Zero)
-            throw new ArgumentTransformationMetadataException($"'{input}' is not a duration greater than zero.");
+        if (value < TimeSpan.Zero || (value == TimeSpan.Zero && !RecordField))
+            throw new ArgumentTransformationMetadataException(RecordField ? $"'{input}' is not a duration of zero or more." : $"'{input}' is not a duration greater than zero.");
         if ((MinimumSeconds > 0 && value < TimeSpan.FromSeconds(MinimumSeconds)) || (MaximumSeconds > 0 && value > TimeSpan.FromSeconds(MaximumSeconds)))
             throw new ArgumentTransformationMetadataException(string.Create(CultureInfo.InvariantCulture, $"'{input}' is not a duration of {MinimumSeconds} to {MaximumSeconds} seconds."));
         return value;

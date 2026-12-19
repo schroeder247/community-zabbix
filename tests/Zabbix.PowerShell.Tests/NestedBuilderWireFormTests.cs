@@ -256,6 +256,7 @@ public sealed class NestedBuilderWireFormTests
         if (bare == typeof(ulong)) return "5";
         if (bare.IsValueType && typeof(IZabbixId).IsAssignableFrom(bare)) return Activator.CreateInstance(bare, 5UL);   // a typed id: -GroupId 5
         if (bare == typeof(TimeOnly)) return new TimeOnly(2, 0);
+        if (bare == typeof(TimeSpan)) return TimeSpan.FromSeconds(30);   // a number of seconds on the wire: -DisplayPeriod 30
         if (bare == typeof(DateTimeOffset)) return DateTimeOffset.FromUnixTimeSeconds(1_700_000_000);
         if (bare == typeof(JsonElement)) return JsonElement.Parse("\"a=b\"");
         if (bare.IsEnum)

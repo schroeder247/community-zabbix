@@ -1469,6 +1469,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         if (info.Clock) code.Append("    [global::Community.Zabbix.PowerShell.ZabbixClock]\n");
         if (info.TimeOfDay) code.Append("    [global::Community.Zabbix.PowerShell.ZabbixTimeOfDay]\n");
         if (info.Date) code.Append("    [global::Community.Zabbix.PowerShell.ZabbixDate]\n");
+        // a number of seconds, as -DisplayPeriod 30 means (PowerShell's own TimeSpan binding reads a number as ticks); 0 is a value
+        if (info.Duration) code.Append("    [global::Community.Zabbix.PowerShell.ZabbixDuration(RecordField = true)]\n");
         if (info.Json) code.Append("    [ZabbixJson]\n");
         // A Zabbix grammar's parameter is its SDK type, bound from the text as written, a TimeSpan, a typed value or a list.
         if (info.Grammar is { } grammar) code.Append(ZabbixValueAttribute(grammar));
@@ -1560,7 +1562,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     // ZabbixValueAttribute<T>, T this type.
     // Scalar: the object an id field takes as a reference (ScalarReference), the parameter ZabbixReference<TEntity>.
     // IdReference: the object an id field takes as a reference by its id or the object only (InterfaceReference).
-    private sealed record ParamInfo(string Type, bool Secret, bool IsId, bool IsStruct, ReferenceListInfo? Reference = null, bool Flags = false, string? PairName = null, bool Json = false, bool Clock = false, bool TimeOfDay = false, bool Date = false, string? Grammar = null, EntityInfo? Scalar = null, EntityInfo? IdReference = null);
+    private sealed record ParamInfo(string Type, bool Secret, bool IsId, bool IsStruct, ReferenceListInfo? Reference = null, bool Flags = false, string? PairName = null, bool Json = false, bool Clock = false, bool TimeOfDay = false, bool Date = false, bool Duration = false, string? Grammar = null, EntityInfo? Scalar = null, EntityInfo? IdReference = null);
 
     /// <summary>A nested single-id request record recognized as a reference to an entity the generated entity table already knows.</summary>
     /// <param name="EntityObject">The entity's API object name (<c>hostgroup</c>).</param>
@@ -1614,6 +1616,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
                     ? new("global::Community.Zabbix.PowerShell.ZabbixReference<" + Qualified(polled.Read.Name) + ">?", false, false, false, IdReference: polled)
                     : new((_ids.ClrType(serviceObject, field.Wire, record) ?? "ulong") + "?", false, true, true);
             case "clock": return new("global::System.DateTimeOffset?", false, false, true, Clock: true);
+            case "seconds" or "milliseconds": return new("global::System.TimeSpan?", false, false, true, Duration: true);
             case "date": return new("global::System.DateOnly?", false, false, true, Date: true);
             case "timeofday": return new("global::System.TimeOnly?", false, false, true, TimeOfDay: true);
             case "string": return secret ? new("global::System.Security.SecureString?", true, false, false) : new("string?", false, false, false);

@@ -30,7 +30,7 @@ New-ZbxMap
    [-LabelType <ZabbixMapLabelType>]
    [-LabelLocation <ZabbixMapLabelLocation>]
    [-Highlight <bool>]
-   [-MarkElements <int>]
+   [-MarkElements <bool>]
    [-ShowUnacknowledged <ZabbixMapShowUnacknowledged>]
    [-GridSize <int>]
    [-GridShow <bool>]
@@ -83,7 +83,7 @@ New-ZbxMap
    [-LabelType <ZabbixMapLabelType>]
    [-LabelLocation <ZabbixMapLabelLocation>]
    [-Highlight <bool>]
-   [-MarkElements <int>]
+   [-MarkElements <bool>]
    [-ShowUnacknowledged <ZabbixMapShowUnacknowledged>]
    [-GridSize <int>]
    [-GridShow <bool>]
@@ -421,7 +421,7 @@ Whether elements that recently changed status are highlighted: 0 does not mark t
 
 | | |
 | --- | --- |
-| Type | `int` |
+| Type | `bool` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -820,14 +820,14 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `string`: Bound to -Name (ByPropertyName), -LabelStringHost (ByPropertyName), -LabelStringHostGroup (ByPropertyName), -LabelStringTrigger (ByPropertyName), -LabelStringMap (ByPropertyName), -LabelStringImage (ByPropertyName). Text.
-- `bool`: Bound to -Private (ByPropertyName), -ShowSuppressed (ByPropertyName), -Highlight (ByPropertyName), -GridShow (ByPropertyName), -GridAlign (ByPropertyName), -LabelFormat (ByPropertyName), -ExpandMacros (ByPropertyName). True or false.
+- `bool`: Bound to -Private (ByPropertyName), -ShowSuppressed (ByPropertyName), -Highlight (ByPropertyName), -MarkElements (ByPropertyName), -GridShow (ByPropertyName), -GridAlign (ByPropertyName), -LabelFormat (ByPropertyName), -ExpandMacros (ByPropertyName). True or false.
 - `ZabbixMapExpandProblem`: Bound to -ExpandProblem (ByPropertyName). How a map shows the problems of an element.
 - `ZabbixMapShapeRequest[]`: Bound to -Shape (ByPropertyName). shapes of a ZabbixMapCreateRequest.
 - `ZabbixMapLineRequest[]`: Bound to -Line (ByPropertyName). lines of a ZabbixMapCreateRequest.
 - `ZabbixMapElementRequest[]`: Bound to -Element (ByPropertyName). selements of a ZabbixMapCreateRequest.
 - `ZabbixMapUserRequest[]`: Bound to -User (ByPropertyName). users of a ZabbixMapCreateRequest.
 - `ZabbixMapUserGroupRequest[]`: Bound to -UserGroup (ByPropertyName). userGroups of a ZabbixMapCreateRequest.
-- `int`: Bound to -Width (ByPropertyName), -Height (ByPropertyName), -MarkElements (ByPropertyName), -GridSize (ByPropertyName). A number.
+- `int`: Bound to -Width (ByPropertyName), -Height (ByPropertyName), -GridSize (ByPropertyName). A number.
 - `ZabbixMapLinkRequest[]`: Bound to -Link (ByPropertyName). links of a ZabbixMapCreateRequest.
 - `ZabbixMapBackgroundScale`: Bound to -BackgroundScale (ByPropertyName). How a map's background image is sized.
 - `ZabbixMapShowElementLabel`: Bound to -ShowElementLabel (ByPropertyName), -ShowLinkLabel (ByPropertyName). When a map shows labels.

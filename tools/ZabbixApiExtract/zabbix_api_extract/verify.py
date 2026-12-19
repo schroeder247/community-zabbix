@@ -1366,7 +1366,7 @@ class Model:
 
 SOURCE_KINDS = {
     'id': ('id',), 'cuid': ('string',), 'selementid': ('id',), 'ids': ('list:id',), 'cuids': ('list:string',),
-    'int32': ('int', 'enum:', 'bool', 'long', 'clock', 'timeofday'), 'ints32': ('list:int', 'list:enum:'), 'uint64': ('ulong',), 'uints64': ('list:ulong',),
+    'int32': ('int', 'enum:', 'bool', 'long', 'clock', 'timeofday', 'seconds'), 'ints32': ('list:int', 'list:enum:'), 'uint64': ('ulong',), 'uints64': ('list:ulong',),
     'float': ('double',), 'floats': ('list:double',), 'boolean': ('apibool', 'bool'), 'flag': ('apibool', 'bool'),
     'object': ('object:',), 'objects': ('list:object:',), 'strings_utf8': ('list:string',), 'user_macros': ('list:string',),
     'colors': ('list:string',), 'filter_values': ('list:string',), 'output': ('output',), 'filter': ('filter',),

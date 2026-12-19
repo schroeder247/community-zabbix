@@ -22,20 +22,8 @@
    "reason": "CHost::updateForce hands each host to massUpdate as array_diff_key(host, …) plus a rebuilt 'hosts' key (CHost.php 7.0:840-872), which stores the hosts row these columns belong to; verify loses the request through the rebuilt array. 8.0 validates them itself"
   },
   {
-   "key": "* INT-ENUM *dashboard.* /display_period",
-   "reason": "a closed set of durations in seconds (10 to 3600), not named defines: an int is the value"
-  },
-  {
-   "key": "* INT-ENUM *dashboard.* /pages/display_period",
-   "reason": "a page's display period: 0 (the dashboard's) or a duration in seconds, not named defines"
-  },
-  {
    "key": "* INT-ENUM * /authtype",
    "reason": "one field, two enums by item type: HTTP_AUTH_* for HTTP agent items, ITEM_AUTHTYPE_* for SSH items (API_MULTIPLE by type, CItemGeneral.php 8.0:331); kept an int"
-  },
-  {
-   "key": "* INT-ENUM settings.update /server_check_interval",
-   "reason": "0 or SERVER_CHECK_INTERVAL: an interval in seconds (10), not an enum"
   },
   {
    "key": "* INT-ENUM maintenance.* /timeperiods/every",

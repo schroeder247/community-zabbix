@@ -13,7 +13,7 @@ Changes a template dashboard.
 Set-ZbxTemplateDashboard
    [-Uuid <string>]
    [-NewName <string>]
-   [-DisplayPeriod <int>]
+   [-DisplayPeriod <TimeSpan>]
    [-AutoStart <bool>]
    [-Page <ZabbixTemplateDashboardUpdatePageRequest[]>]
    [-AdditionalProperty <Hashtable>]
@@ -34,7 +34,7 @@ Set-ZbxTemplateDashboard
    [-Name] <string[]>
    [-Uuid <string>]
    [-NewName <string>]
-   [-DisplayPeriod <int>]
+   [-DisplayPeriod <TimeSpan>]
    [-AutoStart <bool>]
    [-Page <ZabbixTemplateDashboardUpdatePageRequest[]>]
    [-AdditionalProperty <Hashtable>]
@@ -55,7 +55,7 @@ Set-ZbxTemplateDashboard
    -Id <ZabbixTemplateDashboardId[]>
    [-Uuid <string>]
    [-NewName <string>]
-   [-DisplayPeriod <int>]
+   [-DisplayPeriod <TimeSpan>]
    [-AutoStart <bool>]
    [-Page <ZabbixTemplateDashboardUpdatePageRequest[]>]
    [-AdditionalProperty <Hashtable>]
@@ -159,7 +159,7 @@ Default time each page is shown in slideshow mode, in seconds: 10, 30, 60, 120, 
 
 | | |
 | --- | --- |
-| Type | `int` |
+| Type | `TimeSpan` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -303,7 +303,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `string`: Bound to -Uuid (ByPropertyName), -NewName (ByPropertyName). Text.
-- `int`: Bound to -DisplayPeriod (ByPropertyName). A number.
+- `TimeSpan`: Bound to -DisplayPeriod (ByPropertyName).
 - `bool`: Bound to -AutoStart (ByPropertyName). True or false.
 - `ZabbixTemplateDashboardUpdatePageRequest[]`: Bound to -Page (ByPropertyName). pages of a ZabbixTemplateDashboardUpdateRequest.
 

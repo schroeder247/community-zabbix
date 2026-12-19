@@ -814,15 +814,12 @@ public sealed class GeneratedApiTests
     public void A_code_shaped_field_is_an_enum_or_a_flag_unless_reviewed()
     {
         // A field whose name says it holds a code (a type, a mode, a status, a state, a show_ flag) is an enum or a bool.
-        // Reviewed, each an integer for a reason: a CEP rule operation's type, and the type of a condition of its filter
-        // or its scope filter, is a class constant whose set depends on the execution mode; a connector's item_value_type
+        // Reviewed, each an integer for a reason: a connector's item_value_type
         // and a media type's tokens_status are bit sets no define names bit by bit; authtype is two enums by item type
         // (HTTP_AUTH_* for HTTP agent items, ITEM_AUTHTYPE_* for SSH);
         // a map element's viewtype has one define (SYSMAP_ELEMENT_AREA_VIEWTYPE_GRID).
         string[] reviewed =
         [
-            "CepRuleOperation.type", "CepRuleOperationFilterConditionRequest.type", "CepRuleOperationRequest.type",
-            "CepRuleOperationScopeFilterConditionRequest.type",
             "Connector.item_value_type", "ConnectorCreateRequest.item_value_type", "ConnectorUpdateRequest.item_value_type",
             "DiscoveryRule.authtype", "DiscoveryRuleCreateRequest.authtype", "DiscoveryRulePrototype.authtype",
             "DiscoveryRulePrototypeCreateRequest.authtype", "DiscoveryRulePrototypeUpdateRequest.authtype", "DiscoveryRuleUpdateRequest.authtype",
