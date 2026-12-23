@@ -125,6 +125,7 @@ public sealed class SessionFamilyCommandsTests
     [InlineData("Register-ZbxPassiveProxyTaskHandler")]
     [InlineData("Unregister-ZbxPassiveProxyConfigHandler")]
     [InlineData("Unregister-ZbxActiveProxyDataProvider")]
+    [InlineData("Write-ZbxActiveProxyHistory")]
     [InlineData("Write-ZbxPassiveProxyHistory")]
     public void A_command_that_acts_on_one_session_takes_Session_first_and_answers_to_Name_as_every_other_session_command_does(string command)
     {

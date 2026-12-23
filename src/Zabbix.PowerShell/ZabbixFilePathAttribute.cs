@@ -9,10 +9,10 @@ namespace Community.Zabbix.PowerShell;
 
 /// <summary>
 /// A file the command reads (<c>-Certificate</c>, <c>-CertificateKey</c>, <c>-CertificateAuthority</c>,
-/// <c>-CertificateRevocationList</c>), as the full file-system path: a relative path or a PowerShell path
+/// <c>-CertificateRevocationList</c>) or a directory it keeps files in (<c>-BufferPath</c>), as the full file-system path: a relative path or a PowerShell path
 /// (<c>~/pki/ca.crt</c>, <c>.\client.key</c>) is resolved against the current PowerShell location, which is not the
-/// process's working directory .NET resolves against, and a <see cref="FileInfo"/> (<c>Get-Item</c>) gives its own.
-/// Whether the file exists is the reader's to say, when the connection is built.
+/// process's working directory .NET resolves against, and a <see cref="FileSystemInfo"/> (<c>Get-Item</c>) gives its own.
+/// Whether it exists is the reader's to say, when the connection is built.
 /// </summary>
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field, AllowMultiple = false)]
 internal sealed class ZabbixFilePathAttribute : ArgumentTransformationAttribute
@@ -24,7 +24,7 @@ internal sealed class ZabbixFilePathAttribute : ArgumentTransformationAttribute
         object? input = inputData is PSObject wrapped ? wrapped.BaseObject : inputData;
         return input switch
         {
-            FileInfo file => file.FullName,
+            FileSystemInfo item => item.FullName,
             string text when !string.IsNullOrWhiteSpace(text) => Resolve(engineIntrinsics, text),
             _ => input,
         };

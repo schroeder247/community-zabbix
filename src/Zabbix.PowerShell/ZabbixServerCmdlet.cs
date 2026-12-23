@@ -267,42 +267,6 @@ public abstract class ZabbixServerCmdlet : ZabbixCmdlet
     private protected ZabbixBatchOptions BatchOptions(int? batchSize, int throttleLimit, ZabbixBatchFailurePolicy? failurePolicy)
         => new() { BatchSize = batchSize, MaxDegreeOfParallelism = Math.Max(1, throttleLimit), FailurePolicy = failurePolicy ?? (StopsOnError() ? ZabbixBatchFailurePolicy.Stop : ZabbixBatchFailurePolicy.Bisect) };
 
-    // The dynamic parameters this invocation was given (DynamicParameters), read back by name.
-    private RuntimeDefinedParameterDictionary? _dynamic;
-
-    /// <summary>
-    /// The dynamic parameters the parameters already bound add (<see cref="IDynamicParameters.GetDynamicParameters"/> of
-    /// a derived command): a parameter that only means something beside another one exists only then, as the cmdlet
-    /// guidelines describe (<c>-ThrottleLimit</c> beside <c>-BatchSize</c>, <c>-Clear</c> beside <c>-UnlinkTemplate</c>).
-    /// The engine calls it before any pipeline input, so a trigger is a command-line parameter, never a piped one.
-    /// </summary>
-    /// <returns>The parameters, or <see langword="null"/> when there are none.</returns>
-    private protected object? DynamicParameters()
-    {
-        var dynamic = new RuntimeDefinedParameterDictionary();
-        AddDynamicParameters(dynamic);
-        _dynamic = dynamic;
-        return dynamic.Count == 0 ? null : dynamic;
-    }
-
-    /// <summary>Adds the dynamic parameters the parameters already bound call for. The base adds none.</summary>
-    /// <param name="dynamic">The parameters to add to.</param>
-    private protected virtual void AddDynamicParameters(RuntimeDefinedParameterDictionary dynamic)
-    {
-    }
-
-    /// <summary>A dynamic parameter of <paramref name="type"/>, in every parameter set, with <paramref name="attributes"/>.</summary>
-    /// <param name="name">The parameter's name.</param>
-    /// <param name="type">Its type.</param>
-    /// <param name="attributes">Its validation attributes, after <see cref="ParameterAttribute"/>.</param>
-    private protected static RuntimeDefinedParameter DynamicParameter(string name, Type type, params Attribute[] attributes)
-        => new(name, type, [new ParameterAttribute(), .. attributes]);
-
-    /// <summary>The value a dynamic parameter was given; <see langword="null"/> when it was not added or not given.</summary>
-    /// <param name="name">The parameter's name.</param>
-    private protected object? DynamicValue(string name)
-        => _dynamic is not null && _dynamic.TryGetValue(name, out RuntimeDefinedParameter? parameter) && parameter.IsSet ? parameter.Value : null;
-
     /// <summary>
     /// Whether a batch the server refused under <see cref="ZabbixBatchFailurePolicy.Stop"/> ended this command's run:
     /// <see cref="ChangeInBatches"/> then sends nothing more, and names each object it is given as not sent.

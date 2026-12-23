@@ -20,10 +20,10 @@ output is its module folder:
 | --- | --- | --- | --- |
 | `Community.Zabbix` | `src/Zabbix.PowerShell` (`Community.Zabbix.PowerShell.dll`) | 273 | the API (generated CRUD), connections, `Send-ZbxData` and `Get-ZbxAgentItem`, the server's diagnostics, history, watches, configuration documents, frontend page links (`Show-ZbxPage`); the shared infrastructure below |
 | `Community.Zabbix.Agent` | `src/Zabbix.PowerShell.Agent` (`Community.Zabbix.PowerShell.Agent.dll`) | 19 | active and passive agent sessions, item handlers, agent-host provisioning |
-| `Community.Zabbix.Proxy` | `src/Zabbix.PowerShell.Proxy` (`Community.Zabbix.PowerShell.Proxy.dll`) | 33 | active and passive proxy sessions, proxy protocol builders, the connector stream |
+| `Community.Zabbix.Proxy` | `src/Zabbix.PowerShell.Proxy` (`Community.Zabbix.PowerShell.Proxy.dll`) | 34 | active and passive proxy sessions, proxy protocol builders, the connector stream |
 
 `Import-Module src/Zabbix.PowerShell/bin/Debug/net10.0/Community.Zabbix.psd1` (pwsh 7.6+, the first PowerShell on .NET 10); the siblings declare
-`RequiredModules = Community.Zabbix`, pinned to its GUID and the same version in a release build and checked against the build at import in a prerelease (`ZabbixModuleFamily`); no command is hidden behind an experimental feature. Together the three export 325 cmdlets, each documented in its module's built MAML and in one reference page (built under each project's `obj/`, published by docfx).
+`RequiredModules = Community.Zabbix`, pinned to its GUID and the same version in a release build and checked against the build at import in a prerelease (`ZabbixModuleFamily`); no command is hidden behind an experimental feature. Together the three export 326 cmdlets, each documented in its module's built MAML and in one reference page (built under each project's `obj/`, published by docfx).
 `tools/Stage-ZbxModules.ps1` lays the three out as installed module folders (what the release publishes).
 `src/Zabbix.PowerShell.Otlp` builds the module's OTLP export, which `Community.Zabbix`'s folder carries in `dependencies/`
 and loads in a load context of the module's own ([Assembly isolation](#assembly-isolation)).
@@ -69,7 +69,7 @@ still takes the whole `.get` selection. Paging is the engine's
 hand-written reads (`Get-ZbxTrend`, `Get-ZbxGraphItem`, `Get-ZbxTask`, `Get-ZbxHANode`,
 `Get-ZbxQueue`) page the same way through `ZabbixServerCmdlet.Paging`. A parameter that only means something beside another one is
 dynamic (`IDynamicParameters`, the cmdlet guidelines' pattern): `Set-ZbxHost`/`Set-ZbxTemplate -UnlinkTemplate` adds
-`-Clear`, and every batched command's `-BatchSize` adds `-ThrottleLimit` (`ZabbixServerCmdlet.AddDynamicParameters`,
+`-Clear`, every batched command's `-BatchSize` adds `-ThrottleLimit`, and a session's `-BufferMode` adds `-BufferPath` (mandatory), `-MemoryBufferSize` and `-MemoryBufferAge` (`ZabbixCmdlet.AddDynamicParameters`,
 one `RuntimeDefinedParameterDictionary` so a command's own and its base's compose). `-Clear` is described by `cmdlets.objects.<object>.templateUnlink` in the overlay. A dynamic
 parameter has no syntax line of its own, so its help is in the description of the parameter that adds it. A `.get` that takes a time window gets
 `-From`/`-Till` (`DateTimeOffset`: a date, Unix seconds or `clock.ns` text), and one that takes history's value type gets
@@ -274,7 +274,7 @@ reads come from two seams, never a template:
   prints under "Before you run the examples", what stands between two regions is the next example's own setup ("Before
   this example, run:"), and what stands after the last region is the page's "Clean up". `tools/Test-ZbxHelpExamples.ps1`
   runs the file whole against a live server, so the help shows exactly what the run needed. Every hand-written command
-  has one: 204 help scripts across the three modules.
+  has one: 205 help scripts across the three modules.
 - **A generated command** gets its synopsis, description and examples from `Zabbix.Generator`
   (`ZabbixCmdletEmitter.Help.cs`), written as the class's doc comment (`<para type="synopsis">`,
   `<para type="description">`, `<example title="..."><code>...</code><para>...</para></example>`). They are composed from
@@ -319,7 +319,7 @@ the region that needs them, and whatever they leave behind removed after the las
 result in the command's page, and `tests/lab/live.sh examples` runs it.
 
 A dynamic parameter (`IDynamicParameters`) is documented from the source as a static one is. `CommandSourceParser` finds every
-`dynamic.Add(name, DynamicParameter(name, typeof(T), ...))` of a command's class chain, describes the parameter by the `<summary>`
+`dynamic.Add(name, DynamicParameter(name, typeof(T), ...))` of a command's class chain (`mandatory: true` makes it a required one), describes the parameter by the `<summary>`
 of the member of that name in the same class, and reads from the `if` conditions around the call which parameters add it. The
 help then says "This is a dynamic parameter: the command has it only when -BatchSize is given", the syntax shows it straight
 after the parameter that adds it, and the page's table has a `Dynamic` row. A dynamic parameter with no such member, or whose
@@ -346,7 +346,7 @@ where supported) with typed values, positions, pipeline input and globbing, INPU
 Version" link. A parameter whose every `[Parameter]` says `DontShow` (the `-InputObject` a `Get-`, `New-`, `Set-` or
 `Remove-` takes piped objects through) is hidden from the user, so no syntax line, parameter entry or input type
 names it. The same run writes **one Markdown reference page per command** (PlatyPS's section order) into
-`docs/reference/<module>/` (273, 19 and 33 pages, each folder with its `README.md` index), committed so it reads on GitHub;
+`docs/reference/<module>/` (273, 19 and 34 pages, each folder with its `README.md` index), committed so it reads on GitHub;
 docfx publishes it as `reference/<module>/`, the page `Get-Help <cmdlet> -Online` opens.
 Seven `about_` topics ship in `en-US/`: `about_Community.Zabbix` (the module in one page), `about_Community.Zabbix_Sessions`,
 `about_Community.Zabbix_Properties`, `about_Community.Zabbix_Pipeline`, `about_Community.Zabbix_Filters`,

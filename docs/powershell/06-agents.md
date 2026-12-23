@@ -155,6 +155,21 @@ ha[127.0.0.1:10051]              0 host [web-01] not found
 
 Every other `-Server` of the modules (`Send-ZbxData`, `Start-ZbxActiveProxy`) names one server, and a list there is its HA nodes.
 
+### Keep unsent values through a restart
+
+An active agent retries until the server takes a value, and keeps what waits in memory. When the session ends while the server is away,
+those values are lost. `-BufferMode Hybrid` moves them to files under `-BufferPath` when the server stays away and when the session
+stops, and `-BufferMode Disk` writes every value to the files before it's sent. The next session with the same `-Name` and `-Server` sends
+them before anything new:
+
+```powershell
+Start-ZbxActiveAgent -Name 'web-agent' -HostName 'web-01' -Server 'zabbix.example' -BufferMode Hybrid -BufferPath '/var/lib/zabbix-agent'
+```
+
+A hybrid buffer takes 16 MB of memory before it moves to disk. `-MemoryBufferSize` and `-MemoryBufferAge` change that.
+To start the next session while the server is still away, add `-NoWait`: without it the command waits for the server's item list, and
+stops the session when none comes.
+
 ### Answer a key with a scriptblock
 
 `Register-ZbxAgentHandler` adds a scriptblock for a key on an active or a passive agent, and `Unregister-ZbxAgentHandler`

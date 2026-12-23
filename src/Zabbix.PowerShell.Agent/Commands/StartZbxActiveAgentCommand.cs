@@ -38,13 +38,18 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// (<c>Get-ZbxActiveAgent</c>) says when it arrived. <c>Wait-ZbxSession</c> keeps a script running for as long as the
 /// agent does.
 /// </para>
+/// <para type="description">
+/// The values the server hasn't taken wait in memory, and those still waiting when the session ends are lost. With
+/// <c>-BufferMode Hybrid</c> or <c>Disk</c> they are kept in files under <c>-BufferPath</c>, and the next session of the
+/// same name sends them, oldest first.
+/// </para>
 /// </summary>
 /// <remarks>
-/// Runs a <see cref="ZabbixActiveAgentDestination"/>; its session state is not persisted.
+/// Runs a <see cref="ZabbixActiveAgentDestination"/>; of its state only the values waiting are persisted, with <c>-BufferMode</c>.
 /// </remarks>
 [Cmdlet(VerbsLifecycle.Start, "ZbxActiveAgent", SupportsShouldProcess = true, DefaultParameterSetName = ParameterSets.Wait)]
 [OutputType(typeof(ZabbixAgentSession))]
-public sealed class StartZbxActiveAgentCommand : ZabbixAgentSessionCommand
+public sealed class StartZbxActiveAgentCommand : ZabbixAgentSessionCommand, IDynamicParameters
 {
     /// <summary>
     /// Where the agent sends, as Zabbix's <c>ServerActive</c> spells it: <c>host</c> or <c>host:port</c> (port 10051
@@ -118,6 +123,54 @@ public sealed class StartZbxActiveAgentCommand : ZabbixAgentSessionCommand
     public ZabbixTlsConnectMode? Tls { get; set; }
 
     /// <summary>
+    /// Where the agent keeps the values the server hasn't taken yet, by the words of Zabbix proxy's <c>ProxyBufferMode</c>:
+    /// <c>Memory</c> (the default), <c>Disk</c>, or <c>Hybrid</c>, which keeps them in memory and moves them to disk while the
+    /// server is away or the memory fills, and when the session stops. <c>Disk</c> and <c>Hybrid</c> need
+    /// <c>-BufferPath</c>; <c>Hybrid</c> takes <c>-MemoryBufferSize</c> and <c>-MemoryBufferAge</c> too.
+    /// </summary>
+    /// <remarks>The SDK's <c>UseMemoryStore</c>, <c>UseFileStore</c> and <c>UseHybridStore</c>.</remarks>
+    [Parameter]
+    public ZabbixBufferMode BufferMode { get; set; }
+
+    /// <summary>
+    /// The directory the agent's values are kept in, in a directory of their own named after the session; made when it isn't
+    /// there. A session started again under the same <c>-Name</c> and
+    /// <c>-Server</c> sends what the last one left. A session holds its directory for itself: two that run at once
+    /// can share <c>-BufferPath</c> under different names.
+    /// </summary>
+    private string? BufferPath => DynamicValue(nameof(BufferPath)) as string;
+
+    /// <summary>
+    /// How many bytes of memory the waiting values may take, estimated, before they move to disk: at least 128KB, 16MB when
+    /// omitted (Zabbix proxy's <c>ProxyMemoryBufferSize</c>). Only <c>Hybrid</c> takes it.
+    /// </summary>
+    private long? MemoryBufferSize => DynamicValue(nameof(MemoryBufferSize)) as long?;
+
+    /// <summary>
+    /// How long a value may wait in memory before what memory holds moves to disk: Zabbix's time suffix (<c>'10m'</c>),
+    /// seconds or a time span, 10 minutes to 10 days; no limit when omitted (Zabbix proxy's
+    /// <c>ProxyMemoryBufferAge</c>). Only <c>Hybrid</c> takes it.
+    /// </summary>
+    private TimeSpan? MemoryBufferAge => DynamicValue(nameof(MemoryBufferAge)) as TimeSpan?;
+
+    /// <summary>The dynamic parameters: <c>-BufferPath</c> beside a <c>-BufferMode</c> that keeps values on disk, and the memory's limits beside <c>Hybrid</c>.</summary>
+    /// <returns>The parameters, or <see langword="null"/> when there are none.</returns>
+    public object? GetDynamicParameters() => DynamicParameters();
+
+    /// <inheritdoc/>
+    private protected override void AddDynamicParameters(RuntimeDefinedParameterDictionary dynamic)
+    {
+        base.AddDynamicParameters(dynamic);
+        if (BufferMode is ZabbixBufferMode.Disk or ZabbixBufferMode.Hybrid)
+            dynamic.Add(nameof(BufferPath), DynamicParameter(nameof(BufferPath), typeof(string), mandatory: true, new ZabbixFilePathAttribute(), new ValidateNotNullOrWhiteSpaceAttribute()));
+        if (BufferMode is ZabbixBufferMode.Hybrid)
+        {
+            dynamic.Add(nameof(MemoryBufferSize), DynamicParameter(nameof(MemoryBufferSize), typeof(long), new ValidateRangeAttribute(128 * 1024L, long.MaxValue)));
+            dynamic.Add(nameof(MemoryBufferAge), DynamicParameter(nameof(MemoryBufferAge), typeof(TimeSpan), new ZabbixDurationAttribute { MinimumSeconds = 600, MaximumSeconds = 864000 }));
+        }
+    }
+
+    /// <summary>
     /// How long to wait for the server's first answer: Zabbix's time suffix (<c>'30s'</c>), seconds or a time span; 30
     /// seconds by default. When it passes, the agent is stopped and the command writes an OperationTimeout error. Not with
     /// <c>-NoWait</c>.
@@ -180,6 +233,8 @@ public sealed class StartZbxActiveAgentCommand : ZabbixAgentSessionCommand
             options.RefreshInterval = RefreshInterval;
             options.HeartbeatInterval = HeartbeatInterval;
             if (tls is not null || file is null) options.Connection.Tls = tls;
+            options.MemoryBufferSize = MemoryBufferSize;
+            options.MemoryBufferAge = MemoryBufferAge;
             options.WaitForServerAtStart = !NoWait;                                     // a command finishes its action, within -Timeout
             ApplyKeys(options.KeyRules, bundled => options.IncludeBundledItems = bundled);
         }
@@ -188,12 +243,12 @@ public sealed class StartZbxActiveAgentCommand : ZabbixAgentSessionCommand
         bool timedOut = false;
         async Task<ZabbixAgentSession?> StartAsync(CancellationToken cancellationToken)
         {
-            if (NoWait) return await ZabbixAgentSession.StartActiveAsync(Name, Configure, plugins, pluginSettings, handlers, time, cancellationToken).ConfigureAwait(false);
+            if (NoWait) return await ZabbixAgentSession.StartActiveAsync(Name, Configure, BufferMode, BufferPath, plugins, pluginSettings, handlers, time, cancellationToken).ConfigureAwait(false);
             using var timeout = new CancellationTokenSource(Timeout, time);
             using var waiting = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeout.Token);
             try
             {
-                return await ZabbixAgentSession.StartActiveAsync(Name, Configure, plugins, pluginSettings, handlers, time, waiting.Token).ConfigureAwait(false);
+                return await ZabbixAgentSession.StartActiveAsync(Name, Configure, BufferMode, BufferPath, plugins, pluginSettings, handlers, time, waiting.Token).ConfigureAwait(false);
             }
             // Once -Timeout has passed, the wait ended for want of an answer, however it surfaces: the token's cancellation, or
             // the TimeoutException of the last exchange's own deadline falling at the same moment, which the retry pipeline

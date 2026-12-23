@@ -80,6 +80,16 @@ Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.exampl
 Stop-ZbxActiveAgent -Name 'web-agent'
 #endregion
 
+#region Keep unsent values through an outage and a restart
+# Values the server hasn't taken wait in memory by default, and end with the session. With -BufferMode Hybrid they move to
+# files under -BufferPath while the server is away and when the session stops, and the next session of the same name sends
+# them first; Disk writes each value to the files before it's sent.
+Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051' -BufferMode Hybrid -BufferPath './agent-buffer'
+Get-ZbxActiveAgent -Name 'web-agent' | Select-Object Name, Kind, @{ Name = 'Waiting'; Expression = { $_.AgentStatus.Stored } }
+Stop-ZbxActiveAgent -Name 'web-agent'
+Remove-Item -Path './agent-buffer' -Recurse
+#endregion
+
 #region Run an agent for the length of a script
 # A script that pushes agent data while it does its own work, and always stops the agent, even on failure.
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051'

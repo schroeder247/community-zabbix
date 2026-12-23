@@ -253,7 +253,7 @@ public sealed class ZabbixPassiveProxySession : IZabbixSessionKind<ZabbixPassive
     /// <inheritdoc/>
     ZabbixPowerShellLoggerProvider IZabbixLoggedSession.Logs => _session.Logs;
 
-    internal static async Task<ZabbixPassiveProxySession> StartAsync(string name, Action<ZabbixProxyOptions> configure, TimeProvider time, CancellationToken cancellationToken)
+    internal static async Task<ZabbixPassiveProxySession> StartAsync(string name, Action<ZabbixProxyOptions> configure, ZabbixBufferMode bufferMode, string? bufferPath, TimeProvider time, CancellationToken cancellationToken)
     {
         var registered = new Registered(name);
         ZabbixPassiveProxy? proxy = null;
@@ -262,6 +262,7 @@ public sealed class ZabbixPassiveProxySession : IZabbixSessionKind<ZabbixPassive
             ILogger log = loggers.CreateLogger("Community.Zabbix.PowerShell.Sessions.PassiveProxy");
             proxy = ZabbixPassiveProxy.CreateBuilder(name)
                 .Configure(configure)
+                .UseBuffer(bufferMode, bufferPath)
                 .OnConfiguration(registered.ConfigAsync)
                 .OnStatistics(registered.StatsAsync)
                 .OnQueue(registered.QueueAsync)

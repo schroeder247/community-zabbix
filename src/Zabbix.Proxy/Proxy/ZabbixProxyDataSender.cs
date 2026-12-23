@@ -157,16 +157,22 @@ internal sealed class ZabbixProxyDataSender
         ZabbixProxyStores stores = _stores;
         // Before the history is leased: the values stored before one of these positions are then in this page, or behind it.
         List<ZabbixProxyHistoryItem> positions = _agents?.Positions.Waiting(_pageSize) ?? [];
-        (List<ZabbixProxyHistoryItem> history, _unmapped) = await ZabbixProxyPaging.FillAsync(_history, _pageSize, stores.History, _config(), cancellationToken).ConfigureAwait(false);
+        // History names its items by the ids of the configuration. Before the first one arrives, what an earlier process left in
+        // a durable store waits there: mapped to no item, it would be dropped as values of items the server took away.
+        ZabbixProxyConfiguration config = _config();
+        bool configured = !ReferenceEquals(config, ZabbixProxyConfiguration.Empty);
+        (List<ZabbixProxyHistoryItem> history, _unmapped) = configured
+            ? await ZabbixProxyPaging.FillAsync(_history, _pageSize, stores.History, config, cancellationToken).ConfigureAwait(false)
+            : ([], 0);
         List<ZabbixProxyDiscoveryItem> discovery = ZabbixProxyPaging.FillSimple(_discovery, _pageSize, stores.Discovery, static x => x);
         List<ZabbixProxyAutoregistrationItem> autoregistration = ZabbixProxyPaging.FillSimple(_autoregistration, _pageSize, stores.Autoregistration, static x => x);
         List<ZabbixProxyAvailabilityItem> availability = ZabbixProxyPaging.FillSimple(_availability, _pageSize, stores.Availability, static x => x);
         List<ZabbixProxyTaskResult> tasks = ZabbixProxyPaging.FillSimple(_tasks, _pageSize, stores.Tasks, static x => x);
         IReadOnlyList<ZabbixProxyDataCallback> providers = _providers();
-        if (!answerAlways && !AnyLeased && providers.Count == 0 && positions.Count == 0) return (true, true);     // nothing leased and no provider to ask
+        if (!answerAlways && !AnyLeased && providers.Count == 0 && positions.Count == 0) return (true, configured);     // nothing leased and no provider to ask
 
-        _ = await stores.History.TryLoadAsync(cancellationToken).ConfigureAwait(false);          // what waits behind the page may be in the backend alone
-        (bool moreHistory, long delayHistory) = ZabbixProxyPaging.Behind(stores.History, _time);
+        if (configured) _ = await stores.History.TryLoadAsync(cancellationToken).ConfigureAwait(false);     // what waits behind the page may be in the backend alone
+        (bool moreHistory, long delayHistory) = configured ? ZabbixProxyPaging.Behind(stores.History, _time) : (false, 0);
         (bool moreDiscovery, long delayDiscovery) = ZabbixProxyPaging.Behind(stores.Discovery, _time);
         (bool moreAutoregistration, long delayAutoregistration) = ZabbixProxyPaging.Behind(stores.Autoregistration, _time);
         (bool moreAvailability, long delayAvailability) = ZabbixProxyPaging.Behind(stores.Availability, _time);
@@ -182,7 +188,7 @@ internal sealed class ZabbixProxyDataSender
             Availability = availability.Count > 0 ? availability : null,
             Tasks = tasks.Count > 0 ? tasks : null,
         };
-        page = await ZabbixProxyPaging.AskProvidersAsync(page, providers, _config(), _logger, _proxy, cancellationToken).ConfigureAwait(false);
+        page = await ZabbixProxyPaging.AskProvidersAsync(page, providers, config, _logger, _proxy, cancellationToken).ConfigureAwait(false);
         // The providers' own rows, merged in after the store's: they are leased from no store, so nothing settles them, and
         // the status would otherwise never count a value a provider gave.
         int provided = (page.History?.Count ?? 0) - history.Count;

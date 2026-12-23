@@ -224,6 +224,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
         ZabbixStorePolicy<ZabbixValue> policy = Options.StoragePolicy(value => Admission.Knows(value));
         ZabbixProxyStores stores = ZabbixProxyStores.Create(Name, Options, _history, policy, Loggers, _meters, Time);
         _stores = stores;
+        await stores.History.OpenAtStartAsync(cancellationToken).ConfigureAwait(false);
         // What the builder's AddProvider, OnTask, OnConfiguration, OnStatistics and OnQueue gave, read with the rest of the options at start.
         IReadOnlyList<ZabbixProxyDataCallback> providers = [.. Options.Providers];
         ZabbixProxyTaskCallback? onTask = Options.TaskHandler;

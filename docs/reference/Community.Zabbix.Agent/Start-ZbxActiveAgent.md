@@ -19,6 +19,10 @@ Start-ZbxActiveAgent
    [-RefreshInterval <TimeSpan>]
    [-HeartbeatInterval <TimeSpan>]
    [-Tls <ZabbixTlsConnectMode>]
+   [-BufferMode <ZabbixBufferMode>]
+   [-MemoryBufferAge <TimeSpan>]
+   [-MemoryBufferSize <long>]
+   -BufferPath <string>
    [-Timeout <TimeSpan>]
    [-HostName <string>]
    [-PassThru]
@@ -53,6 +57,10 @@ Start-ZbxActiveAgent
    [-RefreshInterval <TimeSpan>]
    [-HeartbeatInterval <TimeSpan>]
    [-Tls <ZabbixTlsConnectMode>]
+   [-BufferMode <ZabbixBufferMode>]
+   [-MemoryBufferAge <TimeSpan>]
+   [-MemoryBufferSize <long>]
+   -BufferPath <string>
    -NoWait
    [-HostName <string>]
    [-PassThru]
@@ -88,6 +96,10 @@ Start-ZbxActiveAgent
    [-RefreshInterval <TimeSpan>]
    [-HeartbeatInterval <TimeSpan>]
    [-Tls <ZabbixTlsConnectMode>]
+   [-BufferMode <ZabbixBufferMode>]
+   [-MemoryBufferAge <TimeSpan>]
+   [-MemoryBufferSize <long>]
+   -BufferPath <string>
    [-Timeout <TimeSpan>]
    [-HostName <string>]
    [-PassThru]
@@ -123,6 +135,10 @@ Start-ZbxActiveAgent
    [-RefreshInterval <TimeSpan>]
    [-HeartbeatInterval <TimeSpan>]
    [-Tls <ZabbixTlsConnectMode>]
+   [-BufferMode <ZabbixBufferMode>]
+   [-MemoryBufferAge <TimeSpan>]
+   [-MemoryBufferSize <long>]
+   -BufferPath <string>
    -NoWait
    [-HostName <string>]
    [-PassThru]
@@ -248,7 +264,18 @@ Stop-ZbxActiveAgent -Name 'web-agent'
 
 -HostMetadata is what auto-registration actions filter on; -RefreshInterval and -HeartbeatInterval take Zabbix's time suffixes ('30s', '2m'), seconds or a time span. -PassThru writes the session. -Server is Zabbix's ServerActive text: 'a;b' is one HA cluster, tried in turn; 'a,b' is two independent destinations, each sent every value. Quote it: PowerShell ends a command at a bare ';'.
 
-### Example 7: Run an agent for the length of a script
+### Example 7: Keep unsent values through an outage and a restart
+
+```powershell
+Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051' -BufferMode Hybrid -BufferPath './agent-buffer'
+Get-ZbxActiveAgent -Name 'web-agent' | Select-Object Name, Kind, @{ Name = 'Waiting'; Expression = { $_.AgentStatus.Stored } }
+Stop-ZbxActiveAgent -Name 'web-agent'
+Remove-Item -Path './agent-buffer' -Recurse
+```
+
+Values the server hasn't taken wait in memory by default, and end with the session. With -BufferMode Hybrid they move to files under -BufferPath while the server is away and when the session stops, and the next session of the same name sends them first; Disk writes each value to the files before it's sent.
+
+### Example 8: Run an agent for the length of a script
 
 ```powershell
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051'
@@ -386,6 +413,21 @@ How the connection is protected (Zabbix's TLSConnect): Unencrypted, Psk or Certi
 | Pipeline input | False |
 | Wildcards | False |
 
+### -BufferMode
+
+Where the agent keeps the values the server hasn't taken yet, by the words of Zabbix proxy's ProxyBufferMode: Memory (the default), Disk, or Hybrid, which keeps them in memory and moves them to disk while the server is away or the memory fills, and when the session stops. Disk and Hybrid need -BufferPath; Hybrid takes -MemoryBufferSize and -MemoryBufferAge too.
+
+| | |
+| --- | --- |
+| Type | `ZabbixBufferMode` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
 ### -Timeout
 
 How long to wait for the server's first answer: Zabbix's time suffix ('30s'), seconds or a time span; 30 seconds by default. When it passes, the agent is stopped and the command writes an OperationTimeout error. Not with -NoWait.
@@ -415,6 +457,54 @@ Return as soon as the agent runs, without waiting for the server's first answer.
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | False |
+
+### -BufferPath
+
+The directory the agent's values are kept in, in a directory of their own named after the session; made when it isn't there. A session started again under the same -Name and -Server sends what the last one left. A session holds its directory for itself: two that run at once can share -BufferPath under different names. This is a dynamic parameter: the command has it only when -BufferMode is given on the command line.
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+| Dynamic | True (with `-BufferMode`) |
+
+### -MemoryBufferSize
+
+How many bytes of memory the waiting values may take, estimated, before they move to disk: at least 128KB, 16MB when omitted (Zabbix proxy's ProxyMemoryBufferSize). Only Hybrid takes it. This is a dynamic parameter: the command has it only when -BufferMode is given on the command line.
+
+| | |
+| --- | --- |
+| Type | `long` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+| Dynamic | True (with `-BufferMode`) |
+
+### -MemoryBufferAge
+
+How long a value may wait in memory before what memory holds moves to disk: Zabbix's time suffix ('10m'), seconds or a time span, 10 minutes to 10 days; no limit when omitted (Zabbix proxy's ProxyMemoryBufferAge). Only Hybrid takes it. This is a dynamic parameter: the command has it only when -BufferMode is given on the command line.
+
+| | |
+| --- | --- |
+| Type | `TimeSpan` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+| Dynamic | True (with `-BufferMode`) |
 
 ### -Name
 

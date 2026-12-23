@@ -4,6 +4,7 @@
 // SPDX-FileCopyrightText: 2026 Community Zabbix contributors
 // SPDX-License-Identifier: MPL-2.0
 using System.Collections.Frozen;
+using System.Diagnostics.CodeAnalysis;
 using System.Diagnostics.Metrics;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
@@ -11,6 +12,7 @@ using System.Text.Json;
 using System.Threading.Channels;
 using Community.Zabbix.Diagnostics;
 using Community.Zabbix.Protocol;
+using Community.Zabbix.Storage;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Polly;
@@ -75,8 +77,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     private FrozenDictionary<ulong, ZabbixItemAssignment> _assignments = FrozenDictionary<ulong, ZabbixItemAssignment>.Empty;
     private FrozenDictionary<string, ZabbixGlobalRegularExpression> _regularExpressions = FrozenDictionary<string, ZabbixGlobalRegularExpression>.Empty;
     private long _configRevision;
-    private long _nextId;
-    private readonly Lock _admitting = new();                                           // an id and its place in the store, together
+    private long _lastId;                                                               // the send loop's alone
 
     // The longest wait the check loop hands a timer at once: a day, far below a timer's limit (about 49.7 days).
     private static readonly TimeSpan s_longestWait = TimeSpan.FromDays(1);
@@ -224,14 +225,31 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     /// <summary>What the agent is doing.</summary>
     public ZabbixComponentStatus Status { get; }
 
+    // The store the agent's builder chose, in memory unless it chose one: this destination's own, named after it.
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The hybrid store owns the durable store it's given, and the destination disposes its store.")]
+    private ZabbixStore<ZabbixAgentDataItem> CreateStore()
+    {
+        var policy = new ZabbixStorePolicy<ZabbixAgentDataItem>
+        {
+            Name = StoreName,
+            MaxItems = _options.MaxItems ?? ZabbixStorePolicy<ZabbixAgentDataItem>.DefaultMaxItems,
+            FullMode = _options.FullMode,
+            MemoryBufferSize = _options.MemoryBufferSize,
+            MemoryBufferAge = _options.MemoryBufferAge,
+            SizeOf = ZabbixAgentDataItem.SizeOf,
+        };
+        if (_options.StoreDirectory is not { } directory) return new ZabbixMemoryStore<ZabbixAgentDataItem>(policy, _loggers, _time, _meters);
+        var files = new ZabbixAgentDataStore(directory, policy, _loggers, _time, _meters);
+        return _options.StorageKind is ZabbixStoreKind.Hybrid ? new ZabbixHybridStore<ZabbixAgentDataItem>(files, _loggers, _time, _meters) : files;
+    }
+
     /// <inheritdoc/>
     /// <remarks>Builds the store and the link, and makes no call: the first item list is the refresh loop's.</remarks>
-    public Task StartingAsync(CancellationToken cancellationToken)
+    public async Task StartingAsync(CancellationToken cancellationToken)
     {
-        _store = new ZabbixMemoryStore<ZabbixAgentDataItem>(
-            new ZabbixStorePolicy<ZabbixAgentDataItem> { Name = StoreName, MaxItems = _options.MaxItems ?? ZabbixStorePolicy<ZabbixAgentDataItem>.DefaultMaxItems, FullMode = _options.FullMode },
-            _loggers, _time, _meters);
+        _store = CreateStore();
         Status.Attach(_store);
+        await _store.OpenAtStartAsync(cancellationToken).ConfigureAwait(false);
         ILogger wireLogger = _loggers.CreateLogger<ZabbixActiveAgentDestination>();
         // One address list for the item list, the uploads and the heartbeat, as upstream's active-checks thread has one
         // addrs vector: a redirect one of them follows is where the others go too.
@@ -240,7 +258,6 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         Interlocked.Exchange(ref _link, link)?.Dispose();
         _exchange = link.Exchange(followRedirects: true);
         _notify = link.NotifyAsync;                                                      // answered only to redirect it
-        return Task.CompletedTask;
     }
 
     /// <inheritdoc/>
@@ -359,6 +376,12 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         _stoppingLoops.Cancel();
         _stoppingDrain.Cancel();
         _abandoningDrain.Cancel();
+        // Started, not awaited: a memory store's disposal completes at once, and a durable store's last commit ends on its own loop.
+        if (_store is { } store)
+        {
+            ValueTask closing = store.DisposeAsync();
+            if (!closing.IsCompletedSuccessfully) _ = closing.AsTask();
+        }
         Interlocked.Exchange(ref _link, null)?.Dispose();
         _ownPipelines?.Dispose();
         _stoppingLoops.Dispose();
@@ -786,17 +809,13 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     }
 
     /// <summary>
-    /// A value enters the buffer: its id is assigned here, once, and its state travels with it. A refusal by the store's
-    /// policy is the store's to count; a store already completed (the agent stopping) is said here. The id is taken and
-    /// the value written under one lock: checks collect in parallel, and a value that took its id before another but
-    /// reached the store after it would be sent after it, a lower id the server drops as already seen (id &lt;= last_id).
+    /// A value enters the buffer, and its state travels with it. A refusal by the store's policy is the store's to count; a
+    /// store already completed (the agent stopping) is said here. Its id waits for the send loop (<see cref="Number"/>).
     /// </summary>
     private void Admit(ulong itemId, string value, bool supported, ZabbixClock clock)
     {
         if (_store is not { } store) return;
-        bool written;
-        lock (_admitting)
-            written = store.TryWrite(new ZabbixAgentDataItem(++_nextId, itemId, value, clock.Seconds, clock.Nanoseconds, supported ? null : 1));
+        bool written = store.TryWrite(new ZabbixAgentDataItem(itemId, value, clock.Seconds, clock.Nanoseconds, supported ? null : 1));
         if (!written && store.IsCompleted) AgentLog.CollectedAfterClose(_logger, _name, itemId);
     }
 
@@ -866,9 +885,24 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
 
     // ----- the uploads -----------------------------------------------------------------------------------------
 
+    /// <summary>
+    /// Gives each value of a batch its id the first time it's sent. The ids ascend in the order the store hands values out,
+    /// which is the order they're sent in: the server drops a value whose id isn't above the session's last (id &lt;= last_id).
+    /// So values an earlier process left in a durable store go before this one's own, whatever ids they had there. The batch
+    /// is the same one until it has its answer, so a retry sends it with the ids it has.
+    /// </summary>
+    private void Number(IReadOnlyList<ZabbixAgentDataItem> batch)
+    {
+        foreach (ZabbixAgentDataItem item in batch)
+        {
+            if (item.Id == 0) item.Id = ++_lastId;
+        }
+    }
+
     private async ValueTask<ZabbixDelivery> DeliverAsync(IReadOnlyList<ZabbixAgentDataItem> batch, CancellationToken cancellationToken)
     {
         if (IsUploadPaused) return new(ZabbixSendOutcome.Held);                                  // the server's word: hold, do not send
+        Number(batch);
         var request = new ZabbixAgentDataRequest(AgentData, batch, Session, _options.HostName, ZabbixWire.AgentVersion, ZabbixWire.AgentVariant);
         ZabbixOperation exchange = _telemetry.StartExchange(_name, request.Request);
         ZabbixAgentResponse? response;

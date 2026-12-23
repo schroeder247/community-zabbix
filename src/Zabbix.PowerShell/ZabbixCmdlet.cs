@@ -549,6 +549,50 @@ public abstract class ZabbixCmdlet : PSCmdlet, IDisposable
         }
     }
 
+    // The dynamic parameters this invocation was given (DynamicParameters), read back by name.
+    private RuntimeDefinedParameterDictionary? _dynamic;
+
+    /// <summary>
+    /// The dynamic parameters the parameters already bound add (<see cref="IDynamicParameters.GetDynamicParameters"/> of
+    /// a derived command): a parameter that only means something beside another one exists only then, as the cmdlet
+    /// guidelines describe (<c>-ThrottleLimit</c> beside <c>-BatchSize</c>, <c>-Clear</c> beside <c>-UnlinkTemplate</c>).
+    /// The engine calls it before any pipeline input, so a trigger is a command-line parameter, never a piped one.
+    /// </summary>
+    /// <returns>The parameters, or <see langword="null"/> when there are none.</returns>
+    private protected object? DynamicParameters()
+    {
+        var dynamic = new RuntimeDefinedParameterDictionary();
+        AddDynamicParameters(dynamic);
+        _dynamic = dynamic;
+        return dynamic.Count == 0 ? null : dynamic;
+    }
+
+    /// <summary>Adds the dynamic parameters the parameters already bound call for. The base adds none.</summary>
+    /// <param name="dynamic">The parameters to add to.</param>
+    private protected virtual void AddDynamicParameters(RuntimeDefinedParameterDictionary dynamic)
+    {
+    }
+
+    /// <summary>A dynamic parameter of <paramref name="type"/>, in every parameter set, with <paramref name="attributes"/>.</summary>
+    /// <param name="name">The parameter's name.</param>
+    /// <param name="type">Its type.</param>
+    /// <param name="attributes">Its validation attributes, after <see cref="ParameterAttribute"/>.</param>
+    private protected static RuntimeDefinedParameter DynamicParameter(string name, Type type, params Attribute[] attributes)
+        => DynamicParameter(name, type, mandatory: false, attributes);
+
+    /// <summary><see cref="DynamicParameter(string, Type, Attribute[])"/>, which the command can't run without when <paramref name="mandatory"/>.</summary>
+    /// <param name="name">The parameter's name.</param>
+    /// <param name="type">Its type.</param>
+    /// <param name="mandatory">Whether the engine asks for it when it isn't given.</param>
+    /// <param name="attributes">Its transformation and validation attributes, after <see cref="ParameterAttribute"/>.</param>
+    private protected static RuntimeDefinedParameter DynamicParameter(string name, Type type, bool mandatory, params Attribute[] attributes)
+        => new(name, type, [new ParameterAttribute { Mandatory = mandatory }, .. attributes]);
+
+    /// <summary>The value a dynamic parameter was given; <see langword="null"/> when it was not added or not given.</summary>
+    /// <param name="name">The parameter's name.</param>
+    private protected object? DynamicValue(string name)
+        => _dynamic is not null && _dynamic.TryGetValue(name, out RuntimeDefinedParameter? parameter) && parameter.IsSet ? parameter.Value : null;
+
     /// <inheritdoc/>
     public void Dispose()
     {

@@ -476,6 +476,9 @@ public sealed class ZabbixHybridStore<T> : ZabbixStore<T>
     }
 
     /// <inheritdoc/>
+    internal override ValueTask OpenAtStartAsync(CancellationToken cancellationToken) => _durable.OpenAtStartAsync(cancellationToken);
+
+    /// <inheritdoc/>
     internal override async ValueTask<bool> TryLoadAsync(CancellationToken cancellationToken)
     {
         if (TryPeek(out _)) return true;

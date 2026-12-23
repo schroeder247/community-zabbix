@@ -16,8 +16,8 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// The session is kept in this runspace under <c>-Name</c>. It runs the SDK's active proxy without a trapper: the proxy
 /// pulls its configuration now and then every <c>-RefreshInterval</c> (10 seconds by default, Zabbix's <c>ProxyConfigFrequency</c>; change it live with
 /// <c>Set-ZbxActiveProxy</c>), and uploads what the data providers registered with
-/// <c>Register-ZbxActiveProxyDataProvider</c> return, every second; to push history yourself, use
-/// <c>Send-ZbxProxyData</c>. A pull or an upload that fails is tried again with backoff, and a server that disables uploads
+/// <c>Register-ZbxActiveProxyDataProvider</c> return, every second, with the values <c>Write-ZbxActiveProxyHistory</c> queues; to send
+/// a page of proxy data yourself, without the session, use <c>Send-ZbxProxyData</c>. A pull or an upload that fails is tried again with backoff, and a server that disables uploads
 /// holds them until it enables them again. Pass <c>-PassThru</c> to write the session.
 /// </para>
 /// <para type="description">
@@ -34,15 +34,20 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// kept, and a timeout is an OperationTimeout error. Pass <c>-NoWait</c> to return as soon as the proxy runs: it pulls the configuration in the
 /// background, and the session's <c>Status.LastConfigured</c> (<c>Get-ZbxActiveProxy</c>) says when it arrived.
 /// </para>
+/// <para type="description">
+/// Queued values wait in memory until the server takes them, and those still waiting when the session ends are lost. With
+/// <c>-BufferMode Hybrid</c> or <c>Disk</c> they are kept in files under <c>-BufferPath</c>, and the next session of
+/// the same proxy sends them; <c>-OfflineBuffer</c> says how long they're kept.
+/// </para>
 /// </summary>
 /// <remarks>
-/// No data source is registered by default: register one with <c>Register-ZbxActiveProxyDataProvider</c>, or push
-/// history with <c>Send-ZbxProxyData</c>. The session's proxy is <see cref="ZabbixActiveProxy"/>, with
+/// No data source is registered by default: register one with <c>Register-ZbxActiveProxyDataProvider</c>, or queue
+/// values with <c>Write-ZbxActiveProxyHistory</c>. The session's proxy is <see cref="ZabbixActiveProxy"/>, with
 /// <see cref="ZabbixProxyOptions.UseTrapper"/> off.
 /// </remarks>
 [Cmdlet(VerbsLifecycle.Start, "ZbxActiveProxy", SupportsShouldProcess = true, DefaultParameterSetName = ParameterSets.Wait)]
 [OutputType(typeof(ZabbixActiveProxySession))]
-public sealed class StartZbxActiveProxyCommand : ZabbixWireCmdlet
+public sealed class StartZbxActiveProxyCommand : ZabbixWireCmdlet, IDynamicParameters
 {
     /// <summary>The name this session is kept under.</summary>
     [Parameter(Mandatory = true, Position = 0)]
@@ -78,6 +83,62 @@ public sealed class StartZbxActiveProxyCommand : ZabbixWireCmdlet
     /// </summary>
     [Parameter]
     public Version? Version { get; set; }
+
+    /// <summary>
+    /// Where the proxy keeps the values the server hasn't taken yet, by the words of Zabbix proxy's <c>ProxyBufferMode</c>:
+    /// <c>Memory</c> (the default), <c>Disk</c>, or <c>Hybrid</c>, which keeps them in memory and moves them to disk while the
+    /// server is away or the memory fills, and when the session stops. <c>Disk</c> and <c>Hybrid</c> need
+    /// <c>-BufferPath</c>; <c>Hybrid</c> takes <c>-MemoryBufferSize</c> and <c>-MemoryBufferAge</c> too.
+    /// </summary>
+    /// <remarks>The SDK's <c>UseMemoryStore</c>, <c>UseFileStore</c> and <c>UseHybridStore</c>.</remarks>
+    [Parameter]
+    public ZabbixBufferMode BufferMode { get; set; }
+
+    /// <summary>
+    /// The directory the proxy's values are kept in, in a directory of their own named after <c>-ProxyName</c>; made when it isn't
+    /// there. A session started again with the same
+    /// <c>-ProxyName</c> sends what the last one left. A session holds its directory for itself: two that run at once
+    /// can share <c>-BufferPath</c> under different names.
+    /// </summary>
+    private string? BufferPath => DynamicValue(nameof(BufferPath)) as string;
+
+    /// <summary>
+    /// How many bytes of memory the waiting values may take, estimated, before they move to disk: at least 128KB, 16MB when
+    /// omitted (Zabbix proxy's <c>ProxyMemoryBufferSize</c>). Only <c>Hybrid</c> takes it.
+    /// </summary>
+    private long? MemoryBufferSize => DynamicValue(nameof(MemoryBufferSize)) as long?;
+
+    /// <summary>
+    /// How long a value may wait in memory before what memory holds moves to disk: Zabbix's time suffix (<c>'10m'</c>),
+    /// seconds or a time span, 10 minutes to 10 days; no limit when omitted (Zabbix proxy's
+    /// <c>ProxyMemoryBufferAge</c>). Only <c>Hybrid</c> takes it.
+    /// </summary>
+    private TimeSpan? MemoryBufferAge => DynamicValue(nameof(MemoryBufferAge)) as TimeSpan?;
+
+    /// <summary>The dynamic parameters: <c>-BufferPath</c> beside a <c>-BufferMode</c> that keeps values on disk, and the memory's limits beside <c>Hybrid</c>.</summary>
+    /// <returns>The parameters, or <see langword="null"/> when there are none.</returns>
+    public object? GetDynamicParameters() => DynamicParameters();
+
+    /// <inheritdoc/>
+    private protected override void AddDynamicParameters(RuntimeDefinedParameterDictionary dynamic)
+    {
+        base.AddDynamicParameters(dynamic);
+        if (BufferMode is ZabbixBufferMode.Disk or ZabbixBufferMode.Hybrid)
+            dynamic.Add(nameof(BufferPath), DynamicParameter(nameof(BufferPath), typeof(string), mandatory: true, new ZabbixFilePathAttribute(), new ValidateNotNullOrWhiteSpaceAttribute()));
+        if (BufferMode is ZabbixBufferMode.Hybrid)
+        {
+            dynamic.Add(nameof(MemoryBufferSize), DynamicParameter(nameof(MemoryBufferSize), typeof(long), new ValidateRangeAttribute(128 * 1024L, long.MaxValue)));
+            dynamic.Add(nameof(MemoryBufferAge), DynamicParameter(nameof(MemoryBufferAge), typeof(TimeSpan), new ZabbixDurationAttribute { MinimumSeconds = 600, MaximumSeconds = 864000 }));
+        }
+    }
+
+    /// <summary>
+    /// How long a value the server hasn't taken is kept (Zabbix's <c>ProxyOfflineBuffer</c>): Zabbix's time suffix
+    /// (<c>'12h'</c>), seconds or a time span, 1 hour to 30 days; 1 hour when omitted. An older value is dropped, never sent.
+    /// </summary>
+    [Parameter]
+    [ZabbixDuration(MinimumSeconds = 3600, MaximumSeconds = 2592000)]
+    public TimeSpan OfflineBuffer { get; set; } = TimeSpan.FromHours(1);
 
     /// <summary>
     /// How long to wait for the server's first answer: Zabbix's time suffix (<c>'30s'</c>), seconds or a time span; 30
@@ -116,6 +177,18 @@ public sealed class StartZbxActiveProxyCommand : ZabbixWireCmdlet
         TimeProvider time = ZabbixContext.Time;
         IReadOnlyList<DnsEndPoint> nodes = Server;
         var connection = new ZabbixConnectionOptions { Tls = TlsOptions };
+        // The SDK's options, as an application's builder writes them with Configure(...).
+        void Configure(ZabbixProxyOptions options)
+        {
+            if (Version is not null) options.Version = Version.ToString();
+            options.ConfigurationInterval = RefreshInterval;
+            options.Connection = connection;
+            options.OfflineBuffer = OfflineBuffer;
+            options.MemoryBufferSize = MemoryBufferSize;
+            options.MemoryBufferAge = MemoryBufferAge;
+            options.WaitForServerAtStart = !NoWait;                                     // a command finishes its action, within -Timeout
+        }
+
         using Activity? span = ZabbixPowerShellTelemetry.StartCommandSpan(MyInvocation.MyCommand.Name);
         // TLS words that don't validate, certificate files that can't be read, or a session that can't start: one error,
         // and no session.
@@ -124,12 +197,12 @@ public sealed class StartZbxActiveProxyCommand : ZabbixWireCmdlet
         bool timedOut = false;
         async Task<ZabbixActiveProxySession?> StartAsync(CancellationToken cancellationToken)
         {
-            if (NoWait) return await ZabbixActiveProxySession.StartAsync(Name, ProxyName, nodes, RefreshInterval, connection, Version, waitForServer: false, time, cancellationToken).ConfigureAwait(false);
+            if (NoWait) return await ZabbixActiveProxySession.StartAsync(Name, ProxyName, nodes, Configure, BufferMode, BufferPath, time, cancellationToken).ConfigureAwait(false);
             using var timeout = new CancellationTokenSource(Timeout, time);
             using var waiting = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeout.Token);
             try
             {
-                return await ZabbixActiveProxySession.StartAsync(Name, ProxyName, nodes, RefreshInterval, connection, Version, waitForServer: true, time, waiting.Token).ConfigureAwait(false);
+                return await ZabbixActiveProxySession.StartAsync(Name, ProxyName, nodes, Configure, BufferMode, BufferPath, time, waiting.Token).ConfigureAwait(false);
             }
             // Once -Timeout has passed, the wait ended for want of an answer, however it surfaces: the token's cancellation, or
             // the TimeoutException of the last exchange's own deadline falling at the same moment, which the retry pipeline

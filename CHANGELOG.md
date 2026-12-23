@@ -20,6 +20,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   values in memory while the server takes them, moves them to disk when they pile up or age, and saves them at a clean stop
   (`ZabbixHybridStore<T>`, events 2002 to 2004). The disk half is the new file store, EF Core, or a durable store of your own.
 - **`ZabbixFileStore` and `UseFileStore`**: a durable store in append-only files, with no database and no new package.
+  An agent or proxy opens it as it starts, so a directory that can't be written or that another one holds ends the start.
+- **An active agent keeps its unsent values through a restart**: `UseFileStore` and `UseHybridStore` on its builder, with `MemoryBufferSize`
+  and `MemoryBufferAge` on its options. The next process sends what was left before anything new.
+- **`-BufferMode Memory|Disk|Hybrid`** on `Start-ZbxActiveAgent`, `Start-ZbxActiveProxy` and `Start-ZbxPassiveProxy`, with `-BufferPath`,
+  `-MemoryBufferSize` and `-MemoryBufferAge`: the same stores in the PowerShell sessions. The proxies take `-OfflineBuffer` too.
+- **`Write-ZbxActiveProxyHistory`** queues a value on an active proxy session, as `Write-ZbxPassiveProxyHistory` does on a passive one.
 - **`MemoryBufferSize` and `MemoryBufferAge`** on the store policy and on the push agent's and the proxy's options: Zabbix's
   `ProxyMemoryBufferSize` and `ProxyMemoryBufferAge`. The in-memory store takes the size as a limit too.
 - **The DatabaseExplorer sample and a guide, [Explore the Zabbix database](docs/guides/explore-the-database.md)**: totals the API
@@ -539,6 +545,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **A full durable store under `DropOldest` keeps dropping the oldest through a long outage.** Once it had dropped as many values as it
   still held on disk alone, it could drop the incoming one instead.
 - **Expired values leave a durable store at once.** The last of them stayed on the disk until the next write.
+- **A restarted proxy keeps what its durable store holds until its first configuration.** It dropped the stored values, as values of items
+  the server had taken away (event 7014), when its first upload came before the configuration did: always, if the server was down.
 - **A restarted proxy no longer loses what its agents send before it has a configuration.** It answered `success` with each value failed,
   and agents drop failed values. It now answers the request `failed`, so they keep the values and send them again.
 - **A proxy with a durable store sends a backlog in full pages.** Once more than about 4,000 values waited, it sent some 260 a second, less

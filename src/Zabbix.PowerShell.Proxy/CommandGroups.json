@@ -2,8 +2,8 @@
   "groups": [
     {
       "title": "Active proxy sessions",
-      "summary": "Run a proxy that pulls its configuration from the server and uploads what its data providers return, run the tasks the server gives it, and read the session's log.",
-      "nouns": ["ZbxActiveProxy", "ZbxActiveProxyDataProvider", "ZbxActiveProxyTaskHandler", "ZbxActiveProxyLog"]
+      "summary": "Run a proxy that pulls its configuration from the server and uploads what its data providers return and what you queue, run the tasks the server gives it, and read the session's log.",
+      "nouns": ["ZbxActiveProxy", "ZbxActiveProxyHistory", "ZbxActiveProxyDataProvider", "ZbxActiveProxyTaskHandler", "ZbxActiveProxyLog"]
     },
     {
       "title": "Passive proxy sessions",

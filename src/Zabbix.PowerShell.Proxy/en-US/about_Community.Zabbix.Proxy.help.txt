@@ -102,10 +102,10 @@ LONG DESCRIPTION
           session runs before each upload.
         - Register-ZbxPassiveProxyDataProvider: a scriptblock the passive
           session runs before each pull by the server.
-        - Write-ZbxPassiveProxyHistory: queues one value in a passive
-          session for the server's next pull, for an item the server's
-          configuration gives the proxy; a value for any other item is an
-          error.
+        - Write-ZbxActiveProxyHistory and Write-ZbxPassiveProxyHistory:
+          queue one value in the session, for its next upload or the
+          server's next pull, for an item the server's configuration gives
+          the proxy; a value for any other item is an error.
 
         A data provider's first argument is the configuration the session
         holds. Everything it writes is uploaded: the values
@@ -133,6 +133,22 @@ LONG DESCRIPTION
         it has Community.Zabbix and this module imported, but not the
         caller's variables, functions or connections. Hand it what it needs
         with -ArgumentList, which arrives after the first argument.
+
+    Keeping values while the server is away
+        Queued values wait in memory until the server takes them, and
+        those still waiting when the session stops are lost. -BufferMode
+        on Start-ZbxActiveProxy and Start-ZbxPassiveProxy keeps them on
+        disk, by the words of a Zabbix proxy's ProxyBufferMode: Disk
+        writes every value to files under -BufferPath first, and Hybrid
+        keeps them in memory and moves them to the files while the server
+        is away and at the stop. The next session of the same proxy sends
+        what is left. -OfflineBuffer (1 hour by default) says how long a
+        value is kept:
+
+            Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example' -BufferMode Hybrid -BufferPath '/var/lib/zabbix-proxy' -OfflineBuffer '12h'
+
+        A data provider is asked again at the next upload, so what it
+        writes isn't kept.
 
     Tasks and statistics
         Register-ZbxActiveProxyTaskHandler runs a scriptblock for each task
@@ -241,6 +257,7 @@ SEE ALSO
     Start-ZbxActiveProxy
     Start-ZbxPassiveProxy
     Register-ZbxActiveProxyDataProvider
+    Write-ZbxActiveProxyHistory
     Write-ZbxPassiveProxyHistory
     Get-ZbxActiveProxyLog
     Read-ZbxConnectorStream

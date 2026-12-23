@@ -6,6 +6,7 @@
 using System.Net;
 using Community.Zabbix.PowerShell.Diagnostics;
 using Community.Zabbix.PowerShell.Sessions;
+using Community.Zabbix.Proxy;
 using Microsoft.Extensions.Logging;
 
 namespace Community.Zabbix.PowerShell.Commands;
@@ -72,6 +73,12 @@ public sealed class ZabbixActiveProxySession : IZabbixSessionKind<ZabbixActivePr
 
     /// <summary>How often the session pulls the configuration, right now.</summary>
     public TimeSpan RefreshInterval => _host.Options.ConfigurationInterval;
+
+    /// <summary>What the store takes: a value of an enabled item of a monitored host in the configuration held now.</summary>
+    internal ZabbixProxyAdmission Admission => _host.Admission;
+
+    /// <summary>The store the uploads page from; where <c>Write-ZbxActiveProxyHistory</c> writes.</summary>
+    internal ZabbixStore<ZabbixValue>? Store => _host.Store;
 
     internal ZabbixPowerShellLoggerProvider Logs => _session.Logs;
 
@@ -160,8 +167,8 @@ public sealed class ZabbixActiveProxySession : IZabbixSessionKind<ZabbixActivePr
 
     private ILogger HandlerLog() => _session.Loggers.CreateLogger("Community.Zabbix.PowerShell.Sessions.ActiveProxyHandler");
 
-    internal static async Task<ZabbixActiveProxySession> StartAsync(string name, string proxyName, IReadOnlyList<DnsEndPoint> nodes, TimeSpan refreshInterval, ZabbixConnectionOptions connection,
-        Version? version, bool waitForServer, TimeProvider time, CancellationToken cancellationToken)
+    internal static async Task<ZabbixActiveProxySession> StartAsync(string name, string proxyName, IReadOnlyList<DnsEndPoint> nodes, Action<ZabbixProxyOptions> configure,
+        ZabbixBufferMode bufferMode, string? bufferPath, TimeProvider time, CancellationToken cancellationToken)
     {
         var registered = new ZabbixProxyRegistrations("active-proxy", name, "Register-ZbxActiveProxyTaskHandler");
         ZabbixActiveProxy? proxy = null;
@@ -171,14 +178,9 @@ public sealed class ZabbixActiveProxySession : IZabbixSessionKind<ZabbixActivePr
             ZabbixActiveProxyBuilder builder = ZabbixActiveProxy.CreateBuilder(proxyName);
             foreach (DnsEndPoint node in nodes) builder.WithServer(node);
             proxy = builder
-                .Configure(options =>
-                {
-                    options.UseTrapper = false;
-                    if (version is not null) options.Version = version.ToString();
-                    options.ConfigurationInterval = refreshInterval;
-                    options.Connection = connection;
-                    options.WaitForServerAtStart = waitForServer;                       // the command's wait, bounded by its token
-                })
+                .Configure(configure)
+                .Configure(options => options.UseTrapper = false)
+                .UseBuffer(bufferMode, bufferPath)
                 .AddProvider((config, cancellation) => registered.ProvideAsync(config, failure => ZabbixPowerShellLog.SessionTickFailed(log, "ActiveProxy", name, failure), cancellation))
                 .OnTask(registered.TaskAsync)
                 .UseLogging(loggers)

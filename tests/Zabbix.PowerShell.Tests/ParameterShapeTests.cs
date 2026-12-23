@@ -596,6 +596,7 @@ public sealed class ParameterShapeTests
             .Append((typeof(Commands.NewZbxHostCommand), "InterfacePort", typeof(ZabbixPort), typeof(ZabbixPort?)))
             .Append((typeof(Commands.SendZbxDataCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey?)))
             .Append((typeof(Commands.SendZbxHistoryCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey?)))
+            .Append((typeof(Commands.WriteZbxActiveProxyHistoryCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey?)))
             .Append((typeof(Commands.WriteZbxPassiveProxyHistoryCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey?)))
             .Append((typeof(Commands.StartZbxWatchCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey?)))
             .Append((typeof(Commands.StartZbxActiveAgentCommand), "HostMetadataItem", typeof(ZabbixItemKey), typeof(ZabbixItemKey?)))
@@ -760,12 +761,17 @@ public sealed class ParameterShapeTests
         // parameter of the three modules, a narrower range included.
         string[] refused = [.. Parameters()
             .Where(parameter => (Nullable.GetUnderlyingType(parameter.Parameter.PropertyType) ?? parameter.Parameter.PropertyType) == typeof(TimeSpan))
-            .Where(parameter => !Equals(parameter.Parameter.GetCustomAttribute<ZabbixDurationAttribute>()?.Transform(null!, "2s"), TimeSpan.FromSeconds(2))
-                || !Equals(parameter.Parameter.GetCustomAttribute<ZabbixDurationAttribute>()?.Transform(null!, "1m"), TimeSpan.FromMinutes(1)))
+            .Where(parameter => parameter.Parameter.GetCustomAttribute<ZabbixDurationAttribute>() is not { } duration
+                || !Takes(duration, "2s", TimeSpan.FromSeconds(2)) || !Takes(duration, "1m", TimeSpan.FromMinutes(1)) || !Takes(duration, "2h", TimeSpan.FromHours(2)))
             .Select(parameter => $"{parameter.Cmdlet.Name} -{parameter.Parameter.Name}")];
 
         Assert.Empty(refused);
         Assert.Contains(Parameters(), parameter => parameter.Cmdlet.Name == "StartZbxWatchCommand" && parameter.Parameter.Name == "Interval");
+
+        // A value outside the parameter's range is refused by design, so only those inside it are tried.
+        static bool Takes(ZabbixDurationAttribute duration, string text, TimeSpan expected)
+            => expected.TotalSeconds < duration.MinimumSeconds || (duration.MaximumSeconds > 0 && expected.TotalSeconds > duration.MaximumSeconds)
+                || Equals(duration.Transform(null!, text), expected);
     }
 
     [Theory]
