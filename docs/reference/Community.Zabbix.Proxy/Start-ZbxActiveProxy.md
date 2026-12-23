@@ -155,7 +155,7 @@ Stop-ZbxActiveProxy -Name 'uplink'
 Remove-Item -Path './proxy-buffer' -Recurse
 ```
 
-Values queued with Write-ZbxActiveProxyHistory wait in memory by default, and end with the session. With -BufferMode Hybrid (ProxyBufferMode in a Zabbix proxy) they move to files under -BufferPath while the server is away and when the session stops, and the next session for proxy-01 sends them; Disk writes each one to the files first. -OfflineBuffer is how long a value is kept.
+Values queued with Write-ZbxActiveProxyHistory wait in memory by default, and end with the session. With -BufferMode Hybrid (ProxyBufferMode in a Zabbix proxy) they move to files under -BufferPath when memory fills and when the session stops, and the next session for proxy-01 sends them; Disk writes each one to the files first. -OfflineBuffer is how long a value is kept.
 
 ### Example 5: Push values from a data provider
 
@@ -252,7 +252,7 @@ The proxy version to announce first (7.0); the newest the module knows when omit
 
 ### -BufferMode
 
-Where the proxy keeps the values the server hasn't taken yet, by the words of Zabbix proxy's ProxyBufferMode: Memory (the default), Disk, or Hybrid, which keeps them in memory and moves them to disk while the server is away or the memory fills, and when the session stops. Disk and Hybrid need -BufferPath; Hybrid takes -MemoryBufferSize and -MemoryBufferAge too.
+Where the proxy keeps the values the server hasn't taken yet, by the words of Zabbix proxy's ProxyBufferMode: Memory (the default), Disk, or Hybrid, which keeps them in memory and moves them to disk when the memory fills or a value has waited -MemoryBufferAge, and when the session stops. Disk and Hybrid need -BufferPath; Hybrid takes -MemoryBufferSize and -MemoryBufferAge too.
 
 | | |
 | --- | --- |

@@ -292,7 +292,7 @@ The builder's verb chooses where history waits, as `ProxyBufferMode` does for Za
 | --- | --- | --- |
 | `memory` | `UseMemoryStore()`, the default | In memory. A restart loses it. |
 | `disk` | `UseFileStore(directory)` or `UseEntityFrameworkStore(…)` | On disk before an agent is answered. A killed process loses nothing that was answered. |
-| `hybrid` | `UseHybridStore(…)` | In memory while the server keeps up, on disk through an outage and across a clean stop. A killed process loses what was only in memory. |
+| `hybrid` | `UseHybridStore(…)` | In memory while the server keeps up, on disk once memory fills or `MemoryBufferAge` passes, and across a clean stop. A killed process loses what was only in memory. |
 
 - In memory or on disk alone, history is capped at `MaxItems` values. A hybrid store has no such cap unless you set `MaxItems`: as in
   Zabbix's proxy, `OfflineBuffer` says how long values are kept, so give the disk room for that long.

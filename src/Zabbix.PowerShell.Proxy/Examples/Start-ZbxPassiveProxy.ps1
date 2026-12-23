@@ -23,7 +23,7 @@ Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 
 #region Keep queued values until the server pulls them
 # Values queued with Write-ZbxPassiveProxyHistory wait in memory by default, and end with the session. With -BufferMode Hybrid
-# (ProxyBufferMode in a Zabbix proxy) they move to files under -BufferPath when the server stays away and when the session
+# (ProxyBufferMode in a Zabbix proxy) they move to files under -BufferPath when memory fills and when the session
 # stops, and the next session of this name hands them over. -OfflineBuffer is how long a value is kept.
 $version = Get-ZbxApiVersion
 Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer '127.0.0.1' -Version $version -Port 30160 -BufferMode Hybrid -BufferPath './dmz-proxy-buffer' -OfflineBuffer '12h'

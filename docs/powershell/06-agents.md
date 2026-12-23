@@ -158,7 +158,7 @@ Every other `-Server` of the modules (`Send-ZbxData`, `Start-ZbxActiveProxy`) na
 ### Keep unsent values through a restart
 
 An active agent retries until the server takes a value, and keeps what waits in memory. When the session ends while the server is away,
-those values are lost. `-BufferMode Hybrid` moves them to files under `-BufferPath` when the server stays away and when the session
+those values are lost. `-BufferMode Hybrid` moves them to files under `-BufferPath` when memory fills and when the session
 stops, and `-BufferMode Disk` writes every value to the files before it's sent. The next session with the same `-Name` and `-Server` sends
 them before anything new:
 
@@ -167,8 +167,11 @@ Start-ZbxActiveAgent -Name 'web-agent' -HostName 'web-01' -Server 'zabbix.exampl
 ```
 
 A hybrid buffer takes 16 MB of memory before it moves to disk. `-MemoryBufferSize` and `-MemoryBufferAge` change that.
+A quiet agent may not fill it for days, and a killed process loses what memory held: `-MemoryBufferAge '10m'` moves values to the
+files once one has waited 10 minutes, and `Disk` risks none.
 To start the next session while the server is still away, add `-NoWait`: without it the command waits for the server's item list, and
-stops the session when none comes.
+stops the session when none comes. Such a session collects nothing new until the server has sent its item list, so leave a running
+session running through an outage.
 
 ### Answer a key with a scriptblock
 

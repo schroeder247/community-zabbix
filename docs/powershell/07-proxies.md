@@ -246,13 +246,16 @@ Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.exampl
 | `-BufferMode` | Where values wait | What a killed process loses |
 | --- | --- | --- |
 | `Memory` | In memory | Everything waiting |
-| `Hybrid` | In memory, and in files under `-BufferPath` while the server is away or memory fills, and at the stop | What memory held |
+| `Hybrid` | In memory, and in files under `-BufferPath` once memory fills or a value has waited `-MemoryBufferAge`, and at the stop | What memory held |
 | `Disk` | In files under `-BufferPath`, before they're sent | Nothing written |
 
 The next session of the same proxy sends what is left. To start it while the server is still away, add `-NoWait`: without it the
-command waits for the server's configuration, and stops the session when none comes. `-OfflineBuffer` says how long a value is kept, 1 hour unless you set it, and
-`-MemoryBufferSize` and `-MemoryBufferAge` say when a hybrid buffer moves to disk. What a data provider writes isn't kept: the
-session asks the provider again at the next upload.
+command waits for the server's configuration, and stops the session when none comes. Such a session keeps what the files hold, but
+it takes no new values until the server has answered once, because only the server's configuration says which items it has:
+`Write-ZbxActiveProxyHistory` fails with `has no enabled item`. So leave a running session running through an outage.
+
+`-OfflineBuffer` says how long a value is kept, 1 hour unless you set it, and `-MemoryBufferSize` and `-MemoryBufferAge` say when a
+hybrid buffer moves to disk. What a data provider writes isn't kept: the session asks the provider again at the next upload.
 
 ## What a data provider returns
 

@@ -179,6 +179,11 @@ These are the known gaps and deliberate limits of the release candidate, before 
   restart, as upstream's doesn't: the next request of each agent is answered in full. Each `ZabbixActiveAgent` starts a
   new random session id, so a restart starts a new session on the server. A passive proxy requires
   `ZabbixProxyOptions.Version`, because the server never tells a passive proxy its own version.
+- **A restarted proxy or active agent knows no items until the server answers.** The configuration a server gives is kept in memory
+  only, where Zabbix's own proxy keeps it in its database. What a disk or hybrid store holds stays, and is sent when the server is
+  back. But a proxy that starts while the server is away refuses new history, with an error from `Write-ZbxActiveProxyHistory` and
+  `false` from `TryWrite`, and an active agent that starts then collects nothing. To keep collecting through an outage, leave the
+  process running.
 - **Only a proxy knows its hosts' keys.** A proxy accepts each host with the pre-shared key the server configured for it. A push
   agent's trapper and a `ZabbixTrapper` of your own have no host configuration, so they admit by the listener's rules alone
   ([SECURITY.md](../../SECURITY.md)).

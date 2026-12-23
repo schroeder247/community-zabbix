@@ -114,8 +114,8 @@ public sealed class StartZbxPassiveProxyCommand : ZabbixTlsCmdlet, IDynamicParam
 
     /// <summary>
     /// Where the proxy keeps the values the server hasn't taken yet, by the words of Zabbix proxy's <c>ProxyBufferMode</c>:
-    /// <c>Memory</c> (the default), <c>Disk</c>, or <c>Hybrid</c>, which keeps them in memory and moves them to disk while the
-    /// server is away or the memory fills, and when the session stops. <c>Disk</c> and <c>Hybrid</c> need
+    /// <c>Memory</c> (the default), <c>Disk</c>, or <c>Hybrid</c>, which keeps them in memory and moves them to disk when the
+    /// memory fills or a value has waited <c>-MemoryBufferAge</c>, and when the session stops. <c>Disk</c> and <c>Hybrid</c> need
     /// <c>-BufferPath</c>; <c>Hybrid</c> takes <c>-MemoryBufferSize</c> and <c>-MemoryBufferAge</c> too.
     /// </summary>
     /// <remarks>The SDK's <c>UseMemoryStore</c>, <c>UseFileStore</c> and <c>UseHybridStore</c>.</remarks>

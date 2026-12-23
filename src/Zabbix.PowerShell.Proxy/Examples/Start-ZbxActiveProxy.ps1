@@ -62,7 +62,7 @@ Stop-ZbxActiveProxy -Name 'uplink'
 
 #region Keep queued values through an outage and a restart
 # Values queued with Write-ZbxActiveProxyHistory wait in memory by default, and end with the session. With -BufferMode Hybrid
-# (ProxyBufferMode in a Zabbix proxy) they move to files under -BufferPath while the server is away and when the session
+# (ProxyBufferMode in a Zabbix proxy) they move to files under -BufferPath when memory fills and when the session
 # stops, and the next session for proxy-01 sends them; Disk writes each one to the files first. -OfflineBuffer is how long a
 # value is kept.
 Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -BufferMode Hybrid -BufferPath './proxy-buffer' -MemoryBufferSize 32MB -OfflineBuffer '12h'

@@ -140,10 +140,11 @@ LONG DESCRIPTION
         on Start-ZbxActiveProxy and Start-ZbxPassiveProxy keeps them on
         disk, by the words of a Zabbix proxy's ProxyBufferMode: Disk
         writes every value to files under -BufferPath first, and Hybrid
-        keeps them in memory and moves them to the files while the server
-        is away and at the stop. The next session of the same proxy sends
-        what is left. -OfflineBuffer (1 hour by default) says how long a
-        value is kept:
+        keeps them in memory and moves them to the files when memory
+        fills, when a value has waited -MemoryBufferAge, and at the stop.
+        A killed process loses what memory held. The next session of the
+        same proxy sends what is left. -OfflineBuffer (1 hour by default)
+        says how long a value is kept:
 
             Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example' -BufferMode Hybrid -BufferPath '/var/lib/zabbix-proxy' -OfflineBuffer '12h'
 

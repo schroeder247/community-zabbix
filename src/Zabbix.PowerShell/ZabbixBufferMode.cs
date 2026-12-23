@@ -17,6 +17,6 @@ public enum ZabbixBufferMode
     /// <summary>In files on disk: every value is written before it's sent, and outlives the session and the machine's restart.</summary>
     Disk = 1,
 
-    /// <summary>In memory, and in files on disk while the server is away or the memory fills: only what memory held when the process was killed is lost.</summary>
+    /// <summary>In memory, and in files on disk once the memory fills or a value has waited too long: only what memory held when the process was killed is lost.</summary>
     Hybrid = 2,
 }

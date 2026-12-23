@@ -460,7 +460,7 @@ refusal, which `Status.LastRefusal` holds.
 - **The sessions.** Each destination, each `AddServerActive`, has its own item list, session, buffer, and heartbeat. The session id is
   random and new in each process, and the server de-duplicates values within a session, so a restart starts a new session.
 - **The buffer.** It's in memory, so values not yet sent are lost when the process stops, as Zabbix's agent loses them.
-  `UseHybridStore(directory)` moves them to files when the server stays away and at a clean stop, and `UseFileStore(directory)` writes
+  `UseHybridStore(directory)` moves them to files when memory fills and at a clean stop, and `UseFileStore(directory)` writes
   each value to files first, as agent 2's `EnablePersistentBuffer` does. The next process sends what was left before anything new.
   The values belong to items by id, so they need no database: these are the two choices. See
   [Spill to disk with a hybrid store](09-stores.md#spill-to-disk-with-a-hybrid-store).
