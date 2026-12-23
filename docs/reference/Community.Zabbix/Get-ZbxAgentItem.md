@@ -77,7 +77,7 @@ A script's pre-flight check: -Timeout bounds the connect and the read ('3s', sec
 When you are done, this puts back what the setup and the examples changed:
 
 ```powershell
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 ```
 
 ## PARAMETERS

@@ -13,11 +13,11 @@ New-ZbxUser -UserName 'jdoe' -FirstName 'John' -LastName 'Doe' -Password $passwo
 #endregion
 
 #region Give the new user an e-mail address to be notified on
-# -Media takes one hashtable per media: the media type's id, the address(es) in SendTo, and optionally the
-# severities by name (several separated by commas, or All; the API's bit mask binds too) and the period when it may be used.
-$email = Get-ZbxMediaType -Name 'Email'
+# New-ZbxUserMedia builds each -Media: the media type (piped here), the address or addresses, and optionally the
+# severities and the period when it may be used.
+$email = Get-ZbxMediaType -Name 'Email' | New-ZbxUserMedia -SendTo 'asmith@example.com' -Severity High, Disaster -Period '1-5,08:00-18:00'
 $password = ConvertTo-SecureString 'Chang3-me-at-first-login!' -AsPlainText -Force
-$null = New-ZbxUser -UserName 'asmith' -FirstName 'Ann' -LastName 'Smith' -Password $password -Role 'User role' -UserGroup 'Operators' -Media @{ MediaTypeId = $email.MediaTypeId; SendTo = @('asmith@example.com'); Severity = 'High, Disaster'; Period = '1-5,08:00-18:00' }
+$null = New-ZbxUser -UserName 'asmith' -FirstName 'Ann' -LastName 'Smith' -Password $password -Role 'User role' -UserGroup 'Operators' -Media $email
 Get-ZbxUser -Name 'asmith' -Include UserGroups | Select-Object UserName, @{ n = 'Groups'; e = { $_.UserGroups.Name -join ', ' } }
 #endregion
 

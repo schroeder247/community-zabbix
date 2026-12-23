@@ -7,8 +7,8 @@
 
 #region Create a service that follows tagged problems
 # A service's status comes from the problems whose tags match its -ProblemTag (built with
-# New-ZbxServiceProblemTag). -Algorithm MostCritical takes the worst status; -SortOrder is required by the API.
-$tag = New-ZbxServiceProblemTag -Tag 'service' -Operator Equal -Value 'checkout'
+# New-ZbxTagFilter). -Algorithm MostCritical takes the worst status; -SortOrder is required by the API.
+$tag = New-ZbxTagFilter 'service' 'checkout'
 New-ZbxService -Name 'Checkout' -Algorithm MostCritical -Position 0 -ProblemTag $tag |
     Select-Object ServiceId, Name, Status, Algorithm
 #endregion
@@ -16,8 +16,8 @@ New-ZbxService -Name 'Checkout' -Algorithm MostCritical -Position 0 -ProblemTag 
 #region Build a service tree
 # -Child (or -Parent) takes service names, ids or objects, so a parent can be created over existing services.
 # Get-ZbxService -Include Children reads the tree back.
-$null = New-ZbxService -Name 'Payments' -Algorithm MostCritical -Position 1 -ProblemTag (New-ZbxServiceProblemTag -Tag 'service' -Value 'payments')
-$null = New-ZbxService -Name 'Web checkout' -Algorithm MostCritical -Position 0 -Child 'Checkout', 'Payments' -Tag @{ Tag = 'team'; Value = 'web' }
+$null = New-ZbxService -Name 'Payments' -Algorithm MostCritical -Position 1 -ProblemTag (New-ZbxTagFilter 'service' 'payments')
+$null = New-ZbxService -Name 'Web checkout' -Algorithm MostCritical -Position 0 -Child 'Checkout', 'Payments' -Tag (New-ZbxTag 'team' 'web')
 (Get-ZbxService -Name 'Web checkout' -Include Children).Children.Name
 #endregion
 

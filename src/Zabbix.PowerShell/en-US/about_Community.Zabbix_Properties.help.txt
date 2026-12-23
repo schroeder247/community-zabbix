@@ -18,17 +18,34 @@ LONG DESCRIPTION
         hashtable may be the wire name or the property name, compared
         case-insensitively.
 
+    Parts of an object
+        An object is often made of parts: a host's interfaces, tags and
+        macros, an item's preprocessing steps, an action's conditions. A
+        New- command builds each part, with a parameter for each field, tab
+        completion for its values and help of its own, and sends nothing;
+        the owner's parameter takes what it wrote:
+
+            New-ZbxHost -Host 'web-02' -Group 'Linux servers' `
+                -Tag (New-ZbxTag 'env' 'prod'), (New-ZbxTag 'role' 'web') `
+                -Macro (New-ZbxMacro 'APP.PORT' '9090')
+
+        The help of each parameter names the command that builds its value,
+        and Get-Command New-Zbx* lists them. They also take their fields
+        from the pipeline, one part for each object piped: a row of a CSV
+        file, or a part read from another object
+        (about_Community.Zabbix_Pipeline).
+
     Hashtables bind to typed parameters
-        A parameter whose type is a request record (-Filter, -Interface,
-        -Tag, -Macro, -Preprocessing, ...) accepts a hashtable, or an
-        array of hashtables, nested to any depth. The module registers its
+        A hashtable is the short form of the same thing. A parameter whose
+        type is a request record (-Filter, -Interface, -Tag, -Macro,
+        -Preprocessing, ...) accepts a hashtable, or an array of
+        hashtables, nested to any depth. The module registers its
         own PowerShell type converter for every request, parameters and
         nested record, so the conversion is PowerShell's ordinary parameter
         binding, and a cast works the same way:
 
             $request = [Community.Zabbix.Requests.ZabbixHostGroupCreateRequest]@{ Name = 'Cache servers' }
-            New-ZbxHost -Host 'web-02' -Group 'Linux servers' `
-                -Tag @{ Tag = 'env'; Value = 'prod' }, @{ Tag = 'role'; Value = 'web' }
+            New-ZbxHost -Host 'web-02' -Group 'Linux servers' -Tag @{ env = 'prod' }
 
         A value of such a hashtable follows the property's type: an
         enumeration takes its name (Type = 'Snmp'), a set of them several
@@ -121,10 +138,10 @@ EXAMPLES
     Create a host with two interfaces, a macro and an inventory field:
 
         New-ZbxHost -Host 'db-02' -Group 'Linux servers' -Interface @(
-            @{ Type = 'Agent'; Main = 'Primary'; UseIP = 'IP'; IP = '10.0.0.12'; Dns = ''; Port = '10050' }
-            @{ Type = 'Snmp'; Main = 'Primary'; UseIP = 'IP'; IP = '10.0.0.12'; Dns = ''; Port = '161';
-               Details = @{ Version = 'V2c'; Community = '{$SNMP_COMMUNITY}' } }
-        ) -Macro @{ Macro = '{$DB.PORT}'; Value = '5432' } -Inventory @{ Location = 'rack 12' }
+            New-ZbxInterface Agent -IP '10.0.0.12' -Port 10050 -UseIP IP -Main Primary
+            New-ZbxInterface Snmp -IP '10.0.0.12' -Port 161 -UseIP IP -Main Primary `
+                -Details (New-ZbxSnmpDetail -Version V2c -Community '{$SNMP_COMMUNITY}')
+        ) -Macro (New-ZbxMacro 'DB.PORT' '5432') -Inventory (New-ZbxHostInventory -Location 'rack 12')
 
 SEE ALSO
     about_Community.Zabbix

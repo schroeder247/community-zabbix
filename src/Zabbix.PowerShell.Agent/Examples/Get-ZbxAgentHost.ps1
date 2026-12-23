@@ -26,4 +26,4 @@ needs a connection made with Connect-ZbxServer.
 (Get-ZbxAgentHost -Session 'web-agent').Host | Select-Object HostName, HostId, Status
 #endregion
 
-Stop-ZbxActiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'

@@ -17,7 +17,7 @@ New-ZbxToken -Name 'Inventory script' -Description 'Read-only access for the inv
 # this once: keep it (a secret vault, or Export-Clixml, which encrypts it for this user on Windows).
 $created = New-ZbxToken -Name 'Inventory reader' -Generate
 Connect-ZbxServer -Uri 'https://zabbix.example/api_jsonrpc.php' -ApiToken $created.Secret -Name 'inventory' -NoDefault
-Get-ZbxApiVersion -Connection 'inventory'
+(Get-ZbxApiInfo -Connection 'inventory').Version
 Disconnect-ZbxServer -Name 'inventory'
 #endregion
 

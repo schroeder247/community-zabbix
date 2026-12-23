@@ -24,12 +24,12 @@ Older servers aren't supported.
 | A trapper item you create through the API accepts values only from localhost. | Set `-TrapperHosts`, or `TrapperHosts` in C#. |
 | An empty list of allowed hosts denies every sender. On 7.0 and 7.4 it admits every sender. | Name the senders. |
 | `host.massupdate` and most `hostinterface` methods are gone. | Nothing: the SDK uses the methods 8.0 kept. A call that reads before it writes isn't atomic. |
-| The APM objects are new. | Use the SDK's clients. They have no PowerShell commands. |
+| The APM objects are new. | Use the SDK's clients, or `Get-ZbxApmTrace` and the other `Get-ZbxApm` commands. |
 
 ## Check from code
 
 ```powershell
-Get-ZbxApiVersion
+(Get-ZbxApiInfo).Version
 ```
 
 ```csharp

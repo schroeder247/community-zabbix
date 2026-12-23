@@ -27,10 +27,10 @@ internal sealed class ZabbixSessionAttribute<TSession> : ArgumentTransformationA
             null => null,
             // The object from an earlier command: still the one running under its name, or it was stopped.
             TSession session when sessions is not null && sessions.TryGet(session.Name, out TSession? running) && ReferenceEquals(running, session) => session,
-            TSession session => throw new ArgumentTransformationMetadataException($"the {TSession.Kind} session '{session.Name}' is no longer running{Running(sessions)}"),
+            TSession session => throw new ArgumentTransformationMetadataException($"the {TSession.KindName} session '{session.Name}' is no longer running{Running(sessions)}"),
             string name when sessions is not null && sessions.TryGet(name, out TSession? found) => found,
-            string name => throw new ArgumentTransformationMetadataException($"no {TSession.Kind} session is named '{name}'{Running(sessions)}"),
-            _ => throw new ArgumentTransformationMetadataException($"'{input}' is not a {TSession.Kind} session or the name of one"),
+            string name => throw new ArgumentTransformationMetadataException($"no {TSession.KindName} session is named '{name}'{Running(sessions)}"),
+            _ => throw new ArgumentTransformationMetadataException($"'{input}' is not a {TSession.KindName} session or the name of one"),
         };
     }
 

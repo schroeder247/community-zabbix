@@ -143,6 +143,8 @@ public sealed partial class AdversarialPowerShellConformanceTests
             .Where(parameter => SecretParameter().IsMatch(parameter.Property.Name) && !IsSecretType(parameter.Property.PropertyType))
             // -AllowedPsk is a table of identity and key: each key in it is a SecureString ([ZabbixAllowedPsk] takes nothing else).
             .Where(parameter => !(parameter.Property.Name == "AllowedPsk" && parameter.Property.GetCustomAttributes(typeof(ZabbixAllowedPskAttribute), false).Length == 1))
+            // A builder's secret is the name of the user macro that holds it: [ZabbixSecretMacro] refuses any other text.
+            .Where(parameter => !parameter.Property.IsDefined(typeof(ZabbixSecretMacroAttribute), false))
             .Select(parameter => $"{Noun(parameter.Cmdlet)} -{parameter.Property.Name}: {parameter.Property.PropertyType.Name}"));
 
     /// <summary>

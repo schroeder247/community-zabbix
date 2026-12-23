@@ -6,8 +6,8 @@
 # Vocabulary: Notify on
 
 $condition = New-ZbxActionCondition -ConditionType TriggerSeverity -Operator MoreEqual -Value 5
-$notify = New-ZbxActionOperation -OperationType Message -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage @{ DefaultMessage = $true }
-$null = New-ZbxAction -Name 'Notify on disaster' -EventSource Triggers -Filter @{ EvaluationType = 'AndOr'; Conditions = @($condition) } -Operation $notify
+$notify = New-ZbxActionOperation -OperationType Message -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage (New-ZbxActionMessage -DefaultMessage)
+$null = New-ZbxAction -Name 'Notify on disaster' -EventSource Triggers -Filter (New-ZbxActionFilter AndOr -Condition $condition) -Operation $notify
 
 #region Disable an action
 # -Name takes the action's name (-Id its id, the pipeline the object); only the parameters given are sent
@@ -26,6 +26,6 @@ $conditions = @(
     New-ZbxActionCondition -ConditionType TriggerSeverity -Operator MoreEqual -Value 4
     New-ZbxActionCondition -ConditionType HostGroup -Operator Equal -Value (Get-ZbxHostGroup -Name 'Web servers').GroupId
 )
-Set-ZbxAction -Name 'Notify on disaster' -Filter @{ EvaluationType = 'And'; Conditions = $conditions }
+Set-ZbxAction -Name 'Notify on disaster' -Filter (New-ZbxActionFilter And -Condition $conditions)
 (Get-ZbxAction -Name 'Notify on disaster' -Include Filter).Filter.Conditions | Format-Table ConditionType, Operator, Value
 #endregion

@@ -21,6 +21,8 @@ Get-ZbxTemplate
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
    [-Include <string[]>]
    [-Editable]
+   [-Tag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-DisplayName <string[]>]
    [-Description <string[]>]
    [-Uuid <string[]>]
@@ -49,6 +51,8 @@ Get-ZbxTemplate
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
    [-Include <string[]>]
    [-Editable]
+   [-Tag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-DisplayName <string[]>]
    [-Description <string[]>]
    [-Uuid <string[]>]
@@ -77,6 +81,8 @@ Get-ZbxTemplate
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
    [-Include <string[]>]
    [-Editable]
+   [-Tag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-DisplayName <string[]>]
    [-Description <string[]>]
    [-Uuid <string[]>]
@@ -105,6 +111,8 @@ Get-ZbxTemplate
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
    [-Include <string[]>]
    [-Editable]
+   [-Tag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-DisplayName <string[]>]
    [-Description <string[]>]
    [-Uuid <string[]>]
@@ -121,7 +129,7 @@ Get-ZbxTemplate
 
 ## DESCRIPTION
 
-A template is a reusable set of items, triggers, graphs, discovery rules and dashboards; linking it to a host gives the host all of them. The Get-ZbxTemplate cmdlet reads them with template.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole template.get selection in -Filter. -Group, -ParentTemplate, -Host and the other object filters narrow the result to the templates of the objects given, each a name, an id or a piped object. It writes ZabbixTemplate objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A template is a reusable set of items, triggers, graphs, discovery rules and dashboards; linking it to a host gives the host all of them. The Get-ZbxTemplate cmdlet reads them with template.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole template.get selection in -Filter. -Group, -ParentTemplate, -Host and the other object filters narrow the result to the templates of the objects given, each a name, an id or a piped object. It writes ZabbixTemplate objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -354,6 +362,21 @@ Only objects the current user can edit. API name: editable.
 | Pipeline input | False |
 | Wildcards | False |
 
+### -Tag
+
+Only the objects whose tags match: a hashtable of tag names to values (@{ env = 'prod' }, equal to the value), a tag's name (the tag exists), or New-ZbxTagFilter's output for the other operators. Several are combined as -TagEvaluationType says. API name: tags.
+
+| | |
+| --- | --- |
+| Type | `ZabbixTagFilter[]` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
 ### -DisplayName
 
 Selects the objects whose VisibleName matches one of these patterns, as -like matches text: the whole value, ignoring case; * and ? are wildcards. Visible name of the template; defaults to the technical name.
@@ -443,6 +466,22 @@ Selects the objects whose Readme matches one of these patterns, as -like matches
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
+
+### -TagEvaluationType
+
+How several tag conditions combine: AndOr, the default, takes an object that matches a condition of each tag named; Or one that matches any condition. API name: evaltype. This is a dynamic parameter: the command has it only when -Tag is given on the command line.
+
+| | |
+| --- | --- |
+| Type | `ZabbixTagEvaluationType` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+| Dynamic | True (with `-Tag`) |
 
 ### -SortOrder
 

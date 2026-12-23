@@ -121,7 +121,7 @@ Get-ZbxScript
 
 ## DESCRIPTION
 
-A script is a command, webhook or URL users run from a host or event menu, or an action runs as an operation. The Get-ZbxScript cmdlet reads them with script.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole script.get selection in -Filter. -Host, -Group and -UserGroup narrow the result to the scripts of the objects given, each a name, an id or a piped object. It writes ZabbixScript objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A script is a command, webhook or URL users run from a host or event menu, or an action runs as an operation. The Get-ZbxScript cmdlet reads them with script.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole script.get selection in -Filter. -Host, -Group and -UserGroup narrow the result to the scripts of the objects given, each a name, an id or a piped object. It writes ZabbixScript objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

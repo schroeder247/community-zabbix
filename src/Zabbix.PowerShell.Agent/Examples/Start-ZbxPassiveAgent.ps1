@@ -13,7 +13,7 @@ DenyKey lines, and -NoBundledItems leaves the bundled items out. -AllowedPeer is
 own agent requires it. Give the agent's credentials (-PskIdentity and -Psk, or
 -Certificate, -CertificateKey and -CertificateAuthority) to require TLS: the listener then accepts those kinds only,
 unless -TlsAccept says otherwise, and without credentials it accepts unencrypted connections only.
-Stop-ZbxPassiveAgent ends the session, and -PassThru writes it.
+Stop-ZbxSession ends the session, and -PassThru writes it.
 #>
 #region Start a passive agent and query it
 # The session listens on -Port (10050 by default) in the background of this runspace and answers the built-in keys
@@ -21,7 +21,7 @@ Stop-ZbxPassiveAgent ends the session, and -PassThru writes it.
 # -AllowedPeer lets in: here, loopback only.
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'agent.ping', 'agent.hostname' | Select-Object Key, Value
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 #endregion
 
 #region Let the Zabbix server poll the agent
@@ -29,7 +29,7 @@ Stop-ZbxPassiveAgent -Name 'web-agent'
 # -Address binds the addresses it lists instead of every interface; -PassThru writes the session.
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1', '10.0.0.0/24' -Address '127.0.0.1' `
     -Port 30150 -PassThru | Select-Object Name, Kind, Started
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 #endregion
 
 #region Answer only the keys you allow
@@ -37,7 +37,7 @@ Stop-ZbxPassiveAgent -Name 'web-agent'
 # nothing else. A denied key is answered as "This agent does not answer the key.", as a key nobody answers is.
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150 -KeyRule 'AllowKey=agent.*', 'AllowKey=vfs.fs.*[*]', 'DenyKey=*'
 Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'vfs.fs.size[/,pfree]', 'proc.num' | Select-Object Key, Value, Error
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 #endregion
 
 #region Take the settings of an installed agent
@@ -46,7 +46,7 @@ Stop-ZbxPassiveAgent -Name 'web-agent'
 Set-Content -Path './web-agent.conf' -Value 'Server=127.0.0.1', 'Hostname=web-01', 'ListenIP=127.0.0.1', 'DenyKey=vfs.file.*[*]'
 Start-ZbxPassiveAgent -Name 'web-agent' -Path './web-agent.conf' -Port 30150
 Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'agent.hostname' | Select-Object Key, Value
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 Remove-Item -Path './web-agent.conf'
 #endregion
 
@@ -55,7 +55,7 @@ Remove-Item -Path './web-agent.conf'
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.health' -ScriptBlock { 'ok' }
 Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'app.health' | Select-Object Key, Value, IsSupported
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 #endregion
 
 #region Keep an agent running for the length of a script
@@ -65,6 +65,6 @@ try {
     (Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'agent.version').Value
 }
 finally {
-    Stop-ZbxPassiveAgent -Name 'web-agent'
+    Stop-ZbxSession -Name 'web-agent'
 }
 #endregion

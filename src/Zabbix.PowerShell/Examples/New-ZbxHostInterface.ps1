@@ -17,9 +17,9 @@ Get-ZbxHost -Name 'db-01' | New-ZbxHostInterface -Type Jmx -Dns 'db-01.example.c
 #endregion
 
 #region Add an SNMPv2 interface
-# An SNMP interface also needs its SNMP details. -Details takes them as a hashtable keyed by the detail's names:
-# Version (V1, V2c or V3), Community, and for SNMPv3 SecurityName, SecurityLevel and the protocols.
+# An SNMP interface also needs its SNMP details. New-ZbxSnmpDetail builds them for -Details:
+# the version, the community's macro, and for SNMPv3 the user, the security level and the protocols.
 New-ZbxHostInterface -Host 'db-01' -Type Snmp -IP '127.0.0.2' -Dns '' -Port '161' -UseIP IP -Main Primary `
-    -Details @{ Version = 'V2c'; Community = '{$SNMP_COMMUNITY}' } |
+    -Details (New-ZbxSnmpDetail -Version V2c -Community '{$SNMP_COMMUNITY}') |
     Select-Object InterfaceId, Type, IP, Port, @{ n = 'Community'; e = { $_.Details.Community } }
 #endregion

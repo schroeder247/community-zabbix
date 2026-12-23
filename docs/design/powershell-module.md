@@ -18,12 +18,12 @@ output is its module folder:
 
 | Module | Project | Cmdlets | What |
 | --- | --- | --- | --- |
-| `Community.Zabbix` | `src/Zabbix.PowerShell` (`Community.Zabbix.PowerShell.dll`) | 273 | the API (generated CRUD), connections, `Send-ZbxData` and `Get-ZbxAgentItem`, the server's diagnostics, history, watches, configuration documents, frontend page links (`Show-ZbxPage`); the shared infrastructure below |
-| `Community.Zabbix.Agent` | `src/Zabbix.PowerShell.Agent` (`Community.Zabbix.PowerShell.Agent.dll`) | 19 | active and passive agent sessions, item handlers, agent-host provisioning |
-| `Community.Zabbix.Proxy` | `src/Zabbix.PowerShell.Proxy` (`Community.Zabbix.PowerShell.Proxy.dll`) | 34 | active and passive proxy sessions, proxy protocol builders, the connector stream |
+| `Community.Zabbix` | `src/Zabbix.PowerShell` (`Community.Zabbix.PowerShell.dll`) | 325 | the API (generated CRUD), the helpers that build an object's parts, connections, the commands every session shares, `Send-ZbxData` and `Get-ZbxAgentItem`, the server's diagnostics, history, watches, configuration documents, frontend page links (`Show-ZbxPage`); the shared infrastructure below |
+| `Community.Zabbix.Agent` | `src/Zabbix.PowerShell.Agent` (`Community.Zabbix.PowerShell.Agent.dll`) | 9 | active and passive agent sessions, item handlers, agent-host provisioning |
+| `Community.Zabbix.Proxy` | `src/Zabbix.PowerShell.Proxy` (`Community.Zabbix.PowerShell.Proxy.dll`) | 21 | active and passive proxy sessions, proxy protocol builders, the connector stream |
 
 `Import-Module src/Zabbix.PowerShell/bin/Debug/net10.0/Community.Zabbix.psd1` (pwsh 7.6+, the first PowerShell on .NET 10); the siblings declare
-`RequiredModules = Community.Zabbix`, pinned to its GUID and the same version in a release build and checked against the build at import in a prerelease (`ZabbixModuleFamily`); no command is hidden behind an experimental feature. Together the three export 326 cmdlets, each documented in its module's built MAML and in one reference page (built under each project's `obj/`, published by docfx).
+`RequiredModules = Community.Zabbix`, pinned to its GUID and the same version in a release build and checked against the build at import in a prerelease (`ZabbixModuleFamily`); no command is hidden behind an experimental feature. Together the three export 355 cmdlets, each documented in its module's built MAML and in one reference page (built under each project's `obj/`, published by docfx).
 `tools/Stage-ZbxModules.ps1` lays the three out as installed module folders (what the release publishes).
 `src/Zabbix.PowerShell.Otlp` builds the module's OTLP export, which `Community.Zabbix`'s folder carries in `dependencies/`
 and loads in a load context of the module's own ([Assembly isolation](#assembly-isolation)).
@@ -274,7 +274,7 @@ reads come from two seams, never a template:
   prints under "Before you run the examples", what stands between two regions is the next example's own setup ("Before
   this example, run:"), and what stands after the last region is the page's "Clean up". `tools/Test-ZbxHelpExamples.ps1`
   runs the file whole against a live server, so the help shows exactly what the run needed. Every hand-written command
-  has one: 205 help scripts across the three modules.
+  has one: 234 help scripts across the three modules.
 - **A generated command** gets its synopsis, description and examples from `Zabbix.Generator`
   (`ZabbixCmdletEmitter.Help.cs`), written as the class's doc comment (`<para type="synopsis">`,
   `<para type="description">`, `<example title="..."><code>...</code><para>...</para></example>`). They are composed from
@@ -346,7 +346,7 @@ where supported) with typed values, positions, pipeline input and globbing, INPU
 Version" link. A parameter whose every `[Parameter]` says `DontShow` (the `-InputObject` a `Get-`, `New-`, `Set-` or
 `Remove-` takes piped objects through) is hidden from the user, so no syntax line, parameter entry or input type
 names it. The same run writes **one Markdown reference page per command** (PlatyPS's section order) into
-`docs/reference/<module>/` (273, 19 and 34 pages, each folder with its `README.md` index), committed so it reads on GitHub;
+`docs/reference/<module>/` (325, 9 and 21 pages, each folder with its `README.md` index), committed so it reads on GitHub;
 docfx publishes it as `reference/<module>/`, the page `Get-Help <cmdlet> -Online` opens.
 Seven `about_` topics ship in `en-US/`: `about_Community.Zabbix` (the module in one page), `about_Community.Zabbix_Sessions`,
 `about_Community.Zabbix_Properties`, `about_Community.Zabbix_Pipeline`, `about_Community.Zabbix_Filters`,
@@ -398,8 +398,9 @@ the command is decided by what failed, never by the command's mood; `SourceConfo
 | `Enable-ZbxTelemetry` given an endpoint that isn't an absolute `http` or `https` URI, or another endpoint while connections or sessions still export (`EnableZbxTelemetryCommand`) | `ZabbixTelemetryInvalid`, `ZabbixTelemetryInUse` | yes: the setting is unchanged |
 | `Test-ZbxAgentItem -Session` names no running session (`TestZbxAgentItemCommand`; a `Test-` otherwise writes its finding, never an error) | `ZabbixAgentNotFound` | yes |
 | An argument a session start cannot use, said before it asks for confirmation: a pre-shared key identity without its key or `-Tls Psk` without one, `-Plugin` without `-PluginPath`, `-HostMetadata` with `-HostMetadataItem` (`ZabbixAgentSessionCommand`, `StartZbxPassiveProxyCommand`, `ZabbixWireCmdlet`); `New-ZbxProxyTaskResult -Failed` without `-Info` (`NewZbxProxyTaskResultCommand`) | `ZabbixPskMissing`, `ZabbixPskIdentityMissing`, `ZabbixPluginPathMissing`, `ZabbixHostMetadataAmbiguous`, `ZabbixHostMetadataItemNeedsNoWait`, `ZabbixProxyTaskResultInfoMissing` | yes |
+| `New-ZbxImportRule` given a kind of object an import has no such rule for (`NewZbxImportRuleCommand`) | `ZabbixImportRuleNotSupported` | yes |
 | A session start that fails as an operation: the name is in use, the SDK's options refuse a value (said in the command's parameters), the server is not reached, or `Start-ZbxActiveAgent`/`Start-ZbxActiveProxy` waited `-Timeout` with no first answer and stopped what they started | `ZabbixAgentNameInUse`, `ZabbixParameterInvalid`, the failure's kind, `ZabbixAgentStartTimeout`, `ZabbixActiveProxyStartTimeout` (`OperationTimeout`) | no: no session is kept |
-| A session name no session has, on a command that takes names (`Stop-`, `Set-`, `Wait-`, the log commands), or a registration to take back that was never made (`Unregister-`) | `ZabbixAgentNotFound`, `ZabbixActiveProxyNotFound`, `ZabbixPassiveProxyNotFound`, `ZabbixProxyHandlerNotFound` (`ObjectNotFound`) | no: the other names go on |
+| A session name no session has, on a command that takes names (`Stop-`, `Set-`, `Wait-`, the log commands), or a registration to take back that was never made (`Unregister-`) | `ZabbixSessionNotFound` (a command that takes any kind), `ZabbixAgentNotFound`, `ZabbixActiveProxyNotFound`, `ZabbixPassiveProxyNotFound`, `ZabbixProxyHandlerNotFound` (`ObjectNotFound`) | no: the other names go on |
 | The API refuses a call, a request fails, a connection closed under the call | `ZabbixApi.<Kind>`, the exception's `error.type` | no: the next object goes on |
 | A reference or a `-Name` that matches nothing, or several | `ZabbixReferenceNotFound`, `ZabbixNameNotFound`, `ZabbixReferenceAmbiguous` | no |
 | A document file that cannot be read or written (`ZabbixDocumentFile`) | `ZabbixFileNotFound`, `ZabbixFileAmbiguous`, `ZabbixFileExists`, `ZabbixFileReadFailed`, `ZabbixFileWriteFailed` | no (`Test-ZbxConfiguration` reports it as its finding) |
@@ -437,9 +438,9 @@ The modules use the SDK as an application does, so whatever a script does, a C# 
   back the answer its first scriptblock replaced; its plugins load through the builder's `AddPlugins`, and
   `Test-ZbxAgentItem` is `ZabbixItemDictionary.AnswerAsync`. A passive proxy session builds
   `ZabbixPassiveProxy` the same way, with `OnConfiguration`, `OnStatistics`, `OnQueue` and one `AddProvider` that answer from what the
-  `Register-ZbxPassiveProxy*` commands register while it runs; an active proxy session builds `ZabbixActiveProxy` the same
+  `Register-ZbxProxy*` and `Register-ZbxPassiveProxy*` commands register while it runs; an active proxy session builds `ZabbixActiveProxy` the same
   way, without a trapper (`UseTrapper` off), with one `AddProvider` and an `OnTask` that answer from what the
-  `Register-ZbxActiveProxy*` commands register. A proxy session's `Register-*` command hands its scriptblock
+  `Register-ZbxProxy*` commands register. A proxy session's `Register-*` command hands its scriptblock
   `-ArgumentList` after the session's own arguments, through one base, `ZabbixRegisterProxyScriptCommand<TSession>`.
   Every command that receives a handler's scriptblock takes it on its own pipeline thread as a `ZabbixHandlerScript`
   (`ZabbixCmdlet.CaptureScript`): its text, the values of its own `$using:` expressions, read in the caller's scope as
@@ -483,7 +484,7 @@ each module's compiled metadata, generated code included, and holds it to that.
   `Send-ZbxHistory` writes the typed `ZabbixHistoryPushResult`; `Send-ZbxProxyData -Version` is the protocol version the
   uplink announces (`ZabbixProxyUplink.DefaultVersion`, 7.4.0, when omitted).
 - **A value given no clock is stamped once per runspace.** `Send-ZbxData`, `New-ZbxProxyHistoryItem` and
-  `Write-ZbxPassiveProxyHistory` take now from `ZabbixContext.Stamp`: to the 100 ns tick, and always after the last
+  `Write-ZbxProxyHistory` take now from `ZabbixContext.Stamp`: to the 100 ns tick, and always after the last
   instant the runspace stamped, across pipelines, calls and commands. History keys a value on `(itemid, clock, ns)`, and
   the server skips a second value of an item at an instant it has while its reply still counts it processed (7.0.31,
   "skipped 1 duplicates"), so a stamp at the whole second, or one guarded per pipeline only, loses values.
@@ -601,7 +602,7 @@ Nothing else can move there. A script's type names resolve in the default contex
 SDK's types are what scripts name and the commands take, and a reference is bound by the context of the assembly that
 makes it, so what the SDK's assemblies reference is bound in the default context with them: the Microsoft.Extensions
 abstractions on the SDK's surface (`ZabbixClient.Loggers`, `AddZabbixClient`, and the `-Level` of
-`Get-ZbxActiveAgentLog` and the other session logs), Polly and the resilience packages (`ZabbixPipelineOptions.Retry`,
+`Get-ZbxSessionLog`), Polly and the resilience packages (`ZabbixPipelineOptions.Retry`,
 `ConfigureResilience`), and BouncyCastle, which `Zabbix.Wire` references.
 
 Measured on pwsh 7.6.9 (.NET 10) and 7.7.0 (.NET 11):

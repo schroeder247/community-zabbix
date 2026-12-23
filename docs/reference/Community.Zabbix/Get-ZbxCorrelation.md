@@ -77,7 +77,7 @@ Get-ZbxCorrelation
 
 ## DESCRIPTION
 
-An event correlation closes problems when a new event matches them by tag, tag value or host group, so a recovery reported elsewhere ends them. The Get-ZbxCorrelation cmdlet reads them with correlation.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole correlation.get selection in -Filter. It writes ZabbixCorrelation objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+An event correlation closes problems when a new event matches them by tag, tag value or host group, so a recovery reported elsewhere ends them. The Get-ZbxCorrelation cmdlet reads them with correlation.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole correlation.get selection in -Filter. It writes ZabbixCorrelation objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

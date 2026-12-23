@@ -14,8 +14,8 @@ using System.Xml.Linq;
 namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
-/// Finds the plaintext secrets of a configuration document in any of its formats: what <c>Export-ZbxConfiguration</c>,
-/// <c>Export-ZbxAgentHost</c> and <c>Compare-ZbxConfiguration</c> redact, and what <c>Test-ZbxConfiguration</c> counts; and
+/// Finds the plaintext secrets of a configuration document in any of its formats: what <c>Export-ZbxConfiguration</c> and
+/// <c>Compare-ZbxConfiguration</c> redact, and what <c>Test-ZbxConfiguration</c> counts; and
 /// the secrets a redaction left as its placeholder, which <c>Import-ZbxConfiguration</c> refuses. A JSON document is the
 /// SDK's (<see cref="ZabbixConfigurationDocument"/> finds and redacts its secrets); XML and YAML are the module's edge, read
 /// here for the same fields (<see cref="ZabbixConfigurationDocument.SecretFields"/>) and values

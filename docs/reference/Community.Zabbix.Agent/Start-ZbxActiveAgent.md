@@ -163,7 +163,7 @@ Start-ZbxActiveAgent
 
 ## DESCRIPTION
 
-The session is kept in this runspace under -Name (see Get-ZbxActiveAgent, Stop-ZbxActiveAgent); pass -PassThru to also write it. Give -Psk to connect with a pre-shared key (its identity is the host's name unless -PskIdentity says otherwise), or -Certificate, -CertificateKey and -CertificateAuthority to connect with certificates (Zabbix's TLSConnect, -Tls, chooses when both are given).
+The session is kept in this runspace under -Name (see Get-ZbxSession, Stop-ZbxSession); pass -PassThru to also write it. Give -Psk to connect with a pre-shared key (its identity is the host's name unless -PskIdentity says otherwise), or -Certificate, -CertificateKey and -CertificateAuthority to connect with certificates (Zabbix's TLSConnect, -Tls, chooses when both are given).
 
 ## EXAMPLES
 
@@ -201,20 +201,20 @@ do {
 
 ```powershell
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051'
-Get-ZbxActiveAgent -Name 'web-agent' | Select-Object Name, Kind, Started
-Stop-ZbxActiveAgent -Name 'web-agent'
+Get-ZbxSession -Name 'web-agent' | Select-Object Name, Kind, Started
+Stop-ZbxSession -Name 'web-agent'
 ```
 
-The agent asks the server's trapper which active items (type ZabbixActive) host web-01 has, answers the built-in keys (agent.ping, agent.version, agent.hostname, system.uname, and Zabbix's own keys such as vfs.fs.size and proc.num) and pushes the values, in the background of this runspace, until Stop-ZbxActiveAgent or the runspace closes. -Name is only the session's local name; -KeyRule limits the keys it answers, as on Start-ZbxPassiveAgent.
+The agent asks the server's trapper which active items (type ZabbixActive) host web-01 has, answers the built-in keys (agent.ping, agent.version, agent.hostname, system.uname, and Zabbix's own keys such as vfs.fs.size and proc.num) and pushes the values, in the background of this runspace, until Stop-ZbxSession or the runspace closes. -Name is only the session's local name; -KeyRule limits the keys it answers, as on Start-ZbxPassiveAgent.
 
 ### Example 2: Wait longer for the server's first answer, or not at all
 
 ```powershell
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051' -Timeout '2m'
-Stop-ZbxActiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 $session = Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051' -NoWait -PassThru
 $session.AgentStatus | Select-Object Name, StartedAt, LastConfigured
-Stop-ZbxActiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 ```
 
 The command returns once it has the server's first answer, waiting up to -Timeout (30 seconds by default) for a server it can't reach; past it the agent is stopped and the command fails with an OperationTimeout error. A refusal is an answer: for a host the server doesn't know yet the command returns with a warning, and the agent keeps asking. -NoWait returns as soon as the agent runs, and AgentStatus.LastConfigured shows when the item list arrives.
@@ -224,8 +224,8 @@ The command returns once it has the server's first answer, waiting up to -Timeou
 ```powershell
 Set-Content -Path './web-agent.conf' -Value 'ServerActive=zabbix.example:10051', 'Hostname=web-01', 'HostMetadata=Linux web'
 Start-ZbxActiveAgent -Name 'web-agent' -Path './web-agent.conf' -RefreshInterval '30s'
-Get-ZbxActiveAgent -Name 'web-agent' | Select-Object Name, Kind, Started
-Stop-ZbxActiveAgent -Name 'web-agent'
+Get-ZbxSession -Name 'web-agent' | Select-Object Name, Kind, Started
+Stop-ZbxSession -Name 'web-agent'
 Remove-Item -Path './web-agent.conf'
 ```
 
@@ -237,7 +237,7 @@ Remove-Item -Path './web-agent.conf'
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051'
 Start-Sleep -Seconds 10
 Get-ZbxItem -Host 'web-01' | Where-Object Type -eq 'ZabbixActive' | Select-Object Key, LastValue
-Stop-ZbxActiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 ```
 
 The agent re-asks for its items every -RefreshInterval (5 seconds by default) and sends each value when the item's own interval is due; the server then shows it as the item's LastValue.
@@ -248,7 +248,7 @@ The agent re-asks for its items every -RefreshInterval (5 seconds by default) an
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051' `
     -Handler (New-ZbxAgentHandler -KeyName 'app.health' -ScriptBlock { 'ok' })
 Test-ZbxAgentItem -Key 'app.health' -Session 'web-agent' | Select-Object Key, Value, IsSupported
-Stop-ZbxActiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 ```
 
 -Handler takes New-ZbxAgentHandler's bindings and puts them in the agent's table before it starts, so the first check of app.health is answered. A handler registered after the start can miss that check, which is then sent as not supported.
@@ -259,7 +259,7 @@ Stop-ZbxActiveAgent -Name 'web-agent'
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051' -HostMetadata 'Linux web' `
     -RefreshInterval '30s' -HeartbeatInterval '2m' -PassThru |
     Select-Object Name, Kind, Started
-Stop-ZbxActiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 ```
 
 -HostMetadata is what auto-registration actions filter on; -RefreshInterval and -HeartbeatInterval take Zabbix's time suffixes ('30s', '2m'), seconds or a time span. -PassThru writes the session. -Server is Zabbix's ServerActive text: 'a;b' is one HA cluster, tried in turn; 'a,b' is two independent destinations, each sent every value. Quote it: PowerShell ends a command at a bare ';'.
@@ -268,8 +268,8 @@ Stop-ZbxActiveAgent -Name 'web-agent'
 
 ```powershell
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051' -BufferMode Hybrid -BufferPath './agent-buffer'
-Get-ZbxActiveAgent -Name 'web-agent' | Select-Object Name, Kind, @{ Name = 'Waiting'; Expression = { $_.AgentStatus.Stored } }
-Stop-ZbxActiveAgent -Name 'web-agent'
+Get-ZbxSession -Name 'web-agent' | Select-Object Name, Kind, @{ Name = 'Waiting'; Expression = { $_.AgentStatus.Stored } }
+Stop-ZbxSession -Name 'web-agent'
 Remove-Item -Path './agent-buffer' -Recurse
 ```
 
@@ -281,11 +281,11 @@ Values the server hasn't taken wait in memory by default, and end with the sessi
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051'
 try {
     Start-Sleep -Seconds 6
-    $status = (Get-ZbxActiveAgent -Name 'web-agent').AgentStatus
+    $status = (Get-ZbxSession -Name 'web-agent').AgentStatus
     'Delivered {0} value(s), {1} rejected' -f $status.DeliveredCount, $status.RejectedCount
 }
 finally {
-    Stop-ZbxActiveAgent -Name 'web-agent'
+    Stop-ZbxSession -Name 'web-agent'
 }
 ```
 
@@ -784,7 +784,5 @@ None.
 ## RELATED LINKS
 
 - [Online version](https://schroeder247.github.io/community-zabbix/reference/Community.Zabbix.Agent/Start-ZbxActiveAgent.html)
-- [Get-ZbxActiveAgent](Get-ZbxActiveAgent.md)
-- [Stop-ZbxActiveAgent](Stop-ZbxActiveAgent.md)
 - `Get-Help about_Community.Zabbix.Agent`
 - [Command index](README.md)

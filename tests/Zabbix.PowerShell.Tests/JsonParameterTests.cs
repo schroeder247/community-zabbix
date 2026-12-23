@@ -75,7 +75,7 @@ public sealed class JsonParameterTests
     {
         using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke("$posts = (New-ZbxHttpTestStep login https://x/login -StepNumber 1 -Posts @([ordered]@{ name = 'user'; value = 'admin' })).posts; @($posts).Count; $posts[0].name; $posts[0].value");
+        Run run = shell.Invoke("$posts = (New-ZbxHttpTestStep login https://x/login -StepNumber 1 -Posts @([ordered]@{ name = 'user'; value = 'admin' })).Posts.GetRawText() | ConvertFrom-Json; @($posts).Count; $posts[0].name; $posts[0].value");
 
         Assert.Empty(run.Errors);
         Assert.Equal(["1", "user", "admin"], run.Output.Select(o => o.ToString()));
@@ -90,7 +90,7 @@ public sealed class JsonParameterTests
         // API_HTTP_POST: text is the body as written; read as JSON it was refused at binding, or sent as an object or a number.
         using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke($"$posts = (New-ZbxHttpTestStep login https://x/login -Posts {posts}).posts; $posts.GetType().Name; $posts");
+        Run run = shell.Invoke($"$posts = (New-ZbxHttpTestStep login https://x/login -Posts {posts}).Posts; $posts.ValueKind; $posts.GetString()");
 
         Assert.Empty(run.Errors);
         Assert.Equal(["String", sent], run.Output.Select(o => o.ToString()));
@@ -103,7 +103,7 @@ public sealed class JsonParameterTests
     {
         using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke($"$posts = (New-ZbxHttpTestStep login https://x/login -Posts {posts}).posts; @($posts).Count; $posts | ForEach-Object {{ '{{0}}={{1}}' -f $_.name, $_.value }}; $posts[1].value.GetType().Name");
+        Run run = shell.Invoke($"$posts = (New-ZbxHttpTestStep login https://x/login -Posts {posts}).Posts.GetRawText() | ConvertFrom-Json; @($posts).Count; $posts | ForEach-Object {{ '{{0}}={{1}}' -f $_.name, $_.value }}; $posts[1].value.GetType().Name");
 
         Assert.Empty(run.Errors);
         Assert.Equal(["2", "user=Admin", "attempts=3", "String"], run.Output.Select(o => o.ToString()));
@@ -121,7 +121,7 @@ public sealed class JsonParameterTests
         // spelling: one hashtable is names to values, and a list holds the fields as Zabbix names them.
         using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke($"((New-ZbxHttpTestStep login https://x/login -Posts {posts}).posts | ForEach-Object {{ '{{0}}={{1}}' -f $_.name, $_.value }}) -join ','");
+        Run run = shell.Invoke($"((New-ZbxHttpTestStep login https://x/login -Posts {posts}).Posts.GetRawText() | ConvertFrom-Json | ForEach-Object {{ '{{0}}={{1}}' -f $_.name, $_.value }}) -join ','");
 
         Assert.Empty(run.Errors);
         Assert.Equal(fields, Assert.Single(run.Output).ToString());

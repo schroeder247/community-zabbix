@@ -165,7 +165,7 @@ Get-ZbxItemPrototype
 
 ## DESCRIPTION
 
-An item prototype is the pattern a discovery rule turns into one item per entity it finds, such as the used space of each file system. The Get-ZbxItemPrototype cmdlet reads them with itemprototype.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole itemprototype.get selection in -Filter. -Template, -Host, -Discovery and the other object filters narrow the result to the item prototypes of the objects given, each a name, an id or a piped object. It writes ZabbixItemPrototype objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+An item prototype is the pattern a discovery rule turns into one item per entity it finds, such as the used space of each file system. The Get-ZbxItemPrototype cmdlet reads them with itemprototype.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole itemprototype.get selection in -Filter. -Template, -Host, -Discovery and the other object filters narrow the result to the item prototypes of the objects given, each a name, an id or a piped object. It writes ZabbixItemPrototype objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

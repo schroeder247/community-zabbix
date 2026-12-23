@@ -65,7 +65,7 @@ The host interface's id (Get-ZbxHostInterface).
 
 ### -Available
 
-Whether the interface answers: Available, Unavailable or Unknown.
+Whether the interface answers: True, False or Unknown.
 
 | | |
 | --- | --- |

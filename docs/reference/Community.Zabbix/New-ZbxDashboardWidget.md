@@ -22,7 +22,7 @@ New-ZbxDashboardWidget
 
 ## DESCRIPTION
 
-A widget is one tile of a dashboard page, such as a graph, a problem list or a clock, with its position, size and fields. The New-ZbxDashboardWidget cmdlet writes it as a hashtable keyed by the API's field names, which the -Widget of New-ZbxDashboardPage take as it is, alone or in an array. -Type is positional. Nothing is sent to the server, so the command needs no connection.
+A widget is one tile of a dashboard page, such as a graph, a problem list or a clock, with its position, size and fields. The New-ZbxDashboardWidget cmdlet writes it as a typed object, which the -Widget of New-ZbxDashboardPage takes as it is, alone or in an array. -Type is positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 
@@ -40,7 +40,7 @@ New-ZbxDashboard -Name 'Ops overview' -Page (New-ZbxDashboardPage -Name 'Overvie
     Select-Object DashboardId, Name
 ```
 
-The builder writes one widget hashtable (type, name, position, size); it reaches the server inside a page (New-ZbxDashboardPage) of New-ZbxDashboard. 'clock' is the widget type name the frontend uses.
+The command builds one widget (type, name, position, size); it reaches the server inside a page (New-ZbxDashboardPage) of New-ZbxDashboard. 'clock' is the widget type name the frontend uses.
 
 ### Example 2: Configure a widget with fields
 
@@ -48,13 +48,13 @@ The builder writes one widget hashtable (type, name, position, size); it reaches
 $group = Get-ZbxHostGroup -Name 'Web servers'
 $item = Get-ZbxItem -Host 'web-01' | Where-Object Key -EQ 'app.requests'
 $widgets = @(
-    New-ZbxDashboardWidget -Type 'problems' -Name 'Web problems' -X 0 -Y 0 -Width 36 -Height 5 -Field @{ Type = 'Group'; Name = 'groupids.0'; Value = $group.GroupId }
-    New-ZbxDashboardWidget -Type 'item' -Name 'Requests' -X 36 -Y 0 -Width 18 -Height 5 -ViewMode HiddenHeader -Field @{ Type = 'Item'; Name = 'itemid.0'; Value = $item.ItemId }
+    New-ZbxDashboardWidget -Type 'problems' -Name 'Web problems' -X 0 -Y 0 -Width 36 -Height 5 -Field (New-ZbxDashboardWidgetField Group 'groupids.0' $group.GroupId)
+    New-ZbxDashboardWidget -Type 'item' -Name 'Requests' -X 36 -Y 0 -Width 18 -Height 5 -ViewMode HiddenHeader -Field (New-ZbxDashboardWidgetField Item 'itemid.0' $item.ItemId)
 )
 New-ZbxDashboard -Name 'Service status' -Page (New-ZbxDashboardPage -Widget $widgets) | Select-Object DashboardId, Name
 ```
 
--Field carries the widget's settings as Type, Name and Value triples in the API's widget-field format: Type Group says the value is a host group id and Type Item an item id; array fields are numbered (groupids.0, itemid.0).
+-Field carries the widget's settings built by New-ZbxDashboardWidgetField from a type, a name and a value: Group says the value is a host group id and Item an item id; array fields are numbered (groupids.0, itemid.0).
 
 ## PARAMETERS
 
@@ -70,7 +70,7 @@ The widget type identifier, such as the name of a built-in widget or of a widget
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Name
@@ -85,7 +85,7 @@ The custom title of the widget; when empty, the widget shows its default title.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -ViewMode
@@ -100,7 +100,7 @@ Whether the widget header is always shown or hidden until the pointer hovers ove
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -X
@@ -115,7 +115,7 @@ The horizontal position of the widget's left edge on the page grid, from 0 to 71
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Y
@@ -130,7 +130,7 @@ The vertical position of the widget's top edge on the page grid, from 0 to 63.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Width
@@ -145,7 +145,7 @@ The width of the widget in grid columns, from 1 to 72.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Height
@@ -160,7 +160,7 @@ The height of the widget in grid rows, from 1 to 64.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Field
@@ -175,7 +175,7 @@ The configuration fields of the widget.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### CommonParameters
@@ -184,11 +184,14 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-None.
+- `string`: Bound to -Type (ByPropertyName), -Name (ByPropertyName). Text.
+- `ZabbixWidgetViewMode`: Bound to -ViewMode (ByPropertyName). Whether a dashboard widget shows its header.
+- `int`: Bound to -X (ByPropertyName), -Y (ByPropertyName), -Width (ByPropertyName), -Height (ByPropertyName). A number.
+- `ZabbixDashboardPageWidgetFieldRequest[]`: Bound to -Field (ByPropertyName). fields of a ZabbixDashboardPageWidgetRequest.
 
 ## OUTPUTS
 
-- `Hashtable`: A hashtable.
+- `ZabbixDashboardPageWidgetRequest`: widgets of a ZabbixDashboardPageRequest.
 
 ## RELATED LINKS
 

@@ -4,7 +4,7 @@
 # SPDX-FileCopyrightText: 2026 Community Zabbix contributors
 # SPDX-License-Identifier: MPL-2.0
 #region Build an ICMP ping check
-# The builder writes one check as a hashtable in the form New-ZbxNetworkDiscoveryRule -Check takes; nothing is sent until a discovery
+# The command builds one check for New-ZbxNetworkDiscoveryRule -Check; nothing is sent until a discovery
 # rule is created or changed with it.
 New-ZbxNetworkDiscoveryCheck -Type Icmp
 #endregion
@@ -24,13 +24,13 @@ New-ZbxNetworkDiscoveryCheck -Type Tcp -Ports '22,80,443'
 
 #region Build an SNMPv3 check
 # The check names the SNMPv3 user, its security level and its protocols. Its passphrases are not part of it, so the
-# hashtable never holds them: New-ZbxNetworkDiscoveryRule and Set-ZbxNetworkDiscoveryRule take them as SecureStrings.
+# check never holds them: New-ZbxNetworkDiscoveryRule and Set-ZbxNetworkDiscoveryRule take them as SecureStrings.
 New-ZbxNetworkDiscoveryCheck -Type SnmpV3 -CheckKey '1.3.6.1.2.1.1.5.0' -Ports 161 -Snmpv3SecurityName 'monitor' `
     -Snmpv3SecurityLevel AuthenticationAndPrivacy -Snmpv3AuthenticationProtocol Sha256 -Snmpv3PrivacyProtocol Aes128
 #endregion
 
 #region Create a discovery rule from the checks
-# New-ZbxNetworkDiscoveryRule -Check binds the hashtables directly, alone or in an array. The rule is created
+# New-ZbxNetworkDiscoveryRule -Check takes the checks, alone or in an array. The rule is created
 # disabled here, so the server does not scan the range yet.
 $checks = @(
     New-ZbxNetworkDiscoveryCheck -Type Icmp

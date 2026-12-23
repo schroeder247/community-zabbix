@@ -133,7 +133,7 @@ Get-ZbxTriggerPrototype
 
 ## DESCRIPTION
 
-A trigger prototype is the pattern a discovery rule turns into one trigger per entity it finds. The Get-ZbxTriggerPrototype cmdlet reads them with triggerprototype.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole triggerprototype.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the trigger prototypes of the objects given, each a name, an id or a piped object. It writes ZabbixTriggerPrototype objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A trigger prototype is the pattern a discovery rule turns into one trigger per entity it finds. The Get-ZbxTriggerPrototype cmdlet reads them with triggerprototype.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole triggerprototype.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the trigger prototypes of the objects given, each a name, an id or a piped object. It writes ZabbixTriggerPrototype objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

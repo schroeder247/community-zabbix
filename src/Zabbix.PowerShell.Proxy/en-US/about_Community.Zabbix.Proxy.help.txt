@@ -46,8 +46,8 @@ LONG DESCRIPTION
         Each session is kept in this runspace under its -Name, unique among
         the proxy sessions (active and passive alike), and found by that name
         by the other commands: as -Name by those that act on the session
-        itself (Get-ZbxActiveProxy and Get-ZbxPassiveProxy show the running
-        sessions, by name or with wildcards), as -Session by those that act
+        itself (Get-ZbxSession of Community.Zabbix shows the running sessions,
+        by name, with wildcards or by -Kind), as -Session by those that act
         on something in it (the provider, handler and history commands).
         Either takes the session object that Get- or -PassThru writes as well
         as its name. A session runs in the background until it is stopped or
@@ -79,14 +79,13 @@ LONG DESCRIPTION
         it announces that version only.
 
     The configuration a session holds
-        Get-ZbxActiveProxy and Get-ZbxPassiveProxy write each session with
-        its Configuration: the hosts (HostsByName) and items (Items) the
+        Get-ZbxSession writes each session with its Configuration: the hosts (HostsByName) and items (Items) the
         server gave the proxy. A new proxy object, or a host newly given to
         a proxy, reaches the session only after the server's configuration
         cache has it (CacheUpdateFrequency, 10 seconds by default), so wait
         on the effect, not for a fixed time:
 
-            while (-not (Get-ZbxPassiveProxy -Name 'dmz-proxy').Configuration.HostsByName.ContainsKey('web-01')) {
+            while (-not (Get-ZbxSession -Name 'dmz-proxy').Configuration.HostsByName.ContainsKey('web-01')) {
                 Start-Sleep -Seconds 5
             }
 
@@ -98,12 +97,9 @@ LONG DESCRIPTION
     Data providers and values
         A proxy session has no checks of its own. Its values come from:
 
-        - Register-ZbxActiveProxyDataProvider: a scriptblock the active
-          session runs before each upload.
-        - Register-ZbxPassiveProxyDataProvider: a scriptblock the passive
-          session runs before each pull by the server.
-        - Write-ZbxActiveProxyHistory and Write-ZbxPassiveProxyHistory:
-          queue one value in the session, for its next upload or the
+        - Register-ZbxProxyDataProvider: a scriptblock the session runs
+          before each upload (active) or each pull by the server (passive).
+        - Write-ZbxProxyHistory: queue one value in the session, for its next upload or the
           server's next pull, for an item the server's configuration gives
           the proxy; a value for any other item is an error.
 
@@ -116,7 +112,7 @@ LONG DESCRIPTION
         nothing sends nothing this time, and anything else it writes is
         dropped with an error in the session's log:
 
-            Register-ZbxActiveProxyDataProvider -Session 'uplink' -ScriptBlock {
+            Register-ZbxProxyDataProvider -Session 'uplink' -ScriptBlock {
                 param($config)
                 $item = $config.Items.Values | Where-Object Key -eq 'app.requests'
                 if (-not $item) { return }
@@ -126,8 +122,7 @@ LONG DESCRIPTION
         Several providers may be registered on a session, each under its
         own -ProviderName ('Default' without it), and what they write is
         merged. Registering under a name again replaces that provider, and
-        Unregister-ZbxActiveProxyDataProvider or
-        Unregister-ZbxPassiveProxyDataProvider removes one.
+        Unregister-ZbxProxyDataProvider removes one.
 
         A scriptblock runs in the session's own runspace, not the caller's:
         it has Community.Zabbix and this module imported, but not the
@@ -152,24 +147,21 @@ LONG DESCRIPTION
         writes isn't kept.
 
     Tasks and statistics
-        Register-ZbxActiveProxyTaskHandler runs a scriptblock for each task
-        the server gives an active proxy, such as a remote command, with the
+        Register-ZbxProxyTaskHandler runs a scriptblock for each task
+        the server gives the proxy, such as a remote command, with the
         task as its argument; a remote command's result is what the
-        scriptblock writes. Register-ZbxPassiveProxyTaskHandler does the
-        same for a passive proxy, and each Register- command has an
-        Unregister- one. Register-ZbxPassiveProxyStatsProvider answers the
+        scriptblock writes. Each Register- command has an Unregister- one. Register-ZbxPassiveProxyStatsProvider answers the
         zabbix.stats requests a server's zabbix[stats,...] items send a
         passive proxy.
 
     Logs
         A session runs in the background, so its own log is where to see why
-        it gets no configuration or delivers nothing: Get-ZbxActiveProxyLog
-        and Get-ZbxPassiveProxyLog write the entries it keeps in a bounded
-        buffer (-Tail, -Level), and Clear-ZbxActiveProxyLog and
-        Clear-ZbxPassiveProxyLog empty it. The log holds every level, down
-        to each connection, so name the level you want:
+        it gets no configuration or delivers nothing: Get-ZbxSessionLog
+        writes the entries it keeps in a bounded buffer (-Tail, -Level), and
+        Clear-ZbxSessionLog empties it. The log holds every level, down to
+        each connection, so name the level you want:
 
-            Get-ZbxPassiveProxyLog -Name 'dmz-proxy' -Level Information -Tail 5
+            Get-ZbxSessionLog -Name 'dmz-proxy' -Level Information -Tail 5
 
         A line "holds configuration revision" is the server's configuration
         arriving. A passive session that listens but never logs one has the
@@ -187,7 +179,7 @@ LONG DESCRIPTION
         its next configuration cache reload. The latest refusal stays on
         the session:
 
-            (Get-ZbxActiveProxy -Name 'uplink').Status.LastRefusal
+            (Get-ZbxSession -Name 'uplink').Status.LastRefusal
 
         With no answer at all by -Timeout the proxy is stopped and the
         command fails with an OperationTimeout error. Warnings and errors a
@@ -211,9 +203,8 @@ LONG DESCRIPTION
             Get-Content connector.ndjson | Read-ZbxConnectorStream -ItemHandler { '{0} = {1}' -f $_.Name, $_.Value }
 
     Stopping
-        Stop-ZbxActiveProxy and Stop-ZbxPassiveProxy stop a session (a
-        passive one closes its listener and frees the port) and remove it
-        from the runspace, with the configuration and values it held;
+        Stop-ZbxSession stops a session (a passive one closes its listener
+        and frees the port) and removes it from the runspace, with the configuration and values it held;
         Remove-Module and the runspace closing stop every session. Stopping
         a session leaves the proxy object and its hosts on the server:
         Remove-ZbxProxy deletes the proxy object once no host is monitored
@@ -227,15 +218,15 @@ EXAMPLES
         New-ZbxProxy -Name 'proxy-01' -OperatingMode Active
         Set-ZbxHost -Name 'web-01' -MonitoredBy Proxy -Proxy 'proxy-01'
         Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -RefreshInterval '5s'
-        Register-ZbxActiveProxyDataProvider -Session 'uplink' -ScriptBlock {
+        Register-ZbxProxyDataProvider -Session 'uplink' -ScriptBlock {
             param($config)
             $item = $config.Items.Values | Where-Object Key -eq 'app.requests'
             if (-not $item) { return }
             New-ZbxProxyHistoryItem -ItemId $item.ItemId -Value 42
         }
-        Get-ZbxActiveProxy -Name 'uplink' | Select-Object Name, ProxyName, Version, RefreshInterval
-        Get-ZbxActiveProxyLog -Name 'uplink' -Level Information -Tail 10
-        Stop-ZbxActiveProxy -Name 'uplink'
+        Get-ZbxSession -Name 'uplink' | Select-Object Name, ProxyName, Version, RefreshInterval
+        Get-ZbxSessionLog -Name 'uplink' -Level Information -Tail 10
+        Stop-ZbxSession -Name 'uplink'
 
 NOTE
     Get-Help <cmdlet> -Examples shows worked examples for each cmdlet;
@@ -257,10 +248,10 @@ SEE ALSO
     about_Community.Zabbix.Agent
     Start-ZbxActiveProxy
     Start-ZbxPassiveProxy
-    Register-ZbxActiveProxyDataProvider
-    Write-ZbxActiveProxyHistory
-    Write-ZbxPassiveProxyHistory
-    Get-ZbxActiveProxyLog
+    Register-ZbxProxyDataProvider
+    Write-ZbxProxyHistory
+    Get-ZbxSession
+    Get-ZbxSessionLog
     Read-ZbxConnectorStream
 
 KEYWORDS

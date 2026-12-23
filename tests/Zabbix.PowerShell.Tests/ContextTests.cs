@@ -49,7 +49,7 @@ public sealed class ContextTests
         }
         finally
         {
-            shell.Invoke("'one', 'two' | Stop-ZbxActiveAgent -Confirm:$false");
+            shell.Invoke("'one', 'two' | Stop-ZbxSession -Confirm:$false");
         }
     }
 
@@ -61,7 +61,7 @@ public sealed class ContextTests
         using Shell other = Shell.Open();
         connected.Connect(server);
 
-        Run run = other.Invoke("Get-ZbxApiVersion");
+        Run run = other.Invoke("Get-ZbxApiInfo | ForEach-Object Version");
 
         Assert.Empty(run.Output);
         Assert.StartsWith("ZabbixNotConnected,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
@@ -110,7 +110,7 @@ public sealed class ContextTests
 
         shell.Connect(prod, "-Name prod");
         shell.Connect(test, "-Name test -NoDefault");
-        Run versions = shell.Invoke("Get-ZbxApiVersion; Get-ZbxApiVersion -Connection test");
+        Run versions = shell.Invoke("Get-ZbxApiInfo | ForEach-Object Version; Get-ZbxApiInfo -Connection test | ForEach-Object Version");
 
         Assert.Equal(["prod", "test"], shell.Context.Servers.Keys.Order(StringComparer.Ordinal));
         Assert.Equal("prod", shell.Context.Current!.Name);
@@ -131,7 +131,7 @@ public sealed class ContextTests
             each.Connect(dr, "-Name dr -NoDefault");
         }
 
-        Run byName = shell.Invoke("Set-ZbxContext dr; Get-ZbxApiVersion");
+        Run byName = shell.Invoke("Set-ZbxContext dr; Get-ZbxApiInfo | ForEach-Object Version");
 
         Assert.Empty(byName.Errors);
         Assert.Equal(new Version(8, 0, 0), (Version)Assert.Single(byName.Output).BaseObject);
@@ -175,7 +175,7 @@ public sealed class ContextTests
         shell.Connect(prod, "-Name prod");
         shell.Connect(dr, "-Name dr -NoDefault");
 
-        Run disconnected = shell.Invoke("Disconnect-ZbxServer; Get-ZbxApiVersion");
+        Run disconnected = shell.Invoke("Disconnect-ZbxServer; Get-ZbxApiInfo | ForEach-Object Version");
 
         ErrorRecord error = Assert.Single(disconnected.Errors);
         Assert.StartsWith("ZabbixNotConnected,", error.FullyQualifiedErrorId, StringComparison.Ordinal);
@@ -183,7 +183,7 @@ public sealed class ContextTests
         Assert.Contains("dr", error.Exception.Message, StringComparison.Ordinal);
         Assert.Null(shell.Context.Current);
 
-        Run chosen = shell.Invoke("Set-ZbxContext dr; Get-ZbxApiVersion");
+        Run chosen = shell.Invoke("Set-ZbxContext dr; Get-ZbxApiInfo | ForEach-Object Version");
 
         Assert.Empty(chosen.Errors);
         Assert.Equal(new Version(8, 0, 0), (Version)Assert.Single(chosen.Output).BaseObject);
@@ -260,7 +260,7 @@ public sealed class ContextTests
         ((IDisposable)shell.Context).Dispose();
 
         shell.Connect(server);
-        Run version = shell.Invoke("Get-ZbxApiVersion");
+        Run version = shell.Invoke("Get-ZbxApiInfo | ForEach-Object Version");
 
         Assert.Empty(version.Errors);
         Assert.Single(version.Output);
@@ -318,7 +318,7 @@ public sealed class ContextTests
         ZabbixConnection connection = shell.Context.Current!;
         shell.Invoke("Disconnect-ZbxServer");
 
-        Run run = shell.Invoke("Get-ZbxApiVersion -Connection $connection", new Dictionary<string, object?> { ["connection"] = connection });
+        Run run = shell.Invoke("Get-ZbxApiInfo -Connection $connection | ForEach-Object Version", new Dictionary<string, object?> { ["connection"] = connection });
 
         ErrorRecord error = Assert.Single(run.Errors);
         Assert.Equal(ErrorCategory.ResourceUnavailable, error.CategoryInfo.Category);
@@ -399,7 +399,7 @@ public sealed class ContextTests
         using Shell shell = Shell.Open();
 
         Run refused = shell.Invoke($"Connect-ZbxServer -Uri '{server.Endpoint}' -Name checked");
-        Run accepted = shell.Invoke($"Connect-ZbxServer -Uri '{server.Endpoint}' -Name skipped -SkipCertificateCheck; Get-ZbxApiVersion -Connection skipped");
+        Run accepted = shell.Invoke($"Connect-ZbxServer -Uri '{server.Endpoint}' -Name skipped -SkipCertificateCheck; Get-ZbxApiInfo -Connection skipped | ForEach-Object Version");
 
         Assert.NotEmpty(refused.Errors);
         Assert.Empty(accepted.Errors);

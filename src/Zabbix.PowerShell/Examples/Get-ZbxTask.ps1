@@ -8,7 +8,7 @@
 Gets the tasks the server still tracks.
 .DESCRIPTION
 The Get-ZbxTask cmdlet reads tasks with task.get: the diagnostic and proxy configuration reload requests made with
-Invoke-ZbxDiagnostic, Sync-ZbxProxyConfig or New-ZbxTask, with their status and, for a diagnostic, its result. It writes
+Invoke-ZbxCheckNow, Invoke-ZbxDiagnostic or Sync-ZbxProxyConfig, with their status and, for a diagnostic, its result. It writes
 every task the server still tracks, or the tasks with the ids in -Id or piped in; tasks have no name or -Filter. The
 server answers task.get to a super admin only, and never with a check-now task. It needs a connection made with
 Connect-ZbxServer.

@@ -244,7 +244,7 @@ A -Key with * is a pattern, its brackets literal; each matching item is disabled
 ### Example 3: Tag an item
 
 ```powershell
-Get-ZbxItem -Host 'web-01' -Name 'Requests' | Set-ZbxItem -Tag @{ Tag = 'component'; Value = 'application' }
+Get-ZbxItem -Host 'web-01' -Name 'Requests' | Set-ZbxItem -Tag (New-ZbxTag 'component' 'application')
 ```
 
 -Tag replaces the item's tags; give every tag it should keep.

@@ -7,7 +7,7 @@
 # the threshold of the trigger 'Too many requests on web-01' opens such a problem. Resent until the server has the new item in its cache.
 # Zabbix 8.0 limits trapper items to {$TRAPPER.ALLOWED_HOSTS} (127.0.0.1,::1) by default; allow any sender here.
 $null = Get-ZbxItem -Host 'web-01' | Where-Object Key -EQ 'app.requests' | Set-ZbxItem -TrapperHosts '0.0.0.0/0,::/0'
-$null = New-ZbxService -Name 'Checkout' -Algorithm MostCritical -Position 0 -ProblemTag (New-ZbxServiceProblemTag -Tag 'env' -Value 'prod')
+$null = New-ZbxService -Name 'Checkout' -Algorithm MostCritical -Position 0 -ProblemTag (New-ZbxTagFilter 'env' 'prod')
 $null = New-ZbxService -Name 'Web checkout' -Algorithm MostCritical -Position 0 -Child 'Checkout' -StatusRule (New-ZbxServiceStatusRule -Type AtLeastNWithStatusOrAbove -LimitValue 1 -LimitStatus High -NewStatus Disaster)
 $deadline = [datetime]::UtcNow.AddSeconds(150)
 do {

@@ -18,7 +18,7 @@ New-ZbxServiceStatusRule
 
 ## DESCRIPTION
 
-A status rule raises a service's status when enough of its child services are in a given state. The New-ZbxServiceStatusRule cmdlet writes it as a hashtable keyed by the API's field names, which the -StatusRule of New-ZbxService and Set-ZbxService take as it is, alone or in an array. -Type is positional. Nothing is sent to the server, so the command needs no connection.
+A status rule raises a service's status when enough of its child services are in a given state. The New-ZbxServiceStatusRule cmdlet writes it as a typed object, which the -StatusRule of New-ZbxService and Set-ZbxService take as it is, alone or in an array. -Type is positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 
@@ -29,7 +29,7 @@ The examples run from top to bottom in one session that is connected to a server
 Run this setup first:
 
 ```powershell
-$null = New-ZbxService -Name 'Checkout' -Algorithm MostCritical -Position 0 -ProblemTag (New-ZbxServiceProblemTag -Tag 'service' -Value 'checkout')
+$null = New-ZbxService -Name 'Checkout' -Algorithm MostCritical -Position 0 -ProblemTag (New-ZbxTagFilter 'service' 'checkout')
 ```
 
 ### Example 1: Build a status rule and use it in a new service
@@ -40,7 +40,7 @@ New-ZbxService -Name 'Web checkout' -Algorithm MostCritical -Position 0 -Child '
     Select-Object Name, Algorithm
 ```
 
-The builder writes one status-rule hashtable; New-ZbxService sends it in -StatusRule. This one reads: if at least 1 child is High or worse, set the service to Disaster.
+The command builds one status rule; New-ZbxService sends it in -StatusRule. This one reads: if at least 1 child is High or worse, set the service to Disaster.
 
 ### Example 2: Combine rules by count and by percentage
 
@@ -69,7 +69,7 @@ The condition that the rule tests: 0 at least N child services, 1 at least N per
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -LimitValue
@@ -84,7 +84,7 @@ The N or W that the rule compares with: from 1 to 1000000 for counts and weights
 | Required | True |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -LimitStatus
@@ -99,7 +99,7 @@ The child service status that the rule counts.
 | Required | True |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -NewStatus
@@ -114,7 +114,7 @@ The status that the service takes when the rule matches.
 | Required | True |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### CommonParameters
@@ -123,11 +123,14 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-None.
+- `ZabbixServiceStatusRuleType`: Bound to -Type (ByPropertyName). The condition of a service status rule.
+- `int`: Bound to -LimitValue (ByPropertyName). A number.
+- `ZabbixServiceStatus`: Bound to -LimitStatus (ByPropertyName). A service status.
+- `ZabbixSeverity`: Bound to -NewStatus (ByPropertyName). A trigger or problem severity.
 
 ## OUTPUTS
 
-- `Hashtable`: A hashtable.
+- `ZabbixServiceStatusRuleRequest`: status_rules of a ZabbixServiceCreateRequest.
 
 ## RELATED LINKS
 

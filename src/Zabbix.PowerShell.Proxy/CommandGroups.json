@@ -1,14 +1,14 @@
 {
   "groups": [
     {
-      "title": "Active proxy sessions",
-      "summary": "Run a proxy that pulls its configuration from the server and uploads what its data providers return and what you queue, run the tasks the server gives it, and read the session's log.",
-      "nouns": ["ZbxActiveProxy", "ZbxActiveProxyHistory", "ZbxActiveProxyDataProvider", "ZbxActiveProxyTaskHandler", "ZbxActiveProxyLog"]
+      "title": "Run a proxy",
+      "summary": "Start a proxy that pulls its configuration from the server and uploads what it collects, or a listener the server pushes the configuration to and pulls history from. Get-ZbxSession, Stop-ZbxSession and Get-ZbxSessionLog of Community.Zabbix list it, stop it and read its log.",
+      "nouns": ["ZbxActiveProxy", "ZbxPassiveProxy"]
     },
     {
-      "title": "Passive proxy sessions",
-      "summary": "Run a listener the server pushes the configuration to and pulls history from, queue values for it, run the tasks the server gives it, answer its statistics requests, and read the session's log.",
-      "nouns": ["ZbxPassiveProxy", "ZbxPassiveProxyHistory", "ZbxPassiveProxyDataProvider", "ZbxPassiveProxyConfigHandler", "ZbxPassiveProxyTaskHandler", "ZbxPassiveProxyStatsProvider", "ZbxPassiveProxyLog"]
+      "title": "What a running proxy sends and answers",
+      "summary": "Supply values from a script block or queue them, run the tasks the server gives the proxy, take the configuration a server pushes, and answer its statistics requests.",
+      "nouns": ["ZbxProxyHistory", "ZbxProxyDataProvider", "ZbxProxyTaskHandler", "ZbxPassiveProxyConfigHandler", "ZbxPassiveProxyStatsProvider"]
     },
     {
       "title": "One exchange, without a session",

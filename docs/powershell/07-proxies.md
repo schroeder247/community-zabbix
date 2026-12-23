@@ -53,15 +53,15 @@ session of the `Community.Zabbix.Proxy` module is the proxy itself, kept under i
 | --- | --- | --- |
 | Who connects | The session connects to the server's trapper, so it needs no open port. | The server connects to the session, which listens on a port. |
 | The command | `Start-ZbxActiveProxy -ProxyName <the proxy object's name> -Server <trapper>` | `Start-ZbxPassiveProxy -AllowedServer <the server's addresses>` |
-| Where values come from | `Write-ZbxActiveProxyHistory`, and scriptblocks you register with `Register-ZbxActiveProxyDataProvider`, asked before each upload, every second. | `Write-ZbxPassiveProxyHistory`, and scriptblocks you register with `Register-ZbxPassiveProxyDataProvider`. |
-| The server's tasks | `Register-ZbxActiveProxyTaskHandler` runs them, such as a remote command. | `Register-ZbxPassiveProxyTaskHandler` runs them. |
+| Where values come from | `Write-ZbxProxyHistory`, and scriptblocks you register with `Register-ZbxProxyDataProvider`, asked before each upload, every second. | `Write-ZbxProxyHistory`, and scriptblocks you register with `Register-ZbxProxyDataProvider`. |
+| The server's tasks | `Register-ZbxProxyTaskHandler` runs them, such as a remote command. | `Register-ZbxProxyTaskHandler` runs them. |
 
 A session starts without the server, so you can try the commands before anything exists on it:
 
 ```powershell
 Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer '127.0.0.1' -Port 30160
-Get-ZbxPassiveProxy -Name 'dmz-proxy' | Format-List Name, Started
-Stop-ZbxPassiveProxy -Name 'dmz-proxy'
+Get-ZbxSession -Name 'dmz-proxy' | Format-List Name, Started
+Stop-ZbxSession -Name 'dmz-proxy'
 ```
 
 ```text
@@ -131,7 +131,7 @@ An active proxy needs nothing from the network but a way to the server's trapper
    one sends a random number for the item, once the configuration has it:
 
    ```powershell
-   Register-ZbxActiveProxyDataProvider -Session uplink -ScriptBlock {
+   Register-ZbxProxyDataProvider -Session uplink -ScriptBlock {
        param($config)
        $item = $config.Items.Values | Where-Object Key -eq 'app.requests'
        if (-not $item) { return }
@@ -142,8 +142,8 @@ An active proxy needs nothing from the network but a way to the server's trapper
 4. Wait until the session holds the host, then read the value on the server.
 
    ```powershell
-   while ((Get-ZbxActiveProxy -Name uplink).Configuration.HostsByName.Count -eq 0) { Start-Sleep -Seconds 5 }
-   Get-ZbxActiveProxy -Name uplink | Format-List Name, ProxyName, Version, IsHeld, RefreshInterval
+   while ((Get-ZbxSession -Name uplink).Configuration.HostsByName.Count -eq 0) { Start-Sleep -Seconds 5 }
+   Get-ZbxSession -Name uplink | Format-List Name, ProxyName, Version, IsHeld, RefreshInterval
    Start-Sleep -Seconds 10
    Get-ZbxItem -Host 'edge-01' -Key 'app.requests' | Format-Table Key, LastValue
    Get-ZbxProxy -Name 'proxy-01' | Format-List Name, Version, Compatibility, State
@@ -171,7 +171,7 @@ An active proxy needs nothing from the network but a way to the server's trapper
 5. Stop the session. The proxy object and the host stay on the server until [Clean up](#clean-up).
 
    ```powershell
-   Stop-ZbxActiveProxy -Name uplink
+   Stop-ZbxSession -Name uplink
    ```
 
 ## Run a passive proxy
@@ -206,8 +206,8 @@ use in a codespace or with Docker Desktop. Use your own two values where the ste
    session's store takes values only for items the server gave it:
 
    ```powershell
-   while (-not (Get-ZbxPassiveProxy -Name dmz-proxy).Configuration.HostsByName.ContainsKey('edge-02')) { Start-Sleep -Seconds 5 }
-   Write-ZbxPassiveProxyHistory -Session dmz-proxy -HostName 'edge-02' -Key app.requests -Value 42
+   while (-not (Get-ZbxSession -Name dmz-proxy).Configuration.HostsByName.ContainsKey('edge-02')) { Start-Sleep -Seconds 5 }
+   Write-ZbxProxyHistory -Session dmz-proxy -HostName 'edge-02' -Key app.requests -Value 42
    Start-Sleep -Seconds 10
    Get-ZbxItem -Host 'edge-02' -Key 'app.requests' | Format-Table Key, LastValue
    Get-ZbxProxy -Name 'proxy-02' | Format-List Name, Version, Compatibility, State
@@ -230,12 +230,12 @@ use in a codespace or with Docker Desktop. Use your own two values where the ste
 4. Stop the session.
 
    ```powershell
-   Stop-ZbxPassiveProxy -Name dmz-proxy
+   Stop-ZbxSession -Name dmz-proxy
    ```
 
 ## Keep queued values through an outage
 
-The values you queue with `Write-ZbxActiveProxyHistory` and `Write-ZbxPassiveProxyHistory` wait in the session until the server has
+The values you queue with `Write-ZbxProxyHistory` wait in the session until the server has
 taken them. By default they wait in memory, so a session that stops while the server is away loses them. `-BufferMode` chooses
 otherwise, by the words of a Zabbix proxy's `ProxyBufferMode`:
 
@@ -252,7 +252,7 @@ Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.exampl
 The next session of the same proxy sends what is left. To start it while the server is still away, add `-NoWait`: without it the
 command waits for the server's configuration, and stops the session when none comes. Such a session keeps what the files hold, but
 it takes no new values until the server has answered once, because only the server's configuration says which items it has:
-`Write-ZbxActiveProxyHistory` fails with `has no enabled item`. So leave a running session running through an outage.
+`Write-ZbxProxyHistory` fails with `has no enabled item`. So leave a running session running through an outage.
 
 `-OfflineBuffer` says how long a value is kept, 1 hour unless you set it, and `-MemoryBufferSize` and `-MemoryBufferAge` say when a
 hybrid buffer moves to disk. What a data provider writes isn't kept: the session asks the provider again at the next upload.
@@ -270,19 +270,18 @@ hybrid buffer moves to disk. What a data provider writes isn't kept: the session
   or read your variable as `$using:name` ([chapter 6](06-agents.md#hand-a-handler-data)).
 - Several providers may be registered, each under its own `-ProviderName`; one registered without a name is `Default`. Each is
   asked before every upload, and what they write is merged. Registering under a name again replaces that provider, and
-  `Unregister-ZbxActiveProxyDataProvider -ProviderName` removes one. The session's `DataProviders` lists the names.
+  `Unregister-ZbxProxyDataProvider -ProviderName` removes one. The session's `DataProviders` lists the names.
 - A provider decides itself when a value is due. The
   [PowerShellProxy](https://github.com/schroeder247/community-zabbix/tree/main/samples/PowerShellProxy) sample checks each item
   on the item's own interval.
 
 ## Read a proxy session's log
 
-`Get-ZbxActiveProxyLog` and `Get-ZbxPassiveProxyLog` read a session's log, and `Clear-ZbxActiveProxyLog` and
-`Clear-ZbxPassiveProxyLog` empty it. Each takes sessions by `-Name`, with wildcards. The log holds every level, down to each connection, so
-name the level you want:
+`Get-ZbxSessionLog` reads a session's log, and `Clear-ZbxSessionLog` empties it. Each takes sessions by `-Name`, with wildcards,
+or from `Get-ZbxSession`. The log holds every level, down to each connection, so name the level you want:
 
 ```powershell
-Get-ZbxPassiveProxyLog -Name dmz-proxy -Level Information -Tail 5 | Format-List Timestamp, Level, Message
+Get-ZbxSessionLog -Name dmz-proxy -Level Information -Tail 5 | Format-List Timestamp, Level, Message
 ```
 
 ```text
@@ -298,7 +297,7 @@ Message   : Proxy dmz-proxy holds configuration revision 340 (full sync True): 1
 - A line `holds configuration revision` is the server's configuration arriving. A passive session that listens but never logs
   one has the wrong `-Version`, which a warning in the log then says, or the server can't reach it.
 - A log entry shows a server's own words as `[redacted]`. For an active proxy, the warning that `Start-ZbxActiveProxy` writes
-  carries them, and `(Get-ZbxActiveProxy -Name uplink).Status.LastRefusal` holds the latest.
+  carries them, and `(Get-ZbxSession -Name uplink).Status.LastRefusal` holds the latest.
 
 ## Speak the proxy protocol without a session
 
@@ -342,23 +341,22 @@ run:
 
 | You want to | Command and parameter |
 | --- | --- |
-| Run the tasks the server gives an active proxy, such as a remote command | [`Register-ZbxActiveProxyTaskHandler`](../reference/Community.Zabbix.Proxy/Register-ZbxActiveProxyTaskHandler.md) |
+| Run the tasks the server gives a proxy, such as a remote command | [`Register-ZbxProxyTaskHandler`](../reference/Community.Zabbix.Proxy/Register-ZbxProxyTaskHandler.md) |
 | Change how often an active proxy pulls its configuration | [`Set-ZbxActiveProxy -RefreshInterval`](../reference/Community.Zabbix.Proxy/Set-ZbxActiveProxy.md) |
 | Wait longer for the server's first answer, or not at all | [`Start-ZbxActiveProxy -Timeout`, `-NoWait`](../reference/Community.Zabbix.Proxy/Start-ZbxActiveProxy.md) |
-| Run the tasks the server gives a passive proxy | [`Register-ZbxPassiveProxyTaskHandler`](../reference/Community.Zabbix.Proxy/Register-ZbxPassiveProxyTaskHandler.md) |
 | Check or refuse a configuration before a passive proxy takes it | [`Register-ZbxPassiveProxyConfigHandler`](../reference/Community.Zabbix.Proxy/Register-ZbxPassiveProxyConfigHandler.md) |
-| Supply a passive proxy's values from a scriptblock | [`Register-ZbxPassiveProxyDataProvider`](../reference/Community.Zabbix.Proxy/Register-ZbxPassiveProxyDataProvider.md) |
+| Supply a proxy's values from a scriptblock | [`Register-ZbxProxyDataProvider`](../reference/Community.Zabbix.Proxy/Register-ZbxProxyDataProvider.md) |
 | Answer the server's statistics and queue requests to a passive proxy | [`Register-ZbxPassiveProxyStatsProvider`](../reference/Community.Zabbix.Proxy/Register-ZbxPassiveProxyStatsProvider.md) |
-| Queue a series of values with their own clocks | [`Write-ZbxActiveProxyHistory -Clock`, `-Ns`](../reference/Community.Zabbix.Proxy/Write-ZbxActiveProxyHistory.md), [`Write-ZbxPassiveProxyHistory -Clock`, `-Ns`](../reference/Community.Zabbix.Proxy/Write-ZbxPassiveProxyHistory.md) |
+| Queue a series of values with their own clocks | [`Write-ZbxProxyHistory -Clock`, `-Ns`](../reference/Community.Zabbix.Proxy/Write-ZbxProxyHistory.md) |
 | Listen on one address, or encrypt a proxy's connections | [`Start-ZbxPassiveProxy -Address`, `-TlsAccept`](../reference/Community.Zabbix.Proxy/Start-ZbxPassiveProxy.md), [`Start-ZbxActiveProxy -Tls`](../reference/Community.Zabbix.Proxy/Start-ZbxActiveProxy.md), [chapter 8](08-automation.md#encrypt-the-zabbix-protocol) |
 | Report an item as not supported, or stamp a value in the past | [`New-ZbxProxyHistoryItem -NotSupported`, `-Clock`, `-Ns`, `-Id`](../reference/Community.Zabbix.Proxy/New-ZbxProxyHistoryItem.md) |
 | Pull a configuration once, or only what changed since the one you hold | [`Receive-ZbxProxyConfig`, `-Held`](../reference/Community.Zabbix.Proxy/Receive-ZbxProxyConfig.md) |
 | Tell the server that more values wait, and how old they are | [`Send-ZbxProxyData -More`, `-ProxyDelay`](../reference/Community.Zabbix.Proxy/Send-ZbxProxyData.md) |
 | Build a page of proxy data: history, network discovery, autoregistration, availability, task results | [`New-ZbxProxyData`](../reference/Community.Zabbix.Proxy/New-ZbxProxyData.md), [`New-ZbxProxyDiscoveryItem`](../reference/Community.Zabbix.Proxy/New-ZbxProxyDiscoveryItem.md), [`New-ZbxProxyAutoregistrationItem`](../reference/Community.Zabbix.Proxy/New-ZbxProxyAutoregistrationItem.md), [`New-ZbxProxyAvailabilityItem`](../reference/Community.Zabbix.Proxy/New-ZbxProxyAvailabilityItem.md), [`New-ZbxProxyTaskResult`](../reference/Community.Zabbix.Proxy/New-ZbxProxyTaskResult.md) |
-| Remove a provider or a handler from a running session | [`Unregister-ZbxActiveProxyDataProvider`](../reference/Community.Zabbix.Proxy/Unregister-ZbxActiveProxyDataProvider.md), [`Unregister-ZbxActiveProxyTaskHandler`](../reference/Community.Zabbix.Proxy/Unregister-ZbxActiveProxyTaskHandler.md), [`Unregister-ZbxPassiveProxyDataProvider`](../reference/Community.Zabbix.Proxy/Unregister-ZbxPassiveProxyDataProvider.md), [`Unregister-ZbxPassiveProxyConfigHandler`](../reference/Community.Zabbix.Proxy/Unregister-ZbxPassiveProxyConfigHandler.md), [`Unregister-ZbxPassiveProxyStatsProvider`](../reference/Community.Zabbix.Proxy/Unregister-ZbxPassiveProxyStatsProvider.md), [`Unregister-ZbxPassiveProxyTaskHandler`](../reference/Community.Zabbix.Proxy/Unregister-ZbxPassiveProxyTaskHandler.md) |
+| Remove a provider or a handler from a running session | [`Unregister-ZbxProxyDataProvider`](../reference/Community.Zabbix.Proxy/Unregister-ZbxProxyDataProvider.md), [`Unregister-ZbxProxyTaskHandler`](../reference/Community.Zabbix.Proxy/Unregister-ZbxProxyTaskHandler.md), [`Unregister-ZbxPassiveProxyConfigHandler`](../reference/Community.Zabbix.Proxy/Unregister-ZbxPassiveProxyConfigHandler.md), [`Unregister-ZbxPassiveProxyStatsProvider`](../reference/Community.Zabbix.Proxy/Unregister-ZbxPassiveProxyStatsProvider.md) |
 | Keep a script running while its sessions work | [`Wait-ZbxSession`](../reference/Community.Zabbix/Wait-ZbxSession.md) |
 | Handle a connector's events, or read the stream from a file | [`Read-ZbxConnectorStream -EventHandler`, `-Path`](../reference/Community.Zabbix.Proxy/Read-ZbxConnectorStream.md) |
-| List, stop, and read the log of a session | [`Get-ZbxActiveProxy`](../reference/Community.Zabbix.Proxy/Get-ZbxActiveProxy.md), [`Get-ZbxPassiveProxy`](../reference/Community.Zabbix.Proxy/Get-ZbxPassiveProxy.md), [`Stop-ZbxActiveProxy`](../reference/Community.Zabbix.Proxy/Stop-ZbxActiveProxy.md), [`Stop-ZbxPassiveProxy`](../reference/Community.Zabbix.Proxy/Stop-ZbxPassiveProxy.md), [`Get-ZbxActiveProxyLog`](../reference/Community.Zabbix.Proxy/Get-ZbxActiveProxyLog.md), [`Get-ZbxPassiveProxyLog`](../reference/Community.Zabbix.Proxy/Get-ZbxPassiveProxyLog.md), [`Clear-ZbxActiveProxyLog`](../reference/Community.Zabbix.Proxy/Clear-ZbxActiveProxyLog.md), [`Clear-ZbxPassiveProxyLog`](../reference/Community.Zabbix.Proxy/Clear-ZbxPassiveProxyLog.md) |
+| List, stop, and read the log of a session | [`Get-ZbxSession`](../reference/Community.Zabbix/Get-ZbxSession.md), [`Stop-ZbxSession`](../reference/Community.Zabbix/Stop-ZbxSession.md), [`Get-ZbxSessionLog`](../reference/Community.Zabbix/Get-ZbxSessionLog.md), [`Clear-ZbxSessionLog`](../reference/Community.Zabbix/Clear-ZbxSessionLog.md) |
 
 ## Try it
 
@@ -381,7 +379,7 @@ Connect-ZbxServer -Uri http://localhost:8080/ -ApiToken (Read-Host -AsSecureStri
 ./samples/PowerShellProxy/CustomProxy.ps1 -Server localhost:10051
 Start-Sleep -Seconds 120
 Get-ZbxItem -Host sample-sites | Format-Table Key, LastValue
-Stop-ZbxActiveProxy -Name sample_sites
+Stop-ZbxSession -Name sample_sites
 ```
 
 ```text

@@ -25,8 +25,8 @@ Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer '127.0.0.1' -Port 30160
 # The last line of a service script: every session works until Ctrl+C or SIGTERM, which stops them all cleanly.
 # -Timeout here ends the wait after five seconds and leaves the sessions running.
 Wait-ZbxSession -Timeout '5s'
-(Get-ZbxPassiveAgent -Name 'web-agent').Name
-(Get-ZbxPassiveProxy -Name 'dmz-proxy').Name
+(Get-ZbxSession -Name 'web-agent').Name
+(Get-ZbxSession -Name 'dmz-proxy').Name
 #endregion
 
 #region Wait for sessions by name
@@ -36,8 +36,8 @@ Wait-ZbxSession -Name 'web-*', 'dmz-proxy' -Timeout '2s'
 
 #region Wait for the sessions a Get- command wrote
 # Sessions of several kinds are piped together; the wait ends when they have all stopped.
-@(Get-ZbxPassiveAgent -Name 'web-agent'; Get-ZbxPassiveProxy -Name 'dmz-proxy') | Wait-ZbxSession -Timeout '2s'
+@(Get-ZbxSession -Name 'web-agent'; Get-ZbxSession -Name 'dmz-proxy') | Wait-ZbxSession -Timeout '2s'
 #endregion
 
-Stop-ZbxPassiveAgent -Name 'web-agent'
-Stop-ZbxPassiveProxy -Name 'dmz-proxy'
+Stop-ZbxSession -Name 'web-agent'
+Stop-ZbxSession -Name 'dmz-proxy'

@@ -55,7 +55,7 @@ Describe 'Community.Zabbix module against <_.Label> (<_.Url>)' -ForEach $servers
     Context 'reads' {
         It 'connects and reads the API version it reports' {
             $connection.ApiVersion | Should -BeOfType [version]
-            Get-ZbxApiVersion | Should -Be $connection.ApiVersion
+            (Get-ZbxApiInfo).Version | Should -Be $connection.ApiVersion
             "$($connection.ApiVersion.Major).$($connection.ApiVersion.Minor)" | Should -Be $server.Label
         }
 
@@ -165,7 +165,7 @@ Describe 'Community.Zabbix module against <_.Label> (<_.Url>)' -ForEach $servers
 
         AfterAll {
             Unpublish-ZbxAgentHost -Session $agentName -Confirm:$false -ErrorAction SilentlyContinue
-            Stop-ZbxPassiveAgent -Name $agentName -Confirm:$false -ErrorAction SilentlyContinue
+            Stop-ZbxSession -Name $agentName -Confirm:$false -ErrorAction SilentlyContinue
             Get-ZbxHostGroup -Name "$run-agents" -ErrorAction SilentlyContinue | Remove-ZbxHostGroup -Confirm:$false
         }
 

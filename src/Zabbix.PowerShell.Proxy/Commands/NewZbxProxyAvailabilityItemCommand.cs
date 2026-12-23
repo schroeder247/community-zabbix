@@ -23,7 +23,7 @@ public sealed class NewZbxProxyAvailabilityItemCommand : ZabbixCmdlet
     [Parameter(Mandatory = true, Position = 0, ValueFromPipelineByPropertyName = true)]
     public ZabbixHostInterfaceId InterfaceId { get; set; }
 
-    /// <summary>Whether the interface answers: <c>Available</c>, <c>Unavailable</c> or <c>Unknown</c>.</summary>
+    /// <summary>Whether the interface answers: <c>True</c>, <c>False</c> or <c>Unknown</c>.</summary>
     [Parameter(Mandatory = true, Position = 1, ValueFromPipelineByPropertyName = true)]
     public ZabbixAvailability Available { get; set; }
 

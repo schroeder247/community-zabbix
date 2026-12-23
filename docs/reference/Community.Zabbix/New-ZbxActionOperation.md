@@ -30,7 +30,7 @@ New-ZbxActionOperation
 
 ## DESCRIPTION
 
-An operation is what an action does when its conditions match: send a message, run a script, add a host to a group or link a template. The New-ZbxActionOperation cmdlet writes it as a hashtable keyed by the API's field names, which the -Operation of New-ZbxAction and Set-ZbxAction take as it is, alone or in an array. -OperationType is positional. Nothing is sent to the server, so the command needs no connection.
+An operation is what an action does when its conditions match: send a message, run a script, add a host to a group or link a template. The New-ZbxActionOperation cmdlet writes it as a typed object, which the -Operation of New-ZbxAction and Set-ZbxAction take as it is, alone or in an array. -OperationType is positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 
@@ -49,7 +49,7 @@ $null = New-ZbxScript -Name 'Restart web service' -Scope Action -Type Script -Ex
 ### Example 1: Send the default message to a user group
 
 ```powershell
-$notify = New-ZbxActionOperation -OperationType Message -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage @{ DefaultMessage = $true }
+$notify = New-ZbxActionOperation -OperationType Message -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage (New-ZbxActionMessage -DefaultMessage)
 New-ZbxAction -Name 'Notify on disaster' -EventSource Triggers -Operation $notify |
     Select-Object ActionId, Name, EventSource
 ```
@@ -61,11 +61,11 @@ One operation of type Message; -OperationMessageGroup takes user group objects (
 ```powershell
 $trigger = Get-ZbxTrigger -Name 'Too many requests on web-01'
 $operations = @(
-    New-ZbxActionOperation -OperationType Message -EscalationStepFrom 1 -EscalationStepTo 1 -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage @{ DefaultMessage = $true }
-    New-ZbxActionOperation -OperationType Command -EscalationStepFrom 2 -EscalationStepTo 2 -OperationCommand @{ ScriptId = (Get-ZbxScript -Name 'Restart web service').ScriptId } -OperationCommandHost (Get-ZbxHost -Name 'web-01')
+    New-ZbxActionOperation -OperationType Message -EscalationStepFrom 1 -EscalationStepTo 1 -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage (New-ZbxActionMessage -DefaultMessage)
+    New-ZbxActionOperation -OperationType Command -EscalationStepFrom 2 -EscalationStepTo 2 -OperationCommand (Get-ZbxScript -Name 'Restart web service') -OperationCommandHost (Get-ZbxHost -Name 'web-01')
 )
 $condition = New-ZbxActionCondition -ConditionType Trigger -Operator Equal -Value $trigger.TriggerId
-$null = New-ZbxAction -Name 'Escalate web problems' -EventSource Triggers -EscalationPeriod '15m' -Filter @{ EvaluationType = 'AndOr'; Conditions = @($condition) } -Operation $operations
+$null = New-ZbxAction -Name 'Escalate web problems' -EventSource Triggers -EscalationPeriod '15m' -Filter (New-ZbxActionFilter AndOr -Condition $condition) -Operation $operations
 (Get-ZbxAction -Name 'Escalate web problems' -Include Operations).Operations | Format-Table OperationType, EscalationStepFrom, EscalationStepTo
 ```
 
@@ -85,7 +85,7 @@ Kind of operation to perform, such as sending a message, running a script, addin
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -EscalationPeriod
@@ -100,7 +100,7 @@ Duration of this escalation step, as a time unit with an optional suffix from 60
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -EscalationStepFrom
@@ -115,7 +115,7 @@ Escalation step at which the operation starts, from 1 to 99999; the server uses 
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -EscalationStepTo
@@ -130,7 +130,7 @@ Escalation step at which the operation ends, from 0 to 99999, where 0 repeats th
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -EvaluationType
@@ -145,7 +145,7 @@ How the operation conditions are combined: and/or, and, or or. Applies only to o
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -OperationCondition
@@ -160,7 +160,7 @@ Conditions that must be met for the operation to run, such as whether the event 
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -OperationMessage
@@ -175,7 +175,7 @@ Message to send, including its subject, body, and media type; required when the 
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -OperationMessageGroup
@@ -220,7 +220,7 @@ Script to run; required when the operation runs a script.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -OperationCommandGroup
@@ -295,7 +295,7 @@ Inventory mode to set on the host; required for operations that change the inven
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -OperationTag
@@ -310,7 +310,7 @@ Tags added to or removed from the host by the operation.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### CommonParameters
@@ -319,15 +319,24 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
+- `ZabbixOperationType`: Bound to -OperationType (ByPropertyName). What an action operation does.
+- `ZabbixDuration`: Bound to -EscalationPeriod (ByPropertyName). A length of time as Zabbix spells it.
+- `int`: Bound to -EscalationStepFrom (ByPropertyName), -EscalationStepTo (ByPropertyName). A number.
+- `ZabbixConditionEvaluationType`: Bound to -EvaluationType (ByPropertyName). How a set of conditions combines.
+- `ZabbixActionOperationConditionRequest[]`: Bound to -OperationCondition (ByPropertyName). opconditions of a ZabbixActionOperationRequest.
+- `ZabbixActionOperationMessageRequest`: Bound to -OperationMessage (ByPropertyName). opmessage of a ZabbixActionOperationRequest.
 - `ZabbixReference<ZabbixUserGroup>[]`: Bound to -OperationMessageGroup (ByPropertyName). A name, an id, or the object itself: a ZabbixUserGroup that a Get- command wrote.
 - `ZabbixReference<ZabbixUser>[]`: Bound to -OperationMessageUser (ByPropertyName). A name, an id, or the object itself: a ZabbixUser that a Get- command wrote.
+- `ZabbixActionOperationCommandRequest`: Bound to -OperationCommand (ByPropertyName). opcommand of a ZabbixActionOperationRequest.
 - `ZabbixReference<ZabbixHostGroup>[]`: Bound to -OperationCommandGroup (ByPropertyName), -OperationGroup (ByPropertyName). A name, an id, or the object itself: a ZabbixHostGroup that a Get- command wrote.
 - `ZabbixReference<ZabbixHost>[]`: Bound to -OperationCommandHost (ByPropertyName). A name, an id, or the object itself: a ZabbixHost that a Get- command wrote.
 - `ZabbixReference<ZabbixTemplate>[]`: Bound to -OperationTemplate (ByPropertyName). A name, an id, or the object itself: a ZabbixTemplate that a Get- command wrote.
+- `ZabbixActionOperationInventoryRequest`: Bound to -OperationInventory (ByPropertyName). opinventory of a ZabbixActionOperationRequest.
+- `ZabbixActionOperationTagRequest[]`: Bound to -OperationTag (ByPropertyName). optag of a ZabbixActionOperationRequest.
 
 ## OUTPUTS
 
-- `Hashtable`: A hashtable.
+- `ZabbixActionOperationRequest`: operations of a ZabbixActionCreateRequest.
 
 ## RELATED LINKS
 

@@ -11,11 +11,11 @@ New-ZbxTemplate -Host 'Shop nginx' -Group 'Templates/Web' | Select-Object Templa
 #endregion
 
 #region Create a template that links another, with tags and a macro
-# -LinkedTemplate nests templates: 'Web App Nginx' brings along everything 'Shop nginx' has. -Tag and
-# -Macro take hashtables shaped like the API's objects.
+# -LinkedTemplate nests templates: 'Web App Nginx' brings along everything 'Shop nginx' has. -Tag
+# takes what New-ZbxTag builds, and -Macro what New-ZbxMacro does.
 New-ZbxTemplate -Host 'Web App Nginx' -Group 'Templates/Web' -LinkedTemplate 'Shop nginx' `
-    -Description 'Nginx in front of the shop' -Tag @{ Tag = 'class'; Value = 'software' } `
-    -Macro @{ Macro = '{$NGINX.PORT}'; Value = '8080' } | Out-Null
+    -Description 'Nginx in front of the shop' -Tag (New-ZbxTag 'class' 'software') `
+    -Macro (New-ZbxMacro 'NGINX.PORT' '8080') | Out-Null
 Get-ZbxTemplate -Name 'Web App Nginx' -Include ParentTemplates, Tags, Macros |
     Select-Object HostName, Description,
         @{ n = 'Links'; e = { $_.ParentTemplates.HostName } },

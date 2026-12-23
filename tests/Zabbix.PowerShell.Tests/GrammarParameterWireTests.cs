@@ -73,7 +73,7 @@ public sealed class GrammarParameterWireTests
         string version = grammarCase.Command.EndsWith("-ZbxHostInterface", StringComparison.Ordinal) ? "7.4.16" : "8.0.0";
         server.On("apiinfo.version", "\"" + version + "\"");
         // A singleton's update answers the names of the fields it changed, which the generic server doesn't know.
-        server.On("housekeeping.update", "[]").On("authentication.update", "[]");
+        server.On("housekeeping.update", "[]").On("authentication.update", "[]").On("settings.update", "[]");
         grammarCase.Setup?.Invoke(server);
         server.OnAny(PipelineMatrixTests.Matrix.Answer);
         using Shell shell = Shell.Open();
@@ -345,11 +345,9 @@ public sealed class GrammarParameterWireTests
             }
         };
 
-        // The field of the wire table a nested-record builder writes.
+        // The field of the record a nested-record builder writes, as the record goes on the wire.
         private static Reader Built(string wire) => (run, _, _, _, _) =>
-            Task.FromResult(run.Output.Select(o => o.BaseObject).OfType<Hashtable>().Select(t => t[wire]).FirstOrDefault(v => v is not null) is { } value
-                ? value is object[] many ? string.Join(',', many) : Convert.ToString(value, CultureInfo.InvariantCulture)
-                : null);
+            Task.FromResult(run.Output.Select(o => Find(ZabbixJsonShape.FromShell(new Hashtable { ["built"] = o }), wire)).FirstOrDefault(v => v is not null) is { } found ? Text(found) : null);
 
         // The field of the first trapper frame of a request.
         private static Reader Trapper(string request, string wire) => (_, _, _, trapper, frames) =>

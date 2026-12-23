@@ -56,16 +56,26 @@ LONG DESCRIPTION
 
         - A cmdlet that relates hosts to something else takes the hosts by
           value, as -Member (Add-ZbxHostGroupMember) or -Host
-          (Add-ZbxHostTemplate, Add-ZbxTag), and nothing by property name;
-          Add-ZbxTag and Remove-ZbxTag given no -Name take piped tags:
+          (Add-ZbxHostTemplate), and nothing by property name. Add-ZbxTag
+          and Remove-ZbxTag take any tagged object: a host, a template, an
+          item, a trigger, a web scenario, a service or a prototype. Given
+          no -Name, they take piped tags instead:
 
               Get-ZbxHost -Name 'web-*' | Add-ZbxHostGroupMember -Group 'Web'
+              Get-ZbxItem -Host 'web-01' | Add-ZbxTag 'component' 'shop'
               (Get-ZbxHost -Name 'web-01' -Include Tags).Tags |
                   Add-ZbxTag -Host 'web-02'
 
-        - Builder cmdlets (New-ZbxActionCondition, New-ZbxMapElement,
-          New-ZbxDashboardWidget, ...) write a value you pass to the owning
-          object's parameter, or collect with @(...).
+        - A New- cmdlet that builds a part of an object (New-ZbxTag,
+          New-ZbxMacro, New-ZbxPreprocessingStep, ...) takes every field by
+          property name and writes one part for each piped object, at once.
+          A row binds the columns that name its parameters, a part read
+          from the server binds every field, and an object binds its id:
+
+              Import-Csv ./macros.csv | New-ZbxMacro     # Macro, Value
+              $steps = (Get-ZbxItem -Id 42 -Include Preprocessing).Preprocessing |
+                  New-ZbxPreprocessingStep
+              Get-ZbxHostGroup -Name 'Web*' | New-ZbxUserGroupRight -Permission Read
 
     When the server is called
         A Get- cmdlet calls the server once per pipeline input (once in all

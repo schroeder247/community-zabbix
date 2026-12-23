@@ -74,8 +74,8 @@ They use these [example objects](README.md#example-objects), which the script on
 
 ```powershell
 $condition = New-ZbxActionCondition -ConditionType TriggerSeverity -Operator MoreEqual -Value 5
-$notify = New-ZbxActionOperation -OperationType Message -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage @{ DefaultMessage = $true }
-New-ZbxAction -Name 'Notify on disaster' -EventSource Triggers -Filter @{ EvaluationType = 'AndOr'; Conditions = @($condition) } -Operation $notify |
+$notify = New-ZbxActionOperation -OperationType Message -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage (New-ZbxActionMessage -DefaultMessage)
+New-ZbxAction -Name 'Notify on disaster' -EventSource Triggers -Filter (New-ZbxActionFilter AndOr -Condition $condition) -Operation $notify |
     Select-Object ActionId, Name, EventSource, Status
 ```
 
@@ -85,8 +85,8 @@ A trigger action (-EventSource Triggers) with one condition and one message oper
 
 ```powershell
 $condition = New-ZbxActionCondition -ConditionType TriggerSeverity -Operator MoreEqual -Value 5
-$notify = New-ZbxActionOperation -OperationType Message -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage @{ DefaultMessage = $true }
-New-ZbxAction -Name 'Notify and recover' -EventSource Triggers -Status Disabled -Filter @{ EvaluationType = 'AndOr'; Conditions = @($condition) } -Operation $notify -RecoveryOperation @{ OperationType = 'RecoveryMessage'; OperationMessage = @{ DefaultMessage = $true } } |
+$notify = New-ZbxActionOperation -OperationType Message -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage (New-ZbxActionMessage -DefaultMessage)
+New-ZbxAction -Name 'Notify and recover' -EventSource Triggers -Status Disabled -Filter (New-ZbxActionFilter AndOr -Condition $condition) -Operation $notify -RecoveryOperation (New-ZbxActionOperation -OperationType RecoveryMessage -OperationMessage (New-ZbxActionMessage -DefaultMessage)) |
     Select-Object Name, Status
 ```
 
@@ -101,7 +101,7 @@ $operations = @(
     New-ZbxActionOperation -OperationType GroupAdd -OperationGroup (Get-ZbxHostGroup -Name 'Linux servers')
     New-ZbxActionOperation -OperationType TemplateAdd -OperationTemplate (Get-ZbxTemplate -Name 'Web App')
 )
-New-ZbxAction -Name 'Register Linux agents' -EventSource Autoregistration -Filter @{ EvaluationType = 'AndOr'; Conditions = @($condition) } -Operation $operations |
+New-ZbxAction -Name 'Register Linux agents' -EventSource Autoregistration -Filter (New-ZbxActionFilter AndOr -Condition $condition) -Operation $operations |
     Select-Object Name, EventSource
 ```
 

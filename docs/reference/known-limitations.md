@@ -181,7 +181,7 @@ These are the known gaps and deliberate limits of the release candidate, before 
   `ZabbixProxyOptions.Version`, because the server never tells a passive proxy its own version.
 - **A restarted proxy or active agent knows no items until the server answers.** The configuration a server gives is kept in memory
   only, where Zabbix's own proxy keeps it in its database. What a disk or hybrid store holds stays, and is sent when the server is
-  back. But a proxy that starts while the server is away refuses new history, with an error from `Write-ZbxActiveProxyHistory` and
+  back. But a proxy that starts while the server is away refuses new history, with an error from `Write-ZbxProxyHistory` and
   `false` from `TryWrite`, and an active agent that starts then collects nothing. To keep collecting through an outage, leave the
   process running.
 - **Only a proxy knows its hosts' keys.** A proxy accepts each host with the pre-shared key the server configured for it. A push
@@ -270,7 +270,7 @@ These are the known gaps and deliberate limits of the release candidate, before 
 
 ## PowerShell
 
-- **An export's secrets are found by name.** `Export-ZbxConfiguration`, `Export-ZbxAgentHost` and
+- **An export's secrets are found by name.** `Export-ZbxConfiguration` and
   `Compare-ZbxConfiguration` redact every field the API description marks as a secret (passwords, SNMPv3 passphrases,
   client secrets, tokens), and the value of a webhook parameter, a header or a text macro whose own name ends in a word for
   a secret (`slack_token`, `api_key`, `{$DB.PASSWORD}`, `Authorization`). A secret under a name that doesn't say so, or

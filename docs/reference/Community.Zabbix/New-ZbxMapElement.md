@@ -36,7 +36,7 @@ New-ZbxMapElement
 
 ## DESCRIPTION
 
-An element is one icon on a network map: a host, a host group, a trigger, another map or a plain image. The New-ZbxMapElement cmdlet writes it as a hashtable keyed by the API's field names, which the -Element of New-ZbxMap and Set-ZbxMap take as it is, alone or in an array. Nothing is sent to the server, so the command needs no connection.
+An element is one icon on a network map: a host, a host group, a trigger, another map or a plain image. The New-ZbxMapElement cmdlet writes it as a typed object, which the -Element of New-ZbxMap and Set-ZbxMap take as it is, alone or in an array. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 
@@ -60,7 +60,7 @@ $null = New-ZbxMap -Name 'Office map' -Width 600 -Height 300 -Element @(
 New-ZbxMapElement -MapElementId 1 -ElementType Image -ZIndex 2
 ```
 
-The builder writes a hashtable in the wire shape of one map element (selements); only the fields bound are set.
+The command builds one map element; only the fields given are set.
 
 ### Example 2: Bring a map's elements to the front
 
@@ -87,7 +87,7 @@ How the element's tag filters are combined: and/or, or or.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Tag
@@ -102,7 +102,7 @@ Problem tag filters that limit which problems the element displays.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -MapElementId
@@ -117,7 +117,7 @@ ID of an existing map element; omit it to add a new element.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -ShowLabel
@@ -132,7 +132,7 @@ When the element label is shown: always, only on hover, or as set by the map def
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -ZIndex
@@ -147,7 +147,7 @@ Stacking order of the element on the map; higher values are drawn on top.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -ElementType
@@ -162,7 +162,7 @@ Kind of object the element represents: host, map, trigger, host group, or image.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -IconIdOff
@@ -177,7 +177,7 @@ ID of the image used as the element icon in the default (OK) state.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -IconIdOn
@@ -192,7 +192,7 @@ ID of the image used as the element icon when the element has a problem.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Label
@@ -207,7 +207,7 @@ Label of the element; macros are allowed.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -LabelLocation
@@ -222,7 +222,7 @@ Where the label is placed relative to the icon: bottom, left, right, top, or the
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -X
@@ -237,7 +237,7 @@ X coordinate of the element, in pixels from the left edge of the map.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Y
@@ -252,7 +252,7 @@ Y coordinate of the element, in pixels from the top edge of the map.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -IconIdDisabled
@@ -267,7 +267,7 @@ ID of the image used as the element icon when the element is disabled.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -IconIdMaintenance
@@ -282,7 +282,7 @@ ID of the image used as the element icon when the element is in maintenance.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -ElementSubType
@@ -297,7 +297,7 @@ How a host group element is shown: 0 as a single group, 1 as its individual host
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -AreaType
@@ -312,7 +312,7 @@ Size of the area used to show the hosts of a host group element: 0 fits the whol
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Width
@@ -327,7 +327,7 @@ Width of a custom-size host group area, in pixels.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Height
@@ -342,7 +342,7 @@ Height of a custom-size host group area, in pixels.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -ViewType
@@ -357,7 +357,7 @@ How hosts are arranged in a host group area; 0 places them in a grid.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -UseIconMap
@@ -372,7 +372,7 @@ Whether the map's icon mapping selects the element icon.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Element
@@ -387,7 +387,7 @@ Objects the element represents; one for host, host group, and map elements, one 
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Url
@@ -402,7 +402,7 @@ URLs that open from the element's context menu.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### CommonParameters
@@ -411,11 +411,24 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-None.
+- `ZabbixConditionEvaluationType`: Bound to -EvaluationType (ByPropertyName). How a set of conditions combines.
+- `ZabbixMapElementTagRequest[]`: Bound to -Tag (ByPropertyName). tags of a ZabbixMapElementRequest.
+- `ZabbixMapElementId`: Bound to -MapElementId (ByPropertyName). The id of an object.
+- `ZabbixMapShowElementLabel`: Bound to -ShowLabel (ByPropertyName). When a map shows labels.
+- `int`: Bound to -ZIndex (ByPropertyName), -X (ByPropertyName), -Y (ByPropertyName), -Width (ByPropertyName), -Height (ByPropertyName), -ViewType (ByPropertyName). A number.
+- `ZabbixMapElementType`: Bound to -ElementType (ByPropertyName). The kind of object a map element is.
+- `ZabbixImageId`: Bound to -IconIdOff (ByPropertyName), -IconIdOn (ByPropertyName), -IconIdDisabled (ByPropertyName), -IconIdMaintenance (ByPropertyName). The id of an image.
+- `string`: Bound to -Label (ByPropertyName). Text.
+- `ZabbixMapLabelLocation`: Bound to -LabelLocation (ByPropertyName). Where a map element's label is placed.
+- `ZabbixMapElementSubType`: Bound to -ElementSubType (ByPropertyName). Whether a map element shows a host group as one icon or each of its hosts.
+- `ZabbixMapElementAreaType`: Bound to -AreaType (ByPropertyName). How a map element that shows a host group's hosts sizes the area they are placed in.
+- `SwitchParameter`: Bound to -UseIconMap (ByPropertyName). A switch.
+- `ZabbixMapElementElementRequest[]`: Bound to -Element (ByPropertyName). elements of a ZabbixMapElementRequest.
+- `ZabbixMapElementUrlRequest[]`: Bound to -Url (ByPropertyName). urls of a ZabbixMapElementRequest.
 
 ## OUTPUTS
 
-- `Hashtable`: A hashtable.
+- `ZabbixMapElementRequest`: selements of a ZabbixMapCreateRequest.
 
 ## RELATED LINKS
 

@@ -231,9 +231,6 @@ fails CI's clean-tree check.
       <ZabbixHelpBaseClassSource Include="$(MSBuildThisFileDirectory)Zabbix.PowerShell/ZabbixSingletonGetCmdlet.cs" />
       <ZabbixHelpBaseClassSource Include="$(MSBuildThisFileDirectory)Zabbix.PowerShell/ZabbixSingletonSetCmdlet.cs" />
       <ZabbixHelpBaseClassSource Include="$(MSBuildThisFileDirectory)Zabbix.PowerShell/Sessions/ZabbixSessionCmdlet.cs" />
-      <ZabbixHelpBaseClassSource Include="$(MSBuildThisFileDirectory)Zabbix.PowerShell/Sessions/ZabbixGetSessionLogCmdlet.cs" />
-      <ZabbixHelpBaseClassSource Include="$(MSBuildThisFileDirectory)Zabbix.PowerShell/Sessions/ZabbixClearSessionLogCmdlet.cs" />
-      <ZabbixHelpBaseClassSource Include="$(MSBuildThisFileDirectory)Zabbix.PowerShell/Sessions/ZabbixStopSessionCmdlet.cs" />
       <!-- The help scripts, one file per cmdlet (HelpGen's HelpScriptParser): a .SYNOPSIS/.DESCRIPTION block and the
            examples; a generated cmdlet without one keeps the generator's. tools/Test-ZbxHelpExamples.ps1 runs them
            against a live server. -->

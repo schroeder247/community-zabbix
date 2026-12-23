@@ -10,8 +10,8 @@ using Community.Zabbix.PowerShell.Commands;
 namespace Community.Zabbix.PowerShell.Tests;
 
 /// <summary>
-/// The per-session agent-host bookkeeping: <c>Initialize-/Publish-/Get-/Unpublish-ZbxAgentHost</c>
-/// and <c>Export-ZbxAgentHost</c>, a running agent session's own host record, never a process-wide static.
+/// The per-session agent-host bookkeeping: <c>Initialize-/Get-/Unpublish-ZbxAgentHost</c>,
+/// a running agent session's own host record, never a process-wide static.
 /// </summary>
 public sealed class AgentHostCommandsTests
 {
@@ -36,7 +36,7 @@ public sealed class AgentHostCommandsTests
 
     [Theory]
     [InlineData("Initialize-ZbxAgentHost probe -Confirm:$false -PassThru")]
-    [InlineData("Get-ZbxPassiveAgent probe | Initialize-ZbxAgentHost -Confirm:$false -PassThru")]
+    [InlineData("Get-ZbxSession probe | Initialize-ZbxAgentHost -Confirm:$false -PassThru")]
     public async Task Initialize_ZbxAgentHost_creates_the_host_interface_and_one_item_per_handler_key(string script)
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();
@@ -67,7 +67,7 @@ public sealed class AgentHostCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -106,7 +106,7 @@ public sealed class AgentHostCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -145,7 +145,7 @@ public sealed class AgentHostCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -197,7 +197,7 @@ public sealed class AgentHostCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -216,7 +216,7 @@ public sealed class AgentHostCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -241,7 +241,7 @@ public sealed class AgentHostCommandsTests
             shell.Invoke("Initialize-ZbxAgentHost probe -Confirm:$false");
 
             Run run = shell.Invoke("Get-ZbxAgentHost probe");
-            Run piped = shell.Invoke("Get-ZbxPassiveAgent probe | Get-ZbxAgentHost");
+            Run piped = shell.Invoke("Get-ZbxSession probe | Get-ZbxAgentHost");
 
             Assert.Empty(run.Errors);
             Assert.Empty(piped.Errors);
@@ -253,7 +253,7 @@ public sealed class AgentHostCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -292,7 +292,7 @@ public sealed class AgentHostCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -343,40 +343,7 @@ public sealed class AgentHostCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
-        }
-    }
-
-    [Fact]
-    public async Task Publish_ZbxAgentHost_never_deletes_anything()
-    {
-        await using FakeZabbix server = await FakeZabbix.StartAsync();
-        server.On("host.get", parameters => parameters.TryGetProperty("hostids", out _)
-            ? FullHost("100", ("1", "agent.ping"), ("2", "agent.version"), ("3", "agent.hostname"), ("4", "system.uname"))
-            : "[]");
-        server.On("hostgroup.get", "[]");
-        server.On("hostgroup.create", CreatedGroup);
-        server.On("host.create", CreatedHost);
-        server.On("hostinterface.get", """[{"interfaceid":"10","hostid":"100","type":1}]""");
-        server.On("item.get", "[]");
-        ScriptItemCreate(server, "1");
-        using Shell shell = Shell.Open();
-        shell.Connect(server);
-        shell.Invoke("Start-ZbxPassiveAgent probe -HostName web-01 127.0.0.1 -Port 0 -Confirm:$false");
-        try
-        {
-            shell.Invoke("Initialize-ZbxAgentHost probe -Confirm:$false");
-            Assert.True(shell.Context.Sessions.TryGet("probe", out ZabbixAgentSession? session));
-            Assert.True(session!.Handlers.Remove("agent.ping"));
-
-            Run published = shell.Invoke("Publish-ZbxAgentHost probe -Confirm:$false");
-
-            Assert.Empty(published.Errors);
-            Assert.DoesNotContain(server.Calls, call => call.Method == "item.delete");
-        }
-        finally
-        {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -414,7 +381,7 @@ public sealed class AgentHostCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -443,7 +410,7 @@ public sealed class AgentHostCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -480,7 +447,7 @@ public sealed class AgentHostCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -510,7 +477,7 @@ public sealed class AgentHostCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -559,7 +526,7 @@ public sealed class AgentHostCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -679,55 +646,18 @@ public sealed class AgentHostCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
     [Fact]
-    public async Task Export_ZbxAgentTemplate_exports_configuration_scoped_to_the_agent_host()
-    {
-        await using FakeZabbix server = await FakeZabbix.StartAsync();
-        server.On("host.get", parameters => parameters.TryGetProperty("hostids", out _)
-            ? FullHost("100", ("1", "agent.ping"), ("2", "agent.version"), ("3", "agent.hostname"), ("4", "system.uname"))
-            : "[]");
-        server.On("hostgroup.get", "[]");
-        server.On("hostgroup.create", CreatedGroup);
-        server.On("host.create", CreatedHost);
-        server.On("hostinterface.get", """[{"interfaceid":"10","hostid":"100","type":1}]""");
-        server.On("item.get", "[]");
-        server.On("configuration.export", JsonSerializer.Serialize("""{"zabbix_export":{"version":"7.0","hosts":[{"host":"web-01"}]}}"""));
-        ScriptItemCreate(server, "1");
-        using Shell shell = Shell.Open();
-        shell.Connect(server);
-        shell.Invoke("Start-ZbxPassiveAgent probe -HostName web-01 127.0.0.1 -Port 0 -Confirm:$false");
-        try
-        {
-            shell.Invoke("Initialize-ZbxAgentHost probe -Confirm:$false");
-
-            Run run = shell.Invoke("Export-ZbxAgentHost probe");
-
-            Assert.Empty(run.Errors);
-            string text = Assert.IsType<string>(Assert.Single(run.Output).BaseObject);
-            Assert.Contains("web-01", text, StringComparison.Ordinal);
-            Assert.Single(server.ParamsOf("configuration.export"), p => p.GetProperty("options").GetProperty("hosts")[0].GetString() == "100");
-        }
-        finally
-        {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
-        }
-    }
-
-    [Fact]
-    public void Removing_stale_items_is_unpublishing_at_high_impact_and_publishing_never_deletes()
+    public void Removing_stale_items_is_unpublishing_at_high_impact()
     {
         // A stale item's deletion takes its history: it's asked for at the impact every deletion is, one prompt per item.
         CmdletAttribute unpublish = typeof(UnpublishZbxAgentHostCommand).GetCustomAttributes(typeof(CmdletAttribute), false).OfType<CmdletAttribute>().Single();
-        CmdletAttribute publish = typeof(PublishZbxAgentHostCommand).GetCustomAttributes(typeof(CmdletAttribute), false).OfType<CmdletAttribute>().Single();
 
         Assert.Equal(ConfirmImpact.High, unpublish.ConfirmImpact);
         Assert.NotNull(typeof(UnpublishZbxAgentHostCommand).GetProperty(nameof(UnpublishZbxAgentHostCommand.Stale)));
-        Assert.Equal(ConfirmImpact.Medium, publish.ConfirmImpact);
-        Assert.Null(typeof(PublishZbxAgentHostCommand).GetProperty("RemoveStale"));
     }
 
     [Fact]
@@ -760,7 +690,7 @@ public sealed class AgentHostCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -793,7 +723,7 @@ public sealed class AgentHostCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 }

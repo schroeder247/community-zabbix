@@ -49,7 +49,7 @@ Then run this page's own setup:
 
 ```powershell
 $item = Get-ZbxItem -Host 'web-01' -Name 'Requests'
-$null = New-ZbxGraph -Name 'Request rate' -GraphItem @{ ItemId = $item.ItemId; Color = '1A7C11' }
+$null = New-ZbxGraph -Name 'Request rate' -GraphItem (New-ZbxGraphItem $item.ItemId '1A7C11')
 ```
 
 ### Example 1: Get the items of a graph
@@ -157,5 +157,6 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## RELATED LINKS
 
 - [Online version](https://schroeder247.github.io/community-zabbix/reference/Community.Zabbix/Get-ZbxGraphItem.html)
+- [New-ZbxGraphItem](New-ZbxGraphItem.md)
 - `Get-Help about_Community.Zabbix`
 - [Command index](README.md)

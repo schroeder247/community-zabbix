@@ -24,7 +24,7 @@ The Unregister-ZbxPassiveProxyStatsProvider cmdlet removes the scriptblock Regis
 
 ### Before you run the examples
 
-The examples run from top to bottom in one session. Use a server you can afford to change, such as the [lab](../../start/lab.md): the setup and some examples create, change and delete objects.
+The examples run from top to bottom in one session that is connected to a server (`Connect-ZbxServer`). Use a server you can afford to change, such as the [lab](../../start/lab.md): the setup and some examples create, change and delete objects.
 
 Run this setup first:
 
@@ -37,7 +37,7 @@ Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer '127.0.0.1' -Port 30160
 ```powershell
 Register-ZbxPassiveProxyStatsProvider -Session 'dmz-proxy' -ScriptBlock { param($request) 0 }
 Unregister-ZbxPassiveProxyStatsProvider -Session 'dmz-proxy'
-(Get-ZbxPassiveProxy -Name 'dmz-proxy').HasStatsProvider
+(Get-ZbxSession -Name 'dmz-proxy').HasStatsProvider
 ```
 
 The session is given by name, as the session object or piped in; HasStatsProvider says whether one is registered.
@@ -46,7 +46,7 @@ The session is given by name, as the session object or piped in; HasStatsProvide
 
 ```powershell
 Register-ZbxPassiveProxyStatsProvider -Session 'dmz-proxy' -ScriptBlock { param($request) 0 }
-Get-ZbxPassiveProxy -Name 'dmz-proxy' | Where-Object HasStatsProvider | Unregister-ZbxPassiveProxyStatsProvider -Force
+Get-ZbxSession -Name 'dmz-proxy' | Where-Object HasStatsProvider | Unregister-ZbxPassiveProxyStatsProvider -Force
 ```
 
 Removing what is not registered is an error; -Force skips the confirmation prompt a caller's $ConfirmPreference asks for.
@@ -56,7 +56,7 @@ Removing what is not registered is an error; -Force skips the confirmation promp
 When you are done, this puts back what the setup and the examples changed:
 
 ```powershell
-Stop-ZbxPassiveProxy -Name 'dmz-proxy'
+Stop-ZbxSession -Name 'dmz-proxy'
 ```
 
 ## PARAMETERS

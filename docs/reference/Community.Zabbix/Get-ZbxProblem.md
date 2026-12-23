@@ -21,6 +21,8 @@ Get-ZbxProblem
    [-Editable]
    [-Recent]
    [-Severity <ZabbixSeverity[]>]
+   [-Tag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-From <DateTimeOffset>]
    [-Till <DateTimeOffset>]
    [-SortOrder <ListSortDirection[]>]
@@ -45,6 +47,8 @@ Get-ZbxProblem
    [-Editable]
    [-Recent]
    [-Severity <ZabbixSeverity[]>]
+   [-Tag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-From <DateTimeOffset>]
    [-Till <DateTimeOffset>]
    [-SortOrder <ListSortDirection[]>]
@@ -69,6 +73,8 @@ Get-ZbxProblem
    [-Editable]
    [-Recent]
    [-Severity <ZabbixSeverity[]>]
+   [-Tag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-From <DateTimeOffset>]
    [-Till <DateTimeOffset>]
    [-SortOrder <ListSortDirection[]>]
@@ -93,6 +99,8 @@ Get-ZbxProblem
    [-Editable]
    [-Recent]
    [-Severity <ZabbixSeverity[]>]
+   [-Tag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-From <DateTimeOffset>]
    [-Till <DateTimeOffset>]
    [-SortOrder <ListSortDirection[]>]
@@ -105,7 +113,7 @@ Get-ZbxProblem
 
 ## DESCRIPTION
 
-A problem is a trigger, item or discovery event that is still unresolved, with its severity, acknowledgements and tags. The Get-ZbxProblem cmdlet reads them with problem.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole problem.get selection in -Filter. -Group, -Host and -ActionUser narrow the result to the problems of the objects given, each a name, an id or a piped object. It writes ZabbixProblem objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A problem is a trigger, item or discovery event that is still unresolved, with its severity, acknowledgements and tags. The Get-ZbxProblem cmdlet reads them with problem.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole problem.get selection in -Filter. -Group, -Host and -ActionUser narrow the result to the problems of the objects given, each a name, an id or a piped object. It writes ZabbixProblem objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -358,6 +366,21 @@ Keeps problems whose severity is in the list; trigger problems only. API name: s
 | Pipeline input | False |
 | Wildcards | False |
 
+### -Tag
+
+Only the objects whose tags match: a hashtable of tag names to values (@{ env = 'prod' }, equal to the value), a tag's name (the tag exists), or New-ZbxTagFilter's output for the other operators. Several are combined as -TagEvaluationType says. API name: tags.
+
+| | |
+| --- | --- |
+| Type | `ZabbixTagFilter[]` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
 ### -From
 
 The window's start (a date, Unix seconds, or a clock). API name: time_from.
@@ -387,6 +410,22 @@ The window's end (a date, Unix seconds, or a clock). API name: time_till.
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | False |
+
+### -TagEvaluationType
+
+How several tag conditions combine: AndOr, the default, takes an object that matches a condition of each tag named; Or one that matches any condition. API name: evaltype. This is a dynamic parameter: the command has it only when -Tag is given on the command line.
+
+| | |
+| --- | --- |
+| Type | `ZabbixTagEvaluationType` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+| Dynamic | True (with `-Tag`) |
 
 ### -SortOrder
 

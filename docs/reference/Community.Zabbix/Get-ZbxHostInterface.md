@@ -75,7 +75,7 @@ Get-ZbxHostInterface
 
 ## DESCRIPTION
 
-A host interface is an address a host is polled on: a Zabbix agent, SNMP, IPMI or JMX endpoint with its IP address or DNS name and port. The Get-ZbxHostInterface cmdlet reads them with hostinterface.get: all of them (-First and -Skip page them), by id with -Id or from the pipeline, or with the whole hostinterface.get selection in -Filter. -Host, -Item and -Trigger narrow the result to the host interfaces of the objects given, each a name, an id or a piped object. It writes ZabbixHostInterface objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A host interface is an address a host is polled on: a Zabbix agent, SNMP, IPMI or JMX endpoint with its IP address or DNS name and port. The Get-ZbxHostInterface cmdlet reads them with hostinterface.get: all of them (-First and -Skip page them), by id with -Id or from the pipeline, or with the whole hostinterface.get selection in -Filter. -Host, -Item and -Trigger narrow the result to the host interfaces of the objects given, each a name, an id or a piped object. It writes ZabbixHostInterface objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

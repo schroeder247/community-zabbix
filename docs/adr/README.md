@@ -57,3 +57,4 @@ guidance wins, and the ADR gains a dated amendment that cites it ([the precedenc
 | [0036](0036-readme-wiki-site.md) | One job each: the README introduces, the wiki answers one task or question at a time from pages kept in `docs/wiki/`, the site teaches and holds the reference |
 | [0037](0037-advanced-guides.md) | Advanced guides beside the chapters: `docs/guides/` solves one real problem a page with several parts of the SDK, opening with why and when not to |
 | [0038](0038-hybrid-store.md) | A hybrid store: memory in front of any durable store, as Zabbix's `ProxyBufferMode=hybrid`, with a file store of the SDK's own as the default disk half and no new dependency |
+| [0039](0039-powershell-helpers-and-sessions.md) | A `New-` helper builds every part of a Zabbix object as a typed record, one for each piped object; one set of commands serves every kind of session, and one both kinds of proxy |

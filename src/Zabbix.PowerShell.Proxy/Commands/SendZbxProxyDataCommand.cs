@@ -140,9 +140,9 @@ public sealed class SendZbxProxyDataCommand : ZabbixWireCmdlet, IZabbixRetryPara
             {
                 WriteWarning(asked is not null
                     ? $"The server refused the data because it does not support proxy version {announced?.ToString(2) ?? asked.ToString()}, which -Version asked for: "
-                        + "leave -Version out and the command asks the server for its version, or pass the server's major.minor (Get-ZbxApiVersion on a connection to it says which)."
+                        + "leave -Version out and the command asks the server for its version, or pass the server's major.minor (Get-ZbxApiInfo on a connection to it says which)."
                     : $"The server refused the data because it does not support proxy version {announced?.ToString(2) ?? "(unknown)"} and did not name its own: "
-                        + "pass -Version with the server's major.minor (Get-ZbxApiVersion on a connection to it says which).");
+                        + "pass -Version with the server's major.minor (Get-ZbxApiInfo on a connection to it says which).");
             }
             WriteObject(response);
         }

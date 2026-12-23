@@ -77,14 +77,14 @@ public sealed class ProcessTests
             (Get-Command -Module Community.Zabbix).Count
             [System.Runtime.Loader.AssemblyLoadContext]::GetLoadContext([Community.Zabbix.PowerShell.ZabbixCmdlet].Assembly).Name
             Connect-ZbxServer -Uri '{server.Endpoint}' -ErrorAction Stop
-            Get-ZbxApiVersion | ForEach-Object ToString
+            (Get-ZbxApiInfo).Version.ToString()
             @([AppDomain]::CurrentDomain.GetAssemblies().GetName().Name -like 'OpenTelemetry*').Count
             @([AppDomain]::CurrentDomain.GetAssemblies().GetName().Name -match '^Community\.Zabbix\.(Agent|Proxy|PowerShell\.Otlp)$|EntityFrameworkCore').Count
             """, environment: []);
 
         Assert.True(exit == 0, output);
         string[] lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        Assert.Equal(["273", "Default", "7.0.31", "0", "0"], lines);   // 273 cmdlets, no alias; no host, listener, EF or export assembly
+        Assert.Equal(["325", "Default", "7.0.31", "0", "0"], lines);   // 325 cmdlets, no alias; no host, listener, EF or export assembly
     }
 
     [Theory]
@@ -120,11 +120,11 @@ public sealed class ProcessTests
             Import-Module Community.Zabbix.Agent, Community.Zabbix.Proxy
             Start-ZbxPassiveAgent -Name zbx-agent -AllowedPeer '127.0.0.1' -Address '127.0.0.1' -Port 0 -Confirm:$false
             Start-ZbxPassiveProxy -Name zbx-proxy -AllowedServer '127.0.0.1' -Version '7.0' -Address '127.0.0.1' -Port 0 -Confirm:$false
-            $agentPort = (Get-ZbxPassiveAgent -Name zbx-agent).Listener.LocalEndPoints[0].Port
+            $agentPort = (Get-ZbxSession -Name zbx-agent).Listener.LocalEndPoints[0].Port
             (Get-ZbxAgentItem -Agent "127.0.0.1:$agentPort" -Key 'agent.ping').Value
-            (Get-ZbxPassiveProxy -Name zbx-proxy).Listener.LocalEndPoints[0].Port -gt 0
-            Stop-ZbxPassiveAgent -Name zbx-agent -Confirm:$false
-            Stop-ZbxPassiveProxy -Name zbx-proxy -Confirm:$false
+            (Get-ZbxSession -Name zbx-proxy).Listener.LocalEndPoints[0].Port -gt 0
+            Stop-ZbxSession -Name zbx-agent -Confirm:$false
+            Stop-ZbxSession -Name zbx-proxy -Confirm:$false
             "$($PSVersionTable.PSVersion) on .NET $([Environment]::Version)"
             """, environment: []);
 
@@ -157,8 +157,8 @@ public sealed class ProcessTests
     }
 
     [Theory]
-    [InlineData("Community.Zabbix.Agent", "Start-ZbxPassiveAgent -AllowedPeer '127.0.0.1' -Name zbx -Port 0 -Confirm:$false; Stop-ZbxPassiveAgent -Name zbx -Confirm:$false", 19)]
-    [InlineData("Community.Zabbix.Proxy", "New-ZbxProxyData -History (New-ZbxProxyHistoryItem -ItemId 1 -Value 1) | Out-Null", 34)]
+    [InlineData("Community.Zabbix.Agent", "Start-ZbxPassiveAgent -AllowedPeer '127.0.0.1' -Name zbx -Port 0 -Confirm:$false; Stop-ZbxSession -Name zbx -Confirm:$false", 9)]
+    [InlineData("Community.Zabbix.Proxy", "New-ZbxProxyData -History (New-ZbxProxyHistoryItem -ItemId 1 -Value 1) | Out-Null", 21)]
     public async Task A_sibling_module_imports_Zabbix_first_and_runs_from_its_own_folder(string module, string command, int cmdlets)
     {
         // ADR 0003: RequiredModules loads Community.Zabbix; the sibling's folder holds only what Community.Zabbix's does not, and what it
@@ -200,10 +200,10 @@ public sealed class ProcessTests
                 Start-ZbxPassiveProxy -Name zbx-proxy -AllowedServer '127.0.0.1' -Version '7.0' -Address '127.0.0.1' -Port 0 -Confirm:$false
                 $PID | Set-Content -Path '{{started}}'
                 Wait-ZbxSession
-                "first wait: $(@(Get-ZbxPassiveAgent).Count) agents, $(@(Get-ZbxPassiveProxy).Count) proxies"
+                "first wait: $(@(Get-ZbxSession).Count) sessions"
                 Start-ZbxPassiveAgent -Name late -AllowedPeer '127.0.0.1' -Address '127.0.0.1' -Port 0 -Confirm:$false
                 Wait-ZbxSession
-                "second wait: $(@(Get-ZbxPassiveAgent).Count) agents"
+                "second wait: $(@(Get-ZbxSession).Count) sessions"
                 """, environment: [], meanwhile: async _ =>
                 {
                     using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
@@ -217,7 +217,7 @@ public sealed class ProcessTests
                 });
 
             Assert.True(exit == 0, output);
-            Assert.Equal(["first wait: 0 agents, 0 proxies", "second wait: 0 agents"],
+            Assert.Equal(["first wait: 0 sessions", "second wait: 0 sessions"],
                 output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
         }
         finally
@@ -436,7 +436,7 @@ public sealed class ProcessTests
             $null = [OpenTelemetry.Context.Propagation.TraceContextPropagator]::new()
             Import-Module Community.Zabbix
             Connect-ZbxServer -Uri '{{server.Endpoint}}' -ApiToken (ConvertTo-SecureString 't' -AsPlainText -Force)
-            Get-ZbxApiVersion | Out-Null
+            Get-ZbxApiInfo | Out-Null
             Disconnect-ZbxServer
             $null = [OpenTelemetry.Context.Propagation.TraceContextPropagator]::new()
             [OpenTelemetry.Context.Propagation.TraceContextPropagator].Assembly.Location
@@ -471,7 +471,7 @@ public sealed class ProcessTests
             {{await ModulePathAsync()}}
             Import-Module Community.Zabbix
             Connect-ZbxServer -Uri '{{server.Endpoint}}' -ApiToken (ConvertTo-SecureString 't' -AsPlainText -Force)
-            Get-ZbxApiVersion | Out-Null
+            Get-ZbxApiInfo | Out-Null
             $parameters = [Community.Zabbix.Requests.ZabbixHostGetParameters]@{ HostIds = @(10084); Limit = 5 }
             $parameters.Limit
             [Community.Zabbix.ZabbixInterval]::Parse('1m').ToString()
@@ -575,7 +575,7 @@ public sealed class ProcessTests
             $ErrorActionPreference = 'Stop'
             {{await ModulePathAsync()}}
             Import-Module Community.Zabbix.Agent
-            Start-ZbxPassiveAgent -AllowedPeer '127.0.0.1' -Name zbx -Port 0 -Confirm:$false | Out-Null; Stop-ZbxPassiveAgent -Name zbx -Confirm:$false
+            Start-ZbxPassiveAgent -AllowedPeer '127.0.0.1' -Name zbx -Port 0 -Confirm:$false | Out-Null; Stop-ZbxSession -Name zbx -Confirm:$false
             Import-Module Community.Zabbix.Proxy
             ((Get-Module).Name | Sort-Object) -join ','
             New-ZbxProxyData -History (New-ZbxProxyHistoryItem -ItemId 1 -Value 1) | Out-Null
@@ -625,11 +625,11 @@ public sealed class ProcessTests
                 {{await ModulePathAsync()}}
                 Import-Module Community.Zabbix.Proxy
                 Start-ZbxActiveProxy probe zbx-proxy '127.0.0.1:{{server.Port}}' -RefreshInterval 00:00:00.050 -Confirm:$false | Out-Null
-                Register-ZbxActiveProxyDataProvider probe { $value = try { [string][Community.Zabbix.ZabbixIntervalExtensions]::GetNextCheck([Community.Zabbix.ZabbixInterval]::Parse('1m'), [DateTimeOffset]::FromUnixTimeSeconds(1700000000), [TimeZoneInfo]::Utc).ToUnixTimeSeconds() } catch { $_.Exception.Message }; [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.ZabbixProxyHistoryItem[]]@([Community.Zabbix.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), $value))) } | Out-Null
+                Register-ZbxProxyDataProvider probe { $value = try { [string][Community.Zabbix.ZabbixIntervalExtensions]::GetNextCheck([Community.Zabbix.ZabbixInterval]::Parse('1m'), [DateTimeOffset]::FromUnixTimeSeconds(1700000000), [TimeZoneInfo]::Utc).ToUnixTimeSeconds() } catch { $_.Exception.Message }; [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.ZabbixProxyHistoryItem[]]@([Community.Zabbix.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), $value))) } | Out-Null
                 """, environment: [], meanwhile: async input =>
                 {
                     page = await FrameAsync(server, "proxy data", static frame => frame.TryGetProperty("history data", out _));
-                    await input.WriteLineAsync("Stop-ZbxActiveProxy probe -Confirm:$false");
+                    await input.WriteLineAsync("Stop-ZbxSession probe -Confirm:$false");
                 });
 
             Assert.True(exit == 0, output);
@@ -674,7 +674,7 @@ public sealed class ProcessTests
             Start-ZbxPassiveAgent -AllowedPeer '127.0.0.1' -Name zbx -Port 0 -Confirm:$false -ErrorAction Stop | Out-Null
             try { Remove-Module Community.Zabbix -ErrorAction Stop; 'removed' } catch { $_.FullyQualifiedErrorId }
             ((Get-Module).Name | Where-Object { $_ -like 'Community.Zabbix*' } | Sort-Object) -join ','
-            Stop-ZbxPassiveAgent -Name zbx -Confirm:$false -ErrorAction Stop
+            Stop-ZbxSession -Name zbx -Confirm:$false -ErrorAction Stop
             'stopped'
             """, environment: []);
 
@@ -695,7 +695,7 @@ public sealed class ProcessTests
             Start-ZbxPassiveAgent -AllowedPeer '127.0.0.1' -Name zbx -Port 0 -Confirm:$false -ErrorAction Stop | Out-Null
             Remove-Module Community.Zabbix -Force -ErrorAction Stop
             ((Get-Module).Name | Where-Object { $_ -like 'Community.Zabbix*' } | Sort-Object) -join ','
-            try { Stop-ZbxPassiveAgent -Name zbx -Confirm:$false -ErrorAction Stop; 'still running' } catch { $_.Exception.GetType().Name }
+            try { Stop-ZbxSession -Name zbx -Confirm:$false -ErrorAction Stop; 'still running' } catch { $_.Exception.GetType().Name }
             Import-Module Community.Zabbix -ErrorAction Stop
             ((Get-Module).Name | Where-Object { $_ -like 'Community.Zabbix*' } | Sort-Object) -join ','
             """, environment: []);
@@ -713,7 +713,7 @@ public sealed class ProcessTests
             {await ModulePathAsync()}
             Import-Module Community.Zabbix -ErrorAction Stop
             Connect-ZbxServer -Uri '{server.Endpoint}' -ApiToken (ConvertTo-SecureString 't' -AsPlainText -Force) -ErrorAction Stop
-            Get-ZbxApiVersion | Out-Null
+            Get-ZbxApiInfo | Out-Null
             Disconnect-ZbxServer
             'done'
             """;
@@ -753,7 +753,7 @@ public sealed class ProcessTests
             "$($settings.Source)|$($settings.ServiceName)|$($settings.HeaderNames -join ',')|$($settings.Protocol)"
             Connect-ZbxServer -Uri '{{server.Endpoint}}' -ApiToken (ConvertTo-SecureString 't' -AsPlainText -Force)
             (Get-ZbxContext).Current.ExportsTelemetry
-            Get-ZbxApiVersion | Out-Null
+            Get-ZbxApiInfo | Out-Null
             try { Enable-ZbxTelemetry -Endpoint 'http://localhost:1' } catch { $_.FullyQualifiedErrorId.Split(',')[0] }
             (Get-ZbxTelemetry).Exporting
             Disconnect-ZbxServer
@@ -781,7 +781,7 @@ public sealed class ProcessTests
             Import-Module Community.Zabbix -ErrorAction Stop
             Connect-ZbxServer -Uri '{server.Endpoint}' -ApiToken (ConvertTo-SecureString 't' -AsPlainText -Force) -Name a -ErrorAction Stop
             Connect-ZbxServer -Uri '{server.Endpoint}' -ApiToken (ConvertTo-SecureString 't' -AsPlainText -Force) -Name b -NoDefault -ErrorAction Stop
-            Get-ZbxApiVersion -Connection a | Out-Null
+            Get-ZbxApiInfo -Connection a | Out-Null
             Disconnect-ZbxServer -Name b
             Disconnect-ZbxServer -Name a
             'done'
@@ -794,7 +794,7 @@ public sealed class ProcessTests
         });
 
         Assert.True(exit == 0, output);
-        byte[] name = System.Text.Encoding.UTF8.GetBytes("Get-ZbxApiVersion");
+        byte[] name = System.Text.Encoding.UTF8.GetBytes("Get-ZbxApiInfo");
         int exported = server.OtlpBodies.Where(entry => entry.Signal == "traces").Sum(entry => Occurrences(entry.Body, name));
         Assert.True(exported >= 1, "the command's span was not exported");
         Assert.True(exported <= 2, $"the command's span name was exported {exported} times");   // the span's name and its command tag, once
@@ -837,7 +837,7 @@ public sealed class ProcessTests
             {await ModulePathAsync()}
             Import-Module Community.Zabbix -ErrorAction Stop
             Connect-ZbxServer -Uri '{server.Endpoint}' -ApiToken (ConvertTo-SecureString 't' -AsPlainText -Force) -ErrorAction Stop
-            Get-ZbxApiVersion | Out-Null
+            Get-ZbxApiInfo | Out-Null
             Disconnect-ZbxServer
             'done'
             """;
@@ -996,7 +996,7 @@ public sealed class ProcessTests
             Import-Module Community.Zabbix.Proxy -ErrorAction Stop
             Connect-ZbxServer -Uri '{server.Endpoint}' -ApiToken (ConvertTo-SecureString 't' -AsPlainText -Force) -ErrorAction Stop
             Start-ZbxActiveProxy probe zbx-proxy '127.0.0.1:1' -Confirm:$false -NoWait -ErrorAction Stop | Out-Null
-            Stop-ZbxActiveProxy probe -Confirm:$false
+            Stop-ZbxSession probe -Confirm:$false
             Disconnect-ZbxServer
             'done'
             """;

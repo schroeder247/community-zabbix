@@ -82,28 +82,25 @@ public sealed class SessionFamilyCommandsTests
         {
             shell.Invoke("'web-a', 'web-b', 'db-a', 'db-b' | ForEach-Object { Start-ZbxPassiveAgent $_ 127.0.0.1 -HostName $_ -Port 0 -Confirm:$false }");
 
-            Run stopped = shell.Invoke("Stop-ZbxPassiveAgent web-*, nope, db-a -Confirm:$false");
+            Run stopped = shell.Invoke("Stop-ZbxSession web-*, nope, db-a -Confirm:$false");
 
-            Assert.Contains("ZabbixAgentNotFound", Assert.Single(stopped.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+            Assert.Contains("ZabbixSessionNotFound", Assert.Single(stopped.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
             Assert.Equal(ErrorCategory.ObjectNotFound, stopped.Errors[0].CategoryInfo.Category);
-            Assert.Equal("db-b", Assert.Single(shell.Invoke("Get-ZbxPassiveAgent").Output).ToString());
-            Assert.Empty(shell.Invoke("Stop-ZbxPassiveAgent none-* -Confirm:$false").Errors);          // a pattern that matches none is no error, as Get- has it
+            Assert.Equal("db-b", Assert.Single(shell.Invoke("Get-ZbxSession").Output).ToString());
+            Assert.Empty(shell.Invoke("Stop-ZbxSession none-* -Confirm:$false").Errors);          // a pattern that matches none is no error, as Get- has it
         }
         finally
         {
-            shell.Invoke("Get-ZbxPassiveAgent | Stop-ZbxPassiveAgent -Confirm:$false");
+            shell.Invoke("Get-ZbxSession | Stop-ZbxSession -Confirm:$false");
         }
     }
 
     [Theory]
-    [InlineData("Stop-ZbxActiveAgent")]
-    [InlineData("Stop-ZbxPassiveAgent")]
-    [InlineData("Stop-ZbxActiveProxy")]
-    [InlineData("Stop-ZbxPassiveProxy")]
+    [InlineData("Stop-ZbxSession")]
     [InlineData("Set-ZbxActiveProxy")]
     [InlineData("Wait-ZbxSession")]
-    [InlineData("Get-ZbxActiveAgentLog")]
-    [InlineData("Clear-ZbxPassiveProxyLog")]
+    [InlineData("Get-ZbxSessionLog")]
+    [InlineData("Clear-ZbxSessionLog")]
     public void A_command_whose_noun_is_the_session_takes_Name_as_an_array_with_wildcards_from_the_pipeline(string command)
     {
         using Shell shell = Shell.Open();
@@ -121,12 +118,11 @@ public sealed class SessionFamilyCommandsTests
     [Theory]
     [InlineData("Register-ZbxAgentHandler")]
     [InlineData("Unregister-ZbxAgentHandler")]
-    [InlineData("Register-ZbxActiveProxyDataProvider")]
-    [InlineData("Register-ZbxPassiveProxyTaskHandler")]
+    [InlineData("Register-ZbxProxyDataProvider")]
+    [InlineData("Register-ZbxProxyTaskHandler")]
     [InlineData("Unregister-ZbxPassiveProxyConfigHandler")]
-    [InlineData("Unregister-ZbxActiveProxyDataProvider")]
-    [InlineData("Write-ZbxActiveProxyHistory")]
-    [InlineData("Write-ZbxPassiveProxyHistory")]
+    [InlineData("Unregister-ZbxProxyDataProvider")]
+    [InlineData("Write-ZbxProxyHistory")]
     public void A_command_that_acts_on_one_session_takes_Session_first_and_answers_to_Name_as_every_other_session_command_does(string command)
     {
         using Shell shell = Shell.Open();
@@ -192,7 +188,7 @@ public sealed class SessionFamilyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent listener -Confirm:$false; Stop-ZbxActiveAgent pusher -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession listener -Confirm:$false; Stop-ZbxSession pusher -Confirm:$false");
             await server.DisposeAsync();
         }
     }
@@ -212,7 +208,7 @@ public sealed class SessionFamilyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -238,7 +234,7 @@ public sealed class SessionFamilyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -249,13 +245,13 @@ public sealed class SessionFamilyCommandsTests
         try
         {
             shell.Invoke("Start-ZbxPassiveAgent probe 127.0.0.1 -HostName web-01 -Port 0 -Confirm:$false");
-            int port = PortOf(shell, "Get-ZbxPassiveAgent probe");
+            int port = PortOf(shell, "Get-ZbxSession probe");
             shell.Invoke("Register-ZbxAgentHandler probe app.lines { Write-Warning 'disk is slow'; Write-Verbose 'looked twice' -Verbose; Write-Host 'for the record'; 'one'; 'two' }");
 
             Run answer = shell.Invoke($"(Get-ZbxAgentItem 127.0.0.1:{port} app.lines).Value");
-            string[] warnings = Log(shell, "Get-ZbxPassiveAgentLog probe", "Warning");
-            string[] information = Log(shell, "Get-ZbxPassiveAgentLog probe", "Information");
-            string[] verbose = Log(shell, "Get-ZbxPassiveAgentLog probe", "Trace");
+            string[] warnings = Log(shell, "Get-ZbxSessionLog probe", "Warning");
+            string[] information = Log(shell, "Get-ZbxSessionLog probe", "Information");
+            string[] verbose = Log(shell, "Get-ZbxSessionLog probe", "Trace");
 
             Assert.Equal("one\ntwo", Assert.Single(answer.Output).BaseObject);
             Assert.Contains(warnings, line => line.Contains("disk is slow", StringComparison.Ordinal));
@@ -264,7 +260,7 @@ public sealed class SessionFamilyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -275,19 +271,19 @@ public sealed class SessionFamilyCommandsTests
         try
         {
             shell.Invoke("Start-ZbxPassiveAgent probe 127.0.0.1 -HostName web-01 -Port 0 -Confirm:$false");
-            int port = PortOf(shell, "Get-ZbxPassiveAgent probe");
+            int port = PortOf(shell, "Get-ZbxSession probe");
             shell.Invoke("Register-ZbxAgentHandler probe app.warns { Write-Warning 'disk is slow'; 1 }");
             shell.Invoke($"Get-ZbxAgentItem 127.0.0.1:{port} app.warns -WarningAction SilentlyContinue");
 
-            Run next = shell.Invoke("Get-ZbxPassiveAgent");
-            Run after = shell.Invoke("Get-ZbxPassiveAgent");
+            Run next = shell.Invoke("Get-ZbxSession");
+            Run after = shell.Invoke("Get-ZbxSession");
 
             Assert.Contains(next.Warnings, line => line.Contains("disk is slow", StringComparison.Ordinal));
             Assert.DoesNotContain(after.Warnings, line => line.Contains("disk is slow", StringComparison.Ordinal));   // said once
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -312,7 +308,7 @@ public sealed class SessionFamilyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -339,14 +335,14 @@ public sealed class SessionFamilyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxActiveAgent probe, late -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe, late -Confirm:$false");
             await server.DisposeAsync();
         }
     }
 
     [Theory]
-    [InlineData("Start-ZbxPassiveAgent probe 127.0.0.1 -HostName web-01 -Port 0", "Get-ZbxPassiveAgent probe")]
-    [InlineData("Start-ZbxPassiveProxy probe 127.0.0.1 -AllowedPeer 127.0.0.1 -Port 0", "Get-ZbxPassiveProxy probe")]
+    [InlineData("Start-ZbxPassiveAgent probe 127.0.0.1 -HostName web-01 -Port 0", "Get-ZbxSession probe")]
+    [InlineData("Start-ZbxPassiveProxy probe 127.0.0.1 -AllowedPeer 127.0.0.1 -Port 0", "Get-ZbxSession probe")]
     public void AllowedPsk_admits_each_peer_by_its_own_identity_and_key_and_no_other(string start, string get)
     {
         using Shell shell = Shell.Open();
@@ -365,7 +361,7 @@ public sealed class SessionFamilyCommandsTests
         }
         finally
         {
-            shell.Invoke("Get-ZbxPassiveAgent | Stop-ZbxPassiveAgent -Confirm:$false; Get-ZbxPassiveProxy | Stop-ZbxPassiveProxy -Confirm:$false");
+            shell.Invoke("Get-ZbxSession | Stop-ZbxSession -Confirm:$false");
         }
     }
 
@@ -384,7 +380,7 @@ public sealed class SessionFamilyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
             await server.DisposeAsync();
         }
     }
@@ -414,7 +410,7 @@ public sealed class SessionFamilyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxActiveProxy uplink -Confirm:$false; Stop-ZbxActiveAgent pusher -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession uplink -Confirm:$false; Stop-ZbxSession pusher -Confirm:$false");
             await server.DisposeAsync();
         }
     }
@@ -427,7 +423,7 @@ public sealed class SessionFamilyCommandsTests
         try
         {
             shell.Invoke("Start-ZbxPassiveAgent probe 127.0.0.1 -HostName web-01 -Port 0 -Psk $key -Confirm:$false", key);
-            int port = PortOf(shell, "Get-ZbxPassiveAgent probe");
+            int port = PortOf(shell, "Get-ZbxSession probe");
 
             Run named = shell.Invoke($"(Get-ZbxAgentItem 127.0.0.1:{port} agent.ping -PskIdentity web-01 -Psk $key).Value", key);
             Run nameless = shell.Invoke($"Get-ZbxAgentItem 127.0.0.1:{port} agent.ping -Psk $key", key);
@@ -439,7 +435,7 @@ public sealed class SessionFamilyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -543,15 +539,15 @@ public sealed class SessionFamilyCommandsTests
         try
         {
             shell.Invoke("Start-ZbxPassiveProxy probe 127.0.0.1 -Port 0 -Confirm:$false");
-            int port = PortOf(shell, "Get-ZbxPassiveProxy probe");
+            int port = PortOf(shell, "Get-ZbxSession probe");
             Run registered = shell.Invoke("""
-                Register-ZbxPassiveProxyDataProvider probe -ProviderName entries { New-ZbxProxyHistoryItem 1 'one'; , @((New-ZbxProxyHistoryItem 1 'two'), (New-ZbxProxyAutoregistrationItem web-02 192.0.2.20)) }
-                Register-ZbxPassiveProxyDataProvider probe -ProviderName junk { 'not an entry' }
+                Register-ZbxProxyDataProvider probe -ProviderName entries { New-ZbxProxyHistoryItem 1 'one'; , @((New-ZbxProxyHistoryItem 1 'two'), (New-ZbxProxyAutoregistrationItem web-02 192.0.2.20)) }
+                Register-ZbxProxyDataProvider probe -ProviderName junk { 'not an entry' }
                 """);
             Assert.Empty(registered.Errors);
 
             JsonElement page = await RequestAsync(port, """{"request":"proxy data"}""");
-            string[] errors = Log(shell, "Get-ZbxPassiveProxyLog probe", "Error");
+            string[] errors = Log(shell, "Get-ZbxSessionLog probe", "Error");
 
             Assert.Equal(["one", "two"], page.GetProperty("history data").EnumerateArray().Select(row => row.GetProperty("value").GetString()));
             Assert.Equal("web-02", page.GetProperty("auto registration")[0].GetProperty("host").GetString());
@@ -559,7 +555,7 @@ public sealed class SessionFamilyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -572,16 +568,16 @@ public sealed class SessionFamilyCommandsTests
         try
         {
             shell.Invoke("Start-ZbxPassiveProxy probe 127.0.0.1 -Port 0 -Confirm:$false");
-            int port = PortOf(shell, "Get-ZbxPassiveProxy probe");
+            int port = PortOf(shell, "Get-ZbxSession probe");
             shell.Invoke("""
-                Register-ZbxPassiveProxyDataProvider probe { New-ZbxProxyHistoryItem 1 'first' }
-                Register-ZbxPassiveProxyDataProvider probe { New-ZbxProxyHistoryItem 1 'second' }
-                Register-ZbxPassiveProxyDataProvider probe { New-ZbxProxyHistoryItem 1 'named' } -ProviderName extra
+                Register-ZbxProxyDataProvider probe { New-ZbxProxyHistoryItem 1 'first' }
+                Register-ZbxProxyDataProvider probe { New-ZbxProxyHistoryItem 1 'second' }
+                Register-ZbxProxyDataProvider probe { New-ZbxProxyHistoryItem 1 'named' } -ProviderName extra
                 """);
 
             JsonElement both = await RequestAsync(port, """{"request":"proxy data"}""", """{"response":"success"}""");
-            Run names = shell.Invoke("(Get-ZbxPassiveProxy probe).DataProviders");
-            Run removed = shell.Invoke("Unregister-ZbxPassiveProxyDataProvider probe -Confirm:$false; Unregister-ZbxPassiveProxyDataProvider probe extra, absent -Confirm:$false; (Get-ZbxPassiveProxy probe).DataProviders.Count");
+            Run names = shell.Invoke("(Get-ZbxSession probe).DataProviders");
+            Run removed = shell.Invoke("Unregister-ZbxProxyDataProvider probe -Confirm:$false; Unregister-ZbxProxyDataProvider probe extra, absent -Confirm:$false; (Get-ZbxSession probe).DataProviders.Count");
             JsonElement none = await RequestAsync(port, """{"request":"proxy data"}""");
 
             Assert.Equal(["second", "named"], both.GetProperty("history data").EnumerateArray().Select(row => row.GetProperty("value").GetString()).Order(StringComparer.Ordinal).Reverse());
@@ -593,15 +589,15 @@ public sealed class SessionFamilyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
     [Theory]
-    [InlineData("Start-ZbxPassiveProxy probe 127.0.0.1 -Port 0 -Confirm:$false", "Get-ZbxPassiveProxy probe", "Register-ZbxPassiveProxyTaskHandler probe { 'done' }", "Unregister-ZbxPassiveProxyTaskHandler", "HasTaskHandler")]
-    [InlineData("Start-ZbxPassiveProxy probe 127.0.0.1 -Port 0 -Confirm:$false", "Get-ZbxPassiveProxy probe", "Register-ZbxPassiveProxyConfigHandler probe { $true }", "Unregister-ZbxPassiveProxyConfigHandler", "HasConfigHandler")]
-    [InlineData("Start-ZbxPassiveProxy probe 127.0.0.1 -Port 0 -Confirm:$false", "Get-ZbxPassiveProxy probe", "Register-ZbxPassiveProxyStatsProvider probe { 0 }", "Unregister-ZbxPassiveProxyStatsProvider", "HasStatsProvider")]
-    [InlineData("Start-ZbxActiveProxy probe zbx-proxy 127.0.0.1:1 -NoWait -Confirm:$false -WarningAction SilentlyContinue", "Get-ZbxActiveProxy probe -WarningAction SilentlyContinue", "Register-ZbxActiveProxyTaskHandler probe { 'done' }", "Unregister-ZbxActiveProxyTaskHandler", "HasTaskHandler")]
+    [InlineData("Start-ZbxPassiveProxy probe 127.0.0.1 -Port 0 -Confirm:$false", "Get-ZbxSession probe", "Register-ZbxProxyTaskHandler probe { 'done' }", "Unregister-ZbxProxyTaskHandler", "HasTaskHandler")]
+    [InlineData("Start-ZbxPassiveProxy probe 127.0.0.1 -Port 0 -Confirm:$false", "Get-ZbxSession probe", "Register-ZbxPassiveProxyConfigHandler probe { $true }", "Unregister-ZbxPassiveProxyConfigHandler", "HasConfigHandler")]
+    [InlineData("Start-ZbxPassiveProxy probe 127.0.0.1 -Port 0 -Confirm:$false", "Get-ZbxSession probe", "Register-ZbxPassiveProxyStatsProvider probe { 0 }", "Unregister-ZbxPassiveProxyStatsProvider", "HasStatsProvider")]
+    [InlineData("Start-ZbxActiveProxy probe zbx-proxy 127.0.0.1:1 -NoWait -Confirm:$false -WarningAction SilentlyContinue", "Get-ZbxSession probe -WarningAction SilentlyContinue", "Register-ZbxProxyTaskHandler probe { 'done' }", "Unregister-ZbxProxyTaskHandler", "HasTaskHandler")]
     public void Each_single_registration_is_taken_back_by_its_Unregister_command_and_taking_back_nothing_is_an_error(string start, string get, string register, string unregister, string has)
     {
         using Shell shell = Shell.Open();
@@ -623,19 +619,19 @@ public sealed class SessionFamilyCommandsTests
         }
         finally
         {
-            shell.Invoke("Get-ZbxPassiveProxy | Stop-ZbxPassiveProxy -Confirm:$false; Get-ZbxActiveProxy -WarningAction SilentlyContinue | Stop-ZbxActiveProxy -Confirm:$false -WarningAction SilentlyContinue");
+            shell.Invoke("Get-ZbxSession | Stop-ZbxSession -Confirm:$false");
         }
     }
 
     [Fact]
-    public async Task Register_ZbxPassiveProxyTaskHandler_runs_the_task_the_server_hands_over_and_the_next_pull_carries_its_result()
+    public async Task Register_ZbxProxyTaskHandler_of_a_passive_proxy_runs_the_task_the_server_hands_over_and_the_next_pull_carries_its_result()
     {
         using Shell shell = Shell.Open();
         try
         {
             shell.Invoke("Start-ZbxPassiveProxy probe 127.0.0.1 -Port 0 -Confirm:$false");
-            int port = PortOf(shell, "Get-ZbxPassiveProxy probe");
-            Run registered = shell.Invoke("Register-ZbxPassiveProxyTaskHandler probe { param($task) 'handled: ' + $task.Command; 'second line' }");
+            int port = PortOf(shell, "Get-ZbxSession probe");
+            Run registered = shell.Invoke("Register-ZbxProxyTaskHandler probe { param($task) 'handled: ' + $task.Command; 'second line' }");
             Assert.Empty(registered.Errors);
 
             await RequestAsync(port, """{"request":"proxy tasks"}""",
@@ -652,7 +648,7 @@ public sealed class SessionFamilyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -672,7 +668,7 @@ public sealed class SessionFamilyCommandsTests
         try
         {
             shell.Invoke("Start-ZbxPassiveProxy probe 127.0.0.1 -Port 0 -Confirm:$false");
-            int port = PortOf(shell, "Get-ZbxPassiveProxy probe");
+            int port = PortOf(shell, "Get-ZbxSession probe");
             Assert.Empty(shell.Invoke($"Register-ZbxPassiveProxyConfigHandler probe {handler}").Errors);
 
             JsonElement ack = await ConfigureAsync(port);
@@ -682,7 +678,7 @@ public sealed class SessionFamilyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -693,17 +689,17 @@ public sealed class SessionFamilyCommandsTests
         try
         {
             shell.Invoke("Start-ZbxPassiveProxy probe 127.0.0.1 -Port 0 -Confirm:$false");
-            int port = PortOf(shell, "Get-ZbxPassiveProxy probe");
+            int port = PortOf(shell, "Get-ZbxSession probe");
             shell.Invoke("Register-ZbxPassiveProxyConfigHandler probe { 42 }");
 
             await ConfigureAsync(port);
-            string[] errors = Log(shell, "Get-ZbxPassiveProxyLog probe", "Error");
+            string[] errors = Log(shell, "Get-ZbxSessionLog probe", "Error");
 
             Assert.Contains(errors, line => line.Contains("System.Int32", StringComparison.Ordinal));
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -794,7 +790,7 @@ public sealed class SessionFamilyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveProxy one, two -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession one, two -Confirm:$false");
         }
     }
 
@@ -810,7 +806,7 @@ public sealed class SessionFamilyCommandsTests
         {
             Run started = shell.Invoke($"Start-ZbxActiveProxy probe zbx-proxy 127.0.0.1:{server.Port} -RefreshInterval 00:00:00.050 -Confirm:$false -PassThru");
             var session = Assert.IsType<ZabbixActiveProxySession>(Assert.Single(started.Output).BaseObject);
-            shell.Invoke("Register-ZbxActiveProxyDataProvider probe { New-ZbxProxyHistoryItem 1 'a'; New-ZbxProxyHistoryItem 1 'b' }");
+            shell.Invoke("Register-ZbxProxyDataProvider probe { New-ZbxProxyHistoryItem 1 'a'; New-ZbxProxyHistoryItem 1 'b' }");
 
             await WaitForAsync(server, "proxy data", static frame => frame.TryGetProperty("history data", out _));
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
@@ -821,7 +817,7 @@ public sealed class SessionFamilyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
             await server.DisposeAsync();
         }
     }
@@ -836,16 +832,15 @@ public sealed class SessionFamilyCommandsTests
         {
             shell.Invoke("Start-ZbxPassiveAgent probe 127.0.0.1 -HostName web-01 -Port 0 -Confirm:$false; Start-ZbxPassiveProxy probe 127.0.0.1 -Port 0 -Confirm:$false");
 
-            Run waited = shell.Invoke("Wait-ZbxSession -Timeout 1; Get-ZbxPassiveAgent probe | Wait-ZbxSession -Timeout 1; 'pro*' | Wait-ZbxSession -Timeout 1; Wait-ZbxSession nope -Timeout 1; Wait-ZbxSession 'none*'");
+            Run waited = shell.Invoke("Wait-ZbxSession -Timeout 1; Get-ZbxSession probe | Wait-ZbxSession -Timeout 1; 'pro*' | Wait-ZbxSession -Timeout 1; Wait-ZbxSession nope -Timeout 1; Wait-ZbxSession 'none*'");
 
             Assert.Contains("ZabbixSessionNotFound", Assert.Single(waited.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
             Assert.Empty(waited.Output);
-            Assert.Single(shell.Invoke("Get-ZbxPassiveAgent").Output);
-            Assert.Single(shell.Invoke("Get-ZbxPassiveProxy").Output);
+            Assert.Equal(2, shell.Invoke("Get-ZbxSession").Output.Count);
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false; Stop-ZbxPassiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -868,12 +863,12 @@ public sealed class SessionFamilyCommandsTests
     [Theory]
     [InlineData("Wait-ZbxSession")]
     [InlineData("Wait-ZbxSession probe")]
-    [InlineData("@(Get-ZbxPassiveAgent; Get-ZbxPassiveProxy) | Wait-ZbxSession")]
+    [InlineData("@(Get-ZbxSession) | Wait-ZbxSession")]
     public async Task Stopping_a_Wait_stops_its_sessions_of_every_kind_cleanly_first(string wait)
     {
         using Shell shell = Shell.Open();
         shell.Invoke("Start-ZbxPassiveAgent probe 127.0.0.1 -HostName web-01 -Port 0 -Confirm:$false; Start-ZbxPassiveProxy probe 127.0.0.1 -Port 0 -Confirm:$false");
-        Assert.Equal(2, shell.Invoke("Get-ZbxPassiveAgent; Get-ZbxPassiveProxy").Output.Count);
+        Assert.Equal(2, shell.Invoke("Get-ZbxSession").Output.Count);
 
         await using (Call call = shell.Start(wait))
         {
@@ -882,7 +877,7 @@ public sealed class SessionFamilyCommandsTests
             await call.StopAsync().WaitAsync(Guard, TestContext.Current.CancellationToken);
         }
 
-        Assert.Empty(shell.Invoke("Get-ZbxPassiveAgent; Get-ZbxPassiveProxy").Output);
+        Assert.Empty(shell.Invoke("Get-ZbxSession").Output);
     }
 
     [Fact]
@@ -907,11 +902,11 @@ public sealed class SessionFamilyCommandsTests
 
         Assert.True(signal.Cancel);                                              // taken: the process does not end under the sessions
         Assert.True(end.IsRequested);
-        Assert.Empty(shell.Invoke("Get-ZbxPassiveAgent; Get-ZbxPassiveProxy").Output);
+        Assert.Empty(shell.Invoke("Get-ZbxSession").Output);
 
         shell.Invoke("Start-ZbxPassiveAgent late 127.0.0.1 -HostName web-01 -Port 0 -Confirm:$false");
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        Run second = shell.Invoke("Wait-ZbxSession -Verbose 4>&1 | ForEach-Object { \"$_\" }; @(Get-ZbxPassiveAgent).Count");
+        Run second = shell.Invoke("Wait-ZbxSession -Verbose 4>&1 | ForEach-Object { \"$_\" }; @(Get-ZbxSession).Count");
 
         Assert.Empty(second.Errors);
         Assert.Equal(["The process was asked to end: stopped 1 session(s).", 0], second.Output.Select(value => value.BaseObject));
@@ -934,11 +929,11 @@ public sealed class SessionFamilyCommandsTests
 
             Assert.False(signal.Cancel);
             Assert.False(end.IsRequested);
-            Assert.Single(shell.Invoke("Get-ZbxPassiveAgent").Output);
+            Assert.Single(shell.Invoke("Get-ZbxSession").Output);
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -960,7 +955,7 @@ public sealed class SessionFamilyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 }

@@ -17,7 +17,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <c>-AllowedServer</c> is required: the addresses the server connects from, as a passive proxy's <c>Server=</c> line names
 /// them; only they may push the configuration and pull history and tasks. <c>-AllowedPeer</c> adds the agents and
 /// senders that report to the proxy, which the listener then admits too; anyone else is refused. Write history for the server to pull with
-/// <c>Write-ZbxPassiveProxyHistory</c>.
+/// <c>Write-ZbxProxyHistory</c>.
 /// </para>
 /// <para type="description">
 /// To take the server's connections over TLS, give the proxy's credentials
@@ -177,9 +177,9 @@ public sealed class StartZbxPassiveProxyCommand : ZabbixTlsCmdlet, IDynamicParam
         Justification = "The session is disposed through the async bridge (TryRun) when TryAdd loses the name race, and owned by ZabbixContext.Sessions (disposed on Stop-, Remove-Module or the runspace closing) once TryAdd succeeds; the analyzer cannot see either transfer across the assembly boundary.")]
     protected override void ProcessRecord()
     {
-        if (ZabbixContext.Sessions.TryGet(Name, out ZabbixPassiveProxySession? _))
+        if (ZabbixContext.Sessions.TryGet(Name, out ZabbixProxySession? _))
         {
-            WriteError(new ErrorRecord(new InvalidOperationException($"a passive-proxy session named '{Name}' is already running"), "ZabbixPassiveProxyNameInUse", ErrorCategory.ResourceExists, Name));
+            WriteError(new ErrorRecord(new InvalidOperationException($"a proxy session named '{Name}' is already running"), "ZabbixPassiveProxyNameInUse", ErrorCategory.ResourceExists, Name));
             return;
         }
         // The words are checked before the question is asked: nobody confirms a start that is then refused.
@@ -218,10 +218,10 @@ public sealed class StartZbxPassiveProxyCommand : ZabbixTlsCmdlet, IDynamicParam
         TimeProvider time = ZabbixContext.Time;
         using Activity? span = ZabbixPowerShellTelemetry.StartCommandSpan(MyInvocation.MyCommand.Name);
         if (TryRun(cancellationToken => ZabbixPassiveProxySession.StartAsync(Name, Configure, BufferMode, BufferPath, time, cancellationToken), out ZabbixPassiveProxySession? session, Name)
-            && !ZabbixContext.Sessions.TryAdd(session!))
+            && !ZabbixContext.Sessions.TryAdd<ZabbixProxySession>(session!))
         {
             TryRun(async _ => await ((IAsyncDisposable)session!).DisposeAsync().ConfigureAwait(false), Name);
-            WriteError(new ErrorRecord(new InvalidOperationException($"a passive-proxy session named '{Name}' is already running"), "ZabbixPassiveProxyNameInUse", ErrorCategory.ResourceExists, Name));
+            WriteError(new ErrorRecord(new InvalidOperationException($"a proxy session named '{Name}' is already running"), "ZabbixPassiveProxyNameInUse", ErrorCategory.ResourceExists, Name));
             return;
         }
         if (session is not null && PassThru) WriteObject(session);

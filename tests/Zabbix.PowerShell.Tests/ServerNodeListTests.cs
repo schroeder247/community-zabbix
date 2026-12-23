@@ -166,7 +166,7 @@ public sealed class ServerNodeListTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxActiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -187,7 +187,7 @@ public sealed class ServerNodeListTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxActiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 

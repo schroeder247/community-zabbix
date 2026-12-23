@@ -157,7 +157,7 @@ Get-ZbxDiscoveryRule
 
 ## DESCRIPTION
 
-A low-level discovery rule finds the parts of a host that come and go, such as file systems, network interfaces or databases, and creates items, triggers and graphs for each from prototypes. The Get-ZbxDiscoveryRule cmdlet reads them with discoveryrule.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole discoveryrule.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the discovery rules of the objects given, each a name, an id or a piped object. It writes ZabbixDiscoveryRule objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A low-level discovery rule finds the parts of a host that come and go, such as file systems, network interfaces or databases, and creates items, triggers and graphs for each from prototypes. The Get-ZbxDiscoveryRule cmdlet reads them with discoveryrule.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole discoveryrule.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the discovery rules of the objects given, each a name, an id or a piped object. It writes ZabbixDiscoveryRule objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

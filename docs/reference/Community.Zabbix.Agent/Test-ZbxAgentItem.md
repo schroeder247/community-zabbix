@@ -38,7 +38,7 @@ Writes one ZabbixAgentAnswer per key (or, with -Raw, just its value or error tex
 
 ### Before you run the examples
 
-The examples run from top to bottom in one session. Use a server you can afford to change, such as the [lab](../../start/lab.md): the setup and some examples create, change and delete objects.
+The examples run from top to bottom in one session that is connected to a server (`Connect-ZbxServer`). Use a server you can afford to change, such as the [lab](../../start/lab.md): the setup and some examples create, change and delete objects.
 
 They use these [example objects](../Community.Zabbix/README.md#example-objects), which the script on that page creates: `web-01`.
 
@@ -66,7 +66,7 @@ Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0
 Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.health' -ScriptBlock { 'ok' }
 Test-ZbxAgentItem -Key 'app.health' -Session 'web-agent' | Select-Object Key, Value, IsSupported, Error
 Test-ZbxAgentItem -Key 'no.such.key' -Session 'web-agent' | Select-Object Key, Value, IsSupported, Error
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 ```
 
 -Session dispatches through that session's full handler set, its scriptblocks and plugins included, exactly as a server's check would. A key nothing answers comes back with Error set rather than as a terminating error.
@@ -79,7 +79,7 @@ Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.disk.alarm' -ScriptB
     if ([double](Test-ZbxAgentItem -Key 'vfs.fs.size[/,pused]' -Raw) -gt 90) { 1 } else { 0 }
 }
 Test-ZbxAgentItem -Key 'app.disk.alarm' -Session 'web-agent' -Raw
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 ```
 
 A scriptblock handler reads bundled keys with Test-ZbxAgentItem -Raw: here app.disk.alarm answers 1 when the root file system is more than 90 percent full.

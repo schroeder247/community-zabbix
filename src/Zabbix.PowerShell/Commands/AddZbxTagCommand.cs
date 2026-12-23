@@ -8,21 +8,17 @@ using System.Management.Automation;
 namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
-/// <para type="synopsis">Adds a tag to hosts, merged with their current tags (<c>host.update</c>).</para>
+/// <para type="synopsis">Adds tags to hosts, items, triggers and every other tagged object, beside the tags they have.</para>
 /// <para type="description">
-/// The API replaces a host's whole tag set on update, so this reads each host's current tags first and sends them back
-/// with the new tags added; existing tags are never lost, and a tag with the same name and value already on the host
-/// is kept once. Works on hosts only. Every tag given or piped in is applied to every host, in one
-/// <c>host.update</c> call. Writes nothing unless <c>-PassThru</c> is given. Supports <c>-WhatIf</c>/<c>-Confirm</c>
-/// (ConfirmImpact Medium).
+/// Pipe the objects: hosts, templates, items, triggers, web scenarios, services, and item, trigger and host prototypes.
+/// Hosts may also be named with <c>-Host</c>. An API update replaces an object's whole tag list, so this reads each
+/// object's tags first and sends them back with the new ones added: existing tags are never lost, and a tag the object
+/// already has with the same value is kept once. Every tag goes to every object. Writes nothing unless <c>-PassThru</c>
+/// is given.
 /// </para>
 /// </summary>
-/// <remarks>
-/// A tag update replaces the whole set (<c>defines.inc.php</c>'s API contract), so this reads each host's current tags
-/// first and sends them back with the new one added — never blind. Scoped to hosts.
-/// </remarks>
-[Cmdlet(VerbsCommon.Add, "ZbxTag", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium, DefaultParameterSetName = ZabbixTagCommand.ByName)]
-[OutputType(typeof(ZabbixHost))]
+[Cmdlet(VerbsCommon.Add, "ZbxTag", SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.Medium, DefaultParameterSetName = ZabbixTagCommand.NameOnObject)]
+[OutputType(typeof(ZabbixHost), typeof(ZabbixTemplate), typeof(ZabbixItem), typeof(ZabbixTrigger), typeof(ZabbixHttpTest), typeof(ZabbixService), typeof(ZabbixItemPrototype), typeof(ZabbixTriggerPrototype), typeof(ZabbixHostPrototype))]
 public sealed class AddZbxTagCommand : ZabbixTagCommand
 {
     /// <summary>Adds without the confirmation prompt a lowered <c>$ConfirmPreference</c> would raise; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
@@ -31,7 +27,7 @@ public sealed class AddZbxTagCommand : ZabbixTagCommand
 
     /// <inheritdoc/>
     /// <remarks>Adding a tag merges, it removes nothing, so there is no second ShouldContinue gate (ConfirmImpact Medium).</remarks>
-    private protected override string Action => $"Add tag {ZabbixTagCommandText.TagList(TagPairs)} to host";
+    private protected override string Action(string kind) => $"Add tag {ZabbixTagCommandText.TagList(TagPairs)} to {kind}";
 
     /// <inheritdoc/>
     private protected override bool Forced => Force;
@@ -40,8 +36,8 @@ public sealed class AddZbxTagCommand : ZabbixTagCommand
     private protected override List<ZabbixTagRequest> Retag(IReadOnlyList<ZabbixTag> tags)
     {
         var requests = tags.Select(tag => tag.ToRequest()).ToList();
-        // host.update refuses a repeated (tag, value) pair (CHost.php:2600 makes the pair unique in the tags rule): a pair
-        // the host already carries is kept once.
+        // An update refuses a repeated (tag, value) pair (CHost.php:2600 makes the pair unique in the tags rule): a pair
+        // the object already carries is kept once.
         foreach ((string name, string? value) in TagPairs)
         {
             var tag = new ZabbixTagRequest { Tag = name, Value = value ?? string.Empty };

@@ -15,7 +15,7 @@ run reuses what exists, by host name and then by item key, and adds only what is
 the built-in key's own (agent.ping Unsigned; agent.version, agent.hostname and system.uname Character, as Zabbix's own
 agent templates have them) and -ValueType for every other key: Text unless given, which stores whatever a handler
 answers; give Unsigned or Float for a key that answers numbers you want to graph. With -Session, what was created
-is remembered on the session for Get-ZbxAgentHost, Publish-ZbxAgentHost and Unpublish-ZbxAgentHost; the command writes the
+is remembered on the session for Get-ZbxAgentHost and Unpublish-ZbxAgentHost; the command writes the
 host's status only with -PassThru.
 #>
 #region Create a host with agent items from a list of keys
@@ -39,7 +39,7 @@ Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-02' -Server 'zabbix.exampl
 Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.health' -ScriptBlock { 'ok' }
 Initialize-ZbxAgentHost -Session 'web-agent' -HostGroup 'Web servers' -PassThru | ForEach-Object Items
 Get-ZbxItem -Host 'web-02' | Select-Object Key, ValueType | Sort-Object Key
-Stop-ZbxActiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 #endregion
 
 #region Run it again safely
@@ -59,5 +59,5 @@ Remove-ZbxHost -Name 'web-02' -Confirm:$false
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-02' -AllowedPeer '10.0.0.0/24' -Port 30150
 Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.health' -ScriptBlock { 'ok' }
 Initialize-ZbxAgentHost -Session 'web-agent' -HostGroup 'Web servers' -InterfaceAddress '10.0.0.7' -PassThru | ForEach-Object Items
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 #endregion

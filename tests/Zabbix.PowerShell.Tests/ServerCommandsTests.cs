@@ -7,7 +7,7 @@ using System.Management.Automation;
 
 namespace Community.Zabbix.PowerShell.Tests;
 
-/// <summary>The server-wire commands: <c>Get-ZbxQueue</c>, <c>Get-ZbxServerStatus</c>, <c>Test-ZbxExpression</c>, <c>Test-ZbxItem</c>, <c>Test-ZbxMediaType</c>, <c>Get-ZbxServerInfo</c>.</summary>
+/// <summary>The server-wire commands: <c>Get-ZbxQueue</c>, <c>Get-ZbxServerStatus</c>, <c>Test-ZbxExpression</c>, <c>Test-ZbxItem</c>, <c>Test-ZbxMediaType</c>, <c>Get-ZbxApiInfo</c>.</summary>
 public sealed class ServerCommandsTests
 {
     [Fact]
@@ -339,17 +339,17 @@ public sealed class ServerCommandsTests
     }
 
     [Fact]
-    public async Task Get_ZbxServerInfo_reports_the_connections_own_facts()
+    public async Task Get_ZbxApiInfo_reports_the_connections_own_facts()
     {
         await using FakeZabbix api = await FakeZabbix.StartAsync();
         using Shell shell = Shell.Open();
         shell.Connect(api, "-Trapper trapper.example:10052, trapper-b.example");
 
-        Run run = shell.Invoke("Get-ZbxServerInfo");
+        Run run = shell.Invoke("Get-ZbxApiInfo");
 
         Assert.Empty(run.Errors);
         PSObject info = Assert.Single(run.Output);
         Assert.Equal(["trapper.example:10052", "trapper-b.example:10051"], ((IEnumerable<System.Net.DnsEndPoint>)info.Properties["Trapper"].Value!).Select(ZabbixEndPoint.Format));
-        Assert.Equal(new Version(7, 0, 31), info.Properties["ApiVersion"].Value);
+        Assert.Equal(new Version(7, 0, 31), info.Properties["Version"].Value);
     }
 }

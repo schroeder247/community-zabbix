@@ -106,10 +106,13 @@ public sealed class ZabbixWatchJob : Job2, IZabbixSessionKind<ZabbixWatchJob>
     /// <summary>Whether the job holds values or errors <c>Receive-Job</c> has not read.</summary>
     public override bool HasMoreData => Output.Count > 0 || Error.Count > 0;
 
+    /// <summary>What the session runs: always <see cref="ZabbixSessionKind.Watch"/>.</summary>
+    public ZabbixSessionKind Kind => ZabbixSessionKind.Watch;
+
     DateTimeOffset IZabbixSession.Started => _started;
 
     // A watch is a session of its own kind: Show-ZbxWatch's -Name completes the running watches' names.
-    static string IZabbixSessionKind<ZabbixWatchJob>.Kind => "watch";
+    static string IZabbixSessionKind<ZabbixWatchJob>.KindName => "watch";
 
     /// <summary>
     /// Stops the watch: it reads no more, and the job is <see cref="JobState.Stopped"/> when this returns, keeping what it

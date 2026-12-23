@@ -10,8 +10,8 @@ using System.Management.Automation.Language;
 namespace Community.Zabbix.PowerShell.Sessions;
 
 /// <summary>
-/// Completes the <c>-Name</c> of a command over sessions of every kind (<c>Wait-ZbxSession</c>) with the names of the
-/// sessions running in the runspace's context, each once. It sends nothing anywhere and offers no file names.
+/// Completes the <c>-Name</c> of a <c>ZbxSession</c> command with the names of the sessions running in the runspace's
+/// context, each once, and only those of <c>-Kind</c> when it is given. It sends nothing anywhere and offers no file names.
 /// </summary>
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field, AllowMultiple = false)]
 internal sealed class ZabbixAnySessionCompleterAttribute : ArgumentCompleterFactoryAttribute
@@ -24,11 +24,16 @@ internal sealed class ZabbixAnySessionCompleterAttribute : ArgumentCompleterFact
         public IEnumerable<CompletionResult> CompleteArgument(string commandName, string parameterName, string wordToComplete, CommandAst commandAst, IDictionary fakeBoundParameters)
             => ZabbixContext.TryGetCurrent(out ZabbixContext? context)
                 ? context.Sessions.All
+                    .Where(session => Kinds(fakeBoundParameters) is not { } kinds || kinds.Contains(session.Kind))
                     .Select(session => session.Name)
                     .Where(name => name.StartsWith(wordToComplete ?? string.Empty, StringComparison.OrdinalIgnoreCase))
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .Order(StringComparer.OrdinalIgnoreCase)
                     .Select(name => new CompletionResult(ZabbixCompletion.Quote(name), name, CompletionResultType.ParameterValue, name))
                 : [];
+
+        // The -Kind already on the line, or null when there is none or it does not read as one.
+        private static ZabbixSessionKind[]? Kinds(IDictionary? bound)
+            => bound?["Kind"] is { } given && LanguagePrimitives.TryConvertTo(given, out ZabbixSessionKind[] kinds) ? kinds : null;
     }
 }

@@ -41340,7 +41340,15 @@
      "name": "Permission",
      "wire": "permission",
      "kind": "enum:PermissionLevel",
+     "required": true,
      "summary": "Access the user group has to the map: read-only or read-write."
+    },
+    {
+     "name": "UsrgrpId",
+     "wire": "usrgrpid",
+     "kind": "id",
+     "required": true,
+     "summary": "ID of the user group the map is shared with."
     }
    ]
   },
@@ -41353,7 +41361,15 @@
      "name": "Permission",
      "wire": "permission",
      "kind": "enum:PermissionLevel",
+     "required": true,
      "summary": "Access the user has to the map: read-only or read-write."
+    },
+    {
+     "name": "UserId",
+     "wire": "userid",
+     "kind": "id",
+     "required": true,
+     "summary": "ID of the user the map is shared with."
     }
    ]
   },
@@ -61272,7 +61288,7 @@
     "noun": "action",
     "role": "that react to events",
     "sample": "Notify on disaster",
-    "create": "-EventSource Triggers -Operation (New-ZbxActionOperation Message -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage @{ DefaultMessage = $true })",
+    "create": "-EventSource Triggers -Operation (New-ZbxActionOperation Message -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage (New-ZbxActionMessage -DefaultMessage))",
     "change": "-Status Disabled",
     "changeNote": "Disables {target}, so it stops reacting to events until it is enabled again."
    },
@@ -61578,7 +61594,7 @@
     "noun": "event processing rule",
     "role": "that process incoming events",
     "sample": "Tag web alerts",
-    "create": "-Position 1 -Description 'Tags the alerts of the web tier' -Operation @{ Position = 1; ExecuteWhen = 'EventOccurred'; Type = 'AddTag'; Tag = 'tier'; TagValue = 'web' }",
+    "create": "-Position 1 -Description 'Tags the alerts of the web tier' -Operation (New-ZbxCepOperation AddTag EventOccurred -Position 1 -Tag 'tier' -TagValue 'web')",
     "change": "-Status Disabled",
     "changeNote": "Disables {target}, so incoming events skip it.",
     "createNote": "The operation adds the tag tier=web to every event the rule sees (type 11 adds a tag; execute_when 0 runs it when the event occurs); the command writes the new rule, read back from the server."
@@ -61781,7 +61797,7 @@
     "noun": "event correlation",
     "role": "that close problems when new events match them",
     "sample": "Disaster correlation",
-    "create": "-Filter @{ EvaluationType = 'AndOr'; Conditions = @(New-ZbxCorrelationCondition NewEventTag -Tag 'scope') } -Operation (New-ZbxCorrelationOperation Old)",
+    "create": "-Filter (New-ZbxCorrelationFilter AndOr (New-ZbxCorrelationCondition NewEventTag -Tag 'scope')) -Operation (New-ZbxCorrelationOperation Old)",
     "change": "-Status Disabled",
     "changeNote": "Disables {target}, so new events no longer close problems through it."
    },
@@ -62342,7 +62358,7 @@
     "noun": "graph",
     "role": "that plot item values over time",
     "sample": "CPU load",
-    "create": "-GraphItem @{ ItemId = $item.ItemId; Color = '1A7C11' } -Width 900 -Height 200",
+    "create": "-GraphItem ($item | New-ZbxGraphItem -Color '1A7C11') -Width 900 -Height 200",
     "createSetup": "$item = Get-ZbxItem -Host 'web-01' -Name 'CPU utilization'",
     "change": "-Height 300",
     "changeNote": "Makes {target} 300 pixels high."
@@ -62433,7 +62449,7 @@
     "noun": "graph prototype",
     "role": "that discovery rules turn into graphs",
     "sample": "Space on {#FSNAME}",
-    "create": "-GraphItem @{ ItemId = $item.ItemId; Color = '1A7C11' }",
+    "create": "-GraphItem ($item | New-ZbxGraphItem -Color '1A7C11')",
     "createSetup": "$item = Get-ZbxItemPrototype -Host 'web-01' -Name 'Used space on {#FSNAME}'",
     "change": "-Height 300",
     "changeNote": "Makes the graphs made from {target} 300 pixels high."
@@ -63130,7 +63146,7 @@
     "noun": "icon map",
     "role": "that pick map icons from host inventory",
     "sample": "Server icons",
-    "create": "-DefaultIcon 'Server_(96)' -Mapping @{ IconId = (Get-ZbxImage -Name 'Router_(96)').ImageId; Expression = 'router'; InventoryLink = 'Type' }",
+    "create": "-DefaultIcon 'Server_(96)' -Mapping (Get-ZbxImage -Name 'Router_(96)' | New-ZbxIconMapping -InventoryLink Type -Expression 'router')",
     "change": "-NewName 'Server and router icons'",
     "changeNote": "Renames {target} to Server and router icons."
    },
@@ -63926,7 +63942,7 @@
     "noun": "global regular expression",
     "role": "that log items and discovery filters refer to",
     "sample": "Application errors",
-    "create": "-Expression @{ ExpressionType = 'MatchesRegex'; Expression = '(ERROR|FATAL)' }",
+    "create": "-Expression (New-ZbxRegExpExpression MatchesRegex '(ERROR|FATAL)')",
     "change": "-TestString '2026-01-01 12:00:00 ERROR payment failed'",
     "changeNote": "Sets the text the frontend tests {target} against."
    },
@@ -63994,7 +64010,7 @@
     "noun": "scheduled report",
     "role": "that email dashboards on a schedule",
     "sample": "Weekly ops summary",
-    "create": "-Dashboard 'Ops overview' -Cycle Weekly -Weekdays Monday -User @{ UserId = (Get-ZbxUser -Name 'Admin').UserId }",
+    "create": "-Dashboard 'Ops overview' -Cycle Weekly -Weekdays Monday -User (Get-ZbxUser -Name 'Admin' | New-ZbxReportUser)",
     "change": "-Status Disabled",
     "changeNote": "Disables {target}, so it is not sent until it is enabled again.",
     "createNote": "-Weekdays takes the days a weekly report goes out, by name, several separated by commas, or All; the command writes the new report, read back from the server."
@@ -64365,7 +64381,7 @@
     "noun": "SLA",
     "role": "that set the uptime services should reach",
     "sample": "Business hours SLA",
-    "create": "-Period Monthly -Slo 99.9 -EffectiveDate ([DateTimeOffset]::new(2026, 1, 1, 0, 0, 0, [TimeSpan]::Zero)) -Timezone 'UTC' -ServiceTag @{ Tag = 'service'; Value = 'shop' }",
+    "create": "-Period Monthly -Slo 99.9 -EffectiveDate ([DateTimeOffset]::new(2026, 1, 1, 0, 0, 0, [TimeSpan]::Zero)) -Timezone 'UTC' -ServiceTag (New-ZbxTagFilter 'service' 'shop')",
     "change": "-Slo 99.5",
     "changeNote": "Lowers the objective of {target} to 99.5 percent."
    },
@@ -65242,7 +65258,7 @@
     "noun": "user group",
     "role": "that set users' permissions",
     "sample": "Night shift",
-    "create": "-HostGroupRight @{ Id = (Get-ZbxHostGroup -Name 'Linux servers').GroupId; Permission = 'Read' }",
+    "create": "-HostGroupRight (Get-ZbxHostGroup -Name 'Linux servers' | New-ZbxUserGroupRight -Permission Read)",
     "change": "-GuiAccess Disabled",
     "changeNote": "Keeps the members of {target} out of the frontend; the API still accepts them."
    },
@@ -65416,7 +65432,7 @@
     "noun": "value map",
     "role": "that turn item values into words",
     "sample": "Service state",
-    "create": "-Mapping @{ Value = '0'; NewValue = 'Down' }, @{ Value = '1'; NewValue = 'Up' }",
+    "create": "-Mapping (New-ZbxValueMapping '0' 'Down'), (New-ZbxValueMapping '1' 'Up')",
     "change": "-NewName 'Service state (up/down)'",
     "changeNote": "Renames {target} to Service state (up/down)."
    },
@@ -65975,7 +65991,7 @@
     }
    },
    "serverinfo": {
-    "skip": "Get-ZbxServerInfo is hand-written"
+    "skip": "Get-ZbxApiInfo is hand-written"
    },
    "service": {
     "view": [
@@ -66142,8 +66158,33 @@
      "conditiontype"
     ],
     "noun": "action condition",
-    "use": "the -Filter conditions of New-ZbxAction and Set-ZbxAction",
+    "use": "the -Condition of New-ZbxActionFilter",
     "what": "A condition decides which events an action reacts to: a host group, a trigger severity, a tag value and so on."
+   },
+   {
+    "concept": "ActionFilter",
+    "record": "ActionFilterRequest",
+    "positional": [
+     "evaltype",
+     "conditions"
+    ],
+    "noun": "action filter",
+    "use": "the -Filter of New-ZbxAction and Set-ZbxAction",
+    "what": "The filter holds the conditions an event must meet for the action to run, and how they combine."
+   },
+   {
+    "concept": "ActionMessage",
+    "record": "ActionOperationOpmessageRequest",
+    "positional": [
+     "subject",
+     "message"
+    ],
+    "noun": "action message",
+    "use": "the -OperationMessage of New-ZbxActionOperation",
+    "what": "The message is what an operation sends, through one media type or every one the user has.",
+    "defaults": {
+     "default_msg": "Off when -Subject or -Message is given."
+    }
    },
    {
     "concept": "ActionOperation",
@@ -66156,14 +66197,90 @@
     "what": "An operation is what an action does when its conditions match: send a message, run a script, add a host to a group or link a template."
    },
    {
+    "concept": "ActionOperationCondition",
+    "record": "ActionOperationOpconditionRequest",
+    "positional": [
+     "conditiontype",
+     "value"
+    ],
+    "noun": "operation condition",
+    "use": "the -OperationCondition of New-ZbxActionOperation",
+    "what": "The condition runs an operation only for problems that are, or are not, acknowledged."
+   },
+   {
+    "concept": "ApmFilter",
+    "record": "UserGroupApmFilterRequest",
+    "positional": [
+     "key",
+     "value"
+    ],
+    "noun": "telemetry filter of a user group",
+    "use": "the -ApmFilter of New-ZbxUserGroup and Set-ZbxUserGroup",
+    "what": "The filter shows the users of a group only the telemetry data that carries a resource attribute (Zabbix 8.0 and later)."
+   },
+   {
+    "concept": "CepCondition",
+    "record": "CepRuleFilterConditionRequest",
+    "positional": [
+     "type",
+     "operator"
+    ],
+    "noun": "event processing condition",
+    "use": "the -Condition of New-ZbxCepFilter",
+    "what": "A condition matches events by their name, tags, severity, host or time."
+   },
+   {
+    "concept": "CepFilter",
+    "record": "CepRuleFilterRequest",
+    "positional": [
+     "evaltype",
+     "conditions"
+    ],
+    "noun": "event processing filter",
+    "use": "the -Filter of New-ZbxCepRule and Set-ZbxCepRule",
+    "what": "The filter holds the conditions an event must meet for the rule to take it, and how they combine."
+   },
+   {
+    "concept": "CepOperation",
+    "record": "CepRuleOperationRequest",
+    "positional": [
+     "type",
+     "execute_when"
+    ],
+    "noun": "event processing operation",
+    "use": "the -Operation of New-ZbxCepRule and Set-ZbxCepRule",
+    "what": "An operation is what a rule does to the events it takes: rename one, change its severity or its tags, suppress it and so on."
+   },
+   {
+    "concept": "CepWindow",
+    "record": "CepRuleWindowRequest",
+    "positional": [
+     "duration"
+    ],
+    "noun": "event processing window",
+    "use": "the -Window of New-ZbxCepRule and Set-ZbxCepRule",
+    "what": "The window says how long, or how many, events are gathered before the rule's operations run."
+   },
+   {
     "concept": "CorrelationCondition",
     "record": "CorrelationFilterConditionRequest",
     "positional": [
      "type"
     ],
     "noun": "correlation condition",
-    "use": "the -Filter conditions of New-ZbxCorrelation and Set-ZbxCorrelation",
+    "use": "the -Condition of New-ZbxCorrelationFilter",
     "what": "A condition decides which new events an event correlation compares with the problems already open, by tag, tag value or host group."
+   },
+   {
+    "concept": "CorrelationFilter",
+    "record": "CorrelationFilterRequest",
+    "positional": [
+     "evaltype",
+     "conditions"
+    ],
+    "noun": "correlation filter",
+    "use": "the -Filter of New-ZbxCorrelation and Set-ZbxCorrelation",
+    "what": "The filter holds the conditions the old and the new event must meet, and how they combine."
    },
    {
     "concept": "CorrelationOperation",
@@ -66186,6 +66303,28 @@
     "what": "A page holds a dashboard's widgets; a dashboard with several pages can cycle through them."
    },
    {
+    "concept": "DashboardUser",
+    "record": "DashboardUserRequest",
+    "positional": [
+     "userid",
+     "permission"
+    ],
+    "noun": "dashboard share with a user",
+    "use": "the -User of New-ZbxDashboard, New-ZbxMap and their Set- commands",
+    "what": "The share lets a user see a private dashboard, or change it."
+   },
+   {
+    "concept": "DashboardUserGroup",
+    "record": "DashboardUserGroupRequest",
+    "positional": [
+     "usrgrpid",
+     "permission"
+    ],
+    "noun": "dashboard share with a user group",
+    "use": "the -UserGroup of New-ZbxDashboard, New-ZbxMap and their Set- commands",
+    "what": "The share lets a group's users see a private dashboard, or change it."
+   },
+   {
     "concept": "DashboardWidget",
     "record": "DashboardPageWidgetRequest",
     "positional": [
@@ -66202,23 +66341,41 @@
     }
    },
    {
-    "concept": "LldFilterCondition",
-    "record": "DiscoveryRuleFilterConditionRequest",
+    "concept": "DashboardWidgetField",
+    "record": "DashboardPageWidgetFieldRequest",
     "positional": [
-     "macro",
+     "type",
+     "name",
      "value"
     ],
-    "noun": "discovery filter condition",
-    "use": "the -Filter conditions of New-ZbxDiscoveryRule and Set-ZbxDiscoveryRule",
-    "what": "A condition matches a low-level discovery macro against a regular expression, so only the discovered entities that pass become items, triggers and graphs."
+    "noun": "widget field",
+    "use": "the -Field of New-ZbxDashboardWidget",
+    "what": "A field is one setting of a widget, such as the host group a problems widget shows."
    },
    {
-    "concept": "LldMacroPath",
-    "record": "DiscoveryRuleLldMacroPathRequest",
+    "concept": "GraphItem",
+    "record": "GraphGitemRequest",
+    "positional": [
+     "itemid",
+     "color"
+    ],
+    "noun": "graph item",
+    "use": "the -GraphItem of New-ZbxGraph, New-ZbxGraphPrototype and their Set- commands",
+    "what": "A graph item draws one item's values in a graph, in a color and a style.",
+    "source": "GraphItem",
+    "valueForms": {
+     "itemid": [
+      "ZabbixItemOrPrototypeId"
+     ]
+    }
+   },
+   {
+    "concept": "HostInventory",
+    "record": "HostInventoryRequest",
     "positional": [],
-    "noun": "LLD macro path",
-    "use": "the -LowLevelDiscoveryMacroPath of New-ZbxDiscoveryRule and Set-ZbxDiscoveryRule",
-    "what": "A macro path maps a low-level discovery macro to a JSONPath into the discovery data, such as {#FSNAME} to $.fsname."
+    "noun": "host inventory",
+    "use": "the -Inventory of New-ZbxHost and Set-ZbxHost",
+    "what": "The inventory describes a host's hardware, software, location and contacts."
    },
    {
     "concept": "HttpTestStep",
@@ -66231,13 +66388,130 @@
     "use": "the -Step of New-ZbxHttpTest and Set-ZbxHttpTest",
     "what": "A step is one request of a web scenario: its URL, what it posts, and the status codes and text it expects back.",
     "ownerSupplied": {
-     "no": "when omitted, New-ZbxHttpTest numbers the step by its position in -Step (1 for the first)"
+     "no": "when omitted, New-ZbxHttpTest and Set-ZbxHttpTest number the step by its position in -Step (1 for the first)"
     },
     "valueForms": {
      "posts": [
       "ZabbixHttpPosts"
      ]
     }
+   },
+   {
+    "concept": "IconMapping",
+    "record": "IconMapMappingRequest",
+    "positional": [
+     "iconid",
+     "inventory_link",
+     "expression"
+    ],
+    "noun": "icon mapping",
+    "use": "the -Mapping of New-ZbxIconMap and Set-ZbxIconMap",
+    "what": "The mapping shows a host on a map by an icon when a field of its inventory matches an expression."
+   },
+   {
+    "concept": "Interface",
+    "record": "HostInterfaceRequest",
+    "positional": [
+     "type"
+    ],
+    "noun": "host interface",
+    "use": "the -Interface of New-ZbxHost, New-ZbxHostPrototype and their Set- commands",
+    "what": "An interface is an address Zabbix reaches a host at, by the agent, SNMP, IPMI or JMX. New-ZbxHostInterface adds one to a host that exists.",
+    "source": "HostInterface",
+    "defaults": {
+     "type": "Default Agent.",
+     "ip": "Default 127.0.0.1, or none when -Dns is given.",
+     "dns": "Default none.",
+     "useip": "Default: by IP, or by DNS when only -Dns is given.",
+     "port": "Default 10050, or the port of the type: 161 for Snmp, 623 for Ipmi, 12345 for Jmx.",
+     "main": "Default Primary.",
+     "details": "Default SNMPv2c with the community {$SNMP_COMMUNITY}.",
+     "interfaceid": "With it, the interface changes only in what is given, and nothing takes a default."
+    }
+   },
+   {
+    "concept": "LldFilter",
+    "record": "DiscoveryRuleFilterRequest",
+    "positional": [
+     "evaltype",
+     "conditions"
+    ],
+    "noun": "discovery filter",
+    "use": "the -Filter of New-ZbxDiscoveryRule, New-ZbxDiscoveryRulePrototype and New-ZbxLldOverride",
+    "what": "The filter holds the conditions a discovered entity must meet, and how they combine."
+   },
+   {
+    "concept": "LldFilterCondition",
+    "record": "DiscoveryRuleFilterConditionRequest",
+    "positional": [
+     "macro",
+     "value"
+    ],
+    "noun": "discovery filter condition",
+    "use": "the -Condition of New-ZbxLldFilter",
+    "what": "A condition matches a low-level discovery macro against a regular expression, so only the discovered entities that pass become items, triggers and graphs."
+   },
+   {
+    "concept": "LldMacroPath",
+    "record": "DiscoveryRuleLldMacroPathRequest",
+    "positional": [],
+    "noun": "LLD macro path",
+    "use": "the -LowLevelDiscoveryMacroPath of New-ZbxDiscoveryRule and Set-ZbxDiscoveryRule",
+    "what": "A macro path maps a low-level discovery macro to a JSONPath into the discovery data, such as {#FSNAME} to $.fsname."
+   },
+   {
+    "concept": "LldOverride",
+    "record": "DiscoveryRuleOverrideRequest",
+    "positional": [
+     "name",
+     "step"
+    ],
+    "noun": "discovery override",
+    "use": "the -Override of New-ZbxDiscoveryRule, New-ZbxDiscoveryRulePrototype and their Set- commands",
+    "what": "An override changes what a discovery rule creates for the entities its filter matches, such as another severity or no item at all."
+   },
+   {
+    "concept": "Macro",
+    "record": "HostMacroRequest",
+    "positional": [
+     "macro",
+     "value"
+    ],
+    "noun": "macro",
+    "use": "the -Macro of New-ZbxHost, New-ZbxTemplate, New-ZbxHostPrototype and their Set- commands",
+    "what": "A user macro holds a value the object's items and triggers refer to by name, such as {$SNMP_COMMUNITY}. New-ZbxUserMacro adds one to a host that exists.",
+    "source": "UserMacro"
+   },
+   {
+    "concept": "MacroConfig",
+    "record": "UserMacroConfigRequest",
+    "positional": [
+     "type"
+    ],
+    "noun": "macro configuration",
+    "use": "the -Configuration of New-ZbxUserMacro and Set-ZbxUserMacro",
+    "what": "The configuration says how the frontend asks for a template macro's value: a text field, a list or a checkbox (Zabbix 7.4 and later)."
+   },
+   {
+    "concept": "MacroConfigOption",
+    "record": "UserMacroConfigOptionRequest",
+    "positional": [
+     "value",
+     "text"
+    ],
+    "noun": "macro configuration option",
+    "use": "the -Option of New-ZbxMacroConfig",
+    "what": "An option is one choice of a macro's list, or the two values of its checkbox."
+   },
+   {
+    "concept": "MaintenanceEventName",
+    "record": "MaintenanceEventNameRequest",
+    "positional": [
+     "value"
+    ],
+    "noun": "event name condition",
+    "use": "the -EventName of New-ZbxMaintenance and Set-ZbxMaintenance",
+    "what": "The condition keeps a maintenance to the problems whose name matches."
    },
    {
     "concept": "MaintenanceTimePeriod",
@@ -66286,6 +66560,40 @@
     }
    },
    {
+    "concept": "MapLinkHighlight",
+    "record": "MapLinkHighlightRequest",
+    "positional": [
+     "pattern",
+     "color"
+    ],
+    "noun": "map link highlight",
+    "use": "the -Highlight of New-ZbxMapLink",
+    "what": "A highlight draws a link in another color and style while its item's text matches a pattern.",
+    "valueForms": {
+     "color": [
+      "ZabbixMapColor",
+      "ZabbixMapColorCompletions"
+     ]
+    }
+   },
+   {
+    "concept": "MapLinkThreshold",
+    "record": "MapLinkThresholdRequest",
+    "positional": [
+     "threshold",
+     "color"
+    ],
+    "noun": "map link threshold",
+    "use": "the -Threshold of New-ZbxMapLink",
+    "what": "A threshold draws a link in another color and style once its item's value reaches it.",
+    "valueForms": {
+     "color": [
+      "ZabbixMapColor",
+      "ZabbixMapColorCompletions"
+     ]
+    }
+   },
+   {
     "concept": "MapLinkTrigger",
     "record": "MapLinkLinktriggerRequest",
     "positional": [
@@ -66326,6 +66634,39 @@
     }
    },
    {
+    "concept": "MapUrl",
+    "record": "MapUrlRequest",
+    "positional": [
+     "name",
+     "url"
+    ],
+    "noun": "map URL",
+    "use": "the -Url of New-ZbxMap and Set-ZbxMap",
+    "what": "A URL adds a link to the menu of a map's elements."
+   },
+   {
+    "concept": "MediaTypeParameter",
+    "record": "MediaTypeParameterRequest",
+    "positional": [
+     "name",
+     "value"
+    ],
+    "noun": "media type parameter",
+    "use": "the -Parameter of New-ZbxMediaType and Set-ZbxMediaType",
+    "what": "A webhook takes its parameters by name, and a script takes them by position."
+   },
+   {
+    "concept": "MessageTemplate",
+    "record": "MediaTypeMessageTemplateRequest",
+    "positional": [
+     "eventsource",
+     "recovery"
+    ],
+    "noun": "message template",
+    "use": "the -MessageTemplate of New-ZbxMediaType and Set-ZbxMediaType",
+    "what": "A message template is a media type's default subject and text for one kind of event."
+   },
+   {
     "concept": "NetworkDiscoveryCheck",
     "record": "NetworkDiscoveryCheckRequest",
     "positional": [
@@ -66336,17 +66677,91 @@
     "what": "A check is one probe a network discovery rule runs on each address: ICMP ping, a service port such as SSH or HTTP, a Zabbix agent key or an SNMP OID. An SNMP check's community and an SNMPv3 check's passphrases are not part of it: the rule's own command takes them, as SecureStrings.",
     "parameterNames": {
      "key_": "CheckKey"
+    },
+    "source": "NetworkDiscoveryCheck"
+   },
+   {
+    "concept": "PreprocessingStep",
+    "record": "PreprocessingStepRequest",
+    "positional": [
+     "type",
+     "params"
+    ],
+    "noun": "preprocessing step",
+    "use": "the -Preprocessing of New-ZbxItem, New-ZbxDiscoveryRule, their prototypes and their Set- commands",
+    "what": "A preprocessing step changes a collected value before it is stored: a JSONPath, a multiplier, a regular expression and so on. Steps run in the order given.",
+    "defaults": {
+     "error_handler": "Without it, Default: the item becomes unsupported. A ValidateNotSupported step has no such default, and needs one of the others."
     }
    },
    {
-    "concept": "ServiceProblemTag",
-    "record": "ServiceProblemTagRequest",
+    "concept": "ProxyApm",
+    "record": "ProxyApmRequest",
+    "positional": [],
+    "noun": "set of proxy telemetry settings",
+    "use": "the -Apm of New-ZbxProxy and Set-ZbxProxy",
+    "what": "The settings say whether a proxy takes telemetry data, and how much (Zabbix 8.0 and later)."
+   },
+   {
+    "concept": "ProxyApmAttribute",
+    "record": "ProxyApmAdditionalResourceAttributeRequest",
     "positional": [
-     "tag"
+     "key",
+     "value"
     ],
-    "noun": "service problem tag",
-    "use": "the -ProblemTag of New-ZbxService and Set-ZbxService",
-    "what": "A problem tag links a service to the problems that carry a matching tag, so they set the service's status."
+    "noun": "resource attribute",
+    "use": "the -AdditionalResourceAttribute of New-ZbxProxyApm",
+    "what": "The attribute is added to the telemetry data a proxy forwards (Zabbix 8.0 and later)."
+   },
+   {
+    "concept": "RegExpExpression",
+    "record": "RegExpExpressionRequest",
+    "positional": [
+     "expression_type",
+     "expression"
+    ],
+    "noun": "regular expression part",
+    "use": "the -Expression of New-ZbxRegExp and Set-ZbxRegExp",
+    "what": "A global regular expression is made of parts, each a text or a pattern that must, or must not, be found."
+   },
+   {
+    "concept": "ReportUser",
+    "record": "ReportUserRequest",
+    "positional": [
+     "userid"
+    ],
+    "noun": "report recipient",
+    "use": "the -User of New-ZbxReport and Set-ZbxReport",
+    "what": "The recipient gets a scheduled report, or is left out of a group that gets it."
+   },
+   {
+    "concept": "ReportUserGroup",
+    "record": "ReportUserGroupRequest",
+    "positional": [
+     "usrgrpid"
+    ],
+    "noun": "report recipient group",
+    "use": "the -UserGroup of New-ZbxReport and Set-ZbxReport",
+    "what": "The users of the group get a scheduled report."
+   },
+   {
+    "concept": "RoleAccess",
+    "record": "RoleRuleUiRequest",
+    "positional": [
+     "name",
+     "status"
+    ],
+    "noun": "role access entry",
+    "use": "the -Ui and -Action of New-ZbxRoleRule",
+    "what": "The entry opens or closes one part of the frontend, or one action, to a role's users."
+   },
+   {
+    "concept": "RoleRule",
+    "record": "RoleRuleRequest",
+    "positional": [],
+    "noun": "set of role rules",
+    "use": "the -Rules of New-ZbxRole and Set-ZbxRole",
+    "what": "The rules say which parts of the frontend, services, modules, API methods and actions a role's users reach."
    },
    {
     "concept": "ServiceStatusRule",
@@ -66359,6 +66774,58 @@
     "what": "A status rule raises a service's status when enough of its child services are in a given state."
    },
    {
+    "concept": "SlaExcludedDowntime",
+    "record": "SlaExcludedDowntimeRequest",
+    "positional": [
+     "name",
+     "period_from",
+     "period_to"
+    ],
+    "noun": "excluded downtime",
+    "use": "the -ExcludedDowntime of New-ZbxSla and Set-ZbxSla",
+    "what": "An excluded downtime is a planned period that does not count against an SLA.",
+    "parameterNames": {
+     "period_from": "From",
+     "period_to": "Till"
+    }
+   },
+   {
+    "concept": "SlaSchedule",
+    "record": "SlaScheduleRequest",
+    "positional": [
+     "period_from",
+     "period_to"
+    ],
+    "noun": "SLA schedule period",
+    "use": "the -Schedule of New-ZbxSla and Set-ZbxSla",
+    "what": "The schedule says in which hours of the week an SLA counts, in seconds from Sunday 00:00."
+   },
+   {
+    "concept": "SnmpDetail",
+    "record": "HostInterfaceDetailRequest",
+    "positional": [
+     "version"
+    ],
+    "noun": "set of SNMP details",
+    "use": "the -Details of New-ZbxInterface, New-ZbxHostInterface and Set-ZbxHostInterface",
+    "what": "The details say which SNMP version an interface speaks and with which community or security name.",
+    "valueForms": {
+     "community": [
+      "ZabbixSecretMacro"
+     ],
+     "authpassphrase": [
+      "ZabbixSecretMacro"
+     ],
+     "privpassphrase": [
+      "ZabbixSecretMacro"
+     ]
+    },
+    "parameterNames": {
+     "authpassphrase": "AuthenticationPassphrase",
+     "privpassphrase": "PrivacyPassphrase"
+    }
+   },
+   {
     "concept": "Tag",
     "record": "TagRequest",
     "positional": [
@@ -66368,6 +66835,133 @@
     "noun": "tag",
     "use": "the -Tag of New-ZbxHost, Set-ZbxHost and every other command that tags an object",
     "what": "A tag is a name with an optional value, such as env=prod; Zabbix filters problems, actions, permissions and views by tags."
+   },
+   {
+    "concept": "TelemetryAggregate",
+    "record": "ItemQueryAggregatedColumnRequest",
+    "positional": [
+     "function",
+     "alias",
+     "column"
+    ],
+    "noun": "aggregated telemetry column",
+    "use": "the -AggregatedColumn of New-ZbxTelemetryQuery",
+    "what": "An aggregated column is a count, a sum or another function over a column of the telemetry data."
+   },
+   {
+    "concept": "TelemetryColumn",
+    "record": "ItemQueryColumnRequest",
+    "positional": [
+     "column",
+     "attribute_key"
+    ],
+    "noun": "telemetry column",
+    "use": "the -Column of New-ZbxTelemetryQuery",
+    "what": "A column is a field of the telemetry data the query returns or groups by."
+   },
+   {
+    "concept": "TelemetryCondition",
+    "record": "ItemQueryFilterConditionRequest",
+    "positional": [
+     "column",
+     "operator",
+     "value"
+    ],
+    "noun": "telemetry condition",
+    "use": "the -Condition of New-ZbxTelemetryFilter",
+    "what": "A condition compares a column of the telemetry data with a value."
+   },
+   {
+    "concept": "TelemetryFilter",
+    "record": "ItemQueryFilterRequest",
+    "positional": [
+     "evaltype",
+     "conditions"
+    ],
+    "noun": "telemetry filter",
+    "use": "the -Filter of New-ZbxTelemetryQuery",
+    "what": "The filter holds the conditions the telemetry data must meet, and how they combine."
+   },
+   {
+    "concept": "TelemetryQuery",
+    "record": "ItemQueryRequest",
+    "positional": [
+     "signal_type"
+    ],
+    "noun": "telemetry query",
+    "use": "the -Query of New-ZbxItem, New-ZbxDiscoveryRule, their prototypes and their Set- commands",
+    "what": "The query says what a telemetry item reads from the traces, logs or metrics applications send (Zabbix 8.0 and later)."
+   },
+   {
+    "concept": "UserDirectoryGroup",
+    "record": "UserDirectoryProvisionGroupRequest",
+    "positional": [
+     "name",
+     "roleid"
+    ],
+    "noun": "directory group mapping",
+    "use": "the -ProvisionGroup of New-ZbxUserDirectory and Set-ZbxUserDirectory",
+    "what": "The mapping gives the members of a directory's group a role and user groups in Zabbix."
+   },
+   {
+    "concept": "UserDirectoryMedia",
+    "record": "UserDirectoryProvisionMediaRequest",
+    "positional": [
+     "name",
+     "mediatypeid",
+     "attribute"
+    ],
+    "noun": "directory media mapping",
+    "use": "the -ProvisionMedia of New-ZbxUserDirectory and Set-ZbxUserDirectory",
+    "what": "The mapping fills a user's media from an attribute of the directory."
+   },
+   {
+    "concept": "UserGroupRight",
+    "record": "UserGroupHostgroupRightRequest",
+    "positional": [
+     "id",
+     "permission"
+    ],
+    "noun": "user group right",
+    "use": "the -HostGroupRight and -TemplateGroupRight of New-ZbxUserGroup and Set-ZbxUserGroup",
+    "what": "A right gives the users of a group access to the hosts of a host group, or to the templates of a template group.",
+    "parameterNames": {
+     "id": "GroupId"
+    }
+   },
+   {
+    "concept": "UserGroupTagFilter",
+    "record": "UserGroupTagFilterRequest",
+    "positional": [
+     "groupid",
+     "tag",
+     "value"
+    ],
+    "noun": "tag filter of a user group",
+    "use": "the -TagFilter of New-ZbxUserGroup and Set-ZbxUserGroup",
+    "what": "The filter shows the users of a group only the problems of a host group that carry a tag."
+   },
+   {
+    "concept": "UserMedia",
+    "record": "UserMediaRequest",
+    "positional": [
+     "mediatypeid",
+     "sendto"
+    ],
+    "noun": "user media",
+    "use": "the -Media of New-ZbxUser and Set-ZbxUser",
+    "what": "A media is an address a user is notified at, through one media type, for the severities and the hours it names."
+   },
+   {
+    "concept": "ValueMapping",
+    "record": "ValueMapMappingRequest",
+    "positional": [
+     "value",
+     "newvalue"
+    ],
+    "noun": "value mapping",
+    "use": "the -Mapping of New-ZbxValueMap and Set-ZbxValueMap",
+    "what": "A mapping shows a value as a text, such as 1 as Up."
    }
   ],
   "getSwitches": {

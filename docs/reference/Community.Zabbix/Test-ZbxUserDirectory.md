@@ -7,16 +7,44 @@ Tests the connection to an LDAP directory and a user's login through it.
 
 ## SYNTAX
 
+### Settings (Default)
+
 ```
 Test-ZbxUserDirectory
-   [-Request] <ZabbixUserDirectoryTestRequest>
+   -Credential <PSCredential>
+   -LdapHost <string>
+   [-Port <int>]
+   -BaseDN <string>
+   -SearchAttribute <string>
+   [-BindCredential <PSCredential>]
+   [-StartTls]
+   [-SearchFilter <string>]
+   [-AdditionalProperty <Hashtable>]
+   [-Connection <ZabbixConnection>]
+   [<CommonParameters>]
+```
+
+### Stored
+
+```
+Test-ZbxUserDirectory
+   [-UserDirectory] <ZabbixReference<ZabbixUserDirectory>>
+   -Credential <PSCredential>
+   [-LdapHost <string>]
+   [-Port <int>]
+   [-BaseDN <string>]
+   [-SearchAttribute <string>]
+   [-BindCredential <PSCredential>]
+   [-StartTls]
+   [-SearchFilter <string>]
+   [-AdditionalProperty <Hashtable>]
    [-Connection <ZabbixConnection>]
    [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The Test-ZbxUserDirectory cmdlet sends the settings of an LDAP user directory with userdirectory.test, as the Test button of the frontend's directory form does: the server connects, binds, searches for the test user and checks the password. -Request carries the settings, cast from a hashtable keyed by the API's field names; a directory that already exists is named by its userdirectoryid. A failed test is an error that names what went wrong, so use -ErrorAction Stop to catch it.
+The Test-ZbxUserDirectory cmdlet sends the settings of an LDAP user directory with userdirectory.test, as the Test button of the frontend's directory form does: the server connects, binds, searches for the test user and checks the password of -Credential. -UserDirectory tests a directory that Zabbix has, with its stored settings; without it, the settings given are tested before a directory is made of them. A failed test is an error that names what went wrong, so use -ErrorAction Stop to catch it.
 
 ## EXAMPLES
 
@@ -24,10 +52,8 @@ The Test-ZbxUserDirectory cmdlet sends the settings of an LDAP user directory wi
 
 ```powershell
 try {
-    Test-ZbxUserDirectory -Request @{
-        IdpType = 'Ldap'; Host = 'ldap.example.com'; Port = 389; BaseDN = 'ou=people,dc=example,dc=com'; SearchAttribute = 'uid'
-        TestUserName = 'jdoe'; TestPassword = 'Chang3-me'
-    } -ErrorAction Stop
+    $login = [pscredential]::new('jdoe', (ConvertTo-SecureString 'Chang3-me' -AsPlainText -Force))
+    Test-ZbxUserDirectory -LdapHost 'ldap.example.com' -Port 389 -BaseDN 'ou=people,dc=example,dc=com' -SearchAttribute 'uid' -Credential $login -ErrorAction Stop
     'The directory accepted the test login.'
 }
 catch {
@@ -39,19 +65,154 @@ The test logs in as jdoe through the directory; the error says which step failed
 
 ## PARAMETERS
 
-### -Request
+### -UserDirectory
 
-The test request.
+The directory to test, one that Zabbix has: an id, a name, or the object from Get-ZbxUserDirectory.
 
 | | |
 | --- | --- |
-| Type | `ZabbixUserDirectoryTestRequest` |
-| Parameter sets | (All) |
-| Aliases | none |
+| Type | `ZabbixReference<ZabbixUserDirectory>` |
+| Parameter sets | Stored |
+| Aliases | UserDirectoryId |
 | Required | True |
 | Position | 0 |
 | Default value | None |
 | Pipeline input | True (ByValue) |
+| Wildcards | False |
+
+### -Credential
+
+The user whose login is tested, and the password.
+
+| | |
+| --- | --- |
+| Type | `PSCredential` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -LdapHost
+
+The LDAP server's host name, IP address or ldaps:// address.
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | Settings, Stored |
+| Aliases | Host |
+| Required | True, False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Port
+
+The LDAP server's TCP port; 389 when omitted, or the stored directory's.
+
+| | |
+| --- | --- |
+| Type | `int` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -BaseDN
+
+The path under which users are searched, for example ou=Users,dc=example,dc=org.
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | Settings, Stored |
+| Aliases | none |
+| Required | True, False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SearchAttribute
+
+The attribute matched with the login name, for example uid or sAMAccountName.
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | Settings, Stored |
+| Aliases | none |
+| Required | True, False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -BindCredential
+
+The account that binds and searches: its distinguished name and password. Without it the bind is anonymous, or the stored directory's.
+
+| | |
+| --- | --- |
+| Type | `PSCredential` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -StartTls
+
+Upgrades the connection to TLS with StartTLS; not for an ldaps:// server.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SearchFilter
+
+The LDAP filter that finds the user, with the %{attr} and %{user} placeholders; the server's default when omitted.
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -AdditionalProperty
+
+The request's other fields, such as the group settings and the provisioning mappings, by the API's field names or the request's property names; they win over the parameters.
+
+| | |
+| --- | --- |
+| Type | `Hashtable` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Connection
@@ -75,7 +236,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixUserDirectoryTestRequest`: Bound to -Request (ByValue). What userdirectory.test takes.
+- `ZabbixReference<ZabbixUserDirectory>`: Bound to -UserDirectory (ByValue). A name, an id, or the object itself: a ZabbixUserDirectory that a Get- command wrote.
 
 ## OUTPUTS
 

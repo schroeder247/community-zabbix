@@ -37,7 +37,7 @@ The Register-ZbxAgentHandler cmdlet adds a handler to an active or passive agent
 
 ### Before you run the examples
 
-The examples run from top to bottom in one session. Use a server you can afford to change, such as the [lab](../../start/lab.md): the setup and some examples create, change and delete objects.
+The examples run from top to bottom in one session that is connected to a server (`Connect-ZbxServer`). Use a server you can afford to change, such as the [lab](../../start/lab.md): the setup and some examples create, change and delete objects.
 
 They use these [example objects](../Community.Zabbix/README.md#example-objects), which the script on that page creates: `web-01`.
 
@@ -47,7 +47,7 @@ They use these [example objects](../Community.Zabbix/README.md#example-objects),
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.health' -ScriptBlock { 'ok' }
 Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'app.health' | Select-Object Key, Value
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 ```
 
 The handler's argument is the key; Parameters holds its parameters, here none.
@@ -61,7 +61,7 @@ Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.queue' -ScriptBlock 
     @{ orders = 12; mail = 0 }[$key.Parameters[0]]
 }
 Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'app.queue[orders]' | Select-Object Key, Value
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 ```
 
 app.queue[orders] reaches the handler as a key whose Parameters[0] is orders.
@@ -72,18 +72,18 @@ app.queue[orders] reaches the handler as a key whose Parameters[0] is orders.
 $agent = Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150 -PassThru
 Register-ZbxAgentHandler -Session $agent -KeyName 'app.health' -ScriptBlock { 'ok' }
 Test-ZbxAgentItem -Key 'app.health' -Session $agent | Select-Object Key, Value
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 ```
 
 -PassThru writes the session; it binds to -Session as its name does.
 
-### Example 4: Register on the session Get-ZbxPassiveAgent writes
+### Example 4: Register on the session Get-ZbxSession writes
 
 ```powershell
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
-Get-ZbxPassiveAgent -Name 'web-*' | Register-ZbxAgentHandler -KeyName 'app.health' -ScriptBlock { 'ok' }
+Get-ZbxSession -Name 'web-*' | Register-ZbxAgentHandler -KeyName 'app.health' -ScriptBlock { 'ok' }
 Test-ZbxAgentItem -Key 'app.health' -Session 'web-agent' -Raw
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 ```
 
 The session from the pipeline binds to -Session, so a handler can be added to the sessions a wildcard selects.
@@ -97,7 +97,7 @@ Start-ZbxActiveAgent -Name 'web-active' -Hostname 'web-01' -Server 'zabbix.examp
     New-ZbxAgentHandler -KeyName 'app.version' -ScriptBlock { '2.4.1' }
 ) | Register-ZbxAgentHandler -Session 'web-active'
 'app.health', 'app.version' | Test-ZbxAgentItem -Session 'web-active' | Select-Object Key, Value
-Stop-ZbxActiveAgent -Name 'web-active'
+Stop-ZbxSession -Name 'web-active'
 ```
 
 New-ZbxAgentHandler bindings bind to -Binding from the pipeline, so one catalogue serves several sessions, active or passive alike.
@@ -106,7 +106,7 @@ New-ZbxAgentHandler bindings bind to -Binding from the pipeline, so one catalogu
 
 ### -Session
 
-The running agent session, active or passive: the object Get-ZbxActiveAgent, Get-ZbxPassiveAgent or a start's -PassThru writes, or its name (Start-ZbxActiveAgent's or Start-ZbxPassiveAgent's -Name). A name no session has fails the binding. A piped session binds it with a key name and a scriptblock; with a piped binding, the session is named here.
+The running agent session, active or passive: the object Get-ZbxSession or a start's -PassThru writes, or its name (Start-ZbxActiveAgent's or Start-ZbxPassiveAgent's -Name). A name no session has fails the binding. A piped session binds it with a key name and a scriptblock; with a piped binding, the session is named here.
 
 | | |
 | --- | --- |

@@ -5,12 +5,12 @@
 # SPDX-License-Identifier: MPL-2.0
 <#
 .SYNOPSIS
-Removes a tag from hosts and keeps their other tags.
+Removes a tag from hosts, templates, items and other tagged objects, and keeps their other tags.
 .DESCRIPTION
-The Remove-ZbxTag cmdlet reads the current tags of the hosts given to -Host (names, ids or piped hosts), takes
-out every tag named -Name, or only the one with -Value, and writes the rest back with host.update, so the other tags
-stay. Every host the pipeline brings is changed in one call. Like Add-ZbxTag, it asks for confirmation only with
--Confirm or a $ConfirmPreference of Medium or lower, and writes the hosts only with -PassThru.
+The Remove-ZbxTag cmdlet reads the current tags of the objects piped to it (hosts, templates, items, triggers, web
+scenarios, services and the item, trigger and host prototypes), or of the hosts given to -Host, takes out every tag named
+-Name, or only the one with -Value, and writes the rest back, so the other tags stay. Like Add-ZbxTag, it asks for confirmation only with
+-Confirm or a $ConfirmPreference of Medium or lower, and writes the objects only with -PassThru.
 #>
 $null = Add-ZbxTag -Host 'web-01' -Name 'team' -Value 'shop'
 $null = Add-ZbxTag -Host 'web-01' -Name 'team' -Value 'checkout'

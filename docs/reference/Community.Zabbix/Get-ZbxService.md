@@ -18,6 +18,9 @@ Get-ZbxService
    [-Sla <ZabbixReference<ZabbixSla>[]>]
    [-Include <string[]>]
    [-Editable]
+   [-Tag <ZabbixTagFilter[]>]
+   [-ProblemTag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-SortOrder <ListSortDirection[]>]
    [-Connection <ZabbixConnection>]
    [-First <UInt64>]
@@ -37,6 +40,9 @@ Get-ZbxService
    [-Sla <ZabbixReference<ZabbixSla>[]>]
    [-Include <string[]>]
    [-Editable]
+   [-Tag <ZabbixTagFilter[]>]
+   [-ProblemTag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-SortOrder <ListSortDirection[]>]
    [-Connection <ZabbixConnection>]
    [-First <UInt64>]
@@ -56,6 +62,9 @@ Get-ZbxService
    [-Sla <ZabbixReference<ZabbixSla>[]>]
    [-Include <string[]>]
    [-Editable]
+   [-Tag <ZabbixTagFilter[]>]
+   [-ProblemTag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-SortOrder <ListSortDirection[]>]
    [-Connection <ZabbixConnection>]
    [-First <UInt64>]
@@ -75,6 +84,9 @@ Get-ZbxService
    [-Sla <ZabbixReference<ZabbixSla>[]>]
    [-Include <string[]>]
    [-Editable]
+   [-Tag <ZabbixTagFilter[]>]
+   [-ProblemTag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-SortOrder <ListSortDirection[]>]
    [-Connection <ZabbixConnection>]
    [-First <UInt64>]
@@ -85,7 +97,7 @@ Get-ZbxService
 
 ## DESCRIPTION
 
-A service models a business service as a tree whose status follows its child services and the problems tagged for it, for SLA reporting. The Get-ZbxService cmdlet reads them with service.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole service.get selection in -Filter. -Parent, -Child and -Sla narrow the result to the services of the objects given, each a name, an id or a piped object. It writes ZabbixService objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A service models a business service as a tree whose status follows its child services and the problems tagged for it, for SLA reporting. The Get-ZbxService cmdlet reads them with service.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole service.get selection in -Filter. -Parent, -Child and -Sla narrow the result to the services of the objects given, each a name, an id or a piped object. It writes ZabbixService objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -105,7 +117,7 @@ Then run this page's own setup.
 # the threshold of the trigger 'Too many requests on web-01' opens such a problem. Resent until the server has the new item in its cache.
 # Zabbix 8.0 limits trapper items to {$TRAPPER.ALLOWED_HOSTS} (127.0.0.1,::1) by default; allow any sender here.
 $null = Get-ZbxItem -Host 'web-01' | Where-Object Key -EQ 'app.requests' | Set-ZbxItem -TrapperHosts '0.0.0.0/0,::/0'
-$null = New-ZbxService -Name 'Checkout' -Algorithm MostCritical -Position 0 -ProblemTag (New-ZbxServiceProblemTag -Tag 'env' -Value 'prod')
+$null = New-ZbxService -Name 'Checkout' -Algorithm MostCritical -Position 0 -ProblemTag (New-ZbxTagFilter 'env' 'prod')
 $null = New-ZbxService -Name 'Web checkout' -Algorithm MostCritical -Position 0 -Child 'Checkout' -StatusRule (New-ZbxServiceStatusRule -Type AtLeastNWithStatusOrAbove -LimitValue 1 -LimitStatus High -NewStatus Disaster)
 $deadline = [datetime]::UtcNow.AddSeconds(150)
 do {
@@ -291,6 +303,52 @@ Only objects the current user can edit. API name: editable.
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | False |
+
+### -Tag
+
+Only the objects whose tags match: a hashtable of tag names to values (@{ env = 'prod' }, equal to the value), a tag's name (the tag exists), or New-ZbxTagFilter's output for the other operators. Several are combined as -TagEvaluationType says. API name: tags.
+
+| | |
+| --- | --- |
+| Type | `ZabbixTagFilter[]` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ProblemTag
+
+Only the objects whose problem tags match: a hashtable of tag names to values (@{ env = 'prod' }, equal to the value), a tag's name (the tag exists), or New-ZbxTagFilter's output for the other operators. Several are combined as -TagEvaluationType says. API name: problem_tags.
+
+| | |
+| --- | --- |
+| Type | `ZabbixTagFilter[]` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -TagEvaluationType
+
+How several tag conditions combine: AndOr, the default, takes an object that matches a condition of each tag named; Or one that matches any condition. API name: evaltype. This is a dynamic parameter: the command has it only when -Tag and -ProblemTag are given on the command line.
+
+| | |
+| --- | --- |
+| Type | `ZabbixTagEvaluationType` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+| Dynamic | True (with `-Tag`, `-ProblemTag`) |
 
 ### -SortOrder
 

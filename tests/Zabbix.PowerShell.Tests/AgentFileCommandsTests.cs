@@ -37,7 +37,7 @@ public sealed class AgentFileCommandsTests : IDisposable
         try
         {
             Run run = shell.Invoke($"Set-Location '{_directory}'; Start-ZbxActiveAgent probe -Path ./agent.conf -Confirm:$false -PassThru");
-            shell.Invoke("Stop-ZbxActiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
             Run over = shell.Invoke($"Start-ZbxActiveAgent probe -Path '{path}' -HostName given -HostMetadata 'as given' -Confirm:$false");
 
             Assert.Empty(run.Errors);
@@ -52,7 +52,7 @@ public sealed class AgentFileCommandsTests : IDisposable
         }
         finally
         {
-            shell.Invoke("Stop-ZbxActiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -65,13 +65,13 @@ public sealed class AgentFileCommandsTests : IDisposable
         {
             // The file's peer isn't this machine, its port can't be bound and its rule denies the key; each parameter puts one aside.
             Run run = shell.Invoke($$"""
-                function Ask([string[]]$Key) { $port = (Get-ZbxPassiveAgent probe).Listener.LocalEndPoints[0].Port; Get-ZbxAgentItem "127.0.0.1:$port" $Key -Timeout 5 }
+                function Ask([string[]]$Key) { $port = (Get-ZbxSession probe).Listener.LocalEndPoints[0].Port; Get-ZbxAgentItem "127.0.0.1:$port" $Key -Timeout 5 }
                 Start-ZbxPassiveAgent probe -Path '{{path}}' -Port 0 -AllowedPeer 127.0.0.1 -Confirm:$false
                 Ask agent.hostname, agent.ping | ForEach-Object { "$($_.IsSupported) $($_.Value)" }
-                Stop-ZbxPassiveAgent probe -Confirm:$false
+                Stop-ZbxSession probe -Confirm:$false
                 Start-ZbxPassiveAgent probe -Path '{{path}}' -Port 0 -AllowedPeer 127.0.0.1 -HostName given -KeyRule 'AllowKey=agent.*', 'DenyKey=vfs.*' -Confirm:$false
                 Ask agent.hostname, agent.ping | ForEach-Object { "$($_.IsSupported) $($_.Value)" }
-                Stop-ZbxPassiveAgent probe -Confirm:$false
+                Stop-ZbxSession probe -Confirm:$false
                 """);
             shell.Invoke($"Start-ZbxPassiveAgent probe -Path '{path}' -Port 0 -Confirm:$false");
             Run stranger = shell.Invoke("Ask agent.hostname");
@@ -82,7 +82,7 @@ public sealed class AgentFileCommandsTests : IDisposable
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -97,11 +97,11 @@ public sealed class AgentFileCommandsTests : IDisposable
         {
             Run run = shell.Invoke($$"""
                 Start-ZbxPassiveAgent probe -Path '{{path}}' -Port 0 -Confirm:$false
-                $port = (Get-ZbxPassiveAgent probe).Listener.LocalEndPoints[0].Port
+                $port = (Get-ZbxSession probe).Listener.LocalEndPoints[0].Port
                 (Get-ZbxAgentItem "127.0.0.1:$port" agent.ping -PskIdentity file -Psk '{{Path.Combine(_directory, "agent.psk")}}').Value
-                Stop-ZbxPassiveAgent probe -Confirm:$false
+                Stop-ZbxSession probe -Confirm:$false
                 Start-ZbxPassiveAgent probe -Path '{{path}}' -Port 0 -TlsAccept Unencrypted -Confirm:$false
-                $port = (Get-ZbxPassiveAgent probe).Listener.LocalEndPoints[0].Port
+                $port = (Get-ZbxSession probe).Listener.LocalEndPoints[0].Port
                 (Get-ZbxAgentItem "127.0.0.1:$port" agent.ping).Value
                 """);
 
@@ -110,7 +110,7 @@ public sealed class AgentFileCommandsTests : IDisposable
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -128,7 +128,7 @@ public sealed class AgentFileCommandsTests : IDisposable
         System.Management.Automation.ErrorRecord error = Assert.Single(run.Errors);
         Assert.StartsWith("ZabbixAgentFileInvalid", error.FullyQualifiedErrorId, StringComparison.Ordinal);
         Assert.Contains(says, error.ToString(), StringComparison.Ordinal);
-        Assert.Empty(shell.Invoke("Get-ZbxActiveAgent; Get-ZbxPassiveAgent").Output);
+        Assert.Empty(shell.Invoke("Get-ZbxSession").Output);
     }
 
     [Fact]

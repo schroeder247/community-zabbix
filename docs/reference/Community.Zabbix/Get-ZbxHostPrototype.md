@@ -81,7 +81,7 @@ Get-ZbxHostPrototype
 
 ## DESCRIPTION
 
-A host prototype is the pattern a discovery rule turns into one host per entity it finds, such as a virtual machine of a hypervisor. The Get-ZbxHostPrototype cmdlet reads them with hostprototype.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole hostprototype.get selection in -Filter. -Discovery narrows the result to the host prototypes of the given discovery rules, each a name, an id or a piped object. It writes ZabbixHostPrototype objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A host prototype is the pattern a discovery rule turns into one host per entity it finds, such as a virtual machine of a hypervisor. The Get-ZbxHostPrototype cmdlet reads them with hostprototype.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole hostprototype.get selection in -Filter. -Discovery narrows the result to the host prototypes of the given discovery rules, each a name, an id or a piped object. It writes ZabbixHostPrototype objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

@@ -106,7 +106,7 @@ A host is a monitored device, server or application: a name, the groups it is in
 
 The examples run from top to bottom in one session that is connected to a server (`Connect-ZbxServer`). Use a server you can afford to change, such as the [lab](../../start/lab.md): the setup and some examples create, change and delete objects.
 
-They use these [example objects](README.md#example-objects), which the script on that page creates: `Linux servers`, `Web servers`, `Web App`, `{$APP.PORT}`.
+They use these [example objects](README.md#example-objects), which the script on that page creates: `Linux servers`, `Web servers`, `Web App`.
 
 ### Example 1: Create a host in a group with an agent interface
 
@@ -139,8 +139,8 @@ The example:
 
 ```powershell
 New-ZbxHost -Host 'web-02' -Group 'Web servers', 'Linux servers' -Template 'Web App' `
-    -Tag @{ Tag = 'env'; Value = 'test' }, @{ Tag = 'team'; Value = 'shop' } `
-    -Macro @{ Macro = '{$APP.PORT}'; Value = '9090' } `
+    -Tag (New-ZbxTag 'env' 'test'), (New-ZbxTag 'team' 'shop') `
+    -Macro (New-ZbxMacro 'APP.PORT' '9090') `
     -InterfaceType Agent -InterfaceIP '10.0.0.12' | Out-Null
 Get-ZbxHost -Name 'web-02' -Include ParentTemplates, Tags, Macros |
     Select-Object HostName, @{ n = 'Templates'; e = { $_.ParentTemplates.HostName } },
@@ -148,7 +148,7 @@ Get-ZbxHost -Name 'web-02' -Include ParentTemplates, Tags, Macros |
         @{ n = 'Macros'; e = { ($_.Macros | ForEach-Object { '{0}={1}' -f $_.Macro, $_.Value }) -join ', ' } }
 ```
 
--Template links templates by name; -Tag and -Macro take hashtables (or New-ZbxTag objects) shaped like the API's tag and macro objects.
+-Template links templates by name; -Tag takes what New-ZbxTag builds, and -Macro what New-ZbxMacro does.
 
 ### Example 4: Create several hosts from a list
 

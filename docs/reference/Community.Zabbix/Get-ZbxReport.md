@@ -69,7 +69,7 @@ Get-ZbxReport
 
 ## DESCRIPTION
 
-A scheduled report sends a PDF of a dashboard by email to users and user groups, daily, weekly, monthly or yearly. The Get-ZbxReport cmdlet reads them with report.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole report.get selection in -Filter. It writes ZabbixReport objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A scheduled report sends a PDF of a dashboard by email to users and user groups, daily, weekly, monthly or yearly. The Get-ZbxReport cmdlet reads them with report.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole report.get selection in -Filter. It writes ZabbixReport objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

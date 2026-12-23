@@ -3,7 +3,7 @@
 
 ## SYNOPSIS
 
-Gets what a connection talks to: the server's API version, the connection's name, its endpoint and how it authenticates.
+Gets what a connection talks to: the server's API version, the connection's name, its endpoint, its trapper and how it authenticates.
 
 ## SYNTAX
 
@@ -15,7 +15,7 @@ Get-ZbxApiInfo
 
 ## DESCRIPTION
 
-Calls apiinfo.version and writes one ZabbixApiInfo object with Version, Connection (the connection's name), Endpoint (the JSON-RPC URL) and Credential (how it authenticates, e.g. an API token). Use Get-ZbxApiVersion when only the version is needed.
+Calls apiinfo.version and writes one ZabbixApiInfo object with Version, Connection (the connection's name), Endpoint (the JSON-RPC URL), Trapper (where the server's own protocol goes, when the connection names it) and Credential (how it authenticates, e.g. an API token). For the version alone, read (Get-ZbxApiInfo).Version. It answers after every change of the server, since the version is asked for each time.
 
 ## EXAMPLES
 

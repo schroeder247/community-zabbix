@@ -270,7 +270,7 @@ context and holds no state of its own. `Connect-ZbxServer` declares its paramete
 `-Credential`, `-Name`, `-Trapper`, `-NoDefault`, `-PassThru`, …). The CRUD cmdlets are generated from the same API
 description the entity clients are generated from, and a `.get` filter is one `-Filter` parameter typed as the
 entity's parameters record, not a filter cmdlet per field. The hand-written, administrator-facing commands
-(`Start-ZbxWatch`, `Show-ZbxWatch`, `Test-ZbxConfiguration`, `Publish-ZbxAgentHost`) sit on the
+(`Start-ZbxWatch`, `Show-ZbxWatch`, `Test-ZbxConfiguration`, `Initialize-ZbxAgentHost`) sit on the
 same core, and the module adapts to the SDK, never the other way.
 
 ---

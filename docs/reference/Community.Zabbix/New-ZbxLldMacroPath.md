@@ -16,7 +16,7 @@ New-ZbxLldMacroPath
 
 ## DESCRIPTION
 
-A macro path maps a low-level discovery macro to a JSONPath into the discovery data, such as {#FSNAME} to $.fsname. The New-ZbxLldMacroPath cmdlet writes it as a hashtable keyed by the API's field names, which the -LowLevelDiscoveryMacroPath of New-ZbxDiscoveryRule and Set-ZbxDiscoveryRule take as it is, alone or in an array. Nothing is sent to the server, so the command needs no connection.
+A macro path maps a low-level discovery macro to a JSONPath into the discovery data, such as {#FSNAME} to $.fsname. The New-ZbxLldMacroPath cmdlet writes it as a typed object, which the -LowLevelDiscoveryMacroPath of New-ZbxDiscoveryRule and Set-ZbxDiscoveryRule take as it is, alone or in an array. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 
@@ -62,7 +62,7 @@ The low-level discovery macro that receives the extracted value, such as {#NAME}
 | Required | True |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Path
@@ -77,7 +77,7 @@ The JSONPath selector that extracts the macro value from each discovered entry.
 | Required | True |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### CommonParameters
@@ -86,11 +86,12 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-None.
+- `ZabbixLldMacroName`: Bound to -LowLevelDiscoveryMacro (ByPropertyName). A low-level discovery macro's name, as a discovery rule's filter and its macro paths name one.
+- `string`: Bound to -Path (ByPropertyName). Text.
 
 ## OUTPUTS
 
-- `Hashtable`: A hashtable.
+- `ZabbixDiscoveryRuleLowLevelDiscoveryMacroPathRequest`: lld_macro_paths of a ZabbixDiscoveryRuleCreateRequest.
 
 ## RELATED LINKS
 

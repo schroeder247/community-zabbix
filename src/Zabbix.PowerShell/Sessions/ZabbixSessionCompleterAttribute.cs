@@ -26,7 +26,6 @@ internal sealed class ZabbixSessionCompleterAttribute<TSession> : ArgumentComple
         public IEnumerable<CompletionResult> CompleteArgument(string commandName, string parameterName, string wordToComplete, CommandAst commandAst, IDictionary fakeBoundParameters)
             => ZabbixContext.TryGetCurrent(out ZabbixContext? context)
                 ? context.Sessions.OfType<TSession>()
-                    .Where(session => TSession.Offers(session, commandName ?? string.Empty))
                     .Select(session => session.Name)
                     .Where(name => name.StartsWith(wordToComplete ?? string.Empty, StringComparison.OrdinalIgnoreCase))
                     .Order(StringComparer.OrdinalIgnoreCase)

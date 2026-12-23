@@ -16,7 +16,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// built-in keys, and pushes <c>agent data</c> until stopped.</para>
 /// <para type="description">
 /// The session is kept in this runspace under
-/// <c>-Name</c> (see <c>Get-ZbxActiveAgent</c>, <c>Stop-ZbxActiveAgent</c>); pass <c>-PassThru</c> to also write
+/// <c>-Name</c> (see <c>Get-ZbxSession</c>, <c>Stop-ZbxSession</c>); pass <c>-PassThru</c> to also write
 /// it. Give <c>-Psk</c> to connect with a pre-shared key (its identity is the host's name unless <c>-PskIdentity</c> says
 /// otherwise), or <c>-Certificate</c>,
 /// <c>-CertificateKey</c> and <c>-CertificateAuthority</c> to connect with certificates (Zabbix's <c>TLSConnect</c>,
@@ -35,7 +35,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <c>-Timeout</c> (30 seconds by default); when there is still no answer, or you press Ctrl+C, the agent is stopped and no
 /// session is kept, and a timeout is an OperationTimeout error. Pass <c>-NoWait</c> to return as soon
 /// as the agent runs: it asks for the list in the background, and the session's <c>AgentStatus.LastConfigured</c>
-/// (<c>Get-ZbxActiveAgent</c>) says when it arrived. <c>Wait-ZbxSession</c> keeps a script running for as long as the
+/// (<c>Get-ZbxSession</c>) says when it arrived. <c>Wait-ZbxSession</c> keeps a script running for as long as the
 /// agent does.
 /// </para>
 /// <para type="description">

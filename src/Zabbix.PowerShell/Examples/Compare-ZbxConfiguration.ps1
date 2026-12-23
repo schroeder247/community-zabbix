@@ -20,7 +20,7 @@ $null = Set-ZbxTemplate -Name 'Web App' -Description 'Shop front end'
 # contain) only; a document's hosts are not compared.
 $doc = Export-ZbxConfiguration -Template 'Web App' -Format Yaml
 $edited = $doc -replace 'description: .*', "description: 'Shop front end, v2'"
-$diff = $edited | Compare-ZbxConfiguration -Format Yaml -Rules @{ Templates = @{ UpdateExisting = $true } }
+$diff = $edited | Compare-ZbxConfiguration -Format Yaml -Rules (New-ZbxImportRule -UpdateExisting Templates)
 $diff.templates.updated | ForEach-Object { '{0}: {1} -> {2}' -f $_.after.template, $_.before.description, $_.after.description }
 #endregion
 
@@ -29,9 +29,9 @@ $diff.templates.updated | ForEach-Object { '{0}: {1} -> {2}' -f $_.after.templat
 # the document from a file, in the format its extension names unless -Format says otherwise.
 $path = Join-Path ([IO.Path]::GetTempPath()) 'web-app.json'
 Export-ZbxConfiguration -Template 'Web App' -Path $path
-if (-not (Compare-ZbxConfiguration -Path $path -Rules @{ Templates = @{ UpdateExisting = $true } })) { 'in sync' }
+if (-not (Compare-ZbxConfiguration -Path $path -Rules (New-ZbxImportRule -UpdateExisting Templates))) { 'in sync' }
 Set-ZbxTemplate -Name 'Web App' -Description 'changed by hand' | Out-Null
-$drift = Compare-ZbxConfiguration -Path $path -Rules @{ Templates = @{ UpdateExisting = $true } }
+$drift = Compare-ZbxConfiguration -Path $path -Rules (New-ZbxImportRule -UpdateExisting Templates)
 $drift.templates.updated | ForEach-Object { 'drifted: {0} is now "{1}", the file says "{2}"' -f $_.before.template, $_.before.description, $_.after.description }
 Remove-Item $path
 #endregion

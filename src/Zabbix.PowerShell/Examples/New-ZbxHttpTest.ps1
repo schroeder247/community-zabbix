@@ -8,7 +8,7 @@
 Creates a web scenario on a host.
 .DESCRIPTION
 The New-ZbxHttpTest cmdlet creates a web scenario on the host in -Host with httptest.create, then reads it back and
-writes the ZabbixHttpTest. -Step are the requests in order: objects from New-ZbxHttpTestStep or hashtables keyed by the
+writes the ZabbixHttpTest. -Step are the requests in order: objects from New-ZbxHttpTestStep, or hashtables keyed by the
 API's field names; a step without a number is numbered by its position. The server checks the scenario every -Delay and
 keeps its response codes, times and speeds as items. -WhatIf shows what would be created.
 #>

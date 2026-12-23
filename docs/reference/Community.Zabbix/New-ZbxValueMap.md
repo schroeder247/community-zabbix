@@ -61,7 +61,7 @@ They use these [example objects](README.md#example-objects), which the script on
 ### Example 1: Create a value map
 
 ```powershell
-New-ZbxValueMap -Name 'Service state' -Host 'web-01' -Mapping @{ Value = '0'; NewValue = 'Down' }, @{ Value = '1'; NewValue = 'Up' }
+New-ZbxValueMap -Name 'Service state' -Host 'web-01' -Mapping (New-ZbxValueMapping '0' 'Down'), (New-ZbxValueMapping '1' 'Up')
 ```
 
 Creates a value map named Service state on the host web-01. The command writes the new value map, read back from the server.
@@ -69,7 +69,7 @@ Creates a value map named Service state on the host web-01. The command writes t
 ### Example 2: Create a value map on every host of a group
 
 ```powershell
-Get-ZbxHost -Group 'Linux servers' | New-ZbxValueMap -Name 'Service state' -Mapping @{ Value = '0'; NewValue = 'Down' }, @{ Value = '1'; NewValue = 'Up' }
+Get-ZbxHost -Group 'Linux servers' | New-ZbxValueMap -Name 'Service state' -Mapping (New-ZbxValueMapping '0' 'Down'), (New-ZbxValueMapping '1' 'Up')
 ```
 
 A host piped from Get-ZbxHost binds -Host by its HostId property, so every host of the group Linux servers gets its own value map.

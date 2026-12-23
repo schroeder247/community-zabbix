@@ -55,14 +55,14 @@ LONG DESCRIPTION
         password the server refuses ends Connect-ZbxServer with an
         AuthenticationError and adds nothing
         (about_Community.Zabbix_ErrorHandling). With neither, only the
-        unauthenticated calls work (Get-ZbxApiVersion).
+        unauthenticated calls work (Get-ZbxApiInfo).
 
         Connecting again under a name already in use replaces that
         connection; a call still in flight on the old one finishes first.
 
         -Trapper names the server's trapper (host:port) for the cmdlets that
-        speak the server's own protocol (Send-ZbxData, the server-info
-        cmdlets). Without it they ask the API for the active HA node's
+        speak the server's own protocol (Send-ZbxData, Get-ZbxQueue,
+        Get-ZbxServerStatus). Without it they ask the API for the active HA node's
         address, as the frontend does.
 
     Choosing the server for one call
@@ -70,8 +70,8 @@ LONG DESCRIPTION
         name from Get-ZbxContext, or the connection object. Without it the
         current server is used.
 
-            Get-ZbxApiVersion                   # the current server
-            Get-ZbxApiVersion -Connection dr    # the one named dr
+            Get-ZbxApiInfo                      # the current server
+            Get-ZbxApiInfo -Connection dr       # the one named dr
 
         Set-ZbxContext makes another connection the current server, by its
         name or by the connection object:
@@ -92,18 +92,18 @@ LONG DESCRIPTION
         Receive-Job, Wait-Job, Stop-Job and Remove-Job act on it as on any
         job. Each is kept in the runspace's context under the -Name it was
         started with (unique per kind), found by that name by the next
-        command and stopped by the matching Stop- cmdlet, by Remove-Module,
-        or by the runspace closing. A command that acts on the session
+        command and stopped by Stop-ZbxSession, by Remove-Module, or by the
+        runspace closing. Get-ZbxSession lists them all, by -Name (with
+        wildcards) or by -Kind, and Get-ZbxSessionLog reads what they logged. A command that acts on the session
         itself takes the name as -Name (Show-ZbxWatch -Name,
-        Get-ZbxActiveAgent -Name); one that acts on something in it
+        Get-ZbxSession -Name); one that acts on something in it
         takes it as -Session (Register-ZbxAgentHandler -Session,
         Initialize-ZbxAgentHost -Session). An agent's or proxy's -Name and
         -Session also take the session object that Get- or -PassThru
-        writes, -Session from the pipeline too (Get-ZbxPassiveAgent web |
+        writes, -Session from the pipeline too (Get-ZbxSession web |
         Register-ZbxAgentHandler -KeyName app.health -ScriptBlock { 'ok' }),
-        Tab offers the names of the running sessions of the kind (the
-        running watches' after Show-ZbxWatch -Name), and the agent and
-        proxy Get- commands take wildcards (Get-ZbxPassiveAgent web-*).
+        and Tab offers the names of the running sessions of the kind (the
+        running watches' after Show-ZbxWatch -Name).
         (Get-ZbxContext).SessionCount counts them.
 
             $w = Start-ZbxWatch -Name cpu -Host 'web-01' -Key 'system.cpu.load'

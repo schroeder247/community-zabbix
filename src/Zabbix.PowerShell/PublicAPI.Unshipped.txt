@@ -2664,14 +2664,6 @@ Community.Zabbix.PowerShell.Commands.NewZbxServiceCommand.Uuid.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxServiceCommand.Uuid.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxServiceCommand.Weight.get -> int?
 Community.Zabbix.PowerShell.Commands.NewZbxServiceCommand.Weight.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxServiceProblemTagCommand
-Community.Zabbix.PowerShell.Commands.NewZbxServiceProblemTagCommand.NewZbxServiceProblemTagCommand() -> void
-Community.Zabbix.PowerShell.Commands.NewZbxServiceProblemTagCommand.Operator.get -> Community.Zabbix.ZabbixServiceProblemTagOperator?
-Community.Zabbix.PowerShell.Commands.NewZbxServiceProblemTagCommand.Operator.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxServiceProblemTagCommand.Tag.get -> string?
-Community.Zabbix.PowerShell.Commands.NewZbxServiceProblemTagCommand.Tag.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxServiceProblemTagCommand.Value.get -> string?
-Community.Zabbix.PowerShell.Commands.NewZbxServiceProblemTagCommand.Value.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxServiceStatusRuleCommand
 Community.Zabbix.PowerShell.Commands.NewZbxServiceStatusRuleCommand.LimitStatus.get -> Community.Zabbix.ZabbixServiceStatus?
 Community.Zabbix.PowerShell.Commands.NewZbxServiceStatusRuleCommand.LimitStatus.set -> void
@@ -4737,8 +4729,6 @@ Community.Zabbix.PowerShell.Commands.GetZbxAgentItemCommand.Timeout.get -> Syste
 Community.Zabbix.PowerShell.Commands.GetZbxAgentItemCommand.Timeout.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxApiInfoCommand
 Community.Zabbix.PowerShell.Commands.GetZbxApiInfoCommand.GetZbxApiInfoCommand() -> void
-Community.Zabbix.PowerShell.Commands.GetZbxApiVersionCommand
-Community.Zabbix.PowerShell.Commands.GetZbxApiVersionCommand.GetZbxApiVersionCommand() -> void
 Community.Zabbix.PowerShell.Commands.GetZbxAuthenticationCommand
 Community.Zabbix.PowerShell.Commands.GetZbxAuthenticationCommand.GetZbxAuthenticationCommand() -> void
 Community.Zabbix.PowerShell.Commands.GetZbxAutoregistrationCommand
@@ -4778,8 +4768,6 @@ Community.Zabbix.PowerShell.Commands.GetZbxQueueCommand.Details.set -> void
 Community.Zabbix.PowerShell.Commands.GetZbxQueueCommand.GetZbxQueueCommand() -> void
 Community.Zabbix.PowerShell.Commands.GetZbxQueueCommand.Server.get -> System.Net.DnsEndPoint![]?
 Community.Zabbix.PowerShell.Commands.GetZbxQueueCommand.Server.set -> void
-Community.Zabbix.PowerShell.Commands.GetZbxServerInfoCommand
-Community.Zabbix.PowerShell.Commands.GetZbxServerInfoCommand.GetZbxServerInfoCommand() -> void
 Community.Zabbix.PowerShell.Commands.GetZbxServerStatusCommand
 Community.Zabbix.PowerShell.Commands.GetZbxServerStatusCommand.GetZbxServerStatusCommand() -> void
 Community.Zabbix.PowerShell.Commands.GetZbxServerStatusCommand.Server.get -> System.Net.DnsEndPoint![]?
@@ -4835,8 +4823,6 @@ Community.Zabbix.PowerShell.Commands.InvokeZbxDiagnosticCommand
 Community.Zabbix.PowerShell.Commands.InvokeZbxDiagnosticCommand.Force.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.InvokeZbxDiagnosticCommand.Force.set -> void
 Community.Zabbix.PowerShell.Commands.InvokeZbxDiagnosticCommand.InvokeZbxDiagnosticCommand() -> void
-Community.Zabbix.PowerShell.Commands.InvokeZbxDiagnosticCommand.Request.get -> Community.Zabbix.Requests.ZabbixTaskRequest?
-Community.Zabbix.PowerShell.Commands.InvokeZbxDiagnosticCommand.Request.set -> void
 Community.Zabbix.PowerShell.Commands.InvokeZbxHostGroupPropagationCommand
 Community.Zabbix.PowerShell.Commands.InvokeZbxHostGroupPropagationCommand.Force.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.InvokeZbxHostGroupPropagationCommand.Force.set -> void
@@ -4907,16 +4893,6 @@ Community.Zabbix.PowerShell.Commands.NewZbxHttpTestCommand.Variable.get -> Commu
 Community.Zabbix.PowerShell.Commands.NewZbxHttpTestCommand.Variable.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxHttpTestCommand.VerifyHost.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxHttpTestCommand.VerifyPeer.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxTaskCommand
-Community.Zabbix.PowerShell.Commands.NewZbxTaskCommand.Force.get -> System.Management.Automation.SwitchParameter
-Community.Zabbix.PowerShell.Commands.NewZbxTaskCommand.Force.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxTaskCommand.NewZbxTaskCommand() -> void
-Community.Zabbix.PowerShell.Commands.NewZbxTaskCommand.Proxy.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixProxy!>?
-Community.Zabbix.PowerShell.Commands.NewZbxTaskCommand.Proxy.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxTaskCommand.Request.get -> Community.Zabbix.Requests.ZabbixTaskRequest!
-Community.Zabbix.PowerShell.Commands.NewZbxTaskCommand.Request.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxTaskCommand.Type.get -> Community.Zabbix.ZabbixTaskType
-Community.Zabbix.PowerShell.Commands.NewZbxTaskCommand.Type.set -> void
 Community.Zabbix.PowerShell.Commands.PublishZbxDashboardCommand
 Community.Zabbix.PowerShell.Commands.PublishZbxDashboardCommand.Document.get -> object?
 Community.Zabbix.PowerShell.Commands.PublishZbxDashboardCommand.Document.set -> void
@@ -5126,8 +5102,6 @@ Community.Zabbix.PowerShell.Commands.SetZbxHttpTestCommand.VerifyHost.set -> voi
 Community.Zabbix.PowerShell.Commands.SetZbxHttpTestCommand.VerifyPeer.get -> bool?
 Community.Zabbix.PowerShell.Commands.SetZbxHttpTestCommand.VerifyPeer.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand
-Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.Request.get -> Community.Zabbix.Requests.ZabbixSettingsUpdateRequest?
-Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.Request.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SetZbxSettingCommand() -> void
 Community.Zabbix.PowerShell.Commands.SetZbxUserMacroCommand.NewName.get -> Community.Zabbix.ZabbixMacroName?
 Community.Zabbix.PowerShell.Commands.SetZbxUserMacroCommand.NewName.set -> void
@@ -5214,8 +5188,6 @@ Community.Zabbix.PowerShell.Commands.TestZbxMediaTypeCommand.Subject.get -> stri
 Community.Zabbix.PowerShell.Commands.TestZbxMediaTypeCommand.Subject.set -> void
 Community.Zabbix.PowerShell.Commands.TestZbxMediaTypeCommand.TestZbxMediaTypeCommand() -> void
 Community.Zabbix.PowerShell.Commands.TestZbxUserDirectoryCommand
-Community.Zabbix.PowerShell.Commands.TestZbxUserDirectoryCommand.Request.get -> Community.Zabbix.Requests.ZabbixUserDirectoryTestRequest?
-Community.Zabbix.PowerShell.Commands.TestZbxUserDirectoryCommand.Request.set -> void
 Community.Zabbix.PowerShell.Commands.TestZbxUserDirectoryCommand.TestZbxUserDirectoryCommand() -> void
 Community.Zabbix.PowerShell.Commands.UnblockZbxUserCommand
 Community.Zabbix.PowerShell.Commands.UnblockZbxUserCommand.Force.get -> System.Management.Automation.SwitchParameter
@@ -5299,19 +5271,12 @@ Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.Message.init -> vo
 Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.Timestamp.get -> System.DateTimeOffset
 Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.Timestamp.init -> void
 Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry.ZabbixSessionLogEntry() -> void
-Community.Zabbix.PowerShell.Sessions.ZabbixClearSessionLogCmdlet
-Community.Zabbix.PowerShell.Sessions.ZabbixGetSessionLogCmdlet
-Community.Zabbix.PowerShell.Sessions.ZabbixGetSessionLogCmdlet.Level.get -> Microsoft.Extensions.Logging.LogLevel?
-Community.Zabbix.PowerShell.Sessions.ZabbixGetSessionLogCmdlet.Level.set -> void
-Community.Zabbix.PowerShell.Sessions.ZabbixGetSessionLogCmdlet.Tail.get -> int?
-Community.Zabbix.PowerShell.Sessions.ZabbixGetSessionLogCmdlet.Tail.set -> void
 Community.Zabbix.PowerShell.Sessions.ZabbixScriptRunspaceException
 Community.Zabbix.PowerShell.Sessions.ZabbixScriptRunspaceException.ZabbixScriptRunspaceException() -> void
 Community.Zabbix.PowerShell.Sessions.ZabbixScriptRunspaceException.ZabbixScriptRunspaceException(string! message, System.Exception? innerException, System.Management.Automation.ErrorRecord! errorRecord) -> void
 Community.Zabbix.PowerShell.Sessions.ZabbixScriptRunspaceException.ZabbixScriptRunspaceException(string? message) -> void
 Community.Zabbix.PowerShell.Sessions.ZabbixScriptRunspaceException.ZabbixScriptRunspaceException(string? message, System.Exception? innerException) -> void
 Community.Zabbix.PowerShell.Sessions.ZabbixSessionCmdlet
-Community.Zabbix.PowerShell.Sessions.ZabbixStopSessionCmdlet
 Community.Zabbix.PowerShell.ZabbixAdditionalFieldsAdapter
 Community.Zabbix.PowerShell.ZabbixAdditionalFieldsAdapter.ZabbixAdditionalFieldsAdapter() -> void
 Community.Zabbix.PowerShell.ZabbixCmdlet
@@ -5422,8 +5387,6 @@ Community.Zabbix.PowerShell.ZabbixTlsCmdlet.ServerSubject.set -> void
 Community.Zabbix.PowerShell.ZabbixWireCmdlet
 Community.Zabbix.PowerShell.ZabbixWireCmdlet.Tls.get -> Community.Zabbix.ZabbixTlsConnectMode?
 Community.Zabbix.PowerShell.ZabbixWireCmdlet.Tls.set -> void
-const Community.Zabbix.PowerShell.Commands.ZabbixTagCommand.ByName = "ByName" -> string!
-const Community.Zabbix.PowerShell.Commands.ZabbixTagCommand.ByTag = "ByTag" -> string!
 override Community.Zabbix.PowerShell.Commands.ClearZbxHistoryCommand.Name.get -> string![]?
 override Community.Zabbix.PowerShell.Commands.ClearZbxHistoryCommand.Name.set -> void
 override Community.Zabbix.PowerShell.Commands.ConfirmZbxProblemCommand.Name.get -> string![]?
@@ -6532,10 +6495,6 @@ Community.Zabbix.PowerShell.Commands.SetZbxHostCommand.Inventory.get -> Communit
 Community.Zabbix.PowerShell.Commands.SetZbxHostCommand.Inventory.set -> void
 Community.Zabbix.PowerShell.Commands.SetZbxItemCommand.InventoryLink.get -> Community.Zabbix.ZabbixHostInventoryField?
 Community.Zabbix.PowerShell.Commands.WaitZbxSessionCommand
-Community.Zabbix.PowerShell.Commands.WaitZbxSessionCommand.InputObject.get -> Community.Zabbix.PowerShell.IZabbixSession![]?
-Community.Zabbix.PowerShell.Commands.WaitZbxSessionCommand.InputObject.set -> void
-Community.Zabbix.PowerShell.Commands.WaitZbxSessionCommand.Name.get -> string![]?
-Community.Zabbix.PowerShell.Commands.WaitZbxSessionCommand.Name.set -> void
 Community.Zabbix.PowerShell.Commands.WaitZbxSessionCommand.Timeout.get -> System.TimeSpan?
 Community.Zabbix.PowerShell.Commands.WaitZbxSessionCommand.Timeout.set -> void
 Community.Zabbix.PowerShell.Commands.WaitZbxSessionCommand.WaitZbxSessionCommand() -> void
@@ -6607,3 +6566,1006 @@ override Community.Zabbix.PowerShell.Commands.GetZbxApmSpanCommand.Filter.get ->
 override Community.Zabbix.PowerShell.Commands.GetZbxApmSpanCommand.Filter.set -> void
 override Community.Zabbix.PowerShell.Commands.GetZbxApmTraceCommand.Filter.get -> Community.Zabbix.Requests.ZabbixApmTraceGetParameters?
 override Community.Zabbix.PowerShell.Commands.GetZbxApmTraceCommand.Filter.set -> void
+Community.Zabbix.PowerShell.ZabbixSessionKind
+Community.Zabbix.PowerShell.ZabbixSessionKind.ActiveAgent = 0 -> Community.Zabbix.PowerShell.ZabbixSessionKind
+Community.Zabbix.PowerShell.ZabbixSessionKind.ActiveProxy = 2 -> Community.Zabbix.PowerShell.ZabbixSessionKind
+Community.Zabbix.PowerShell.ZabbixSessionKind.PassiveProxy = 3 -> Community.Zabbix.PowerShell.ZabbixSessionKind
+Community.Zabbix.PowerShell.ZabbixSessionKind.Watch = 4 -> Community.Zabbix.PowerShell.ZabbixSessionKind
+Community.Zabbix.PowerShell.ZabbixSessionKind.PassiveAgent = 1 -> Community.Zabbix.PowerShell.ZabbixSessionKind
+Community.Zabbix.PowerShell.Commands.ClearZbxSessionLogCommand
+Community.Zabbix.PowerShell.Commands.ClearZbxSessionLogCommand.ClearZbxSessionLogCommand() -> void
+Community.Zabbix.PowerShell.Commands.GetZbxSessionLogCommand
+Community.Zabbix.PowerShell.Commands.GetZbxSessionLogCommand.GetZbxSessionLogCommand() -> void
+Community.Zabbix.PowerShell.Commands.GetZbxSessionCommand
+Community.Zabbix.PowerShell.Commands.GetZbxSessionCommand.GetZbxSessionCommand() -> void
+Community.Zabbix.PowerShell.Commands.StopZbxSessionCommand
+Community.Zabbix.PowerShell.Commands.StopZbxSessionCommand.StopZbxSessionCommand() -> void
+Community.Zabbix.PowerShell.Commands.ZabbixWatchJob.Kind.get -> Community.Zabbix.PowerShell.ZabbixSessionKind
+override Community.Zabbix.PowerShell.Commands.WaitZbxSessionCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.WaitZbxSessionCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.StopZbxSessionCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.StopZbxSessionCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.GetZbxSessionLogCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.GetZbxSessionLogCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxSessionLogCommand.Tail.get -> int?
+Community.Zabbix.PowerShell.Commands.GetZbxSessionLogCommand.Tail.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxSessionLogCommand.Level.get -> Microsoft.Extensions.Logging.LogLevel?
+Community.Zabbix.PowerShell.Commands.GetZbxSessionLogCommand.Level.set -> void
+override Community.Zabbix.PowerShell.Commands.GetZbxSessionCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.GetZbxSessionCommand.Name.set -> void
+override Community.Zabbix.PowerShell.Commands.ClearZbxSessionLogCommand.Name.get -> string![]?
+override Community.Zabbix.PowerShell.Commands.ClearZbxSessionLogCommand.Name.set -> void
+Community.Zabbix.PowerShell.IZabbixSession.Kind.get -> Community.Zabbix.PowerShell.ZabbixSessionKind
+Community.Zabbix.PowerShell.Sessions.ZabbixSessionCmdlet.InputObject.get -> Community.Zabbix.PowerShell.IZabbixSession![]?
+Community.Zabbix.PowerShell.Sessions.ZabbixSessionCmdlet.InputObject.set -> void
+Community.Zabbix.PowerShell.Sessions.ZabbixSessionCmdlet.Kind.get -> Community.Zabbix.PowerShell.ZabbixSessionKind[]?
+Community.Zabbix.PowerShell.Sessions.ZabbixSessionCmdlet.Kind.set -> void
+const Community.Zabbix.PowerShell.Commands.ZabbixTagCommand.NameOnObject = "NameOnObject" -> string!
+const Community.Zabbix.PowerShell.Commands.ZabbixTagCommand.TagOnObject = "TagOnObject" -> string!
+const Community.Zabbix.PowerShell.Commands.ZabbixTagCommand.NameOnHost = "NameOnHost" -> string!
+const Community.Zabbix.PowerShell.Commands.ZabbixTagCommand.TagOnHost = "TagOnHost" -> string!
+Community.Zabbix.PowerShell.Commands.NewZbxTagFilterCommand
+Community.Zabbix.PowerShell.Commands.NewZbxTagFilterCommand.NewZbxTagFilterCommand() -> void
+Community.Zabbix.PowerShell.Commands.GetZbxTriggerCommand.Tag.get -> Community.Zabbix.Requests.ZabbixTagFilter![]?
+Community.Zabbix.PowerShell.Commands.GetZbxTriggerCommand.Tag.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxTriggerCommand.GetDynamicParameters() -> object?
+Community.Zabbix.PowerShell.Commands.GetZbxTemplateCommand.Tag.get -> Community.Zabbix.Requests.ZabbixTagFilter![]?
+Community.Zabbix.PowerShell.Commands.GetZbxTemplateCommand.Tag.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxTemplateCommand.GetDynamicParameters() -> object?
+Community.Zabbix.PowerShell.Commands.GetZbxSlaCommand.ServiceTag.get -> Community.Zabbix.Requests.ZabbixTagFilter![]?
+Community.Zabbix.PowerShell.Commands.GetZbxSlaCommand.ServiceTag.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxSlaCommand.GetDynamicParameters() -> object?
+Community.Zabbix.PowerShell.Commands.GetZbxServiceCommand.Tag.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxServiceCommand.ProblemTag.get -> Community.Zabbix.Requests.ZabbixTagFilter![]?
+Community.Zabbix.PowerShell.Commands.GetZbxServiceCommand.ProblemTag.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxServiceCommand.GetDynamicParameters() -> object?
+Community.Zabbix.PowerShell.Commands.GetZbxServiceCommand.Tag.get -> Community.Zabbix.Requests.ZabbixTagFilter![]?
+Community.Zabbix.PowerShell.Commands.GetZbxProblemCommand.Tag.get -> Community.Zabbix.Requests.ZabbixTagFilter![]?
+Community.Zabbix.PowerShell.Commands.GetZbxProblemCommand.Tag.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxProblemCommand.GetDynamicParameters() -> object?
+Community.Zabbix.PowerShell.Commands.GetZbxItemCommand.Tag.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxItemCommand.Tag.get -> Community.Zabbix.Requests.ZabbixTagFilter![]?
+Community.Zabbix.PowerShell.Commands.GetZbxItemCommand.GetDynamicParameters() -> object?
+Community.Zabbix.PowerShell.Commands.GetZbxHttpTestCommand.Tag.get -> Community.Zabbix.Requests.ZabbixTagFilter![]?
+Community.Zabbix.PowerShell.Commands.GetZbxHttpTestCommand.Tag.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxHttpTestCommand.GetDynamicParameters() -> object?
+Community.Zabbix.PowerShell.Commands.GetZbxHostCommand.Tag.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxHostCommand.GetDynamicParameters() -> object?
+Community.Zabbix.PowerShell.Commands.GetZbxHostCommand.Tag.get -> Community.Zabbix.Requests.ZabbixTagFilter![]?
+Community.Zabbix.PowerShell.Commands.GetZbxEventCommand.Tag.set -> void
+Community.Zabbix.PowerShell.Commands.GetZbxEventCommand.Tag.get -> Community.Zabbix.Requests.ZabbixTagFilter![]?
+Community.Zabbix.PowerShell.Commands.GetZbxEventCommand.GetDynamicParameters() -> object?
+Community.Zabbix.PowerShell.Commands.ZabbixTagCommand.InputObject.get -> System.Management.Automation.PSObject![]?
+Community.Zabbix.PowerShell.Commands.ZabbixTagCommand.InputObject.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTagFilterCommand.Tag.get -> string!
+Community.Zabbix.PowerShell.Commands.NewZbxTagFilterCommand.Tag.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTagFilterCommand.Value.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxTagFilterCommand.Value.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTagFilterCommand.Operator.get -> Community.Zabbix.ZabbixTagOperator?
+Community.Zabbix.PowerShell.Commands.NewZbxTagFilterCommand.Operator.set -> void
+Community.Zabbix.PowerShell.Commands.ZabbixDiagnosticSection.HistoryCache = 0 -> Community.Zabbix.PowerShell.Commands.ZabbixDiagnosticSection
+Community.Zabbix.PowerShell.Commands.ZabbixDiagnosticSection.ValueCache = 1 -> Community.Zabbix.PowerShell.Commands.ZabbixDiagnosticSection
+Community.Zabbix.PowerShell.Commands.ZabbixDiagnosticSection.Preprocessing = 2 -> Community.Zabbix.PowerShell.Commands.ZabbixDiagnosticSection
+Community.Zabbix.PowerShell.Commands.ZabbixDiagnosticSection.Alerting = 3 -> Community.Zabbix.PowerShell.Commands.ZabbixDiagnosticSection
+Community.Zabbix.PowerShell.Commands.ZabbixDiagnosticSection.LowLevelDiscovery = 4 -> Community.Zabbix.PowerShell.Commands.ZabbixDiagnosticSection
+Community.Zabbix.PowerShell.Commands.ZabbixDiagnosticSection
+Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.Trapper.get -> System.Collections.Generic.IReadOnlyList<System.Net.DnsEndPoint!>!
+Community.Zabbix.PowerShell.Commands.ZabbixApiInfo.Trapper.init -> void
+Community.Zabbix.PowerShell.Commands.TestZbxUserDirectoryCommand.UserDirectory.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixUserDirectory!>?
+Community.Zabbix.PowerShell.Commands.TestZbxUserDirectoryCommand.UserDirectory.set -> void
+Community.Zabbix.PowerShell.Commands.TestZbxUserDirectoryCommand.Credential.get -> System.Management.Automation.PSCredential!
+Community.Zabbix.PowerShell.Commands.TestZbxUserDirectoryCommand.Credential.set -> void
+Community.Zabbix.PowerShell.Commands.TestZbxUserDirectoryCommand.LdapHost.get -> string?
+Community.Zabbix.PowerShell.Commands.TestZbxUserDirectoryCommand.LdapHost.set -> void
+Community.Zabbix.PowerShell.Commands.TestZbxUserDirectoryCommand.Port.get -> int?
+Community.Zabbix.PowerShell.Commands.TestZbxUserDirectoryCommand.Port.set -> void
+Community.Zabbix.PowerShell.Commands.TestZbxUserDirectoryCommand.BaseDN.get -> string?
+Community.Zabbix.PowerShell.Commands.TestZbxUserDirectoryCommand.BaseDN.set -> void
+Community.Zabbix.PowerShell.Commands.TestZbxUserDirectoryCommand.SearchAttribute.get -> string?
+Community.Zabbix.PowerShell.Commands.TestZbxUserDirectoryCommand.SearchAttribute.set -> void
+Community.Zabbix.PowerShell.Commands.TestZbxUserDirectoryCommand.BindCredential.get -> System.Management.Automation.PSCredential?
+Community.Zabbix.PowerShell.Commands.TestZbxUserDirectoryCommand.BindCredential.set -> void
+Community.Zabbix.PowerShell.Commands.TestZbxUserDirectoryCommand.StartTls.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.TestZbxUserDirectoryCommand.StartTls.set -> void
+Community.Zabbix.PowerShell.Commands.TestZbxUserDirectoryCommand.SearchFilter.get -> string?
+Community.Zabbix.PowerShell.Commands.TestZbxUserDirectoryCommand.SearchFilter.set -> void
+Community.Zabbix.PowerShell.Commands.TestZbxUserDirectoryCommand.AdditionalProperty.get -> System.Collections.Hashtable?
+Community.Zabbix.PowerShell.Commands.TestZbxUserDirectoryCommand.AdditionalProperty.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.DefaultTheme.get -> string?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.DefaultTheme.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SearchLimit.get -> int?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SearchLimit.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.MaxInTable.get -> int?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.MaxInTable.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ServerCheckInterval.get -> System.TimeSpan?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ServerCheckInterval.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.WorkPeriod.get -> Community.Zabbix.ZabbixTimePeriod?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.WorkPeriod.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ShowTechnicalErrors.get -> bool?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ShowTechnicalErrors.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.HistoryPeriod.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.HistoryPeriod.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.PeriodDefault.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.PeriodDefault.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.MaxPeriod.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.MaxPeriod.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SeverityColorNotClassified.get -> Community.Zabbix.ZabbixColor?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SeverityColorNotClassified.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SeverityColorInformation.get -> Community.Zabbix.ZabbixColor?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SeverityColorWarning.get -> Community.Zabbix.ZabbixColor?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SeverityColorInformation.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SeverityColorWarning.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SeverityColorAverage.get -> Community.Zabbix.ZabbixColor?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SeverityColorHigh.get -> Community.Zabbix.ZabbixColor?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SeverityColorAverage.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SeverityColorDisaster.get -> Community.Zabbix.ZabbixColor?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SeverityColorHigh.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SeverityColorDisaster.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SeverityNameNotClassified.get -> string?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SeverityNameNotClassified.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SeverityNameInformation.get -> string?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SeverityNameInformation.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SeverityNameWarning.get -> string?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SeverityNameWarning.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SeverityNameAverage.get -> string?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SeverityNameAverage.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SeverityNameHigh.get -> string?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SeverityNameDisaster.get -> string?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SeverityNameHigh.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SeverityNameDisaster.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.CustomColor.get -> bool?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.CustomColor.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.OkPeriod.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.BlinkPeriod.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.OkPeriod.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.BlinkPeriod.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ProblemUnacknowledgedColor.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ProblemUnacknowledgedColor.get -> Community.Zabbix.ZabbixColor?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ProblemAcknowledgedColor.get -> Community.Zabbix.ZabbixColor?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.OkUnacknowledgedColor.get -> Community.Zabbix.ZabbixColor?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ProblemAcknowledgedColor.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.OkUnacknowledgedColor.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.OkAcknowledgedColor.get -> Community.Zabbix.ZabbixColor?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.OkAcknowledgedColor.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ProblemUnacknowledgedStyle.get -> bool?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ProblemUnacknowledgedStyle.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ProblemAcknowledgedStyle.get -> bool?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ProblemAcknowledgedStyle.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.OkUnacknowledgedStyle.get -> bool?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.OkUnacknowledgedStyle.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.OkAcknowledgedStyle.get -> bool?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.OkAcknowledgedStyle.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.DiscoveryGroup.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixHostGroup!>?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.DiscoveryGroup.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.DefaultInventoryMode.get -> Community.Zabbix.ZabbixHostInventoryMode?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.DefaultInventoryMode.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.AlertUserGroup.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixUserGroup!>?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.AlertUserGroup.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SnmpTrapLogging.get -> bool?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.DefaultLanguage.get -> string?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.DefaultLanguage.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.DefaultTimezone.get -> string?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SnmpTrapLogging.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.DefaultTimezone.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.LoginAttempts.get -> int?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.LoginAttempts.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.LoginBlock.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.LoginBlock.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ValidateUriSchemes.get -> bool?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ValidateUriSchemes.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.UriValidSchemes.get -> string?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.UriValidSchemes.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.XFrameOptions.get -> string?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.XFrameOptions.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.IframeSandboxingEnabled.get -> bool?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.IframeSandboxingEnabled.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.IframeSandboxingExceptions.get -> string?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.IframeSandboxingExceptions.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.MaxOverviewTableSize.get -> int?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.MaxOverviewTableSize.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ConnectTimeout.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ConnectTimeout.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SocketTimeout.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.SocketTimeout.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.MediaTypeTestTimeout.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.MediaTypeTestTimeout.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ScriptTimeout.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ScriptTimeout.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ItemTestTimeout.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ItemTestTimeout.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.Url.get -> string?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.Url.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ReportTestTimeout.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ReportTestTimeout.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.AuditLogEnabled.get -> bool?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.AuditLogEnabled.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.AuditLogMode.get -> bool?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.AuditLogMode.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.GeomapsTileProvider.get -> string?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.GeomapsTileProvider.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.GeomapsTileUrl.get -> string?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.GeomapsTileUrl.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.GeomapsMaxZoom.get -> int?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.GeomapsMaxZoom.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.GeomapsAttribution.get -> string?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.GeomapsAttribution.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.VaultProvider.get -> Community.Zabbix.ZabbixVaultProvider?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.VaultProvider.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.TimeoutZabbixAgent.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.TimeoutSimpleCheck.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.TimeoutZabbixAgent.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.TimeoutSimpleCheck.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.TimeoutSnmpAgent.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.TimeoutSnmpAgent.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.TimeoutExternalCheck.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.TimeoutExternalCheck.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.TimeoutDbMonitor.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.TimeoutDbMonitor.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.TimeoutHttpAgent.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.TimeoutHttpAgent.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.TimeoutSshAgent.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.TimeoutSshAgent.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.TimeoutTelnetAgent.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.TimeoutTelnetAgent.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.TimeoutScript.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.TimeoutScript.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.TimeoutBrowser.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ProxySecretsProvider.get -> Community.Zabbix.ZabbixProxySecretsProvider?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ProxySecretsProvider.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.TimeoutBrowser.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.TimeoutTelemetryQuery.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.TimeoutTelemetryQuery.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.DeviceLinkTimeout.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.DeviceLinkTimeout.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ApmDatabaseStatus.get -> Community.Zabbix.ZabbixApmDatabaseStatus?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ApmDatabaseUrl.get -> string?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ApmDatabaseStatus.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ApmDatabaseUrl.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ApmDatabaseName.get -> string?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ApmDatabaseName.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ApmDatabaseAuthentication.get -> Community.Zabbix.ZabbixApmDatabaseAuthentication?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ApmDatabaseAuthentication.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ApmDatabaseCredential.get -> System.Management.Automation.PSCredential?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ApmDatabaseVerifyPeer.get -> bool?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ApmDatabaseCredential.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ApmDatabaseVerifyPeer.set -> void
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ApmDatabaseVerifyHost.get -> bool?
+Community.Zabbix.PowerShell.Commands.SetZbxSettingCommand.ApmDatabaseVerifyHost.set -> void
+Community.Zabbix.PowerShell.Commands.InvokeZbxDiagnosticCommand.Section.get -> Community.Zabbix.PowerShell.Commands.ZabbixDiagnosticSection[]!
+Community.Zabbix.PowerShell.Commands.InvokeZbxDiagnosticCommand.Section.set -> void
+Community.Zabbix.PowerShell.Commands.InvokeZbxDiagnosticCommand.Top.get -> int?
+Community.Zabbix.PowerShell.Commands.InvokeZbxDiagnosticCommand.Top.set -> void
+Community.Zabbix.PowerShell.Commands.InvokeZbxDiagnosticCommand.Proxy.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixProxy!>?
+Community.Zabbix.PowerShell.Commands.InvokeZbxDiagnosticCommand.Proxy.set -> void
+Community.Zabbix.PowerShell.Commands.ZabbixImportObject.All = 0 -> Community.Zabbix.PowerShell.Commands.ZabbixImportObject
+Community.Zabbix.PowerShell.Commands.ZabbixImportObject.Dashboards = 1 -> Community.Zabbix.PowerShell.Commands.ZabbixImportObject
+Community.Zabbix.PowerShell.Commands.ZabbixImportObject.DiscoveryRules = 2 -> Community.Zabbix.PowerShell.Commands.ZabbixImportObject
+Community.Zabbix.PowerShell.Commands.ZabbixImportObject.GlobalRegexes = 3 -> Community.Zabbix.PowerShell.Commands.ZabbixImportObject
+Community.Zabbix.PowerShell.Commands.ZabbixImportObject.Graphs = 4 -> Community.Zabbix.PowerShell.Commands.ZabbixImportObject
+Community.Zabbix.PowerShell.Commands.ZabbixImportObject.HostGroups = 5 -> Community.Zabbix.PowerShell.Commands.ZabbixImportObject
+Community.Zabbix.PowerShell.Commands.ZabbixImportObject.HttpTests = 7 -> Community.Zabbix.PowerShell.Commands.ZabbixImportObject
+Community.Zabbix.PowerShell.Commands.ZabbixImportObject.Images = 8 -> Community.Zabbix.PowerShell.Commands.ZabbixImportObject
+Community.Zabbix.PowerShell.Commands.ZabbixImportObject.Hosts = 6 -> Community.Zabbix.PowerShell.Commands.ZabbixImportObject
+Community.Zabbix.PowerShell.Commands.ZabbixImportObject.Items = 9 -> Community.Zabbix.PowerShell.Commands.ZabbixImportObject
+Community.Zabbix.PowerShell.Commands.ZabbixImportObject.MediaTypes = 11 -> Community.Zabbix.PowerShell.Commands.ZabbixImportObject
+Community.Zabbix.PowerShell.Commands.ZabbixImportObject.Maps = 10 -> Community.Zabbix.PowerShell.Commands.ZabbixImportObject
+Community.Zabbix.PowerShell.Commands.ZabbixImportObject.TemplateGroups = 13 -> Community.Zabbix.PowerShell.Commands.ZabbixImportObject
+Community.Zabbix.PowerShell.Commands.ZabbixImportObject.TemplateLinkage = 14 -> Community.Zabbix.PowerShell.Commands.ZabbixImportObject
+Community.Zabbix.PowerShell.Commands.ZabbixImportObject.TemplateDashboards = 12 -> Community.Zabbix.PowerShell.Commands.ZabbixImportObject
+Community.Zabbix.PowerShell.Commands.ZabbixImportObject.Triggers = 16 -> Community.Zabbix.PowerShell.Commands.ZabbixImportObject
+Community.Zabbix.PowerShell.Commands.ZabbixImportObject.ValueMaps = 17 -> Community.Zabbix.PowerShell.Commands.ZabbixImportObject
+Community.Zabbix.PowerShell.Commands.ZabbixImportObject.Templates = 15 -> Community.Zabbix.PowerShell.Commands.ZabbixImportObject
+Community.Zabbix.PowerShell.Commands.ZabbixImportObject
+Community.Zabbix.PowerShell.Commands.NewZbxImportRuleCommand
+Community.Zabbix.PowerShell.Commands.NewZbxImportRuleCommand.NewZbxImportRuleCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand.NewZbxLldOverrideOperationCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxActionFilterCommand
+Community.Zabbix.PowerShell.Commands.NewZbxActionFilterCommand.NewZbxActionFilterCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxActionOperationConditionCommand
+Community.Zabbix.PowerShell.Commands.NewZbxActionOperationConditionCommand.NewZbxActionOperationConditionCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxApmFilterCommand
+Community.Zabbix.PowerShell.Commands.NewZbxApmFilterCommand.NewZbxApmFilterCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxActionMessageCommand
+Community.Zabbix.PowerShell.Commands.NewZbxActionMessageCommand.NewZbxActionMessageCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepConditionCommand
+Community.Zabbix.PowerShell.Commands.NewZbxCepConditionCommand.NewZbxCepConditionCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepFilterCommand
+Community.Zabbix.PowerShell.Commands.NewZbxCepFilterCommand.NewZbxCepFilterCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand.NewZbxCepOperationCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepWindowCommand
+Community.Zabbix.PowerShell.Commands.NewZbxCepWindowCommand.NewZbxCepWindowCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCorrelationFilterCommand
+Community.Zabbix.PowerShell.Commands.NewZbxCorrelationFilterCommand.NewZbxCorrelationFilterCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxDashboardUserCommand
+Community.Zabbix.PowerShell.Commands.NewZbxDashboardUserCommand.NewZbxDashboardUserCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxDashboardWidgetFieldCommand
+Community.Zabbix.PowerShell.Commands.NewZbxDashboardWidgetFieldCommand.NewZbxDashboardWidgetFieldCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxGraphItemCommand
+Community.Zabbix.PowerShell.Commands.NewZbxGraphItemCommand.NewZbxGraphItemCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxDashboardUserGroupCommand
+Community.Zabbix.PowerShell.Commands.NewZbxDashboardUserGroupCommand.NewZbxDashboardUserGroupCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxLldFilterCommand
+Community.Zabbix.PowerShell.Commands.NewZbxLldFilterCommand.NewZbxLldFilterCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxIconMappingCommand
+Community.Zabbix.PowerShell.Commands.NewZbxIconMappingCommand.NewZbxIconMappingCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideCommand
+Community.Zabbix.PowerShell.Commands.NewZbxInterfaceCommand
+Community.Zabbix.PowerShell.Commands.NewZbxInterfaceCommand.NewZbxInterfaceCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideCommand.NewZbxLldOverrideCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMacroCommand
+Community.Zabbix.PowerShell.Commands.NewZbxMacroCommand.NewZbxMacroCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigCommand
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigCommand.NewZbxMacroConfigCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigOptionCommand
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigOptionCommand.NewZbxMacroConfigOptionCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMaintenanceEventNameCommand
+Community.Zabbix.PowerShell.Commands.NewZbxMaintenanceEventNameCommand.NewZbxMaintenanceEventNameCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMapLinkHighlightCommand
+Community.Zabbix.PowerShell.Commands.NewZbxMapLinkHighlightCommand.NewZbxMapLinkHighlightCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMapLinkThresholdCommand
+Community.Zabbix.PowerShell.Commands.NewZbxMapLinkThresholdCommand.NewZbxMapLinkThresholdCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMediaTypeParameterCommand
+Community.Zabbix.PowerShell.Commands.NewZbxMediaTypeParameterCommand.NewZbxMediaTypeParameterCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMapUrlCommand
+Community.Zabbix.PowerShell.Commands.NewZbxMapUrlCommand.NewZbxMapUrlCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMessageTemplateCommand
+Community.Zabbix.PowerShell.Commands.NewZbxMessageTemplateCommand.NewZbxMessageTemplateCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxPreprocessingStepCommand
+Community.Zabbix.PowerShell.Commands.NewZbxPreprocessingStepCommand.NewZbxPreprocessingStepCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxProxyApmAttributeCommand
+Community.Zabbix.PowerShell.Commands.NewZbxProxyApmAttributeCommand.NewZbxProxyApmAttributeCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRegExpExpressionCommand
+Community.Zabbix.PowerShell.Commands.NewZbxRegExpExpressionCommand.NewZbxRegExpExpressionCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxProxyApmCommand
+Community.Zabbix.PowerShell.Commands.NewZbxProxyApmCommand.NewZbxProxyApmCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxReportUserCommand
+Community.Zabbix.PowerShell.Commands.NewZbxReportUserCommand.NewZbxReportUserCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxReportUserGroupCommand
+Community.Zabbix.PowerShell.Commands.NewZbxReportUserGroupCommand.NewZbxReportUserGroupCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRoleAccessCommand
+Community.Zabbix.PowerShell.Commands.NewZbxRoleAccessCommand.NewZbxRoleAccessCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.NewZbxRoleRuleCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand.NewZbxSnmpDetailCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxSlaScheduleCommand
+Community.Zabbix.PowerShell.Commands.NewZbxSlaScheduleCommand.NewZbxSlaScheduleCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxSlaExcludedDowntimeCommand
+Community.Zabbix.PowerShell.Commands.NewZbxSlaExcludedDowntimeCommand.NewZbxSlaExcludedDowntimeCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryAggregateCommand
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryAggregateCommand.NewZbxTelemetryAggregateCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryColumnCommand
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryColumnCommand.NewZbxTelemetryColumnCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryConditionCommand
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryConditionCommand.NewZbxTelemetryConditionCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryQueryCommand
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryQueryCommand.NewZbxTelemetryQueryCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryFilterCommand
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryFilterCommand.NewZbxTelemetryFilterCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserDirectoryGroupCommand
+Community.Zabbix.PowerShell.Commands.NewZbxUserDirectoryGroupCommand.NewZbxUserDirectoryGroupCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserGroupTagFilterCommand
+Community.Zabbix.PowerShell.Commands.NewZbxUserGroupRightCommand
+Community.Zabbix.PowerShell.Commands.NewZbxUserGroupTagFilterCommand.NewZbxUserGroupTagFilterCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserGroupRightCommand.NewZbxUserGroupRightCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserDirectoryMediaCommand
+Community.Zabbix.PowerShell.Commands.NewZbxUserDirectoryMediaCommand.NewZbxUserDirectoryMediaCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserMediaCommand
+Community.Zabbix.PowerShell.Commands.NewZbxUserMediaCommand.NewZbxUserMediaCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxValueMappingCommand
+Community.Zabbix.PowerShell.Commands.NewZbxValueMappingCommand.NewZbxValueMappingCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxValueMappingCommand.Type.get -> Community.Zabbix.ZabbixValueMapMappingType?
+Community.Zabbix.PowerShell.Commands.NewZbxValueMappingCommand.Type.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxValueMappingCommand.Value.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxValueMappingCommand.NewValue.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxValueMappingCommand.NewValue.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserMediaCommand.MediaTypeId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserMediaCommand.MediaTypeId.get -> Community.Zabbix.ZabbixMediaTypeId?
+Community.Zabbix.PowerShell.Commands.NewZbxUserMediaCommand.SendTo.get -> string![]?
+Community.Zabbix.PowerShell.Commands.NewZbxUserMediaCommand.SendTo.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserMediaCommand.Status.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserMediaCommand.Severity.get -> Community.Zabbix.ZabbixSeverities?
+Community.Zabbix.PowerShell.Commands.NewZbxValueMappingCommand.Value.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserMediaCommand.Period.get -> Community.Zabbix.ZabbixTimePeriod?
+Community.Zabbix.PowerShell.Commands.NewZbxUserMediaCommand.Period.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserGroupTagFilterCommand.GroupId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserGroupTagFilterCommand.GroupId.get -> Community.Zabbix.ZabbixHostGroupId?
+Community.Zabbix.PowerShell.Commands.NewZbxUserGroupTagFilterCommand.Tag.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserGroupTagFilterCommand.Value.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxUserMediaCommand.Severity.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserGroupTagFilterCommand.Tag.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxUserMediaCommand.Status.get -> Community.Zabbix.ZabbixMediaStatus?
+Community.Zabbix.PowerShell.Commands.NewZbxUserGroupRightCommand.Permission.get -> Community.Zabbix.ZabbixPermissionLevel?
+Community.Zabbix.PowerShell.Commands.NewZbxUserGroupRightCommand.Permission.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserGroupTagFilterCommand.Value.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserDirectoryMediaCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserDirectoryMediaCommand.MediaTypeId.get -> Community.Zabbix.ZabbixMediaTypeId?
+Community.Zabbix.PowerShell.Commands.NewZbxUserDirectoryMediaCommand.MediaTypeId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserDirectoryMediaCommand.Attribute.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxUserDirectoryMediaCommand.Name.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxUserDirectoryMediaCommand.Status.get -> Community.Zabbix.ZabbixMediaStatus?
+Community.Zabbix.PowerShell.Commands.NewZbxUserDirectoryMediaCommand.Severity.get -> Community.Zabbix.ZabbixSeverities?
+Community.Zabbix.PowerShell.Commands.NewZbxUserDirectoryMediaCommand.Severity.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserDirectoryMediaCommand.Period.get -> Community.Zabbix.ZabbixTimePeriod?
+Community.Zabbix.PowerShell.Commands.NewZbxUserDirectoryMediaCommand.Period.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserDirectoryMediaCommand.Attribute.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserDirectoryMediaCommand.Status.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserDirectoryGroupCommand.Name.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxUserDirectoryGroupCommand.RoleId.get -> Community.Zabbix.ZabbixRoleId?
+Community.Zabbix.PowerShell.Commands.NewZbxUserDirectoryGroupCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserDirectoryGroupCommand.RoleId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserDirectoryGroupCommand.UserGroup.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixUserGroup!>![]?
+Community.Zabbix.PowerShell.Commands.NewZbxUserDirectoryGroupCommand.UserGroup.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryQueryCommand.SignalType.get -> Community.Zabbix.ZabbixTelemetrySignalType?
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryQueryCommand.SignalType.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryQueryCommand.MetricPointType.get -> Community.Zabbix.ZabbixTelemetryMetricPointType?
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryQueryCommand.MetricPointType.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryQueryCommand.AggregatedColumn.get -> Community.Zabbix.Requests.ZabbixItemQueryAggregatedColumnRequest![]?
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryQueryCommand.Filter.get -> Community.Zabbix.Requests.ZabbixItemQueryFilterRequest?
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryQueryCommand.Filter.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryFilterCommand.EvaluationType.get -> Community.Zabbix.ZabbixConditionEvaluationType?
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryQueryCommand.Column.get -> Community.Zabbix.Requests.ZabbixItemQueryColumnRequest![]?
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryQueryCommand.Column.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryFilterCommand.EvaluationType.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryQueryCommand.AggregatedColumn.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryFilterCommand.Formula.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryFilterCommand.Formula.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryFilterCommand.Condition.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryFilterCommand.Condition.get -> Community.Zabbix.Requests.ZabbixItemQueryFilterConditionRequest![]?
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryConditionCommand.FormulaId.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryConditionCommand.Column.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryConditionCommand.FormulaId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryConditionCommand.Column.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryConditionCommand.AttributeKey.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryConditionCommand.Operator.get -> Community.Zabbix.ZabbixConditionOperator?
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryConditionCommand.AttributeKey.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryConditionCommand.Operator.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryConditionCommand.Value.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryConditionCommand.Value.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryColumnCommand.Column.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryColumnCommand.Column.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryColumnCommand.AttributeKey.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryColumnCommand.AttributeKey.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryAggregateCommand.Function.get -> Community.Zabbix.ZabbixAggregate?
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryAggregateCommand.Function.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryAggregateCommand.Column.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryAggregateCommand.Column.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryAggregateCommand.Parameter.get -> double[]?
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryAggregateCommand.Parameter.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryAggregateCommand.Alias.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxTelemetryAggregateCommand.Alias.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand.Version.get -> Community.Zabbix.ZabbixSnmpVersion?
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand.Version.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand.Bulk.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand.SecurityName.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand.Bulk.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand.SecurityName.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand.SecurityLevel.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand.SecurityLevel.get -> Community.Zabbix.ZabbixSnmpSecurityLevel?
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand.AuthenticationProtocol.get -> Community.Zabbix.ZabbixSnmpAuthenticationProtocol?
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand.PrivacyProtocol.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand.PrivacyProtocol.get -> Community.Zabbix.ZabbixSnmpPrivacyProtocol?
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand.ContextName.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand.MaxRepetitions.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand.ContextName.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand.MaxRepetitions.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand.Retries.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand.Retries.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxSlaScheduleCommand.PeriodFrom.get -> System.TimeSpan?
+Community.Zabbix.PowerShell.Commands.NewZbxSlaScheduleCommand.PeriodFrom.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand.AuthenticationProtocol.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxSlaScheduleCommand.PeriodTo.get -> System.TimeSpan?
+Community.Zabbix.PowerShell.Commands.NewZbxSlaScheduleCommand.PeriodTo.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxSlaExcludedDowntimeCommand.Name.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxSlaExcludedDowntimeCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.UI.get -> Community.Zabbix.Requests.ZabbixRoleRuleUIRequest![]?
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.UI.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.UIDefaultAccess.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.UIDefaultAccess.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.ServicesReadMode.get -> Community.Zabbix.ZabbixRoleRuleServicesAccess?
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.ServicesReadMode.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.ServicesReadList.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixService!>![]?
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.ServicesReadList.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.ServicesReadTag.get -> Community.Zabbix.Requests.ZabbixRoleServiceTagRequest?
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.ServicesReadTag.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.ServicesWriteMode.get -> Community.Zabbix.ZabbixRoleRuleServicesAccess?
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.ServicesWriteMode.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.ServicesWriteList.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.ServicesWriteList.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixService!>![]?
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.ServicesWriteTag.get -> Community.Zabbix.Requests.ZabbixRoleServiceTagRequest?
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.ServicesWriteTag.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.Module.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.Module.get -> Community.Zabbix.Requests.ZabbixRoleRuleModuleRequest![]?
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.ModulesDefaultAccess.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.ModulesDefaultAccess.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.Api.get -> string![]?
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.Api.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.ApiAccess.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.ApiAccess.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.ApiMode.get -> Community.Zabbix.ZabbixRoleRuleApiMode?
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.ApiMode.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.Action.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.Action.get -> Community.Zabbix.Requests.ZabbixRoleRuleActionRequest![]?
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.ActionsDefaultAccess.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.ActionsDefaultAccess.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.ProfileRedirectEnforce.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.ProfileRedirectEnforce.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.ProfileRedirectUrl.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.ProfileRedirectUrl.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.DevicesAccess.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.DevicesAccess.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.DevicesAction.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.DevicesAction.get -> Community.Zabbix.Requests.ZabbixRoleRuleDevicesActionRequest![]?
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.DevicesActionsDefaultAccess.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.DevicesActionsDefaultAccess.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.NewZbxRoleAccessCommand.Name.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxRoleAccessCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRoleAccessCommand.Status.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.NewZbxRoleAccessCommand.Status.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxReportUserGroupCommand.UserGroupId.get -> Community.Zabbix.ZabbixUserGroupId?
+Community.Zabbix.PowerShell.Commands.NewZbxReportUserGroupCommand.UserGroupId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxReportUserGroupCommand.AccessUserId.get -> Community.Zabbix.ZabbixUserId?
+Community.Zabbix.PowerShell.Commands.NewZbxReportUserGroupCommand.AccessUserId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxReportUserCommand.UserId.get -> Community.Zabbix.ZabbixUserId?
+Community.Zabbix.PowerShell.Commands.NewZbxReportUserCommand.UserId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxReportUserCommand.AccessUserId.get -> Community.Zabbix.ZabbixUserId?
+Community.Zabbix.PowerShell.Commands.NewZbxReportUserCommand.AccessUserId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxReportUserCommand.Exclude.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.NewZbxReportUserCommand.Exclude.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRegExpExpressionCommand.ExpressionType.get -> Community.Zabbix.ZabbixExpressionType?
+Community.Zabbix.PowerShell.Commands.NewZbxRegExpExpressionCommand.ExpressionType.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRegExpExpressionCommand.Expression.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxRegExpExpressionCommand.Expression.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRegExpExpressionCommand.ExpDelimiter.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxRegExpExpressionCommand.ExpDelimiter.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxRegExpExpressionCommand.CaseSensitive.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.NewZbxRegExpExpressionCommand.CaseSensitive.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxProxyApmAttributeCommand.Key.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxProxyApmAttributeCommand.Key.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxProxyApmAttributeCommand.Value.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxProxyApmAttributeCommand.Value.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxProxyApmAttributeCommand.SignalType.get -> Community.Zabbix.ZabbixTelemetrySignalType?
+Community.Zabbix.PowerShell.Commands.NewZbxProxyApmAttributeCommand.SignalType.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxProxyApmCommand.DataCollectionStatus.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.NewZbxProxyApmCommand.DataCollectionStatus.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxProxyApmCommand.MaxMessagesPerSecond.get -> int?
+Community.Zabbix.PowerShell.Commands.NewZbxProxyApmCommand.MaxMessagesPerSecond.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxProxyApmCommand.AdditionalResourceAttribute.get -> Community.Zabbix.Requests.ZabbixProxyApmAdditionalResourceAttributeRequest![]?
+Community.Zabbix.PowerShell.Commands.NewZbxProxyApmCommand.AdditionalResourceAttribute.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxPreprocessingStepCommand.Type.get -> Community.Zabbix.ZabbixPreprocessingType?
+Community.Zabbix.PowerShell.Commands.NewZbxPreprocessingStepCommand.Type.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxPreprocessingStepCommand.Parameters.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxPreprocessingStepCommand.Parameters.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxPreprocessingStepCommand.ErrorHandler.get -> Community.Zabbix.ZabbixPreprocessingErrorHandler?
+Community.Zabbix.PowerShell.Commands.NewZbxPreprocessingStepCommand.ErrorHandler.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxPreprocessingStepCommand.ErrorHandlerParameters.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxPreprocessingStepCommand.ErrorHandlerParameters.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMessageTemplateCommand.EventSource.get -> Community.Zabbix.ZabbixEventSource?
+Community.Zabbix.PowerShell.Commands.NewZbxMessageTemplateCommand.EventSource.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMessageTemplateCommand.Recovery.get -> Community.Zabbix.ZabbixActionOperationPhase?
+Community.Zabbix.PowerShell.Commands.NewZbxMessageTemplateCommand.Recovery.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMessageTemplateCommand.Subject.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxMessageTemplateCommand.Subject.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMessageTemplateCommand.Message.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxMessageTemplateCommand.Message.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMediaTypeParameterCommand.Position.get -> int?
+Community.Zabbix.PowerShell.Commands.NewZbxMediaTypeParameterCommand.Position.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMediaTypeParameterCommand.Value.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxMediaTypeParameterCommand.Value.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMediaTypeParameterCommand.Name.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxMediaTypeParameterCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMapUrlCommand.Name.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxMapUrlCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMapUrlCommand.Url.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxMapUrlCommand.Url.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMapUrlCommand.ElementType.get -> Community.Zabbix.ZabbixMapElementType?
+Community.Zabbix.PowerShell.Commands.NewZbxMapUrlCommand.ElementType.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMapLinkThresholdCommand.Threshold.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxMapLinkThresholdCommand.DrawType.get -> Community.Zabbix.ZabbixDrawType?
+Community.Zabbix.PowerShell.Commands.NewZbxMapLinkThresholdCommand.Threshold.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMapLinkThresholdCommand.Color.get -> Community.Zabbix.ZabbixColor?
+Community.Zabbix.PowerShell.Commands.NewZbxMapLinkThresholdCommand.DrawType.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMapLinkThresholdCommand.Color.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMapLinkHighlightCommand.Pattern.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxMapLinkHighlightCommand.Pattern.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMapLinkHighlightCommand.Position.get -> int?
+Community.Zabbix.PowerShell.Commands.NewZbxMapLinkHighlightCommand.Position.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMapLinkHighlightCommand.DrawType.get -> Community.Zabbix.ZabbixDrawType?
+Community.Zabbix.PowerShell.Commands.NewZbxMapLinkHighlightCommand.DrawType.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMapLinkHighlightCommand.Color.get -> Community.Zabbix.ZabbixColor?
+Community.Zabbix.PowerShell.Commands.NewZbxMapLinkHighlightCommand.Color.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMaintenanceEventNameCommand.Operator.get -> Community.Zabbix.ZabbixMaintenanceEventNameOperator?
+Community.Zabbix.PowerShell.Commands.NewZbxMaintenanceEventNameCommand.Operator.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMaintenanceEventNameCommand.Value.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxMaintenanceEventNameCommand.Value.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigOptionCommand.Value.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigOptionCommand.Value.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigOptionCommand.Text.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigOptionCommand.Text.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigOptionCommand.Checked.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigOptionCommand.Checked.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigOptionCommand.Unchecked.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigOptionCommand.Unchecked.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigCommand.Type.get -> Community.Zabbix.ZabbixMacroWizardFieldType?
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigCommand.Priority.get -> int?
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigCommand.Type.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigCommand.SectionName.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigCommand.SectionName.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigCommand.Priority.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigCommand.Label.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigCommand.Label.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigCommand.Description.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigCommand.Required.get -> Community.Zabbix.ZabbixMacroWizardRequirement?
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigCommand.Description.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigCommand.Required.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigCommand.Regex.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigCommand.Regex.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigCommand.Option.get -> Community.Zabbix.Requests.ZabbixUserMacroConfigurationOptionRequest![]?
+Community.Zabbix.PowerShell.Commands.NewZbxMacroConfigCommand.Option.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMacroCommand.Macro.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMacroCommand.Macro.get -> Community.Zabbix.ZabbixMacroName?
+Community.Zabbix.PowerShell.Commands.NewZbxMacroCommand.Type.get -> Community.Zabbix.ZabbixMacroType?
+Community.Zabbix.PowerShell.Commands.NewZbxMacroCommand.Type.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMacroCommand.Value.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxMacroCommand.Value.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxMacroCommand.Description.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxMacroCommand.Description.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideCommand.Name.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideCommand.Step.get -> int?
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideCommand.Step.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideCommand.Stop.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideCommand.Stop.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideCommand.Filter.get -> Community.Zabbix.Requests.ZabbixDiscoveryRuleOverrideFilterRequest?
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideCommand.Operation.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideCommand.Filter.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideCommand.Operation.get -> Community.Zabbix.Requests.ZabbixDiscoveryRuleOverrideOperationRequest![]?
+Community.Zabbix.PowerShell.Commands.NewZbxLldFilterCommand.EvaluationType.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxLldFilterCommand.EvaluationType.get -> Community.Zabbix.ZabbixConditionEvaluationType?
+Community.Zabbix.PowerShell.Commands.NewZbxLldFilterCommand.Formula.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxLldFilterCommand.Formula.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxLldFilterCommand.Condition.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxLldFilterCommand.Condition.get -> Community.Zabbix.Requests.ZabbixDiscoveryRuleFilterConditionRequest![]?
+Community.Zabbix.PowerShell.Commands.NewZbxInterfaceCommand.HostId.get -> Community.Zabbix.ZabbixHostId?
+Community.Zabbix.PowerShell.Commands.NewZbxInterfaceCommand.HostId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxInterfaceCommand.Type.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxInterfaceCommand.Type.get -> Community.Zabbix.ZabbixInterfaceType?
+Community.Zabbix.PowerShell.Commands.NewZbxInterfaceCommand.IP.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxInterfaceCommand.IP.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxInterfaceCommand.Dns.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxInterfaceCommand.Dns.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxInterfaceCommand.Port.get -> Community.Zabbix.ZabbixPort?
+Community.Zabbix.PowerShell.Commands.NewZbxInterfaceCommand.Port.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxInterfaceCommand.UseIP.get -> Community.Zabbix.ZabbixHostInterfaceUseIP?
+Community.Zabbix.PowerShell.Commands.NewZbxInterfaceCommand.UseIP.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxInterfaceCommand.Main.get -> Community.Zabbix.ZabbixInterfacePriority?
+Community.Zabbix.PowerShell.Commands.NewZbxInterfaceCommand.Main.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxInterfaceCommand.Details.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxInterfaceCommand.Details.get -> Community.Zabbix.Requests.ZabbixHostInterfaceDetailRequest?
+Community.Zabbix.PowerShell.Commands.NewZbxInterfaceCommand.InterfaceId.get -> Community.Zabbix.ZabbixHostInterfaceId?
+Community.Zabbix.PowerShell.Commands.NewZbxInterfaceCommand.InterfaceId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxIconMappingCommand.IconId.get -> Community.Zabbix.ZabbixImageId?
+Community.Zabbix.PowerShell.Commands.NewZbxIconMappingCommand.IconId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxIconMappingCommand.Expression.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxIconMappingCommand.Expression.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxIconMappingCommand.InventoryLink.get -> Community.Zabbix.ZabbixHostInventoryField?
+Community.Zabbix.PowerShell.Commands.NewZbxIconMappingCommand.InventoryLink.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxGraphItemCommand.Color.get -> Community.Zabbix.ZabbixColor?
+Community.Zabbix.PowerShell.Commands.NewZbxGraphItemCommand.ItemId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxGraphItemCommand.ItemId.get -> Community.Zabbix.ZabbixItemId?
+Community.Zabbix.PowerShell.Commands.NewZbxGraphItemCommand.Color.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxGraphItemCommand.DrawType.get -> Community.Zabbix.ZabbixDrawType?
+Community.Zabbix.PowerShell.Commands.NewZbxGraphItemCommand.DrawType.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxGraphItemCommand.Position.get -> int?
+Community.Zabbix.PowerShell.Commands.NewZbxGraphItemCommand.Position.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxGraphItemCommand.YAxisSide.get -> Community.Zabbix.ZabbixGraphYAxisSide?
+Community.Zabbix.PowerShell.Commands.NewZbxGraphItemCommand.YAxisSide.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxGraphItemCommand.CalculationFunction.get -> Community.Zabbix.ZabbixGraphItemCalculationFunction?
+Community.Zabbix.PowerShell.Commands.NewZbxGraphItemCommand.CalculationFunction.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxGraphItemCommand.Type.get -> Community.Zabbix.ZabbixGraphItemType?
+Community.Zabbix.PowerShell.Commands.NewZbxGraphItemCommand.Type.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxDashboardWidgetFieldCommand.Type.get -> Community.Zabbix.ZabbixWidgetFieldType?
+Community.Zabbix.PowerShell.Commands.NewZbxDashboardWidgetFieldCommand.Type.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxDashboardWidgetFieldCommand.Name.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxDashboardWidgetFieldCommand.Value.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxDashboardWidgetFieldCommand.Name.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxDashboardWidgetFieldCommand.Value.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxDashboardUserGroupCommand.UserGroupId.get -> Community.Zabbix.ZabbixUserGroupId?
+Community.Zabbix.PowerShell.Commands.NewZbxDashboardUserGroupCommand.UserGroupId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxDashboardUserGroupCommand.Permission.get -> Community.Zabbix.ZabbixPermissionLevel?
+Community.Zabbix.PowerShell.Commands.NewZbxDashboardUserGroupCommand.Permission.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxDashboardUserCommand.UserId.get -> Community.Zabbix.ZabbixUserId?
+Community.Zabbix.PowerShell.Commands.NewZbxDashboardUserCommand.UserId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxDashboardUserCommand.Permission.get -> Community.Zabbix.ZabbixPermissionLevel?
+Community.Zabbix.PowerShell.Commands.NewZbxDashboardUserCommand.Permission.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCorrelationFilterCommand.EvaluationType.get -> Community.Zabbix.ZabbixConditionEvaluationType?
+Community.Zabbix.PowerShell.Commands.NewZbxCorrelationFilterCommand.EvaluationType.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCorrelationFilterCommand.Formula.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxCorrelationFilterCommand.Formula.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCorrelationFilterCommand.Condition.get -> Community.Zabbix.Requests.ZabbixCorrelationFilterConditionRequest![]?
+Community.Zabbix.PowerShell.Commands.NewZbxCorrelationFilterCommand.Condition.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepWindowCommand.Duration.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.NewZbxCepWindowCommand.Duration.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepWindowCommand.Capacity.get -> int?
+Community.Zabbix.PowerShell.Commands.NewZbxCepWindowCommand.Capacity.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepWindowCommand.GroupByHostGroup.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.NewZbxCepWindowCommand.GroupByHostGroup.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepWindowCommand.GroupByHost.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.NewZbxCepWindowCommand.GroupByHost.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepWindowCommand.GroupByTags.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.NewZbxCepWindowCommand.GroupByTags.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepWindowCommand.Tag.get -> string![]?
+Community.Zabbix.PowerShell.Commands.NewZbxCepWindowCommand.Tag.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepWindowCommand.EventCountTag.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxCepWindowCommand.EventCountTag.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepWindowCommand.Script.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxCepWindowCommand.Script.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand.Position.get -> int?
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand.Position.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand.ExecuteWhen.get -> Community.Zabbix.ZabbixCepRuleOperationTrigger?
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand.ExecuteWhen.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand.Filter.get -> Community.Zabbix.Requests.ZabbixCepRuleOperationFilterRequest?
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand.Filter.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand.Type.get -> Community.Zabbix.ZabbixCepRuleOperationType?
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand.Type.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand.EventName.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand.EventName.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand.Severity.get -> Community.Zabbix.ZabbixSeverity?
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand.Severity.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand.SuppressDuration.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand.SuppressDuration.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand.Tag.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand.Tag.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand.NewTag.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand.NewTag.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand.TagValue.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand.TagValue.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand.Scope.get -> Community.Zabbix.ZabbixCepRuleScope?
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand.Scope.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand.ScopeFilter.get -> Community.Zabbix.Requests.ZabbixCepRuleOperationScopeFilterRequest?
+Community.Zabbix.PowerShell.Commands.NewZbxCepOperationCommand.ScopeFilter.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepFilterCommand.EvaluationType.get -> Community.Zabbix.ZabbixConditionEvaluationType?
+Community.Zabbix.PowerShell.Commands.NewZbxCepFilterCommand.EvaluationType.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepFilterCommand.Formula.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxCepFilterCommand.Formula.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepFilterCommand.Condition.get -> Community.Zabbix.Requests.ZabbixCepRuleFilterConditionRequest![]?
+Community.Zabbix.PowerShell.Commands.NewZbxCepFilterCommand.Condition.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepConditionCommand.FormulaId.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxCepConditionCommand.FormulaId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepConditionCommand.Type.get -> Community.Zabbix.ZabbixCepRuleCondition?
+Community.Zabbix.PowerShell.Commands.NewZbxCepConditionCommand.Type.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepConditionCommand.Operator.get -> Community.Zabbix.ZabbixConditionOperator?
+Community.Zabbix.PowerShell.Commands.NewZbxCepConditionCommand.Operator.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepConditionCommand.EventName.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxCepConditionCommand.EventName.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepConditionCommand.Tag.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxCepConditionCommand.Tag.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepConditionCommand.TagValue.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxCepConditionCommand.TagValue.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepConditionCommand.Severity.get -> Community.Zabbix.ZabbixSeverity?
+Community.Zabbix.PowerShell.Commands.NewZbxCepConditionCommand.Severity.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepConditionCommand.HostName.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxCepConditionCommand.HostName.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepConditionCommand.HostGroupName.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxCepConditionCommand.HostGroupName.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepConditionCommand.TimePeriod.get -> Community.Zabbix.ZabbixTimePeriod?
+Community.Zabbix.PowerShell.Commands.NewZbxCepConditionCommand.TimePeriod.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxApmFilterCommand.Key.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxApmFilterCommand.Key.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxApmFilterCommand.Value.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxApmFilterCommand.Value.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxApmFilterCommand.SignalType.get -> Community.Zabbix.ZabbixSignalType?
+Community.Zabbix.PowerShell.Commands.NewZbxApmFilterCommand.SignalType.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxActionOperationConditionCommand.ConditionType.get -> Community.Zabbix.ZabbixActionConditionType?
+Community.Zabbix.PowerShell.Commands.NewZbxActionOperationConditionCommand.ConditionType.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxActionOperationConditionCommand.Value.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxActionOperationConditionCommand.Value.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxActionOperationConditionCommand.Operator.get -> Community.Zabbix.ZabbixConditionOperator?
+Community.Zabbix.PowerShell.Commands.NewZbxActionOperationConditionCommand.Operator.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxActionMessageCommand.DefaultMessage.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.NewZbxActionMessageCommand.DefaultMessage.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxActionMessageCommand.Subject.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxActionMessageCommand.Subject.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxActionMessageCommand.Message.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxActionMessageCommand.Message.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxActionMessageCommand.MediaTypeId.get -> Community.Zabbix.ZabbixMediaTypeId?
+Community.Zabbix.PowerShell.Commands.NewZbxActionMessageCommand.MediaTypeId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxActionFilterCommand.EvaluationType.get -> Community.Zabbix.ZabbixConditionEvaluationType?
+Community.Zabbix.PowerShell.Commands.NewZbxActionFilterCommand.EvaluationType.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxActionFilterCommand.Formula.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxActionFilterCommand.Formula.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxActionFilterCommand.Condition.get -> Community.Zabbix.Requests.ZabbixActionFilterConditionRequest![]?
+Community.Zabbix.PowerShell.Commands.NewZbxActionFilterCommand.Condition.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxImportRuleCommand.CreateMissing.get -> Community.Zabbix.PowerShell.Commands.ZabbixImportObject[]?
+Community.Zabbix.PowerShell.Commands.NewZbxImportRuleCommand.CreateMissing.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxImportRuleCommand.UpdateExisting.get -> Community.Zabbix.PowerShell.Commands.ZabbixImportObject[]?
+Community.Zabbix.PowerShell.Commands.NewZbxImportRuleCommand.UpdateExisting.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxImportRuleCommand.DeleteMissing.get -> Community.Zabbix.PowerShell.Commands.ZabbixImportObject[]?
+Community.Zabbix.PowerShell.Commands.NewZbxImportRuleCommand.DeleteMissing.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand.OperationObject.get -> Community.Zabbix.ZabbixOperationObject
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand.OperationObject.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand.Value.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand.Value.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand.Operator.get -> Community.Zabbix.ZabbixConditionOperator?
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand.Operator.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand.Discover.get -> Community.Zabbix.ZabbixDiscoverMode?
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand.Discover.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand.Status.get -> Community.Zabbix.ZabbixPrototypeStatus?
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand.Status.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand.Delay.get -> Community.Zabbix.ZabbixInterval?
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand.Delay.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand.History.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand.History.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand.Trends.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand.Trends.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand.Severity.get -> Community.Zabbix.ZabbixSeverity?
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand.Severity.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand.Tag.get -> Community.Zabbix.Requests.ZabbixTagRequest![]?
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand.Tag.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand.Template.get -> Community.Zabbix.PowerShell.ZabbixReference<Community.Zabbix.ZabbixTemplate!>![]?
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand.Template.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand.InventoryMode.get -> Community.Zabbix.ZabbixHostInventoryMode?
+Community.Zabbix.PowerShell.Commands.NewZbxLldOverrideOperationCommand.InventoryMode.set -> void
+Community.Zabbix.PowerShell.ZabbixBuilderCmdlet
+Community.Zabbix.PowerShell.Commands.NewZbxUserGroupRightCommand.GroupId.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxUserGroupRightCommand.GroupId.get -> Community.Zabbix.ZabbixHostGroupId?
+Community.Zabbix.PowerShell.ZabbixBuilderCmdlet.InputObject.get -> System.Management.Automation.PSObject?
+Community.Zabbix.PowerShell.ZabbixBuilderCmdlet.InputObject.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand.Community.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand.Community.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand.AuthenticationPassphrase.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand.AuthenticationPassphrase.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand.PrivacyPassphrase.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxSnmpDetailCommand.PrivacyPassphrase.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.NewZbxHostInventoryCommand() -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Type.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Type.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.TypeFull.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.VisibleName.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Alias.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.VisibleName.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Alias.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.OS.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.OS.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.OSFull.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.OSShort.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.OSFull.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.OSShort.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.TypeFull.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SerialNoA.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SerialNoB.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SerialNoA.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SerialNoB.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Tag.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Tag.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.AssetTag.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.AssetTag.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.MacAddressA.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.MacAddressA.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.MacAddressB.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.MacAddressB.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Hardware.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Hardware.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.HardwareFull.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.HardwareFull.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Software.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Software.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SoftwareFull.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SoftwareFull.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SoftwareAppA.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SoftwareAppA.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SoftwareAppB.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SoftwareAppB.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SoftwareAppC.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SoftwareAppC.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SoftwareAppD.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SoftwareAppE.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SoftwareAppE.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Contact.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Location.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Contact.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Location.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.LocationLatitude.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.LocationLatitude.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SoftwareAppD.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Notes.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.LocationLongitude.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.LocationLongitude.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Chassis.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Notes.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Chassis.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Model.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Model.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.HardwareArchitecture.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.HardwareArchitecture.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Vendor.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Vendor.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.ContractNumber.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.ContractNumber.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.InstallerName.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.InstallerName.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.UrlA.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.DeploymentStatus.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.DeploymentStatus.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.UrlA.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.UrlB.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.UrlB.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.UrlC.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.HostNetworks.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.UrlC.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.HostNetworks.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.HostNetmask.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.HostNetmask.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.HostRouter.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.HostRouter.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.OobIP.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.OobIP.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.OobNetmask.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.OobNetmask.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.OobRouter.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.OobRouter.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.DateHardwarePurchase.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.DateHardwareInstall.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.DateHardwarePurchase.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.DateHardwareInstall.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.DateHardwareExpiry.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.DateHardwareExpiry.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.DateHardwareDecommission.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SiteAddressA.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.DateHardwareDecommission.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SiteAddressA.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SiteAddressB.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SiteAddressB.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SiteAddressC.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SiteAddressC.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SiteCity.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SiteCity.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SiteState.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SiteState.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SiteCountry.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SiteCountry.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SiteZip.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SiteRack.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SiteZip.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SiteRack.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SiteNotes.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.SiteNotes.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc1Name.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc1Email.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc1Email.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc1PhoneA.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc1Name.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc1PhoneA.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc1PhoneB.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc1PhoneB.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc1Cell.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc1Cell.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc1Screen.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc1Screen.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc1Notes.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc1Notes.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc2Name.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc2Name.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc2Email.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc2Email.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc2PhoneA.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc2PhoneA.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc2PhoneB.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc2Cell.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc2Cell.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc2Screen.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc2Screen.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc2Notes.get -> string?
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc2PhoneB.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc2Notes.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxSlaExcludedDowntimeCommand.From.get -> System.DateTimeOffset?
+Community.Zabbix.PowerShell.Commands.NewZbxSlaExcludedDowntimeCommand.From.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxSlaExcludedDowntimeCommand.Till.get -> System.DateTimeOffset?
+Community.Zabbix.PowerShell.Commands.NewZbxSlaExcludedDowntimeCommand.Till.set -> void
+Community.Zabbix.PowerShell.Commands.ClearZbxSessionLogCommand.Force.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.ClearZbxSessionLogCommand.Force.set -> void
+Community.Zabbix.PowerShell.Commands.StopZbxSessionCommand.Force.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.StopZbxSessionCommand.Force.set -> void

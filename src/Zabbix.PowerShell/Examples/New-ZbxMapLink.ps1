@@ -10,7 +10,7 @@ $null = New-ZbxMap -Name 'Office map' -Width 600 -Height 300 -Element @(
     New-ZbxMapElement -MapElementId 2 -ElementType Image -IconIdOff $icon -X 400 -Y 100 -Label 'Switch')
 
 #region Link two elements of a map
-# The builder writes one link hashtable between two element ids (-Element1Id/-Element2Id, read with
+# The command builds one link between two element ids (-Element1Id/-Element2Id, read with
 # Get-ZbxMap -Include Elements); Set-ZbxMap -Link replaces the map's links with it.
 $router, $switch = (Get-ZbxMap -Name 'Office map' -Include Elements).Elements
 $uplink = New-ZbxMapLink -Element1Id $router.MapElementId -Element2Id $switch.MapElementId -Label 'uplink' -Color '00AA00'

@@ -14,8 +14,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
 /// Represents an active or passive agent kept running as a session in the runspace. It is
-/// started by <c>Start-ZbxActiveAgent</c>/<c>Start-ZbxPassiveAgent</c>, found by <c>Get-ZbxActiveAgent</c>/
-/// <c>Get-ZbxPassiveAgent</c>, stopped by <c>Stop-ZbxActiveAgent</c>/<c>Stop-ZbxPassiveAgent</c> — or when the
+/// started by <c>Start-ZbxActiveAgent</c>/<c>Start-ZbxPassiveAgent</c>, found by <c>Get-ZbxSession</c>, stopped by <c>Stop-ZbxSession</c> — or when the
 /// runspace closes. It builds the SDK's <see cref="ZabbixActiveAgent"/> or <see cref="ZabbixPassiveAgent"/> with its builder,
 /// as an application does (<see cref="ZabbixSessionHost"/>), on the module's logging, bridged to this session's own
 /// <see cref="ZabbixPowerShellLoggerProvider"/> (flushed by every command that touches the session, as
@@ -40,7 +39,7 @@ public sealed class ZabbixAgentSession : IZabbixSessionKind<ZabbixAgentSession>,
     // The keys the agent's plugins put in its table, which the table held before the agent started.
     private readonly FrozenSet<string> _pluginKeys;
 
-    private ZabbixAgentSession(string name, ZabbixAgentKind kind, string hostName, DateTimeOffset started, ZabbixSessionHost host, IReadOnlyList<ZabbixComponentStatus> statuses, ZabbixListener? listener,
+    private ZabbixAgentSession(string name, ZabbixSessionKind kind, string hostName, DateTimeOffset started, ZabbixSessionHost host, IReadOnlyList<ZabbixComponentStatus> statuses, ZabbixListener? listener,
         ZabbixItemDictionary handlers, FrozenSet<string> pluginKeys)
     {
         _pluginKeys = pluginKeys;
@@ -63,7 +62,7 @@ public sealed class ZabbixAgentSession : IZabbixSessionKind<ZabbixAgentSession>,
     internal ZabbixItemDictionary Handlers => _handlers;
 
     /// <summary>
-    /// The keys the session's host gets items for (<c>Initialize-</c>, <c>Publish-</c>, <c>Get-ZbxAgentHost</c>): the four
+    /// The keys the session's host gets items for (<c>Initialize-</c> and <c>Get-ZbxAgentHost</c>): the four
     /// every Zabbix agent answers, its plugins' keys and every key a scriptblock is registered for; never the bundled items,
     /// Zabbix's own keys, which take parameters the session cannot guess and whose items Zabbix's templates bring.
     /// </summary>
@@ -79,11 +78,11 @@ public sealed class ZabbixAgentSession : IZabbixSessionKind<ZabbixAgentSession>,
     internal string HostName { get; }
 
     /// <summary>
-    /// What <c>Initialize-</c>/<c>Publish-ZbxAgentHost</c> provisioned on the server for this session — the host,
-    /// its interface and its items — or <see langword="null"/> before either has run. Kept here, per session, never
+    /// What <c>Initialize-ZbxAgentHost</c> provisioned on the server for this session — the host,
+    /// its interface and its items — or <see langword="null"/> before it has run. Kept here, per session, never
     /// static: <c>Get-</c>/<c>Unpublish-ZbxAgentHost</c> read it to know
     /// exactly what belongs to this session and nothing else. A plain mutable property, not a constructor
-    /// dependency: the bookkeeping is optional and starts empty for a session nobody has published yet.
+    /// dependency: the bookkeeping is optional and starts empty for a session nobody has provisioned yet.
     /// </summary>
     internal ZabbixAgentHostRecord? HostRecord { get; set; }
 
@@ -186,17 +185,6 @@ public sealed class ZabbixAgentSession : IZabbixSessionKind<ZabbixAgentSession>,
         }
     }
 
-    /// <summary>The running agent session of <paramref name="kind"/> named <paramref name="name"/> in <paramref name="context"/>, or <see langword="null"/>.</summary>
-    /// <param name="context">The runspace's context.</param>
-    /// <param name="name">The name.</param>
-    /// <param name="kind">The agent.</param>
-    internal static ZabbixAgentSession? Find(ZabbixContext context, string name, ZabbixAgentKind kind)
-        => context.Sessions.TryGet(name, out ZabbixAgentSession? session) && session.Kind == kind ? session : null;
-
-    /// <summary>The agent's word in a message: <c>active</c> or <c>passive</c>.</summary>
-    /// <param name="kind">The agent.</param>
-    internal static string Word(ZabbixAgentKind kind) => kind == ZabbixAgentKind.Passive ? "passive" : "active";
-
     /// <inheritdoc/>
     public string Name { get; }
 
@@ -205,16 +193,10 @@ public sealed class ZabbixAgentSession : IZabbixSessionKind<ZabbixAgentSession>,
     public override string ToString() => Name;
 
     /// <inheritdoc/>
-    static string IZabbixSessionKind<ZabbixAgentSession>.Kind => "agent";
-
-    // The two kinds share this type: a command named for one kind (Stop-ZbxPassiveAgent) is offered that kind's
-    // sessions, a command for either (Register-ZbxAgentHandler) both.
-    static bool IZabbixSessionKind<ZabbixAgentSession>.Offers(ZabbixAgentSession session, string commandName)
-        => commandName.Contains("PassiveAgent", StringComparison.OrdinalIgnoreCase) ? session.Kind == ZabbixAgentKind.Passive
-            : !commandName.Contains("ActiveAgent", StringComparison.OrdinalIgnoreCase) || session.Kind == ZabbixAgentKind.Active;
+    static string IZabbixSessionKind<ZabbixAgentSession>.KindName => "agent";
 
     /// <summary>The agent the session runs: active or passive.</summary>
-    public ZabbixAgentKind Kind { get; }
+    public ZabbixSessionKind Kind { get; }
 
     /// <inheritdoc/>
     public DateTimeOffset Started { get; }
@@ -267,7 +249,7 @@ public sealed class ZabbixAgentSession : IZabbixSessionKind<ZabbixAgentSession>,
             return new ZabbixSessionComponent(agent.StartAsync, agent.StopAsync, agent.DisposeAsync);
         }, cancellationToken).ConfigureAwait(false);
         ZabbixActiveAgent started = agent ?? throw new System.Diagnostics.UnreachableException("The session builds its agent before it returns.");
-        return await starting.AttachAsync(new ZabbixAgentSession(name, ZabbixAgentKind.Active, started.Options.HostName, time.GetUtcNow(), host, started.Statuses, listener: null, started.Items, starting.PluginKeys))
+        return await starting.AttachAsync(new ZabbixAgentSession(name, ZabbixSessionKind.ActiveAgent, started.Options.HostName, time.GetUtcNow(), host, started.Statuses, listener: null, started.Items, starting.PluginKeys))
             .ConfigureAwait(false);
     }
 
@@ -291,7 +273,7 @@ public sealed class ZabbixAgentSession : IZabbixSessionKind<ZabbixAgentSession>,
             return new ZabbixSessionComponent(agent.StartAsync, agent.StopAsync, agent.DisposeAsync);
         }, cancellationToken).ConfigureAwait(false);
         ZabbixPassiveAgent started = agent ?? throw new System.Diagnostics.UnreachableException("The session builds its agent before it returns.");
-        return await starting.AttachAsync(new ZabbixAgentSession(name, ZabbixAgentKind.Passive, started.Options.HostName, time.GetUtcNow(), host, statuses: [], started.Listener, started.Items, starting.PluginKeys))
+        return await starting.AttachAsync(new ZabbixAgentSession(name, ZabbixSessionKind.PassiveAgent, started.Options.HostName, time.GetUtcNow(), host, statuses: [], started.Listener, started.Items, starting.PluginKeys))
             .ConfigureAwait(false);
     }
 

@@ -17,7 +17,7 @@ New-ZbxDashboardPage
 
 ## DESCRIPTION
 
-A page holds a dashboard's widgets; a dashboard with several pages can cycle through them. The New-ZbxDashboardPage cmdlet writes it as a hashtable keyed by the API's field names, which the -Page of New-ZbxDashboard and Set-ZbxDashboard take as it is, alone or in an array. -Name is positional. Nothing is sent to the server, so the command needs no connection.
+A page holds a dashboard's widgets; a dashboard with several pages can cycle through them. The New-ZbxDashboardPage cmdlet writes it as a typed object, which the -Page of New-ZbxDashboard and Set-ZbxDashboard take as it is, alone or in an array. -Name is positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 
@@ -34,14 +34,14 @@ $page = New-ZbxDashboardPage -Name 'Overview' -Widget (New-ZbxDashboardWidget -T
 New-ZbxDashboard -Name 'Ops overview' -Page $page | Select-Object DashboardId, Name
 ```
 
-The builder writes one page hashtable holding its widgets (built with New-ZbxDashboardWidget); New-ZbxDashboard sends the pages in -Page, in order.
+The command builds one page holding its widgets (built with New-ZbxDashboardWidget); New-ZbxDashboard sends the pages in -Page, in order.
 
 ### Example 2: A slide show of several pages
 
 ```powershell
 $group = Get-ZbxHostGroup -Name 'Linux servers'
 $pages = @(
-    New-ZbxDashboardPage -Name 'Problems' -DisplayPeriod 60 -Widget (New-ZbxDashboardWidget -Type 'problems' -Width 72 -Height 8 -Field @{ Type = 'Group'; Name = 'groupids.0'; Value = $group.GroupId })
+    New-ZbxDashboardPage -Name 'Problems' -DisplayPeriod 60 -Widget (New-ZbxDashboardWidget -Type 'problems' -Width 72 -Height 8 -Field (New-ZbxDashboardWidgetField Group 'groupids.0' $group.GroupId))
     New-ZbxDashboardPage -Name 'Clock' -DisplayPeriod 30 -Widget (New-ZbxDashboardWidget -Type 'clock' -Width 12 -Height 3)
 )
 $null = New-ZbxDashboard -Name 'Service status' -DisplayPeriod 60 -AutoStart -Page $pages
@@ -64,7 +64,7 @@ The name of the dashboard page; may be empty.
 | Required | False |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -DisplayPeriod
@@ -79,7 +79,7 @@ How long the page is shown in slideshow mode, in seconds: 0 uses the dashboard d
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Widget
@@ -94,7 +94,7 @@ The widgets placed on the page.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### CommonParameters
@@ -103,11 +103,13 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-None.
+- `string`: Bound to -Name (ByPropertyName). Text.
+- `TimeSpan`: Bound to -DisplayPeriod (ByPropertyName).
+- `ZabbixDashboardPageWidgetRequest[]`: Bound to -Widget (ByPropertyName). widgets of a ZabbixDashboardPageRequest.
 
 ## OUTPUTS
 
-- `Hashtable`: A hashtable.
+- `ZabbixDashboardPageRequest`: pages of a ZabbixDashboardCreateRequest.
 
 ## RELATED LINKS
 

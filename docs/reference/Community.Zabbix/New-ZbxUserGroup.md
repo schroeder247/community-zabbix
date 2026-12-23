@@ -85,7 +85,7 @@ They use these [example objects](README.md#example-objects), which the script on
 ### Example 1: Create a user group
 
 ```powershell
-New-ZbxUserGroup -Name 'Night shift' -HostGroupRight @{ Id = (Get-ZbxHostGroup -Name 'Linux servers').GroupId; Permission = 'Read' }
+New-ZbxUserGroup -Name 'Night shift' -HostGroupRight (Get-ZbxHostGroup -Name 'Linux servers' | New-ZbxUserGroupRight -Permission Read)
 ```
 
 Creates a user group named Night shift. The command writes the new user group, read back from the server.

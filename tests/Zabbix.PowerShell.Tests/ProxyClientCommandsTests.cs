@@ -9,7 +9,7 @@ using Community.Zabbix.Proxy;
 
 namespace Community.Zabbix.PowerShell.Tests;
 
-/// <summary>The active-proxy client: <c>Start-/Get-/Stop-ZbxActiveProxy</c>, <c>Get-ZbxActiveProxyLog</c>, <c>Receive-ZbxProxyConfig</c>, <c>Send-ZbxProxyData</c>, the history/data constructors, and the PowerShellProxy sample's session.</summary>
+/// <summary>The active-proxy client: <c>Start-ZbxActiveProxy</c>, <c>Get-/Stop-ZbxSession</c>, <c>Get-ZbxSessionLog</c>, <c>Receive-ZbxProxyConfig</c>, <c>Send-ZbxProxyData</c>, the history/data constructors, and the PowerShellProxy sample's session.</summary>
 public sealed class ProxyClientCommandsTests
 {
     private static readonly TimeSpan Guard = TimeSpan.FromSeconds(30);
@@ -31,12 +31,12 @@ public sealed class ProxyClientCommandsTests
 
             Assert.Contains("\"request\":\"proxy config\"", await arrived.Task.WaitAsync(Guard, TestContext.Current.CancellationToken), StringComparison.Ordinal);
 
-            Run found = shell.Invoke("Get-ZbxActiveProxy probe");
+            Run found = shell.Invoke("Get-ZbxSession probe");
             Assert.Same(session, Assert.Single(found.Output).BaseObject);
         }
         finally
         {
-            shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
             await server.DisposeAsync();
         }
     }
@@ -61,7 +61,7 @@ public sealed class ProxyClientCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
             await server.DisposeAsync();
         }
     }
@@ -86,11 +86,11 @@ public sealed class ProxyClientCommandsTests
         {
             shell.Invoke($"Start-ZbxActiveProxy probe zbx-proxy '127.0.0.1:{server.Port}' -Confirm:$false");
 
-            Run stopped = shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
+            Run stopped = shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
             Assert.Empty(stopped.Errors);
 
-            Run after = shell.Invoke("Get-ZbxActiveProxy probe");
-            Assert.Contains("ZabbixActiveProxyNotFound", Assert.Single(after.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+            Run after = shell.Invoke("Get-ZbxSession probe");
+            Assert.Contains("ZabbixSessionNotFound", Assert.Single(after.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
         }
         finally
         {
@@ -103,10 +103,10 @@ public sealed class ProxyClientCommandsTests
     {
         using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke("Get-ZbxActiveProxy nope");
+        Run run = shell.Invoke("Get-ZbxSession nope");
 
         Assert.Empty(run.Output);
-        Assert.Contains("ZabbixActiveProxyNotFound", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Contains("ZabbixSessionNotFound", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -128,7 +128,7 @@ public sealed class ProxyClientCommandsTests
             Run log;
             do
             {
-                log = shell.Invoke("Get-ZbxActiveProxyLog probe");
+                log = shell.Invoke("Get-ZbxSessionLog probe");
             } while (log.Output.Count == 0 && DateTime.UtcNow < deadline);
 
             Assert.Empty(log.Errors);
@@ -136,7 +136,7 @@ public sealed class ProxyClientCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
             await server.DisposeAsync();
         }
     }
@@ -259,7 +259,7 @@ public sealed class ProxyClientCommandsTests
     public void New_ZbxProxyHistoryItem_never_stamps_two_entries_alike_across_calls()
     {
         // History keys a value on (itemid, clock, ns): on a frozen clock, each call of the runspace still gets its own
-        // instant, from the stamp Send-ZbxData and Write-ZbxPassiveProxyHistory take theirs from.
+        // instant, from the stamp Send-ZbxData and Write-ZbxProxyHistory take theirs from.
         var clock = new Microsoft.Extensions.Time.Testing.FakeTimeProvider(DateTimeOffset.FromUnixTimeSeconds(1_790_000_000));
         using Shell shell = Shell.Open();
         shell.Context.Time = clock;
@@ -288,7 +288,7 @@ public sealed class ProxyClientCommandsTests
     }
 
     [Fact]
-    public async Task Register_ZbxActiveProxyDataProvider_s_page_reaches_the_server_on_the_next_refresh_tick()
+    public async Task Register_ZbxProxyDataProvider_of_an_active_proxy_s_page_reaches_the_server_on_the_next_refresh_tick()
     {
         FakeTrapper server = FakeTrapper.Start();
         server.On("proxy config", "{}");
@@ -301,7 +301,7 @@ public sealed class ProxyClientCommandsTests
             await arrived.Task.WaitAsync(Guard, TestContext.Current.CancellationToken);
 
             Run registered = shell.Invoke("""
-                Register-ZbxActiveProxyDataProvider probe { [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.ZabbixProxyHistoryItem[]]@([Community.Zabbix.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'provided'))) } -PassThru
+                Register-ZbxProxyDataProvider probe { [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.ZabbixProxyHistoryItem[]]@([Community.Zabbix.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'provided'))) } -PassThru
                 """);
             Assert.Empty(registered.Errors);
 
@@ -310,7 +310,7 @@ public sealed class ProxyClientCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
             await server.DisposeAsync();
         }
     }
@@ -333,7 +333,7 @@ public sealed class ProxyClientCommandsTests
         {
             Run started = shell.Invoke($"Start-ZbxActiveProxy probe zbx-proxy '127.0.0.1:{server.Port}' -RefreshInterval 00:00:00.050 -Confirm:$false -PassThru");
             var session = Assert.IsType<ZabbixActiveProxySession>(Assert.Single(started.Output).BaseObject);
-            shell.Invoke("Register-ZbxActiveProxyDataProvider probe { [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.ZabbixProxyHistoryItem[]]@([Community.Zabbix.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'refused'))) }");
+            shell.Invoke("Register-ZbxProxyDataProvider probe { [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.ZabbixProxyHistoryItem[]]@([Community.Zabbix.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'refused'))) }");
 
             await WaitForAsync(server, "proxy data", static frame => frame.TryGetProperty("history data", out _));
             await WaitForAsync(server, "proxy data", static frame => !frame.TryGetProperty("history data", out _));
@@ -343,13 +343,13 @@ public sealed class ProxyClientCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
             await server.DisposeAsync();
         }
     }
 
     [Fact]
-    public async Task Register_ZbxActiveProxyDataProvider_hands_ArgumentList_to_the_scriptblock_after_the_configuration()
+    public async Task Register_ZbxProxyDataProvider_of_an_active_proxy_hands_ArgumentList_to_the_scriptblock_after_the_configuration()
     {
         FakeTrapper server = FakeTrapper.Start();
         server.On("proxy config", "{}");
@@ -359,7 +359,7 @@ public sealed class ProxyClientCommandsTests
         {
             shell.Invoke($"Start-ZbxActiveProxy probe zbx-proxy '127.0.0.1:{server.Port}' -RefreshInterval 00:00:00.050 -Confirm:$false");
             Run registered = shell.Invoke("""
-                Register-ZbxActiveProxyDataProvider probe {
+                Register-ZbxProxyDataProvider probe {
                     param($config, $value)
                     [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.ZabbixProxyHistoryItem[]]@([Community.Zabbix.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), "$($config.GetType().Name): $value")))
                 } -ArgumentList 'handed over'
@@ -371,7 +371,7 @@ public sealed class ProxyClientCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
             await server.DisposeAsync();
         }
     }
@@ -408,7 +408,7 @@ public sealed class ProxyClientCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
             await server.DisposeAsync();
             Directory.Delete(folder, recursive: true);
         }
@@ -452,7 +452,7 @@ public sealed class ProxyClientCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
             await server.DisposeAsync();
             Directory.Delete(folder, recursive: true);
         }
@@ -503,7 +503,7 @@ public sealed class ProxyClientCommandsTests
     }
 
     [Fact]
-    public async Task Register_ZbxActiveProxyTaskHandler_runs_a_task_from_the_ack_and_uploads_its_result()
+    public async Task Register_ZbxProxyTaskHandler_of_an_active_proxy_runs_a_task_from_the_ack_and_uploads_its_result()
     {
         FakeTrapper server = FakeTrapper.Start();
         server.On("proxy config", "{}");
@@ -519,9 +519,9 @@ public sealed class ProxyClientCommandsTests
             shell.Invoke($"Start-ZbxActiveProxy probe zbx-proxy '127.0.0.1:{server.Port}' -RefreshInterval 00:00:00.050 -Confirm:$false");
             // The handler first: the provider's page is what makes the session upload, and the first upload's answer
             // carries the task; a handler registered after it races the task.
-            Run registered = shell.Invoke("Register-ZbxActiveProxyTaskHandler probe { param($task) 'handled: ' + $task.Command } -PassThru");
+            Run registered = shell.Invoke("Register-ZbxProxyTaskHandler probe { param($task) 'handled: ' + $task.Command } -PassThru");
             Assert.Empty(registered.Errors);
-            shell.Invoke("Register-ZbxActiveProxyDataProvider probe { [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.ZabbixProxyHistoryItem[]]@([Community.Zabbix.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'kick'))) }");
+            shell.Invoke("Register-ZbxProxyDataProvider probe { [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.ZabbixProxyHistoryItem[]]@([Community.Zabbix.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'kick'))) }");
 
             JsonElement frame = await WaitForAsync(server, "proxy data", static frame => frame.TryGetProperty("tasks", out _));
             Assert.Equal("handled: ls", frame.GetProperty("tasks")[0].GetProperty("info").GetString());
@@ -529,7 +529,7 @@ public sealed class ProxyClientCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
             await server.DisposeAsync();
         }
     }
@@ -547,7 +547,7 @@ public sealed class ProxyClientCommandsTests
         {
             shell.Invoke($"Start-ZbxActiveProxy probe zbx-proxy '127.0.0.1:{server.Port}' -RefreshInterval 00:00:00.050 -Confirm:$false");
             Run registered = shell.Invoke("""
-                Register-ZbxActiveProxyDataProvider probe {
+                Register-ZbxProxyDataProvider probe {
                     $global:zbxAsked = 1 + [int]$global:zbxAsked
                     $id = if ($global:zbxAsked -eq 1) { 1700000000000 } else { 1 }
                     [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.ZabbixProxyHistoryItem[]]@([Community.Zabbix.ZabbixProxyHistoryItem]::new($id, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), "row $global:zbxAsked")))
@@ -563,7 +563,7 @@ public sealed class ProxyClientCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
             await server.DisposeAsync();
         }
 
@@ -571,7 +571,7 @@ public sealed class ProxyClientCommandsTests
     }
 
     [Fact]
-    public async Task Register_ZbxActiveProxyTaskHandler_runs_a_check_now_task_and_reports_nothing()
+    public async Task Register_ZbxProxyTaskHandler_of_an_active_proxy_runs_a_check_now_task_and_reports_nothing()
     {
         // A check-now task has no result in Zabbix's protocol (tm_process_check_now).
         FakeTrapper server = FakeTrapper.Start();
@@ -584,9 +584,9 @@ public sealed class ProxyClientCommandsTests
         try
         {
             shell.Invoke($"Start-ZbxActiveProxy probe zbx-proxy '127.0.0.1:{server.Port}' -RefreshInterval 00:00:00.050 -Confirm:$false");
-            Run registered = shell.Invoke("Register-ZbxActiveProxyTaskHandler probe { param($task) 'checked ' + $task.ItemId } -PassThru");
+            Run registered = shell.Invoke("Register-ZbxProxyTaskHandler probe { param($task) 'checked ' + $task.ItemId } -PassThru");
             Assert.Empty(registered.Errors);
-            shell.Invoke("Register-ZbxActiveProxyDataProvider probe { [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.ZabbixProxyHistoryItem[]]@([Community.Zabbix.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'kick'))) }");
+            shell.Invoke("Register-ZbxProxyDataProvider probe { [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.ZabbixProxyHistoryItem[]]@([Community.Zabbix.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'kick'))) }");
 
             // The first upload's answer carries the task; the uploads after it are the ones its result would have joined.
             await WaitForAsync(server, "proxy data", _ => Volatile.Read(ref replies) >= 3);
@@ -595,7 +595,7 @@ public sealed class ProxyClientCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
             await server.DisposeAsync();
         }
     }

@@ -81,7 +81,7 @@ Get-ZbxCepRule
 
 ## DESCRIPTION
 
-An event processing rule matches incoming events against a filter within a time window and applies its operations to them, in sort order (Zabbix 8.0 and later). The Get-ZbxCepRule cmdlet reads them with ceprule.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole ceprule.get selection in -Filter. It writes ZabbixCepRule objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+An event processing rule matches incoming events against a filter within a time window and applies its operations to them, in sort order (Zabbix 8.0 and later). The Get-ZbxCepRule cmdlet reads them with ceprule.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole ceprule.get selection in -Filter. It writes ZabbixCepRule objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

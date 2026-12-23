@@ -71,18 +71,18 @@ A service models a business service as a tree whose status follows its child ser
 ### Example 1: Create a service that follows tagged problems
 
 ```powershell
-$tag = New-ZbxServiceProblemTag -Tag 'service' -Operator Equal -Value 'checkout'
+$tag = New-ZbxTagFilter 'service' 'checkout'
 New-ZbxService -Name 'Checkout' -Algorithm MostCritical -Position 0 -ProblemTag $tag |
     Select-Object ServiceId, Name, Status, Algorithm
 ```
 
-A service's status comes from the problems whose tags match its -ProblemTag (built with New-ZbxServiceProblemTag). -Algorithm MostCritical takes the worst status; -SortOrder is required by the API.
+A service's status comes from the problems whose tags match its -ProblemTag (built with New-ZbxTagFilter). -Algorithm MostCritical takes the worst status; -SortOrder is required by the API.
 
 ### Example 2: Build a service tree
 
 ```powershell
-$null = New-ZbxService -Name 'Payments' -Algorithm MostCritical -Position 1 -ProblemTag (New-ZbxServiceProblemTag -Tag 'service' -Value 'payments')
-$null = New-ZbxService -Name 'Web checkout' -Algorithm MostCritical -Position 0 -Child 'Checkout', 'Payments' -Tag @{ Tag = 'team'; Value = 'web' }
+$null = New-ZbxService -Name 'Payments' -Algorithm MostCritical -Position 1 -ProblemTag (New-ZbxTagFilter 'service' 'payments')
+$null = New-ZbxService -Name 'Web checkout' -Algorithm MostCritical -Position 0 -Child 'Checkout', 'Payments' -Tag (New-ZbxTag 'team' 'web')
 (Get-ZbxService -Name 'Web checkout' -Include Children).Children.Name
 ```
 

@@ -81,7 +81,7 @@ public sealed class AdversarialCancellationTests
         await Assert.ThrowsAsync<PipelineStoppedException>(() => Step(call.Running, "the pipeline's output to fault"));
         Assert.Equal(PSInvocationState.Stopped, call.InvocationStateInfo.State);
         server.Release(stalled);
-        Run after = shell.Invoke("Get-ZbxApiVersion");
+        Run after = shell.Invoke("Get-ZbxApiInfo | ForEach-Object Version");
         Assert.Empty(after.Errors);
         Assert.Equal(new Version(7, 0, 31), Assert.Single(after.Output).BaseObject);
     }

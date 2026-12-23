@@ -15,8 +15,8 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// A session (an agent, a proxy, a watch) lives in its PowerShell session and ends with it, so a script that only
 /// starts one ends at once and takes the session with it. <c>Wait-ZbxSession</c> is the command such a script ends on:
 /// it blocks while the sessions run and writes what they log at Warning or above as it happens. Without arguments it
-/// waits for every session of the PowerShell session, of every kind and whichever module started it; <c>-Name</c> selects
-/// by name, and sessions piped from a <c>Get-</c> command are waited for themselves.
+/// waits for every session of the PowerShell session, of every kind and whichever module started it; <c>-Name</c> and
+/// <c>-Kind</c> select among them, and sessions piped from <c>Get-ZbxSession</c> are waited for themselves.
 /// </para>
 /// <para type="description">
 /// Ctrl+C (the host stops the pipeline) stops the sessions, each delivering what it still holds, before the command
@@ -28,7 +28,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// </para>
 /// </summary>
 [Cmdlet(VerbsLifecycle.Wait, "ZbxSession", DefaultParameterSetName = ZabbixParameterSets.ByName)]
-public sealed class WaitZbxSessionCommand : ZabbixCmdlet
+public sealed class WaitZbxSessionCommand : ZabbixSessionCmdlet
 {
     /// <summary>
     /// The sessions' names (the <c>-Name</c> each was started with), with wildcards, given or piped as text: every
@@ -40,15 +40,7 @@ public sealed class WaitZbxSessionCommand : ZabbixCmdlet
     [SupportsWildcards]
     [ValidateNotNullOrEmpty]
     [ZabbixAnySessionCompleter]
-    public string[]? Name { get; set; }
-
-    /// <summary>
-    /// The sessions themselves, given or piped from <c>Get-ZbxActiveAgent</c>, <c>Get-ZbxPassiveAgent</c>,
-    /// <c>Get-ZbxActiveProxy</c>, <c>Get-ZbxPassiveProxy</c> or <c>Start-ZbxWatch</c>, of any kinds together.
-    /// </summary>
-    [Parameter(Mandatory = true, ValueFromPipeline = true, ParameterSetName = ZabbixParameterSets.Pipeline)]
-    [ValidateNotNullOrEmpty]
-    public IZabbixSession[]? InputObject { get; set; }
+    public override string[]? Name { get; set; }
 
     /// <summary>
     /// How long to wait at most: Zabbix's time suffix (<c>'5m'</c>), seconds or a time span; without it, until every
@@ -74,17 +66,6 @@ public sealed class WaitZbxSessionCommand : ZabbixCmdlet
     {
         foreach (IZabbixSession session in Selected())
             if (!_sessions.Contains(session)) _sessions.Add(session);
-    }
-
-    // The sessions this record selects: the piped ones that still run, or the running ones the names select.
-    private IReadOnlyList<IZabbixSession> Selected()
-    {
-        IReadOnlyCollection<IZabbixSession> running = ZabbixContext.Sessions.All;
-        if (InputObject is { } given) return [.. given.Where(session => running.Any(held => ReferenceEquals(held, session)))];
-        IReadOnlyList<IZabbixSession> selected = ZabbixSessionNames.Select(running, Name, out IReadOnlyList<string> missing);
-        foreach (string name in missing)
-            WriteError(new ErrorRecord(new ItemNotFoundException($"no session is named '{name}'"), "ZabbixSessionNotFound", ErrorCategory.ObjectNotFound, name));
-        return selected;
     }
 
     /// <inheritdoc/>

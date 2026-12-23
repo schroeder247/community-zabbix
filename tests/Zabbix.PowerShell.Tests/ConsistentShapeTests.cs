@@ -144,10 +144,10 @@ public sealed class ConsistentShapeTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("$c = New-ZbxNetworkDiscoveryCheck Icmp -Unique -AllowRedirect:$false -HostSource Dns -NameSource IP; $c | ConvertTo-Json -Compress");
+        Run run = shell.Invoke("$c = New-ZbxNetworkDiscoveryCheck Icmp -Unique -AllowRedirect:$false -HostSource Dns -NameSource IP; $c");
 
         Assert.Empty(run.Errors);
-        using JsonDocument check = JsonDocument.Parse((string)Assert.Single(run.Output).BaseObject);
+        using JsonDocument check = JsonDocument.Parse(ZabbixJsonShape.FromShell(new System.Collections.Hashtable { ["part"] = Assert.Single(run.Output) }).GetProperty("part").GetRawText());
         Assert.Equal("1", Text(check.RootElement.GetProperty("uniq")));
         Assert.Equal("0", Text(check.RootElement.GetProperty("allow_redirect")));
         Assert.Equal("1", Text(check.RootElement.GetProperty("host_source")));

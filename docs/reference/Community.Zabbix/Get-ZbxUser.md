@@ -113,7 +113,7 @@ Get-ZbxUser
 
 ## DESCRIPTION
 
-A user is an account that logs in to the frontend or the API, with its role, its user groups and the media it is notified on. The Get-ZbxUser cmdlet reads them with user.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole user.get selection in -Filter. -UserGroup and -MediaType narrow the result to the users of the objects given, each a name, an id or a piped object. It writes ZabbixUser objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A user is an account that logs in to the frontend or the API, with its role, its user groups and the media it is notified on. The Get-ZbxUser cmdlet reads them with user.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole user.get selection in -Filter. -UserGroup and -MediaType narrow the result to the users of the objects given, each a name, an id or a piped object. It writes ZabbixUser objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -126,7 +126,7 @@ They use these [example objects](README.md#example-objects), which the script on
 Then run this page's own setup:
 
 ```powershell
-$null = New-ZbxUser -UserName 'jdoe' -FirstName 'John' -LastName 'Doe' -Password (ConvertTo-SecureString 'Chang3-me-at-first-login!' -AsPlainText -Force) -Role 'User role' -UserGroup 'Operators' -Media @{ MediaTypeId = (Get-ZbxMediaType -Name 'Email').MediaTypeId; SendTo = @('jdoe@example.com') }
+$null = New-ZbxUser -UserName 'jdoe' -FirstName 'John' -LastName 'Doe' -Password (ConvertTo-SecureString 'Chang3-me-at-first-login!' -AsPlainText -Force) -Role 'User role' -UserGroup 'Operators' -Media (Get-ZbxMediaType -Name 'Email' | New-ZbxUserMedia -SendTo 'jdoe@example.com')
 ```
 
 ### Example 1: Get a user by username

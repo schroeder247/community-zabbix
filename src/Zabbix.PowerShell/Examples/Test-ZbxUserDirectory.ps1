@@ -9,17 +9,15 @@ Tests the connection to an LDAP directory and a user's login through it.
 .DESCRIPTION
 The Test-ZbxUserDirectory cmdlet sends the settings of an LDAP user directory with userdirectory.test, as the Test
 button of the frontend's directory form does: the server connects, binds, searches for the test user and checks the
-password. -Request carries the settings, cast from a hashtable keyed by the API's field names; a directory that already
-exists is named by its userdirectoryid. A failed test is an error that names what went wrong, so use -ErrorAction Stop
+password of -Credential. -UserDirectory tests a directory that Zabbix has, with its stored settings; without it, the
+settings given are tested before a directory is made of them. A failed test is an error that names what went wrong, so use -ErrorAction Stop
 to catch it.
 #>
 #region Test a directory's settings before saving them
 # The test logs in as jdoe through the directory; the error says which step failed.
 try {
-    Test-ZbxUserDirectory -Request @{
-        IdpType = 'Ldap'; Host = 'ldap.example.com'; Port = 389; BaseDN = 'ou=people,dc=example,dc=com'; SearchAttribute = 'uid'
-        TestUserName = 'jdoe'; TestPassword = 'Chang3-me'
-    } -ErrorAction Stop
+    $login = [pscredential]::new('jdoe', (ConvertTo-SecureString 'Chang3-me' -AsPlainText -Force))
+    Test-ZbxUserDirectory -LdapHost 'ldap.example.com' -Port 389 -BaseDN 'ou=people,dc=example,dc=com' -SearchAttribute 'uid' -Credential $login -ErrorAction Stop
     'The directory accepted the test login.'
 }
 catch {

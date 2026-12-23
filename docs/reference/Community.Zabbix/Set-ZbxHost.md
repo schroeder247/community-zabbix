@@ -197,7 +197,7 @@ Set-ZbxHost 'web-02' -UnlinkTemplate 'Web App' -Clear -Confirm:$false
 ### Example 5: Replace a host's tags
 
 ```powershell
-Set-ZbxHost 'web-02' -Tag @{ Tag = 'env'; Value = 'staging' }, @{ Tag = 'team'; Value = 'shop' }
+Set-ZbxHost 'web-02' -Tag (New-ZbxTag 'env' 'staging'), (New-ZbxTag 'team' 'shop')
 (Get-ZbxHost -Name 'web-02' -Include Tags).Tags | Select-Object Tag, Value
 ```
 

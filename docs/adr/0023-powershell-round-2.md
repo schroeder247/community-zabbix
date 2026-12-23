@@ -256,3 +256,5 @@ internal sealed class ZabbixValueAttribute<T> : ArgumentTransformationAttribute 
   `Timeout` once their types agree.
 
 *Amended by [0025](0025-review-of-the-finished-shape.md) §7:* The cmdlet base classes are public with `private protected` constructors and machinery; only their parameters are API.
+
+*Amended by [0039](0039-powershell-helpers-and-sessions.md):* One set of session commands serves agents, proxies and watches, and one `Register-ZbxProxyDataProvider` and `Register-ZbxProxyTaskHandler` both kinds of proxy.

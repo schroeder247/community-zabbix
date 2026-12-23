@@ -93,7 +93,7 @@ Get-ZbxConnector
 
 ## DESCRIPTION
 
-A connector streams item values or events to an external HTTP endpoint as newline-delimited JSON, for a system outside Zabbix to consume. The Get-ZbxConnector cmdlet reads them with connector.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole connector.get selection in -Filter. It writes ZabbixConnector objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A connector streams item values or events to an external HTTP endpoint as newline-delimited JSON, for a system outside Zabbix to consume. The Get-ZbxConnector cmdlet reads them with connector.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole connector.get selection in -Filter. It writes ZabbixConnector objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

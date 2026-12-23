@@ -60,11 +60,11 @@ The API's other methods, and the tasks a server administrator scripts, have comm
 
 | Area | Commands |
 | --- | --- |
-| Hosts and templates | `Add-` and `Remove-ZbxHostGroupMember`, `Add-` and `Remove-ZbxHostTemplate` (link and unlink), `Remove-ZbxTag` (one tag, the others kept), `Enable-ZbxHost`, `Copy-ZbxHost` and `Copy-ZbxTemplate` (one source to another name), `Copy-ZbxItem` (onto other hosts), `Wait-ZbxHost` (until a host exists) |
+| Hosts and templates | `Add-` and `Remove-ZbxHostGroupMember`, `Add-` and `Remove-ZbxHostTemplate` (link and unlink), `Add-` and `Remove-ZbxTag` (one tag, the others kept, on any object with tags), `Enable-ZbxHost`, `Copy-ZbxHost` and `Copy-ZbxTemplate` (one source to another name), `Copy-ZbxItem` (onto other hosts), `Wait-ZbxHost` (until a host exists) |
 | Problems and checks | `Confirm-ZbxProblem` (acknowledge, with a message, a severity, suppression, or closing), `Invoke-ZbxCheckNow`, `Invoke-ZbxScript` (on a host or for an event), `Test-ZbxExpression`, `Clear-ZbxHistory` |
 | Server settings | `Get-` and `Set-ZbxSetting`, `Get-` and `Set-ZbxAuthentication`, `Get-` and `Set-ZbxAutoregistration`, `Get-` and `Set-ZbxHousekeeping` |
 | Users and permissions | `Unblock-ZbxUser`, `Reset-ZbxUserTotp`, `Invoke-ZbxUserProvision`, `Test-ZbxUserDirectory`, `Invoke-ZbxHostGroupPropagation`, `Invoke-ZbxTemplateGroupPropagation` |
-| The server and its proxies | `Get-ZbxHANode`, `Get-ZbxTask` and `New-ZbxTask`, `Invoke-ZbxDiagnostic`, `Sync-ZbxProxyConfig`, `Resolve-ZbxTrapperEndpoint` (the trapper a host's values go to), `Test-ZbxMediaType` |
+| The server and its proxies | `Get-ZbxHANode`, `Get-ZbxTask`, `Invoke-ZbxDiagnostic` (of the server, or of a proxy with `-Proxy`), `Sync-ZbxProxyConfig`, `Resolve-ZbxTrapperEndpoint` (the trapper a host's values go to), `Test-ZbxMediaType` |
 | Parts of other objects | `New-ZbxNetworkDiscoveryCheck` (a check for a discovery rule), `Publish-ZbxDashboard` (a dashboard from a document), `Get-ZbxGraphItem`, `Get-ZbxSli` |
 
 ## Schedule maintenance
@@ -159,7 +159,7 @@ import it.
 ```powershell
 Export-ZbxConfiguration -Template 'Linux by Zabbix agent' -Path ./linux.yaml
 Test-ZbxConfiguration ./linux.yaml
-Compare-ZbxConfiguration -Path ./linux.yaml -Rules @{ Templates = @{ UpdateExisting = $true } }
+Compare-ZbxConfiguration -Path ./linux.yaml -Rules (New-ZbxImportRule -UpdateExisting Templates)
 Copy-ZbxHost -Name 'web-01' -NewName 'web-03'                  # export, rename and import in one command
 ```
 
@@ -243,7 +243,7 @@ Export-ZbxConfiguration -Template 'Lab app' -Path ./lab-app.yaml
 Test-ZbxConfiguration ./lab-app.yaml
 
 Set-ZbxTemplate -Name 'Lab app' -Description 'changed by hand'
-$rules = @{ Templates = @{ UpdateExisting = $true } }
+$rules = New-ZbxImportRule -UpdateExisting Templates
 $drift = Compare-ZbxConfiguration -Path ./lab-app.yaml -Rules $rules
 $drift.templates.updated | ForEach-Object { '{0}: "{1}" on the server, "{2}" in the file' -f $_.before.template, $_.before.description, $_.after.description }
 

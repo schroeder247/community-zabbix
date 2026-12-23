@@ -3,7 +3,7 @@
 
 ## SYNOPSIS
 
-Builds an action condition for the -Filter conditions of New-ZbxAction and Set-ZbxAction.
+Builds an action condition for the -Condition of New-ZbxActionFilter.
 
 ## SYNTAX
 
@@ -19,7 +19,7 @@ New-ZbxActionCondition
 
 ## DESCRIPTION
 
-A condition decides which events an action reacts to: a host group, a trigger severity, a tag value and so on. The New-ZbxActionCondition cmdlet writes it as a hashtable keyed by the API's field names, which the -Filter conditions of New-ZbxAction and Set-ZbxAction take as it is, alone or in an array. -ConditionType is positional. Nothing is sent to the server, so the command needs no connection.
+A condition decides which events an action reacts to: a host group, a trigger severity, a tag value and so on. The New-ZbxActionCondition cmdlet writes it as a typed object, which the -Condition of New-ZbxActionFilter takes as it is, alone or in an array. -ConditionType is positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 
@@ -33,12 +33,12 @@ They use these [example objects](README.md#example-objects), which the script on
 
 ```powershell
 $severity = New-ZbxActionCondition -ConditionType TriggerSeverity -Operator MoreEqual -Value 5
-$notify = New-ZbxActionOperation -OperationType Message -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage @{ DefaultMessage = $true }
-New-ZbxAction -Name 'Notify on disaster' -EventSource Triggers -Filter @{ EvaluationType = 'AndOr'; Conditions = @($severity) } -Operation $notify |
+$notify = New-ZbxActionOperation -OperationType Message -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage (New-ZbxActionMessage -DefaultMessage)
+New-ZbxAction -Name 'Notify on disaster' -EventSource Triggers -Filter (New-ZbxActionFilter AndOr -Condition $severity) -Operation $notify |
     Select-Object ActionId, Name, Status
 ```
 
-The builder only writes a hashtable in the wire shape of one filter condition; nothing reaches the server until New-ZbxAction sends it in -Filter. Operator MoreEqual with value 5 reads "severity is Disaster or higher".
+The command only builds the condition; New-ZbxActionFilter joins conditions into the action's -Filter, and nothing reaches the server until New-ZbxAction. Operator MoreEqual with value 5 reads "severity is Disaster or higher".
 
 ### Example 2: Combine several conditions with a custom formula
 
@@ -48,8 +48,8 @@ $conditions = @(
     New-ZbxActionCondition -ConditionType TriggerSeverity -Operator MoreEqual -Value 4 -FormulaId B
     New-ZbxActionCondition -ConditionType EventTagValue -Operator Equal -Value2 'env' -Value 'prod' -FormulaId C
 )
-$notify = New-ZbxActionOperation -OperationType Message -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage @{ DefaultMessage = $true }
-$null = New-ZbxAction -Name 'Web alerts' -EventSource Triggers -Filter @{ EvaluationType = 'Expression'; Formula = 'A and (B or C)'; Conditions = $conditions } -Operation $notify
+$notify = New-ZbxActionOperation -OperationType Message -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage (New-ZbxActionMessage -DefaultMessage)
+$null = New-ZbxAction -Name 'Web alerts' -EventSource Triggers -Filter (New-ZbxActionFilter Expression -Formula 'A and (B or C)' -Condition $conditions) -Operation $notify
 (Get-ZbxAction -Name 'Web alerts' -Include Filter).Filter.Conditions | Format-Table FormulaId, ConditionType, Operator, Value, Value2
 ```
 
@@ -69,7 +69,7 @@ Arbitrary unique identifier, such as a capital letter, that refers to this condi
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -ConditionType
@@ -84,7 +84,7 @@ Kind of property the condition tests, such as host group, host, trigger, event s
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Operator
@@ -99,7 +99,7 @@ How the property is compared with the condition value, for example equals, does 
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Value
@@ -114,7 +114,7 @@ Value the property is compared with, such as an object ID, a severity number, a 
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Value2
@@ -129,7 +129,7 @@ Secondary value used by conditions that compare two things; for an event tag val
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### CommonParameters
@@ -138,11 +138,13 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-None.
+- `string`: Bound to -FormulaId (ByPropertyName), -Value (ByPropertyName), -Value2 (ByPropertyName). Text.
+- `ZabbixActionConditionType`: Bound to -ConditionType (ByPropertyName). What an action condition compares.
+- `ZabbixConditionOperator`: Bound to -Operator (ByPropertyName). How a condition compares its value.
 
 ## OUTPUTS
 
-- `Hashtable`: A hashtable.
+- `ZabbixActionFilterConditionRequest`: conditions of a ZabbixActionFilterRequest.
 
 ## RELATED LINKS
 

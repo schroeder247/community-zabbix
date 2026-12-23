@@ -9,7 +9,7 @@ $null = New-ZbxScript -Name 'Restart web service' -Scope Action -Type Script -Ex
 #region Send the default message to a user group
 # One operation of type Message; -OperationMessageGroup takes user group objects (a builder resolves no names, so read the
 # group first). DefaultMessage = $true sends the media type's default message; with no MediaTypeId it goes to every media.
-$notify = New-ZbxActionOperation -OperationType Message -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage @{ DefaultMessage = $true }
+$notify = New-ZbxActionOperation -OperationType Message -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage (New-ZbxActionMessage -DefaultMessage)
 New-ZbxAction -Name 'Notify on disaster' -EventSource Triggers -Operation $notify |
     Select-Object ActionId, Name, EventSource
 #endregion
@@ -19,10 +19,10 @@ New-ZbxAction -Name 'Notify on disaster' -EventSource Triggers -Operation $notif
 # step 1. -OperationCommand names the global script (scope Action) and -OperationCommandHost the host to run it on.
 $trigger = Get-ZbxTrigger -Name 'Too many requests on web-01'
 $operations = @(
-    New-ZbxActionOperation -OperationType Message -EscalationStepFrom 1 -EscalationStepTo 1 -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage @{ DefaultMessage = $true }
-    New-ZbxActionOperation -OperationType Command -EscalationStepFrom 2 -EscalationStepTo 2 -OperationCommand @{ ScriptId = (Get-ZbxScript -Name 'Restart web service').ScriptId } -OperationCommandHost (Get-ZbxHost -Name 'web-01')
+    New-ZbxActionOperation -OperationType Message -EscalationStepFrom 1 -EscalationStepTo 1 -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage (New-ZbxActionMessage -DefaultMessage)
+    New-ZbxActionOperation -OperationType Command -EscalationStepFrom 2 -EscalationStepTo 2 -OperationCommand (Get-ZbxScript -Name 'Restart web service') -OperationCommandHost (Get-ZbxHost -Name 'web-01')
 )
 $condition = New-ZbxActionCondition -ConditionType Trigger -Operator Equal -Value $trigger.TriggerId
-$null = New-ZbxAction -Name 'Escalate web problems' -EventSource Triggers -EscalationPeriod '15m' -Filter @{ EvaluationType = 'AndOr'; Conditions = @($condition) } -Operation $operations
+$null = New-ZbxAction -Name 'Escalate web problems' -EventSource Triggers -EscalationPeriod '15m' -Filter (New-ZbxActionFilter AndOr -Condition $condition) -Operation $operations
 (Get-ZbxAction -Name 'Escalate web problems' -Include Operations).Operations | Format-Table OperationType, EscalationStepFrom, EscalationStepTo
 #endregion

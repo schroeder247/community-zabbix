@@ -14,13 +14,5 @@ internal interface IZabbixSessionKind<TSelf> : IZabbixSession
     where TSelf : class, IZabbixSessionKind<TSelf>
 {
     /// <summary>The kind as a message names it (<c>agent</c>, <c>active-proxy</c>).</summary>
-    static abstract string Kind { get; }
-
-    /// <summary>
-    /// Whether Tab offers <paramref name="session"/> to <paramref name="commandName"/>: every running session of the kind,
-    /// unless a kind keeps two sorts under one type, as the agent sessions do.
-    /// </summary>
-    /// <param name="session">The running session.</param>
-    /// <param name="commandName">The command being completed.</param>
-    static virtual bool Offers(TSelf session, string commandName) => true;
+    static abstract string KindName { get; }
 }

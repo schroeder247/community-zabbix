@@ -67,7 +67,7 @@ Writes the new token (token.create, read back with token.get). It belongs to the
 ```powershell
 $created = New-ZbxToken -Name 'Inventory reader' -Generate
 Connect-ZbxServer -Uri 'https://zabbix.example/api_jsonrpc.php' -ApiToken $created.Secret -Name 'inventory' -NoDefault
-Get-ZbxApiVersion -Connection 'inventory'
+(Get-ZbxApiInfo -Connection 'inventory').Version
 Disconnect-ZbxServer -Name 'inventory'
 ```
 

@@ -8,10 +8,9 @@ using System.Text.Json;
 namespace Community.Zabbix.PowerShell.Tests;
 
 /// <summary>
-/// <c>New-ZbxHttpTest</c>/<c>Set-ZbxHttpTest</c>/<c>Remove-ZbxHttpTest</c> and
-/// <c>New-ZbxTask</c>, hand-written because their entity's <c>get</c> parameters record cannot implement
-/// <see cref="IZabbixGetParameters"/> (no <c>searchWildcardsEnabled</c>/<c>filter</c>+<c>search</c> respectively), so
-/// the generator skips them.
+/// <c>New-ZbxHttpTest</c>/<c>Set-ZbxHttpTest</c>/<c>Remove-ZbxHttpTest</c>,
+/// hand-written because their entity's <c>get</c> parameters record cannot implement
+/// <see cref="IZabbixGetParameters"/> (no <c>searchWildcardsEnabled</c>), so the generator skips them.
 /// </summary>
 public sealed class HttpTestAndTaskCommandsTests
 {
@@ -142,10 +141,11 @@ public sealed class HttpTestAndTaskCommandsTests
         Run run = shell.Invoke("New-ZbxHttpTestStep -Name 'Homepage' -Url 'http://localhost/' -StatusCodes '200'");
 
         Assert.Empty(run.Errors);
-        dynamic step = Assert.Single(run.Output);
-        Assert.Equal("Homepage", step.name);
-        Assert.Equal("200", step.status_codes);
-        Assert.False(((System.Collections.IDictionary)((System.Management.Automation.PSObject)step).BaseObject).Contains("no"));
+        var step = Assert.IsType<ZabbixHttpTestStepRequest>(Assert.Single(run.Output).BaseObject);
+        Assert.Equal("Homepage", step.Name);
+        Assert.Equal("200", step.StatusCodes);
+        // Unnumbered: New-ZbxHttpTest numbers the steps by their place.
+        Assert.Equal(0, step.StepNumber);
     }
 
     [Fact]
@@ -182,8 +182,8 @@ public sealed class HttpTestAndTaskCommandsTests
         Run run = shell.Invoke("New-ZbxHttpTestStep -Name 'Homepage' -Url 'http://localhost/' " + written);
 
         Assert.Empty(run.Errors);
-        var step = (System.Collections.IDictionary)Assert.Single(run.Output).BaseObject;
-        Assert.Equal(sent, step.Contains("follow_redirects") ? Convert.ToString(step["follow_redirects"], System.Globalization.CultureInfo.InvariantCulture) : null);
+        JsonElement step = ZabbixJsonShape.FromShell(new System.Collections.Hashtable { ["part"] = Assert.Single(run.Output) }).GetProperty("part");
+        Assert.Equal(sent, step.TryGetProperty("follow_redirects", out JsonElement follows) ? follows.GetString() : null);
     }
 
     [Fact]
@@ -421,29 +421,5 @@ public sealed class HttpTestAndTaskCommandsTests
         Assert.Equal("s3cret", request.GetProperty("http_password").GetString());
         Assert.StartsWith("ZabbixCredentialConflict,", Assert.Single(both.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
         Assert.Single(server.ParamsOf("httptest.update"));
-    }
-
-    [Fact]
-    public async Task New_ZbxTask_creates_a_check_now_task_and_reads_it_back()
-    {
-        await using FakeZabbix server = await FakeZabbix.StartAsync();
-        server.On("task.create", """{"taskids":["9"]}""");
-        server.On("task.get", """[{"taskid":"9","status":"1"}]""");
-        using Shell shell = Shell.Open();
-        shell.Connect(server);
-
-        Run run = shell.Invoke("""
-            $request = [Community.Zabbix.Requests.ZabbixTaskRequest]::new()
-            $itemProp = [Community.Zabbix.Requests.ZabbixTaskRequest].GetProperty('ItemId')
-            $itemProp.SetValue($request, [Community.Zabbix.ZabbixItemId]::new(100084))
-            New-ZbxTask -Type CheckNow -Request $request -Confirm:$false
-            """);
-
-        Assert.Empty(run.Errors);
-        dynamic created = Assert.Single(run.Output);
-        Assert.Equal("9", created.TaskId.ToString());
-        JsonElement request = Assert.Single(server.ParamsOf("task.create"));
-        Assert.Equal("100084", request.GetProperty("request").GetProperty("itemid").GetString());
-        Assert.Equal("6", request.GetProperty("type").GetRawText());
     }
 }

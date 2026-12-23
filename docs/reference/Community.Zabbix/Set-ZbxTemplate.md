@@ -109,7 +109,7 @@ A template is a reusable set of items, triggers, graphs, discovery rules and das
 
 The examples run from top to bottom in one session that is connected to a server (`Connect-ZbxServer`). Use a server you can afford to change, such as the [lab](../../start/lab.md): the setup and some examples create, change and delete objects.
 
-They use these [example objects](README.md#example-objects), which the script on that page creates: `Web App`, `{$APP.PORT}`.
+They use these [example objects](README.md#example-objects), which the script on that page creates: `Web App`.
 
 ### Example 1: Describe a template
 
@@ -122,7 +122,7 @@ Set-ZbxTemplate -Name 'Web App' -Description 'Monitors the web application tier'
 ### Example 2: Set a template's macros
 
 ```powershell
-Set-ZbxTemplate -Name 'Web App' -Macro @{ Macro = '{$APP.PORT}'; Value = '8080' }, @{ Macro = '{$APP.TIMEOUT}'; Value = '5s' }
+Set-ZbxTemplate -Name 'Web App' -Macro (New-ZbxMacro 'APP.PORT' '8080'), (New-ZbxMacro 'APP.TIMEOUT' '5s')
 ```
 
 -Macro replaces the template's macros; a host linked to the template inherits them unless it sets its own.

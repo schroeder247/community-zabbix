@@ -60,10 +60,38 @@ internal static class ZabbixJsonBinder
         ArgumentNullException.ThrowIfNull(typeInfo);
         object? unwrapped = Unwrap(value);
         if (typeInfo.Type.IsInstanceOfType(unwrapped)) return unwrapped;
+        if (IsRequestRecord(unwrapped)) return FromRecord(unwrapped!, typeInfo);
         object? shaped = AsHashtable(unwrapped) is { } table ? RemapKeys(table, typeInfo.Type) : unwrapped;
         JsonElement element = ZabbixJsonShape.FromShell(shaped);
         return element.Deserialize(typeInfo)
             ?? throw new ArgumentException(string.Create(CultureInfo.InvariantCulture, $"'{value}' does not shape a {typeInfo.Type.Name}"));
+    }
+
+    /// <summary>
+    /// Whether <paramref name="value"/> is one of the SDK's request records, what a <c>New-Zbx*</c> builder writes: it
+    /// binds to another request's record of the same shape (a dashboard page for a create to the page of an update). A
+    /// read record is not one: it says so itself where it may become a request (<c>ToRequest</c>).
+    /// </summary>
+    /// <param name="value">The unwrapped value.</param>
+    internal static bool IsRequestRecord([System.Diagnostics.CodeAnalysis.NotNullWhen(true)] object? value)
+        => value?.GetType() is { IsClass: true, Namespace: "Community.Zabbix.Requests" } type && ZabbixContracts.TryFind(type, out _);
+
+    // A request record as another of the same shape, through the wire form both share. A member the target doesn't have,
+    // or has as another enum (whose numbers mean something else), is refused rather than dropped or misread.
+    private static object FromRecord(object record, JsonTypeInfo target)
+    {
+        Dictionary<string, PropertyInfo> source = WireMap(record.GetType()), taken = WireMap(target.Type);
+        JsonElement element = ZabbixJsonShape.FromShell(record);
+        foreach (JsonProperty member in element.EnumerateObject())
+        {
+            if (member.Value.ValueKind == JsonValueKind.Null || !source.TryGetValue(member.Name, out PropertyInfo? from)) continue;
+            if (!taken.TryGetValue(member.Name, out PropertyInfo? to) || !SameMeaning(from, to))
+                throw new ArgumentException(string.Create(CultureInfo.InvariantCulture, $"a {record.GetType().Name} is not a {target.Type.Name}: its {from.Name} has no place there"));
+        }
+        return element.Deserialize(target)!;
+
+        static Type ValueType(PropertyInfo property) => Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
+        static bool SameMeaning(PropertyInfo from, PropertyInfo to) => !ValueType(from).IsEnum || ValueType(from) == ValueType(to);
     }
 
     /// <summary>

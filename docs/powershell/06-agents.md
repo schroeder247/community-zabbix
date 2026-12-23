@@ -54,7 +54,7 @@ A `Start-` command of the Agent module, or of the Proxy module in [chapter 7](07
 running after it returns, in the background of the runspace, under its `-Name`. The other commands find it by that name: as
 `-Name` when the session is what they act on (`Stop-`, `Get-`), and as `-Session` when they act on something in it (`Register-`,
 `Initialize-ZbxAgentHost`). Both also take the session object that `Get-` or `-PassThru` writes, from the pipeline too
-(`Get-ZbxPassiveAgent web-agent | Register-ZbxAgentHandler -KeyName app.health -ScriptBlock { 'ok' }`), and Tab offers the names
+(`Get-ZbxSession web-agent | Register-ZbxAgentHandler -KeyName app.health -ScriptBlock { 'ok' }`), and Tab offers the names
 of the running sessions of the kind. A handler is registered under a key's name, `-KeyName`, without parameters: it answers the
 key with any parameters.
 
@@ -71,9 +71,9 @@ app.queue[orders] depth of orders True
 agent.version     7.4.0           True
 ```
 
-- `Get-ZbxActiveAgent` and `Get-ZbxPassiveAgent` list the sessions, every one or those a name or a wildcard selects
-  (`Get-ZbxPassiveAgent web-*`).
-- `Stop-ZbxActiveAgent` and `Stop-ZbxPassiveAgent` end a session, as `Remove-Module` and a closing runspace do.
+- `Get-ZbxSession` lists the sessions of every kind, or those a name or a wildcard selects (`Get-ZbxSession web-*`). `-Kind`
+  narrows it to one kind, such as `ActiveAgent`.
+- `Stop-ZbxSession` ends a session, as `Remove-Module` and a closing runspace do.
 - A session lives in the PowerShell process that started it. When a script ends and its `pwsh` process exits, its sessions stop
   with it. [Keep a session running](08-automation.md#keep-a-session-running) shows the script that a service or a container
   runs.
@@ -140,8 +140,8 @@ in the session's `DestinationStatus`:
 
 ```powershell
 Start-ZbxActiveAgent -Name ha -HostName web-01 -Server 'zbx-a.example:10051,zbx-b.example:10051' -NoWait
-(Get-ZbxActiveAgent -Name ha).DestinationStatus | Format-Table Name, DeliveredCount, LastRefusal
-Stop-ZbxActiveAgent -Name ha
+(Get-ZbxSession -Name ha).DestinationStatus | Format-Table Name, DeliveredCount, LastRefusal
+Stop-ZbxSession -Name ha
 ```
 
 Against the lab, with `localhost:10051,127.0.0.1:10051` as the two destinations and a host the server doesn't have:
@@ -231,7 +231,7 @@ agent's configuration, tried in order, and the first that matches decides. A pat
 parameters, as in Zabbix, so a key that is asked both ways needs both lines:
 
 ```powershell
-Stop-ZbxPassiveAgent -Name web-agent
+Stop-ZbxSession -Name web-agent
 Start-ZbxPassiveAgent -Name web-agent -HostName web-02 -AllowedPeer '127.0.0.1' -Port 30150 `
     -KeyRule 'AllowKey=app.*', 'AllowKey=app.*[*]', 'AllowKey=agent.*', 'DenyKey=*' `
     -Handler (New-ZbxAgentHandler -KeyName app.health -ScriptBlock { 'ok' })
@@ -252,7 +252,7 @@ system.uname       False       This agent does not answer the key.
 
 `Initialize-ZbxAgentHost` creates or reuses the host, its interface, and one item per key the session answers of its own: its
 built-in keys, its plugins' keys and its scriptblock handlers' keys, not the bundled Zabbix keys, which a template asks for.
-`Publish-ZbxAgentHost` adds items for later handlers. `Unpublish-ZbxAgentHost` deletes only what the session created; with
+Run it again after you register more handlers, and it adds their items. `Unpublish-ZbxAgentHost` deletes only what the session created; with
 `-Stale`, only the items of keys the session no longer answers, asking for each.
 
 The commands use the connection, and create the host group when it's missing. For a passive session, `-InterfaceAddress` and
@@ -260,7 +260,7 @@ The commands use the connection, and create the host group when it's missing. Fo
 those are the gateway address and the network from [Start here](#start-here):
 
 ```powershell
-Stop-ZbxPassiveAgent -Name web-agent
+Stop-ZbxSession -Name web-agent
 Start-ZbxPassiveAgent -Name web-agent -HostName web-02 -AllowedPeer '127.0.0.1', '172.18.0.0/16' -Port 30150 `
     -Handler (New-ZbxAgentHandler -KeyName app.health -ScriptBlock { 'ok' })
 Initialize-ZbxAgentHost -Session web-agent -HostGroup 'Web servers' -InterfaceAddress '172.18.0.1' -InterfacePort 30150
@@ -308,7 +308,7 @@ Start-ZbxPassiveAgent -Name web -HostName web-01 -AllowedPeer '127.0.0.1', '10.0
 Register-ZbxAgentHandler -Session web -KeyName app.health -ScriptBlock { 'ok' }
 Register-ZbxAgentHandler -Session web -KeyName app.queue.depth -ScriptBlock { param($key) @(Get-ChildItem "/var/spool/app/$($key[0])").Count }
 Test-ZbxAgentItem 'app.queue.depth[orders]' -Session web                 # as the agent answers it, without a server
-Stop-ZbxPassiveAgent -Name web
+Stop-ZbxSession -Name web
 ```
 
 - **Its key and value.** A scriptblock's first argument is the parsed `ZabbixItemKey`, and what it writes, as text, is the value: one line
@@ -351,8 +351,8 @@ the server with an active check for `app.health`, which [exercise 6.2](#try-it) 
 $handler = New-ZbxAgentHandler -KeyName 'app.health' -ScriptBlock { 'ok' }
 Start-ZbxActiveAgent -Name 'web-active' -HostName 'web-01' -Server 'zabbix.example:10051' -Handler $handler
 Start-Sleep -Seconds 90
-(Get-ZbxActiveAgent -Name 'web-active').AgentStatus | Format-List DeliveredCount, RejectedCount, Stored, Held, LastDelivered, LastRefusal, Fault
-Stop-ZbxActiveAgent -Name 'web-active'
+(Get-ZbxSession -Name 'web-active').AgentStatus | Format-List DeliveredCount, RejectedCount, Stored, Held, LastDelivered, LastRefusal, Fault
+Stop-ZbxSession -Name 'web-active'
 ```
 
 ```text
@@ -386,13 +386,13 @@ Fault          :
 
 ## Read a session's log
 
-A session runs in the background, so its log is where to see why values don't arrive. `Get-ZbxActiveAgentLog` and
-`Get-ZbxPassiveAgentLog` read the entries a session keeps, and `Clear-ZbxActiveAgentLog` and `Clear-ZbxPassiveAgentLog` empty
-them. Each takes one session, by `-Name`, which is required. The log holds every level, down to each connection, so name the
+A session runs in the background, so its log is where to see why values don't arrive. `Get-ZbxSessionLog` reads the
+entries a session keeps, and `Clear-ZbxSessionLog` empties them. Each takes sessions by `-Name`, with wildcards, or from
+`Get-ZbxSession`. The log holds every level, down to each connection, so name the
 level you want:
 
 ```powershell
-Get-ZbxPassiveAgentLog -Name web-agent -Level Information -Tail 20 | Format-List Timestamp, Level, Message
+Get-ZbxSessionLog -Name web-agent -Level Information -Tail 20 | Format-List Timestamp, Level, Message
 ```
 
 ```text
@@ -428,11 +428,11 @@ what the examples need before they run:
 | Remove a handler without the confirmation prompt | [`Unregister-ZbxAgentHandler -Force`](../reference/Community.Zabbix.Agent/Unregister-ZbxAgentHandler.md) |
 | Choose what `agent.hostname` answers in a test, get the bare value, or bound a handler's time | [`Test-ZbxAgentItem -HostName`, `-Raw`, `-Timeout`](../reference/Community.Zabbix.Agent/Test-ZbxAgentItem.md) |
 | Provision a host with no session, and choose the items' value type | [`Initialize-ZbxAgentHost -Key`, `-HostName`, `-ValueType`](../reference/Community.Zabbix.Agent/Initialize-ZbxAgentHost.md) |
-| Add items for handlers registered later | [`Publish-ZbxAgentHost`](../reference/Community.Zabbix.Agent/Publish-ZbxAgentHost.md) |
+| Add items for handlers registered later | [`Initialize-ZbxAgentHost -Session`](../reference/Community.Zabbix.Agent/Initialize-ZbxAgentHost.md), run again |
 | Read the provisioned host back, with each item's handler | [`Get-ZbxAgentHost`](../reference/Community.Zabbix.Agent/Get-ZbxAgentHost.md) |
-| Export the provisioned host as YAML, JSON or XML | [`Export-ZbxAgentHost`](../reference/Community.Zabbix.Agent/Export-ZbxAgentHost.md) |
+| Export the provisioned host as YAML, JSON or XML | [`Export-ZbxConfiguration -Host`](../reference/Community.Zabbix/Export-ZbxConfiguration.md) |
 | Delete what a session created, or only its stale items | [`Unpublish-ZbxAgentHost`, `-Stale`, `-Force`](../reference/Community.Zabbix.Agent/Unpublish-ZbxAgentHost.md) |
-| List, stop, and read the log of a session | [`Get-ZbxActiveAgent`](../reference/Community.Zabbix.Agent/Get-ZbxActiveAgent.md), [`Get-ZbxPassiveAgent`](../reference/Community.Zabbix.Agent/Get-ZbxPassiveAgent.md), [`Stop-ZbxActiveAgent`](../reference/Community.Zabbix.Agent/Stop-ZbxActiveAgent.md), [`Stop-ZbxPassiveAgent`](../reference/Community.Zabbix.Agent/Stop-ZbxPassiveAgent.md), [`Get-ZbxActiveAgentLog`](../reference/Community.Zabbix.Agent/Get-ZbxActiveAgentLog.md), [`Get-ZbxPassiveAgentLog`](../reference/Community.Zabbix.Agent/Get-ZbxPassiveAgentLog.md), [`Clear-ZbxActiveAgentLog`](../reference/Community.Zabbix.Agent/Clear-ZbxActiveAgentLog.md), [`Clear-ZbxPassiveAgentLog`](../reference/Community.Zabbix.Agent/Clear-ZbxPassiveAgentLog.md) |
+| List, stop, and read the log of a session | [`Get-ZbxSession`](../reference/Community.Zabbix/Get-ZbxSession.md), [`Stop-ZbxSession`](../reference/Community.Zabbix/Stop-ZbxSession.md), [`Get-ZbxSessionLog`](../reference/Community.Zabbix/Get-ZbxSessionLog.md), [`Clear-ZbxSessionLog`](../reference/Community.Zabbix/Clear-ZbxSessionLog.md) |
 
 ## Try it
 
@@ -448,7 +448,7 @@ Start-ZbxPassiveAgent -Name lab-agent -HostName lab-web-01 -AllowedPeer '127.0.0
 Register-ZbxAgentHandler -Session lab-agent -KeyName 'app.health' -ScriptBlock { 'ok' }
 Test-ZbxAgentItem 'app.health' -Session lab-agent
 Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'app.health', 'agent.version'
-Stop-ZbxPassiveAgent -Name lab-agent
+Stop-ZbxSession -Name lab-agent
 ```
 
 A passive agent answers only the addresses in `-AllowedPeer`. A scriptblock runs in the session's own runspace, so it sees none of
@@ -474,8 +474,8 @@ Start-ZbxActiveAgent -Name lab-active -HostName 'lab-db-01' -Server 'localhost:1
 Start-Sleep -Seconds 90                            # the server's next configuration refresh, and the first check
 
 Get-ZbxItem -Host 'lab-db-01' -Key 'app.version' | Format-Table Key, LastValue
-(Get-ZbxActiveAgent -Name lab-active).AgentStatus | Format-Table DeliveredCount, RejectedCount
-Stop-ZbxActiveAgent -Name lab-active
+(Get-ZbxSession -Name lab-active).AgentStatus | Format-Table DeliveredCount, RejectedCount
+Stop-ZbxSession -Name lab-active
 ```
 
 ```text
@@ -500,7 +500,7 @@ the other commands delete the rest:
 
 ```powershell
 Unpublish-ZbxAgentHost -Session web-agent -Confirm:$false
-Stop-ZbxPassiveAgent -Name web-agent
+Stop-ZbxSession -Name web-agent
 Get-ZbxHost -Name 'web-0*' | Remove-ZbxHost -Confirm:$false
 Remove-ZbxHostGroup -Name 'Web servers' -Confirm:$false
 ```

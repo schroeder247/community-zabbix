@@ -5,34 +5,18 @@ One page per command, the same text `Get-Help <command> -Full` shows; `Get-Help 
 
 ## Commands by task
 
-- [Active agent sessions](#active-agent-sessions): run an agent that asks its servers what to collect and pushes the values, and read the session's log.
-- [Passive agent sessions](#passive-agent-sessions): run an agent that listens for the server's or a proxy's checks and answers them, and read the session's log.
+- [Run an agent](#run-an-agent): start an agent that asks its servers what to collect and pushes the values, or one that listens for the server's or a proxy's checks and answers them. Get-ZbxSession, Stop-ZbxSession and Get-ZbxSessionLog of Community.Zabbix list it, stop it and read its log.
 - [Item keys a session answers](#item-keys-a-session-answers): answer an item key with a script block of your own, and try a key without a server.
-- [The session's host on the server](#the-sessions-host-on-the-server): create the host, interface and items a session answers, keep them in step with its keys, export them, and delete them again.
+- [The session's host on the server](#the-sessions-host-on-the-server): create the host, interface and items a session answers, keep them in step with its keys, and delete them again.
 
-### Active agent sessions
+### Run an agent
 
-Run an agent that asks its servers what to collect and pushes the values, and read the session's log.
+Start an agent that asks its servers what to collect and pushes the values, or one that listens for the server's or a proxy's checks and answers them. Get-ZbxSession, Stop-ZbxSession and Get-ZbxSessionLog of Community.Zabbix list it, stop it and read its log.
 
 | Command | Synopsis |
 | --- | --- |
-| [Get-ZbxActiveAgent](Get-ZbxActiveAgent.md) | Gets the running active agent sessions. |
 | [Start-ZbxActiveAgent](Start-ZbxActiveAgent.md) | Starts an active agent as a session: it asks its servers which items to collect, answers the built-in keys, and pushes agent data until stopped. |
-| [Stop-ZbxActiveAgent](Stop-ZbxActiveAgent.md) | Stops an active agent session. |
-| [Clear-ZbxActiveAgentLog](Clear-ZbxActiveAgentLog.md) | Empties the log buffer of a running active agent session. |
-| [Get-ZbxActiveAgentLog](Get-ZbxActiveAgentLog.md) | Gets the recent log entries of a running active agent session. |
-
-### Passive agent sessions
-
-Run an agent that listens for the server's or a proxy's checks and answers them, and read the session's log.
-
-| Command | Synopsis |
-| --- | --- |
-| [Get-ZbxPassiveAgent](Get-ZbxPassiveAgent.md) | Gets the running passive agent sessions. |
 | [Start-ZbxPassiveAgent](Start-ZbxPassiveAgent.md) | Starts a passive agent as a session: a listener that answers the built-in keys to whichever server asks, until stopped. |
-| [Stop-ZbxPassiveAgent](Stop-ZbxPassiveAgent.md) | Stops a passive agent session. |
-| [Clear-ZbxPassiveAgentLog](Clear-ZbxPassiveAgentLog.md) | Empties the log buffer of a running passive agent session. |
-| [Get-ZbxPassiveAgentLog](Get-ZbxPassiveAgentLog.md) | Gets the recent log entries of a running passive agent session. |
 
 ### Item keys a session answers
 
@@ -47,36 +31,24 @@ Answer an item key with a script block of your own, and try a key without a serv
 
 ### The session's host on the server
 
-Create the host, interface and items a session answers, keep them in step with its keys, export them, and delete them again.
+Create the host, interface and items a session answers, keep them in step with its keys, and delete them again.
 
 | Command | Synopsis |
 | --- | --- |
-| [Export-ZbxAgentHost](Export-ZbxAgentHost.md) | Exports the host an agent session provisioned, with its interface and items. |
 | [Get-ZbxAgentHost](Get-ZbxAgentHost.md) | Gets the host an agent session created on the server, and which of its items the session answers. |
 | [Initialize-ZbxAgentHost](Initialize-ZbxAgentHost.md) | Creates the host, interface and items an agent session answers, or reuses those that exist. |
-| [Publish-ZbxAgentHost](Publish-ZbxAgentHost.md) | Adds an item to the session's host for every key the session now answers. |
 | [Unpublish-ZbxAgentHost](Unpublish-ZbxAgentHost.md) | Deletes what an agent session provisioned on the server. |
 
 ## Commands from A to Z
 
 | Command | Task |
 | --- | --- |
-| [Clear-ZbxActiveAgentLog](Clear-ZbxActiveAgentLog.md) | [Active agent sessions](#active-agent-sessions) |
-| [Clear-ZbxPassiveAgentLog](Clear-ZbxPassiveAgentLog.md) | [Passive agent sessions](#passive-agent-sessions) |
-| [Export-ZbxAgentHost](Export-ZbxAgentHost.md) | [The session's host on the server](#the-sessions-host-on-the-server) |
-| [Get-ZbxActiveAgent](Get-ZbxActiveAgent.md) | [Active agent sessions](#active-agent-sessions) |
-| [Get-ZbxActiveAgentLog](Get-ZbxActiveAgentLog.md) | [Active agent sessions](#active-agent-sessions) |
 | [Get-ZbxAgentHost](Get-ZbxAgentHost.md) | [The session's host on the server](#the-sessions-host-on-the-server) |
-| [Get-ZbxPassiveAgent](Get-ZbxPassiveAgent.md) | [Passive agent sessions](#passive-agent-sessions) |
-| [Get-ZbxPassiveAgentLog](Get-ZbxPassiveAgentLog.md) | [Passive agent sessions](#passive-agent-sessions) |
 | [Initialize-ZbxAgentHost](Initialize-ZbxAgentHost.md) | [The session's host on the server](#the-sessions-host-on-the-server) |
 | [New-ZbxAgentHandler](New-ZbxAgentHandler.md) | [Item keys a session answers](#item-keys-a-session-answers) |
-| [Publish-ZbxAgentHost](Publish-ZbxAgentHost.md) | [The session's host on the server](#the-sessions-host-on-the-server) |
 | [Register-ZbxAgentHandler](Register-ZbxAgentHandler.md) | [Item keys a session answers](#item-keys-a-session-answers) |
-| [Start-ZbxActiveAgent](Start-ZbxActiveAgent.md) | [Active agent sessions](#active-agent-sessions) |
-| [Start-ZbxPassiveAgent](Start-ZbxPassiveAgent.md) | [Passive agent sessions](#passive-agent-sessions) |
-| [Stop-ZbxActiveAgent](Stop-ZbxActiveAgent.md) | [Active agent sessions](#active-agent-sessions) |
-| [Stop-ZbxPassiveAgent](Stop-ZbxPassiveAgent.md) | [Passive agent sessions](#passive-agent-sessions) |
+| [Start-ZbxActiveAgent](Start-ZbxActiveAgent.md) | [Run an agent](#run-an-agent) |
+| [Start-ZbxPassiveAgent](Start-ZbxPassiveAgent.md) | [Run an agent](#run-an-agent) |
 | [Test-ZbxAgentItem](Test-ZbxAgentItem.md) | [Item keys a session answers](#item-keys-a-session-answers) |
 | [Unpublish-ZbxAgentHost](Unpublish-ZbxAgentHost.md) | [The session's host on the server](#the-sessions-host-on-the-server) |
 | [Unregister-ZbxAgentHandler](Unregister-ZbxAgentHandler.md) | [Item keys a session answers](#item-keys-a-session-answers) |

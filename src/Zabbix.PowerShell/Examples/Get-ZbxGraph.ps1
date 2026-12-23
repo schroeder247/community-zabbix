@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: MPL-2.0
 # Vocabulary: Request rate
 $item = Get-ZbxItem -Host 'web-01' | Where-Object Key -EQ 'app.requests'
-$null = New-ZbxGraph -Name 'Request rate' -Width 900 -Height 200 -GraphItem @{ ItemId = $item.ItemId; Color = '00AA00' }
+$null = New-ZbxGraph -Name 'Request rate' -Width 900 -Height 200 -GraphItem (New-ZbxGraphItem $item.ItemId '00AA00')
 
 #region Get the graphs of a host
 # -Host takes a host's name, id or object. The result is a ZabbixGraph record.

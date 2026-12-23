@@ -8,7 +8,7 @@
 Asks the server for diagnostic information about its caches and processes.
 .DESCRIPTION
 The Invoke-ZbxDiagnostic cmdlet asks the server, with task.create, for the statistics of its history cache, value cache,
-preprocessing, alerting and low-level discovery, the sections in -Request, or all of them when -Request is not given.
+preprocessing, alerting and low-level discovery, the sections -Section names, or all of them. -Proxy asks a proxy instead of the server.
 The server runs the task within seconds, and Get-ZbxTask then shows the statistics in the task's Result. The command
 writes the task it created, read back with task.get, and -WhatIf shows what it would ask.
 #>
@@ -20,6 +20,6 @@ Start-Sleep -Seconds 5
 #endregion
 
 #region Ask for the ten items with the most values in the history cache
-# -Request is cast from a hashtable keyed by the API's field names.
-Invoke-ZbxDiagnostic -Request @{ HistoryCache = @{ Statistics = 'extend'; Top = @{ Values = 10 } } }
+# -Section keeps to one part of the server, and -Top says how many entries its lists hold.
+Invoke-ZbxDiagnostic -Section HistoryCache -Top 10
 #endregion

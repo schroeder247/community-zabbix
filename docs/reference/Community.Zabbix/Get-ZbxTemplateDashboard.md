@@ -77,7 +77,7 @@ Get-ZbxTemplateDashboard
 
 ## DESCRIPTION
 
-A template dashboard is a dashboard a template defines; each host linked to the template shows it with that host's data. The Get-ZbxTemplateDashboard cmdlet reads them with templatedashboard.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole templatedashboard.get selection in -Filter. -Template narrows the result to the template dashboards of the given templates, each a name, an id or a piped object. It writes ZabbixTemplateDashboard objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A template dashboard is a dashboard a template defines; each host linked to the template shows it with that host's data. The Get-ZbxTemplateDashboard cmdlet reads them with templatedashboard.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole templatedashboard.get selection in -Filter. -Template narrows the result to the template dashboards of the given templates, each a name, an id or a piped object. It writes ZabbixTemplateDashboard objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

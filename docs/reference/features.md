@@ -225,12 +225,16 @@ The PowerShell modules run inside `pwsh`, which isn't trimmed or AOT-compiled.
 
 ## PowerShell modules
 
-### `Community.Zabbix` (273 cmdlets)
+### `Community.Zabbix` (325 cmdlets)
 
 - `Connect-ZbxServer` with an API token or a user name and password, and several named connections in one session;
   `Set-ZbxContext` makes one of them the current server.
 - `Get-`, `New-`, `Set-` and `Remove-` commands for every API object, with pipeline input, `-WhatIf` and `-Confirm`,
   and tab completion of names from the server.
+- Helpers that build the parts of an object as typed objects, one for each piped row: `New-ZbxTag`, `New-ZbxMacro`,
+  `New-ZbxPreprocessingStep`, `New-ZbxUserMedia` and the others.
+- `Add-ZbxTag` and `Remove-ZbxTag` on every object that has tags.
+- `Get-ZbxSession`, `Stop-ZbxSession`, `Wait-ZbxSession` and `Get-ZbxSessionLog` for the agent, proxy and watch sessions.
 - Configuration export, import, comparison and testing in JSON, XML or YAML, and copies of hosts, templates and items.
 - History and trends, live watches of items, hosts and groups, and problem acknowledgement.
 - `Send-ZbxData` and `Get-ZbxAgentItem` over the Zabbix protocol, and the server's queue and status.
@@ -242,21 +246,21 @@ The PowerShell modules run inside `pwsh`, which isn't trimmed or AOT-compiled.
 - `Enable-ZbxTelemetry`, `Disable-ZbxTelemetry` and `Get-ZbxTelemetry` export the logs, spans and metrics over OTLP.
 - Help with examples for every command.
 
-### `Community.Zabbix.Agent` (19 cmdlets)
+### `Community.Zabbix.Agent` (9 cmdlets)
 
 - Runs an active or a passive agent in a PowerShell session, with item handlers written as scriptblocks, registered and
   unregistered while it runs.
 - Takes its settings from an installed agent's `zabbix_agentd.conf` or `zabbix_agent2.conf` (`-Path`), or as parameters.
 - Loads the same plugins a .NET agent loads (`-Plugin`, `-PluginPath`, `-PluginSetting`).
-- Sets up the agent's host in Zabbix, exports it with its items, and removes what it set up.
+- Sets up the agent's host in Zabbix, with an item for each key, and removes what it set up.
 - Keeps an active agent's unsent values in files through an outage and a restart (`-BufferMode`).
-- Shows a running agent's status and log, and tests an item key without a server (`Test-ZbxAgentItem`).
+- Tests an item key without a server (`Test-ZbxAgentItem`).
 
-### `Community.Zabbix.Proxy` (34 cmdlets)
+### `Community.Zabbix.Proxy` (21 cmdlets)
 
 - Runs an active or a passive proxy in a PowerShell session, with scriptblocks that provide its data and run its tasks,
   registered and unregistered while it runs.
-- Queues values for the proxy to deliver (`Write-ZbxActiveProxyHistory`, `Write-ZbxPassiveProxyHistory`), in memory, on disk or
+- Queues values for the proxy to deliver (`Write-ZbxProxyHistory`), in memory, on disk or
   both, as a Zabbix proxy's `ProxyBufferMode` does (`-BufferMode`).
 - Builds, sends and receives proxy protocol messages (`New-ZbxProxyData`, `Send-ZbxProxyData`, `Receive-ZbxProxyConfig`):
   history, network discovery, autoregistration, interface availability and task results.

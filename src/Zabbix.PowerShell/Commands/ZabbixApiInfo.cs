@@ -7,7 +7,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
 /// Represents a connection's API info, <c>Get-ZbxApiInfo</c>'s output: the server's API version alongside the
-/// connection's own name, endpoint and how it authenticates.
+/// connection's own name, endpoint, trapper and how it authenticates.
 /// </summary>
 public sealed record ZabbixApiInfo
 {
@@ -19,6 +19,9 @@ public sealed record ZabbixApiInfo
 
     /// <summary>Gets the JSON-RPC endpoint.</summary>
     public required Uri Endpoint { get; init; }
+
+    /// <summary>Gets the trapper the connection sends the server's own protocol to (<c>Connect-ZbxServer -Trapper</c>): the nodes of a cluster, in order; empty when none was given, and the active node is asked for.</summary>
+    public required IReadOnlyList<System.Net.DnsEndPoint> Trapper { get; init; }
 
     /// <summary>Gets how the connection authenticates, e.g. <c>ZabbixApiTokenCredential</c>.</summary>
     public required string Credential { get; init; }

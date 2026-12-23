@@ -62,7 +62,7 @@ public sealed class BufferModeTests : IDisposable
         Run run = shell.Invoke($"Start-ZbxPassiveProxy probe 127.0.0.1 -Version 7.4 -Port 0 -Confirm:$false {arguments}");
 
         Assert.StartsWith(error, Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
-        Assert.Empty(shell.Invoke("Get-ZbxPassiveProxy").Output);
+        Assert.Empty(shell.Invoke("Get-ZbxSession").Output);
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public sealed class BufferModeTests : IDisposable
         Run run = shell.Invoke($"Start-ZbxPassiveProxy probe 127.0.0.1 -Version 7.4 -Port 0 -Confirm:$false -BufferMode Hybrid -BufferPath '{_directory}' -MemoryBufferAge 2h");
 
         Assert.Contains("MemoryBufferAge", Assert.Single(run.Errors).Exception.Message, StringComparison.Ordinal);
-        Assert.Empty(shell.Invoke("Get-ZbxPassiveProxy").Output);
+        Assert.Empty(shell.Invoke("Get-ZbxSession").Output);
     }
 
     [Fact]
@@ -95,7 +95,7 @@ public sealed class BufferModeTests : IDisposable
         }
         finally
         {
-            shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false; Set-Location /");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false; Set-Location /");
         }
         Assert.True(Directory.Exists(Path.Combine(_directory, "values")));
     }
@@ -121,11 +121,11 @@ public sealed class BufferModeTests : IDisposable
         try
         {
             Run written = shell.Invoke(start + """
-                ; 1..5 | ForEach-Object { [pscustomobject]@{ Host = 'web-01'; Key = 'app.count'; Value = $_ } } | Write-ZbxActiveProxyHistory probe -Confirm:$false
-                Write-ZbxActiveProxyHistory probe web-01 app.other 1 -Confirm:$false
+                ; 1..5 | ForEach-Object { [pscustomobject]@{ Host = 'web-01'; Key = 'app.count'; Value = $_ } } | Write-ZbxProxyHistory probe -Confirm:$false
+                Write-ZbxProxyHistory probe web-01 app.other 1 -Confirm:$false
                 """);
             Assert.StartsWith("ZabbixProxyValueRefused,", Assert.Single(written.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
-            shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
             Volatile.Write(ref up, true);
 
             Assert.Empty(shell.Invoke(start).Errors);
@@ -134,7 +134,7 @@ public sealed class BufferModeTests : IDisposable
         }
         finally
         {
-            shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
             await server.DisposeAsync();
         }
     }
@@ -164,7 +164,7 @@ public sealed class BufferModeTests : IDisposable
         {
             Assert.Empty(shell.Invoke(Start("old")).Errors);
             await refused.Task.WaitAsync(Guard, Ct);
-            shell.Invoke("Stop-ZbxActiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
             Volatile.Write(ref up, true);
 
             Assert.Empty(shell.Invoke(Start("new")).Errors);
@@ -173,15 +173,15 @@ public sealed class BufferModeTests : IDisposable
         }
         finally
         {
-            shell.Invoke("Stop-ZbxActiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
             await server.DisposeAsync();
         }
     }
 
     [Theory]
-    [InlineData("Start-ZbxActiveAgent -Name s -HostName web-01 -Server 127.0.0.1:1 -NoWait", "Get-ZbxActiveAgent")]
-    [InlineData("Start-ZbxActiveProxy -Name s -ProxyName p -Server 127.0.0.1:1 -NoWait", "Get-ZbxActiveProxy")]
-    [InlineData("Start-ZbxPassiveProxy -Name s -AllowedServer 127.0.0.1 -Address 127.0.0.1 -Port 0", "Get-ZbxPassiveProxy")]
+    [InlineData("Start-ZbxActiveAgent -Name s -HostName web-01 -Server 127.0.0.1:1 -NoWait", "Get-ZbxSession")]
+    [InlineData("Start-ZbxActiveProxy -Name s -ProxyName p -Server 127.0.0.1:1 -NoWait", "Get-ZbxSession")]
+    [InlineData("Start-ZbxPassiveProxy -Name s -AllowedServer 127.0.0.1 -Address 127.0.0.1 -Port 0", "Get-ZbxSession")]
     public void A_buffer_path_that_can_t_be_used_is_the_start_s_error_and_leaves_no_session(string start, string get)
     {
         Directory.CreateDirectory(_directory);

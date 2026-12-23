@@ -3,11 +3,46 @@
 
 ## SYNOPSIS
 
-Adds a tag to hosts and keeps their other tags.
+Adds a tag to hosts, templates, items and other tagged objects, and keeps their other tags.
 
 ## SYNTAX
 
-### ByName (Default)
+### NameOnObject (Default)
+
+```
+Add-ZbxTag
+   [-Name] <string>
+   [[-Value] <string>]
+   [-Force]
+   -InputObject <PSObject[]>
+   [-PassThru]
+   [-BatchSize <int>]
+   [-ThrottleLimit <int>]
+   [-FailurePolicy <ZabbixBatchFailurePolicy>]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
+```
+
+### TagOnObject
+
+```
+Add-ZbxTag
+   [-Force]
+   -InputObject <PSObject[]>
+   -Tag <ZabbixTagRequest[]>
+   [-PassThru]
+   [-BatchSize <int>]
+   [-ThrottleLimit <int>]
+   [-FailurePolicy <ZabbixBatchFailurePolicy>]
+   [-Connection <ZabbixConnection>]
+   [-WhatIf]
+   [-Confirm]
+   [<CommonParameters>]
+```
+
+### NameOnHost
 
 ```
 Add-ZbxTag
@@ -25,7 +60,7 @@ Add-ZbxTag
    [<CommonParameters>]
 ```
 
-### ByTag
+### TagOnHost
 
 ```
 Add-ZbxTag
@@ -44,7 +79,7 @@ Add-ZbxTag
 
 ## DESCRIPTION
 
-The API replaces a host's whole tag set on update, so this reads each host's current tags first and sends them back with the new tags added; existing tags are never lost, and a tag with the same name and value already on the host is kept once. Works on hosts only. Every tag given or piped in is applied to every host, in one host.update call. Writes nothing unless -PassThru is given. Supports -WhatIf/-Confirm (ConfirmImpact Medium).
+Pipe the objects: hosts, templates, items, triggers, web scenarios, services, and item, trigger and host prototypes. Hosts may also be named with -Host. An API update replaces an object's whole tag list, so this reads each object's tags first and sends them back with the new ones added: existing tags are never lost, and a tag the object already has with the same value is kept once. Every tag goes to every object. Writes nothing unless -PassThru is given.
 
 ## EXAMPLES
 
@@ -52,7 +87,7 @@ The API replaces a host's whole tag set on update, so this reads each host's cur
 
 The examples run from top to bottom in one session that is connected to a server (`Connect-ZbxServer`). Use a server you can afford to change, such as the [lab](../../start/lab.md): the setup and some examples create, change and delete objects.
 
-They use these [example objects](README.md#example-objects), which the script on that page creates: `Linux servers`, `web-01`, `db-01`.
+They use these [example objects](README.md#example-objects), which the script on that page creates: `Linux servers`, `web-01`, `db-01`, `Requests`.
 
 ### Example 1: Add a tag to a host
 
@@ -72,7 +107,17 @@ Get-ZbxHost -Group 'Linux servers' -Include Tags |
 
 Get-ZbxHost writes host objects; Add-ZbxTag binds each one.
 
-### Example 3: Add a tag without a value, positionally
+### Example 3: Tag the items and the trigger of a host
+
+```powershell
+Get-ZbxItem -Host 'web-01' -Name 'Requests' | Add-ZbxTag 'component' 'application'
+Get-ZbxTrigger -Host 'web-01' | Add-ZbxTag 'component' 'application'
+Get-ZbxItem -Host 'web-01' -Tag (New-ZbxTagFilter 'component' 'application') | Select-Object Name
+```
+
+Any tagged object is piped the same way: templates, items, triggers, web scenarios, services and prototypes.
+
+### Example 4: Add a tag without a value, positionally
 
 ```powershell
 Add-ZbxTag 'maintenance' -Host 'db-01'
@@ -98,19 +143,34 @@ Adds without the confirmation prompt a lowered $ConfirmPreference would raise; -
 | Pipeline input | False |
 | Wildcards | False |
 
-### -HostReference
+### -InputObject
 
-The hosts: ids, technical names, or objects (e.g. from Get-ZbxHost). From the pipeline when the tag is given by name; named when the tags come from the pipeline.
+The objects, from the pipeline: hosts, templates, items, triggers, web scenarios, services, and item, trigger and host prototypes, as their Get- commands write them, of several kinds together if need be. A piped name or id is a host's.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixHost>[]` |
-| Parameter sets | ByName, ByTag |
-| Aliases | Host |
+| Type | `PSObject[]` |
+| Parameter sets | NameOnObject, TagOnObject |
+| Aliases | none |
 | Required | True |
 | Position | Named |
 | Default value | None |
 | Pipeline input | True (ByValue) |
+| Wildcards | False |
+
+### -HostReference
+
+The hosts: ids, technical names, or objects from Get-ZbxHost. Pipe any other kind of object.
+
+| | |
+| --- | --- |
+| Type | `ZabbixReference<ZabbixHost>[]` |
+| Parameter sets | NameOnHost, TagOnHost |
+| Aliases | Host |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -Name
@@ -120,7 +180,7 @@ The tag's name, such as env; with -Value it is one tag of the object.
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | ByName |
+| Parameter sets | NameOnObject, NameOnHost |
 | Aliases | none |
 | Required | True |
 | Position | 0 |
@@ -135,7 +195,7 @@ The tag's value (on Remove-ZbxTag, every value when omitted).
 | | |
 | --- | --- |
 | Type | `string` |
-| Parameter sets | ByName |
+| Parameter sets | NameOnObject, NameOnHost |
 | Aliases | none |
 | Required | False |
 | Position | 1 |
@@ -145,12 +205,12 @@ The tag's value (on Remove-ZbxTag, every value when omitted).
 
 ### -Tag
 
-The tags, from the pipeline: New-ZbxTag's output, a read host's .Tags, or any object or hashtable with a tag (or name) and a value.
+The tags: a hashtable of names to values (@{ env = 'prod'; role = 'web' }), New-ZbxTag's output, a read object's .Tags, or any object with a tag (or name) and a value. From the pipeline too when -Host names the hosts.
 
 | | |
 | --- | --- |
 | Type | `ZabbixTagRequest[]` |
-| Parameter sets | ByTag |
+| Parameter sets | TagOnObject, TagOnHost |
 | Aliases | none |
 | Required | True |
 | Position | Named |
@@ -160,7 +220,7 @@ The tags, from the pipeline: New-ZbxTag's output, a read host's .Tags, or any ob
 
 ### -PassThru
 
-Writes the changed hosts back (one host.get for the whole batch), instead of nothing.
+Writes the changed objects back, read again with their tags, instead of nothing.
 
 | | |
 | --- | --- |
@@ -248,12 +308,20 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixReference<ZabbixHost>[]`: Bound to -HostReference (ByValue). A name, an id, or the object itself: a ZabbixHost that a Get- command wrote.
+- `PSObject[]`: Bound to -InputObject (ByValue). Each object as the API answers it.
 - `ZabbixTagRequest[]`: Bound to -Tag (ByValue). A tag to set on an object.
 
 ## OUTPUTS
 
 - `ZabbixHost`: A Zabbix host object.
+- `ZabbixTemplate`: The template read model, as returned by the Zabbix API.
+- `ZabbixItem`: What item.get adds to an item on request and what the tree reads off it.
+- `ZabbixTrigger`: The trigger read model, as returned by the Zabbix API.
+- `ZabbixHttpTest`: Http test class.
+- `ZabbixService`: Service record class.
+- `ZabbixItemPrototype`: The item prototype read model, as returned by the Zabbix API.
+- `ZabbixTriggerPrototype`: The trigger prototype read model, as returned by the Zabbix API.
+- `ZabbixHostPrototype`: The host prototype read model, as returned by the Zabbix API.
 
 ## RELATED LINKS
 

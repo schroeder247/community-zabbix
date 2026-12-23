@@ -44,7 +44,7 @@ public sealed class AgentPluginCommandsTests : IDisposable
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -53,7 +53,7 @@ public sealed class AgentPluginCommandsTests : IDisposable
     {
         using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke("Start-ZbxPassiveAgent probe -HostName web-01 127.0.0.1 -Port 0 -Plugin Queue -Confirm:$false; Get-ZbxPassiveAgent");
+        Run run = shell.Invoke("Start-ZbxPassiveAgent probe -HostName web-01 127.0.0.1 -Port 0 -Plugin Queue -Confirm:$false; Get-ZbxSession");
 
         ErrorRecord error = Assert.Single(run.Errors);
         Assert.StartsWith("ZabbixPluginPathMissing,", error.FullyQualifiedErrorId, StringComparison.Ordinal);
@@ -65,7 +65,7 @@ public sealed class AgentPluginCommandsTests : IDisposable
     {
         using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke($"Start-ZbxPassiveAgent probe -HostName web-01 127.0.0.1 -Port 0 -Plugin Missing -PluginPath '{_root.FullName}' -Confirm:$false; Get-ZbxPassiveAgent");
+        Run run = shell.Invoke($"Start-ZbxPassiveAgent probe -HostName web-01 127.0.0.1 -Port 0 -Plugin Missing -PluginPath '{_root.FullName}' -Confirm:$false; Get-ZbxSession");
 
         ErrorRecord error = Assert.Single(run.Errors);
         Assert.Contains("Missing.dll", error.Exception.Message, StringComparison.Ordinal);

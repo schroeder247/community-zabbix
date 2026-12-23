@@ -9,7 +9,9 @@ Asks the server for diagnostic information about its caches and processes.
 
 ```
 Invoke-ZbxDiagnostic
-   [[-Request] <ZabbixTaskRequest>]
+   [[-Section] <ZabbixDiagnosticSection[]>]
+   [-Top <int>]
+   [-Proxy <ZabbixReference<ZabbixProxy>>]
    [-Force]
    [-Connection <ZabbixConnection>]
    [-WhatIf]
@@ -19,7 +21,7 @@ Invoke-ZbxDiagnostic
 
 ## DESCRIPTION
 
-The Invoke-ZbxDiagnostic cmdlet asks the server, with task.create, for the statistics of its history cache, value cache, preprocessing, alerting and low-level discovery, the sections in -Request, or all of them when -Request is not given. The server runs the task within seconds, and Get-ZbxTask then shows the statistics in the task's Result. The command writes the task it created, read back with task.get, and -WhatIf shows what it would ask.
+The Invoke-ZbxDiagnostic cmdlet asks the server, with task.create, for the statistics of its history cache, value cache, preprocessing, alerting and low-level discovery, the sections -Section names, or all of them. -Proxy asks a proxy instead of the server. The server runs the task within seconds, and Get-ZbxTask then shows the statistics in the task's Result. The command writes the task it created, read back with task.get, and -WhatIf shows what it would ask.
 
 ## EXAMPLES
 
@@ -36,24 +38,54 @@ The task needs a moment to run; Result carries one entry per section.
 ### Example 2: Ask for the ten items with the most values in the history cache
 
 ```powershell
-Invoke-ZbxDiagnostic -Request @{ HistoryCache = @{ Statistics = 'extend'; Top = @{ Values = 10 } } }
+Invoke-ZbxDiagnostic -Section HistoryCache -Top 10
 ```
 
--Request is cast from a hashtable keyed by the API's field names.
+-Section keeps to one part of the server, and -Top says how many entries its lists hold.
 
 ## PARAMETERS
 
-### -Request
+### -Section
 
-What to report; every section when omitted.
+The parts to report on: HistoryCache, ValueCache, Preprocessing, Alerting or LowLevelDiscovery; every one when omitted.
 
 | | |
 | --- | --- |
-| Type | `ZabbixTaskRequest` |
+| Type | `ZabbixDiagnosticSection[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
 | Position | 0 |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Top
+
+Also lists this many of the busiest entries in each section: the items (or discovery rules) with the most values, the media types and sources with the most alerts.
+
+| | |
+| --- | --- |
+| Type | `int` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Proxy
+
+The proxy to ask, instead of the server: an id, a name, or the object from Get-ZbxProxy.
+
+| | |
+| --- | --- |
+| Type | `ZabbixReference<ZabbixProxy>` |
+| Parameter sets | (All) |
+| Aliases | ProxyId |
+| Required | False |
+| Position | Named |
 | Default value | None |
 | Pipeline input | True (ByValue) |
 | Wildcards | False |
@@ -102,7 +134,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixTaskRequest`: Bound to -Request (ByValue). request of a ZabbixTaskCreateRequest.
+- `ZabbixReference<ZabbixProxy>`: Bound to -Proxy (ByValue). A name, an id, or the object itself: a ZabbixProxy that a Get- command wrote.
 
 ## OUTPUTS
 

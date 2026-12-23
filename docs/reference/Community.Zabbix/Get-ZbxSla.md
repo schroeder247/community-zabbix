@@ -16,6 +16,8 @@ Get-ZbxSla
    [-Service <ZabbixReference<ZabbixService>[]>]
    [-Include <string[]>]
    [-Editable]
+   [-ServiceTag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-Description <string[]>]
    [-Timezone <string[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -35,6 +37,8 @@ Get-ZbxSla
    [-Service <ZabbixReference<ZabbixService>[]>]
    [-Include <string[]>]
    [-Editable]
+   [-ServiceTag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-Description <string[]>]
    [-Timezone <string[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -54,6 +58,8 @@ Get-ZbxSla
    [-Service <ZabbixReference<ZabbixService>[]>]
    [-Include <string[]>]
    [-Editable]
+   [-ServiceTag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-Description <string[]>]
    [-Timezone <string[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -73,6 +79,8 @@ Get-ZbxSla
    [-Service <ZabbixReference<ZabbixService>[]>]
    [-Include <string[]>]
    [-Editable]
+   [-ServiceTag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-Description <string[]>]
    [-Timezone <string[]>]
    [-SortOrder <ListSortDirection[]>]
@@ -85,7 +93,7 @@ Get-ZbxSla
 
 ## DESCRIPTION
 
-A service level agreement sets the uptime a set of services should reach in each reporting period, and reports what they reached. The Get-ZbxSla cmdlet reads them with sla.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole sla.get selection in -Filter. -Service narrows the result to the SLAs of the given services, each a name, an id or a piped object. It writes ZabbixSla objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A service level agreement sets the uptime a set of services should reach in each reporting period, and reports what they reached. The Get-ZbxSla cmdlet reads them with sla.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole sla.get selection in -Filter. -Service narrows the result to the SLAs of the given services, each a name, an id or a piped object. It writes ZabbixSla objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
@@ -226,6 +234,21 @@ Only objects the current user can edit. API name: editable.
 | Pipeline input | False |
 | Wildcards | False |
 
+### -ServiceTag
+
+Only the objects whose service tags match: a hashtable of tag names to values (@{ env = 'prod' }, equal to the value), a tag's name (the tag exists), or New-ZbxTagFilter's output for the other operators. Several are combined as -TagEvaluationType says. API name: service_tags.
+
+| | |
+| --- | --- |
+| Type | `ZabbixTagFilter[]` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
 ### -Description
 
 Selects the objects whose Description matches one of these patterns, as -like matches text: the whole value, ignoring case; * and ? are wildcards. Free-form description of the SLA.
@@ -255,6 +278,22 @@ Selects the objects whose Timezone matches one of these patterns, as -like match
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
+
+### -TagEvaluationType
+
+How several tag conditions combine: AndOr, the default, takes an object that matches a condition of each tag named; Or one that matches any condition. API name: evaltype. This is a dynamic parameter: the command has it only when -ServiceTag is given on the command line.
+
+| | |
+| --- | --- |
+| Type | `ZabbixTagEvaluationType` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+| Dynamic | True (with `-ServiceTag`) |
 
 ### -SortOrder
 

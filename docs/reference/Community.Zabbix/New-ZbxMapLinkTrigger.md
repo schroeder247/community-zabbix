@@ -17,7 +17,7 @@ New-ZbxMapLinkTrigger
 
 ## DESCRIPTION
 
-A link trigger draws a map link in its own color and style while its trigger is in the problem state. The New-ZbxMapLinkTrigger cmdlet writes it as a hashtable keyed by the API's field names, which the -LinkTrigger of New-ZbxMapLink take as it is, alone or in an array. -TriggerId is positional. Nothing is sent to the server, so the command needs no connection.
+A link trigger draws a map link in its own color and style while its trigger is in the problem state. The New-ZbxMapLinkTrigger cmdlet writes it as a typed object, which the -LinkTrigger of New-ZbxMapLink takes as it is, alone or in an array. -TriggerId is positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 
@@ -59,7 +59,7 @@ ID of the trigger whose problem state changes how the link is drawn.
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -DrawType
@@ -74,7 +74,7 @@ How the link is drawn when this indicator applies: line, bold line, dotted, or d
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Color
@@ -89,7 +89,7 @@ Color of the link when this indicator applies, as a six-digit hexadecimal RGB va
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### CommonParameters
@@ -98,11 +98,13 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-None.
+- `ZabbixTriggerId`: Bound to -TriggerId (ByPropertyName). The id of a trigger.
+- `ZabbixDrawType`: Bound to -DrawType (ByPropertyName). How a graph item is drawn.
+- `ZabbixColor`: Bound to -Color (ByPropertyName). A color as Zabbix takes it.
 
 ## OUTPUTS
 
-- `Hashtable`: A hashtable.
+- `ZabbixMapLinkTriggerRequest`: linktriggers of a ZabbixMapLinkRequest.
 
 ## RELATED LINKS
 

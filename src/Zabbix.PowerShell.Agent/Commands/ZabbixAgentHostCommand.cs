@@ -18,7 +18,7 @@ public abstract class ZabbixAgentHostCommand : ZabbixServerCmdlet
 
     /// <summary>
     /// The running agent session whose handler keys become items, and which remembers what was created on the server:
-    /// the object <c>Get-ZbxActiveAgent</c>, <c>Get-ZbxPassiveAgent</c> or a start's <c>-PassThru</c> writes, or its name
+    /// the object <c>Get-ZbxSession</c> or a start's <c>-PassThru</c> writes, or its name
     /// (<c>Start-ZbxActiveAgent</c>'s or <c>Start-ZbxPassiveAgent</c>'s <c>-Name</c>). A name no session has fails the binding.
     /// </summary>
     [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]
@@ -32,7 +32,7 @@ public abstract class ZabbixAgentHostCommand : ZabbixServerCmdlet
         if (record is null)
         {
             WriteError(new ErrorRecord(
-                new InvalidOperationException($"no agent host has been initialised for session '{session.Name}': run Initialize-ZbxAgentHost or Publish-ZbxAgentHost first"),
+                new InvalidOperationException($"no agent host has been initialised for session '{session.Name}': run Initialize-ZbxAgentHost first"),
                 "ZabbixAgentHostNotInitialized", ErrorCategory.InvalidOperation, session.Name));
             return false;
         }

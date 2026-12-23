@@ -61,7 +61,7 @@ public sealed class TasksAndPropagationCommandsTests
         Run run = shell.Invoke("Invoke-ZbxDiagnostic | Get-ZbxTask");
 
         Assert.Empty(run.Errors);
-        // The created task is read back and written, as New-ZbxTask writes it, so Get-ZbxTask takes it from the pipeline.
+        // The created task is read back and written, so Get-ZbxTask takes it from the pipeline.
         Assert.Equal(1UL, Assert.IsType<ZabbixTaskRecord>(Assert.Single(run.Output).BaseObject).TaskId);
         Assert.Equal(["""["1"]""", """["1"]"""], server.ParamsOf("task.get").Select(request => request.GetProperty("taskids").GetRawText()));
         JsonElement task = Assert.Single(server.ParamsOf("task.create"));

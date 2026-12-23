@@ -97,7 +97,7 @@ Get-ZbxGraphPrototype
 
 ## DESCRIPTION
 
-A graph prototype is the pattern a discovery rule turns into one graph per entity it finds. The Get-ZbxGraphPrototype cmdlet reads them with graphprototype.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole graphprototype.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the graph prototypes of the objects given, each a name, an id or a piped object. It writes ZabbixGraphPrototype objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A graph prototype is the pattern a discovery rule turns into one graph per entity it finds. The Get-ZbxGraphPrototype cmdlet reads them with graphprototype.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole graphprototype.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the graph prototypes of the objects given, each a name, an id or a piped object. It writes ZabbixGraphPrototype objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

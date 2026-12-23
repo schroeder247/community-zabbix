@@ -21,11 +21,10 @@ Get-ZbxHost -Name 'web-03' -Include Interfaces | ForEach-Object Interfaces | Sel
 Remove-ZbxHost -Name 'web-02', 'web-03' -Confirm:$false
 
 #region Create a host with a template, tags and a macro
-# -Template links templates by name; -Tag and -Macro take hashtables (or New-ZbxTag objects) shaped like the
-# API's tag and macro objects.
+# -Template links templates by name; -Tag takes what New-ZbxTag builds, and -Macro what New-ZbxMacro does.
 New-ZbxHost -Host 'web-02' -Group 'Web servers', 'Linux servers' -Template 'Web App' `
-    -Tag @{ Tag = 'env'; Value = 'test' }, @{ Tag = 'team'; Value = 'shop' } `
-    -Macro @{ Macro = '{$APP.PORT}'; Value = '9090' } `
+    -Tag (New-ZbxTag 'env' 'test'), (New-ZbxTag 'team' 'shop') `
+    -Macro (New-ZbxMacro 'APP.PORT' '9090') `
     -InterfaceType Agent -InterfaceIP '10.0.0.12' | Out-Null
 Get-ZbxHost -Name 'web-02' -Include ParentTemplates, Tags, Macros |
     Select-Object HostName, @{ n = 'Templates'; e = { $_.ParentTemplates.HostName } },

@@ -13,7 +13,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// Writes a <c>ZabbixProxyTaskResult</c> for <c>-Task</c>, a task from a <c>proxy data</c> answer
 /// (<c>(Send-ZbxProxyData ...).Tasks</c>): completed with <c>-Info</c> as the command's output, or failed, with
 /// <c>-Failed</c>, with <c>-Info</c> as the reason. It goes back to the server in <c>New-ZbxProxyData -TaskResult</c>. A
-/// session's task handler (<c>Register-ZbxActiveProxyTaskHandler</c>) builds its results itself; this is for a proxy
+/// session's task handler (<c>Register-ZbxProxyTaskHandler</c>) builds its results itself; this is for a proxy
 /// driven by hand with <c>Send-ZbxProxyData</c>.
 /// </para>
 /// </summary>

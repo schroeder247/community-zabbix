@@ -42,8 +42,8 @@ LONG DESCRIPTION
         Each session is kept in this runspace under its -Name, unique among
         the agent sessions (active and passive alike), and found by that name
         by the other commands: as -Name by those that act on the session
-        itself (Get-ZbxActiveAgent and Get-ZbxPassiveAgent show
-        the running sessions, by name or with wildcards), as -Session by
+        itself (Get-ZbxSession of Community.Zabbix shows the running
+        sessions, by name, with wildcards or by -Kind), as -Session by
         those that act on something in it (the handler and host commands).
         Either takes the session object that Get- or -PassThru writes as
         well as its name, and Tab offers the running sessions' names. A session runs in the background until it is
@@ -109,10 +109,9 @@ LONG DESCRIPTION
         for a key that answers numbers you want to graph.
 
         What was created is remembered on the session:
-        Publish-ZbxAgentHost adds items for handlers registered later,
-        Get-ZbxAgentHost reads the host back with each item's
-        HasLocalHandler, Export-ZbxAgentHost exports it, and
-        Unpublish-ZbxAgentHost deletes what was created, never a host or item
+        Initialize-ZbxAgentHost, run again, adds items for handlers
+        registered later, Get-ZbxAgentHost reads the host back with each
+        item's HasLocalHandler, and Unpublish-ZbxAgentHost deletes what was created, never a host or item
         that existed before; with -Stale it deletes only the items created
         for keys no longer answered, asking for each, and keeps the host.
         The server starts checking a new host when its
@@ -120,17 +119,14 @@ LONG DESCRIPTION
 
     Logs
         A session runs in the background, so its own log is where to see why
-        values do not arrive: Get-ZbxActiveAgentLog and
-        Get-ZbxPassiveAgentLog write the entries it keeps in a bounded buffer
-        (-Tail, -Level), and Clear-ZbxActiveAgentLog and
-        Clear-ZbxPassiveAgentLog empty it. Warnings and errors a session logs
-        while no command runs are also written by the next command in the
-        runspace.
+        values do not arrive: Get-ZbxSessionLog writes the entries it keeps
+        in a bounded buffer (-Tail, -Level), and Clear-ZbxSessionLog empties
+        it. Warnings and errors a session logs while no command runs are also
+        written by the next command in the runspace.
 
     Stopping
-        Stop-ZbxActiveAgent and Stop-ZbxPassiveAgent stop a session (a
-        passive one closes its listener and frees the port) and remove it
-        from the runspace; Remove-Module and the runspace closing stop every
+        Stop-ZbxSession stops a session (a passive one closes its listener
+        and frees the port) and removes it from the runspace; Remove-Module and the runspace closing stop every
         session. Stopping a session leaves the host and items on the server:
         run Unpublish-ZbxAgentHost first to remove them.
 
@@ -143,9 +139,9 @@ EXAMPLES
         Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.health' -ScriptBlock { 'ok' }
         Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'app.health', 'agent.version'
         Initialize-ZbxAgentHost -Session 'web-agent' -HostGroup 'Web servers' -InterfaceAddress '10.0.0.7' -PassThru
-        Get-ZbxPassiveAgentLog -Name 'web-agent' -Tail 10
+        Get-ZbxSessionLog -Name 'web-agent' -Tail 10
         Unpublish-ZbxAgentHost -Session 'web-agent' -Confirm:$false
-        Stop-ZbxPassiveAgent -Name 'web-agent'
+        Stop-ZbxSession -Name 'web-agent'
 
 NOTE
     Get-Help <cmdlet> -Examples shows worked examples for each cmdlet;

@@ -38,7 +38,7 @@ public sealed class UnregisterZbxAgentHandlerCommand : ZabbixCmdlet
 
     /// <summary>
     /// The names of the item keys whose scriptblocks to remove; a binding from <c>New-ZbxAgentHandler</c> binds its own
-    /// <c>KeyName</c> by property name. The pipeline's value is the session (<c>Get-ZbxPassiveAgent web | Unregister-ZbxAgentHandler -KeyName app.health</c>).
+    /// <c>KeyName</c> by property name. The pipeline's value is the session (<c>Get-ZbxSession web | Unregister-ZbxAgentHandler -KeyName app.health</c>).
     /// </summary>
     [Parameter(Mandatory = true, Position = 1, ValueFromPipelineByPropertyName = true)]
     [ValidateNotNullOrEmpty]

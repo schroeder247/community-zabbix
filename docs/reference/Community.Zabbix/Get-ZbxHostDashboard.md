@@ -77,7 +77,7 @@ Get-ZbxHostDashboard
 
 ## DESCRIPTION
 
-A host dashboard is a dashboard of a template, shown on each host the template is linked to, with that host's data. The Get-ZbxHostDashboard cmdlet reads them with hostdashboard.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole hostdashboard.get selection in -Filter. -Host is required: hostdashboard.get reads the host dashboards of the objects given, each a name, an id or a piped object. It writes ZabbixHostDashboard objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A host dashboard is a dashboard of a template, shown on each host the template is linked to, with that host's data. The Get-ZbxHostDashboard cmdlet reads them with hostdashboard.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole hostdashboard.get selection in -Filter. -Host is required: hostdashboard.get reads the host dashboards of the objects given, each a name, an id or a piped object. It writes ZabbixHostDashboard objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 
