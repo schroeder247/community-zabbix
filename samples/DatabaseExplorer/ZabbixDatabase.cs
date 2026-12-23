@@ -51,11 +51,19 @@ public sealed class ZabbixDatabase(DbContextOptions<ZabbixDatabase> options) : D
     private DbSet<HistoryRow> Logs => Set<HistoryRow>("history_log");
 
     /// <summary>The database's tables, the largest first.</summary>
+    /// <remarks>
+    /// A partitioned table keeps its rows in the tables that inherit from it, and so does a TimescaleDB hypertable, whose
+    /// chunks are in a schema of their own: each table counts those with it. What TimescaleDB has compressed is in tables
+    /// only its own catalog connects, so ask <c>hypertable_size</c> for that.
+    /// </remarks>
     public IQueryable<TableSize> TableSizes()
         => Database.SqlQuery<TableSize>($"""
-            SELECT relname AS "Table", pg_total_relation_size(oid) AS "Bytes", greatest(reltuples, 0)::bigint AS "EstimatedRows"
-            FROM pg_class
-            WHERE relkind = 'r' AND relnamespace = 'public'::regnamespace
+            SELECT t.relname AS "Table",
+                (pg_total_relation_size(t.oid) + coalesce(sum(pg_total_relation_size(p.oid)), 0))::bigint AS "Bytes",
+                (greatest(t.reltuples, 0) + coalesce(sum(greatest(p.reltuples, 0)), 0))::bigint AS "EstimatedRows"
+            FROM pg_class t LEFT JOIN pg_inherits i ON i.inhparent = t.oid LEFT JOIN pg_class p ON p.oid = i.inhrelid
+            WHERE t.relkind IN ('r', 'p') AND NOT t.relispartition AND t.relnamespace = 'public'::regnamespace
+            GROUP BY t.oid, t.relname, t.reltuples
             """)
             .OrderByDescending(table => table.Bytes);
 

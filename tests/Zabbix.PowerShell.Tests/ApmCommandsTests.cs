@@ -12,7 +12,7 @@ namespace Community.Zabbix.PowerShell.Tests;
 public sealed class ApmCommandsTests
 {
     private const string TraceId = "0af7651916cd43dd8448eb211c80319c";
-    private const string Trace = $$"""[{"traceid":"{{TraceId}}","spanid":"b7ad6b7169203331","service_name":"checkout","span_name":"GET /cart","duration":"2000000000","span_count":"3"}]""";
+    private const string Trace = $$"""[{"traceid":"{{TraceId}}","spanid":"b7ad6b7169203331","service_name":"checkout","span_name":"GET /cart","timestamp":1798003091935045800,"span_attributes":[],"duration":2000000000,"has_root_span":1,"span_count":3}]""";
 
     private static async Task<FakeZabbix> StartAsync()
     {
@@ -70,6 +70,20 @@ public sealed class ApmCommandsTests
             Assert.Equal(0, Seconds(request, "time_from"));
             Assert.False(request.TryGetProperty("spanids", out _));
         }
+    }
+
+    [Fact]
+    public async Task A_trace_s_time_compares_with_a_date()
+    {
+        await using FakeZabbix server = await StartAsync();
+        server.On("apmtrace.get", Trace);
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Get-ZbxApmTrace | Where-Object Timestamp -gt ([datetime]'2026-12-01') | ForEach-Object HasRootSpan; Get-ZbxApmTrace | Where-Object Timestamp -gt ([datetime]'2027-02-01')");
+
+        Assert.Empty(run.Errors);
+        Assert.Equal(true, Assert.Single(run.Output)?.BaseObject);
     }
 
     [Fact]

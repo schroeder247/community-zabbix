@@ -898,7 +898,7 @@ Whether an HTTP agent item also accepts values pushed to it as if it were a trap
 
 ### -TrapperHosts
 
-The addresses or DNS names allowed to send values for trapper items and HTTP agent items that accept trapping, as a comma-separated list; an empty value accepts any host.
+The addresses or DNS names allowed to send values for trapper items and HTTP agent items that accept trapping, as a comma-separated list. An empty value accepts any host before Zabbix 8.0, and none from 8.0 on.
 
 | | |
 | --- | --- |

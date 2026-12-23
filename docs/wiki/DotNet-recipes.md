@@ -31,7 +31,8 @@ ZabbixHostId host = await zabbix.Hosts.CreateAsync("web-01", [group], h =>
     h.Interfaces = [ZabbixInterface.Agent(IPAddress.Parse("10.0.0.11"))];
     h.Tags = [("env", "prod")];
 });
-await zabbix.Items.CreateAsync(host, new ZabbixItemKey<ulong>("app.requests"), ZabbixItemType.Trapper);
+await zabbix.Items.CreateAsync(host, new ZabbixItemKey<ulong>("app.requests"), ZabbixItemType.Trapper,
+    item => item.TrapperHosts = [IPNetwork.Parse("10.0.0.0/8")]);          // who may send to it: on 8.0, only localhost otherwise
 ```
 
 ### Find hosts with a query

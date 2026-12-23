@@ -12,7 +12,8 @@ namespace Community.Zabbix;
 
 /// <summary>
 /// Represents an instant to the nanosecond, as Zabbix's APM data stores one: a span's, a trace's, a log record's or a
-/// metric point's time, written <c>YYYY-MM-DD hh:mm:ss.nnnnnnnnn</c> (UTC).
+/// metric point's time. The API answers it as a number, the nanoseconds since the Unix epoch; as text it is
+/// <c>YYYY-MM-DD hh:mm:ss.nnnnnnnnn</c> (UTC), as the database behind it writes one.
 /// </summary>
 /// <remarks>
 /// A <see cref="DateTimeOffset"/> keeps time to 100 nanoseconds, so the instant keeps the server's nanoseconds in
@@ -51,6 +52,16 @@ public readonly struct ZabbixTimestamp :
     /// <param name="time">The instant, to 100 nanoseconds.</param>
     /// <returns>The instant.</returns>
     public static implicit operator ZabbixTimestamp(DateTimeOffset time) => FromDateTimeOffset(time);
+
+    /// <summary>Creates the instant from a <see cref="DateTime"/>: the named form of the implicit conversion.</summary>
+    /// <param name="time">The instant, to 100 nanoseconds. One whose kind isn't UTC is a local time, as a <see cref="DateTimeOffset"/> takes it.</param>
+    /// <returns>The instant.</returns>
+    public static ZabbixTimestamp FromDateTime(DateTime time) => FromDateTimeOffset(time);
+
+    /// <summary>Converts a <see cref="DateTime"/> to the instant, so what PowerShell's <c>Get-Date</c> returns compares with one.</summary>
+    /// <param name="time">The instant, to 100 nanoseconds. One whose kind isn't UTC is a local time, as a <see cref="DateTimeOffset"/> takes it.</param>
+    /// <returns>The instant.</returns>
+    public static implicit operator ZabbixTimestamp(DateTime time) => FromDateTime(time);
 
     /// <summary>Converts the instant to a <see cref="DateTimeOffset"/> in UTC, dropping what is finer than 100 nanoseconds.</summary>
     /// <param name="timestamp">The instant to convert.</param>
@@ -262,21 +273,26 @@ public readonly struct ZabbixTimestamp :
     public static bool operator >=(ZabbixTimestamp left, ZabbixTimestamp right) => left._nanoseconds >= right._nanoseconds;
 }
 
-/// <summary>Reads a <see cref="ZabbixTimestamp"/> as the APM API writes it, and writes it the same way.</summary>
+/// <summary>
+/// Reads a <see cref="ZabbixTimestamp"/> as the APM API writes it, a number of nanoseconds since the Unix epoch (8.0.1's
+/// <c>apmspan.get</c> answers <c>"timestamp":1798003091935045800</c>), and writes it the same way. Reads the text form too,
+/// which <see cref="ZabbixTimestamp.ToString()"/> writes and the database behind the API keeps.
+/// </summary>
 internal sealed class ZabbixTimestampConverter : JsonConverter<ZabbixTimestamp>
 {
     /// <inheritdoc/>
     public override ZabbixTimestamp Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) => reader.TokenType switch
     {
+        JsonTokenType.Number when reader.TryGetInt64(out long nanoseconds) => ZabbixTimestamp.FromUnixTimeNanoseconds(nanoseconds),
+        JsonTokenType.String when long.TryParse(reader.GetString(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out long nanoseconds) => ZabbixTimestamp.FromUnixTimeNanoseconds(nanoseconds),
         JsonTokenType.String when ZabbixTimestamp.TryParse(reader.GetString(), out ZabbixTimestamp time) => time,
-        JsonTokenType.Number when reader.TryGetInt64(out long seconds) && seconds == 0 => default,
-        _ => throw new JsonException("An APM instant is text as Zabbix writes it: YYYY-MM-DD hh:mm:ss.nnnnnnnnn."),
+        _ => throw new JsonException("An APM instant is a whole number of nanoseconds since the Unix epoch, or text: YYYY-MM-DD hh:mm:ss.nnnnnnnnn."),
     };
 
     /// <inheritdoc/>
     public override void Write(Utf8JsonWriter writer, ZabbixTimestamp value, JsonSerializerOptions options)
     {
         ArgumentNullException.ThrowIfNull(writer);
-        writer.WriteStringValue(value.ToString());
+        writer.WriteNumberValue(value.UnixTimeNanoseconds);
     }
 }

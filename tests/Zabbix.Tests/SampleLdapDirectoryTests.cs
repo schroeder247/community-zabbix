@@ -6,6 +6,7 @@
 using System.DirectoryServices.Protocols;
 using System.Globalization;
 using System.Runtime.Versioning;
+using System.Text.Json;
 using LdapDirectory;
 
 namespace Community.Zabbix.Tests;
@@ -59,7 +60,8 @@ public sealed class SampleLdapDirectoryTests
         var settings = new LdapSettings { Server = server, Port = port, SecureSocketLayer = ssl, StartTls = startTls, UserName = user, PageSize = pageSize };
 
         Assert.Equal(problem, settings.Problem());
-        Assert.Null((settings with { Server = "dc01", SecureSocketLayer = false, StartTls = true, PageSize = 500 }).Problem());
+        Assert.Equal(OperatingSystem.IsWindows() ? null : "startTls works on Windows only: set secureSocketLayer, and the port to 636.",
+            (settings with { Server = "dc01", SecureSocketLayer = false, StartTls = true, PageSize = 500 }).Problem());
     }
 
     [Theory]
@@ -123,6 +125,20 @@ public sealed class SampleLdapDirectoryTests
 
         Assert.Equal("OpenLDAP's libldap isn't installed on this host.", (await missing.GetValueAsync(ZabbixItemKey.Parse("ldap.count[lockedAccounts]"), Cancel)).Error);
         Assert.Equal("OpenLDAP's libldap isn't installed on this host.", (await uninitialized.GetValueAsync(ZabbixItemKey.Parse("ldap.count[lockedAccounts]"), Cancel)).Error);
+    }
+
+    [Fact]
+    public void What_the_file_leaves_out_keeps_its_default()
+        => Assert.Equal(new LdapSettings { Server = "dc01", Searches = null! },
+            JsonSerializer.Deserialize("""{"server":"dc01"}""", LdapJson.Default.LdapSettings)! with { Searches = null! });
+
+    [Fact]
+    public async Task A_refused_connection_says_why()
+    {
+        var items = new DirectoryItems(Shipped, (_, _) => throw new LdapException(91, "The connection cannot be established. ", "TLS: hostname does not match name in peer certificate"));
+
+        Assert.Equal("The connection cannot be established. TLS: hostname does not match name in peer certificate",
+            (await items.GetValueAsync(ZabbixItemKey.Parse("ldap.count[lockedAccounts]"), Cancel)).Error);
     }
 
     [Fact]

@@ -831,7 +831,7 @@ public abstract class ZabbixPersistentStore<T> : ZabbixStore<T>
 
     // Two failures in a row read as the backend being down rather than two records it cannot hold, unless it still answers
     // a read: then the rest of the batch fails with the second, instead of one round trip (and one connection timeout) per
-    // record.
+    // record. One IOException is enough: it is the disk's failure, not the record's, and a full disk still answers a read.
     private async ValueTask CommitOneByOneAsync(Pending[] batch)
     {
         int failedInARow = 0;
@@ -847,8 +847,9 @@ public abstract class ZabbixPersistentStore<T> : ZabbixStore<T>
             }
             catch (Exception failure) when (failure is not OutOfMemoryException)
             {
-                if (++failedInARow == 2 && !answers) answers = await AnswersAsync().ConfigureAwait(false);
-                Pending[] failed = failedInARow < 2 || answers ? [pending] : batch[i..];
+                bool disk = failure is IOException;
+                if (++failedInARow == 2 && !answers && !disk) answers = await AnswersAsync().ConfigureAwait(false);
+                Pending[] failed = !disk && (failedInARow < 2 || answers) ? [pending] : batch[i..];
                 lock (_gate) _held -= failed.Length;
                 Fail(failed, failure);
                 if (failed.Length > 1) return;

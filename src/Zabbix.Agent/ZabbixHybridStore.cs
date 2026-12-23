@@ -651,28 +651,23 @@ public sealed class ZabbixHybridStore<T> : ZabbixStore<T>
 
         await Task.WhenAll((IEnumerable<Task>)commits).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         int faulted = commits.Count(static commit => !commit.IsCompletedSuccessfully);
-        if (faulted == batch.Count)
-        {
-            // None was taken: the durable store is down, or full. Back in front of what came since.
-            lock (_gate)
-            {
-                foreach (Waiting later in _memory) batch.Add(later);
-                _memory = new Queue<Waiting>(batch);
-                _bytes += _movingBytes;
-                _moving = 0;
-                _movingBytes = 0;
-            }
-            Settle(failing: true);
-            return false;
-        }
-        for (int i = 0; i < faulted; i++) Drop(ZabbixStoreDropReason.Faulted);          // it took others: these it can't hold
+        // None was taken: the durable store is down, or full. Some were, and a disk that failed or filled up under the rest:
+        // those go back too. What fails for another reason, while the store takes others, it can't hold.
+        List<Waiting> back = faulted == batch.Count ? batch : [.. batch.Where((_, i) => commits[i].Exception?.InnerException is IOException)];
+        for (int i = back.Count; i < faulted; i++) Drop(ZabbixStoreDropReason.Faulted);
         lock (_gate)
         {
+            if (back.Count > 0)
+            {
+                // In front of what came since.
+                _bytes += back.Sum(static waiting => waiting.Size);
+                _memory = new Queue<Waiting>([.. back, .. _memory]);
+            }
             _moving = 0;
             _movingBytes = 0;
         }
-        Settle(failing: false);
-        return true;
+        Settle(failing: back.Count > 0);
+        return back.Count == 0;
     }
 
     /// <summary>Whether the last move, or the durable store's open, failed.</summary>

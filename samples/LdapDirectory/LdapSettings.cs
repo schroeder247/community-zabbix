@@ -16,35 +16,37 @@ namespace LdapDirectory;
 /// </summary>
 internal sealed record LdapSettings
 {
+    // set, not init: the JSON source generator gives an init property the file leaves out its type's default, not the one here.
+
     /// <summary>The directory server's host name.</summary>
-    public string Server { get; init; } = string.Empty;
+    public string Server { get; set; } = string.Empty;
 
     /// <summary>Its port: 636 for LDAPS, 389 for StartTLS.</summary>
-    public int Port { get; init; } = 636;
+    public int Port { get; set; } = 636;
 
     /// <summary>Whether the connection is LDAPS.</summary>
-    public bool SecureSocketLayer { get; init; } = true;
+    public bool SecureSocketLayer { get; set; } = true;
 
-    /// <summary>Whether a plain connection is upgraded with StartTLS.</summary>
-    public bool StartTls { get; init; }
+    /// <summary>Whether a plain connection is upgraded with StartTLS. Windows only.</summary>
+    public bool StartTls { get; set; }
 
     /// <summary>The account of a simple bind, or empty to bind as the agent's own account with Negotiate (Kerberos).</summary>
-    public string UserName { get; init; } = string.Empty;
+    public string UserName { get; set; } = string.Empty;
 
     /// <summary>On Linux and macOS, the folder of PEM certificates OpenLDAP trusts; Windows trusts its own store.</summary>
-    public string TrustedCertificatesDirectory { get; init; } = string.Empty;
+    public string TrustedCertificatesDirectory { get; set; } = string.Empty;
 
     /// <summary>How long one request may take.</summary>
-    public TimeSpan Timeout { get; init; } = TimeSpan.FromSeconds(2);
+    public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(2);
 
     /// <summary>How many entries a page of a large result holds.</summary>
-    public int PageSize { get; init; } = 500;
+    public int PageSize { get; set; } = 500;
 
     /// <summary>Whether <c>ad.replication.failures</c> answers: Windows only, on a member of the domain.</summary>
-    public bool Replication { get; init; }
+    public bool Replication { get; set; }
 
     /// <summary>The searches, by the name a key gives.</summary>
-    public IReadOnlyDictionary<string, LdapSearch> Searches { get; init; } = new Dictionary<string, LdapSearch>();
+    public IReadOnlyDictionary<string, LdapSearch> Searches { get; set; } = new Dictionary<string, LdapSearch>();
 
     /// <summary>Reads the settings from a JSON file such as <c>searches.json</c>.</summary>
     /// <exception cref="JsonException">The file isn't the settings' JSON.</exception>
@@ -57,6 +59,8 @@ internal sealed record LdapSettings
     {
         if (Server.Length == 0) return "Set server to the directory's host name.";
         if (SecureSocketLayer && StartTls) return "Set secureSocketLayer or startTls, not both.";
+        // Elsewhere .NET starts TLS before it has given libldap the server's address, so the upgrade never reaches this server.
+        if (StartTls && !OperatingSystem.IsWindows()) return "startTls works on Windows only: set secureSocketLayer, and the port to 636.";
         // A simple bind sends the password as it is: only over a connection that's encrypted first.
         if (UserName.Length > 0 && !SecureSocketLayer && !StartTls) return "A simple bind sends its password in the clear: set secureSocketLayer or startTls.";
         if (PageSize is < 1 or > 1000) return "Set pageSize from 1 to 1000.";

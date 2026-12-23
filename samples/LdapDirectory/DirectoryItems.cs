@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // SPDX-FileCopyrightText: 2026 Community Zabbix contributors
 // SPDX-License-Identifier: MPL-2.0
+using System.DirectoryServices.Protocols;
 using System.Globalization;
 using System.Runtime.Versioning;
 using Community.Zabbix;
@@ -71,6 +72,11 @@ internal sealed class DirectoryItems : ZabbixItemProvider
         catch (TypeInitializationException failure) when (failure.InnerException is DllNotFoundException)
         {
             return ZabbixAgentAnswer.NotSupported(key, NoLibldap);
+        }
+        catch (LdapException failure) when (!string.IsNullOrWhiteSpace(failure.ServerErrorMessage))
+        {
+            // The message says that it failed, such as "The connection cannot be established."; this one says why.
+            return ZabbixAgentAnswer.NotSupported(key, $"{failure.Message.Trim()} {failure.ServerErrorMessage.Trim()}");
         }
 
         return ZabbixAgentAnswer.Supported(key, count

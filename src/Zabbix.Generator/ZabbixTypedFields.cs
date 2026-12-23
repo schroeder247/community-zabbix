@@ -58,7 +58,7 @@ internal static class ZabbixTypedFields
     /// <summary>A low-level discovery macro's name, sent in braces: <c>{#FSNAME}</c>.</summary>
     public const string LldMacro = "lldmacro";
 
-    /// <summary>An APM instant to the nanosecond, written <c>YYYY-MM-DD hh:mm:ss.nnnnnnnnn</c> (UTC).</summary>
+    /// <summary>An APM instant to the nanosecond, a number of nanoseconds since the Unix epoch.</summary>
     public const string NanoTime = "nanotime";
 
     /// <summary>An OpenTelemetry trace id, 32 hex digits: <c>ActivityTraceId</c>.</summary>

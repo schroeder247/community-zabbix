@@ -120,8 +120,10 @@ A discovery rule of type *Zabbix trapper* creates items from a JSON list that yo
 found. Send the list to the rule's key, then send values to the items its prototypes created:
 
 ```powershell
-$rule = New-ZbxDiscoveryRule -Host 'web-01' -Name 'Queues' -Type Trapper -Key 'app.queue.discovery'
-New-ZbxItemPrototype -Host 'web-01' -RuleId $rule.ItemId -Name 'Queue {#QUEUE}: depth' -Type Trapper -Key 'app.queue.depth[{#QUEUE}]' -ValueType Unsigned
+$anyone = '0.0.0.0/0,::/0'                                                   # any sender: a lab server only
+$rule = New-ZbxDiscoveryRule -Host 'web-01' -Name 'Queues' -Type Trapper -Key 'app.queue.discovery' -TrapperHosts $anyone
+New-ZbxItemPrototype -Host 'web-01' -RuleId $rule.ItemId -Name 'Queue {#QUEUE}: depth' -Type Trapper -Key 'app.queue.depth[{#QUEUE}]' `
+    -ValueType Unsigned -TrapperHosts $anyone
 
 $rows = 'orders', 'invoices' | ForEach-Object { @{ '{#QUEUE}' = $_ } }
 Send-ZbxData -HostName 'web-01' -Key 'app.queue.discovery' -Value (ConvertTo-Json -InputObject @($rows) -Compress)

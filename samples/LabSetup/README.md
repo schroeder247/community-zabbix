@@ -97,7 +97,8 @@ A failure is one line with the server's own words, such as `failed: Connection r
 ## On the server
 
 Under *Data collection > Hosts*, the host group `SDK samples` holds the hosts, and *Administration > Proxies* lists the two
-proxies. Wait ten seconds before you start a sample: the server refuses values for an item it hasn't loaded yet.
+proxies. Wait ten seconds before you start a sample: the server refuses values for an item it hasn't loaded yet. The trapper items
+and rules take values from any address, which is right only on a lab server.
 
 | Object | Has | For |
 | --- | --- | --- |

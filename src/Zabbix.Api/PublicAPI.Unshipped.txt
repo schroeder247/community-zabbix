@@ -2002,7 +2002,7 @@ Community.Zabbix.ZabbixApmTrace.ErrorCount.get -> long?
 Community.Zabbix.ZabbixApmTrace.ErrorCount.init -> void
 Community.Zabbix.ZabbixApmTrace.Events.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixApmTraceEvent!>?
 Community.Zabbix.ZabbixApmTrace.Events.init -> void
-Community.Zabbix.ZabbixApmTrace.HasRootSpan.get -> System.Text.Json.JsonElement?
+Community.Zabbix.ZabbixApmTrace.HasRootSpan.get -> bool?
 Community.Zabbix.ZabbixApmTrace.HasRootSpan.init -> void
 Community.Zabbix.ZabbixApmTrace.Links.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixApmTraceLink!>?
 Community.Zabbix.ZabbixApmTrace.Links.init -> void

@@ -197,15 +197,19 @@ The rule and its prototype are configuration, made once through the API ([2. The
 the frontend:
 
 ```csharp
+using System.Net;
 using Community.Zabbix.Requests;   // names the prototype's request
 
+IPNetwork[] anyone = [IPNetwork.Parse("0.0.0.0/0"), IPNetwork.Parse("::/0")];       // any sender: a lab server only
 ZabbixHost host = await zabbix.Hosts["web-01"].GetAsync();
 ZabbixDiscoveryRuleId ruleId = await zabbix.DiscoveryRules.CreateAsync(host.HostId!.Value, "Queues", ZabbixItemType.Trapper,
-    ZabbixItemKey.Parse("app.queue.discovery"));
+    ZabbixItemKey.Parse("app.queue.discovery"), rule => rule.TrapperHosts = [.. anyone]);
 await zabbix.ItemPrototypes.CreateAsync(new ZabbixItemPrototypeCreateRequest(host.HostId!.Value, ruleId, "Queue {#QUEUE}: depth",
-    ZabbixItemType.Trapper, ZabbixItemKey.Parse("app.queue.depth[{#QUEUE}]"), ZabbixItemValueType.Unsigned));
+    ZabbixItemType.Trapper, ZabbixItemKey.Parse("app.queue.depth[{#QUEUE}]"), ZabbixItemValueType.Unsigned) { TrapperHosts = [.. anyone] });
 ```
 
+- Say who may send to the rule and to the items its prototypes make. Without `TrapperHosts`, Zabbix 8.0 takes values only from
+  the addresses in its `{$TRAPPER.ALLOWED_HOSTS}` macro, the server's own machine, and refuses every other sender's.
 - The server creates the discovered items when it processes the rows. Values for an item it hasn't created yet are refused
   (`Failed` counts them), so send the discovery first and the values after the server's next configuration refresh.
 - Send the full list each time. A thing missing from a later list is marked lost, and the rule's lost-resource settings
@@ -621,16 +625,18 @@ The rule and its prototype are configuration, so create them first, on the host 
 [What the examples need](#what-the-examples-need):
 
 ```csharp
+using System.Net;
 using Community.Zabbix;
 using Community.Zabbix.Requests;   // names the prototype's request
 
 await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
+IPNetwork[] anyone = [IPNetwork.Parse("0.0.0.0/0"), IPNetwork.Parse("::/0")];       // any sender: a lab server only
 ZabbixHost host = await zabbix.Hosts["web-01"].GetAsync();
 ZabbixDiscoveryRuleId ruleId = await zabbix.DiscoveryRules.CreateAsync(host.HostId!.Value, "Drives", ZabbixItemType.Trapper,
-    ZabbixItemKey.Parse("app.drive.discovery"));
+    ZabbixItemKey.Parse("app.drive.discovery"), rule => rule.TrapperHosts = [.. anyone]);
 await zabbix.ItemPrototypes.CreateAsync(new ZabbixItemPrototypeCreateRequest(host.HostId!.Value, ruleId, "Drive {#DRIVE}: free",
-    ZabbixItemType.Trapper, ZabbixItemKey.Parse("app.drive.free[{#DRIVE}]"), ZabbixItemValueType.Unsigned));
+    ZabbixItemType.Trapper, ZabbixItemKey.Parse("app.drive.free[{#DRIVE}]"), ZabbixItemValueType.Unsigned) { TrapperHosts = [.. anyone] });
 ```
 
 Then send. The server refuses the rows until it has loaded the rule, and the values until it has created the drives' items, so

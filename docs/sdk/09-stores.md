@@ -128,7 +128,7 @@ memory. It logs both changes (events 2002 and 2003), and `IsSpilled` on `ZabbixH
 | A clean stop or restart | Everything, unless the disk refuses it (event 2004 says how many values were lost) |
 | The process is killed while the store is in memory | Nothing that memory held |
 | The process is killed after a spill | What was committed to disk. Values still on their way there, and a batch leased from memory, are lost |
-| The disk fails | Everything until memory is full. The store tries the disk again after 1 to 30 seconds, and `FullMode` decides what a full memory sheds |
+| The disk fails | Everything until memory is full. A full disk is such a failure too: what it had no room for stays in memory. The store tries the disk again after 1 to 30 seconds, and `FullMode` decides what a full memory sheds |
 
 - **`processed` means in memory.** A trapper over a hybrid store answers once the value is held, as Zabbix's proxy does in this mode.
   Use a durable store on its own if an answered value must survive a killed process.

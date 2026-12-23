@@ -19,6 +19,9 @@ public sealed class ZabbixApmTypingTests
         Assert.Equal("2026-12-21 10:15:30.123456789", time.ToString());
         Assert.Equal(new DateTimeOffset(2026, 12, 21, 10, 15, 30, TimeSpan.Zero).AddTicks(1234567), time.ToDateTimeOffset());
         Assert.Equal(time, JsonSerializer.Deserialize<ZabbixTimestamp>("\"2026-12-21 10:15:30.123456789\""));
+        Assert.Equal("1797848130123456789", JsonSerializer.Serialize(time));
+        Assert.Equal(time, JsonSerializer.Deserialize<ZabbixTimestamp>("1797848130123456789"));
+        Assert.Equal(time, JsonSerializer.Deserialize<ZabbixTimestamp>("\"1797848130123456789\""));
         Assert.Equal(TimeSpan.FromTicks(1), ZabbixTimestamp.Parse("2026-12-21 10:15:30.123456889") - time);
     }
 
@@ -39,6 +42,9 @@ public sealed class ZabbixApmTypingTests
         ZabbixTimestamp converted = DateTimeOffset.UnixEpoch.AddSeconds(1);
         Assert.Equal(1_000_000_000, converted.UnixTimeNanoseconds);
         Assert.True(converted > default(ZabbixTimestamp));
+        ZabbixTimestamp fromDateTime = DateTime.UnixEpoch.AddSeconds(1);
+        Assert.Equal(converted, fromDateTime);
+        Assert.Equal(converted, DateTimeOffset.UnixEpoch.AddSeconds(1).LocalDateTime);
     }
 
     [Theory]
@@ -65,6 +71,51 @@ public sealed class ZabbixApmTypingTests
         Assert.Null(span.ParentSpanId);
         Assert.Equal(TimeSpan.FromTicks(15), span.Duration);
         Assert.Equal(123456789, span.Timestamp?.Nanosecond);
+    }
+
+    [Fact]
+    public void A_trace_reads_as_the_server_answers_it()
+    {
+        // apmtrace.get of a Zabbix 8.0.1 server with a ClickHouse database, cut to two attributes
+        const string Json = """
+            {"timestamp":1798003091935045800,"traceid":"4bf92f3577b34da6a3ce929d0e0e4736","spanid":"00f067aa0ba902b7","trace_state":"","span_name":"GET /cart","span_kind":"Server","service_name":"checkout",
+             "resource_attributes":{"service.name":"checkout","weird key":"a \"quoted\" ünï'code\\"},"scope_name":"shop","scope_version":"1.0","span_attributes":[],"duration":55084200,"status_code":"Error","status_message":"",
+             "events":[{"timestamp":1798003091945045801,"name":"exception","attributes":[]}],"links":[{"traceid":"4bf92f3577b34da6a3ce929d0e0e4736","spanid":"00f067aa0ba902b7","trace_state":"","attributes":[]}],"has_root_span":1,"span_count":4,"error_count":1}
+            """;
+
+        ZabbixApmTrace trace = JsonSerializer.Deserialize<ZabbixApmTrace>(Json)!;
+
+        Assert.Equal(1798003091935045800, trace.Timestamp?.UnixTimeNanoseconds);
+        Assert.Equal("a \"quoted\" ünï'code\\", trace.ResourceAttributes!["weird key"]);
+        Assert.Empty(trace.SpanAttributes!);
+        Assert.Equal(TimeSpan.FromTicks(550842), trace.Duration);
+        Assert.True(trace.HasRootSpan);
+        Assert.Equal((4L, 1L), (trace.SpanCount, trace.ErrorCount));
+        ZabbixApmTraceEvent recorded = Assert.Single(trace.Events!);
+        Assert.Equal(945045801, recorded.Timestamp?.Nanosecond);
+        Assert.Empty(recorded.Attributes!);
+        Assert.Empty(Assert.Single(trace.Links!).Attributes!);
+    }
+
+    [Fact]
+    public void Attributes_named_by_numbers_from_0_read_as_the_map_they_were()
+    {
+        ZabbixApmLog log = JsonSerializer.Deserialize<ZabbixApmLog>("""{"log_attributes":["first","second"],"scope_attributes":{"1":"alone"}}""")!;
+
+        Assert.Equal(new Dictionary<string, string> { ["0"] = "first", ["1"] = "second" }, log.LogAttributes);
+        Assert.Equal("alone", log.ScopeAttributes!["1"]);
+        Assert.Equal("""{"0":"first","1":"second"}""", JsonSerializer.SerializeToElement(log).GetProperty("log_attributes").GetRawText());
+    }
+
+    [Theory]
+    [InlineData("""{"log_attributes":"text"}""")]
+    [InlineData("""{"log_attributes":[["nested"]]}""")]
+    [InlineData("""{"log_attributes":{"a":{"b":"c"}}}""")]
+    [InlineData("""{"timestamp":1.5}""")]
+    [InlineData("""{"timestamp":true}""")]
+    public void What_is_no_attribute_or_instant_is_refused(string json)
+    {
+        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<ZabbixApmLog>(json));
     }
 
     [Fact]
