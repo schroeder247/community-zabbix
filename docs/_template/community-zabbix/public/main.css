@@ -1,0 +1,206 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+   License, v. 2.0. If a copy of the MPL was not distributed with this
+   file, You can obtain one at https://mozilla.org/MPL/2.0/.
+   SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+   SPDX-License-Identifier: MPL-2.0 */
+
+/* The site's look, on top of docfx's modern template: Zabbix's red as the accent,
+   the blue of its frontend for links, the project icon's navy for headings. The layout is Community NetBrain's. */
+:root,
+[data-bs-theme="light"] {
+  --czb-brand: #1e3a5f;
+  --czb-accent: #d40000;
+  --czb-accent-hover: #a80000;
+  --czb-surface: #f4f7f9;
+  --czb-border: #dce4ea;
+  --bs-link-color: #0268a6;
+  --bs-link-color-rgb: 2, 104, 166;
+  --bs-link-hover-color: #1e3a5f;
+  --bs-link-hover-color-rgb: 30, 58, 95;
+  --bs-primary: #0268a6;
+  --bs-primary-rgb: 2, 104, 166;
+  --bs-code-color: #1e4e79;
+}
+
+[data-bs-theme="dark"] {
+  --czb-brand: #e6edf3;
+  --czb-accent: #d40000;
+  --czb-accent-hover: #b30000;
+  --czb-surface: #1a1f24;
+  --czb-border: #383f46;
+  --bs-link-color: #6cb8e6;
+  --bs-link-color-rgb: 108, 184, 230;
+  --bs-link-hover-color: #a6d5f2;
+  --bs-link-hover-color-rgb: 166, 213, 242;
+  --bs-primary: #6cb8e6;
+  --bs-primary-rgb: 108, 184, 230;
+  --bs-code-color: #9fd0ee;
+}
+
+body {
+  font-feature-settings: "kern", "liga";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Header: a thin brand rule under the navigation bar. */
+header .navbar {
+  border-bottom: 3px solid var(--czb-accent);
+}
+
+.navbar-brand img#logo {
+  width: 32px;
+  height: 32px;
+  margin-right: 0.5rem;
+}
+
+.navbar-brand #brand {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* Article text: a comfortable line length and clear heading rhythm. */
+article {
+  line-height: 1.65;
+}
+
+article h1 {
+  color: var(--czb-brand);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-bottom: 1rem;
+}
+
+article h2 {
+  color: var(--czb-brand);
+  font-weight: 600;
+  margin-top: 2.25rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--czb-border);
+}
+
+article h3 {
+  font-weight: 600;
+  margin-top: 1.75rem;
+}
+
+/* Tables: light header, hairline rows. */
+article table {
+  border: 1px solid var(--czb-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+article table thead th {
+  background: var(--czb-surface);
+  font-weight: 600;
+}
+
+/* Code: rounded blocks that sit on the page's surface colour. */
+article pre {
+  border: 1px solid var(--czb-border);
+  border-radius: 6px;
+}
+
+/* Alerts: a coloured edge instead of a filled box. */
+.alert {
+  border-width: 0 0 0 4px;
+  border-radius: 4px;
+}
+
+/* The edge takes the colour Zabbix's frontend gives the matching severity: information, OK, warning, average, disaster. */
+.alert.NOTE { border-color: #7499ff; }
+.alert.TIP { border-color: #59db8f; }
+.alert.WARNING { border-color: #ffc859; }
+.alert.IMPORTANT { border-color: #ffa059; }
+.alert.CAUTION { border-color: #e45959; }
+
+/* "Check yourself" answers in the lessons. */
+article details {
+  border: 1px solid var(--czb-border);
+  border-radius: 6px;
+  padding: 0.6rem 0.9rem;
+  margin-bottom: 0.6rem;
+  background: var(--czb-surface);
+}
+
+article details summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* The home page's hero and track cards. */
+.czb-hero {
+  padding: 2.5rem 0 1.5rem;
+}
+
+.czb-hero h1 {
+  font-size: 2.4rem;
+  font-weight: 700;
+  border: 0;
+}
+
+.czb-hero .czb-lead {
+  font-size: 1.2rem;
+  max-width: 46rem;
+  color: var(--bs-secondary-color);
+}
+
+.czb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.5rem 0 0.5rem;
+}
+
+.czb-actions a {
+  display: inline-block;
+  padding: 0.55rem 1.1rem;
+  border-radius: 6px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--bs-link-color);
+}
+
+.czb-actions a.czb-primary {
+  background: var(--czb-accent);
+  border-color: var(--czb-accent);
+  color: #ffffff;
+}
+
+.czb-actions a.czb-primary:hover {
+  background: var(--czb-accent-hover);
+  border-color: var(--czb-accent-hover);
+}
+
+.czb-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0 2rem;
+}
+
+.czb-card {
+  border: 1px solid var(--czb-border);
+  border-radius: 8px;
+  padding: 1.1rem 1.2rem;
+  background: var(--czb-surface);
+}
+
+.czb-card h3 {
+  margin-top: 0;
+  font-size: 1.1rem;
+}
+
+.czb-card p {
+  margin-bottom: 0.6rem;
+}
+
+.czb-card ul {
+  margin-bottom: 0;
+  padding-left: 1.1rem;
+}
+
+.czb-card code,
+article table code {
+  white-space: nowrap;
+}

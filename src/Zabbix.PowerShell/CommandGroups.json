@@ -1,0 +1,99 @@
+{
+  "groups": [
+    {
+      "title": "Connect and manage sessions",
+      "summary": "Open a connection to a Zabbix server, see what it talks to, switch between connections, and call an API method no command covers.",
+      "nouns": ["ZbxServer", "ZbxContext", "ZbxServerInfo", "ZbxApiInfo", "ZbxApiVersion", "ZbxApi", "ZbxPage"]
+    },
+    {
+      "title": "Hosts and host groups",
+      "summary": "Create, find, change, enable, disable, copy and delete hosts, their interfaces, groups, tags and macros.",
+      "nouns": ["ZbxHost", "ZbxHostInterface", "ZbxHostGroup", "ZbxHostGroupMember", "ZbxHostGroupPropagation", "ZbxHostTemplate", "ZbxTag", "ZbxUserMacro"]
+    },
+    {
+      "title": "Templates",
+      "summary": "Create, link, copy and delete templates, template groups and the value maps they carry.",
+      "nouns": ["ZbxTemplate", "ZbxTemplateGroup", "ZbxTemplateGroupPropagation", "ZbxValueMap"]
+    },
+    {
+      "title": "Items, triggers, graphs and web scenarios",
+      "summary": "Define what a host or template collects and when it raises a problem, test an item or an expression, and ask for a check now.",
+      "nouns": ["ZbxItem", "ZbxCheckNow", "ZbxTrigger", "ZbxExpression", "ZbxGraph", "ZbxGraphItem", "ZbxHttpTest", "ZbxHttpTestStep"]
+    },
+    {
+      "title": "Low-level discovery",
+      "summary": "Discovery rules on a host or template, and the item, trigger, graph and host prototypes they create objects from.",
+      "nouns": ["ZbxDiscoveryRule", "ZbxDiscoveryRulePrototype", "ZbxLldFilterCondition", "ZbxLldMacroPath", "ZbxItemPrototype", "ZbxTriggerPrototype", "ZbxGraphPrototype", "ZbxHostPrototype"]
+    },
+    {
+      "title": "Network discovery and autoregistration",
+      "summary": "Rules that scan address ranges, what they found, and how agents that register themselves are accepted.",
+      "nouns": ["ZbxNetworkDiscoveryRule", "ZbxNetworkDiscoveryCheck", "ZbxDiscoveredHost", "ZbxDiscoveredService", "ZbxAutoregistration"]
+    },
+    {
+      "title": "Values: send, read and watch",
+      "summary": "Send values to trapper items, read history and trends, ask an agent directly, and watch values as they arrive.",
+      "nouns": ["ZbxData", "ZbxHistory", "ZbxTrend", "ZbxWatch", "ZbxAgentItem", "ZbxTrapperEndpoint"]
+    },
+    {
+      "title": "Application performance monitoring",
+      "summary": "Read the traces, spans, log records and metrics an application sent through OpenTelemetry (Zabbix 8.0 and later).",
+      "nouns": ["ZbxApmTrace", "ZbxApmSpan", "ZbxApmLog", "ZbxApmMetric"]
+    },
+    {
+      "title": "Sessions in the foreground",
+      "summary": "Keep a script running while its agents, proxies and watches work, and stop them cleanly when the script is stopped or the process is asked to end.",
+      "nouns": ["ZbxSession"]
+    },
+    {
+      "title": "Problems, events and alerts",
+      "summary": "Read open problems and the events behind them, acknowledge, close or suppress a problem, and see which notifications went out.",
+      "nouns": ["ZbxProblem", "ZbxEvent", "ZbxAlert"]
+    },
+    {
+      "title": "Actions, notifications and scripts",
+      "summary": "What the server does about an event: actions with their conditions and operations, media types, global scripts and event correlation.",
+      "nouns": ["ZbxAction", "ZbxActionCondition", "ZbxActionOperation", "ZbxMediaType", "ZbxScript", "ZbxCorrelation", "ZbxCorrelationCondition", "ZbxCorrelationOperation", "ZbxCepRule"]
+    },
+    {
+      "title": "Maintenance",
+      "summary": "Plan the periods in which hosts are in maintenance, with or without data collection.",
+      "nouns": ["ZbxMaintenance", "ZbxMaintenanceTimePeriod"]
+    },
+    {
+      "title": "Services and SLA",
+      "summary": "Model business services over problem tags, define service level agreements and read the service level they reached.",
+      "nouns": ["ZbxService", "ZbxServiceProblemTag", "ZbxServiceStatusRule", "ZbxSla", "ZbxSli"]
+    },
+    {
+      "title": "Dashboards, maps and reports",
+      "summary": "Build dashboards and their widgets, network maps and their elements, icon maps and images, and scheduled reports.",
+      "nouns": ["ZbxDashboard", "ZbxDashboardPage", "ZbxDashboardWidget", "ZbxTemplateDashboard", "ZbxHostDashboard", "ZbxMap", "ZbxMapElement", "ZbxMapLink", "ZbxMapLinkTrigger", "ZbxMapShape", "ZbxMapLine", "ZbxIconMap", "ZbxImage", "ZbxReport"]
+    },
+    {
+      "title": "Users and access",
+      "summary": "Users, user groups, roles and API tokens, and how users sign in: authentication settings, user directories and multi-factor methods.",
+      "nouns": ["ZbxUser", "ZbxUserGroup", "ZbxRole", "ZbxToken", "ZbxAuthentication", "ZbxUserDirectory", "ZbxUserProvision", "ZbxMfa", "ZbxUserTotp", "ZbxDevice"]
+    },
+    {
+      "title": "Configuration export and import",
+      "summary": "Export hosts, templates and other objects as YAML, XML or JSON, compare a file with the server, check it, and import it.",
+      "nouns": ["ZbxConfiguration"]
+    },
+    {
+      "title": "Proxies",
+      "summary": "Register proxies and proxy groups on the server and ask a proxy to reload its configuration.",
+      "nouns": ["ZbxProxy", "ZbxProxyGroup", "ZbxProxyConfig"]
+    },
+    {
+      "title": "Server settings and status",
+      "summary": "Read and change the server-wide settings, and see how the server is doing: its statistics, queue, cluster nodes, tasks, diagnostics and audit log.",
+      "nouns": ["ZbxServerStatus", "ZbxQueue", "ZbxHANode", "ZbxDiagnostic", "ZbxTask", "ZbxAuditLog", "ZbxSetting", "ZbxHousekeeping", "ZbxRegExp", "ZbxConnector", "ZbxModule"]
+    },
+    {
+      "title": "Troubleshooting and telemetry",
+      "summary": "Read the Zabbix errors of the session in full, and export the module's logs, traces and metrics over OTLP.",
+      "nouns": ["ZbxError", "ZbxTelemetry"]
+    }
+  ]
+}

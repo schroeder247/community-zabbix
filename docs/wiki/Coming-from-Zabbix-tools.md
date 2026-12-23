@@ -1,0 +1,89 @@
+<!--
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
+-->
+# Coming from Zabbix's tools
+
+If you already use `zabbix_sender`, `zabbix_get` or the raw API, this page maps what you know.
+
+## `zabbix_sender`
+
+```bash
+zabbix_sender -z zabbix.example -p 10051 -s web-01 -k app.requests -o 42
+```
+
+```powershell
+Send-ZbxData -Server 'zabbix.example:10051' -HostName 'web-01' -Key 'app.requests' -Value 42
+```
+
+```csharp
+using Community.Zabbix;
+
+await using var wire = new ZabbixWireClient("zabbix.example:10051");
+await wire.SendAsync("web-01", new ZabbixItemKey<long>("app.requests"), 42);
+```
+
+| `zabbix_sender` | `Send-ZbxData` | C# |
+| --- | --- | --- |
+| `-z`, `-p` | `-Server host:port` | The client's constructor |
+| `-s`, `-k`, `-o` | `-HostName`, `-Key`, `-Value` | The arguments of `SendAsync` |
+| `-i` (a file of values) | Objects from the pipeline, such as `Import-Csv` rows | `SendAsync(batch => batch.Add(…))` |
+| `-T`, `-N` (timestamps) | `-Clock`, `-Ns` | `ZabbixValue` with a clock |
+| `--tls-connect psk`, `--tls-psk-identity`, `--tls-psk-file` | `-PskIdentity`, `-Psk` | `WithPsk(identity, key)` |
+| `--tls-cert-file`, `--tls-key-file`, `--tls-ca-file` | `-Certificate`, `-CertificateKey`, `-CertificateAuthority` | `WithCertificate(certificate, key, ca)` |
+
+As with `zabbix_sender`, a send can succeed and still report failed values. Check `Failed`.
+
+## `zabbix_get`
+
+```bash
+zabbix_get -s web-01 -k 'system.cpu.load[all,avg1]'
+```
+
+```powershell
+Get-ZbxAgentItem -Agent 'web-01' -Key 'system.cpu.load[all,avg1]'
+```
+
+```csharp
+using Community.Zabbix;
+
+await using var wire = new ZabbixWireClient();
+ZabbixAgentAnswer answer = await wire.GetAgentItemAsync("web-01", "system.cpu.load[all,avg1]");
+```
+
+The agent's `Server` setting must allow your address, as it must for `zabbix_get`.
+
+## The API with `curl`
+
+```bash
+curl https://zabbix.example/api_jsonrpc.php \
+  -H 'Content-Type: application/json-rpc' -H "Authorization: Bearer $ZABBIX_API_TOKEN" \
+  -d '{"jsonrpc":"2.0","method":"host.get","params":{"filter":{"host":["web-01"]}},"id":1}'
+```
+
+```powershell
+Get-ZbxHost -Name 'web-01'
+Invoke-ZbxApi -Method host.get -Body @{ filter = @{ host = 'web-01' } }     # the same call by its method name
+```
+
+```csharp
+var hosts = await zabbix.Hosts.GetAsync(q => q.Filter.HostName = ["web-01"]);
+```
+
+## Names that differ
+
+| The API says | The SDK and the modules say | Why |
+| --- | --- | --- |
+| `host` | `HostName` | The technical name |
+| `name` (of a host) | `VisibleName` | The name the frontend shows |
+| `key_` | `Key` | |
+| `output: "extend"` | `ZabbixOutput.Extend` | |
+| `selectTags` | `SelectTags`, or `-Include Tags` | |
+
+> [!NOTE]
+> In PowerShell, `New-ZbxHost -Name` sets the technical name, and `-DisplayName` the visible one.
+
+More: [The wire client](../sdk/05-wire-client.md) · [Connect and read](../powershell/02-connect-and-read.md)

@@ -1,0 +1,25 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+# SPDX-License-Identifier: MPL-2.0
+- name: Community.Zabbix commands
+  href: Community.Zabbix/README.md
+- name: Community.Zabbix.Agent commands
+  href: Community.Zabbix.Agent/README.md
+- name: Community.Zabbix.Proxy commands
+  href: Community.Zabbix.Proxy/README.md
+- name: Features
+  href: features.md
+- name: Bundled items
+  href: bundled-items.md
+- name: Troubleshooting
+  href: troubleshooting.md
+- name: Known limitations
+  href: known-limitations.md
+- name: Glossary
+  href: glossary.md
+- name: Generator diagnostics
+  href: ../generator-diagnostics.md
+- name: Analyzer diagnostics
+  href: ../analyzer-diagnostics.md

@@ -1,0 +1,78 @@
+TOPIC
+    about_Community.Zabbix_Filters
+
+SHORT DESCRIPTION
+    Selecting Zabbix objects: -Name patterns, -Filter, field patterns, -Include and
+    -First/-Skip paging on the Get- commands.
+
+LONG DESCRIPTION
+  -NAME
+    -Name is a PowerShell wildcard pattern, matched against the object's
+    name (a host's and a template's technical name, a user's username, a
+    user macro's macro, a trigger's description). A name with no wildcard
+    is matched exactly, as Zabbix stores it, case included; a pattern with
+    * or ? ignores case:
+
+        Get-ZbxHost 'web*'          # starts with web, in any case
+        Get-ZbxHost 'web0?'         # web0 and one more character
+        Get-ZbxHost 'Zabbix server' # exactly that name, in that case
+
+    Square brackets are literal, not a character set, because Zabbix names
+    carry them (item keys, 'Proxy [name]' triggers). A backtick escapes * and ?.
+    Several names select any of them. The server matches * itself; a ? or an
+    escaped * is narrowed on this side after the server's broader answer, and
+    -First then counts what is kept.
+
+  -FILTER
+    -Filter takes the object's whole .get parameters, as the typed record or a
+    hashtable whose keys are the record's property names or the wire's field
+    names:
+
+        Get-ZbxHost -Filter @{ Filter = @{ Status = 'Disabled' }; Limit = 20 }
+        Get-ZbxItem -Filter ([Community.Zabbix.Requests.ZabbixItemGetParameters]@{ HostIds = '10084' })
+
+    A key that names a field of the object rather than a .get parameter
+    goes into the API's filter (@{ host = 'web-01' } sends filter.host);
+    any other key the record does not know is refused, never silently
+    dropped.
+
+  FIELD PATTERNS AND THE COMMON OPTIONS
+    An object's generated Get- also takes each text field Zabbix can search
+    as a parameter of its own (Get-ZbxHost -Description, Get-ZbxItem -Key,
+    -SnmpOid), which takes several patterns, matched as -like matches text:
+    the whole value, ignoring case, * and ? wildcards, brackets literal.
+    Several values of one parameter match any of them; several parameters
+    all hold, and so does -Name beside them. -SortField and -SortOrder sort,
+    and -IncludeTotalCount -First 0 counts the matches without reading
+    them. Get-ZbxTrend, Get-ZbxSli, Get-ZbxGraphItem, Get-ZbxTask and
+    Get-ZbxHANode read something else than an object's .get and take none
+    of these.
+
+        Get-ZbxHost -Name 'web-*' -Description '*linux*'
+        Get-ZbxItem -Host 'web-01' -Key 'system.cpu.*', 'vm.memory.*'
+
+  -INCLUDE
+    -Include names the related objects the server returns too, with every
+    field (Get-ZbxHost -Include HostGroups, Tags fills HostGroups and Tags).
+    Each name is the .get's select option without "select"; Tab completes
+    them. A field list instead of every field goes through -Filter
+    (-Filter @{ selectTags = 'tag', 'value' }).
+
+  -FIRST AND -SKIP
+    Every Get- that reads a list takes PowerShell's paging parameters. -First
+    is the most objects the command writes, over the whole pipeline: piped
+    names or objects read one after another, and no query is sent once
+    -First is reached. -Skip passes over that many first. The server's limit
+    is set to what -First and -Skip still need, so a read asks for no more.
+    -IncludeTotalCount writes the number of matches first.
+
+  REFERENCE FILTERS
+    A Get- takes the ids option of its .get as a reference parameter
+    (Get-ZbxItem -Host, -Group, -Template): an id, a name or an object.
+
+SEE ALSO
+    about_Community.Zabbix
+    about_Wildcards
+
+KEYWORDS
+    Zabbix, filter, search, wildcard

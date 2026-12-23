@@ -1,0 +1,26 @@
+[
+  {
+    "id": "0b9f6b0e-6a0c-4c53-9a3f-3f0d5a1c7e01",
+    "name": "SAMPLE-WEB-01",
+    "distinguishedName": "CN=SAMPLE-WEB-01,OU=Web,OU=Servers,DC=corp,DC=example",
+    "dnsName": "sample-web-01.corp.example",
+    "operatingSystem": "Windows Server 2025 Standard",
+    "isEnabled": true
+  },
+  {
+    "id": "0b9f6b0e-6a0c-4c53-9a3f-3f0d5a1c7e02",
+    "name": "SAMPLE-SQL-01",
+    "distinguishedName": "CN=SAMPLE-SQL-01,OU=Servers,DC=corp,DC=example",
+    "dnsName": "sample-sql-01.corp.example",
+    "operatingSystem": "Windows Server 2022 Datacenter",
+    "isEnabled": true
+  },
+  {
+    "id": "0b9f6b0e-6a0c-4c53-9a3f-3f0d5a1c7e03",
+    "name": "SAMPLE-PC-01",
+    "distinguishedName": "CN=SAMPLE-PC-01,OU=Workstations,DC=corp,DC=example",
+    "dnsName": "sample-pc-01.corp.example",
+    "operatingSystem": "Windows 11 Enterprise",
+    "isEnabled": true
+  }
+]

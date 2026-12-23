@@ -1,0 +1,103 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+// SPDX-License-Identifier: MPL-2.0
+using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using static Community.Zabbix.Tests.ActiveAgentTests;
+
+namespace Community.Zabbix.Tests;
+
+/// <summary>
+/// The remote commands a server hands an active agent (<c>commands</c> in its <c>active checks</c> answer): run as
+/// <c>system.run</c> under the agent's key rules, once for each id, and answered in an <c>agent data</c> of their own.
+/// </summary>
+public sealed class ActiveAgentCommandTests
+{
+    private const string Success = """{"response":"success","info":"processed: 1; failed: 0; total: 1; seconds spent: 0.000055"}""";
+
+    private static Func<string, int, string> Commands(string commands)
+        => (kind, _) => kind == "active checks" ? $$"""{"response":"success","config_revision":1,"data":[],"commands":[{{commands}}]}""" : Success;
+
+    private static async Task RunAsync(Func<string, int, string> script, Action<IZabbixActiveAgentBuilder> items, Func<FakeServer, WatchedClock, LogProbe, Task> test, Action<ZabbixActiveAgentOptions>? configure = null)
+    {
+        await using FakeServer server = await FakeServer.StartAsync(script);
+        using var logs = new LogProbe();
+        var time = new WatchedClock();
+        await using ServiceProvider provider = Agent("commands", server.Node, time, logs, o => { o.WaitForServerAtStart = true; configure?.Invoke(o); }, items);
+        var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();
+        await hosted.StartingAsync(TestContext.Current.CancellationToken);
+        await hosted.StartAsync(TestContext.Current.CancellationToken);
+        try
+        {
+            await test(server, time, logs);
+        }
+        finally
+        {
+            await hosted.StoppingAsync(TestContext.Current.CancellationToken);
+            await hosted.StopAsync(TestContext.Current.CancellationToken);
+            await hosted.StoppedAsync(TestContext.Current.CancellationToken);
+        }
+    }
+
+    private static async Task<JsonElement> ResultAsync(FakeServer server)
+        => Assert.Single((await server.NextAsync("agent data").WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken)).GetProperty("commands").EnumerateArray());
+
+    [Theory]
+    [InlineData(1, "wait")]
+    [InlineData(0, "nowait")]
+    public Task A_command_runs_as_the_check_system_run_and_its_output_goes_back_under_its_id(int wait, string mode)
+        => RunAsync(Commands($$"""{"command":"uptime, please","id":7,"wait":{{wait}},"timeout":"3s"}"""),
+            items => items.AllowKey("system.run[*]").AddItem("system.run", key => string.Join('|', key.Parameters)),
+            async (server, _, _) =>
+            {
+                JsonElement result = await ResultAsync(server);
+
+                Assert.Equal((7, "uptime, please|" + mode), (result.GetProperty("id").GetInt32(), result.GetProperty("value").GetString()));
+                Assert.False(result.TryGetProperty("error", out _));
+            });
+
+    [Fact]
+    public Task A_command_the_key_rules_do_not_allow_does_not_run_and_is_reported_as_failed_with_the_reason()
+        => RunAsync(Commands("""{"command":"uptime","id":7,"wait":1}"""), items => items.AddItem("system.run", _ => "ran"),
+            async (server, _, _) =>
+            {
+                JsonElement result = await ResultAsync(server);
+
+                Assert.False(result.TryGetProperty("value", out _));
+                Assert.NotEmpty(result.GetProperty("error").GetString()!);
+            });
+
+    [Fact]
+    public async Task A_command_the_server_repeats_runs_once_and_its_text_is_in_no_log()
+    {
+        int runs = 0;
+        await RunAsync(Commands("""{"command":"echo hunter2","id":7,"wait":1},{"command":"echo hunter2","id":7,"wait":1},{"command":"echo two","id":8,"wait":1}"""),
+            items => items.AllowKey("system.run[*]").AddItem("system.run", _ => Interlocked.Increment(ref runs).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            async (server, _, logs) =>
+            {
+                int[] ids = [(await ResultAsync(server)).GetProperty("id").GetInt32(), (await ResultAsync(server)).GetProperty("id").GetInt32()];
+
+                Assert.Equal([7, 8], ids.Order());
+                Assert.Equal(2, runs);
+                Assert.Equal(2, logs.Events.Count(entry => entry.Id == 3212));
+                Assert.DoesNotContain(logs.Messages, message => message.Contains("hunter2", StringComparison.Ordinal));
+            });
+    }
+
+    [Fact]
+    public Task A_result_the_server_never_takes_is_offered_for_an_hour_and_then_logged_as_lost()
+        => RunAsync((kind, nth) => kind == "agent data" ? "not json" : Commands("""{"command":"uptime","id":7,"wait":1}""")(kind, nth),
+            items => items.AllowKey("system.run[*]").AddItem("system.run", _ => "up"),
+            async (server, time, logs) =>
+            {
+                _ = await ResultAsync(server);
+                Task lost = logs.WaitForAsync(3213);
+                await time.StepUntilAsync(lost, TimeSpan.FromMinutes(5));
+
+                Assert.Equal(LogLevel.Warning, Assert.Single(logs.Events, entry => entry.Id == 3213).Level);
+            });
+}

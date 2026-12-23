@@ -1,0 +1,112 @@
+@*
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
+*@
+@* The settings of an agent or a proxy: only those its kind has. *@
+<form class="stack" @onsubmit="SaveAsync">
+    <label>
+        Name
+        <input required maxlength="128" @bind="_name" />
+        <small>@(Settings.IsProxy ? "The proxy's name in Zabbix." : "The host's name in Zabbix.")</small>
+    </label>
+    @if (Settings.Kind != ComponentKind.PassiveAgent)
+    {
+        <label>
+            Zabbix server
+            <textarea required rows="2" @bind="_servers"></textarea>
+            <small>@ServersHelp</small>
+        </label>
+    }
+    @if (Settings.Kind == ComponentKind.PassiveProxy)
+    {
+        <label>The server's version, such as 7.0 <input required pattern="[0-9]+\.[0-9]+" @bind="_version" /></label>
+    }
+    @if (Settings.Listens)
+    {
+        <label>Port to listen on <input type="number" min="1" max="65535" required @bind="_port" /></label>
+        <label>
+            @(Settings.IsProxy ? "Agents and senders that may connect" : "Servers and proxies that may poll")
+            <textarea required rows="3" @bind="_peers"></textarea>
+            <small>An address, a network such as 10.0.0.0/8, or a DNS name on each line.</small>
+        </label>
+    }
+    @if (Settings.AnswersKeys)
+    {
+        <label class="check"><input type="checkbox" @bind="_zabbixKeys" /> Answer Zabbix's own keys, such as system.cpu.load</label>
+        <label>
+            Keys to refuse
+            <textarea rows="2" @bind="_denied"></textarea>
+            <small>A pattern on each line, such as vfs.file.*[*]. Empty refuses none.</small>
+        </label>
+    }
+    @if (Settings.Kind == ComponentKind.PushAgent)
+    {
+        <label>Seconds between two values <input type="number" min="1" max="86400" required @bind="_interval" /></label>
+    }
+    @if (Settings.IsProxy)
+    {
+        <label>Hours to keep values while the server is away <input type="number" min="1" max="720" required @bind="_hours" /></label>
+    }
+    <button type="submit" disabled="@_isBusy">@(_isBusy ? "Saving…" : Text)</button>
+</form>
+
+@code {
+    private string _name = "";
+    private string _servers = "";
+    private string _version = "";
+    private string _peers = "";
+    private string _denied = "";
+    private bool _zabbixKeys;
+    private int _port;
+    private int _interval;
+    private int _hours;
+    private bool _isBusy;
+
+    [Parameter, EditorRequired]
+    public ComponentSettings Settings { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = "";
+
+    [Parameter]
+    public EventCallback<ComponentSettings> OnSave { get; set; }
+
+    private string ServersHelp => Settings.Kind switch
+    {
+        ComponentKind.ActiveProxy => "An address, or a line for each node of one HA cluster.",
+        ComponentKind.PassiveProxy => "The address, network or DNS name each server connects from, one on each line.",
+        _ => "An address on each line. The agent reports to every one.",
+    };
+
+    protected override void OnInitialized()
+    {
+        (_name, _version, _zabbixKeys) = (Settings.Name, Settings.ServerVersion, Settings.AnswersZabbixKeys);
+        (_port, _interval, _hours) = (Settings.Port, Settings.IntervalSeconds, Settings.OfflineHours);
+        _servers = string.Join('\n', Settings.Servers);
+        _peers = string.Join('\n', Settings.AllowedPeers);
+        _denied = string.Join('\n', Settings.DeniedKeys);
+    }
+
+    private async Task SaveAsync()
+    {
+        _isBusy = true;
+        await OnSave.InvokeAsync(Settings with
+        {
+            Name = _name.Trim(),
+            Servers = Lines(_servers),
+            ServerVersion = _version.Trim(),
+            Port = _port,
+            AllowedPeers = Lines(_peers),
+            AnswersZabbixKeys = _zabbixKeys,
+            DeniedKeys = Lines(_denied),
+            IntervalSeconds = _interval,
+            OfflineHours = _hours,
+        });
+        _isBusy = false;
+    }
+
+    private static string[] Lines(string text) => text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+}

@@ -1,0 +1,109 @@
+<!--
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- The cases this project executes today on each system, exactly, skipped ones not counted (as the platform counts them,
+         and as the TRX's "passed" does): Linux counts the PostgreSQL tests CI runs there; every system counts the attach
+         test of a .NET 8 application, whose runtime CI installs on each leg; and each system skips the platform calls of
+         the others. Without the repository's own tests (ZabbixRepositoryTests=false, CI's Windows and macOS legs)
+         each system runs that many fewer: the Scope=Repository cases, which run on every system alike. A run that executes
+         fewer fails: a deleted or silently undiscovered test is a deliberate edit here, never a quiet shrink. -->
+    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Linux'))">5248</ZabbixTestFloor>
+    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Windows'))">5236</ZabbixTestFloor>
+    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('OSX'))">5235</ZabbixTestFloor>
+    <ZabbixRepositoryTestCount>775</ZabbixRepositoryTestCount>
+    <ZabbixTestFloor Condition="'$(ZabbixRepositoryTests)' == 'false'">$([MSBuild]::Subtract($(ZabbixTestFloor), $(ZabbixRepositoryTestCount)))</ZabbixTestFloor>
+    <TestingPlatformCommandLineArguments Condition="'$(ZabbixInnerLoop)' != 'true'">$(TestingPlatformCommandLineArguments) --minimum-expected-tests $(ZabbixTestFloor)</TestingPlatformCommandLineArguments>
+    <!-- The run's own deadline, as the PowerShell suite has: after 10 minutes without a test finishing (a normal run is
+         under a minute) the platform writes a dump, names the tests still running, and fails. -->
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --hangdump --hangdump-timeout 10m --hangdump-type Mini</TestingPlatformCommandLineArguments>
+    <DocumentSampleOpenTelemetryVersion>1.20.0</DocumentSampleOpenTelemetryVersion>
+    <DocumentSamplePackages>OpenTelemetry;OpenTelemetry.Api;OpenTelemetry.Api.ProviderBuilderExtensions;OpenTelemetry.Exporter.OpenTelemetryProtocol;OpenTelemetry.Extensions.Hosting</DocumentSamplePackages>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Zabbix.Sdk/Zabbix.Sdk.csproj" />
+    <ProjectReference Include="../../src/Zabbix.Agent/Zabbix.Agent.csproj" />
+    <ProjectReference Include="../../src/Zabbix.Proxy/Zabbix.Proxy.csproj" />
+    <ProjectReference Include="../../src/Zabbix.Agent.Storage.EntityFrameworkCore/Zabbix.Agent.Storage.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../../src/Zabbix.Agent.Plugins/Zabbix.Agent.Plugins.csproj" />
+    <ProjectReference Include="../../src/Zabbix.Agent.DotNet/Zabbix.Agent.DotNet.csproj" />
+    <!-- The fakes an application tests with: the repository's own tests use them, so every test that does tests them. -->
+    <ProjectReference Include="../../src/Zabbix.Testing/Zabbix.Testing.csproj" />
+    <ProjectReference Include="../../src/Zabbix.Testing.Server/Zabbix.Testing.Server.csproj" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <!-- The durable store runs on SQLite in every run (a throwaway file) and on PostgreSQL when ZABBIX_TEST_POSTGRES is set. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <!-- The provider at its floor brings SQLitePCLRaw 2.1.11, whose native library has an advisory
+         (GHSA-2m69-gcr7-jv3q): lifted here, where the provider is taken (docs/design/decisions.md, "Transitive packages
+         are locked, not pinned"). -->
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" />
+    <!-- The tests wait on FakeLogCollector.GetLogsAsync, which Microsoft.Extensions.Diagnostics.Testing has without
+         [Experimental] from 10.4.0 (10.0.0 lacks it, 10.3.0 marks it EXTEXP0003). That release is taken here, with the
+         three packages it asks for that this project also references, which at their floors would be downgrades
+         (NU1605). The libraries' floors are lower (docs/design/decisions.md, "Dependency floors move for a reason"). -->
+    <PackageReference Update="Microsoft.Extensions.Diagnostics.Testing" VersionOverride="10.4.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" VersionOverride="10.0.4" />
+    <PackageReference Include="Microsoft.Extensions.Options" VersionOverride="10.0.4" />
+    <!-- The extended [LoggerMessage] generator, so a test can log a classified parameter the way the SDK does. -->
+    <PackageReference Include="Microsoft.Extensions.Telemetry.Abstractions" VersionOverride="10.4.0" />
+    <!-- The parsers and the frame reader as properties over generated inputs (PropertyTests). -->
+    <PackageReference Include="CsCheck" />
+    <PackageReference Include="Microsoft.Testing.Extensions.HangDump" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The samples that hold more than a Program.cs, tested here (each one's types are internal and visible to this
+         project), so their tests reuse the live fixtures and add no test host. Their Windows types run on the Windows leg
+         only; their packages' net10.0 builds throw elsewhere and are never reached. -->
+    <ProjectReference Include="../../samples/PerfCounters/PerfCounters.csproj" />
+    <ProjectReference Include="../../samples/WindowsServices/WindowsServices.csproj" />
+    <ProjectReference Include="../../samples/WindowsHostDiscovery/WindowsHostDiscovery.csproj" />
+    <ProjectReference Include="../../samples/WmiQueries/WmiQueries.csproj" />
+    <ProjectReference Include="../../samples/LdapDirectory/LdapDirectory.csproj" />
+    <ProjectReference Include="../../samples/CustomProxy/CustomProxy.csproj" />
+    <ProjectReference Include="../../samples/DatabaseExplorer/DatabaseExplorer.csproj" />
+    <ProjectReference Include="../../samples/BlazorConsole/BlazorConsole.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The generator is driven in-process (its diagnostics and its two parts), and the checked-in JSON context is
+         held to the description by the build step that writes it. -->
+    <ProjectReference Include="../../src/Zabbix.Generator/Zabbix.Generator.csproj" Aliases="ZabbixGenerator" />
+    <!-- The version analyzer shipped in Community.Zabbix.Api, run in-process over probe compilations. -->
+    <ProjectReference Include="../../src/Zabbix.Analyzers/Zabbix.Analyzers.csproj" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <!-- The packages a sample in the documents names that no test uses (docs/sdk/15-telemetry.md): downloaded, never
+         referenced, so DocumentationTests compiles the samples against them and this project's own graph stays as it is.
+         The release the modules carry (src/Zabbix.PowerShell/Directory.Packages.props). -->
+    <PackageDownload Include="$(DocumentSamplePackages)" Version="[$(DocumentSampleOpenTelemetryVersion)]" />
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>DocumentSamplePackages</_Parameter1>
+      <_Parameter2>$([MSBuild]::EnsureTrailingSlash('$(NuGetPackageRoot)'))|$(DocumentSampleOpenTelemetryVersion)|$(DocumentSamplePackages)|$(DocumentSamplePackages.ToLowerInvariant())</_Parameter2>
+    </AssemblyAttribute>
+    <Content Include="Golden/*.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../schema/zabbix-api.json" Link="schema/zabbix-api.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- The durable store's package builds against EF Core 10 on both targets, its floor. EF Core 11 ships net11.0 only, so an
+       application on .NET 11 that takes EF Core 11 anywhere binds the store's net11.0 build to it: this target takes the
+       providers' 11.0 releases, and the store's tests run on EF Core 11 here and on EF Core 10 on net10.0
+       (docs/adr/0029-target-frameworks.md, amendment). EF Core 11 asks for SQLitePCLRaw 3.0.5 and for Microsoft.Extensions'
+       11.0.1 implementations, so the lifts above follow it on this target, where they would be downgrades (NU1605). -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <PackageReference Update="Microsoft.EntityFrameworkCore.Sqlite" VersionOverride="11.0.1" />
+    <PackageReference Update="Npgsql.EntityFrameworkCore.PostgreSQL" VersionOverride="11.0.0" />
+    <PackageReference Update="SQLitePCLRaw.bundle_e_sqlite3" VersionOverride="3.0.5" />
+    <PackageReference Update="Microsoft.Extensions.DependencyInjection" VersionOverride="11.0.1" />
+  </ItemGroup>
+  <!-- The samples' settings stay out of the tests' folder: more than one has a file of each name, and a host a test builds
+       would read them from there. -->
+  <Target Name="DropSampleSettings" AfterTargets="GetCopyToOutputDirectoryItems">
+    <ItemGroup>
+      <_SourceItemsToCopyToOutputDirectory Remove="@(_SourceItemsToCopyToOutputDirectory)" Condition="$([System.String]::Copy('%(Filename)').StartsWith('appsettings'))" />
+    </ItemGroup>
+  </Target>
+</Project>

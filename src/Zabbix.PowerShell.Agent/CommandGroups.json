@@ -1,0 +1,24 @@
+{
+  "groups": [
+    {
+      "title": "Active agent sessions",
+      "summary": "Run an agent that asks its servers what to collect and pushes the values, and read the session's log.",
+      "nouns": ["ZbxActiveAgent", "ZbxActiveAgentLog"]
+    },
+    {
+      "title": "Passive agent sessions",
+      "summary": "Run an agent that listens for the server's or a proxy's checks and answers them, and read the session's log.",
+      "nouns": ["ZbxPassiveAgent", "ZbxPassiveAgentLog"]
+    },
+    {
+      "title": "Item keys a session answers",
+      "summary": "Answer an item key with a script block of your own, and try a key without a server.",
+      "nouns": ["ZbxAgentHandler", "ZbxAgentItem"]
+    },
+    {
+      "title": "The session's host on the server",
+      "summary": "Create the host, interface and items a session answers, keep them in step with its keys, export them, and delete them again.",
+      "nouns": ["ZbxAgentHost"]
+    }
+  ]
+}

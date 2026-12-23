@@ -1,0 +1,108 @@
+TOPIC
+    about_Community.Zabbix_Examples
+
+SHORT DESCRIPTION
+    How to run the examples that Get-Help shows for the commands of the
+    Community.Zabbix modules: the example objects they name, what else an
+    example assumes, and how to remove everything again.
+
+LONG DESCRIPTION
+    Every example that Get-Help <command> -Examples shows is run against a
+    live Zabbix server before a release, so an example works as printed. To
+    work, it needs what the run gives it: a connection, a few objects that
+    all the examples name (the example objects), and sometimes a setup of
+    its own. The help shows all three, so you can run any example yourself.
+
+    Use a server you can afford to change: the examples create, change and
+    delete objects. The lab of the documentation (docs/start/lab.md in the
+    repository) is such a server.
+
+    Connect
+        The examples run in a session that is connected to the server:
+
+            Connect-ZbxServer -Uri https://zabbix.example/ -ApiToken $token
+
+    The example objects
+        The examples name the same few objects: the hosts web-01 and db-01,
+        the host groups Linux servers and Web servers, the template Web App
+        in the template group Templates/Web, the trapper items app.requests
+        and app.status and a trigger on web-01, two macros, the user group
+        Operators and two discovery rules. Create them once:
+
+        $linuxServers = if (-not (Get-ZbxHostGroup -Name 'Linux servers' -ErrorAction Ignore)) { New-ZbxHostGroup -Name 'Linux servers' }
+        $null = New-ZbxHostGroup -Name 'Web servers'
+        $null = New-ZbxTemplateGroup -Name 'Templates/Web'
+        $null = New-ZbxTemplate -Host 'Web App' -Group 'Templates/Web'
+        $h = New-ZbxHost -Host 'web-01' -Group 'Linux servers', 'Web servers' -InterfaceType Agent -InterfaceIP '127.0.0.1' -Tag @{ env = 'prod' }
+        $null = New-ZbxHost -Host 'db-01' -Group 'Linux servers' -InterfaceType Agent -InterfaceIP '127.0.0.2'
+        $null = New-ZbxItem -HostId $h.HostId -Name 'Requests' -Key 'app.requests' -Type Trapper -ValueType Unsigned -TrapperHosts '0.0.0.0/0,::/0'
+        $null = New-ZbxItem -HostId $h.HostId -Name 'Status' -Key 'app.status' -Type Trapper -ValueType Text -TrapperHosts '0.0.0.0/0,::/0'
+        $null = New-ZbxTrigger -Name 'Too many requests on web-01' -Expression 'last(/web-01/app.requests)>100' -Severity High
+        $null = New-ZbxUserMacro -HostId $h.HostId -Macro '{$APP.PORT}' -Value '8080'
+        $null = New-ZbxUserMacro -HostId $h.HostId -Macro '{$TRAPPER.ALLOWED_HOSTS}' -Value '0.0.0.0/0,::/0'
+        $null = New-ZbxUserGroup -Name 'Operators'
+        $null = Get-ZbxHost -Name 'web-01' | New-ZbxDiscoveryRule -Name 'Virtual machines' -Key 'vm.discovery' -Type ZabbixActive -Delay '1h'
+        $null = Get-ZbxHost -Name 'web-01' | New-ZbxDiscoveryRule -Name 'Database instances' -Key 'db.instances.discovery' -Type ZabbixActive -Delay '1h'
+
+        A new Zabbix server comes with the host group Linux servers, so the
+        first line creates it only where it is missing, and $linuxServers
+        remembers that. The script checks nothing else that exists: run it
+        once, and remove the objects before you run it again.
+
+    What one command's examples assume
+        Get-Help <command> -Examples starts with "Before you run the
+        examples" where the examples need more than a connection: it names
+        the example objects they use and prints the commands that set up
+        the rest, such as a second host that a Remove- example deletes. Run
+        those commands first. An example whose code starts with
+        "# Before this example, run:" needs those lines each time it runs.
+        Where the setup or the examples leave something behind that the
+        next run would trip over, the examples end with "Clean up".
+
+        The examples of one command run from top to bottom in one session,
+        so a later example can use a variable that an earlier one set.
+
+        A command without a setup of its own, such as Set-ZbxSla, works on
+        the object that an example of its New- command creates;
+        "Before you run the examples" names that example.
+
+    Names that stand for yours
+        https://zabbix.example/api_jsonrpc.php
+            Your server's API address.
+        zabbix.example:10051
+            Your server's trapper, for the commands that send values or run
+            an agent or a proxy.
+        dmz-proxy.example
+            The name by which the server reaches the machine PowerShell
+            runs on, for the examples the server connects to.
+        $token
+            An API token, as a SecureString:
+
+            $token = Read-Host -AsSecureString -Prompt 'API token'
+
+    Remove the example objects
+        The items, the trigger, the macros and the discovery rules go with
+        their host:
+
+        Remove-ZbxHost -Name 'web-01', 'db-01' -Confirm:$false
+        Remove-ZbxTemplate -Name 'Web App' -Confirm:$false
+        Remove-ZbxHostGroup -Name 'Web servers' -Confirm:$false
+        if ($linuxServers) { Remove-ZbxHostGroup -Name 'Linux servers' -Confirm:$false }
+        Remove-ZbxTemplateGroup -Name 'Templates/Web' -Confirm:$false
+        Remove-ZbxUserGroup -Name 'Operators' -Confirm:$false
+
+        Linux servers goes only when the script above created it, in this
+        session: a group the server came with stays.
+
+NOTE
+    The reference pages show the same text: each command's page has the
+    "Before you run the examples" section, and the command index of
+    Community.Zabbix has the example objects.
+
+SEE ALSO
+    about_Community.Zabbix
+    Connect-ZbxServer
+    Get-Help
+
+KEYWORDS
+    Zabbix, examples, help, lab, fixtures

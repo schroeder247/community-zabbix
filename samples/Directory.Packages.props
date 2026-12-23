@@ -1,0 +1,22 @@
+<!--
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
+-->
+<!--
+The samples take the solution's package versions, and add the packages only an application references: the console
+logger, and what makes WindowsHostDiscovery a Windows service. The packages bring the logging abstractions and leave to the application where its logs go, so the console samples
+that show an agent's events (PushAgent, ActiveAgent, AppMetrics, PassiveAgent) reference Microsoft.Extensions.Logging.Console,
+at the version of the other Microsoft.Extensions packages. They are here, and not in the solution's file, because a version
+there is pinned for every project that has the package transitively, the tests and the tools among them.
+-->
+<Project>
+  <Import Project="../Directory.Packages.props" />
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.Extensions.Logging.Console" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.0" />
+    <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="10.0.12" />
+  </ItemGroup>
+</Project>

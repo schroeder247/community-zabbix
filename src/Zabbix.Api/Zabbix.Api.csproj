@@ -1,0 +1,42 @@
+<!--
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The API's vocabulary: every enum, object, parameter set and request of the Zabbix 7.0–8.0 API, extracted from the Zabbix source, generated at build time
+    from schema/zabbix-api.json. Its own assembly because a source generator's output is invisible to the other
+    generators in the same compilation: System.Text.Json's context (in Zabbix) can only serialize these records when
+    they arrive as a reference.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>$(ZabbixTargetFrameworks)</TargetFrameworks>
+    <RootNamespace>Community.Zabbix</RootNamespace>
+    <AssemblyName>Community.Zabbix.Api</AssemblyName>
+    <PackageId>Community.Zabbix.Api</PackageId>
+    <Description>Zabbix API vocabulary: the objects, parameters and requests of the JSON-RPC API as records.</Description>
+    <PackageTags>zabbix;monitoring;json-rpc</PackageTags>
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Zabbix.Abstractions/Zabbix.Abstractions.csproj" />
+    <ProjectReference Include="../Zabbix.Generator/Zabbix.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <AdditionalFiles Include="../../schema/zabbix-api.json" ZabbixEmit="Models" />
+    <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="ZabbixEmit" />
+    <!-- the JSON context (in Zabbix) reads and writes the read records' internal extension-data bag (IZabbixAdditionalFields) -->
+    <InternalsVisibleTo Include="Community.Zabbix.Sdk" />
+    <InternalsVisibleTo Include="Zabbix.Tests" />
+  </ItemGroup>
+  <!-- The analyzers (src/Zabbix.Analyzers) ship here, with the records [ZabbixSupported] and [ZabbixUnsupported] mark and
+       the Where views a query's conditions are written on: every consumer of the API's records gets them,
+       Community.Zabbix.Sdk's through this dependency. The props make
+       ZabbixServerVersion visible to it. Built first, never referenced as an assembly or run on this project. -->
+  <ItemGroup>
+    <ProjectReference Include="../Zabbix.Analyzers/Zabbix.Analyzers.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" GlobalPropertiesToRemove="TargetFramework" Private="false" />
+    <None Include="../Zabbix.Analyzers/bin/$(Configuration)/netstandard2.0/Community.Zabbix.Analyzers.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+    <None Include="buildTransitive/Community.Zabbix.Api.props" Pack="true" PackagePath="buildTransitive/Community.Zabbix.Api.props" />
+  </ItemGroup>
+</Project>

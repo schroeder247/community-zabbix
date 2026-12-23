@@ -1,0 +1,35 @@
+@*
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
+*@
+@inject ComponentManager Manager
+
+@if (Component.Current is null)
+{
+    <button type="button" disabled="@_isBusy" @onclick="() => SetAsync(runs: true)" aria-label="Start @Component.Settings.Name">@(_isBusy ? "Starting…" : "Start")</button>
+}
+else
+{
+    <button type="button" class="quiet" disabled="@_isBusy" @onclick="() => SetAsync(runs: false)" aria-label="Stop @Component.Settings.Name">@(_isBusy ? "Stopping…" : "Stop")</button>
+}
+
+@code {
+    private bool _isBusy;
+
+    [Parameter, EditorRequired]
+    public ManagedComponent Component { get; set; } = null!;
+
+    [Parameter]
+    public EventCallback<string?> OnRefused { get; set; }
+
+    private async Task SetAsync(bool runs)
+    {
+        _isBusy = true;
+        string? refused = await Manager.ChangeAsync(Component, Component.Settings with { Runs = runs });
+        _isBusy = false;
+        await OnRefused.InvokeAsync(refused);
+    }
+}

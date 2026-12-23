@@ -1,0 +1,39 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+# SPDX-License-Identifier: MPL-2.0
+- name: About the path
+  href: README.md
+- name: 1. Your first program
+  href: 01-quickstart.md
+- name: 2. The API client
+  href: 02-api-client.md
+- name: 3. Query with LINQ
+  href: 03-linq-queries.md
+- name: 4. The API at scale
+  href: 04-api-at-scale.md
+- name: 5. The wire client
+  href: 05-wire-client.md
+- name: 6. Read and watch values
+  href: 06-read-and-watch-values.md
+- name: 7. Agents
+  href: 07-agents.md
+- name: 8. Custom items
+  href: 08-custom-items.md
+- name: 9. Stores
+  href: 09-stores.md
+- name: 10. .NET applications
+  href: 10-dotnet-applications.md
+- name: 11. Proxies
+  href: 11-proxies.md
+- name: 12. Listeners
+  href: 12-listeners.md
+- name: 13. Configuration
+  href: 13-configuration.md
+- name: 14. TLS and PSK
+  href: 14-tls-and-psk.md
+- name: 15. Telemetry
+  href: 15-telemetry.md
+- name: 16. Test your code
+  href: 16-testing.md

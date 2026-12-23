@@ -1,0 +1,249 @@
+TOPIC
+    about_Community.Zabbix.Proxy
+
+SHORT DESCRIPTION
+    The Community.Zabbix.Proxy module: run Zabbix proxies in PowerShell,
+    supply their values from scriptblocks, speak the proxy protocol once
+    without a session, and read a connector's stream.
+
+LONG DESCRIPTION
+    A Zabbix proxy collects for a server: at a remote site, behind a
+    firewall, or for checks no agent can run. The module runs proxies as
+    sessions of the current runspace, over the Community Zabbix SDK's proxy
+    classes, so a script can be a proxy whose checks are scriptblocks.
+
+    A proxy has two halves. On the server, a proxy object says that the
+    proxy exists, in which mode it works and which hosts it monitors: create
+    it with New-ZbxProxy, and give it hosts with New-ZbxHost or Set-ZbxHost
+    -MonitoredBy Proxy -Proxy. In PowerShell, a session of this module is the
+    proxy itself.
+
+    The module requires Community.Zabbix: Import-Module Community.Zabbix.Proxy
+    imports it first. The sessions themselves need no API connection; the
+    commands that create the proxy object and read the server's version use
+    Community.Zabbix's connection (Connect-ZbxServer).
+
+            Install-PSResource Community.Zabbix.Proxy
+            Import-Module Community.Zabbix.Proxy
+
+    Sessions: active and passive
+        An active proxy (Start-ZbxActiveProxy) connects to the server's
+        trapper (-Server, port 10051 unless given) as the proxy object
+        -ProxyName names. It pulls the configuration every -RefreshInterval
+        (10 seconds; Set-ZbxActiveProxy changes it) and uploads what its data
+        providers return. It needs no open port on this machine, and it does
+        not listen, so agents and senders cannot report to it.
+
+        A passive proxy (Start-ZbxPassiveProxy) listens on -Port (10051
+        unless given) and the server connects to it: the server pushes the
+        configuration and pulls the values. -AllowedServer is required and
+        names the addresses, networks or DNS names the server connects from;
+        only they may push the configuration and pull the data. -AllowedPeer
+        admits the agents and senders that report to the proxy. The proxy
+        object's Address and Port (New-ZbxProxy -OperatingMode Passive
+        -Address -Port) are where the server connects to.
+
+        Each session is kept in this runspace under its -Name, unique among
+        the proxy sessions (active and passive alike), and found by that name
+        by the other commands: as -Name by those that act on the session
+        itself (Get-ZbxActiveProxy and Get-ZbxPassiveProxy show the running
+        sessions, by name or with wildcards), as -Session by those that act
+        on something in it (the provider, handler and history commands).
+        Either takes the session object that Get- or -PassThru writes as well
+        as its name. A session runs in the background until it is stopped or
+        the runspace closes (about_Community.Zabbix_Sessions).
+
+    The server's version (-Version)
+        A server configures only a proxy of its own major and minor version.
+
+        No message of the protocol tells a passive proxy which version the
+        server runs, so Start-ZbxPassiveProxy announces the version of the
+        server this session is connected to (Connect-ZbxServer). Without a
+        connection it announces the newest the module knows; give -Version
+        then:
+
+            Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer '10.0.0.5' `
+                -Version '7.0'
+
+        With another version than the server's the session starts and
+        listens, and the server polls it, but never sends it a
+        configuration. After 30 seconds of that the session's log has a
+        warning that names the version it announces, and Get-ZbxProxy shows
+        the proxy object's Compatibility as Unsupported.
+
+        Start-ZbxActiveProxy needs no -Version: it announces the newest the
+        module knows first and takes the server's version from the server's
+        first answer. Send-ZbxProxyData, which speaks once, does the same:
+        when the server refuses the upload for its version, the command asks
+        the server for its own and sends the page again at it. With -Version
+        it announces that version only.
+
+    The configuration a session holds
+        Get-ZbxActiveProxy and Get-ZbxPassiveProxy write each session with
+        its Configuration: the hosts (HostsByName) and items (Items) the
+        server gave the proxy. A new proxy object, or a host newly given to
+        a proxy, reaches the session only after the server's configuration
+        cache has it (CacheUpdateFrequency, 10 seconds by default), so wait
+        on the effect, not for a fixed time:
+
+            while (-not (Get-ZbxPassiveProxy -Name 'dmz-proxy').Configuration.HostsByName.ContainsKey('web-01')) {
+                Start-Sleep -Seconds 5
+            }
+
+        Register-ZbxPassiveProxyConfigHandler runs a scriptblock before a
+        passive session takes a configuration the server pushes: returning
+        nothing accepts it; returning text, or throwing, refuses it with
+        that text as the reason.
+
+    Data providers and values
+        A proxy session has no checks of its own. Its values come from:
+
+        - Register-ZbxActiveProxyDataProvider: a scriptblock the active
+          session runs before each upload.
+        - Register-ZbxPassiveProxyDataProvider: a scriptblock the passive
+          session runs before each pull by the server.
+        - Write-ZbxPassiveProxyHistory: queues one value in a passive
+          session for the server's next pull, for an item the server's
+          configuration gives the proxy; a value for any other item is an
+          error.
+
+        A data provider's first argument is the configuration the session
+        holds. Everything it writes is uploaded: the values
+        New-ZbxProxyHistoryItem builds, the entries of
+        New-ZbxProxyDiscoveryItem, New-ZbxProxyAutoregistrationItem,
+        New-ZbxProxyAvailabilityItem and New-ZbxProxyTaskResult, lists of
+        them, or a whole page from New-ZbxProxyData. A provider that writes
+        nothing sends nothing this time, and anything else it writes is
+        dropped with an error in the session's log:
+
+            Register-ZbxActiveProxyDataProvider -Session 'uplink' -ScriptBlock {
+                param($config)
+                $item = $config.Items.Values | Where-Object Key -eq 'app.requests'
+                if (-not $item) { return }
+                New-ZbxProxyHistoryItem -ItemId $item.ItemId -Value (Get-Random -Maximum 100)
+            }
+
+        Several providers may be registered on a session, each under its
+        own -ProviderName ('Default' without it), and what they write is
+        merged. Registering under a name again replaces that provider, and
+        Unregister-ZbxActiveProxyDataProvider or
+        Unregister-ZbxPassiveProxyDataProvider removes one.
+
+        A scriptblock runs in the session's own runspace, not the caller's:
+        it has Community.Zabbix and this module imported, but not the
+        caller's variables, functions or connections. Hand it what it needs
+        with -ArgumentList, which arrives after the first argument.
+
+    Tasks and statistics
+        Register-ZbxActiveProxyTaskHandler runs a scriptblock for each task
+        the server gives an active proxy, such as a remote command, with the
+        task as its argument; a remote command's result is what the
+        scriptblock writes. Register-ZbxPassiveProxyTaskHandler does the
+        same for a passive proxy, and each Register- command has an
+        Unregister- one. Register-ZbxPassiveProxyStatsProvider answers the
+        zabbix.stats requests a server's zabbix[stats,...] items send a
+        passive proxy.
+
+    Logs
+        A session runs in the background, so its own log is where to see why
+        it gets no configuration or delivers nothing: Get-ZbxActiveProxyLog
+        and Get-ZbxPassiveProxyLog write the entries it keeps in a bounded
+        buffer (-Tail, -Level), and Clear-ZbxActiveProxyLog and
+        Clear-ZbxPassiveProxyLog empty it. The log holds every level, down
+        to each connection, so name the level you want:
+
+            Get-ZbxPassiveProxyLog -Name 'dmz-proxy' -Level Information -Tail 5
+
+        A line "holds configuration revision" is the server's configuration
+        arriving. A passive session that listens but never logs one has the
+        wrong -Version, which a warning in the log then says, or the server
+        cannot reach it. A log entry shows a
+        server's own words as [redacted].
+
+    Warnings
+        Start-ZbxActiveProxy returns once the server has answered the first
+        pull, waiting up to -Timeout (30 seconds); -NoWait returns as soon
+        as the proxy runs. When the server refuses the proxy, the command
+        returns the session with a warning that carries the server's words,
+        and the session keeps asking, with backoff. Expect that warning
+        right after New-ZbxProxy: the server knows a new proxy only after
+        its next configuration cache reload. The latest refusal stays on
+        the session:
+
+            (Get-ZbxActiveProxy -Name 'uplink').Status.LastRefusal
+
+        With no answer at all by -Timeout the proxy is stopped and the
+        command fails with an OperationTimeout error. Warnings and errors a
+        session logs while no command runs are also written by the next
+        command in the runspace.
+
+    One exchange, without a session
+        Receive-ZbxProxyConfig pulls an active proxy's configuration once,
+        and Send-ZbxProxyData sends one page of values once, each as the
+        proxy -ProxyName names; nothing keeps running. New-ZbxProxyHistoryItem
+        builds a value, and New-ZbxProxyData a whole page of what a proxy
+        reports.
+
+    Connector streams
+        Zabbix 7.0 and later can stream item values and events to an HTTP
+        endpoint (a connector). Read-ZbxConnectorStream parses that
+        newline-delimited JSON, piped in or read from -Path, into objects.
+        It is not an HTTP listener: a web server of your own receives what
+        the connector posts and hands the lines on.
+
+            Get-Content connector.ndjson | Read-ZbxConnectorStream -ItemHandler { '{0} = {1}' -f $_.Name, $_.Value }
+
+    Stopping
+        Stop-ZbxActiveProxy and Stop-ZbxPassiveProxy stop a session (a
+        passive one closes its listener and frees the port) and remove it
+        from the runspace, with the configuration and values it held;
+        Remove-Module and the runspace closing stop every session. Stopping
+        a session leaves the proxy object and its hosts on the server:
+        Remove-ZbxProxy deletes the proxy object once no host is monitored
+        by it.
+
+EXAMPLES
+    Run an active proxy for one host, upload a value from a scriptblock, and
+    read the session's log:
+
+        Connect-ZbxServer -Uri https://zabbix.example/ -ApiToken $token
+        New-ZbxProxy -Name 'proxy-01' -OperatingMode Active
+        Set-ZbxHost -Name 'web-01' -MonitoredBy Proxy -Proxy 'proxy-01'
+        Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -RefreshInterval '5s'
+        Register-ZbxActiveProxyDataProvider -Session 'uplink' -ScriptBlock {
+            param($config)
+            $item = $config.Items.Values | Where-Object Key -eq 'app.requests'
+            if (-not $item) { return }
+            New-ZbxProxyHistoryItem -ItemId $item.ItemId -Value 42
+        }
+        Get-ZbxActiveProxy -Name 'uplink' | Select-Object Name, ProxyName, Version, RefreshInterval
+        Get-ZbxActiveProxyLog -Name 'uplink' -Level Information -Tail 10
+        Stop-ZbxActiveProxy -Name 'uplink'
+
+NOTE
+    Get-Help <cmdlet> -Examples shows worked examples for each cmdlet;
+    Get-Command -Module Community.Zabbix.Proxy lists them.
+
+DISCLAIMER
+    Provided "as is", without warranty of any kind: use at your own risk.
+    A proxy session uploads values to the server it is started for, and the
+    commands that register it change objects on that server: try a script
+    against a lab server first. See the LICENSE (Mozilla Public License 2.0).
+
+TRADEMARK
+    This project is not affiliated with, endorsed by or sponsored by Zabbix
+    LLC. Zabbix is a registered trademark of Zabbix LLC.
+
+SEE ALSO
+    about_Community.Zabbix
+    about_Community.Zabbix_Sessions
+    about_Community.Zabbix.Agent
+    Start-ZbxActiveProxy
+    Start-ZbxPassiveProxy
+    Register-ZbxActiveProxyDataProvider
+    Write-ZbxPassiveProxyHistory
+    Get-ZbxActiveProxyLog
+    Read-ZbxConnectorStream
+
+KEYWORDS
+    Zabbix, proxy, passive, active, data provider, connector

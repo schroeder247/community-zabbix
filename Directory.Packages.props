@@ -1,0 +1,108 @@
+<!--
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
+
+Central Package Management (Learn, "Central Package Management"; dotnet/runtime and dotnet/extensions keep their versions
+the same way): a project takes every package version from the Directory.Packages.props nearest to it, and a
+PackageReference names the package and its asset metadata (PrivateAssets, ExcludeAssets), never a Version. A version bump
+is a one-line change in that file.
+
+This file is the libraries', the samples', the tests' and the tools'. A version a library's package declares is a floor:
+the lowest release that restores with no advisory, builds and passes both suites, or a higher one kept for a measured
+reason (docs/design/decisions.md, "Dependency floors move for a reason"). The Microsoft.Extensions and EF Core packages
+the tests and samples take move with the floors. The PowerShell modules carry their dependencies, so they ship the
+current release of each: their versions are in src/Zabbix.PowerShell/Directory.Packages.props.
+-->
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <!-- The platform: Microsoft.Extensions.* (10.0.x ships with the runtime; 10.x with dotnet/extensions), EF Core, ASP.NET-adjacent -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Compliance.Abstractions" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Compliance.Redaction" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Compliance.Testing" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.FileExtensions" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics.Testing" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Resilience" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Telemetry" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Telemetry.Abstractions" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="10.0.0" />
+    <PackageVersion Include="System.Text.Json" Version="10.0.12" />
+  </ItemGroup>
+
+  <!-- Third-party boundary packages (each named with its reason where it is referenced) -->
+  <ItemGroup>
+    <PackageVersion Include="BouncyCastle.Cryptography" Version="2.3.1" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <!-- The version Microsoft's resilience packages bring to Zabbix.Sdk (Microsoft.Extensions.Http.Resilience), so
+         Zabbix.Wire's own reference adds no second one to the graph (docs/adr/0014-connection-resilience.md, section 9). -->
+    <PackageVersion Include="Polly.Core" Version="8.4.2" />
+    <PackageVersion Include="Polly.Extensions" Version="8.4.2" />
+  </ItemGroup>
+
+  <!-- The .NET diagnostics port (Community.Zabbix.Agent.DotNet): TraceEvent, which parses an EventPipe session's event
+       stream as dotnet-counters and dotnet-monitor parse it. The package speaks to the port itself; Microsoft's diagnostics
+       client comes in through TraceEvent only, at the version TraceEvent asks for, and the package bans it. -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="4.0.0" />
+  </ItemGroup>
+
+  <!-- Windows' own sources and LDAP, for the samples only (samples/README.md): dotnet/runtime's packages on a current
+       10.0.x servicing release, as applications take them. Each ships a net10.0 build that throws off its platforms and
+       its real build under runtimes/, so a sample builds on every system and runs where its source is
+       (docs/design/decisions.md, "Platform-specific code is annotated, guarded and answered"). No library references
+       them. -->
+  <ItemGroup>
+    <PackageVersion Include="System.Diagnostics.PerformanceCounter" Version="10.0.12" />
+    <PackageVersion Include="System.DirectoryServices" Version="10.0.12" />
+    <PackageVersion Include="System.DirectoryServices.Protocols" Version="10.0.12" />
+    <PackageVersion Include="System.Management" Version="10.0.12" />
+    <PackageVersion Include="System.ServiceProcess.ServiceController" Version="10.0.12" />
+  </ItemGroup>
+
+  <!-- Roslyn, analyzers and MSBuild (build-time only) -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.Build.Framework" Version="18.10.1" />
+    <PackageVersion Include="Microsoft.Build.Utilities.Core" Version="18.10.1" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" />
+    <!-- An SPDX 2.2 SBOM inside every package (_manifest/spdx_2.2/manifest.spdx.json), generated at pack. -->
+    <PackageVersion Include="Microsoft.Sbom.Targets" Version="4.1.13" />
+  </ItemGroup>
+
+  <!-- Tests -->
+  <ItemGroup>
+    <!-- Property-based tests: generated inputs, shrunk to the smallest failing one, replayable by seed. -->
+    <PackageVersion Include="CsCheck" Version="4.9.0" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.GitHubActionsReport" Version="2.5.0" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.HangDump" Version="2.5.0" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.0" />
+    <!-- EF Core's SQLite provider at its floor brings SQLitePCLRaw 2.1.11, whose native library has an advisory
+         (GHSA-2m69-gcr7-jv3q); Zabbix.Tests lifts it to 2.1.12, the release the provider takes from 10.0.11. -->
+    <PackageVersion Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.12" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.0" />
+    <PackageVersion Include="xunit.v3" Version="4.0.1" />
+  </ItemGroup>
+</Project>

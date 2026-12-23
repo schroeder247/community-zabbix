@@ -1,0 +1,134 @@
+TOPIC
+    about_Community.Zabbix_Properties
+
+SHORT DESCRIPTION
+    How object properties map to Zabbix API fields: hashtables and casts as
+    input, -AdditionalProperty for any field a cmdlet has no parameter for,
+    -Filter for the full .get grammar, and fields the SDK does not model.
+
+LONG DESCRIPTION
+    Two names for one field
+        Every API field has its wire name (host, name, key_, groupids) and
+        the SDK's property name (HostName, VisibleName, Key, GroupIds).
+        Objects the module writes use the property names:
+
+            PS> Get-ZbxHost -Name 'web-01' | Select-Object HostId, HostName, VisibleName
+
+        Everything the module reads from you accepts either name: a key in a
+        hashtable may be the wire name or the property name, compared
+        case-insensitively.
+
+    Hashtables bind to typed parameters
+        A parameter whose type is a request record (-Filter, -Interface,
+        -Tag, -Macro, -Preprocessing, ...) accepts a hashtable, or an
+        array of hashtables, nested to any depth. The module registers its
+        own PowerShell type converter for every request, parameters and
+        nested record, so the conversion is PowerShell's ordinary parameter
+        binding, and a cast works the same way:
+
+            $request = [Community.Zabbix.Requests.ZabbixHostGroupCreateRequest]@{ Name = 'Cache servers' }
+            New-ZbxHost -Host 'web-02' -Group 'Linux servers' `
+                -Tag @{ Tag = 'env'; Value = 'prod' }, @{ Tag = 'role'; Value = 'web' }
+
+        A value of such a hashtable follows the property's type: an
+        enumeration takes its name (Type = 'Snmp'), a set of them several
+        names (Severity = 'High, Disaster', or All), a yes or no field $true
+        or $false, an id the id or the object that has it. The API's own
+        number binds too.
+
+        -Tag also takes a single hashtable of tag = value pairs,
+        @{ env = 'prod'; role = 'web' }, one tag per key.
+
+    -Filter: the whole .get grammar
+        An object's generated Get- cmdlet's -Filter takes that object's typed .get
+        parameters (ZabbixHostGetParameters for Get-ZbxHost, ...). As a
+        hashtable, its keys are the record's property names, or the API's
+        own parameter names for a request copied from the API manual:
+
+            Get-ZbxHost -Filter @{ Filter = @{ Status = 'Disabled' }; Limit = 20 }
+            Get-ZbxAuditLog -Filter @{ Filter = @{ Action = 'LoginFailed', 'Logout' } }
+            Get-ZbxItem -Filter @{ hostids = '10084'; search = @{ key_ = 'vfs.fs' } }
+
+        The conditions inside Filter and Search are keyed the same way, by
+        the object's property names or the API's field names, and a
+        condition on an enumeration takes member names. A key that names a
+        property of the object at the top level (-Filter @{ Status =
+        'Disabled' }) is a filter condition. A filter on a field Zabbix
+        never compares (a long text such as a trigger's Description) is
+        refused, because the server would skip it and answer with every
+        object: search such a field instead (Get-ZbxTrigger -Description).
+
+        -Filter is its own parameter set: it cannot be combined with -Id or
+        -Name, but the sort, search, -Include and reference-filter
+        parameters (-Group, -Host, ...) still add to it.
+
+    -AdditionalProperty: any field, last word
+        Every generated New- and Set- cmdlet but the builders takes
+        -AdditionalProperty, a hashtable merged onto the request after
+        every other parameter, so it wins over a named parameter. Use it
+        for a field the cmdlet has no parameter for, a required field, or a
+        nested structure:
+
+            New-ZbxHostGroup -Name 'Cache servers' -AdditionalProperty @{ Name = 'Cache servers EU' }
+            # creates Cache servers EU: -AdditionalProperty wins
+
+            New-ZbxHost -Host 'db-02' -Group 'Linux servers' -AdditionalProperty @{
+                Inventory = @{ Location = 'rack 12' } }
+
+        A field the server requires is a mandatory parameter of a New- cmdlet,
+        so PowerShell asks for it, or refuses a script that leaves it out,
+        unless -AdditionalProperty is given: then every field parameter is
+        optional, as the hashtable may carry the field, and the cmdlet names
+        a required field neither gives (ZabbixRequiredFieldMissing):
+
+            New-ZbxProxy -AdditionalProperty @{ Name = 'proxy-02'; OperatingMode = 'Active' }
+
+        A key that matches no field of the request is still sent, as that
+        key, when it is written as the API writes its fields, in lower
+        case (some_newer_field): this is for a field newer than the SDK's
+        description of the server. A key that starts with a capital names
+        a property, so one the request does not have is an error that
+        names it, at any depth (Inventory = @{ Locatoin = 'x' }). Nothing
+        a hashtable holds is left out without an error.
+
+        A key whose value is $null takes the field out of the request: the
+        field is not sent at all, whatever a named parameter set it to
+        (-Description 'x' -AdditionalProperty @{ description = $null } sends no
+        description). [ordered] hashtables, nested hashtables and arrays of
+        hashtables bind as the field's own nested records.
+
+    Fields the SDK does not model
+        When a server sends a field the record does not model (a newer
+        Zabbix release, a module), it is kept, and it reads as an ordinary
+        property of the object, next to the modelled ones:
+
+            (Get-ZbxHost -Name 'web-01').some_newer_field
+
+        Get-Member lists the modelled properties first, then these.
+
+    Version-specific fields
+        A property the connected server's version does not have (for
+        example a field added in 7.4, used against 7.0) fails before the
+        call is sent, naming the versions that have it.
+
+    Enumerations
+        Fields with a fixed set of values are enums with readable names
+        (-Status Enabled/Disabled, -InterfaceType Agent/Snmp/Ipmi/Jmx). A
+        [Flags] field such as -TlsAccept takes several names:
+        -TlsAccept Unencrypted, Psk. Tab completion lists the names.
+
+EXAMPLES
+    Create a host with two interfaces, a macro and an inventory field:
+
+        New-ZbxHost -Host 'db-02' -Group 'Linux servers' -Interface @(
+            @{ Type = 'Agent'; Main = 'Primary'; UseIP = 'IP'; IP = '10.0.0.12'; Dns = ''; Port = '10050' }
+            @{ Type = 'Snmp'; Main = 'Primary'; UseIP = 'IP'; IP = '10.0.0.12'; Dns = ''; Port = '161';
+               Details = @{ Version = 'V2c'; Community = '{$SNMP_COMMUNITY}' } }
+        ) -Macro @{ Macro = '{$DB.PORT}'; Value = '5432' } -Inventory @{ Location = 'rack 12' }
+
+SEE ALSO
+    about_Community.Zabbix
+    about_Community.Zabbix_Pipeline
+    about_Type_Conversion
+    New-ZbxHost
+    Get-ZbxHost

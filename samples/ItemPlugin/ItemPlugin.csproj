@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at https://mozilla.org/MPL/2.0/.
+  SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+  SPDX-License-Identifier: MPL-2.0
+  -->
+  <ItemGroup>
+    <!-- A plugin compiles against the abstractions and ships without them: the agent that loads it brings its own copy,
+         and its Microsoft.Extensions libraries. Private="false" and ExcludeAssets="runtime" keep both out of the publish
+         output, as ExcludeAssets="runtime" does on the PackageReference of a plugin of your own. -->
+    <ProjectReference Include="../../src/Zabbix.Abstractions/Zabbix.Abstractions.csproj" Private="false" ExcludeAssets="runtime" />
+  </ItemGroup>
+</Project>

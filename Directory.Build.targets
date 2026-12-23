@@ -1,0 +1,334 @@
+<!--
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
+
+Evaluated AFTER each project body: the conditions here read what the project declared about itself.
+-->
+<Project>
+  <!-- Every library is trim/AOT-analysed. An opt-out lives in the project that needs one,
+       with the reason beside it (the EF storage package: EF Core is not AOT-compatible). -->
+  <PropertyGroup Condition="'$(IsAotCompatible)' == '' and '$(OutputType)' != 'Exe' and '$(IsTestProject)' != 'true' and '$(IsRoslynComponent)' != 'true'">
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <!-- Two rules that steer a call to an overload .NET 11 added hold a project that builds for both targets on its LTS
+       build: CA1307 (specify a StringComparison), since .NET 11 gave the char overloads of StartsWith, EndsWith, IndexOf
+       and LastIndexOf a StringComparison parameter, and CA2263 (prefer the generic overload), since it added
+       JsonSerializerOptions.GetTypeInfo<T>(). The net10.0 compile of the same source can't call either; a char comparison
+       is ordinal on both, the typed metadata is the same object cast, and every call the rules cover on both targets is
+       held by the net10.0 build (docs/adr/0029-target-frameworks.md). A project that builds for one target keeps both. -->
+  <PropertyGroup Condition="'$(TargetFrameworks)' != '' and '$(TargetFramework)' != '' and '$(TargetFramework)' != '$(ZabbixLtsTargetFramework)'">
+    <NoWarn>$(NoWarn);CA1307;CA2263</NoWarn>
+  </PropertyGroup>
+
+  <!-- A package's net11.0 build compiles its async methods for the runtime's own async (runtime-async=on), as .NET 11's own
+       libraries are compiled: no state machine per method, smaller assemblies, fewer allocations per await and live stack
+       traces without the state machines' frames (docs/adr/0029-target-frameworks.md has the measurements). The net10.0
+       build keeps the compiler's state machines, which .NET 10 needs. -->
+  <PropertyGroup Condition="'$(TargetFramework)' == '$(ZabbixStsTargetFramework)' and '$(IsPackable)' != 'false' and '$(IsTestProject)' != 'true' and '$(OutputType)' != 'Exe' and '$(IsRoslynComponent)' != 'true'">
+    <Features>$(Features);runtime-async=on</Features>
+  </PropertyGroup>
+
+  <!-- FileVersion's fourth part has a value only for the suffixes Directory.Build.props maps (alpha.N, beta.N, rc.N with
+       N from 0 to 9, or none); a build with any other suffix would stamp a FileVersion that does not rise. -->
+  <Target Name="ZabbixFileRevisionIsKnown" BeforeTargets="CoreCompile" Condition="'$(ZabbixFileRevision)' == ''">
+    <Error Text="VersionSuffix '$(VersionSuffix)' is not alpha.N, beta.N or rc.N with N from 0 to 9, so FileVersion has no fourth part (Directory.Build.props)." />
+  </Target>
+
+  <!-- Wall-clock reads, sleeps, raw threads, SemaphoreSlim throttles and sync-over-async are build errors in library
+       code (RS0030). CA1849 alone misses them in synchronous methods (measured). -->
+  <ItemGroup Condition="'$(IsTestProject)' != 'true' and '$(IsRoslynComponent)' != 'true' and '$(OutputType)' != 'Exe'">
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
+    <!-- The code-metric thresholds the CA150x rules apply where .editorconfig turns them on (Learn, "Code metrics
+         configuration"). -->
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)CodeMetricsConfig.txt" />
+  </ItemGroup>
+
+  <!-- An assembly that cannot run on a platform says so (docs/design/decisions.md, "Platform-specific code is annotated,
+       guarded and answered"): a project lists the platforms in ZabbixUnsupportedOSPlatforms, and each becomes an
+       [assembly: UnsupportedOSPlatform], as dotnet/runtime's UnsupportedOSPlatforms gives its own libraries
+       (eng/versioning.targets). A deny list, never an allow list of the systems the SDK runs on, which would warn every
+       portable caller: an app that checks that platform (<SupportedPlatform Include="browser" />, as a Blazor WebAssembly
+       app does) gets CA1416 at the call instead of a PlatformNotSupportedException at run time, and nothing changes for
+       any other. -->
+  <ItemGroup Condition="'$(ZabbixUnsupportedOSPlatforms)' != ''">
+    <_ZabbixUnsupportedOSPlatform Include="$(ZabbixUnsupportedOSPlatforms)">
+      <_Parameter1>%(Identity)</_Parameter1>
+    </_ZabbixUnsupportedOSPlatform>
+    <AssemblyAttribute Include="@(_ZabbixUnsupportedOSPlatform->'System.Runtime.Versioning.UnsupportedOSPlatformAttribute')" />
+  </ItemGroup>
+
+  <!-- Every library's public surface is tracked by Microsoft.CodeAnalysis.PublicApiAnalyzers — the same "library"
+       condition IsAotCompatible and the banned-symbol analyzer above use, so a new library project is under the rule
+       the day it is added (nothing here is a hand-kept list). Before the first release (no
+       ZabbixPackageValidationBaseline, and a VersionSuffix set) PublicAPI.Shipped.txt stays EMPTY and every public
+       member is declared in PublicAPI.Unshipped.txt: the surface is frozen at the FIRST release tag, which is also the
+       first time `Shipped.txt` gets content — moving a member there before then would claim a compatibility promise
+       that does not exist yet. From then on Shipped.txt keeps what shipped, through every later prerelease too: it is
+       what ZabbixApiEmitter's [Obsolete] forwarders are written from.
+       RS0016/RS0017 (added/removed API must be declared) are the freeze mechanism itself and stay at error, project-
+       wide: `dotnet build -warnaserror` passes only when every member is declared. Refresh after
+       an intentional API change: `tools/refresh-public-api.sh` (CONTRIBUTING.md, "Build, test and the gates"). Generated members are
+       included: the analyzers see generated trees like any other, so a generated surface (Zabbix.Api's records,
+       Zabbix's clients) appears in Unshipped.txt too — that IS the shipped surface.
+       RS0026 ("do not add multiple public overloads with optional parameters") and RS0027 are errors, except in a library
+       whose async overloads take an optional CancellationToken last, as every async member does
+       (docs/adr/0013-builders-verbs-and-typed-values.md, section 6): Zabbix.Abstractions, Zabbix.Sdk, Zabbix.Wire,
+       Zabbix.Agent and Zabbix.Proxy suppress the two for the module, with that reason, in their GlobalSuppressions.cs, and
+       DesignConformanceTests holds the rest of what they held: no other parameter of an overload is optional unless it's on
+       the one longest overload. RS0041 is not suppressed: it has no occurrence. -->
+  <ItemGroup Condition="'$(IsTestProject)' != 'true' and '$(IsRoslynComponent)' != 'true' and '$(OutputType)' != 'Exe' and '$(IsPublicApiTracked)' != 'false'">
+    <!-- The package's own build/*.targets already globs PublicAPI.Shipped.txt/PublicAPI.Unshipped.txt out of
+         $(MSBuildProjectDirectory) as AdditionalFiles when they exist (its workaround for
+         https://github.com/dotnet/roslyn/issues/4655); adding them again here duplicates the AdditionalFiles item
+         (measured: `dotnet format` refuses with "Duplicate source file"), so the two files are declared only by
+         being present on disk, one pair per library. IsPublicApiTracked opts a project OUT the same way
+         Zabbix.Generator.csproj opts itself out of pack (EnablePackageValidation="false" there): the one project this
+         condition would otherwise sweep in that is not a shipped surface, tools/Zabbix.PowerShell.HelpGen (an
+         in-process MSBuild task, "not a shipped library surface" by its own csproj comment, same as
+         Zabbix.Generator.csproj beside it — but it lacks that project's IsRoslynComponent to already exclude it). -->
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- The nullable-oblivious (~) lines a PublicAPI file may hold, beside RS0041, which has no occurrence: a data record
+       struct's synthesized Equals(object) and ToString(), which the language writes without annotations and which
+       can't be declared by hand without replacing what the compiler writes (docs/adr/0018-typed-values.md, section 1).
+       The values with a text form are plain structs and declare their own. Not read by the build:
+       DesignConformanceTests.The_only_nullable_oblivious_api_lines_are_the_listed_ones reads it, and fails on a ~ line
+       that isn't listed here and on a listed line that went away. -->
+  <PropertyGroup>
+    <ZabbixObliviousApi>
+      ~override Community.Zabbix.ZabbixSendProgress.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixSendProgress.ToString() -&gt; string
+      ~override Community.Zabbix.ZabbixRequest.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixRequest.ToString() -&gt; string
+      ~override Community.Zabbix.ZabbixProxyConfigurationVerdict.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixProxyConfigurationVerdict.ToString() -&gt; string
+      ~override Community.Zabbix.ZabbixStoreEntry&lt;T&gt;.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixStoreEntry&lt;T&gt;.ToString() -&gt; string
+      ~override Community.Zabbix.ZabbixField&lt;TRecord&gt;.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixFieldValue.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixItemKey&lt;T&gt;.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixPipelineKey.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixPipelineKey.ToString() -&gt; string
+      ~override Community.Zabbix.ZabbixSample&lt;T&gt;.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixSample&lt;T&gt;.ToString() -&gt; string
+      ~override Community.Zabbix.ZabbixSort&lt;TRecord&gt;.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixActionId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixAlertId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixCepRuleId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixConnectorId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixCorrelationId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixDashboardId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixDeviceId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixDiscoveredHostId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixDiscoveredServiceId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixDiscoveryRuleId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixDiscoveryRulePrototypeId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixEventId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixGlobalMacroId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixGraphId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixGraphItemId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixGraphPrototypeId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixHostGroupId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixHostId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixHostInterfaceId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixHostPrototypeId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixHttpTestId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixIconMapId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixImageId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixItemId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixItemPrototypeId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixMaintenanceId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixMapId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixMediaTypeId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixMfaMethodId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixModuleId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixNetworkDiscoveryCheckId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixNetworkDiscoveryRuleId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixProxyGroupId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixProxyId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixRegExpId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixReportId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixRoleId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixScriptId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixServiceId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixSlaId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixTaskId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixTemplateDashboardId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixTemplateGroupId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixTemplateId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixTokenId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixTriggerId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixTriggerPrototypeId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixUserDirectoryId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixUserGroupId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixUserId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixUserMacroId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixValueMapId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixAcknowledgeId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixActionOperationCommandGroupId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixActionOperationCommandHostId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixActionOperationConditionId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixActionOperationGroupId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixActionOperationId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixActionOperationMessageGroupId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixActionOperationMessageUserId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixActionOperationTagId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixActionOperationTemplateId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixCorrelationOperationId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixDashboardPageId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixDashboardWidgetId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixEventSuppressionId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixGroupPrototypeId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixHttpTestStepId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixIconMapMappingId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixLowLevelDiscoveryMacroPathId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixLowLevelDiscoveryOverrideId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixMaintenanceTagId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixMaintenanceTimePeriodId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixMapElementId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixMapLinkId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixMapShapeId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixMapUrlId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixMapUserGroupId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixMapUserId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixMediaTypeMessageId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixPreprocessingStepId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixTriggerFunctionId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixUserDirectoryMediaId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixUserGroupTagFilterId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixUserMediaId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixValueMapMappingId.Equals(object obj) -&gt; bool
+    </ZabbixObliviousApi>
+  </PropertyGroup>
+
+  <!-- The shipped surface is frozen by the pack, not by review. PKV*/CP* are MSBuild-task diagnostics, so CI packs
+       with `dotnet pack -warnaserror`. The baseline is the last release on nuget.org, the feed nuget.config maps every
+       package to (Community.Zabbix.* included), so CI restores it with no other source or credential (Learn, "Baseline package
+       validator"). Nothing is released yet: the first change after a release is published sets
+       ZabbixPackageValidationBaseline in Directory.Build.props to that version; until then validation covers TFM and
+       reference-assembly consistency only, and the compatibility policy (decisions.md) is held by review. -->
+  <PropertyGroup Condition="'$(IsPackable)' != 'false' and '$(IsTestProject)' != 'true' and '$(OutputType)' != 'Exe' and '$(IsRoslynComponent)' != 'true'">
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion Condition="'$(ZabbixPackageValidationBaseline)' != ''">$(ZabbixPackageValidationBaseline)</PackageValidationBaselineVersion>
+    <ApiCompatEnableRuleAttributesMustMatch>true</ApiCompatEnableRuleAttributesMustMatch>
+    <ApiCompatEnableRuleCannotChangeParameterName>true</ApiCompatEnableRuleCannotChangeParameterName>
+  </PropertyGroup>
+  <!-- The attribute rule leaves out the one attribute that names an implementation, the async state machine, which the
+       net11.0 build no longer has (ApiCompatExcludedAttributes.txt). -->
+  <ItemGroup Condition="'$(EnablePackageValidation)' == 'true'">
+    <ApiCompatExcludeAttributesFile Include="$(MSBuildThisFileDirectory)ApiCompatExcludedAttributes.txt" />
+  </ItemGroup>
+
+  <!-- Each package can carry its software bill of materials (microsoft/sbom-tool, Microsoft.Sbom.Targets): an SPDX 2.2
+       manifest of the package's files and resolved dependencies, written into the .nupkg at _manifest/spdx_2.2/. The
+       package is referenced by every packable library unconditionally, so the restore graph and the lock files do not
+       depend on a switch; generation runs when ZabbixSbom is true, which CI's and the release's pack pass together with
+       -m:1. Generation runs in the MSBuild node, and several nodes generating at once hang the pack (measured: a
+       parallel solution pack did not finish in 5 minutes, the serial one takes 6 seconds), so a local pack without the
+       switch is unaffected. The release extracts each manifest beside its package and attests it with the packages.
+       PrivateAssets keeps the build-time package out of the nuspec. -->
+  <ItemGroup Condition="'$(EnablePackageValidation)' == 'true'">
+    <PackageReference Include="Microsoft.Sbom.Targets" PrivateAssets="all" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(EnablePackageValidation)' == 'true' and '$(ZabbixSbom)' == 'true'">
+    <GenerateSBOM>true</GenerateSBOM>
+    <SbomGenerationPackageSupplier>$(Authors)</SbomGenerationPackageSupplier>
+    <SbomGenerationNamespaceBaseUri>$(PackageProjectUrl)</SbomGenerationNamespaceBaseUri>
+  </PropertyGroup>
+
+  <!-- Each package's readme on nuget.org is the project's own README.md: what the package is, the install, an example. -->
+  <PropertyGroup Condition="'$(IsPackable)' != 'false' and '$(IsTestProject)' != 'true' and '$(OutputType)' != 'Exe' and '$(IsRoslynComponent)' != 'true' and Exists('$(MSBuildProjectDirectory)/README.md')">
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- The package's description (nuget.org's summary and the assembly's AssemblyDescription) carries the warranty
+         notice and ends with the trademark notice. -->
+    <Description>$(Description) $(ZabbixWarrantyNotice) $(ZabbixTrademarkNotice)</Description>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(PackageReadmeFile)' == 'README.md'">
+    <None Include="$(MSBuildProjectDirectory)/README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+  <!-- The family ships at one version: a package's dependency on another package of the family is the exact version it
+       was packed with ([1.0.0-preview.1], not ">= 1.0.0-preview.1"), as Roslyn pins Microsoft.CodeAnalysis.Common. The
+       libraries still compile against each other's internals through InternalsVisibleTo (docs/design/decisions.md,
+       "Documented divergences"; ADR 0004, amendment), and an internal changed in one package is a MissingMethodException
+       in another resolved at a different version, so NuGet must never pick a mixed set. Runs after NuGet's pack reads
+       each ProjectReference's version and rewrites it as an exact range. -->
+  <Target Name="ZabbixExactFamilyVersions" AfterTargets="_GetProjectReferenceVersions" Condition="'$(IsPackable)' != 'false'">
+    <ItemGroup>
+      <_ZabbixExactFamilyVersion Include="@(_ProjectReferencesWithVersions)" ProjectVersion="[%(_ProjectReferencesWithVersions.ProjectVersion)]" />
+      <_ProjectReferencesWithVersions Remove="@(_ProjectReferencesWithVersions)" />
+      <_ProjectReferencesWithVersions Include="@(_ZabbixExactFamilyVersion)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- The configuration schema (docs/design/decisions.md, "Each package describes its rows of the configuration
+       document"). A package lists the rows it binds as ZabbixConfigurationSchema items: a path of the Zabbix document, with
+       {name} for a row's name, and the options type bound there (Type), or a key no options type holds (Enum, Default,
+       Description); as dotnet/aspire's integrations name theirs with [assembly: ConfigurationSchema]. After each compile
+       tools/Zabbix.ConfigurationSchemaGenerator writes the schema from the compiled types and their XML documentation into
+       obj/. The copy beside the project is the one packed, at the package's root, with src/Zabbix.ConfigurationSchema.targets
+       as buildTransitive/<tfm>/<PackageId>.targets to add it as a JsonSchemaSegment, as Aspire packs its integrations
+       (src/Components/Directory.Build.targets). The build writes that copy only when it is missing or with
+       -p:UpdateConfigurationSchema=true, never otherwise (CI's clean-tree gate), and ConfigurationSchemaTests fails while it
+       differs from obj/'s. ZabbixConfigurationSchemaNoDefault names a member whose default depends on the machine, which
+       the schema leaves out so it is the same file everywhere. -->
+  <!-- The pack reads a multi-targeted package's files in its outer build, where TargetFramework is empty and
+       TargetFrameworks lists the targets: one buildTransitive/<tfm>/ copy for each. -->
+  <PropertyGroup>
+    <_ZabbixPackTargetFrameworks>$(TargetFrameworks)</_ZabbixPackTargetFrameworks>
+    <_ZabbixPackTargetFrameworks Condition="'$(_ZabbixPackTargetFrameworks)' == ''">$(TargetFramework)</_ZabbixPackTargetFrameworks>
+  </PropertyGroup>
+  <ItemGroup Condition="'@(ZabbixConfigurationSchema)' != ''">
+    <!-- The tool runs on the pinned SDK's runtime (ZabbixToolTargetFramework), and it loads each target's build of the
+         package. A multi-targeted package's inner build would pass the tool its own TargetFramework, so the reference drops
+         it: the tool builds for its one framework, as the one instance the solution's build of it is, never a second
+         instance that writes the same obj/ at the same time. -->
+    <ProjectReference Include="$(MSBuildThisFileDirectory)tools/Zabbix.ConfigurationSchemaGenerator/Zabbix.ConfigurationSchemaGenerator.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" GlobalPropertiesToRemove="TargetFramework" Private="false" />
+    <!-- A multi-targeted package's outer build, where the pack reads its files, has no default items to update. -->
+    <None Update="$(MSBuildProjectDirectory)/ConfigurationSchema.json" Pack="true" PackagePath="ConfigurationSchema.json" Condition="'$(TargetFramework)' != ''" />
+    <None Include="$(MSBuildProjectDirectory)/ConfigurationSchema.json" Pack="true" PackagePath="ConfigurationSchema.json" Condition="'$(TargetFramework)' == ''" />
+    <None Include="$(MSBuildThisFileDirectory)src/Zabbix.ConfigurationSchema.targets" Pack="true" PackagePath="$([System.Text.RegularExpressions.Regex]::Replace('$(_ZabbixPackTargetFrameworks)', '([^;]+)', 'buildTransitive/$1/$(PackageId).targets'))" Visible="false" />
+  </ItemGroup>
+  <Target Name="_ZabbixConfigurationSchemaTool">
+    <MSBuild Projects="$(MSBuildThisFileDirectory)tools/Zabbix.ConfigurationSchemaGenerator/Zabbix.ConfigurationSchemaGenerator.csproj" Targets="GetTargetPath" Properties="Configuration=$(Configuration)" RemoveProperties="TargetFramework">
+      <Output TaskParameter="TargetOutputs" ItemName="_ZabbixConfigurationSchemaTool" />
+    </MSBuild>
+    <PropertyGroup>
+      <!-- IntermediateOutputPath is relative to the project (obj/Debug/net10.0/) until an artifacts path or a
+           BaseIntermediateOutputPath makes it absolute (dotnet build -artifacts-path /abs): Path.Combine keeps an absolute
+           one as it is, where joining the two with a slash wrote <project>//abs/obj/... inside the source tree. -->
+      <_ZabbixConfigurationSchemaDirectory>$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)'))</_ZabbixConfigurationSchemaDirectory>
+      <_ZabbixConfigurationSchema>$(_ZabbixConfigurationSchemaDirectory)ConfigurationSchema.json</_ZabbixConfigurationSchema>
+    </PropertyGroup>
+  </Target>
+  <Target Name="ZabbixConfigurationSchema" AfterTargets="CoreCompile" DependsOnTargets="_ZabbixConfigurationSchemaTool"
+          Condition="'@(ZabbixConfigurationSchema)' != '' and '$(DesignTimeBuild)' != 'true'"
+          Inputs="@(IntermediateAssembly);@(DocFileItem);@(ReferencePath);@(_ZabbixConfigurationSchemaTool);$(MSBuildProjectFullPath);$(MSBuildThisFileFullPath)"
+          Outputs="$(_ZabbixConfigurationSchema)">
+    <PropertyGroup>
+      <_ZabbixConfigurationSchemaArguments>$(_ZabbixConfigurationSchemaDirectory)ConfigurationSchema.args</_ZabbixConfigurationSchemaArguments>
+    </PropertyGroup>
+    <ItemGroup>
+      <_ZabbixConfigurationSchemaArgument Include="@(IntermediateAssembly->'assembly%09%(FullPath)')" />
+      <_ZabbixConfigurationSchemaArgument Include="@(DocFileItem->'documentation%09%(FullPath)')" />
+      <_ZabbixConfigurationSchemaArgument Include="@(ReferencePath->'reference%09%(FullPath)')" />
+      <_ZabbixConfigurationSchemaArgument Include="@(ZabbixConfigurationSchema->'section%09%(Identity)%09%(Type)%09%(Enum)%09%(Default)%09%(Description)')" />
+      <_ZabbixConfigurationSchemaArgument Include="@(ZabbixConfigurationSchemaNoDefault->'nodefault%09%(Identity)')" />
+      <_ZabbixConfigurationSchemaArgument Include="output%09$(_ZabbixConfigurationSchema)" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(_ZabbixConfigurationSchemaArguments)" Lines="@(_ZabbixConfigurationSchemaArgument)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <Exec Command="&quot;$(DOTNET_HOST_PATH)&quot; &quot;@(_ZabbixConfigurationSchemaTool)&quot; &quot;$(_ZabbixConfigurationSchemaArguments)&quot;" />
+    <ItemGroup>
+      <FileWrites Include="$(_ZabbixConfigurationSchemaArguments);$(_ZabbixConfigurationSchema)" />
+    </ItemGroup>
+  </Target>
+  <Target Name="ZabbixUpdateConfigurationSchema" AfterTargets="ZabbixConfigurationSchema"
+          Condition="'@(ZabbixConfigurationSchema)' != '' and '$(DesignTimeBuild)' != 'true' and ('$(UpdateConfigurationSchema)' == 'true' or !Exists('$(MSBuildProjectDirectory)/ConfigurationSchema.json'))">
+    <Copy SourceFiles="$(_ZabbixConfigurationSchema)" DestinationFiles="$(MSBuildProjectDirectory)/ConfigurationSchema.json" />
+  </Target>
+</Project>

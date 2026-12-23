@@ -1,0 +1,173 @@
+TOPIC
+    about_Community.Zabbix_Sessions
+
+SHORT DESCRIPTION
+    How the Community.Zabbix module keeps connections and running sessions (watchers,
+    agents, proxies) per runspace, and how a cmdlet picks its server.
+
+LONG DESCRIPTION
+    The context
+        Each runspace has its own Zabbix context: the servers it is connected
+        to, by name, and the current one. Get-ZbxContext shows it:
+
+            PS> Get-ZbxContext
+
+            Current          : localhost:18070
+            Servers          : localhost:18070
+            Sessions         : 0
+            ExportsTelemetry : False
+
+        Nothing is shared between runspaces. A background job, a
+        ForEach-Object -Parallel branch or a new runspace starts
+        unconnected, and a cmdlet there fails with ZabbixNotConnected
+        unless it is given a connection. Pass the connection in with
+        $using: rather than connecting again in each branch, which would
+        ask the server for its version and prove the credential each time:
+
+            $zbx = Connect-ZbxServer -Uri https://zabbix.example/ -ApiToken $token -PassThru
+            Get-ZbxHost -Name 'web-*' | ForEach-Object -Parallel {
+                Get-ZbxItem -Host $_ -Connection $using:zbx
+            } -ThrottleLimit 8
+            $job = Start-ThreadJob { Get-ZbxProblem -Connection $using:zbx }
+
+        The connection stays this runspace's: Disconnect-ZbxServer here
+        closes it once the calls in flight on it return.
+
+        Closing the runspace, or Remove-Module Community.Zabbix, closes its
+        connections and stops its sessions.
+
+    Connecting
+        Connect-ZbxServer composes the server, asks it for its API version
+        (apiinfo.version), proves the credential with one authenticated
+        read, and adds it under -Name — by default the
+        endpoint's host and port. The new server becomes the current one,
+        unless -NoDefault is given (a first server always becomes current).
+        -PassThru writes the connection.
+
+            Connect-ZbxServer -Uri https://zabbix.example/ -ApiToken $token
+            Connect-ZbxServer -Uri https://zabbix-dr.example/ -ApiToken $drToken -Name dr -NoDefault
+
+        -Uri takes the frontend URL or the API endpoint
+        (.../api_jsonrpc.php). Authentication is an API token (-ApiToken,
+        a SecureString) or a user name and password (-Credential, a
+        PSCredential: Connect-ZbxServer logs in and the session id is used
+        from then on; the password stays in the PSCredential). A token or
+        password the server refuses ends Connect-ZbxServer with an
+        AuthenticationError and adds nothing
+        (about_Community.Zabbix_ErrorHandling). With neither, only the
+        unauthenticated calls work (Get-ZbxApiVersion).
+
+        Connecting again under a name already in use replaces that
+        connection; a call still in flight on the old one finishes first.
+
+        -Trapper names the server's trapper (host:port) for the cmdlets that
+        speak the server's own protocol (Send-ZbxData, the server-info
+        cmdlets). Without it they ask the API for the active HA node's
+        address, as the frontend does.
+
+    Choosing the server for one call
+        Every cmdlet that talks to a server has -Connection: a connection
+        name from Get-ZbxContext, or the connection object. Without it the
+        current server is used.
+
+            Get-ZbxApiVersion                   # the current server
+            Get-ZbxApiVersion -Connection dr    # the one named dr
+
+        Set-ZbxContext makes another connection the current server, by its
+        name or by the connection object:
+
+            Set-ZbxContext dr                   # dr is now the current server
+
+        Disconnect-ZbxServer closes a connection, by its name or by the
+        connection object, as -Connection takes it (the current one when
+        none is given). When it closes the current one, no other server
+        becomes current until Set-ZbxContext or Connect-ZbxServer names
+        one, so a command meant for one server never reaches another.
+
+    Running sessions
+        Some cmdlets start something that keeps running after they return:
+        Start-ZbxWatch (a watcher), Start-ZbxActiveAgent,
+        Start-ZbxPassiveAgent, Start-ZbxActiveProxy, Start-ZbxPassiveProxy.
+        A watch is a job: Start-ZbxWatch writes it, and Get-Job,
+        Receive-Job, Wait-Job, Stop-Job and Remove-Job act on it as on any
+        job. Each is kept in the runspace's context under the -Name it was
+        started with (unique per kind), found by that name by the next
+        command and stopped by the matching Stop- cmdlet, by Remove-Module,
+        or by the runspace closing. A command that acts on the session
+        itself takes the name as -Name (Show-ZbxWatch -Name,
+        Get-ZbxActiveAgent -Name); one that acts on something in it
+        takes it as -Session (Register-ZbxAgentHandler -Session,
+        Initialize-ZbxAgentHost -Session). An agent's or proxy's -Name and
+        -Session also take the session object that Get- or -PassThru
+        writes, -Session from the pipeline too (Get-ZbxPassiveAgent web |
+        Register-ZbxAgentHandler -KeyName app.health -ScriptBlock { 'ok' }),
+        Tab offers the names of the running sessions of the kind (the
+        running watches' after Show-ZbxWatch -Name), and the agent and
+        proxy Get- commands take wildcards (Get-ZbxPassiveAgent web-*).
+        (Get-ZbxContext).SessionCount counts them.
+
+            $w = Start-ZbxWatch -Name cpu -Host 'web-01' -Key 'system.cpu.load'
+            Receive-Job $w                                # what arrived so far
+            Receive-Job $w -Wait | Select-Object -First 5 # waits for each value
+            Stop-Job $w; Remove-Job $w
+
+        The agent and proxy cmdlets are the modules Community.Zabbix.Agent and
+        Community.Zabbix.Proxy; see about_Community.Zabbix. Their sessions live in
+        the same runspace context as the module Community.Zabbix's.
+
+    Sessions in the foreground
+        A session ends with the PowerShell process, so a script that is an
+        agent or a proxy ends with Wait-ZbxSession, which blocks while the
+        sessions run and writes the warnings and errors they log:
+
+            Start-ZbxActiveAgent -Name web -HostName web-01 -Server zabbix.example:10051 -NoWait
+            Start-ZbxPassiveAgent -Name web -HostName web-01 -AllowedPeer zabbix.example
+            Wait-ZbxSession
+
+        Without arguments it waits for every session, of every kind; -Name
+        selects by name, with wildcards, and sessions piped from a Get-
+        command are waited for themselves. Ctrl+C stops the sessions, each
+        delivering what it still holds, before the command ends. So does
+        the signal a service manager or a container runtime sends to end the
+        process (SIGTERM): the command returns, the script runs on, and
+        every later Wait-ZbxSession stops its sessions and returns at once.
+        -Timeout ends the wait and leaves the sessions running.
+
+    Handlers and scriptblocks
+        A scriptblock handler registered with an agent or proxy session
+        (Register-ZbxAgentHandler, Register-Zbx*Proxy*Provider/Handler) runs in the session's own
+        runspace, on the session's thread, not in the caller's: variables,
+        functions and connections of the calling scope are not visible to
+        it. The runspace imports Community.Zabbix and the session's own
+        module, so the Zabbix cmdlets are there, with no connection: pass one
+        in with -ArgumentList. The runspace lives as long as the session, so $script:
+        variables persist from one call to the next, and the session's
+        handlers run one at a time. A handler registered after the session
+        started can miss the first check; the server marks that item
+        unsupported until the next one.
+
+    Logging
+        Records the SDK logs while one of your commands is running go to
+        that command's streams (-Verbose, -Debug, warnings, errors).
+        Warnings and errors a background session logs while no command is
+        running wait, bounded, and are written by the next command in the
+        runspace.
+
+EXAMPLES
+    Work against two servers:
+
+        Connect-ZbxServer -Uri https://zabbix.example/ -ApiToken $token
+        Connect-ZbxServer -Uri https://zabbix-dr.example/ -ApiToken $drToken -Name dr -NoDefault
+        Get-ZbxHost -Name 'web-01'                  # current server
+        Get-ZbxHost -Name 'web-01' -Connection dr   # the DR server
+        Set-ZbxContext dr                           # work on the DR server
+        Get-ZbxHost -Name 'web-01'                  # now the DR server
+        Disconnect-ZbxServer -Name dr
+
+SEE ALSO
+    about_Community.Zabbix
+    Connect-ZbxServer
+    Disconnect-ZbxServer
+    Get-ZbxContext
+    Set-ZbxContext
+    Start-ZbxWatch

@@ -1,0 +1,136 @@
+TOPIC
+    about_Community.Zabbix_Pipeline
+
+SHORT DESCRIPTION
+    What the Zabbix cmdlets take from the pipeline, when they call the
+    server, and how -WhatIf, -Confirm and Ctrl+C behave.
+
+LONG DESCRIPTION
+    What binds from the pipeline
+        Get-Help <cmdlet> -Full shows, per parameter, "Accept pipeline
+        input?". The common shapes:
+
+        - Get-Zbx<Object> takes ids by value, and -Id takes objects that
+          carry that object's own id property (HostId for Get-ZbxHost) by
+          property name.
+
+        - The reference filters of a Get- cmdlet (-Host, -Group, -Template,
+          ...) take an id, a name or an object, and bind by property name
+          from a piped object that carries the matching id. So the output of
+          one Get- narrows the next:
+
+              Get-ZbxHost -Name 'web-01' | Get-ZbxItem           # web-01's items
+              Get-ZbxHostGroup -Name 'Web servers' | Get-ZbxHost # the group's hosts
+
+        - Set-Zbx<Object> and Remove-Zbx<Object>, and the other cmdlets
+          that act on the objects they are given (Disable-ZbxHost,
+          Unblock-ZbxUser, Clear-ZbxHistory, ...), take, one per pipeline
+          item, an object, an id or a name; a record without the object's
+          id names it by its Name. The pipeline is one way to say which
+          objects, -Name and -Id are the others, and a pipeline beside
+          -Name or -Id is refused (to rename, give the new name to
+          -NewName):
+
+              Get-ZbxHost -Group 'Web servers' | Set-ZbxHost -Status Disabled
+              '10084', 'web-02' | Remove-ZbxHost -WhatIf
+              Get-ZbxHostGroup -Name 'Database servers' | Set-ZbxHostGroup -NewName 'SQL servers'
+
+        - New-Zbx<Object> and Set-Zbx<Object> take every field parameter
+          by property name (secrets aside), so a CSV row or a
+          [pscustomobject] whose columns are parameter names creates or
+          changes one object per row:
+
+              Import-Csv ./hosts.csv | New-ZbxHost -Group 'Linux servers'
+              [pscustomobject]@{ Name = 'h1'; InterfaceIP = '10.0.0.1' } |
+                  New-ZbxHost -Group 'Linux servers' -WhatIf
+              Import-Csv ./descriptions.csv | Set-ZbxHost   # HostId or Name, Description
+
+          A piped Zabbix record (the output of a Get- cmdlet) binds only
+          what is its own: a reference to its own object and its own id
+          (Get-ZbxHost | New-ZbxItem takes the host's HostId, never its
+          name or description; Get-ZbxHost | Set-ZbxHost sends none of the
+          host's own fields back). A piped object that binds nothing (an
+          event piped to New-ZbxHost) is refused with InputObjectNotBound.
+          A hashtable's keys are not properties: pipe [pscustomobject]$h.
+          Parameters written on the command line win over the pipeline.
+
+        - A cmdlet that relates hosts to something else takes the hosts by
+          value, as -Member (Add-ZbxHostGroupMember) or -Host
+          (Add-ZbxHostTemplate, Add-ZbxTag), and nothing by property name;
+          Add-ZbxTag and Remove-ZbxTag given no -Name take piped tags:
+
+              Get-ZbxHost -Name 'web-*' | Add-ZbxHostGroupMember -Group 'Web'
+              (Get-ZbxHost -Name 'web-01' -Include Tags).Tags |
+                  Add-ZbxTag -Host 'web-02'
+
+        - Builder cmdlets (New-ZbxActionCondition, New-ZbxMapElement,
+          New-ZbxDashboardWidget, ...) write a value you pass to the owning
+          object's parameter, or collect with @(...).
+
+    When the server is called
+        A Get- cmdlet calls the server once per pipeline input (once in all
+        when nothing is piped) and writes every object it reads; -First and
+        -Skip count across all of them. A piped input that names nothing to
+        read is refused with InputObjectNotBound, and no call is made for
+        it: a $null, an id of 0 (Zabbix's id for none, as a host's ProxyId
+        is when the server monitors it), or an object that binds nothing,
+        unless it is a row whose Name names the object. The output of one
+        Get- is never read by its Name in another (a proxy piped to
+        Get-ZbxHost names no host). -Id 0 reads nothing.
+
+        Export-ZbxConfiguration exports everything the pipeline brings in
+        one document, written once when the pipeline ends.
+
+        Set- and Remove- collect every object from the whole pipeline (or
+        -Name and -Id) first, resolve all names among them in one call, ask for
+        confirmation per object, and then change or delete all confirmed
+        objects in ONE call when the pipeline ends; with -PassThru, Set-
+        then reads the changed objects back in one call and writes them.
+        So nothing is written by Set- or Remove- until its input is
+        complete, and a batch is one API request, not one per object. A
+        value a piped record gives by property name (a template's own
+        Groups) applies to that record's object only, never to the others
+        of the batch.
+
+        A New- cmdlet creates one object per call or piped record (or the
+        objects its parameters describe) and writes it; -WhatIf and the
+        prompt name it (host 'web-01').
+
+    -WhatIf and -Confirm
+        New- and Set- have ConfirmImpact Medium, and so do Remove-ZbxTag,
+        Remove-ZbxHostGroupMember and Remove-ZbxHostTemplate; a Remove-
+        that deletes objects has High. With the default $ConfirmPreference
+        (High), a Remove- that deletes asks first, and the others do not
+        ask. -WhatIf prints what would happen and sends no change;
+        -Confirm asks per object; -Confirm:$false and -Force never ask.
+        -WhatIf also skips the read-back: nothing is written to the
+        pipeline.
+
+    Names and errors in a pipeline
+        A name that matches no object is written as a non-terminating
+        ZabbixReferenceNotFound error and left out; a name that matches
+        more than one object (item names repeat across hosts) is written as
+        ZabbixReferenceAmbiguous and left out. The rest of the batch goes
+        on. An API error on the batch call is one non-terminating error for
+        the call. Use -ErrorAction Stop to turn either into an exception.
+
+    Stopping
+        Ctrl+C stops the pipeline: every call runs on PowerShell's pipeline
+        stop token, so a call in flight is cancelled (its HTTP request is
+        aborted) and no further call is made.
+
+EXAMPLES
+    Disable every host of a group, previewing first:
+
+        Get-ZbxHost -Group 'Web servers' | Disable-ZbxHost -WhatIf
+        Get-ZbxHost -Group 'Web servers' | Disable-ZbxHost -Confirm:$false
+
+    Delete hosts named in a file, one API call for all of them:
+
+        Get-Content ./decommissioned.txt | Remove-ZbxHost -Confirm:$false
+
+SEE ALSO
+    about_Community.Zabbix
+    about_Community.Zabbix_Properties
+    about_Pipelines
+    about_CommonParameters

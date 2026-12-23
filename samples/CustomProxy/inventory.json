@@ -1,0 +1,6 @@
+{
+  "sites": [
+    { "name": "example", "url": "https://example.com/" },
+    { "name": "frontend", "url": "http://localhost:8080/" }
+  ]
+}

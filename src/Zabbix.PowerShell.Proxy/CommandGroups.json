@@ -1,0 +1,24 @@
+{
+  "groups": [
+    {
+      "title": "Active proxy sessions",
+      "summary": "Run a proxy that pulls its configuration from the server and uploads what its data providers return, run the tasks the server gives it, and read the session's log.",
+      "nouns": ["ZbxActiveProxy", "ZbxActiveProxyDataProvider", "ZbxActiveProxyTaskHandler", "ZbxActiveProxyLog"]
+    },
+    {
+      "title": "Passive proxy sessions",
+      "summary": "Run a listener the server pushes the configuration to and pulls history from, queue values for it, run the tasks the server gives it, answer its statistics requests, and read the session's log.",
+      "nouns": ["ZbxPassiveProxy", "ZbxPassiveProxyHistory", "ZbxPassiveProxyDataProvider", "ZbxPassiveProxyConfigHandler", "ZbxPassiveProxyTaskHandler", "ZbxPassiveProxyStatsProvider", "ZbxPassiveProxyLog"]
+    },
+    {
+      "title": "One exchange, without a session",
+      "summary": "Pull an active proxy's configuration once, or build and send one page of proxy data: history values, network discovery results, autoregistrations, interface availability and task results.",
+      "nouns": ["ZbxProxyConfig", "ZbxProxyData", "ZbxProxyHistoryItem", "ZbxProxyDiscoveryItem", "ZbxProxyAutoregistrationItem", "ZbxProxyAvailabilityItem", "ZbxProxyTaskResult"]
+    },
+    {
+      "title": "Connector streams",
+      "summary": "Read the item values and events a Zabbix connector streams to an HTTP endpoint.",
+      "nouns": ["ZbxConnectorStream"]
+    }
+  ]
+}

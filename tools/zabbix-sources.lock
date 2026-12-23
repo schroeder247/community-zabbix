@@ -1,0 +1,15 @@
+# The Zabbix sources the API model (schema/zabbix-api.json) is extracted from, pinned to Zabbix's own repository.
+# tools/fetch-zabbix-sources.sh checks out each line's commit and refuses one whose hash differs; tools/regenerate-schema.sh
+# fetches, extracts, merges and verifies. Changing a line is a model change: regenerate and review the diff of
+# schema/zabbix-api.json in the same commit (the schema-drift workflow fails until that is done).
+#
+# repository: the official GitHub mirror of git.zabbix.com.
+# columns: <model version> <upstream ref> <commit the ref names>
+#   a tag is checked against the commit it points to; "master" is a branch, so only the commit is pinned.
+#
+# Every line is a release tag. The lab's servers (tests/lab/zabbix-<version>.yaml) are the releases these lines name,
+# pinned by their images' index digests; a lab pod's zabbix-release label names the line it serves.
+repository https://github.com/zabbix/zabbix.git
+7.0 7.0.32 0d6fa36d0a0df4552d8df07e5b13deb664089047
+7.4 7.4.16 b90dda2ec5983a92c9671550b5e32947cf241cd2
+8.0 8.0.0 c81e276e505924eaa115d0aa4bb81c388233f924

@@ -1,0 +1,1068 @@
+#nullable enable
+Community.Zabbix.IZabbixConnectionBuilder
+Community.Zabbix.IZabbixConnectionBuilder.Name.get -> string!
+Community.Zabbix.IZabbixConnectionBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Community.Zabbix.IZabbixResilienceBuilder
+Community.Zabbix.IZabbixResilienceBuilder.Name.get -> string!
+Community.Zabbix.IZabbixResilienceBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Community.Zabbix.IZabbixWireClientBuilder
+Community.Zabbix.IZabbixWireClientBuilder.Name.get -> string!
+Community.Zabbix.IZabbixWireClientBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Community.Zabbix.IZabbixWireClientFactory
+Community.Zabbix.IZabbixWireClientFactory.CreateClient(string! name) -> Community.Zabbix.ZabbixWireClient!
+Community.Zabbix.IZabbixWireClientFactory.TryCreateClient(string! name, out Community.Zabbix.ZabbixWireClient? client) -> bool
+Community.Zabbix.Protocol.ZabbixExchangeOptions
+Community.Zabbix.Protocol.ZabbixExchangeOptions.AcceptLargeReplies = 2 -> Community.Zabbix.Protocol.ZabbixExchangeOptions
+Community.Zabbix.Protocol.ZabbixExchangeOptions.FollowRedirects = 1 -> Community.Zabbix.Protocol.ZabbixExchangeOptions
+Community.Zabbix.Protocol.ZabbixExchangeOptions.None = 0 -> Community.Zabbix.Protocol.ZabbixExchangeOptions
+Community.Zabbix.Protocol.ZabbixWireLink
+Community.Zabbix.Protocol.ZabbixWireLink.AsExchange() -> System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>!
+Community.Zabbix.Protocol.ZabbixWireLink.AsExchange(Community.Zabbix.Protocol.ZabbixExchangeOptions options) -> System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>!
+Community.Zabbix.Protocol.ZabbixWireLink.AsExchange(Community.Zabbix.Protocol.ZabbixExchangeOptions options, System.TimeSpan exchangeTimeout) -> System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>!
+Community.Zabbix.Protocol.ZabbixWireLink.AsNotification() -> System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>!
+Community.Zabbix.Protocol.ZabbixWireLink.Dispose() -> void
+Community.Zabbix.Protocol.ZabbixWireLink.First.get -> System.Net.DnsEndPoint!
+Community.Zabbix.Protocol.ZabbixWireLink.ZabbixWireLink(System.Collections.Generic.IEnumerable<System.Net.DnsEndPoint!>! nodes) -> void
+Community.Zabbix.Protocol.ZabbixWireLink.ZabbixWireLink(System.Collections.Generic.IEnumerable<System.Net.DnsEndPoint!>! nodes, Community.Zabbix.ZabbixConnectionOptions? connection) -> void
+Community.Zabbix.Protocol.ZabbixWireLink.ZabbixWireLink(System.Collections.Generic.IEnumerable<System.Net.DnsEndPoint!>! nodes, Community.Zabbix.ZabbixConnectionOptions? connection, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time) -> void
+Community.Zabbix.Protocol.ZabbixWireLink.ZabbixWireLink(System.Collections.Generic.IEnumerable<System.Net.DnsEndPoint!>! nodes, Community.Zabbix.ZabbixConnectionOptions? connection, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time, System.Diagnostics.Metrics.IMeterFactory? meters) -> void
+Community.Zabbix.ZabbixAgentRefusedException
+Community.Zabbix.ZabbixAgentRefusedException.Error.get -> string?
+Community.Zabbix.ZabbixAgentRefusedException.Key.get -> Community.Zabbix.ZabbixItemKey
+Community.Zabbix.ZabbixAgentRefusedException.ZabbixAgentRefusedException() -> void
+Community.Zabbix.ZabbixAgentRefusedException.ZabbixAgentRefusedException(string? message) -> void
+Community.Zabbix.ZabbixAgentRefusedException.ZabbixAgentRefusedException(string? message, System.Exception? innerException) -> void
+Community.Zabbix.ZabbixAlertParameters
+Community.Zabbix.ZabbixAlertParameters.IsWebhook.get -> bool
+Community.Zabbix.ZabbixAlertSendResult
+Community.Zabbix.ZabbixAlertSendResult.<Clone>$() -> Community.Zabbix.ZabbixAlertSendResult!
+Community.Zabbix.ZabbixAlertSendResult.Equals(Community.Zabbix.ZabbixAlertSendResult? other) -> bool
+Community.Zabbix.ZabbixAlertSendResult.Log.get -> Community.Zabbix.ZabbixWebhookLog?
+Community.Zabbix.ZabbixAlertSendResult.Log.init -> void
+Community.Zabbix.ZabbixAlertSendResult.Value.get -> string?
+Community.Zabbix.ZabbixAlertSendResult.Value.init -> void
+Community.Zabbix.ZabbixAlertSendResult.ZabbixAlertSendResult() -> void
+Community.Zabbix.ZabbixCacheUsage
+Community.Zabbix.ZabbixCacheUsage.<Clone>$() -> Community.Zabbix.ZabbixCacheUsage!
+Community.Zabbix.ZabbixCacheUsage.Equals(Community.Zabbix.ZabbixCacheUsage? other) -> bool
+Community.Zabbix.ZabbixCacheUsage.FreeBytes.get -> long?
+Community.Zabbix.ZabbixCacheUsage.FreeBytes.init -> void
+Community.Zabbix.ZabbixCacheUsage.FreePercent.get -> double?
+Community.Zabbix.ZabbixCacheUsage.FreePercent.init -> void
+Community.Zabbix.ZabbixCacheUsage.TotalBytes.get -> long?
+Community.Zabbix.ZabbixCacheUsage.TotalBytes.init -> void
+Community.Zabbix.ZabbixCacheUsage.UsedBytes.get -> long?
+Community.Zabbix.ZabbixCacheUsage.UsedBytes.init -> void
+Community.Zabbix.ZabbixCacheUsage.UsedPercent.get -> double?
+Community.Zabbix.ZabbixCacheUsage.UsedPercent.init -> void
+Community.Zabbix.ZabbixCacheUsage.ZabbixCacheUsage() -> void
+Community.Zabbix.ZabbixConnectionBuilderExtensions
+Community.Zabbix.ZabbixConnectionBuilderExtensions.extension<TBuilder>(TBuilder)
+Community.Zabbix.ZabbixConnectionBuilderExtensions.extension<TBuilder>(TBuilder).WithCertificate(string! certificateFile, string! keyFile, string! caFile) -> TBuilder
+Community.Zabbix.ZabbixConnectionBuilderExtensions.extension<TBuilder>(TBuilder).WithCertificate(System.Security.Cryptography.X509Certificates.X509Certificate2! certificate) -> TBuilder
+Community.Zabbix.ZabbixConnectionBuilderExtensions.extension<TBuilder>(TBuilder).WithCertificate(System.Security.Cryptography.X509Certificates.X509Certificate2! certificate, System.Security.Cryptography.X509Certificates.X509Certificate2Collection? trustedRoots) -> TBuilder
+Community.Zabbix.ZabbixConnectionBuilderExtensions.extension<TBuilder>(TBuilder).WithCompression(bool enabled) -> TBuilder
+Community.Zabbix.ZabbixConnectionBuilderExtensions.extension<TBuilder>(TBuilder).WithCompression() -> TBuilder
+Community.Zabbix.ZabbixConnectionBuilderExtensions.extension<TBuilder>(TBuilder).WithPeerCertificateIssuer(string! issuer) -> TBuilder
+Community.Zabbix.ZabbixConnectionBuilderExtensions.extension<TBuilder>(TBuilder).WithPeerCertificateSubject(string! subject) -> TBuilder
+Community.Zabbix.ZabbixConnectionBuilderExtensions.extension<TBuilder>(TBuilder).WithPsk(string! identity, System.ReadOnlySpan<byte> key) -> TBuilder
+Community.Zabbix.ZabbixConnectionBuilderExtensions.extension<TBuilder>(TBuilder).WithTimeout(System.TimeSpan timeout) -> TBuilder
+Community.Zabbix.ZabbixConnectionOptions
+Community.Zabbix.ZabbixConnectionOptions.Compress.get -> bool
+Community.Zabbix.ZabbixConnectionOptions.Compress.set -> void
+Community.Zabbix.ZabbixConnectionOptions.MaxPayloadBytes.get -> long?
+Community.Zabbix.ZabbixConnectionOptions.MaxPayloadBytes.set -> void
+Community.Zabbix.ZabbixConnectionOptions.Timeout.get -> System.TimeSpan
+Community.Zabbix.ZabbixConnectionOptions.Timeout.set -> void
+Community.Zabbix.ZabbixConnectionOptions.Tls.get -> Community.Zabbix.ZabbixTlsOptions?
+Community.Zabbix.ZabbixConnectionOptions.Tls.set -> void
+Community.Zabbix.ZabbixConnectionOptions.Validate(System.ComponentModel.DataAnnotations.ValidationContext! validationContext) -> System.Collections.Generic.IEnumerable<System.ComponentModel.DataAnnotations.ValidationResult!>!
+Community.Zabbix.ZabbixConnectionOptions.ZabbixConnectionOptions() -> void
+Community.Zabbix.ZabbixConnectionRole
+Community.Zabbix.ZabbixConnectionRole.Config = 1 -> Community.Zabbix.ZabbixConnectionRole
+Community.Zabbix.ZabbixConnectionRole.Request = 0 -> Community.Zabbix.ZabbixConnectionRole
+Community.Zabbix.ZabbixConnectionRole.Upload = 2 -> Community.Zabbix.ZabbixConnectionRole
+Community.Zabbix.ZabbixEndPoint
+Community.Zabbix.ZabbixExpressionResult
+Community.Zabbix.ZabbixExpressionResult.<Clone>$() -> Community.Zabbix.ZabbixExpressionResult!
+Community.Zabbix.ZabbixExpressionResult.Equals(Community.Zabbix.ZabbixExpressionResult? other) -> bool
+Community.Zabbix.ZabbixExpressionResult.Error.get -> string?
+Community.Zabbix.ZabbixExpressionResult.Error.init -> void
+Community.Zabbix.ZabbixExpressionResult.Expression.get -> string?
+Community.Zabbix.ZabbixExpressionResult.Expression.init -> void
+Community.Zabbix.ZabbixExpressionResult.IsTrue.get -> bool
+Community.Zabbix.ZabbixExpressionResult.Value.get -> int?
+Community.Zabbix.ZabbixExpressionResult.Value.init -> void
+Community.Zabbix.ZabbixExpressionResult.ZabbixExpressionResult(string? expression, int? value, string? error) -> void
+Community.Zabbix.ZabbixHistoryValueCounts
+Community.Zabbix.ZabbixHistoryValueCounts.<Clone>$() -> Community.Zabbix.ZabbixHistoryValueCounts!
+Community.Zabbix.ZabbixHistoryValueCounts.BinaryCount.get -> long?
+Community.Zabbix.ZabbixHistoryValueCounts.BinaryCount.init -> void
+Community.Zabbix.ZabbixHistoryValueCounts.CharacterCount.get -> long?
+Community.Zabbix.ZabbixHistoryValueCounts.CharacterCount.init -> void
+Community.Zabbix.ZabbixHistoryValueCounts.Equals(Community.Zabbix.ZabbixHistoryValueCounts? other) -> bool
+Community.Zabbix.ZabbixHistoryValueCounts.FloatCount.get -> long?
+Community.Zabbix.ZabbixHistoryValueCounts.FloatCount.init -> void
+Community.Zabbix.ZabbixHistoryValueCounts.JsonCount.get -> long?
+Community.Zabbix.ZabbixHistoryValueCounts.JsonCount.init -> void
+Community.Zabbix.ZabbixHistoryValueCounts.LogCount.get -> long?
+Community.Zabbix.ZabbixHistoryValueCounts.LogCount.init -> void
+Community.Zabbix.ZabbixHistoryValueCounts.NotSupportedCount.get -> long?
+Community.Zabbix.ZabbixHistoryValueCounts.NotSupportedCount.init -> void
+Community.Zabbix.ZabbixHistoryValueCounts.TextCount.get -> long?
+Community.Zabbix.ZabbixHistoryValueCounts.TextCount.init -> void
+Community.Zabbix.ZabbixHistoryValueCounts.TotalCount.get -> long?
+Community.Zabbix.ZabbixHistoryValueCounts.TotalCount.init -> void
+Community.Zabbix.ZabbixHistoryValueCounts.UnsignedCount.get -> long?
+Community.Zabbix.ZabbixHistoryValueCounts.UnsignedCount.init -> void
+Community.Zabbix.ZabbixHistoryValueCounts.ZabbixHistoryValueCounts() -> void
+Community.Zabbix.ZabbixItemNotSupportedException
+Community.Zabbix.ZabbixItemNotSupportedException.Error.get -> string?
+Community.Zabbix.ZabbixItemNotSupportedException.Key.get -> Community.Zabbix.ZabbixItemKey
+Community.Zabbix.ZabbixItemNotSupportedException.ZabbixItemNotSupportedException() -> void
+Community.Zabbix.ZabbixItemNotSupportedException.ZabbixItemNotSupportedException(string? message) -> void
+Community.Zabbix.ZabbixItemNotSupportedException.ZabbixItemNotSupportedException(string? message, System.Exception? innerException) -> void
+Community.Zabbix.ZabbixItemTestConditions
+Community.Zabbix.ZabbixItemTestConditions.<Clone>$() -> Community.Zabbix.ZabbixItemTestConditions!
+Community.Zabbix.ZabbixItemTestConditions.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
+Community.Zabbix.ZabbixItemTestConditions.AdditionalFields.set -> void
+Community.Zabbix.ZabbixItemTestConditions.Equals(Community.Zabbix.ZabbixItemTestConditions? other) -> bool
+Community.Zabbix.ZabbixItemTestConditions.PreviousValue.get -> Community.Zabbix.ZabbixItemTestPreviousValue?
+Community.Zabbix.ZabbixItemTestConditions.PreviousValue.set -> void
+Community.Zabbix.ZabbixItemTestConditions.RuntimeError.get -> string?
+Community.Zabbix.ZabbixItemTestConditions.RuntimeError.set -> void
+Community.Zabbix.ZabbixItemTestConditions.SkipValueTypeCheck.get -> bool?
+Community.Zabbix.ZabbixItemTestConditions.SkipValueTypeCheck.set -> void
+Community.Zabbix.ZabbixItemTestConditions.State.set -> void
+Community.Zabbix.ZabbixItemTestConditions.ZabbixItemTestConditions() -> void
+Community.Zabbix.ZabbixItemTestHost
+Community.Zabbix.ZabbixItemTestHost.<Clone>$() -> Community.Zabbix.ZabbixItemTestHost!
+Community.Zabbix.ZabbixItemTestHost.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
+Community.Zabbix.ZabbixItemTestHost.AdditionalFields.set -> void
+Community.Zabbix.ZabbixItemTestHost.Equals(Community.Zabbix.ZabbixItemTestHost? other) -> bool
+Community.Zabbix.ZabbixItemTestHost.HostId.get -> Community.Zabbix.ZabbixHostId?
+Community.Zabbix.ZabbixItemTestHost.HostId.set -> void
+Community.Zabbix.ZabbixItemTestHost.HostName.get -> string?
+Community.Zabbix.ZabbixItemTestHost.HostName.set -> void
+Community.Zabbix.ZabbixItemTestHost.Interface.get -> Community.Zabbix.ZabbixItemTestInterface?
+Community.Zabbix.ZabbixItemTestHost.Interface.set -> void
+Community.Zabbix.ZabbixItemTestHost.IpmiAuthenticationType.get -> int?
+Community.Zabbix.ZabbixItemTestHost.IpmiAuthenticationType.set -> void
+Community.Zabbix.ZabbixItemTestHost.IpmiPassword.get -> string?
+Community.Zabbix.ZabbixItemTestHost.IpmiPassword.set -> void
+Community.Zabbix.ZabbixItemTestHost.IpmiPrivilege.get -> int?
+Community.Zabbix.ZabbixItemTestHost.IpmiPrivilege.set -> void
+Community.Zabbix.ZabbixItemTestHost.IpmiUserName.get -> string?
+Community.Zabbix.ZabbixItemTestHost.IpmiUserName.set -> void
+Community.Zabbix.ZabbixItemTestHost.MaintenanceStatus.get -> int?
+Community.Zabbix.ZabbixItemTestHost.MaintenanceStatus.set -> void
+Community.Zabbix.ZabbixItemTestHost.MaintenanceType.get -> int?
+Community.Zabbix.ZabbixItemTestHost.MaintenanceType.set -> void
+Community.Zabbix.ZabbixItemTestHost.ProxyId.get -> Community.Zabbix.ZabbixProxyId?
+Community.Zabbix.ZabbixItemTestHost.ProxyId.set -> void
+Community.Zabbix.ZabbixItemTestHost.TlsConnect.get -> Community.Zabbix.ZabbixTlsConnectMode?
+Community.Zabbix.ZabbixItemTestHost.TlsConnect.set -> void
+Community.Zabbix.ZabbixItemTestHost.TlsIssuer.get -> string?
+Community.Zabbix.ZabbixItemTestHost.TlsIssuer.set -> void
+Community.Zabbix.ZabbixItemTestHost.TlsPsk.get -> string?
+Community.Zabbix.ZabbixItemTestHost.TlsPsk.set -> void
+Community.Zabbix.ZabbixItemTestHost.TlsPskIdentity.get -> string?
+Community.Zabbix.ZabbixItemTestHost.TlsPskIdentity.set -> void
+Community.Zabbix.ZabbixItemTestHost.TlsSubject.get -> string?
+Community.Zabbix.ZabbixItemTestHost.TlsSubject.set -> void
+Community.Zabbix.ZabbixItemTestHost.ZabbixItemTestHost() -> void
+Community.Zabbix.ZabbixItemTestInterface
+Community.Zabbix.ZabbixItemTestInterface.<Clone>$() -> Community.Zabbix.ZabbixItemTestInterface!
+Community.Zabbix.ZabbixItemTestInterface.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
+Community.Zabbix.ZabbixItemTestInterface.AdditionalFields.set -> void
+Community.Zabbix.ZabbixItemTestInterface.Address.get -> string?
+Community.Zabbix.ZabbixItemTestInterface.Address.set -> void
+Community.Zabbix.ZabbixItemTestInterface.Available.get -> int?
+Community.Zabbix.ZabbixItemTestInterface.Available.set -> void
+Community.Zabbix.ZabbixItemTestInterface.Details.get -> Community.Zabbix.ZabbixItemTestSnmpDetails?
+Community.Zabbix.ZabbixItemTestInterface.Details.set -> void
+Community.Zabbix.ZabbixItemTestInterface.Equals(Community.Zabbix.ZabbixItemTestInterface? other) -> bool
+Community.Zabbix.ZabbixItemTestInterface.InterfaceId.get -> Community.Zabbix.ZabbixHostInterfaceId?
+Community.Zabbix.ZabbixItemTestInterface.InterfaceId.set -> void
+Community.Zabbix.ZabbixItemTestInterface.Port.get -> Community.Zabbix.ZabbixPort?
+Community.Zabbix.ZabbixItemTestInterface.Port.set -> void
+Community.Zabbix.ZabbixItemTestInterface.UseIP.get -> bool?
+Community.Zabbix.ZabbixItemTestInterface.UseIP.set -> void
+Community.Zabbix.ZabbixItemTestInterface.ZabbixItemTestInterface() -> void
+Community.Zabbix.ZabbixItemTestItem
+Community.Zabbix.ZabbixItemTestItem.<Clone>$() -> Community.Zabbix.ZabbixItemTestItem!
+Community.Zabbix.ZabbixItemTestItem.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
+Community.Zabbix.ZabbixItemTestItem.AdditionalFields.set -> void
+Community.Zabbix.ZabbixItemTestItem.AuthenticationType.get -> int?
+Community.Zabbix.ZabbixItemTestItem.AuthenticationType.set -> void
+Community.Zabbix.ZabbixItemTestItem.Equals(Community.Zabbix.ZabbixItemTestItem? other) -> bool
+Community.Zabbix.ZabbixItemTestItem.Flags.get -> int?
+Community.Zabbix.ZabbixItemTestItem.Flags.set -> void
+Community.Zabbix.ZabbixItemTestItem.FollowRedirects.get -> bool?
+Community.Zabbix.ZabbixItemTestItem.FollowRedirects.set -> void
+Community.Zabbix.ZabbixItemTestItem.Headers.get -> string?
+Community.Zabbix.ZabbixItemTestItem.Headers.set -> void
+Community.Zabbix.ZabbixItemTestItem.HttpProxy.get -> string?
+Community.Zabbix.ZabbixItemTestItem.HttpProxy.set -> void
+Community.Zabbix.ZabbixItemTestItem.IpmiSensor.get -> string?
+Community.Zabbix.ZabbixItemTestItem.IpmiSensor.set -> void
+Community.Zabbix.ZabbixItemTestItem.ItemType.get -> Community.Zabbix.ZabbixItemType?
+Community.Zabbix.ZabbixItemTestItem.ItemType.set -> void
+Community.Zabbix.ZabbixItemTestItem.JmxEndpoint.get -> string?
+Community.Zabbix.ZabbixItemTestItem.JmxEndpoint.set -> void
+Community.Zabbix.ZabbixItemTestItem.Key.get -> Community.Zabbix.ZabbixItemKey?
+Community.Zabbix.ZabbixItemTestItem.Key.set -> void
+Community.Zabbix.ZabbixItemTestItem.OutputFormat.set -> void
+Community.Zabbix.ZabbixItemTestItem.Parameters.get -> string?
+Community.Zabbix.ZabbixItemTestItem.Parameters.set -> void
+Community.Zabbix.ZabbixItemTestItem.Password.get -> string?
+Community.Zabbix.ZabbixItemTestItem.Password.set -> void
+Community.Zabbix.ZabbixItemTestItem.Posts.get -> string?
+Community.Zabbix.ZabbixItemTestItem.Posts.set -> void
+Community.Zabbix.ZabbixItemTestItem.PostType.set -> void
+Community.Zabbix.ZabbixItemTestItem.PrivateKeyFile.get -> string?
+Community.Zabbix.ZabbixItemTestItem.PrivateKeyFile.set -> void
+Community.Zabbix.ZabbixItemTestItem.PublicKeyFile.get -> string?
+Community.Zabbix.ZabbixItemTestItem.PublicKeyFile.set -> void
+Community.Zabbix.ZabbixItemTestItem.QueryFields.get -> string?
+Community.Zabbix.ZabbixItemTestItem.QueryFields.set -> void
+Community.Zabbix.ZabbixItemTestItem.RequestMethod.set -> void
+Community.Zabbix.ZabbixItemTestItem.RetrieveMode.set -> void
+Community.Zabbix.ZabbixItemTestItem.ScriptParameters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Community.Zabbix.ZabbixItemTestItem.ScriptParameters.set -> void
+Community.Zabbix.ZabbixItemTestItem.SnmpOid.get -> string?
+Community.Zabbix.ZabbixItemTestItem.SnmpOid.set -> void
+Community.Zabbix.ZabbixItemTestItem.SslCertificateFile.get -> string?
+Community.Zabbix.ZabbixItemTestItem.SslCertificateFile.set -> void
+Community.Zabbix.ZabbixItemTestItem.SslKeyFile.get -> string?
+Community.Zabbix.ZabbixItemTestItem.SslKeyFile.set -> void
+Community.Zabbix.ZabbixItemTestItem.SslKeyPassword.get -> string?
+Community.Zabbix.ZabbixItemTestItem.SslKeyPassword.set -> void
+Community.Zabbix.ZabbixItemTestItem.StatusCodes.get -> string?
+Community.Zabbix.ZabbixItemTestItem.StatusCodes.set -> void
+Community.Zabbix.ZabbixItemTestItem.Steps.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixItemTestStep!>?
+Community.Zabbix.ZabbixItemTestItem.Steps.set -> void
+Community.Zabbix.ZabbixItemTestItem.Timeout.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.ZabbixItemTestItem.Timeout.set -> void
+Community.Zabbix.ZabbixItemTestItem.Url.get -> string?
+Community.Zabbix.ZabbixItemTestItem.Url.set -> void
+Community.Zabbix.ZabbixItemTestItem.UserName.get -> string?
+Community.Zabbix.ZabbixItemTestItem.UserName.set -> void
+Community.Zabbix.ZabbixItemTestItem.Value.get -> string?
+Community.Zabbix.ZabbixItemTestItem.Value.set -> void
+Community.Zabbix.ZabbixItemTestItem.ValueType.set -> void
+Community.Zabbix.ZabbixItemTestItem.VerifyHost.get -> bool?
+Community.Zabbix.ZabbixItemTestItem.VerifyHost.set -> void
+Community.Zabbix.ZabbixItemTestItem.VerifyPeer.get -> bool?
+Community.Zabbix.ZabbixItemTestItem.VerifyPeer.set -> void
+Community.Zabbix.ZabbixItemTestItem.ZabbixItemTestItem() -> void
+Community.Zabbix.ZabbixItemTestPreprocessing
+Community.Zabbix.ZabbixItemTestPreprocessing.<Clone>$() -> Community.Zabbix.ZabbixItemTestPreprocessing!
+Community.Zabbix.ZabbixItemTestPreprocessing.Equals(Community.Zabbix.ZabbixItemTestPreprocessing? other) -> bool
+Community.Zabbix.ZabbixItemTestPreprocessing.Error.get -> string?
+Community.Zabbix.ZabbixItemTestPreprocessing.Error.init -> void
+Community.Zabbix.ZabbixItemTestPreprocessing.IsTruncated.get -> bool?
+Community.Zabbix.ZabbixItemTestPreprocessing.IsTruncated.init -> void
+Community.Zabbix.ZabbixItemTestPreprocessing.OriginalSize.get -> long?
+Community.Zabbix.ZabbixItemTestPreprocessing.OriginalSize.init -> void
+Community.Zabbix.ZabbixItemTestPreprocessing.Result.get -> string?
+Community.Zabbix.ZabbixItemTestPreprocessing.Result.init -> void
+Community.Zabbix.ZabbixItemTestPreprocessing.Steps.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixItemTestStepResult!>?
+Community.Zabbix.ZabbixItemTestPreprocessing.Steps.init -> void
+Community.Zabbix.ZabbixItemTestPreprocessing.UsedPreviousValue.get -> bool?
+Community.Zabbix.ZabbixItemTestPreprocessing.UsedPreviousValue.init -> void
+Community.Zabbix.ZabbixItemTestPreprocessing.ZabbixItemTestPreprocessing() -> void
+Community.Zabbix.ZabbixItemTestPreviousValue
+Community.Zabbix.ZabbixItemTestPreviousValue.<Clone>$() -> Community.Zabbix.ZabbixItemTestPreviousValue!
+Community.Zabbix.ZabbixItemTestPreviousValue.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
+Community.Zabbix.ZabbixItemTestPreviousValue.AdditionalFields.set -> void
+Community.Zabbix.ZabbixItemTestPreviousValue.Age.get -> System.TimeSpan?
+Community.Zabbix.ZabbixItemTestPreviousValue.Age.set -> void
+Community.Zabbix.ZabbixItemTestPreviousValue.Equals(Community.Zabbix.ZabbixItemTestPreviousValue? other) -> bool
+Community.Zabbix.ZabbixItemTestPreviousValue.Value.get -> string?
+Community.Zabbix.ZabbixItemTestPreviousValue.Value.set -> void
+Community.Zabbix.ZabbixItemTestPreviousValue.ZabbixItemTestPreviousValue() -> void
+Community.Zabbix.ZabbixItemTestRequest
+Community.Zabbix.ZabbixItemTestRequest.<Clone>$() -> Community.Zabbix.ZabbixItemTestRequest!
+Community.Zabbix.ZabbixItemTestRequest.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
+Community.Zabbix.ZabbixItemTestRequest.AdditionalFields.set -> void
+Community.Zabbix.ZabbixItemTestRequest.Conditions.get -> Community.Zabbix.ZabbixItemTestConditions?
+Community.Zabbix.ZabbixItemTestRequest.Conditions.set -> void
+Community.Zabbix.ZabbixItemTestRequest.Equals(Community.Zabbix.ZabbixItemTestRequest? other) -> bool
+Community.Zabbix.ZabbixItemTestRequest.Host.get -> Community.Zabbix.ZabbixItemTestHost?
+Community.Zabbix.ZabbixItemTestRequest.Host.set -> void
+Community.Zabbix.ZabbixItemTestRequest.Item.get -> Community.Zabbix.ZabbixItemTestItem!
+Community.Zabbix.ZabbixItemTestRequest.Item.set -> void
+Community.Zabbix.ZabbixItemTestRequest.ZabbixItemTestRequest() -> void
+Community.Zabbix.ZabbixItemTestRequest.ZabbixItemTestRequest(Community.Zabbix.ZabbixItemTestItem! item) -> void
+Community.Zabbix.ZabbixItemTestResult
+Community.Zabbix.ZabbixItemTestResult.<Clone>$() -> Community.Zabbix.ZabbixItemTestResult!
+Community.Zabbix.ZabbixItemTestResult.Equals(Community.Zabbix.ZabbixItemTestResult? other) -> bool
+Community.Zabbix.ZabbixItemTestResult.Item.get -> Community.Zabbix.ZabbixItemTestValue?
+Community.Zabbix.ZabbixItemTestResult.Item.init -> void
+Community.Zabbix.ZabbixItemTestResult.Preprocessing.get -> Community.Zabbix.ZabbixItemTestPreprocessing?
+Community.Zabbix.ZabbixItemTestResult.Preprocessing.init -> void
+Community.Zabbix.ZabbixItemTestResult.ZabbixItemTestResult() -> void
+Community.Zabbix.ZabbixItemTestSnmpDetails
+Community.Zabbix.ZabbixItemTestSnmpDetails.<Clone>$() -> Community.Zabbix.ZabbixItemTestSnmpDetails!
+Community.Zabbix.ZabbixItemTestSnmpDetails.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
+Community.Zabbix.ZabbixItemTestSnmpDetails.AdditionalFields.set -> void
+Community.Zabbix.ZabbixItemTestSnmpDetails.AuthenticationPassphrase.get -> string?
+Community.Zabbix.ZabbixItemTestSnmpDetails.AuthenticationPassphrase.set -> void
+Community.Zabbix.ZabbixItemTestSnmpDetails.AuthenticationProtocol.get -> int?
+Community.Zabbix.ZabbixItemTestSnmpDetails.AuthenticationProtocol.set -> void
+Community.Zabbix.ZabbixItemTestSnmpDetails.Community.get -> string?
+Community.Zabbix.ZabbixItemTestSnmpDetails.Community.set -> void
+Community.Zabbix.ZabbixItemTestSnmpDetails.ContextName.get -> string?
+Community.Zabbix.ZabbixItemTestSnmpDetails.ContextName.set -> void
+Community.Zabbix.ZabbixItemTestSnmpDetails.Equals(Community.Zabbix.ZabbixItemTestSnmpDetails? other) -> bool
+Community.Zabbix.ZabbixItemTestSnmpDetails.MaxRepetitions.get -> int?
+Community.Zabbix.ZabbixItemTestSnmpDetails.MaxRepetitions.set -> void
+Community.Zabbix.ZabbixItemTestSnmpDetails.PrivacyPassphrase.get -> string?
+Community.Zabbix.ZabbixItemTestSnmpDetails.PrivacyPassphrase.set -> void
+Community.Zabbix.ZabbixItemTestSnmpDetails.PrivacyProtocol.get -> int?
+Community.Zabbix.ZabbixItemTestSnmpDetails.PrivacyProtocol.set -> void
+Community.Zabbix.ZabbixItemTestSnmpDetails.SecurityLevel.get -> int?
+Community.Zabbix.ZabbixItemTestSnmpDetails.SecurityLevel.set -> void
+Community.Zabbix.ZabbixItemTestSnmpDetails.SecurityName.get -> string?
+Community.Zabbix.ZabbixItemTestSnmpDetails.SecurityName.set -> void
+Community.Zabbix.ZabbixItemTestSnmpDetails.Version.get -> int?
+Community.Zabbix.ZabbixItemTestSnmpDetails.Version.set -> void
+Community.Zabbix.ZabbixItemTestSnmpDetails.ZabbixItemTestSnmpDetails() -> void
+Community.Zabbix.ZabbixItemTestStep
+Community.Zabbix.ZabbixItemTestStep.<Clone>$() -> Community.Zabbix.ZabbixItemTestStep!
+Community.Zabbix.ZabbixItemTestStep.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
+Community.Zabbix.ZabbixItemTestStep.AdditionalFields.set -> void
+Community.Zabbix.ZabbixItemTestStep.Equals(Community.Zabbix.ZabbixItemTestStep? other) -> bool
+Community.Zabbix.ZabbixItemTestStep.ErrorHandler.set -> void
+Community.Zabbix.ZabbixItemTestStep.ErrorHandlerParameters.get -> string?
+Community.Zabbix.ZabbixItemTestStep.ErrorHandlerParameters.set -> void
+Community.Zabbix.ZabbixItemTestStep.Parameters.get -> string?
+Community.Zabbix.ZabbixItemTestStep.Parameters.set -> void
+Community.Zabbix.ZabbixItemTestStep.StepType.set -> void
+Community.Zabbix.ZabbixItemTestStep.ZabbixItemTestStep() -> void
+Community.Zabbix.ZabbixItemTestStepError
+Community.Zabbix.ZabbixItemTestStepError.<Clone>$() -> Community.Zabbix.ZabbixItemTestStepError!
+Community.Zabbix.ZabbixItemTestStepError.Equals(Community.Zabbix.ZabbixItemTestStepError? other) -> bool
+Community.Zabbix.ZabbixItemTestStepError.IsTruncated.get -> bool?
+Community.Zabbix.ZabbixItemTestStepError.IsTruncated.init -> void
+Community.Zabbix.ZabbixItemTestStepError.Message.get -> string?
+Community.Zabbix.ZabbixItemTestStepError.Message.init -> void
+Community.Zabbix.ZabbixItemTestStepError.OriginalSize.get -> long?
+Community.Zabbix.ZabbixItemTestStepError.OriginalSize.init -> void
+Community.Zabbix.ZabbixItemTestStepError.ZabbixItemTestStepError() -> void
+Community.Zabbix.ZabbixItemTestStepResult
+Community.Zabbix.ZabbixItemTestStepResult.<Clone>$() -> Community.Zabbix.ZabbixItemTestStepResult!
+Community.Zabbix.ZabbixItemTestStepResult.Action.get -> int?
+Community.Zabbix.ZabbixItemTestStepResult.Action.init -> void
+Community.Zabbix.ZabbixItemTestStepResult.Equals(Community.Zabbix.ZabbixItemTestStepResult? other) -> bool
+Community.Zabbix.ZabbixItemTestStepResult.Error.get -> Community.Zabbix.ZabbixItemTestStepError?
+Community.Zabbix.ZabbixItemTestStepResult.Error.init -> void
+Community.Zabbix.ZabbixItemTestStepResult.Failed.get -> string?
+Community.Zabbix.ZabbixItemTestStepResult.Failed.init -> void
+Community.Zabbix.ZabbixItemTestStepResult.IsTruncated.get -> bool?
+Community.Zabbix.ZabbixItemTestStepResult.IsTruncated.init -> void
+Community.Zabbix.ZabbixItemTestStepResult.OriginalSize.get -> long?
+Community.Zabbix.ZabbixItemTestStepResult.OriginalSize.init -> void
+Community.Zabbix.ZabbixItemTestStepResult.Result.get -> string?
+Community.Zabbix.ZabbixItemTestStepResult.Result.init -> void
+Community.Zabbix.ZabbixItemTestStepResult.ZabbixItemTestStepResult() -> void
+Community.Zabbix.ZabbixItemTestValue
+Community.Zabbix.ZabbixItemTestValue.<Clone>$() -> Community.Zabbix.ZabbixItemTestValue!
+Community.Zabbix.ZabbixItemTestValue.EndOfLine.get -> string?
+Community.Zabbix.ZabbixItemTestValue.EndOfLine.init -> void
+Community.Zabbix.ZabbixItemTestValue.Equals(Community.Zabbix.ZabbixItemTestValue? other) -> bool
+Community.Zabbix.ZabbixItemTestValue.Error.get -> string?
+Community.Zabbix.ZabbixItemTestValue.Error.init -> void
+Community.Zabbix.ZabbixItemTestValue.IsTruncated.get -> bool?
+Community.Zabbix.ZabbixItemTestValue.IsTruncated.init -> void
+Community.Zabbix.ZabbixItemTestValue.OriginalSize.get -> long?
+Community.Zabbix.ZabbixItemTestValue.OriginalSize.init -> void
+Community.Zabbix.ZabbixItemTestValue.Result.get -> string?
+Community.Zabbix.ZabbixItemTestValue.Result.init -> void
+Community.Zabbix.ZabbixItemTestValue.ZabbixItemTestValue() -> void
+Community.Zabbix.ZabbixPipelineKey
+Community.Zabbix.ZabbixPipelineKey.Component.get -> System.Type!
+Community.Zabbix.ZabbixPipelineKey.Destination.get -> string?
+Community.Zabbix.ZabbixPipelineKey.Equals(Community.Zabbix.ZabbixPipelineKey other) -> bool
+Community.Zabbix.ZabbixPipelineKey.Name.get -> string!
+Community.Zabbix.ZabbixPipelineKey.Role.get -> Community.Zabbix.ZabbixConnectionRole
+Community.Zabbix.ZabbixPipelineKey.ZabbixPipelineKey() -> void
+Community.Zabbix.ZabbixPipelineKey.ZabbixPipelineKey(System.Type! component, string! name, Community.Zabbix.ZabbixConnectionRole role) -> void
+Community.Zabbix.ZabbixPipelineKey.ZabbixPipelineKey(System.Type! component, string! name, Community.Zabbix.ZabbixConnectionRole role, string? destination) -> void
+Community.Zabbix.ZabbixPipelineOptions
+Community.Zabbix.ZabbixPipelineOptions.Retry.get -> Polly.Retry.RetryStrategyOptions!
+Community.Zabbix.ZabbixPipelineOptions.Retry.set -> void
+Community.Zabbix.ZabbixPipelineOptions.TotalTimeout.get -> System.TimeSpan?
+Community.Zabbix.ZabbixPipelineOptions.TotalTimeout.set -> void
+Community.Zabbix.ZabbixPipelineOptions.ZabbixPipelineOptions() -> void
+Community.Zabbix.ZabbixProcessUtilization
+Community.Zabbix.ZabbixProcessUtilization.<Clone>$() -> Community.Zabbix.ZabbixProcessUtilization!
+Community.Zabbix.ZabbixProcessUtilization.Busy.get -> Community.Zabbix.ZabbixUtilization?
+Community.Zabbix.ZabbixProcessUtilization.Busy.init -> void
+Community.Zabbix.ZabbixProcessUtilization.Count.get -> int?
+Community.Zabbix.ZabbixProcessUtilization.Count.init -> void
+Community.Zabbix.ZabbixProcessUtilization.Equals(Community.Zabbix.ZabbixProcessUtilization? other) -> bool
+Community.Zabbix.ZabbixProcessUtilization.Idle.get -> Community.Zabbix.ZabbixUtilization?
+Community.Zabbix.ZabbixProcessUtilization.Idle.init -> void
+Community.Zabbix.ZabbixProcessUtilization.ZabbixProcessUtilization() -> void
+Community.Zabbix.ZabbixProxyLoad
+Community.Zabbix.ZabbixProxyLoad.<Clone>$() -> Community.Zabbix.ZabbixProxyLoad!
+Community.Zabbix.ZabbixProxyLoad.DisabledHostCount.get -> long?
+Community.Zabbix.ZabbixProxyLoad.DisabledHostCount.init -> void
+Community.Zabbix.ZabbixProxyLoad.DisabledItemCount.get -> long?
+Community.Zabbix.ZabbixProxyLoad.DisabledItemCount.init -> void
+Community.Zabbix.ZabbixProxyLoad.EnabledHostCount.get -> long?
+Community.Zabbix.ZabbixProxyLoad.EnabledHostCount.init -> void
+Community.Zabbix.ZabbixProxyLoad.EnabledItemCount.get -> long?
+Community.Zabbix.ZabbixProxyLoad.EnabledItemCount.init -> void
+Community.Zabbix.ZabbixProxyLoad.Equals(Community.Zabbix.ZabbixProxyLoad? other) -> bool
+Community.Zabbix.ZabbixProxyLoad.ProxyId.get -> Community.Zabbix.ZabbixProxyId
+Community.Zabbix.ZabbixProxyLoad.ProxyId.init -> void
+Community.Zabbix.ZabbixProxyLoad.RequiredPerformance.get -> double?
+Community.Zabbix.ZabbixProxyLoad.RequiredPerformance.init -> void
+Community.Zabbix.ZabbixProxyLoad.UnsupportedItemCount.get -> long?
+Community.Zabbix.ZabbixProxyLoad.UnsupportedItemCount.init -> void
+Community.Zabbix.ZabbixProxyLoad.ZabbixProxyLoad() -> void
+Community.Zabbix.ZabbixQueueDelays
+Community.Zabbix.ZabbixQueueDelays.<Clone>$() -> Community.Zabbix.ZabbixQueueDelays!
+Community.Zabbix.ZabbixQueueDelays.Delay10.get -> long
+Community.Zabbix.ZabbixQueueDelays.Delay10.init -> void
+Community.Zabbix.ZabbixQueueDelays.Delay30.get -> long
+Community.Zabbix.ZabbixQueueDelays.Delay30.init -> void
+Community.Zabbix.ZabbixQueueDelays.Delay300.get -> long
+Community.Zabbix.ZabbixQueueDelays.Delay300.init -> void
+Community.Zabbix.ZabbixQueueDelays.Delay5.get -> long
+Community.Zabbix.ZabbixQueueDelays.Delay5.init -> void
+Community.Zabbix.ZabbixQueueDelays.Delay60.get -> long
+Community.Zabbix.ZabbixQueueDelays.Delay60.init -> void
+Community.Zabbix.ZabbixQueueDelays.Delay600.get -> long
+Community.Zabbix.ZabbixQueueDelays.Delay600.init -> void
+Community.Zabbix.ZabbixQueueDelays.Equals(Community.Zabbix.ZabbixQueueDelays? other) -> bool
+Community.Zabbix.ZabbixQueueDelays.ItemType.get -> Community.Zabbix.ZabbixItemType?
+Community.Zabbix.ZabbixQueueDelays.ItemType.init -> void
+Community.Zabbix.ZabbixQueueDelays.ProxyId.get -> Community.Zabbix.ZabbixProxyId?
+Community.Zabbix.ZabbixQueueDelays.ProxyId.init -> void
+Community.Zabbix.ZabbixQueueDetails
+Community.Zabbix.ZabbixQueueDetails.<Clone>$() -> Community.Zabbix.ZabbixQueueDetails!
+Community.Zabbix.ZabbixQueueDetails.Equals(Community.Zabbix.ZabbixQueueDetails? other) -> bool
+Community.Zabbix.ZabbixQueueDetails.Items.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixQueuedItem!>!
+Community.Zabbix.ZabbixQueueDetails.Items.init -> void
+Community.Zabbix.ZabbixQueueDetails.Total.get -> long
+Community.Zabbix.ZabbixQueueDetails.Total.init -> void
+Community.Zabbix.ZabbixQueueDetails.ZabbixQueueDetails(System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixQueuedItem!>! items, long total) -> void
+Community.Zabbix.ZabbixQueuedItem
+Community.Zabbix.ZabbixQueuedItem.<Clone>$() -> Community.Zabbix.ZabbixQueuedItem!
+Community.Zabbix.ZabbixQueuedItem.Equals(Community.Zabbix.ZabbixQueuedItem? other) -> bool
+Community.Zabbix.ZabbixQueuedItem.ItemId.get -> Community.Zabbix.ZabbixItemId
+Community.Zabbix.ZabbixQueuedItem.ItemId.init -> void
+Community.Zabbix.ZabbixQueuedItem.NextCheck.get -> System.DateTimeOffset
+Community.Zabbix.ZabbixQueuedItem.NextCheck.init -> void
+Community.Zabbix.ZabbixQueueOverview
+Community.Zabbix.ZabbixQueueOverview.ByItemType = 0 -> Community.Zabbix.ZabbixQueueOverview
+Community.Zabbix.ZabbixQueueOverview.ByProxy = 1 -> Community.Zabbix.ZabbixQueueOverview
+Community.Zabbix.ZabbixReportRecipient
+Community.Zabbix.ZabbixReportRecipient.<Clone>$() -> Community.Zabbix.ZabbixReportRecipient!
+Community.Zabbix.ZabbixReportRecipient.Equals(Community.Zabbix.ZabbixReportRecipient? other) -> bool
+Community.Zabbix.ZabbixReportRecipient.Info.get -> string?
+Community.Zabbix.ZabbixReportRecipient.Info.init -> void
+Community.Zabbix.ZabbixReportRecipient.Recipient.get -> string?
+Community.Zabbix.ZabbixReportRecipient.Recipient.init -> void
+Community.Zabbix.ZabbixReportRecipient.Status.get -> int?
+Community.Zabbix.ZabbixReportRecipient.Status.init -> void
+Community.Zabbix.ZabbixReportRecipient.ZabbixReportRecipient() -> void
+Community.Zabbix.ZabbixReportTestRequest
+Community.Zabbix.ZabbixReportTestRequest.<Clone>$() -> Community.Zabbix.ZabbixReportTestRequest!
+Community.Zabbix.ZabbixReportTestRequest.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
+Community.Zabbix.ZabbixReportTestRequest.AdditionalFields.set -> void
+Community.Zabbix.ZabbixReportTestRequest.DashboardId.get -> Community.Zabbix.ZabbixDashboardId
+Community.Zabbix.ZabbixReportTestRequest.DashboardId.set -> void
+Community.Zabbix.ZabbixReportTestRequest.Equals(Community.Zabbix.ZabbixReportTestRequest? other) -> bool
+Community.Zabbix.ZabbixReportTestRequest.Name.get -> string!
+Community.Zabbix.ZabbixReportTestRequest.Name.set -> void
+Community.Zabbix.ZabbixReportTestRequest.Now.get -> System.DateTimeOffset?
+Community.Zabbix.ZabbixReportTestRequest.Now.set -> void
+Community.Zabbix.ZabbixReportTestRequest.Parameters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Community.Zabbix.ZabbixReportTestRequest.Parameters.set -> void
+Community.Zabbix.ZabbixReportTestRequest.Period.set -> void
+Community.Zabbix.ZabbixReportTestRequest.UserId.get -> Community.Zabbix.ZabbixUserId
+Community.Zabbix.ZabbixReportTestRequest.UserId.set -> void
+Community.Zabbix.ZabbixReportTestRequest.ZabbixReportTestRequest() -> void
+Community.Zabbix.ZabbixReportTestResult
+Community.Zabbix.ZabbixReportTestResult.<Clone>$() -> Community.Zabbix.ZabbixReportTestResult!
+Community.Zabbix.ZabbixReportTestResult.Equals(Community.Zabbix.ZabbixReportTestResult? other) -> bool
+Community.Zabbix.ZabbixReportTestResult.Recipients.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixReportRecipient!>?
+Community.Zabbix.ZabbixReportTestResult.Recipients.init -> void
+Community.Zabbix.ZabbixReportTestResult.ZabbixReportTestResult() -> void
+Community.Zabbix.ZabbixResilienceBuilderExtensions
+Community.Zabbix.ZabbixResilienceBuilderExtensions.extension<TBuilder>(TBuilder)
+Community.Zabbix.ZabbixResilienceBuilderExtensions.extension<TBuilder>(TBuilder).AddResilience(System.Action<Polly.ResiliencePipelineBuilder!, Polly.DependencyInjection.AddResiliencePipelineContext<Community.Zabbix.ZabbixPipelineKey>!>! configure) -> TBuilder
+Community.Zabbix.ZabbixResilienceBuilderExtensions.extension<TBuilder>(TBuilder).ConfigureResilience(System.Action<Community.Zabbix.ZabbixResilienceOptions!>! configure) -> TBuilder
+Community.Zabbix.ZabbixResilienceOptions
+Community.Zabbix.ZabbixResilienceOptions.Config.get -> Community.Zabbix.ZabbixPipelineOptions!
+Community.Zabbix.ZabbixResilienceOptions.Config.set -> void
+Community.Zabbix.ZabbixResilienceOptions.Request.get -> Community.Zabbix.ZabbixPipelineOptions!
+Community.Zabbix.ZabbixResilienceOptions.Request.set -> void
+Community.Zabbix.ZabbixResilienceOptions.Upload.get -> Community.Zabbix.ZabbixPipelineOptions!
+Community.Zabbix.ZabbixResilienceOptions.Upload.set -> void
+Community.Zabbix.ZabbixResilienceOptions.ZabbixResilienceOptions() -> void
+Community.Zabbix.ZabbixSendBatch
+Community.Zabbix.ZabbixSendBatch.Add<T>(string! hostName, Community.Zabbix.ZabbixItemKey<T> key, T value) -> Community.Zabbix.ZabbixSendBatch!
+Community.Zabbix.ZabbixSendBatch.Add<T>(string! hostName, Community.Zabbix.ZabbixItemKey<T> key, T value, System.DateTimeOffset time) -> Community.Zabbix.ZabbixSendBatch!
+Community.Zabbix.ZabbixSendBatch.Count.get -> int
+Community.Zabbix.ZabbixSenderCanceledException
+Community.Zabbix.ZabbixSenderCanceledException.Delivered.get -> Community.Zabbix.ZabbixSenderResponse?
+Community.Zabbix.ZabbixSenderCanceledException.Unconfirmed.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixValue!>!
+Community.Zabbix.ZabbixSenderCanceledException.ZabbixSenderCanceledException() -> void
+Community.Zabbix.ZabbixSenderCanceledException.ZabbixSenderCanceledException(string? message) -> void
+Community.Zabbix.ZabbixSenderCanceledException.ZabbixSenderCanceledException(string? message, System.Exception? innerException) -> void
+Community.Zabbix.ZabbixSenderIncompleteException
+Community.Zabbix.ZabbixSenderIncompleteException.Delivered.get -> Community.Zabbix.ZabbixSenderResponse?
+Community.Zabbix.ZabbixSenderIncompleteException.Unconfirmed.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixValue!>!
+Community.Zabbix.ZabbixSenderIncompleteException.ZabbixSenderIncompleteException() -> void
+Community.Zabbix.ZabbixSenderIncompleteException.ZabbixSenderIncompleteException(string? message) -> void
+Community.Zabbix.ZabbixSenderIncompleteException.ZabbixSenderIncompleteException(string? message, System.Exception? innerException) -> void
+Community.Zabbix.ZabbixSenderResponse
+Community.Zabbix.ZabbixSenderResponse.<Clone>$() -> Community.Zabbix.ZabbixSenderResponse!
+Community.Zabbix.ZabbixSenderResponse.Equals(Community.Zabbix.ZabbixSenderResponse? other) -> bool
+Community.Zabbix.ZabbixSenderResponse.Failed.get -> int
+Community.Zabbix.ZabbixSenderResponse.Failed.init -> void
+Community.Zabbix.ZabbixSenderResponse.Frames.get -> int
+Community.Zabbix.ZabbixSenderResponse.Frames.init -> void
+Community.Zabbix.ZabbixSenderResponse.HasFailures.get -> bool
+Community.Zabbix.ZabbixSenderResponse.Info.get -> string!
+Community.Zabbix.ZabbixSenderResponse.Info.init -> void
+Community.Zabbix.ZabbixSenderResponse.Processed.get -> int
+Community.Zabbix.ZabbixSenderResponse.Processed.init -> void
+Community.Zabbix.ZabbixSenderResponse.TimeSpent.get -> System.TimeSpan
+Community.Zabbix.ZabbixSenderResponse.TimeSpent.init -> void
+Community.Zabbix.ZabbixSenderResponse.Total.get -> int
+Community.Zabbix.ZabbixSenderResponse.Total.init -> void
+Community.Zabbix.ZabbixSenderResponse.ZabbixSenderResponse(int processed, int failed, int total, System.TimeSpan timeSpent, string! info) -> void
+Community.Zabbix.ZabbixServerRefusedException
+Community.Zabbix.ZabbixServerRefusedException.Info.get -> string?
+Community.Zabbix.ZabbixServerRefusedException.Request.get -> string?
+Community.Zabbix.ZabbixServerRefusedException.ZabbixServerRefusedException() -> void
+Community.Zabbix.ZabbixServerRefusedException.ZabbixServerRefusedException(string? message) -> void
+Community.Zabbix.ZabbixServerRefusedException.ZabbixServerRefusedException(string? message, System.Exception? innerException) -> void
+Community.Zabbix.ZabbixServerReply
+Community.Zabbix.ZabbixServerReply.<Clone>$() -> Community.Zabbix.ZabbixServerReply!
+Community.Zabbix.ZabbixServerReply.Data.get -> System.Text.Json.JsonElement?
+Community.Zabbix.ZabbixServerReply.Data.init -> void
+Community.Zabbix.ZabbixServerReply.Equals(Community.Zabbix.ZabbixServerReply? other) -> bool
+Community.Zabbix.ZabbixServerReply.Info.get -> string?
+Community.Zabbix.ZabbixServerReply.Info.init -> void
+Community.Zabbix.ZabbixServerReply.Response.get -> string?
+Community.Zabbix.ZabbixServerReply.Response.init -> void
+Community.Zabbix.ZabbixServerReply.Total.get -> long?
+Community.Zabbix.ZabbixServerReply.Total.init -> void
+Community.Zabbix.ZabbixServerReply.ZabbixServerReply(string? response, System.Text.Json.JsonElement? data, string? info, long? total) -> void
+Community.Zabbix.ZabbixServerStatistics
+Community.Zabbix.ZabbixServerStatistics.<Clone>$() -> Community.Zabbix.ZabbixServerStatistics!
+Community.Zabbix.ZabbixServerStatistics.BootTime.get -> System.DateTimeOffset?
+Community.Zabbix.ZabbixServerStatistics.BootTime.init -> void
+Community.Zabbix.ZabbixServerStatistics.ConfigurationCache.get -> Community.Zabbix.ZabbixCacheUsage?
+Community.Zabbix.ZabbixServerStatistics.ConfigurationCache.init -> void
+Community.Zabbix.ZabbixServerStatistics.ConnectorQueue.get -> long?
+Community.Zabbix.ZabbixServerStatistics.ConnectorQueue.init -> void
+Community.Zabbix.ZabbixServerStatistics.DiscoveryQueue.get -> long?
+Community.Zabbix.ZabbixServerStatistics.DiscoveryQueue.init -> void
+Community.Zabbix.ZabbixServerStatistics.Equals(Community.Zabbix.ZabbixServerStatistics? other) -> bool
+Community.Zabbix.ZabbixServerStatistics.HostCount.get -> long?
+Community.Zabbix.ZabbixServerStatistics.HostCount.init -> void
+Community.Zabbix.ZabbixServerStatistics.ItemCount.get -> long?
+Community.Zabbix.ZabbixServerStatistics.ItemCount.init -> void
+Community.Zabbix.ZabbixServerStatistics.LowLevelDiscoveryQueue.get -> long?
+Community.Zabbix.ZabbixServerStatistics.LowLevelDiscoveryQueue.init -> void
+Community.Zabbix.ZabbixServerStatistics.PreprocessingQueue.get -> long?
+Community.Zabbix.ZabbixServerStatistics.PreprocessingQueue.init -> void
+Community.Zabbix.ZabbixServerStatistics.Processes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Community.Zabbix.ZabbixProcessUtilization!>?
+Community.Zabbix.ZabbixServerStatistics.Processes.init -> void
+Community.Zabbix.ZabbixServerStatistics.RequiredPerformance.get -> double?
+Community.Zabbix.ZabbixServerStatistics.RequiredPerformance.init -> void
+Community.Zabbix.ZabbixServerStatistics.TriggerCount.get -> long?
+Community.Zabbix.ZabbixServerStatistics.TriggerCount.init -> void
+Community.Zabbix.ZabbixServerStatistics.UnsupportedItemCount.get -> long?
+Community.Zabbix.ZabbixServerStatistics.UnsupportedItemCount.init -> void
+Community.Zabbix.ZabbixServerStatistics.Uptime.get -> System.TimeSpan?
+Community.Zabbix.ZabbixServerStatistics.Uptime.init -> void
+Community.Zabbix.ZabbixServerStatistics.ValueCache.get -> Community.Zabbix.ZabbixValueCacheStatistics?
+Community.Zabbix.ZabbixServerStatistics.ValueCache.init -> void
+Community.Zabbix.ZabbixServerStatistics.Version.get -> System.Version?
+Community.Zabbix.ZabbixServerStatistics.Version.init -> void
+Community.Zabbix.ZabbixServerStatistics.VMwareCache.get -> Community.Zabbix.ZabbixCacheUsage?
+Community.Zabbix.ZabbixServerStatistics.VMwareCache.init -> void
+Community.Zabbix.ZabbixServerStatistics.WriteCache.get -> Community.Zabbix.ZabbixWriteCacheStatistics?
+Community.Zabbix.ZabbixServerStatistics.WriteCache.init -> void
+Community.Zabbix.ZabbixServerStatistics.ZabbixServerStatistics() -> void
+Community.Zabbix.ZabbixServerStatus
+Community.Zabbix.ZabbixServerStatus.<Clone>$() -> Community.Zabbix.ZabbixServerStatus!
+Community.Zabbix.ZabbixServerStatus.DisabledHostCount.get -> long?
+Community.Zabbix.ZabbixServerStatus.DisabledHostCount.init -> void
+Community.Zabbix.ZabbixServerStatus.DisabledItemCount.get -> long?
+Community.Zabbix.ZabbixServerStatus.DisabledItemCount.init -> void
+Community.Zabbix.ZabbixServerStatus.DisabledTriggerCount.get -> long?
+Community.Zabbix.ZabbixServerStatus.DisabledTriggerCount.init -> void
+Community.Zabbix.ZabbixServerStatus.EnabledHostCount.get -> long?
+Community.Zabbix.ZabbixServerStatus.EnabledHostCount.init -> void
+Community.Zabbix.ZabbixServerStatus.EnabledItemCount.get -> long?
+Community.Zabbix.ZabbixServerStatus.EnabledItemCount.init -> void
+Community.Zabbix.ZabbixServerStatus.Equals(Community.Zabbix.ZabbixServerStatus? other) -> bool
+Community.Zabbix.ZabbixServerStatus.OfflineUserCount.get -> long?
+Community.Zabbix.ZabbixServerStatus.OfflineUserCount.init -> void
+Community.Zabbix.ZabbixServerStatus.OkTriggerCount.get -> long?
+Community.Zabbix.ZabbixServerStatus.OkTriggerCount.init -> void
+Community.Zabbix.ZabbixServerStatus.OnlineUserCount.get -> long?
+Community.Zabbix.ZabbixServerStatus.OnlineUserCount.init -> void
+Community.Zabbix.ZabbixServerStatus.ProblemTriggerCount.get -> long?
+Community.Zabbix.ZabbixServerStatus.ProblemTriggerCount.init -> void
+Community.Zabbix.ZabbixServerStatus.Proxies.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixProxyLoad!>!
+Community.Zabbix.ZabbixServerStatus.Proxies.init -> void
+Community.Zabbix.ZabbixServerStatus.RequiredPerformance.get -> double?
+Community.Zabbix.ZabbixServerStatus.RequiredPerformance.init -> void
+Community.Zabbix.ZabbixServerStatus.TemplateCount.get -> long?
+Community.Zabbix.ZabbixServerStatus.TemplateCount.init -> void
+Community.Zabbix.ZabbixServerStatus.UnsupportedItemCount.get -> long?
+Community.Zabbix.ZabbixServerStatus.UnsupportedItemCount.init -> void
+Community.Zabbix.ZabbixServerStatus.Version.get -> System.Version?
+Community.Zabbix.ZabbixServerStatus.Version.init -> void
+Community.Zabbix.ZabbixServerStatus.ZabbixServerStatus() -> void
+Community.Zabbix.ZabbixTlsOptions
+Community.Zabbix.ZabbixTlsOptions.CaFile.get -> string?
+Community.Zabbix.ZabbixTlsOptions.CaFile.set -> void
+Community.Zabbix.ZabbixTlsOptions.CertificateFile.get -> string?
+Community.Zabbix.ZabbixTlsOptions.CertificateFile.set -> void
+Community.Zabbix.ZabbixTlsOptions.CrlFile.get -> string?
+Community.Zabbix.ZabbixTlsOptions.CrlFile.set -> void
+Community.Zabbix.ZabbixTlsOptions.KeyFile.get -> string?
+Community.Zabbix.ZabbixTlsOptions.KeyFile.set -> void
+Community.Zabbix.ZabbixTlsOptions.Mode.get -> Community.Zabbix.ZabbixTlsConnectMode
+Community.Zabbix.ZabbixTlsOptions.Mode.set -> void
+Community.Zabbix.ZabbixTlsOptions.PeerCertificateIssuer.get -> string?
+Community.Zabbix.ZabbixTlsOptions.PeerCertificateIssuer.set -> void
+Community.Zabbix.ZabbixTlsOptions.PeerCertificateSubject.get -> string?
+Community.Zabbix.ZabbixTlsOptions.PeerCertificateSubject.set -> void
+Community.Zabbix.ZabbixTlsOptions.Psk.get -> string?
+Community.Zabbix.ZabbixTlsOptions.Psk.set -> void
+Community.Zabbix.ZabbixTlsOptions.PskIdentity.get -> string?
+Community.Zabbix.ZabbixTlsOptions.PskIdentity.set -> void
+Community.Zabbix.ZabbixTlsOptions.Validate(System.ComponentModel.DataAnnotations.ValidationContext! validationContext) -> System.Collections.Generic.IEnumerable<System.ComponentModel.DataAnnotations.ValidationResult!>!
+Community.Zabbix.ZabbixTlsOptions.ZabbixTlsOptions() -> void
+Community.Zabbix.ZabbixTrapperRefusedException
+Community.Zabbix.ZabbixTrapperRefusedException.Info.get -> string?
+Community.Zabbix.ZabbixTrapperRefusedException.IsPaused.get -> bool
+Community.Zabbix.ZabbixTrapperRefusedException.Response.get -> string?
+Community.Zabbix.ZabbixTrapperRefusedException.ZabbixTrapperRefusedException() -> void
+Community.Zabbix.ZabbixTrapperRefusedException.ZabbixTrapperRefusedException(string? message) -> void
+Community.Zabbix.ZabbixTrapperRefusedException.ZabbixTrapperRefusedException(string? message, System.Exception? innerException) -> void
+Community.Zabbix.ZabbixUtilization
+Community.Zabbix.ZabbixUtilization.<Clone>$() -> Community.Zabbix.ZabbixUtilization!
+Community.Zabbix.ZabbixUtilization.Average.get -> double?
+Community.Zabbix.ZabbixUtilization.Average.init -> void
+Community.Zabbix.ZabbixUtilization.Equals(Community.Zabbix.ZabbixUtilization? other) -> bool
+Community.Zabbix.ZabbixUtilization.Max.get -> double?
+Community.Zabbix.ZabbixUtilization.Max.init -> void
+Community.Zabbix.ZabbixUtilization.Min.get -> double?
+Community.Zabbix.ZabbixUtilization.Min.init -> void
+Community.Zabbix.ZabbixUtilization.ZabbixUtilization() -> void
+Community.Zabbix.ZabbixValueCacheActivity
+Community.Zabbix.ZabbixValueCacheActivity.<Clone>$() -> Community.Zabbix.ZabbixValueCacheActivity!
+Community.Zabbix.ZabbixValueCacheActivity.Equals(Community.Zabbix.ZabbixValueCacheActivity? other) -> bool
+Community.Zabbix.ZabbixValueCacheActivity.HitCount.get -> long?
+Community.Zabbix.ZabbixValueCacheActivity.HitCount.init -> void
+Community.Zabbix.ZabbixValueCacheActivity.MissCount.get -> long?
+Community.Zabbix.ZabbixValueCacheActivity.MissCount.init -> void
+Community.Zabbix.ZabbixValueCacheActivity.Mode.get -> Community.Zabbix.ZabbixValueCacheMode?
+Community.Zabbix.ZabbixValueCacheActivity.Mode.init -> void
+Community.Zabbix.ZabbixValueCacheActivity.RequestCount.get -> long?
+Community.Zabbix.ZabbixValueCacheActivity.RequestCount.init -> void
+Community.Zabbix.ZabbixValueCacheActivity.ZabbixValueCacheActivity() -> void
+Community.Zabbix.ZabbixValueCacheMode
+Community.Zabbix.ZabbixValueCacheMode.LowMemory = 1 -> Community.Zabbix.ZabbixValueCacheMode
+Community.Zabbix.ZabbixValueCacheMode.Normal = 0 -> Community.Zabbix.ZabbixValueCacheMode
+Community.Zabbix.ZabbixValueCacheStatistics
+Community.Zabbix.ZabbixValueCacheStatistics.<Clone>$() -> Community.Zabbix.ZabbixValueCacheStatistics!
+Community.Zabbix.ZabbixValueCacheStatistics.Buffer.get -> Community.Zabbix.ZabbixCacheUsage?
+Community.Zabbix.ZabbixValueCacheStatistics.Buffer.init -> void
+Community.Zabbix.ZabbixValueCacheStatistics.Cache.get -> Community.Zabbix.ZabbixValueCacheActivity?
+Community.Zabbix.ZabbixValueCacheStatistics.Cache.init -> void
+Community.Zabbix.ZabbixValueCacheStatistics.Equals(Community.Zabbix.ZabbixValueCacheStatistics? other) -> bool
+Community.Zabbix.ZabbixValueCacheStatistics.ZabbixValueCacheStatistics() -> void
+Community.Zabbix.ZabbixWebhookLog
+Community.Zabbix.ZabbixWebhookLog.<Clone>$() -> Community.Zabbix.ZabbixWebhookLog!
+Community.Zabbix.ZabbixWebhookLog.Elapsed.get -> System.TimeSpan?
+Community.Zabbix.ZabbixWebhookLog.Elapsed.init -> void
+Community.Zabbix.ZabbixWebhookLog.Entries.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixWebhookLogEntry!>?
+Community.Zabbix.ZabbixWebhookLog.Entries.init -> void
+Community.Zabbix.ZabbixWebhookLog.Equals(Community.Zabbix.ZabbixWebhookLog? other) -> bool
+Community.Zabbix.ZabbixWebhookLog.ZabbixWebhookLog() -> void
+Community.Zabbix.ZabbixWebhookLogEntry
+Community.Zabbix.ZabbixWebhookLogEntry.<Clone>$() -> Community.Zabbix.ZabbixWebhookLogEntry!
+Community.Zabbix.ZabbixWebhookLogEntry.Elapsed.get -> System.TimeSpan?
+Community.Zabbix.ZabbixWebhookLogEntry.Elapsed.init -> void
+Community.Zabbix.ZabbixWebhookLogEntry.Equals(Community.Zabbix.ZabbixWebhookLogEntry? other) -> bool
+Community.Zabbix.ZabbixWebhookLogEntry.Level.get -> int?
+Community.Zabbix.ZabbixWebhookLogEntry.Level.init -> void
+Community.Zabbix.ZabbixWebhookLogEntry.Message.get -> string?
+Community.Zabbix.ZabbixWebhookLogEntry.Message.init -> void
+Community.Zabbix.ZabbixWebhookLogEntry.ZabbixWebhookLogEntry() -> void
+Community.Zabbix.ZabbixWireClient
+Community.Zabbix.ZabbixWireClient.Dispose() -> void
+Community.Zabbix.ZabbixWireClient.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Community.Zabbix.ZabbixWireClient.GetAgentItemAsync(string! agent, string! key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixAgentAnswer!>!
+Community.Zabbix.ZabbixWireClient.ZabbixWireClient() -> void
+Community.Zabbix.ZabbixWireClient.ZabbixWireClient(Community.Zabbix.ZabbixWireClientOptions! options) -> void
+Community.Zabbix.ZabbixWireClient.ZabbixWireClient(Community.Zabbix.ZabbixWireClientOptions! options, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time, System.Diagnostics.Metrics.IMeterFactory? meters) -> void
+Community.Zabbix.ZabbixWireClient.ZabbixWireClient(string! server) -> void
+Community.Zabbix.ZabbixWireClient.ZabbixWireClient(System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>! exchange) -> void
+Community.Zabbix.ZabbixWireClient.ZabbixWireClient(System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>! exchange, Community.Zabbix.ZabbixWireClientOptions! options, Microsoft.Extensions.Logging.ILoggerFactory? loggers, System.TimeProvider? time, System.Diagnostics.Metrics.IMeterFactory? meters) -> void
+Community.Zabbix.ZabbixWireClientBuilder
+Community.Zabbix.ZabbixWireClientBuilder.Build() -> Community.Zabbix.ZabbixWireClient!
+Community.Zabbix.ZabbixWireClientBuilder.Name.get -> string!
+Community.Zabbix.ZabbixWireClientBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Community.Zabbix.ZabbixWireClientBuilder.UseLogging(Microsoft.Extensions.Logging.ILoggerFactory! loggers) -> Community.Zabbix.ZabbixWireClientBuilder!
+Community.Zabbix.ZabbixWireClientBuilder.UseMeterFactory(System.Diagnostics.Metrics.IMeterFactory! meters) -> Community.Zabbix.ZabbixWireClientBuilder!
+Community.Zabbix.ZabbixWireClientBuilder.UseTimeProvider(System.TimeProvider! time) -> Community.Zabbix.ZabbixWireClientBuilder!
+Community.Zabbix.ZabbixWireClientBuilder.ZabbixWireClientBuilder() -> void
+Community.Zabbix.ZabbixWireClientBuilderExtensions
+Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder)
+Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder).AllowUnencryptedCredentials() -> TBuilder
+Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder).Bind(Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
+Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder).Configure(System.Action<Community.Zabbix.ZabbixWireClientOptions!>! configure) -> TBuilder
+Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder).WithBatchSize(int batchSize) -> TBuilder
+Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder).WithCheckTimeout(System.TimeSpan timeout) -> TBuilder
+Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder).WithToken(string! token) -> TBuilder
+Community.Zabbix.ZabbixWireClientOptions
+Community.Zabbix.ZabbixWireClientOptions.AllowUnencryptedCredentials.get -> bool
+Community.Zabbix.ZabbixWireClientOptions.AllowUnencryptedCredentials.set -> void
+Community.Zabbix.ZabbixWireClientOptions.BatchSize.get -> int
+Community.Zabbix.ZabbixWireClientOptions.BatchSize.set -> void
+Community.Zabbix.ZabbixWireClientOptions.CheckTimeout.get -> System.TimeSpan
+Community.Zabbix.ZabbixWireClientOptions.CheckTimeout.set -> void
+Community.Zabbix.ZabbixWireClientOptions.Connection.get -> Community.Zabbix.ZabbixConnectionOptions!
+Community.Zabbix.ZabbixWireClientOptions.Connection.set -> void
+Community.Zabbix.ZabbixWireClientOptions.MaxBatchBytes.get -> long
+Community.Zabbix.ZabbixWireClientOptions.MaxBatchBytes.set -> void
+Community.Zabbix.ZabbixWireClientOptions.Resilience.get -> Community.Zabbix.ZabbixResilienceOptions!
+Community.Zabbix.ZabbixWireClientOptions.Resilience.set -> void
+Community.Zabbix.ZabbixWireClientOptions.Server.get -> string?
+Community.Zabbix.ZabbixWireClientOptions.Server.set -> void
+Community.Zabbix.ZabbixWireClientOptions.Token.get -> string?
+Community.Zabbix.ZabbixWireClientOptions.Token.set -> void
+Community.Zabbix.ZabbixWireClientOptions.ZabbixWireClientOptions() -> void
+Community.Zabbix.ZabbixWireClientServiceCollectionExtensions
+Community.Zabbix.ZabbixWireJson
+Community.Zabbix.ZabbixWriteCacheStatistics
+Community.Zabbix.ZabbixWriteCacheStatistics.<Clone>$() -> Community.Zabbix.ZabbixWriteCacheStatistics!
+Community.Zabbix.ZabbixWriteCacheStatistics.Equals(Community.Zabbix.ZabbixWriteCacheStatistics? other) -> bool
+Community.Zabbix.ZabbixWriteCacheStatistics.History.get -> Community.Zabbix.ZabbixCacheUsage?
+Community.Zabbix.ZabbixWriteCacheStatistics.History.init -> void
+Community.Zabbix.ZabbixWriteCacheStatistics.Index.get -> Community.Zabbix.ZabbixCacheUsage?
+Community.Zabbix.ZabbixWriteCacheStatistics.Index.init -> void
+Community.Zabbix.ZabbixWriteCacheStatistics.Trend.get -> Community.Zabbix.ZabbixCacheUsage?
+Community.Zabbix.ZabbixWriteCacheStatistics.Trend.init -> void
+Community.Zabbix.ZabbixWriteCacheStatistics.Values.get -> Community.Zabbix.ZabbixHistoryValueCounts?
+Community.Zabbix.ZabbixWriteCacheStatistics.Values.init -> void
+Community.Zabbix.ZabbixWriteCacheStatistics.ZabbixWriteCacheStatistics() -> void
+const Community.Zabbix.ZabbixConnectionOptions.DefaultMaxPayloadBytes = 16777216 -> long
+const Community.Zabbix.ZabbixWireClient.DefaultAgentPort = 10050 -> int
+const Community.Zabbix.ZabbixWireClient.DefaultServerPort = 10051 -> int
+const Community.Zabbix.ZabbixWireClientOptions.DefaultBatchSize = 250 -> int
+const Community.Zabbix.ZabbixWireClientOptions.DefaultMaxBatchBytes = 1073741824 -> long
+override Community.Zabbix.ZabbixAlertSendResult.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixAlertSendResult.GetHashCode() -> int
+override Community.Zabbix.ZabbixAlertSendResult.ToString() -> string!
+override Community.Zabbix.ZabbixCacheUsage.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixCacheUsage.GetHashCode() -> int
+override Community.Zabbix.ZabbixCacheUsage.ToString() -> string!
+override Community.Zabbix.ZabbixExpressionResult.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixExpressionResult.GetHashCode() -> int
+override Community.Zabbix.ZabbixExpressionResult.ToString() -> string!
+override Community.Zabbix.ZabbixHistoryValueCounts.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixHistoryValueCounts.GetHashCode() -> int
+override Community.Zabbix.ZabbixHistoryValueCounts.ToString() -> string!
+override Community.Zabbix.ZabbixItemTestConditions.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixItemTestConditions.GetHashCode() -> int
+override Community.Zabbix.ZabbixItemTestConditions.ToString() -> string!
+override Community.Zabbix.ZabbixItemTestHost.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixItemTestHost.GetHashCode() -> int
+override Community.Zabbix.ZabbixItemTestHost.ToString() -> string!
+override Community.Zabbix.ZabbixItemTestInterface.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixItemTestInterface.GetHashCode() -> int
+override Community.Zabbix.ZabbixItemTestInterface.ToString() -> string!
+override Community.Zabbix.ZabbixItemTestItem.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixItemTestItem.GetHashCode() -> int
+override Community.Zabbix.ZabbixItemTestItem.ToString() -> string!
+override Community.Zabbix.ZabbixItemTestPreprocessing.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixItemTestPreprocessing.GetHashCode() -> int
+override Community.Zabbix.ZabbixItemTestPreprocessing.ToString() -> string!
+override Community.Zabbix.ZabbixItemTestPreviousValue.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixItemTestPreviousValue.GetHashCode() -> int
+override Community.Zabbix.ZabbixItemTestPreviousValue.ToString() -> string!
+override Community.Zabbix.ZabbixItemTestRequest.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixItemTestRequest.GetHashCode() -> int
+override Community.Zabbix.ZabbixItemTestRequest.ToString() -> string!
+override Community.Zabbix.ZabbixItemTestResult.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixItemTestResult.GetHashCode() -> int
+override Community.Zabbix.ZabbixItemTestResult.ToString() -> string!
+override Community.Zabbix.ZabbixItemTestSnmpDetails.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixItemTestSnmpDetails.GetHashCode() -> int
+override Community.Zabbix.ZabbixItemTestSnmpDetails.ToString() -> string!
+override Community.Zabbix.ZabbixItemTestStep.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixItemTestStep.GetHashCode() -> int
+override Community.Zabbix.ZabbixItemTestStep.ToString() -> string!
+override Community.Zabbix.ZabbixItemTestStepError.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixItemTestStepError.GetHashCode() -> int
+override Community.Zabbix.ZabbixItemTestStepError.ToString() -> string!
+override Community.Zabbix.ZabbixItemTestStepResult.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixItemTestStepResult.GetHashCode() -> int
+override Community.Zabbix.ZabbixItemTestStepResult.ToString() -> string!
+override Community.Zabbix.ZabbixItemTestValue.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixItemTestValue.GetHashCode() -> int
+override Community.Zabbix.ZabbixItemTestValue.ToString() -> string!
+override Community.Zabbix.ZabbixPipelineKey.GetHashCode() -> int
+override Community.Zabbix.ZabbixProcessUtilization.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixProcessUtilization.GetHashCode() -> int
+override Community.Zabbix.ZabbixProcessUtilization.ToString() -> string!
+override Community.Zabbix.ZabbixProxyLoad.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixProxyLoad.GetHashCode() -> int
+override Community.Zabbix.ZabbixProxyLoad.ToString() -> string!
+override Community.Zabbix.ZabbixQueueDelays.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixQueueDelays.GetHashCode() -> int
+override Community.Zabbix.ZabbixQueueDelays.ToString() -> string!
+override Community.Zabbix.ZabbixQueueDetails.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixQueueDetails.GetHashCode() -> int
+override Community.Zabbix.ZabbixQueueDetails.ToString() -> string!
+override Community.Zabbix.ZabbixQueuedItem.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixQueuedItem.GetHashCode() -> int
+override Community.Zabbix.ZabbixQueuedItem.ToString() -> string!
+override Community.Zabbix.ZabbixReportRecipient.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixReportRecipient.GetHashCode() -> int
+override Community.Zabbix.ZabbixReportRecipient.ToString() -> string!
+override Community.Zabbix.ZabbixReportTestRequest.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixReportTestRequest.GetHashCode() -> int
+override Community.Zabbix.ZabbixReportTestRequest.ToString() -> string!
+override Community.Zabbix.ZabbixReportTestResult.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixReportTestResult.GetHashCode() -> int
+override Community.Zabbix.ZabbixReportTestResult.ToString() -> string!
+override Community.Zabbix.ZabbixSenderResponse.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixSenderResponse.GetHashCode() -> int
+override Community.Zabbix.ZabbixSenderResponse.ToString() -> string!
+override Community.Zabbix.ZabbixServerReply.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixServerReply.GetHashCode() -> int
+override Community.Zabbix.ZabbixServerReply.ToString() -> string!
+override Community.Zabbix.ZabbixServerStatistics.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixServerStatistics.GetHashCode() -> int
+override Community.Zabbix.ZabbixServerStatistics.ToString() -> string!
+override Community.Zabbix.ZabbixServerStatus.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixServerStatus.GetHashCode() -> int
+override Community.Zabbix.ZabbixServerStatus.ToString() -> string!
+override Community.Zabbix.ZabbixUtilization.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixUtilization.GetHashCode() -> int
+override Community.Zabbix.ZabbixUtilization.ToString() -> string!
+override Community.Zabbix.ZabbixValueCacheActivity.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixValueCacheActivity.GetHashCode() -> int
+override Community.Zabbix.ZabbixValueCacheActivity.ToString() -> string!
+override Community.Zabbix.ZabbixValueCacheStatistics.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixValueCacheStatistics.GetHashCode() -> int
+override Community.Zabbix.ZabbixValueCacheStatistics.ToString() -> string!
+override Community.Zabbix.ZabbixWebhookLog.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixWebhookLog.GetHashCode() -> int
+override Community.Zabbix.ZabbixWebhookLog.ToString() -> string!
+override Community.Zabbix.ZabbixWebhookLogEntry.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixWebhookLogEntry.GetHashCode() -> int
+override Community.Zabbix.ZabbixWebhookLogEntry.ToString() -> string!
+override Community.Zabbix.ZabbixWriteCacheStatistics.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixWriteCacheStatistics.GetHashCode() -> int
+override Community.Zabbix.ZabbixWriteCacheStatistics.ToString() -> string!
+static Community.Zabbix.ZabbixAgentRefusedException.ForKey(Community.Zabbix.ZabbixItemKey key, string! error) -> Community.Zabbix.ZabbixAgentRefusedException!
+static Community.Zabbix.ZabbixAlertParameters.Script(System.Collections.Generic.IEnumerable<string!>! values) -> Community.Zabbix.ZabbixAlertParameters!
+static Community.Zabbix.ZabbixAlertParameters.Webhook(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, string!>>! parameters) -> Community.Zabbix.ZabbixAlertParameters!
+static Community.Zabbix.ZabbixAlertSendResult.operator !=(Community.Zabbix.ZabbixAlertSendResult? left, Community.Zabbix.ZabbixAlertSendResult? right) -> bool
+static Community.Zabbix.ZabbixAlertSendResult.operator ==(Community.Zabbix.ZabbixAlertSendResult? left, Community.Zabbix.ZabbixAlertSendResult? right) -> bool
+static Community.Zabbix.ZabbixCacheUsage.operator !=(Community.Zabbix.ZabbixCacheUsage? left, Community.Zabbix.ZabbixCacheUsage? right) -> bool
+static Community.Zabbix.ZabbixCacheUsage.operator ==(Community.Zabbix.ZabbixCacheUsage? left, Community.Zabbix.ZabbixCacheUsage? right) -> bool
+static Community.Zabbix.ZabbixConnectionBuilderExtensions.WithCertificate<TBuilder>(this TBuilder builder, string! certificateFile, string! keyFile, string! caFile) -> TBuilder
+static Community.Zabbix.ZabbixConnectionBuilderExtensions.WithCertificate<TBuilder>(this TBuilder builder, System.Security.Cryptography.X509Certificates.X509Certificate2! certificate) -> TBuilder
+static Community.Zabbix.ZabbixConnectionBuilderExtensions.WithCertificate<TBuilder>(this TBuilder builder, System.Security.Cryptography.X509Certificates.X509Certificate2! certificate, System.Security.Cryptography.X509Certificates.X509Certificate2Collection? trustedRoots) -> TBuilder
+static Community.Zabbix.ZabbixConnectionBuilderExtensions.WithCompression<TBuilder>(this TBuilder builder, bool enabled) -> TBuilder
+static Community.Zabbix.ZabbixConnectionBuilderExtensions.WithCompression<TBuilder>(this TBuilder builder) -> TBuilder
+static Community.Zabbix.ZabbixConnectionBuilderExtensions.WithPeerCertificateIssuer<TBuilder>(this TBuilder builder, string! issuer) -> TBuilder
+static Community.Zabbix.ZabbixConnectionBuilderExtensions.WithPeerCertificateSubject<TBuilder>(this TBuilder builder, string! subject) -> TBuilder
+static Community.Zabbix.ZabbixConnectionBuilderExtensions.WithPsk<TBuilder>(this TBuilder builder, string! identity, System.ReadOnlySpan<byte> key) -> TBuilder
+static Community.Zabbix.ZabbixConnectionBuilderExtensions.WithTimeout<TBuilder>(this TBuilder builder, System.TimeSpan timeout) -> TBuilder
+static Community.Zabbix.ZabbixEndPoint.Format(System.Net.DnsEndPoint! endPoint) -> string!
+static Community.Zabbix.ZabbixEndPoint.Parse(string! text) -> System.Net.DnsEndPoint!
+static Community.Zabbix.ZabbixEndPoint.Parse(string! text, int defaultPort) -> System.Net.DnsEndPoint!
+static Community.Zabbix.ZabbixEndPoint.Parse(System.ReadOnlySpan<char> text) -> System.Net.DnsEndPoint!
+static Community.Zabbix.ZabbixEndPoint.Parse(System.ReadOnlySpan<char> text, int defaultPort) -> System.Net.DnsEndPoint!
+static Community.Zabbix.ZabbixEndPoint.ParseServerActive(string! serverActive) -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<System.Net.DnsEndPoint!>!>!
+static Community.Zabbix.ZabbixEndPoint.TryParse(string? text, int defaultPort, out System.Net.DnsEndPoint? endPoint) -> bool
+static Community.Zabbix.ZabbixEndPoint.TryParse(string? text, out System.Net.DnsEndPoint? endPoint) -> bool
+static Community.Zabbix.ZabbixEndPoint.TryParse(System.ReadOnlySpan<char> text, int defaultPort, out System.Net.DnsEndPoint? endPoint) -> bool
+static Community.Zabbix.ZabbixEndPoint.TryParse(System.ReadOnlySpan<char> text, out System.Net.DnsEndPoint? endPoint) -> bool
+static Community.Zabbix.ZabbixExpressionResult.operator !=(Community.Zabbix.ZabbixExpressionResult? left, Community.Zabbix.ZabbixExpressionResult? right) -> bool
+static Community.Zabbix.ZabbixExpressionResult.operator ==(Community.Zabbix.ZabbixExpressionResult? left, Community.Zabbix.ZabbixExpressionResult? right) -> bool
+static Community.Zabbix.ZabbixHistoryValueCounts.operator !=(Community.Zabbix.ZabbixHistoryValueCounts? left, Community.Zabbix.ZabbixHistoryValueCounts? right) -> bool
+static Community.Zabbix.ZabbixHistoryValueCounts.operator ==(Community.Zabbix.ZabbixHistoryValueCounts? left, Community.Zabbix.ZabbixHistoryValueCounts? right) -> bool
+static Community.Zabbix.ZabbixItemNotSupportedException.ForKey(Community.Zabbix.ZabbixItemKey key, string? error) -> Community.Zabbix.ZabbixItemNotSupportedException!
+static Community.Zabbix.ZabbixItemTestConditions.operator !=(Community.Zabbix.ZabbixItemTestConditions? left, Community.Zabbix.ZabbixItemTestConditions? right) -> bool
+static Community.Zabbix.ZabbixItemTestConditions.operator ==(Community.Zabbix.ZabbixItemTestConditions? left, Community.Zabbix.ZabbixItemTestConditions? right) -> bool
+static Community.Zabbix.ZabbixItemTestHost.operator !=(Community.Zabbix.ZabbixItemTestHost? left, Community.Zabbix.ZabbixItemTestHost? right) -> bool
+static Community.Zabbix.ZabbixItemTestHost.operator ==(Community.Zabbix.ZabbixItemTestHost? left, Community.Zabbix.ZabbixItemTestHost? right) -> bool
+static Community.Zabbix.ZabbixItemTestInterface.operator !=(Community.Zabbix.ZabbixItemTestInterface? left, Community.Zabbix.ZabbixItemTestInterface? right) -> bool
+static Community.Zabbix.ZabbixItemTestInterface.operator ==(Community.Zabbix.ZabbixItemTestInterface? left, Community.Zabbix.ZabbixItemTestInterface? right) -> bool
+static Community.Zabbix.ZabbixItemTestItem.operator !=(Community.Zabbix.ZabbixItemTestItem? left, Community.Zabbix.ZabbixItemTestItem? right) -> bool
+static Community.Zabbix.ZabbixItemTestItem.operator ==(Community.Zabbix.ZabbixItemTestItem? left, Community.Zabbix.ZabbixItemTestItem? right) -> bool
+static Community.Zabbix.ZabbixItemTestPreprocessing.operator !=(Community.Zabbix.ZabbixItemTestPreprocessing? left, Community.Zabbix.ZabbixItemTestPreprocessing? right) -> bool
+static Community.Zabbix.ZabbixItemTestPreprocessing.operator ==(Community.Zabbix.ZabbixItemTestPreprocessing? left, Community.Zabbix.ZabbixItemTestPreprocessing? right) -> bool
+static Community.Zabbix.ZabbixItemTestPreviousValue.operator !=(Community.Zabbix.ZabbixItemTestPreviousValue? left, Community.Zabbix.ZabbixItemTestPreviousValue? right) -> bool
+static Community.Zabbix.ZabbixItemTestPreviousValue.operator ==(Community.Zabbix.ZabbixItemTestPreviousValue? left, Community.Zabbix.ZabbixItemTestPreviousValue? right) -> bool
+static Community.Zabbix.ZabbixItemTestRequest.operator !=(Community.Zabbix.ZabbixItemTestRequest? left, Community.Zabbix.ZabbixItemTestRequest? right) -> bool
+static Community.Zabbix.ZabbixItemTestRequest.operator ==(Community.Zabbix.ZabbixItemTestRequest? left, Community.Zabbix.ZabbixItemTestRequest? right) -> bool
+static Community.Zabbix.ZabbixItemTestResult.operator !=(Community.Zabbix.ZabbixItemTestResult? left, Community.Zabbix.ZabbixItemTestResult? right) -> bool
+static Community.Zabbix.ZabbixItemTestResult.operator ==(Community.Zabbix.ZabbixItemTestResult? left, Community.Zabbix.ZabbixItemTestResult? right) -> bool
+static Community.Zabbix.ZabbixItemTestSnmpDetails.operator !=(Community.Zabbix.ZabbixItemTestSnmpDetails? left, Community.Zabbix.ZabbixItemTestSnmpDetails? right) -> bool
+static Community.Zabbix.ZabbixItemTestSnmpDetails.operator ==(Community.Zabbix.ZabbixItemTestSnmpDetails? left, Community.Zabbix.ZabbixItemTestSnmpDetails? right) -> bool
+static Community.Zabbix.ZabbixItemTestStep.operator !=(Community.Zabbix.ZabbixItemTestStep? left, Community.Zabbix.ZabbixItemTestStep? right) -> bool
+static Community.Zabbix.ZabbixItemTestStep.operator ==(Community.Zabbix.ZabbixItemTestStep? left, Community.Zabbix.ZabbixItemTestStep? right) -> bool
+static Community.Zabbix.ZabbixItemTestStepError.operator !=(Community.Zabbix.ZabbixItemTestStepError? left, Community.Zabbix.ZabbixItemTestStepError? right) -> bool
+static Community.Zabbix.ZabbixItemTestStepError.operator ==(Community.Zabbix.ZabbixItemTestStepError? left, Community.Zabbix.ZabbixItemTestStepError? right) -> bool
+static Community.Zabbix.ZabbixItemTestStepResult.operator !=(Community.Zabbix.ZabbixItemTestStepResult? left, Community.Zabbix.ZabbixItemTestStepResult? right) -> bool
+static Community.Zabbix.ZabbixItemTestStepResult.operator ==(Community.Zabbix.ZabbixItemTestStepResult? left, Community.Zabbix.ZabbixItemTestStepResult? right) -> bool
+static Community.Zabbix.ZabbixItemTestValue.operator !=(Community.Zabbix.ZabbixItemTestValue? left, Community.Zabbix.ZabbixItemTestValue? right) -> bool
+static Community.Zabbix.ZabbixItemTestValue.operator ==(Community.Zabbix.ZabbixItemTestValue? left, Community.Zabbix.ZabbixItemTestValue? right) -> bool
+static Community.Zabbix.ZabbixPipelineKey.operator !=(Community.Zabbix.ZabbixPipelineKey left, Community.Zabbix.ZabbixPipelineKey right) -> bool
+static Community.Zabbix.ZabbixPipelineKey.operator ==(Community.Zabbix.ZabbixPipelineKey left, Community.Zabbix.ZabbixPipelineKey right) -> bool
+static Community.Zabbix.ZabbixProcessUtilization.operator !=(Community.Zabbix.ZabbixProcessUtilization? left, Community.Zabbix.ZabbixProcessUtilization? right) -> bool
+static Community.Zabbix.ZabbixProcessUtilization.operator ==(Community.Zabbix.ZabbixProcessUtilization? left, Community.Zabbix.ZabbixProcessUtilization? right) -> bool
+static Community.Zabbix.ZabbixProxyLoad.operator !=(Community.Zabbix.ZabbixProxyLoad? left, Community.Zabbix.ZabbixProxyLoad? right) -> bool
+static Community.Zabbix.ZabbixProxyLoad.operator ==(Community.Zabbix.ZabbixProxyLoad? left, Community.Zabbix.ZabbixProxyLoad? right) -> bool
+static Community.Zabbix.ZabbixQueueDelays.operator !=(Community.Zabbix.ZabbixQueueDelays? left, Community.Zabbix.ZabbixQueueDelays? right) -> bool
+static Community.Zabbix.ZabbixQueueDelays.operator ==(Community.Zabbix.ZabbixQueueDelays? left, Community.Zabbix.ZabbixQueueDelays? right) -> bool
+static Community.Zabbix.ZabbixQueueDetails.operator !=(Community.Zabbix.ZabbixQueueDetails? left, Community.Zabbix.ZabbixQueueDetails? right) -> bool
+static Community.Zabbix.ZabbixQueueDetails.operator ==(Community.Zabbix.ZabbixQueueDetails? left, Community.Zabbix.ZabbixQueueDetails? right) -> bool
+static Community.Zabbix.ZabbixQueuedItem.operator !=(Community.Zabbix.ZabbixQueuedItem? left, Community.Zabbix.ZabbixQueuedItem? right) -> bool
+static Community.Zabbix.ZabbixQueuedItem.operator ==(Community.Zabbix.ZabbixQueuedItem? left, Community.Zabbix.ZabbixQueuedItem? right) -> bool
+static Community.Zabbix.ZabbixReportRecipient.operator !=(Community.Zabbix.ZabbixReportRecipient? left, Community.Zabbix.ZabbixReportRecipient? right) -> bool
+static Community.Zabbix.ZabbixReportRecipient.operator ==(Community.Zabbix.ZabbixReportRecipient? left, Community.Zabbix.ZabbixReportRecipient? right) -> bool
+static Community.Zabbix.ZabbixReportTestRequest.operator !=(Community.Zabbix.ZabbixReportTestRequest? left, Community.Zabbix.ZabbixReportTestRequest? right) -> bool
+static Community.Zabbix.ZabbixReportTestRequest.operator ==(Community.Zabbix.ZabbixReportTestRequest? left, Community.Zabbix.ZabbixReportTestRequest? right) -> bool
+static Community.Zabbix.ZabbixReportTestResult.operator !=(Community.Zabbix.ZabbixReportTestResult? left, Community.Zabbix.ZabbixReportTestResult? right) -> bool
+static Community.Zabbix.ZabbixReportTestResult.operator ==(Community.Zabbix.ZabbixReportTestResult? left, Community.Zabbix.ZabbixReportTestResult? right) -> bool
+static Community.Zabbix.ZabbixResilienceBuilderExtensions.AddResilience<TBuilder>(this TBuilder builder, System.Action<Polly.ResiliencePipelineBuilder!, Polly.DependencyInjection.AddResiliencePipelineContext<Community.Zabbix.ZabbixPipelineKey>!>! configure) -> TBuilder
+static Community.Zabbix.ZabbixResilienceBuilderExtensions.ConfigureResilience<TBuilder>(this TBuilder builder, System.Action<Community.Zabbix.ZabbixResilienceOptions!>! configure) -> TBuilder
+static Community.Zabbix.ZabbixSenderCanceledException.ForBatch(string! destination, Community.Zabbix.ZabbixSenderResponse! delivered, System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixValue!>! unconfirmed, System.Exception! innerException, System.Threading.CancellationToken cancellationToken) -> Community.Zabbix.ZabbixSenderCanceledException!
+static Community.Zabbix.ZabbixSenderIncompleteException.ForBatch(string! destination, Community.Zabbix.ZabbixSenderResponse! delivered, System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixValue!>! unconfirmed, System.Exception! innerException) -> Community.Zabbix.ZabbixSenderIncompleteException!
+static Community.Zabbix.ZabbixSenderResponse.operator !=(Community.Zabbix.ZabbixSenderResponse? left, Community.Zabbix.ZabbixSenderResponse? right) -> bool
+static Community.Zabbix.ZabbixSenderResponse.operator ==(Community.Zabbix.ZabbixSenderResponse? left, Community.Zabbix.ZabbixSenderResponse? right) -> bool
+static Community.Zabbix.ZabbixServerRefusedException.ForRequest(string! request, string? info) -> Community.Zabbix.ZabbixServerRefusedException!
+static Community.Zabbix.ZabbixServerReply.operator !=(Community.Zabbix.ZabbixServerReply? left, Community.Zabbix.ZabbixServerReply? right) -> bool
+static Community.Zabbix.ZabbixServerReply.operator ==(Community.Zabbix.ZabbixServerReply? left, Community.Zabbix.ZabbixServerReply? right) -> bool
+static Community.Zabbix.ZabbixServerStatistics.operator !=(Community.Zabbix.ZabbixServerStatistics? left, Community.Zabbix.ZabbixServerStatistics? right) -> bool
+static Community.Zabbix.ZabbixServerStatistics.operator ==(Community.Zabbix.ZabbixServerStatistics? left, Community.Zabbix.ZabbixServerStatistics? right) -> bool
+static Community.Zabbix.ZabbixServerStatus.operator !=(Community.Zabbix.ZabbixServerStatus? left, Community.Zabbix.ZabbixServerStatus? right) -> bool
+static Community.Zabbix.ZabbixServerStatus.operator ==(Community.Zabbix.ZabbixServerStatus? left, Community.Zabbix.ZabbixServerStatus? right) -> bool
+static Community.Zabbix.ZabbixTrapperRefusedException.ForResponse(string? response, string? info) -> Community.Zabbix.ZabbixTrapperRefusedException!
+static Community.Zabbix.ZabbixUtilization.operator !=(Community.Zabbix.ZabbixUtilization? left, Community.Zabbix.ZabbixUtilization? right) -> bool
+static Community.Zabbix.ZabbixUtilization.operator ==(Community.Zabbix.ZabbixUtilization? left, Community.Zabbix.ZabbixUtilization? right) -> bool
+static Community.Zabbix.ZabbixValueCacheActivity.operator !=(Community.Zabbix.ZabbixValueCacheActivity? left, Community.Zabbix.ZabbixValueCacheActivity? right) -> bool
+static Community.Zabbix.ZabbixValueCacheActivity.operator ==(Community.Zabbix.ZabbixValueCacheActivity? left, Community.Zabbix.ZabbixValueCacheActivity? right) -> bool
+static Community.Zabbix.ZabbixValueCacheStatistics.operator !=(Community.Zabbix.ZabbixValueCacheStatistics? left, Community.Zabbix.ZabbixValueCacheStatistics? right) -> bool
+static Community.Zabbix.ZabbixValueCacheStatistics.operator ==(Community.Zabbix.ZabbixValueCacheStatistics? left, Community.Zabbix.ZabbixValueCacheStatistics? right) -> bool
+static Community.Zabbix.ZabbixWebhookLog.operator !=(Community.Zabbix.ZabbixWebhookLog? left, Community.Zabbix.ZabbixWebhookLog? right) -> bool
+static Community.Zabbix.ZabbixWebhookLog.operator ==(Community.Zabbix.ZabbixWebhookLog? left, Community.Zabbix.ZabbixWebhookLog? right) -> bool
+static Community.Zabbix.ZabbixWebhookLogEntry.operator !=(Community.Zabbix.ZabbixWebhookLogEntry? left, Community.Zabbix.ZabbixWebhookLogEntry? right) -> bool
+static Community.Zabbix.ZabbixWebhookLogEntry.operator ==(Community.Zabbix.ZabbixWebhookLogEntry? left, Community.Zabbix.ZabbixWebhookLogEntry? right) -> bool
+static Community.Zabbix.ZabbixWireClient.CreateBuilder() -> Community.Zabbix.ZabbixWireClientBuilder!
+static Community.Zabbix.ZabbixWireClientBuilderExtensions.AllowUnencryptedCredentials<TBuilder>(this TBuilder builder) -> TBuilder
+static Community.Zabbix.ZabbixWireClientBuilderExtensions.Bind<TBuilder>(this TBuilder builder, Microsoft.Extensions.Configuration.IConfiguration! section) -> TBuilder
+static Community.Zabbix.ZabbixWireClientBuilderExtensions.Configure<TBuilder>(this TBuilder builder, System.Action<Community.Zabbix.ZabbixWireClientOptions!>! configure) -> TBuilder
+static Community.Zabbix.ZabbixWireClientBuilderExtensions.WithBatchSize<TBuilder>(this TBuilder builder, int batchSize) -> TBuilder
+static Community.Zabbix.ZabbixWireClientBuilderExtensions.WithCheckTimeout<TBuilder>(this TBuilder builder, System.TimeSpan timeout) -> TBuilder
+static Community.Zabbix.ZabbixWireClientBuilderExtensions.WithToken<TBuilder>(this TBuilder builder, string! token) -> TBuilder
+static Community.Zabbix.ZabbixWireClientServiceCollectionExtensions.AddZabbixWireClient(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Community.Zabbix.IZabbixWireClientBuilder!
+static Community.Zabbix.ZabbixWireClientServiceCollectionExtensions.AddZabbixWireClient(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! name) -> Community.Zabbix.IZabbixWireClientBuilder!
+static Community.Zabbix.ZabbixWireClientServiceCollectionExtensions.AddZabbixWireClients(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Community.Zabbix.ZabbixWireJson.Options.get -> System.Text.Json.JsonSerializerOptions!
+static Community.Zabbix.ZabbixWireJson.TypeInfoResolver.get -> System.Text.Json.Serialization.Metadata.IJsonTypeInfoResolver!
+static Community.Zabbix.ZabbixWriteCacheStatistics.operator !=(Community.Zabbix.ZabbixWriteCacheStatistics? left, Community.Zabbix.ZabbixWriteCacheStatistics? right) -> bool
+static Community.Zabbix.ZabbixWriteCacheStatistics.operator ==(Community.Zabbix.ZabbixWriteCacheStatistics? left, Community.Zabbix.ZabbixWriteCacheStatistics? right) -> bool
+virtual Community.Zabbix.ZabbixWireClient.Dispose(bool disposing) -> void
+virtual Community.Zabbix.ZabbixWireClient.DisposeAsyncCore() -> System.Threading.Tasks.ValueTask
+virtual Community.Zabbix.ZabbixWireClient.EvaluateExpressionsAsync(System.Collections.Generic.IEnumerable<string!>! expressions, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixExpressionResult!>!>!
+virtual Community.Zabbix.ZabbixWireClient.GetAgentItemAsync(string! agent, Community.Zabbix.ZabbixItemKey key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixAgentAnswer!>!
+virtual Community.Zabbix.ZabbixWireClient.GetAgentItemAsync(System.Net.DnsEndPoint! agent, Community.Zabbix.ZabbixItemKey key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixAgentAnswer!>!
+virtual Community.Zabbix.ZabbixWireClient.GetAgentItemAsync<T>(string! agent, Community.Zabbix.ZabbixItemKey<T> key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<T>!
+virtual Community.Zabbix.ZabbixWireClient.GetAgentItemAsync<T>(System.Net.DnsEndPoint! agent, Community.Zabbix.ZabbixItemKey<T> key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<T>!
+virtual Community.Zabbix.ZabbixWireClient.GetQueueAsync(Community.Zabbix.ZabbixQueueOverview overview, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixQueueDelays!>!>!
+Community.Zabbix.ZabbixWireClient.GetQueueAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixQueueDelays!>!>!
+virtual Community.Zabbix.ZabbixWireClient.GetQueueDetailsAsync(int limit, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixQueueDetails!>!
+virtual Community.Zabbix.ZabbixWireClient.GetQueueSizeAsync(System.TimeSpan? fromDelay, System.TimeSpan? toDelay, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<long>!
+Community.Zabbix.ZabbixWireClient.GetQueueSizeAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<long>!
+Community.Zabbix.ZabbixWireClient.GetQueueSizeAsync(System.TimeSpan fromDelay, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<long>!
+virtual Community.Zabbix.ZabbixWireClient.GetStatisticsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixServerStatistics!>!
+virtual Community.Zabbix.ZabbixWireClient.GetStatusAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixServerStatus!>!
+virtual Community.Zabbix.ZabbixWireClient.PingAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+virtual Community.Zabbix.ZabbixWireClient.SendAsync(System.Action<Community.Zabbix.ZabbixSendBatch!>! build, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixSenderResponse!>!
+virtual Community.Zabbix.ZabbixWireClient.SendAsync(System.Collections.Generic.IReadOnlyCollection<Community.Zabbix.ZabbixValue!>! values, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixSenderResponse!>!
+virtual Community.Zabbix.ZabbixWireClient.SendAsync<T>(string! hostName, Community.Zabbix.ZabbixItemKey<T> key, T value, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixSenderResponse!>!
+virtual Community.Zabbix.ZabbixWireClient.SendRequestAsync(string! request, System.Text.Json.JsonElement data, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixServerReply!>!
+virtual Community.Zabbix.ZabbixWireClient.TestItemAsync(Community.Zabbix.ZabbixItemTestRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixItemTestResult!>!
+virtual Community.Zabbix.ZabbixWireClient.TestReportAsync(Community.Zabbix.ZabbixReportTestRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixReportTestResult!>!
+~override Community.Zabbix.ZabbixPipelineKey.Equals(object obj) -> bool
+~override Community.Zabbix.ZabbixPipelineKey.ToString() -> string
+Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions
+Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions.extension<TBuilder>(TBuilder)
+Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions.extension<TBuilder>(TBuilder).Bind(string! configurationSectionPath) -> TBuilder
+static Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions.AddZabbixWireClient(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, string! name) -> Community.Zabbix.IZabbixWireClientBuilder!
+static Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions.AddZabbixWireClients(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions.Bind<TBuilder>(this TBuilder builder, string! configurationSectionPath) -> TBuilder
+static Community.Zabbix.ZabbixWireClientHostApplicationBuilderExtensions.AddZabbixWireClient(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Community.Zabbix.IZabbixWireClientBuilder!
+Community.Zabbix.ZabbixWireClient.ZabbixWireClient(params System.ReadOnlySpan<System.Net.DnsEndPoint!> nodes) -> void
+Community.Zabbix.ZabbixWireClient.ZabbixWireClient(params System.ReadOnlySpan<System.Net.EndPoint!> nodes) -> void
+Community.Zabbix.ZabbixQueue
+Community.Zabbix.ZabbixQueue.CountAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<long>!
+Community.Zabbix.ZabbixQueue.CountByAsync(System.Func<Community.Zabbix.ZabbixQueueGrouping!, Community.Zabbix.ZabbixQueueOverview>! key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixQueueDelays!>!>!
+Community.Zabbix.ZabbixQueue.Take(int count) -> Community.Zabbix.ZabbixQueue!
+Community.Zabbix.ZabbixQueue.ToDetailsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixQueueDetails!>!
+Community.Zabbix.ZabbixQueue.ToListAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixQueuedItem!>!>!
+Community.Zabbix.ZabbixQueue.Where(System.Func<Community.Zabbix.ZabbixQueueWhere!, Community.Zabbix.ZabbixCondition<Community.Zabbix.ZabbixQueuedItem!>!>! predicate) -> Community.Zabbix.ZabbixQueueRange!
+Community.Zabbix.ZabbixQueue.ZabbixQueue(Community.Zabbix.ZabbixWireClient! client) -> void
+Community.Zabbix.ZabbixQueueGrouping
+Community.Zabbix.ZabbixQueueGrouping.ItemType.get -> Community.Zabbix.ZabbixQueueOverview
+Community.Zabbix.ZabbixQueueGrouping.Proxy.get -> Community.Zabbix.ZabbixQueueOverview
+Community.Zabbix.ZabbixQueueRange
+Community.Zabbix.ZabbixQueueRange.AnyAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Community.Zabbix.ZabbixQueueRange.CountAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<long>!
+Community.Zabbix.ZabbixQueueRange.ToListAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixQueuedItem!>!>!
+Community.Zabbix.ZabbixQueueRange.Where(System.Func<Community.Zabbix.ZabbixQueueWhere!, Community.Zabbix.ZabbixCondition<Community.Zabbix.ZabbixQueuedItem!>!>! predicate) -> Community.Zabbix.ZabbixQueueRange!
+Community.Zabbix.ZabbixQueueWhere
+Community.Zabbix.ZabbixQueueWhere.Delay.get -> Community.Zabbix.ZabbixRangeField<Community.Zabbix.ZabbixQueuedItem!, System.TimeSpan>!
+override Community.Zabbix.ZabbixQueueRange.ToString() -> string!
+virtual Community.Zabbix.ZabbixWireClient.Queue.get -> Community.Zabbix.ZabbixQueue!
+Community.Zabbix.ZabbixClusterBuilder
+Community.Zabbix.ZabbixClusterBuilder.AddNode(System.Net.EndPoint! node) -> Community.Zabbix.ZabbixClusterBuilder!
+Community.Zabbix.ZabbixClusterBuilder.AddNode(string! node) -> Community.Zabbix.ZabbixClusterBuilder!
+Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder).WithServer(System.Net.EndPoint! node) -> TBuilder
+Community.Zabbix.ZabbixWireClientBuilderExtensions.extension<TBuilder>(TBuilder).WithServer(string! node) -> TBuilder
+override Community.Zabbix.ZabbixClusterBuilder.ToString() -> string!
+static Community.Zabbix.ZabbixWireClientBuilderExtensions.WithServer<TBuilder>(this TBuilder builder, System.Net.EndPoint! node) -> TBuilder
+static Community.Zabbix.ZabbixWireClientBuilderExtensions.WithServer<TBuilder>(this TBuilder builder, string! node) -> TBuilder
+Community.Zabbix.ZabbixConnectionBuilderExtensions.extension<TBuilder>(TBuilder).WithPsk(System.ReadOnlySpan<byte> key) -> TBuilder
+static Community.Zabbix.ZabbixConnectionBuilderExtensions.WithPsk<TBuilder>(this TBuilder builder, System.ReadOnlySpan<byte> key) -> TBuilder
+Community.Zabbix.ZabbixQueueDelays.ZabbixQueueDelays(Community.Zabbix.ZabbixItemType? itemType, Community.Zabbix.ZabbixProxyId? proxyId, long delay5, long delay10, long delay30, long delay60, long delay300, long delay600) -> void
+Community.Zabbix.ZabbixQueuedItem.ZabbixQueuedItem(Community.Zabbix.ZabbixItemId itemId, System.DateTimeOffset nextCheck) -> void
+Community.Zabbix.ZabbixReportTestRequest.ZabbixReportTestRequest(string! name, Community.Zabbix.ZabbixDashboardId dashboardId, Community.Zabbix.ZabbixUserId userId) -> void
+Community.Zabbix.ZabbixWireClient.SendAlertAsync(Community.Zabbix.ZabbixMediaTypeId mediaTypeId, string! sendTo, string! subject, string! message, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixAlertSendResult!>!
+virtual Community.Zabbix.ZabbixWireClient.SendAlertAsync(Community.Zabbix.ZabbixMediaTypeId mediaTypeId, string! sendTo, string! subject, string! message, Community.Zabbix.ZabbixAlertParameters? parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixAlertSendResult!>!
+Community.Zabbix.ZabbixWireClient.GetAgentItemAsync(System.Net.DnsEndPoint! agent, string! key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Community.Zabbix.ZabbixAgentAnswer!>!
+Community.Zabbix.ZabbixItemTestConditions.State.get -> Community.Zabbix.ZabbixItemState?
+Community.Zabbix.ZabbixItemTestItem.ValueType.get -> Community.Zabbix.ZabbixItemValueType?
+Community.Zabbix.ZabbixItemTestItem.OutputFormat.get -> Community.Zabbix.ZabbixItemHttpOutputFormat?
+Community.Zabbix.ZabbixItemTestItem.PostType.get -> Community.Zabbix.ZabbixItemPostType?
+Community.Zabbix.ZabbixItemTestItem.RequestMethod.get -> Community.Zabbix.ZabbixHttpRequestMethod?
+Community.Zabbix.ZabbixItemTestItem.RetrieveMode.get -> Community.Zabbix.ZabbixHttpTestRetrieveMode?
+Community.Zabbix.ZabbixItemTestStep.ErrorHandler.get -> Community.Zabbix.ZabbixPreprocessingErrorHandler?
+Community.Zabbix.ZabbixItemTestStep.StepType.get -> Community.Zabbix.ZabbixPreprocessingType?
+Community.Zabbix.ZabbixReportTestRequest.Period.get -> Community.Zabbix.ZabbixReportPeriod

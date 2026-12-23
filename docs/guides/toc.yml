@@ -1,0 +1,21 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+# SPDX-License-Identifier: MPL-2.0
+- name: About the guides
+  href: README.md
+- name: Feed your own checks into network discovery
+  href: network-discovery.md
+- name: Poll devices Zabbix can't reach
+  href: protocol-gateway.md
+- name: Run remote commands through a proxy
+  href: remote-commands.md
+- name: Let agents register themselves
+  href: self-registering-agents.md
+- name: Explore the Zabbix database
+  href: explore-the-database.md
+- name: Keep hosts in step with Active Directory
+  href: active-directory-hosts.md
+- name: Manage agents and proxies on a web page
+  href: web-ui.md

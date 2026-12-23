@@ -1,0 +1,10 @@
+#nullable enable
+Community.Zabbix.Testing.FakeZabbixServer
+Community.Zabbix.Testing.FakeZabbixServer.AddItem(string! hostName, Community.Zabbix.ZabbixItemKey key, System.TimeSpan delay) -> Community.Zabbix.Testing.FakeZabbixServer!
+Community.Zabbix.Testing.FakeZabbixServer.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Community.Zabbix.Testing.FakeZabbixServer.EndPoint.get -> System.Net.DnsEndPoint!
+Community.Zabbix.Testing.FakeZabbixServer.FakeZabbixServer() -> void
+Community.Zabbix.Testing.FakeZabbixServer.FakeZabbixServer(System.TimeProvider! timeProvider) -> void
+Community.Zabbix.Testing.FakeZabbixServer.Received.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixValue!>!
+Community.Zabbix.Testing.FakeZabbixServer.Refuse(string! hostName) -> Community.Zabbix.Testing.FakeZabbixServer!
+Community.Zabbix.Testing.FakeZabbixServer.StartAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!

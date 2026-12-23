@@ -1,0 +1,100 @@
+@*
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
+*@
+@* What the server tells a proxy to collect. *@
+<h2>Hosts and items</h2>
+<p class="hint">From the server. Change them in Zabbix, and the proxy gets the change with its next configuration.</p>
+<Notice Text="@_refused" />
+<Notice Text="@_sent" IsSuccess />
+@if (Configuration.Hosts.Count == 0)
+{
+    <p>The server has given this proxy no hosts. In Zabbix, edit a host and set "Monitored by" to @Name.</p>
+}
+else
+{
+    ILookup<ZabbixHostId, ZabbixProxyConfigurationItem> items = Configuration.Items.Values.ToLookup(item => item.HostId);
+    @foreach (ZabbixProxyConfigurationHost host in Configuration.Hosts.Values.OrderBy(host => host.Name, StringComparer.CurrentCultureIgnoreCase))
+    {
+        <section @key="host.HostId">
+            <h3>@host.Name</h3>
+            <p class="hint">
+                @host.HostName, @(host.Status == ZabbixHostStatus.Enabled ? "enabled" : "disabled").
+                Connects @ConnectionsOf(host.TlsAccept).
+            </p>
+            <table>
+                <thead><tr><th>Key</th><th>Type</th><th>Interval</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (ZabbixProxyConfigurationItem item in items[host.HostId].OrderBy(item => item.Key, StringComparer.Ordinal))
+                    {
+                        <tr @key="item.ItemId" class="@(item.Status == ZabbixItemStatus.Active ? null : "off")">
+                            <td>@Configuration.ResolveKey(item)</td>
+                            <td>@TypeName(item.Type)</td>
+                            <td>@(item.Type == ZabbixItemType.Trapper ? null : item.Delay)</td>
+                            <td>
+                                @if (_chosen == item.ItemId)
+                                {
+                                    <form class="send" @onsubmit="() => Send(host, item)">
+                                        <input required aria-label="Test value" @bind="_text" />
+                                        <button type="submit">Send value</button>
+                                        <button type="button" class="quiet" @onclick="() => _chosen = null">Cancel</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <button type="button" class="quiet" @onclick="() => Choose(item)">Send a test value</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+    }
+}
+
+@code {
+    private ZabbixItemId? _chosen;
+    private string _text = "";
+    private string? _sent;
+    private string? _refused;
+
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public ZabbixProxyConfiguration Configuration { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public ZabbixStore<ZabbixValue> Store { get; set; } = null!;
+
+    private void Choose(ZabbixProxyConfigurationItem item) => (_chosen, _text, _sent, _refused) = (item.ItemId, "", null, null);
+
+    // The store takes the value as it takes an agent's: by the server's configuration, and until the server has it.
+    private void Send(ZabbixProxyConfigurationHost host, ZabbixProxyConfigurationItem item)
+    {
+        var value = new ZabbixValue(host.HostName, Configuration.ResolveKey(item), _text, DateTimeOffset.UtcNow);
+        if (Store.TryWrite(value)) (_sent, _refused) = ($"The proxy took {_text} for {value.Key}, and sends it to the server.", null);
+        else (_sent, _refused) = (null, $"The proxy didn't take it: {value.Key} isn't an enabled item of an enabled host.");
+        _chosen = null;
+    }
+
+    private static string ConnectionsOf(ZabbixTlsAcceptModes modes) => string.Join(" or ", new[]
+    {
+        modes.HasFlag(ZabbixTlsAcceptModes.Unencrypted) ? "unencrypted" : null,
+        modes.HasFlag(ZabbixTlsAcceptModes.Psk) ? "with a pre-shared key" : null,
+        modes.HasFlag(ZabbixTlsAcceptModes.Certificate) ? "with a certificate" : null,
+    }.OfType<string>());
+
+    // The item types as Zabbix's frontend names them.
+    private static string TypeName(ZabbixItemType type) => type switch
+    {
+        ZabbixItemType.Trapper => "Zabbix trapper",
+        ZabbixItemType.ZabbixActive => "Zabbix agent (active)",
+        ZabbixItemType.Zabbix => "Zabbix agent, which this proxy doesn't poll",
+        _ => $"{type}",
+    };
+}

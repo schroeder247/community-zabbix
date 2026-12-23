@@ -1,0 +1,112 @@
+TOPIC
+    about_Community.Zabbix_ErrorHandling
+
+SHORT DESCRIPTION
+    How the Zabbix commands report failures, and how to handle them.
+
+LONG DESCRIPTION
+    A failure is one ErrorRecord. Its FullyQualifiedErrorId names the kind of
+    failure, not its text, so a script can act on it:
+
+      ZabbixApi.<Kind>,<Command>  an API error, by the SDK's classification of
+                                  its code (ZabbixApi.Validation,
+                                  ZabbixApi.PermissionOrNotFound, ...)
+      ZabbixReferenceNotFound     a name matched no object (left out)
+      ZabbixNameNotFound          Get- -Name without a wildcard found nothing
+      ZabbixFileNotFound          a document file does not exist
+      ZabbixReferenceAmbiguous    a name matched several objects (left out)
+      ZabbixTargetConflict        a command that acts on the objects it is
+                                  given (Set-, Remove-, Disable-ZbxHost, ...)
+                                  was told which objects twice (a pipeline
+                                  and -Name or -Id)
+      ZabbixTargetMissing         such a command was told no objects
+      ZabbixRequiredFieldMissing  a field the server requires is in neither
+                                  its parameter nor -AdditionalProperty
+      ZabbixReferenceEmpty        a reference filter written with $null, an
+                                  empty name or 0 (Get-ZbxItem -Host
+                                  $h.HostId for a host not found), which names
+                                  nothing and would read every object
+      ZabbixOwnerConflict         a New- given both -Host and -Template, of
+                                  which an object has one owner
+      ZabbixCredentialConflict    a credential (-Credential) given beside the
+                                  user name or password it stands for
+      ZabbixSecretUnused          a secret for a list's elements given with no
+                                  element to take it (-SnmpCommunity with no
+                                  SNMPv1 or SNMPv2c check in -Check, or an
+                                  SNMPv3 passphrase with no SNMPv3 check)
+      ZabbixConfigurationUnredactable
+                                  an export whose secrets cannot be found
+                                  (a document that cannot be read), so it is
+                                  not written
+      ZabbixNotConnected          no Connect-ZbxServer in this runspace
+      ZabbixLog.<EventId>         an error the SDK logged
+      Zabbix<Layer>.<Kind>        a transport or protocol failure, by the
+                                  telemetry's error.type
+                                  (ZabbixHttp.ConnectionError,
+                                  ZabbixWire.ConnectionRefused, ...)
+      Zabbix.<exception type>     anything else (Zabbix.InvalidOperation)
+
+    Its CategoryInfo.Category is read from the same kind (InvalidArgument,
+    PermissionDenied, ObjectNotFound, ConnectionError, OperationTimeout, ...)
+    and its TargetObject is what the command was acting on.
+
+    Most failures are non-terminating: -ErrorAction Continue writes them and
+    carries on with the next object; -ErrorAction Stop turns the first one
+    into a terminating error that try/catch sees. A value a command refuses
+    before it sends an object's request is one of them
+    (ZabbixRequiredFieldMissing, ZabbixOwnerConflict,
+    ZabbixCredentialConflict, ZabbixSecretUnused): it is the error of that object, the next piped
+    object goes on, and without -ErrorAction Stop a script's try/catch does
+    not see it. What ends a command by itself: no connection
+    (ZabbixNotConnected), a parameter the binder refuses, a command told
+    which objects to act on twice or not at all (ZabbixTargetConflict,
+    ZabbixTargetMissing), a reference filter written with nothing
+    (ZabbixReferenceEmpty), and Connect-ZbxServer failing.
+
+        try { Get-ZbxHost -Name 'no-such-host' -ErrorAction Stop }
+        catch { $_.FullyQualifiedErrorId; $_.CategoryInfo.Category }
+        # ZabbixNameNotFound,Community.Zabbix.PowerShell.Commands.GetZbxHostCommand
+        # ObjectNotFound
+
+    A Get- told an exact name writes that error when nothing has the name,
+    as Get-Process -Name does; a name with a wildcard that matches nothing
+    writes nothing. A script that creates an object only where it is missing
+    asks without the error:
+
+        if (-not (Get-ZbxHostGroup -Name 'Web servers' -ErrorAction Ignore)) {
+            New-ZbxHostGroup -Name 'Web servers'
+        }
+
+    Connect-ZbxServer proves a token or a user name and password before it
+    adds the connection (one authenticated read; -Credential logs in for it).
+    A credential the server refuses ends the command, adds nothing, and its
+    record's message names the server and the credential it refused; the id
+    keeps the API's kind and the category is AuthenticationError:
+
+      ZabbixApi.SessionTerminated  an API token the server does not know, or
+      ZabbixApi.NotAuthorized      one that is disabled (or a session that
+                                   ended)
+      ZabbixApi.TokenExpired       an API token past its expiry date
+      ZabbixApi.LoginFailed        a wrong user name or password, or an
+                                   account blocked after failed logins
+
+        try { Connect-ZbxServer -Uri $uri -ApiToken $token }
+        catch [Community.Zabbix.ZabbixApiException] { $_.ErrorDetails.Message }
+
+    An unreachable server is a ZabbixHttp.<Kind> error (ConnectionError,
+    NameResolutionError, ...). The tries before it are verbose records
+    (-Verbose), not warnings.
+
+    Get-ZbxError lists the recent Zabbix failures from the shell's own $Error.
+
+    A command stopped with Ctrl+C or by a command further down the pipeline
+    is not an error: it cancels the request at the wire and ends.
+
+SEE ALSO
+    about_Community.Zabbix
+    about_Try_Catch_Finally
+    about_CommonParameters
+    Get-ZbxError
+
+KEYWORDS
+    Zabbix, error, exception

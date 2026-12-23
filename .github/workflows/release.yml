@@ -1,0 +1,249 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+# SPDX-License-Identifier: MPL-2.0
+name: Release
+
+# A `v<version>` tag of a commit on main releases the Community.Zabbix.* packages and the PowerShell modules Community.Zabbix,
+# Community.Zabbix.Agent and Community.Zabbix.Proxy (docs/adr/0003-powershell-module-split.md). The tag must name the packages' version, Directory.Build.props'
+# VersionPrefix plus -VersionSuffix when one is set, and the module manifests must agree with it
+# (tools/Test-ZbxReleaseVersion.ps1 holds the rules; CONTRIBUTING.md, "Releasing", explains them): v1.1.0-beta.1
+# releases a prerelease, v1.1.0 is refused while a VersionSuffix is set. Feeds: GitHub Packages always; nuget.org by
+# Trusted Publishing (an OIDC token exchanged for a short-lived key, no stored secret) when the repository variable
+# NUGET_USER names the nuget.org account whose trusted-publishing policy names this workflow; the PowerShell Gallery,
+# which has no trusted publishing, when PSGALLERY_API_KEY is set. The GitHub release carries the packages, their SPDX
+# SBOMs, the three module zips and the Zabbix templates (templates/), each with a build-provenance attestation, and is
+# marked a prerelease when the version is one.
+# Two jobs: `build` restores, builds, tests and packs with read-only permissions, and refuses a tag whose commit is not
+# on main. Only `publish` can write; it builds and tests nothing, has no checkout, and runs one script of the tagged
+# commit, tools/Publish-ZbxModules.ps1, which `build` hands it with the packages. `publish` runs in the environment
+# `release`: give that environment required reviewers and keep PSGALLERY_API_KEY as its secret (Settings, Environments;
+# CONTRIBUTING.md, "Releasing"), so a person approves each publish and no other workflow reads the key. GitHub creates
+# an environment a workflow names and the repository lacks, with no protection, so until it is configured the job runs
+# as soon as `build` passes.
+# A run that failed part of the way can be run again ("Re-run failed jobs", so `publish` takes the packages the first
+# run built): every feed leaves out what it already holds, and the GitHub release is a draft until every feed has the
+# version. Every action is pinned to a full commit SHA (Dependabot moves the pins).
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    # The EF store's tests need their own PostgreSQL (CI job `build` does the same); without it they skip and the
+    # executed-test floor fails the run.
+    services:
+      postgres:
+        image: docker.io/library/postgres:16
+        env:
+          POSTGRES_DB: zbxtest
+          POSTGRES_USER: zbxtest
+          POSTGRES_PASSWORD: zbxtest
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U zbxtest" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      ZABBIX_TEST_POSTGRES: Host=127.0.0.1;Port=5432;Database=zbxtest;Username=zbxtest;Password=zbxtest;Timeout=5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false   # no step pushes, so the token is not kept in .git/config
+          fetch-depth: 0               # every branch, for the check below that the tagged commit is on main
+
+      # A release is a commit of main: a tag on a branch that was never reviewed and merged, or on a commit main no longer
+      # holds, publishes nothing. First, before any project code runs.
+      - name: The tagged commit is on main
+        run: |
+          if ! git rev-parse --verify --quiet refs/remotes/origin/main >/dev/null; then
+            echo "::error::origin/main was not fetched, so the tagged commit cannot be held to it"
+            exit 1
+          fi
+          commit="$(git rev-parse 'HEAD^{commit}')"
+          if ! git merge-base --is-ancestor "$commit" refs/remotes/origin/main; then
+            echo "::error::$GITHUB_REF_NAME names $commit, which is not on main; a release is a tag of a commit on main"
+            exit 1
+          fi
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          # The pinned SDK, and the newest .NET 10 SDK for its runtimes: the tests run on net10.0 and on net11.0
+          # (docs/adr/0029-target-frameworks.md). Both inputs install.
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+
+      - name: The tag names the version
+        id: version
+        shell: pwsh
+        run: |
+          $release = ./tools/Test-ZbxReleaseVersion.ps1 -Tag $env:GITHUB_REF_NAME
+          "version=$($release.Version)" >> $env:GITHUB_OUTPUT
+          "prerelease=$($release.Prerelease.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+
+      - run: dotnet restore Zabbix.slnx --locked-mode
+      - run: dotnet build Zabbix.slnx --configuration Release --no-restore -warnaserror
+      - run: dotnet test --solution Zabbix.slnx --configuration Release --no-build
+      # Each package carries its SPDX 2.2 SBOM (ZabbixSbom, Directory.Build.targets; serial, see there); the release
+      # also attaches it beside the package as <package>.spdx.json.
+      - run: dotnet pack Zabbix.slnx --configuration Release --no-build -warnaserror -m:1 -p:ZabbixSbom=true --output packages
+      - name: Extract each package's SBOM beside it
+        run: |
+          for package in packages/*.nupkg; do
+            unzip -p "$package" _manifest/spdx_2.2/manifest.spdx.json > "${package%.nupkg}.spdx.json"
+            test -s "${package%.nupkg}.spdx.json"
+          done
+
+      # The packages as a consumer restores them, before anything is published, from a local feed: each holds its readme,
+      # icon, notices and SBOM; tests/probes/Zabbix.PackageSmoke builds and runs against all of them; and its console
+      # application and worker service run on each target framework, their graphs at the floors the packages declare.
+      - name: The packages restore and build as packages
+        shell: pwsh
+        run: ./tools/Test-ZbxPackages.ps1 -Packages packages
+
+      # Three folders named after their modules; a sibling's folder without the files Community.Zabbix's already holds
+      # (tools/Stage-ZbxModules.ps1, ADR 0003). One zip per module.
+      - name: Stage the modules as folders named after them
+        shell: pwsh
+        # The version reaches the script as data, never spliced into its text.
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          ./tools/Stage-ZbxModules.ps1 -Configuration Release -Destination stage
+          foreach ($module in 'Community.Zabbix', 'Community.Zabbix.Agent', 'Community.Zabbix.Proxy') {
+            Compress-Archive -Path "stage/$module" -DestinationPath "packages/$module-$env:RELEASE_VERSION.zip"
+          }
+
+      # The staged modules, exactly the folders the Gallery gets, before anything is published: a version can be published
+      # there once. They publish to a local repository and install from it as a user installs them (a release's manifests
+      # pin Community.Zabbix by GUID and exact version; a prerelease's name it), and a second publish leaves out what the
+      # repository holds, as a release run again must (tools/Test-ZbxModuleInstall.ps1, tools/Publish-ZbxModules.ps1).
+      - name: The modules install from a feed
+        shell: pwsh
+        run: ./tools/Test-ZbxModuleInstall.ps1 -Stage stage
+      # The Gallery's own checks on the same stage (tools/Test-ZbxScriptAnalysis.ps1), as CI runs them. The analyzer is
+      # pinned; the Gallery's short outages get three tries.
+      - name: The modules pass the Gallery's checks
+        shell: pwsh
+        run: |
+          foreach ($attempt in 1..3) {
+            try { Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Force -Scope CurrentUser -ErrorAction Stop; break }
+            catch { if ($attempt -eq 3) { throw }; Write-Warning "Installing PSScriptAnalyzer failed ($attempt of 3): $_"; Start-Sleep -Seconds 60 }
+          }
+          ./tools/Test-ZbxScriptAnalysis.ps1 -Stage stage
+
+      # The Zabbix templates, as committed: the tests above held each file to its generator and its vendor version to the
+      # packages' (tools/Test-ZbxReleaseVersion.ps1).
+      - name: Put the Zabbix templates beside the packages
+        run: cp templates/*/*.yaml packages/
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release
+          # The publish script goes with what it publishes: `publish` has no checkout.
+          path: |
+            packages
+            stage
+            tools/Publish-ZbxModules.ps1
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # A protected environment: its required reviewers approve the publish, and PSGALLERY_API_KEY, kept as its secret, is
+    # readable by this job alone. The repository's owner creates it (see the top of this file).
+    environment: release
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+      attestations: write
+    # A step's `if:` is evaluated before, and cannot see, that step's own `env:`; the job therefore says only WHETHER
+    # each feed is configured, and a key is in the env of the one step that publishes with it.
+    env:
+      HAS_NUGET_USER: ${{ vars.NUGET_USER != '' }}
+      HAS_PSGALLERY_API_KEY: ${{ secrets.PSGALLERY_API_KEY != '' }}
+    steps:
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          # Only `dotnet nuget push`, which any SDK runs; the major global.json pins, since this job has no checkout.
+          dotnet-version: 11.0.x
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            packages/*.nupkg
+            packages/*.snupkg
+            packages/*.spdx.json
+            packages/Community.Zabbix*.zip
+            packages/template_*.yaml
+
+      # The GitHub release first, as a draft: nobody sees it until every feed holds the version, and a run that fails
+      # after this leaves the draft for the next run to take. A release that is already published is left as it is.
+      - name: Create the GitHub release as a draft, or take the draft an earlier run left
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
+          RELEASE_PRERELEASE: ${{ needs.build.outputs.prerelease }}
+        run: |
+          files=(packages/*.nupkg packages/*.snupkg packages/*.spdx.json packages/Community.Zabbix*.zip packages/template_*.yaml)
+          if draft="$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft 2>/dev/null)"; then
+            if [ "$draft" = "true" ]; then
+              gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
+            else
+              echo "::notice::the release $GITHUB_REF_NAME is already published; its files are left as they are"
+            fi
+          else
+            flags=(--draft --verify-tag --title "$GITHUB_REF_NAME" --generate-notes)
+            if [ "$RELEASE_PRERELEASE" = "true" ]; then flags+=(--prerelease); fi
+            gh release create "$GITHUB_REF_NAME" "${files[@]}" "${flags[@]}" --notes "Community Zabbix $RELEASE_VERSION: the .NET SDK and the PowerShell modules. The change list is [CHANGELOG.md](https://github.com/$GH_REPO/blob/$GITHUB_REF_NAME/CHANGELOG.md)."
+          fi
+
+      # --skip-duplicate on both feeds: a package the feed already holds at this version is passed over, so a second run
+      # pushes only what the first did not.
+      - name: Publish to GitHub Packages
+        run: dotnet nuget push "packages/*.nupkg" --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" --api-key ${{ secrets.GITHUB_TOKEN }} --skip-duplicate
+
+      - name: Exchange the workflow's OIDC token for a short-lived nuget.org key
+        id: nuget
+        if: env.HAS_NUGET_USER == 'true'
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      - name: Publish to nuget.org
+        if: env.HAS_NUGET_USER == 'true'
+        env:
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push "packages/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
+
+      # Community.Zabbix first, then the siblings, whose packages depend on it (RequiredModules). The script asks the
+      # Gallery for each module at this version and publishes only what it lacks, with three tries each, so a run that
+      # stopped after Community.Zabbix was accepted publishes the siblings the second time (tools/Publish-ZbxModules.ps1;
+      # the `build` job ran it twice against a local repository, tools/Test-ZbxModuleInstall.ps1).
+      - name: Publish the modules to the PowerShell Gallery
+        if: env.HAS_PSGALLERY_API_KEY == 'true'
+        shell: pwsh
+        env:
+          PSGALLERY_API_KEY: ${{ secrets.PSGALLERY_API_KEY }}
+        run: ./tools/Publish-ZbxModules.ps1 -Stage stage -Repository PSGallery -ApiKey $env:PSGALLERY_API_KEY
+
+      # Last, once every configured feed holds the version: the draft becomes the release. Nothing changes when an
+      # earlier run already published it.
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release edit "$GITHUB_REF_NAME" --draft=false

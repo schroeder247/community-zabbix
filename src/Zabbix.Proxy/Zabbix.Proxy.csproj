@@ -1,0 +1,59 @@
+<!--
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Everything that accepts connections: the listener, an own accept loop over Kestrel's socket transport (reached
+    through IConnectionListenerFactory so a test substitutes an in-memory transport; why not Kestrel's ConnectionHandler
+    pipeline is written at ZabbixListener), the trapper (values in), the passive agent (keys answered), the active and
+    passive proxy (store-and-forward speaking `proxy data`/`proxy config` as conversations) and the connector endpoint.
+    The ASP.NET Core shared framework is referenced for its connection layer (the listeners) and for HTTP, routing
+    and endpoint building (the connector endpoint, MapZabbixConnector); no web host is started by the listeners (the
+    connector is mapped onto the caller's own web application).
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>$(ZabbixTargetFrameworks)</TargetFrameworks>
+    <RootNamespace>Community.Zabbix</RootNamespace>
+    <AssemblyName>Community.Zabbix.Proxy</AssemblyName>
+    <PackageId>Community.Zabbix.Proxy</PackageId>
+    <Description>Zabbix listeners on the platform's connection layer: trapper, passive agent, active and passive proxy, connector.</Description>
+    <PackageTags>zabbix;monitoring;proxy;trapper;agent</PackageTags>
+    <!-- Not in a browser: it needs listeners and sockets, which a browser sandbox has none of (Directory.Build.targets). -->
+    <ZabbixUnsupportedOSPlatforms>browser</ZabbixUnsupportedOSPlatforms>
+    <!-- The configuration binder generator can't bind IList<IPEndPoint>, ZabbixListenerOptions.EndPoints, and says so on
+         every Bind of the listener's, the passive agent's and the proxy's options (SYSLIB1100, SYSLIB1101); a pragma doesn't
+         reach a generator's diagnostic. That list is code's, as Kestrel's Listen endpoints are: a configuration document
+         says Address and Port, Zabbix's ListenIP and ListenPort. Since this silences the warning for every type, a test
+         (OptionsGraphTests) binds every other public option from a document and fails on one the binder leaves unbound. -->
+    <NoWarn>$(NoWarn);SYSLIB1100;SYSLIB1101</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Zabbix.Agent/Zabbix.Agent.csproj" />
+    <!-- The API's vocabulary, not its client: a listener's TlsAccept is Zabbix's generated ZabbixTlsAcceptModes, the
+         same [Flags] the API's host and proxy records carry; the connector's tags, severities and value types and the proxy
+         configuration's host and item statuses, item types and proxy mode are the API's enums, not copies of them.
+         Zabbix.Sdk (the HTTP pipeline) stays out. DesignConformanceTests.Dependencies pins the types. -->
+    <ProjectReference Include="../Zabbix.Api/Zabbix.Api.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Not the PowerShell modules: they program against the public API, as an application does (ModulePublicApiTests). -->
+    <InternalsVisibleTo Include="Zabbix.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The rows of the Zabbix document this package binds, for its ConfigurationSchema.json (Directory.Build.targets). -->
+    <ZabbixConfigurationSchema Include="Zabbix:PushAgents:{name}:Trapper;Zabbix:Listeners:{name}" Type="Community.Zabbix.ZabbixListenerOptions" />
+    <ZabbixConfigurationSchema Include="Zabbix:PassiveAgents:{name}" Type="Community.Zabbix.ZabbixPassiveAgentOptions" />
+    <ZabbixConfigurationSchema Include="Zabbix:Proxies:{name}" Type="Community.Zabbix.ZabbixProxyOptions" />
+    <!-- The row's, not an option of the proxy: AddZabbixProxies and the host builder read it to choose the class. -->
+    <ZabbixConfigurationSchema Include="Zabbix:Proxies:{name}:Mode" Enum="Active|Passive" Default="Active"
+                               Description="Which proxy the row registers, as Zabbix's ProxyMode chooses: an active proxy, which connects to its server, or a passive one, which the server connects to." />
+    <ZabbixConfigurationSchema Include="Zabbix:Connector;Zabbix:Connectors:{name}" Type="Community.Zabbix.ZabbixConnectorOptions" />
+    <!-- The machine's name. -->
+    <ZabbixConfigurationSchemaNoDefault Include="Community.Zabbix.ZabbixPassiveAgentOptions.HostName" />
+  </ItemGroup>
+</Project>

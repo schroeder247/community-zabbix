@@ -1,0 +1,486 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+# SPDX-License-Identifier: MPL-2.0
+name: CI
+
+# The tiers (docs/TESTING.md, "The tiers"): every push to main builds and tests on three systems, publishes the AOT smoke
+# and runs a live smoke against Zabbix 8.0; a pull request does the same without macOS (whose runners queue for tens of
+# minutes; main still runs it on every push), and a pull request that changes only the site's documents builds and
+# tests on Linux alone, which still runs the tests that read the documents (job `scope`); the nightly runs the full live matrix (7.0, 7.4 and 8.0, with every
+# help example) only when main moved since the last nightly that passed; a dispatch runs the full live matrix on demand.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      live:
+        description: Run the full live matrix even when main has not moved since the last nightly that passed
+        type: boolean
+        default: true
+
+# A pull request's new commit cancels the run of the one before it. A running push to main is never cancelled, so main's
+# full matrix, macOS included, finishes (a later push waits, and replaces any push already waiting); nor is a nightly or
+# a dispatch, and none of them cancels another kind: the group is the workflow's, the event's and the ref's.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Least privilege: CI only needs to read the repo; the job that reads the earlier runs adds actions: read.
+permissions:
+  contents: read
+
+jobs:
+  # What a push or a pull request runs. A push to main: everything, on three systems. A pull request: Linux and Windows,
+  # and the other jobs; when every file it changes is one of the site's documents (docs/, the top-level Markdown, the
+  # site's own configuration), Linux alone, which still runs the Scope=Repository tests that read the documents (their
+  # samples, links and command references) and the pack, so a skipped job is one whose answer the change cannot move.
+  # A skipped job reports success, so the checks of a pull request all finish.
+  scope:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      code: ${{ steps.scope.outputs.code }}
+      systems: ${{ steps.scope.outputs.systems }}
+    steps:
+      - id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+        run: |
+          if [ "$EVENT" != pull_request ]; then
+            code=true; systems='["ubuntu-latest","windows-latest","macos-latest"]'
+          else
+            files="$(gh api "repos/$REPOSITORY/pulls/$PULL_REQUEST/files?per_page=100" --paginate --jq '.[].filename')"
+            count="$(printf '%s\n' "$files" | grep -c . || true)"
+            other="$(printf '%s\n' "$files" | grep -v -E '^(docs/.*|[^/]+\.md|api/[^/]+\.md|docfx\.json|toc\.yml|\.github/workflows/docs\.yml)$' || true)"
+            # The files API lists at most 3000; past that, or with nothing listed, run everything a pull request runs.
+            if [ "$count" -eq 0 ] || [ "$count" -ge 3000 ] || [ -n "$other" ]; then
+              code=true; systems='["ubuntu-latest","windows-latest"]'
+            else
+              code=false; systems='["ubuntu-latest"]'
+            fi
+            echo "$count files changed; outside the documents:"; printf '%s\n' "$other" | head -20
+          fi
+          echo "code=$code systems=$systems"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "systems=$systems" >> "$GITHUB_OUTPUT"
+
+  # The whole solution under -warnaserror on the pinned .NET 11 SDK, each package and both test projects for net10.0
+  # and net11.0 (docs/adr/0029-target-frameworks.md), the Microsoft.Testing.Platform runner with a per-project minimum
+  # test count on each target, formatting as a build gate, and a pack so package validation runs. Linux builds and
+  # tests the Release configuration, the one the release packs, and packs that same build; Windows and macOS build and run
+  # both suites in Debug, so the Debug-only checks run too, on the paths only they reach (the sockets, SChannel, the
+  # bundled items' platform calls, the modules under their pwsh), without the tests that read only the repository
+  # (Scope=Repository), which Linux runs once for all three. The gates that read or package the tree are the same
+  # everywhere, so Linux runs them.
+  build:
+    needs: scope
+    strategy:
+      fail-fast: false
+      matrix:
+        # Three systems on a push to main, fewer on a pull request (job `scope`).
+        os: ${{ fromJSON(needs.scope.outputs.systems) }}
+    runs-on: ${{ matrix.os }}
+    # Both suites run twice, once per target framework.
+    timeout-minutes: 45
+    # The EF store's tests run against their own throwaway database, never a Zabbix one. Only a Linux runner has service
+    # containers; on the others an empty image starts none, the variable is empty, and those tests skip.
+    services:
+      postgres:
+        image: ${{ matrix.os == 'ubuntu-latest' && 'docker.io/library/postgres:16' || '' }}
+        env:
+          POSTGRES_DB: zbxtest
+          POSTGRES_USER: zbxtest
+          POSTGRES_PASSWORD: zbxtest
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U zbxtest" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      ZABBIX_TEST_POSTGRES: ${{ matrix.os == 'ubuntu-latest' && 'Host=127.0.0.1;Port=5432;Database=zbxtest;Username=zbxtest;Password=zbxtest;Timeout=5' || '' }}
+      # One build per job: Release on Linux (tested, then packed with --no-build), Debug elsewhere. Not named
+      # Configuration: MSBuild would read that environment variable as a property in every step.
+      BUILD_CONFIGURATION: ${{ matrix.os == 'ubuntu-latest' && 'Release' || 'Debug' }}
+      # Windows and macOS leave out the Scope=Repository tests and apply their floors without them (tests/Directory.Build.props).
+      REPOSITORY_TESTS: ${{ matrix.os == 'ubuntu-latest' && 'true' || 'false' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false   # no step pushes, so the token is not kept in .git/config
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          # The SDK global.json pins (.NET 11), and the newest .NET 10 SDK for its runtimes: every test project runs on
+          # net10.0 and on net11.0, the net10.0 build on .NET 10 and ASP.NET Core 10 (docs/adr/0029-target-frameworks.md).
+          # Both inputs install.
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+          # The NuGet global-packages folder, keyed by every project's lock file.
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      # The .NET 8 runtime alone (no SDK), beside the SDK's own, for the one attach test that reads a .NET 8 application's
+      # event counters (DotNetAttachTests). On every leg, so the test executes on all three and each floor counts it
+      # whatever runtimes a runner's image happens to carry; it skips where no .NET 8 runtime sits beside the running
+      # one (docs/TESTING.md).
+      - name: The .NET 8 runtime for the attach test
+        if: runner.os != 'Windows'
+        run: |
+          root="${DOTNET_ROOT:-$(dirname "$(command -v dotnet)")}"
+          curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/dotnet-install.sh" https://dot.net/v1/dotnet-install.sh
+          sudo bash "$RUNNER_TEMP/dotnet-install.sh" --runtime dotnet --channel 8.0 --install-dir "$root" --no-path
+          ls "$root/shared/Microsoft.NETCore.App"
+      - name: The .NET 8 runtime for the attach test (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $root = if ($env:DOTNET_ROOT) { $env:DOTNET_ROOT } else { Split-Path (Get-Command dotnet).Source }
+          Invoke-WebRequest -Uri https://dot.net/v1/dotnet-install.ps1 -OutFile "$env:RUNNER_TEMP/dotnet-install.ps1" -MaximumRetryCount 3
+          & "$env:RUNNER_TEMP/dotnet-install.ps1" -Runtime dotnet -Channel 8.0 -InstallDir $root -NoPath
+          Get-ChildItem (Join-Path $root 'shared/Microsoft.NETCore.App') | ForEach-Object Name
+          # The attach tests' first compile and first .NET 8 start read many assemblies for the first time, several times
+          # slower here than on the other legs. Defender's real-time and on-access protection are off on this image, so it
+          # is the disk; the status stays in the log in case an image changes it.
+          try { Get-MpComputerStatus | Select-Object AMServiceEnabled, AntivirusEnabled, RealTimeProtectionEnabled, OnAccessProtectionEnabled | Format-List | Out-String }
+          catch { "Defender status unavailable: $($_.Exception.Message)" }
+      # The repository's shell scripts (the schema and public-API tools, the lab, the codespace) under shellcheck;
+      # ubuntu-latest has it.
+      - name: shellcheck
+        if: runner.os == 'Linux'
+        run: shellcheck tools/*.sh tests/lab/*.sh .devcontainer/*.sh
+      # Every tracked file states its licence and copyright, in its header or in REUSE.toml (REUSE 3.3,
+      # https://reuse.software); ubuntu-latest has pipx, and the tool is pinned here.
+      - name: REUSE
+        if: runner.os == 'Linux'
+        run: pipx run --spec reuse==6.3.0 reuse lint
+      - run: dotnet restore Zabbix.slnx
+      - run: dotnet build Zabbix.slnx --configuration ${{ env.BUILD_CONFIGURATION }} --no-restore -warnaserror
+      # The notices reproduce the licences and notices of every package the module folders carry, read from this build.
+      - name: The third-party notices match what the module folders carry
+        if: runner.os == 'Linux'
+        run: python3 -I tools/update-notices.py --check --configuration ${{ env.BUILD_CONFIGURATION }}
+      # The single-file programs (samples/SingleFile), which no project or solution names: each builds on its own, from
+      # its committed lock file, with the samples' rules (docs/adr/0030-learning-paths.md). Before the clean-tree gate, so a
+      # program whose lock file is stale fails there too.
+      - name: The single-file samples build
+        shell: pwsh
+        run: |
+          foreach ($program in Get-ChildItem samples/SingleFile/*.cs) {
+            dotnet build $program.FullName --configuration ${{ env.BUILD_CONFIGURATION }}
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      # Whitespace only: the build already fails on every style and analyzer rule (EnforceCodeStyleInBuild, warnings as
+      # errors, Directory.Build.props), so a full `dotnet format` only ran them a second time, two minutes of the leg. The
+      # whitespace check reads the sources without compiling them, so it needs no generator output.
+      - if: runner.os == 'Linux'
+        run: dotnet format whitespace Zabbix.slnx --verify-no-changes --no-restore
+      # The clean-tree gate (dotnet/runtime applies the same to generated sources): a build writes nothing into the
+      # source tree, so after the build and the format check `git status` must be empty (docs/adr/0004-conventions.md).
+      - name: The build left the tree clean
+        if: runner.os == 'Linux'
+        run: |
+          if ! git diff --exit-code --stat; then
+            echo "::error::the build or dotnet format changed tracked files (listed above); generated output belongs under obj/ or bin/"
+            exit 1
+          fi
+          untracked="$(git status --porcelain)"
+          if [ -n "$untracked" ]; then
+            echo "$untracked"
+            echo "::error::the build left files in the source tree (listed above); write generated output under obj/ or bin/, or ignore it"
+            exit 1
+          fi
+      # Each test project's two builds are two test modules, so every suite runs on net10.0 and on net11.0. Two modules at a
+      # time: five at once on a four-core runner put timing tests past their deadlines on Windows (a proxy's 10 s
+      # exchange, a .NET 8 child's first counters).
+      # --report-gh (Microsoft.Testing.Extensions.GitHubActionsReport) writes failures as annotations and each suite's job
+      # summary, with its slowest tests. MTP's own --show-slowest-tests prints nothing under dotnet test: the SDK draws the
+      # terminal summary itself (SDK 10.0.403).
+      - run: >-
+          dotnet test --solution Zabbix.slnx --configuration ${{ env.BUILD_CONFIGURATION }} --no-build --max-parallel-test-modules 2
+          -p:ZabbixRepositoryTests=${{ env.REPOSITORY_TESTS }} --results-directory trx
+          -- --report-trx --report-gh
+      # The pack writes each package's SBOM (ZabbixSbom, Directory.Build.targets), serially: generation hangs when several
+      # MSBuild nodes run it at once. It packs the Release build the tests ran on.
+      - if: runner.os == 'Linux'
+        run: dotnet pack Zabbix.slnx --configuration Release --no-build -warnaserror -m:1 -p:ZabbixSbom=true --output packages
+      # The packages' version, the changelog and the Zabbix templates agree, and no manifest template names a version
+      # of its own (CONTRIBUTING.md, "Releasing"); the release checks the same with its tag.
+      - name: The versions agree
+        if: runner.os == 'Linux'
+        shell: pwsh
+        run: ./tools/Test-ZbxReleaseVersion.ps1
+      # The three modules, staged as the release stages them, publish to a local feed and install from it: a sibling's
+      # RequiredModules that the published Community.Zabbix does not satisfy fails here, not on the Gallery.
+      - name: The modules install from a feed
+        if: runner.os == 'Linux'
+        shell: pwsh
+        run: |
+          ./tools/Stage-ZbxModules.ps1 -Configuration $env:BUILD_CONFIGURATION -Destination "$env:RUNNER_TEMP/stage"
+          ./tools/Test-ZbxModuleInstall.ps1 -Stage "$env:RUNNER_TEMP/stage"
+      # The same for a release's modules, which no build before the release commit makes: built without a VersionSuffix
+      # in a copy of the tree, their manifests carry no Prerelease label and pin Community.Zabbix by GUID and exact
+      # version, and they publish and install without -Prerelease (tools/Test-ZbxReleaseModules.ps1).
+      - name: A release's modules install from a feed
+        if: runner.os == 'Linux'
+        shell: pwsh
+        run: ./tools/Test-ZbxReleaseModules.ps1
+      # The Gallery's own checks on the same stage: Test-ModuleManifest and PSScriptAnalyzer's PSGallery rules at Error,
+      # and the same rules at Warning over the help scripts, the proxy sample and the tools (tools/Test-ZbxScriptAnalysis.ps1
+      # lists its suppressions with their reasons). The analyzer is pinned; the Gallery's short outages get three tries.
+      - name: The modules pass the Gallery's checks
+        if: runner.os == 'Linux'
+        shell: pwsh
+        run: |
+          foreach ($attempt in 1..3) {
+            try { Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Force -Scope CurrentUser -ErrorAction Stop; break }
+            catch { if ($attempt -eq 3) { throw }; Write-Warning "Installing PSScriptAnalyzer failed ($attempt of 3): $_"; Start-Sleep -Seconds 60 }
+          }
+          ./tools/Test-ZbxScriptAnalysis.ps1 -Stage "$env:RUNNER_TEMP/stage"
+      # The packed .nupkg files as a consumer restores them, from a local feed (tools/Test-ZbxPackages.ps1): each holds its
+      # readme, icon, notices and SBOM; tests/probes/Zabbix.PackageSmoke builds and runs against every one of them; and a
+      # console application and a worker service, each taking only what it uses, run on each target framework on .NET's
+      # shared framework alone, their graphs at the floors the packages declare (docs/adr/0029-target-frameworks.md,
+      # amendment).
+      - name: The packages restore and build as packages
+        if: runner.os == 'Linux'
+        shell: pwsh
+        run: ./tools/Test-ZbxPackages.ps1 -Packages packages
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: test-results-${{ matrix.os }}
+          path: trx/
+
+  # The Native AOT composition: the analyzers see each library alone, a publish proves they compose. Any ILLink or ILC
+  # warning (IL2xxx, IL3xxx) fails the publish (-warnaserror), and the binary runs to the socket. Once per target
+  # framework: the net10.0 and the net11.0 builds of the packages are different assemblies (ADR 0029).
+  aot:
+    needs: scope
+    if: needs.scope.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false   # no step pushes, so the token is not kept in .git/config
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          # The SDK global.json pins (.NET 11), and the newest .NET 10 SDK for its runtimes: the net10.0 builds of the
+          # suites run on .NET 10 and ASP.NET Core 10 (docs/adr/0029-target-frameworks.md). Both inputs install.
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      - run: dotnet publish tests/probes/Zabbix.AotSmoke/Zabbix.AotSmoke.csproj --configuration Release --framework net10.0 -warnaserror --output aot/net10.0
+      - run: ./aot/net10.0/Zabbix.AotSmoke
+      - run: dotnet publish tests/probes/Zabbix.AotSmoke/Zabbix.AotSmoke.csproj --configuration Release --framework net11.0 -warnaserror --output aot/net11.0
+      - run: ./aot/net11.0/Zabbix.AotSmoke
+
+  # PowerShell 7.7, the newer of the two supported versions (README, "Supported versions"), which runs on .NET 11: the
+  # three modules, built for net10.0 (docs/adr/0029-target-frameworks.md), are staged and imported in fresh pwsh 7.7
+  # processes (ProcessTests, which starts the first pwsh on PATH, run from the suite's net11.0 build, which hosts
+  # PowerShell 7.7 in process): Community.Zabbix connects and runs a command, and the agent and proxy modules,
+  # which carry Kestrel's assemblies, each start a listener on loopback and the agent answers a key. The load-context
+  # tests run there too: the OTLP export beside another module's OpenTelemetry, a script's casts to the SDK's types, and
+  # the shared Microsoft.Extensions cases, which .NET 11 answers with the runtime's own copies (ADR 0028). The release's
+  # self-contained Linux build, checked against the release's published hashes, so the runner's own pwsh is untouched.
+  # The filtered run sits under the project's test floor, which exits 9; any failure still fails the step, and a failed
+  # test prints what pwsh wrote.
+  powershell-7-7:
+    needs: scope
+    if: needs.scope.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false   # no step pushes, so the token is not kept in .git/config
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          # The SDK global.json pins (.NET 11), and the newest .NET 10 SDK for its runtimes: the net10.0 builds of the
+          # suites run on .NET 10 and ASP.NET Core 10 (docs/adr/0029-target-frameworks.md). Both inputs install.
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      - name: PowerShell 7.7.0
+        run: |
+          base=https://github.com/PowerShell/PowerShell/releases/download/v7.7.0
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 3 --remote-name "$base/powershell-7.7.0-linux-x64.tar.gz" --remote-name "$base/hashes.sha256"
+          # The release's list has one "hash *file" line per asset. 7.7.0's is UTF-16 with a byte order mark; its case
+          # and line endings aren't promised either.
+          list() { if [ "$(head -c 2 hashes.sha256 | od -An -tx1 | tr -d ' ')" = fffe ]; then iconv -f UTF-16 -t UTF-8 hashes.sha256; else cat hashes.sha256; fi; }
+          expected=$(list | tr -d '\r' | grep -i ' \*\?powershell-7.7.0-linux-x64.tar.gz$' | cut -d' ' -f1 | tr 'A-F' 'a-f')
+          actual=$(sha256sum powershell-7.7.0-linux-x64.tar.gz | cut -d' ' -f1)
+          if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
+            echo "::error::powershell-7.7.0-linux-x64.tar.gz: the release lists sha256 '$expected', the download has '$actual'"
+            head -c 400 hashes.sha256 | od -c | head -12
+            exit 1
+          fi
+          mkdir pwsh-7.7 && tar -xzf powershell-7.7.0-linux-x64.tar.gz -C pwsh-7.7 && chmod +x pwsh-7.7/pwsh
+          echo "$RUNNER_TEMP/pwsh-7.7" >> "$GITHUB_PATH"
+      # The tests start the first pwsh on PATH: this one, or the step fails naming the version it found.
+      - run: >-
+          pwsh -NoProfile -Command '$v = $PSVersionTable.PSVersion.ToString(); "pwsh $v on .NET $([Environment]::Version)";
+          if ($v -ne "7.7.0") { Write-Output "::error::the first pwsh on PATH is $v, not 7.7.0"; exit 1 }'
+      - run: dotnet build tests/Zabbix.PowerShell.Tests --configuration Debug -warnaserror
+      - run: >-
+          dotnet run --project tests/Zabbix.PowerShell.Tests --framework net11.0 --configuration Debug --no-build --
+          --filter-method "*.ProcessTests.The_module_imports_in_a_fresh_pwsh_process"
+          --filter-method "*.ProcessTests.The_listener_modules_start_a_session_in_a_fresh_pwsh_process"
+          --filter-method "*.ProcessTests.The_OTLP_export_runs_on_the_modules_own_OpenTelemetry_when_another_module_loaded_its_copy_first"
+          --filter-method "*.ProcessTests.A_scripts_casts_to_the_SDKs_types_and_the_types_they_take_resolve_in_the_default_context"
+          --filter-method "*.ProcessTests.Import_Module_Zabbix_fails_naming_the_version_when_another_module_loaded_an_older_shared_assembly_first_unless_the_runtime_carries_it"
+          --filter-method "*.ProcessTests.A_module_built_against_an_older_shared_assembly_binds_to_the_copy_loaded_when_Zabbix_loaded_first"
+          --filter-method "*.ProcessTests.Loading_an_older_shared_assembly_by_path_after_Zabbix_fails_as_already_loaded_unless_the_runtime_carries_it"
+          --ignore-exit-code 9
+
+  # The live smoke: one real server on every push and pull request. Zabbix 8.0 only, created on the runner with podman
+  # from the lab's own definitions (tests/lab: lab.sh and live.sh document it in their headers), then the fast live
+  # suites through tests/lab/live.sh: the C# live classes, the Pester live suite and the leak sweep. The Get-Help examples
+  # and the other versions are the nightly's.
+  smoke:
+    needs: scope
+    if: needs.scope.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false   # no step pushes, so the token is not kept in .git/config
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          # The SDK global.json pins (.NET 11), and the newest .NET 10 SDK for its runtimes: the net10.0 builds of the
+          # suites run on .NET 10 and ASP.NET Core 10 (docs/adr/0029-target-frameworks.md). Both inputs install.
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      - name: Pester 5.7.1
+        shell: pwsh
+        # The PowerShell Gallery has short outages (a download that fails after five minutes; a search that finds no Pester for
+        # minutes on end): the runner's own 5.7.1 when it has one, else five tries two minutes apart, PowerShellGet and
+        # PSResourceGet in turn.
+        run: |
+          if (Get-Module -ListAvailable Pester | Where-Object Version -eq ([version]'5.7.1')) { Write-Host 'Pester 5.7.1 is on the runner'; return }
+          foreach ($attempt in 1..5) {
+            try {
+              if ($attempt % 2) { Install-Module Pester -RequiredVersion 5.7.1 -Force -Scope CurrentUser -SkipPublisherCheck -ErrorAction Stop }
+              else { Install-PSResource Pester -Version 5.7.1 -Scope CurrentUser -TrustRepository -ErrorAction Stop }
+              break
+            }
+            catch { if ($attempt -eq 5) { throw }; Write-Warning "Installing Pester failed ($attempt of 5): $_"; Start-Sleep -Seconds 120 }
+          }
+      # The PostgreSQL is the live stream tests' (LiveStreamTests); the EF store's own tests run in the build job.
+      - name: Start Zabbix 8.0 and the lab's PostgreSQL
+        env:
+          ZBX_LAB_STATE: ${{ runner.temp }}/zbxlab
+        run: tests/lab/lab.sh start 8.0 pg && tests/lab/lab.sh status
+      # live.sh builds only what the suites run: Zabbix.Tests and the two sibling modules, which bring Community.Zabbix.
+      - name: Live smoke on 8.0
+        env:
+          ZBX_LAB_STATE: ${{ runner.temp }}/zbxlab
+          LIVE_RESULTS: ${{ runner.temp }}/live
+        run: tests/lab/live.sh --versions 8.0 csharp pester sweep
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: live-smoke-8.0
+          path: ${{ runner.temp }}/live/
+      - if: always()
+        env:
+          ZBX_LAB_STATE: ${{ runner.temp }}/zbxlab
+        run: tests/lab/lab.sh stop
+
+  # Whether main moved since the last nightly that passed: the head commit against that run's, read from this workflow's
+  # runs with the run's own token. The first nightly, or one after every earlier one failed, finds none and runs.
+  changes:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      changed: ${{ steps.compare.outputs.changed }}
+    steps:
+      - id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          last="$(gh api "repos/$REPOSITORY/actions/workflows/ci.yml/runs?event=schedule&status=success&branch=main&per_page=1" --jq '.workflow_runs[0].head_sha // ""')"
+          if [ "$last" = "$HEAD_SHA" ]; then changed=false; else changed=true; fi
+          echo "The last nightly that passed tested ${last:-nothing}; main is at $HEAD_SHA: changed=$changed"
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
+  # The live matrix (tests/lab: lab.sh and live.sh document it in their headers): one Zabbix version per job, created
+  # on the runner with podman from the lab's own definitions, then every live suite against it through
+  # tests/lab/live.sh — the C# live classes, the Pester live suite, every Get-Help example (tools/Test-ZbxHelpExamples.ps1),
+  # the PowerShell learning path's solutions (tools/Test-ZbxLearningPath.ps1) — and the leak sweep. LiveDefectTests and
+  # the Pester cases named after a defect are regression tests: each defect is fixed, and its test fails if it returns. Nightly when main moved, and on dispatch (its live input, on by default,
+  # runs it whatever moved).
+  live:
+    needs: changes
+    if: needs.changes.outputs.changed == 'true' || (github.event_name == 'workflow_dispatch' && inputs.live)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["7.0", "7.4", "8.0"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false   # no step pushes, so the token is not kept in .git/config
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          # The SDK global.json pins (.NET 11), and the newest .NET 10 SDK for its runtimes: the net10.0 builds of the
+          # suites run on .NET 10 and ASP.NET Core 10 (docs/adr/0029-target-frameworks.md). Both inputs install.
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      - name: Pester 5.7.1
+        shell: pwsh
+        # The PowerShell Gallery has short outages (a download that fails after five minutes; a search that finds no Pester for
+        # minutes on end): the runner's own 5.7.1 when it has one, else five tries two minutes apart, PowerShellGet and
+        # PSResourceGet in turn.
+        run: |
+          if (Get-Module -ListAvailable Pester | Where-Object Version -eq ([version]'5.7.1')) { Write-Host 'Pester 5.7.1 is on the runner'; return }
+          foreach ($attempt in 1..5) {
+            try {
+              if ($attempt % 2) { Install-Module Pester -RequiredVersion 5.7.1 -Force -Scope CurrentUser -SkipPublisherCheck -ErrorAction Stop }
+              else { Install-PSResource Pester -Version 5.7.1 -Scope CurrentUser -TrustRepository -ErrorAction Stop }
+              break
+            }
+            catch { if ($attempt -eq 5) { throw }; Write-Warning "Installing Pester failed ($attempt of 5): $_"; Start-Sleep -Seconds 120 }
+          }
+      - name: Start Zabbix ${{ matrix.version }} and the lab's PostgreSQL
+        env:
+          ZBX_LAB_STATE: ${{ runner.temp }}/zbxlab
+        run: tests/lab/lab.sh start ${{ matrix.version }} pg && tests/lab/lab.sh status
+      # live.sh builds only what the suites run: Zabbix.Tests and the two sibling modules, which bring Community.Zabbix.
+      - name: Live matrix on ${{ matrix.version }}
+        env:
+          ZBX_LAB_STATE: ${{ runner.temp }}/zbxlab
+          LIVE_RESULTS: ${{ runner.temp }}/live
+        run: tests/lab/live.sh --versions ${{ matrix.version }}
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: live-${{ matrix.version }}
+          path: ${{ runner.temp }}/live/
+      - if: always()
+        env:
+          ZBX_LAB_STATE: ${{ runner.temp }}/zbxlab
+        run: tests/lab/lab.sh stop

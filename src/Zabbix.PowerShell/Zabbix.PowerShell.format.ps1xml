@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at https://mozilla.org/MPL/2.0/.
+  SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+  SPDX-License-Identifier: MPL-2.0
+
+  The views of the module's own hand-written output types (connections, sessions, watches, the server protocol's
+  answers), beside the generated Community.Zabbix.format.ps1xml for the API's read records. Hand-written because the types are.
+  Every view is for a person: no id, hash or secret is a column or a list entry, and the object keeps them all
+  (Select-Object, Format-List *). A row the server keys by id shows the name the command put beside it (Get-ZbxQueue's Item,
+  Host and Proxy, Get-ZbxServerStatus's Proxy). The one number shown is a watch's job Id, PowerShell's own handle for
+  Receive-Job and Stop-Job, as Get-Job shows it. Every output type, and every type nested in one that holds an id or a
+  secret, has a view here or in the module's own file (ZabbixFormatPs1XmlTests).
+-->
+<Configuration>
+  <ViewDefinitions>
+    <View>
+      <Name>ZabbixNetworkDiscoveryCheckRequest.List</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.Requests.ZabbixNetworkDiscoveryCheckRequest</TypeName></ViewSelectedBy>
+      <ListControl><ListEntries><ListEntry><ListItems>
+        <ListItem><PropertyName>Type</PropertyName></ListItem>
+        <ListItem><PropertyName>Key</PropertyName></ListItem>
+        <ListItem><PropertyName>Ports</PropertyName></ListItem>
+        <ListItem><PropertyName>Unique</PropertyName></ListItem>
+        <ListItem><Label>SnmpCommunity</Label><ScriptBlock>if ($null -ne $_.SnmpCommunity) { '********' }</ScriptBlock></ListItem>
+        <ListItem><PropertyName>Snmpv3SecurityName</PropertyName></ListItem>
+        <ListItem><PropertyName>Snmpv3SecurityLevel</PropertyName></ListItem>
+        <ListItem><Label>Snmpv3AuthenticationPassphrase</Label><ScriptBlock>if ($null -ne $_.Snmpv3AuthenticationPassphrase) { '********' }</ScriptBlock></ListItem>
+        <ListItem><PropertyName>Snmpv3AuthenticationProtocol</PropertyName></ListItem>
+        <ListItem><Label>Snmpv3PrivacyPassphrase</Label><ScriptBlock>if ($null -ne $_.Snmpv3PrivacyPassphrase) { '********' }</ScriptBlock></ListItem>
+        <ListItem><PropertyName>Snmpv3PrivacyProtocol</PropertyName></ListItem>
+        <ListItem><PropertyName>Snmpv3ContextName</PropertyName></ListItem>
+      </ListItems></ListEntry></ListEntries></ListControl>
+    </View>
+    <View>
+      <Name>ZabbixConnection.Table</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.PowerShell.ZabbixConnection</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader><Label>Trapper</Label></TableColumnHeader><TableColumnHeader /></TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>ApiVersion</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Endpoint</PropertyName></TableColumnItem>
+          <TableColumnItem><ScriptBlock>(@($_.Trapper) | ForEach-Object { if ($_) { '{0}:{1}' -f $_.Host, $_.Port } }) -join ', '</ScriptBlock></TableColumnItem>
+          <TableColumnItem><PropertyName>IsClosed</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>ServerInfo.Table</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.PowerShell.ServerInfo</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader><Label>Trapper</Label></TableColumnHeader></TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>ApiVersion</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Endpoint</PropertyName></TableColumnItem>
+          <TableColumnItem><ScriptBlock>(@($_.Trapper) | ForEach-Object { if ($_) { '{0}:{1}' -f $_.Host, $_.Port } }) -join ', '</ScriptBlock></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>ZabbixTrapperEndpoint.Table</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.PowerShell.Commands.ZabbixTrapperEndpoint</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader><Label>Nodes</Label></TableColumnHeader></TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>HostName</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Address</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Port</PropertyName></TableColumnItem>
+          <TableColumnItem><ScriptBlock>$_.Nodes -join ', '</ScriptBlock></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>ZabbixServerStatus.List</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.ZabbixServerStatus</TypeName></ViewSelectedBy>
+      <ListControl><ListEntries><ListEntry><ListItems>
+        <ListItem><PropertyName>Version</PropertyName></ListItem>
+        <ListItem><Label>Hosts (enabled/disabled)</Label><ScriptBlock>'{0} / {1}' -f $_.EnabledHostCount, $_.DisabledHostCount</ScriptBlock></ListItem>
+        <ListItem><Label>Templates</Label><PropertyName>TemplateCount</PropertyName></ListItem>
+        <ListItem><Label>Items (enabled/disabled/not supported)</Label><ScriptBlock>'{0} / {1} / {2}' -f $_.EnabledItemCount, $_.DisabledItemCount, $_.UnsupportedItemCount</ScriptBlock></ListItem>
+        <ListItem><Label>Triggers (ok/problem/disabled)</Label><ScriptBlock>'{0} / {1} / {2}' -f $_.OkTriggerCount, $_.ProblemTriggerCount, $_.DisabledTriggerCount</ScriptBlock></ListItem>
+        <ListItem><Label>Users (online/offline)</Label><ScriptBlock>'{0} / {1}' -f $_.OnlineUserCount, $_.OfflineUserCount</ScriptBlock></ListItem>
+        <ListItem><Label>Required performance (vps)</Label><PropertyName>RequiredPerformance</PropertyName></ListItem>
+        <ListItem><Label>Proxies</Label><ScriptBlock>@($_.Proxies).Count</ScriptBlock></ListItem>
+      </ListItems></ListEntry></ListEntries></ListControl>
+    </View>
+    <View>
+      <Name>ZabbixProxyLoad.Table</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.ZabbixProxyLoad</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader />
+          <TableColumnHeader><Label>Hosts</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Items</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Not supported</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Vps</Label></TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Proxy</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>EnabledHostCount</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>EnabledItemCount</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>UnsupportedItemCount</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>RequiredPerformance</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>ZabbixItemTestResult.List</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.ZabbixItemTestResult</TypeName></ViewSelectedBy>
+      <ListControl><ListEntries><ListEntry><ListItems>
+        <ListItem><Label>Value</Label><ScriptBlock>$_.Item.Result</ScriptBlock></ListItem>
+        <ListItem><Label>Error</Label><ScriptBlock>$_.Item.Error</ScriptBlock></ListItem>
+        <ListItem><Label>Steps</Label><ScriptBlock>@($_.Preprocessing.Steps | ForEach-Object { if ($null -ne $_.Error) { "error: $($_.Error.Message)" } else { $_.Result } }) -join ' | '</ScriptBlock></ListItem>
+        <ListItem><Label>Result</Label><ScriptBlock>if ($null -ne $_.Preprocessing.Error) { "error: $($_.Preprocessing.Error)" } else { $_.Preprocessing.Result }</ScriptBlock></ListItem>
+      </ListItems></ListEntry></ListEntries></ListControl>
+    </View>
+    <View>
+      <Name>ZabbixContext.List</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.PowerShell.ZabbixContext</TypeName></ViewSelectedBy>
+      <ListControl><ListEntries><ListEntry><ListItems>
+        <ListItem><Label>Current</Label><ScriptBlock>$_.Current.Name</ScriptBlock></ListItem>
+        <ListItem><Label>Servers</Label><ScriptBlock>$_.Servers.Keys -join ', '</ScriptBlock></ListItem>
+        <ListItem><Label>Sessions</Label><PropertyName>SessionCount</PropertyName></ListItem>
+        <ListItem><PropertyName>ExportsTelemetry</PropertyName></ListItem>
+      </ListItems></ListEntry></ListEntries></ListControl>
+    </View>
+    <View>
+      <Name>ZabbixTelemetrySettings.List</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.PowerShell.ZabbixTelemetrySettings</TypeName></ViewSelectedBy>
+      <ListControl><ListEntries><ListEntry><ListItems>
+        <ListItem><PropertyName>Enabled</PropertyName></ListItem>
+        <ListItem><PropertyName>Source</PropertyName></ListItem>
+        <ListItem><PropertyName>Endpoint</PropertyName></ListItem>
+        <ListItem><PropertyName>Protocol</PropertyName></ListItem>
+        <ListItem><PropertyName>ServiceName</PropertyName></ListItem>
+        <ListItem><Label>Headers</Label><ScriptBlock>$_.HeaderNames -join ', '</ScriptBlock></ListItem>
+        <ListItem><PropertyName>Exporting</PropertyName></ListItem>
+      </ListItems></ListEntry></ListEntries></ListControl>
+    </View>
+    <View>
+      <Name>ZabbixWatchJob.Table</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.PowerShell.Commands.ZabbixWatchJob</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders><TableColumnHeader /><TableColumnHeader /><TableColumnHeader><Label>State</Label></TableColumnHeader><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /></TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Id</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
+          <TableColumnItem><ScriptBlock>$_.JobStateInfo.State</ScriptBlock></TableColumnItem>
+          <TableColumnItem><PropertyName>HasMoreData</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Location</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>SucceededPollCount</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>FailedPollCount</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>DroppedCount</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>ZabbixSessionLogEntry.Table</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.PowerShell.Diagnostics.ZabbixSessionLogEntry</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /></TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Timestamp</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Level</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Category</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Message</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>ZabbixSenderResponse.Table</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.ZabbixSenderResponse</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /></TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Processed</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Failed</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Total</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>TimeSpent</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>HasFailures</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>ZabbixQueueDelays.Table</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.ZabbixQueueDelays</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders><TableColumnHeader><Label>ItemType</Label></TableColumnHeader><TableColumnHeader><Label>5-10s</Label></TableColumnHeader><TableColumnHeader><Label>10-30s</Label></TableColumnHeader><TableColumnHeader><Label>30-60s</Label></TableColumnHeader><TableColumnHeader><Label>1-5m</Label></TableColumnHeader><TableColumnHeader><Label>5-10m</Label></TableColumnHeader><TableColumnHeader><Label>&gt;10m</Label></TableColumnHeader></TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><ScriptBlock>if ($null -ne $_.ItemType) { [Community.Zabbix.ZabbixItemType]$_.ItemType }</ScriptBlock></TableColumnItem>
+          <TableColumnItem><PropertyName>Delay5</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Delay10</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Delay30</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Delay60</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Delay300</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Delay600</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>ZabbixQueueDelays.ByProxy.Table</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.ZabbixQueueDelays#ByProxy</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders><TableColumnHeader><Label>Proxy</Label></TableColumnHeader><TableColumnHeader><Label>5-10s</Label></TableColumnHeader><TableColumnHeader><Label>10-30s</Label></TableColumnHeader><TableColumnHeader><Label>30-60s</Label></TableColumnHeader><TableColumnHeader><Label>1-5m</Label></TableColumnHeader><TableColumnHeader><Label>5-10m</Label></TableColumnHeader><TableColumnHeader><Label>&gt;10m</Label></TableColumnHeader></TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><ScriptBlock>if ($_.ProxyId -eq 0) { '(server)' } else { $_.Proxy }</ScriptBlock></TableColumnItem>
+          <TableColumnItem><PropertyName>Delay5</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Delay10</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Delay30</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Delay60</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Delay300</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Delay600</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>ZabbixQueueDetails.List</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.ZabbixQueueDetails</TypeName></ViewSelectedBy>
+      <ListControl><ListEntries><ListEntry><ListItems>
+        <ListItem><PropertyName>Total</PropertyName></ListItem>
+        <ListItem><Label>Listed</Label><ScriptBlock>@($_.Items).Count</ScriptBlock></ListItem>
+        <ListItem><Label>MostOverdue</Label><ScriptBlock>$first = @($_.Items)[0]; if ($first) { (@($first.Item, $first.Host) -ne $null) -join ' on ' }</ScriptBlock></ListItem>
+        <ListItem><Label>DueSince</Label><ScriptBlock>$first = @($_.Items)[0]; if ($first) { $first.NextCheck.LocalDateTime }</ScriptBlock></ListItem>
+      </ListItems></ListEntry></ListEntries></ListControl>
+    </View>
+    <View>
+      <Name>ZabbixQueuedItem.Table</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.ZabbixQueuedItem</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders><TableColumnHeader /><TableColumnHeader /><TableColumnHeader><Label>Due</Label></TableColumnHeader><TableColumnHeader><Label>Overdue</Label></TableColumnHeader></TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Host</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Item</PropertyName></TableColumnItem>
+          <TableColumnItem><ScriptBlock>$_.NextCheck.LocalDateTime</ScriptBlock></TableColumnItem>
+          <TableColumnItem><ScriptBlock>$late = [DateTimeOffset]::UtcNow - $_.NextCheck; if ($late -gt [TimeSpan]::Zero) { [TimeSpan]::FromSeconds([Math]::Floor($late.TotalSeconds)) }</ScriptBlock></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>ZabbixConfigurationTestResult.Table</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.PowerShell.Commands.ZabbixConfigurationTestResult</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader><Label>Issues</Label></TableColumnHeader></TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>IsValid</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Source</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Format</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>PlaintextSecretCount</PropertyName></TableColumnItem>
+          <TableColumnItem><ScriptBlock>@($_.Issues).Count</ScriptBlock></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>ZabbixValue.Table</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.ZabbixValue</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders><TableColumnHeader><Label>Host</Label></TableColumnHeader><TableColumnHeader /><TableColumnHeader /><TableColumnHeader><Label>Clock</Label></TableColumnHeader><TableColumnHeader /></TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>HostName</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Key</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Value</PropertyName></TableColumnItem>
+          <TableColumnItem><ScriptBlock>if ($_.Clock.ToUnixTimeSeconds() -gt 0) { $_.Clock.LocalDateTime }</ScriptBlock></TableColumnItem>
+          <TableColumnItem><PropertyName>IsSupported</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>ZabbixLogDetails.List</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.ZabbixLogDetails</TypeName></ViewSelectedBy>
+      <ListControl><ListEntries><ListEntry><ListItems>
+        <ListItem><Label>Timestamp</Label><ScriptBlock>if ($_.Timestamp) { $_.Timestamp.LocalDateTime }</ScriptBlock></ListItem>
+        <ListItem><PropertyName>Source</PropertyName></ListItem>
+        <ListItem><PropertyName>Severity</PropertyName></ListItem>
+        <ListItem><PropertyName>EventId</PropertyName></ListItem>
+      </ListItems></ListEntry></ListEntries></ListControl>
+    </View>
+    <View>
+      <Name>ZabbixApiInfo.Table</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.PowerShell.Commands.ZabbixApiInfo</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /></TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Connection</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Version</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Endpoint</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Credential</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>ZabbixAgentAnswer.Table</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.ZabbixAgentAnswer</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /></TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Key</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Value</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>IsSupported</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Error</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>ZabbixExpressionResult.Table</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.ZabbixExpressionResult</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /></TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Expression</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>IsTrue</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Error</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>ZabbixAlertSendResult.List</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.ZabbixAlertSendResult</TypeName></ViewSelectedBy>
+      <ListControl><ListEntries><ListEntry><ListItems>
+        <ListItem><PropertyName>Value</PropertyName></ListItem>
+        <ListItem><Label>Elapsed</Label><ScriptBlock>$_.Log.Elapsed</ScriptBlock></ListItem>
+        <ListItem><Label>Log</Label><ScriptBlock>@($_.Log.Entries | ForEach-Object { $_.Message }) -join [Environment]::NewLine</ScriptBlock></ListItem>
+      </ListItems></ListEntry></ListEntries></ListControl>
+    </View>
+    <View>
+      <Name>ZabbixItemTestStepResult.Table</Name>
+      <ViewSelectedBy><TypeName>Community.Zabbix.ZabbixItemTestStepResult</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders><TableColumnHeader /><TableColumnHeader><Label>Error</Label></TableColumnHeader><TableColumnHeader /><TableColumnHeader /></TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Result</PropertyName></TableColumnItem>
+          <TableColumnItem><ScriptBlock>$_.Error.Message</ScriptBlock></TableColumnItem>
+          <TableColumnItem><PropertyName>Failed</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>IsTruncated</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+  </ViewDefinitions>
+</Configuration>

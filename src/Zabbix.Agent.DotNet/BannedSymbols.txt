@@ -1,0 +1,16 @@
+# The package's own bans, on top of the repository's. The agent only reads an application, and only over connections of its
+# own (docs/adr/0016-dotnet-application-monitoring.md, "Security"; ZabbixDotNetIpcClient): every command it sends is written
+# from the protocol's documentation, and a Windows pipe is opened at the identification level, so a pipe's server can never
+# act as the agent, which may run as LocalSystem. Microsoft's diagnostics client is banned whole: it opens a pipe allowing
+# impersonation, resolves a process id to an address itself (a dsrouter endpoint first), reads other processes'
+# environments on Linux, and writes to processes (dumps, profilers, startup hooks, environment variables).
+# DesignConformanceTests holds the package to referencing nothing of the client.
+T:Microsoft.Diagnostics.NETCore.Client.DiagnosticsClient;The package speaks to a diagnostics port itself (ZabbixDotNetIpcClient): identification-only pipes, read-only commands
+T:Microsoft.Diagnostics.NETCore.Client.DiagnosticsClientConnector;The package connects to the exact address a scan found itself (ZabbixDotNetIpcClient.ConnectAsync)
+T:Microsoft.Diagnostics.NETCore.Client.EventPipeSession;Sessions start and stop on the package's own connections (ZabbixDotNetIpcClient.CollectTracingAsync, StopTracingAsync)
+T:Microsoft.Diagnostics.NETCore.Client.ReversedDiagnosticsServer;The agent never listens for runtimes that connect out to a tool
+# A pipe opened without a level defaults to impersonation on Windows: name the level, TokenImpersonationLevel.Identification.
+M:System.IO.Pipes.NamedPipeClientStream.#ctor(System.String);Open a diagnostics pipe at TokenImpersonationLevel.Identification (ZabbixDotNetIpcClient.ConnectAsync)
+M:System.IO.Pipes.NamedPipeClientStream.#ctor(System.String,System.String);Open a diagnostics pipe at TokenImpersonationLevel.Identification (ZabbixDotNetIpcClient.ConnectAsync)
+M:System.IO.Pipes.NamedPipeClientStream.#ctor(System.String,System.String,System.IO.Pipes.PipeDirection);Open a diagnostics pipe at TokenImpersonationLevel.Identification (ZabbixDotNetIpcClient.ConnectAsync)
+M:System.IO.Pipes.NamedPipeClientStream.#ctor(System.String,System.String,System.IO.Pipes.PipeDirection,System.IO.Pipes.PipeOptions);Open a diagnostics pipe at TokenImpersonationLevel.Identification (ZabbixDotNetIpcClient.ConnectAsync)
