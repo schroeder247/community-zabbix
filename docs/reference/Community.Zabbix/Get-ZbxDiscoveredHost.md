@@ -63,7 +63,7 @@ Get-ZbxDiscoveredHost
 
 ## DESCRIPTION
 
-A discovered host is an address network discovery found, with when it was last up or down and the services found on it. The Get-ZbxDiscoveredHost cmdlet reads them with dhost.get: all of them (-First and -Skip page them), by id with -Id or from the pipeline, or with the whole dhost.get selection in -Filter. -NetworkDiscoveryRule and -DiscoveredService narrow the result to the discovered hosts of the objects given, each a name, an id or a piped object. It writes ZabbixDiscoveredHost objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A discovered host is an address network discovery found, with when it was last up or down and the services found on it. The Get-ZbxDiscoveredHost cmdlet reads them with dhost.get: all of them (-First and -Skip page them), by id with -Id or from the pipeline, or with the whole dhost.get selection in -Filter. -NetworkDiscoveryRule and -DiscoveredService narrow the result to the discovered hosts of the objects given, each a name, an id or a piped object. It writes ZabbixDiscoveredHost objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

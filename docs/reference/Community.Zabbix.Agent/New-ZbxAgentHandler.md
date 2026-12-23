@@ -76,7 +76,7 @@ The name of the item key the scriptblock answers, without parameters (app.queue,
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -ScriptBlock
@@ -91,7 +91,7 @@ The scriptblock; receives the dispatched key, then the values of -ArgumentList, 
 | Required | True |
 | Position | 1 |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -ArgumentList
@@ -106,7 +106,7 @@ Values the scriptblock receives after the key, as Invoke-Command -ArgumentList h
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### CommonParameters
@@ -115,7 +115,9 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-None.
+- `string`: Bound to -KeyName (ByPropertyName). Text.
+- `ScriptBlock`: Bound to -ScriptBlock (ByPropertyName). A script block.
+- `object[]`: Bound to -ArgumentList (ByPropertyName). Each object as the API answers it.
 
 ## OUTPUTS
 

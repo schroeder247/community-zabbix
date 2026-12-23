@@ -89,7 +89,7 @@ Get-ZbxMaintenance
 
 ## DESCRIPTION
 
-A maintenance period suppresses problems, and optionally data collection, for hosts and host groups during planned work. The Get-ZbxMaintenance cmdlet reads them with maintenance.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole maintenance.get selection in -Filter. -Group, -Host and -Trigger narrow the result to the maintenance periods of the objects given, each a name, an id or a piped object. It writes ZabbixMaintenance objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A maintenance period suppresses problems, and optionally data collection, for hosts and host groups during planned work. The Get-ZbxMaintenance cmdlet reads them with maintenance.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole maintenance.get selection in -Filter. -Group, -Host and -Trigger narrow the result to the maintenance periods of the objects given, each a name, an id or a piped object. It writes ZabbixMaintenance objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

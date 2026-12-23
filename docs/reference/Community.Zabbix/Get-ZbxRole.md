@@ -73,7 +73,7 @@ Get-ZbxRole
 
 ## DESCRIPTION
 
-A user role sets what its users may see and do: the user type, the frontend sections, the API methods and the actions they may run. The Get-ZbxRole cmdlet reads them with role.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole role.get selection in -Filter. It writes ZabbixRole objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A user role sets what its users may see and do: the user type, the frontend sections, the API methods and the actions they may run. The Get-ZbxRole cmdlet reads them with role.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole role.get selection in -Filter. It writes ZabbixRole objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

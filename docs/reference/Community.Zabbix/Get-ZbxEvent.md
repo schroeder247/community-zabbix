@@ -109,7 +109,7 @@ Get-ZbxEvent
 
 ## DESCRIPTION
 
-An event is something that happened: a trigger changed state, network discovery or autoregistration found something, or an internal object became unsupported. The Get-ZbxEvent cmdlet reads them with event.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole event.get selection in -Filter. -Group, -Host and -ActionUser narrow the result to the events of the objects given, each a name, an id or a piped object. It writes ZabbixEvent objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+An event is something that happened: a trigger changed state, network discovery or autoregistration found something, or an internal object became unsupported. The Get-ZbxEvent cmdlet reads them with event.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole event.get selection in -Filter. -Group, -Host and -ActionUser narrow the result to the events of the objects given, each a name, an id or a piped object. It writes ZabbixEvent objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

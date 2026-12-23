@@ -89,7 +89,7 @@ Get-ZbxUserGroup
 
 ## DESCRIPTION
 
-A user group is a named set of users that sets their permissions on host and template groups, their frontend access and their authentication. The Get-ZbxUserGroup cmdlet reads them with usergroup.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole usergroup.get selection in -Filter. -User, -Mfa, -Proxy and the other object filters narrow the result to the user groups of the objects given, each a name, an id or a piped object. It writes ZabbixUserGroup objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A user group is a named set of users that sets their permissions on host and template groups, their frontend access and their authentication. The Get-ZbxUserGroup cmdlet reads them with usergroup.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole usergroup.get selection in -Filter. -User, -Mfa, -Proxy and the other object filters narrow the result to the user groups of the objects given, each a name, an id or a piped object. It writes ZabbixUserGroup objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

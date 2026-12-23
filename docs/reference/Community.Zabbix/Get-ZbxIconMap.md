@@ -77,7 +77,7 @@ Get-ZbxIconMap
 
 ## DESCRIPTION
 
-An icon map picks a map element's icon from the host's inventory, such as a router icon for every host whose inventory type is router. The Get-ZbxIconMap cmdlet reads them with iconmap.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole iconmap.get selection in -Filter. -Map narrows the result to the icon maps of the given network maps, each a name, an id or a piped object. It writes ZabbixIconMap objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+An icon map picks a map element's icon from the host's inventory, such as a router icon for every host whose inventory type is router. The Get-ZbxIconMap cmdlet reads them with iconmap.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole iconmap.get selection in -Filter. -Map narrows the result to the icon maps of the given network maps, each a name, an id or a piped object. It writes ZabbixIconMap objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

@@ -318,7 +318,7 @@ public sealed class WireTlsCommandsTests : IDisposable
         }
         finally
         {
-            shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -343,7 +343,7 @@ public sealed class WireTlsCommandsTests : IDisposable
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -363,7 +363,7 @@ public sealed class WireTlsCommandsTests : IDisposable
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -396,7 +396,7 @@ public sealed class WireTlsCommandsTests : IDisposable
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 

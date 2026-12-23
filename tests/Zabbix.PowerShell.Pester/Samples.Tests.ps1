@@ -40,7 +40,7 @@ Describe 'The PowerShell proxy sample against <_.Label> (<_.Url>)' -ForEach $ser
     }
 
     AfterAll {
-        Stop-ZbxActiveProxy -Name "$run-proxy" -WarningAction SilentlyContinue -ErrorAction SilentlyContinue
+        Stop-ZbxSession -Name "$run-proxy" -WarningAction SilentlyContinue -ErrorAction SilentlyContinue
         # The host first, then its group and the proxy that monitored it: swept by id, every type.
         Invoke-LabLeakSweep -ServerId $server.Label -Prefix $run | Out-Null
         Disconnect-ZbxServer -Name samples -ErrorAction SilentlyContinue
@@ -66,7 +66,7 @@ Describe 'The PowerShell proxy sample against <_.Label> (<_.Url>)' -ForEach $ser
         } 'a value of the discovered item site.http.status[frontend]' -Seconds 120
 
         $created.HostId | Should -Not -BeNullOrEmpty
-        (Get-ZbxActiveProxy -Name "$run-proxy" -WarningAction SilentlyContinue).ProxyName | Should -Be "$run-proxy"
+        (Get-ZbxSession -Name "$run-proxy" -WarningAction SilentlyContinue).ProxyName | Should -Be "$run-proxy"
         $value.Value | Should -Be "$expected"
     }
 }

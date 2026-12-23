@@ -145,7 +145,7 @@ Get-ZbxTrigger
 
 ## DESCRIPTION
 
-A trigger is a problem expression over item values; when it becomes true the trigger goes into the problem state and raises an event. The Get-ZbxTrigger cmdlet reads them with trigger.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole trigger.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the triggers of the objects given, each a name, an id or a piped object. It writes ZabbixTrigger objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A trigger is a problem expression over item values; when it becomes true the trigger goes into the problem state and raises an event. The Get-ZbxTrigger cmdlet reads them with trigger.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole trigger.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the triggers of the objects given, each a name, an id or a piped object. It writes ZabbixTrigger objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

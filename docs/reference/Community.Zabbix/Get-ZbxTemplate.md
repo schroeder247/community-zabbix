@@ -129,7 +129,7 @@ Get-ZbxTemplate
 
 ## DESCRIPTION
 
-A template is a reusable set of items, triggers, graphs, discovery rules and dashboards; linking it to a host gives the host all of them. The Get-ZbxTemplate cmdlet reads them with template.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole template.get selection in -Filter. -Group, -ParentTemplate, -Host and the other object filters narrow the result to the templates of the objects given, each a name, an id or a piped object. It writes ZabbixTemplate objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A template is a reusable set of items, triggers, graphs, discovery rules and dashboards; linking it to a host gives the host all of them. The Get-ZbxTemplate cmdlet reads them with template.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole template.get selection in -Filter. -Group, -ParentTemplate, -Host and the other object filters narrow the result to the templates of the objects given, each a name, an id or a piped object. It writes ZabbixTemplate objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

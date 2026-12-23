@@ -24,7 +24,7 @@ The settings say whether a proxy takes telemetry data, and how much (Zabbix 8.0 
 ### Example 1: Let a proxy take application data
 
 ```powershell
-New-ZbxProxyApm -DataCollectionStatus -MaxMessagesPerSecond 1000 -AdditionalResourceAttribute (New-ZbxProxyApmAttribute 'site' 'dmz' Traces)
+New-ZbxProxyApm -DataCollectionStatus -MaxMessagesPerSecond 1000 -AdditionalResourceAttribute (New-ZbxProxyApmAttribute 'site' 'dmz' -SignalType Traces)
 ```
 
 The settings go to New-ZbxProxy or Set-ZbxProxy -Apm (Zabbix 8.0 and later); the attribute is added to all it receives.

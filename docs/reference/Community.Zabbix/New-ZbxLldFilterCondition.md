@@ -18,7 +18,7 @@ New-ZbxLldFilterCondition
 
 ## DESCRIPTION
 
-A condition matches a low-level discovery macro against a regular expression, so only the discovered entities that pass become items, triggers and graphs. The New-ZbxLldFilterCondition cmdlet writes it as a typed object, which the -Condition of New-ZbxLldFilter take as it is, alone or in an array. -Macro and -Value are positional. Nothing is sent to the server, so the command needs no connection.
+A condition matches a low-level discovery macro against a regular expression, so only the discovered entities that pass become items, triggers and graphs. The New-ZbxLldFilterCondition cmdlet writes it as a typed object, which the -Condition of New-ZbxLldFilter takes as it is, alone or in an array. -Macro and -Value are positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 

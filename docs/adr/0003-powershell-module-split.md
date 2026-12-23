@@ -14,7 +14,7 @@ SPDX-License-Identifier: MPL-2.0
   module names amended 2026-10-12 (`Community.Zabbix`, `Community.Zabbix.Agent`, `Community.Zabbix.Proxy`; below);
   decision 5's "no `IconUri`" clarified 2026-10-30 (below); the prerelease dropped for 1.0.0 by the 2026-10-30 amendment (below)
 - **Date:** 2026-10-05
-- **Amended by:** [0023](0023-powershell-round-2.md), for decision 1: the configuration documents' logic moves to `Zabbix.Sdk`; the `Community.Zabbix` module keeps the configuration commands and the YAML and XML forms.
+- **Amended by:** [0023](0023-powershell-round-2.md), for decision 1: the configuration documents' logic moves to `Zabbix.Sdk`; the `Community.Zabbix` module keeps the configuration commands and the YAML and XML forms; and by [0039](0039-powershell-helpers-and-sessions.md): the commands that list, stop and read the log of any session are in `Community.Zabbix`.
 
 ## Context
 

@@ -99,7 +99,7 @@ public sealed class SelectionTests
         shell.StopTheClock();
 
         string[] offered = Complete(shell, "Get-ZbxHost -Name we");
-        Run next = shell.Invoke("Get-ZbxApiVersion");
+        Run next = shell.Invoke("Get-ZbxApiInfo | ForEach-Object Version");
 
         Assert.Empty(offered);
         Assert.Contains(next.Warnings, warning => warning.StartsWith("Completing host names on", StringComparison.Ordinal));

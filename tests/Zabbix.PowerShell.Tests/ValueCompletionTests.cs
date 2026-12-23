@@ -145,7 +145,7 @@ public sealed class ValueCompletionTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveAgent probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -159,17 +159,17 @@ public sealed class ValueCompletionTests
             shell.Invoke("Start-ZbxPassiveProxy dmz 127.0.0.1 -Version 7.4 -Port 0 -Confirm:$false");
 
             Run run = shell.Invoke("""
-                foreach ($s in 'Stop-ZbxPassiveAgent ', 'Stop-ZbxActiveAgent ', 'Register-ZbxAgentHandler -Session w', 'Write-ZbxPassiveProxyHistory ') {
+                foreach ($s in 'Stop-ZbxSession ', 'Register-ZbxAgentHandler -Session w', 'Write-ZbxProxyHistory ') {
                     (TabExpansion2 -inputScript $s -cursorColumn $s.Length).CompletionMatches.CompletionText -join ','
                 }
                 """);
 
             Assert.Empty(run.Errors);
-            Assert.Equal(["db-agent,web-agent", string.Empty, "web-agent", "dmz"], run.Output.Select(o => o.ToString()));
+            Assert.Equal(["db-agent,dmz,web-agent", "web-agent", "dmz"], run.Output.Select(o => o.ToString()));
         }
         finally
         {
-            shell.Invoke("Get-ZbxPassiveAgent | Stop-ZbxPassiveAgent -Confirm:$false; Stop-ZbxPassiveProxy dmz -Confirm:$false");
+            shell.Invoke("Get-ZbxSession | Stop-ZbxSession -Confirm:$false");
         }
     }
 

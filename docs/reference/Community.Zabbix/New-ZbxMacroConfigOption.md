@@ -18,7 +18,7 @@ New-ZbxMacroConfigOption
 
 ## DESCRIPTION
 
-An option is one choice of a macro's list, or the two values of its checkbox. The New-ZbxMacroConfigOption cmdlet writes it as a typed object, which the -Option of New-ZbxMacroConfig take as it is, alone or in an array. -Value and -Text are positional. Nothing is sent to the server, so the command needs no connection.
+An option is one choice of a macro's list, or the two values of its checkbox. The New-ZbxMacroConfigOption cmdlet writes it as a typed object, which the -Option of New-ZbxMacroConfig takes as it is, alone or in an array. -Value and -Text are positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 

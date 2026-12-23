@@ -85,7 +85,7 @@ Get-ZbxTemplateGroup
 
 ## DESCRIPTION
 
-A template group is a named set of templates; permissions select templates by their groups. The Get-ZbxTemplateGroup cmdlet reads them with templategroup.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole templategroup.get selection in -Filter. -Template, -Graph and -Trigger narrow the result to the template groups of the objects given, each a name, an id or a piped object. It writes ZabbixTemplateGroup objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A template group is a named set of templates; permissions select templates by their groups. The Get-ZbxTemplateGroup cmdlet reads them with templategroup.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole templategroup.get selection in -Filter. -Template, -Graph and -Trigger narrow the result to the template groups of the objects given, each a name, an id or a piped object. It writes ZabbixTemplateGroup objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

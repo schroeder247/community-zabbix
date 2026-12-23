@@ -269,12 +269,11 @@
       <Name>ZabbixApiInfo.Table</Name>
       <ViewSelectedBy><TypeName>Community.Zabbix.PowerShell.Commands.ZabbixApiInfo</TypeName></ViewSelectedBy>
       <TableControl>
-        <TableHeaders><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader><Label>Trapper</Label></TableColumnHeader><TableColumnHeader /></TableHeaders>
+        <TableHeaders><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /><TableColumnHeader /></TableHeaders>
         <TableRowEntries><TableRowEntry><TableColumnItems>
           <TableColumnItem><PropertyName>Connection</PropertyName></TableColumnItem>
           <TableColumnItem><PropertyName>Version</PropertyName></TableColumnItem>
           <TableColumnItem><PropertyName>Endpoint</PropertyName></TableColumnItem>
-          <TableColumnItem><ScriptBlock>(@($_.Trapper) | ForEach-Object { if ($_) { '{0}:{1}' -f $_.Host, $_.Port } }) -join ', '</ScriptBlock></TableColumnItem>
           <TableColumnItem><PropertyName>Credential</PropertyName></TableColumnItem>
         </TableColumnItems></TableRowEntry></TableRowEntries>
       </TableControl>
@@ -330,15 +329,16 @@
       <Name>ZabbixSession.Table</Name>
       <ViewSelectedBy>
         <TypeName>Community.Zabbix.PowerShell.Commands.ZabbixAgentSession</TypeName>
-        <TypeName>Community.Zabbix.PowerShell.Commands.ZabbixProxySession</TypeName>
+        <TypeName>Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession</TypeName>
+        <TypeName>Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession</TypeName>
       </ViewSelectedBy>
       <TableControl>
-        <TableHeaders><TableColumnHeader /><TableColumnHeader /><TableColumnHeader><Label>Started</Label></TableColumnHeader><TableColumnHeader /><TableColumnHeader><Label>Fault</Label></TableColumnHeader></TableHeaders>
+        <TableHeaders><TableColumnHeader /><TableColumnHeader /><TableColumnHeader><Label>Started</Label></TableColumnHeader><TableColumnHeader><Label>Listener</Label></TableColumnHeader><TableColumnHeader><Label>Fault</Label></TableColumnHeader></TableHeaders>
         <TableRowEntries><TableRowEntry><TableColumnItems>
           <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
           <TableColumnItem><PropertyName>Kind</PropertyName></TableColumnItem>
           <TableColumnItem><ScriptBlock>$_.Started.LocalDateTime</ScriptBlock></TableColumnItem>
-          <TableColumnItem><PropertyName>Listener</PropertyName></TableColumnItem>
+          <TableColumnItem><ScriptBlock>$_.Listener</ScriptBlock></TableColumnItem>
           <TableColumnItem><ScriptBlock>if ($_.AgentStatus) { $_.AgentStatus.Fault } elseif ($_.Status) { $_.Status.Fault }</ScriptBlock></TableColumnItem>
         </TableColumnItems></TableRowEntry></TableRowEntries>
       </TableControl>

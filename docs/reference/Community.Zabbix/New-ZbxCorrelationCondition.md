@@ -22,7 +22,7 @@ New-ZbxCorrelationCondition
 
 ## DESCRIPTION
 
-A condition decides which new events an event correlation compares with the problems already open, by tag, tag value or host group. The New-ZbxCorrelationCondition cmdlet writes it as a typed object, which the -Condition of New-ZbxCorrelationFilter take as it is, alone or in an array. -Type is positional. Nothing is sent to the server, so the command needs no connection.
+A condition decides which new events an event correlation compares with the problems already open, by tag, tag value or host group. The New-ZbxCorrelationCondition cmdlet writes it as a typed object, which the -Condition of New-ZbxCorrelationFilter takes as it is, alone or in an array. -Type is positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 

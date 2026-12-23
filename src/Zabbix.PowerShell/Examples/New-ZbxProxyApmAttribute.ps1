@@ -5,5 +5,5 @@
 # SPDX-License-Identifier: MPL-2.0
 #region Mark what a proxy receives with its site
 # One attribute for each kind of signal; they go to New-ZbxProxyApm -AdditionalResourceAttribute.
-'Traces', 'Metrics', 'Logs' | ForEach-Object { New-ZbxProxyApmAttribute 'site' 'dmz' $_ }
+'Traces', 'Metrics', 'Logs' | ForEach-Object { New-ZbxProxyApmAttribute 'site' 'dmz' -SignalType $_ }
 #endregion

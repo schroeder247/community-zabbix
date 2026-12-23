@@ -53,7 +53,7 @@ A global regular expression is a named set of expressions that log items, low-le
 ### Example 1: Create a global regular expression
 
 ```powershell
-New-ZbxRegExp -Name 'Application errors' -Expression @{ ExpressionType = 'MatchesRegex'; Expression = '(ERROR|FATAL)' }
+New-ZbxRegExp -Name 'Application errors' -Expression (New-ZbxRegExpExpression MatchesRegex '(ERROR|FATAL)')
 ```
 
 Creates a global regular expression named Application errors. The command writes the new global regular expression, read back from the server.

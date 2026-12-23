@@ -93,8 +93,56 @@ Value
   `HostName` and `VisibleName`, as well as `Name` and `DisplayName`, so a row exported from `Get-ZbxHost` names the host it
   creates. A column for a yes-or-no field (`FollowRedirects`) or a switch (`ManualClose`) takes `True`, `False`, `1` or `0`; an
   empty cell leaves the field as it is, and other text is that row's error.
-- Hashtables bind as a cast (`[Community.Zabbix.Requests.ZabbixHostGroupCreateRequest]@{ name = 'Database servers' }`), as an argument,
-  and nested at any depth. A piped hashtable binds nothing: pipe a `[pscustomobject]`, or splat the hashtable.
+- A parameter that takes an object with fields of its own, such as an item's preprocessing steps, has a command that builds it
+  ([below](#build-the-parts-of-an-object)).
+
+### Build the parts of an object
+
+Some fields hold objects: a host's tags and macros, an item's preprocessing steps, a user's media. Each kind has a `New-` command
+that builds one, with tab completion and checks for its fields. It only builds the object: nothing is sent until you give it to the
+command that creates or changes the host or the item.
+
+```powershell
+$tags = @(
+    New-ZbxTag 'env' 'prod'
+    New-ZbxTag 'team' 'web'
+)
+$macros = @(
+    New-ZbxMacro 'APP.PORT' '9090' -Description 'Port of the shop application'
+    New-ZbxMacro 'APP.TIMEOUT' '5s'
+)
+New-ZbxHost -Name 'shop-01' -Group 'Web servers' -Tag $tags -Macro $macros | Out-Null
+
+$steps = @(
+    New-ZbxPreprocessingStep JsonPath '$.requests.total'
+    New-ZbxPreprocessingStep DeltaSpeed
+)
+New-ZbxItem -Host 'shop-01' -Name 'Request rate' -Key 'app.request.rate' -Type Trapper -ValueType Float -Preprocessing $steps | Out-Null
+```
+
+| For | Build it with |
+| --- | --- |
+| Tags of any object, and what a `Get-` command's `-Tag` looks for | `New-ZbxTag`, `New-ZbxTagFilter` |
+| A host | `New-ZbxInterface`, `New-ZbxSnmpDetail`, `New-ZbxMacro` |
+| An item or a discovery rule | `New-ZbxPreprocessingStep`, `New-ZbxLldFilter`, `New-ZbxLldFilterCondition`, `New-ZbxLldMacroPath`, `New-ZbxLldOverride`, `New-ZbxLldOverrideOperation` |
+| A graph, a value map, an icon map, a regular expression | `New-ZbxGraphItem`, `New-ZbxValueMapping`, `New-ZbxIconMapping`, `New-ZbxRegExpExpression` |
+| An action | `New-ZbxActionFilter`, `New-ZbxActionCondition`, `New-ZbxActionOperation`, `New-ZbxActionMessage` |
+| A user, a user group, a role | `New-ZbxUserMedia`, `New-ZbxUserGroupRight`, `New-ZbxUserGroupTagFilter`, `New-ZbxRoleRule` |
+| A dashboard | `New-ZbxDashboardPage`, `New-ZbxDashboardWidget`, `New-ZbxDashboardWidgetField` |
+| An import | `New-ZbxImportRule` |
+
+The [command reference](../reference/Community.Zabbix/README.md) lists them all, by task.
+
+- **They work in a pipeline.** Each piped row or Zabbix object gives one part, built from that row alone, and a row that can't be
+  one is an error of its own. A CSV file with the columns `Macro` and `Value` is a list of macros:
+  `Import-Csv ./macros.csv | New-ZbxMacro`. A host group from `Get-ZbxHostGroup` gives `New-ZbxUserGroupRight` its id.
+- **What you read goes back in.** The tags, macros or steps of an object you read are accepted where a built one is:
+  `New-ZbxHost … -Tag (Get-ZbxHost -Name 'web-01' -Include Tags).Tags`.
+- **`Add-ZbxTag` and `Remove-ZbxTag` change one tag and keep the others**, on every object that has tags: hosts, templates, items,
+  triggers, web scenarios, services and the prototypes. A `Set-` with `-Tag` replaces them all.
+- **A hashtable is a shortcut.** `-Tag @{ env = 'prod' }` is a tag for each key, and any part can be written as a hashtable of its
+  fields. The names in it aren't completed, so the helpers are easier to get right. A piped hashtable binds nothing: pipe a
+  `[pscustomobject]`, or splat the hashtable.
 
 ### Names, switches and durations
 
@@ -103,7 +151,7 @@ The parameters take what you would say, not the API's codes. This block gives *w
 ```powershell
 $item = Get-ZbxItem -Host web-01 -Key system.uptime
 Set-ZbxItem -Id $item.ItemId -Delay 5m -Status Disabled -PassThru | Select-Object Name, Delay, Status
-New-ZbxGraph -Name 'Uptime' -GraphItem @{ itemid = $item.ItemId; color = '1A7C11' } -ShowTriggers -ShowWorkPeriod:$false |
+New-ZbxGraph -Name 'Uptime' -GraphItem ($item | New-ZbxGraphItem -Color '1A7C11') -ShowTriggers -ShowWorkPeriod:$false |
     Select-Object Name, ShowTriggers, ShowWorkPeriod
 Set-ZbxGraph -Name 'Uptime' -ShowWorkPeriod $true -PassThru | Select-Object Name, ShowTriggers, ShowWorkPeriod
 New-ZbxUserMacro -Host web-01 -Macro 'app.port' -Value 8080 | Select-Object Macro, Value

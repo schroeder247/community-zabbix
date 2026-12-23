@@ -16,6 +16,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **A `New-` command for every part of a Zabbix object**, 52 new ones, so no command needs a hashtable: `New-ZbxPreprocessingStep`,
+  `New-ZbxMacro`, `New-ZbxUserMedia`, `New-ZbxValueMapping`, `New-ZbxGraphItem`, `New-ZbxSnmpDetail`, `New-ZbxActionMessage`,
+  `New-ZbxImportRule` and the others. Each builds a typed object locally and sends nothing. Its fields complete with Tab, and
+  each piped row or Zabbix object gives one part ([ADR 0039](docs/adr/0039-powershell-helpers-and-sessions.md)). A hashtable is
+  still accepted wherever it was.
+- **`-Tag` on the `Get-` commands of tagged objects**, and `New-ZbxTagFilter` for the comparisons a name and a value can't say
+  (`Like`, `NotExists`).
+- **`Add-ZbxTag` and `Remove-ZbxTag` work on every object with tags**: templates, items, triggers, web scenarios, services and the
+  prototypes, not only hosts. The object's other tags stay.
+- **`Invoke-ZbxDiagnostic -Proxy`** asks a proxy for its diagnostic information.
+- **`-Kind`** on the session commands and `Wait-ZbxSession` narrows them to agents, proxies or watches.
 - **A hybrid store, as Zabbix proxy's `ProxyBufferMode=hybrid`**: `UseHybridStore` on a push agent's and a proxy's builder keeps
   values in memory while the server takes them, moves them to disk when they pile up or age, and saves them at a clean stop
   (`ZabbixHybridStore<T>`, events 2002 to 2004). The disk half is the new file store, EF Core, or a durable store of your own.
@@ -25,7 +36,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   and `MemoryBufferAge` on its options. The next process sends what was left before anything new.
 - **`-BufferMode Memory|Disk|Hybrid`** on `Start-ZbxActiveAgent`, `Start-ZbxActiveProxy` and `Start-ZbxPassiveProxy`, with `-BufferPath`,
   `-MemoryBufferSize` and `-MemoryBufferAge`: the same stores in the PowerShell sessions. The proxies take `-OfflineBuffer` too.
-- **`Write-ZbxActiveProxyHistory`** queues a value on an active proxy session, as `Write-ZbxPassiveProxyHistory` does on a passive one.
+- **`Write-ZbxProxyHistory` queues values on an active proxy session** too, as on a passive one.
 - **`MemoryBufferSize` and `MemoryBufferAge`** on the store policy and on the push agent's and the proxy's options: Zabbix's
   `ProxyMemoryBufferSize` and `ProxyMemoryBufferAge`. The in-memory store takes the size as a limit too.
 - **The DatabaseExplorer sample and a guide, [Explore the Zabbix database](docs/guides/explore-the-database.md)**: totals the API
@@ -119,9 +130,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   commands of any module are waited for together. One signal stops them all, awaited, and every later `Wait-ZbxSession`
   returns at once, so a script with an agent and a proxy ends cleanly. `IZabbixSession` (`Name`, `Started`), the
   type of its `-InputObject`, is public. Every proxy
-  registration has its `Unregister-` (`Unregister-ZbxActiveProxyDataProvider`, `-ActiveProxyTaskHandler`,
-  `-PassiveProxyDataProvider`, `-PassiveProxyTaskHandler`, `-PassiveProxyConfigHandler`, `-PassiveProxyStatsProvider`),
-  and a passive proxy runs the server's tasks (`Register-ZbxPassiveProxyTaskHandler`). `New-ZbxProxyDiscoveryItem`,
+  registration has its `Unregister-` (`Unregister-ZbxProxyDataProvider`, `Unregister-ZbxProxyTaskHandler`,
+  `Unregister-ZbxPassiveProxyConfigHandler`, `Unregister-ZbxPassiveProxyStatsProvider`),
+  and a passive proxy runs the server's tasks (`Register-ZbxProxyTaskHandler`). `New-ZbxProxyDiscoveryItem`,
   `New-ZbxProxyAutoregistrationItem`, `New-ZbxProxyAvailabilityItem` and `New-ZbxProxyTaskResult` build the rest of what
   a proxy reports, and `Send-ZbxProxyData -ProxyData` sends a whole page.
 - **Session parameters the SDK's options already had**: `Start-ZbxActiveAgent -CheckTimeout` and `-HostMetadataItem`,
@@ -210,6 +221,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **Breaking: one set of session commands for agents, proxies and watches.** `Get-ZbxSession`, `Stop-ZbxSession`, `Get-ZbxSessionLog`
+  and `Clear-ZbxSessionLog`, in `Community.Zabbix` beside `Wait-ZbxSession`, replace the sixteen removed commands that did the same
+  for one kind (`Get-ZbxActiveAgent`, `Stop-ZbxPassiveProxy`, `Get-ZbxActiveProxyLog` and the rest). A name no session has is a
+  `ZabbixSessionNotFound` error.
+- **Breaking: one set of proxy commands for both kinds of proxy.** `Register-ZbxProxyDataProvider`, `Register-ZbxProxyTaskHandler`,
+  their `Unregister-` commands and `Write-ZbxProxyHistory` replace the removed active and passive forms
+  (`Register-ZbxActiveProxyDataProvider`, `Write-ZbxPassiveProxyHistory` and the rest). An active and a passive proxy can't share
+  a name in one PowerShell session.
+- **Breaking: the `New-` commands that build a part write the SDK's typed record**, not a hashtable of wire names. A script that
+  read `$condition.conditiontype` reads `$condition.ConditionType`.
+- **Breaking: `Get-ZbxApiInfo` replaces `Get-ZbxApiVersion` and `Get-ZbxServerInfo`**, which are removed. Its `Version` is the
+  server's.
+- **Breaking: `Set-ZbxSetting` and `Test-ZbxUserDirectory` take a parameter for each field** instead of one request object.
 - **Zabbix 7.0.33, 7.4.17 and 8.0.1.** The API model is extracted from these release tags, and the live tests run against their
   images. One thing changes: an LDAP directory test's `BindPassword` is no longer held to 128 characters before it is sent.
 - **An upload that fails is tried again after at most 5 seconds** (`Resilience.Upload`), where it waited up to 30. A proxy whose store
@@ -540,7 +564,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **The rows a proxy's data provider gave for a page the server held (`upload: disabled`) count as abandoned**, not as
   rejected: the server refused nothing, and the status's `LastRejected` and the health check no longer say it did.
 
+### Removed
+
+- **Breaking:** `Publish-ZbxAgentHost` is removed: `Initialize-ZbxAgentHost -Session`, run again, adds the items of new handlers.
+- **Breaking:** `Export-ZbxAgentHost` is removed: use `Export-ZbxConfiguration -Host`.
+- **Breaking:** `New-ZbxTask` is removed: `Invoke-ZbxCheckNow`, `Invoke-ZbxDiagnostic` and `Sync-ZbxProxyConfig` create each kind of task.
+- **Breaking:** `New-ZbxServiceProblemTag` is removed, replaced by `New-ZbxTagFilter`.
+
 ### Fixed
+
+- **Pipelines in PowerShell**: `Invoke-ZbxDiagnostic` given a `$null` proxy from a pipeline refuses it instead of asking the server
+  itself, and `New-ZbxAgentHandler` takes its values from a piped object's properties.
 
 - **The file store starts after a power cut that left its newest file empty.** Some file systems keep a new file's length and lose what was
   written to it, and the store then refused to start.
@@ -709,9 +743,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `-Proxy 0` for the server, `-IconMap 0`), which clears it, instead of dropping it. An agent host stays usable after
   `Connect-ZbxServer` reaches its server again. A batched YAML export keeps the empty lines of a literal block. The
   value table's `Host` column shows the host. `Get-ZbxHttpTest` takes `-Name` by position and a piped id or
-  `HttpTestId`. An empty Clock cell in a row piped to `Send-ZbxData` stamps the value now. `Export-ZbxAgentHost` takes
-  its format from `-Path`'s extension unless `-Format` names it, and refuses a mismatch, as `Export-ZbxConfiguration`
-  does. `New-ZbxHost`'s interface shorthand gives an SNMP interface its SNMPv2c details (`{$SNMP_COMMUNITY}`), which
+  `HttpTestId`. An empty Clock cell in a row piped to `Send-ZbxData` stamps the value now. `New-ZbxHost`'s interface shorthand gives an SNMP interface its SNMPv2c details (`{$SNMP_COMMUNITY}`), which
   Zabbix requires, and an IPMI or JMX interface its own default port (623, 12345). `Compare-ZbxConfiguration`'s missing
   objects are named by their name again, not an empty user name.
 - **Known limitation stated.** A proxy in a proxy group doesn't redirect an agent or a sender to the group's proxy for

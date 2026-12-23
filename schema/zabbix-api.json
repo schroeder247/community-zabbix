@@ -61272,7 +61272,7 @@
     "noun": "action",
     "role": "that react to events",
     "sample": "Notify on disaster",
-    "create": "-EventSource Triggers -Operation (New-ZbxActionOperation Message -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage @{ DefaultMessage = $true })",
+    "create": "-EventSource Triggers -Operation (New-ZbxActionOperation Message -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage (New-ZbxActionMessage -DefaultMessage))",
     "change": "-Status Disabled",
     "changeNote": "Disables {target}, so it stops reacting to events until it is enabled again."
    },
@@ -61578,7 +61578,7 @@
     "noun": "event processing rule",
     "role": "that process incoming events",
     "sample": "Tag web alerts",
-    "create": "-Position 1 -Description 'Tags the alerts of the web tier' -Operation @{ Position = 1; ExecuteWhen = 'EventOccurred'; Type = 'AddTag'; Tag = 'tier'; TagValue = 'web' }",
+    "create": "-Position 1 -Description 'Tags the alerts of the web tier' -Operation (New-ZbxCepOperation AddTag EventOccurred -Position 1 -Tag 'tier' -TagValue 'web')",
     "change": "-Status Disabled",
     "changeNote": "Disables {target}, so incoming events skip it.",
     "createNote": "The operation adds the tag tier=web to every event the rule sees (type 11 adds a tag; execute_when 0 runs it when the event occurs); the command writes the new rule, read back from the server."
@@ -61781,7 +61781,7 @@
     "noun": "event correlation",
     "role": "that close problems when new events match them",
     "sample": "Disaster correlation",
-    "create": "-Filter @{ EvaluationType = 'AndOr'; Conditions = @(New-ZbxCorrelationCondition NewEventTag -Tag 'scope') } -Operation (New-ZbxCorrelationOperation Old)",
+    "create": "-Filter (New-ZbxCorrelationFilter AndOr (New-ZbxCorrelationCondition NewEventTag -Tag 'scope')) -Operation (New-ZbxCorrelationOperation Old)",
     "change": "-Status Disabled",
     "changeNote": "Disables {target}, so new events no longer close problems through it."
    },
@@ -62342,7 +62342,7 @@
     "noun": "graph",
     "role": "that plot item values over time",
     "sample": "CPU load",
-    "create": "-GraphItem @{ ItemId = $item.ItemId; Color = '1A7C11' } -Width 900 -Height 200",
+    "create": "-GraphItem ($item | New-ZbxGraphItem -Color '1A7C11') -Width 900 -Height 200",
     "createSetup": "$item = Get-ZbxItem -Host 'web-01' -Name 'CPU utilization'",
     "change": "-Height 300",
     "changeNote": "Makes {target} 300 pixels high."
@@ -62433,7 +62433,7 @@
     "noun": "graph prototype",
     "role": "that discovery rules turn into graphs",
     "sample": "Space on {#FSNAME}",
-    "create": "-GraphItem @{ ItemId = $item.ItemId; Color = '1A7C11' }",
+    "create": "-GraphItem ($item | New-ZbxGraphItem -Color '1A7C11')",
     "createSetup": "$item = Get-ZbxItemPrototype -Host 'web-01' -Name 'Used space on {#FSNAME}'",
     "change": "-Height 300",
     "changeNote": "Makes the graphs made from {target} 300 pixels high."
@@ -63130,7 +63130,7 @@
     "noun": "icon map",
     "role": "that pick map icons from host inventory",
     "sample": "Server icons",
-    "create": "-DefaultIcon 'Server_(96)' -Mapping @{ IconId = (Get-ZbxImage -Name 'Router_(96)').ImageId; Expression = 'router'; InventoryLink = 'Type' }",
+    "create": "-DefaultIcon 'Server_(96)' -Mapping (Get-ZbxImage -Name 'Router_(96)' | New-ZbxIconMapping -InventoryLink Type -Expression 'router')",
     "change": "-NewName 'Server and router icons'",
     "changeNote": "Renames {target} to Server and router icons."
    },
@@ -63926,7 +63926,7 @@
     "noun": "global regular expression",
     "role": "that log items and discovery filters refer to",
     "sample": "Application errors",
-    "create": "-Expression @{ ExpressionType = 'MatchesRegex'; Expression = '(ERROR|FATAL)' }",
+    "create": "-Expression (New-ZbxRegExpExpression MatchesRegex '(ERROR|FATAL)')",
     "change": "-TestString '2026-01-01 12:00:00 ERROR payment failed'",
     "changeNote": "Sets the text the frontend tests {target} against."
    },
@@ -63994,7 +63994,7 @@
     "noun": "scheduled report",
     "role": "that email dashboards on a schedule",
     "sample": "Weekly ops summary",
-    "create": "-Dashboard 'Ops overview' -Cycle Weekly -Weekdays Monday -User @{ UserId = (Get-ZbxUser -Name 'Admin').UserId }",
+    "create": "-Dashboard 'Ops overview' -Cycle Weekly -Weekdays Monday -User (Get-ZbxUser -Name 'Admin' | New-ZbxReportUser)",
     "change": "-Status Disabled",
     "changeNote": "Disables {target}, so it is not sent until it is enabled again.",
     "createNote": "-Weekdays takes the days a weekly report goes out, by name, several separated by commas, or All; the command writes the new report, read back from the server."
@@ -64365,7 +64365,7 @@
     "noun": "SLA",
     "role": "that set the uptime services should reach",
     "sample": "Business hours SLA",
-    "create": "-Period Monthly -Slo 99.9 -EffectiveDate ([DateTimeOffset]::new(2026, 1, 1, 0, 0, 0, [TimeSpan]::Zero)) -Timezone 'UTC' -ServiceTag @{ Tag = 'service'; Value = 'shop' }",
+    "create": "-Period Monthly -Slo 99.9 -EffectiveDate ([DateTimeOffset]::new(2026, 1, 1, 0, 0, 0, [TimeSpan]::Zero)) -Timezone 'UTC' -ServiceTag (New-ZbxTagFilter 'service' 'shop')",
     "change": "-Slo 99.5",
     "changeNote": "Lowers the objective of {target} to 99.5 percent."
    },
@@ -65242,7 +65242,7 @@
     "noun": "user group",
     "role": "that set users' permissions",
     "sample": "Night shift",
-    "create": "-HostGroupRight @{ Id = (Get-ZbxHostGroup -Name 'Linux servers').GroupId; Permission = 'Read' }",
+    "create": "-HostGroupRight (Get-ZbxHostGroup -Name 'Linux servers' | New-ZbxUserGroupRight -Permission Read)",
     "change": "-GuiAccess Disabled",
     "changeNote": "Keeps the members of {target} out of the frontend; the API still accepts them."
    },
@@ -65416,7 +65416,7 @@
     "noun": "value map",
     "role": "that turn item values into words",
     "sample": "Service state",
-    "create": "-Mapping @{ Value = '0'; NewValue = 'Down' }, @{ Value = '1'; NewValue = 'Up' }",
+    "create": "-Mapping (New-ZbxValueMapping '0' 'Down'), (New-ZbxValueMapping '1' 'Up')",
     "change": "-NewName 'Service state (up/down)'",
     "changeNote": "Renames {target} to Service state (up/down)."
    },
@@ -65975,7 +65975,7 @@
     }
    },
    "serverinfo": {
-    "skip": "Get-ZbxServerInfo is hand-written"
+    "skip": "Get-ZbxApiInfo is hand-written"
    },
    "service": {
     "view": [
@@ -66746,7 +66746,11 @@
     ],
     "noun": "excluded downtime",
     "use": "the -ExcludedDowntime of New-ZbxSla and Set-ZbxSla",
-    "what": "An excluded downtime is a planned period that does not count against an SLA."
+    "what": "An excluded downtime is a planned period that does not count against an SLA.",
+    "parameterNames": {
+     "period_from": "From",
+     "period_to": "Till"
+    }
    },
    {
     "concept": "SlaSchedule",

@@ -81,7 +81,7 @@ They work on objects that the examples of other commands create: `Ops overview` 
 ### Example 1: Create a scheduled report
 
 ```powershell
-New-ZbxReport -Name 'Weekly ops summary' -Dashboard 'Ops overview' -Cycle Weekly -Weekdays Monday -User @{ UserId = (Get-ZbxUser -Name 'Admin').UserId }
+New-ZbxReport -Name 'Weekly ops summary' -Dashboard 'Ops overview' -Cycle Weekly -Weekdays Monday -User (Get-ZbxUser -Name 'Admin' | New-ZbxReportUser)
 ```
 
 Creates a scheduled report named Weekly ops summary. -Weekdays takes the days a weekly report goes out, by name, several separated by commas, or All; the command writes the new report, read back from the server.

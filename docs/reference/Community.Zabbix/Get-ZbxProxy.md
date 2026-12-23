@@ -101,7 +101,7 @@ Get-ZbxProxy
 
 ## DESCRIPTION
 
-A proxy collects data for the server from the hosts assigned to it, so a remote site needs only one connection to the server. The Get-ZbxProxy cmdlet reads them with proxy.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole proxy.get selection in -Filter. -ProxyGroup narrows the result to the proxies of the given proxy groups, each a name, an id or a piped object. It writes ZabbixProxy objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A proxy collects data for the server from the hosts assigned to it, so a remote site needs only one connection to the server. The Get-ZbxProxy cmdlet reads them with proxy.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole proxy.get selection in -Filter. -ProxyGroup narrows the result to the proxies of the given proxy groups, each a name, an id or a piped object. It writes ZabbixProxy objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

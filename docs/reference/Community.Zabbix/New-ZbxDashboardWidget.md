@@ -22,7 +22,7 @@ New-ZbxDashboardWidget
 
 ## DESCRIPTION
 
-A widget is one tile of a dashboard page, such as a graph, a problem list or a clock, with its position, size and fields. The New-ZbxDashboardWidget cmdlet writes it as a typed object, which the -Widget of New-ZbxDashboardPage take as it is, alone or in an array. -Type is positional. Nothing is sent to the server, so the command needs no connection.
+A widget is one tile of a dashboard page, such as a graph, a problem list or a clock, with its position, size and fields. The New-ZbxDashboardWidget cmdlet writes it as a typed object, which the -Widget of New-ZbxDashboardPage takes as it is, alone or in an array. -Type is positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 

@@ -296,7 +296,7 @@ public sealed class AdversarialConcurrencyTests
             if (failure == "down") await server.DisposeAsync();
 
             Run completed = shell.Invoke("$s = 'Remove-ZbxHost -Name al'; (TabExpansion2 -inputScript $s -cursorColumn $s.Length).CompletionMatches");
-            Run next = shell.Invoke("Get-ZbxApiVersion");
+            Run next = shell.Invoke("Get-ZbxApiInfo | ForEach-Object Version");
 
             Assert.Empty(completed.Errors);
             Assert.Empty(completed.Output);

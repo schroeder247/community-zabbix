@@ -88,7 +88,7 @@ They use these [example objects](README.md#example-objects), which the script on
 
 ```powershell
 $item = Get-ZbxItem -Host 'web-01' -Name 'CPU utilization'
-New-ZbxGraph -Name 'CPU load' -GraphItem @{ ItemId = $item.ItemId; Color = '1A7C11' } -Width 900 -Height 200
+New-ZbxGraph -Name 'CPU load' -GraphItem ($item | New-ZbxGraphItem -Color '1A7C11') -Width 900 -Height 200
 ```
 
 Creates a graph named CPU load. The command writes the new graph, read back from the server.

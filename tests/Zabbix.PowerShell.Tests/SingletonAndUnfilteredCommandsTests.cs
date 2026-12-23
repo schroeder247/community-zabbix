@@ -149,22 +149,6 @@ public sealed class SingletonAndUnfilteredCommandsTests
     }
 
     [Fact]
-    public async Task Set_ZbxSetting_still_takes_the_typed_Request_cast_from_a_hashtable()
-    {
-        await using FakeZabbix server = await FakeZabbix.StartAsync();
-        server.On("settings.update", """["work_period"]""");                     // CSettings::update: the names it updated
-        server.On("settings.get", """{"work_period":"1-5,09:00-18:00"}""");
-        using Shell shell = Shell.Open();
-        shell.Connect(server);
-
-        Run run = shell.Invoke("Set-ZbxSetting ([Community.Zabbix.Requests.ZabbixSettingsUpdateRequest]@{ WorkPeriod = '1-5,09:00-18:00' })");
-
-        Assert.Empty(run.Errors);
-        JsonElement request = Assert.Single(server.ParamsOf("settings.update"));
-        Assert.Equal("1-5,09:00-18:00", request.GetProperty("work_period").GetString());
-    }
-
-    [Fact]
     public async Task Get_ZbxApiInfo_carries_the_version_and_connection_details()
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();
@@ -377,19 +361,14 @@ public sealed class SingletonAndUnfilteredCommandsTests
     [Fact]
     public void New_ZbxNetworkDiscoveryCheck_writes_the_fields_it_is_given_by_their_wire_names()
     {
-        // A generated builder (cmdlets.builders): a hashtable keyed by the dcheck's wire fields, an enum as the number the
-        // wire carries, and only the fields given.
+        // A generated builder (cmdlets.builders): the check's request record, which holds only the fields given.
         using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke("""
-            $icmp = New-ZbxNetworkDiscoveryCheck Icmp
-            ($icmp.Keys -join ','), [string]$icmp.type
-            $snmp = New-ZbxNetworkDiscoveryCheck SnmpV2c -CheckKey sysDescr.0 -Ports 161 -Unique
-            (@($snmp.Keys | Sort-Object) -join ','), [string]$snmp.type, $snmp.key_, $snmp.ports, [string]$snmp.uniq
-            """);
+        Run run = shell.Invoke("New-ZbxNetworkDiscoveryCheck Icmp; New-ZbxNetworkDiscoveryCheck SnmpV2c -CheckKey sysDescr.0 -Ports 161 -Unique");
 
         Assert.Empty(run.Errors);
-        Assert.Equal(["type", "12", "key_,ports,type,uniq", "11", "sysDescr.0", "161", "1"], run.Output.Select(o => o.ToString()));
+        Assert.Equal(["""{"type":12}""", """{"type":11,"key_":"sysDescr.0","ports":"161","uniq":"1"}"""],
+            run.Output.Select(check => ZabbixJsonShape.FromShell(new System.Collections.Hashtable { ["part"] = check }).GetProperty("part").GetRawText()));
     }
 
     [Fact]

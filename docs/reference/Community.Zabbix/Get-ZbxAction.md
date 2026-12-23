@@ -97,7 +97,7 @@ Get-ZbxAction
 
 ## DESCRIPTION
 
-An action reacts to events: when its conditions match a trigger, discovery, autoregistration, internal or service event, it sends messages, runs scripts or changes hosts. The Get-ZbxAction cmdlet reads them with action.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole action.get selection in -Filter. -Group, -Host, -Trigger and the other object filters narrow the result to the actions of the objects given, each a name, an id or a piped object. It writes ZabbixAction objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+An action reacts to events: when its conditions match a trigger, discovery, autoregistration, internal or service event, it sends messages, runs scripts or changes hosts. The Get-ZbxAction cmdlet reads them with action.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole action.get selection in -Filter. -Group, -Host, -Trigger and the other object filters narrow the result to the actions of the objects given, each a name, an id or a piped object. It writes ZabbixAction objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

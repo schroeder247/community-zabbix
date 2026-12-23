@@ -17,7 +17,7 @@ New-ZbxActionOperationCondition
 
 ## DESCRIPTION
 
-The condition runs an operation only for problems that are, or are not, acknowledged. The New-ZbxActionOperationCondition cmdlet writes it as a typed object, which the -OperationCondition of New-ZbxActionOperation take as it is, alone or in an array. -ConditionType and -Value are positional. Nothing is sent to the server, so the command needs no connection.
+The condition runs an operation only for problems that are, or are not, acknowledged. The New-ZbxActionOperationCondition cmdlet writes it as a typed object, which the -OperationCondition of New-ZbxActionOperation takes as it is, alone or in an array. -ConditionType and -Value are positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 

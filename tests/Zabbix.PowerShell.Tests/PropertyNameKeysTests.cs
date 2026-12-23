@@ -157,7 +157,7 @@ public sealed class PropertyNameKeysTests
             [int][Community.Zabbix.ZabbixMonths]'All'
             [int][Community.Zabbix.ZabbixWeekdays]'All'
             [int][Community.Zabbix.ZabbixSeverities]'All'
-            (New-ZbxMaintenanceTimePeriod -TimePeriodType Monthly -Every 1 -Month All).month
+            [int](New-ZbxMaintenanceTimePeriod -TimePeriodType Monthly -Every 1 -Month All).Month
             (Get-Command New-ZbxNetworkDiscoveryCheck).Parameters['Unique'].ParameterType.Name
             """);
 

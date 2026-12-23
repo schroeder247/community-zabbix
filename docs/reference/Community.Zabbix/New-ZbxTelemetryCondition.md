@@ -19,7 +19,7 @@ New-ZbxTelemetryCondition
 
 ## DESCRIPTION
 
-A condition compares a column of the telemetry data with a value. The New-ZbxTelemetryCondition cmdlet writes it as a typed object, which the -Condition of New-ZbxTelemetryFilter take as it is, alone or in an array. -Column, -Operator and -Value are positional. Nothing is sent to the server, so the command needs no connection.
+A condition compares a column of the telemetry data with a value. The New-ZbxTelemetryCondition cmdlet writes it as a typed object, which the -Condition of New-ZbxTelemetryFilter takes as it is, alone or in an array. -Column, -Operator and -Value are positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 

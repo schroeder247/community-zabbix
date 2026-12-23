@@ -10,14 +10,14 @@ Builds an excluded downtime for the -ExcludedDowntime of New-ZbxSla and Set-ZbxS
 ```
 New-ZbxSlaExcludedDowntime
    [-Name] <string>
-   [-PeriodFrom] <DateTimeOffset>
-   [-PeriodTo] <DateTimeOffset>
+   [-From] <DateTimeOffset>
+   [-Till] <DateTimeOffset>
    [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-An excluded downtime is a planned period that does not count against an SLA. The New-ZbxSlaExcludedDowntime cmdlet writes it as a typed object, which the -ExcludedDowntime of New-ZbxSla and Set-ZbxSla take as it is, alone or in an array. -Name, -PeriodFrom and -PeriodTo are positional. Nothing is sent to the server, so the command needs no connection.
+An excluded downtime is a planned period that does not count against an SLA. The New-ZbxSlaExcludedDowntime cmdlet writes it as a typed object, which the -ExcludedDowntime of New-ZbxSla and Set-ZbxSla take as it is, alone or in an array. -Name, -From and -Till are positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 
@@ -49,7 +49,7 @@ Name of the excluded downtime.
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -PeriodFrom
+### -From
 
 Start of the excluded downtime, as a Unix timestamp.
 
@@ -64,7 +64,7 @@ Start of the excluded downtime, as a Unix timestamp.
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -PeriodTo
+### -Till
 
 End of the excluded downtime, as a Unix timestamp.
 
@@ -86,7 +86,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `string`: Bound to -Name (ByPropertyName). Text.
-- `DateTimeOffset`: Bound to -PeriodFrom (ByPropertyName), -PeriodTo (ByPropertyName).
+- `DateTimeOffset`: Bound to -From (ByPropertyName), -Till (ByPropertyName).
 
 ## OUTPUTS
 

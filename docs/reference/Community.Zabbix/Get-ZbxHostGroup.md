@@ -89,7 +89,7 @@ Get-ZbxHostGroup
 
 ## DESCRIPTION
 
-A host group is a named set of hosts; permissions, maintenance periods, actions and frontend views select hosts by their groups. The Get-ZbxHostGroup cmdlet reads them with hostgroup.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole hostgroup.get selection in -Filter. -Host, -Graph, -Trigger and the other object filters narrow the result to the host groups of the objects given, each a name, an id or a piped object. It writes ZabbixHostGroup objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A host group is a named set of hosts; permissions, maintenance periods, actions and frontend views select hosts by their groups. The Get-ZbxHostGroup cmdlet reads them with hostgroup.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole hostgroup.get selection in -Filter. -Host, -Graph, -Trigger and the other object filters narrow the result to the host groups of the objects given, each a name, an id or a piped object. It writes ZabbixHostGroup objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

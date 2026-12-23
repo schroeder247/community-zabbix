@@ -65,7 +65,7 @@ A service level agreement sets the uptime a set of services should reach in each
 ### Example 1: Create an SLA
 
 ```powershell
-New-ZbxSla -Name 'Business hours SLA' -Period Monthly -Slo 99.9 -EffectiveDate ([DateTimeOffset]::new(2026, 1, 1, 0, 0, 0, [TimeSpan]::Zero)) -Timezone 'UTC' -ServiceTag @{ Tag = 'service'; Value = 'shop' }
+New-ZbxSla -Name 'Business hours SLA' -Period Monthly -Slo 99.9 -EffectiveDate ([DateTimeOffset]::new(2026, 1, 1, 0, 0, 0, [TimeSpan]::Zero)) -Timezone 'UTC' -ServiceTag (New-ZbxTagFilter 'service' 'shop')
 ```
 
 Creates an SLA named Business hours SLA. The command writes the new SLA, read back from the server.

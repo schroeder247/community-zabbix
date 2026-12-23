@@ -89,7 +89,7 @@ Get-ZbxNetworkDiscoveryRule
 
 ## DESCRIPTION
 
-A network discovery rule scans IP ranges on a schedule with its checks and reports the hosts and services it finds, for discovery actions to act on. The Get-ZbxNetworkDiscoveryRule cmdlet reads them with drule.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole drule.get selection in -Filter. -DiscoveredHost and -DiscoveredService narrow the result to the network discovery rules of the objects given, each a name, an id or a piped object. It writes ZabbixNetworkDiscoveryRule objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A network discovery rule scans IP ranges on a schedule with its checks and reports the hosts and services it finds, for discovery actions to act on. The Get-ZbxNetworkDiscoveryRule cmdlet reads them with drule.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole drule.get selection in -Filter. -DiscoveredHost and -DiscoveredService narrow the result to the network discovery rules of the objects given, each a name, an id or a piped object. It writes ZabbixNetworkDiscoveryRule objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

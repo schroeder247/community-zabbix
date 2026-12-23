@@ -27,6 +27,10 @@ public sealed class ClearZbxSessionLogCommand : ZabbixSessionCmdlet
     [ZabbixAnySessionCompleter]
     public override string[]? Name { get; set; }
 
+    /// <summary>Empties the logs without the confirmation prompt a lowered <c>$ConfirmPreference</c> would raise; <c>-WhatIf</c> and an explicit <c>-Confirm</c> still apply.</summary>
+    [Parameter]
+    public SwitchParameter Force { get; set; }
+
     private protected override bool Concerns(IZabbixSession session) => session is IZabbixLoggedSession;
 
     /// <inheritdoc/>
@@ -34,7 +38,7 @@ public sealed class ClearZbxSessionLogCommand : ZabbixSessionCmdlet
     {
         foreach (IZabbixSession session in Selected())
         {
-            if (session is IZabbixLoggedSession logged && ShouldProcess(session.Name, $"Clear the {session.Kind} session's log")) logged.Logs.Clear();
+            if (session is IZabbixLoggedSession logged && ShouldProcessUnlessForced(session.Name, $"Clear the {session.Kind} session's log", Force)) logged.Logs.Clear();
         }
     }
 }

@@ -63,7 +63,7 @@ addresses. On the [lab server](../start/lab.md) they are `http://localhost:8080/
 ```powershell
 $token = Read-Host -AsSecureString 'API token'
 Connect-ZbxServer -Uri https://zabbix.example/ -ApiToken $token -Trapper zabbix.example:10051 -PassThru
-Get-ZbxApiVersion
+(Get-ZbxApiInfo).Version
 ```
 
 ```text

@@ -12,6 +12,7 @@ Empties the log buffers of running agents, proxies and watches.
 ```
 Clear-ZbxSessionLog
    [-Name] <string[]>
+   [-Force]
    [-Kind <ZabbixSessionKind[]>]
    [-WhatIf]
    [-Confirm]
@@ -22,6 +23,7 @@ Clear-ZbxSessionLog
 
 ```
 Clear-ZbxSessionLog
+   [-Force]
    -InputObject <IZabbixSession[]>
    [-Kind <ZabbixSessionKind[]>]
    [-WhatIf]
@@ -82,6 +84,21 @@ The sessions' names (the -Name each was started with), with wildcards, given or 
 | Default value | None |
 | Pipeline input | True (ByValue) |
 | Wildcards | True |
+
+### -Force
+
+Empties the logs without the confirmation prompt a lowered $ConfirmPreference would raise; -WhatIf and an explicit -Confirm still apply.
+
+| | |
+| --- | --- |
+| Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
 
 ### -InputObject
 

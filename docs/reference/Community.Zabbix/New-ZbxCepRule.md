@@ -63,7 +63,7 @@ An event processing rule matches incoming events against a filter within a time 
 ### Example 1: Create an event processing rule
 
 ```powershell
-New-ZbxCepRule -Name 'Tag web alerts' -Position 1 -Description 'Tags the alerts of the web tier' -Operation @{ Position = 1; ExecuteWhen = 'EventOccurred'; Type = 'AddTag'; Tag = 'tier'; TagValue = 'web' }
+New-ZbxCepRule -Name 'Tag web alerts' -Position 1 -Description 'Tags the alerts of the web tier' -Operation (New-ZbxCepOperation AddTag EventOccurred -Position 1 -Tag 'tier' -TagValue 'web')
 ```
 
 Creates an event processing rule named Tag web alerts. The operation adds the tag tier=web to every event the rule sees (type 11 adds a tag; execute_when 0 runs it when the event occurs); the command writes the new rule, read back from the server.

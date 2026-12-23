@@ -55,7 +55,7 @@ An event correlation closes problems when a new event matches them by tag, tag v
 ### Example 1: Create an event correlation
 
 ```powershell
-New-ZbxCorrelation -Name 'Disaster correlation' -Filter @{ EvaluationType = 'AndOr'; Conditions = @(New-ZbxCorrelationCondition NewEventTag -Tag 'scope') } -Operation (New-ZbxCorrelationOperation Old)
+New-ZbxCorrelation -Name 'Disaster correlation' -Filter (New-ZbxCorrelationFilter AndOr (New-ZbxCorrelationCondition NewEventTag -Tag 'scope')) -Operation (New-ZbxCorrelationOperation Old)
 ```
 
 Creates an event correlation named Disaster correlation. The command writes the new event correlation, read back from the server.

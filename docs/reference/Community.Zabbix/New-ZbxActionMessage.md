@@ -18,7 +18,7 @@ New-ZbxActionMessage
 
 ## DESCRIPTION
 
-The message is what an operation sends, through one media type or every one the user has. The New-ZbxActionMessage cmdlet writes it as a typed object, which the -OperationMessage of New-ZbxActionOperation take as it is, alone or in an array. -Subject and -Message are positional. Nothing is sent to the server, so the command needs no connection.
+The message is what an operation sends, through one media type or every one the user has. The New-ZbxActionMessage cmdlet writes it as a typed object, which the -OperationMessage of New-ZbxActionOperation takes as it is, alone or in an array. -Subject and -Message are positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 

@@ -93,7 +93,7 @@ Get-ZbxGraph
 
 ## DESCRIPTION
 
-A graph plots the values of one or more items over time, as lines, stacked areas, a pie or an exploded pie. The Get-ZbxGraph cmdlet reads them with graph.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole graph.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the graphs of the objects given, each a name, an id or a piped object. It writes ZabbixGraph objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A graph plots the values of one or more items over time, as lines, stacked areas, a pie or an exploded pie. The Get-ZbxGraph cmdlet reads them with graph.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole graph.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the graphs of the objects given, each a name, an id or a piped object. It writes ZabbixGraph objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

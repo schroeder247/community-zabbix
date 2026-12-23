@@ -53,7 +53,7 @@ public sealed class ActiveProxyStartCommandTests
         finally
         {
             gate.Set();
-            shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
             await server.DisposeAsync();
         }
     }
@@ -79,12 +79,12 @@ public sealed class ActiveProxyStartCommandTests
             Assert.Equal(0, Volatile.Read(ref answered));
             var session = Assert.IsType<ZabbixActiveProxySession>(Assert.Single(started.Output).BaseObject);
             Assert.Null(session.Status.LastConfigured);
-            Assert.Same(session, Assert.Single(shell.Invoke("Get-ZbxActiveProxy probe").Output).BaseObject);
+            Assert.Same(session, Assert.Single(shell.Invoke("Get-ZbxSession probe").Output).BaseObject);
         }
         finally
         {
             gate.Set();
-            shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
             await server.DisposeAsync();
         }
     }
@@ -107,11 +107,11 @@ public sealed class ActiveProxyStartCommandTests
             Assert.Contains($"127.0.0.1:{server.Port}", warning, StringComparison.Ordinal);
             Assert.Contains("proxy \"zbx-proxy\" not found", warning, StringComparison.Ordinal);   // the server's words
             Assert.Equal("proxy \"zbx-proxy\" not found", session.Status.LastRefusal);            // which the status keeps
-            Assert.Same(session, Assert.Single(shell.Invoke("Get-ZbxActiveProxy probe").Output).BaseObject);
+            Assert.Same(session, Assert.Single(shell.Invoke("Get-ZbxSession probe").Output).BaseObject);
         }
         finally
         {
-            shell.Invoke("Stop-ZbxActiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
             await server.DisposeAsync();
         }
     }
@@ -144,7 +144,7 @@ public sealed class ActiveProxyStartCommandTests
             Assert.Contains($"127.0.0.1:{server.Port}", error.Exception.Message, StringComparison.Ordinal);
             Assert.Contains("30 seconds", error.Exception.Message, StringComparison.Ordinal);
             Assert.Contains("-NoWait", error.Exception.Message, StringComparison.Ordinal);
-            Assert.Empty(shell.Invoke("Get-ZbxActiveProxy").Output);
+            Assert.Empty(shell.Invoke("Get-ZbxSession").Output);
         }
         finally
         {
@@ -176,7 +176,7 @@ public sealed class ActiveProxyStartCommandTests
                 await Assert.ThrowsAsync<PipelineStoppedException>(() => call.Running.WaitAsync(Guard, TestContext.Current.CancellationToken));
             }
 
-            Assert.Empty(shell.Invoke("Get-ZbxActiveProxy").Output);
+            Assert.Empty(shell.Invoke("Get-ZbxSession").Output);
         }
         finally
         {
@@ -193,6 +193,6 @@ public sealed class ActiveProxyStartCommandTests
         Run run = shell.Invoke("Start-ZbxActiveProxy probe zbx-proxy '127.0.0.1:1' -Confirm:$false -NoWait -Timeout 5");
 
         Assert.Contains("AmbiguousParameterSet", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
-        Assert.Empty(shell.Invoke("Get-ZbxActiveProxy").Output);
+        Assert.Empty(shell.Invoke("Get-ZbxSession").Output);
     }
 }

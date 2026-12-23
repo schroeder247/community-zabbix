@@ -97,7 +97,7 @@ Get-ZbxMap
 
 ## DESCRIPTION
 
-A network map draws hosts, host groups, triggers and other maps as icons joined by links, colored by the problems behind them. The Get-ZbxMap cmdlet reads them with map.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole map.get selection in -Filter. -User narrows the result to the network maps of the given users, each a name, an id or a piped object. It writes ZabbixMap objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A network map draws hosts, host groups, triggers and other maps as icons joined by links, colored by the problems behind them. The Get-ZbxMap cmdlet reads them with map.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole map.get selection in -Filter. -User narrows the result to the network maps of the given users, each a name, an id or a piped object. It writes ZabbixMap objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

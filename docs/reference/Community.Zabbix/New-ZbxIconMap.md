@@ -51,7 +51,7 @@ An icon map picks a map element's icon from the host's inventory, such as a rout
 ### Example 1: Create an icon map
 
 ```powershell
-New-ZbxIconMap -Name 'Server icons' -DefaultIcon 'Server_(96)' -Mapping @{ IconId = (Get-ZbxImage -Name 'Router_(96)').ImageId; Expression = 'router'; InventoryLink = 'Type' }
+New-ZbxIconMap -Name 'Server icons' -DefaultIcon 'Server_(96)' -Mapping (Get-ZbxImage -Name 'Router_(96)' | New-ZbxIconMapping -InventoryLink Type -Expression 'router')
 ```
 
 Creates an icon map named Server icons. The command writes the new icon map, read back from the server.

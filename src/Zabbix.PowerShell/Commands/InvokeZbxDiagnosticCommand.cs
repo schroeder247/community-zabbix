@@ -33,6 +33,7 @@ public sealed class InvokeZbxDiagnosticCommand : ZabbixServerCmdlet
     /// <summary>The proxy to ask, instead of the server: an id, a name, or the object from <c>Get-ZbxProxy</c>.</summary>
     [Parameter(ValueFromPipeline = true)]
     [Alias("ProxyId")]
+    [ValidateNotNull]                                                                   // a $null names no proxy, and without one the server itself reports
     [ZabbixReference<ZabbixProxy>]
     [ZabbixCompleter<ZabbixProxy>]
     public ZabbixReference<ZabbixProxy>? Proxy { get; set; }

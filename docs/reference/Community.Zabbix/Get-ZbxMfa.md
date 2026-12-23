@@ -69,7 +69,7 @@ Get-ZbxMfa
 
 ## DESCRIPTION
 
-A multi-factor authentication method asks users for a second factor at login: a time-based one-time password or Duo Universal Prompt. The Get-ZbxMfa cmdlet reads them with mfa.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole mfa.get selection in -Filter. It writes ZabbixMfaMethod objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A multi-factor authentication method asks users for a second factor at login: a time-based one-time password or Duo Universal Prompt. The Get-ZbxMfa cmdlet reads them with mfa.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole mfa.get selection in -Filter. It writes ZabbixMfaMethod objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

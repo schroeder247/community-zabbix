@@ -17,7 +17,7 @@ New-ZbxMapLinkThreshold
 
 ## DESCRIPTION
 
-A threshold draws a link in another color and style once its item's value reaches it. The New-ZbxMapLinkThreshold cmdlet writes it as a typed object, which the -Threshold of New-ZbxMapLink take as it is, alone or in an array. -Threshold and -Color are positional. Nothing is sent to the server, so the command needs no connection.
+A threshold draws a link in another color and style once its item's value reaches it. The New-ZbxMapLinkThreshold cmdlet writes it as a typed object, which the -Threshold of New-ZbxMapLink takes as it is, alone or in an array. -Threshold and -Color are positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 

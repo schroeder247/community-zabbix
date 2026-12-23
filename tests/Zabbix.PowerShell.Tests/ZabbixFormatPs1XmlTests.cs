@@ -412,7 +412,7 @@ public sealed class ZabbixFormatPs1XmlTests
             foreach ($entry in $read) {
                 $type, $member = $entry -split ' '
                 $t = ($type -replace '#.*$') -as [type]
-                if (-not $t) { continue }    # a type name a command gives an object of note properties, such as Get-ZbxServerInfo's
+                if (-not $t) { continue }    # a type name a command gives an object of note properties
                 if (-not ($t.GetProperties([Reflection.BindingFlags]'Public,Instance,FlattenHierarchy') | Where-Object Name -EQ $member)) { "$($entry): no such property" }
             }
             """);

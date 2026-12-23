@@ -505,6 +505,7 @@ public sealed class PipelineMatrixTests
                 if (t.IsArray) t = t.GetElementType()!;
                 if (t == typeof(string)) return "'zbx-x'";
                 if (t == typeof(System.Security.SecureString)) return "(ConvertTo-SecureString 'x' -AsPlainText -Force)";
+                if (t == typeof(PSCredential)) return "([pscredential]::new('probe', (ConvertTo-SecureString 'x' -AsPlainText -Force)))";
                 if (t.IsEnum) return "'" + Enum.GetNames(t)[0] + "'";
                 if (IsId(t) || t.IsGenericType) return "'1'";
                 if (t == typeof(int) || t == typeof(long)) return "1";

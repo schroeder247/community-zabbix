@@ -89,8 +89,8 @@ Wait-ZbxSession
 - `Wait-ZbxSession` is a command of `Community.Zabbix`, which the agent and proxy modules load, so it is there with either
   of them. Without arguments it waits for every session of the PowerShell session, of every kind: a script that starts an
   active agent, a passive agent and a proxy ends with the one command. It returns when the last session has stopped.
-- `-Name` takes names and wildcards and selects the sessions of any kind that have the name. A `Get-` command's sessions can
-  be piped instead, kinds together: `@(Get-ZbxActiveAgent; Get-ZbxPassiveProxy) | Wait-ZbxSession`. `-Timeout` ends the wait
+- `-Name` takes names and wildcards and selects the sessions of any kind that have the name. `-Kind` narrows them
+  to a kind, and `Get-ZbxSession`'s output can be piped instead. `-Timeout` ends the wait
   after that long and leaves the sessions running.
 - While it waits, it writes the warnings and errors the sessions log, as they happen, to the script's streams, where a service
   manager or a container's log collects them.
@@ -235,7 +235,7 @@ connection, as in [chapter 1](01-quickstart.md#1-connect), and uses the lab's tr
    Start-ZbxPassiveAgent -Name psk-agent -HostName 'psk-01' -AllowedPeer 127.0.0.1 -Port 30152 -PskIdentity 'psk-01' -Psk ./psk-01.psk
    Get-ZbxAgentItem -Agent 127.0.0.1:30152 -Key agent.ping -PskIdentity 'psk-01' -Psk ./psk-01.psk
    Get-ZbxAgentItem -Agent 127.0.0.1:30152 -Key agent.ping
-   Stop-ZbxPassiveAgent -Name psk-agent
+   Stop-ZbxSession -Name psk-agent
    ```
 
    ```text

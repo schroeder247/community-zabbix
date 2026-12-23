@@ -24,7 +24,7 @@ New-ZbxCepCondition
 
 ## DESCRIPTION
 
-A condition matches events by their name, tags, severity, host or time. The New-ZbxCepCondition cmdlet writes it as a typed object, which the -Condition of New-ZbxCepFilter take as it is, alone or in an array. -Type and -Operator are positional. Nothing is sent to the server, so the command needs no connection.
+A condition matches events by their name, tags, severity, host or time. The New-ZbxCepCondition cmdlet writes it as a typed object, which the -Condition of New-ZbxCepFilter takes as it is, alone or in an array. -Type and -Operator are positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 

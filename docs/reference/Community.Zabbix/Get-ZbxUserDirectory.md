@@ -73,7 +73,7 @@ Get-ZbxUserDirectory
 
 ## DESCRIPTION
 
-A user directory is an LDAP server or a SAML identity provider that users authenticate against and, with provisioning, are created from. The Get-ZbxUserDirectory cmdlet reads them with userdirectory.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole userdirectory.get selection in -Filter. It writes ZabbixUserDirectory objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A user directory is an LDAP server or a SAML identity provider that users authenticate against and, with provisioning, are created from. The Get-ZbxUserDirectory cmdlet reads them with userdirectory.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole userdirectory.get selection in -Filter. It writes ZabbixUserDirectory objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

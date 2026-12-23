@@ -18,7 +18,7 @@ New-ZbxTelemetryAggregate
 
 ## DESCRIPTION
 
-An aggregated column is a count, a sum or another function over a column of the telemetry data. The New-ZbxTelemetryAggregate cmdlet writes it as a typed object, which the -AggregatedColumn of New-ZbxTelemetryQuery take as it is, alone or in an array. -Function, -Alias and -Column are positional. Nothing is sent to the server, so the command needs no connection.
+An aggregated column is a count, a sum or another function over a column of the telemetry data. The New-ZbxTelemetryAggregate cmdlet writes it as a typed object, which the -AggregatedColumn of New-ZbxTelemetryQuery takes as it is, alone or in an array. -Function, -Alias and -Column are positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 

@@ -398,39 +398,20 @@ public sealed class GeneratedCrudCommandsTests
     }
 
     [Fact]
-    public void New_ZbxTag_builds_a_hashtable_any_owners_tag_record_casts_from()
+    public void New_ZbxTag_builds_the_typed_tag()
     {
         using Shell shell = Shell.Open();
 
         Run run = shell.Invoke("New-ZbxTag -Tag 'env' -Value 'prod'");
 
         Assert.Empty(run.Errors);
-        var tag = Assert.IsType<System.Collections.Hashtable>(Assert.Single(run.Output).BaseObject);
-        Assert.Equal("env", tag["Tag"]);
-        Assert.Equal("prod", tag["Value"]);
-    }
-
-    [Theory]
-    [InlineData("New-ZbxActionCondition -ConditionType HostGroup -Value 7", "conditiontype", "$c.conditiontype")]
-    [InlineData("New-ZbxLldMacroPath -LowLevelDiscoveryMacro '{#FS}' -Path '$.fs'", "lld_macro", "$c.lld_macro")]
-    [InlineData("New-ZbxMaintenanceTimePeriod Onetime -Period 3600", "timeperiod_type", "$c.timeperiod_type")]
-    [InlineData("New-ZbxMapShape -Type Rectangle -X 10 -Y 20 -Width 30 -Height 40", "x", "$c.X")]
-    [InlineData("New-ZbxTag -Tag env -Value prod", "tag", "$c.Tag")]
-    [InlineData("New-ZbxNetworkDiscoveryCheck Icmp -Unique", "uniq", "$c.UNIQ")]
-    public void Nested_builders_key_their_hashtable_by_wire_name_and_resolve_members_case_insensitively(string build, string wireKey, string read)
-    {
-        // The builders key by the record's wire name, case-insensitively, so $c.conditiontype finds the key the way
-        // PowerShell's own @{} would; a case-sensitive hashtable keyed by C# member names would miss it.
-        using Shell shell = Shell.Open();
-
-        Run run = shell.Invoke("$c = " + build + "; $c.Keys -ccontains '" + wireKey + "'; $null -ne " + read);
-
-        Assert.Empty(run.Errors);
-        Assert.Equal(["True", "True"], run.Output.Select(o => o.ToString()));
+        var tag = Assert.IsType<ZabbixTagRequest>(Assert.Single(run.Output).BaseObject);
+        Assert.Equal("env", tag.Tag);
+        Assert.Equal("prod", tag.Value);
     }
 
     [Fact]
-    public async Task A_wire_keyed_action_condition_builds_the_action_create_filter()
+    public async Task A_built_action_condition_goes_into_the_action_create_filter()
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("action.create", """{"actionids":["5"]}""");
@@ -440,13 +421,10 @@ public sealed class GeneratedCrudCommandsTests
 
         Run run = shell.Invoke("""
             $c = New-ZbxActionCondition -ConditionType HostGroup -Value 7
-            $c.conditiontype
             New-ZbxAction -Name next-a -EventSource Triggers -Filter @{ evaltype = 0; conditions = @($c) } -Confirm:$false | Out-Null
             """);
 
         Assert.Empty(run.Errors);
-        // The wire's number, not the CLR member name: a raw-API body built from "HostGroup" is refused by action.create.
-        Assert.Equal("0", Assert.Single(run.Output).ToString());
         JsonElement condition = Assert.Single(Assert.Single(server.ParamsOf("action.create")).GetProperty("filter").GetProperty("conditions").EnumerateArray());
         Assert.Equal(0, condition.GetProperty("conditiontype").GetInt32());
         Assert.Equal("7", condition.GetProperty("value").GetString());

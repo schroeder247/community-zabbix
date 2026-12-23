@@ -111,7 +111,7 @@ internal sealed partial class ZabbixCmdletEmitter
                 : (scopes.Count > 3 ? string.Join(", ", named) + " and the other object filters" : Series(named)) + " narrow the result to the " + help.Nouns + " of the objects given, each a name, an id or a piped object.");
         }
         description.Add("It writes " + Prefixed(entity.Read.Name) + " objects"
-            + (hasSelect ? ", with their related objects when -Include names them," : string.Empty)
+            + (hasSelect ? ", with their related objects when -Include names them" : string.Empty)
             + "; it needs a connection made with Connect-ZbxServer.");
 
         string required = string.Concat(requiredFilters
@@ -389,7 +389,7 @@ internal sealed partial class ZabbixCmdletEmitter
         var description = new List<string>
         {
             what,
-            "The New-Zbx" + concept + " cmdlet writes it as a typed object, which " + use + " take as it is, alone or in an array.",
+            "The New-Zbx" + concept + " cmdlet writes it as a typed object, which " + use + (use.Contains(" and ", StringComparison.Ordinal) ? " take" : " takes") + " as it is, alone or in an array.",
         };
         if (positional.Count > 0) description.Add(Series([.. positional.Select(p => "-" + p)]) + (positional.Count == 1 ? " is" : " are") + " positional.");
         description.Add("Nothing is sent to the server, so the command needs no connection.");

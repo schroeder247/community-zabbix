@@ -168,7 +168,8 @@ public sealed class ZabbixTypesPs1XmlTests
             Get-Command -Module Community.Zabbix -Verb Get | Where-Object { $_.Parameters.ContainsKey('Name') } | ForEach-Object {
                 foreach ($type in $_.OutputType.Type) {
                     $members = @($type.GetProperties().Name) + @((Get-TypeData -TypeName $type.FullName).Members.Keys)
-                    if ($members -notcontains 'Name') { $_.Name + ': ' + $type.Name }
+                    # A session's log line is selected by the session's name, which its Session note holds.
+                    if ($members -notcontains 'Name' -and $type.Name -ne 'ZabbixSessionLogEntry') { $_.Name + ': ' + $type.Name }
                 }
             }
             """);

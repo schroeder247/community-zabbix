@@ -12,7 +12,7 @@ using Community.Zabbix.Protocol;
 
 namespace Community.Zabbix.PowerShell.Tests;
 
-/// <summary>The passive-proxy listener: <c>Start-/Get-/Stop-ZbxPassiveProxy</c>, <c>Get-ZbxPassiveProxyLog</c>, <c>Write-ZbxPassiveProxyHistory</c>.</summary>
+/// <summary>The passive-proxy listener: <c>Start-ZbxPassiveProxy</c>, <c>Get-/Stop-ZbxSession</c>, <c>Get-ZbxSessionLog</c>, <c>Write-ZbxProxyHistory</c>.</summary>
 public sealed class PassiveProxyCommandsTests
 {
     [Fact]
@@ -27,12 +27,12 @@ public sealed class PassiveProxyCommandsTests
             Assert.Equal("probe", session.Name);
             Assert.NotNull(session.Listener);
 
-            Run found = shell.Invoke("Get-ZbxPassiveProxy probe");
+            Run found = shell.Invoke("Get-ZbxSession probe");
             Assert.Same(session, Assert.Single(found.Output).BaseObject);
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -47,11 +47,11 @@ public sealed class PassiveProxyCommandsTests
             Run again = shell.Invoke("Start-ZbxPassiveProxy probe 127.0.0.1 -Version 7.4 -Port 0 -Confirm:$false");
 
             Assert.Contains("ZabbixPassiveProxyNameInUse", Assert.Single(again.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
-            Assert.Single(shell.Invoke("Get-ZbxPassiveProxy").Output);
+            Assert.Single(shell.Invoke("Get-ZbxSession").Output);
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -61,11 +61,11 @@ public sealed class PassiveProxyCommandsTests
         using Shell shell = Shell.Open();
         shell.Invoke("Start-ZbxPassiveProxy probe 127.0.0.1 -Version 7.4 -Port 0 -Confirm:$false");
 
-        Run stopped = shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
+        Run stopped = shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         Assert.Empty(stopped.Errors);
 
-        Run after = shell.Invoke("Get-ZbxPassiveProxy probe");
-        Assert.Contains("ZabbixPassiveProxyNotFound", Assert.Single(after.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Run after = shell.Invoke("Get-ZbxSession probe");
+        Assert.Contains("ZabbixSessionNotFound", Assert.Single(after.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -73,10 +73,10 @@ public sealed class PassiveProxyCommandsTests
     {
         using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke("Get-ZbxPassiveProxy nope");
+        Run run = shell.Invoke("Get-ZbxSession nope");
 
         Assert.Empty(run.Output);
-        Assert.Contains("ZabbixPassiveProxyNotFound", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Contains("ZabbixSessionNotFound", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -87,7 +87,7 @@ public sealed class PassiveProxyCommandsTests
         {
             ZabbixPassiveProxySession session = await StartConfiguredAsync(shell, "agent.ping");
 
-            Run sent = shell.Invoke("Write-ZbxPassiveProxyHistory probe web-01 agent.ping 1 -Confirm:$false");
+            Run sent = shell.Invoke("Write-ZbxProxyHistory probe web-01 agent.ping 1 -Confirm:$false");
 
             Assert.Empty(sent.Errors);
             Assert.True(session.Store!.TryLease(out ZabbixStoreEntry<ZabbixValue> entry));
@@ -95,20 +95,20 @@ public sealed class PassiveProxyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
     [Fact]
-    public async Task Write_ZbxPassiveProxyHistory_and_a_Register_command_take_the_session_Get_ZbxPassiveProxy_writes_from_the_pipeline()
+    public async Task Write_ZbxProxyHistory_and_a_Register_command_take_the_session_Get_ZbxPassiveProxy_writes_from_the_pipeline()
     {
         using Shell shell = Shell.Open();
         try
         {
             ZabbixPassiveProxySession session = await StartConfiguredAsync(shell, "agent.ping");
 
-            Run sent = shell.Invoke("Get-ZbxPassiveProxy probe | Write-ZbxPassiveProxyHistory -HostName web-01 -Key agent.ping -Value 1 -Confirm:$false");
-            Run registered = shell.Invoke("Get-ZbxPassiveProxy probe | Register-ZbxPassiveProxyConfigHandler -ScriptBlock { 'not today' } -PassThru");
+            Run sent = shell.Invoke("Get-ZbxSession probe | Write-ZbxProxyHistory -HostName web-01 -Key agent.ping -Value 1 -Confirm:$false");
+            Run registered = shell.Invoke("Get-ZbxSession probe | Register-ZbxPassiveProxyConfigHandler -ScriptBlock { 'not today' } -PassThru");
 
             Assert.Empty(sent.Errors);
             Assert.True(session.Store!.TryLease(out ZabbixStoreEntry<ZabbixValue> entry));
@@ -118,12 +118,12 @@ public sealed class PassiveProxyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
     [Fact]
-    public async Task Write_ZbxPassiveProxyHistory_stamps_each_write_in_one_second_at_its_own_instant()
+    public async Task Write_ZbxProxyHistory_stamps_each_write_in_one_second_at_its_own_instant()
     {
         // Stamped at the whole second (ns 0), three writes of one item in one second would meet on history's
         // (itemid, clock, ns) key, where the server keeps one. On a frozen clock each call of the runspace still gets its
@@ -141,7 +141,7 @@ public sealed class PassiveProxyCommandsTests
             Assert.Equal("success", ack.GetProperty("response").GetString());
 
             foreach (string value in (string[])["a", "b", "c"])
-                Assert.Empty(shell.Invoke($"Write-ZbxPassiveProxyHistory probe web-01 app.status {value} -Confirm:$false").Errors);
+                Assert.Empty(shell.Invoke($"Write-ZbxProxyHistory probe web-01 app.status {value} -Confirm:$false").Errors);
 
             (long Clock, int Ns)[] stamps = [.. Enumerable.Range(0, 3).Select(_ =>
             {
@@ -155,7 +155,7 @@ public sealed class PassiveProxyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -170,37 +170,37 @@ public sealed class PassiveProxyCommandsTests
             await StartConfiguredAsync(shell, "app.count");
 
             Run run = shell.Invoke("""
-                1..1000 | ForEach-Object { [pscustomobject]@{ Host = 'web-01'; Key = $(if ($_ -eq 500) { 'bad key[' } else { 'app.count' }); Value = "$_" } } | Write-ZbxPassiveProxyHistory probe -Confirm:$false -Verbose
+                1..1000 | ForEach-Object { [pscustomobject]@{ Host = 'web-01'; Key = $(if ($_ -eq 500) { 'bad key[' } else { 'app.count' }); Value = "$_" } } | Write-ZbxProxyHistory probe -Confirm:$false -Verbose
                 """);
 
             Assert.StartsWith("ParameterArgumentTransformationError,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
-            Assert.Equal(999, run.Verbose.Count(line => line.Contains("Write passive-proxy history", StringComparison.Ordinal)));
+            Assert.Equal(999, run.Verbose.Count(line => line.Contains("Write proxy history", StringComparison.Ordinal)));
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
     [Fact]
-    public void Write_ZbxPassiveProxyHistory_of_an_unknown_session_is_one_binding_error()
+    public void Write_ZbxProxyHistory_of_an_unknown_session_is_one_binding_error()
     {
         using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke("Write-ZbxPassiveProxyHistory nope web-01 agent.ping 1 -Confirm:$false");
+        Run run = shell.Invoke("Write-ZbxProxyHistory nope web-01 agent.ping 1 -Confirm:$false");
 
         Assert.Contains("ParameterArgumentTransformationError", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void Get_ZbxPassiveProxyLog_of_an_unknown_session_is_one_non_terminating_error()
+    public void Get_ZbxSessionLog_of_an_unknown_session_is_one_non_terminating_error()
     {
         using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke("Get-ZbxPassiveProxyLog nope");
+        Run run = shell.Invoke("Get-ZbxSessionLog nope");
 
         Assert.Empty(run.Output);
-        Assert.Contains("ZabbixPassiveProxyNotFound", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Contains("ZabbixSessionNotFound", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
     }
 
     // A passive proxy named probe whose server has pushed it one monitored host, web-01, with one enabled item per key:
@@ -251,7 +251,7 @@ public sealed class PassiveProxyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -266,7 +266,7 @@ public sealed class PassiveProxyCommandsTests
             int port = ((IPEndPoint)session.Listener!.LocalEndPoints[0]!).Port;
 
             Run registered = shell.Invoke("""
-                Register-ZbxPassiveProxyDataProvider probe { [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.ZabbixProxyHistoryItem[]]@([Community.Zabbix.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'provided'))) } -PassThru
+                Register-ZbxProxyDataProvider probe { [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.ZabbixProxyHistoryItem[]]@([Community.Zabbix.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'provided'))) } -PassThru
                 """);
             Assert.Empty(registered.Errors);
 
@@ -276,7 +276,7 @@ public sealed class PassiveProxyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -303,7 +303,7 @@ public sealed class PassiveProxyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -329,7 +329,7 @@ public sealed class PassiveProxyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -353,7 +353,7 @@ public sealed class PassiveProxyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
@@ -379,12 +379,12 @@ public sealed class PassiveProxyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 
     [Fact]
-    public async Task Write_ZbxPassiveProxyHistory_reports_each_value_its_configuration_refuses_and_writes_the_rest()
+    public async Task Write_ZbxProxyHistory_reports_each_value_its_configuration_refuses_and_writes_the_rest()
     {
         // The store drops a value for an item its configuration doesn't name and tells no one: the command says so, as
         // that row's error, and the pipeline goes on to the next row.
@@ -394,7 +394,7 @@ public sealed class PassiveProxyCommandsTests
             ZabbixPassiveProxySession session = await StartConfiguredAsync(shell, "app.status");
 
             Run written = shell.Invoke("""
-                'app.other', 'app.status', 'app.missing' | ForEach-Object { [pscustomobject]@{ Host = 'web-01'; Key = $_; Value = 'ok' } } | Write-ZbxPassiveProxyHistory probe -Confirm:$false
+                'app.other', 'app.status', 'app.missing' | ForEach-Object { [pscustomobject]@{ Host = 'web-01'; Key = $_; Value = 'ok' } } | Write-ZbxProxyHistory probe -Confirm:$false
                 """);
 
             Assert.Equal(2, written.Errors.Count);
@@ -406,7 +406,7 @@ public sealed class PassiveProxyCommandsTests
         }
         finally
         {
-            shell.Invoke("Stop-ZbxPassiveProxy probe -Confirm:$false");
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
         }
     }
 }

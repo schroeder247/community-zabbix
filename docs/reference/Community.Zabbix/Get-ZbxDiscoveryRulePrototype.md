@@ -157,7 +157,7 @@ Get-ZbxDiscoveryRulePrototype
 
 ## DESCRIPTION
 
-A discovery rule prototype is a discovery rule that a parent discovery rule creates for each entity it finds, for nested discovery (Zabbix 7.4 and later). The Get-ZbxDiscoveryRulePrototype cmdlet reads them with discoveryruleprototype.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole discoveryruleprototype.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the discovery rule prototypes of the objects given, each a name, an id or a piped object. It writes ZabbixDiscoveryRulePrototype objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A discovery rule prototype is a discovery rule that a parent discovery rule creates for each entity it finds, for nested discovery (Zabbix 7.4 and later). The Get-ZbxDiscoveryRulePrototype cmdlet reads them with discoveryruleprototype.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole discoveryruleprototype.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the discovery rule prototypes of the objects given, each a name, an id or a piped object. It writes ZabbixDiscoveryRulePrototype objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

@@ -85,9 +85,9 @@ Where no browser can open, as in an SSH session, `Show-ZbxPage` warns and writes
 
 | Module | Commands | What it holds |
 | --- | --- | --- |
-| `Community.Zabbix` | 273 | The per-runspace context, the generated object commands, the admin, `Send-ZbxData`, `Get-ZbxAgentItem`, history, watch, and configuration commands, and `Show-ZbxPage` |
-| `Community.Zabbix.Agent` | 19 | Active and passive agent sessions, scriptblock item handlers, and agent-host provisioning |
-| `Community.Zabbix.Proxy` | 34 | Active and passive proxy sessions, the proxy protocol's builders, and the connector stream |
+| `Community.Zabbix` | 325 | The per-runspace context, the generated object commands and the helpers that build their parts, the commands every session shares, the admin, `Send-ZbxData`, `Get-ZbxAgentItem`, history, watch, and configuration commands, and `Show-ZbxPage` |
+| `Community.Zabbix.Agent` | 9 | Active and passive agent sessions, scriptblock item handlers, and agent-host provisioning |
+| `Community.Zabbix.Proxy` | 21 | Active and passive proxy sessions, their data providers and handlers, the proxy protocol's builders, and the connector stream |
 
 - Importing a sibling imports `Community.Zabbix` first, and both share its connections and sessions.
 - A session that only manages a server never loads the hosting and listener libraries.
@@ -134,8 +134,8 @@ authenticated read, and adds the connection. A refused token or password ends th
   closes one by its name and writes a non-terminating error when no connection has it, so a cleanup can silence it with
   `-ErrorAction SilentlyContinue`. When it closes the current one, no other becomes current until `Set-ZbxContext` names one.
   Closing the runspace or `Remove-Module Community.Zabbix` closes them all and stops the runspace's sessions.
-- `Get-ZbxApiInfo` and `Get-ZbxServerInfo` say what a connection talks to: its name, endpoint, and authentication, and the
-  server's API version.
+- `Get-ZbxApiInfo` says what a connection talks to: its name, endpoint, trapper and authentication, and the server's API version,
+  read from the server (`(Get-ZbxApiInfo).Version`).
 
 ## Get objects
 

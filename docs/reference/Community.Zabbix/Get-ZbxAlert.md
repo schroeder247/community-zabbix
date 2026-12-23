@@ -96,7 +96,7 @@ Get-ZbxAlert
 
 ## DESCRIPTION
 
-An alert is a message or a remote command an action sent or ran for an event, with its recipient, status and any error. The Get-ZbxAlert cmdlet reads them with alert.get: all of them (-First and -Skip page them), by id with -Id or from the pipeline, or with the whole alert.get selection in -Filter. -Group, -Host, -Action and the other object filters narrow the result to the alerts of the objects given, each a name, an id or a piped object. It writes ZabbixAlert objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+An alert is a message or a remote command an action sent or ran for an event, with its recipient, status and any error. The Get-ZbxAlert cmdlet reads them with alert.get: all of them (-First and -Skip page them), by id with -Id or from the pipeline, or with the whole alert.get selection in -Filter. -Group, -Host, -Action and the other object filters narrow the result to the alerts of the objects given, each a name, an id or a piped object. It writes ZabbixAlert objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

@@ -75,7 +75,7 @@ Get-ZbxNetworkDiscoveryCheck
 
 ## DESCRIPTION
 
-A network discovery check is one probe of a network discovery rule: a Zabbix agent key, an SNMP OID, ICMP ping or a service port such as SSH or HTTP. The Get-ZbxNetworkDiscoveryCheck cmdlet reads them with dcheck.get: all of them (-First and -Skip page them), by id with -Id or from the pipeline, or with the whole dcheck.get selection in -Filter. -NetworkDiscoveryRule and -DiscoveredService narrow the result to the network discovery checks of the objects given, each a name, an id or a piped object. It writes ZabbixNetworkDiscoveryCheck objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A network discovery check is one probe of a network discovery rule: a Zabbix agent key, an SNMP OID, ICMP ping or a service port such as SSH or HTTP. The Get-ZbxNetworkDiscoveryCheck cmdlet reads them with dcheck.get: all of them (-First and -Skip page them), by id with -Id or from the pipeline, or with the whole dcheck.get selection in -Filter. -NetworkDiscoveryRule and -DiscoveredService narrow the result to the network discovery checks of the objects given, each a name, an id or a piped object. It writes ZabbixNetworkDiscoveryCheck objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

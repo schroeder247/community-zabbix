@@ -17,7 +17,7 @@ New-ZbxDashboardWidgetField
 
 ## DESCRIPTION
 
-A field is one setting of a widget, such as the host group a problems widget shows. The New-ZbxDashboardWidgetField cmdlet writes it as a typed object, which the -Field of New-ZbxDashboardWidget take as it is, alone or in an array. -Type, -Name and -Value are positional. Nothing is sent to the server, so the command needs no connection.
+A field is one setting of a widget, such as the host group a problems widget shows. The New-ZbxDashboardWidgetField cmdlet writes it as a typed object, which the -Field of New-ZbxDashboardWidget takes as it is, alone or in an array. -Type, -Name and -Value are positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 

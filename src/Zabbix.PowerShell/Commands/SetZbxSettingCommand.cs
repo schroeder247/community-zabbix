@@ -47,40 +47,40 @@ public sealed class SetZbxSettingCommand : ZabbixSingletonSetCmdlet<ZabbixSettin
     [Parameter, ZabbixValue<ZabbixDuration>] public ZabbixDuration? MaxPeriod { get; set; }
 
     /// <summary>The hexadecimal color used for the "Not classified" severity; 97AAB3 by default (<c>severity_color_0</c>).</summary>
-    [Parameter, Alias("SeverityColor0"), ZabbixMapColor, ZabbixMapColorCompletions] public ZabbixColor? SeverityColorNotClassified { get; set; }
+    [Parameter, ZabbixMapColor, ZabbixMapColorCompletions] public ZabbixColor? SeverityColorNotClassified { get; set; }
 
     /// <summary>The hexadecimal color used for the "Information" severity; 7499FF by default (<c>severity_color_1</c>).</summary>
-    [Parameter, Alias("SeverityColor1"), ZabbixMapColor, ZabbixMapColorCompletions] public ZabbixColor? SeverityColorInformation { get; set; }
+    [Parameter, ZabbixMapColor, ZabbixMapColorCompletions] public ZabbixColor? SeverityColorInformation { get; set; }
 
     /// <summary>The hexadecimal color used for the "Warning" severity; FFC859 by default (<c>severity_color_2</c>).</summary>
-    [Parameter, Alias("SeverityColor2"), ZabbixMapColor, ZabbixMapColorCompletions] public ZabbixColor? SeverityColorWarning { get; set; }
+    [Parameter, ZabbixMapColor, ZabbixMapColorCompletions] public ZabbixColor? SeverityColorWarning { get; set; }
 
     /// <summary>The hexadecimal color used for the "Average" severity; FFA059 by default (<c>severity_color_3</c>).</summary>
-    [Parameter, Alias("SeverityColor3"), ZabbixMapColor, ZabbixMapColorCompletions] public ZabbixColor? SeverityColorAverage { get; set; }
+    [Parameter, ZabbixMapColor, ZabbixMapColorCompletions] public ZabbixColor? SeverityColorAverage { get; set; }
 
     /// <summary>The hexadecimal color used for the "High" severity; E97659 by default (<c>severity_color_4</c>).</summary>
-    [Parameter, Alias("SeverityColor4"), ZabbixMapColor, ZabbixMapColorCompletions] public ZabbixColor? SeverityColorHigh { get; set; }
+    [Parameter, ZabbixMapColor, ZabbixMapColorCompletions] public ZabbixColor? SeverityColorHigh { get; set; }
 
     /// <summary>The hexadecimal color used for the "Disaster" severity; E45959 by default (<c>severity_color_5</c>).</summary>
-    [Parameter, Alias("SeverityColor5"), ZabbixMapColor, ZabbixMapColorCompletions] public ZabbixColor? SeverityColorDisaster { get; set; }
+    [Parameter, ZabbixMapColor, ZabbixMapColorCompletions] public ZabbixColor? SeverityColorDisaster { get; set; }
 
     /// <summary>The display name of the "Not classified" severity; "Not classified" by default (<c>severity_name_0</c>).</summary>
-    [Parameter, Alias("SeverityName0")] public string? SeverityNameNotClassified { get; set; }
+    [Parameter] public string? SeverityNameNotClassified { get; set; }
 
     /// <summary>The display name of the "Information" severity; "Information" by default (<c>severity_name_1</c>).</summary>
-    [Parameter, Alias("SeverityName1")] public string? SeverityNameInformation { get; set; }
+    [Parameter] public string? SeverityNameInformation { get; set; }
 
     /// <summary>The display name of the "Warning" severity; "Warning" by default (<c>severity_name_2</c>).</summary>
-    [Parameter, Alias("SeverityName2")] public string? SeverityNameWarning { get; set; }
+    [Parameter] public string? SeverityNameWarning { get; set; }
 
     /// <summary>The display name of the "Average" severity; "Average" by default (<c>severity_name_3</c>).</summary>
-    [Parameter, Alias("SeverityName3")] public string? SeverityNameAverage { get; set; }
+    [Parameter] public string? SeverityNameAverage { get; set; }
 
     /// <summary>The display name of the "High" severity; "High" by default (<c>severity_name_4</c>).</summary>
-    [Parameter, Alias("SeverityName4")] public string? SeverityNameHigh { get; set; }
+    [Parameter] public string? SeverityNameHigh { get; set; }
 
     /// <summary>The display name of the "Disaster" severity; "Disaster" by default (<c>severity_name_5</c>).</summary>
-    [Parameter, Alias("SeverityName5")] public string? SeverityNameDisaster { get; set; }
+    [Parameter] public string? SeverityNameDisaster { get; set; }
 
     /// <summary>Whether the custom event status colors are used instead of the theme colors. Off by default (<c>custom_color</c>).</summary>
     [Parameter] public bool? CustomColor { get; set; }

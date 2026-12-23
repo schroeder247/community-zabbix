@@ -77,7 +77,7 @@ Get-ZbxValueMap
 
 ## DESCRIPTION
 
-A value map turns raw item values into words, such as 1 into Up and 0 into Down, for the frontend and notifications. The Get-ZbxValueMap cmdlet reads them with valuemap.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole valuemap.get selection in -Filter. -Host narrows the result to the value maps of the given hosts, each a name, an id or a piped object. It writes ZabbixValueMap objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A value map turns raw item values into words, such as 1 into Up and 0 into Down, for the frontend and notifications. The Get-ZbxValueMap cmdlet reads them with valuemap.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole valuemap.get selection in -Filter. -Host narrows the result to the value maps of the given hosts, each a name, an id or a piped object. It writes ZabbixValueMap objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

@@ -30,7 +30,7 @@ public sealed class CredentialParameterTests
             "New-ZbxMediaType -Credential", "New-ZbxScript -Credential", "New-ZbxUserDirectory -BindCredential",
             "Set-ZbxConnector -Credential", "Set-ZbxDiscoveryRule -Credential", "Set-ZbxDiscoveryRulePrototype -Credential",
             "Set-ZbxHost -IpmiCredential", "Set-ZbxHttpTest -HttpCredential", "Set-ZbxItem -Credential", "Set-ZbxItemPrototype -Credential",
-            "Set-ZbxMediaType -Credential", "Set-ZbxScript -Credential", "Set-ZbxUserDirectory -BindCredential",
+            "Set-ZbxMediaType -Credential", "Set-ZbxScript -Credential", "Set-ZbxSetting -ApmDatabaseCredential", "Set-ZbxUserDirectory -BindCredential",
         ];
         var found = new List<string>();
         foreach (Type type in ModuleUnderTest.AllCmdlets)

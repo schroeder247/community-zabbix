@@ -137,7 +137,7 @@ Get-ZbxMediaType
 
 ## DESCRIPTION
 
-A media type is how Zabbix delivers a message: email, SMS, a script, or a webhook to a chat or ticketing system. The Get-ZbxMediaType cmdlet reads them with mediatype.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole mediatype.get selection in -Filter. -User narrows the result to the media types of the given users, each a name, an id or a piped object. It writes ZabbixMediaType objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A media type is how Zabbix delivers a message: email, SMS, a script, or a webhook to a chat or ticketing system. The Get-ZbxMediaType cmdlet reads them with mediatype.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole mediatype.get selection in -Filter. -User narrows the result to the media types of the given users, each a name, an id or a piped object. It writes ZabbixMediaType objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

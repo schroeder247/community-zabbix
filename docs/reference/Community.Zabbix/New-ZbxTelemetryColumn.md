@@ -16,7 +16,7 @@ New-ZbxTelemetryColumn
 
 ## DESCRIPTION
 
-A column is a field of the telemetry data the query returns or groups by. The New-ZbxTelemetryColumn cmdlet writes it as a typed object, which the -Column of New-ZbxTelemetryQuery take as it is, alone or in an array. -Column and -AttributeKey are positional. Nothing is sent to the server, so the command needs no connection.
+A column is a field of the telemetry data the query returns or groups by. The New-ZbxTelemetryColumn cmdlet writes it as a typed object, which the -Column of New-ZbxTelemetryQuery takes as it is, alone or in an array. -Column and -AttributeKey are positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 

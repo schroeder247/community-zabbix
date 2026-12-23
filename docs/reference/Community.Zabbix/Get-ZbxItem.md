@@ -197,7 +197,7 @@ Get-ZbxItem
 
 ## DESCRIPTION
 
-An item collects one kind of value from a host, such as CPU load, free disk space or a log line, on a schedule or as values are sent to it. The Get-ZbxItem cmdlet reads them with item.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole item.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the items of the objects given, each a name, an id or a piped object. It writes ZabbixItem objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+An item collects one kind of value from a host, such as CPU load, free disk space or a log line, on a schedule or as values are sent to it. The Get-ZbxItem cmdlet reads them with item.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole item.get selection in -Filter. -Group, -Template, -Host and the other object filters narrow the result to the items of the objects given, each a name, an id or a piped object. It writes ZabbixItem objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

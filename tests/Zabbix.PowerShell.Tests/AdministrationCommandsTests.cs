@@ -25,7 +25,7 @@ public sealed class AdministrationCommandsTests
     }
 
     [Fact]
-    public async Task Set_ZbxSetting_sends_the_typed_request_cast_from_a_hashtable()
+    public async Task Set_ZbxSetting_sends_the_fields_it_is_given()
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("settings.update", """["default_theme"]""");                // CSettings::update: the names it updated
@@ -33,7 +33,7 @@ public sealed class AdministrationCommandsTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("""Set-ZbxSetting ([Community.Zabbix.Requests.ZabbixSettingsUpdateRequest]@{ WorkPeriod = '1-5,09:00-18:00' })""");
+        Run run = shell.Invoke("Set-ZbxSetting -WorkPeriod '1-5,09:00-18:00' -Confirm:$false");
 
         Assert.Empty(run.Errors);
         JsonElement request = Assert.Single(server.ParamsOf("settings.update"));
@@ -78,7 +78,7 @@ public sealed class AdministrationCommandsTests
     }
 
     [Fact]
-    public async Task Test_ZbxUserDirectory_sends_the_typed_request_cast_from_a_hashtable()
+    public async Task Test_ZbxUserDirectory_sends_the_settings_and_the_test_user_it_is_given()
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("userdirectory.test", """{"username":"probe"}""");             // CUserDirectory::test: the test user
@@ -86,16 +86,16 @@ public sealed class AdministrationCommandsTests
         shell.Connect(server);
 
         Run run = shell.Invoke("""
-            Test-ZbxUserDirectory ([Community.Zabbix.Requests.ZabbixUserDirectoryTestRequest]@{
-                Host = 'ldap.example'; Port = '389'; BaseDN = 'dc=example'; SearchAttribute = 'uid'
-                TestUserName = 'probe'; TestPassword = 'secret'
-            })
+            $probe = [pscredential]::new('probe', (ConvertTo-SecureString secret -AsPlainText -Force))
+            Test-ZbxUserDirectory -LdapHost ldap.example -Port 389 -BaseDN 'dc=example' -SearchAttribute uid -Credential $probe
             """);
 
         Assert.Empty(run.Errors);
         Assert.Equal("probe", Assert.IsType<ZabbixUserDirectoryTestResult>(Assert.Single(run.Output).BaseObject).UserName);
         JsonElement asked = Assert.Single(server.ParamsOf("userdirectory.test"));
         Assert.Equal("ldap.example", asked.GetProperty("host").GetString());
+        Assert.Equal("probe", asked.GetProperty("test_username").GetString());
+        Assert.Equal("secret", asked.GetProperty("test_password").GetString());
     }
 
     [Fact]

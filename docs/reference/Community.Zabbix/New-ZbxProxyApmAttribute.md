@@ -17,14 +17,14 @@ New-ZbxProxyApmAttribute
 
 ## DESCRIPTION
 
-The attribute is added to the telemetry data a proxy forwards (Zabbix 8.0 and later). The New-ZbxProxyApmAttribute cmdlet writes it as a typed object, which the -AdditionalResourceAttribute of New-ZbxProxyApm take as it is, alone or in an array. -Key and -Value are positional. Nothing is sent to the server, so the command needs no connection.
+The attribute is added to the telemetry data a proxy forwards (Zabbix 8.0 and later). The New-ZbxProxyApmAttribute cmdlet writes it as a typed object, which the -AdditionalResourceAttribute of New-ZbxProxyApm takes as it is, alone or in an array. -Key and -Value are positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 
 ### Example 1: Mark what a proxy receives with its site
 
 ```powershell
-'Traces', 'Metrics', 'Logs' | ForEach-Object { New-ZbxProxyApmAttribute 'site' 'dmz' $_ }
+'Traces', 'Metrics', 'Logs' | ForEach-Object { New-ZbxProxyApmAttribute 'site' 'dmz' -SignalType $_ }
 ```
 
 One attribute for each kind of signal; they go to New-ZbxProxyApm -AdditionalResourceAttribute.

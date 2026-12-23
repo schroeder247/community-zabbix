@@ -77,7 +77,7 @@ Get-ZbxRegExp
 
 ## DESCRIPTION
 
-A global regular expression is a named set of expressions that log items, low-level discovery filters and other fields refer to as @name. The Get-ZbxRegExp cmdlet reads them with regexp.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole regexp.get selection in -Filter. It writes ZabbixRegExp objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A global regular expression is a named set of expressions that log items, low-level discovery filters and other fields refer to as @name. The Get-ZbxRegExp cmdlet reads them with regexp.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole regexp.get selection in -Filter. It writes ZabbixRegExp objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

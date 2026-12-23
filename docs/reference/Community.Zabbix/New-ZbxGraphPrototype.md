@@ -92,7 +92,7 @@ They work on objects that the examples of other commands create: `Used space on 
 
 ```powershell
 $item = Get-ZbxItemPrototype -Host 'web-01' -Name 'Used space on {#FSNAME}'
-New-ZbxGraphPrototype -Name 'Space on {#FSNAME}' -GraphItem @{ ItemId = $item.ItemId; Color = '1A7C11' }
+New-ZbxGraphPrototype -Name 'Space on {#FSNAME}' -GraphItem ($item | New-ZbxGraphItem -Color '1A7C11')
 ```
 
 Creates a graph prototype named Space on {#FSNAME}. The command writes the new graph prototype, read back from the server.

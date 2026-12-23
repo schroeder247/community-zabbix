@@ -16,13 +16,13 @@ and the host's discovery rule sites.discovery with item and trigger prototypes, 
 answers itself. It creates only what the server doesn't have, so it can run again. With -Cleanup, it deletes them.
 With -Server, the script starts an active proxy session that takes its configuration from -Server, answers
 the rule from the inventory, checks each discovered item on its own interval, and uploads the values. The
-session stays in this runspace until Stop-ZbxActiveProxy -Name <ProxyName>.
+session stays in this runspace until Stop-ZbxSession -Name <ProxyName>.
 
 .EXAMPLE
 Connect-ZbxServer -Uri https://zabbix.example/ -ApiToken (Read-Host -AsSecureString 'API token')
 ./CustomProxy.ps1 -Setup
 ./CustomProxy.ps1 -Server zabbix.example:10051
-Stop-ZbxActiveProxy -Name sample_sites
+Stop-ZbxSession -Name sample_sites
 ./CustomProxy.ps1 -Cleanup
 #>
 [CmdletBinding(DefaultParameterSetName = 'Run')]
@@ -120,7 +120,7 @@ if ($Setup) {
 if ($Cleanup) {
     # The host first, with its rule and what was discovered from it; then the proxy that monitored it; then the group,
     # when no other host is in it.
-    Stop-ZbxActiveProxy -Name $ProxyName -WarningAction SilentlyContinue -ErrorAction SilentlyContinue
+    Stop-ZbxSession -Name $ProxyName -WarningAction SilentlyContinue -ErrorAction SilentlyContinue
     $zbxHost = Get-ZbxHost -Name $HostName -ErrorAction Ignore
     if ($zbxHost) {
         $zbxHost | Remove-ZbxHost -Confirm:$false
@@ -228,4 +228,4 @@ $provider = {
 # now and not in the session's log.
 $null = & $provider $null $inventoryPath
 Start-ZbxActiveProxy -Name $ProxyName -ProxyName $ProxyName -Server $Server -RefreshInterval $RefreshInterval
-Register-ZbxActiveProxyDataProvider -Session $ProxyName -ProviderName 'Sites' -ScriptBlock $provider -ArgumentList $inventoryPath
+Register-ZbxProxyDataProvider -Session $ProxyName -ProviderName 'Sites' -ScriptBlock $provider -ArgumentList $inventoryPath

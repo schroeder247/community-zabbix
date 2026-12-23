@@ -44,7 +44,7 @@ public sealed partial class ModuleShapeTests
         string[] all = [.. Cmdlets.Select(type => type.GetCustomAttribute<CmdletAttribute>()!).Select(c => $"{c.VerbName}-{c.NounName}")];
 
         Assert.Equal(all.Length, all.Distinct(StringComparer.OrdinalIgnoreCase).Count());
-        Assert.Equal((273, 19, 34), (ModuleUnderTest.Zabbix.Cmdlets.Count(), ModuleUnderTest.Agent.Cmdlets.Count(), ModuleUnderTest.Proxy.Cmdlets.Count()));
+        Assert.Equal((325, 9, 21), (ModuleUnderTest.Zabbix.Cmdlets.Count(), ModuleUnderTest.Agent.Cmdlets.Count(), ModuleUnderTest.Proxy.Cmdlets.Count()));
     }
 
     [Fact]
@@ -313,7 +313,9 @@ public sealed partial class ModuleShapeTests
             bool secretType = property.PropertyType == typeof(SecureString) || property.PropertyType == typeof(PSCredential);
             // -AllowedPsk is a table of identity and key whose every key is a SecureString: [ZabbixAllowedPsk] takes
             // nothing else, so the secret is never text in it.
-            bool secretName = SecretName().IsMatch(property.Name) && !(property.Name == "AllowedPsk" && property.GetCustomAttributes(typeof(ZabbixAllowedPskAttribute), false).Length == 1);
+            bool secretName = SecretName().IsMatch(property.Name) && !(property.Name == "AllowedPsk" && property.GetCustomAttributes(typeof(ZabbixAllowedPskAttribute), false).Length == 1)
+                // A builder's secret is the name of the user macro that holds it: [ZabbixSecretMacro] refuses any other text.
+                && !property.IsDefined(typeof(ZabbixSecretMacroAttribute));
             Assert.False(secretName && !secretType, $"{type.Name}.{property.Name} carries a secret as {property.PropertyType.Name}; use SecureString or PSCredential");
             Assert.False(secretType && attributes.Any(attribute => attribute.Position != int.MinValue), $"{type.Name}.{property.Name} is a positional secret");
         }
@@ -675,7 +677,7 @@ public sealed partial class ModuleShapeTests
         // ADR 0023 §3: Tab after -Session or a session command's -Name offers the running sessions' names, not files; a
         // -Session also binds the session object or a running session's name, and takes the session's type. A watch is a
         // session too: Show-ZbxWatch names a running one.
-        var sessionNoun = new Regex("^((Active|Passive)(Agent|Proxy)(Log)?|Watch)$");
+        var sessionNoun = new Regex("^(Session(Log)?|ActiveProxy|Watch)$");
         List<string> offenders = [];
         int checkedCount = 0;
         foreach (Type type in CmdletTypes())
@@ -690,13 +692,13 @@ public sealed partial class ModuleShapeTests
                 checkedCount++;
                 Type[] attributes = [.. property.GetCustomAttributes(true).Select(attribute => attribute.GetType()).Where(t => t.IsGenericType).Select(t => t.GetGenericTypeDefinition())];
                 string command = $"{cmdlet.VerbName}-{cmdlet.NounName} -{property.Name}";
-                if (!attributes.Contains(typeof(ZabbixSessionCompleterAttribute<>))) offenders.Add($"{command}: no session completer");
+                if (!attributes.Contains(typeof(ZabbixSessionCompleterAttribute<>)) && !property.IsDefined(typeof(ZabbixAnySessionCompleterAttribute))) offenders.Add($"{command}: no session completer");
                 if (session && (!attributes.Contains(typeof(ZabbixSessionAttribute<>)) || property.PropertyType.GetInterface("IZabbixSession") is null))
                     offenders.Add($"{command}: not a session bound by [ZabbixSession<T>]");
             }
         }
 
-        Assert.True(checkedCount >= 30, $"{checkedCount} parameters");
+        Assert.True(checkedCount >= 17, $"{checkedCount} parameters");
         Assert.Empty(offenders);
     }
 

@@ -18,7 +18,7 @@ New-ZbxMapLinkHighlight
 
 ## DESCRIPTION
 
-A highlight draws a link in another color and style while its item's text matches a pattern. The New-ZbxMapLinkHighlight cmdlet writes it as a typed object, which the -Highlight of New-ZbxMapLink take as it is, alone or in an array. -Pattern and -Color are positional. Nothing is sent to the server, so the command needs no connection.
+A highlight draws a link in another color and style while its item's text matches a pattern. The New-ZbxMapLinkHighlight cmdlet writes it as a typed object, which the -Highlight of New-ZbxMapLink takes as it is, alone or in an array. -Pattern and -Color are positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 

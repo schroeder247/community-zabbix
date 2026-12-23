@@ -75,7 +75,7 @@ Get-ZbxDiscoveredService
 
 ## DESCRIPTION
 
-A discovered service is a service network discovery found on a discovered host: its port, the check that found it, and when it was last up or down. The Get-ZbxDiscoveredService cmdlet reads them with dservice.get: all of them (-First and -Skip page them), by id with -Id or from the pipeline, or with the whole dservice.get selection in -Filter. -DiscoveredHost, -NetworkDiscoveryCheck and -NetworkDiscoveryRule narrow the result to the discovered services of the objects given, each a name, an id or a piped object. It writes ZabbixDiscoveredService objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A discovered service is a service network discovery found on a discovered host: its port, the check that found it, and when it was last up or down. The Get-ZbxDiscoveredService cmdlet reads them with dservice.get: all of them (-First and -Skip page them), by id with -Id or from the pipeline, or with the whole dservice.get selection in -Filter. -DiscoveredHost, -NetworkDiscoveryCheck and -NetworkDiscoveryRule narrow the result to the discovered services of the objects given, each a name, an id or a piped object. It writes ZabbixDiscoveredService objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

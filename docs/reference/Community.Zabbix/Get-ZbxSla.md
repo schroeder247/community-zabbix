@@ -93,7 +93,7 @@ Get-ZbxSla
 
 ## DESCRIPTION
 
-A service level agreement sets the uptime a set of services should reach in each reporting period, and reports what they reached. The Get-ZbxSla cmdlet reads them with sla.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole sla.get selection in -Filter. -Service narrows the result to the SLAs of the given services, each a name, an id or a piped object. It writes ZabbixSla objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A service level agreement sets the uptime a set of services should reach in each reporting period, and reports what they reached. The Get-ZbxSla cmdlet reads them with sla.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole sla.get selection in -Filter. -Service narrows the result to the SLAs of the given services, each a name, an id or a piped object. It writes ZabbixSla objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

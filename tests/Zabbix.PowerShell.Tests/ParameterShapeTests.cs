@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // SPDX-FileCopyrightText: 2026 Community Zabbix contributors
 // SPDX-License-Identifier: MPL-2.0
-using System.Collections;
 using System.Management.Automation;
 using System.Reflection;
 using System.Text.Json;
@@ -21,10 +20,7 @@ public sealed class ParameterShapeTests
         Run run = shell.Invoke("New-ZbxMaintenanceTimePeriod OneTime -Period 3600");
 
         Assert.Empty(run.Errors);
-        var period = Assert.IsType<Hashtable>(Assert.Single(run.Output).BaseObject);
-        // Builders key by wire name and store the wire's number: a raw-API body built from the CLR member name would
-        // send "Onetime", which the server refuses.
-        Assert.Equal((long)ZabbixTimePeriodType.OneTime, period["timeperiod_type"]);
+        Assert.Equal(ZabbixTimePeriodType.OneTime, Assert.IsType<ZabbixMaintenanceTimePeriodRequest>(Assert.Single(run.Output).BaseObject).TimePeriodType);
     }
 
     [Fact]
@@ -167,10 +163,9 @@ public sealed class ParameterShapeTests
         Run run = shell.Invoke("New-ZbxServiceStatusRule -Type 0 -LimitValue 1 -LimitStatus Warning -NewStatus High");
 
         Assert.Empty(run.Errors);
-        var rule = Assert.IsType<Hashtable>(Assert.Single(run.Output).BaseObject);
-        // Builders key by wire name and store the wire's number, not the CLR member name.
-        Assert.Equal((long)ZabbixServiceStatus.Warning, rule["limit_status"]);
-        Assert.Equal((long)ZabbixSeverity.High, rule["new_status"]);
+        var rule = Assert.IsType<ZabbixServiceStatusRuleRequest>(Assert.Single(run.Output).BaseObject);
+        Assert.Equal(ZabbixServiceStatus.Warning, rule.LimitStatus);
+        Assert.Equal((int)ZabbixSeverity.High, (int)rule.NewStatus);
     }
 
     [Theory]
@@ -480,14 +475,18 @@ public sealed class ParameterShapeTests
         // beside the TimeSpan a command waits; -Address is the API's text, an address or a DNS name, beside the IPAddress
         // a listener binds), and a list parameter's singular
         // beside another object's scalar of the same word (-Macro: a host's macros, a user macro's name; -Highlight: a
-        // map link's highlights, a map's highlight flag).
+        // map link's highlights, a map's highlight flag;
+        // -Column: a telemetry query's columns, a condition's column name; -Action: an event-processing rule's actions, the
+        // action Get-ZbxAlert is asked for; -ProblemTag: the tags a service has, the filter Get-ZbxService is asked with).
         string[] reviewed =
         [
+            "Action: Record, Reference",
             "ActiveSince: DateOnly, DateTimeOffset",
             "ActiveTill: DateOnly, DateTimeOffset",
             "Address: IPAddress, String",
             "Agent: DnsEndPoint, String",
             "AuthenticationType: Enum, Int32",
+            "Column: Record, String",
             "Configuration: JsonElement, Record",
             "Delay: ZabbixDuration, ZabbixInterval",
             "Details: Boolean, Record, String",
@@ -501,13 +500,15 @@ public sealed class ParameterShapeTests
             "Interface: Record, Reference",
             "InterfacePort: Int32, ZabbixPort",
             "Key: String, ZabbixItemKey",
+            "Kind: Enum, ZabbixSessionKind",
             "Macro: Record, ZabbixLldMacroName, ZabbixMacroName",
             "ManualInput: Boolean, String",
             "NewName: String, ZabbixMacroName",
-            "Parameter: Object, Record",
-            "Period: Enum, ZabbixDuration",
+            "Parameter: Double, Object, Record",
+            "Period: Enum, ZabbixDuration, ZabbixTimePeriod",
             "Port: Int32, ZabbixPort",
             "Posts: JsonElement, String",
+            "ProblemTag: Record, ZabbixTagFilter",
             "Protocol: Enum, ZabbixOtlpProtocol",
             "Proxy: Reference, Uri",
             "Script: Reference, String",
@@ -542,7 +543,7 @@ public sealed class ParameterShapeTests
             .Select(group => $"{group.Key}: {string.Join(", ", group.Shapes)}")
             .Order(StringComparer.Ordinal)];
 
-        Assert.Equal(reviewed, split);
+        Assert.True(reviewed.SequenceEqual(split), "new:\n" + string.Join('\n', split.Except(reviewed)) + "\ngone:\n" + string.Join('\n', reviewed.Except(split)));
     }
 
     [Fact]
@@ -596,8 +597,7 @@ public sealed class ParameterShapeTests
             .Append((typeof(Commands.NewZbxHostCommand), "InterfacePort", typeof(ZabbixPort), typeof(ZabbixPort?)))
             .Append((typeof(Commands.SendZbxDataCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey?)))
             .Append((typeof(Commands.SendZbxHistoryCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey?)))
-            .Append((typeof(Commands.WriteZbxActiveProxyHistoryCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey?)))
-            .Append((typeof(Commands.WriteZbxPassiveProxyHistoryCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey?)))
+            .Append((typeof(Commands.WriteZbxProxyHistoryCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey?)))
             .Append((typeof(Commands.StartZbxWatchCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey?)))
             .Append((typeof(Commands.StartZbxActiveAgentCommand), "HostMetadataItem", typeof(ZabbixItemKey), typeof(ZabbixItemKey?)))
             .Append((typeof(Commands.CopyZbxItemCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey[])))
@@ -605,6 +605,9 @@ public sealed class ParameterShapeTests
             .Append((typeof(Commands.TestZbxAgentItemCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey[])))
             .Append((typeof(Commands.InitializeZbxAgentHostCommand), "Key", typeof(ZabbixItemKey), typeof(ZabbixItemKey[])))
             .Append((typeof(Commands.InvokeZbxApiCommand), "Method", typeof(ZabbixApiMethod), typeof(ZabbixApiMethod?)))
+            .Append((typeof(Commands.NewZbxLldOverrideOperationCommand), "Delay", typeof(ZabbixInterval), typeof(ZabbixInterval?)))
+            .Append((typeof(Commands.NewZbxLldOverrideOperationCommand), "History", typeof(ZabbixDuration), typeof(ZabbixDuration?)))
+            .Append((typeof(Commands.NewZbxLldOverrideOperationCommand), "Trends", typeof(ZabbixDuration), typeof(ZabbixDuration?)))
             .Append((typeof(Commands.SetZbxUserMacroCommand), "NewName", typeof(ZabbixMacroName), typeof(ZabbixMacroName?)))];
         (Type Cmdlet, string Name, Type Grammar)[] carried = [.. Parameters()
             .Select(parameter => (parameter.Cmdlet, parameter.Parameter.Name, Grammar: Generic(parameter.Parameter, typeof(ZabbixValueAttribute<>))))
@@ -613,7 +616,8 @@ public sealed class ParameterShapeTests
 
         string[] offenders = [.. expected
             .Where(member => member.Cmdlet.GetProperty(member.Name)!.PropertyType != member.Declared
-                || Generic(member.Cmdlet.GetProperty(member.Name)!, typeof(ZabbixValueAttribute<>)) != member.Grammar)
+                // A color is also taken by its name (ZabbixMapColorAttribute), where the frontend offers a palette.
+                || (Generic(member.Cmdlet.GetProperty(member.Name)!, typeof(ZabbixValueAttribute<>)) != member.Grammar && !(member.Grammar == typeof(ZabbixColor) && member.Cmdlet.GetProperty(member.Name)!.IsDefined(typeof(ZabbixMapColorAttribute)))))
             .Select(member => $"{member.Cmdlet.Name} -{member.Name} ({member.Grammar.Name}): {member.Cmdlet.GetProperty(member.Name)!.PropertyType.Name}")
             .Concat(carried.Where(parameter => !expected.Any(member => (member.Cmdlet, member.Name, member.Grammar) == parameter))
                 .Select(parameter => $"{parameter.Cmdlet.Name} -{parameter.Name} ({parameter.Grammar.Name}): not a grammar member")),
@@ -642,7 +646,7 @@ public sealed class ParameterShapeTests
     {
         if (cmdlet == typeof(Commands.NewZbxHttpTestCommand)) return typeof(ZabbixHttpTestCreateRequest);
         if (cmdlet == typeof(Commands.SetZbxHttpTestCommand)) return typeof(ZabbixHttpTestUpdateRequest);
-        if (cmdlet.GetProperty("Contract", BindingFlags.NonPublic | BindingFlags.Static)?.PropertyType is { IsGenericType: true } contract) return contract.GetGenericArguments()[0];
+        if (cmdlet.IsSubclassOf(typeof(ZabbixBuilderCmdlet)) && ModuleUnderTest.IsGenerated(cmdlet)) return Assert.Single(cmdlet.GetCustomAttribute<OutputTypeAttribute>()!.Type).Type;
         for (Type? type = cmdlet.BaseType; type is not null; type = type.BaseType)
         {
             if (!type.IsGenericType) continue;

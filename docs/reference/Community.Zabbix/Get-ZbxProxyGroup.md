@@ -85,7 +85,7 @@ Get-ZbxProxyGroup
 
 ## DESCRIPTION
 
-A proxy group shares its hosts among its proxies and moves them to another proxy of the group when one goes offline (Zabbix 7.0 and later). The Get-ZbxProxyGroup cmdlet reads them with proxygroup.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole proxygroup.get selection in -Filter. -Proxy narrows the result to the proxy groups of the given proxies, each a name, an id or a piped object. It writes ZabbixProxyGroup objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A proxy group shares its hosts among its proxies and moves them to another proxy of the group when one goes offline (Zabbix 7.0 and later). The Get-ZbxProxyGroup cmdlet reads them with proxygroup.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole proxygroup.get selection in -Filter. -Proxy narrows the result to the proxy groups of the given proxies, each a name, an id or a piped object. It writes ZabbixProxyGroup objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

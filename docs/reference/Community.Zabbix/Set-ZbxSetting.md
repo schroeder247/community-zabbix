@@ -283,7 +283,7 @@ The hexadecimal color used for the "Not classified" severity; 97AAB3 by default 
 | --- | --- |
 | Type | `ZabbixColor` |
 | Parameter sets | (All) |
-| Aliases | SeverityColor0 |
+| Aliases | none |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -298,7 +298,7 @@ The hexadecimal color used for the "Information" severity; 7499FF by default (se
 | --- | --- |
 | Type | `ZabbixColor` |
 | Parameter sets | (All) |
-| Aliases | SeverityColor1 |
+| Aliases | none |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -313,7 +313,7 @@ The hexadecimal color used for the "Warning" severity; FFC859 by default (severi
 | --- | --- |
 | Type | `ZabbixColor` |
 | Parameter sets | (All) |
-| Aliases | SeverityColor2 |
+| Aliases | none |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -328,7 +328,7 @@ The hexadecimal color used for the "Average" severity; FFA059 by default (severi
 | --- | --- |
 | Type | `ZabbixColor` |
 | Parameter sets | (All) |
-| Aliases | SeverityColor3 |
+| Aliases | none |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -343,7 +343,7 @@ The hexadecimal color used for the "High" severity; E97659 by default (severity_
 | --- | --- |
 | Type | `ZabbixColor` |
 | Parameter sets | (All) |
-| Aliases | SeverityColor4 |
+| Aliases | none |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -358,7 +358,7 @@ The hexadecimal color used for the "Disaster" severity; E45959 by default (sever
 | --- | --- |
 | Type | `ZabbixColor` |
 | Parameter sets | (All) |
-| Aliases | SeverityColor5 |
+| Aliases | none |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -373,7 +373,7 @@ The display name of the "Not classified" severity; "Not classified" by default (
 | --- | --- |
 | Type | `string` |
 | Parameter sets | (All) |
-| Aliases | SeverityName0 |
+| Aliases | none |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -388,7 +388,7 @@ The display name of the "Information" severity; "Information" by default (severi
 | --- | --- |
 | Type | `string` |
 | Parameter sets | (All) |
-| Aliases | SeverityName1 |
+| Aliases | none |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -403,7 +403,7 @@ The display name of the "Warning" severity; "Warning" by default (severity_name_
 | --- | --- |
 | Type | `string` |
 | Parameter sets | (All) |
-| Aliases | SeverityName2 |
+| Aliases | none |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -418,7 +418,7 @@ The display name of the "Average" severity; "Average" by default (severity_name_
 | --- | --- |
 | Type | `string` |
 | Parameter sets | (All) |
-| Aliases | SeverityName3 |
+| Aliases | none |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -433,7 +433,7 @@ The display name of the "High" severity; "High" by default (severity_name_4).
 | --- | --- |
 | Type | `string` |
 | Parameter sets | (All) |
-| Aliases | SeverityName4 |
+| Aliases | none |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -448,7 +448,7 @@ The display name of the "Disaster" severity; "Disaster" by default (severity_nam
 | --- | --- |
 | Type | `string` |
 | Parameter sets | (All) |
-| Aliases | SeverityName5 |
+| Aliases | none |
 | Required | False |
 | Position | Named |
 | Default value | None |

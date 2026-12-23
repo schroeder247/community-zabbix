@@ -5,5 +5,5 @@
 # SPDX-License-Identifier: MPL-2.0
 #region Let a proxy take application data
 # The settings go to New-ZbxProxy or Set-ZbxProxy -Apm (Zabbix 8.0 and later); the attribute is added to all it receives.
-New-ZbxProxyApm -DataCollectionStatus -MaxMessagesPerSecond 1000 -AdditionalResourceAttribute (New-ZbxProxyApmAttribute 'site' 'dmz' Traces)
+New-ZbxProxyApm -DataCollectionStatus -MaxMessagesPerSecond 1000 -AdditionalResourceAttribute (New-ZbxProxyApmAttribute 'site' 'dmz' -SignalType Traces)
 #endregion

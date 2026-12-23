@@ -17,7 +17,7 @@ New-ZbxMapLinkTrigger
 
 ## DESCRIPTION
 
-A link trigger draws a map link in its own color and style while its trigger is in the problem state. The New-ZbxMapLinkTrigger cmdlet writes it as a typed object, which the -LinkTrigger of New-ZbxMapLink take as it is, alone or in an array. -TriggerId is positional. Nothing is sent to the server, so the command needs no connection.
+A link trigger draws a map link in its own color and style while its trigger is in the problem state. The New-ZbxMapLinkTrigger cmdlet writes it as a typed object, which the -LinkTrigger of New-ZbxMapLink takes as it is, alone or in an array. -TriggerId is positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 

@@ -291,7 +291,7 @@ The module implements the verdicts above:
   binding with the same error, where it used to be dropped before the request was built. Expression mode is the
   engine's own: an unquoted `90d` there is the decimal 90 before any binding (`@{ History = 90d }` sends 90), so text in
   a hashtable or a variable is quoted (`'90d'`). Every `-Key` that names an item by its key is a `ZabbixItemKey` bound
-  the same way (`Send-ZbxData`, `Send-ZbxHistory`, `Copy-ZbxItem`, `Write-ZbxPassiveProxyHistory`, `Start-ZbxWatch`,
+  the same way (`Send-ZbxData`, `Send-ZbxHistory`, `Copy-ZbxItem`, `Write-ZbxProxyHistory`, `Start-ZbxWatch`,
   `Get-ZbxAgentItem`, `Test-ZbxAgentItem`, `Initialize-ZbxAgentHost`), and none completes item names, which are not
   keys: a piped row whose key Zabbix would refuse is that row's one binding error, and the other rows go on. An agent
   handler is registered under a key's name, not a key, so its parameter is `-KeyName`, text (`New-`, `Register-` and
@@ -333,8 +333,8 @@ The module implements the verdicts above:
   refuses a number or an object at binding (`ZabbixNameAttribute`, `Get-`'s `-Name` too), so an id written where a name
   goes is not looked up as a name. A `Set-`'s own name field is `-NewName`, named only, as `Rename-Item`'s. A
   relationship command names the objects it relates for what they are, by value at position 0, as `Add-LocalGroupMember
-  -Member` does: `Add-ZbxHostGroupMember -Member`, `Add-ZbxHostTemplate -Host`, `Add-ZbxTag -Host` (tags by name, or piped
-  as tags when no `-Name` is given); none of them takes anything by property name, so a piped event's `Name` is never a
+  -Member` does: `Add-ZbxHostGroupMember -Member`, `Add-ZbxHostTemplate -Host`, `Add-ZbxTag -Host` (or any tagged object from the
+  pipeline, with the tag as `-Name` and `-Value` or as `-Tag`); none of them takes anything by property name, so a piped event's `Name` is never a
   tag.
 - **An object with a second id space: global macros.** A global macro is a user macro record with an id of its own
   (`globalmacroid`, a `ZabbixGlobalMacroId`) and methods of its own (`usermacro.createglobal`, `updateglobal`,
@@ -399,7 +399,7 @@ The module implements the verdicts above:
   `-LiteralPath`, `-ComputerName`), the parameter takes the standard name and a more specific name is its alias;
   parameter names are singular, also for arrays; one concept takes one name and one type on every command of the three
   modules; `-Name` names the resource the command's noun is, so a session's own commands take its name as `-Name`
-  (`Stop-ZbxPassiveAgent -Name`) and a command that acts on something in it as `-Session`
+  (`Stop-ZbxSession -Name`) and a command that acts on something in it as `-Session`
   (`Register-ZbxAgentHandler -Session`, `Initialize-ZbxAgentHost -Session`); and a file is `-Path` (wildcards, alias
   `-PSPath`) with a separate `-LiteralPath`, at position 0 on an
   `Import-` command as on `Import-Csv`. A machine to reach keeps its Zabbix name with `-ComputerName` as its alias

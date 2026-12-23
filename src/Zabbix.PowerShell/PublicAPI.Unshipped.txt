@@ -7060,10 +7060,6 @@ Community.Zabbix.PowerShell.Commands.NewZbxSlaScheduleCommand.PeriodTo.get -> Sy
 Community.Zabbix.PowerShell.Commands.NewZbxSlaScheduleCommand.PeriodTo.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxSlaExcludedDowntimeCommand.Name.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxSlaExcludedDowntimeCommand.Name.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxSlaExcludedDowntimeCommand.PeriodFrom.get -> System.DateTimeOffset?
-Community.Zabbix.PowerShell.Commands.NewZbxSlaExcludedDowntimeCommand.PeriodFrom.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxSlaExcludedDowntimeCommand.PeriodTo.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxSlaExcludedDowntimeCommand.PeriodTo.get -> System.DateTimeOffset?
 Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.UI.get -> Community.Zabbix.Requests.ZabbixRoleRuleUIRequest![]?
 Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.UI.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxRoleRuleCommand.UIDefaultAccess.get -> System.Management.Automation.SwitchParameter
@@ -7565,3 +7561,11 @@ Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc2Screen.set -
 Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc2Notes.get -> string?
 Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc2PhoneB.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxHostInventoryCommand.Poc2Notes.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxSlaExcludedDowntimeCommand.From.get -> System.DateTimeOffset?
+Community.Zabbix.PowerShell.Commands.NewZbxSlaExcludedDowntimeCommand.From.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxSlaExcludedDowntimeCommand.Till.get -> System.DateTimeOffset?
+Community.Zabbix.PowerShell.Commands.NewZbxSlaExcludedDowntimeCommand.Till.set -> void
+Community.Zabbix.PowerShell.Commands.ClearZbxSessionLogCommand.Force.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.ClearZbxSessionLogCommand.Force.set -> void
+Community.Zabbix.PowerShell.Commands.StopZbxSessionCommand.Force.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.StopZbxSessionCommand.Force.set -> void

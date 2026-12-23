@@ -19,7 +19,7 @@ New-ZbxActionCondition
 
 ## DESCRIPTION
 
-A condition decides which events an action reacts to: a host group, a trigger severity, a tag value and so on. The New-ZbxActionCondition cmdlet writes it as a typed object, which the -Condition of New-ZbxActionFilter take as it is, alone or in an array. -ConditionType is positional. Nothing is sent to the server, so the command needs no connection.
+A condition decides which events an action reacts to: a host group, a trigger severity, a tag value and so on. The New-ZbxActionCondition cmdlet writes it as a typed object, which the -Condition of New-ZbxActionFilter takes as it is, alone or in an array. -ConditionType is positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 

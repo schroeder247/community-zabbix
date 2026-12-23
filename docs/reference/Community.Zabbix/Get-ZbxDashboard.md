@@ -73,7 +73,7 @@ Get-ZbxDashboard
 
 ## DESCRIPTION
 
-A dashboard is a page of widgets in the Zabbix frontend, such as graphs, problem lists and maps, shared with users and user groups. The Get-ZbxDashboard cmdlet reads them with dashboard.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole dashboard.get selection in -Filter. It writes ZabbixDashboard objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+A dashboard is a page of widgets in the Zabbix frontend, such as graphs, problem lists and maps, shared with users and user groups. The Get-ZbxDashboard cmdlet reads them with dashboard.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole dashboard.get selection in -Filter. It writes ZabbixDashboard objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

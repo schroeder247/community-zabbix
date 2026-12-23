@@ -156,6 +156,8 @@ public sealed class FoundationTests
     {
         public string Name { get; } = name;
 
+        public ZabbixSessionKind Kind => ZabbixSessionKind.Watch;
+
         public DateTimeOffset Started { get; } = DateTimeOffset.UnixEpoch;
 
         public ValueTask DisposeAsync()

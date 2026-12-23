@@ -17,7 +17,7 @@ New-ZbxTelemetryFilter
 
 ## DESCRIPTION
 
-The filter holds the conditions the telemetry data must meet, and how they combine. The New-ZbxTelemetryFilter cmdlet writes it as a typed object, which the -Filter of New-ZbxTelemetryQuery take as it is, alone or in an array. -EvaluationType and -Condition are positional. Nothing is sent to the server, so the command needs no connection.
+The filter holds the conditions the telemetry data must meet, and how they combine. The New-ZbxTelemetryFilter cmdlet writes it as a typed object, which the -Filter of New-ZbxTelemetryQuery takes as it is, alone or in an array. -EvaluationType and -Condition are positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 

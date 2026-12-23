@@ -81,7 +81,7 @@ Get-ZbxImage
 
 ## DESCRIPTION
 
-An image is an icon or a background picture that maps and map elements show, stored on the server as PNG data. The Get-ZbxImage cmdlet reads them with image.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole image.get selection in -Filter. -Map narrows the result to the images of the given network maps, each a name, an id or a piped object. It writes ZabbixImage objects, with their related objects when -Include names them,; it needs a connection made with Connect-ZbxServer.
+An image is an icon or a background picture that maps and map elements show, stored on the server as PNG data. The Get-ZbxImage cmdlet reads them with image.get: all of them (-First and -Skip page them), by name with -Name (* and ? are wildcards), by id with -Id or from the pipeline, or with the whole image.get selection in -Filter. -Map narrows the result to the images of the given network maps, each a name, an id or a piped object. It writes ZabbixImage objects, with their related objects when -Include names them; it needs a connection made with Connect-ZbxServer.
 
 ## EXAMPLES
 

@@ -134,7 +134,7 @@ public sealed class ModulePublicApiTests
     {
         // (Get-ZbxContext).Dispose() closed the runspace's context and left it in place, so the next Connect-ZbxServer
         // failed with ObjectDisposedException; a session disposed this way stayed listed. Each is closed by its command
-        // (Disconnect-ZbxServer, Stop-ZbxActiveAgent, ...), and its IDisposable is the module's, implemented explicitly. A
+        // (Disconnect-ZbxServer, Stop-ZbxSession, ...), and its IDisposable is the module's, implemented explicitly. A
         // job is the exception: Job.Dispose is the engine's contract, which Remove-Job calls, and the job repository lists it.
         Type[] written = [.. ModuleUnderTest.AllCmdlets
             .SelectMany(type => type.GetCustomAttributes<System.Management.Automation.OutputTypeAttribute>(true))
