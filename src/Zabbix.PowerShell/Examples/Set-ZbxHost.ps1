@@ -36,6 +36,6 @@ Set-ZbxHost 'web-02' -UnlinkTemplate 'Web App' -Clear -Confirm:$false
 
 #region Replace a host's tags
 # -Tag replaces every tag the host has; use Add-ZbxTag/Remove-ZbxTag to change one tag and keep the rest.
-Set-ZbxHost 'web-02' -Tag @{ Tag = 'env'; Value = 'staging' }, @{ Tag = 'team'; Value = 'shop' }
+Set-ZbxHost 'web-02' -Tag (New-ZbxTag 'env' 'staging'), (New-ZbxTag 'team' 'shop')
 (Get-ZbxHost -Name 'web-02' -Include Tags).Tags | Select-Object Tag, Value
 #endregion

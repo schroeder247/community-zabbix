@@ -21,11 +21,11 @@ do {
 #region Start an active agent for a host
 # The agent asks the server's trapper which active items (type ZabbixActive) host web-01 has, answers the built-in
 # keys (agent.ping, agent.version, agent.hostname, system.uname, and Zabbix's own keys such as vfs.fs.size and
-# proc.num) and pushes the values, in the background of this runspace, until Stop-ZbxActiveAgent or the runspace
+# proc.num) and pushes the values, in the background of this runspace, until Stop-ZbxSession or the runspace
 # closes. -Name is only the session's local name; -KeyRule limits the keys it answers, as on Start-ZbxPassiveAgent.
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051'
-Get-ZbxActiveAgent -Name 'web-agent' | Select-Object Name, Kind, Started
-Stop-ZbxActiveAgent -Name 'web-agent'
+Get-ZbxSession -Name 'web-agent' | Select-Object Name, Kind, Started
+Stop-ZbxSession -Name 'web-agent'
 #endregion
 
 #region Wait longer for the server's first answer, or not at all
@@ -34,10 +34,10 @@ Stop-ZbxActiveAgent -Name 'web-agent'
 # an answer: for a host the server doesn't know yet the command returns with a warning, and the agent keeps asking.
 # -NoWait returns as soon as the agent runs, and AgentStatus.LastConfigured shows when the item list arrives.
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051' -Timeout '2m'
-Stop-ZbxActiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 $session = Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051' -NoWait -PassThru
 $session.AgentStatus | Select-Object Name, StartedAt, LastConfigured
-Stop-ZbxActiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 #endregion
 
 #region Take the settings of an installed agent
@@ -45,8 +45,8 @@ Stop-ZbxActiveAgent -Name 'web-agent'
 # key rules and the TLS files. A parameter beside it wins over the file's setting: here the refresh interval.
 Set-Content -Path './web-agent.conf' -Value 'ServerActive=zabbix.example:10051', 'Hostname=web-01', 'HostMetadata=Linux web'
 Start-ZbxActiveAgent -Name 'web-agent' -Path './web-agent.conf' -RefreshInterval '30s'
-Get-ZbxActiveAgent -Name 'web-agent' | Select-Object Name, Kind, Started
-Stop-ZbxActiveAgent -Name 'web-agent'
+Get-ZbxSession -Name 'web-agent' | Select-Object Name, Kind, Started
+Stop-ZbxSession -Name 'web-agent'
 Remove-Item -Path './web-agent.conf'
 #endregion
 
@@ -56,7 +56,7 @@ Remove-Item -Path './web-agent.conf'
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051'
 Start-Sleep -Seconds 10
 Get-ZbxItem -Host 'web-01' | Where-Object Type -eq 'ZabbixActive' | Select-Object Key, LastValue
-Stop-ZbxActiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 #endregion
 
 #region Answer a key of your own from the first check
@@ -66,7 +66,7 @@ Stop-ZbxActiveAgent -Name 'web-agent'
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051' `
     -Handler (New-ZbxAgentHandler -KeyName 'app.health' -ScriptBlock { 'ok' })
 Test-ZbxAgentItem -Key 'app.health' -Session 'web-agent' | Select-Object Key, Value, IsSupported
-Stop-ZbxActiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 #endregion
 
 #region Start an agent with host metadata and its own cadence
@@ -77,7 +77,7 @@ Stop-ZbxActiveAgent -Name 'web-agent'
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051' -HostMetadata 'Linux web' `
     -RefreshInterval '30s' -HeartbeatInterval '2m' -PassThru |
     Select-Object Name, Kind, Started
-Stop-ZbxActiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 #endregion
 
 #region Keep unsent values through an outage and a restart
@@ -85,8 +85,8 @@ Stop-ZbxActiveAgent -Name 'web-agent'
 # files under -BufferPath when memory fills and when the session stops, and the next session of the same name sends
 # them first; Disk writes each value to the files before it's sent.
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051' -BufferMode Hybrid -BufferPath './agent-buffer'
-Get-ZbxActiveAgent -Name 'web-agent' | Select-Object Name, Kind, @{ Name = 'Waiting'; Expression = { $_.AgentStatus.Stored } }
-Stop-ZbxActiveAgent -Name 'web-agent'
+Get-ZbxSession -Name 'web-agent' | Select-Object Name, Kind, @{ Name = 'Waiting'; Expression = { $_.AgentStatus.Stored } }
+Stop-ZbxSession -Name 'web-agent'
 Remove-Item -Path './agent-buffer' -Recurse
 #endregion
 
@@ -95,10 +95,10 @@ Remove-Item -Path './agent-buffer' -Recurse
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051'
 try {
     Start-Sleep -Seconds 6
-    $status = (Get-ZbxActiveAgent -Name 'web-agent').AgentStatus
+    $status = (Get-ZbxSession -Name 'web-agent').AgentStatus
     'Delivered {0} value(s), {1} rejected' -f $status.DeliveredCount, $status.RejectedCount
 }
 finally {
-    Stop-ZbxActiveAgent -Name 'web-agent'
+    Stop-ZbxSession -Name 'web-agent'
 }
 #endregion

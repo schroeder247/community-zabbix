@@ -107,7 +107,7 @@ Then run this page's own setup:
 
 ```powershell
 $item = Get-ZbxItem -Host 'web-01' | Where-Object Key -EQ 'app.requests'
-$null = New-ZbxGraph -Name 'Request rate' -Width 900 -Height 200 -GraphItem @{ ItemId = $item.ItemId; Color = '00AA00' }
+$null = New-ZbxGraph -Name 'Request rate' -Width 900 -Height 200 -GraphItem (New-ZbxGraphItem $item.ItemId '00AA00')
 ```
 
 ### Example 1: Get the graphs of a host

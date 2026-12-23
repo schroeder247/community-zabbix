@@ -3,8 +3,8 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 # SPDX-FileCopyrightText: 2026 Community Zabbix contributors
 # SPDX-License-Identifier: MPL-2.0
-$null = New-ZbxService -Name 'Checkout' -Algorithm MostCritical -Position 0 -Tag @{ Tag = 'service'; Value = 'checkout' }
-$null = New-ZbxSla -Name 'Business hours SLA' -Period Weekly -Slo 99.9 -EffectiveDate (Get-Date).AddDays(-30) -Timezone 'UTC' -ServiceTag @{ Tag = 'service'; Value = 'checkout' }
+$null = New-ZbxService -Name 'Checkout' -Algorithm MostCritical -Position 0 -Tag (New-ZbxTag 'service' 'checkout')
+$null = New-ZbxSla -Name 'Business hours SLA' -Period Weekly -Slo 99.9 -EffectiveDate (Get-Date).AddDays(-30) -Timezone 'UTC' -ServiceTag (New-ZbxTag 'service' 'checkout')
 
 <#
 .SYNOPSIS

@@ -4,8 +4,8 @@
 # SPDX-FileCopyrightText: 2026 Community Zabbix contributors
 # SPDX-License-Identifier: MPL-2.0
 $condition = New-ZbxActionCondition -ConditionType TriggerSeverity -Operator MoreEqual -Value 5
-$notify = New-ZbxActionOperation -OperationType Message -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage @{ DefaultMessage = $true }
-$null = New-ZbxAction -Name 'Notify on disaster' -EventSource Triggers -Filter @{ EvaluationType = 'AndOr'; Conditions = @($condition) } -Operation $notify
+$notify = New-ZbxActionOperation -OperationType Message -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage (New-ZbxActionMessage -DefaultMessage)
+$null = New-ZbxAction -Name 'Notify on disaster' -EventSource Triggers -Filter (New-ZbxActionFilter AndOr -Condition $condition) -Operation $notify
 
 #region Get an action by name
 # -Name matches the action's name exactly; a * turns it into a search. The result is a ZabbixAction record.

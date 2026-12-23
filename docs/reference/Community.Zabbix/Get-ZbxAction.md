@@ -111,8 +111,8 @@ Then run this page's own setup:
 
 ```powershell
 $condition = New-ZbxActionCondition -ConditionType TriggerSeverity -Operator MoreEqual -Value 5
-$notify = New-ZbxActionOperation -OperationType Message -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage @{ DefaultMessage = $true }
-$null = New-ZbxAction -Name 'Notify on disaster' -EventSource Triggers -Filter @{ EvaluationType = 'AndOr'; Conditions = @($condition) } -Operation $notify
+$notify = New-ZbxActionOperation -OperationType Message -OperationMessageGroup (Get-ZbxUserGroup -Name 'Operators') -OperationMessage (New-ZbxActionMessage -DefaultMessage)
+$null = New-ZbxAction -Name 'Notify on disaster' -EventSource Triggers -Filter (New-ZbxActionFilter AndOr -Condition $condition) -Operation $notify
 ```
 
 ### Example 1: Get an action by name

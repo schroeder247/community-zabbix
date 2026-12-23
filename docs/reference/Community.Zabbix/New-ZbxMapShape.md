@@ -30,7 +30,7 @@ New-ZbxMapShape
 
 ## DESCRIPTION
 
-A shape is a rectangle or an ellipse drawn on a network map, with optional text. The New-ZbxMapShape cmdlet writes it as a hashtable keyed by the API's field names, which the -Shape of New-ZbxMap and Set-ZbxMap take as it is, alone or in an array. -Type is positional. Nothing is sent to the server, so the command needs no connection.
+A shape is a rectangle or an ellipse drawn on a network map, with optional text. The New-ZbxMapShape cmdlet writes it as a typed object, which the -Shape of New-ZbxMap and Set-ZbxMap take as it is, alone or in an array. -Type is positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 
@@ -41,7 +41,7 @@ $title = New-ZbxMapShape -Type Rectangle -X 10 -Y 10 -Width 580 -Height 30 -Text
 New-ZbxMap -Name 'Office map' -Width 600 -Height 400 -Shape $title | Select-Object MapId, Name
 ```
 
-The builder writes one shape hashtable (type, position, size, text, colours); New-ZbxMap sends it in -Shape. Colours are hex RGB without '#'.
+The command builds one shape (type, position, size, text, colours); New-ZbxMap sends it in -Shape. Colours are hex RGB without '#'.
 
 ### Example 2: Group elements visually with ellipses
 
@@ -70,7 +70,7 @@ Shape to draw: rectangle or ellipse.
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -X
@@ -85,7 +85,7 @@ Horizontal position of the shape's top left corner, in pixels; must lie within t
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Y
@@ -100,7 +100,7 @@ Vertical position of the shape's top left corner, in pixels; must lie within the
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Width
@@ -115,7 +115,7 @@ Shape width, in pixels, between 1 and the map's width.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Height
@@ -130,7 +130,7 @@ Shape height, in pixels; 1 up to the map's height.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Font
@@ -145,7 +145,7 @@ Font family of the shape's text, as an index from 0 to 12; the default is 9.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -FontSize
@@ -160,7 +160,7 @@ Font size of the shape's text, in points, from 1 to 250; the default is 11.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -TextHAlign
@@ -175,7 +175,7 @@ Horizontal alignment of the text: center, left or right.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -TextVAlign
@@ -190,7 +190,7 @@ Vertical alignment of the text: middle, top or bottom.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -BorderType
@@ -205,7 +205,7 @@ Style of the shape's border: none, solid, dotted or dashed.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -BorderWidth
@@ -220,7 +220,7 @@ Width of the shape's border, in pixels, from 0 to 50.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -BorderColor
@@ -235,7 +235,7 @@ Color of the border as a six-digit hexadecimal RGB value.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -BackgroundColor
@@ -250,7 +250,7 @@ Fill color of the shape as a six-digit hexadecimal RGB value; empty for no fill.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -FontColor
@@ -265,7 +265,7 @@ Color of the text as a six-digit hexadecimal RGB value.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Text
@@ -280,7 +280,7 @@ Text shown in the shape; macros are allowed.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -ZIndex
@@ -295,7 +295,7 @@ Stacking order of the shape; shapes with a higher value are drawn on top.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### CommonParameters
@@ -304,11 +304,17 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-None.
+- `ZabbixMapShapeType`: Bound to -Type (ByPropertyName). The kind of shape on a map.
+- `int`: Bound to -X (ByPropertyName), -Y (ByPropertyName), -Width (ByPropertyName), -Height (ByPropertyName), -Font (ByPropertyName), -FontSize (ByPropertyName), -BorderWidth (ByPropertyName), -ZIndex (ByPropertyName). A number.
+- `ZabbixMapShapeLabelHAlign`: Bound to -TextHAlign (ByPropertyName). How a map shape's text is aligned across.
+- `ZabbixMapShapeLabelVAlign`: Bound to -TextVAlign (ByPropertyName). How a map shape's text is aligned up and down.
+- `ZabbixMapShapeBorderType`: Bound to -BorderType (ByPropertyName). How a map shape's border or line is drawn.
+- `ZabbixColor`: Bound to -BorderColor (ByPropertyName), -BackgroundColor (ByPropertyName), -FontColor (ByPropertyName). A color as Zabbix takes it.
+- `string`: Bound to -Text (ByPropertyName). Text.
 
 ## OUTPUTS
 
-- `Hashtable`: A hashtable.
+- `ZabbixMapShapeRequest`: shapes of a ZabbixMapCreateRequest.
 
 ## RELATED LINKS
 

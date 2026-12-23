@@ -22,7 +22,7 @@ New-ZbxMapLine
 
 ## DESCRIPTION
 
-A line is a drawn line on a network map, independent of any element. The New-ZbxMapLine cmdlet writes it as a hashtable keyed by the API's field names, which the -Line of New-ZbxMap and Set-ZbxMap take as it is, alone or in an array. Nothing is sent to the server, so the command needs no connection.
+A line is a drawn line on a network map, independent of any element. The New-ZbxMapLine cmdlet writes it as a typed object, which the -Line of New-ZbxMap and Set-ZbxMap take as it is, alone or in an array. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 
@@ -33,7 +33,7 @@ $divider = New-ZbxMapLine -X1 10 -Y1 50 -X2 590 -Y2 50 -LineType Solid -LineWidt
 New-ZbxMap -Name 'Office map' -Width 600 -Height 400 -Line $divider | Select-Object MapId, Name
 ```
 
-The builder writes one line hashtable: the two end points (-X1/-Y1, -X2/-Y2), style, width and hex colour. New-ZbxMap sends it in -Line.
+The command builds one line: the two end points (-X1/-Y1, -X2/-Y2), style, width and hex colour. New-ZbxMap sends it in -Line.
 
 ### Example 2: Replace the lines of an existing map
 
@@ -62,7 +62,7 @@ X coordinate of the start point of the line, in pixels from the left edge of the
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Y1
@@ -77,7 +77,7 @@ Y coordinate of the start point of the line, in pixels from the top edge of the 
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -X2
@@ -92,7 +92,7 @@ X coordinate of the end point of the line, in pixels from the left edge of the m
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Y2
@@ -107,7 +107,7 @@ Y coordinate of the end point of the line, in pixels from the top edge of the ma
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -LineType
@@ -122,7 +122,7 @@ Style of the line: none, solid, dotted, or dashed.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -LineWidth
@@ -137,7 +137,7 @@ Width of the line in pixels, from 0 to 50.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -LineColor
@@ -152,7 +152,7 @@ Color of the line as a six-digit hexadecimal RGB value.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -ZIndex
@@ -167,7 +167,7 @@ Stacking order of the line among the shapes and lines of the map; higher values 
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### CommonParameters
@@ -176,11 +176,13 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-None.
+- `int`: Bound to -X1 (ByPropertyName), -Y1 (ByPropertyName), -X2 (ByPropertyName), -Y2 (ByPropertyName), -LineWidth (ByPropertyName), -ZIndex (ByPropertyName). A number.
+- `ZabbixMapShapeBorderType`: Bound to -LineType (ByPropertyName). How a map shape's border or line is drawn.
+- `ZabbixColor`: Bound to -LineColor (ByPropertyName). A color as Zabbix takes it.
 
 ## OUTPUTS
 
-- `Hashtable`: A hashtable.
+- `ZabbixMapLineRequest`: lines of a ZabbixMapCreateRequest.
 
 ## RELATED LINKS
 

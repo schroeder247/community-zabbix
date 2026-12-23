@@ -38,16 +38,16 @@ Start-ZbxPassiveProxy
 
 ## DESCRIPTION
 
--AllowedServer is required: the addresses the server connects from, as a passive proxy's Server= line names them; only they may push the configuration and pull history and tasks. -AllowedPeer adds the agents and senders that report to the proxy, which the listener then admits too; anyone else is refused. Write history for the server to pull with Write-ZbxPassiveProxyHistory.
+-AllowedServer is required: the addresses the server connects from, as a passive proxy's Server= line names them; only they may push the configuration and pull history and tasks. -AllowedPeer adds the agents and senders that report to the proxy, which the listener then admits too; anyone else is refused. Write history for the server to pull with Write-ZbxProxyHistory.
 
 ## EXAMPLES
 
 ### Example 1: Start a passive proxy's listener
 
 ```powershell
-Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer '127.0.0.1' -Version (Get-ZbxApiVersion) -Port 30160
-Get-ZbxPassiveProxy -Name 'dmz-proxy' | Select-Object Name, Started
-Stop-ZbxPassiveProxy -Name 'dmz-proxy'
+Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer '127.0.0.1' -Version (Get-ZbxApiInfo).Version -Port 30160
+Get-ZbxSession -Name 'dmz-proxy' | Select-Object Name, Started
+Stop-ZbxSession -Name 'dmz-proxy'
 ```
 
 The session listens on -Port (10051 by default) for the server, which pushes the configuration and pulls history. -AllowedServer is required: the server's addresses, CIDR blocks or DNS names; only they may push the configuration and pull history. -AllowedPeer adds the agents and senders that report here; anyone else is refused. -Version is required: the server's major.minor, which a server never tells a passive proxy.
@@ -55,34 +55,34 @@ The session listens on -Port (10051 by default) for the server, which pushes the
 ### Example 2: Listen on one interface for the server's subnet
 
 ```powershell
-Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer '127.0.0.1', '10.0.0.0/24' -Version (Get-ZbxApiVersion) -Address '127.0.0.1' -Port 30160
-(Get-ZbxPassiveProxy -Name 'dmz-proxy').Listener | Select-Object LocalEndPoints
-Stop-ZbxPassiveProxy -Name 'dmz-proxy'
+Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer '127.0.0.1', '10.0.0.0/24' -Version (Get-ZbxApiInfo).Version -Address '127.0.0.1' -Port 30160
+(Get-ZbxSession -Name 'dmz-proxy').Listener | Select-Object LocalEndPoints
+Stop-ZbxSession -Name 'dmz-proxy'
 ```
 
--Address binds the addresses it lists instead of every interface. The server polls the proxy object's Address/Port (New-ZbxProxy -OperatingMode Passive); Write-ZbxPassiveProxyHistory then queues values for hosts it has configured.
+-Address binds the addresses it lists instead of every interface. The server polls the proxy object's Address/Port (New-ZbxProxy -OperatingMode Passive); Write-ZbxProxyHistory then queues values for hosts it has configured.
 
 ### Example 3: Keep queued values until the server pulls them
 
 ```powershell
-$version = Get-ZbxApiVersion
+$version = (Get-ZbxApiInfo).Version
 Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer '127.0.0.1' -Version $version -Port 30160 -BufferMode Hybrid -BufferPath './dmz-proxy-buffer' -OfflineBuffer '12h'
-Get-ZbxPassiveProxy -Name 'dmz-proxy' | Select-Object Name, Started
-Stop-ZbxPassiveProxy -Name 'dmz-proxy'
+Get-ZbxSession -Name 'dmz-proxy' | Select-Object Name, Started
+Stop-ZbxSession -Name 'dmz-proxy'
 Remove-Item -Path './dmz-proxy-buffer' -Recurse
 ```
 
-Values queued with Write-ZbxPassiveProxyHistory wait in memory by default, and end with the session. With -BufferMode Hybrid (ProxyBufferMode in a Zabbix proxy) they move to files under -BufferPath when memory fills and when the session stops, and the next session of this name hands them over. -OfflineBuffer is how long a value is kept.
+Values queued with Write-ZbxProxyHistory wait in memory by default, and end with the session. With -BufferMode Hybrid (ProxyBufferMode in a Zabbix proxy) they move to files under -BufferPath when memory fills and when the session stops, and the next session of this name hands them over. -OfflineBuffer is how long a value is kept.
 
 ### Example 4: Keep the listener for the length of a script
 
 ```powershell
-$proxy = Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer '127.0.0.1' -Version (Get-ZbxApiVersion) -Port 30160 -PassThru
+$proxy = Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer '127.0.0.1' -Version (Get-ZbxApiInfo).Version -Port 30160 -PassThru
 try {
     'Listening as {0} since {1:u}' -f $proxy.Name, $proxy.Started
 }
 finally {
-    Stop-ZbxPassiveProxy -Name 'dmz-proxy'
+    Stop-ZbxSession -Name 'dmz-proxy'
 }
 ```
 
@@ -446,7 +446,5 @@ None.
 ## RELATED LINKS
 
 - [Online version](https://schroeder247.github.io/community-zabbix/reference/Community.Zabbix.Proxy/Start-ZbxPassiveProxy.html)
-- [Get-ZbxPassiveProxy](Get-ZbxPassiveProxy.md)
-- [Stop-ZbxPassiveProxy](Stop-ZbxPassiveProxy.md)
 - `Get-Help about_Community.Zabbix.Proxy`
 - [Command index](README.md)

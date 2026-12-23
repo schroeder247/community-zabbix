@@ -23,7 +23,7 @@ The New-ZbxAgentHandler cmdlet writes a binding of an item key's name and the sc
 
 ### Before you run the examples
 
-The examples run from top to bottom in one session. Use a server you can afford to change, such as the [lab](../../start/lab.md): the setup and some examples create, change and delete objects.
+The examples run from top to bottom in one session that is connected to a server (`Connect-ZbxServer`). Use a server you can afford to change, such as the [lab](../../start/lab.md): the setup and some examples create, change and delete objects.
 
 They use these [example objects](../Community.Zabbix/README.md#example-objects), which the script on that page creates: `web-01`, `db-01`.
 
@@ -47,8 +47,8 @@ Start-ZbxPassiveAgent -Name 'db-agent' -Hostname 'db-01' -AllowedPeer '127.0.0.1
 $catalogue | Register-ZbxAgentHandler -Session 'web-agent'
 $catalogue | Register-ZbxAgentHandler -Session 'db-agent'
 Get-ZbxAgentItem -Agent '127.0.0.1:30151' -Key 'app.health', 'app.version' | Select-Object Key, Value
-Stop-ZbxPassiveAgent -Name 'web-agent'
-Stop-ZbxPassiveAgent -Name 'db-agent'
+Stop-ZbxSession -Name 'web-agent'
+Stop-ZbxSession -Name 'db-agent'
 ```
 
 Built once, piped into Register-ZbxAgentHandler for each session, which binds each object to -Binding.

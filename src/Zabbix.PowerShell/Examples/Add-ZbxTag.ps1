@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: MPL-2.0
 <#
 .SYNOPSIS
-Adds a tag to hosts and keeps their other tags.
+Adds a tag to hosts, templates, items and other tagged objects, and keeps their other tags.
 #>
 #region Add a tag to a host
 # The tag is merged with the host's current tags (host.update with the full list), so env=prod stays. -PassThru
@@ -18,6 +18,13 @@ Add-ZbxTag -Host 'web-01' -Name 'team' -Value 'shop' -PassThru | ForEach-Object 
 Get-ZbxHost -Group 'Linux servers' | Add-ZbxTag -Name 'backup' -Value 'daily'
 Get-ZbxHost -Group 'Linux servers' -Include Tags |
     Select-Object HostName, @{ n = 'Tags'; e = { ($_.Tags | ForEach-Object { '{0}={1}' -f $_.Tag, $_.Value }) -join ', ' } }
+#endregion
+
+#region Tag the items and the trigger of a host
+# Any tagged object is piped the same way: templates, items, triggers, web scenarios, services and prototypes.
+Get-ZbxItem -Host 'web-01' -Name 'Requests' | Add-ZbxTag 'component' 'application'
+Get-ZbxTrigger -Host 'web-01' | Add-ZbxTag 'component' 'application'
+Get-ZbxItem -Host 'web-01' -Tag (New-ZbxTagFilter 'component' 'application') | Select-Object Name
 #endregion
 
 #region Add a tag without a value, positionally

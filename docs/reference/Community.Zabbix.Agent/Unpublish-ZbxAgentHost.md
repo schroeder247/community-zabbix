@@ -60,7 +60,7 @@ Initialize-ZbxAgentHost created web-02, so the host goes with its items; a searc
 When you are done, this puts back what the setup and the examples changed:
 
 ```powershell
-Stop-ZbxActiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 ```
 
 ## PARAMETERS
@@ -82,7 +82,7 @@ Unpublishes without the confirmation prompt ConfirmImpact.High otherwise asks fo
 
 ### -Stale
 
-Removes only the items Initialize-/Publish-ZbxAgentHost created for a key the session no longer answers, each confirmed by name (their history goes with them), and keeps the host and the other items.
+Removes only the items Initialize-ZbxAgentHost created for a key the session no longer answers, each confirmed by name (their history goes with them), and keeps the host and the other items.
 
 | | |
 | --- | --- |
@@ -97,7 +97,7 @@ Removes only the items Initialize-/Publish-ZbxAgentHost created for a key the se
 
 ### -Session
 
-The running agent session whose handler keys become items, and which remembers what was created on the server: the object Get-ZbxActiveAgent, Get-ZbxPassiveAgent or a start's -PassThru writes, or its name (Start-ZbxActiveAgent's or Start-ZbxPassiveAgent's -Name). A name no session has fails the binding.
+The running agent session whose handler keys become items, and which remembers what was created on the server: the object Get-ZbxSession or a start's -PassThru writes, or its name (Start-ZbxActiveAgent's or Start-ZbxPassiveAgent's -Name). A name no session has fails the binding.
 
 | | |
 | --- | --- |
@@ -148,9 +148,7 @@ None.
 ## RELATED LINKS
 
 - [Online version](https://schroeder247.github.io/community-zabbix/reference/Community.Zabbix.Agent/Unpublish-ZbxAgentHost.html)
-- [Export-ZbxAgentHost](Export-ZbxAgentHost.md)
 - [Get-ZbxAgentHost](Get-ZbxAgentHost.md)
 - [Initialize-ZbxAgentHost](Initialize-ZbxAgentHost.md)
-- [Publish-ZbxAgentHost](Publish-ZbxAgentHost.md)
 - `Get-Help about_Community.Zabbix.Agent`
 - [Command index](README.md)

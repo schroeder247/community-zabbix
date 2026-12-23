@@ -6,7 +6,7 @@
 # Vocabulary: Data center map
 
 #region Build a title shape and use it in a new map
-# The builder writes one shape hashtable (type, position, size, text, colours); New-ZbxMap sends it in -Shape.
+# The command builds one shape (type, position, size, text, colours); New-ZbxMap sends it in -Shape.
 # Colours are hex RGB without '#'.
 $title = New-ZbxMapShape -Type Rectangle -X 10 -Y 10 -Width 580 -Height 30 -Text 'Office network' -FontSize 14 -BackgroundColor 'DDEEFF' -BorderType Solid -BorderWidth 1 -BorderColor '336699'
 New-ZbxMap -Name 'Office map' -Width 600 -Height 400 -Shape $title | Select-Object MapId, Name

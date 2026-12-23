@@ -16,6 +16,6 @@ $conditions = @(
     New-ZbxLldFilterCondition FSNAME '^/(snap|run)/' -Operator NotRegexp
 )
 Get-ZbxHost -Name 'web-01' |
-    New-ZbxDiscoveryRule -Name 'Mounted filesystems' -Key 'vfs.fs.discovery' -Type ZabbixActive -Delay '1h' -Filter @{ EvaluationType = 'And'; Conditions = $conditions } |
+    New-ZbxDiscoveryRule -Name 'Mounted filesystems' -Key 'vfs.fs.discovery' -Type ZabbixActive -Delay '1h' -Filter (New-ZbxLldFilter And -Condition $conditions) |
     Select-Object Name, Key
 #endregion

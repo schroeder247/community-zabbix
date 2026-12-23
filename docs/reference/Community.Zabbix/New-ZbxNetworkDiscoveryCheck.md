@@ -26,7 +26,7 @@ New-ZbxNetworkDiscoveryCheck
 
 ## DESCRIPTION
 
-A check is one probe a network discovery rule runs on each address: ICMP ping, a service port such as SSH or HTTP, a Zabbix agent key or an SNMP OID. An SNMP check's community and an SNMPv3 check's passphrases are not part of it: the rule's own command takes them, as SecureStrings. The New-ZbxNetworkDiscoveryCheck cmdlet writes it as a hashtable keyed by the API's field names, which the -Check of New-ZbxNetworkDiscoveryRule and Set-ZbxNetworkDiscoveryRule take as it is, alone or in an array. -Type is positional. Nothing is sent to the server, so the command needs no connection.
+A check is one probe a network discovery rule runs on each address: ICMP ping, a service port such as SSH or HTTP, a Zabbix agent key or an SNMP OID. An SNMP check's community and an SNMPv3 check's passphrases are not part of it: the rule's own command takes them, as SecureStrings. The New-ZbxNetworkDiscoveryCheck cmdlet writes it as a typed object, which the -Check of New-ZbxNetworkDiscoveryRule and Set-ZbxNetworkDiscoveryRule take as it is, alone or in an array. -Type is positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 
@@ -36,7 +36,7 @@ A check is one probe a network discovery rule runs on each address: ICMP ping, a
 New-ZbxNetworkDiscoveryCheck -Type Icmp
 ```
 
-The builder writes one check as a hashtable in the form New-ZbxNetworkDiscoveryRule -Check takes; nothing is sent until a discovery rule is created or changed with it.
+The command builds one check for New-ZbxNetworkDiscoveryRule -Check; nothing is sent until a discovery rule is created or changed with it.
 
 ### Example 2: Build an agent check that identifies the device
 
@@ -62,7 +62,7 @@ New-ZbxNetworkDiscoveryCheck -Type SnmpV3 -CheckKey '1.3.6.1.2.1.1.5.0' -Ports 1
     -Snmpv3SecurityLevel AuthenticationAndPrivacy -Snmpv3AuthenticationProtocol Sha256 -Snmpv3PrivacyProtocol Aes128
 ```
 
-The check names the SNMPv3 user, its security level and its protocols. Its passphrases are not part of it, so the hashtable never holds them: New-ZbxNetworkDiscoveryRule and Set-ZbxNetworkDiscoveryRule take them as SecureStrings.
+The check names the SNMPv3 user, its security level and its protocols. Its passphrases are not part of it, so the check never holds them: New-ZbxNetworkDiscoveryRule and Set-ZbxNetworkDiscoveryRule take them as SecureStrings.
 
 ### Example 5: Create a discovery rule from the checks
 
@@ -76,7 +76,7 @@ Get-ZbxNetworkDiscoveryRule -Name 'Branch network' -Include NetworkDiscoveryChec
     ForEach-Object Checks | Select-Object Type, Key, Ports, Unique
 ```
 
-New-ZbxNetworkDiscoveryRule -Check binds the hashtables directly, alone or in an array. The rule is created disabled here, so the server does not scan the range yet.
+New-ZbxNetworkDiscoveryRule -Check takes the checks, alone or in an array. The rule is created disabled here, so the server does not scan the range yet.
 
 ## PARAMETERS
 
@@ -92,7 +92,7 @@ The kind of service that the check probes.
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -CheckKey
@@ -107,7 +107,7 @@ The item key queried by Zabbix agent checks, or the OID queried by SNMP checks.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Ports
@@ -122,7 +122,7 @@ The ports or port ranges that the check probes, as a comma-separated list such a
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Snmpv3SecurityName
@@ -137,7 +137,7 @@ The SNMPv3 security name.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Snmpv3SecurityLevel
@@ -152,7 +152,7 @@ The SNMPv3 security level, which decides whether authentication and privacy are 
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Unique
@@ -167,7 +167,7 @@ Whether this check is the uniqueness criterion that identifies a device. Only on
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Snmpv3AuthenticationProtocol
@@ -182,7 +182,7 @@ The SNMPv3 authentication protocol.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Snmpv3PrivacyProtocol
@@ -197,7 +197,7 @@ The SNMPv3 privacy protocol.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Snmpv3ContextName
@@ -212,7 +212,7 @@ The SNMPv3 context name.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -HostSource
@@ -227,7 +227,7 @@ Where the technical name of a discovered host comes from: the DNS name (the defa
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -NameSource
@@ -242,7 +242,7 @@ Where the visible name of a discovered host comes from: not specified (the defau
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -AllowRedirect
@@ -257,7 +257,7 @@ Whether a host that answers an ICMP ping from a different IP address than the on
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### CommonParameters
@@ -266,11 +266,17 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-None.
+- `ZabbixNetworkDiscoveryCheckType`: Bound to -Type (ByPropertyName). The service a network discovery check looks for.
+- `string`: Bound to -CheckKey (ByPropertyName), -Ports (ByPropertyName), -Snmpv3SecurityName (ByPropertyName), -Snmpv3ContextName (ByPropertyName). Text.
+- `ZabbixSnmpSecurityLevel`: Bound to -Snmpv3SecurityLevel (ByPropertyName). The SNMPv3 security level.
+- `SwitchParameter`: Bound to -Unique (ByPropertyName), -AllowRedirect (ByPropertyName). A switch.
+- `ZabbixSnmpAuthenticationProtocol`: Bound to -Snmpv3AuthenticationProtocol (ByPropertyName). The SNMPv3 authentication protocol.
+- `ZabbixSnmpPrivacyProtocol`: Bound to -Snmpv3PrivacyProtocol (ByPropertyName). The SNMPv3 privacy protocol.
+- `ZabbixDiscoveredNameSource`: Bound to -HostSource (ByPropertyName), -NameSource (ByPropertyName). Where the name of a host that network discovery finds comes from.
 
 ## OUTPUTS
 
-- `Hashtable`: A hashtable.
+- `ZabbixNetworkDiscoveryCheckRequest`: Network discovery check request class.
 
 ## RELATED LINKS
 

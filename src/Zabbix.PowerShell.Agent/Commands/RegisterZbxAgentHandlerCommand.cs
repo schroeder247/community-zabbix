@@ -22,7 +22,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 public sealed class RegisterZbxAgentHandlerCommand : ZabbixCmdlet
 {
     /// <summary>
-    /// The running agent session, active or passive: the object <c>Get-ZbxActiveAgent</c>, <c>Get-ZbxPassiveAgent</c> or a
+    /// The running agent session, active or passive: the object <c>Get-ZbxSession</c> or a
     /// start's <c>-PassThru</c> writes, or its name (<c>Start-ZbxActiveAgent</c>'s or <c>Start-ZbxPassiveAgent</c>'s
     /// <c>-Name</c>). A name no session has fails the binding. A piped session binds it with a key name and a scriptblock;
     /// with a piped binding, the session is named here.

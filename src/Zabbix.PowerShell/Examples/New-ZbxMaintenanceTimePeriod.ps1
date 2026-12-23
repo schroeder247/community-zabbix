@@ -7,7 +7,7 @@
 
 #region Build a one-time window and use it in a maintenance
 # A Onetime period starts at -StartDate (a date; Unix seconds bind too) and lasts -Period (2h, or a TimeSpan). The
-# builder only writes a hashtable in the wire shape; New-ZbxMaintenance sends it in -TimePeriod.
+# builder only builds the period; New-ZbxMaintenance sends it in -TimePeriod.
 $start = (Get-Date).AddHours(1)
 $window = New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $start -Period 2h
 New-ZbxMaintenance -Name 'Patch window' -Host 'web-01' -ActiveSince $start -ActiveTill $start.AddHours(2) -TimePeriod $window |

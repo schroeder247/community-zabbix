@@ -13,8 +13,7 @@ namespace Community.Zabbix.PowerShell;
 
 /// <summary>
 /// Binds a web scenario's <c>-Step</c> to the step records of the request it goes into: <typeparamref name="TStep"/>
-/// objects pass through, and a hashtable or <c>[pscustomobject]</c> (what <c>New-ZbxHttpTestStep</c> writes, or one
-/// written by hand) is built through the step's own JSON contract, its keys matched by property name or by the API's
+/// objects (what <c>New-ZbxHttpTestStep</c> writes) pass through, and a hashtable or <c>[pscustomobject]</c> is built through the step's own JSON contract, its keys matched by property name or by the API's
 /// field name (<see cref="ZabbixJsonBinder"/>). <c>httptest.create</c> and <c>httptest.update</c> take different steps
 /// (an update's step may name <c>httpstepid</c> and need not repeat <c>name</c>, <c>no</c> or <c>url</c>; a create's
 /// may not name it and must: <c>CHttpTest.php</c> 8.0:421), so the parameter names its record.
@@ -56,7 +55,7 @@ internal sealed class ZabbixHttpTestStepsAttribute<TStep> : ArgumentTransformati
         return steps.ToArray();
     }
 
-    // The step numbered `no` when it is a hashtable or a custom object that names no `no`; anything else as given.
+    // The step numbered `no` when it names no `no`; anything else as given.
     private static object? Numbered(object? item, int no)
     {
         object? value = item is PSObject { BaseObject: not PSCustomObject } wrapped ? wrapped.BaseObject : item;
@@ -64,6 +63,9 @@ internal sealed class ZabbixHttpTestStepsAttribute<TStep> : ArgumentTransformati
         {
             case IDictionary table when !table.Keys.OfType<string>().Any(key => key.Equals("no", StringComparison.OrdinalIgnoreCase)):
                 return new Hashtable(table, StringComparer.OrdinalIgnoreCase) { ["no"] = no };
+            // New-ZbxHttpTestStep without -No: a step's number starts at 1, so 0 is none given.
+            case ZabbixHttpTestStepRequest { StepNumber: 0 } unnumbered:
+                return unnumbered with { StepNumber = no };
             case PSObject custom when custom.Properties["no"] is null:
                 PSObject numbered = custom.Copy();
                 numbered.Properties.Add(new PSNoteProperty("no", no));

@@ -13,6 +13,7 @@ Waits while sessions run, and stops them when the wait is interrupted or the pro
 Wait-ZbxSession
    [[-Name] <string[]>]
    [-Timeout <TimeSpan>]
+   [-Kind <ZabbixSessionKind[]>]
    [<CommonParameters>]
 ```
 
@@ -20,8 +21,9 @@ Wait-ZbxSession
 
 ```
 Wait-ZbxSession
-   -InputObject <IZabbixSession[]>
    [-Timeout <TimeSpan>]
+   -InputObject <IZabbixSession[]>
+   [-Kind <ZabbixSessionKind[]>]
    [<CommonParameters>]
 ```
 
@@ -50,8 +52,8 @@ Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer '127.0.0.1' -Port 30160
 
 ```powershell
 Wait-ZbxSession -Timeout '5s'
-(Get-ZbxPassiveAgent -Name 'web-agent').Name
-(Get-ZbxPassiveProxy -Name 'dmz-proxy').Name
+(Get-ZbxSession -Name 'web-agent').Name
+(Get-ZbxSession -Name 'dmz-proxy').Name
 ```
 
 The last line of a service script: every session works until Ctrl+C or SIGTERM, which stops them all cleanly. -Timeout here ends the wait after five seconds and leaves the sessions running.
@@ -67,7 +69,7 @@ Wait-ZbxSession -Name 'web-*', 'dmz-proxy' -Timeout '2s'
 ### Example 3: Wait for the sessions a Get- command wrote
 
 ```powershell
-@(Get-ZbxPassiveAgent -Name 'web-agent'; Get-ZbxPassiveProxy -Name 'dmz-proxy') | Wait-ZbxSession -Timeout '2s'
+@(Get-ZbxSession -Name 'web-agent'; Get-ZbxSession -Name 'dmz-proxy') | Wait-ZbxSession -Timeout '2s'
 ```
 
 Sessions of several kinds are piped together; the wait ends when they have all stopped.
@@ -77,8 +79,8 @@ Sessions of several kinds are piped together; the wait ends when they have all s
 When you are done, this puts back what the setup and the examples changed:
 
 ```powershell
-Stop-ZbxPassiveAgent -Name 'web-agent'
-Stop-ZbxPassiveProxy -Name 'dmz-proxy'
+Stop-ZbxSession -Name 'web-agent'
+Stop-ZbxSession -Name 'dmz-proxy'
 ```
 
 ## PARAMETERS
@@ -98,9 +100,24 @@ The sessions' names (the -Name each was started with), with wildcards, given or 
 | Pipeline input | True (ByValue) |
 | Wildcards | True |
 
+### -Timeout
+
+How long to wait at most: Zabbix's time suffix ('5m'), seconds or a time span; without it, until every session has stopped or the command is stopped. When it passes the command returns and the sessions keep running.
+
+| | |
+| --- | --- |
+| Type | `TimeSpan` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
 ### -InputObject
 
-The sessions themselves, given or piped from Get-ZbxActiveAgent, Get-ZbxPassiveAgent, Get-ZbxActiveProxy, Get-ZbxPassiveProxy or Start-ZbxWatch, of any kinds together.
+The sessions themselves, given or piped from Get-ZbxSession or a start's -PassThru, of any kinds together. One that has stopped is passed over.
 
 | | |
 | --- | --- |
@@ -113,13 +130,13 @@ The sessions themselves, given or piped from Get-ZbxActiveAgent, Get-ZbxPassiveA
 | Pipeline input | True (ByValue) |
 | Wildcards | False |
 
-### -Timeout
+### -Kind
 
-How long to wait at most: Zabbix's time suffix ('5m'), seconds or a time span; without it, until every session has stopped or the command is stopped. When it passes the command returns and the sessions keep running.
+Only sessions of these kinds: ActiveAgent, PassiveAgent, ActiveProxy, PassiveProxy or Watch. An agent, a proxy and a watch may have the same name, and this tells them apart.
 
 | | |
 | --- | --- |
-| Type | `TimeSpan` |
+| Type | `ZabbixSessionKind[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -144,5 +161,7 @@ None.
 ## RELATED LINKS
 
 - [Online version](https://schroeder247.github.io/community-zabbix/reference/Community.Zabbix/Wait-ZbxSession.html)
+- [Get-ZbxSession](Get-ZbxSession.md)
+- [Stop-ZbxSession](Stop-ZbxSession.md)
 - `Get-Help about_Community.Zabbix`
 - [Command index](README.md)

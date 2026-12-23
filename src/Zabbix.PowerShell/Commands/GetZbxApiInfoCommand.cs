@@ -9,11 +9,12 @@ namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
 /// <para type="synopsis">Gets what a connection talks to: the server's API version, the connection's name, its
-/// endpoint and how it authenticates.</para>
+/// endpoint, its trapper and how it authenticates.</para>
 /// <para type="description">
 /// Calls <c>apiinfo.version</c> and writes one <c>ZabbixApiInfo</c> object with <c>Version</c>, <c>Connection</c>
-/// (the connection's name), <c>Endpoint</c> (the JSON-RPC URL) and <c>Credential</c> (how it authenticates, e.g. an
-/// API token). Use <c>Get-ZbxApiVersion</c> when only the version is needed.
+/// (the connection's name), <c>Endpoint</c> (the JSON-RPC URL), <c>Trapper</c> (where the server's own protocol goes, when
+/// the connection names it) and <c>Credential</c> (how it authenticates, e.g. an API token). For the version alone, read
+/// <c>(Get-ZbxApiInfo).Version</c>. It answers after every change of the server, since the version is asked for each time.
 /// </para>
 /// </summary>
 /// <remarks>
@@ -30,6 +31,6 @@ public sealed class GetZbxApiInfoCommand : ZabbixServerCmdlet
     protected override void ProcessRecord()
     {
         if (TryRun(ZabbixClient.GetApiVersionAsync, out Version? version, Connected.Name))
-            WriteObject(new ZabbixApiInfo { Version = version, Connection = Connected.Name, Endpoint = Connected.Endpoint, Credential = Connected.Credential.ToString()! });
+            WriteObject(new ZabbixApiInfo { Version = version, Connection = Connected.Name, Endpoint = Connected.Endpoint, Trapper = Connected.Trapper ?? [], Credential = Connected.Credential.ToString()! });
     }
 }

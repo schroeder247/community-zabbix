@@ -28,4 +28,4 @@ Unpublish-ZbxAgentHost -Session 'web-agent' -Confirm:$false
 @(Get-ZbxHost -Name 'web-02*').Count
 #endregion
 
-Stop-ZbxActiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'

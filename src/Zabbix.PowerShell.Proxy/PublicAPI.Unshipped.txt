@@ -1,20 +1,4 @@
 #nullable enable
-Community.Zabbix.PowerShell.Commands.ClearZbxActiveProxyLogCommand
-Community.Zabbix.PowerShell.Commands.ClearZbxActiveProxyLogCommand.ClearZbxActiveProxyLogCommand() -> void
-Community.Zabbix.PowerShell.Commands.ClearZbxPassiveProxyLogCommand
-Community.Zabbix.PowerShell.Commands.ClearZbxPassiveProxyLogCommand.ClearZbxPassiveProxyLogCommand() -> void
-Community.Zabbix.PowerShell.Commands.GetZbxActiveProxyCommand
-Community.Zabbix.PowerShell.Commands.GetZbxActiveProxyCommand.GetZbxActiveProxyCommand() -> void
-Community.Zabbix.PowerShell.Commands.GetZbxActiveProxyCommand.Name.get -> string![]?
-Community.Zabbix.PowerShell.Commands.GetZbxActiveProxyCommand.Name.set -> void
-Community.Zabbix.PowerShell.Commands.GetZbxActiveProxyLogCommand
-Community.Zabbix.PowerShell.Commands.GetZbxActiveProxyLogCommand.GetZbxActiveProxyLogCommand() -> void
-Community.Zabbix.PowerShell.Commands.GetZbxPassiveProxyCommand
-Community.Zabbix.PowerShell.Commands.GetZbxPassiveProxyCommand.GetZbxPassiveProxyCommand() -> void
-Community.Zabbix.PowerShell.Commands.GetZbxPassiveProxyCommand.Name.get -> string![]?
-Community.Zabbix.PowerShell.Commands.GetZbxPassiveProxyCommand.Name.set -> void
-Community.Zabbix.PowerShell.Commands.GetZbxPassiveProxyLogCommand
-Community.Zabbix.PowerShell.Commands.GetZbxPassiveProxyLogCommand.GetZbxPassiveProxyLogCommand() -> void
 Community.Zabbix.PowerShell.Commands.NewZbxProxyDataCommand
 Community.Zabbix.PowerShell.Commands.NewZbxProxyDataCommand.History.get -> Community.Zabbix.ZabbixProxyHistoryItem![]?
 Community.Zabbix.PowerShell.Commands.NewZbxProxyDataCommand.History.set -> void
@@ -57,14 +41,8 @@ Community.Zabbix.PowerShell.Commands.ReceiveZbxProxyConfigCommand.RetryIntervalS
 Community.Zabbix.PowerShell.Commands.ReceiveZbxProxyConfigCommand.RetryIntervalSec.set -> void
 Community.Zabbix.PowerShell.Commands.ReceiveZbxProxyConfigCommand.Server.get -> System.Net.DnsEndPoint![]!
 Community.Zabbix.PowerShell.Commands.ReceiveZbxProxyConfigCommand.Server.set -> void
-Community.Zabbix.PowerShell.Commands.RegisterZbxActiveProxyDataProviderCommand
-Community.Zabbix.PowerShell.Commands.RegisterZbxActiveProxyDataProviderCommand.RegisterZbxActiveProxyDataProviderCommand() -> void
-Community.Zabbix.PowerShell.Commands.RegisterZbxActiveProxyTaskHandlerCommand
-Community.Zabbix.PowerShell.Commands.RegisterZbxActiveProxyTaskHandlerCommand.RegisterZbxActiveProxyTaskHandlerCommand() -> void
 Community.Zabbix.PowerShell.Commands.RegisterZbxPassiveProxyConfigHandlerCommand
 Community.Zabbix.PowerShell.Commands.RegisterZbxPassiveProxyConfigHandlerCommand.RegisterZbxPassiveProxyConfigHandlerCommand() -> void
-Community.Zabbix.PowerShell.Commands.RegisterZbxPassiveProxyDataProviderCommand
-Community.Zabbix.PowerShell.Commands.RegisterZbxPassiveProxyDataProviderCommand.RegisterZbxPassiveProxyDataProviderCommand() -> void
 Community.Zabbix.PowerShell.Commands.RegisterZbxPassiveProxyStatsProviderCommand
 Community.Zabbix.PowerShell.Commands.RegisterZbxPassiveProxyStatsProviderCommand.RegisterZbxPassiveProxyStatsProviderCommand() -> void
 Community.Zabbix.PowerShell.Commands.SendZbxProxyDataCommand
@@ -120,25 +98,17 @@ Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.StartZbxPassive
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.TlsAccept.get -> Community.Zabbix.ZabbixTlsAcceptModes[]?
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.TlsAccept.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.Version.set -> void
-Community.Zabbix.PowerShell.Commands.StopZbxActiveProxyCommand
-Community.Zabbix.PowerShell.Commands.StopZbxActiveProxyCommand.StopZbxActiveProxyCommand() -> void
-Community.Zabbix.PowerShell.Commands.StopZbxPassiveProxyCommand
-Community.Zabbix.PowerShell.Commands.StopZbxPassiveProxyCommand.StopZbxPassiveProxyCommand() -> void
 Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession
 Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.Configuration.get -> Community.Zabbix.ZabbixProxyConfiguration!
 Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.IsHeld.get -> bool
-Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.Name.get -> string!
 Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.ProxyName.get -> string!
 Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.RefreshInterval.get -> System.TimeSpan
 Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.Session.get -> string!
-Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.Started.get -> System.DateTimeOffset
 Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.Status.get -> Community.Zabbix.ZabbixComponentStatus!
 Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.Version.get -> System.Version!
 Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession
 Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession.Configuration.get -> Community.Zabbix.ZabbixProxyConfiguration!
 Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession.Listener.get -> Community.Zabbix.ZabbixListener?
-Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession.Name.get -> string!
-Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession.Started.get -> System.DateTimeOffset
 Community.Zabbix.PowerShell.Commands.ZabbixRegisterProxyScriptCommand<TSession>
 Community.Zabbix.PowerShell.Commands.ZabbixRegisterProxyScriptCommand<TSession>.ArgumentList.get -> object?[]?
 Community.Zabbix.PowerShell.Commands.ZabbixRegisterProxyScriptCommand<TSession>.ArgumentList.set -> void
@@ -152,24 +122,10 @@ Community.Zabbix.PowerShell.ZabbixProxyModule.OnRemove(System.Management.Automat
 Community.Zabbix.PowerShell.ZabbixProxyModule.ZabbixProxyModule() -> void
 abstract Community.Zabbix.PowerShell.Commands.ZabbixRegisterProxyScriptCommand<TSession>.Session.get -> TSession!
 abstract Community.Zabbix.PowerShell.Commands.ZabbixRegisterProxyScriptCommand<TSession>.Session.set -> void
-override Community.Zabbix.PowerShell.Commands.ClearZbxActiveProxyLogCommand.Name.set -> void
-override Community.Zabbix.PowerShell.Commands.ClearZbxPassiveProxyLogCommand.Name.set -> void
-override Community.Zabbix.PowerShell.Commands.GetZbxActiveProxyLogCommand.Name.set -> void
-override Community.Zabbix.PowerShell.Commands.GetZbxPassiveProxyLogCommand.Name.set -> void
-override Community.Zabbix.PowerShell.Commands.RegisterZbxActiveProxyDataProviderCommand.Session.get -> Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession!
-override Community.Zabbix.PowerShell.Commands.RegisterZbxActiveProxyDataProviderCommand.Session.set -> void
-override Community.Zabbix.PowerShell.Commands.RegisterZbxActiveProxyTaskHandlerCommand.Session.get -> Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession!
-override Community.Zabbix.PowerShell.Commands.RegisterZbxActiveProxyTaskHandlerCommand.Session.set -> void
 override Community.Zabbix.PowerShell.Commands.RegisterZbxPassiveProxyConfigHandlerCommand.Session.get -> Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession!
 override Community.Zabbix.PowerShell.Commands.RegisterZbxPassiveProxyConfigHandlerCommand.Session.set -> void
-override Community.Zabbix.PowerShell.Commands.RegisterZbxPassiveProxyDataProviderCommand.Session.get -> Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession!
-override Community.Zabbix.PowerShell.Commands.RegisterZbxPassiveProxyDataProviderCommand.Session.set -> void
 override Community.Zabbix.PowerShell.Commands.RegisterZbxPassiveProxyStatsProviderCommand.Session.get -> Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession!
 override Community.Zabbix.PowerShell.Commands.RegisterZbxPassiveProxyStatsProviderCommand.Session.set -> void
-override Community.Zabbix.PowerShell.Commands.StopZbxActiveProxyCommand.Name.set -> void
-override Community.Zabbix.PowerShell.Commands.StopZbxPassiveProxyCommand.Name.set -> void
-override Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.ToString() -> string!
-override Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession.ToString() -> string!
 Community.Zabbix.PowerShell.Commands.StartZbxActiveProxyCommand.NoWait.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.StartZbxActiveProxyCommand.NoWait.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxActiveProxyCommand.Timeout.get -> System.TimeSpan
@@ -230,69 +186,27 @@ Community.Zabbix.PowerShell.Commands.NewZbxProxyTaskResultCommand.Info.set -> vo
 Community.Zabbix.PowerShell.Commands.NewZbxProxyTaskResultCommand.NewZbxProxyTaskResultCommand() -> void
 Community.Zabbix.PowerShell.Commands.NewZbxProxyTaskResultCommand.Task.get -> Community.Zabbix.ZabbixProxyTask!
 Community.Zabbix.PowerShell.Commands.NewZbxProxyTaskResultCommand.Task.set -> void
-Community.Zabbix.PowerShell.Commands.RegisterZbxActiveProxyDataProviderCommand.ProviderName.get -> string!
-Community.Zabbix.PowerShell.Commands.RegisterZbxActiveProxyDataProviderCommand.ProviderName.set -> void
-Community.Zabbix.PowerShell.Commands.RegisterZbxPassiveProxyDataProviderCommand.ProviderName.get -> string!
-Community.Zabbix.PowerShell.Commands.RegisterZbxPassiveProxyDataProviderCommand.ProviderName.set -> void
-Community.Zabbix.PowerShell.Commands.RegisterZbxPassiveProxyTaskHandlerCommand
-Community.Zabbix.PowerShell.Commands.RegisterZbxPassiveProxyTaskHandlerCommand.RegisterZbxPassiveProxyTaskHandlerCommand() -> void
 Community.Zabbix.PowerShell.Commands.SetZbxActiveProxyCommand.Name.get -> string![]!
 Community.Zabbix.PowerShell.Commands.StartZbxActiveProxyCommand.Version.get -> System.Version?
 Community.Zabbix.PowerShell.Commands.StartZbxActiveProxyCommand.Version.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.AllowedPsk.get -> System.Collections.IDictionary?
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.AllowedPsk.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.Version.get -> System.Version?
-Community.Zabbix.PowerShell.Commands.UnregisterZbxActiveProxyDataProviderCommand
-Community.Zabbix.PowerShell.Commands.UnregisterZbxActiveProxyDataProviderCommand.Force.get -> System.Management.Automation.SwitchParameter
-Community.Zabbix.PowerShell.Commands.UnregisterZbxActiveProxyDataProviderCommand.Force.set -> void
-Community.Zabbix.PowerShell.Commands.UnregisterZbxActiveProxyDataProviderCommand.ProviderName.get -> string![]!
-Community.Zabbix.PowerShell.Commands.UnregisterZbxActiveProxyDataProviderCommand.ProviderName.set -> void
-Community.Zabbix.PowerShell.Commands.UnregisterZbxActiveProxyDataProviderCommand.Session.get -> Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession!
-Community.Zabbix.PowerShell.Commands.UnregisterZbxActiveProxyDataProviderCommand.Session.set -> void
-Community.Zabbix.PowerShell.Commands.UnregisterZbxActiveProxyDataProviderCommand.UnregisterZbxActiveProxyDataProviderCommand() -> void
-Community.Zabbix.PowerShell.Commands.UnregisterZbxActiveProxyTaskHandlerCommand
-Community.Zabbix.PowerShell.Commands.UnregisterZbxActiveProxyTaskHandlerCommand.UnregisterZbxActiveProxyTaskHandlerCommand() -> void
 Community.Zabbix.PowerShell.Commands.UnregisterZbxPassiveProxyConfigHandlerCommand
 Community.Zabbix.PowerShell.Commands.UnregisterZbxPassiveProxyConfigHandlerCommand.UnregisterZbxPassiveProxyConfigHandlerCommand() -> void
-Community.Zabbix.PowerShell.Commands.UnregisterZbxPassiveProxyDataProviderCommand
-Community.Zabbix.PowerShell.Commands.UnregisterZbxPassiveProxyDataProviderCommand.Force.get -> System.Management.Automation.SwitchParameter
-Community.Zabbix.PowerShell.Commands.UnregisterZbxPassiveProxyDataProviderCommand.Force.set -> void
-Community.Zabbix.PowerShell.Commands.UnregisterZbxPassiveProxyDataProviderCommand.ProviderName.get -> string![]!
-Community.Zabbix.PowerShell.Commands.UnregisterZbxPassiveProxyDataProviderCommand.ProviderName.set -> void
-Community.Zabbix.PowerShell.Commands.UnregisterZbxPassiveProxyDataProviderCommand.Session.get -> Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession!
-Community.Zabbix.PowerShell.Commands.UnregisterZbxPassiveProxyDataProviderCommand.Session.set -> void
-Community.Zabbix.PowerShell.Commands.UnregisterZbxPassiveProxyDataProviderCommand.UnregisterZbxPassiveProxyDataProviderCommand() -> void
 Community.Zabbix.PowerShell.Commands.UnregisterZbxPassiveProxyStatsProviderCommand
 Community.Zabbix.PowerShell.Commands.UnregisterZbxPassiveProxyStatsProviderCommand.UnregisterZbxPassiveProxyStatsProviderCommand() -> void
-Community.Zabbix.PowerShell.Commands.UnregisterZbxPassiveProxyTaskHandlerCommand
-Community.Zabbix.PowerShell.Commands.UnregisterZbxPassiveProxyTaskHandlerCommand.UnregisterZbxPassiveProxyTaskHandlerCommand() -> void
-Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.DataProviders.get -> System.Collections.Generic.IReadOnlyList<string!>!
-Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.HasTaskHandler.get -> bool
-Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession.DataProviders.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession.HasConfigHandler.get -> bool
 Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession.HasStatsProvider.get -> bool
-Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession.HasTaskHandler.get -> bool
 Community.Zabbix.PowerShell.Commands.ZabbixUnregisterProxyScriptCommand<TSession>
 Community.Zabbix.PowerShell.Commands.ZabbixUnregisterProxyScriptCommand<TSession>.Force.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.ZabbixUnregisterProxyScriptCommand<TSession>.Force.set -> void
 abstract Community.Zabbix.PowerShell.Commands.ZabbixUnregisterProxyScriptCommand<TSession>.Session.get -> TSession!
 abstract Community.Zabbix.PowerShell.Commands.ZabbixUnregisterProxyScriptCommand<TSession>.Session.set -> void
-override Community.Zabbix.PowerShell.Commands.ClearZbxActiveProxyLogCommand.Name.get -> string![]?
-override Community.Zabbix.PowerShell.Commands.ClearZbxPassiveProxyLogCommand.Name.get -> string![]?
-override Community.Zabbix.PowerShell.Commands.GetZbxActiveProxyLogCommand.Name.get -> string![]?
-override Community.Zabbix.PowerShell.Commands.GetZbxPassiveProxyLogCommand.Name.get -> string![]?
-override Community.Zabbix.PowerShell.Commands.RegisterZbxPassiveProxyTaskHandlerCommand.Session.get -> Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession!
-override Community.Zabbix.PowerShell.Commands.RegisterZbxPassiveProxyTaskHandlerCommand.Session.set -> void
-override Community.Zabbix.PowerShell.Commands.StopZbxActiveProxyCommand.Name.get -> string![]?
-override Community.Zabbix.PowerShell.Commands.StopZbxPassiveProxyCommand.Name.get -> string![]?
-override Community.Zabbix.PowerShell.Commands.UnregisterZbxActiveProxyTaskHandlerCommand.Session.get -> Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession!
-override Community.Zabbix.PowerShell.Commands.UnregisterZbxActiveProxyTaskHandlerCommand.Session.set -> void
 override Community.Zabbix.PowerShell.Commands.UnregisterZbxPassiveProxyConfigHandlerCommand.Session.get -> Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession!
 override Community.Zabbix.PowerShell.Commands.UnregisterZbxPassiveProxyConfigHandlerCommand.Session.set -> void
 override Community.Zabbix.PowerShell.Commands.UnregisterZbxPassiveProxyStatsProviderCommand.Session.get -> Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession!
 override Community.Zabbix.PowerShell.Commands.UnregisterZbxPassiveProxyStatsProviderCommand.Session.set -> void
-override Community.Zabbix.PowerShell.Commands.UnregisterZbxPassiveProxyTaskHandlerCommand.Session.get -> Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession!
-override Community.Zabbix.PowerShell.Commands.UnregisterZbxPassiveProxyTaskHandlerCommand.Session.set -> void
 Community.Zabbix.PowerShell.Commands.SendZbxProxyDataCommand.ProxyDelay.get -> System.TimeSpan?
 Community.Zabbix.PowerShell.Commands.NewZbxProxyAutoregistrationItemCommand.ConnectTo.get -> Community.Zabbix.ZabbixProxyAutoregistrationConnection?
 Community.Zabbix.PowerShell.Commands.NewZbxProxyAutoregistrationItemCommand.ConnectTo.set -> void
@@ -314,24 +228,52 @@ Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.BufferMode.set 
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.GetDynamicParameters() -> object?
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.OfflineBuffer.get -> System.TimeSpan
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveProxyCommand.OfflineBuffer.set -> void
-Community.Zabbix.PowerShell.Commands.WriteZbxActiveProxyHistoryCommand
-Community.Zabbix.PowerShell.Commands.WriteZbxActiveProxyHistoryCommand.WriteZbxActiveProxyHistoryCommand() -> void
-Community.Zabbix.PowerShell.Commands.WriteZbxPassiveProxyHistoryCommand
-Community.Zabbix.PowerShell.Commands.WriteZbxPassiveProxyHistoryCommand.WriteZbxPassiveProxyHistoryCommand() -> void
-Community.Zabbix.PowerShell.Commands.ZabbixWriteProxyHistoryCommand<TSession>
-Community.Zabbix.PowerShell.Commands.ZabbixWriteProxyHistoryCommand<TSession>.Clock.get -> System.DateTimeOffset?
-Community.Zabbix.PowerShell.Commands.ZabbixWriteProxyHistoryCommand<TSession>.Clock.set -> void
-Community.Zabbix.PowerShell.Commands.ZabbixWriteProxyHistoryCommand<TSession>.HostName.get -> string?
-Community.Zabbix.PowerShell.Commands.ZabbixWriteProxyHistoryCommand<TSession>.HostName.set -> void
-Community.Zabbix.PowerShell.Commands.ZabbixWriteProxyHistoryCommand<TSession>.Key.get -> Community.Zabbix.ZabbixItemKey?
-Community.Zabbix.PowerShell.Commands.ZabbixWriteProxyHistoryCommand<TSession>.Key.set -> void
-Community.Zabbix.PowerShell.Commands.ZabbixWriteProxyHistoryCommand<TSession>.Ns.get -> int?
-Community.Zabbix.PowerShell.Commands.ZabbixWriteProxyHistoryCommand<TSession>.Ns.set -> void
-Community.Zabbix.PowerShell.Commands.ZabbixWriteProxyHistoryCommand<TSession>.Value.get -> string?
-Community.Zabbix.PowerShell.Commands.ZabbixWriteProxyHistoryCommand<TSession>.Value.set -> void
-abstract Community.Zabbix.PowerShell.Commands.ZabbixWriteProxyHistoryCommand<TSession>.Session.get -> TSession!
-abstract Community.Zabbix.PowerShell.Commands.ZabbixWriteProxyHistoryCommand<TSession>.Session.set -> void
-override Community.Zabbix.PowerShell.Commands.WriteZbxActiveProxyHistoryCommand.Session.get -> Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession!
-override Community.Zabbix.PowerShell.Commands.WriteZbxActiveProxyHistoryCommand.Session.set -> void
-override Community.Zabbix.PowerShell.Commands.WriteZbxPassiveProxyHistoryCommand.Session.get -> Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession!
-override Community.Zabbix.PowerShell.Commands.WriteZbxPassiveProxyHistoryCommand.Session.set -> void
+Community.Zabbix.PowerShell.Commands.RegisterZbxProxyDataProviderCommand
+Community.Zabbix.PowerShell.Commands.RegisterZbxProxyDataProviderCommand.RegisterZbxProxyDataProviderCommand() -> void
+Community.Zabbix.PowerShell.Commands.RegisterZbxProxyTaskHandlerCommand
+Community.Zabbix.PowerShell.Commands.RegisterZbxProxyTaskHandlerCommand.RegisterZbxProxyTaskHandlerCommand() -> void
+Community.Zabbix.PowerShell.Commands.UnregisterZbxProxyDataProviderCommand
+Community.Zabbix.PowerShell.Commands.UnregisterZbxProxyDataProviderCommand.UnregisterZbxProxyDataProviderCommand() -> void
+Community.Zabbix.PowerShell.Commands.UnregisterZbxProxyTaskHandlerCommand
+Community.Zabbix.PowerShell.Commands.UnregisterZbxProxyTaskHandlerCommand.UnregisterZbxProxyTaskHandlerCommand() -> void
+Community.Zabbix.PowerShell.Commands.WriteZbxProxyHistoryCommand
+Community.Zabbix.PowerShell.Commands.WriteZbxProxyHistoryCommand.WriteZbxProxyHistoryCommand() -> void
+Community.Zabbix.PowerShell.Commands.ZabbixProxySession
+Community.Zabbix.PowerShell.Commands.ZabbixProxySession.Name.get -> string!
+abstract Community.Zabbix.PowerShell.Commands.ZabbixProxySession.Kind.get -> Community.Zabbix.PowerShell.ZabbixSessionKind
+Community.Zabbix.PowerShell.Commands.ZabbixProxySession.Started.get -> System.DateTimeOffset
+abstract Community.Zabbix.PowerShell.Commands.ZabbixProxySession.DataProviders.get -> System.Collections.Generic.IReadOnlyList<string!>!
+abstract Community.Zabbix.PowerShell.Commands.ZabbixProxySession.HasTaskHandler.get -> bool
+override Community.Zabbix.PowerShell.Commands.ZabbixProxySession.ToString() -> string!
+override Community.Zabbix.PowerShell.Commands.RegisterZbxProxyDataProviderCommand.Session.get -> Community.Zabbix.PowerShell.Commands.ZabbixProxySession!
+override Community.Zabbix.PowerShell.Commands.RegisterZbxProxyDataProviderCommand.Session.set -> void
+Community.Zabbix.PowerShell.Commands.RegisterZbxProxyDataProviderCommand.ProviderName.get -> string!
+Community.Zabbix.PowerShell.Commands.RegisterZbxProxyDataProviderCommand.ProviderName.set -> void
+override Community.Zabbix.PowerShell.Commands.RegisterZbxProxyTaskHandlerCommand.Session.get -> Community.Zabbix.PowerShell.Commands.ZabbixProxySession!
+override Community.Zabbix.PowerShell.Commands.RegisterZbxProxyTaskHandlerCommand.Session.set -> void
+Community.Zabbix.PowerShell.Commands.UnregisterZbxProxyDataProviderCommand.Session.get -> Community.Zabbix.PowerShell.Commands.ZabbixProxySession!
+Community.Zabbix.PowerShell.Commands.UnregisterZbxProxyDataProviderCommand.Session.set -> void
+Community.Zabbix.PowerShell.Commands.UnregisterZbxProxyDataProviderCommand.ProviderName.get -> string![]!
+Community.Zabbix.PowerShell.Commands.UnregisterZbxProxyDataProviderCommand.ProviderName.set -> void
+Community.Zabbix.PowerShell.Commands.UnregisterZbxProxyDataProviderCommand.Force.get -> System.Management.Automation.SwitchParameter
+Community.Zabbix.PowerShell.Commands.UnregisterZbxProxyDataProviderCommand.Force.set -> void
+override Community.Zabbix.PowerShell.Commands.UnregisterZbxProxyTaskHandlerCommand.Session.get -> Community.Zabbix.PowerShell.Commands.ZabbixProxySession!
+override Community.Zabbix.PowerShell.Commands.UnregisterZbxProxyTaskHandlerCommand.Session.set -> void
+Community.Zabbix.PowerShell.Commands.WriteZbxProxyHistoryCommand.Session.get -> Community.Zabbix.PowerShell.Commands.ZabbixProxySession!
+Community.Zabbix.PowerShell.Commands.WriteZbxProxyHistoryCommand.Session.set -> void
+Community.Zabbix.PowerShell.Commands.WriteZbxProxyHistoryCommand.HostName.get -> string?
+Community.Zabbix.PowerShell.Commands.WriteZbxProxyHistoryCommand.HostName.set -> void
+Community.Zabbix.PowerShell.Commands.WriteZbxProxyHistoryCommand.Key.get -> Community.Zabbix.ZabbixItemKey?
+Community.Zabbix.PowerShell.Commands.WriteZbxProxyHistoryCommand.Key.set -> void
+Community.Zabbix.PowerShell.Commands.WriteZbxProxyHistoryCommand.Value.get -> string?
+Community.Zabbix.PowerShell.Commands.WriteZbxProxyHistoryCommand.Clock.get -> System.DateTimeOffset?
+Community.Zabbix.PowerShell.Commands.WriteZbxProxyHistoryCommand.Value.set -> void
+Community.Zabbix.PowerShell.Commands.WriteZbxProxyHistoryCommand.Clock.set -> void
+Community.Zabbix.PowerShell.Commands.WriteZbxProxyHistoryCommand.Ns.get -> int?
+Community.Zabbix.PowerShell.Commands.WriteZbxProxyHistoryCommand.Ns.set -> void
+override Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.Kind.get -> Community.Zabbix.PowerShell.ZabbixSessionKind
+override Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession.HasTaskHandler.get -> bool
+override Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession.DataProviders.get -> System.Collections.Generic.IReadOnlyList<string!>!
+override Community.Zabbix.PowerShell.Commands.ZabbixPassiveProxySession.Kind.get -> Community.Zabbix.PowerShell.ZabbixSessionKind
+override Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.DataProviders.get -> System.Collections.Generic.IReadOnlyList<string!>!
+override Community.Zabbix.PowerShell.Commands.ZabbixActiveProxySession.HasTaskHandler.get -> bool

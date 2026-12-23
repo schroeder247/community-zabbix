@@ -8,10 +8,8 @@ using System.Management.Automation;
 namespace Community.Zabbix.PowerShell.Sessions;
 
 /// <summary>
-/// Provides the base of a command over running sessions found by name: the <c>Stop-Zbx*</c> and
-/// <c>Get-</c>/<c>Clear-Zbx*Log</c> cmdlets of the agent and proxy sessions. The derived cmdlet says which kind of session
-/// it means; the selection, the not-found error and the parameter's contract are here, the same for every kind:
-/// names and wildcard patterns, as <c>Get-Zbx*</c> and <c>Stop-Job -Name</c> take them, or the sessions themselves.
+/// Provides what the <c>ZbxSession</c> commands share: sessions of every kind, selected by name, by kind or as the
+/// objects themselves.
 /// </summary>
 public abstract class ZabbixSessionCmdlet : ZabbixCmdlet
 {
@@ -21,34 +19,44 @@ public abstract class ZabbixSessionCmdlet : ZabbixCmdlet
     }
 
     /// <summary>
-    /// The sessions' names (the <c>-Name</c> each was started with), with wildcards, or the sessions themselves, given or
-    /// piped: a session binds by its name. Abstract so the derived command declares it with <c>[Parameter(Position = 0,
-    /// ValueFromPipeline = true, ValueFromPipelineByPropertyName = true)]</c>, <c>[Alias("Session")]</c>,
-    /// <c>[SupportsWildcards]</c> and the completer of its own kind, <c>[ZabbixSessionCompleter&lt;TSession&gt;]</c>, which a
-    /// base class can't name.
+    /// The sessions' names (the <c>-Name</c> each was started with), with wildcards. Abstract so the derived command says
+    /// whether it is mandatory.
     /// </summary>
     public abstract string[]? Name { get; set; }
 
-    /// <summary>The kind of session, as a message names it (<c>active agent</c>, <c>passive proxy</c>).</summary>
-    private protected abstract string SessionKind { get; }
-
-    /// <summary>The not-found error's id (<c>ZabbixAgentNotFound</c>, <c>ZabbixActiveProxyNotFound</c>).</summary>
-    private protected abstract string NotFoundErrorId { get; }
-
-    /// <summary>The running sessions of this command's kind, oldest first.</summary>
-    private protected abstract IReadOnlyList<IZabbixSession> Running { get; }
+    /// <summary>
+    /// The sessions themselves, given or piped from <c>Get-ZbxSession</c> or a start's <c>-PassThru</c>, of any kinds
+    /// together. One that has stopped is passed over.
+    /// </summary>
+    [Parameter(Mandatory = true, ValueFromPipeline = true, ParameterSetName = ZabbixParameterSets.Pipeline)]
+    [ValidateNotNullOrEmpty]
+    public IZabbixSession[]? InputObject { get; set; }
 
     /// <summary>
-    /// The running sessions <see cref="Name"/> selects, each once, oldest first (every one of the kind when it is
-    /// <see langword="null"/>), which the runspace's context owns. A name without wildcards that no session has is a
-    /// non-terminating <c>ObjectNotFound</c> error, and the others are still answered; a pattern that selects none is no
-    /// error, as with <c>Get-Process</c>.
+    /// Only sessions of these kinds: <c>ActiveAgent</c>, <c>PassiveAgent</c>, <c>ActiveProxy</c>, <c>PassiveProxy</c> or
+    /// <c>Watch</c>. An agent, a proxy and a watch may have the same name, and this tells them apart.
+    /// </summary>
+    [Parameter]
+    [ValidateNotNullOrEmpty]
+    public ZabbixSessionKind[]? Kind { get; set; }
+
+    /// <summary>Whether the command has something to do with <paramref name="session"/>; every session unless a command says less.</summary>
+    /// <param name="session">A running session.</param>
+    private protected virtual bool Concerns(IZabbixSession session) => true;
+
+    /// <summary>
+    /// The running sessions this record selects, each once, oldest first: the piped ones that still run, or those
+    /// <see cref="Name"/> selects (every one when it is <see langword="null"/>), of <see cref="Kind"/>. A name without
+    /// wildcards that no session has is a non-terminating <c>ObjectNotFound</c> error, and the others are still answered;
+    /// a pattern that selects none is no error, as with <c>Get-Process</c>.
     /// </summary>
     private protected IReadOnlyList<IZabbixSession> Selected()
     {
-        IReadOnlyList<IZabbixSession> selected = ZabbixSessionNames.Select(Running, Name, out IReadOnlyList<string> missing);
+        IZabbixSession[] running = [.. ZabbixContext.Sessions.All.Where(session => (Kind is null || Kind.Contains(session.Kind)) && Concerns(session))];
+        if (InputObject is { } given) return [.. running.Where(session => given.Any(asked => ReferenceEquals(asked, session)))];
+        IReadOnlyList<IZabbixSession> selected = ZabbixSessionNames.Select(running, Name, out IReadOnlyList<string> missing);
         foreach (string name in missing)
-            WriteError(new ErrorRecord(new ItemNotFoundException($"no {SessionKind} session is named '{name}'"), NotFoundErrorId, ErrorCategory.ObjectNotFound, name));
+            WriteError(new ErrorRecord(new ItemNotFoundException($"no {(Kind is null ? "session" : string.Join(" or ", Kind) + " session")} is named '{name}'"), "ZabbixSessionNotFound", ErrorCategory.ObjectNotFound, name));
         return selected;
     }
 }

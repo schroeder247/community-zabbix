@@ -88,11 +88,11 @@ A piped host binds -Host by its HostId property. -UseIP Dns connects by -Dns, so
 
 ```powershell
 New-ZbxHostInterface -Host 'db-01' -Type Snmp -IP '127.0.0.2' -Dns '' -Port '161' -UseIP IP -Main Primary `
-    -Details @{ Version = 'V2c'; Community = '{$SNMP_COMMUNITY}' } |
+    -Details (New-ZbxSnmpDetail -Version V2c -Community '{$SNMP_COMMUNITY}') |
     Select-Object InterfaceId, Type, IP, Port, @{ n = 'Community'; e = { $_.Details.Community } }
 ```
 
-An SNMP interface also needs its SNMP details. -Details takes them as a hashtable keyed by the detail's names: Version (V1, V2c or V3), Community, and for SNMPv3 SecurityName, SecurityLevel and the protocols.
+An SNMP interface also needs its SNMP details. New-ZbxSnmpDetail builds them for -Details: the version, the community's macro, and for SNMPv3 the user, the security level and the protocols.
 
 ## PARAMETERS
 

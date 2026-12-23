@@ -15,5 +15,5 @@ Get-ZbxItem -Host 'web-01' -Key 'app.*' | Set-ZbxItem -Status Disabled -PassThru
 
 #region Tag an item
 # -Tag replaces the item's tags; give every tag it should keep.
-Get-ZbxItem -Host 'web-01' -Name 'Requests' | Set-ZbxItem -Tag @{ Tag = 'component'; Value = 'application' }
+Get-ZbxItem -Host 'web-01' -Name 'Requests' | Set-ZbxItem -Tag (New-ZbxTag 'component' 'application')
 #endregion

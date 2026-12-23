@@ -11,7 +11,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <para type="synopsis">Unpublishes what a running session provisioned: its items and, if <c>Initialize-ZbxAgentHost</c>
 /// created it, its host.</para>
 /// <para type="description">
-/// Only ever removes what <c>Initialize-</c>/<c>Publish-ZbxAgentHost</c> recorded on the session as put on the server:
+/// Only ever removes what <c>Initialize-ZbxAgentHost</c> recorded on the session as put on the server:
 /// every tracked item always, the interface and host only when <c>Initialize-ZbxAgentHost</c> created them — a host
 /// that already existed before <c>Initialize-ZbxAgentHost</c> ran is never deleted. With <c>-Stale</c> it removes only the
 /// items it created for a key the session no longer answers, asking for each by name, and keeps the host. Supports
@@ -33,7 +33,7 @@ public sealed class UnpublishZbxAgentHostCommand : ZabbixAgentHostCommand
     public SwitchParameter Force { get; set; }
 
     /// <summary>
-    /// Removes only the items <c>Initialize-</c>/<c>Publish-ZbxAgentHost</c> created for a key the session no longer answers,
+    /// Removes only the items <c>Initialize-ZbxAgentHost</c> created for a key the session no longer answers,
     /// each confirmed by name (their history goes with them), and keeps the host and the other items.
     /// </summary>
     [Parameter]

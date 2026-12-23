@@ -21,6 +21,8 @@ Get-ZbxTrigger
    [-Include <string[]>]
    [-Editable]
    [-ExpandExpression]
+   [-Tag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-Expression <string[]>]
    [-Url <string[]>]
    [-Description <string[]>]
@@ -53,6 +55,8 @@ Get-ZbxTrigger
    [-Include <string[]>]
    [-Editable]
    [-ExpandExpression]
+   [-Tag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-Expression <string[]>]
    [-Url <string[]>]
    [-Description <string[]>]
@@ -85,6 +89,8 @@ Get-ZbxTrigger
    [-Include <string[]>]
    [-Editable]
    [-ExpandExpression]
+   [-Tag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-Expression <string[]>]
    [-Url <string[]>]
    [-Description <string[]>]
@@ -117,6 +123,8 @@ Get-ZbxTrigger
    [-Include <string[]>]
    [-Editable]
    [-ExpandExpression]
+   [-Tag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-Expression <string[]>]
    [-Url <string[]>]
    [-Description <string[]>]
@@ -391,6 +399,21 @@ Return the expressions with each function written out with its host and item key
 | Pipeline input | False |
 | Wildcards | False |
 
+### -Tag
+
+Only the objects whose tags match: a hashtable of tag names to values (@{ env = 'prod' }, equal to the value), a tag's name (the tag exists), or New-ZbxTagFilter's output for the other operators. Several are combined as -TagEvaluationType says. API name: tags.
+
+| | |
+| --- | --- |
+| Type | `ZabbixTagFilter[]` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
 ### -Expression
 
 Selects the objects whose Expression matches one of these patterns, as -like matches text: the whole value, ignoring case; * and ? are wildcards. Problem expression that the server evaluates to decide whether the trigger is in the problem state; item references appear as function IDs unless expandExpression is requested.
@@ -540,6 +563,22 @@ Selects the objects whose Uuid matches one of these patterns, as -like matches t
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
+
+### -TagEvaluationType
+
+How several tag conditions combine: AndOr, the default, takes an object that matches a condition of each tag named; Or one that matches any condition. API name: evaltype. This is a dynamic parameter: the command has it only when -Tag is given on the command line.
+
+| | |
+| --- | --- |
+| Type | `ZabbixTagEvaluationType` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+| Dynamic | True (with `-Tag`) |
 
 ### -SortOrder
 

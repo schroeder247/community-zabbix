@@ -25,7 +25,7 @@ New-ZbxMapLink
 
 ## DESCRIPTION
 
-A link joins two map elements and can change its color while a trigger is in the problem state. The New-ZbxMapLink cmdlet writes it as a hashtable keyed by the API's field names, which the -Link of New-ZbxMap and Set-ZbxMap take as it is, alone or in an array. Nothing is sent to the server, so the command needs no connection.
+A link joins two map elements and can change its color while a trigger is in the problem state. The New-ZbxMapLink cmdlet writes it as a typed object, which the -Link of New-ZbxMap and Set-ZbxMap take as it is, alone or in an array. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 
@@ -52,7 +52,7 @@ $null = Set-ZbxMap -Name 'Office map' -Link $uplink
 (Get-ZbxMap -Name 'Office map' -Include Links).Links | Format-Table LinkId, Color, DrawType
 ```
 
-The builder writes one link hashtable between two element ids (-Element1Id/-Element2Id, read with Get-ZbxMap -Include Elements); Set-ZbxMap -Link replaces the map's links with it.
+The command builds one link between two element ids (-Element1Id/-Element2Id, read with Get-ZbxMap -Include Elements); Set-ZbxMap -Link replaces the map's links with it.
 
 ### Example 2: Draw a link as a dashed line
 
@@ -79,7 +79,7 @@ The ID of the map element at one end of the link.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Element2Id
@@ -94,7 +94,7 @@ The ID of the map element at the other end of the link.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Label
@@ -109,7 +109,7 @@ The text shown on the link; macros are supported.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -DrawType
@@ -124,7 +124,7 @@ How the link is drawn by default: line, bold line, dot or dashed line. Defaults 
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Color
@@ -139,7 +139,7 @@ The default color of the link, as a six-digit hexadecimal RGB value; defaults to
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -LinkTrigger
@@ -154,7 +154,7 @@ The triggers whose problems change the link appearance; used with the trigger in
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -IndicatorType
@@ -169,7 +169,7 @@ What drives the link appearance: nothing (a static link), the state of linked tr
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -ItemId
@@ -184,7 +184,7 @@ The ID of the item whose value drives the link appearance; required when the ind
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -ShowLabel
@@ -199,7 +199,7 @@ Whether the label is shown always, hidden until hovered, or as set by the map de
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Threshold
@@ -214,7 +214,7 @@ The value thresholds that change the link appearance; used with an item value in
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Highlight
@@ -229,7 +229,7 @@ The patterns that change the link appearance; used with an item value indicator 
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### CommonParameters
@@ -238,11 +238,20 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-None.
+- `ZabbixMapElementId`: Bound to -Element1Id (ByPropertyName), -Element2Id (ByPropertyName). The id of an object.
+- `string`: Bound to -Label (ByPropertyName). Text.
+- `ZabbixDrawType`: Bound to -DrawType (ByPropertyName). How a graph item is drawn.
+- `ZabbixColor`: Bound to -Color (ByPropertyName). A color as Zabbix takes it.
+- `ZabbixMapLinkTriggerRequest[]`: Bound to -LinkTrigger (ByPropertyName). linktriggers of a ZabbixMapLinkRequest.
+- `ZabbixMapIndicatorType`: Bound to -IndicatorType (ByPropertyName). What colours a map link.
+- `ZabbixItemId`: Bound to -ItemId (ByPropertyName). The id of an item.
+- `ZabbixMapShowElementLabel`: Bound to -ShowLabel (ByPropertyName). When a map shows labels.
+- `ZabbixMapLinkThresholdRequest[]`: Bound to -Threshold (ByPropertyName). thresholds of a ZabbixMapLinkRequest.
+- `ZabbixMapLinkHighlightRequest[]`: Bound to -Highlight (ByPropertyName). highlights of a ZabbixMapLinkRequest.
 
 ## OUTPUTS
 
-- `Hashtable`: A hashtable.
+- `ZabbixMapLinkRequest`: links of a ZabbixMapCreateRequest.
 
 ## RELATED LINKS
 

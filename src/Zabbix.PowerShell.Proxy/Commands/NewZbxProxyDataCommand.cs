@@ -14,7 +14,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// own command builds (<c>New-ZbxProxyHistoryItem</c>, <c>New-ZbxProxyDiscoveryItem</c>,
 /// <c>New-ZbxProxyAutoregistrationItem</c>, <c>New-ZbxProxyAvailabilityItem</c>, <c>New-ZbxProxyTaskResult</c>). Piped
 /// items of any of the five kinds are gathered into one page. <c>Send-ZbxProxyData</c> sends a page, and a data
-/// provider (<c>Register-ZbxActiveProxyDataProvider</c>, <c>Register-ZbxPassiveProxyDataProvider</c>) may write one.
+/// provider (<c>Register-ZbxProxyDataProvider</c>) may write one.
 /// The proxy's name, its session and its version are not the page's: the command or session that sends it adds them.
 /// </para>
 /// </summary>

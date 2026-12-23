@@ -15,7 +15,7 @@ New-ZbxCorrelationOperation
 
 ## DESCRIPTION
 
-An operation says what a matching event correlation closes: the old problems, the new event, or both. The New-ZbxCorrelationOperation cmdlet writes it as a hashtable keyed by the API's field names, which the -Operation of New-ZbxCorrelation and Set-ZbxCorrelation take as it is, alone or in an array. -Type is positional. Nothing is sent to the server, so the command needs no connection.
+An operation says what a matching event correlation closes: the old problems, the new event, or both. The New-ZbxCorrelationOperation cmdlet writes it as a typed object, which the -Operation of New-ZbxCorrelation and Set-ZbxCorrelation take as it is, alone or in an array. -Type is positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 
@@ -31,7 +31,7 @@ New-ZbxCorrelationOperation Old
 
 ```powershell
 $condition = New-ZbxCorrelationCondition NewEventTag -Tag 'scope'
-New-ZbxCorrelation -Name 'Disaster correlation' -Filter @{ EvaluationType = 'AndOr'; Conditions = @($condition) } -Operation (New-ZbxCorrelationOperation Old), (New-ZbxCorrelationOperation New) |
+New-ZbxCorrelation -Name 'Disaster correlation' -Filter (New-ZbxCorrelationFilter AndOr -Condition $condition) -Operation (New-ZbxCorrelationOperation Old), (New-ZbxCorrelationOperation New) |
     Select-Object Name, Status
 ```
 
@@ -51,7 +51,7 @@ What the correlation does when its conditions match: close the old events, or cl
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### CommonParameters
@@ -60,11 +60,11 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-None.
+- `ZabbixCorrelationOperationType`: Bound to -Type (ByPropertyName). Which events an event correlation closes.
 
 ## OUTPUTS
 
-- `Hashtable`: A hashtable.
+- `ZabbixCorrelationOperationRequest`: operations of a ZabbixCorrelationCreateRequest.
 
 ## RELATED LINKS
 

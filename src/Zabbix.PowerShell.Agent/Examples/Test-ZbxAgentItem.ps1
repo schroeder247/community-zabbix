@@ -27,7 +27,7 @@ Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0
 Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.health' -ScriptBlock { 'ok' }
 Test-ZbxAgentItem -Key 'app.health' -Session 'web-agent' | Select-Object Key, Value, IsSupported, Error
 Test-ZbxAgentItem -Key 'no.such.key' -Session 'web-agent' | Select-Object Key, Value, IsSupported, Error
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 #endregion
 
 #region Build a key of your own from bundled ones
@@ -38,7 +38,7 @@ Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.disk.alarm' -ScriptB
     if ([double](Test-ZbxAgentItem -Key 'vfs.fs.size[/,pused]' -Raw) -gt 90) { 1 } else { 0 }
 }
 Test-ZbxAgentItem -Key 'app.disk.alarm' -Session 'web-agent' -Raw
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 #endregion
 
 #region Test several keys through the pipeline

@@ -22,6 +22,8 @@ Get-ZbxItem
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
    [-Include <string[]>]
    [-Editable]
+   [-Tag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-Key <string[]>]
    [-SnmpOid <string[]>]
    [-Units <string[]>]
@@ -67,6 +69,8 @@ Get-ZbxItem
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
    [-Include <string[]>]
    [-Editable]
+   [-Tag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-Key <string[]>]
    [-SnmpOid <string[]>]
    [-Units <string[]>]
@@ -112,6 +116,8 @@ Get-ZbxItem
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
    [-Include <string[]>]
    [-Editable]
+   [-Tag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-Key <string[]>]
    [-SnmpOid <string[]>]
    [-Units <string[]>]
@@ -157,6 +163,8 @@ Get-ZbxItem
    [-Trigger <ZabbixReference<ZabbixTrigger>[]>]
    [-Include <string[]>]
    [-Editable]
+   [-Tag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-Key <string[]>]
    [-SnmpOid <string[]>]
    [-Units <string[]>]
@@ -442,6 +450,21 @@ Only objects the current user can edit. API name: editable.
 | | |
 | --- | --- |
 | Type | `SwitchParameter` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Tag
+
+Only the objects whose tags match: a hashtable of tag names to values (@{ env = 'prod' }, equal to the value), a tag's name (the tag exists), or New-ZbxTagFilter's output for the other operators. Several are combined as -TagEvaluationType says. API name: tags.
+
+| | |
+| --- | --- |
+| Type | `ZabbixTagFilter[]` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -779,6 +802,22 @@ Selects the objects whose Uuid matches one of these patterns, as -like matches t
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
+
+### -TagEvaluationType
+
+How several tag conditions combine: AndOr, the default, takes an object that matches a condition of each tag named; Or one that matches any condition. API name: evaltype. This is a dynamic parameter: the command has it only when -Tag is given on the command line.
+
+| | |
+| --- | --- |
+| Type | `ZabbixTagEvaluationType` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+| Dynamic | True (with `-Tag`) |
 
 ### -SortOrder
 

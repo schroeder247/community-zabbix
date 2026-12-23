@@ -26,7 +26,7 @@ New-ZbxHttpTestStep
 
 ## DESCRIPTION
 
-A step is one request of a web scenario: its URL, what it posts, and the status codes and text it expects back. The New-ZbxHttpTestStep cmdlet writes it as a hashtable keyed by the API's field names, which the -Step of New-ZbxHttpTest and Set-ZbxHttpTest take as it is, alone or in an array. -Name and -Url are positional. Nothing is sent to the server, so the command needs no connection.
+A step is one request of a web scenario: its URL, what it posts, and the status codes and text it expects back. The New-ZbxHttpTestStep cmdlet writes it as a typed object, which the -Step of New-ZbxHttpTest and Set-ZbxHttpTest take as it is, alone or in an array. -Name and -Url are positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 
@@ -60,7 +60,7 @@ Name of the scenario step; must be unique within the web scenario.
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -StepNumber
@@ -75,7 +75,7 @@ Position of this step within its web scenario; unique per scenario. When omitted
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Url
@@ -90,7 +90,7 @@ URL that the step requests.
 | Required | True |
 | Position | 1 |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -QueryField
@@ -105,7 +105,7 @@ Query fields appended to the URL.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Posts
@@ -120,7 +120,7 @@ Data sent in the request body, either as raw text or as a list of form fields. T
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Variable
@@ -135,7 +135,7 @@ Variables that the step defines or extracts from the response, for use in later 
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Header
@@ -150,7 +150,7 @@ HTTP headers sent with the request.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -FollowRedirects
@@ -165,7 +165,7 @@ Whether the step follows HTTP redirects; the default is true.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -RetrieveMode
@@ -180,7 +180,7 @@ Part of the response the step retrieves: body, headers, or both.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Timeout
@@ -195,7 +195,7 @@ Request timeout, in seconds or as a time suffix, from 1 second to 1 hour; user m
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Required
@@ -210,7 +210,7 @@ Text that must be present in the response for the step to succeed; empty to skip
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -StatusCodes
@@ -225,7 +225,7 @@ HTTP status codes accepted as success, as a comma-separated list of codes and ra
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### CommonParameters
@@ -234,11 +234,19 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-None.
+- `string`: Bound to -Name (ByPropertyName), -Url (ByPropertyName), -Required (ByPropertyName), -StatusCodes (ByPropertyName). Text.
+- `int`: Bound to -StepNumber (ByPropertyName). A number.
+- `ZabbixHttpTestStepQueryFieldRequest[]`: Bound to -QueryField (ByPropertyName). query_fields of a ZabbixHttpTestStepRequest.
+- `JsonElement`: Bound to -Posts (ByPropertyName).
+- `ZabbixHttpTestStepVariableRequest[]`: Bound to -Variable (ByPropertyName). variables of a ZabbixHttpTestStepRequest.
+- `ZabbixHttpTestStepHeaderRequest[]`: Bound to -Header (ByPropertyName). headers of a ZabbixHttpTestStepRequest.
+- `SwitchParameter`: Bound to -FollowRedirects (ByPropertyName). A switch.
+- `ZabbixHttpTestRetrieveMode`: Bound to -RetrieveMode (ByPropertyName). What part of an HTTP response is kept.
+- `ZabbixDuration`: Bound to -Timeout (ByPropertyName). A length of time as Zabbix spells it.
 
 ## OUTPUTS
 
-- `Hashtable`: A hashtable.
+- `ZabbixHttpTestStepRequest`: steps of a ZabbixHttpTestCreateRequest.
 
 ## RELATED LINKS
 

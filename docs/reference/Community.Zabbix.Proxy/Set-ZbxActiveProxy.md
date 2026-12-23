@@ -56,7 +56,7 @@ Set-ZbxActiveProxy -Name 'uplink' -RefreshInterval 5 -PassThru | Select-Object N
 When you are done, this puts back what the setup and the examples changed:
 
 ```powershell
-Stop-ZbxActiveProxy -Name 'uplink'
+Stop-ZbxSession -Name 'uplink'
 ```
 
 ## PARAMETERS
@@ -129,8 +129,6 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## RELATED LINKS
 
 - [Online version](https://schroeder247.github.io/community-zabbix/reference/Community.Zabbix.Proxy/Set-ZbxActiveProxy.html)
-- [Get-ZbxActiveProxy](Get-ZbxActiveProxy.md)
 - [Start-ZbxActiveProxy](Start-ZbxActiveProxy.md)
-- [Stop-ZbxActiveProxy](Stop-ZbxActiveProxy.md)
 - `Get-Help about_Community.Zabbix.Proxy`
 - [Command index](README.md)

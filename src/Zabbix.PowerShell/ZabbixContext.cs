@@ -56,7 +56,7 @@ public sealed class ZabbixContext : IDisposable
 
     /// <summary>
     /// The number of sessions (watches, agents, proxies) running in this runspace; <c>Get-Job</c> lists the watches,
-    /// <c>Get-ZbxActiveAgent</c> and the other session commands the rest.
+    /// <c>Get-ZbxSession</c> and the other session commands the rest.
     /// </summary>
     public int SessionCount => Sessions.Count;
 
@@ -94,7 +94,7 @@ public sealed class ZabbixContext : IDisposable
     /// <summary>
     /// Now on <paramref name="time"/>, to the 100 ns tick it gives, and always after the last instant this runspace
     /// stamped: the clock of a value given none (<c>Send-ZbxData</c>, <c>New-ZbxProxyHistoryItem</c>,
-    /// <c>Write-ZbxPassiveProxyHistory</c>). History keys a value on <c>(itemid, clock, ns)</c>, and the server skips a
+    /// <c>Write-ZbxProxyHistory</c>). History keys a value on <c>(itemid, clock, ns)</c>, and the server skips a
     /// second value of an item at an instant it has while its reply still counts it processed (7.0.31: "skipped 1
     /// duplicates"), so no two values stamped in one runspace share an instant: not in one pipeline, nor across calls and
     /// commands, nor when the clock steps back.

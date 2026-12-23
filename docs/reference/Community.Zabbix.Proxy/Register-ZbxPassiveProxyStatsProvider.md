@@ -29,7 +29,7 @@ The examples run from top to bottom in one session that is connected to a server
 Run this setup first:
 
 ```powershell
-Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer '127.0.0.1' -Version (Get-ZbxApiVersion) -Port 30160
+Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer '127.0.0.1' -Version (Get-ZbxApiInfo).Version -Port 30160
 ```
 
 ### Example 1: Answer with a few statistics
@@ -49,7 +49,7 @@ The hashtable's keys and values are the answer's data, as the requesting item re
 When you are done, this puts back what the setup and the examples changed:
 
 ```powershell
-Stop-ZbxPassiveProxy -Name 'dmz-proxy'
+Stop-ZbxSession -Name 'dmz-proxy'
 ```
 
 ## PARAMETERS

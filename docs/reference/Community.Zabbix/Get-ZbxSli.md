@@ -31,8 +31,8 @@ The examples run from top to bottom in one session that is connected to a server
 Run this setup first:
 
 ```powershell
-$null = New-ZbxService -Name 'Checkout' -Algorithm MostCritical -Position 0 -Tag @{ Tag = 'service'; Value = 'checkout' }
-$null = New-ZbxSla -Name 'Business hours SLA' -Period Weekly -Slo 99.9 -EffectiveDate (Get-Date).AddDays(-30) -Timezone 'UTC' -ServiceTag @{ Tag = 'service'; Value = 'checkout' }
+$null = New-ZbxService -Name 'Checkout' -Algorithm MostCritical -Position 0 -Tag (New-ZbxTag 'service' 'checkout')
+$null = New-ZbxSla -Name 'Business hours SLA' -Period Weekly -Slo 99.9 -EffectiveDate (Get-Date).AddDays(-30) -Timezone 'UTC' -ServiceTag (New-ZbxTag 'service' 'checkout')
 ```
 
 ### Example 1: Get an SLA's report

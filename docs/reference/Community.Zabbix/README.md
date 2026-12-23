@@ -5,7 +5,7 @@ One page per command, the same text `Get-Help <command> -Full` shows; `Get-Help 
 
 ## Commands by task
 
-- [Connect and manage sessions](#connect-and-manage-sessions): open a connection to a Zabbix server, see what it talks to, switch between connections, and call an API method no command covers.
+- [Connect to a server](#connect-to-a-server): open a connection to a Zabbix server, see what it talks to, switch between connections, and call an API method no command covers.
 - [Hosts and host groups](#hosts-and-host-groups): create, find, change, enable, disable, copy and delete hosts, their interfaces, groups, tags and macros.
 - [Templates](#templates): create, link, copy and delete templates, template groups and the value maps they carry.
 - [Items, triggers, graphs and web scenarios](#items-triggers-graphs-and-web-scenarios): define what a host or template collects and when it raises a problem, test an item or an expression, and ask for a check now.
@@ -13,7 +13,7 @@ One page per command, the same text `Get-Help <command> -Full` shows; `Get-Help 
 - [Network discovery and autoregistration](#network-discovery-and-autoregistration): rules that scan address ranges, what they found, and how agents that register themselves are accepted.
 - [Values: send, read and watch](#values-send-read-and-watch): send values to trapper items, read history and trends, ask an agent directly, and watch values as they arrive.
 - [Application performance monitoring](#application-performance-monitoring): read the traces, spans, log records and metrics an application sent through OpenTelemetry (Zabbix 8.0 and later).
-- [Sessions in the foreground](#sessions-in-the-foreground): keep a script running while its agents, proxies and watches work, and stop them cleanly when the script is stopped or the process is asked to end.
+- [Sessions in the background](#sessions-in-the-background): see, stop and read the log of the agents, proxies and watches that run in this PowerShell session, whichever module started them, and keep a script running while they work.
 - [Problems, events and alerts](#problems-events-and-alerts): read open problems and the events behind them, acknowledge, close or suppress a problem, and see which notifications went out.
 - [Actions, notifications and scripts](#actions-notifications-and-scripts): what the server does about an event: actions with their conditions and operations, media types, global scripts and event correlation.
 - [Maintenance](#maintenance): plan the periods in which hosts are in maintenance, with or without data collection.
@@ -25,7 +25,7 @@ One page per command, the same text `Get-Help <command> -Full` shows; `Get-Help 
 - [Server settings and status](#server-settings-and-status): read and change the server-wide settings, and see how the server is doing: its statistics, queue, cluster nodes, tasks, diagnostics and audit log.
 - [Troubleshooting and telemetry](#troubleshooting-and-telemetry): read the Zabbix errors of the session in full, and export the module's logs, traces and metrics over OTLP.
 
-### Connect and manage sessions
+### Connect to a server
 
 Open a connection to a Zabbix server, see what it talks to, switch between connections, and call an API method no command covers.
 
@@ -35,9 +35,7 @@ Open a connection to a Zabbix server, see what it talks to, switch between conne
 | [Disconnect-ZbxServer](Disconnect-ZbxServer.md) | Closes a connection and removes it from the session. |
 | [Get-ZbxContext](Get-ZbxContext.md) | Gets the session's connections and the current one. |
 | [Set-ZbxContext](Set-ZbxContext.md) | Makes a connected server the current one. |
-| [Get-ZbxServerInfo](Get-ZbxServerInfo.md) | Gets what a connection is connected to. |
-| [Get-ZbxApiInfo](Get-ZbxApiInfo.md) | Gets what a connection talks to: the server's API version, the connection's name, its endpoint and how it authenticates. |
-| [Get-ZbxApiVersion](Get-ZbxApiVersion.md) | Gets the version of the Zabbix API a server runs. |
+| [Get-ZbxApiInfo](Get-ZbxApiInfo.md) | Gets what a connection talks to: the server's API version, the connection's name, its endpoint, its trapper and how it authenticates. |
 | [Invoke-ZbxApi](Invoke-ZbxApi.md) | Calls any Zabbix API method with the parameters given. |
 | [Show-ZbxPage](Show-ZbxPage.md) | Opens an object's page in the Zabbix web frontend. |
 
@@ -68,13 +66,20 @@ Create, find, change, enable, disable, copy and delete hosts, their interfaces, 
 | [Invoke-ZbxHostGroupPropagation](Invoke-ZbxHostGroupPropagation.md) | Applies a host group's permissions and tag filters to its subgroups. |
 | [Add-ZbxHostTemplate](Add-ZbxHostTemplate.md) | Links templates to hosts. |
 | [Remove-ZbxHostTemplate](Remove-ZbxHostTemplate.md) | Unlinks templates from hosts. |
-| [Add-ZbxTag](Add-ZbxTag.md) | Adds a tag to hosts and keeps their other tags. |
+| [Add-ZbxTag](Add-ZbxTag.md) | Adds a tag to hosts, templates, items and other tagged objects, and keeps their other tags. |
 | [New-ZbxTag](New-ZbxTag.md) | Builds a tag for the -Tag of New-ZbxHost, Set-ZbxHost and every other command that tags an object. |
-| [Remove-ZbxTag](Remove-ZbxTag.md) | Removes a tag from hosts and keeps their other tags. |
+| [Remove-ZbxTag](Remove-ZbxTag.md) | Removes a tag from hosts, templates, items and other tagged objects, and keeps their other tags. |
+| [New-ZbxTagFilter](New-ZbxTagFilter.md) | Builds a condition on a tag, for the commands that select or match objects by tag. |
 | [Get-ZbxUserMacro](Get-ZbxUserMacro.md) | Gets the user macros that items and triggers refer to. |
 | [New-ZbxUserMacro](New-ZbxUserMacro.md) | Creates a user macro. |
 | [Remove-ZbxUserMacro](Remove-ZbxUserMacro.md) | Removes user macros. |
 | [Set-ZbxUserMacro](Set-ZbxUserMacro.md) | Changes a user macro. |
+| [New-ZbxInterface](New-ZbxInterface.md) | Builds a host interface for the -Interface of New-ZbxHost, New-ZbxHostPrototype and their Set- commands. |
+| [New-ZbxHostInventory](New-ZbxHostInventory.md) | Builds a host inventory for the -Inventory of New-ZbxHost and Set-ZbxHost. |
+| [New-ZbxSnmpDetail](New-ZbxSnmpDetail.md) | Builds a set of SNMP details for the -Details of New-ZbxInterface, New-ZbxHostInterface and Set-ZbxHostInterface. |
+| [New-ZbxMacro](New-ZbxMacro.md) | Builds a macro for the -Macro of New-ZbxHost, New-ZbxTemplate, New-ZbxHostPrototype and their Set- commands. |
+| [New-ZbxMacroConfig](New-ZbxMacroConfig.md) | Builds a macro configuration for the -Configuration of New-ZbxUserMacro and Set-ZbxUserMacro. |
+| [New-ZbxMacroConfigOption](New-ZbxMacroConfigOption.md) | Builds a macro configuration option for the -Option of New-ZbxMacroConfig. |
 
 ### Templates
 
@@ -96,6 +101,7 @@ Create, link, copy and delete templates, template groups and the value maps they
 | [New-ZbxValueMap](New-ZbxValueMap.md) | Creates a value map. |
 | [Remove-ZbxValueMap](Remove-ZbxValueMap.md) | Removes value maps. |
 | [Set-ZbxValueMap](Set-ZbxValueMap.md) | Changes a value map. |
+| [New-ZbxValueMapping](New-ZbxValueMapping.md) | Builds a value mapping for the -Mapping of New-ZbxValueMap and Set-ZbxValueMap. |
 
 ### Items, triggers, graphs and web scenarios
 
@@ -120,11 +126,18 @@ Define what a host or template collects and when it raises a problem, test an it
 | [Remove-ZbxGraph](Remove-ZbxGraph.md) | Removes graphs. |
 | [Set-ZbxGraph](Set-ZbxGraph.md) | Changes a graph. |
 | [Get-ZbxGraphItem](Get-ZbxGraphItem.md) | Gets the items a graph plots, with how it draws each. |
+| [New-ZbxGraphItem](New-ZbxGraphItem.md) | Builds a graph item for the -GraphItem of New-ZbxGraph, New-ZbxGraphPrototype and their Set- commands. |
 | [Get-ZbxHttpTest](Get-ZbxHttpTest.md) | Gets web scenarios. |
 | [New-ZbxHttpTest](New-ZbxHttpTest.md) | Creates a web scenario on a host. |
 | [Remove-ZbxHttpTest](Remove-ZbxHttpTest.md) | Deletes web scenarios. |
 | [Set-ZbxHttpTest](Set-ZbxHttpTest.md) | Changes web scenarios. |
 | [New-ZbxHttpTestStep](New-ZbxHttpTestStep.md) | Builds a web scenario step for the -Step of New-ZbxHttpTest and Set-ZbxHttpTest. |
+| [New-ZbxPreprocessingStep](New-ZbxPreprocessingStep.md) | Builds a preprocessing step for the -Preprocessing of New-ZbxItem, New-ZbxDiscoveryRule, their prototypes and their Set- commands. |
+| [New-ZbxTelemetryQuery](New-ZbxTelemetryQuery.md) | Builds a telemetry query for the -Query of New-ZbxItem, New-ZbxDiscoveryRule, their prototypes and their Set- commands. |
+| [New-ZbxTelemetryColumn](New-ZbxTelemetryColumn.md) | Builds a telemetry column for the -Column of New-ZbxTelemetryQuery. |
+| [New-ZbxTelemetryAggregate](New-ZbxTelemetryAggregate.md) | Builds an aggregated telemetry column for the -AggregatedColumn of New-ZbxTelemetryQuery. |
+| [New-ZbxTelemetryFilter](New-ZbxTelemetryFilter.md) | Builds a telemetry filter for the -Filter of New-ZbxTelemetryQuery. |
+| [New-ZbxTelemetryCondition](New-ZbxTelemetryCondition.md) | Builds a telemetry condition for the -Condition of New-ZbxTelemetryFilter. |
 
 ### Low-level discovery
 
@@ -140,7 +153,7 @@ Discovery rules on a host or template, and the item, trigger, graph and host pro
 | [New-ZbxDiscoveryRulePrototype](New-ZbxDiscoveryRulePrototype.md) | Creates a discovery rule prototype. |
 | [Remove-ZbxDiscoveryRulePrototype](Remove-ZbxDiscoveryRulePrototype.md) | Removes discovery rule prototypes. |
 | [Set-ZbxDiscoveryRulePrototype](Set-ZbxDiscoveryRulePrototype.md) | Changes a discovery rule prototype. |
-| [New-ZbxLldFilterCondition](New-ZbxLldFilterCondition.md) | Builds a discovery filter condition for the -Filter conditions of New-ZbxDiscoveryRule and Set-ZbxDiscoveryRule. |
+| [New-ZbxLldFilterCondition](New-ZbxLldFilterCondition.md) | Builds a discovery filter condition for the -Condition of New-ZbxLldFilter. |
 | [New-ZbxLldMacroPath](New-ZbxLldMacroPath.md) | Builds an LLD macro path for the -LowLevelDiscoveryMacroPath of New-ZbxDiscoveryRule and Set-ZbxDiscoveryRule. |
 | [Get-ZbxItemPrototype](Get-ZbxItemPrototype.md) | Gets the item prototypes that discovery rules turn into items. |
 | [New-ZbxItemPrototype](New-ZbxItemPrototype.md) | Creates an item prototype. |
@@ -158,6 +171,9 @@ Discovery rules on a host or template, and the item, trigger, graph and host pro
 | [New-ZbxHostPrototype](New-ZbxHostPrototype.md) | Creates a host prototype. |
 | [Remove-ZbxHostPrototype](Remove-ZbxHostPrototype.md) | Removes host prototypes. |
 | [Set-ZbxHostPrototype](Set-ZbxHostPrototype.md) | Changes a host prototype. |
+| [New-ZbxLldFilter](New-ZbxLldFilter.md) | Builds a discovery filter for the -Filter of New-ZbxDiscoveryRule, New-ZbxDiscoveryRulePrototype and New-ZbxLldOverride. |
+| [New-ZbxLldOverride](New-ZbxLldOverride.md) | Builds a discovery override for the -Override of New-ZbxDiscoveryRule, New-ZbxDiscoveryRulePrototype and their Set- commands. |
+| [New-ZbxLldOverrideOperation](New-ZbxLldOverrideOperation.md) | Builds an override operation for the -Operation of New-ZbxLldOverride. |
 
 ### Network discovery and autoregistration
 
@@ -203,13 +219,17 @@ Read the traces, spans, log records and metrics an application sent through Open
 | [Get-ZbxApmLog](Get-ZbxApmLog.md) | Gets the log records of an application. |
 | [Get-ZbxApmMetric](Get-ZbxApmMetric.md) | Gets the metric points of an application. |
 
-### Sessions in the foreground
+### Sessions in the background
 
-Keep a script running while its agents, proxies and watches work, and stop them cleanly when the script is stopped or the process is asked to end.
+See, stop and read the log of the agents, proxies and watches that run in this PowerShell session, whichever module started them, and keep a script running while they work.
 
 | Command | Synopsis |
 | --- | --- |
+| [Get-ZbxSession](Get-ZbxSession.md) | Gets the agents, proxies and watches running in this PowerShell session. |
+| [Stop-ZbxSession](Stop-ZbxSession.md) | Stops running agents, proxies and watches. |
 | [Wait-ZbxSession](Wait-ZbxSession.md) | Waits while sessions run, and stops them when the wait is interrupted or the process is asked to end. |
+| [Clear-ZbxSessionLog](Clear-ZbxSessionLog.md) | Empties the log buffers of running agents, proxies and watches. |
+| [Get-ZbxSessionLog](Get-ZbxSessionLog.md) | Gets the recent log entries of running agents, proxies and watches. |
 
 ### Problems, events and alerts
 
@@ -232,7 +252,7 @@ What the server does about an event: actions with their conditions and operation
 | [New-ZbxAction](New-ZbxAction.md) | Creates an action. |
 | [Remove-ZbxAction](Remove-ZbxAction.md) | Removes actions. |
 | [Set-ZbxAction](Set-ZbxAction.md) | Changes an action. |
-| [New-ZbxActionCondition](New-ZbxActionCondition.md) | Builds an action condition for the -Filter conditions of New-ZbxAction and Set-ZbxAction. |
+| [New-ZbxActionCondition](New-ZbxActionCondition.md) | Builds an action condition for the -Condition of New-ZbxActionFilter. |
 | [New-ZbxActionOperation](New-ZbxActionOperation.md) | Builds an action operation for the -Operation of New-ZbxAction and Set-ZbxAction. |
 | [Get-ZbxMediaType](Get-ZbxMediaType.md) | Gets the media types that deliver messages. |
 | [New-ZbxMediaType](New-ZbxMediaType.md) | Creates a media type. |
@@ -248,12 +268,22 @@ What the server does about an event: actions with their conditions and operation
 | [New-ZbxCorrelation](New-ZbxCorrelation.md) | Creates an event correlation. |
 | [Remove-ZbxCorrelation](Remove-ZbxCorrelation.md) | Removes event correlations. |
 | [Set-ZbxCorrelation](Set-ZbxCorrelation.md) | Changes an event correlation. |
-| [New-ZbxCorrelationCondition](New-ZbxCorrelationCondition.md) | Builds a correlation condition for the -Filter conditions of New-ZbxCorrelation and Set-ZbxCorrelation. |
+| [New-ZbxCorrelationCondition](New-ZbxCorrelationCondition.md) | Builds a correlation condition for the -Condition of New-ZbxCorrelationFilter. |
 | [New-ZbxCorrelationOperation](New-ZbxCorrelationOperation.md) | Builds a correlation operation for the -Operation of New-ZbxCorrelation and Set-ZbxCorrelation. |
 | [Get-ZbxCepRule](Get-ZbxCepRule.md) | Gets the event processing rules that process incoming events. |
 | [New-ZbxCepRule](New-ZbxCepRule.md) | Creates an event processing rule. |
 | [Remove-ZbxCepRule](Remove-ZbxCepRule.md) | Removes event processing rules. |
 | [Set-ZbxCepRule](Set-ZbxCepRule.md) | Changes an event processing rule. |
+| [New-ZbxActionFilter](New-ZbxActionFilter.md) | Builds an action filter for the -Filter of New-ZbxAction and Set-ZbxAction. |
+| [New-ZbxActionOperationCondition](New-ZbxActionOperationCondition.md) | Builds an operation condition for the -OperationCondition of New-ZbxActionOperation. |
+| [New-ZbxActionMessage](New-ZbxActionMessage.md) | Builds an action message for the -OperationMessage of New-ZbxActionOperation. |
+| [New-ZbxCorrelationFilter](New-ZbxCorrelationFilter.md) | Builds a correlation filter for the -Filter of New-ZbxCorrelation and Set-ZbxCorrelation. |
+| [New-ZbxCepFilter](New-ZbxCepFilter.md) | Builds an event processing filter for the -Filter of New-ZbxCepRule and Set-ZbxCepRule. |
+| [New-ZbxCepCondition](New-ZbxCepCondition.md) | Builds an event processing condition for the -Condition of New-ZbxCepFilter. |
+| [New-ZbxCepOperation](New-ZbxCepOperation.md) | Builds an event processing operation for the -Operation of New-ZbxCepRule and Set-ZbxCepRule. |
+| [New-ZbxCepWindow](New-ZbxCepWindow.md) | Builds an event processing window for the -Window of New-ZbxCepRule and Set-ZbxCepRule. |
+| [New-ZbxMediaTypeParameter](New-ZbxMediaTypeParameter.md) | Builds a media type parameter for the -Parameter of New-ZbxMediaType and Set-ZbxMediaType. |
+| [New-ZbxMessageTemplate](New-ZbxMessageTemplate.md) | Builds a message template for the -MessageTemplate of New-ZbxMediaType and Set-ZbxMediaType. |
 
 ### Maintenance
 
@@ -266,6 +296,7 @@ Plan the periods in which hosts are in maintenance, with or without data collect
 | [Remove-ZbxMaintenance](Remove-ZbxMaintenance.md) | Removes maintenance periods. |
 | [Set-ZbxMaintenance](Set-ZbxMaintenance.md) | Changes a maintenance period. |
 | [New-ZbxMaintenanceTimePeriod](New-ZbxMaintenanceTimePeriod.md) | Builds a maintenance time period for the -TimePeriod of New-ZbxMaintenance and Set-ZbxMaintenance. |
+| [New-ZbxMaintenanceEventName](New-ZbxMaintenanceEventName.md) | Builds an event name condition for the -EventName of New-ZbxMaintenance and Set-ZbxMaintenance. |
 
 ### Services and SLA
 
@@ -277,13 +308,14 @@ Model business services over problem tags, define service level agreements and r
 | [New-ZbxService](New-ZbxService.md) | Creates a service. |
 | [Remove-ZbxService](Remove-ZbxService.md) | Removes services. |
 | [Set-ZbxService](Set-ZbxService.md) | Changes a service. |
-| [New-ZbxServiceProblemTag](New-ZbxServiceProblemTag.md) | Builds a service problem tag for the -ProblemTag of New-ZbxService and Set-ZbxService. |
 | [New-ZbxServiceStatusRule](New-ZbxServiceStatusRule.md) | Builds a service status rule for the -StatusRule of New-ZbxService and Set-ZbxService. |
 | [Get-ZbxSla](Get-ZbxSla.md) | Gets the SLAs that set the uptime services should reach. |
 | [New-ZbxSla](New-ZbxSla.md) | Creates an SLA. |
 | [Remove-ZbxSla](Remove-ZbxSla.md) | Removes SLAs. |
 | [Set-ZbxSla](Set-ZbxSla.md) | Changes an SLA. |
 | [Get-ZbxSli](Get-ZbxSli.md) | Gets the service level indicators of an SLA. |
+| [New-ZbxSlaSchedule](New-ZbxSlaSchedule.md) | Builds an SLA schedule period for the -Schedule of New-ZbxSla and Set-ZbxSla. |
+| [New-ZbxSlaExcludedDowntime](New-ZbxSlaExcludedDowntime.md) | Builds an excluded downtime for the -ExcludedDowntime of New-ZbxSla and Set-ZbxSla. |
 
 ### Dashboards, maps and reports
 
@@ -324,6 +356,15 @@ Build dashboards and their widgets, network maps and their elements, icon maps a
 | [New-ZbxReport](New-ZbxReport.md) | Creates a scheduled report. |
 | [Remove-ZbxReport](Remove-ZbxReport.md) | Removes scheduled reports. |
 | [Set-ZbxReport](Set-ZbxReport.md) | Changes a scheduled report. |
+| [New-ZbxDashboardWidgetField](New-ZbxDashboardWidgetField.md) | Builds a widget field for the -Field of New-ZbxDashboardWidget. |
+| [New-ZbxDashboardUser](New-ZbxDashboardUser.md) | Builds a dashboard share with a user for the -User of New-ZbxDashboard, New-ZbxMap and their Set- commands. |
+| [New-ZbxDashboardUserGroup](New-ZbxDashboardUserGroup.md) | Builds a dashboard share with a user group for the -UserGroup of New-ZbxDashboard, New-ZbxMap and their Set- commands. |
+| [New-ZbxMapUrl](New-ZbxMapUrl.md) | Builds a map URL for the -Url of New-ZbxMap and Set-ZbxMap. |
+| [New-ZbxMapLinkThreshold](New-ZbxMapLinkThreshold.md) | Builds a map link threshold for the -Threshold of New-ZbxMapLink. |
+| [New-ZbxMapLinkHighlight](New-ZbxMapLinkHighlight.md) | Builds a map link highlight for the -Highlight of New-ZbxMapLink. |
+| [New-ZbxIconMapping](New-ZbxIconMapping.md) | Builds an icon mapping for the -Mapping of New-ZbxIconMap and Set-ZbxIconMap. |
+| [New-ZbxReportUser](New-ZbxReportUser.md) | Builds a report recipient for the -User of New-ZbxReport and Set-ZbxReport. |
+| [New-ZbxReportUserGroup](New-ZbxReportUserGroup.md) | Builds a report recipient group for the -UserGroup of New-ZbxReport and Set-ZbxReport. |
 
 ### Users and access
 
@@ -362,6 +403,13 @@ Users, user groups, roles and API tokens, and how users sign in: authentication 
 | [Set-ZbxMfa](Set-ZbxMfa.md) | Changes an MFA method. |
 | [Reset-ZbxUserTotp](Reset-ZbxUserTotp.md) | Resets users' one-time password secrets. |
 | [Get-ZbxDevice](Get-ZbxDevice.md) | Gets the devices that users enrolled. |
+| [New-ZbxUserMedia](New-ZbxUserMedia.md) | Builds a user media for the -Media of New-ZbxUser and Set-ZbxUser. |
+| [New-ZbxUserGroupRight](New-ZbxUserGroupRight.md) | Builds a user group right for the -HostGroupRight and -TemplateGroupRight of New-ZbxUserGroup and Set-ZbxUserGroup. |
+| [New-ZbxUserGroupTagFilter](New-ZbxUserGroupTagFilter.md) | Builds a tag filter of a user group for the -TagFilter of New-ZbxUserGroup and Set-ZbxUserGroup. |
+| [New-ZbxRoleRule](New-ZbxRoleRule.md) | Builds a set of role rules for the -Rules of New-ZbxRole and Set-ZbxRole. |
+| [New-ZbxRoleAccess](New-ZbxRoleAccess.md) | Builds a role access entry for the -Ui and -Action of New-ZbxRoleRule. |
+| [New-ZbxUserDirectoryGroup](New-ZbxUserDirectoryGroup.md) | Builds a directory group mapping for the -ProvisionGroup of New-ZbxUserDirectory and Set-ZbxUserDirectory. |
+| [New-ZbxUserDirectoryMedia](New-ZbxUserDirectoryMedia.md) | Builds a directory media mapping for the -ProvisionMedia of New-ZbxUserDirectory and Set-ZbxUserDirectory. |
 
 ### Configuration export and import
 
@@ -373,6 +421,7 @@ Export hosts, templates and other objects as YAML, XML or JSON, compare a file w
 | [Export-ZbxConfiguration](Export-ZbxConfiguration.md) | Exports hosts, templates and other objects as a configuration document. |
 | [Import-ZbxConfiguration](Import-ZbxConfiguration.md) | Imports a configuration document into the server. |
 | [Test-ZbxConfiguration](Test-ZbxConfiguration.md) | Checks a configuration document before it is imported. |
+| [New-ZbxImportRule](New-ZbxImportRule.md) | Builds the import rules for the -Rules of Import-ZbxConfiguration and Compare-ZbxConfiguration. |
 
 ### Proxies
 
@@ -389,6 +438,9 @@ Register proxies and proxy groups on the server and ask a proxy to reload its co
 | [Remove-ZbxProxyGroup](Remove-ZbxProxyGroup.md) | Removes proxy groups. |
 | [Set-ZbxProxyGroup](Set-ZbxProxyGroup.md) | Changes a proxy group. |
 | [Sync-ZbxProxyConfig](Sync-ZbxProxyConfig.md) | Asks the server to send its configuration to proxies now. |
+| [New-ZbxProxyApm](New-ZbxProxyApm.md) | Builds a set of proxy telemetry settings for the -Apm of New-ZbxProxy and Set-ZbxProxy. |
+| [New-ZbxProxyApmAttribute](New-ZbxProxyApmAttribute.md) | Builds a resource attribute for the -AdditionalResourceAttribute of New-ZbxProxyApm. |
+| [New-ZbxApmFilter](New-ZbxApmFilter.md) | Builds a telemetry filter of a user group for the -ApmFilter of New-ZbxUserGroup and Set-ZbxUserGroup. |
 
 ### Server settings and status
 
@@ -401,7 +453,6 @@ Read and change the server-wide settings, and see how the server is doing: its s
 | [Get-ZbxHANode](Get-ZbxHANode.md) | Gets the nodes of the server's high-availability cluster. |
 | [Invoke-ZbxDiagnostic](Invoke-ZbxDiagnostic.md) | Asks the server for diagnostic information about its caches and processes. |
 | [Get-ZbxTask](Get-ZbxTask.md) | Gets the tasks the server still tracks. |
-| [New-ZbxTask](New-ZbxTask.md) | Creates a task for the server to run now. |
 | [Get-ZbxAuditLog](Get-ZbxAuditLog.md) | Gets the audit log records that say who changed what. |
 | [Get-ZbxSetting](Get-ZbxSetting.md) | Gets the frontend's global settings. |
 | [Set-ZbxSetting](Set-ZbxSetting.md) | Changes the frontend's global settings. |
@@ -419,6 +470,7 @@ Read and change the server-wide settings, and see how the server is doing: its s
 | [New-ZbxModule](New-ZbxModule.md) | Creates a frontend module. |
 | [Remove-ZbxModule](Remove-ZbxModule.md) | Removes frontend modules. |
 | [Set-ZbxModule](Set-ZbxModule.md) | Changes a frontend module. |
+| [New-ZbxRegExpExpression](New-ZbxRegExpExpression.md) | Builds a regular expression part for the -Expression of New-ZbxRegExp and Set-ZbxRegExp. |
 
 ### Troubleshooting and telemetry
 
@@ -439,23 +491,23 @@ Read the Zabbix errors of the session in full, and export the module's logs, tra
 | [Add-ZbxHostTemplate](Add-ZbxHostTemplate.md) | [Hosts and host groups](#hosts-and-host-groups) |
 | [Add-ZbxTag](Add-ZbxTag.md) | [Hosts and host groups](#hosts-and-host-groups) |
 | [Clear-ZbxHistory](Clear-ZbxHistory.md) | [Values: send, read and watch](#values-send-read-and-watch) |
+| [Clear-ZbxSessionLog](Clear-ZbxSessionLog.md) | [Sessions in the background](#sessions-in-the-background) |
 | [Compare-ZbxConfiguration](Compare-ZbxConfiguration.md) | [Configuration export and import](#configuration-export-and-import) |
 | [Confirm-ZbxProblem](Confirm-ZbxProblem.md) | [Problems, events and alerts](#problems-events-and-alerts) |
-| [Connect-ZbxServer](Connect-ZbxServer.md) | [Connect and manage sessions](#connect-and-manage-sessions) |
+| [Connect-ZbxServer](Connect-ZbxServer.md) | [Connect to a server](#connect-to-a-server) |
 | [Copy-ZbxHost](Copy-ZbxHost.md) | [Hosts and host groups](#hosts-and-host-groups) |
 | [Copy-ZbxItem](Copy-ZbxItem.md) | [Items, triggers, graphs and web scenarios](#items-triggers-graphs-and-web-scenarios) |
 | [Copy-ZbxTemplate](Copy-ZbxTemplate.md) | [Templates](#templates) |
 | [Disable-ZbxHost](Disable-ZbxHost.md) | [Hosts and host groups](#hosts-and-host-groups) |
 | [Disable-ZbxTelemetry](Disable-ZbxTelemetry.md) | [Troubleshooting and telemetry](#troubleshooting-and-telemetry) |
-| [Disconnect-ZbxServer](Disconnect-ZbxServer.md) | [Connect and manage sessions](#connect-and-manage-sessions) |
+| [Disconnect-ZbxServer](Disconnect-ZbxServer.md) | [Connect to a server](#connect-to-a-server) |
 | [Enable-ZbxHost](Enable-ZbxHost.md) | [Hosts and host groups](#hosts-and-host-groups) |
 | [Enable-ZbxTelemetry](Enable-ZbxTelemetry.md) | [Troubleshooting and telemetry](#troubleshooting-and-telemetry) |
 | [Export-ZbxConfiguration](Export-ZbxConfiguration.md) | [Configuration export and import](#configuration-export-and-import) |
 | [Get-ZbxAction](Get-ZbxAction.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
 | [Get-ZbxAgentItem](Get-ZbxAgentItem.md) | [Values: send, read and watch](#values-send-read-and-watch) |
 | [Get-ZbxAlert](Get-ZbxAlert.md) | [Problems, events and alerts](#problems-events-and-alerts) |
-| [Get-ZbxApiInfo](Get-ZbxApiInfo.md) | [Connect and manage sessions](#connect-and-manage-sessions) |
-| [Get-ZbxApiVersion](Get-ZbxApiVersion.md) | [Connect and manage sessions](#connect-and-manage-sessions) |
+| [Get-ZbxApiInfo](Get-ZbxApiInfo.md) | [Connect to a server](#connect-to-a-server) |
 | [Get-ZbxApmLog](Get-ZbxApmLog.md) | [Application performance monitoring](#application-performance-monitoring) |
 | [Get-ZbxApmMetric](Get-ZbxApmMetric.md) | [Application performance monitoring](#application-performance-monitoring) |
 | [Get-ZbxApmSpan](Get-ZbxApmSpan.md) | [Application performance monitoring](#application-performance-monitoring) |
@@ -465,7 +517,7 @@ Read the Zabbix errors of the session in full, and export the module's logs, tra
 | [Get-ZbxAutoregistration](Get-ZbxAutoregistration.md) | [Network discovery and autoregistration](#network-discovery-and-autoregistration) |
 | [Get-ZbxCepRule](Get-ZbxCepRule.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
 | [Get-ZbxConnector](Get-ZbxConnector.md) | [Server settings and status](#server-settings-and-status) |
-| [Get-ZbxContext](Get-ZbxContext.md) | [Connect and manage sessions](#connect-and-manage-sessions) |
+| [Get-ZbxContext](Get-ZbxContext.md) | [Connect to a server](#connect-to-a-server) |
 | [Get-ZbxCorrelation](Get-ZbxCorrelation.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
 | [Get-ZbxDashboard](Get-ZbxDashboard.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
 | [Get-ZbxDevice](Get-ZbxDevice.md) | [Users and access](#users-and-access) |
@@ -506,9 +558,10 @@ Read the Zabbix errors of the session in full, and export the module's logs, tra
 | [Get-ZbxReport](Get-ZbxReport.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
 | [Get-ZbxRole](Get-ZbxRole.md) | [Users and access](#users-and-access) |
 | [Get-ZbxScript](Get-ZbxScript.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
-| [Get-ZbxServerInfo](Get-ZbxServerInfo.md) | [Connect and manage sessions](#connect-and-manage-sessions) |
 | [Get-ZbxServerStatus](Get-ZbxServerStatus.md) | [Server settings and status](#server-settings-and-status) |
 | [Get-ZbxService](Get-ZbxService.md) | [Services and SLA](#services-and-sla) |
+| [Get-ZbxSession](Get-ZbxSession.md) | [Sessions in the background](#sessions-in-the-background) |
+| [Get-ZbxSessionLog](Get-ZbxSessionLog.md) | [Sessions in the background](#sessions-in-the-background) |
 | [Get-ZbxSetting](Get-ZbxSetting.md) | [Server settings and status](#server-settings-and-status) |
 | [Get-ZbxSla](Get-ZbxSla.md) | [Services and SLA](#services-and-sla) |
 | [Get-ZbxSli](Get-ZbxSli.md) | [Services and SLA](#services-and-sla) |
@@ -527,7 +580,7 @@ Read the Zabbix errors of the session in full, and export the module's logs, tra
 | [Get-ZbxUserMacro](Get-ZbxUserMacro.md) | [Hosts and host groups](#hosts-and-host-groups) |
 | [Get-ZbxValueMap](Get-ZbxValueMap.md) | [Templates](#templates) |
 | [Import-ZbxConfiguration](Import-ZbxConfiguration.md) | [Configuration export and import](#configuration-export-and-import) |
-| [Invoke-ZbxApi](Invoke-ZbxApi.md) | [Connect and manage sessions](#connect-and-manage-sessions) |
+| [Invoke-ZbxApi](Invoke-ZbxApi.md) | [Connect to a server](#connect-to-a-server) |
 | [Invoke-ZbxCheckNow](Invoke-ZbxCheckNow.md) | [Items, triggers, graphs and web scenarios](#items-triggers-graphs-and-web-scenarios) |
 | [Invoke-ZbxDiagnostic](Invoke-ZbxDiagnostic.md) | [Server settings and status](#server-settings-and-status) |
 | [Invoke-ZbxHostGroupPropagation](Invoke-ZbxHostGroupPropagation.md) | [Hosts and host groups](#hosts-and-host-groups) |
@@ -536,56 +589,100 @@ Read the Zabbix errors of the session in full, and export the module's logs, tra
 | [Invoke-ZbxUserProvision](Invoke-ZbxUserProvision.md) | [Users and access](#users-and-access) |
 | [New-ZbxAction](New-ZbxAction.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
 | [New-ZbxActionCondition](New-ZbxActionCondition.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
+| [New-ZbxActionFilter](New-ZbxActionFilter.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
+| [New-ZbxActionMessage](New-ZbxActionMessage.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
 | [New-ZbxActionOperation](New-ZbxActionOperation.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
+| [New-ZbxActionOperationCondition](New-ZbxActionOperationCondition.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
+| [New-ZbxApmFilter](New-ZbxApmFilter.md) | [Proxies](#proxies) |
+| [New-ZbxCepCondition](New-ZbxCepCondition.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
+| [New-ZbxCepFilter](New-ZbxCepFilter.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
+| [New-ZbxCepOperation](New-ZbxCepOperation.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
 | [New-ZbxCepRule](New-ZbxCepRule.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
+| [New-ZbxCepWindow](New-ZbxCepWindow.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
 | [New-ZbxConnector](New-ZbxConnector.md) | [Server settings and status](#server-settings-and-status) |
 | [New-ZbxCorrelation](New-ZbxCorrelation.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
 | [New-ZbxCorrelationCondition](New-ZbxCorrelationCondition.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
+| [New-ZbxCorrelationFilter](New-ZbxCorrelationFilter.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
 | [New-ZbxCorrelationOperation](New-ZbxCorrelationOperation.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
 | [New-ZbxDashboard](New-ZbxDashboard.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
 | [New-ZbxDashboardPage](New-ZbxDashboardPage.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
+| [New-ZbxDashboardUser](New-ZbxDashboardUser.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
+| [New-ZbxDashboardUserGroup](New-ZbxDashboardUserGroup.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
 | [New-ZbxDashboardWidget](New-ZbxDashboardWidget.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
+| [New-ZbxDashboardWidgetField](New-ZbxDashboardWidgetField.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
 | [New-ZbxDiscoveryRule](New-ZbxDiscoveryRule.md) | [Low-level discovery](#low-level-discovery) |
 | [New-ZbxDiscoveryRulePrototype](New-ZbxDiscoveryRulePrototype.md) | [Low-level discovery](#low-level-discovery) |
 | [New-ZbxGraph](New-ZbxGraph.md) | [Items, triggers, graphs and web scenarios](#items-triggers-graphs-and-web-scenarios) |
+| [New-ZbxGraphItem](New-ZbxGraphItem.md) | [Items, triggers, graphs and web scenarios](#items-triggers-graphs-and-web-scenarios) |
 | [New-ZbxGraphPrototype](New-ZbxGraphPrototype.md) | [Low-level discovery](#low-level-discovery) |
 | [New-ZbxHost](New-ZbxHost.md) | [Hosts and host groups](#hosts-and-host-groups) |
 | [New-ZbxHostGroup](New-ZbxHostGroup.md) | [Hosts and host groups](#hosts-and-host-groups) |
 | [New-ZbxHostInterface](New-ZbxHostInterface.md) | [Hosts and host groups](#hosts-and-host-groups) |
+| [New-ZbxHostInventory](New-ZbxHostInventory.md) | [Hosts and host groups](#hosts-and-host-groups) |
 | [New-ZbxHostPrototype](New-ZbxHostPrototype.md) | [Low-level discovery](#low-level-discovery) |
 | [New-ZbxHttpTest](New-ZbxHttpTest.md) | [Items, triggers, graphs and web scenarios](#items-triggers-graphs-and-web-scenarios) |
 | [New-ZbxHttpTestStep](New-ZbxHttpTestStep.md) | [Items, triggers, graphs and web scenarios](#items-triggers-graphs-and-web-scenarios) |
 | [New-ZbxIconMap](New-ZbxIconMap.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
+| [New-ZbxIconMapping](New-ZbxIconMapping.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
 | [New-ZbxImage](New-ZbxImage.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
+| [New-ZbxImportRule](New-ZbxImportRule.md) | [Configuration export and import](#configuration-export-and-import) |
+| [New-ZbxInterface](New-ZbxInterface.md) | [Hosts and host groups](#hosts-and-host-groups) |
 | [New-ZbxItem](New-ZbxItem.md) | [Items, triggers, graphs and web scenarios](#items-triggers-graphs-and-web-scenarios) |
 | [New-ZbxItemPrototype](New-ZbxItemPrototype.md) | [Low-level discovery](#low-level-discovery) |
+| [New-ZbxLldFilter](New-ZbxLldFilter.md) | [Low-level discovery](#low-level-discovery) |
 | [New-ZbxLldFilterCondition](New-ZbxLldFilterCondition.md) | [Low-level discovery](#low-level-discovery) |
 | [New-ZbxLldMacroPath](New-ZbxLldMacroPath.md) | [Low-level discovery](#low-level-discovery) |
+| [New-ZbxLldOverride](New-ZbxLldOverride.md) | [Low-level discovery](#low-level-discovery) |
+| [New-ZbxLldOverrideOperation](New-ZbxLldOverrideOperation.md) | [Low-level discovery](#low-level-discovery) |
+| [New-ZbxMacro](New-ZbxMacro.md) | [Hosts and host groups](#hosts-and-host-groups) |
+| [New-ZbxMacroConfig](New-ZbxMacroConfig.md) | [Hosts and host groups](#hosts-and-host-groups) |
+| [New-ZbxMacroConfigOption](New-ZbxMacroConfigOption.md) | [Hosts and host groups](#hosts-and-host-groups) |
 | [New-ZbxMaintenance](New-ZbxMaintenance.md) | [Maintenance](#maintenance) |
+| [New-ZbxMaintenanceEventName](New-ZbxMaintenanceEventName.md) | [Maintenance](#maintenance) |
 | [New-ZbxMaintenanceTimePeriod](New-ZbxMaintenanceTimePeriod.md) | [Maintenance](#maintenance) |
 | [New-ZbxMap](New-ZbxMap.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
 | [New-ZbxMapElement](New-ZbxMapElement.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
 | [New-ZbxMapLine](New-ZbxMapLine.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
 | [New-ZbxMapLink](New-ZbxMapLink.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
+| [New-ZbxMapLinkHighlight](New-ZbxMapLinkHighlight.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
+| [New-ZbxMapLinkThreshold](New-ZbxMapLinkThreshold.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
 | [New-ZbxMapLinkTrigger](New-ZbxMapLinkTrigger.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
 | [New-ZbxMapShape](New-ZbxMapShape.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
+| [New-ZbxMapUrl](New-ZbxMapUrl.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
 | [New-ZbxMediaType](New-ZbxMediaType.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
+| [New-ZbxMediaTypeParameter](New-ZbxMediaTypeParameter.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
+| [New-ZbxMessageTemplate](New-ZbxMessageTemplate.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
 | [New-ZbxMfa](New-ZbxMfa.md) | [Users and access](#users-and-access) |
 | [New-ZbxModule](New-ZbxModule.md) | [Server settings and status](#server-settings-and-status) |
 | [New-ZbxNetworkDiscoveryCheck](New-ZbxNetworkDiscoveryCheck.md) | [Network discovery and autoregistration](#network-discovery-and-autoregistration) |
 | [New-ZbxNetworkDiscoveryRule](New-ZbxNetworkDiscoveryRule.md) | [Network discovery and autoregistration](#network-discovery-and-autoregistration) |
+| [New-ZbxPreprocessingStep](New-ZbxPreprocessingStep.md) | [Items, triggers, graphs and web scenarios](#items-triggers-graphs-and-web-scenarios) |
 | [New-ZbxProxy](New-ZbxProxy.md) | [Proxies](#proxies) |
+| [New-ZbxProxyApm](New-ZbxProxyApm.md) | [Proxies](#proxies) |
+| [New-ZbxProxyApmAttribute](New-ZbxProxyApmAttribute.md) | [Proxies](#proxies) |
 | [New-ZbxProxyGroup](New-ZbxProxyGroup.md) | [Proxies](#proxies) |
 | [New-ZbxRegExp](New-ZbxRegExp.md) | [Server settings and status](#server-settings-and-status) |
+| [New-ZbxRegExpExpression](New-ZbxRegExpExpression.md) | [Server settings and status](#server-settings-and-status) |
 | [New-ZbxReport](New-ZbxReport.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
+| [New-ZbxReportUser](New-ZbxReportUser.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
+| [New-ZbxReportUserGroup](New-ZbxReportUserGroup.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
 | [New-ZbxRole](New-ZbxRole.md) | [Users and access](#users-and-access) |
+| [New-ZbxRoleAccess](New-ZbxRoleAccess.md) | [Users and access](#users-and-access) |
+| [New-ZbxRoleRule](New-ZbxRoleRule.md) | [Users and access](#users-and-access) |
 | [New-ZbxScript](New-ZbxScript.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
 | [New-ZbxService](New-ZbxService.md) | [Services and SLA](#services-and-sla) |
-| [New-ZbxServiceProblemTag](New-ZbxServiceProblemTag.md) | [Services and SLA](#services-and-sla) |
 | [New-ZbxServiceStatusRule](New-ZbxServiceStatusRule.md) | [Services and SLA](#services-and-sla) |
 | [New-ZbxSla](New-ZbxSla.md) | [Services and SLA](#services-and-sla) |
+| [New-ZbxSlaExcludedDowntime](New-ZbxSlaExcludedDowntime.md) | [Services and SLA](#services-and-sla) |
+| [New-ZbxSlaSchedule](New-ZbxSlaSchedule.md) | [Services and SLA](#services-and-sla) |
+| [New-ZbxSnmpDetail](New-ZbxSnmpDetail.md) | [Hosts and host groups](#hosts-and-host-groups) |
 | [New-ZbxTag](New-ZbxTag.md) | [Hosts and host groups](#hosts-and-host-groups) |
-| [New-ZbxTask](New-ZbxTask.md) | [Server settings and status](#server-settings-and-status) |
+| [New-ZbxTagFilter](New-ZbxTagFilter.md) | [Hosts and host groups](#hosts-and-host-groups) |
+| [New-ZbxTelemetryAggregate](New-ZbxTelemetryAggregate.md) | [Items, triggers, graphs and web scenarios](#items-triggers-graphs-and-web-scenarios) |
+| [New-ZbxTelemetryColumn](New-ZbxTelemetryColumn.md) | [Items, triggers, graphs and web scenarios](#items-triggers-graphs-and-web-scenarios) |
+| [New-ZbxTelemetryCondition](New-ZbxTelemetryCondition.md) | [Items, triggers, graphs and web scenarios](#items-triggers-graphs-and-web-scenarios) |
+| [New-ZbxTelemetryFilter](New-ZbxTelemetryFilter.md) | [Items, triggers, graphs and web scenarios](#items-triggers-graphs-and-web-scenarios) |
+| [New-ZbxTelemetryQuery](New-ZbxTelemetryQuery.md) | [Items, triggers, graphs and web scenarios](#items-triggers-graphs-and-web-scenarios) |
 | [New-ZbxTemplate](New-ZbxTemplate.md) | [Templates](#templates) |
 | [New-ZbxTemplateDashboard](New-ZbxTemplateDashboard.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
 | [New-ZbxTemplateGroup](New-ZbxTemplateGroup.md) | [Templates](#templates) |
@@ -594,9 +691,15 @@ Read the Zabbix errors of the session in full, and export the module's logs, tra
 | [New-ZbxTriggerPrototype](New-ZbxTriggerPrototype.md) | [Low-level discovery](#low-level-discovery) |
 | [New-ZbxUser](New-ZbxUser.md) | [Users and access](#users-and-access) |
 | [New-ZbxUserDirectory](New-ZbxUserDirectory.md) | [Users and access](#users-and-access) |
+| [New-ZbxUserDirectoryGroup](New-ZbxUserDirectoryGroup.md) | [Users and access](#users-and-access) |
+| [New-ZbxUserDirectoryMedia](New-ZbxUserDirectoryMedia.md) | [Users and access](#users-and-access) |
 | [New-ZbxUserGroup](New-ZbxUserGroup.md) | [Users and access](#users-and-access) |
+| [New-ZbxUserGroupRight](New-ZbxUserGroupRight.md) | [Users and access](#users-and-access) |
+| [New-ZbxUserGroupTagFilter](New-ZbxUserGroupTagFilter.md) | [Users and access](#users-and-access) |
 | [New-ZbxUserMacro](New-ZbxUserMacro.md) | [Hosts and host groups](#hosts-and-host-groups) |
+| [New-ZbxUserMedia](New-ZbxUserMedia.md) | [Users and access](#users-and-access) |
 | [New-ZbxValueMap](New-ZbxValueMap.md) | [Templates](#templates) |
+| [New-ZbxValueMapping](New-ZbxValueMapping.md) | [Templates](#templates) |
 | [Publish-ZbxDashboard](Publish-ZbxDashboard.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
 | [Remove-ZbxAction](Remove-ZbxAction.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
 | [Remove-ZbxCepRule](Remove-ZbxCepRule.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
@@ -653,7 +756,7 @@ Read the Zabbix errors of the session in full, and export the module's logs, tra
 | [Set-ZbxAutoregistration](Set-ZbxAutoregistration.md) | [Network discovery and autoregistration](#network-discovery-and-autoregistration) |
 | [Set-ZbxCepRule](Set-ZbxCepRule.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
 | [Set-ZbxConnector](Set-ZbxConnector.md) | [Server settings and status](#server-settings-and-status) |
-| [Set-ZbxContext](Set-ZbxContext.md) | [Connect and manage sessions](#connect-and-manage-sessions) |
+| [Set-ZbxContext](Set-ZbxContext.md) | [Connect to a server](#connect-to-a-server) |
 | [Set-ZbxCorrelation](Set-ZbxCorrelation.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
 | [Set-ZbxDashboard](Set-ZbxDashboard.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
 | [Set-ZbxDiscoveryRule](Set-ZbxDiscoveryRule.md) | [Low-level discovery](#low-level-discovery) |
@@ -696,9 +799,10 @@ Read the Zabbix errors of the session in full, and export the module's logs, tra
 | [Set-ZbxUserGroup](Set-ZbxUserGroup.md) | [Users and access](#users-and-access) |
 | [Set-ZbxUserMacro](Set-ZbxUserMacro.md) | [Hosts and host groups](#hosts-and-host-groups) |
 | [Set-ZbxValueMap](Set-ZbxValueMap.md) | [Templates](#templates) |
-| [Show-ZbxPage](Show-ZbxPage.md) | [Connect and manage sessions](#connect-and-manage-sessions) |
+| [Show-ZbxPage](Show-ZbxPage.md) | [Connect to a server](#connect-to-a-server) |
 | [Show-ZbxWatch](Show-ZbxWatch.md) | [Values: send, read and watch](#values-send-read-and-watch) |
 | [Start-ZbxWatch](Start-ZbxWatch.md) | [Values: send, read and watch](#values-send-read-and-watch) |
+| [Stop-ZbxSession](Stop-ZbxSession.md) | [Sessions in the background](#sessions-in-the-background) |
 | [Sync-ZbxProxyConfig](Sync-ZbxProxyConfig.md) | [Proxies](#proxies) |
 | [Test-ZbxConfiguration](Test-ZbxConfiguration.md) | [Configuration export and import](#configuration-export-and-import) |
 | [Test-ZbxExpression](Test-ZbxExpression.md) | [Items, triggers, graphs and web scenarios](#items-triggers-graphs-and-web-scenarios) |
@@ -707,7 +811,7 @@ Read the Zabbix errors of the session in full, and export the module's logs, tra
 | [Test-ZbxUserDirectory](Test-ZbxUserDirectory.md) | [Users and access](#users-and-access) |
 | [Unblock-ZbxUser](Unblock-ZbxUser.md) | [Users and access](#users-and-access) |
 | [Wait-ZbxHost](Wait-ZbxHost.md) | [Hosts and host groups](#hosts-and-host-groups) |
-| [Wait-ZbxSession](Wait-ZbxSession.md) | [Sessions in the foreground](#sessions-in-the-foreground) |
+| [Wait-ZbxSession](Wait-ZbxSession.md) | [Sessions in the background](#sessions-in-the-background) |
 
 ## Example objects
 

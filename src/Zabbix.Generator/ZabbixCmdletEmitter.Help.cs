@@ -389,7 +389,7 @@ internal sealed partial class ZabbixCmdletEmitter
         var description = new List<string>
         {
             what,
-            "The New-Zbx" + concept + " cmdlet writes it as a hashtable keyed by the API's field names, which " + use + " take as it is, alone or in an array.",
+            "The New-Zbx" + concept + " cmdlet writes it as a typed object, which " + use + " take as it is, alone or in an array.",
         };
         if (positional.Count > 0) description.Add(Series([.. positional.Select(p => "-" + p)]) + (positional.Count == 1 ? " is" : " are") + " positional.");
         description.Add("Nothing is sent to the server, so the command needs no connection.");

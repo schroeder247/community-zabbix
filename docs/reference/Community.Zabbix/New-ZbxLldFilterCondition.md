@@ -3,7 +3,7 @@
 
 ## SYNOPSIS
 
-Builds a discovery filter condition for the -Filter conditions of New-ZbxDiscoveryRule and Set-ZbxDiscoveryRule.
+Builds a discovery filter condition for the -Condition of New-ZbxLldFilter.
 
 ## SYNTAX
 
@@ -18,7 +18,7 @@ New-ZbxLldFilterCondition
 
 ## DESCRIPTION
 
-A condition matches a low-level discovery macro against a regular expression, so only the discovered entities that pass become items, triggers and graphs. The New-ZbxLldFilterCondition cmdlet writes it as a hashtable keyed by the API's field names, which the -Filter conditions of New-ZbxDiscoveryRule and Set-ZbxDiscoveryRule take as it is, alone or in an array. -Macro and -Value are positional. Nothing is sent to the server, so the command needs no connection.
+A condition matches a low-level discovery macro against a regular expression, so only the discovered entities that pass become items, triggers and graphs. The New-ZbxLldFilterCondition cmdlet writes it as a typed object, which the -Condition of New-ZbxLldFilter take as it is, alone or in an array. -Macro and -Value are positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 
@@ -44,7 +44,7 @@ $conditions = @(
     New-ZbxLldFilterCondition FSNAME '^/(snap|run)/' -Operator NotRegexp
 )
 Get-ZbxHost -Name 'web-01' |
-    New-ZbxDiscoveryRule -Name 'Mounted filesystems' -Key 'vfs.fs.discovery' -Type ZabbixActive -Delay '1h' -Filter @{ EvaluationType = 'And'; Conditions = $conditions } |
+    New-ZbxDiscoveryRule -Name 'Mounted filesystems' -Key 'vfs.fs.discovery' -Type ZabbixActive -Delay '1h' -Filter (New-ZbxLldFilter And -Condition $conditions) |
     Select-Object Name, Key
 ```
 
@@ -64,7 +64,7 @@ The label that identifies the condition in a custom filter expression.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Macro
@@ -79,7 +79,7 @@ The low-level discovery macro whose value the condition tests, such as {#IFNAME}
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Operator
@@ -94,7 +94,7 @@ How the macro is tested: matches or does not match the regular expression, or th
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Value
@@ -109,7 +109,7 @@ The regular expression that the macro value is tested against, or a global regul
 | Required | False |
 | Position | 1 |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### CommonParameters
@@ -118,11 +118,13 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-None.
+- `string`: Bound to -FormulaId (ByPropertyName), -Value (ByPropertyName). Text.
+- `ZabbixLldMacroName`: Bound to -Macro (ByPropertyName). A low-level discovery macro's name, as a discovery rule's filter and its macro paths name one.
+- `ZabbixConditionOperator`: Bound to -Operator (ByPropertyName). How a condition compares its value.
 
 ## OUTPUTS
 
-- `Hashtable`: A hashtable.
+- `ZabbixDiscoveryRuleFilterConditionRequest`: conditions of a ZabbixDiscoveryRuleFilterRequest.
 
 ## RELATED LINKS
 

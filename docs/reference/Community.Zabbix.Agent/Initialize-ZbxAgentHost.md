@@ -77,7 +77,7 @@ Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-02' -Server 'zabbix.exampl
 Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.health' -ScriptBlock { 'ok' }
 Initialize-ZbxAgentHost -Session 'web-agent' -HostGroup 'Web servers' -PassThru | ForEach-Object Items
 Get-ZbxItem -Host 'web-02' | Select-Object Key, ValueType | Sort-Object Key
-Stop-ZbxActiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 ```
 
 With -Session, the keys are the session's own: the built-in four plus every registered handler (HasLocalHandler), and the host name defaults to the session's -Hostname. The built-in keys get their own value types and app.health Text, so every item takes the answer it is sent (for a handler that answers numbers you want to graph, add -ValueType Unsigned or Float). The agent's own requests log 'host not found' until the server's configuration cache loads the new host (up to CacheUpdateFrequency, 10 s by default).
@@ -106,7 +106,7 @@ The example:
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-02' -AllowedPeer '10.0.0.0/24' -Port 30150
 Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.health' -ScriptBlock { 'ok' }
 Initialize-ZbxAgentHost -Session 'web-agent' -HostGroup 'Web servers' -InterfaceAddress '10.0.0.7' -PassThru | ForEach-Object Items
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 ```
 
 A passive session's keys become Zabbix agent items, which the server polls on the interface: its port is the session's listener port, and -InterfaceAddress is where the server reaches this machine (an IP address, or a DNS name the server resolves). The agent answers only the peers -AllowedPeer lets in, so it names the server's network.
@@ -271,9 +271,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## RELATED LINKS
 
 - [Online version](https://schroeder247.github.io/community-zabbix/reference/Community.Zabbix.Agent/Initialize-ZbxAgentHost.html)
-- [Export-ZbxAgentHost](Export-ZbxAgentHost.md)
 - [Get-ZbxAgentHost](Get-ZbxAgentHost.md)
-- [Publish-ZbxAgentHost](Publish-ZbxAgentHost.md)
 - [Unpublish-ZbxAgentHost](Unpublish-ZbxAgentHost.md)
 - `Get-Help about_Community.Zabbix.Agent`
 - [Command index](README.md)

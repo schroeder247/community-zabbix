@@ -113,7 +113,8 @@ internal sealed record CmdletDescription(EquatableArray<CmdletObject> Objects, E
         Required(entry, "what"),
         ValueForms(entry),
         [.. Pairs(entry, "ownerSupplied").Select(p => new WireNote(p.Wire, p.Value.GetString() ?? throw new InvalidOperationException("an ownerSupplied sentence is not a string")))],
-        [.. Pairs(entry, "parameterNames").Select(p => new BuilderParameter(p.Wire, p.Value.GetString() ?? throw new InvalidOperationException("a builder's parameter name is not a string")))]);
+        [.. Pairs(entry, "parameterNames").Select(p => new BuilderParameter(p.Wire, p.Value.GetString() ?? throw new InvalidOperationException("a builder's parameter name is not a string")))],
+        entry.TryGetProperty("source", out JsonElement source) ? source.GetString() : null);
 
     private static SwitchField Members(string wire, JsonElement members)
         => members.ValueKind == JsonValueKind.Array && members.GetArrayLength() == 2

@@ -354,7 +354,9 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         FieldDescription? From,
         FieldDescription? Till,
         FieldDescription? ValueType,
-        FieldDescription? Key);
+        FieldDescription? Key,
+        List<FieldDescription> TagFilters,
+        FieldDescription? TagEvaluation);
 
     private GetShape GetShapeOf(ServiceDescription service, EntityInfo entity)
     {
@@ -385,7 +387,11 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             fields.FirstOrDefault(f => f.Wire == "history" && f.Kind.StartsWith("enum:", StringComparison.Ordinal)),
             // An object keyed by an item key (an item, a discovery rule and their prototypes) is selected by it, exactly:
             // its read record's key field, which its get's filter carries under the same member.
-            entity.Read.Fields.FirstOrDefault(f => f.Kind == ZabbixTypedFields.ItemKey));
+            entity.Read.Fields.FirstOrDefault(f => f.Kind == ZabbixTypedFields.ItemKey),
+            // The conditions on tags a .get takes (tags, a service's problem_tags, an SLA's service_tags), and how several
+            // of them combine (evaltype).
+            [.. fields.Where(f => f.Kind == "list:object:" + TagFilterRecord)],
+            fields.FirstOrDefault(f => f.Wire == "evaltype" && f.Kind == "enum:TagEvaluationType"));
     }
 
     // Get-Zbx<Entity> on ZabbixGetCmdlet<TEntity, TParameters>: its help, then each part of the class in order.
@@ -395,7 +401,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         EmitGetHelp(code, service, entity, get.Filters, hasSelect: get.Selects.Count > 0);
         code.Append("[global::System.Management.Automation.Cmdlet(global::System.Management.Automation.VerbsCommon.Get, \"Zbx").Append(entity.Noun).Append("\", DefaultParameterSetName = ZabbixParameterSets.All, SupportsPaging = true)]\n");
         code.Append("[global::System.Management.Automation.OutputType(typeof(").Append(get.EntityType).Append("))]\n");
-        code.Append(GeneratedCode).Append("public sealed class GetZbx").Append(entity.Noun).Append("Command : ZabbixGetCmdlet<").Append(get.EntityType).Append(", ").Append(get.ParametersType).Append(">\n{\n");
+        code.Append(GeneratedCode).Append("public sealed class GetZbx").Append(entity.Noun).Append("Command : ZabbixGetCmdlet<").Append(get.EntityType).Append(", ").Append(get.ParametersType).Append('>')
+            .Append(HasTagEvaluation(get) ? ", global::System.Management.Automation.IDynamicParameters" : string.Empty).Append("\n{\n");
         int classStart = code.Length;
         EmitGetSelection(code, get);
         // Every *ids option the .get parameters carry becomes a filter parameter here, except the entity's own id (its
@@ -406,6 +413,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         foreach ((FieldDescription field, string concept, EntityInfo? target) in get.Filters)
             EmitGetFilterParameter(code, field, concept, target, field.Required, _ids.ClrType(entity.Object, field.Wire, entity.GetParameters.Name) ?? "ulong");
         EmitGetSwitches(code, get);
+        EmitGetTags(code, get);
         EmitGetWindow(code, get);
         EmitGetKey(code, get);
         List<SearchParameter> search = SearchParametersOf(get, code.ToString(classStart, code.Length - classStart));
@@ -537,6 +545,34 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             code.Append("    /// <summary>").Append(Doc(summary + " Wire field " + option.Wire + ".", option.Wire)).Append("</summary>\n");
             code.Append("    [global::System.Management.Automation.Parameter]\n    public global::Community.Zabbix.").Append(Prefixed(field.Kind["list:enum:".Length..])).Append("[]? ").Append(option.Parameter).Append(" { get; set; }\n\n");
         }
+    }
+
+    // The record of a condition on a tag, in every .get that selects by tags.
+    private const string TagFilterRecord = "TagFilter";
+
+    private static bool HasTagEvaluation(GetShape get) => get.TagFilters.Count > 0 && get.TagEvaluation is not null;
+
+    // -Tag (a service's -ProblemTag, an SLA's -ServiceTag): the .get's conditions on tags, each written as the shell writes
+    // a tag (ZabbixTagConditionAttribute). -TagEvaluationType says how several combine, so it is there only beside one.
+    private void EmitGetTags(StringBuilder code, GetShape get)
+    {
+        foreach (FieldDescription field in get.TagFilters)
+        {
+            string tags = field.Wire == "tags" ? "tags" : field.Wire.Replace('_', ' ');
+            code.Append("    /// <summary>Only the objects whose ").Append(tags).Append(" match: a hashtable of tag names to values (<c>@{ env = 'prod' }</c>, equal to the value), a tag's name (the tag exists), or <c>New-ZbxTagFilter</c>'s output for the other operators. Several are combined as <c>-TagEvaluationType</c> says. Wire field ")
+                .Append(field.Wire).Append(".</summary>\n");
+            code.Append("    [global::System.Management.Automation.Parameter]\n    [global::System.Management.Automation.ValidateNotNullOrEmpty]\n    [ZabbixTagCondition<").Append(Qualified(TagFilterRecord)).Append(">]\n");
+            code.Append("    public ").Append(Qualified(TagFilterRecord)).Append("[]? ").Append(Singular(field)).Append(" { get; set; }\n\n");
+        }
+        if (!HasTagEvaluation(get)) return;
+        const string Evaluation = "global::Community.Zabbix.ZabbixTagEvaluationType";
+        code.Append("    /// <summary>How several tag conditions combine: <c>AndOr</c>, the default, takes an object that matches a condition of each tag named; <c>Or</c> one that matches any condition. Wire field evaltype.</summary>\n");
+        code.Append("    private ").Append(Evaluation).Append("? TagEvaluationType => DynamicValue(nameof(TagEvaluationType)) as ").Append(Evaluation).Append("?;\n\n");
+        code.Append("    /// <summary>The dynamic parameters: <c>-TagEvaluationType</c> beside a condition on tags.</summary>\n    /// <returns>The parameters, or <see langword=\"null\"/> when there are none.</returns>\n");
+        code.Append("    public object? GetDynamicParameters() => DynamicParameters();\n\n");
+        code.Append("    /// <inheritdoc/>\n    private protected override void AddDynamicParameters(global::System.Management.Automation.RuntimeDefinedParameterDictionary dynamic)\n    {\n        base.AddDynamicParameters(dynamic);\n        if (")
+            .Append(string.Join(" || ", get.TagFilters.Select(f => Singular(f) + " is not null")))
+            .Append(") dynamic.Add(nameof(TagEvaluationType), DynamicParameter(nameof(TagEvaluationType), typeof(").Append(Evaluation).Append(")));\n    }\n\n");
     }
 
     // -From/-Till: a .get that takes a time window (time_from/time_till: history, problem, event, alert, auditlog) takes
@@ -722,6 +758,10 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         }
         foreach ((GetList option, FieldDescription field) in get.Lists)
             Obsolete(code, field).Append("        if (").Append(option.Parameter).Append(" is { Length: > 0 }) parameters = parameters with { ").Append(field.Name).Append(" = ").Append(option.Parameter).Append(" };\n").Append(Restored(field));
+        foreach (FieldDescription field in get.TagFilters)
+            code.Append("        if (").Append(Singular(field)).Append(" is not null) parameters = parameters with { ").Append(field.Name).Append(" = ").Append(Singular(field)).Append(" };\n");
+        if (HasTagEvaluation(get))
+            code.Append("        if (TagEvaluationType is { } evaluation) parameters = parameters with { ").Append(get.TagEvaluation!.Name).Append(" = evaluation };\n");
         if (get.From is not null)
             code.Append("        if (From is { } from) parameters = parameters with { ").Append(get.From.Name).Append(" = from };\n");
         if (get.Till is not null)
@@ -1784,11 +1824,11 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         // Every generated ZabbixReference<T>[] parameter carries ValueFromPipelineByPropertyName = true, so a piped
         // Get-Zbx<Entity> result's own id property binds by name (New-/Set-'s equivalent of the Get- filter
         // parameters above).
-        // A generated New-/Set- takes every field by property name, so an Import-Csv row or a [pscustomobject] with Name,
+        // A generated New-/Set-, and a builder (one object out for each row in), takes every field by property name, so an Import-Csv row or a [pscustomobject] with Name,
         // InterfaceIP, ... columns creates or changes one object per row; the base unbinds what a piped Zabbix record
         // bound that is not its own (ZabbixPipedRecord). A secret is never taken from a piped object: a SecureString
         // has no conversion from a column's text, and a column of plaintext secrets is what the type exists to prevent.
-        bool byPropertyName = info.Reference is not null || info.Scalar is not null || (serviceObject is not null && !info.Secret);
+        bool byPropertyName = info.Reference is not null || info.Scalar is not null || !info.Secret;
         string positioned = position is int at ? ", Position = " + at.ToString(global::System.Globalization.CultureInfo.InvariantCulture) : string.Empty;
         string piped = byPropertyName ? ", ValueFromPipelineByPropertyName = true" : string.Empty;
         if (mandatoryInFields)
@@ -1856,6 +1896,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         if (info.Grammar is { } grammar) code.Append(ZabbixValueAttribute(grammar));
         // info.Type is "global::Community.Zabbix.<Record>[]?" here (the "list:object:" branch of Param()) — strip the trailing
         // array-and-nullable marker to get the element type ZabbixNameValueListAttribute<TRecord> is generic over.
+        if (info.TagCondition) code.Append("    [ZabbixTagCondition<").Append(info.Type[..^"[]?".Length]).Append(">]\n");
         if (info.PairName is not null) code.Append("    [ZabbixNameValueList<").Append(info.Type[..^"[]?".Length]).Append(">(").Append(Lit(info.PairName)).Append(")]\n");
         // A New-'s (or a builder's) Boolean is a switch, as the cmdlet guidelines and Az ask of a create: -ShowLegend sends
         // true, -ShowLegend:$false false, and leaving it out sends nothing, so the server's default holds. A Set- keeps
@@ -1957,7 +1998,9 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     // ZabbixValueAttribute<T>, T this type.
     // Scalar: the object an id field takes as a reference (ScalarReference), the parameter ZabbixReference<TEntity>.
     // IdReference: the object an id field takes as a reference by its id or the object only (InterfaceReference).
-    private sealed record ParamInfo(string Type, bool Secret, bool IsId, bool IsStruct, ReferenceListInfo? Reference = null, bool Flags = false, string? PairName = null, bool Json = false, bool Clock = false, bool TimeOfDay = false, bool Date = false, bool Duration = false, string? Grammar = null, EntityInfo? Scalar = null, EntityInfo? IdReference = null);
+    // TagCondition: a list of a record of a tag, an operator and a value (a maintenance's or a connector's tags), whose
+    // parameter takes a condition as every -Tag of a Get- does (ZabbixTagConditionAttribute).
+    private sealed record ParamInfo(string Type, bool Secret, bool IsId, bool IsStruct, ReferenceListInfo? Reference = null, bool Flags = false, string? PairName = null, bool Json = false, bool Clock = false, bool TimeOfDay = false, bool Date = false, bool Duration = false, string? Grammar = null, EntityInfo? Scalar = null, EntityInfo? IdReference = null, bool TagCondition = false);
 
     /// <summary>A nested single-id request record recognized as a reference to an entity the generated entity table already knows.</summary>
     /// <param name="EntityObject">The entity's API object name (<c>hostgroup</c>).</param>
@@ -1988,6 +2031,12 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             && record.Fields.FirstOrDefault(f => f.Wire is "tag" or "name") is { } name
                 ? name.Wire
                 : null;
+
+    // A nested request record of a tag, an operator and a value, nothing else.
+    private bool IsTagCondition(string recordName)
+        => _types.TryGetValue(recordName, out TypeDescription? record) && record.Fields.Length == 3
+            && record.Fields.Any(f => f is { Wire: "tag", Kind: "string" }) && record.Fields.Any(f => f is { Wire: "value", Kind: "string" })
+            && record.Fields.Any(f => f.Wire == "operator" && f.Kind.StartsWith("enum:", StringComparison.Ordinal));
 
     private ParamInfo? Param(FieldDescription field, string record, string? serviceObject = null)
     {
@@ -2051,9 +2100,10 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             if (!_types.ContainsKey(name)) return null;
             if (TryReferenceList(name, out ReferenceListInfo? reference))
                 return new("global::Community.Zabbix.PowerShell.ZabbixReference<" + Qualified(reference.EntityReadType) + ">[]?", false, false, false, reference);
-            return new(Qualified(name) + "[]?", false, false, false, PairName: PairNameOf(name));
+            return new(Qualified(name) + "[]?", false, false, false, PairName: PairNameOf(name), TagCondition: IsTagCondition(name));
         }
         if (field.Kind == "list:string") return new("string[]?", false, false, false);
+        if (field.Kind == "list:double") return new("double[]?", false, false, false);
         if (field.Kind == "list:id") return new((_ids.ClrType(serviceObject, field.Wire, record) ?? "ulong") + "[]?", false, false, false);
         _problems.Add(new(ZabbixDiagnostics.NotGenerated, "'" + field.Kind + "' is not a kind the cmdlet generator turns into a parameter", record, field.Wire));
         return null;
@@ -2180,7 +2230,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
 
     private string EmitNestedBuilders()
     {
-        var code = new StringBuilder(Header("Nested-record builders: each returns a Hashtable keyed by the modelled record's wire names (case-insensitive, PowerShell's own @{} convention), so it casts onto any owner's differently-typed nested record of the same shape and reads back as $c.conditiontype, $c.lld_macro."));
+        var code = new StringBuilder(Header("Nested-record builders: each returns the SDK's typed request record, which the owner's parameter takes as it is, and which casts onto another owner's nested record of the same shape (ZabbixRecordConverter)."));
         code.Append("namespace Community.Zabbix.PowerShell.Commands;\n\n");
         foreach (BuilderDescription builder in api.CmdletShape.Builders)
         {
@@ -2191,43 +2241,29 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
                 _problems.Add(new(ZabbixDiagnostics.NotGenerated, "'" + recordName + "' names no record the description declares; New-Zbx" + concept + " is not generated", concept, null));
                 continue;
             }
-            // A secret is never a builder's: the builder writes a plain hashtable a script keeps, prints and pipes, where a
+            // A secret is never a builder's: the builder writes a record a script keeps, prints and pipes, where a
             // decoded SecureString would sit in clear (decisions.md, "secrets are SecureString", decoded only at the point of
-            // use). The owner's New- and Set- take it instead (cmdlets.objects.<object>.nestedSecrets).
-            List<(FieldDescription Field, ParamInfo Info)> parameters = [.. record.Fields.Select(f => (f, Param(f, record.Name))).Where(p => p.Item2 is { Secret: false }).Select(p => (p.f, p.Item2!))];
+            // use). The owner's New- and Set- take it instead (cmdlets.objects.<object>.nestedSecrets), or the builder takes the
+            // user macro that holds it (valueForms: ZabbixSecretMacro), which names the secret and is not one.
+            List<(FieldDescription Field, ParamInfo Info)> parameters = [.. record.Fields.Select(f => (f, HoldsMacro(builder, f) ? Param(f, record.Name)! with { Type = "string?", Secret = false } : Param(f, record.Name))).Where(p => p.Item2 is { Secret: false }).Select(p => (p.f, p.Item2!))];
             EmitBuilderHelp(code, concept, noun, use, what, [.. parameters.Where(p => Array.IndexOf(positional, p.Field.Wire) >= 0).OrderBy(p => Array.IndexOf(positional, p.Field.Wire)).Select(p => BuilderPropertyName(builder, p.Field))]);
             code.Append("[global::System.Management.Automation.Cmdlet(global::System.Management.Automation.VerbsCommon.New, \"Zbx").Append(concept).Append("\")]\n");
-            code.Append("[global::System.Management.Automation.OutputType(typeof(global::System.Collections.Hashtable))]\n");
-            code.Append(GeneratedCode).Append("public sealed class NewZbx").Append(concept).Append("Command : ZabbixCmdlet\n{\n");
+            code.Append("[global::System.Management.Automation.OutputType(typeof(").Append(Qualified(recordName)).Append("))]\n");
+            code.Append(GeneratedCode).Append("public sealed class NewZbx").Append(concept).Append("Command : ZabbixBuilderCmdlet\n{\n");
             foreach ((FieldDescription field, ParamInfo info) in parameters)
                 EmitParameter(code, null, field, info, conceptKey: concept, position: Array.IndexOf(positional, field.Wire) is var at and >= 0 ? at : null);
             string recordType = Qualified(recordName);
-            // The contract the builder writes through; also what NestedBuilderWireFormTests binds each builder's output
-            // back onto, generator-wide.
-            code.Append("    internal static global::System.Text.Json.Serialization.Metadata.JsonTypeInfo<").Append(recordType)
-                .Append("> Contract => global::Community.Zabbix.PowerShell.ZabbixContracts.Of<").Append(recordType).Append(">();\n\n");
-            code.Append("    /// <inheritdoc/>\n    protected override void ProcessRecord()\n    {\n");
-            // The builder builds the typed record and writes it through the SDK's own
-            // JSON contract, so every value is in the form the wire carries by construction — an enum its number, an id
-            // its string, a [Flags] enum the OR'd number, an API flag "0"/"1", a nested record a wire-keyed hashtable
-            // (ZabbixJsonShape.ToWireTable). Storing the parameter's CLR value instead would put an enum member and a
-            // ulong into the hashtable: a stringified raw-API body would send "HostGroup", and the owner's record could
-            // not bind the ulong. Only the bound fields are kept: a required member's placeholder below never leaves.
-            code.Append("        var record = new ").Append(recordType).Append("\n        {\n");
+            if (builder.Source is { } source) code.Append("    private protected override global::System.Type? Source => typeof(").Append(Qualified(source)).Append(");\n\n");
+            code.Append("    private protected override object Build() => new ").Append(recordType).Append("\n    {\n");
             foreach ((FieldDescription field, ParamInfo info) in parameters)
-                Obsolete(code, field).Append("            ").Append(field.Name).Append(" = ").Append(BuilderValue(field, info, BuilderPropertyName(builder, field))).Append(",\n").Append(Restored(field));
-            code.Append("        };\n");
-            code.Append("        string?[] bound =\n        [\n");
-            foreach ((FieldDescription field, ParamInfo info) in parameters)
-            {
-                string prop = BuilderPropertyName(builder, field);
-                code.Append("            ").Append(IsCreateSwitch(info, creates: true) ? "!IsBound(nameof(" + prop + "))" : prop + " is null").Append(" ? null : ").Append(Lit(field.Wire)).Append(",\n");
-            }
-            code.Append("        ];\n");
-            code.Append("        WriteObject(global::Community.Zabbix.PowerShell.ZabbixJsonShape.ToWireTable(record, Contract, bound));\n    }\n}\n\n");
+                Obsolete(code, field).Append("        ").Append(field.Name).Append(" = ").Append(BuilderValue(field, info, BuilderPropertyName(builder, field))).Append(",\n").Append(Restored(field));
+            code.Append("    };\n}\n\n");
         }
         return code.ToString();
     }
+
+    private static bool HoldsMacro(BuilderDescription builder, FieldDescription field)
+        => ValueFormAttributes(builder.ValueForms, field.Wire).Contains("ZabbixSecretMacro", StringComparison.Ordinal);
 
     // A builder's parameter is named for its record's member, unless the description names it (cmdlets.builders.parameterNames):
     // a name keeps one type across the modules, so a field whose member name is another type's elsewhere takes its own.
@@ -2236,13 +2272,13 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
 
     // One builder parameter as its record member's value. As Assign, minus what a builder does not have: no server to
     // resolve a reference's name through (ZabbixReference.RequireId refuses one), no -AdditionalProperty to supply a required
-    // member (its placeholder is dropped from the output unless the parameter was bound).
+    // member.
     private string BuilderValue(FieldDescription field, ParamInfo info, string prop)
     {
         bool required = field.Required && field.Kind is not ("bool" or "apibool");
         if (IsCreateSwitch(info, creates: true)) return CreateSwitchValue(prop);
         if (info.Reference is not null)
-            return prop + " is null ? null : [.. global::System.Linq.Enumerable.Select(" + prop + ", reference => new " + Qualified(info.Reference.RecordType)
+            return prop + (required ? " is null ? null! : " : " is null ? null : ") + "[.. global::System.Linq.Enumerable.Select(" + prop + ", reference => new " + Qualified(info.Reference.RecordType)
                 + " { " + info.Reference.RecordIdMember + " = reference.RequireId(\"" + prop + "\") })]";
         if (info.IsId) return prop + (required ? " ?? 0UL" : string.Empty);
         if (info.Grammar is not null) return required && info.IsStruct ? prop + ".GetValueOrDefault()" : prop;

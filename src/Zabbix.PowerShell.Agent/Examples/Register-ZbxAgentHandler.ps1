@@ -17,7 +17,7 @@ its argument; its last output, as text, is the value. A binding from New-ZbxAgen
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.health' -ScriptBlock { 'ok' }
 Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'app.health' | Select-Object Key, Value
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 #endregion
 
 #region Answer a key with parameters
@@ -28,7 +28,7 @@ Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.queue' -ScriptBlock 
     @{ orders = 12; mail = 0 }[$key.Parameters[0]]
 }
 Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'app.queue[orders]' | Select-Object Key, Value
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 #endregion
 
 #region Register on the session a start wrote
@@ -36,15 +36,15 @@ Stop-ZbxPassiveAgent -Name 'web-agent'
 $agent = Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150 -PassThru
 Register-ZbxAgentHandler -Session $agent -KeyName 'app.health' -ScriptBlock { 'ok' }
 Test-ZbxAgentItem -Key 'app.health' -Session $agent | Select-Object Key, Value
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 #endregion
 
-#region Register on the session Get-ZbxPassiveAgent writes
+#region Register on the session Get-ZbxSession writes
 # The session from the pipeline binds to -Session, so a handler can be added to the sessions a wildcard selects.
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
-Get-ZbxPassiveAgent -Name 'web-*' | Register-ZbxAgentHandler -KeyName 'app.health' -ScriptBlock { 'ok' }
+Get-ZbxSession -Name 'web-*' | Register-ZbxAgentHandler -KeyName 'app.health' -ScriptBlock { 'ok' }
 Test-ZbxAgentItem -Key 'app.health' -Session 'web-agent' -Raw
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 #endregion
 
 #region Register a catalogue of handlers through the pipeline
@@ -56,5 +56,5 @@ Start-ZbxActiveAgent -Name 'web-active' -Hostname 'web-01' -Server 'zabbix.examp
     New-ZbxAgentHandler -KeyName 'app.version' -ScriptBlock { '2.4.1' }
 ) | Register-ZbxAgentHandler -Session 'web-active'
 'app.health', 'app.version' | Test-ZbxAgentItem -Session 'web-active' | Select-Object Key, Value
-Stop-ZbxActiveAgent -Name 'web-active'
+Stop-ZbxSession -Name 'web-active'
 #endregion

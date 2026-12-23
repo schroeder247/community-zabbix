@@ -25,4 +25,4 @@ Set-ZbxActiveProxy -Name 'uplink' -RefreshInterval '1m'
 Set-ZbxActiveProxy -Name 'uplink' -RefreshInterval 5 -PassThru | Select-Object Name, Started
 #endregion
 
-Stop-ZbxActiveProxy -Name 'uplink'
+Stop-ZbxSession -Name 'uplink'

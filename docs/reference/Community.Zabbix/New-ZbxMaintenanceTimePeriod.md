@@ -22,7 +22,7 @@ New-ZbxMaintenanceTimePeriod
 
 ## DESCRIPTION
 
-A time period says when a maintenance is in effect: once, or every day, week or month at a time of day. The New-ZbxMaintenanceTimePeriod cmdlet writes it as a hashtable keyed by the API's field names, which the -TimePeriod of New-ZbxMaintenance and Set-ZbxMaintenance take as it is, alone or in an array. -TimePeriodType is positional. Nothing is sent to the server, so the command needs no connection.
+A time period says when a maintenance is in effect: once, or every day, week or month at a time of day. The New-ZbxMaintenanceTimePeriod cmdlet writes it as a typed object, which the -TimePeriod of New-ZbxMaintenance and Set-ZbxMaintenance take as it is, alone or in an array. -TimePeriodType is positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 
@@ -41,7 +41,7 @@ New-ZbxMaintenance -Name 'Patch window' -Host 'web-01' -ActiveSince $start -Acti
     Select-Object MaintenanceId, Name
 ```
 
-A Onetime period starts at -StartDate (a date; Unix seconds bind too) and lasts -Period (2h, or a TimeSpan). The builder only writes a hashtable in the wire shape; New-ZbxMaintenance sends it in -TimePeriod.
+A Onetime period starts at -StartDate (a date; Unix seconds bind too) and lasts -Period (2h, or a TimeSpan). The builder only builds the period; New-ZbxMaintenance sends it in -TimePeriod.
 
 ### Example 2: A weekly window: Sundays 02:00 to 04:00
 
@@ -82,7 +82,7 @@ Duration of the maintenance window, in seconds or as a time suffix, from 5 minut
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -TimePeriodType
@@ -97,7 +97,7 @@ How the period recurs: one time only, daily, weekly or monthly.
 | Required | False |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -StartDate
@@ -112,7 +112,7 @@ Start of a one-time period, as a Unix timestamp; used only by one-time periods a
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -StartTime
@@ -127,7 +127,7 @@ Time of day at which the period starts, from 00:00 to 23:59 (whole seconds after
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Every
@@ -142,7 +142,7 @@ Recurrence interval: every N days (1 to 999) for daily periods, every N weeks (1
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Day
@@ -157,7 +157,7 @@ Day of the month on which a monthly period starts, from 1 to 31; 0 when the peri
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -DayOfWeek
@@ -172,7 +172,7 @@ Days of the week on which the period starts. Required for weekly periods; for a 
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Month
@@ -187,7 +187,7 @@ Months in which a monthly period starts. Required for monthly periods.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### CommonParameters
@@ -196,11 +196,17 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-None.
+- `ZabbixDuration`: Bound to -Period (ByPropertyName). A length of time as Zabbix spells it.
+- `ZabbixTimePeriodType`: Bound to -TimePeriodType (ByPropertyName). How a maintenance time period repeats.
+- `DateTimeOffset`: Bound to -StartDate (ByPropertyName).
+- `TimeOnly`: Bound to -StartTime (ByPropertyName).
+- `int`: Bound to -Every (ByPropertyName), -Day (ByPropertyName). A number.
+- `ZabbixWeekdays`: Bound to -DayOfWeek (ByPropertyName). A set of days of the week.
+- `ZabbixMonths`: Bound to -Month (ByPropertyName). A set of months.
 
 ## OUTPUTS
 
-- `Hashtable`: A hashtable.
+- `ZabbixMaintenanceTimePeriodRequest`: timeperiods of a ZabbixMaintenanceCreateRequest.
 
 ## RELATED LINKS
 

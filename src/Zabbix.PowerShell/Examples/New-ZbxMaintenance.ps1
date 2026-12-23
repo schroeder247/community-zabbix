@@ -26,9 +26,9 @@ New-ZbxMaintenance -Name 'Database upgrade' -Group 'Linux servers' -MaintenanceT
 
 #region Suppress only the problems that carry a tag
 # With data collection on, -Tag limits the maintenance to problems whose tags match; other problems on the same
-# hosts still alert. Each tag is a hashtable; its operator is Equal, NotEqual, Like or NotLike.
+# hosts still alert. New-ZbxTagFilter builds each condition; its operator is Equal or Like.
 $now = Get-Date
 $window = New-ZbxMaintenanceTimePeriod -TimePeriodType Onetime -StartDate $now -Period 1h
-$null = New-ZbxMaintenance -Name 'Checkout release' -Host 'web-01', 'db-01' -Tag @{ Tag = 'env'; Operator = 'Equal'; Value = 'prod' } -ActiveSince $now -ActiveTill $now.AddHours(1) -TimePeriod $window
+$null = New-ZbxMaintenance -Name 'Checkout release' -Host 'web-01', 'db-01' -Tag (New-ZbxTagFilter 'env' 'prod' -Operator Equal) -ActiveSince $now -ActiveTill $now.AddHours(1) -TimePeriod $window
 (Get-ZbxMaintenance -Name 'Checkout release' -Include Tags, Hosts) | Select-Object Name, @{ n = 'Hosts'; e = { $_.Hosts.HostName -join ', ' } }, @{ n = 'Tags'; e = { $_.Tags | ForEach-Object { '{0}={1}' -f $_.tag, $_.value } } }
 #endregion

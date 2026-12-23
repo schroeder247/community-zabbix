@@ -10,5 +10,5 @@ Set-ZbxTemplate -Name 'Web App' -Description 'Monitors the web application tier'
 
 #region Set a template's macros
 # -Macro replaces the template's macros; a host linked to the template inherits them unless it sets its own.
-Set-ZbxTemplate -Name 'Web App' -Macro @{ Macro = '{$APP.PORT}'; Value = '8080' }, @{ Macro = '{$APP.TIMEOUT}'; Value = '5s' }
+Set-ZbxTemplate -Name 'Web App' -Macro (New-ZbxMacro 'APP.PORT' '8080'), (New-ZbxMacro 'APP.TIMEOUT' '5s')
 #endregion

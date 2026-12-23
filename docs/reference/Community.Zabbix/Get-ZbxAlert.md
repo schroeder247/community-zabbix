@@ -119,10 +119,10 @@ Then run this page's own setup.
 $null = Get-ZbxItem -Host 'web-01' | Where-Object Key -EQ 'app.requests' | Set-ZbxItem -TrapperHosts '0.0.0.0/0,::/0'
 $mediaType = New-ZbxMediaType -Type Webhook -Name 'Service status' -Status Active -Script 'return "OK";'
 $disabled = New-ZbxMediaType -Type Webhook -Name 'Mail relay' -Status Disabled -Script 'return "OK";'
-$user = New-ZbxUser -UserName 'jdoe' -Password (ConvertTo-SecureString 'Chang3-me-at-first-login!' -AsPlainText -Force) -Role 'Super admin role' -UserGroup 'Operators' -Media @{ MediaTypeId = $mediaType.MediaTypeId; SendTo = @('ops') }, @{ MediaTypeId = $disabled.MediaTypeId; SendTo = @('relay') }
+$user = New-ZbxUser -UserName 'jdoe' -Password (ConvertTo-SecureString 'Chang3-me-at-first-login!' -AsPlainText -Force) -Role 'Super admin role' -UserGroup 'Operators' -Media ($mediaType | New-ZbxUserMedia -SendTo 'ops'), ($disabled | New-ZbxUserMedia -SendTo 'relay')
 $condition = New-ZbxActionCondition -ConditionType Trigger -Operator Equal -Value (Get-ZbxTrigger -Name 'Too many requests on web-01').TriggerId
-$notify = New-ZbxActionOperation -OperationType Message -OperationMessageUser $user -OperationMessage @{ DefaultMessage = $false; Subject = 'Problem: {EVENT.NAME}'; Message = 'Host {HOST.NAME}: {EVENT.NAME}' }
-$null = New-ZbxAction -Name 'Notify on disaster' -EventSource Triggers -Filter @{ EvaluationType = 'AndOr'; Conditions = @($condition) } -Operation $notify
+$notify = New-ZbxActionOperation -OperationType Message -OperationMessageUser $user -OperationMessage (New-ZbxActionMessage -Subject 'Problem: {EVENT.NAME}' -Message 'Host {HOST.NAME}: {EVENT.NAME}')
+$null = New-ZbxAction -Name 'Notify on disaster' -EventSource Triggers -Filter (New-ZbxActionFilter AndOr -Condition $condition) -Operation $notify
 $deadline = [datetime]::UtcNow.AddSeconds(150)
 $value = 500
 do {

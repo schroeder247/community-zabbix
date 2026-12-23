@@ -25,7 +25,7 @@ The Unregister-ZbxAgentHandler cmdlet removes the scriptblock Register-ZbxAgentH
 
 ### Before you run the examples
 
-The examples run from top to bottom in one session. Use a server you can afford to change, such as the [lab](../../start/lab.md): the setup and some examples create, change and delete objects.
+The examples run from top to bottom in one session that is connected to a server (`Connect-ZbxServer`). Use a server you can afford to change, such as the [lab](../../start/lab.md): the setup and some examples create, change and delete objects.
 
 They use these [example objects](../Community.Zabbix/README.md#example-objects), which the script on that page creates: `web-01`.
 
@@ -37,7 +37,7 @@ Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.health' -ScriptBlock
 Test-ZbxAgentItem -Key 'app.health' -Session 'web-agent' -Raw
 Unregister-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.health'
 Test-ZbxAgentItem -Key 'app.health' -Session 'web-agent' | Select-Object Key, IsSupported, Error
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 ```
 
 app.health is answered while its scriptblock is registered, and is a key nothing answers once it is removed.
@@ -50,7 +50,7 @@ Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'agent.hostname' -ScriptB
 Test-ZbxAgentItem -Key 'agent.hostname' -Session 'web-agent' -Raw
 Unregister-ZbxAgentHandler -Session 'web-agent' -KeyName 'agent.hostname'
 Test-ZbxAgentItem -Key 'agent.hostname' -Session 'web-agent' -Raw
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 ```
 
 A scriptblock registered for agent.hostname answers instead of the built-in key until it is unregistered.
@@ -65,7 +65,7 @@ $catalogue = @(
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 $catalogue | Register-ZbxAgentHandler -Session 'web-agent'
 $catalogue | Unregister-ZbxAgentHandler -Session 'web-agent'
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 ```
 
 A binding from New-ZbxAgentHandler binds -KeyName by property name, so the catalogue that registered the keys removes them.
@@ -89,7 +89,7 @@ The running agent session, active or passive: the session object, or its name (S
 
 ### -KeyName
 
-The names of the item keys whose scriptblocks to remove; a binding from New-ZbxAgentHandler binds its own KeyName by property name. The pipeline's value is the session (Get-ZbxPassiveAgent web | Unregister-ZbxAgentHandler -KeyName app.health).
+The names of the item keys whose scriptblocks to remove; a binding from New-ZbxAgentHandler binds its own KeyName by property name. The pipeline's value is the session (Get-ZbxSession web | Unregister-ZbxAgentHandler -KeyName app.health).
 
 | | |
 | --- | --- |

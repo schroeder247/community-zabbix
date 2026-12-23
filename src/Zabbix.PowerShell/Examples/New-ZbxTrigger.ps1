@@ -21,5 +21,5 @@ New-ZbxTrigger -Name 'Sustained load on web-01' -Expression 'avg(/web-01/app.req
 #region Create a trigger with tags and an operational data line
 # -Tag are copied to the problems the trigger raises; -OperationalData shows the current value beside the problem.
 New-ZbxTrigger -Name 'No requests on web-01' -Expression 'nodata(/web-01/app.requests,10m)=1' -Severity Warning `
-    -Tag @{ Tag = 'service'; Value = 'shop' } -OperationalData 'Last value: {ITEM.LASTVALUE1}' | Select-Object Name
+    -Tag (New-ZbxTag 'service' 'shop') -OperationalData 'Last value: {ITEM.LASTVALUE1}' | Select-Object Name
 #endregion

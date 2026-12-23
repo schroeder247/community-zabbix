@@ -78,41 +78,6 @@ internal static class ZabbixJsonShape
     }
 
     /// <summary>
-    /// A nested-record builder's output: <paramref name="record"/> written through its
-    /// own contract, then shaped as a <see cref="Hashtable"/> keyed by wire name (case-insensitively, PowerShell's own
-    /// <c>@{}</c> convention) holding only the <paramref name="bound"/> keys. Every value is what the wire carries, by
-    /// construction: a nested object is another such hashtable, an array an <see cref="object"/>[], a scalar as
-    /// <see cref="ToShell(JsonElement)"/> gives it (a number <see cref="long"/>, a string the string). So the hashtable binds onto any
-    /// owner's record of the same shape, and a raw <c>Invoke-ZbxApi</c> body built from it is valid.
-    /// </summary>
-    /// <param name="record">The typed record the builder filled.</param>
-    /// <param name="contract">Its contract in the SDK's JSON contract (<c>ZabbixJson</c>).</param>
-    /// <param name="bound">The wire names of the members the caller bound (<see langword="null"/> entries are skipped).</param>
-    internal static Hashtable ToWireTable<T>(T record, JsonTypeInfo<T> contract, IEnumerable<string?> bound)
-    {
-        JsonElement wire = JsonSerializer.SerializeToElement(record, contract);
-        var table = new Hashtable(StringComparer.OrdinalIgnoreCase);
-        foreach (string? key in bound)
-            if (key is not null && wire.TryGetProperty(key, out JsonElement value)) table[key] = ToWireValue(value);
-        return table;
-    }
-
-    private static object? ToWireValue(JsonElement element)
-    {
-        switch (element.ValueKind)
-        {
-            case JsonValueKind.Object:
-                var table = new Hashtable(StringComparer.OrdinalIgnoreCase);
-                foreach (JsonProperty member in element.EnumerateObject()) table[member.Name] = ToWireValue(member.Value);
-                return table;
-            case JsonValueKind.Array:
-                return element.EnumerateArray().Select(ToWireValue).ToArray();
-            default:
-                return ToShell(element);
-        }
-    }
-
-    /// <summary>
     /// <paramref name="value"/> as JSON: a <see cref="JsonElement"/> as is, a string at the top as the JSON text it
     /// holds, anything else walked (<see cref="ToNode"/>).
     /// </summary>

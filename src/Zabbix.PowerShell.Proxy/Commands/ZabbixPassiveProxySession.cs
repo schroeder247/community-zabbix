@@ -21,7 +21,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// (<see cref="ZabbixSessionHost"/>). The proxy's <c>OnConfiguration</c>, <c>OnStatistics</c>, <c>OnQueue</c> and <c>AddProvider</c> answer
 /// with what the <c>Register-ZbxPassiveProxy*</c> commands register while the session runs.
 /// </summary>
-public sealed class ZabbixPassiveProxySession : IZabbixSessionKind<ZabbixPassiveProxySession>, IZabbixLoggedSession
+public sealed class ZabbixPassiveProxySession : ZabbixProxySession, IZabbixSessionKind<ZabbixPassiveProxySession>
 {
     private readonly ZabbixSessionHost _session;
     private readonly ZabbixPassiveProxy _host;
@@ -32,9 +32,8 @@ public sealed class ZabbixPassiveProxySession : IZabbixSessionKind<ZabbixPassive
     private bool _stopped;
 
     private ZabbixPassiveProxySession(string name, DateTimeOffset started, ZabbixSessionHost session, ZabbixPassiveProxy host, Registered registered)
+        : base(name, started)
     {
-        Name = name;
-        Started = started;
         _session = session;
         _host = host;
         _registered = registered;
@@ -149,7 +148,7 @@ public sealed class ZabbixPassiveProxySession : IZabbixSessionKind<ZabbixPassive
     /// <see cref="ZabbixProxyConfiguration"/>, then <paramref name="arguments"/>; what it writes is one page
     /// (<see cref="ZabbixProxyScripts.ToPage"/>).
     /// </summary>
-    internal void RegisterDataProvider(string providerName, ZabbixHandlerScript script, IReadOnlyList<object?> arguments)
+    internal override void RegisterDataProvider(string providerName, ZabbixHandlerScript script, IReadOnlyList<object?> arguments)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(providerName);
         ArgumentNullException.ThrowIfNull(script);
@@ -158,14 +157,14 @@ public sealed class ZabbixPassiveProxySession : IZabbixSessionKind<ZabbixPassive
     }
 
     /// <summary>Takes the data provider under <paramref name="providerName"/> away; <see langword="false"/> when there is none.</summary>
-    internal bool UnregisterDataProvider(string providerName) => _registered.Scripts.RemoveProvider(providerName);
+    internal override bool UnregisterDataProvider(string providerName) => _registered.Scripts.RemoveProvider(providerName);
 
     /// <summary>
     /// Registers <paramref name="script"/> as the handler for a task the server sends with its <c>proxy tasks</c> and
     /// <c>proxy data</c> requests, on a runspace of its own (<see cref="ZabbixProxyScripts.TaskHandler"/>). A later
     /// registration replaces it.
     /// </summary>
-    internal void RegisterTaskHandler(ZabbixHandlerScript script, IReadOnlyList<object?> arguments)
+    internal override void RegisterTaskHandler(ZabbixHandlerScript script, IReadOnlyList<object?> arguments)
     {
         ArgumentNullException.ThrowIfNull(script);
         ArgumentNullException.ThrowIfNull(arguments);
@@ -173,7 +172,7 @@ public sealed class ZabbixPassiveProxySession : IZabbixSessionKind<ZabbixPassive
     }
 
     /// <summary>Takes the task handler away; <see langword="false"/> when none is registered.</summary>
-    internal bool UnregisterTaskHandler()
+    internal override bool UnregisterTaskHandler()
     {
         bool had = _registered.Scripts.TaskHandler is not null;
         _registered.Scripts.TaskHandler = null;
@@ -212,10 +211,10 @@ public sealed class ZabbixPassiveProxySession : IZabbixSessionKind<ZabbixPassive
     }
 
     /// <summary>The names of the registered data providers, in the order they are asked before each pull.</summary>
-    public IReadOnlyList<string> DataProviders => _registered.Scripts.ProviderNames;
+    public override IReadOnlyList<string> DataProviders => _registered.Scripts.ProviderNames;
 
-    /// <summary>Whether a task handler is registered (<c>Register-ZbxPassiveProxyTaskHandler</c>); without one the server's tasks fail.</summary>
-    public bool HasTaskHandler => _registered.Scripts.TaskHandler is not null;
+    /// <summary>Whether a task handler is registered (<c>Register-ZbxProxyTaskHandler</c>); without one the server's tasks fail.</summary>
+    public override bool HasTaskHandler => _registered.Scripts.TaskHandler is not null;
 
     /// <summary>Whether a configuration handler is registered (<c>Register-ZbxPassiveProxyConfigHandler</c>); without one every configuration is accepted.</summary>
     public bool HasConfigHandler => _registered.Config is not null;
@@ -224,17 +223,10 @@ public sealed class ZabbixPassiveProxySession : IZabbixSessionKind<ZabbixPassive
     public bool HasStatsProvider => _registered.Stats is not null;
 
     /// <inheritdoc/>
-    public string Name { get; }
-
-    /// <summary>The session's name, so the object binds where a name goes and reads as its name in a string.</summary>
-    /// <returns><see cref="Name"/>.</returns>
-    public override string ToString() => Name;
+    public override ZabbixSessionKind Kind => ZabbixSessionKind.PassiveProxy;
 
     /// <inheritdoc/>
-    static string IZabbixSessionKind<ZabbixPassiveProxySession>.Kind => "passive-proxy";
-
-    /// <inheritdoc/>
-    public DateTimeOffset Started { get; }
+    static string IZabbixSessionKind<ZabbixPassiveProxySession>.KindName => "passive-proxy";
 
     /// <summary>The listener (its local endpoint, connections in flight).</summary>
     public ZabbixListener? Listener => _host.Listener;
@@ -243,15 +235,12 @@ public sealed class ZabbixPassiveProxySession : IZabbixSessionKind<ZabbixPassive
     public ZabbixProxyConfiguration Configuration => _host.Configuration;
 
     /// <summary>What the store takes: a value of an enabled item of a monitored host in the configuration held now.</summary>
-    internal ZabbixProxyAdmission Admission => _host.Admission;
+    internal override ZabbixProxyAdmission Admission => _host.Admission;
 
-    /// <summary>The store the server's <c>proxy data</c> pulls page from; where <c>Write-ZbxPassiveProxyHistory</c> writes.</summary>
-    internal ZabbixStore<ZabbixValue>? Store => _host.Store;
+    /// <summary>The store the server's <c>proxy data</c> pulls page from; where <c>Write-ZbxProxyHistory</c> writes.</summary>
+    internal override ZabbixStore<ZabbixValue>? Store => _host.Store;
 
-    internal ZabbixPowerShellLoggerProvider Logs => _session.Logs;
-
-    /// <inheritdoc/>
-    ZabbixPowerShellLoggerProvider IZabbixLoggedSession.Logs => _session.Logs;
+    internal override ZabbixPowerShellLoggerProvider Logs => _session.Logs;
 
     internal static async Task<ZabbixPassiveProxySession> StartAsync(string name, Action<ZabbixProxyOptions> configure, ZabbixBufferMode bufferMode, string? bufferPath, TimeProvider time, CancellationToken cancellationToken)
     {
@@ -277,11 +266,8 @@ public sealed class ZabbixPassiveProxySession : IZabbixSessionKind<ZabbixPassive
         return new ZabbixPassiveProxySession(name, time.GetUtcNow(), session, proxy ?? throw new System.Diagnostics.UnreachableException("The session builds its proxy before it returns."), registered);
     }
 
-    /// <summary>
-    /// Stops the session. Implemented explicitly: the session is the runspace's, stopped by its <c>Stop-</c> command, so a
-    /// script holding it has no <c>DisposeAsync()</c> that would leave it listed after it stopped.
-    /// </summary>
-    async ValueTask IAsyncDisposable.DisposeAsync()
+    /// <inheritdoc/>
+    private protected override async ValueTask StopAsync()
     {
         if (Interlocked.Exchange(ref _stopped, true)) return;
         try
@@ -303,7 +289,7 @@ public sealed class ZabbixPassiveProxySession : IZabbixSessionKind<ZabbixPassive
         private ILogger? _log;
 
         // The data providers and the task handler, as an active proxy's session keeps them.
-        public ZabbixProxyRegistrations Scripts { get; } = new("passive-proxy", session, "Register-ZbxPassiveProxyTaskHandler");
+        public ZabbixProxyRegistrations Scripts { get; } = new("passive-proxy", session, "Register-ZbxProxyTaskHandler");
 
         // Where an answer of the wrong shape is said.
         public ILogger? Log

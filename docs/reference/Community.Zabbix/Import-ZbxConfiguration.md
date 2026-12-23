@@ -75,14 +75,11 @@ $null = Set-ZbxHost 'web-01' -Description 'Front end'
 ```powershell
 $backup = Export-ZbxConfiguration -Template 'Web App' -Format Yaml
 Remove-ZbxTemplate -Name 'Web App' -Confirm:$false
-$backup | Import-ZbxConfiguration -Format Yaml -Rules @{
-    Templates = @{ CreateMissing = $true }
-    Items     = @{ CreateMissing = $true }
-} | Out-Null
+$backup | Import-ZbxConfiguration -Format Yaml -Rules (New-ZbxImportRule -CreateMissing Templates, Items) | Out-Null
 Get-ZbxTemplate -Name 'Web App' | Select-Object TemplateId, HostName
 ```
 
--Rules says what each object family may do (the typed rules of configuration.import; a hashtable casts to it). With no DeleteMissing rule, the import asks nothing at the default $ConfirmPreference.
+-Rules (New-ZbxImportRule) says what the import may do to each kind of object. With no DeleteMissing rule, the import asks nothing at the default $ConfirmPreference.
 
 ### Example 2: Put a host back the way a file describes it
 
@@ -90,7 +87,7 @@ Get-ZbxTemplate -Name 'Web App' | Select-Object TemplateId, HostName
 $path = Join-Path ([IO.Path]::GetTempPath()) 'web-01.yaml'
 Export-ZbxConfiguration -Host 'web-01' -Path $path -Unredacted
 Set-ZbxHost 'web-01' -Description 'changed by hand' | Out-Null
-Import-ZbxConfiguration -Path $path -Rules @{ Hosts = @{ UpdateExisting = $true } } | Out-Null
+Import-ZbxConfiguration -Path $path -Rules (New-ZbxImportRule -UpdateExisting Hosts) | Out-Null
 Get-ZbxHost -Name 'web-01' | Select-Object HostName, Description
 Remove-Item $path
 ```
@@ -108,7 +105,7 @@ Without -Rules the import creates what is missing and updates what exists, for e
 ### Example 4: Preview an import
 
 ```powershell
-Export-ZbxConfiguration -Host 'web-01' | Import-ZbxConfiguration -Rules @{ Hosts = @{ UpdateExisting = $true } } -WhatIf
+Export-ZbxConfiguration -Host 'web-01' | Import-ZbxConfiguration -Rules (New-ZbxImportRule -UpdateExisting Hosts) -WhatIf
 ```
 
 -WhatIf names the document without sending it; Compare-ZbxConfiguration shows what would change.

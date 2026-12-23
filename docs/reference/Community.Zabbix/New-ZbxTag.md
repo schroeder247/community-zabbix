@@ -16,7 +16,7 @@ New-ZbxTag
 
 ## DESCRIPTION
 
-A tag is a name with an optional value, such as env=prod; Zabbix filters problems, actions, permissions and views by tags. The New-ZbxTag cmdlet writes it as a hashtable keyed by the API's field names, which the -Tag of New-ZbxHost, Set-ZbxHost and every other command that tags an object take as it is, alone or in an array. -Tag and -Value are positional. Nothing is sent to the server, so the command needs no connection.
+A tag is a name with an optional value, such as env=prod; Zabbix filters problems, actions, permissions and views by tags. The New-ZbxTag cmdlet writes it as a typed object, which the -Tag of New-ZbxHost, Set-ZbxHost and every other command that tags an object take as it is, alone or in an array. -Tag and -Value are positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 
@@ -32,7 +32,7 @@ They use these [example objects](README.md#example-objects), which the script on
 New-ZbxTag -Tag 'env' -Value 'prod'
 ```
 
-New-ZbxTag writes a hashtable with the API's tag and value keys; nothing is sent to the server.
+New-ZbxTag only builds the tag; nothing is sent to the server.
 
 ### Example 2: Create a host with tags built by New-ZbxTag
 
@@ -42,7 +42,7 @@ New-ZbxHost -Host 'web-02' -Group 'Web servers' -Tag $tags | Out-Null
 (Get-ZbxHost -Name 'web-02' -Include Tags).Tags | Select-Object Tag, Value
 ```
 
-Any -Tag parameter (hosts, templates, items, triggers...) casts from the same shape.
+Any -Tag parameter (hosts, templates, items, triggers...) takes what it builds.
 
 ### Example 3: Tag an item when creating it
 
@@ -69,7 +69,7 @@ The name of the tag.
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Value
@@ -84,7 +84,7 @@ The value of the tag; may be empty.
 | Required | False |
 | Position | 1 |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### CommonParameters
@@ -93,11 +93,11 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-None.
+- `string`: Bound to -Tag (ByPropertyName), -Value (ByPropertyName). Text.
 
 ## OUTPUTS
 
-- `Hashtable`: A hashtable.
+- `ZabbixTagRequest`: A tag to set on an object.
 
 ## RELATED LINKS
 

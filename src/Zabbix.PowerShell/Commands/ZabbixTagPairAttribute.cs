@@ -8,9 +8,9 @@ using System.Management.Automation;
 namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
-/// Binds a tag given as the shell has it — a <c>{tag, value}</c> hashtable (<c>New-ZbxTag</c>), a read tag record, a
+/// Binds a tag given as the shell has it — a hashtable of names to values, a <c>{tag, value}</c> hashtable, a read tag record, a
 /// <c>[pscustomobject]</c> or hashtable with <c>Name</c>/<c>Value</c>, or the request record itself — to
-/// <see cref="ZabbixTagRequest"/>; another record of the SDK's model (an event, a host) is no tag, whatever its <c>Name</c>. PowerShell binds no hashtable key by property name, so the builder's hashtable
+/// <see cref="ZabbixTagRequest"/>; another record of the SDK's model (an event, a host) is no tag, whatever its <c>Name</c>. PowerShell binds no hashtable key by property name, so a hashtable
 /// needs a parameter that takes it by value, and a conversion the shell gets wrong is a transformation attribute.
 /// </summary>
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field, AllowMultiple = false)]
@@ -22,7 +22,14 @@ internal sealed class ZabbixTagPairAttribute : ArgumentTransformationAttribute
         object? input = inputData is PSObject { BaseObject: not PSCustomObject } wrapped ? wrapped.BaseObject : inputData;
         if (input is null) return null;
         IEnumerable<object?> items = input is System.Collections.IEnumerable many and not string and not System.Collections.IDictionary ? many.Cast<object?>() : [input];
-        return items.Select(Pair).ToArray();
+        return items.SelectMany(Pairs).ToArray();
+    }
+
+    // A hashtable with none of a tag's own keys names several tags at once: @{ env = 'prod'; role = 'web' }.
+    private static IEnumerable<ZabbixTagRequest> Pairs(object? item)
+    {
+        if (ZabbixJsonBinder.Unwrap(item) is not System.Collections.IDictionary table || table.Keys.Cast<object>().Any(key => key.ToString() is { } name && (name.Equals("tag", StringComparison.OrdinalIgnoreCase) || name.Equals("name", StringComparison.OrdinalIgnoreCase)))) return [Pair(item)];
+        return table.Cast<System.Collections.DictionaryEntry>().Select(entry => Build(entry.Key.ToString(), entry.Value is null ? null : LanguagePrimitives.ConvertTo<string>(entry.Value), item));
     }
 
     private static ZabbixTagRequest Pair(object? item)

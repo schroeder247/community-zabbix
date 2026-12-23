@@ -3,8 +3,8 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 # SPDX-FileCopyrightText: 2026 Community Zabbix contributors
 # SPDX-License-Identifier: MPL-2.0
-$null = New-ZbxHttpTest -Name 'Web checkout' -Host 'web-01' -Step @{ Name = 'Home page'; Url = 'https://shop.example.com/'; StatusCodes = '200' }
-$null = New-ZbxHttpTest -Name 'Checkout' -Host 'web-01' -Step @{ Name = 'Home page'; Url = 'https://shop.example.com/'; StatusCodes = '200' }
+$null = New-ZbxHttpTest -Name 'Web checkout' -Host 'web-01' -Step (New-ZbxHttpTestStep 'Home page' 'https://shop.example.com/' -StatusCodes '200')
+$null = New-ZbxHttpTest -Name 'Checkout' -Host 'web-01' -Step (New-ZbxHttpTestStep 'Home page' 'https://shop.example.com/' -StatusCodes '200')
 
 <#
 .SYNOPSIS

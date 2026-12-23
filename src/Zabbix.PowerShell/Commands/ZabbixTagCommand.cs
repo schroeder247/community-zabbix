@@ -8,62 +8,74 @@ using System.Management.Automation;
 namespace Community.Zabbix.PowerShell.Commands;
 
 /// <summary>
-/// Provides what <c>Add-ZbxTag</c> and <c>Remove-ZbxTag</c> share: the hosts, always <c>-Host</c>, and the tags, in two
-/// parameter sets. <b>ByName</b>: the tag as <c>-Name</c>/<c>-Value</c>, by position, the hosts from the pipeline or
-/// named (<c>Get-ZbxHost web01 | Add-ZbxTag env prod</c>, <c>Add-ZbxTag env prod -Host web01</c>). <b>ByTag</b>: the tags
-/// from the pipeline (<c>New-ZbxTag env prod | Add-ZbxTag -Host web01</c>, a read host's <c>.Tags</c>, a
-/// <c>[pscustomobject]</c> with <c>Name</c>/<c>Value</c>), the hosts named. Every tag applies to every host, in one
-/// <c>host.update</c> per host.
+/// Provides what <c>Add-ZbxTag</c> and <c>Remove-ZbxTag</c> share: which objects, and which tags. The objects come from
+/// the pipeline, of any kind that carries tags (<c>Get-ZbxItem -Host web01 | Add-ZbxTag env prod</c>), or are hosts named by
+/// <c>-Host</c>. The tags are one <c>-Name</c> and <c>-Value</c>, or several as <c>-Tag</c>, which takes them from the
+/// pipeline beside <c>-Host</c> (<c>New-ZbxTag env prod | Add-ZbxTag -Host web01</c>). Every tag applies to every object,
+/// in one update an object.
 /// </summary>
 /// <remarks>
 /// <c>-Name</c> and <c>-Value</c> take nothing by property name: a piped host or event has a <c>Name</c> of its own, which
-/// is no tag. Without them on the command line, the <b>ByName</b> set cannot be completed, so the binder takes the piped
-/// objects as tags.
+/// is no tag.
 /// </remarks>
 public abstract class ZabbixTagCommand : ZabbixBatchedCmdlet
 {
+    private readonly List<IZabbixTagRound> _rounds = [];
+
     /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
     private protected ZabbixTagCommand()
     {
     }
 
-    /// <summary>The parameter set that takes the hosts from the pipeline and the tag by name.</summary>
-    public const string ByName = "ByName";
+    /// <summary>The parameter set of one tag by name on the objects piped.</summary>
+    public const string NameOnObject = "NameOnObject";
 
-    /// <summary>The parameter set that takes the tags from the pipeline and the hosts as <c>-Host</c>.</summary>
-    public const string ByTag = "ByTag";
+    /// <summary>The parameter set of one tag by name on the hosts named.</summary>
+    public const string NameOnHost = "NameOnHost";
+
+    /// <summary>The parameter set of several tags on the objects piped.</summary>
+    public const string TagOnObject = "TagOnObject";
+
+    /// <summary>The parameter set of several tags, piped or given, on the hosts named.</summary>
+    public const string TagOnHost = "TagOnHost";
 
     /// <summary>
-    /// The hosts: ids, technical names, or objects (e.g. from <c>Get-ZbxHost</c>). From the pipeline when the tag is given
-    /// by name; named when the tags come from the pipeline.
+    /// The objects, from the pipeline: hosts, templates, items, triggers, web scenarios, services, and item, trigger and
+    /// host prototypes, as their <c>Get-</c> commands write them, of several kinds together if need be. A piped name or id is a host's.
     /// </summary>
-    [Parameter(Mandatory = true, ValueFromPipeline = true, ParameterSetName = ByName)]
-    [Parameter(Mandatory = true, ParameterSetName = ByTag)]
+    [Parameter(Mandatory = true, ValueFromPipeline = true, ParameterSetName = NameOnObject)]
+    [Parameter(Mandatory = true, ValueFromPipeline = true, ParameterSetName = TagOnObject)]
+    [ValidateNotNull]
+    public PSObject[]? InputObject { get; set; }
+
+    /// <summary>The hosts: ids, technical names, or objects from <c>Get-ZbxHost</c>. Pipe any other kind of object.</summary>
+    [Parameter(Mandatory = true, ParameterSetName = NameOnHost)]
+    [Parameter(Mandatory = true, ParameterSetName = TagOnHost)]
     [Alias("Host")]
     [ZabbixReference<ZabbixHost>]
     [ZabbixCompleter<ZabbixHost>]
     public ZabbixReference<ZabbixHost>[]? HostReference { get; set; }
 
     /// <summary>The tag's name, such as <c>env</c>; with <c>-Value</c> it is one tag of the object.</summary>
-    [Parameter(Mandatory = true, Position = 0, ParameterSetName = ByName)]
+    [Parameter(Mandatory = true, Position = 0, ParameterSetName = NameOnObject)]
+    [Parameter(Mandatory = true, Position = 0, ParameterSetName = NameOnHost)]
     [ValidateNotNullOrWhiteSpace]
     public string? Name { get; set; }
 
     /// <summary>The tag's value (on <c>Remove-ZbxTag</c>, every value when omitted).</summary>
-    [Parameter(Position = 1, ParameterSetName = ByName)]
+    [Parameter(Position = 1, ParameterSetName = NameOnObject)]
+    [Parameter(Position = 1, ParameterSetName = NameOnHost)]
     public string? Value { get; set; }
 
-    /// <summary>The tags, from the pipeline: <c>New-ZbxTag</c>'s output, a read host's <c>.Tags</c>, or any object or hashtable with a tag (or name) and a value.</summary>
-    [Parameter(Mandatory = true, ValueFromPipeline = true, ParameterSetName = ByTag)]
+    /// <summary>The tags: a hashtable of names to values (<c>@{ env = 'prod'; role = 'web' }</c>), <c>New-ZbxTag</c>'s output, a read object's <c>.Tags</c>, or any object with a tag (or name) and a value. From the pipeline too when <c>-Host</c> names the hosts.</summary>
+    [Parameter(Mandatory = true, ParameterSetName = TagOnObject)]
+    [Parameter(Mandatory = true, ValueFromPipeline = true, ParameterSetName = TagOnHost)]
     [ZabbixTagPair]
     public ZabbixTagRequest[]? Tag { get; set; }
 
-    /// <summary>Writes the changed hosts back (one <c>host.get</c> for the whole batch), instead of nothing.</summary>
+    /// <summary>Writes the changed objects back, read again with their tags, instead of nothing.</summary>
     [Parameter]
     public SwitchParameter PassThru { get; set; }
-
-    /// <summary>Every host of the call, in order, once.</summary>
-    private protected List<ZabbixReference<ZabbixHost>> Hosts { get; } = [];
 
     /// <summary>Every tag of the call, in order, once.</summary>
     private protected List<(string Name, string? Value)> TagPairs { get; } = [];
@@ -71,50 +83,81 @@ public abstract class ZabbixTagCommand : ZabbixBatchedCmdlet
     /// <inheritdoc/>
     protected override void ProcessRecord()
     {
-        foreach (ZabbixReference<ZabbixHost> host in HostReference ?? [])
-            if (!Hosts.Contains(host)) Hosts.Add(host);
-        IEnumerable<(string Name, string? Value)> given = ParameterSetName == ByTag
-            ? (Tag ?? []).Select(tag => (tag.Tag ?? string.Empty, (string?)tag.Value))
+        foreach (ZabbixReference<ZabbixHost> host in HostReference ?? []) Take(host);
+        foreach (PSObject given in InputObject ?? []) TakeInput(given);
+        IEnumerable<(string Name, string? Value)> tags = Tag is not null
+            ? Tag.Select(tag => (tag.Tag ?? string.Empty, (string?)tag.Value))
             : [(Name!, Value)];
-        foreach ((string name, string? value) in given)
+        foreach ((string name, string? value) in tags)
             if (name.Length > 0 && !TagPairs.Contains((name, value))) TagPairs.Add((name, value));
-        // With -BatchSize, a full round of piped hosts goes as soon as it has arrived; piped tags all apply to every host,
-        // so they wait for the end of the input.
-        if (ParameterSetName == ByName && FullRound(Hosts.Count)) Flush();
+        // With -BatchSize, a full round of piped objects goes as soon as it has arrived; piped tags all apply to every
+        // host, so they wait for the end of the input.
+        if (ParameterSetName is NameOnObject or TagOnObject)
+            foreach (IZabbixTagRound round in _rounds)
+                if (FullRound(round.Count)) round.Flush(this);
     }
 
     /// <inheritdoc/>
-    protected override void EndProcessing() => Flush();
+    protected override void EndProcessing()
+    {
+        foreach (IZabbixTagRound round in _rounds) round.Flush(this);
+    }
 
-    /// <summary>The change, as the prompt says it (<c>Add tag env=prod to host</c>).</summary>
-    private protected abstract string Action { get; }
+    /// <summary>The change to an object of <paramref name="kind"/>, as the prompt says it (<c>Add tag env=prod to host</c>).</summary>
+    /// <param name="kind">The kind of object, as a message names it.</param>
+    private protected abstract string Action(string kind);
 
     /// <summary>Whether <c>-Force</c> was given.</summary>
     private protected abstract bool Forced { get; }
 
-    /// <summary>A host's tags after the change, from the tags it carries.</summary>
-    /// <param name="tags">The host's tags.</param>
+    /// <summary>An object's tags after the change, from the tags it carries.</summary>
+    /// <param name="tags">The object's tags.</param>
     private protected abstract List<ZabbixTagRequest> Retag(IReadOnlyList<ZabbixTag> tags);
 
-    // Resolves the hosts that arrived since the last flush, confirms each by name, reads their tags in one host.get, and
-    // sends host.update with each host's new tags through the SDK's batch runner. A host.update REPLACES the tags, so each
-    // request carries the host's whole list as read.
-    private void Flush()
+    // A piped object goes to the round of its kind; a name, an id or a row that names a host is a host.
+    private void TakeInput(PSObject given)
     {
-        if (Hosts.Count == 0) return;
-        ZabbixReference<ZabbixHost>[] arrived = [.. Hosts];
-        Hosts.Clear();
-        if (!TryConfirm(arrived, Action, Forced, out IReadOnlyList<ulong> ids)) return;
-        if (!TryRun(cancellationToken => ZabbixClient.Hosts.GetAsync(new ZabbixHostGetParameters { HostIds = [.. ids], SelectTags = ZabbixOutput.Extend }, cancellationToken),
-            out IReadOnlyList<ZabbixHost>? current, ids.ToArray())) return;
-        Dictionary<ulong, ZabbixHostUpdateRequest> requests = current.ToDictionary(host => host.HostId!.Value.Value, host => new ZabbixHostUpdateRequest { HostId = host.HostId!.Value, Tags = Retag(host.Tags ?? []) });
+        object value = given.BaseObject is PSCustomObject ? given : given.BaseObject;
+        if (Take(value)) return;
+        if (!ZabbixPipedRecord.IsZabbixRecord(value) && ZabbixReference<ZabbixHost>.TryFrom(given, out ZabbixReference<ZabbixHost>? host))
+        {
+            Take(host);
+            return;
+        }
+        WriteError(new ErrorRecord(new ArgumentException($"a {value.GetType().Name} carries no tags of its own: pipe one of {ZabbixTagTarget.Kinds}"), "ZabbixNotTaggable", ErrorCategory.InvalidType, given));
+    }
+
+    private bool Take(object value)
+    {
+        foreach (IZabbixTagRound round in _rounds)
+            if (round.TryAdd(value)) return true;
+        foreach (ZabbixTagTarget target in ZabbixTagTarget.All)
+        {
+            IZabbixTagRound round = target.NewRound();
+            if (!round.TryAdd(value)) continue;
+            _rounds.Add(round);
+            return true;
+        }
+        return false;
+    }
+
+    // Resolves the objects that arrived since the last flush, confirms each by name, reads their tags in one get, and
+    // sends the update with each object's new tags through the SDK's batch runner. An update REPLACES the tags, so each
+    // request carries the object's whole list as read.
+    internal void Change<TEntity, TRequest>(ZabbixTagTarget<TEntity, TRequest> target, IReadOnlyList<ZabbixReference<TEntity>> arrived)
+        where TEntity : class
+    {
+        if (!TryConfirm(arrived, Action(target.Noun), Forced, out IReadOnlyList<ulong> ids)) return;
+        if (!TryRun(cancellationToken => target.ReadAsync(ZabbixClient, ids, cancellationToken), out IReadOnlyList<TEntity>? current, ids.ToArray())) return;
+        Func<TEntity, ulong?> idOf = ZabbixEntities.Of<TEntity>().IdOf;
+        Dictionary<ulong, TRequest> requests = current.ToDictionary(entity => idOf(entity)!.Value, entity => target.Update(idOf(entity)!.Value, Retag(target.TagsOf(entity))));
         IReadOnlyList<ulong> changed = ChangeInBatches([.. requests.Keys], (batch, options, cancellationToken)
-            => ZabbixBatchIds.OfAsync<ZabbixHostUpdateRequest>(ZabbixClient.Hosts.UpdateAsync([.. batch.Select(id => requests[id])], options, cancellationToken), request => request.HostId.Value));
+            => ZabbixBatchIds.OfAsync<TRequest>(target.WriteAsync(ZabbixClient, [.. batch.Select(id => requests[id])], options, cancellationToken), target.IdOf));
         if (!PassThru.IsPresent || changed.Count == 0) return;
         // The -PassThru re-read selects the tags it just changed.
-        if (TryRun(cancellationToken => ZabbixClient.Hosts.GetAsync(new ZabbixHostGetParameters { HostIds = [.. changed], SelectTags = ZabbixOutput.Extend }, cancellationToken), out IReadOnlyList<ZabbixHost>? hosts, changed.ToArray()))
+        if (TryRun(cancellationToken => target.ReadAsync(ZabbixClient, changed, cancellationToken), out IReadOnlyList<TEntity>? written, changed.ToArray()))
         {
-            foreach (ZabbixHost host in hosts) WriteObject(host);
+            foreach (TEntity entity in written) WriteObject(entity);
         }
     }
 }

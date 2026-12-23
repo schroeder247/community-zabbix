@@ -16,7 +16,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// The session is kept in this runspace under <c>-Name</c>. It runs the SDK's active proxy without a trapper: the proxy
 /// pulls its configuration now and then every <c>-RefreshInterval</c> (10 seconds by default, Zabbix's <c>ProxyConfigFrequency</c>; change it live with
 /// <c>Set-ZbxActiveProxy</c>), and uploads what the data providers registered with
-/// <c>Register-ZbxActiveProxyDataProvider</c> return, every second, with the values <c>Write-ZbxActiveProxyHistory</c> queues; to send
+/// <c>Register-ZbxProxyDataProvider</c> return, every second, with the values <c>Write-ZbxProxyHistory</c> queues; to send
 /// a page of proxy data yourself, without the session, use <c>Send-ZbxProxyData</c>. A pull or an upload that fails is tried again with backoff, and a server that disables uploads
 /// holds them until it enables them again. Pass <c>-PassThru</c> to write the session.
 /// </para>
@@ -32,7 +32,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// words, and the proxy keeps asking with backoff. A server that doesn't answer is asked again for up to <c>-Timeout</c>
 /// (30 seconds by default); when it hasn't answered by then, or you press Ctrl+C, the proxy is stopped and no session is
 /// kept, and a timeout is an OperationTimeout error. Pass <c>-NoWait</c> to return as soon as the proxy runs: it pulls the configuration in the
-/// background, and the session's <c>Status.LastConfigured</c> (<c>Get-ZbxActiveProxy</c>) says when it arrived.
+/// background, and the session's <c>Status.LastConfigured</c> (<c>Get-ZbxSession</c>) says when it arrived.
 /// </para>
 /// <para type="description">
 /// Queued values wait in memory until the server takes them, and those still waiting when the session ends are lost. With
@@ -41,8 +41,8 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// </para>
 /// </summary>
 /// <remarks>
-/// No data source is registered by default: register one with <c>Register-ZbxActiveProxyDataProvider</c>, or queue
-/// values with <c>Write-ZbxActiveProxyHistory</c>. The session's proxy is <see cref="ZabbixActiveProxy"/>, with
+/// No data source is registered by default: register one with <c>Register-ZbxProxyDataProvider</c>, or queue
+/// values with <c>Write-ZbxProxyHistory</c>. The session's proxy is <see cref="ZabbixActiveProxy"/>, with
 /// <see cref="ZabbixProxyOptions.UseTrapper"/> off.
 /// </remarks>
 [Cmdlet(VerbsLifecycle.Start, "ZbxActiveProxy", SupportsShouldProcess = true, DefaultParameterSetName = ParameterSets.Wait)]
@@ -167,7 +167,7 @@ public sealed class StartZbxActiveProxyCommand : ZabbixWireCmdlet, IDynamicParam
         Justification = "The session is disposed through the async bridge (TryRun) when TryAdd loses the name race, and owned by ZabbixContext.Sessions (disposed on Stop-, Remove-Module or the runspace closing) once TryAdd succeeds; the analyzer cannot see either transfer across the assembly boundary.")]
     protected override void ProcessRecord()
     {
-        if (ZabbixContext.Sessions.TryGet(Name, out ZabbixActiveProxySession? _))
+        if (ZabbixContext.Sessions.TryGet(Name, out ZabbixProxySession? _))
         {
             WriteError(new ErrorRecord(new InvalidOperationException($"an active-proxy session named '{Name}' is already running"), "ZabbixActiveProxyNameInUse", ErrorCategory.ResourceExists, Name));
             return;
@@ -229,7 +229,7 @@ public sealed class StartZbxActiveProxyCommand : ZabbixWireCmdlet, IDynamicParam
                 "ZabbixActiveProxyStartTimeout", ErrorCategory.OperationTimeout, Name));
             return;
         }
-        if (ran && session is not null && !ZabbixContext.Sessions.TryAdd(session))
+        if (ran && session is not null && !ZabbixContext.Sessions.TryAdd<ZabbixProxySession>(session))
         {
             TryRun(async _ => await ((IAsyncDisposable)session!).DisposeAsync().ConfigureAwait(false), Name);
             WriteError(new ErrorRecord(new InvalidOperationException($"an active-proxy session named '{Name}' is already running"), "ZabbixActiveProxyNameInUse", ErrorCategory.ResourceExists, Name));

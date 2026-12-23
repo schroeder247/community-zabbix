@@ -15,7 +15,7 @@ $deadline = [DateTime]::UtcNow.AddSeconds(120)
 $assigned = $false
 $config = $null
 while ($true) {
-    if ((Get-ZbxActiveProxy -Name 'cache-wait' -WarningAction SilentlyContinue).Configuration.ConfigurationRevision) {
+    if ((Get-ZbxSession -Name 'cache-wait' -WarningAction SilentlyContinue).Configuration.ConfigurationRevision) {
         if (-not $assigned) { Set-ZbxProxy 'proxy-01' -Host 'web-01'; $assigned = $true }
         $config = Receive-ZbxProxyConfig -ProxyName 'proxy-01' -Server 'zabbix.example:10051'
         if ($config.HostsByName.ContainsKey('web-01') -and "$($config.HostsByName['web-01'].HostId)" -eq "$($web.HostId)") { break }
@@ -26,17 +26,17 @@ while ($true) {
     }
     Start-Sleep -Seconds 1
 }
-Stop-ZbxActiveProxy -Name 'cache-wait' -WarningAction SilentlyContinue
+Stop-ZbxSession -Name 'cache-wait' -WarningAction SilentlyContinue
 
 #region Start an active proxy
 # The session pulls proxy-01's configuration from the server's trapper now and every -RefreshInterval (10 s by
-# default) until Stop-ZbxActiveProxy; the command returns once the server has answered the first pull. Version is the
+# default) until Stop-ZbxSession; the command returns once the server has answered the first pull. Version is the
 # protocol it speaks: the server's own, adopted from its first refusal. The configuration's revision is 0 while the
 # server refuses the proxy; IsHeld says whether the server has disabled the proxy's uploads.
 Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051'
-Get-ZbxActiveProxy -Name 'uplink' |
+Get-ZbxSession -Name 'uplink' |
     Select-Object Name, ProxyName, Version, @{ Name = 'Revision'; Expression = { $_.Configuration.ConfigurationRevision } }, IsHeld
-Stop-ZbxActiveProxy -Name 'uplink'
+Stop-ZbxSession -Name 'uplink'
 #endregion
 
 #region Wait longer for the first configuration, or not at all
@@ -45,10 +45,10 @@ Stop-ZbxActiveProxy -Name 'uplink'
 # with an OperationTimeout error. -NoWait returns as soon as the proxy runs, and Status.LastConfigured shows when the
 # configuration arrives.
 Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -Timeout '2m'
-Stop-ZbxActiveProxy -Name 'uplink'
+Stop-ZbxSession -Name 'uplink'
 $session = Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -NoWait -PassThru
 $session.Status | Select-Object Name, LastConfigured
-Stop-ZbxActiveProxy -Name 'uplink'
+Stop-ZbxSession -Name 'uplink'
 #endregion
 
 #region Start with a shorter refresh
@@ -57,30 +57,30 @@ Stop-ZbxActiveProxy -Name 'uplink'
 # Several -Server entries are HA nodes, tried in turn.
 Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -RefreshInterval '10s' -PassThru |
     Select-Object Name, ProxyName, RefreshInterval
-Stop-ZbxActiveProxy -Name 'uplink'
+Stop-ZbxSession -Name 'uplink'
 #endregion
 
 #region Keep queued values through an outage and a restart
-# Values queued with Write-ZbxActiveProxyHistory wait in memory by default, and end with the session. With -BufferMode Hybrid
+# Values queued with Write-ZbxProxyHistory wait in memory by default, and end with the session. With -BufferMode Hybrid
 # (ProxyBufferMode in a Zabbix proxy) they move to files under -BufferPath when memory fills and when the session
 # stops, and the next session for proxy-01 sends them; Disk writes each one to the files first. -OfflineBuffer is how long a
 # value is kept.
 Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -BufferMode Hybrid -BufferPath './proxy-buffer' -MemoryBufferSize 32MB -OfflineBuffer '12h'
-Get-ZbxActiveProxy -Name 'uplink' | Select-Object Name, ProxyName, @{ Name = 'Waiting'; Expression = { $_.Status.Stored } }
-Stop-ZbxActiveProxy -Name 'uplink'
+Get-ZbxSession -Name 'uplink' | Select-Object Name, ProxyName, @{ Name = 'Waiting'; Expression = { $_.Status.Stored } }
+Stop-ZbxSession -Name 'uplink'
 Remove-Item -Path './proxy-buffer' -Recurse
 #endregion
 
 #region Push values from a data provider
-# The session pushes nothing by itself: a data provider (Register-ZbxActiveProxyDataProvider) returns a page of
+# The session pushes nothing by itself: a data provider (Register-ZbxProxyDataProvider) returns a page of
 # values before each upload, every second, and the session sends it as proxy-01 ('proxy data').
 Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -RefreshInterval '2s'
-Register-ZbxActiveProxyDataProvider -Session 'uplink' -ScriptBlock {
+Register-ZbxProxyDataProvider -Session 'uplink' -ScriptBlock {
     param($config)
     $item = $config.Items.Values | Where-Object Key -eq 'app.requests'
     New-ZbxProxyHistoryItem -ItemId $item.ItemId -Value '42'
 }
 Start-Sleep -Seconds 5
-Stop-ZbxActiveProxy -Name 'uplink' -WarningAction SilentlyContinue
+Stop-ZbxSession -Name 'uplink' -WarningAction SilentlyContinue
 Get-ZbxItem -Host 'web-01' | Where-Object Key -eq 'app.requests' | Select-Object Key, LastValue
 #endregion

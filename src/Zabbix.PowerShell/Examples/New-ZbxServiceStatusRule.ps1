@@ -3,10 +3,10 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 # SPDX-FileCopyrightText: 2026 Community Zabbix contributors
 # SPDX-License-Identifier: MPL-2.0
-$null = New-ZbxService -Name 'Checkout' -Algorithm MostCritical -Position 0 -ProblemTag (New-ZbxServiceProblemTag -Tag 'service' -Value 'checkout')
+$null = New-ZbxService -Name 'Checkout' -Algorithm MostCritical -Position 0 -ProblemTag (New-ZbxTagFilter 'service' 'checkout')
 
 #region Build a status rule and use it in a new service
-# The builder writes one status-rule hashtable; New-ZbxService sends it in -StatusRule. This one reads: if at
+# The command builds one status rule; New-ZbxService sends it in -StatusRule. This one reads: if at
 # least 1 child is High or worse, set the service to Disaster.
 $rule = New-ZbxServiceStatusRule -Type AtLeastNWithStatusOrAbove -LimitValue 1 -LimitStatus High -NewStatus Disaster
 New-ZbxService -Name 'Web checkout' -Algorithm MostCritical -Position 0 -Child 'Checkout' -StatusRule $rule |

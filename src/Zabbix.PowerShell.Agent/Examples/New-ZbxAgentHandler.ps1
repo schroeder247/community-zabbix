@@ -27,8 +27,8 @@ Start-ZbxPassiveAgent -Name 'db-agent' -Hostname 'db-01' -AllowedPeer '127.0.0.1
 $catalogue | Register-ZbxAgentHandler -Session 'web-agent'
 $catalogue | Register-ZbxAgentHandler -Session 'db-agent'
 Get-ZbxAgentItem -Agent '127.0.0.1:30151' -Key 'app.health', 'app.version' | Select-Object Key, Value
-Stop-ZbxPassiveAgent -Name 'web-agent'
-Stop-ZbxPassiveAgent -Name 'db-agent'
+Stop-ZbxSession -Name 'web-agent'
+Stop-ZbxSession -Name 'db-agent'
 #endregion
 
 #region Build handlers from data

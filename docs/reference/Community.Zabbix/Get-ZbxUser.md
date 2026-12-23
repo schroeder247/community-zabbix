@@ -126,7 +126,7 @@ They use these [example objects](README.md#example-objects), which the script on
 Then run this page's own setup:
 
 ```powershell
-$null = New-ZbxUser -UserName 'jdoe' -FirstName 'John' -LastName 'Doe' -Password (ConvertTo-SecureString 'Chang3-me-at-first-login!' -AsPlainText -Force) -Role 'User role' -UserGroup 'Operators' -Media @{ MediaTypeId = (Get-ZbxMediaType -Name 'Email').MediaTypeId; SendTo = @('jdoe@example.com') }
+$null = New-ZbxUser -UserName 'jdoe' -FirstName 'John' -LastName 'Doe' -Password (ConvertTo-SecureString 'Chang3-me-at-first-login!' -AsPlainText -Force) -Role 'User role' -UserGroup 'Operators' -Media (Get-ZbxMediaType -Name 'Email' | New-ZbxUserMedia -SendTo 'jdoe@example.com')
 ```
 
 ### Example 1: Get a user by username

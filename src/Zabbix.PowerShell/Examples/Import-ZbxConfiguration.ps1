@@ -20,14 +20,11 @@ written over the real passwords, unless -AllowRedacted is given.
 $null = Set-ZbxHost 'web-01' -Description 'Front end'
 
 #region Restore a deleted template from an export
-# -Rules says what each object family may do (the typed rules of configuration.import; a hashtable casts to it).
+# -Rules (New-ZbxImportRule) says what the import may do to each kind of object.
 # With no DeleteMissing rule, the import asks nothing at the default $ConfirmPreference.
 $backup = Export-ZbxConfiguration -Template 'Web App' -Format Yaml
 Remove-ZbxTemplate -Name 'Web App' -Confirm:$false
-$backup | Import-ZbxConfiguration -Format Yaml -Rules @{
-    Templates = @{ CreateMissing = $true }
-    Items     = @{ CreateMissing = $true }
-} | Out-Null
+$backup | Import-ZbxConfiguration -Format Yaml -Rules (New-ZbxImportRule -CreateMissing Templates, Items) | Out-Null
 Get-ZbxTemplate -Name 'Web App' | Select-Object TemplateId, HostName
 #endregion
 
@@ -38,7 +35,7 @@ Get-ZbxTemplate -Name 'Web App' | Select-Object TemplateId, HostName
 $path = Join-Path ([IO.Path]::GetTempPath()) 'web-01.yaml'
 Export-ZbxConfiguration -Host 'web-01' -Path $path -Unredacted
 Set-ZbxHost 'web-01' -Description 'changed by hand' | Out-Null
-Import-ZbxConfiguration -Path $path -Rules @{ Hosts = @{ UpdateExisting = $true } } | Out-Null
+Import-ZbxConfiguration -Path $path -Rules (New-ZbxImportRule -UpdateExisting Hosts) | Out-Null
 Get-ZbxHost -Name 'web-01' | Select-Object HostName, Description
 Remove-Item $path
 #endregion
@@ -51,5 +48,5 @@ Export-ZbxConfiguration -Host 'web-01' -Unredacted | Import-ZbxConfiguration | O
 
 #region Preview an import
 # -WhatIf names the document without sending it; Compare-ZbxConfiguration shows what would change.
-Export-ZbxConfiguration -Host 'web-01' | Import-ZbxConfiguration -Rules @{ Hosts = @{ UpdateExisting = $true } } -WhatIf
+Export-ZbxConfiguration -Host 'web-01' | Import-ZbxConfiguration -Rules (New-ZbxImportRule -UpdateExisting Hosts) -WhatIf
 #endregion

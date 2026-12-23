@@ -10,7 +10,7 @@ $null = New-ZbxMap -Name 'Office map' -Width 600 -Height 300 -Element @(
     New-ZbxMapElement -MapElementId 2 -ElementType Image -IconIdOff $icon -X 400 -Y 100 -Label 'Switch')
 
 #region Build an element record
-# The builder writes a hashtable in the wire shape of one map element (selements); only the fields bound are set.
+# The command builds one map element; only the fields given are set.
 New-ZbxMapElement -MapElementId 1 -ElementType Image -ZIndex 2
 #endregion
 

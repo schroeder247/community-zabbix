@@ -129,7 +129,7 @@ They use these [example objects](README.md#example-objects), which the script on
 Then run this page's own setup:
 
 ```powershell
-$null = New-ZbxHttpTest -Name 'Web checkout' -Host 'web-01' -Step @{ Name = 'Home page'; Url = 'https://shop.example.com/'; StatusCodes = '200' }
+$null = New-ZbxHttpTest -Name 'Web checkout' -Host 'web-01' -Step (New-ZbxHttpTestStep 'Home page' 'https://shop.example.com/' -StatusCodes '200')
 ```
 
 ### Example 1: Check a scenario every five minutes

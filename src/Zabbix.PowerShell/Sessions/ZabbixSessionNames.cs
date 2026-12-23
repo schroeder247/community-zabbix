@@ -7,7 +7,7 @@ using System.Management.Automation;
 
 namespace Community.Zabbix.PowerShell.Sessions;
 
-/// <summary>What the <c>Get-</c> session commands' <c>-Name</c> selects: names and wildcard patterns, as <c>Get-Job -Name</c> takes them.</summary>
+/// <summary>What the session commands' <c>-Name</c> selects: names and wildcard patterns, as <c>Get-Job -Name</c> takes them.</summary>
 internal static class ZabbixSessionNames
 {
     /// <summary>

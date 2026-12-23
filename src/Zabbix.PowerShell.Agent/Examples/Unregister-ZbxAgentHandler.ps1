@@ -19,7 +19,7 @@ Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.health' -ScriptBlock
 Test-ZbxAgentItem -Key 'app.health' -Session 'web-agent' -Raw
 Unregister-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.health'
 Test-ZbxAgentItem -Key 'app.health' -Session 'web-agent' | Select-Object Key, IsSupported, Error
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 #endregion
 
 #region Give a built-in key back its own answer
@@ -29,7 +29,7 @@ Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'agent.hostname' -ScriptB
 Test-ZbxAgentItem -Key 'agent.hostname' -Session 'web-agent' -Raw
 Unregister-ZbxAgentHandler -Session 'web-agent' -KeyName 'agent.hostname'
 Test-ZbxAgentItem -Key 'agent.hostname' -Session 'web-agent' -Raw
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 #endregion
 
 #region Remove a catalogue of handlers
@@ -41,5 +41,5 @@ $catalogue = @(
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 $catalogue | Register-ZbxAgentHandler -Session 'web-agent'
 $catalogue | Unregister-ZbxAgentHandler -Session 'web-agent'
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 #endregion

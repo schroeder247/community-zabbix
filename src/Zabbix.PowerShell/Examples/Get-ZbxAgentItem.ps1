@@ -35,4 +35,4 @@ $answer = Get-ZbxAgentItem -Agent '127.0.0.1:30153' -Key 'agent.ping' -Timeout '
 if ($answer.Value -eq '1') { 'The agent answers' } else { 'No answer: {0}' -f $answer.Error }
 #endregion
 
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'

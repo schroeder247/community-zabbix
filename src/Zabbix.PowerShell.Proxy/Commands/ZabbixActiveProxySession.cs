@@ -16,12 +16,12 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// builds one, with <see cref="ZabbixActiveProxy.CreateBuilder"/> on the session's logging and meters
 /// (<see cref="ZabbixSessionHost"/>), and without a trapper (<see cref="ZabbixProxyOptions.UseTrapper"/>). It pulls the
 /// configuration every <see cref="RefreshInterval"/> and uploads, on the proxy's own cadence, what the data providers
-/// registered with <c>Register-ZbxActiveProxyDataProvider</c> return. Both retry on the SDK's <c>Config</c> and
+/// registered with <c>Register-ZbxProxyDataProvider</c> return. Both retry on the SDK's <c>Config</c> and
 /// <c>Upload</c> pipelines, a server that disables uploads holds them, and the server's tasks run through
-/// <c>Register-ZbxActiveProxyTaskHandler</c>, their results uploaded until the server takes them. Each scriptblock runs on
+/// <c>Register-ZbxProxyTaskHandler</c>, their results uploaded until the server takes them. Each scriptblock runs on
 /// the session's own runspace. <c>Send-ZbxProxyData</c> pushes explicitly, on its own connection.
 /// </summary>
-public sealed class ZabbixActiveProxySession : IZabbixSessionKind<ZabbixActiveProxySession>, IZabbixLoggedSession
+public sealed class ZabbixActiveProxySession : ZabbixProxySession, IZabbixSessionKind<ZabbixActiveProxySession>
 {
     private readonly ZabbixSessionHost _session;
     private readonly ZabbixActiveProxy _host;
@@ -32,26 +32,18 @@ public sealed class ZabbixActiveProxySession : IZabbixSessionKind<ZabbixActivePr
     private bool _stopped;
 
     private ZabbixActiveProxySession(string name, DateTimeOffset started, ZabbixSessionHost session, ZabbixActiveProxy host, ZabbixProxyRegistrations registered)
+        : base(name, started)
     {
-        Name = name;
-        Started = started;
         _session = session;
         _host = host;
         _registered = registered;
     }
 
     /// <inheritdoc/>
-    public string Name { get; }
-
-    /// <summary>The session's name, so the object binds where a name goes and reads as its name in a string.</summary>
-    /// <returns><see cref="Name"/>.</returns>
-    public override string ToString() => Name;
+    public override ZabbixSessionKind Kind => ZabbixSessionKind.ActiveProxy;
 
     /// <inheritdoc/>
-    static string IZabbixSessionKind<ZabbixActiveProxySession>.Kind => "active-proxy";
-
-    /// <inheritdoc/>
-    public DateTimeOffset Started { get; }
+    static string IZabbixSessionKind<ZabbixActiveProxySession>.KindName => "active-proxy";
 
     /// <summary>The proxy's name as the server knows it.</summary>
     public string ProxyName => _host.Name;
@@ -75,18 +67,15 @@ public sealed class ZabbixActiveProxySession : IZabbixSessionKind<ZabbixActivePr
     public TimeSpan RefreshInterval => _host.Options.ConfigurationInterval;
 
     /// <summary>What the store takes: a value of an enabled item of a monitored host in the configuration held now.</summary>
-    internal ZabbixProxyAdmission Admission => _host.Admission;
+    internal override ZabbixProxyAdmission Admission => _host.Admission;
 
-    /// <summary>The store the uploads page from; where <c>Write-ZbxActiveProxyHistory</c> writes.</summary>
-    internal ZabbixStore<ZabbixValue>? Store => _host.Store;
+    /// <summary>The store the uploads page from; where <c>Write-ZbxProxyHistory</c> writes.</summary>
+    internal override ZabbixStore<ZabbixValue>? Store => _host.Store;
 
-    internal ZabbixPowerShellLoggerProvider Logs => _session.Logs;
+    internal override ZabbixPowerShellLoggerProvider Logs => _session.Logs;
 
     /// <summary>The SDK's proxy the session hosts.</summary>
     internal ZabbixActiveProxy Proxy => _host;
-
-    /// <inheritdoc/>
-    ZabbixPowerShellLoggerProvider IZabbixLoggedSession.Logs => _session.Logs;
 
     /// <summary>
     /// Changes how often the running session pulls the configuration, without stopping it: the proxy reads its
@@ -123,10 +112,10 @@ public sealed class ZabbixActiveProxySession : IZabbixSessionKind<ZabbixActivePr
             log: _session.Loggers.CreateLogger("Community.Zabbix.PowerShell.Sessions.ActiveProxyHandler"));
 
     /// <summary>The names of the registered data providers, in the order they are asked before each upload.</summary>
-    public IReadOnlyList<string> DataProviders => _registered.ProviderNames;
+    public override IReadOnlyList<string> DataProviders => _registered.ProviderNames;
 
-    /// <summary>Whether a task handler is registered (<c>Register-ZbxActiveProxyTaskHandler</c>); without one the server's tasks fail.</summary>
-    public bool HasTaskHandler => _registered.TaskHandler is not null;
+    /// <summary>Whether a task handler is registered (<c>Register-ZbxProxyTaskHandler</c>); without one the server's tasks fail.</summary>
+    public override bool HasTaskHandler => _registered.TaskHandler is not null;
 
     /// <summary>
     /// Registers <paramref name="script"/> under <paramref name="providerName"/> as one of the providers the proxy asks
@@ -134,7 +123,7 @@ public sealed class ZabbixActiveProxySession : IZabbixSessionKind<ZabbixActivePr
     /// the configuration held, then <paramref name="arguments"/>; what it writes is one page
     /// (<see cref="ZabbixProxyScripts.ToPage"/>).
     /// </summary>
-    internal void RegisterDataProvider(string providerName, ZabbixHandlerScript script, IReadOnlyList<object?> arguments)
+    internal override void RegisterDataProvider(string providerName, ZabbixHandlerScript script, IReadOnlyList<object?> arguments)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(providerName);
         ArgumentNullException.ThrowIfNull(script);
@@ -143,14 +132,14 @@ public sealed class ZabbixActiveProxySession : IZabbixSessionKind<ZabbixActivePr
     }
 
     /// <summary>Takes the data provider under <paramref name="providerName"/> away; <see langword="false"/> when there is none.</summary>
-    internal bool UnregisterDataProvider(string providerName) => _registered.RemoveProvider(providerName);
+    internal override bool UnregisterDataProvider(string providerName) => _registered.RemoveProvider(providerName);
 
     /// <summary>
     /// Registers <paramref name="script"/> as the handler for a task the server hands back in an upload's
     /// acknowledgement, on a runspace of its own (the providers' is another, so a long command holds no upload)
     /// (<see cref="ZabbixProxyScripts.TaskHandler"/>). A later registration replaces it.
     /// </summary>
-    internal void RegisterTaskHandler(ZabbixHandlerScript script, IReadOnlyList<object?> arguments)
+    internal override void RegisterTaskHandler(ZabbixHandlerScript script, IReadOnlyList<object?> arguments)
     {
         ArgumentNullException.ThrowIfNull(script);
         ArgumentNullException.ThrowIfNull(arguments);
@@ -158,7 +147,7 @@ public sealed class ZabbixActiveProxySession : IZabbixSessionKind<ZabbixActivePr
     }
 
     /// <summary>Takes the task handler away; <see langword="false"/> when none is registered.</summary>
-    internal bool UnregisterTaskHandler()
+    internal override bool UnregisterTaskHandler()
     {
         bool had = _registered.TaskHandler is not null;
         _registered.TaskHandler = null;
@@ -170,7 +159,7 @@ public sealed class ZabbixActiveProxySession : IZabbixSessionKind<ZabbixActivePr
     internal static async Task<ZabbixActiveProxySession> StartAsync(string name, string proxyName, IReadOnlyList<DnsEndPoint> nodes, Action<ZabbixProxyOptions> configure,
         ZabbixBufferMode bufferMode, string? bufferPath, TimeProvider time, CancellationToken cancellationToken)
     {
-        var registered = new ZabbixProxyRegistrations("active-proxy", name, "Register-ZbxActiveProxyTaskHandler");
+        var registered = new ZabbixProxyRegistrations("active-proxy", name, "Register-ZbxProxyTaskHandler");
         ZabbixActiveProxy? proxy = null;
         ZabbixSessionHost session = await ZabbixSessionHost.StartAsync("ActiveProxy", name, time, (loggers, meters) =>
         {
@@ -192,11 +181,8 @@ public sealed class ZabbixActiveProxySession : IZabbixSessionKind<ZabbixActivePr
         return new ZabbixActiveProxySession(name, time.GetUtcNow(), session, proxy ?? throw new System.Diagnostics.UnreachableException("The session builds its proxy before it returns."), registered);
     }
 
-    /// <summary>
-    /// Stops the session. Implemented explicitly: the session is the runspace's, stopped by its <c>Stop-</c> command, so a
-    /// script holding it has no <c>DisposeAsync()</c> that would leave it listed after it stopped.
-    /// </summary>
-    async ValueTask IAsyncDisposable.DisposeAsync()
+    /// <inheritdoc/>
+    private protected override async ValueTask StopAsync()
     {
         if (Interlocked.Exchange(ref _stopped, true)) return;
         try

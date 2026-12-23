@@ -18,6 +18,8 @@ Get-ZbxHttpTest
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-Include <string[]>]
    [-Editable]
+   [-Tag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-Agent <string[]>]
    [-HttpUser <string[]>]
    [-HttpProxy <string[]>]
@@ -43,6 +45,8 @@ Get-ZbxHttpTest
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-Include <string[]>]
    [-Editable]
+   [-Tag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-Agent <string[]>]
    [-HttpUser <string[]>]
    [-HttpProxy <string[]>]
@@ -68,6 +72,8 @@ Get-ZbxHttpTest
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-Include <string[]>]
    [-Editable]
+   [-Tag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-Agent <string[]>]
    [-HttpUser <string[]>]
    [-HttpProxy <string[]>]
@@ -93,6 +99,8 @@ Get-ZbxHttpTest
    [-Template <ZabbixReference<ZabbixTemplate>[]>]
    [-Include <string[]>]
    [-Editable]
+   [-Tag <ZabbixTagFilter[]>]
+   [-TagEvaluationType <ZabbixTagEvaluationType>]
    [-Agent <string[]>]
    [-HttpUser <string[]>]
    [-HttpProxy <string[]>]
@@ -122,7 +130,7 @@ They use these [example objects](README.md#example-objects), which the script on
 Then run this page's own setup:
 
 ```powershell
-$null = New-ZbxHttpTest -Name 'Web checkout' -Host 'web-01' -Step @{ Name = 'Home page'; Url = 'https://shop.example.com/'; StatusCodes = '200' }
+$null = New-ZbxHttpTest -Name 'Web checkout' -Host 'web-01' -Step (New-ZbxHttpTestStep 'Home page' 'https://shop.example.com/' -StatusCodes '200')
 ```
 
 ### Example 1: Get the web scenarios of a host
@@ -278,6 +286,21 @@ Only objects the current user can edit. API name: editable.
 | Pipeline input | False |
 | Wildcards | False |
 
+### -Tag
+
+Only the objects whose tags match: a hashtable of tag names to values (@{ env = 'prod' }, equal to the value), a tag's name (the tag exists), or New-ZbxTagFilter's output for the other operators. Several are combined as -TagEvaluationType says. API name: tags.
+
+| | |
+| --- | --- |
+| Type | `ZabbixTagFilter[]` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
 ### -Agent
 
 Selects the objects whose Agent matches one of these patterns, as -like matches text: the whole value, ignoring case; * and ? are wildcards. User agent string the web scenario sends; defaults to Zabbix.
@@ -367,6 +390,22 @@ Selects the objects whose Uuid matches one of these patterns, as -like matches t
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | True |
+
+### -TagEvaluationType
+
+How several tag conditions combine: AndOr, the default, takes an object that matches a condition of each tag named; Or one that matches any condition. API name: evaltype. This is a dynamic parameter: the command has it only when -Tag is given on the command line.
+
+| | |
+| --- | --- |
+| Type | `ZabbixTagEvaluationType` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+| Dynamic | True (with `-Tag`) |
 
 ### -SortOrder
 

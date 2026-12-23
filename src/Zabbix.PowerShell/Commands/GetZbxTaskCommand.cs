@@ -10,7 +10,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <summary>
 /// <para type="synopsis">Gets server-side tasks (<c>task.get</c>): the status of a diagnostic or a configuration reload previously requested.</para>
 /// <para type="description">
-/// By id (a piped id, or a piped object with a <c>TaskId</c>, e.g. from <c>New-ZbxTask</c>, <c>Invoke-ZbxDiagnostic</c> or
+/// By id (a piped id, or a piped object with a <c>TaskId</c>, e.g. from <c>Invoke-ZbxCheckNow</c>, <c>Invoke-ZbxDiagnostic</c> or
 /// <c>Sync-ZbxProxyConfig</c>), or every task the server still tracks. There is no name, <c>-Filter</c> or search
 /// selection. The server answers only diagnostic and configuration reload tasks, and only to a super admin: a check-now
 /// task's id selects nothing. <c>-First</c> and <c>-Skip</c> page the answer.

@@ -9,7 +9,86 @@ Changes the frontend's global settings.
 
 ```
 Set-ZbxSetting
-   [-Request] <ZabbixSettingsUpdateRequest>
+   [-DefaultTheme <string>]
+   [-SearchLimit <int>]
+   [-MaxInTable <int>]
+   [-ServerCheckInterval <TimeSpan>]
+   [-WorkPeriod <ZabbixTimePeriod>]
+   [-ShowTechnicalErrors <bool>]
+   [-HistoryPeriod <ZabbixDuration>]
+   [-PeriodDefault <ZabbixDuration>]
+   [-MaxPeriod <ZabbixDuration>]
+   [-SeverityColorNotClassified <ZabbixColor>]
+   [-SeverityColorInformation <ZabbixColor>]
+   [-SeverityColorWarning <ZabbixColor>]
+   [-SeverityColorAverage <ZabbixColor>]
+   [-SeverityColorHigh <ZabbixColor>]
+   [-SeverityColorDisaster <ZabbixColor>]
+   [-SeverityNameNotClassified <string>]
+   [-SeverityNameInformation <string>]
+   [-SeverityNameWarning <string>]
+   [-SeverityNameAverage <string>]
+   [-SeverityNameHigh <string>]
+   [-SeverityNameDisaster <string>]
+   [-CustomColor <bool>]
+   [-OkPeriod <ZabbixDuration>]
+   [-BlinkPeriod <ZabbixDuration>]
+   [-ProblemUnacknowledgedColor <ZabbixColor>]
+   [-ProblemAcknowledgedColor <ZabbixColor>]
+   [-OkUnacknowledgedColor <ZabbixColor>]
+   [-OkAcknowledgedColor <ZabbixColor>]
+   [-ProblemUnacknowledgedStyle <bool>]
+   [-ProblemAcknowledgedStyle <bool>]
+   [-OkUnacknowledgedStyle <bool>]
+   [-OkAcknowledgedStyle <bool>]
+   [-DiscoveryGroup <ZabbixReference<ZabbixHostGroup>>]
+   [-DefaultInventoryMode <ZabbixHostInventoryMode>]
+   [-AlertUserGroup <ZabbixReference<ZabbixUserGroup>>]
+   [-SnmpTrapLogging <bool>]
+   [-DefaultLanguage <string>]
+   [-DefaultTimezone <string>]
+   [-LoginAttempts <int>]
+   [-LoginBlock <ZabbixDuration>]
+   [-ValidateUriSchemes <bool>]
+   [-UriValidSchemes <string>]
+   [-XFrameOptions <string>]
+   [-IframeSandboxingEnabled <bool>]
+   [-IframeSandboxingExceptions <string>]
+   [-MaxOverviewTableSize <int>]
+   [-ConnectTimeout <ZabbixDuration>]
+   [-SocketTimeout <ZabbixDuration>]
+   [-MediaTypeTestTimeout <ZabbixDuration>]
+   [-ScriptTimeout <ZabbixDuration>]
+   [-ItemTestTimeout <ZabbixDuration>]
+   [-Url <string>]
+   [-ReportTestTimeout <ZabbixDuration>]
+   [-AuditLogEnabled <bool>]
+   [-AuditLogMode <bool>]
+   [-GeomapsTileProvider <string>]
+   [-GeomapsTileUrl <string>]
+   [-GeomapsMaxZoom <int>]
+   [-GeomapsAttribution <string>]
+   [-VaultProvider <ZabbixVaultProvider>]
+   [-TimeoutZabbixAgent <ZabbixDuration>]
+   [-TimeoutSimpleCheck <ZabbixDuration>]
+   [-TimeoutSnmpAgent <ZabbixDuration>]
+   [-TimeoutExternalCheck <ZabbixDuration>]
+   [-TimeoutDbMonitor <ZabbixDuration>]
+   [-TimeoutHttpAgent <ZabbixDuration>]
+   [-TimeoutSshAgent <ZabbixDuration>]
+   [-TimeoutTelnetAgent <ZabbixDuration>]
+   [-TimeoutScript <ZabbixDuration>]
+   [-TimeoutBrowser <ZabbixDuration>]
+   [-ProxySecretsProvider <ZabbixProxySecretsProvider>]
+   [-TimeoutTelemetryQuery <ZabbixDuration>]
+   [-DeviceLinkTimeout <ZabbixDuration>]
+   [-ApmDatabaseStatus <ZabbixApmDatabaseStatus>]
+   [-ApmDatabaseUrl <string>]
+   [-ApmDatabaseName <string>]
+   [-ApmDatabaseAuthentication <ZabbixApmDatabaseAuthentication>]
+   [-ApmDatabaseCredential <PSCredential>]
+   [-ApmDatabaseVerifyPeer <bool>]
+   [-ApmDatabaseVerifyHost <bool>]
    [-AdditionalProperty <Hashtable>]
    [-Force]
    [-PassThru]
@@ -21,7 +100,7 @@ Set-ZbxSetting
 
 ## DESCRIPTION
 
-The Set-ZbxSetting cmdlet changes the global settings with settings.update. -Request is a ZabbixSettingsUpdateRequest that carries only the settings to change; a hashtable casts to it, keyed by its property names or the API's field names. Every setting left out keeps its value. With -PassThru, the command writes the settings as read back after the update, and -WhatIf shows what would change.
+The Set-ZbxSetting cmdlet changes the global settings with settings.update, one parameter for each setting. Every setting left out keeps its value. With -PassThru, the command writes the settings as read back after the update, and -WhatIf shows what would change.
 
 ## EXAMPLES
 
@@ -38,7 +117,7 @@ $before = Get-ZbxSetting
 ### Example 1: Change the work period
 
 ```powershell
-Set-ZbxSetting -Request @{ WorkPeriod = '1-5,08:00-18:00' } -PassThru | Select-Object WorkPeriod
+Set-ZbxSetting -WorkPeriod '1-5,08:00-18:00' -PassThru | Select-Object WorkPeriod
 ```
 
 Monday to Friday, 08:00 to 18:00; graphs shade the rest of the week as non-working time.
@@ -46,7 +125,7 @@ Monday to Friday, 08:00 to 18:00; graphs shade the rest of the week as non-worki
 ### Example 2: Preview renaming a severity
 
 ```powershell
-Set-ZbxSetting -Request @{ SeverityName5 = 'Critical' } -WhatIf
+Set-ZbxSetting -SeverityNameDisaster 'Critical' -WhatIf
 ```
 
 -WhatIf shows the change and makes none.
@@ -56,24 +135,1209 @@ Set-ZbxSetting -Request @{ SeverityName5 = 'Critical' } -WhatIf
 When you are done, this puts back what the setup and the examples changed:
 
 ```powershell
-$null = Set-ZbxSetting -Request @{ WorkPeriod = $before.WorkPeriod }
+$null = Set-ZbxSetting -WorkPeriod $before.WorkPeriod
 ```
 
 ## PARAMETERS
 
-### -Request
+### -DefaultTheme
 
-The fields to change.
+The default frontend theme, such as blue-theme, dark-theme, hc-light or hc-dark; blue-theme by default (default_theme).
 
 | | |
 | --- | --- |
-| Type | `ZabbixSettingsUpdateRequest` |
+| Type | `string` |
 | Parameter sets | (All) |
 | Aliases | none |
-| Required | True |
-| Position | 0 |
+| Required | False |
+| Position | Named |
 | Default value | None |
-| Pipeline input | True (ByValue) |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SearchLimit
+
+The maximum number of results returned by frontend searches and filters, from 1 to 999999; 1000 by default (search_limit).
+
+| | |
+| --- | --- |
+| Type | `int` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -MaxInTable
+
+The maximum number of elements shown in a single table cell, from 1 to 99999; 50 by default (max_in_table).
+
+| | |
+| --- | --- |
+| Type | `int` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ServerCheckInterval
+
+How often, in seconds, the frontend checks that Zabbix server is reachable and warns when it is not; 0 turns the warning off and 10, the default, turns it on (server_check_interval).
+
+| | |
+| --- | --- |
+| Type | `TimeSpan` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -WorkPeriod
+
+The working time shown in graphs, as a time period such as 1-5,09:00-18:00 (the default); user macros are allowed (work_period).
+
+| | |
+| --- | --- |
+| Type | `ZabbixTimePeriod` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ShowTechnicalErrors
+
+Whether PHP and SQL error details are shown to users who are not Super admins and not in a group with debug mode enabled. Off by default (show_technical_errors).
+
+| | |
+| --- | --- |
+| Type | `bool` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -HistoryPeriod
+
+The maximum period of history data shown in Latest data, Web monitoring and the Data overview widget, as a time unit from 1 day to 7 days; 24h by default (history_period).
+
+| | |
+| --- | --- |
+| Type | `ZabbixDuration` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -PeriodDefault
+
+The default period of the time filter, as a time unit from 1 minute to 10 years with month and year suffixes allowed; 1h by default. Must not exceed the maximum period (period_default).
+
+| | |
+| --- | --- |
+| Type | `ZabbixDuration` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -MaxPeriod
+
+The longest period the time filter accepts, as a time unit from 1 year to 10 years with month and year suffixes allowed; 2y by default (max_period).
+
+| | |
+| --- | --- |
+| Type | `ZabbixDuration` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SeverityColorNotClassified
+
+The hexadecimal color used for the "Not classified" severity; 97AAB3 by default (severity_color_0).
+
+| | |
+| --- | --- |
+| Type | `ZabbixColor` |
+| Parameter sets | (All) |
+| Aliases | SeverityColor0 |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SeverityColorInformation
+
+The hexadecimal color used for the "Information" severity; 7499FF by default (severity_color_1).
+
+| | |
+| --- | --- |
+| Type | `ZabbixColor` |
+| Parameter sets | (All) |
+| Aliases | SeverityColor1 |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SeverityColorWarning
+
+The hexadecimal color used for the "Warning" severity; FFC859 by default (severity_color_2).
+
+| | |
+| --- | --- |
+| Type | `ZabbixColor` |
+| Parameter sets | (All) |
+| Aliases | SeverityColor2 |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SeverityColorAverage
+
+The hexadecimal color used for the "Average" severity; FFA059 by default (severity_color_3).
+
+| | |
+| --- | --- |
+| Type | `ZabbixColor` |
+| Parameter sets | (All) |
+| Aliases | SeverityColor3 |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SeverityColorHigh
+
+The hexadecimal color used for the "High" severity; E97659 by default (severity_color_4).
+
+| | |
+| --- | --- |
+| Type | `ZabbixColor` |
+| Parameter sets | (All) |
+| Aliases | SeverityColor4 |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SeverityColorDisaster
+
+The hexadecimal color used for the "Disaster" severity; E45959 by default (severity_color_5).
+
+| | |
+| --- | --- |
+| Type | `ZabbixColor` |
+| Parameter sets | (All) |
+| Aliases | SeverityColor5 |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SeverityNameNotClassified
+
+The display name of the "Not classified" severity; "Not classified" by default (severity_name_0).
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | (All) |
+| Aliases | SeverityName0 |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SeverityNameInformation
+
+The display name of the "Information" severity; "Information" by default (severity_name_1).
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | (All) |
+| Aliases | SeverityName1 |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SeverityNameWarning
+
+The display name of the "Warning" severity; "Warning" by default (severity_name_2).
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | (All) |
+| Aliases | SeverityName2 |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SeverityNameAverage
+
+The display name of the "Average" severity; "Average" by default (severity_name_3).
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | (All) |
+| Aliases | SeverityName3 |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SeverityNameHigh
+
+The display name of the "High" severity; "High" by default (severity_name_4).
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | (All) |
+| Aliases | SeverityName4 |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SeverityNameDisaster
+
+The display name of the "Disaster" severity; "Disaster" by default (severity_name_5).
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | (All) |
+| Aliases | SeverityName5 |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -CustomColor
+
+Whether the custom event status colors are used instead of the theme colors. Off by default (custom_color).
+
+| | |
+| --- | --- |
+| Type | `bool` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -OkPeriod
+
+How long resolved problems remain displayed, as a time unit from 0 to 24 hours; 5m by default (ok_period).
+
+| | |
+| --- | --- |
+| Type | `ZabbixDuration` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -BlinkPeriod
+
+How long a trigger blinks after a state change, as a time unit from 0 to 24 hours; 2m by default (blink_period).
+
+| | |
+| --- | --- |
+| Type | `ZabbixDuration` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ProblemUnacknowledgedColor
+
+The hexadecimal color of unacknowledged problem events; CC0000 by default (problem_unack_color).
+
+| | |
+| --- | --- |
+| Type | `ZabbixColor` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ProblemAcknowledgedColor
+
+The hexadecimal color of acknowledged problem events; CC0000 by default (problem_ack_color).
+
+| | |
+| --- | --- |
+| Type | `ZabbixColor` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -OkUnacknowledgedColor
+
+The hexadecimal color of unacknowledged resolved events; 009900 by default (ok_unack_color).
+
+| | |
+| --- | --- |
+| Type | `ZabbixColor` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -OkAcknowledgedColor
+
+The hexadecimal color of acknowledged resolved events; 009900 by default (ok_ack_color).
+
+| | |
+| --- | --- |
+| Type | `ZabbixColor` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ProblemUnacknowledgedStyle
+
+Whether unacknowledged problem events blink. On by default (problem_unack_style).
+
+| | |
+| --- | --- |
+| Type | `bool` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ProblemAcknowledgedStyle
+
+Whether acknowledged problem events blink. On by default (problem_ack_style).
+
+| | |
+| --- | --- |
+| Type | `bool` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -OkUnacknowledgedStyle
+
+Whether unacknowledged resolved events blink. On by default (ok_unack_style).
+
+| | |
+| --- | --- |
+| Type | `bool` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -OkAcknowledgedStyle
+
+Whether acknowledged resolved events blink. On by default (ok_ack_style).
+
+| | |
+| --- | --- |
+| Type | `bool` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -DiscoveryGroup
+
+The host group in which network discovery places discovered hosts (discovery_groupid): an id, a name, or the object.
+
+| | |
+| --- | --- |
+| Type | `ZabbixReference<ZabbixHostGroup>` |
+| Parameter sets | (All) |
+| Aliases | DiscoveryGroupId |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -DefaultInventoryMode
+
+The inventory mode given to new hosts: disabled (the default), manual, or automatic population from items (default_inventory_mode).
+
+| | |
+| --- | --- |
+| Type | `ZabbixHostInventoryMode` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -AlertUserGroup
+
+The user group notified when the database becomes unavailable; 0 sends no such notification (alert_usrgrpid): an id, a name, or the object.
+
+| | |
+| --- | --- |
+| Type | `ZabbixReference<ZabbixUserGroup>` |
+| Parameter sets | (All) |
+| Aliases | AlertUserGroupId |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SnmpTrapLogging
+
+Whether SNMP traps that match no item are logged. On by default (snmptrap_logging).
+
+| | |
+| --- | --- |
+| Type | `bool` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -DefaultLanguage
+
+The default frontend language as a locale code; en_US by default (default_lang).
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -DefaultTimezone
+
+The default frontend time zone as an IANA time zone name, or system to use the time zone of the web server; system by default (default_timezone).
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -LoginAttempts
+
+The number of failed login attempts, from 1 to 32, after which the login form is blocked; 5 by default (login_attempts).
+
+| | |
+| --- | --- |
+| Type | `int` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -LoginBlock
+
+How long the login form stays blocked after too many failed attempts, as a time unit from 30 seconds to 1 hour; 30s by default (login_block).
+
+| | |
+| --- | --- |
+| Type | `ZabbixDuration` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ValidateUriSchemes
+
+Whether URLs entered in the frontend are checked against the list of valid URI schemes. On by default (validate_uri_schemes).
+
+| | |
+| --- | --- |
+| Type | `bool` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -UriValidSchemes
+
+A comma-separated list of the URI schemes accepted when URI scheme validation is on; http,https,ftp,file,mailto,tel,ssh by default (uri_valid_schemes).
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -XFrameOptions
+
+The value of the X-Frame-Options HTTP header sent by the frontend; SAMEORIGIN by default (x_frame_options).
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -IframeSandboxingEnabled
+
+Whether content embedded in the URL dashboard widget is sandboxed. On by default (iframe_sandboxing_enabled).
+
+| | |
+| --- | --- |
+| Type | `bool` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -IframeSandboxingExceptions
+
+The sandbox restrictions lifted for embedded content when sandboxing is on, as a space-separated list of sandbox tokens (iframe_sandboxing_exceptions).
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -MaxOverviewTableSize
+
+The maximum number of rows and columns shown in the Data overview and Trigger overview widgets, from 5 to 999999; 50 by default (max_overview_table_size).
+
+| | |
+| --- | --- |
+| Type | `int` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ConnectTimeout
+
+The timeout for establishing a connection from the frontend to Zabbix server, as a time unit from 1 to 30 seconds; 3s by default (connect_timeout).
+
+| | |
+| --- | --- |
+| Type | `ZabbixDuration` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -SocketTimeout
+
+The default network timeout for frontend communication with Zabbix server, as a time unit from 1 to 300 seconds; 3s by default (socket_timeout).
+
+| | |
+| --- | --- |
+| Type | `ZabbixDuration` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -MediaTypeTestTimeout
+
+The network timeout for media type tests, as a time unit from 1 to 300 seconds; 65s by default (media_type_test_timeout).
+
+| | |
+| --- | --- |
+| Type | `ZabbixDuration` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ScriptTimeout
+
+Network timeout for running the script, a time unit between 1 and 300 seconds; 60s unless set (script_timeout).
+
+| | |
+| --- | --- |
+| Type | `ZabbixDuration` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ItemTestTimeout
+
+Timeout for network operations during item tests, as a time unit between 1 and 600 seconds; 60s unless set (item_test_timeout).
+
+| | |
+| --- | --- |
+| Type | `ZabbixDuration` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -Url
+
+The URL of the Zabbix frontend, used in notifications and links (url).
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ReportTestTimeout
+
+The network timeout for scheduled report tests, as a time unit from 1 to 300 seconds; 60s by default (report_test_timeout).
+
+| | |
+| --- | --- |
+| Type | `ZabbixDuration` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -AuditLogEnabled
+
+Whether changes are recorded in the audit log. On by default (auditlog_enabled).
+
+| | |
+| --- | --- |
+| Type | `bool` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -AuditLogMode
+
+Whether the audit log also records the low-level discovery, network discovery and autoregistration changes made by the server as the System user. On by default (auditlog_mode).
+
+| | |
+| --- | --- |
+| Type | `bool` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -GeomapsTileProvider
+
+The tile provider of geographical maps, such as OpenStreetMap.Mapnik or OpenTopoMap; an empty string means a custom provider described by the tile URL, maximum zoom and attribution properties (geomaps_tile_provider).
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -GeomapsTileUrl
+
+The URL template of map tiles for a custom tile provider; used only when the tile provider is empty (geomaps_tile_url).
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -GeomapsMaxZoom
+
+The maximum zoom level, from 0 to 30, of a custom tile provider; used only when the tile provider is empty (geomaps_max_zoom).
+
+| | |
+| --- | --- |
+| Type | `int` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -GeomapsAttribution
+
+The attribution text shown on maps from a custom tile provider; used only when the tile provider is empty (geomaps_attribution).
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -VaultProvider
+
+The secret vault that stores vault secret macro values, HashiCorp Vault (the default) or CyberArk Vault (vault_provider).
+
+| | |
+| --- | --- |
+| Type | `ZabbixVaultProvider` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -TimeoutZabbixAgent
+
+The time limit for Zabbix agent checks, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s (timeout_zabbix_agent).
+
+| | |
+| --- | --- |
+| Type | `ZabbixDuration` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -TimeoutSimpleCheck
+
+The time limit for simple checks, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s (timeout_simple_check).
+
+| | |
+| --- | --- |
+| Type | `ZabbixDuration` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -TimeoutSnmpAgent
+
+The time limit for SNMP agent checks, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s (timeout_snmp_agent).
+
+| | |
+| --- | --- |
+| Type | `ZabbixDuration` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -TimeoutExternalCheck
+
+The time limit for external checks, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s (timeout_external_check).
+
+| | |
+| --- | --- |
+| Type | `ZabbixDuration` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -TimeoutDbMonitor
+
+The time limit for database monitor checks, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s (timeout_db_monitor).
+
+| | |
+| --- | --- |
+| Type | `ZabbixDuration` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -TimeoutHttpAgent
+
+The time limit for HTTP agent checks, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s (timeout_http_agent).
+
+| | |
+| --- | --- |
+| Type | `ZabbixDuration` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -TimeoutSshAgent
+
+The time limit for SSH agent checks, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s (timeout_ssh_agent).
+
+| | |
+| --- | --- |
+| Type | `ZabbixDuration` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -TimeoutTelnetAgent
+
+The time limit for Telnet agent checks, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s (timeout_telnet_agent).
+
+| | |
+| --- | --- |
+| Type | `ZabbixDuration` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -TimeoutScript
+
+The time limit for script items, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s (timeout_script).
+
+| | |
+| --- | --- |
+| Type | `ZabbixDuration` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -TimeoutBrowser
+
+The time limit for browser items, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 60s (timeout_browser).
+
+| | |
+| --- | --- |
+| Type | `ZabbixDuration` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ProxySecretsProvider
+
+Where vault secret macros are resolved: by Zabbix server only (the default), or by the server and each proxy independently (proxy_secrets_provider, Zabbix 7.4 and later).
+
+| | |
+| --- | --- |
+| Type | `ZabbixProxySecretsProvider` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -TimeoutTelemetryQuery
+
+The time limit for telemetry query items, as a time unit from 1 to 600 seconds; user macros are allowed and the default is 3s (timeout_telemetry_query, Zabbix 8.0 and later).
+
+| | |
+| --- | --- |
+| Type | `ZabbixDuration` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -DeviceLinkTimeout
+
+The network timeout for frontend requests to Zabbix server that link and unlink user devices, as a time unit from 1 to 300 seconds; 60s by default (device_link_timeout, Zabbix 8.0 and later).
+
+| | |
+| --- | --- |
+| Type | `ZabbixDuration` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ApmDatabaseStatus
+
+Whether the frontend reads application performance monitoring data from ClickHouse (apm_global_db.status, Zabbix 8.0 and later).
+
+| | |
+| --- | --- |
+| Type | `ZabbixApmDatabaseStatus` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ApmDatabaseUrl
+
+The URL of the ClickHouse database (apm_global_db.url, Zabbix 8.0 and later).
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ApmDatabaseName
+
+The name of the ClickHouse database (apm_global_db.db, Zabbix 8.0 and later).
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ApmDatabaseAuthentication
+
+How the frontend signs in to the ClickHouse database (apm_global_db.authentication_type, Zabbix 8.0 and later).
+
+| | |
+| --- | --- |
+| Type | `ZabbixApmDatabaseAuthentication` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ApmDatabaseCredential
+
+The user name and password for the ClickHouse database (apm_global_db.username and password, Zabbix 8.0 and later).
+
+| | |
+| --- | --- |
+| Type | `PSCredential` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ApmDatabaseVerifyPeer
+
+Whether the certificate of the ClickHouse database's server is verified (apm_global_db.ssl_verify_peer, Zabbix 8.0 and later).
+
+| | |
+| --- | --- |
+| Type | `bool` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -ApmDatabaseVerifyHost
+
+Whether that certificate must name the server (apm_global_db.ssl_verify_host, Zabbix 8.0 and later).
+
+| | |
+| --- | --- |
+| Type | `bool` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
 | Wildcards | False |
 
 ### -AdditionalProperty
@@ -150,7 +1414,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `ZabbixSettingsUpdateRequest`: Bound to -Request (ByValue). What settings.update takes.
+None.
 
 ## OUTPUTS
 

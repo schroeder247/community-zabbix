@@ -1,14 +1,9 @@
 {
   "groups": [
     {
-      "title": "Active agent sessions",
-      "summary": "Run an agent that asks its servers what to collect and pushes the values, and read the session's log.",
-      "nouns": ["ZbxActiveAgent", "ZbxActiveAgentLog"]
-    },
-    {
-      "title": "Passive agent sessions",
-      "summary": "Run an agent that listens for the server's or a proxy's checks and answers them, and read the session's log.",
-      "nouns": ["ZbxPassiveAgent", "ZbxPassiveAgentLog"]
+      "title": "Run an agent",
+      "summary": "Start an agent that asks its servers what to collect and pushes the values, or one that listens for the server's or a proxy's checks and answers them. Get-ZbxSession, Stop-ZbxSession and Get-ZbxSessionLog of Community.Zabbix list it, stop it and read its log.",
+      "nouns": ["ZbxActiveAgent", "ZbxPassiveAgent"]
     },
     {
       "title": "Item keys a session answers",
@@ -17,7 +12,7 @@
     },
     {
       "title": "The session's host on the server",
-      "summary": "Create the host, interface and items a session answers, keep them in step with its keys, export them, and delete them again.",
+      "summary": "Create the host, interface and items a session answers, keep them in step with its keys, and delete them again.",
       "nouns": ["ZbxAgentHost"]
     }
   ]

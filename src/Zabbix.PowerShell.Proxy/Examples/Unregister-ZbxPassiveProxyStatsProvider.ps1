@@ -18,13 +18,13 @@ is an error. It writes nothing.
 # The session is given by name, as the session object or piped in; HasStatsProvider says whether one is registered.
 Register-ZbxPassiveProxyStatsProvider -Session 'dmz-proxy' -ScriptBlock { param($request) 0 }
 Unregister-ZbxPassiveProxyStatsProvider -Session 'dmz-proxy'
-(Get-ZbxPassiveProxy -Name 'dmz-proxy').HasStatsProvider
+(Get-ZbxSession -Name 'dmz-proxy').HasStatsProvider
 #endregion
 
 #region Remove it without a prompt, and only when one is registered
 # Removing what is not registered is an error; -Force skips the confirmation prompt a caller's $ConfirmPreference asks for.
 Register-ZbxPassiveProxyStatsProvider -Session 'dmz-proxy' -ScriptBlock { param($request) 0 }
-Get-ZbxPassiveProxy -Name 'dmz-proxy' | Where-Object HasStatsProvider | Unregister-ZbxPassiveProxyStatsProvider -Force
+Get-ZbxSession -Name 'dmz-proxy' | Where-Object HasStatsProvider | Unregister-ZbxPassiveProxyStatsProvider -Force
 #endregion
 
-Stop-ZbxPassiveProxy -Name 'dmz-proxy'
+Stop-ZbxSession -Name 'dmz-proxy'

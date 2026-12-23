@@ -3,7 +3,7 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 # SPDX-FileCopyrightText: 2026 Community Zabbix contributors
 # SPDX-License-Identifier: MPL-2.0
-$null = New-ZbxUser -UserName 'jdoe' -FirstName 'John' -LastName 'Doe' -Password (ConvertTo-SecureString 'Chang3-me-at-first-login!' -AsPlainText -Force) -Role 'User role' -UserGroup 'Operators' -Media @{ MediaTypeId = (Get-ZbxMediaType -Name 'Email').MediaTypeId; SendTo = @('jdoe@example.com') }
+$null = New-ZbxUser -UserName 'jdoe' -FirstName 'John' -LastName 'Doe' -Password (ConvertTo-SecureString 'Chang3-me-at-first-login!' -AsPlainText -Force) -Role 'User role' -UserGroup 'Operators' -Media (Get-ZbxMediaType -Name 'Email' | New-ZbxUserMedia -SendTo 'jdoe@example.com')
 
 #region Get a user by username
 # -Name matches the username exactly; a * turns it into a search. The result is a ZabbixUser record.

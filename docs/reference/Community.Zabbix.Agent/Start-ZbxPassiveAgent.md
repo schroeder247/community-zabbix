@@ -74,13 +74,13 @@ Start-ZbxPassiveAgent
 
 ## DESCRIPTION
 
-The Start-ZbxPassiveAgent cmdlet starts a passive agent as a session of this runspace: a listener on -Port (10050 by default) that answers the built-in keys (agent.ping, agent.version, agent.hostname, system.uname, and the bundled items: Zabbix's own system, process, file, network and web keys, such as vfs.fs.size and proc.num) and every handler registered on it, to the peers -AllowedPeer lets in. -KeyRule limits which keys it answers, with Zabbix's AllowKey and DenyKey lines, and -NoBundledItems leaves the bundled items out. -AllowedPeer is the agent's Server= line and is required, as Zabbix's own agent requires it. Give the agent's credentials (-PskIdentity and -Psk, or -Certificate, -CertificateKey and -CertificateAuthority) to require TLS: the listener then accepts those kinds only, unless -TlsAccept says otherwise, and without credentials it accepts unencrypted connections only. Stop-ZbxPassiveAgent ends the session, and -PassThru writes it.
+The Start-ZbxPassiveAgent cmdlet starts a passive agent as a session of this runspace: a listener on -Port (10050 by default) that answers the built-in keys (agent.ping, agent.version, agent.hostname, system.uname, and the bundled items: Zabbix's own system, process, file, network and web keys, such as vfs.fs.size and proc.num) and every handler registered on it, to the peers -AllowedPeer lets in. -KeyRule limits which keys it answers, with Zabbix's AllowKey and DenyKey lines, and -NoBundledItems leaves the bundled items out. -AllowedPeer is the agent's Server= line and is required, as Zabbix's own agent requires it. Give the agent's credentials (-PskIdentity and -Psk, or -Certificate, -CertificateKey and -CertificateAuthority) to require TLS: the listener then accepts those kinds only, unless -TlsAccept says otherwise, and without credentials it accepts unencrypted connections only. Stop-ZbxSession ends the session, and -PassThru writes it.
 
 ## EXAMPLES
 
 ### Before you run the examples
 
-The examples run from top to bottom in one session. Use a server you can afford to change, such as the [lab](../../start/lab.md): the setup and some examples create, change and delete objects.
+The examples run from top to bottom in one session that is connected to a server (`Connect-ZbxServer`). Use a server you can afford to change, such as the [lab](../../start/lab.md): the setup and some examples create, change and delete objects.
 
 They use these [example objects](../Community.Zabbix/README.md#example-objects), which the script on that page creates: `web-01`.
 
@@ -89,7 +89,7 @@ They use these [example objects](../Community.Zabbix/README.md#example-objects),
 ```powershell
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'agent.ping', 'agent.hostname' | Select-Object Key, Value
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 ```
 
 The session listens on -Port (10050 by default) in the background of this runspace and answers the built-in keys (agent.ping, agent.version, agent.hostname, system.uname, and Zabbix's own keys such as vfs.fs.size) to whoever -AllowedPeer lets in: here, loopback only.
@@ -99,7 +99,7 @@ The session listens on -Port (10050 by default) in the background of this runspa
 ```powershell
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1', '10.0.0.0/24' -Address '127.0.0.1' `
     -Port 30150 -PassThru | Select-Object Name, Kind, Started
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 ```
 
 -AllowedPeer is Zabbix's Server= line: IP addresses, CIDR blocks or DNS names. Anything not listed is refused. -Address binds the addresses it lists instead of every interface; -PassThru writes the session.
@@ -109,7 +109,7 @@ Stop-ZbxPassiveAgent -Name 'web-agent'
 ```powershell
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150 -KeyRule 'AllowKey=agent.*', 'AllowKey=vfs.fs.*[*]', 'DenyKey=*'
 Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'vfs.fs.size[/,pfree]', 'proc.num' | Select-Object Key, Value, Error
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 ```
 
 -KeyRule takes Zabbix's AllowKey and DenyKey lines, tried in order: here the agent answers agent.* and vfs.fs.* keys and nothing else. A denied key is answered as "This agent does not answer the key.", as a key nobody answers is.
@@ -120,7 +120,7 @@ Stop-ZbxPassiveAgent -Name 'web-agent'
 Set-Content -Path './web-agent.conf' -Value 'Server=127.0.0.1', 'Hostname=web-01', 'ListenIP=127.0.0.1', 'DenyKey=vfs.file.*[*]'
 Start-ZbxPassiveAgent -Name 'web-agent' -Path './web-agent.conf' -Port 30150
 Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'agent.hostname' | Select-Object Key, Value
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 Remove-Item -Path './web-agent.conf'
 ```
 
@@ -132,7 +132,7 @@ Remove-Item -Path './web-agent.conf'
 Start-ZbxPassiveAgent -Name 'web-agent' -Hostname 'web-01' -AllowedPeer '127.0.0.1' -Port 30150
 Register-ZbxAgentHandler -Session 'web-agent' -KeyName 'app.health' -ScriptBlock { 'ok' }
 Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'app.health' | Select-Object Key, Value, IsSupported
-Stop-ZbxPassiveAgent -Name 'web-agent'
+Stop-ZbxSession -Name 'web-agent'
 ```
 
 A scriptblock registered on the session answers its key; the server (or Get-ZbxAgentItem) sees an ordinary item.
@@ -145,7 +145,7 @@ try {
     (Get-ZbxAgentItem -Agent '127.0.0.1:30150' -Key 'agent.version').Value
 }
 finally {
-    Stop-ZbxPassiveAgent -Name 'web-agent'
+    Stop-ZbxSession -Name 'web-agent'
 }
 ```
 
@@ -536,7 +536,5 @@ None.
 ## RELATED LINKS
 
 - [Online version](https://schroeder247.github.io/community-zabbix/reference/Community.Zabbix.Agent/Start-ZbxPassiveAgent.html)
-- [Get-ZbxPassiveAgent](Get-ZbxPassiveAgent.md)
-- [Stop-ZbxPassiveAgent](Stop-ZbxPassiveAgent.md)
 - `Get-Help about_Community.Zabbix.Agent`
 - [Command index](README.md)

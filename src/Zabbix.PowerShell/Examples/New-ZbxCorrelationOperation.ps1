@@ -11,6 +11,6 @@ New-ZbxCorrelationOperation Old
 #region Use it in an event correlation
 # New-ZbxCorrelation takes the operation in -Operation, alone or with the other one.
 $condition = New-ZbxCorrelationCondition NewEventTag -Tag 'scope'
-New-ZbxCorrelation -Name 'Disaster correlation' -Filter @{ EvaluationType = 'AndOr'; Conditions = @($condition) } -Operation (New-ZbxCorrelationOperation Old), (New-ZbxCorrelationOperation New) |
+New-ZbxCorrelation -Name 'Disaster correlation' -Filter (New-ZbxCorrelationFilter AndOr -Condition $condition) -Operation (New-ZbxCorrelationOperation Old), (New-ZbxCorrelationOperation New) |
     Select-Object Name, Status
 #endregion

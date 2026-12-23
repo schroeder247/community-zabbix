@@ -28,19 +28,19 @@ internal sealed class ZabbixSessions
     /// <summary>Every running session.</summary>
     public IReadOnlyCollection<IZabbixSession> All => [.. Volatile.Read(ref _sessions).Values.OrderBy(session => session.Started)];
 
-    /// <summary>The running sessions of kind <typeparamref name="T"/>, oldest first.</summary>
-    /// <typeparam name="T">The kind.</typeparam>
+    /// <summary>The running sessions that are a <typeparamref name="T"/>, oldest first.</summary>
+    /// <typeparam name="T">The type.</typeparam>
     public IReadOnlyList<T> OfType<T>() where T : IZabbixSession
-        => [.. Volatile.Read(ref _sessions).Where(pair => pair.Key.Kind == typeof(T)).Select(pair => (T)pair.Value).OrderBy(session => session.Started)];
+        => [.. Volatile.Read(ref _sessions).Values.OfType<T>().OrderBy(session => session.Started)];
 
-    /// <summary>The session of kind <typeparamref name="T"/> named <paramref name="name"/>.</summary>
-    /// <typeparam name="T">The kind.</typeparam>
+    /// <summary>The session that is a <typeparamref name="T"/> named <paramref name="name"/>.</summary>
+    /// <typeparam name="T">The type.</typeparam>
     /// <param name="name">The name.</param>
     /// <param name="session">The session.</param>
     public bool TryGet<T>(string name, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out T? session) where T : class, IZabbixSession
     {
         ArgumentNullException.ThrowIfNull(name);
-        session = Volatile.Read(ref _sessions).TryGetValue((typeof(T), name), out IZabbixSession? found) ? (T)found : null;
+        session = OfType<T>().FirstOrDefault(held => StringComparer.OrdinalIgnoreCase.Equals(held.Name, name));
         return session is not null;
     }
 

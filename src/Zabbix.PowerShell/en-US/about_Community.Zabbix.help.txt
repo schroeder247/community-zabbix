@@ -93,8 +93,10 @@ LONG DESCRIPTION
         change: the field replaces the object's list, so it is sent whole
         or not at all.
 
-        Parameters that take an object type accept a hashtable with the
-        API's field names; -AdditionalProperty on every generated New- and
+        A parameter that takes a part of an object (-Interface, -Macro,
+        -Preprocessing) takes what the part's own New- command builds
+        (New-ZbxInterface, New-ZbxMacro, New-ZbxPreprocessingStep), or a
+        hashtable as the short form; -AdditionalProperty on every generated New- and
         Set- (not the builders) adds any field the cmdlet has no parameter
         for. See about_Community.Zabbix_Properties.
 

@@ -3,7 +3,7 @@
 
 ## SYNOPSIS
 
-Builds a correlation condition for the -Filter conditions of New-ZbxCorrelation and Set-ZbxCorrelation.
+Builds a correlation condition for the -Condition of New-ZbxCorrelationFilter.
 
 ## SYNTAX
 
@@ -22,7 +22,7 @@ New-ZbxCorrelationCondition
 
 ## DESCRIPTION
 
-A condition decides which new events an event correlation compares with the problems already open, by tag, tag value or host group. The New-ZbxCorrelationCondition cmdlet writes it as a hashtable keyed by the API's field names, which the -Filter conditions of New-ZbxCorrelation and Set-ZbxCorrelation take as it is, alone or in an array. -Type is positional. Nothing is sent to the server, so the command needs no connection.
+A condition decides which new events an event correlation compares with the problems already open, by tag, tag value or host group. The New-ZbxCorrelationCondition cmdlet writes it as a typed object, which the -Condition of New-ZbxCorrelationFilter take as it is, alone or in an array. -Type is positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 
@@ -36,11 +36,11 @@ They use these [example objects](README.md#example-objects), which the script on
 
 ```powershell
 $sameScope = New-ZbxCorrelationCondition -Type EventTagPair -OldTag 'scope' -NewTag 'scope'
-New-ZbxCorrelation -Name 'Disaster correlation' -Filter @{ EvaluationType = 'AndOr'; Conditions = @($sameScope) } -Operation @{ Type = 'Old' } |
+New-ZbxCorrelation -Name 'Disaster correlation' -Filter (New-ZbxCorrelationFilter AndOr -Condition $sameScope) -Operation (New-ZbxCorrelationOperation Old) |
     Select-Object CorrelationId, Name, Status
 ```
 
-The builder writes one correlation-filter condition as a hashtable; New-ZbxCorrelation sends it in -Filter. This rule closes the old problem when a new event with the same "scope" tag value arrives (operation Old; New closes the new event instead).
+The command builds one condition; New-ZbxCorrelationFilter joins conditions into the correlation's -Filter. This rule closes the old problem when a new event with the same "scope" tag value arrives (operation Old; New closes the new event instead).
 
 ### Example 2: Combine conditions on tags and host group
 
@@ -50,7 +50,7 @@ $conditions = @(
     New-ZbxCorrelationCondition -Type NewEventHostgroup -Operator Equal -GroupId (Get-ZbxHostGroup -Name 'Web servers').GroupId
     New-ZbxCorrelationCondition -Type NewEventTagValue -Tag 'env' -Operator Equal -Value 'prod'
 )
-$null = New-ZbxCorrelation -Name 'Close stale web problems' -Filter @{ EvaluationType = 'And'; Conditions = $conditions } -Operation @{ Type = 'Old' }, @{ Type = 'New' }
+$null = New-ZbxCorrelation -Name 'Close stale web problems' -Filter (New-ZbxCorrelationFilter And -Condition $conditions) -Operation (New-ZbxCorrelationOperation Old), (New-ZbxCorrelationOperation New)
 (Get-ZbxCorrelation -Name 'Close stale web problems' -Include Filter).Filter.Conditions | Format-Table Type, Tag, Operator, Value, GroupId
 ```
 
@@ -70,7 +70,7 @@ The label that identifies the condition in a custom filter expression.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Type
@@ -85,7 +85,7 @@ The kind of comparison that the condition makes between old and new events.
 | Required | True |
 | Position | 0 |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Operator
@@ -100,7 +100,7 @@ How the condition compares its value; the operators allowed depend on the condit
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Tag
@@ -115,7 +115,7 @@ The event tag name that the condition tests; used by old event tag, new event ta
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -GroupId
@@ -130,7 +130,7 @@ The ID of the host group that the condition tests; used by new event host group 
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -OldTag
@@ -145,7 +145,7 @@ The tag name in the old event; used by event tag pair conditions.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -NewTag
@@ -160,7 +160,7 @@ The tag name in the new event; used by event tag pair conditions.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### -Value
@@ -175,7 +175,7 @@ The tag value that the condition compares with; used by tag value conditions.
 | Required | False |
 | Position | Named |
 | Default value | None |
-| Pipeline input | False |
+| Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
 ### CommonParameters
@@ -184,11 +184,14 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-None.
+- `string`: Bound to -FormulaId (ByPropertyName), -Tag (ByPropertyName), -OldTag (ByPropertyName), -NewTag (ByPropertyName), -Value (ByPropertyName). Text.
+- `ZabbixCorrelationConditionType`: Bound to -Type (ByPropertyName). What an event correlation condition compares.
+- `ZabbixConditionOperator`: Bound to -Operator (ByPropertyName). How a condition compares its value.
+- `ZabbixHostGroupId`: Bound to -GroupId (ByPropertyName). The id of a host group.
 
 ## OUTPUTS
 
-- `Hashtable`: A hashtable.
+- `ZabbixCorrelationFilterConditionRequest`: conditions of a ZabbixCorrelationFilterRequest.
 
 ## RELATED LINKS
 
