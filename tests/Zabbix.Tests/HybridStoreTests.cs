@@ -108,10 +108,11 @@ public sealed class HybridStoreTests
         Assert.Equal(Enumerable.Range(1, 5000).Select(i => (long)i), all.Select(entry => entry.Sequence));
         Assert.Equal(page, all.Take(5));
         store.Acknowledge(all[^1].Sequence);
+        await UntilAsync(() => !store.TryPeek(out _) && !store.IsSpilled && logs.Count == 2);   // it returns to memory as its consumer finds it empty
 
         await store.WriteAsync(5000, Ct);
         Assert.Equal(5000, Assert.Single(await LeaseAsync(store, 1)).Record);
-        await UntilAsync(() => !store.IsSpilled);
+        Assert.False(store.IsSpilled);
         await backend.FlushAsync();
         Assert.Empty(backend.Rows);
         Assert.Equal([2002, 2003], logs.GetSnapshot().Select(record => record.Id.Id));
