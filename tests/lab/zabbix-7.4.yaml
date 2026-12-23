@@ -4,7 +4,7 @@
 # SPDX-FileCopyrightText: 2026 Community Zabbix contributors
 # SPDX-License-Identifier: MPL-2.0
 #
-# Zabbix 7.4.16: a throwaway server for the live matrix, one pod (its own PostgreSQL, the server, the frontend) sharing
+# Zabbix 7.4.17: a throwaway server for the live matrix, one pod (its own PostgreSQL, the server, the frontend) sharing
 # one network namespace, so every component reaches the others on 127.0.0.1 as the official compose files do.
 # API http://localhost:18074/api_jsonrpc.php, trapper 127.0.0.1:18053.
 #
@@ -27,7 +27,7 @@ metadata:
   labels:
     app: zbxlab
     zabbix-version: "7.4"
-    zabbix-release: "7.4.16"
+    zabbix-release: "7.4.17"
 spec:
   restartPolicy: Always
   containers:
@@ -39,8 +39,8 @@ spec:
         - { name: POSTGRES_PASSWORD, value: zabbix }
         - { name: POSTGRES_DB, value: zabbix }
     - name: server
-      # zabbix-server-pgsql:alpine-7.4.16
-      image: docker.io/zabbix/zabbix-server-pgsql@sha256:546f7cae8f04b287ab4ffd3cc81193f2ea99f2da1d0564217b65d93438f44454
+      # zabbix-server-pgsql:alpine-7.4.17
+      image: docker.io/zabbix/zabbix-server-pgsql@sha256:f9be3b3803748a02b812b4bbb3ee81278e1b7b3b2e086868a07cca011788ecbf
       env:
         - { name: DB_SERVER_HOST, value: 127.0.0.1 }
         - { name: POSTGRES_USER, value: zabbix }
@@ -58,8 +58,8 @@ spec:
       volumeMounts:
         - { name: pki, mountPath: /var/lib/zabbix/enc, readOnly: true }
     - name: web
-      # zabbix-web-nginx-pgsql:alpine-7.4.16
-      image: docker.io/zabbix/zabbix-web-nginx-pgsql@sha256:62ffffb395b9ecd63e9260263dcd9bb4038668fd691e0be1e396bc0182bf77ba
+      # zabbix-web-nginx-pgsql:alpine-7.4.17
+      image: docker.io/zabbix/zabbix-web-nginx-pgsql@sha256:09df89872ad0a74782a91e296c7dfae8b3eab923848e07e2f2ca285927ab72fd
       env:
         - { name: DB_SERVER_HOST, value: 127.0.0.1 }
         - { name: POSTGRES_USER, value: zabbix }

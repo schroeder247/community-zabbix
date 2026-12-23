@@ -12,7 +12,8 @@ SPDX-License-Identifier: MPL-2.0
   the ASP.NET Core shared framework "its connection layer only"; the connector endpoint uses its HTTP and routing
   assemblies too. Amended 2026-10-12: the names below are the assembly names; each package's id is `Community.` + its
   assembly name (`Community.Zabbix.Sdk`; [0002](0002-package-ids.md), amendment). Amended 2026-11-29: the pins moved
-  to the release tags 7.0.32, 7.4.16 and 8.0.0 once Zabbix tagged 8.0.0 (§6).
+  to the release tags 7.0.32, 7.4.16 and 8.0.0 once Zabbix tagged 8.0.0 (§6). Amended 2026-12-23: the pins are the
+  release tags 7.0.33, 7.4.17 and 8.0.1.
 - **Date:** 2026-10-05
 - **Reversed in part by:** [0012](0012-typed-bcl-fluent-api.md), which brings back `AddMeter` and makes the API fluent. `client.Api` is now `zabbix.Hosts`.
 - **Amended by:** [0013](0013-builders-verbs-and-typed-values.md), for §2: `Zabbix.Wire` takes the DI and configuration-binding pieces its builder composes; [0014](0014-connection-resilience.md), for §2: `Zabbix.Wire` takes Polly for its connection policies; [0024](0024-health-reports-and-telemetry.md), for §2: `Zabbix.Wire` takes the logging and metrics packages; [0025](0025-review-of-the-finished-shape.md), for §2: the tree has no public interfaces; [0026](0026-agent-configuration-file-source.md), for §1: `Zabbix.Agent` takes the file configuration provider.
@@ -171,8 +172,8 @@ generic cmdlets are a thin face over them.
 ### 6. The Zabbix sources are pinned
 
 `tools/zabbix-sources.lock` pins, per version, the upstream ref and commit on `https://github.com/zabbix/zabbix`, the
-official mirror of git.zabbix.com: 7.0 → tag `7.0.32` (`0d6fa36d`), 7.4 → tag `7.4.16` (`b90dda2e`), 8.0 → tag
-`8.0.0` (`c81e276e`). Until 8.0.0 was tagged the lines named 7.0.31, 7.4.15 and 8.0.0rc1; every line is a release tag.
+official mirror of git.zabbix.com: 7.0 → tag `7.0.33` (`dbbe3c1c`), 7.4 → tag `7.4.17` (`9db3c18a`), 8.0 → tag
+`8.0.1` (`03cea9fa`). Until 8.0.0 was tagged the lines named 7.0.31, 7.4.15 and 8.0.0rc1; every line is a release tag.
 `tools/fetch-zabbix-sources.sh` makes a shallow, sparse clone of each pinned commit into the ignored `.zabbix-sources/`
 (`ui/include/*.php`, `ui/include/classes/`, and `create/src/schema.tmpl` for section 5) and refuses a commit or tag that
 does not match. The model's `sources` names each version's ref and commit beside the API version its source declares.

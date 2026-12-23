@@ -4,7 +4,7 @@
 # SPDX-FileCopyrightText: 2026 Community Zabbix contributors
 # SPDX-License-Identifier: MPL-2.0
 #
-# The codespace's lab (docs/start/lab.md): the workspace container, and a Zabbix 7.0.32 LTS server with its PostgreSQL and
+# The codespace's lab (docs/start/lab.md): the workspace container, and a Zabbix 7.0.33 LTS server with its PostgreSQL and
 # frontend, the images tests/lab/zabbix-7.0.yaml pins. The three Zabbix containers share the workspace's network namespace,
 # as the lab's pod does, so a program or a script in the workspace reaches the frontend at http://localhost:8080/ and the
 # trapper at localhost:10051, the addresses the learning paths use, and the server reaches an agent the workspace runs.
@@ -34,8 +34,8 @@ services:
     volumes:
       - zabbix-db:/var/lib/postgresql/data
   server:
-    # zabbix-server-pgsql:alpine-7.0.32
-    image: docker.io/zabbix/zabbix-server-pgsql@sha256:401dc90cff398aaf6a0fa72625f4b9b57407e61231f94e13e7f4e68aeff0c42c
+    # zabbix-server-pgsql:alpine-7.0.33
+    image: docker.io/zabbix/zabbix-server-pgsql@sha256:5004a38ca81a220ade2eb5d4d658605fd1c45a3594c8381d17387b33d183666f
     network_mode: service:workspace
     restart: unless-stopped
     depends_on: [db]
@@ -48,8 +48,8 @@ services:
       ZBX_STARTCONNECTORS: "1"
       ZBX_STATSALLOWEDIP: 127.0.0.1
   agent:
-    # zabbix-agent2:alpine-7.0.32
-    image: docker.io/zabbix/zabbix-agent2@sha256:05cd379394196587868f0a2e9d247725542c2b998f8d6e15ab4da2d90e17e852
+    # zabbix-agent2:alpine-7.0.33
+    image: docker.io/zabbix/zabbix-agent2@sha256:fcb0b661d1285f520ac0a53219edbba47ecadbf862bd19155a35b680ccf6b8ba
     network_mode: service:workspace
     restart: unless-stopped
     environment:
@@ -58,8 +58,8 @@ services:
       ZBX_LISTENPORT: "10060"
       ZBX_ACTIVE_ALLOW: "false"
   web:
-    # zabbix-web-nginx-pgsql:alpine-7.0.32
-    image: docker.io/zabbix/zabbix-web-nginx-pgsql@sha256:a54ce2e19aaf0a61609e4bbc7ec01c16bef504e6e1c51e3854120ac76d2dbaeb
+    # zabbix-web-nginx-pgsql:alpine-7.0.33
+    image: docker.io/zabbix/zabbix-web-nginx-pgsql@sha256:fd4428c4012d87113f6412859e39a3425473b7f0d6a09c85d5a21c84c19462c5
     network_mode: service:workspace
     restart: unless-stopped
     depends_on: [server]

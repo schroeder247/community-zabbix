@@ -135,8 +135,6 @@ a sender its `TrapperHosts` refuses) ends the wait, as Ctrl+C does, and the clea
 The item's `ZabbixItemKey<T>` sends the value too. Passing anything but a `ulong` here doesn't compile.
 
 ```csharp
-using Community.Zabbix;
-
 using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(2));
 Console.CancelKeyPress += (_, press) =>
 {

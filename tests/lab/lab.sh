@@ -5,7 +5,7 @@
 # SPDX-FileCopyrightText: 2026 Community Zabbix contributors
 # SPDX-License-Identifier: MPL-2.0
 #
-# The live matrix's lab: three throwaway Zabbix servers (7.0.32, 7.4.16 and 8.0.0) and the EF store's
+# The live matrix's lab: three throwaway Zabbix servers (7.0.33, 7.4.17 and 8.0.1) and the EF store's
 # own PostgreSQL, each a `podman kube play` of a definition in this folder, plus the Admin API token each server's tests
 # use.
 #
