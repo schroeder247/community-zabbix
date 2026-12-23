@@ -288,7 +288,7 @@ public sealed class ProxyClientCommandsTests
     }
 
     [Fact]
-    public async Task Register_ZbxActiveProxyDataProvider_s_page_reaches_the_server_on_the_next_refresh_tick()
+    public async Task Register_ZbxProxyDataProvider_of_an_active_proxy_s_page_reaches_the_server_on_the_next_refresh_tick()
     {
         FakeTrapper server = FakeTrapper.Start();
         server.On("proxy config", "{}");
@@ -349,7 +349,7 @@ public sealed class ProxyClientCommandsTests
     }
 
     [Fact]
-    public async Task Register_ZbxActiveProxyDataProvider_hands_ArgumentList_to_the_scriptblock_after_the_configuration()
+    public async Task Register_ZbxProxyDataProvider_of_an_active_proxy_hands_ArgumentList_to_the_scriptblock_after_the_configuration()
     {
         FakeTrapper server = FakeTrapper.Start();
         server.On("proxy config", "{}");
@@ -503,7 +503,7 @@ public sealed class ProxyClientCommandsTests
     }
 
     [Fact]
-    public async Task Register_ZbxActiveProxyTaskHandler_runs_a_task_from_the_ack_and_uploads_its_result()
+    public async Task Register_ZbxProxyTaskHandler_of_an_active_proxy_runs_a_task_from_the_ack_and_uploads_its_result()
     {
         FakeTrapper server = FakeTrapper.Start();
         server.On("proxy config", "{}");
@@ -571,7 +571,7 @@ public sealed class ProxyClientCommandsTests
     }
 
     [Fact]
-    public async Task Register_ZbxActiveProxyTaskHandler_runs_a_check_now_task_and_reports_nothing()
+    public async Task Register_ZbxProxyTaskHandler_of_an_active_proxy_runs_a_check_now_task_and_reports_nothing()
     {
         // A check-now task has no result in Zabbix's protocol (tm_process_check_now).
         FakeTrapper server = FakeTrapper.Start();

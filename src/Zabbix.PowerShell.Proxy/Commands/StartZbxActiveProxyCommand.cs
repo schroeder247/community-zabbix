@@ -169,7 +169,7 @@ public sealed class StartZbxActiveProxyCommand : ZabbixWireCmdlet, IDynamicParam
     {
         if (ZabbixContext.Sessions.TryGet(Name, out ZabbixProxySession? _))
         {
-            WriteError(new ErrorRecord(new InvalidOperationException($"an active-proxy session named '{Name}' is already running"), "ZabbixActiveProxyNameInUse", ErrorCategory.ResourceExists, Name));
+            WriteError(new ErrorRecord(new InvalidOperationException($"a proxy session named '{Name}' is already running"), "ZabbixActiveProxyNameInUse", ErrorCategory.ResourceExists, Name));
             return;
         }
         if (!ShouldProcess(Name, "Start active proxy")) return;
@@ -232,7 +232,7 @@ public sealed class StartZbxActiveProxyCommand : ZabbixWireCmdlet, IDynamicParam
         if (ran && session is not null && !ZabbixContext.Sessions.TryAdd<ZabbixProxySession>(session))
         {
             TryRun(async _ => await ((IAsyncDisposable)session!).DisposeAsync().ConfigureAwait(false), Name);
-            WriteError(new ErrorRecord(new InvalidOperationException($"an active-proxy session named '{Name}' is already running"), "ZabbixActiveProxyNameInUse", ErrorCategory.ResourceExists, Name));
+            WriteError(new ErrorRecord(new InvalidOperationException($"a proxy session named '{Name}' is already running"), "ZabbixActiveProxyNameInUse", ErrorCategory.ResourceExists, Name));
             return;
         }
         // A refusal ended the wait: the script learns why the proxy has no configuration, in the server's words, which the

@@ -477,7 +477,9 @@ public sealed class ParameterShapeTests
         // beside another object's scalar of the same word (-Macro: a host's macros, a user macro's name; -Highlight: a
         // map link's highlights, a map's highlight flag;
         // -Column: a telemetry query's columns, a condition's column name; -Action: an event-processing rule's actions, the
-        // action Get-ZbxAlert is asked for; -ProblemTag: the tags a service has, the filter Get-ZbxService is asked with).
+        // action Get-ZbxAlert is asked for; -ProblemTag: the tags a service has, the filter Get-ZbxService is asked with,
+        // and so -ServiceTag; -Retries: a web scenario's count, an SNMP interface's, which takes a {$MACRO}; -Step: a web
+        // scenario's steps, a discovery override's place; -Status: a role's access to a page is allowed or not).
         string[] reviewed =
         [
             "Action: Record, Reference",
@@ -511,9 +513,17 @@ public sealed class ParameterShapeTests
             "ProblemTag: Record, ZabbixTagFilter",
             "Protocol: Enum, ZabbixOtlpProtocol",
             "Proxy: Reference, Uri",
+            "Required: Enum, String",
+            "Retries: Int32, String",
             "Script: Reference, String",
             "Server: DnsEndPoint, String",
-            "Tag: Record, String",
+            "ServiceTag: Record, ZabbixTagFilter",
+            "Status: Boolean, Enum",
+            "Step: Int32, Record",
+            "Stop: Boolean, Enum",
+            "Tag: Record, String, ZabbixTagFilter",
+            "Threshold: Record, String",
+            "TimePeriod: Record, ZabbixTimePeriod",
             "Timeout: TimeSpan, ZabbixDuration",
             "Type: Enum, String",
             "Url: Record, String",
@@ -521,6 +531,7 @@ public sealed class ParameterShapeTests
             "User: Record, Reference",
             "UserGroup: Record, Reference",
             "Value: Object, String",
+            "Version: Enum, Version",
         ];
 
         static string Shape(Type type)

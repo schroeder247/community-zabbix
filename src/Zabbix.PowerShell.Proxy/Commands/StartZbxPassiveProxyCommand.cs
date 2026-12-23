@@ -179,7 +179,7 @@ public sealed class StartZbxPassiveProxyCommand : ZabbixTlsCmdlet, IDynamicParam
     {
         if (ZabbixContext.Sessions.TryGet(Name, out ZabbixProxySession? _))
         {
-            WriteError(new ErrorRecord(new InvalidOperationException($"a passive-proxy session named '{Name}' is already running"), "ZabbixPassiveProxyNameInUse", ErrorCategory.ResourceExists, Name));
+            WriteError(new ErrorRecord(new InvalidOperationException($"a proxy session named '{Name}' is already running"), "ZabbixPassiveProxyNameInUse", ErrorCategory.ResourceExists, Name));
             return;
         }
         // The words are checked before the question is asked: nobody confirms a start that is then refused.
@@ -221,7 +221,7 @@ public sealed class StartZbxPassiveProxyCommand : ZabbixTlsCmdlet, IDynamicParam
             && !ZabbixContext.Sessions.TryAdd<ZabbixProxySession>(session!))
         {
             TryRun(async _ => await ((IAsyncDisposable)session!).DisposeAsync().ConfigureAwait(false), Name);
-            WriteError(new ErrorRecord(new InvalidOperationException($"a passive-proxy session named '{Name}' is already running"), "ZabbixPassiveProxyNameInUse", ErrorCategory.ResourceExists, Name));
+            WriteError(new ErrorRecord(new InvalidOperationException($"a proxy session named '{Name}' is already running"), "ZabbixPassiveProxyNameInUse", ErrorCategory.ResourceExists, Name));
             return;
         }
         if (session is not null && PassThru) WriteObject(session);

@@ -15,7 +15,7 @@ run reuses what exists, by host name and then by item key, and adds only what is
 the built-in key's own (agent.ping Unsigned; agent.version, agent.hostname and system.uname Character, as Zabbix's own
 agent templates have them) and -ValueType for every other key: Text unless given, which stores whatever a handler
 answers; give Unsigned or Float for a key that answers numbers you want to graph. With -Session, what was created
-is remembered on the session for Get-ZbxAgentHost, Publish-ZbxAgentHost and Unpublish-ZbxAgentHost; the command writes the
+is remembered on the session for Get-ZbxAgentHost and Unpublish-ZbxAgentHost; the command writes the
 host's status only with -PassThru.
 #>
 #region Create a host with agent items from a list of keys

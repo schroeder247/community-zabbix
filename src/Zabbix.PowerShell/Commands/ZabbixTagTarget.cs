@@ -112,7 +112,7 @@ internal sealed class ZabbixTagTarget<TEntity, TRequest>(
             if (_waiting.Count == 0) return;
             ZabbixReference<TEntity>[] arrived = [.. _waiting];
             _waiting.Clear();
-command.Change(target, arrived);
+            command.Change(target, arrived);
         }
     }
 

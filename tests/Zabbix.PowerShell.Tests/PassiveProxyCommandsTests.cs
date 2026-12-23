@@ -80,7 +80,7 @@ public sealed class PassiveProxyCommandsTests
     }
 
     [Fact]
-    public async Task Send_ZbxPassiveProxyHistory_writes_into_the_session_s_store()
+    public async Task Write_ZbxProxyHistory_writes_into_the_session_s_store()
     {
         using Shell shell = Shell.Open();
         try
@@ -256,7 +256,7 @@ public sealed class PassiveProxyCommandsTests
     }
 
     [Fact]
-    public async Task Register_ZbxPassiveProxyDataProvider_s_page_is_pulled_by_the_server()
+    public async Task Register_ZbxProxyDataProvider_of_a_passive_proxy_s_page_is_pulled_by_the_server()
     {
         using Shell shell = Shell.Open();
         try

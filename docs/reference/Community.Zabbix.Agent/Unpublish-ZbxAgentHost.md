@@ -20,7 +20,7 @@ Unpublish-ZbxAgentHost
 
 ## DESCRIPTION
 
-The Unpublish-ZbxAgentHost cmdlet deletes the items Initialize-ZbxAgentHost and Publish-ZbxAgentHost created for the agent session named in -Session, and the host and its interface when Initialize-ZbxAgentHost created them; a host that existed before is never deleted, only the items the session added to it. With -Stale it deletes only the items it created for keys the session no longer answers, and keeps the host. It asks for confirmation first, for each item with -Stale, unless -Confirm:$false or -Force is given, and -WhatIf shows what it would delete. It writes nothing.
+The Unpublish-ZbxAgentHost cmdlet deletes the items Initialize-ZbxAgentHost created for the agent session named in -Session, and the host and its interface when Initialize-ZbxAgentHost created them; a host that existed before is never deleted, only the items the session added to it. With -Stale it deletes only the items it created for keys the session no longer answers, and keeps the host. It asks for confirmation first, for each item with -Stale, unless -Confirm:$false or -Force is given, and -WhatIf shows what it would delete. It writes nothing.
 
 ## EXAMPLES
 

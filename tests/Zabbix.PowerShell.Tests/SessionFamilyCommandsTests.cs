@@ -624,7 +624,7 @@ public sealed class SessionFamilyCommandsTests
     }
 
     [Fact]
-    public async Task Register_ZbxPassiveProxyTaskHandler_runs_the_task_the_server_hands_over_and_the_next_pull_carries_its_result()
+    public async Task Register_ZbxProxyTaskHandler_of_a_passive_proxy_runs_the_task_the_server_hands_over_and_the_next_pull_carries_its_result()
     {
         using Shell shell = Shell.Open();
         try

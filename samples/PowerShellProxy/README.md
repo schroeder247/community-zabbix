@@ -36,7 +36,7 @@ Connect-ZbxServer -Uri $env:ZABBIX_URL -ApiToken (ConvertTo-SecureString $env:ZA
 ./samples/PowerShellProxy/CustomProxy.ps1 -Server "${env:ZABBIX_SERVER}:10051"
 Start-Sleep -Seconds 120
 Get-ZbxItem -Host sample-sites | Format-Table Key, LastValue
-Stop-ZbxActiveProxy -Name sample_sites
+Stop-ZbxSession -Name sample_sites
 ```
 
 `-Setup` creates only what the server doesn't have, so it can run again, and writes the ids. The sample's names are the proxy
@@ -102,7 +102,7 @@ deleted: host group SDK samples/Sites
 ## Keep it running
 
 The script returns once the session has started. The session stays in the runspace, as every session of the modules does, until
-`Stop-ZbxActiveProxy` or the runspace closes. So a `pwsh -File` run of `CustomProxy.ps1 -Server` alone ends the session as soon
+`Stop-ZbxSession` or the runspace closes. So a `pwsh -File` run of `CustomProxy.ps1 -Server` alone ends the session as soon
 as the script ends. To run the proxy as a service or in a container, start it from a script that ends with
 `Wait-ZbxSession`:
 

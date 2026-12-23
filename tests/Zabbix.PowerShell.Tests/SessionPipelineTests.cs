@@ -71,12 +71,12 @@ public sealed class SessionPipelineTests
                 New-ZbxProxyAutoregistrationItem | ForEach-Object { "$($_.HostName) $($_.IP) $($_.Port) $($_.HostMetadata)".TrimEnd() }
             """, ["h1", "h2 192.0.2.2 10050 web", "h3"]);
         Expect(shell, """
-            [pscustomobject]@{ InterfaceId = 1; Available = 'Available' }, [pscustomobject]@{ InterfaceId = 2; Available = 'Unavailable'; Error = 'timeout' }, [pscustomobject]@{ InterfaceId = 3; Available = 'Available' } |
+            [pscustomobject]@{ InterfaceId = 1; Available = 'True' }, [pscustomobject]@{ InterfaceId = 2; Available = 'False'; Error = 'timeout' }, [pscustomobject]@{ InterfaceId = 3; Available = 'True' } |
                 New-ZbxProxyAvailabilityItem | ForEach-Object { "$($_.InterfaceId) $($_.Available) $($_.Error)".TrimEnd() }
-            """, ["1 Available", "2 Unavailable timeout", "3 Available"]);
+            """, ["1 True", "2 False timeout", "3 True"]);
         Expect(shell, """
             [pscustomobject]@{ NetworkDiscoveryRuleId = 1; NetworkDiscoveryCheckId = 1; IPAddress = '192.0.2.1'; Port = 80 }, [pscustomobject]@{ NetworkDiscoveryRuleId = 1; NetworkDiscoveryCheckId = 1; IPAddress = '192.0.2.2'; Port = 80; Down = $true }, [pscustomobject]@{ NetworkDiscoveryRuleId = 1; NetworkDiscoveryCheckId = 1; IPAddress = '192.0.2.3'; Port = 80 } |
-                New-ZbxProxyDiscoveryItem | ForEach-Object { "$($_.IPAddress) $($_.Status)" }
+                New-ZbxProxyDiscoveryItem | ForEach-Object { "$($_.IP) $($_.Status)" }
             """, ["192.0.2.1 0", "192.0.2.2 1", "192.0.2.3 0"]);
         Expect(shell, "@((New-ZbxProxyHistoryItem 1 'a'), (New-ZbxProxyHistoryItem 2 'b'), 'junk') | New-ZbxProxyData | ForEach-Object { $_.History.Count }", ["2"], "ZabbixProxyDataItemInvalid,");
     }
