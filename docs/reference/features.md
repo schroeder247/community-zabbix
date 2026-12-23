@@ -97,7 +97,8 @@ What each package and module can do, in detail. For what each part is for, read 
 - A send loop that batches and retries, and keeps each value until the server confirms it. An active agent whose item
   list can't be fetched asks again with backoff, as Zabbix's agent does.
 - Stores in memory (`UseMemoryStore`), in files with no database (`UseFileStore`), in memory that spills to disk as Zabbix's
-  hybrid proxy buffer does (`UseHybridStore`), or of your own (`UseStore`), the same verbs on a push agent's and a proxy's builder, and
+  hybrid proxy buffer does (`UseHybridStore`), or of your own (`UseStore`), the same verbs on a push agent's and a proxy's builder, the first three on an
+  active agent's too, and
   health checks for the application's health endpoint, added as a library adds them: `services.AddHealthChecks().AddZabbixActiveAgent("web-01")`.
 
 ### `Community.Zabbix.Proxy`: listeners and proxies
@@ -248,12 +249,15 @@ The PowerShell modules run inside `pwsh`, which isn't trimmed or AOT-compiled.
 - Takes its settings from an installed agent's `zabbix_agentd.conf` or `zabbix_agent2.conf` (`-Path`), or as parameters.
 - Loads the same plugins a .NET agent loads (`-Plugin`, `-PluginPath`, `-PluginSetting`).
 - Sets up the agent's host in Zabbix, exports it with its items, and removes what it set up.
+- Keeps an active agent's unsent values in files through an outage and a restart (`-BufferMode`).
 - Shows a running agent's status and log, and tests an item key without a server (`Test-ZbxAgentItem`).
 
-### `Community.Zabbix.Proxy` (33 cmdlets)
+### `Community.Zabbix.Proxy` (34 cmdlets)
 
 - Runs an active or a passive proxy in a PowerShell session, with scriptblocks that provide its data and run its tasks,
   registered and unregistered while it runs.
+- Queues values for the proxy to deliver (`Write-ZbxActiveProxyHistory`, `Write-ZbxPassiveProxyHistory`), in memory, on disk or
+  both, as a Zabbix proxy's `ProxyBufferMode` does (`-BufferMode`).
 - Builds, sends and receives proxy protocol messages (`New-ZbxProxyData`, `Send-ZbxProxyData`, `Receive-ZbxProxyConfig`):
   history, network discovery, autoregistration, interface availability and task results.
 - Keeps a script running while its sessions of every kind work, and stops them cleanly on Ctrl+C or a termination

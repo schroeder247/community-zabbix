@@ -422,12 +422,13 @@ public sealed class HelpTests(HelpFixture fixture) : IClassFixture<HelpFixture>
                         $static = $c.Parameters[$trigger.Groups[1].Value]
                         if (-not $static) { "$($c.Name) -$($p.Name): -$($trigger.Groups[1].Value) is not a parameter of the command"; continue }
                         "-$($static.Name)"
-                        if ($static.ParameterType -ne [switch]) { if ($static.ParameterType -eq [int]) { 1 } else { 'x' } }
+                        # An enum's last value is the one that adds the most (-BufferMode Hybrid).
+                        if ($static.ParameterType -ne [switch]) { if ($static.ParameterType -eq [int]) { 1 } elseif ($static.ParameterType.IsEnum) { [enum]::GetNames($static.ParameterType)[-1] } else { 'x' } }
                     }
                     $dynamic = (Get-Command $c.Name -ArgumentList $arguments).Parameters[$p.Name]
                     if (-not $dynamic) { "$($c.Name) -$($p.Name): the engine does not add it for $arguments"; continue }
                     if (-not $dynamic.IsDynamic) { "$($c.Name) -$($p.Name): not a dynamic parameter" }
-                    $type = if ($dynamic.ParameterType -eq [switch]) { 'SwitchParameter' } elseif ($dynamic.ParameterType -eq [int]) { 'int' } else { $dynamic.ParameterType.Name }
+                    $type = if ($dynamic.ParameterType -eq [switch]) { 'SwitchParameter' } elseif ($dynamic.ParameterType -eq [int]) { 'int' } elseif ($dynamic.ParameterType -eq [long]) { 'long' } else { $dynamic.ParameterType.Name }
                     if ("$($p.type.name)" -ne $type) { "$($c.Name) -$($p.Name): the help says $($p.type.name), the engine $type" }
                     if (-not ($help[$c.Name].syntax.syntaxItem | Where-Object { $_.parameter.Name -contains $p.Name })) { "$($c.Name) -$($p.Name): in no syntax line" }
                 }

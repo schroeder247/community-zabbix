@@ -5,14 +5,14 @@ One page per command, the same text `Get-Help <command> -Full` shows; `Get-Help 
 
 ## Commands by task
 
-- [Active proxy sessions](#active-proxy-sessions): run a proxy that pulls its configuration from the server and uploads what its data providers return, run the tasks the server gives it, and read the session's log.
+- [Active proxy sessions](#active-proxy-sessions): run a proxy that pulls its configuration from the server and uploads what its data providers return and what you queue, run the tasks the server gives it, and read the session's log.
 - [Passive proxy sessions](#passive-proxy-sessions): run a listener the server pushes the configuration to and pulls history from, queue values for it, run the tasks the server gives it, answer its statistics requests, and read the session's log.
 - [One exchange, without a session](#one-exchange-without-a-session): pull an active proxy's configuration once, or build and send one page of proxy data: history values, network discovery results, autoregistrations, interface availability and task results.
 - [Connector streams](#connector-streams): read the item values and events a Zabbix connector streams to an HTTP endpoint.
 
 ### Active proxy sessions
 
-Run a proxy that pulls its configuration from the server and uploads what its data providers return, run the tasks the server gives it, and read the session's log.
+Run a proxy that pulls its configuration from the server and uploads what its data providers return and what you queue, run the tasks the server gives it, and read the session's log.
 
 | Command | Synopsis |
 | --- | --- |
@@ -20,6 +20,7 @@ Run a proxy that pulls its configuration from the server and uploads what its da
 | [Set-ZbxActiveProxy](Set-ZbxActiveProxy.md) | Changes how often a running active proxy session pulls its configuration. |
 | [Start-ZbxActiveProxy](Start-ZbxActiveProxy.md) | Starts an active proxy as a session: it pulls the server's configuration on a cadence and uploads what its data providers return, until stopped. |
 | [Stop-ZbxActiveProxy](Stop-ZbxActiveProxy.md) | Stops an active proxy session. |
+| [Write-ZbxActiveProxyHistory](Write-ZbxActiveProxyHistory.md) | Queues a value in a running active proxy session, for the proxy to upload. |
 | [Register-ZbxActiveProxyDataProvider](Register-ZbxActiveProxyDataProvider.md) | Registers a scriptblock that supplies values for each upload of a running active proxy session. |
 | [Unregister-ZbxActiveProxyDataProvider](Unregister-ZbxActiveProxyDataProvider.md) | Removes data providers from a running active proxy session. |
 | [Register-ZbxActiveProxyTaskHandler](Register-ZbxActiveProxyTaskHandler.md) | Registers a scriptblock that runs the tasks the server gives a running active proxy session. |
@@ -107,4 +108,5 @@ Read the item values and events a Zabbix connector streams to an HTTP endpoint.
 | [Unregister-ZbxPassiveProxyDataProvider](Unregister-ZbxPassiveProxyDataProvider.md) | [Passive proxy sessions](#passive-proxy-sessions) |
 | [Unregister-ZbxPassiveProxyStatsProvider](Unregister-ZbxPassiveProxyStatsProvider.md) | [Passive proxy sessions](#passive-proxy-sessions) |
 | [Unregister-ZbxPassiveProxyTaskHandler](Unregister-ZbxPassiveProxyTaskHandler.md) | [Passive proxy sessions](#passive-proxy-sessions) |
+| [Write-ZbxActiveProxyHistory](Write-ZbxActiveProxyHistory.md) | [Active proxy sessions](#active-proxy-sessions) |
 | [Write-ZbxPassiveProxyHistory](Write-ZbxPassiveProxyHistory.md) | [Passive proxy sessions](#passive-proxy-sessions) |

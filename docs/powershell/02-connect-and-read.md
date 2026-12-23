@@ -87,7 +87,7 @@ Where no browser can open, as in an SSH session, `Show-ZbxPage` warns and writes
 | --- | --- | --- |
 | `Community.Zabbix` | 273 | The per-runspace context, the generated object commands, the admin, `Send-ZbxData`, `Get-ZbxAgentItem`, history, watch, and configuration commands, and `Show-ZbxPage` |
 | `Community.Zabbix.Agent` | 19 | Active and passive agent sessions, scriptblock item handlers, and agent-host provisioning |
-| `Community.Zabbix.Proxy` | 33 | Active and passive proxy sessions, the proxy protocol's builders, and the connector stream |
+| `Community.Zabbix.Proxy` | 34 | Active and passive proxy sessions, the proxy protocol's builders, and the connector stream |
 
 - Importing a sibling imports `Community.Zabbix` first, and both share its connections and sessions.
 - A session that only manages a server never loads the hosting and listener libraries.

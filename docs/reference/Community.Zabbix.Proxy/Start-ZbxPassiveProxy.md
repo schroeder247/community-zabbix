@@ -17,6 +17,11 @@ Start-ZbxPassiveProxy
    [-Version <Version>]
    [-AllowedPsk <IDictionary>]
    [-TlsAccept <ZabbixTlsAcceptModes[]>]
+   [-BufferMode <ZabbixBufferMode>]
+   [-MemoryBufferAge <TimeSpan>]
+   [-MemoryBufferSize <long>]
+   -BufferPath <string>
+   [-OfflineBuffer <TimeSpan>]
    [-PassThru]
    [-PskIdentity <string>]
    [-Psk <SecureString>]
@@ -57,7 +62,19 @@ Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 
 -Address binds the addresses it lists instead of every interface. The server polls the proxy object's Address/Port (New-ZbxProxy -OperatingMode Passive); Write-ZbxPassiveProxyHistory then queues values for hosts it has configured.
 
-### Example 3: Keep the listener for the length of a script
+### Example 3: Keep queued values until the server pulls them
+
+```powershell
+$version = Get-ZbxApiVersion
+Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer '127.0.0.1' -Version $version -Port 30160 -BufferMode Hybrid -BufferPath './dmz-proxy-buffer' -OfflineBuffer '12h'
+Get-ZbxPassiveProxy -Name 'dmz-proxy' | Select-Object Name, Started
+Stop-ZbxPassiveProxy -Name 'dmz-proxy'
+Remove-Item -Path './dmz-proxy-buffer' -Recurse
+```
+
+Values queued with Write-ZbxPassiveProxyHistory wait in memory by default, and end with the session. With -BufferMode Hybrid (ProxyBufferMode in a Zabbix proxy) they move to files under -BufferPath when the server stays away and when the session stops, and the next session of this name hands them over. -OfflineBuffer is how long a value is kept.
+
+### Example 4: Keep the listener for the length of a script
 
 ```powershell
 $proxy = Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer '127.0.0.1' -Version (Get-ZbxApiVersion) -Port 30160 -PassThru
@@ -193,6 +210,36 @@ Which connections are accepted (Zabbix's TLSAccept): Unencrypted, Psk, Certifica
 | Pipeline input | False |
 | Wildcards | False |
 
+### -BufferMode
+
+Where the proxy keeps the values the server hasn't taken yet, by the words of Zabbix proxy's ProxyBufferMode: Memory (the default), Disk, or Hybrid, which keeps them in memory and moves them to disk while the server is away or the memory fills, and when the session stops. Disk and Hybrid need -BufferPath; Hybrid takes -MemoryBufferSize and -MemoryBufferAge too.
+
+| | |
+| --- | --- |
+| Type | `ZabbixBufferMode` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -OfflineBuffer
+
+How long a value the server hasn't taken is kept (Zabbix's ProxyOfflineBuffer): Zabbix's time suffix ('12h'), seconds or a time span, 1 hour to 30 days; 1 hour when omitted. An older value is dropped, never sent.
+
+| | |
+| --- | --- |
+| Type | `TimeSpan` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | 1 hours |
+| Pipeline input | False |
+| Wildcards | False |
+
 ### -PassThru
 
 Writes the session to the pipeline.
@@ -207,6 +254,54 @@ Writes the session to the pipeline.
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | False |
+
+### -BufferPath
+
+The directory the proxy's values are kept in, in a directory of their own named after -Name; made when it isn't there. A session started again under the same -Name keeps what the last one left for the server. A session holds its directory for itself: two that run at once can share -BufferPath under different names. This is a dynamic parameter: the command has it only when -BufferMode is given on the command line.
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+| Dynamic | True (with `-BufferMode`) |
+
+### -MemoryBufferSize
+
+How many bytes of memory the waiting values may take, estimated, before they move to disk: at least 128KB, 16MB when omitted (Zabbix proxy's ProxyMemoryBufferSize). Only Hybrid takes it. This is a dynamic parameter: the command has it only when -BufferMode is given on the command line.
+
+| | |
+| --- | --- |
+| Type | `long` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+| Dynamic | True (with `-BufferMode`) |
+
+### -MemoryBufferAge
+
+How long a value may wait in memory before what memory holds moves to disk: Zabbix's time suffix ('10m'), seconds or a time span, 10 minutes to 10 days; no limit when omitted (Zabbix proxy's ProxyMemoryBufferAge). Only Hybrid takes it. This is a dynamic parameter: the command has it only when -BufferMode is given on the command line.
+
+| | |
+| --- | --- |
+| Type | `TimeSpan` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+| Dynamic | True (with `-BufferMode`) |
 
 ### -PskIdentity
 

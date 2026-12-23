@@ -13,6 +13,14 @@ namespace Community.Zabbix.Storage;
 /// <summary>What a durable store's name becomes where it keeps its records: a table, a directory.</summary>
 internal static class ZabbixStoreNames
 {
+    // The most a directory's name takes of the store's own.
+    private const int MaxFolded = 80;
+
+    /// <summary>The directory of the store <paramref name="store"/>'s own beneath <paramref name="directory"/>, as a full path.</summary>
+    /// <param name="directory">The directory the stores share.</param>
+    /// <param name="store">The store's name.</param>
+    public static string LocationOf(string directory, string store) => Path.Combine(Path.GetFullPath(directory), Fold(store, MaxFolded));
+
     /// <summary>
     /// The name folded to lower-case letters, digits and <c>_</c>, at most <paramref name="longest"/> of them, then <c>_</c>
     /// and a short hash of the name as given, so two names that fold alike (<c>a-b</c>, <c>a_b</c>) stay apart.

@@ -34,6 +34,11 @@ The disk half needs an ordered append, a read from the oldest, and a removal fro
 6. **A stop that closes the drain window on a failing attempt returns the batch to the store.** It was dropped as given up (event 3108)
    when the two came together, which lost a batch that a durable store still held.
 
+7. **An active agent has the file and the hybrid store, and no other.** It stores a check's result for an item id, which isn't a
+   `ZabbixValue`, so it has files of its own beside the file store's, written by the same engine. It numbers a value when it first sends it
+   and not when it stores it: the server takes only ids above the last one of a session, and what an earlier process left goes first.
+8. **The PowerShell sessions choose by Zabbix's words.** `-BufferMode Memory|Disk|Hybrid` with `-BufferPath` follows `ProxyBufferMode`.
+
 ## What was measured
 
 100,000 values through `ZabbixPersistentStore<T>` over each backend, the median of three runs in one Linux container (.NET 10):

@@ -79,7 +79,7 @@ public sealed class SenderCommandsTests
     public void Key_takes_the_item_keys_grammar_and_never_completes_item_names()
     {
         // Tab on -Key offered item names ('CPU utilization'), which the trapper refuses as keys.
-        string[] commands = ["Send-ZbxData", "Send-ZbxHistory", "Copy-ZbxItem", "Write-ZbxPassiveProxyHistory"];
+        string[] commands = ["Send-ZbxData", "Send-ZbxHistory", "Copy-ZbxItem", "Write-ZbxActiveProxyHistory", "Write-ZbxPassiveProxyHistory"];
         using Shell shell = Shell.Open();
 
         foreach (string command in commands)

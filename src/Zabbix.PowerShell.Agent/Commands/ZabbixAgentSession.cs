@@ -238,7 +238,7 @@ public sealed class ZabbixAgentSession : IZabbixSessionKind<ZabbixAgentSession>,
     ZabbixPowerShellLoggerProvider IZabbixLoggedSession.Logs => Logs;
 
     /// <summary>An active agent: the SDK's class, built by its builder, one destination per <c>ServerActive</c> element over the session's one table.</summary>
-    internal static async Task<ZabbixAgentSession> StartActiveAsync(string name, Action<ZabbixActiveAgentOptions> configure, ZabbixPluginOptions? plugins, IConfiguration? pluginSettings,
+    internal static async Task<ZabbixAgentSession> StartActiveAsync(string name, Action<ZabbixActiveAgentOptions> configure, ZabbixBufferMode bufferMode, string? bufferPath, ZabbixPluginOptions? plugins, IConfiguration? pluginSettings,
         IReadOnlyList<ZabbixAgentHandlerBinding> handlers, TimeProvider time, CancellationToken cancellationToken)
     {
         var starting = new StartingTable(handlers);
@@ -250,6 +250,16 @@ public sealed class ZabbixAgentSession : IZabbixSessionKind<ZabbixAgentSession>,
                 .UseLogging(loggers)
                 .UseTimeProvider(time)
                 .UseMeterFactory(meters);
+            // The command makes -BufferPath mandatory beside a mode that keeps values on disk.
+            switch (bufferMode)
+            {
+                case ZabbixBufferMode.Disk:
+                    builder.UseFileStore(bufferPath!);
+                    break;
+                case ZabbixBufferMode.Hybrid:
+                    builder.UseHybridStore(bufferPath!);
+                    break;
+            }
             if (plugins is not null && pluginSettings is not null) builder.AddPlugins(plugins, pluginSettings);
             else if (plugins is not null) builder.AddPlugins(plugins);
             agent = builder.Build();

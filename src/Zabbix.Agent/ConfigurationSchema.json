@@ -141,6 +141,15 @@
                 "type": "integer",
                 "description": "The store's item cap; DefaultMaxItems when unset."
               },
+              "MemoryBufferAge": {
+                "type": "string",
+                "description": "How long a value may wait in a hybrid store's memory before the store moves what it holds to disk: 10 minutes to 10 days. No limit when unset. No other store reads it.",
+                "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$"
+              },
+              "MemoryBufferSize": {
+                "type": "integer",
+                "description": "How many bytes of memory the values waiting in a destination's store may take, estimated, as a push agent's MemoryBufferSize: at least 128 KiB. Unset, a hybrid store takes 16 MiB (DefaultMemoryBufferSize) and the in-memory store has no limit but MaxItems. A file store on its own doesn't read it."
+              },
               "Meters": {
                 "type": "object",
                 "description": "Gets or sets how the agent answers the instruments its metrics rules enable: from intervals of 30 seconds by default, each instrument's name the item key and its tags the key's parameters.",

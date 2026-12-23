@@ -122,6 +122,15 @@ public abstract class ZabbixStore<T> : ChannelWriter<T>, IAsyncEnumerable<T>, IA
     internal virtual ValueTask<bool> TryLoadAsync(CancellationToken cancellationToken) => ValueTask.FromResult(false);
 
     /// <summary>
+    /// Makes ready what the store needs of this machine, as the component it belongs to starts: a store of files makes its
+    /// directory and takes it, so one that can't be written or that another store holds ends the start with the reason. A
+    /// store on a server that may be away for a while, a database, does nothing here and opens at its first use.
+    /// </summary>
+    /// <param name="cancellationToken">Stops the wait.</param>
+    /// <returns>When the store is ready.</returns>
+    internal virtual ValueTask OpenAtStartAsync(CancellationToken cancellationToken) => ValueTask.CompletedTask;
+
+    /// <summary>
     /// Writes <paramref name="item"/>, waiting for room under <see cref="BoundedChannelFullMode.Wait"/>. A record the policy
     /// refuses is counted and the call returns: it is taken and dropped, as a bounded channel's drop modes are. Completion
     /// is answered first: after it, every write throws <see cref="ChannelClosedException"/>, refused or not.

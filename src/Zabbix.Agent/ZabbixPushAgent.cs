@@ -202,6 +202,7 @@ public class ZabbixPushAgent : ZabbixComponent
                     throw;
                 }
                 destinations.Add(new Destination(store, sender, status, upload));
+                await store.OpenAtStartAsync(cancellationToken).ConfigureAwait(false);
             }
         }
         catch

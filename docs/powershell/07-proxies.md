@@ -53,7 +53,7 @@ session of the `Community.Zabbix.Proxy` module is the proxy itself, kept under i
 | --- | --- | --- |
 | Who connects | The session connects to the server's trapper, so it needs no open port. | The server connects to the session, which listens on a port. |
 | The command | `Start-ZbxActiveProxy -ProxyName <the proxy object's name> -Server <trapper>` | `Start-ZbxPassiveProxy -AllowedServer <the server's addresses>` |
-| Where values come from | Scriptblocks you register with `Register-ZbxActiveProxyDataProvider`, asked before each upload, every second. | `Write-ZbxPassiveProxyHistory`, and scriptblocks you register with `Register-ZbxPassiveProxyDataProvider`. |
+| Where values come from | `Write-ZbxActiveProxyHistory`, and scriptblocks you register with `Register-ZbxActiveProxyDataProvider`, asked before each upload, every second. | `Write-ZbxPassiveProxyHistory`, and scriptblocks you register with `Register-ZbxPassiveProxyDataProvider`. |
 | The server's tasks | `Register-ZbxActiveProxyTaskHandler` runs them, such as a remote command. | `Register-ZbxPassiveProxyTaskHandler` runs them. |
 
 A session starts without the server, so you can try the commands before anything exists on it:
@@ -233,6 +233,27 @@ use in a codespace or with Docker Desktop. Use your own two values where the ste
    Stop-ZbxPassiveProxy -Name dmz-proxy
    ```
 
+## Keep queued values through an outage
+
+The values you queue with `Write-ZbxActiveProxyHistory` and `Write-ZbxPassiveProxyHistory` wait in the session until the server has
+taken them. By default they wait in memory, so a session that stops while the server is away loses them. `-BufferMode` chooses
+otherwise, by the words of a Zabbix proxy's `ProxyBufferMode`:
+
+```powershell
+Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example' -BufferMode Hybrid -BufferPath '/var/lib/zabbix-proxy' -OfflineBuffer '12h'
+```
+
+| `-BufferMode` | Where values wait | What a killed process loses |
+| --- | --- | --- |
+| `Memory` | In memory | Everything waiting |
+| `Hybrid` | In memory, and in files under `-BufferPath` while the server is away or memory fills, and at the stop | What memory held |
+| `Disk` | In files under `-BufferPath`, before they're sent | Nothing written |
+
+The next session of the same proxy sends what is left. To start it while the server is still away, add `-NoWait`: without it the
+command waits for the server's configuration, and stops the session when none comes. `-OfflineBuffer` says how long a value is kept, 1 hour unless you set it, and
+`-MemoryBufferSize` and `-MemoryBufferAge` say when a hybrid buffer moves to disk. What a data provider writes isn't kept: the
+session asks the provider again at the next upload.
+
 ## What a data provider returns
 
 - A data provider's first argument is the configuration the session holds: `$config.Items.Values` are the items the server gave the
@@ -325,7 +346,7 @@ run:
 | Check or refuse a configuration before a passive proxy takes it | [`Register-ZbxPassiveProxyConfigHandler`](../reference/Community.Zabbix.Proxy/Register-ZbxPassiveProxyConfigHandler.md) |
 | Supply a passive proxy's values from a scriptblock | [`Register-ZbxPassiveProxyDataProvider`](../reference/Community.Zabbix.Proxy/Register-ZbxPassiveProxyDataProvider.md) |
 | Answer the server's statistics and queue requests to a passive proxy | [`Register-ZbxPassiveProxyStatsProvider`](../reference/Community.Zabbix.Proxy/Register-ZbxPassiveProxyStatsProvider.md) |
-| Queue a series of values with their own clocks | [`Write-ZbxPassiveProxyHistory -Clock`, `-Ns`](../reference/Community.Zabbix.Proxy/Write-ZbxPassiveProxyHistory.md) |
+| Queue a series of values with their own clocks | [`Write-ZbxActiveProxyHistory -Clock`, `-Ns`](../reference/Community.Zabbix.Proxy/Write-ZbxActiveProxyHistory.md), [`Write-ZbxPassiveProxyHistory -Clock`, `-Ns`](../reference/Community.Zabbix.Proxy/Write-ZbxPassiveProxyHistory.md) |
 | Listen on one address, or encrypt a proxy's connections | [`Start-ZbxPassiveProxy -Address`, `-TlsAccept`](../reference/Community.Zabbix.Proxy/Start-ZbxPassiveProxy.md), [`Start-ZbxActiveProxy -Tls`](../reference/Community.Zabbix.Proxy/Start-ZbxActiveProxy.md), [chapter 8](08-automation.md#encrypt-the-zabbix-protocol) |
 | Report an item as not supported, or stamp a value in the past | [`New-ZbxProxyHistoryItem -NotSupported`, `-Clock`, `-Ns`, `-Id`](../reference/Community.Zabbix.Proxy/New-ZbxProxyHistoryItem.md) |
 | Pull a configuration once, or only what changed since the one you hold | [`Receive-ZbxProxyConfig`, `-Held`](../reference/Community.Zabbix.Proxy/Receive-ZbxProxyConfig.md) |

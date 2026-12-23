@@ -16,6 +16,11 @@ Start-ZbxActiveProxy
    [-Server] <DnsEndPoint[]>
    [-RefreshInterval <TimeSpan>]
    [-Version <Version>]
+   [-BufferMode <ZabbixBufferMode>]
+   [-MemoryBufferAge <TimeSpan>]
+   [-MemoryBufferSize <long>]
+   -BufferPath <string>
+   [-OfflineBuffer <TimeSpan>]
    [-Timeout <TimeSpan>]
    [-PassThru]
    [-Tls <ZabbixTlsConnectMode>]
@@ -41,6 +46,11 @@ Start-ZbxActiveProxy
    [-Server] <DnsEndPoint[]>
    [-RefreshInterval <TimeSpan>]
    [-Version <Version>]
+   [-BufferMode <ZabbixBufferMode>]
+   [-MemoryBufferAge <TimeSpan>]
+   [-MemoryBufferSize <long>]
+   -BufferPath <string>
+   [-OfflineBuffer <TimeSpan>]
    -NoWait
    [-PassThru]
    [-Tls <ZabbixTlsConnectMode>]
@@ -59,7 +69,7 @@ Start-ZbxActiveProxy
 
 ## DESCRIPTION
 
-The session is kept in this runspace under -Name. It runs the SDK's active proxy without a trapper: the proxy pulls its configuration now and then every -RefreshInterval (10 seconds by default, Zabbix's ProxyConfigFrequency; change it live with Set-ZbxActiveProxy), and uploads what the data providers registered with Register-ZbxActiveProxyDataProvider return, every second; to push history yourself, use Send-ZbxProxyData. A pull or an upload that fails is tried again with backoff, and a server that disables uploads holds them until it enables them again. Pass -PassThru to write the session.
+The session is kept in this runspace under -Name. It runs the SDK's active proxy without a trapper: the proxy pulls its configuration now and then every -RefreshInterval (10 seconds by default, Zabbix's ProxyConfigFrequency; change it live with Set-ZbxActiveProxy), and uploads what the data providers registered with Register-ZbxActiveProxyDataProvider return, every second, with the values Write-ZbxActiveProxyHistory queues; to send a page of proxy data yourself, without the session, use Send-ZbxProxyData. A pull or an upload that fails is tried again with backoff, and a server that disables uploads holds them until it enables them again. Pass -PassThru to write the session.
 
 ## EXAMPLES
 
@@ -136,7 +146,18 @@ Stop-ZbxActiveProxy -Name 'uplink'
 
 -RefreshInterval is a duration ('10s', seconds or a time span; Set-ZbxActiveProxy changes it on a running session); -PassThru writes the session. Several -Server entries are HA nodes, tried in turn.
 
-### Example 4: Push values from a data provider
+### Example 4: Keep queued values through an outage and a restart
+
+```powershell
+Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -BufferMode Hybrid -BufferPath './proxy-buffer' -MemoryBufferSize 32MB -OfflineBuffer '12h'
+Get-ZbxActiveProxy -Name 'uplink' | Select-Object Name, ProxyName, @{ Name = 'Waiting'; Expression = { $_.Status.Stored } }
+Stop-ZbxActiveProxy -Name 'uplink'
+Remove-Item -Path './proxy-buffer' -Recurse
+```
+
+Values queued with Write-ZbxActiveProxyHistory wait in memory by default, and end with the session. With -BufferMode Hybrid (ProxyBufferMode in a Zabbix proxy) they move to files under -BufferPath while the server is away and when the session stops, and the next session for proxy-01 sends them; Disk writes each one to the files first. -OfflineBuffer is how long a value is kept.
+
+### Example 5: Push values from a data provider
 
 ```powershell
 Start-ZbxActiveProxy -Name 'uplink' -ProxyName 'proxy-01' -Server 'zabbix.example:10051' -RefreshInterval '2s'
@@ -229,6 +250,36 @@ The proxy version to announce first (7.0); the newest the module knows when omit
 | Pipeline input | False |
 | Wildcards | False |
 
+### -BufferMode
+
+Where the proxy keeps the values the server hasn't taken yet, by the words of Zabbix proxy's ProxyBufferMode: Memory (the default), Disk, or Hybrid, which keeps them in memory and moves them to disk while the server is away or the memory fills, and when the session stops. Disk and Hybrid need -BufferPath; Hybrid takes -MemoryBufferSize and -MemoryBufferAge too.
+
+| | |
+| --- | --- |
+| Type | `ZabbixBufferMode` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+
+### -OfflineBuffer
+
+How long a value the server hasn't taken is kept (Zabbix's ProxyOfflineBuffer): Zabbix's time suffix ('12h'), seconds or a time span, 1 hour to 30 days; 1 hour when omitted. An older value is dropped, never sent.
+
+| | |
+| --- | --- |
+| Type | `TimeSpan` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | 1 hours |
+| Pipeline input | False |
+| Wildcards | False |
+
 ### -Timeout
 
 How long to wait for the server's first answer: Zabbix's time suffix ('30s'), seconds or a time span; 30 seconds by default. When it passes, the proxy is stopped and the command writes an OperationTimeout error. Not with -NoWait.
@@ -273,6 +324,54 @@ Writes the session to the pipeline.
 | Default value | None |
 | Pipeline input | False |
 | Wildcards | False |
+
+### -BufferPath
+
+The directory the proxy's values are kept in, in a directory of their own named after -ProxyName; made when it isn't there. A session started again with the same -ProxyName sends what the last one left. A session holds its directory for itself: two that run at once can share -BufferPath under different names. This is a dynamic parameter: the command has it only when -BufferMode is given on the command line.
+
+| | |
+| --- | --- |
+| Type | `string` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | True |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+| Dynamic | True (with `-BufferMode`) |
+
+### -MemoryBufferSize
+
+How many bytes of memory the waiting values may take, estimated, before they move to disk: at least 128KB, 16MB when omitted (Zabbix proxy's ProxyMemoryBufferSize). Only Hybrid takes it. This is a dynamic parameter: the command has it only when -BufferMode is given on the command line.
+
+| | |
+| --- | --- |
+| Type | `long` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+| Dynamic | True (with `-BufferMode`) |
+
+### -MemoryBufferAge
+
+How long a value may wait in memory before what memory holds moves to disk: Zabbix's time suffix ('10m'), seconds or a time span, 10 minutes to 10 days; no limit when omitted (Zabbix proxy's ProxyMemoryBufferAge). Only Hybrid takes it. This is a dynamic parameter: the command has it only when -BufferMode is given on the command line.
+
+| | |
+| --- | --- |
+| Type | `TimeSpan` |
+| Parameter sets | (All) |
+| Aliases | none |
+| Required | False |
+| Position | Named |
+| Default value | None |
+| Pipeline input | False |
+| Wildcards | False |
+| Dynamic | True (with `-BufferMode`) |
 
 ### -Tls
 

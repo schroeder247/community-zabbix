@@ -34,11 +34,16 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// logs a warning, which the next command writes, that says so and names the version announced.
 /// <c>Wait-ZbxSession</c> keeps a script running for as long as the proxy does.
 /// </para>
+/// <para type="description">
+/// Queued values wait in memory until the server takes them, and those still waiting when the session ends are lost. With
+/// <c>-BufferMode Hybrid</c> or <c>Disk</c> they are kept in files under <c>-BufferPath</c>, and the next session of the
+/// same name hands them over; <c>-OfflineBuffer</c> says how long they're kept.
+/// </para>
 /// </summary>
 /// <remarks><c>-AllowedServer</c> is required, as the SDK's passive proxy requires it.</remarks>
 [Cmdlet(VerbsLifecycle.Start, "ZbxPassiveProxy", SupportsShouldProcess = true)]
 [OutputType(typeof(ZabbixPassiveProxySession))]
-public sealed class StartZbxPassiveProxyCommand : ZabbixTlsCmdlet
+public sealed class StartZbxPassiveProxyCommand : ZabbixTlsCmdlet, IDynamicParameters
 {
     /// <summary>The name this session is kept under.</summary>
     [Parameter(Mandatory = true, Position = 0)]
@@ -107,6 +112,62 @@ public sealed class StartZbxPassiveProxyCommand : ZabbixTlsCmdlet
     [ValidateNotNullOrEmpty]
     public ZabbixTlsAcceptModes[]? TlsAccept { get; set; }
 
+    /// <summary>
+    /// Where the proxy keeps the values the server hasn't taken yet, by the words of Zabbix proxy's <c>ProxyBufferMode</c>:
+    /// <c>Memory</c> (the default), <c>Disk</c>, or <c>Hybrid</c>, which keeps them in memory and moves them to disk while the
+    /// server is away or the memory fills, and when the session stops. <c>Disk</c> and <c>Hybrid</c> need
+    /// <c>-BufferPath</c>; <c>Hybrid</c> takes <c>-MemoryBufferSize</c> and <c>-MemoryBufferAge</c> too.
+    /// </summary>
+    /// <remarks>The SDK's <c>UseMemoryStore</c>, <c>UseFileStore</c> and <c>UseHybridStore</c>.</remarks>
+    [Parameter]
+    public ZabbixBufferMode BufferMode { get; set; }
+
+    /// <summary>
+    /// The directory the proxy's values are kept in, in a directory of their own named after <c>-Name</c>; made when it isn't
+    /// there. A session started again under the same
+    /// <c>-Name</c> keeps what the last one left for the server. A session holds its directory for itself: two that run at once
+    /// can share <c>-BufferPath</c> under different names.
+    /// </summary>
+    private string? BufferPath => DynamicValue(nameof(BufferPath)) as string;
+
+    /// <summary>
+    /// How many bytes of memory the waiting values may take, estimated, before they move to disk: at least 128KB, 16MB when
+    /// omitted (Zabbix proxy's <c>ProxyMemoryBufferSize</c>). Only <c>Hybrid</c> takes it.
+    /// </summary>
+    private long? MemoryBufferSize => DynamicValue(nameof(MemoryBufferSize)) as long?;
+
+    /// <summary>
+    /// How long a value may wait in memory before what memory holds moves to disk: Zabbix's time suffix (<c>'10m'</c>),
+    /// seconds or a time span, 10 minutes to 10 days; no limit when omitted (Zabbix proxy's
+    /// <c>ProxyMemoryBufferAge</c>). Only <c>Hybrid</c> takes it.
+    /// </summary>
+    private TimeSpan? MemoryBufferAge => DynamicValue(nameof(MemoryBufferAge)) as TimeSpan?;
+
+    /// <summary>The dynamic parameters: <c>-BufferPath</c> beside a <c>-BufferMode</c> that keeps values on disk, and the memory's limits beside <c>Hybrid</c>.</summary>
+    /// <returns>The parameters, or <see langword="null"/> when there are none.</returns>
+    public object? GetDynamicParameters() => DynamicParameters();
+
+    /// <inheritdoc/>
+    private protected override void AddDynamicParameters(RuntimeDefinedParameterDictionary dynamic)
+    {
+        base.AddDynamicParameters(dynamic);
+        if (BufferMode is ZabbixBufferMode.Disk or ZabbixBufferMode.Hybrid)
+            dynamic.Add(nameof(BufferPath), DynamicParameter(nameof(BufferPath), typeof(string), mandatory: true, new ZabbixFilePathAttribute(), new ValidateNotNullOrWhiteSpaceAttribute()));
+        if (BufferMode is ZabbixBufferMode.Hybrid)
+        {
+            dynamic.Add(nameof(MemoryBufferSize), DynamicParameter(nameof(MemoryBufferSize), typeof(long), new ValidateRangeAttribute(128 * 1024L, long.MaxValue)));
+            dynamic.Add(nameof(MemoryBufferAge), DynamicParameter(nameof(MemoryBufferAge), typeof(TimeSpan), new ZabbixDurationAttribute { MinimumSeconds = 600, MaximumSeconds = 864000 }));
+        }
+    }
+
+    /// <summary>
+    /// How long a value the server hasn't taken is kept (Zabbix's <c>ProxyOfflineBuffer</c>): Zabbix's time suffix
+    /// (<c>'12h'</c>), seconds or a time span, 1 hour to 30 days; 1 hour when omitted. An older value is dropped, never sent.
+    /// </summary>
+    [Parameter]
+    [ZabbixDuration(MinimumSeconds = 3600, MaximumSeconds = 2592000)]
+    public TimeSpan OfflineBuffer { get; set; } = TimeSpan.FromHours(1);
+
     /// <summary>Writes the session to the pipeline.</summary>
     [Parameter]
     public SwitchParameter PassThru { get; set; }
@@ -149,11 +210,14 @@ public sealed class StartZbxPassiveProxyCommand : ZabbixTlsCmdlet
             foreach (string peer in AllowedPeer ?? []) options.Trapper.AllowedPeers.Add(peer);
             foreach ((string identity, string key) in allowedPsks) options.Trapper.AllowedPsks[identity] = key;
             (options.Trapper.TlsAccept, options.Trapper.Tls) = (accept, tls);
+            options.OfflineBuffer = OfflineBuffer;
+            options.MemoryBufferSize = MemoryBufferSize;
+            options.MemoryBufferAge = MemoryBufferAge;
         }
 
         TimeProvider time = ZabbixContext.Time;
         using Activity? span = ZabbixPowerShellTelemetry.StartCommandSpan(MyInvocation.MyCommand.Name);
-        if (TryRun(cancellationToken => ZabbixPassiveProxySession.StartAsync(Name, Configure, time, cancellationToken), out ZabbixPassiveProxySession? session, Name)
+        if (TryRun(cancellationToken => ZabbixPassiveProxySession.StartAsync(Name, Configure, BufferMode, BufferPath, time, cancellationToken), out ZabbixPassiveProxySession? session, Name)
             && !ZabbixContext.Sessions.TryAdd(session!))
         {
             TryRun(async _ => await ((IAsyncDisposable)session!).DisposeAsync().ConfigureAwait(false), Name);

@@ -127,6 +127,27 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
     /// </summary>
     public BoundedChannelFullMode FullMode { get; set; } = BoundedChannelFullMode.DropOldest;
 
+    /// <summary>
+    /// How many bytes of memory the values waiting in a destination's store may take, estimated, as a push agent's
+    /// <see cref="ZabbixPushAgentOptions.MemoryBufferSize"/>: at least 128 KiB. Unset, a hybrid store takes 16 MiB
+    /// (<see cref="ZabbixStorePolicy{T}.DefaultMemoryBufferSize"/>) and the in-memory store has no limit but
+    /// <see cref="MaxItems"/>. A file store on its own doesn't read it.
+    /// </summary>
+    [Range(128 * 1024L, long.MaxValue)]
+    public long? MemoryBufferSize { get; set; }
+
+    /// <summary>
+    /// How long a value may wait in a hybrid store's memory before the store moves what it holds to disk: 10 minutes to 10
+    /// days. No limit when unset. No other store reads it.
+    /// </summary>
+    public TimeSpan? MemoryBufferAge { get; set; }
+
+    /// <summary>The directory of a file or a hybrid store, which the store verbs give; the store is in memory without one. Code only.</summary>
+    internal string? StoreDirectory { get; set; }
+
+    /// <summary>What the store is; code only.</summary>
+    internal ZabbixStoreKind StorageKind { get; set; }
+
     /// <summary>How values are batched and sent; <c>FlushInterval</c> is Zabbix's <c>BufferSend</c>.</summary>
     [ValidateObjectMembers]
     public ZabbixSendOptions Send { get; set; } = new();
@@ -161,6 +182,8 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
             ZabbixOptionsRanges.Duration(CheckTimeout, nameof(CheckTimeout)),
             ZabbixOptionsRanges.KeyRules(KeyRules, nameof(KeyRules)),
             HostMetadataItemFailure(),
+            ZabbixStoreBuilderExtensions.GetModeRefusal(StorageKind, FullMode, MemoryBufferSize) is { } refusal ? new ValidationResult(refusal, [nameof(FullMode)]) : null,
+            MemoryBufferAge is { } age ? ZabbixOptionsRanges.MemoryBufferAge(age, nameof(MemoryBufferAge)) : null,
             ListenAddress is { } address && !IPAddress.TryParse(address, out _)
                 ? new ValidationResult($"{nameof(ListenAddress)} \"{address}\" is not an IP address: it is the first address of Zabbix's ListenIP, which active checks sends.", [nameof(ListenAddress)])
                 : null);

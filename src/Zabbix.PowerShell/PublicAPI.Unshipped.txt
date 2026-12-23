@@ -6593,6 +6593,10 @@ Community.Zabbix.PowerShell.ZabbixApmGetCmdlet<TRecord, TParameters>.ServiceName
 Community.Zabbix.PowerShell.ZabbixApmGetCmdlet<TRecord, TParameters>.ServiceName.set -> void
 Community.Zabbix.PowerShell.ZabbixApmGetCmdlet<TRecord, TParameters>.Till.get -> System.DateTimeOffset?
 Community.Zabbix.PowerShell.ZabbixApmGetCmdlet<TRecord, TParameters>.Till.set -> void
+Community.Zabbix.PowerShell.ZabbixBufferMode
+Community.Zabbix.PowerShell.ZabbixBufferMode.Disk = 1 -> Community.Zabbix.PowerShell.ZabbixBufferMode
+Community.Zabbix.PowerShell.ZabbixBufferMode.Hybrid = 2 -> Community.Zabbix.PowerShell.ZabbixBufferMode
+Community.Zabbix.PowerShell.ZabbixBufferMode.Memory = 0 -> Community.Zabbix.PowerShell.ZabbixBufferMode
 abstract Community.Zabbix.PowerShell.ZabbixApmGetCmdlet<TRecord, TParameters>.Filter.get -> TParameters?
 abstract Community.Zabbix.PowerShell.ZabbixApmGetCmdlet<TRecord, TParameters>.Filter.set -> void
 override Community.Zabbix.PowerShell.Commands.GetZbxApmLogCommand.Filter.get -> Community.Zabbix.Requests.ZabbixApmLogGetParameters?

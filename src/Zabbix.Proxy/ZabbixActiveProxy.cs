@@ -229,6 +229,7 @@ public class ZabbixActiveProxy : ZabbixComponent
         ZabbixStorePolicy<ZabbixValue> policy = Options.StoragePolicy(value => Admission.Knows(value));    // a host the server never named is refused at the door
         ZabbixProxyStores stores = ZabbixProxyStores.Create(Name, Options, _history, policy, Loggers, _meters, Time);
         _stores = stores;
+        await stores.History.OpenAtStartAsync(cancellationToken).ConfigureAwait(false);
         Status = new ZabbixComponentStatus(Name);
         Status.ExpectConfiguration();                                                     // degraded from the start until the first configuration
         Status.Attach(stores.History);
@@ -320,7 +321,10 @@ public class ZabbixActiveProxy : ZabbixComponent
         // finished is in the task results store, which the drain below uploads.
         if (_taskRunner is { } tasks) await tasks.StopAsync(cancellationToken).ConfigureAwait(false);
         _stores?.Complete();
-        try { await _uploading.WaitAsync(Options.DrainTimeout, Time, cancellationToken).ConfigureAwait(false); }
+        // The configuration is no longer pulled: a proxy that never had one can't send the history an earlier process left, which
+        // stays in its durable store, and doesn't wait for it.
+        bool sendable = !ReferenceEquals(Configuration, ZabbixProxyConfiguration.Empty) || _stores?.AnyPendingBesideHistory() == true;
+        try { await _uploading.WaitAsync(sendable ? Options.DrainTimeout : TimeSpan.Zero, Time, cancellationToken).ConfigureAwait(false); }
         catch (TimeoutException)
         {
             await _stoppingUpload.CancelAsync().ConfigureAwait(false);                    // the drain window passed

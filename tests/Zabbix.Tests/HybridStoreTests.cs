@@ -530,4 +530,55 @@ public sealed class HybridStoreTests
 
         static ZabbixPushAgentBuilder Agent() => ZabbixPushAgent.CreateBuilder("web-01").AddServerActive("127.0.0.1:1").Configure(options => options.Send.DrainTimeout = TimeSpan.Zero);
     }
+
+    /// <summary>A directory that can't be used is known at the start, not when the first value of an outage has nowhere to go.</summary>
+    [Theory]
+    [InlineData("active agent", false)]
+    [InlineData("active agent", true)]
+    [InlineData("push agent", false)]
+    [InlineData("push agent", true)]
+    [InlineData("active proxy", false)]
+    [InlineData("active proxy", true)]
+    [InlineData("passive proxy", false)]
+    [InlineData("passive proxy", true)]
+    public async Task A_store_directory_that_can_t_be_used_ends_the_start(string kind, bool hybrid)
+    {
+        string directory = Path.Combine(Path.GetTempPath(), $"zbx-start-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        try
+        {
+            string file = Path.Combine(directory, "a-file");
+            await File.WriteAllTextAsync(file, "", Ct);
+            await using (ZabbixComponent misplaced = Build(file)) await Assert.ThrowsAnyAsync<IOException>(() => misplaced.StartAsync(Ct));
+
+            await using ZabbixComponent first = Build(directory);
+            await first.StartAsync(Ct);
+            await using ZabbixComponent second = Build(directory);                       // the same name, so the same store
+            await Assert.ThrowsAnyAsync<IOException>(() => second.StartAsync(Ct));
+            await first.StopAsync(Ct);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+
+        ZabbixComponent Build(string location)
+        {
+            switch (kind)
+            {
+                case "active agent":
+                    ZabbixActiveAgentBuilder active = ZabbixActiveAgent.CreateBuilder("web-01").AddServerActive("127.0.0.1:1").Configure(options => options.Send.DrainTimeout = TimeSpan.Zero);
+                    return (hybrid ? active.UseHybridStore(location) : active.UseFileStore(location)).Build();
+                case "push agent":
+                    ZabbixPushAgentBuilder push = ZabbixPushAgent.CreateBuilder("web-01").AddServerActive("127.0.0.1:1").Configure(options => options.Send.DrainTimeout = TimeSpan.Zero);
+                    return (hybrid ? push.UseHybridStore(location) : push.UseFileStore(location)).Build();
+                case "active proxy":
+                    ZabbixActiveProxyBuilder uplink = ZabbixActiveProxy.CreateBuilder("proxy-01").WithServer("127.0.0.1:1").Configure(options => { options.UseTrapper = false; options.DrainTimeout = TimeSpan.Zero; });
+                    return (hybrid ? uplink.UseHybridStore(location) : uplink.UseFileStore(location)).Build();
+                default:
+                    ZabbixPassiveProxyBuilder listener = ZabbixPassiveProxy.CreateBuilder("proxy-01").WithVersion("8.0").AllowServer(System.Net.IPAddress.Loopback).Listen(System.Net.IPAddress.Loopback, 0);
+                    return (hybrid ? listener.UseHybridStore(location) : listener.UseFileStore(location)).Build();
+            }
+        }
+    }
 }

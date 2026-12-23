@@ -172,6 +172,29 @@ public sealed class PassiveProxyTests
         Assert.Single(proxy.Proxy.Configuration.Items);                                              // the request itself was never taken as the config
     }
 
+    [Fact]
+    public async Task What_a_durable_store_held_waits_for_the_first_configuration_however_often_the_server_pulls_before_it()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), $"zbx-proxy-{Guid.NewGuid():N}");
+        try
+        {
+            await using (var earlier = new ZabbixFileStore(directory, new ZabbixStorePolicy<ZabbixValue> { Name = "proxy-02" }))
+                await earlier.WriteAsync(new ZabbixValue("web-01", "cpu", "1", DateTimeOffset.UtcNow), TestContext.Current.CancellationToken);
+            await using Running proxy = await StartAsync(builder => builder.UseFileStore(directory));
+
+            long[] before = Ids(await PullAsync(proxy, """{"response":"success"}"""));
+            await ConfigureAsync(proxy);
+            long[] after = Ids(await PullAsync(proxy, """{"response":"success"}"""));
+
+            Assert.Empty(before);
+            Assert.Single(after);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
     private const string HostKey = "1f87b595725ac58dd977beef14b97461";
     private const string NewHostKey = "2f87b595725ac58dd977beef14b97461";
 

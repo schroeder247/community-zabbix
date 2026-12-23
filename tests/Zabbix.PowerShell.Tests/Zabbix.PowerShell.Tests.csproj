@@ -18,10 +18,10 @@ SPDX-License-Identifier: MPL-2.0
          stream's test to read and no SIGTERM for the session script's test to send. Without the repository's own tests (ZabbixRepositoryTests=false, CI's Windows and macOS
          legs), that many fewer. A run that executes fewer fails, so a test silently dropped from discovery cannot pass
          unnoticed. -->
-    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Linux'))">2782</ZabbixTestFloor>
-    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Windows'))">2780</ZabbixTestFloor>
-    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('OSX'))">2782</ZabbixTestFloor>
-    <ZabbixRepositoryTestCount>127</ZabbixRepositoryTestCount>
+    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Linux'))">2888</ZabbixTestFloor>
+    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Windows'))">2886</ZabbixTestFloor>
+    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('OSX'))">2888</ZabbixTestFloor>
+    <ZabbixRepositoryTestCount>129</ZabbixRepositoryTestCount>
     <ZabbixTestFloor Condition="'$(ZabbixRepositoryTests)' == 'false'">$([MSBuild]::Subtract($(ZabbixTestFloor), $(ZabbixRepositoryTestCount)))</ZabbixTestFloor>
     <TestingPlatformCommandLineArguments Condition="'$(ZabbixInnerLoop)' != 'true'">$(TestingPlatformCommandLineArguments) --minimum-expected-tests $(ZabbixTestFloor)</TestingPlatformCommandLineArguments>
     <!-- The run's own deadline: every wait in these tests is bounded, and a wait nobody has

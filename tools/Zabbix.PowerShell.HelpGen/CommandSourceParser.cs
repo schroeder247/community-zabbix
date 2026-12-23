@@ -292,7 +292,7 @@ internal static class CommandSourceParser
 
     /// <summary>
     /// The dynamic parameters <paramref name="type"/> adds: every <c>dynamic.Add(name, DynamicParameter(name, typeof(T), ...))</c>
-    /// in one of its methods (<c>ZabbixServerCmdlet.DynamicParameter</c> is how the modules build one). The parameter's
+    /// in one of its methods (<c>ZabbixCmdlet.DynamicParameter</c> is how the modules build one, <c>mandatory: true</c> where the command can't run without it). The parameter's
     /// description is the <c>&lt;summary&gt;</c> of the member of that name in the same class (the property the command
     /// reads the value through), its default the value that member falls back to, and the names its <c>if</c> conditions
     /// read say when it exists (<see cref="ParameterDoc.ConditionNames"/>).
@@ -304,7 +304,7 @@ internal static class CommandSourceParser
             if (add is not
                 {
                     Expression: MemberAccessExpressionSyntax { Name.Identifier.Text: "Add" },
-                    ArgumentList.Arguments: [var key, { Expression: InvocationExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.Text: "DynamicParameter" }, ArgumentList.Arguments: [_, { Expression: TypeOfExpressionSyntax typeOf }, ..] } }],
+                    ArgumentList.Arguments: [var key, { Expression: InvocationExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.Text: "DynamicParameter" }, ArgumentList: { Arguments: [_, { Expression: TypeOfExpressionSyntax typeOf }, ..] } described } }],
                 })
             {
                 continue;
@@ -317,7 +317,7 @@ internal static class CommandSourceParser
                 Name = name,
                 TypeText = typeOf.Type.ToString(),
                 Description = description,
-                Uses = [new ParameterUse(string.Empty, false, null, false, false)],
+                Uses = [new ParameterUse(string.Empty, IsMandatory(described.Arguments), null, false, false)],
                 IsDynamic = true,
                 ConditionNames = [.. add.Ancestors().OfType<IfStatementSyntax>().SelectMany(condition => condition.Condition.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>())
                     .Select(identifier => identifier.Identifier.Text).Distinct(StringComparer.Ordinal)],
@@ -326,6 +326,10 @@ internal static class CommandSourceParser
             };
         }
     }
+
+    // "mandatory: true" among a DynamicParameter call's arguments.
+    private static bool IsMandatory(IEnumerable<ArgumentSyntax> arguments)
+        => arguments.Any(argument => argument.NameColon?.Name.Identifier.Text == "mandatory" && argument.Expression.IsKind(SyntaxKind.TrueLiteralExpression));
 
     /// <summary>
     /// A property initializer as the help's default value: a literal is its value, a list its values, a duration

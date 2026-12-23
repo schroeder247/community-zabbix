@@ -76,6 +76,8 @@ Community.Zabbix.PowerShell.Commands.RegisterZbxAgentHandlerCommand.ScriptBlock.
 Community.Zabbix.PowerShell.Commands.RegisterZbxAgentHandlerCommand.Session.get -> Community.Zabbix.PowerShell.Commands.ZabbixAgentSession!
 Community.Zabbix.PowerShell.Commands.RegisterZbxAgentHandlerCommand.Session.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand
+Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.BufferMode.get -> Community.Zabbix.PowerShell.ZabbixBufferMode
+Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.BufferMode.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.HeartbeatInterval.get -> System.TimeSpan
 Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.HeartbeatInterval.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.HostMetadata.get -> string?
@@ -221,6 +223,7 @@ Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.Timeout.get -> S
 Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.Timeout.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.CheckTimeout.get -> System.TimeSpan
 Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.CheckTimeout.set -> void
+Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.GetDynamicParameters() -> object?
 Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.HostMetadataItem.get -> Community.Zabbix.ZabbixItemKey?
 Community.Zabbix.PowerShell.Commands.StartZbxActiveAgentCommand.HostMetadataItem.set -> void
 Community.Zabbix.PowerShell.Commands.StartZbxPassiveAgentCommand.AllowedPsk.get -> System.Collections.IDictionary?

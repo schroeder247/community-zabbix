@@ -449,7 +449,7 @@ refusal, which `Status.LastRefusal` holds.
 - **The checks.** The agent's items answer them, and the [rules every key
   follows](08-custom-items.md#the-rules-every-key-follows) apply. Up to `MaxConcurrentChecks` checks run at once, each bounded
   by the item's timeout or `CheckTimeout`.
-- **The upload.** Values go through an in-memory store per destination and the send loop, as `agent data`. A reply other than
+- **The upload.** Values go through a store per destination, in memory unless you choose another, and the send loop, as `agent data`. A reply other than
   `success` keeps and retries the batch (event 3203). A server that answers `"upload":"disabled"` holds history until it says
   otherwise (event 3206). The agent follows a redirect from an HA cluster, as Zabbix's agent does.
 - **Remote commands.** From Zabbix 7.0, a server hands an active agent the commands an operator or an action runs on its host.
@@ -458,8 +458,12 @@ refusal, which `Status.LastRefusal` holds.
   The result, or the reason it was refused, goes back at once, and is offered for an hour (events 3212 and 3213, which name the
   command's id and never its text).
 - **The sessions.** Each destination, each `AddServerActive`, has its own item list, session, buffer, and heartbeat. The session id is
-  random and new in each process, and the server de-duplicates values within a session, so a restart starts a new session. The
-  buffer is in memory: values not yet sent are lost when the process stops. See [Known limitations](../reference/known-limitations.md).
+  random and new in each process, and the server de-duplicates values within a session, so a restart starts a new session.
+- **The buffer.** It's in memory, so values not yet sent are lost when the process stops, as Zabbix's agent loses them.
+  `UseHybridStore(directory)` moves them to files when the server stays away and at a clean stop, and `UseFileStore(directory)` writes
+  each value to files first, as agent 2's `EnablePersistentBuffer` does. The next process sends what was left before anything new.
+  The values belong to items by id, so they need no database: these are the two choices. See
+  [Spill to disk with a hybrid store](09-stores.md#spill-to-disk-with-a-hybrid-store).
 
 | `ZabbixActiveAgentOptions` | Default | Meaning |
 | --- | --- | --- |
@@ -475,6 +479,7 @@ refusal, which `Status.LastRefusal` holds.
 | `MaxConcurrentChecks` | 4 per processor | How many checks run at once. |
 | `KeyRules`, `IncludeBundledItems` | None, `true` | Which keys the agent answers. See [Bundled items](../reference/bundled-items.md). |
 | `ServerActive`, `Connection`, `MaxItems`, `FullMode`, `Send` | [As on the push agent](#send-to-several-destinations) | `Wait` is refused here too, because checks run on a schedule. |
+| `MemoryBufferSize`, `MemoryBufferAge` | None; 16 MiB and none with a hybrid store | As on the push agent. |
 | `Resilience` | `Config` and `Upload` | How an item list and a batch that failed are asked for and sent again. See [Tune how an agent retries](#tune-how-an-agent-retries). |
 | `Meters` | 30 s, 100 series | How the agent reads the instruments its metrics rules enable, and answers them. See [Send or answer your application's metrics](#send-or-answer-your-applications-metrics). |
 
@@ -912,7 +917,7 @@ The file is read as Zabbix's agents read it:
 | `UserParameter`, `UserParameterDir`, `UnsafeUserParameters`, `Alias`, `LoadModule`, `LoadModulePath`, `Plugins.*`, `PluginSocket`, `PluginTimeout`, `PerfCounter`, `PerfCounterEn` | None | Not read. An agent's items are code: `AddItem`, and [Plugins](08-custom-items.md#load-keys-from-plugins). |
 | `HostInterface`, `HostInterfaceItem` | None | Not read. The SDK's agents send no host interface for autoregistration. |
 | `TLSCipherAll`, `TLSCipherAll13`, `TLSCipherCert`, `TLSCipherCert13`, `TLSCipherPSK`, `TLSCipherPSK13` | None | Not read. .NET's TLS chooses the cipher suites. |
-| `EnablePersistentBuffer`, `PersistentBufferFile`, `PersistentBufferPeriod` | None | Not read. A durable store is code: [Stores](09-stores.md). |
+| `EnablePersistentBuffer`, `PersistentBufferFile`, `PersistentBufferPeriod` | None | Not read. A durable buffer is code, `UseFileStore` or `UseHybridStore` on the active agent's builder: [Stores](09-stores.md). |
 | `SourceIP`, `ListenBacklog`, `ForceActiveChecksOnStart`, `StatusPort`, `ControlSocket` | None | Not read. The SDK's agents have no equivalent. |
 | `LogFile`, `LogFileSize`, `LogType`, `DebugLevel`, `LogRemoteCommands`, `MaxLinesPerSecond`, `PidFile`, `User`, `AllowRoot`, `EnableProfiler`, `ProfilerDir`, `ProfilerInterval`, `ProfilerMaxFilesPerProfile` | None | Not read. Logging, the process and its account are the host's. |
 

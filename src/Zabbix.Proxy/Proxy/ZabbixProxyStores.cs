@@ -57,8 +57,11 @@ internal sealed class ZabbixProxyStores : IAsyncDisposable, IDisposable
     public ZabbixStore<ZabbixProxyTaskResult> Tasks { get; }
 
     /// <summary>Whether any store holds a record not yet leased.</summary>
-    public bool AnyPending()
-        => History.TryPeek(out _) || Discovery.TryPeek(out _) || Autoregistration.TryPeek(out _) || Availability.TryPeek(out _) || Tasks.TryPeek(out _);
+    public bool AnyPending() => History.TryPeek(out _) || AnyPendingBesideHistory();
+
+    /// <summary>Whether a store other than the history's holds a record not yet leased: what goes out without a configuration.</summary>
+    public bool AnyPendingBesideHistory()
+        => Discovery.TryPeek(out _) || Autoregistration.TryPeek(out _) || Availability.TryPeek(out _) || Tasks.TryPeek(out _);
 
     /// <summary>
     /// The values the server never took that end with the proxy, once its loops have stopped: what an in-memory history

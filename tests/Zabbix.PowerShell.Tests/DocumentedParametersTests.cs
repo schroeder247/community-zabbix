@@ -129,10 +129,11 @@ public sealed partial class DocumentedParametersTests
             foreach (AliasAttribute alias in property.GetCustomAttributes<AliasAttribute>(inherit: true)) names.UnionWith(alias.AliasNames);
         }
 
-        // The dynamic parameters: -ThrottleLimit beside -BatchSize, and -Clear beside -UnlinkTemplate
-        // (ZabbixServerCmdlet.AddDynamicParameters).
+        // The dynamic parameters: -ThrottleLimit beside -BatchSize, -Clear beside -UnlinkTemplate, and the buffer's place and
+        // limits beside -BufferMode (each cmdlet's AddDynamicParameters).
         if (names.Contains("BatchSize")) names.Add("ThrottleLimit");
         if (names.Contains("UnlinkTemplate")) names.Add("Clear");
+        if (names.Contains("BufferMode")) names.UnionWith(["BufferPath", "MemoryBufferSize", "MemoryBufferAge"]);
         return names;
     }
 }

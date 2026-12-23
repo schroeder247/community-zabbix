@@ -227,6 +227,10 @@ Community.Zabbix.ZabbixActiveAgentOptions.MaxConcurrentChecks.get -> int
 Community.Zabbix.ZabbixActiveAgentOptions.MaxConcurrentChecks.set -> void
 Community.Zabbix.ZabbixActiveAgentOptions.MaxItems.get -> int?
 Community.Zabbix.ZabbixActiveAgentOptions.MaxItems.set -> void
+Community.Zabbix.ZabbixActiveAgentOptions.MemoryBufferAge.get -> System.TimeSpan?
+Community.Zabbix.ZabbixActiveAgentOptions.MemoryBufferAge.set -> void
+Community.Zabbix.ZabbixActiveAgentOptions.MemoryBufferSize.get -> long?
+Community.Zabbix.ZabbixActiveAgentOptions.MemoryBufferSize.set -> void
 Community.Zabbix.ZabbixActiveAgentOptions.Meters.get -> Community.Zabbix.ZabbixMeterOptions!
 Community.Zabbix.ZabbixActiveAgentOptions.Meters.set -> void
 Community.Zabbix.ZabbixActiveAgentOptions.Name.get -> string?
@@ -613,12 +617,18 @@ static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.WithHostMetadataItem<
 Community.Zabbix.ZabbixActiveAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddServerActive(System.Action<Community.Zabbix.ZabbixClusterBuilder!>! cluster) -> TBuilder
 Community.Zabbix.ZabbixActiveAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddServerActive(System.Net.EndPoint! node) -> TBuilder
 Community.Zabbix.ZabbixActiveAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddServerActive(string! node) -> TBuilder
+Community.Zabbix.ZabbixActiveAgentBuilderExtensions.extension<TBuilder>(TBuilder).UseFileStore(string! directory) -> TBuilder
+Community.Zabbix.ZabbixActiveAgentBuilderExtensions.extension<TBuilder>(TBuilder).UseHybridStore(string! directory) -> TBuilder
+Community.Zabbix.ZabbixActiveAgentBuilderExtensions.extension<TBuilder>(TBuilder).UseMemoryStore() -> TBuilder
 Community.Zabbix.ZabbixPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddServerActive(System.Action<Community.Zabbix.ZabbixClusterBuilder!>! cluster) -> TBuilder
 Community.Zabbix.ZabbixPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddServerActive(System.Net.EndPoint! node) -> TBuilder
 Community.Zabbix.ZabbixPushAgentBuilderExtensions.extension<TBuilder>(TBuilder).AddServerActive(string! node) -> TBuilder
 static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.AddServerActive<TBuilder>(this TBuilder builder, System.Action<Community.Zabbix.ZabbixClusterBuilder!>! cluster) -> TBuilder
 static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.AddServerActive<TBuilder>(this TBuilder builder, System.Net.EndPoint! node) -> TBuilder
 static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.AddServerActive<TBuilder>(this TBuilder builder, string! node) -> TBuilder
+static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.UseFileStore<TBuilder>(this TBuilder builder, string! directory) -> TBuilder
+static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.UseHybridStore<TBuilder>(this TBuilder builder, string! directory) -> TBuilder
+static Community.Zabbix.ZabbixActiveAgentBuilderExtensions.UseMemoryStore<TBuilder>(this TBuilder builder) -> TBuilder
 static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddServerActive<TBuilder>(this TBuilder builder, System.Action<Community.Zabbix.ZabbixClusterBuilder!>! cluster) -> TBuilder
 static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddServerActive<TBuilder>(this TBuilder builder, System.Net.EndPoint! node) -> TBuilder
 static Community.Zabbix.ZabbixPushAgentBuilderExtensions.AddServerActive<TBuilder>(this TBuilder builder, string! node) -> TBuilder

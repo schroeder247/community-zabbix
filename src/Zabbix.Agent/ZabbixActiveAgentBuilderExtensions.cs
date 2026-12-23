@@ -86,7 +86,34 @@ public static class ZabbixActiveAgentBuilderExtensions
         }
 
 
+        /// <summary>
+        /// Keeps the agent's values in plain files beneath <paramref name="directory"/> until the server has them, as Zabbix
+        /// agent 2 does with <c>EnablePersistentBuffer</c>: a value is written to disk once it's collected, so a restart loses
+        /// none that was. Each destination has a directory of its own, named after the agent. A later <c>Use…Store</c>
+        /// replaces it.
+        /// </summary>
+        /// <param name="directory">The directory that holds the stores' own; made when it isn't there. Several components may share it.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentException"><paramref name="directory"/> is empty or white space.</exception>
+        public TBuilder UseFileStore(string directory) => UseStoreIn(builder, directory, ZabbixStoreKind.Durable);
 
+        /// <summary>
+        /// Keeps the agent's values in memory, and moves them to files beneath <paramref name="directory"/> when the server is
+        /// away for long enough to fill it, and at stop. See <see cref="ZabbixHybridStore{T}"/>. A later <c>Use…Store</c>
+        /// replaces it.
+        /// </summary>
+        /// <param name="directory">The directory that holds the stores' own; made when it isn't there. Several components may share it.</param>
+        /// <returns>The builder.</returns>
+        /// <exception cref="ArgumentException"><paramref name="directory"/> is empty or white space.</exception>
+        public TBuilder UseHybridStore(string directory) => UseStoreIn(builder, directory, ZabbixStoreKind.Hybrid);
+
+        /// <summary>Uses the in-memory store, which is the default: it replaces a store an earlier <c>Use…Store</c> chose.</summary>
+        /// <returns>The builder.</returns>
+        public TBuilder UseMemoryStore()
+        {
+            ArgumentNullException.ThrowIfNull(builder);
+            return SetStore(builder, directory: null, ZabbixStoreKind.Memory);
+        }
 
         /// <summary>
         /// Adds a rule that allows the keys <paramref name="key"/> matches, Zabbix's <c>AllowKey</c>, after the rules
@@ -262,5 +289,20 @@ public static class ZabbixActiveAgentBuilderExtensions
             ZabbixItemsBuilderExtensions.AddProvider<TProvider>(builder);
             return builder;
         }
+    }
+
+    private static TBuilder UseStoreIn<TBuilder>(TBuilder builder, string directory, ZabbixStoreKind kind)
+        where TBuilder : IZabbixActiveAgentBuilder
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        ArgumentException.ThrowIfNullOrWhiteSpace(directory);
+        return SetStore(builder, directory, kind);
+    }
+
+    private static TBuilder SetStore<TBuilder>(TBuilder builder, string? directory, ZabbixStoreKind kind)
+        where TBuilder : IZabbixActiveAgentBuilder
+    {
+        builder.Services.Configure<ZabbixActiveAgentOptions>(builder.Name, options => (options.StoreDirectory, options.StorageKind) = (directory, kind));
+        return builder;
     }
 }

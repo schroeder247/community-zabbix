@@ -713,6 +713,68 @@ public sealed class ProxyTests
     }
 
     [Fact]
+    public async Task A_restarted_proxy_keeps_what_its_durable_store_held_until_its_first_configuration_and_then_sends_it()
+    {
+        // Before its first configuration no item is known, and the values an earlier process left were dropped as values of
+        // items the server had taken away: a proxy restarted while its server was down lost its whole backlog.
+        string directory = Path.Combine(Path.GetTempPath(), $"zbx-proxy-{Guid.NewGuid():N}");
+        try
+        {
+            await using (var earlier = new ZabbixFileStore(directory, new ZabbixStorePolicy<ZabbixValue> { Name = "proxy-01" }))
+                await earlier.WriteAsync(new ZabbixValue("web-01", "cpu", "1", DateTimeOffset.UtcNow), TestContext.Current.CancellationToken);
+            await using FakeProxyServer server = await ServerAsync();
+            server.RefuseConfigs = int.MaxValue;
+            var turned = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            await using Running proxy = await StartAsync(server.Node, o =>
+            {
+                o.WaitForServerAtStart = false;
+                o.OfflineBuffer = TimeSpan.FromHours(1);
+            }, builder => builder.UseFileStore(directory).AddProvider((_, _) =>
+            {
+                turned.TrySetResult();                                                       // an upload turn with no configuration held
+                return ValueTask.FromResult<ZabbixProxyDataPage?>(null);
+            }));
+            await turned.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+
+            server.RefuseConfigs = 0;
+            await NextPageAsync(server);
+
+            Assert.Equal(["1"], server.Stored.Select(value => value.Value));
+            Assert.DoesNotContain(proxy.Logs.GetSnapshot(), record => record.Id.Id == 7014);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task A_proxy_stopped_before_its_first_configuration_leaves_its_durable_store_as_it_was_and_doesn_t_wait_to_drain_it()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), $"zbx-proxy-{Guid.NewGuid():N}");
+        var policy = new ZabbixStorePolicy<ZabbixValue> { Name = "proxy-01" };
+        try
+        {
+            await using (var earlier = new ZabbixFileStore(directory, policy))
+                await earlier.WriteAsync(new ZabbixValue("web-01", "cpu", "1", DateTimeOffset.UtcNow), TestContext.Current.CancellationToken);
+            await using FakeProxyServer server = await ServerAsync();
+            server.RefuseConfigs = int.MaxValue;
+            Running proxy = await StartAsync(server.Node, o => { o.WaitForServerAtStart = false; o.DrainTimeout = TimeSpan.FromHours(1); }, builder => builder.UseFileStore(directory));
+
+            await proxy.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+
+            await using var after = new ZabbixFileStore(directory, policy);
+            Assert.True(await after.WaitToLeaseAsync(TestContext.Current.CancellationToken));
+            Assert.True(after.TryLease(out ZabbixStoreEntry<ZabbixValue> kept));
+            Assert.Equal("1", kept.Record.Value);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task An_unreachable_server_leaves_the_held_configuration_and_logs_a_warning()
     {
         using var closed = new TcpListener(IPAddress.Loopback, 0);

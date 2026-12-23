@@ -90,6 +90,7 @@ for Npgsql. With SQLite the database is a file and needs no server: the line is
 - `UseFileStore(directory)` keeps the values in files instead, with no database and no other package. See
   [Use the file store](#use-the-file-store).
 - `UseMemoryStore()` chooses the in-memory store, the default. A later `Use…Store` replaces an earlier one.
+- An [active agent's](07-agents.md#answer-the-servers-active-checks) builder has `UseFileStore`, `UseHybridStore` and `UseMemoryStore`.
 - A [proxy's](11-proxies.md#keep-values-through-an-outage) builder has the same verbs, and builds one store for its history, named
   after the proxy. Its policy also carries the proxy's offline buffer and admission rule.
 
@@ -108,9 +109,10 @@ await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01"
     .Build();
 ```
 
-`UseHybridStore` is on the push agent's builder too. The directory form spills to a [file store](#use-the-file-store). To spill to
+`UseHybridStore` is on the push agent's and the active agent's builders too. The directory form spills to a [file store](#use-the-file-store). To spill to
 a database, give the EF Core package's form a provider, as in `.UseHybridStore(db => db.UseNpgsql(buffer))`. To spill to a store of
-your own, give a factory that returns a `ZabbixPersistentStore<ZabbixValue>`.
+your own, give a factory that returns a `ZabbixPersistentStore<ZabbixValue>`. An active agent takes the directory form only, because
+what it stores is a check's result for an item id, not a `ZabbixValue`.
 
 The store spills when:
 
@@ -280,7 +282,8 @@ Console.WriteLine(files.Location);
   value in it has been acknowledged.
 - **A crash leaves whole commits.** Every commit carries a checksum. A commit the process didn't live to finish is cut off at the next
   start, and a damaged one is passed over. Both are logged (event 2001), and the values around them are kept.
-- **A directory belongs to one store.** A second store or process on it fails its first use with `IOException`.
+- **A directory belongs to one store.** A second store or process on it fails with `IOException`: an agent or a proxy at its
+  start, which a directory that can't be written ends too, and a store you made yourself at its first use.
 - Give it a local disk. The lock and the flush are only as good as the file system's.
 
 ## Use the EF Core store
