@@ -44,9 +44,10 @@ jobs:
         uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           languages: csharp
+          # The committed source, without a build: a traced build also extracts the thousands of files the serializer's
+          # generator writes for each target, which alone takes longer than this job's limit.
+          build-mode: none
           queries: security-extended
-      - name: Build
-        run: dotnet build Zabbix.slnx --configuration Release
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
