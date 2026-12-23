@@ -41,7 +41,7 @@ ID of the image used as the icon when the mapping matches.
 | --- | --- |
 | Type | `ZabbixImageId` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | ImageId |
 | Required | True |
 | Position | 0 |
 | Default value | None |

@@ -55,10 +55,10 @@ Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer '127.0.0.1' -Port 30160
 
 ```powershell
 Stop-ZbxSession -Name 'web-agent'
-@(Get-ZbxSession -Name 'web-agent').Count
+Get-ZbxSession | Select-Object Name
 ```
 
-Closes the agent's listener, so its port is free again.
+Closes the agent's listener, so its port is free again; the proxy keeps running.
 
 ### Example 2: Stop every proxy
 

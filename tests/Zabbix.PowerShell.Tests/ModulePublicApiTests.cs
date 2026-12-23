@@ -203,6 +203,7 @@ public sealed class ModulePublicApiTests
         ["Community.Zabbix.PowerShell.Commands.ZabbixEndpoint"] = "Connect-ZbxServer's checks of the URL typed, before the SDK's own rule (ZabbixClientOptions.GetApiEndpoint)",
         ["Community.Zabbix.PowerShell.Commands.ZabbixProxyRegistrations"] = "what a proxy session's scriptblocks are registered as, the one task handler and the data providers by name: both kinds of proxy session hold them the same way",
         ["Community.Zabbix.PowerShell.Sessions.ZabbixEndRequest"] = "a runspace's word that its process was asked to end (SIGTERM), which Wait-ZbxSession takes and every later wait in the runspace reads: an application has IHostApplicationLifetime for this, and a script has only the module",
+        ["Community.Zabbix.PowerShell.ZabbixBuilderDefaults"] = "what a New- helper fills in when its parameters are left out, as Zabbix's own form does; a C# program names each field of the request it sends, or builds an interface with the SDK's ZabbixInterface",
         ["Community.Zabbix.PowerShell.Commands.ZabbixTagCommandText"] = "the tag commands' text for -WhatIf and their messages",
         ["Community.Zabbix.PowerShell.Diagnostics.ZabbixHandlerOperation"] = ShellTelemetry,
         ["Community.Zabbix.PowerShell.Diagnostics.ZabbixPowerShellLog"] = ShellTelemetry,

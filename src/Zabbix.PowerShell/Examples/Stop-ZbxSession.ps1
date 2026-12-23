@@ -16,9 +16,9 @@ Start-ZbxPassiveAgent -Name 'web-agent' -HostName 'web-01' -AllowedPeer '127.0.0
 Start-ZbxPassiveProxy -Name 'dmz-proxy' -AllowedServer '127.0.0.1' -Port 30160
 
 #region Stop one session by name
-# Closes the agent's listener, so its port is free again.
+# Closes the agent's listener, so its port is free again; the proxy keeps running.
 Stop-ZbxSession -Name 'web-agent'
-@(Get-ZbxSession -Name 'web-agent').Count
+Get-ZbxSession | Select-Object Name
 #endregion
 
 #region Stop every proxy

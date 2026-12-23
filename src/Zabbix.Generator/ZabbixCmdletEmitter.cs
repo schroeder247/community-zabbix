@@ -1315,21 +1315,11 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append("            && !MyInvocation.BoundParameters.ContainsKey(nameof(InterfaceDns)) && !MyInvocation.BoundParameters.ContainsKey(nameof(InterfacePort))\n");
         code.Append("            && !MyInvocation.BoundParameters.ContainsKey(nameof(UseIP)))\n");
         code.Append("            return interfaces;\n");
-        code.Append("        global::Community.Zabbix.ZabbixInterfaceType type = InterfaceType ?? global::Community.Zabbix.ZabbixInterfaceType.Agent;\n");
-        // -InterfaceDns alone must not create useip=1 on 127.0.0.1, an interface that never reaches the named host. A DNS name without an address means connect by DNS, unless -UseIP says otherwise.
-        code.Append("        bool useIP = MyInvocation.BoundParameters.ContainsKey(nameof(UseIP)) ? UseIP.IsPresent : InterfaceDns is null || InterfaceIP is not null;\n");
-        code.Append("        var shorthand = new global::Community.Zabbix.Requests.ZabbixHostInterfaceRequest\n        {\n");
-        code.Append("            Type = type,\n            Main = global::Community.Zabbix.ZabbixInterfacePriority.Primary,\n            UseIP = useIP ? global::Community.Zabbix.ZabbixHostInterfaceUseIP.IP : global::Community.Zabbix.ZabbixHostInterfaceUseIP.Dns,\n");
-        code.Append("            IP = InterfaceIP ?? (useIP ? \"127.0.0.1\" : string.Empty),\n            Dns = InterfaceDns ?? string.Empty,\n");
-        // The port and details Zabbix's frontend fills in for the type (the SDK's ZabbixInterface): Zabbix refuses an SNMP
-        // interface without its details ("Incorrect arguments passed to function").
-        code.Append("            Port = InterfacePort is { } port ? port : type switch\n            {\n");
-        code.Append("                global::Community.Zabbix.ZabbixInterfaceType.Snmp => 161,\n                global::Community.Zabbix.ZabbixInterfaceType.Ipmi => 623,\n");
-        code.Append("                global::Community.Zabbix.ZabbixInterfaceType.Jmx => 12345,\n                _ => 10050,\n            },\n");
-        code.Append("            Details = type == global::Community.Zabbix.ZabbixInterfaceType.Snmp\n");
-        code.Append("                ? new global::Community.Zabbix.Requests.ZabbixHostInterfaceDetailRequest { Version = global::Community.Zabbix.ZabbixSnmpVersion.V2c, Community = \"{$SNMP_COMMUNITY}\" }\n");
-        code.Append("                : null,\n");
-        code.Append("        };\n");
+        // What the shorthand leaves out is what New-ZbxInterface fills in too: the frontend's own defaults.
+        code.Append("        var shorthand = ZabbixBuilderDefaults.Complete(new global::Community.Zabbix.Requests.ZabbixHostInterfaceRequest\n        {\n");
+        code.Append("            Type = InterfaceType,\n            IP = InterfaceIP,\n            Dns = InterfaceDns,\n            Port = InterfacePort,\n");
+        code.Append("            UseIP = !MyInvocation.BoundParameters.ContainsKey(nameof(UseIP)) ? null : UseIP.IsPresent ? global::Community.Zabbix.ZabbixHostInterfaceUseIP.IP : global::Community.Zabbix.ZabbixHostInterfaceUseIP.Dns,\n");
+        code.Append("        });\n");
         code.Append("        return interfaces is null ? [shorthand] : [.. interfaces, shorthand];\n    }\n");
     }
 
@@ -1580,11 +1570,18 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
 
     // The same, by the parameter's type: a typed id (ZabbixHostGroupId, ZabbixHostGroupId[]?) names its object.
     private string IdCompleterOfType(string parameterType)
+        => IdObjectOf(parameterType) is { } apiObject ? IdCompleter(apiObject) : string.Empty;
+
+    // The API object an id type is the id of, and what the module knows of that object; null for any other type.
+    private string? IdObjectOf(string parameterType)
     {
         string element = parameterType.TrimEnd('?');
         if (element.EndsWith("[]", StringComparison.Ordinal)) element = element[..^2].TrimEnd('?');
-        return _ids.Declared.Where(d => _ids.Of(d.Object) == element).Select(d => d.Object).ToList() is [string apiObject] ? IdCompleter(apiObject) : string.Empty;
+        return _ids.Declared.Where(d => _ids.Of(d.Object) == element).Select(d => d.Object).ToList() is [string apiObject] ? apiObject : null;
     }
+
+    private EntityInfo? IdEntityOf(string parameterType)
+        => IdObjectOf(parameterType) is { } apiObject ? _entityByObject.GetValueOrDefault(apiObject) : null;
 
     // The base commands read and clear -Id as numbers (ZabbixGetCmdlet, ZabbixTargetCmdlet).
     // The object whose id the records of a many-per-id object are read by (history by item,
@@ -1808,6 +1805,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append(summary);
         if (several) code.Append(" Several names create one object each, every one with the other parameters' values.");
         if (condition is not null) code.Append(' ').Append(Doc(char.ToUpperInvariant(condition[0]) + condition[1..] + ".", condition));
+        if (builder?.Defaults.FirstOrDefault(note => note.Wire == field.Wire)?.Text is { } filled) code.Append(' ').Append(Doc(filled, filled));
         // A builder talks to no server, so its references take ids and objects, never a name (decisions.md: a builder's ids
         // stay ids).
         if (info.Reference is not null) code.Append(serviceObject is null ? " Ids or objects (e.g. from Get-Zbx" : " Ids, names, or objects (e.g. from Get-Zbx").Append(info.Reference.EntityNoun).Append(").");
@@ -1865,6 +1863,10 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         if (info.IdReference is not null) aliases.Add(Singular(field));
         if (!renames && cmdletProperty != field.Name && HidesCmdletMember(field.Name)) aliases.Insert(0, field.Name);
         if (!renames && cmdletProperty != Singular(field) && HidesCmdletMember(Singular(field))) aliases.Insert(0, Singular(field));
+        // The id a builder requires takes the referenced object's own id name too, the property that object carries it by
+        // (-IconId: an image's ImageId), so Get-Zbx<Object> pipes into it.
+        if (builder is not null && field.Required && IdEntityOf(info.Type) is { } referenced && !_types[builder.Record].Fields.Any(other => string.Equals(BuilderPropertyName(builder, other), referenced.IdMember, StringComparison.OrdinalIgnoreCase)))
+            aliases.Add(referenced.IdMember);
         aliases.RemoveAll(alias => string.Equals(alias, cmdletProperty, StringComparison.OrdinalIgnoreCase));
         if (aliases.Count > 0)
             code.Append("    [global::System.Management.Automation.Alias(").Append(string.Join(", ", aliases.Distinct(StringComparer.OrdinalIgnoreCase).Select(Lit))).Append(")]\n");
@@ -2254,10 +2256,12 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
                 EmitParameter(code, null, field, info, conceptKey: concept, position: Array.IndexOf(positional, field.Wire) is var at and >= 0 ? at : null);
             string recordType = Qualified(recordName);
             if (builder.Source is { } source) code.Append("    private protected override global::System.Type? Source => typeof(").Append(Qualified(source)).Append(");\n\n");
-            code.Append("    private protected override object Build() => new ").Append(recordType).Append("\n    {\n");
+            // What the server requires and the caller left out, where the frontend fills it in as well (cmdlets.builders.defaults).
+            string complete = builder.Defaults.Count > 0 ? "ZabbixBuilderDefaults.Complete(" : string.Empty;
+            code.Append("    private protected override object Build() => ").Append(complete).Append("new ").Append(recordType).Append("\n    {\n");
             foreach ((FieldDescription field, ParamInfo info) in parameters)
                 Obsolete(code, field).Append("        ").Append(field.Name).Append(" = ").Append(BuilderValue(field, info, BuilderPropertyName(builder, field))).Append(",\n").Append(Restored(field));
-            code.Append("    };\n}\n\n");
+            code.Append(builder.Defaults.Count > 0 ? "    });\n}\n\n" : "    };\n}\n\n");
         }
         return code.ToString();
     }

@@ -19,8 +19,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **A `New-` command for every part of a Zabbix object**, 52 new ones, so no command needs a hashtable: `New-ZbxPreprocessingStep`,
   `New-ZbxMacro`, `New-ZbxUserMedia`, `New-ZbxValueMapping`, `New-ZbxGraphItem`, `New-ZbxSnmpDetail`, `New-ZbxActionMessage`,
   `New-ZbxImportRule` and the others. Each builds a typed object locally and sends nothing. Its fields complete with Tab, and
-  each piped row or Zabbix object gives one part ([ADR 0039](docs/adr/0039-powershell-helpers-and-sessions.md)). A hashtable is
-  still accepted wherever it was.
+  each piped row or Zabbix object gives one part ([ADR 0039](docs/adr/0039-powershell-helpers-and-sessions.md)). What the server
+  requires and Zabbix's own form fills in is filled in: `New-ZbxInterface Agent -IP 10.0.0.12` is a whole interface. A hashtable
+  is still accepted wherever it was.
 - **`-Tag` on the `Get-` commands of tagged objects**, and `New-ZbxTagFilter` for the comparisons a name and a value can't say
   (`Like`, `NotExists`).
 - **`Add-ZbxTag` and `Remove-ZbxTag` work on every object with tags**: templates, items, triggers, web scenarios, services and the
@@ -575,6 +576,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - **Pipelines in PowerShell**: `Invoke-ZbxDiagnostic` given a `$null` proxy from a pipeline refuses it instead of asking the server
   itself, and `New-ZbxAgentHandler` takes its values from a piped object's properties.
+- **A map is shared with the user or the user group you name.** `ZabbixMapUserRequest` had no `UserId` and `ZabbixMapUserGroupRequest` no
+  `UserGroupId`, so every share was refused. Both are required now, with `Permission`.
+- **`Set-ZbxHttpTest -Step` numbers new steps by their position**, as `New-ZbxHttpTest` does. An existing step (`httpstepid`) keeps its number.
 
 - **The file store starts after a power cut that left its newest file empty.** Some file systems keep a new file's length and lose what was
   written to it, and the store then refused to start.

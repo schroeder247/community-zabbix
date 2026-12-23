@@ -321,7 +321,7 @@ Get-ZbxHost -Name 'lab-*' -Include Tags |
 The exercises' *Lab* group and hosts stay: chapters 4 and 5 use them. Remove what the chapter's own samples created:
 
 ```powershell
-Get-ZbxHost -Name 'web-*' | Remove-ZbxHost -Confirm:$false
+Get-ZbxHost -Name 'web-*', 'shop-01' | Remove-ZbxHost -Confirm:$false
 Remove-ZbxHostGroup -Name 'Web servers', 'SQL servers' -Confirm:$false
 ```
 

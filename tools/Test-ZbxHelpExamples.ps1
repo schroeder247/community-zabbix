@@ -443,6 +443,10 @@ function Get-CommandName([string]$Text) {
 
 # Commands that read a database the lab's servers don't have, with the reason their help scripts are reported as excluded.
 $NeedsMore = [ordered]@{ 'Get-ZbxApm*' = 'reads the ClickHouse database Zabbix 8.0 keeps application data in, and the lab has none' }
+# Help scripts that send a field a later version brought, with that version. The SDK leaves a request's fields to the server
+# to judge, so on an older one the answer is the server's refusal, not a ZabbixVersionException.
+$NeedsVersion = [ordered]@{ 'New-ZbxMacroConfig' = [version]'7.4' }
+$ServerVersion = [version](Invoke-RestMethod $Uri -Method Post -ContentType 'application/json-rpc' -Body '{"jsonrpc":"2.0","method":"apiinfo.version","params":[],"id":1}').result
 
 # One example to run: its row's names, its text, its setup and words, and how it may share the server.
 $items = [System.Collections.Generic.List[object]]::new()
@@ -467,6 +471,10 @@ foreach ($file in $files) {
     $missing = $NeedsMore.Keys | Where-Object { $file.BaseName -like $_ } | Select-Object -First 1
     if ($missing) {
         $rows[$rows.Count + $items.Count] = [pscustomobject][ordered]@{ Kind = 'Script'; Cmdlet = $file.BaseName; Example = ''; Status = 'Excluded'; Passed = $true; Output = 0; Seconds = 0; Error = $NeedsMore[$missing] }
+        continue
+    }
+    if ($NeedsVersion.Contains($file.BaseName) -and $ServerVersion -lt $NeedsVersion[$file.BaseName]) {
+        $rows[$rows.Count + $items.Count] = [pscustomobject][ordered]@{ Kind = 'Script'; Cmdlet = $file.BaseName; Example = ''; Status = 'NotInVersion'; Passed = $true; Output = 0; Seconds = 0; Error = "sends a field that Zabbix $($NeedsVersion[$file.BaseName]) brought" }
         continue
     }
     Add-Example 'Script' $file.BaseName '' $text '' $extra @()

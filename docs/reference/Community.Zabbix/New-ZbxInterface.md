@@ -37,14 +37,14 @@ They use these [example objects](README.md#example-objects), which the script on
 
 ```powershell
 $interfaces = @(
-    New-ZbxInterface Agent -IP '10.0.0.12' -Port 10050 -UseIP IP -Main Primary
-    New-ZbxInterface Snmp -Dns 'web-02.example.com' -Port 161 -UseIP Dns -Main Primary -Details (New-ZbxSnmpDetail -Version V2c -Community '{$SNMP_COMMUNITY}')
+    New-ZbxInterface Agent -IP '10.0.0.12'
+    New-ZbxInterface Snmp -Dns 'web-02.example.com'
 )
 New-ZbxHost -Name 'web-02' -Group 'Web servers' -Interface $interfaces | Out-Null
 Get-ZbxHostInterface -Host 'web-02' | Select-Object Type, IP, Dns, Port
 ```
 
-The agent interface is found by its address, the SNMP interface by its name in DNS.
+The agent interface is found by its address, the SNMP interface by its name in DNS. The port, and the community of the SNMP interface, are the ones Zabbix's own form fills in: 10050, 161 and {$SNMP_COMMUNITY}.
 
 ## PARAMETERS
 
@@ -65,7 +65,7 @@ The owning host of the interface, by ID.
 
 ### -Type
 
-The kind of interface: agent, SNMP, IPMI or JMX.
+The kind of interface: agent, SNMP, IPMI or JMX. Default Agent.
 
 | | |
 | --- | --- |
@@ -80,7 +80,7 @@ The kind of interface: agent, SNMP, IPMI or JMX.
 
 ### -IP
 
-The IP address used to connect to the host; may be empty when DNS is used.
+The IP address used to connect to the host; may be empty when DNS is used. Default 127.0.0.1, or none when -Dns is given.
 
 | | |
 | --- | --- |
@@ -95,7 +95,7 @@ The IP address used to connect to the host; may be empty when DNS is used.
 
 ### -Dns
 
-The DNS name used to connect to the host; may be empty when the IP address is used.
+The DNS name used to connect to the host; may be empty when the IP address is used. Default none.
 
 | | |
 | --- | --- |
@@ -110,7 +110,7 @@ The DNS name used to connect to the host; may be empty when the IP address is us
 
 ### -Port
 
-Interface port number; user macros are allowed.
+Interface port number; user macros are allowed. Default 10050, or the port of the type: 161 for Snmp, 623 for Ipmi, 12345 for Jmx.
 
 | | |
 | --- | --- |
@@ -125,7 +125,7 @@ Interface port number; user macros are allowed.
 
 ### -UseIP
 
-Whether the server connects through the IP address or the DNS name.
+Whether the server connects through the IP address or the DNS name. Default: by IP, or by DNS when only -Dns is given.
 
 | | |
 | --- | --- |
@@ -140,7 +140,7 @@ Whether the server connects through the IP address or the DNS name.
 
 ### -Main
 
-Whether the interface is the default interface for its type on the host; each type in use needs exactly one default.
+Whether the interface is the default interface for its type on the host; each type in use needs exactly one default. Default Primary.
 
 | | |
 | --- | --- |
@@ -155,7 +155,7 @@ Whether the interface is the default interface for its type on the host; each ty
 
 ### -Details
 
-The SNMP settings of the interface; required for SNMP interfaces.
+The SNMP settings of the interface; required for SNMP interfaces. Default SNMPv2c with the community {$SNMP_COMMUNITY}.
 
 | | |
 | --- | --- |
@@ -170,7 +170,7 @@ The SNMP settings of the interface; required for SNMP interfaces.
 
 ### -InterfaceId
 
-The ID of an existing interface to update.
+The ID of an existing interface to update. With it, the interface changes only in what is given, and nothing takes a default.
 
 | | |
 | --- | --- |

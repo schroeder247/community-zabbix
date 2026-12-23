@@ -4,6 +4,7 @@
 // SPDX-FileCopyrightText: 2026 Community Zabbix contributors
 // SPDX-License-Identifier: MPL-2.0
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Community.Zabbix.PowerShell.Tests;
 
@@ -128,5 +129,95 @@ public sealed class HelperUseTests
         {
             shell.Invoke("Get-ZbxSession | Stop-ZbxSession -Confirm:$false");
         }
+    }
+
+    /// <summary>A helper call, and the wire form of the part it builds: the server refuses each without the fields filled in.</summary>
+    public static TheoryData<string, string> Completed => new()
+    {
+        { "New-ZbxInterface", """{"type":1,"ip":"127.0.0.1","dns":"","port":"10050","useip":1,"main":1}""" },
+        { "New-ZbxInterface Agent -IP 10.0.0.1", """{"type":1,"ip":"10.0.0.1","dns":"","port":"10050","useip":1,"main":1}""" },
+        { "New-ZbxInterface Ipmi -Dns web -Main Secondary", """{"type":3,"ip":"","dns":"web","port":"623","useip":0,"main":0}""" },
+        { "New-ZbxInterface Jmx -IP 10.0.0.1 -Dns web -Port 9999", """{"type":4,"ip":"10.0.0.1","dns":"web","port":"9999","useip":1,"main":1}""" },
+        { "New-ZbxInterface Snmp -Dns web", """{"type":2,"ip":"","dns":"web","port":"161","useip":0,"main":1,"details":{"version":2,"community":"{$SNMP_COMMUNITY}"}}""" },
+        { "New-ZbxInterface -InterfaceId 7 -Port 10060", """{"interfaceid":"7","port":"10060"}""" },
+        { "New-ZbxPreprocessingStep JsonPath '$.a'", """{"type":12,"params":"$.a","error_handler":0}""" },
+        { "New-ZbxPreprocessingStep JsonPath '$.a' -ErrorHandler SetValue -ErrorHandlerParameters 0", """{"type":12,"params":"$.a","error_handler":2,"error_handler_params":"0"}""" },
+        { "New-ZbxPreprocessingStep ValidateNotSupported '-1'", """{"type":26,"params":"-1"}""" },
+        { "New-ZbxActionMessage 'Down' 'It is down'", """{"subject":"Down","message":"It is down","default_msg":"0"}""" },
+        { "New-ZbxActionMessage", "{}" },
+        { "New-ZbxActionMessage -DefaultMessage", """{"default_msg":"1"}""" },
+    };
+
+    [Theory]
+    [MemberData(nameof(Completed))]
+    public void A_helper_fills_in_what_the_server_requires_and_changes_nothing_given(string script, string expected)
+    {
+        using Shell shell = Shell.Open();
+
+        Run run = shell.Invoke(script);
+
+        Assert.Empty(run.Errors);
+        object part = Assert.Single(run.Output).BaseObject;
+        JsonNode sent = JsonNode.Parse(JsonSerializer.Serialize(part, ZabbixJson.Options.GetTypeInfo(part.GetType())))!;
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(expected), sent), sent.ToJsonString());
+    }
+
+    [Fact]
+    public async Task Web_scenario_steps_are_numbered_by_position_on_create_and_update_and_an_existing_step_keeps_its_own()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("httptest.get", """[{"httptestid":"5","name":"Shop"}]""").On("httptest.update", """{"httptestids":["5"]}""").On("httptest.create", """{"httptestids":["6"]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run built = shell.Invoke("$steps = (New-ZbxHttpTestStep Home https://a), (New-ZbxHttpTestStep Cart https://a/cart); New-ZbxHttpTest -Name Shop -Host 1 -Step $steps -Confirm:$false; Set-ZbxHttpTest -Id 5 -Step $steps -Confirm:$false");
+        Run mixed = shell.Invoke("Set-ZbxHttpTest -Id 5 -Step @{ httpstepid = 9; name = 'Home' }, @{ name = 'Cart'; url = 'https://a/cart' }, @{ StepNumber = 7; name = 'Pay'; url = 'https://a/pay' } -Confirm:$false");
+
+        Assert.Empty(built.Errors);
+        Assert.Empty(mixed.Errors);
+        Assert.Equal(
+            ["1,2", "1,2", ",2,7"],
+            server.ParamsOf("httptest.create").Concat(server.ParamsOf("httptest.update"))
+                .Select(sent => sent.ValueKind == JsonValueKind.Array ? sent[0] : sent)
+                .Select(sent => string.Join(',', sent.GetProperty("steps").EnumerateArray().Select(step => step.TryGetProperty("no", out JsonElement no) ? no.GetRawText().Trim('"') : string.Empty))));
+    }
+
+    [Fact]
+    public async Task A_dashboards_share_is_a_maps_too_with_the_user_and_the_group_it_names()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("usergroup.get", """[{"usrgrpid":"8","name":"Operators"}]""").On("map.create", """{"sysmapids":["3"]}""").On("map.get", """[{"sysmapid":"3","name":"Office"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("New-ZbxMap -Name Office -Width 600 -Height 300 -UserGroup (Get-ZbxUserGroup | New-ZbxDashboardUserGroup -Permission Read) -User (New-ZbxDashboardUser 4 ReadWrite) -Confirm:$false");
+
+        Assert.Empty(run.Errors);
+        JsonElement sent = Assert.Single(server.ParamsOf("map.create"));
+        if (sent.ValueKind == JsonValueKind.Array) sent = sent[0];
+        Assert.Equal(("8", "4"), (sent.GetProperty("userGroups")[0].GetProperty("usrgrpid").GetString(), sent.GetProperty("users")[0].GetProperty("userid").GetString()));
+    }
+
+    /// <summary>A read object, and the helper that takes its id under another name or type.</summary>
+    public static TheoryData<string, string, string, string> Referenced => new()
+    {
+        { "itemprototype.get", """[{"itemid":"21"},{"itemid":"22"}]""", "Get-ZbxItemPrototype | New-ZbxGraphItem -Color DD0000 | ForEach-Object { $_.ItemId.Value }", "21,22" },
+        { "item.get", """[{"itemid":"21"},{"itemid":"22"}]""", "Get-ZbxItem | New-ZbxGraphItem -Color DD0000 | ForEach-Object { $_.ItemId.Value }", "21,22" },
+        { "image.get", """[{"imageid":"5"},{"imageid":"6"}]""", "Get-ZbxImage | New-ZbxIconMapping -InventoryLink Os -Expression Linux | ForEach-Object { $_.IconId.Value }", "5,6" },
+    };
+
+    [Theory]
+    [MemberData(nameof(Referenced))]
+    public async Task A_read_object_gives_a_helper_its_id_whatever_the_part_calls_it(string method, string answer, string script, string expected)
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On(method, answer);
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke(script);
+
+        Assert.Empty(run.Errors);
+        Assert.Equal(expected, string.Join(',', run.Output));
     }
 }

@@ -20889,6 +20889,9 @@
   },
   "MapUserGroupRequest": {
    "fields": {
+    "usrgrpid": {
+     "summary": "ID of the user group the map is shared with."
+    },
     "permission": {
      "summary": "Access the user group has to the map: read-only or read-write."
     }
@@ -20896,6 +20899,9 @@
   },
   "MapUserRequest": {
    "fields": {
+    "userid": {
+     "summary": "ID of the user the map is shared with."
+    },
     "permission": {
      "summary": "Access the user has to the map: read-only or read-write."
     }
@@ -28882,7 +28888,7 @@
   }
  },
  "extraFields": {
-  "_source": "host.create/update/massadd and hostinterface.* hand interfaces to hostinterface.create (CHost.php:731, CHostInterface.php); the SNMP details are the interface_snmp row; drule.create/update validate dchecks by hand (CDRule::validateDChecks, 7.0:496) and store each as a dchecks row (CDRule::createDChecks), so the list is the dchecks table's columns; map selements carry elements (one id by elementtype) and urls (sysmap_element_url rows), CMapElement.php 8.0:58-170; map.create/update take urls (sysmap_url rows, CMap.php 8.0:2456, 7.0:1748); map.update takes shapes, users and userGroups as map.create validates them, checked on the zbx_array_diff of old and new (CMap.php 8.0:3097-3110), a shape naming its sysmap_shapeid to change it; graph and graph prototype create/update take gitems, the graphs_items rows CGraphGeneral::validateCreate/Update checks by hand (itemid, color required on create; gitemid names an existing one, CGraphGeneral.php 8.0:560-640); host.create, host.update and host.massupdate take inventory, an object of host_inventory's columns that CHost stores as that row (CHost.php 7.0:731-742, 8.0 createInventories/updateInventories); the row's inventory_mode is the host's own inventory_mode, never read from the object",
+  "_source": "host.create/update/massadd and hostinterface.* hand interfaces to hostinterface.create (CHost.php:731, CHostInterface.php); the SNMP details are the interface_snmp row; drule.create/update validate dchecks by hand (CDRule::validateDChecks, 7.0:496) and store each as a dchecks row (CDRule::createDChecks), so the list is the dchecks table's columns; map selements carry elements (one id by elementtype) and urls (sysmap_element_url rows), CMapElement.php 8.0:58-170; map.create/update take urls (sysmap_url rows, CMap.php 8.0:2456, 7.0:1748); map.update takes shapes, users and userGroups as map.create validates them, checked on the zbx_array_diff of old and new (CMap.php 8.0:3097-3110), a shape naming its sysmap_shapeid to change it; graph and graph prototype create/update take gitems, the graphs_items rows CGraphGeneral::validateCreate/Update checks by hand (itemid, color required on create; gitemid names an existing one, CGraphGeneral.php 8.0:560-640); host.create, host.update and host.massupdate take inventory, an object of host_inventory's columns that CHost stores as that row (CHost.php 7.0:731-742, 8.0 createInventories/updateInventories); the row's inventory_mode is the host's own inventory_mode, never read from the object; map.create and map.update check a share's userid and usrgrpid by hand beside its permission (CMap::validateCreate and validateUpdate, CMap.php 7.0:696, 771, 1176, 1250; 7.4:760, 835, 1250, 1324; 8.0:761, 836, 1251, 1325)",
   "host.create": {
    "interfaces": "list:hostinterface.create",
    "inventory": "table:host_inventory"
@@ -28922,7 +28928,9 @@
   "map.create": {
    "selements.elements": "list:fields:hostid=id,groupid=id,sysmapid=id,triggerid=id",
    "selements.urls": "list:table:sysmap_element_url",
-   "urls": "list:table:sysmap_url"
+   "urls": "list:table:sysmap_url",
+   "users.userid": "id",
+   "userGroups.usrgrpid": "id"
   },
   "map.update": {
    "selements.elements": "list:fields:hostid=id,groupid=id,sysmapid=id,triggerid=id",
@@ -28931,7 +28939,9 @@
    "shapes": "field:map.create/shapes",
    "shapes.sysmap_shapeid": "id",
    "users": "field:map.create/users",
-   "userGroups": "field:map.create/userGroups"
+   "userGroups": "field:map.create/userGroups",
+   "users.userid": "id",
+   "userGroups.usrgrpid": "id"
   },
   "graph.create": {
    "gitems": "list:fields:itemid=id!,color=string!,drawtype=int,sortorder=int,yaxisside=int,calc_fnc=int,type=int"
@@ -28947,7 +28957,7 @@
   }
  },
  "requiredFields": {
-  "_source": "a field the service requires by hand, which the extractor reads no rule for, or of a shape lent from another method (extraFields): a discovery rule's checks on create, which refuses a rule with none or an empty list (CDRule::validateCreate: Cannot save discovery rule without checks., CDRule.php 7.0:269-274, 7.4:268-273, 8.0:263-268; update refuses only a list given empty, 8.0:400-406, so they stay optional there); a discovery check's type, on create and update alike (CDRule::validateDChecks: Field \"type\" is mandatory., CDRule.php 7.0:559, 7.4:562, 8.0:514); a replaced interface's type (CHostInterface::replaceHostInterfaces checks it with check_db_fields, CHostInterface.php 7.0:870, 7.4:871). Keyed by a record's name, a field of one record the overlay's nested section shares: a tag filter's tag, API_REQUIRED on event.get, problem.get, service.get (tags and problem_tags) and sla.get in every version (CEvent.php 7.0:114, 7.4:112, 8.0:113; CProblem.php:89; CService.php:104; CSla.php:73) and on host.get and item.get from 8.0 (CHost.php 8.0:536, CItem.php 8.0:447); a filter without a tag matches by nothing",
+  "_source": "a field the service requires by hand, which the extractor reads no rule for, or of a shape lent from another method (extraFields): a discovery rule's checks on create, which refuses a rule with none or an empty list (CDRule::validateCreate: Cannot save discovery rule without checks., CDRule.php 7.0:269-274, 7.4:268-273, 8.0:263-268; update refuses only a list given empty, 8.0:400-406, so they stay optional there); a discovery check's type, on create and update alike (CDRule::validateDChecks: Field \"type\" is mandatory., CDRule.php 7.0:559, 7.4:562, 8.0:514); a replaced interface's type (CHostInterface::replaceHostInterfaces checks it with check_db_fields, CHostInterface.php 7.0:870, 7.4:871). Keyed by a record's name, a field of one record the overlay's nested section shares: a tag filter's tag, API_REQUIRED on event.get, problem.get, service.get (tags and problem_tags) and sla.get in every version (CEvent.php 7.0:114, 7.4:112, 8.0:113; CProblem.php:89; CService.php:104; CSla.php:73) and on host.get and item.get from 8.0 (CHost.php 8.0:536, CItem.php 8.0:447); a filter without a tag matches by nothing; a map share's user or user group and its permission, on create and update alike (User sharing is missing parameters, CMap.php 7.0:696-714, 771-789, 1176, 1250; 7.4:760, 835, 1250, 1324; 8.0:761, 836, 1251, 1325)",
   "drule.create": [
    "dchecks",
    "dchecks.type"
@@ -28960,6 +28970,18 @@
   ],
   "TagFilter": [
    "tag"
+  ],
+  "map.create": [
+   "users.userid",
+   "users.permission",
+   "userGroups.usrgrpid",
+   "userGroups.permission"
+  ],
+  "map.update": [
+   "users.userid",
+   "users.permission",
+   "userGroups.usrgrpid",
+   "userGroups.permission"
   ]
  },
  "acceptedSince": {
@@ -31065,7 +31087,7 @@
   }
  },
  "cmdlets": {
-  "_comment": "The PowerShell module's reviewed shape where no rule over the description decides it, read by src/Zabbix.Generator (ZabbixCmdletEmitter) from schema/zabbix-api.json. objects.<object>: skip (no generated cmdlet: a hand-written one or a singleton covers it, the value says which), handWrittenGet (the Get- is hand-written), handWrittenWrites (the New-, Set- and Remove- are hand-written and the Get- is generated; the value says why), interfaceShorthand (the list field New- also builds one element of from -InterfaceType/-InterfaceIp/-InterfaceDns/-InterfacePort/-UseIp), switches (a two-member enum field taken as a switch: the member sent when present, then when -X:$false), valueForms (the transformation and completion attributes a field's parameter carries), manyPerId (the id field a -Id of that object selects many records by, so -First applies with it), names (display and technical: the wire fields of the visible name and of the technical name beside it; a visible name the request calls Name takes -DisplayName, and -Name is an alias of the technical name), unhide (the property a field's parameter takes where its own name would hide a PSCmdlet member, keyed by wire name, its own name kept as an alias; a field not listed takes its name followed by Value). view (the wire fields of the read record's default table, in column order, reviewed record by record where the rule over the record does not pick what an administrator reads: the name first, then what they scan for and the description where the record has one; at most six, and never an id, a hash or a secret, which a view leaves out even when listed; where the record holds only the id of what it belongs to, the view names that object instead: a field one of the get's select options fills (hosts, templates, parentHost, role, dservices), which the module's Get-, New- and Set- then ask for by its id and names, or, where the API has no such option, a name the module looks up and puts on the record, ZabbixTypesEmitter.LookedUp: hosts, item_name, user_name). builders: the New-Zbx<Concept> nested-record builders: the record (its description name), the wire fields taken by position, the help's words (noun, the owner parameters that take it, what it does), valueForms, ownerSupplied (a required field the owner's command fills when the builder leaves it out, with the sentence the help says), and parameterNames (the parameter a field takes where the record's member name is another type's on the modules' other commands, keyed by wire name: a discovery check's key_ is -CheckKey, since every other -Key is an item key); source (the object of the API that is this part read back, whose fields all bind when it is piped); a builder's output is a record a script keeps and prints, so it takes no secret field: the owner's command takes it (nestedSecrets), or the builder takes the user macro that holds it (valueForms: ZabbixSecretMacro). getSwitches: a .get's own flag taken as a switch by every Get- whose parameters carry it. getLists: a .get's own list of enum values taken as an array parameter of that enum by every Get- whose parameters carry it. globalNames: the API objects a name identifies on the whole server, whose id field in a New- or Set- request takes the object as a reference (an id, a name or the object, resolved before the call), the field's own name kept as its alias; an object whose names repeat across hosts (an item, a value map, an interface, a discovery rule) keeps its id. The hostid a New- creates on is -Host, with -Template beside it where a template can own the object (not an interface, which only a host's record lists). objects.<object>.credentials: a user name and a password a request carries as two fields, keyed by the credential parameter New- and Set- also take them as (a PSCredential, never with either half), the user name's wire field first. objects.<object>.referenceNames: the parameter an id field of a globally named object takes its object by, keyed by wire name, where the rule's name (the id's name without Id) is another field's parameter in the same request: a dashboard's, a map's and a scheduled report's owner, userid, is -Owner, the frontend's label, beside the users they are shared with or sent to (-User); the id's own name stays its alias. objects.<object>.templateUnlink: the update field that unlinks and clears templates (replaces), taken instead as -UnlinkTemplate, which unlinks and keeps what the templates created, and -Clear, a dynamic parameter present only beside -UnlinkTemplate that also deletes it; both are sent after the update in one <object>.massremove per run of records, whose targets, unlink and clear fields the entry names. objects.<object>.nestedSecrets: a request's list of records whose secret fields (the secret-name rule every SecureString parameter follows) New- and Set- take as SecureString parameters, keyed by the list's wire name, with the element field that picks the elements which take them and either one enum member, whose elements take every secret, or a map from enum member to the secret wire names its elements take ({} for every element to take every secret): drule's dchecks take snmp_community on an SnmpV1 or SnmpV2c check and snmpv3_authpassphrase and snmpv3_privpassphrase on an SnmpV3 check; each is decoded when the request is built and set on every such element that sets none of its own. scope (a second id space of the object's records, which its New-, Set- and Remove- act on behind a switch, in parameter sets of their own that hold only the parameters the scope's requests have a field for: parameter is the switch, id the scope's id field on the read record, select the get option that reads the scope's records, methods what the scope's methods add to create, update and delete, noun and other the words for an object inside and outside the scope, summary the help's sentence about one, sample the name of one every server has: usermacro's global macros, CUserMacro::createGlobal, updateGlobal and deleteGlobal, CUserMacro.php 7.0:244-470).",
+  "_comment": "The PowerShell module's reviewed shape where no rule over the description decides it, read by src/Zabbix.Generator (ZabbixCmdletEmitter) from schema/zabbix-api.json. objects.<object>: skip (no generated cmdlet: a hand-written one or a singleton covers it, the value says which), handWrittenGet (the Get- is hand-written), handWrittenWrites (the New-, Set- and Remove- are hand-written and the Get- is generated; the value says why), interfaceShorthand (the list field New- also builds one element of from -InterfaceType/-InterfaceIp/-InterfaceDns/-InterfacePort/-UseIp), switches (a two-member enum field taken as a switch: the member sent when present, then when -X:$false), valueForms (the transformation and completion attributes a field's parameter carries), manyPerId (the id field a -Id of that object selects many records by, so -First applies with it), names (display and technical: the wire fields of the visible name and of the technical name beside it; a visible name the request calls Name takes -DisplayName, and -Name is an alias of the technical name), unhide (the property a field's parameter takes where its own name would hide a PSCmdlet member, keyed by wire name, its own name kept as an alias; a field not listed takes its name followed by Value). view (the wire fields of the read record's default table, in column order, reviewed record by record where the rule over the record does not pick what an administrator reads: the name first, then what they scan for and the description where the record has one; at most six, and never an id, a hash or a secret, which a view leaves out even when listed; where the record holds only the id of what it belongs to, the view names that object instead: a field one of the get's select options fills (hosts, templates, parentHost, role, dservices), which the module's Get-, New- and Set- then ask for by its id and names, or, where the API has no such option, a name the module looks up and puts on the record, ZabbixTypesEmitter.LookedUp: hosts, item_name, user_name). builders: the New-Zbx<Concept> nested-record builders: the record (its description name), the wire fields taken by position, the help's words (noun, the owner parameters that take it, what it does), valueForms, ownerSupplied (a required field the owner's command fills when the builder leaves it out, with the sentence the help says), defaults (the fields the module fills when the caller leaves them out, ZabbixBuilderDefaults.Complete, with the sentence the help says: what the server requires and the frontend fills in), and parameterNames (the parameter a field takes where the record's member name is another type's on the modules' other commands, keyed by wire name: a discovery check's key_ is -CheckKey, since every other -Key is an item key); source (the object of the API that is this part read back, whose fields all bind when it is piped); a builder's output is a record a script keeps and prints, so it takes no secret field: the owner's command takes it (nestedSecrets), or the builder takes the user macro that holds it (valueForms: ZabbixSecretMacro). getSwitches: a .get's own flag taken as a switch by every Get- whose parameters carry it. getLists: a .get's own list of enum values taken as an array parameter of that enum by every Get- whose parameters carry it. globalNames: the API objects a name identifies on the whole server, whose id field in a New- or Set- request takes the object as a reference (an id, a name or the object, resolved before the call), the field's own name kept as its alias; an object whose names repeat across hosts (an item, a value map, an interface, a discovery rule) keeps its id. The hostid a New- creates on is -Host, with -Template beside it where a template can own the object (not an interface, which only a host's record lists). objects.<object>.credentials: a user name and a password a request carries as two fields, keyed by the credential parameter New- and Set- also take them as (a PSCredential, never with either half), the user name's wire field first. objects.<object>.referenceNames: the parameter an id field of a globally named object takes its object by, keyed by wire name, where the rule's name (the id's name without Id) is another field's parameter in the same request: a dashboard's, a map's and a scheduled report's owner, userid, is -Owner, the frontend's label, beside the users they are shared with or sent to (-User); the id's own name stays its alias. objects.<object>.templateUnlink: the update field that unlinks and clears templates (replaces), taken instead as -UnlinkTemplate, which unlinks and keeps what the templates created, and -Clear, a dynamic parameter present only beside -UnlinkTemplate that also deletes it; both are sent after the update in one <object>.massremove per run of records, whose targets, unlink and clear fields the entry names. objects.<object>.nestedSecrets: a request's list of records whose secret fields (the secret-name rule every SecureString parameter follows) New- and Set- take as SecureString parameters, keyed by the list's wire name, with the element field that picks the elements which take them and either one enum member, whose elements take every secret, or a map from enum member to the secret wire names its elements take ({} for every element to take every secret): drule's dchecks take snmp_community on an SnmpV1 or SnmpV2c check and snmpv3_authpassphrase and snmpv3_privpassphrase on an SnmpV3 check; each is decoded when the request is built and set on every such element that sets none of its own. scope (a second id space of the object's records, which its New-, Set- and Remove- act on behind a switch, in parameter sets of their own that hold only the parameters the scope's requests have a field for: parameter is the switch, id the scope's id field on the read record, select the get option that reads the scope's records, methods what the scope's methods add to create, update and delete, noun and other the words for an object inside and outside the scope, summary the help's sentence about one, sample the name of one every server has: usermacro's global macros, CUserMacro::createGlobal, updateGlobal and deleteGlobal, CUserMacro.php 7.0:244-470).",
   "objects": {
    "alert": {
     "view": [
@@ -31706,7 +31728,10 @@
     ],
     "noun": "action message",
     "use": "the -OperationMessage of New-ZbxActionOperation",
-    "what": "The message is what an operation sends, through one media type or every one the user has."
+    "what": "The message is what an operation sends, through one media type or every one the user has.",
+    "defaults": {
+     "default_msg": "Off when -Subject or -Message is given."
+    }
    },
    {
     "concept": "ActionOperation",
@@ -31884,7 +31909,12 @@
     "noun": "graph item",
     "use": "the -GraphItem of New-ZbxGraph, New-ZbxGraphPrototype and their Set- commands",
     "what": "A graph item draws one item's values in a graph, in a color and a style.",
-    "source": "GraphItem"
+    "source": "GraphItem",
+    "valueForms": {
+     "itemid": [
+      "ZabbixItemOrPrototypeId"
+     ]
+    }
    },
    {
     "concept": "HostInventory",
@@ -31905,7 +31935,7 @@
     "use": "the -Step of New-ZbxHttpTest and Set-ZbxHttpTest",
     "what": "A step is one request of a web scenario: its URL, what it posts, and the status codes and text it expects back.",
     "ownerSupplied": {
-     "no": "when omitted, New-ZbxHttpTest numbers the step by its position in -Step (1 for the first)"
+     "no": "when omitted, New-ZbxHttpTest and Set-ZbxHttpTest number the step by its position in -Step (1 for the first)"
     },
     "valueForms": {
      "posts": [
@@ -31934,7 +31964,17 @@
     "noun": "host interface",
     "use": "the -Interface of New-ZbxHost, New-ZbxHostPrototype and their Set- commands",
     "what": "An interface is an address Zabbix reaches a host at, by the agent, SNMP, IPMI or JMX. New-ZbxHostInterface adds one to a host that exists.",
-    "source": "HostInterface"
+    "source": "HostInterface",
+    "defaults": {
+     "type": "Default Agent.",
+     "ip": "Default 127.0.0.1, or none when -Dns is given.",
+     "dns": "Default none.",
+     "useip": "Default: by IP, or by DNS when only -Dns is given.",
+     "port": "Default 10050, or the port of the type: 161 for Snmp, 623 for Ipmi, 12345 for Jmx.",
+     "main": "Default Primary.",
+     "details": "Default SNMPv2c with the community {$SNMP_COMMUNITY}.",
+     "interfaceid": "With it, the interface changes only in what is given, and nothing takes a default."
+    }
    },
    {
     "concept": "LldFilter",
@@ -32196,7 +32236,10 @@
     ],
     "noun": "preprocessing step",
     "use": "the -Preprocessing of New-ZbxItem, New-ZbxDiscoveryRule, their prototypes and their Set- commands",
-    "what": "A preprocessing step changes a collected value before it is stored: a JSONPath, a multiplier, a regular expression and so on. Steps run in the order given."
+    "what": "A preprocessing step changes a collected value before it is stored: a JSONPath, a multiplier, a regular expression and so on. Steps run in the order given.",
+    "defaults": {
+     "error_handler": "Without it, Default: the item becomes unsupported. A ValidateNotSupported step has no such default, and needs one of the others."
+    }
    },
    {
     "concept": "ProxyApm",

@@ -93,7 +93,7 @@ Parameters of the preprocessing step, one per line, as its type defines them.
 
 ### -ErrorHandler
 
-What happens when the step fails: the value becomes unsupported, the value is discarded, a custom value is used, or a custom error message is set.
+What happens when the step fails: the value becomes unsupported, the value is discarded, a custom value is used, or a custom error message is set. Without it, Default: the item becomes unsupported. A ValidateNotSupported step has no such default, and needs one of the others.
 
 | | |
 | --- | --- |

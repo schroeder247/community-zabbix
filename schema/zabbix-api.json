@@ -41340,7 +41340,15 @@
      "name": "Permission",
      "wire": "permission",
      "kind": "enum:PermissionLevel",
+     "required": true,
      "summary": "Access the user group has to the map: read-only or read-write."
+    },
+    {
+     "name": "UsrgrpId",
+     "wire": "usrgrpid",
+     "kind": "id",
+     "required": true,
+     "summary": "ID of the user group the map is shared with."
     }
    ]
   },
@@ -41353,7 +41361,15 @@
      "name": "Permission",
      "wire": "permission",
      "kind": "enum:PermissionLevel",
+     "required": true,
      "summary": "Access the user has to the map: read-only or read-write."
+    },
+    {
+     "name": "UserId",
+     "wire": "userid",
+     "kind": "id",
+     "required": true,
+     "summary": "ID of the user the map is shared with."
     }
    ]
   },
@@ -66165,7 +66181,10 @@
     ],
     "noun": "action message",
     "use": "the -OperationMessage of New-ZbxActionOperation",
-    "what": "The message is what an operation sends, through one media type or every one the user has."
+    "what": "The message is what an operation sends, through one media type or every one the user has.",
+    "defaults": {
+     "default_msg": "Off when -Subject or -Message is given."
+    }
    },
    {
     "concept": "ActionOperation",
@@ -66343,7 +66362,12 @@
     "noun": "graph item",
     "use": "the -GraphItem of New-ZbxGraph, New-ZbxGraphPrototype and their Set- commands",
     "what": "A graph item draws one item's values in a graph, in a color and a style.",
-    "source": "GraphItem"
+    "source": "GraphItem",
+    "valueForms": {
+     "itemid": [
+      "ZabbixItemOrPrototypeId"
+     ]
+    }
    },
    {
     "concept": "HostInventory",
@@ -66364,7 +66388,7 @@
     "use": "the -Step of New-ZbxHttpTest and Set-ZbxHttpTest",
     "what": "A step is one request of a web scenario: its URL, what it posts, and the status codes and text it expects back.",
     "ownerSupplied": {
-     "no": "when omitted, New-ZbxHttpTest numbers the step by its position in -Step (1 for the first)"
+     "no": "when omitted, New-ZbxHttpTest and Set-ZbxHttpTest number the step by its position in -Step (1 for the first)"
     },
     "valueForms": {
      "posts": [
@@ -66393,7 +66417,17 @@
     "noun": "host interface",
     "use": "the -Interface of New-ZbxHost, New-ZbxHostPrototype and their Set- commands",
     "what": "An interface is an address Zabbix reaches a host at, by the agent, SNMP, IPMI or JMX. New-ZbxHostInterface adds one to a host that exists.",
-    "source": "HostInterface"
+    "source": "HostInterface",
+    "defaults": {
+     "type": "Default Agent.",
+     "ip": "Default 127.0.0.1, or none when -Dns is given.",
+     "dns": "Default none.",
+     "useip": "Default: by IP, or by DNS when only -Dns is given.",
+     "port": "Default 10050, or the port of the type: 161 for Snmp, 623 for Ipmi, 12345 for Jmx.",
+     "main": "Default Primary.",
+     "details": "Default SNMPv2c with the community {$SNMP_COMMUNITY}.",
+     "interfaceid": "With it, the interface changes only in what is given, and nothing takes a default."
+    }
    },
    {
     "concept": "LldFilter",
@@ -66655,7 +66689,10 @@
     ],
     "noun": "preprocessing step",
     "use": "the -Preprocessing of New-ZbxItem, New-ZbxDiscoveryRule, their prototypes and their Set- commands",
-    "what": "A preprocessing step changes a collected value before it is stored: a JSONPath, a multiplier, a regular expression and so on. Steps run in the order given."
+    "what": "A preprocessing step changes a collected value before it is stored: a JSONPath, a multiplier, a regular expression and so on. Steps run in the order given.",
+    "defaults": {
+     "error_handler": "Without it, Default: the item becomes unsupported. A ValidateNotSupported step has no such default, and needs one of the others."
+    }
    },
    {
     "concept": "ProxyApm",

@@ -49,7 +49,7 @@ New-ZbxActionOperation -OperationType Message -OperationMessageGroup (Get-ZbxUse
 
 ### -DefaultMessage
 
-Whether to use the default subject and message from the media type message templates; when true, the subject and message given here are ignored.
+Whether to use the default subject and message from the media type message templates; when true, the subject and message given here are ignored. Off when -Subject or -Message is given.
 
 | | |
 | --- | --- |

@@ -65,7 +65,7 @@ Name of the scenario step; must be unique within the web scenario.
 
 ### -StepNumber
 
-Position of this step within its web scenario; unique per scenario. When omitted, New-ZbxHttpTest numbers the step by its position in -Step (1 for the first).
+Position of this step within its web scenario; unique per scenario. When omitted, New-ZbxHttpTest and Set-ZbxHttpTest number the step by its position in -Step (1 for the first).
 
 | | |
 | --- | --- |

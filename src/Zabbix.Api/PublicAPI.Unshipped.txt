@@ -12732,13 +12732,11 @@ Community.Zabbix.ZabbixMapUserGroupFields
 Community.Zabbix.Requests.ZabbixMapUserGroupRequest
 Community.Zabbix.Requests.ZabbixMapUserGroupRequest.<Clone>$() -> Community.Zabbix.Requests.ZabbixMapUserGroupRequest!
 Community.Zabbix.Requests.ZabbixMapUserGroupRequest.Equals(Community.Zabbix.Requests.ZabbixMapUserGroupRequest? other) -> bool
-Community.Zabbix.Requests.ZabbixMapUserGroupRequest.Permission.get -> Community.Zabbix.ZabbixPermissionLevel?
 Community.Zabbix.Requests.ZabbixMapUserGroupRequest.Permission.init -> void
 Community.Zabbix.Requests.ZabbixMapUserGroupRequest.ZabbixMapUserGroupRequest() -> void
 Community.Zabbix.Requests.ZabbixMapUserRequest
 Community.Zabbix.Requests.ZabbixMapUserRequest.<Clone>$() -> Community.Zabbix.Requests.ZabbixMapUserRequest!
 Community.Zabbix.Requests.ZabbixMapUserRequest.Equals(Community.Zabbix.Requests.ZabbixMapUserRequest? other) -> bool
-Community.Zabbix.Requests.ZabbixMapUserRequest.Permission.get -> Community.Zabbix.ZabbixPermissionLevel?
 Community.Zabbix.Requests.ZabbixMapUserRequest.Permission.init -> void
 Community.Zabbix.Requests.ZabbixMapUserRequest.ZabbixMapUserRequest() -> void
 Community.Zabbix.ZabbixMediaMessageFormat
@@ -29318,3 +29316,11 @@ Community.Zabbix.ZabbixMediaTypeTokens.All = Community.Zabbix.ZabbixMediaTypeTok
 Community.Zabbix.ZabbixMediaTypeTokens.None = 0 -> Community.Zabbix.ZabbixMediaTypeTokens
 Community.Zabbix.ZabbixMediaTypeTokens.Refresh = 2 -> Community.Zabbix.ZabbixMediaTypeTokens
 Community.Zabbix.ZabbixMediaTypeWhere.TokensStatus.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixMediaType!, Community.Zabbix.ZabbixMediaTypeTokens>!
+Community.Zabbix.Requests.ZabbixMapUserRequest.ZabbixMapUserRequest(Community.Zabbix.ZabbixPermissionLevel permission, Community.Zabbix.ZabbixUserId userId) -> void
+Community.Zabbix.Requests.ZabbixMapUserRequest.UserId.get -> Community.Zabbix.ZabbixUserId
+Community.Zabbix.Requests.ZabbixMapUserRequest.Permission.get -> Community.Zabbix.ZabbixPermissionLevel
+Community.Zabbix.Requests.ZabbixMapUserRequest.UserId.init -> void
+Community.Zabbix.Requests.ZabbixMapUserGroupRequest.Permission.get -> Community.Zabbix.ZabbixPermissionLevel
+Community.Zabbix.Requests.ZabbixMapUserGroupRequest.UserGroupId.get -> Community.Zabbix.ZabbixUserGroupId
+Community.Zabbix.Requests.ZabbixMapUserGroupRequest.UserGroupId.init -> void
+Community.Zabbix.Requests.ZabbixMapUserGroupRequest.ZabbixMapUserGroupRequest(Community.Zabbix.ZabbixPermissionLevel permission, Community.Zabbix.ZabbixUserGroupId userGroupId) -> void

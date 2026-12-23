@@ -54,7 +54,7 @@ public sealed class NewZbxHttpTestCommand : ZabbixNewCmdlet<ZabbixHttpTest>
     /// </summary>
     [Parameter(Mandatory = true, Position = 2, ValueFromPipelineByPropertyName = true, ParameterSetName = ZabbixParameterSets.Fields)]
     [Parameter(Position = 2, ValueFromPipelineByPropertyName = true, ParameterSetName = ZabbixParameterSets.AdditionalProperty)]
-    [ZabbixHttpTestSteps<ZabbixHttpTestStepRequest>(NumberByPosition = true)]
+    [ZabbixHttpTestSteps<ZabbixHttpTestStepRequest>]
     public ZabbixHttpTestStepRequest[]? Step { get; set; }
 
     /// <summary>Seconds between executions (e.g. <c>60s</c>).</summary>
