@@ -87,7 +87,7 @@ sets (OutputType, IsTestProject, IsRoslynComponent). Those conditions live in Di
     <!-- Package metadata as dotnet/runtime's and dotnet/extensions' packages carry it (Learn, "Package authoring best
          practices"): the project URL, Source Link to the repository (the SDK's built-in Source Link reads the git remote
          and commit), untracked generated sources embedded in the PDB, and a symbol package (.snupkg) beside each
-         .nupkg. The icon (assets/icon.png, a white C ring with a green node on navy, the project's own picture and
+         .nupkg. The icon (assets/icon.png, a white and red gauge on navy, the project's own picture and
          not the Zabbix logo) and the release notes, a link to the changelog at the release's tag, are the same in
          every package. Each packable project's own README.md is its
          package readme (Directory.Build.targets). -->

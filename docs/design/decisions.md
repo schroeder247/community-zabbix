@@ -1020,8 +1020,8 @@ through <https://www.zabbix.com/forms/legal_request>.
   `Community.Zabbix.Proxy` ([ADR 0003](../adr/0003-powershell-module-split.md), amendment). `Community` means community
   software for Zabbix, in the sense of Ansible's `community.zabbix` collection: free, nothing for sale, one maintainer, no
   company behind it (a description of the project, not of its users: the MPL-2.0 allows commercial use). It is not a product or company name, and the `Community.` prefix is not reserved on NuGet (other
-  owners publish under it); the project accepts that. No request goes to Zabbix: the names stay inside what the policy
-  allows without a licence.
+  owners publish under it); the project accepts that. `Community.Zabbix.Agent` and `Community.Zabbix.Proxy` put "Zabbix"
+  beside two of the policy's listed words, so the names are one of the points put to Zabbix (below).
 - *Type names keep `Zabbix`.* The `Zabbix`-prefixed type names (`ZabbixClient`, `ZabbixHost`) and the `Zbx` cmdlet
   noun prefix (`Get-ZbxHost`) stay: the policy names identifiers of the `Get-ZabbixHost` kind as nominative fair use, and
   `Zbx` is the short noun prefix shell users already know (vocabulary above). Everything a user installs, loads or
@@ -1029,9 +1029,13 @@ through <https://www.zabbix.com/forms/legal_request>.
   (`Community.Zabbix.Sdk.dll`, the modules' `Community.Zabbix.PowerShell.dll`), the root namespace
   (`using Community.Zabbix;`) and the telemetry names (`Community.Zabbix.*`; [ADR 0002](../adr/0002-package-ids.md),
   amendments).
-- *The icon.* Every package carries the project's own picture, a white "C" ring with a green node on navy
-  (`assets/icon.png`; [ADR 0004](../adr/0004-conventions.md), amendment). It has no "Z" and does not use Zabbix's
-  colours. The Zabbix logo appears only in the README, unaltered and standalone ("The logo" above).
+- *The icon.* Every package carries the project's own picture, a gauge on navy: a white arc, with its last part and the
+  needle in red (`assets/icon.png`, drawn from `assets/logo.svg`; [ADR 0004](../adr/0004-conventions.md), amendments). It
+  has no "Z" and takes no part of the Zabbix logo's shape; its red (`#d40000`) is the one Zabbix's logo uses. The Zabbix
+  logo appears only in the README, unaltered and standalone ("The logo" above).
+- *The request to Zabbix (open).* On 2026-12-23 the project asked Zabbix, through the policy's form, about the names
+  `Community.Zabbix`, `Community.Zabbix.Agent` and `Community.Zabbix.Proxy`, the logo in the README and the icon. The
+  first release waits for the reply, and this section changes with it.
 
 **The documentation, and one open question:**
 
