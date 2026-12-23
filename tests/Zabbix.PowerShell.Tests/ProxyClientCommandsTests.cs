@@ -319,12 +319,15 @@ public sealed class ProxyClientCommandsTests
     public async Task An_active_proxy_session_whose_uploads_the_server_disables_holds_and_probes_without_asking_its_providers()
     {
         // The SDK's active proxy behind the session: upload: disabled holds the uploads and probes with an empty page until
-        // the server enables them, rather than sending a full page every tick, refused every time.
+        // the server enables them, rather than sending a full page every tick, refused every time. The server disables them at
+        // the first page with a value, and not at an empty page sent before the provider is registered.
         FakeTrapper server = FakeTrapper.Start();
         server.On("proxy config", "{}");
-        server.On("proxy data", static frame => frame.TryGetProperty("history data", out _)
+        server.On("proxy data", frame => frame.TryGetProperty("history data", out _)
             ? """{"upload":"disabled","response":"failed"}"""
-            : """{"upload":"disabled","response":"success"}""");
+            : server.FramesOf("proxy data").Any(static earlier => earlier.TryGetProperty("history data", out _))
+                ? """{"upload":"disabled","response":"success"}"""
+                : """{"upload":"enabled","response":"success"}""");
         using Shell shell = Shell.Open();
         try
         {

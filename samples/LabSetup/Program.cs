@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // SPDX-FileCopyrightText: 2026 Community Zabbix contributors
 // SPDX-License-Identifier: MPL-2.0
+using System.Net;
 using Community.Zabbix;
 using Community.Zabbix.Requests;
 
@@ -40,6 +41,10 @@ const int PassiveProxyPort = 10053;
 const string PassiveAgentHost = "sample-passive-01";
 const string ProblemHost = "sample-web-01";
 const string ProblemName = "Many requests on sample-web-01";
+
+// Who may send to the trapper items and rules: any address, which is right only on a lab server. Left out, Zabbix 8.0 takes
+// values only from its own machine, and a server in a container sees yours arrive from the container network.
+IPNetwork[] anyone = [IPNetwork.Parse("0.0.0.0/0"), IPNetwork.Parse("::/0")];
 
 // What each sample needs on the server. An active item is one the server hands an active agent to answer; a trapper item
 // takes what a sender or a push agent sends; a trapper rule takes a push agent's discovery rows.
@@ -188,7 +193,10 @@ async Task EnsureHostAsync(SampleHost host, ZabbixHostGroupId groupId, Action<Za
         ZabbixItemKey key = ZabbixItemKey.Parse(item.Key);
         if (item.IsRule)
         {
-            await zabbix.DiscoveryRules.CreateAsync(hostId, item.Key, item.Type, key);
+            await zabbix.DiscoveryRules.CreateAsync(hostId, item.Key, item.Type, key, request =>
+            {
+                if (item.Type == ZabbixItemType.Trapper) request.TrapperHosts = [.. anyone];
+            });
         }
         else
         {
@@ -197,6 +205,7 @@ async Task EnsureHostAsync(SampleHost host, ZabbixHostGroupId groupId, Action<Za
                 if (item.Delay is not null) request.Delay = ZabbixInterval.Parse(item.Delay);
                 if (item.Units is not null) request.Units = item.Units;
                 if (item.Type == ZabbixItemType.Zabbix) request.InterfaceId = interfaceId;
+                if (item.Type == ZabbixItemType.Trapper) request.TrapperHosts = [.. anyone];
             });
         }
 

@@ -15,17 +15,19 @@ namespace WmiQueries;
 /// </summary>
 internal sealed record WmiSettings
 {
+    // set, not init: the JSON source generator gives an init property the file leaves out its type's default, not the one here.
+
     /// <summary>The machine: <c>.</c> for this one, or another's name, reached over DCOM.</summary>
-    public string Machine { get; init; } = ".";
+    public string Machine { get; set; } = ".";
 
     /// <summary>
     /// How long a query may run. System.Management blocks a thread and takes no cancellation token, so keep it under the
     /// item's timeout: the check's deadline ends only the wait for the answer.
     /// </summary>
-    public TimeSpan Timeout { get; init; } = TimeSpan.FromSeconds(2);
+    public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(2);
 
     /// <summary>The queries, by the name a key gives.</summary>
-    public IReadOnlyDictionary<string, WmiQuery> Queries { get; init; } = new Dictionary<string, WmiQuery>();
+    public IReadOnlyDictionary<string, WmiQuery> Queries { get; set; } = new Dictionary<string, WmiQuery>();
 
     /// <summary>Reads the settings from a JSON file such as <c>queries.json</c>.</summary>
     /// <exception cref="JsonException">The file isn't the settings' JSON.</exception>

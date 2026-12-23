@@ -11415,10 +11415,9 @@
     {
      "name": "HasRootSpan",
      "wire": "has_root_span",
-     "kind": "json",
+     "kind": "bool",
      "since": "8.0",
-     "summary": "Whether the stored spans of the trace include its root span, the span without a parent.",
-     "json": "a computed field the source gives no type for"
+     "summary": "Whether the stored spans of the trace include its root span, the span without a parent."
     },
     {
      "name": "SpanCount",
@@ -33918,7 +33917,7 @@
      "name": "TrapperHosts",
      "wire": "trapper_hosts",
      "kind": "list:peer",
-     "summary": "The addresses or DNS names allowed to send values for trapper items and HTTP agent items that accept trapping, as a comma-separated list; an empty value accepts any host."
+     "summary": "The addresses or DNS names allowed to send values for trapper items and HTTP agent items that accept trapping, as a comma-separated list. An empty value accepts any host before Zabbix 8.0, and none from 8.0 on."
     },
     {
      "name": "Units",
@@ -34572,7 +34571,7 @@
      "wire": "trapper_hosts",
      "kind": "list:peer",
      "maxLength": 255,
-     "summary": "The addresses or DNS names allowed to send values for trapper items and HTTP agent items that accept trapping, as a comma-separated list; an empty value accepts any host. The default is the {$TRAPPER.ALLOWED_HOSTS} user macro."
+     "summary": "The addresses or DNS names allowed to send values for trapper items and HTTP agent items that accept trapping, as a comma-separated list. An empty value accepts any host before Zabbix 8.0, and none from 8.0 on. The default is the {$TRAPPER.ALLOWED_HOSTS} user macro."
     },
     {
      "name": "IpmiSensor",
@@ -37976,7 +37975,7 @@
      "wire": "trapper_hosts",
      "kind": "list:peer",
      "maxLength": 255,
-     "summary": "The addresses or DNS names allowed to send values for trapper items and HTTP agent items that accept trapping, as a comma-separated list; an empty value accepts any host."
+     "summary": "The addresses or DNS names allowed to send values for trapper items and HTTP agent items that accept trapping, as a comma-separated list. An empty value accepts any host before Zabbix 8.0, and none from 8.0 on."
     },
     {
      "name": "IpmiSensor",

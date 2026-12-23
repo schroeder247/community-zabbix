@@ -542,6 +542,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **The file store starts after a power cut that left its newest file empty.** Some file systems keep a new file's length and lose what was
+  written to it, and the store then refused to start.
+- **The file store keeps a large commit that follows the removal of everything before it.** The file such a commit went to could be deleted
+  with the values in it.
+- **A hybrid store keeps in memory what a full disk doesn't take.** When the disk filled up in the middle of a move from memory, the values
+  that no longer fitted were dropped (counted `faulted`), though memory had room for them.
+- **`Get-ZbxApmTrace`, `Get-ZbxApmSpan`, `Get-ZbxApmLog` and `Get-ZbxApmMetric`, and the API's `Apm` nodes, read a real server's answer.**
+  Zabbix 8.0 writes a time as a number of nanoseconds, and an empty map of attributes as `[]`, and both failed. A trace's `HasRootSpan` is a
+  `bool`, and a `ZabbixTimestamp` compares with a `DateTime`: `Where-Object Timestamp -gt (Get-Date).AddHours(-1)`.
+- **The samples and tutorials work on Zabbix 8.0**, whose trapper items take values from localhost alone unless they name their senders:
+  LabSetup and the chapters on sending values now name them. The help of `-TrapperHosts` says what an empty value means in each version.
+- **DatabaseExplorer counts a partitioned table's partitions, and TimescaleDB's chunks**, in the size of the table.
+- **LdapDirectory and WmiQueries keep the default of a setting their file leaves out**, LdapDirectory says why a connection failed, and it
+  refuses `startTls` on Linux and macOS, where .NET can't upgrade the connection.
 - **An agent stopped while a send was failing keeps that batch in its durable store.** It dropped the batch (event 3108) when the last
   attempt failed just as the drain window closed.
 - **A full durable store under `DropOldest` keeps dropping the oldest through a long outage.** Once it had dropped as many values as it

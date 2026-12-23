@@ -75,7 +75,9 @@ internal sealed class ZabbixSegmentLog<T, TFormat>(string location, string name,
     {
         _frame.ResetWrittenCount();
         ZabbixSegmentFormat.WriteAppend<T, TFormat>(_frame, _next, records);
-        if (_torn || (_segments[^1].Length > TFormat.Signature.Length && _segments[^1].Length + _frame.WrittenCount > segmentSize))
+        // Only past a file that holds a value: a file is named after its first sequence, so the one after a file that holds none,
+        // or only removals, would have that file's name and be written over it.
+        if (_torn || (_segments[^1].HasRecords && _segments[^1].Length + _frame.WrittenCount > segmentSize))
         {
             await StartSegmentAsync(cancellationToken).ConfigureAwait(false);
             _torn = false;
@@ -161,9 +163,11 @@ internal sealed class ZabbixSegmentLog<T, TFormat>(string location, string name,
         _segments.Add(segment);                                                         // Close disposes it from here on
         int signature = TFormat.Signature.Length;
         SkipTo(first);
-        if (segment.Length < signature)
+        if (segment.Length < signature || (newest && await IsZerosAsync(segment, cancellationToken).ConfigureAwait(false)))
         {
-            // Made and never written: the process ended between the two.
+            // Made and never written: the process ended between the two, or a power cut kept the file's length and not its bytes.
+            // Either way no commit in it was confirmed, because a commit's flush covers the signature too.
+            RandomAccess.SetLength(file, 0);
             await WriteSignatureAsync(segment, cancellationToken).ConfigureAwait(false);
             return;
         }
@@ -198,6 +202,19 @@ internal sealed class ZabbixSegmentLog<T, TFormat>(string location, string name,
         if (!newest) return;
         RandomAccess.SetLength(file, whole);
         segment.Length = whole;
+    }
+
+    private async ValueTask<bool> IsZerosAsync(Segment segment, CancellationToken cancellationToken)
+    {
+        if (_window.Length == 0) _window = new byte[ReadWindow];
+        for (long offset = 0; offset < segment.Length;)
+        {
+            int read = await RandomAccess.ReadAsync(segment.File, _window, offset, cancellationToken).ConfigureAwait(false);
+            if (read == 0) break;
+            if (_window.AsSpan(0, read).ContainsAnyExcept((byte)0)) return false;
+            offset += read;
+        }
+        return true;
     }
 
     // The sequences no file has any more, deleted or damaged, count as removed: the store holds none of them.
@@ -340,6 +357,9 @@ internal sealed class ZabbixSegmentLog<T, TFormat>(string location, string name,
         public SafeFileHandle File { get; } = file;
 
         public long Last { get; private set; } = first - 1;
+
+        /// <summary>Whether a commit was ever kept in it, removed since or not.</summary>
+        public bool HasRecords => Last >= First;
 
         public long Length { get; set; }
 

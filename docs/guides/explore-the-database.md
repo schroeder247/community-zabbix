@@ -239,10 +239,12 @@ consumer, and a second one would lease the values the agent is about to send.
 
 - **Query a replica** if you have one. The server writes to the same tables all the time.
 - **Keep the time limit.** The role's `statement_timeout` ends a query that turns out to read a whole history table.
-- **Expect partitions.** With TimescaleDB, the size of a history table is in its chunks, which `TableSizes` doesn't list. Ask
-  `hypertable_size('history')` instead.
-- **Use the provider of your database.** The guide and the sample were run on PostgreSQL 16, with the tables of Zabbix 7.0, 7.4 and 8.0.
-  MySQL has the same tables, but `TableSizes` asks PostgreSQL's catalog.
+- **Expect partitions.** The size of a partitioned history table is in its partitions, or its chunks with TimescaleDB. `TableSizes`
+  counts them with their table, except the chunks that TimescaleDB has compressed. Ask `hypertable_size('history')` for those.
+- **Use the provider of your database.** The guide and the sample were run on PostgreSQL 16, with the tables of Zabbix 7.0, 7.4 and 8.0,
+  and on TimescaleDB 2. MySQL has the same tables: on MySQL 8.4 with the package `MySql.EntityFrameworkCore` and `UseMySQL`, every query
+  ran as it is except `TableSizes`, which asks PostgreSQL's catalog. There, read `table_name`, `data_length + index_length` and
+  `table_rows` from `information_schema.tables`.
 
 ## Clean up
 

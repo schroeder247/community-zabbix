@@ -34,6 +34,9 @@ public sealed class HybridStoreTests
 
         public bool FailOpen { get; set; }
 
+        /// <summary>How many rows the disk has room for.</summary>
+        public int Room { get; set; } = int.MaxValue;
+
         /// <summary>Every append waits for it.</summary>
         public Task Gate { get; set; } = Task.CompletedTask;
 
@@ -42,6 +45,7 @@ public sealed class HybridStoreTests
         protected override async ValueTask<IReadOnlyList<long>> AppendAsync(IReadOnlyList<ZabbixStoreEntry<int>> records, CancellationToken cancellationToken)
         {
             await Gate;
+            if (Rows.Count + records.Count > Room) throw new IOException("No space left on device");
             IReadOnlyList<long> sequences = await base.AppendAsync(records, cancellationToken);
             Interlocked.Add(ref _appended, records.Count);
             return sequences;
@@ -180,6 +184,27 @@ public sealed class HybridStoreTests
             await Task.Yield();
         }
         Assert.Equal(Enumerable.Range(10, 100), (await LeaseAsync(store, 100)).Select(entry => entry.Record));
+    }
+
+    [Fact]
+    public async Task A_disk_that_fills_up_in_the_middle_of_a_move_costs_nothing_until_memory_is_full()
+    {
+        var clock = new FakeTimeProvider(DateTimeOffset.UnixEpoch.AddDays(1));
+        var backend = new Backend(Policy(), time: clock) { Room = 30 };
+        await using var store = new ZabbixHybridStore<int>(backend);
+        await store.TryLoadAsync(Ct);
+        for (int i = 0; i < 80; i++) Assert.True(store.TryWrite(i));
+
+        await UntilAsync(() => store.IsFailing);
+        Assert.Equal((30, 80, 0L), (backend.Appended, store.Count, store.DroppedCount));
+
+        backend.Room = int.MaxValue;
+        while (backend.Appended < 80)
+        {
+            clock.Advance(TimeSpan.FromSeconds(30));
+            await Task.Yield();
+        }
+        Assert.Equal(Enumerable.Range(0, 80), (await LeaseAsync(store, 80)).Select(entry => entry.Record));
     }
 
     [Fact]

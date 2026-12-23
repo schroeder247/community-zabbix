@@ -6812,7 +6812,7 @@
     },
     "trapper_hosts": {
      "name": "TrapperHosts",
-     "summary": "The addresses or DNS names allowed to send values for trapper items and HTTP agent items that accept trapping, as a comma-separated list; an empty value accepts any host."
+     "summary": "The addresses or DNS names allowed to send values for trapper items and HTTP agent items that accept trapping, as a comma-separated list. An empty value accepts any host before Zabbix 8.0, and none from 8.0 on."
     },
     "username": {
      "name": "Username",
@@ -6988,7 +6988,7 @@
     },
     "trapper_hosts": {
      "name": "TrapperHosts",
-     "summary": "The addresses or DNS names allowed to send values for trapper items and HTTP agent items that accept trapping, as a comma-separated list; an empty value accepts any host. The default is the {$TRAPPER.ALLOWED_HOSTS} user macro."
+     "summary": "The addresses or DNS names allowed to send values for trapper items and HTTP agent items that accept trapping, as a comma-separated list. An empty value accepts any host before Zabbix 8.0, and none from 8.0 on. The default is the {$TRAPPER.ALLOWED_HOSTS} user macro."
     },
     "allow_traps": {
      "name": "AllowTraps",
@@ -20020,7 +20020,7 @@
      "summary": "How long to wait for the item's data, as a time unit from 1 second to 10 minutes; an empty value uses the timeout configured on the proxy or server for the item type."
     },
     "trapper_hosts": {
-     "summary": "The addresses or DNS names allowed to send values for trapper items and HTTP agent items that accept trapping, as a comma-separated list; an empty value accepts any host."
+     "summary": "The addresses or DNS names allowed to send values for trapper items and HTTP agent items that accept trapping, as a comma-separated list. An empty value accepts any host before Zabbix 8.0, and none from 8.0 on."
     },
     "type": {
      "summary": "The kind of check that collects the item's values, such as Zabbix agent, SNMP agent, HTTP agent, calculated, dependent or script."
@@ -29204,6 +29204,7 @@
   "ApmMetric.start_time_unix": "nanotime",
   "ApmMetric.time_unix": "nanotime",
   "ApmMetricExemplar.time_unix": "nanotime",
+  "ApmTrace.has_root_span": "bool",
   "ApmLog.traceid": "traceid",
   "ApmLog.spanid": "spanid",
   "ApmSpan.traceid": "traceid",

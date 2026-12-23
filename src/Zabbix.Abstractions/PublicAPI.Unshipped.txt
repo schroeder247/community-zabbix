@@ -3289,6 +3289,7 @@ static Community.Zabbix.ZabbixTimePeriod.operator ==(Community.Zabbix.ZabbixTime
 static Community.Zabbix.ZabbixTimePeriodRange.Create(System.DayOfWeek firstDay, System.DayOfWeek lastDay, System.TimeSpan start, System.TimeSpan end) -> Community.Zabbix.ZabbixTimePeriodRange
 static Community.Zabbix.ZabbixTimePeriodRange.operator ==(Community.Zabbix.ZabbixTimePeriodRange left, Community.Zabbix.ZabbixTimePeriodRange right) -> bool
 static Community.Zabbix.ZabbixTimestamp.explicit operator System.DateTimeOffset(Community.Zabbix.ZabbixTimestamp timestamp) -> System.DateTimeOffset
+static Community.Zabbix.ZabbixTimestamp.implicit operator Community.Zabbix.ZabbixTimestamp(System.DateTime time) -> Community.Zabbix.ZabbixTimestamp
 static Community.Zabbix.ZabbixTimestamp.implicit operator Community.Zabbix.ZabbixTimestamp(System.DateTimeOffset time) -> Community.Zabbix.ZabbixTimestamp
 static Community.Zabbix.ZabbixTimestamp.operator -(Community.Zabbix.ZabbixTimestamp left, Community.Zabbix.ZabbixTimestamp right) -> System.TimeSpan
 static Community.Zabbix.ZabbixTimestamp.operator <(Community.Zabbix.ZabbixTimestamp left, Community.Zabbix.ZabbixTimestamp right) -> bool
@@ -3761,6 +3762,7 @@ Community.Zabbix.ZabbixValueMapMappingId.TryFormat(System.Span<char> destination
 Community.Zabbix.ZabbixValueMapMappingId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 static Community.Zabbix.ZabbixTimePeriod.Create(params System.ReadOnlySpan<Community.Zabbix.ZabbixTimePeriodRange> ranges) -> Community.Zabbix.ZabbixTimePeriod
 static Community.Zabbix.ZabbixTimePeriod.Parse(System.ReadOnlySpan<byte> utf8Text) -> Community.Zabbix.ZabbixTimePeriod
+static Community.Zabbix.ZabbixTimestamp.FromDateTime(System.DateTime time) -> Community.Zabbix.ZabbixTimestamp
 static Community.Zabbix.ZabbixTimestamp.FromDateTimeOffset(System.DateTimeOffset time) -> Community.Zabbix.ZabbixTimestamp
 static Community.Zabbix.ZabbixValueMapMappingId.Parse(string! s) -> Community.Zabbix.ZabbixValueMapMappingId
 static Community.Zabbix.ZabbixValueMapMappingId.Parse(string! s, System.IFormatProvider? provider) -> Community.Zabbix.ZabbixValueMapMappingId

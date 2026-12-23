@@ -823,6 +823,8 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
             // PHP answers some text lists as one string on some rows (a user's media sendto: an array for e-mail, a
             // string for SMS, CUser.php 8.0:3540): a read list of text reads either
             "list:string" when t.IsRead => "global::Community.Zabbix.ZabbixTextListConverter",
+            // PHP writes a map with no entries, or whose names count from 0, as an array: a read map of text reads either
+            "map:string" when t.IsRead => "global::Community.Zabbix.ZabbixTextMapConverter",
             // the hosts that may send to a trapper are one comma-separated text on the wire
             ZabbixTypedFields.Peers => "global::Community.Zabbix.ZabbixPeerListConverter",
             // a generic value's converter is named for its record: System.Text.Json's generator takes only a closed one

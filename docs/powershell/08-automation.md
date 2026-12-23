@@ -165,7 +165,8 @@ connection, as in [chapter 1](01-quickstart.md#1-connect), and uses the lab's tr
    New-ZbxHostGroup -Name 'Encrypted' | Out-Null
    New-ZbxHost -Name 'psk-01' -Group 'Encrypted' -TlsConnect Psk -TlsAccept Psk -TlsPskIdentity 'psk-01' `
            -TlsPsk (ConvertTo-SecureString $hex -AsPlainText -Force) |
-       New-ZbxItem -Name 'Status' -Key 'app.status' -Type Trapper -ValueType Text | Format-Table Name, Key
+       New-ZbxItem -Name 'Status' -Key 'app.status' -Type Trapper -ValueType Text -TrapperHosts '0.0.0.0/0,::/0' |
+       Format-Table Name, Key
    ```
 
    ```text

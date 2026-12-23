@@ -39,6 +39,16 @@ public sealed class SampleWmiQueriesTests
     }
 
     [Fact]
+    public void What_the_file_leaves_out_keeps_its_default()
+    {
+        WmiSettings settings = JsonSerializer.Deserialize("{}", WmiJson.Default.WmiSettings)!;
+
+        Assert.Equal(".", settings.Machine);
+        Assert.Equal(TimeSpan.FromSeconds(2), settings.Timeout);
+        Assert.Empty(settings.Queries);
+    }
+
+    [Fact]
     public void The_sample_s_queries_load_with_their_namespaces()
     {
         Assert.Equal(".", Shipped.Machine);

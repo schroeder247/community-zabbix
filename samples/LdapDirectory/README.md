@@ -17,8 +17,9 @@ Windows member of the domain. It starts at `ZabbixPassiveAgent.CreateBuilder`.
   the runtime installed ([Run a sample](../README.md#run-a-sample)). Run the commands from the repository root.
 - A directory the machine reaches over LDAP, and on Linux OpenLDAP's libldap.
 - `samples/LdapDirectory/searches.json` with `server`, `port` and each search's `base` set to your directory's. A simple bind,
-  with `userName` in the file and the password in `ZABBIX_LDAP_PASSWORD`, needs LDAPS or StartTLS; with no `userName` the agent
-  binds as its own account.
+  with `userName` in the file and the password in `ZABBIX_LDAP_PASSWORD`, needs LDAPS, or StartTLS on Windows; with no `userName`
+  the agent binds as its own account. On Linux and macOS, `trustedCertificatesDirectory` names the folder of the authority's
+  certificate, in the layout `openssl rehash` makes.
 - For the server to poll it: a Zabbix server or proxy that reaches this machine on port 10050. The lab has no directory, and the
   sample needs none of the lab's objects.
 

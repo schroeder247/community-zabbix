@@ -235,6 +235,50 @@ public sealed class FileStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task A_commit_longer_than_a_segment_does_not_start_a_file_over_one_that_holds_only_removals()
+    {
+        await using (ZabbixFileStore store = Open(segmentSize: 1024))
+        {
+            for (int i = 1; i <= 50; i++) await store.WriteAsync(Value(i), Ct);
+        }
+        // What a process that ended between starting a file and its first commit leaves.
+        await File.WriteAllBytesAsync(Path.Combine(Path.GetDirectoryName(Segments()[0])!, $"{51:D19}.segment"), [], Ct);
+        await using (ZabbixFileStore store = Open(segmentSize: 1024))
+        {
+            Assert.Equal(50, (await LeaseAllAsync(store)).Count);
+            store.Acknowledge(49);                                                           // written to the new file, which holds no value
+            await store.FlushAsync();
+            await store.WriteAsync(Value(51, length: 5000), Ct);
+            await store.WriteAsync(Value(52), Ct);
+        }
+
+        await using ZabbixFileStore again = Open(segmentSize: 1024);
+
+        Assert.Equal([50, 51, 52], Numbers(await LeaseAllAsync(again)));
+    }
+
+    [Theory]
+    [InlineData(8)]
+    [InlineData(4096)]
+    public async Task A_newest_file_a_power_cut_left_as_zeros_is_started_again(int length)
+    {
+        await using (ZabbixFileStore store = Open())
+        {
+            for (int i = 1; i <= 3; i++) await store.WriteAsync(Value(i), Ct);
+        }
+        // Its length reached the disk and its bytes didn't.
+        await File.WriteAllBytesAsync(Path.Combine(Path.GetDirectoryName(Segments()[0])!, $"{4:D19}.segment"), new byte[length], Ct);
+
+        await using (ZabbixFileStore store = Open())
+        {
+            await store.WriteAsync(Value(4), Ct);
+        }
+        await using ZabbixFileStore again = Open();
+
+        Assert.Equal([1, 2, 3, 4], Numbers(await LeaseAllAsync(again)));
+    }
+
+    [Fact]
     public async Task A_file_that_is_not_a_segment_of_this_version_is_left_alone()
     {
         await using (ZabbixFileStore store = Open()) await store.WriteAsync(Value(1), Ct);
