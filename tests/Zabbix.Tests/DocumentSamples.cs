@@ -31,6 +31,8 @@ internal sealed record DocumentSample(string Page, int Line, string Code, int? S
 /// project's implicit usings and no others, so a <c>using</c> line it leaves out fails here.</item>
 /// <item>Every other sample is a fragment that continues the page's first program: it compiles with
 /// <c>using Community.Zabbix;</c>, the <c>zabbix</c> client, and that program's <c>using</c> lines and top-level variables.</item>
+/// <item>Blocks a page builds one program from ("The sections up to [Run it](#run-it) each add to it") are one sample, the
+/// program a reader has at that heading.</item>
 /// <item>Both may use a type an earlier sample of the page declares (another file of the reader's project), and a
 /// camel-case name they don't declare, which stands for a value of the reader's own. Every other error counts, whatever it
 /// names.</item>
@@ -69,21 +71,39 @@ internal static partial class DocumentSamples
 
     private static readonly CSharpParseOptions s_parse = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview);
 
-    /// <summary>The page's <c>csharp</c> blocks, in order.</summary>
+    /// <summary>The page's <c>csharp</c> blocks, in order; those the page says make up one program are one sample.</summary>
     public static IReadOnlyList<DocumentSample> Read(string page, string text)
     {
         List<DocumentSample> samples = [];
+        (int start, int end) = OneProgram(text);
         foreach (Match fence in CSharpFence().Matches(text))
         {
             string before = text[..fence.Index];
+            int line = before.Count(character => character == '\n') + 2;
+            if (fence.Index > start && fence.Index < end && samples is [.., { } program] && program.Line > text[..start].Count(character => character == '\n'))
+            {
+                // Blank lines for the text between the blocks, so a problem is still named by its line of the page.
+                int next = program.Line + program.Code.Count(character => character == '\n');
+                samples[^1] = program with { Code = program.Code + new string('\n', line - next) + fence.Groups["code"].Value };
+                continue;
+            }
+
             int details = before.LastIndexOf("<details>", StringComparison.Ordinal);
             bool solution = details >= 0 && before.IndexOf("</details>", details, StringComparison.Ordinal) < 0
                 && before.IndexOf("<summary>Solution</summary>", details, StringComparison.Ordinal) >= 0;
             string? exercise = ExerciseHeading().Matches(before) is { Count: > 0 } headings ? headings[^1].Groups["number"].Value : null;
-            samples.Add(new DocumentSample(page, before.Count(character => character == '\n') + 2, fence.Groups["code"].Value, solution ? details : null, exercise));
+            samples.Add(new DocumentSample(page, line, fence.Groups["code"].Value, solution ? details : null, exercise));
         }
 
         return samples;
+    }
+
+    // Where the text says "The sections up to [title](#anchor) each add to it", and where that heading is; empty when it doesn't.
+    private static (int Start, int End) OneProgram(string text)
+    {
+        if (AddedTo().Match(text) is not { Success: true } statement) return (0, 0);
+        int end = text.IndexOf($"\n## {statement.Groups["title"].Value}", statement.Index, StringComparison.Ordinal);
+        return end < 0 ? (0, 0) : (statement.Index, end);
     }
 
     /// <summary>Whether a sample is a whole program: top-level statements that create a client, an agent, a proxy or a host of their own.</summary>
@@ -283,6 +303,9 @@ internal static partial class DocumentSamples
 
     private static string Describe(DocumentSample sample, Diagnostic error)
         => string.Create(CultureInfo.InvariantCulture, $"{sample.Line + error.Location.GetLineSpan().StartLinePosition.Line}: {error.Id} {error.GetMessage(CultureInfo.InvariantCulture)}");
+
+    [GeneratedRegex(@"The sections up to \[(?<title>[^\]]+)\]\(#[^)]+\) each add to it")]
+    private static partial Regex AddedTo();
 
     [GeneratedRegex(@"^\*\*Exercise (?<number>\d+\.\d+)", RegexOptions.Multiline)]
     private static partial Regex ExerciseHeading();

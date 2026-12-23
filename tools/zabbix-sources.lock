@@ -10,6 +10,6 @@
 # Every line is a release tag. The lab's servers (tests/lab/zabbix-<version>.yaml) are the releases these lines name,
 # pinned by their images' index digests; a lab pod's zabbix-release label names the line it serves.
 repository https://github.com/zabbix/zabbix.git
-7.0 7.0.32 0d6fa36d0a0df4552d8df07e5b13deb664089047
-7.4 7.4.16 b90dda2ec5983a92c9671550b5e32947cf241cd2
-8.0 8.0.0 c81e276e505924eaa115d0aa4bb81c388233f924
+7.0 7.0.33 dbbe3c1c0880a7c1fd741e8b3f904b8ef2dd8758
+7.4 7.4.17 9db3c18a5b31e242a4cf211a0383646fe27e37a4
+8.0 8.0.1 03cea9fa2bcd82141b1fc6d2ea6e850ad0c34f6e

@@ -193,6 +193,42 @@ public sealed partial class DocumentationTests
         }
     }
 
+    /// <summary>The blocks a page builds one program from compile as that program: a second <c>using</c> line in a later block doesn't.</summary>
+    [Fact]
+    public void Blocks_that_add_to_one_program_compile_as_that_program()
+    {
+        const string Page = """
+            The sections up to [Run it](#run-it) each add to it, in order.
+
+            ```csharp
+            using Community.Zabbix;
+
+            string host = "web-01";
+            ```
+
+            Add this:
+
+            ```csharp
+            {0}await using var wire = new ZabbixWireClient("zabbix.example");
+            await wire.SendAsync(host, new ZabbixItemKey<long>("app.requests"), 42);
+            ```
+
+            ## Run it
+
+            ```csharp
+            using Community.Zabbix;
+
+            await using var other = new ZabbixWireClient("zabbix.example");
+            ```
+            """;
+
+        Assert.Empty(Problems(""));
+        Assert.StartsWith("12: CS1529", Assert.Single(Problems("using Community.Zabbix;\n")), StringComparison.Ordinal);
+
+        static IReadOnlyList<string> Problems(string added)
+            => DocumentSamples.Problems(DocumentSamples.Read("page.md", Page.Replace("{0}", added, StringComparison.Ordinal)), s_references.Value, TestContext.Current.CancellationToken);
+    }
+
     /// <summary>
     /// The requests, parameters, filters and searches are in <c>Community.Zabbix.Requests</c> (ADR 0021): a call that
     /// reaches one through a lambda or a target-typed <c>new</c> compiles with <c>using Community.Zabbix;</c> alone, and

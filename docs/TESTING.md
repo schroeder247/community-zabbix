@@ -132,7 +132,7 @@ dotnet exec tests/Zabbix.Tests/bin/Debug/net11.0/Zabbix.Tests.dll --minimum-expe
 
 | Floor | Linux | Windows | macOS |
 | --- | --- | --- | --- |
-| `Zabbix.Tests`, whole | 5574 | 5559 | 5558 |
+| `Zabbix.Tests`, whole | 5575 | 5560 | 5559 |
 | `Zabbix.Tests`, without `Scope=Repository` | 4791 | 4776 | 4775 |
 | `Zabbix.PowerShell.Tests`, whole | 2888 | 2886 | 2888 |
 | `Zabbix.PowerShell.Tests`, without `Scope=Repository` | 2759 | 2757 | 2759 |
@@ -255,8 +255,8 @@ Three tests reach a system CI doesn't have, and run only when their variable nam
 
 ## The lab
 
-`tests/lab/lab.sh` creates throwaway Zabbix servers with `podman kube play`: 7.0.32 (API port 18070, trapper 18051),
-7.4.16 (18074, 18053) and 8.0.0 (18080, 18052), plus the PostgreSQL above, and makes an Admin API token for each. Each
+`tests/lab/lab.sh` creates throwaway Zabbix servers with `podman kube play`: 7.0.33 (API port 18070, trapper 18051),
+7.4.17 (18074, 18053) and 8.0.1 (18080, 18052), plus the PostgreSQL above, and makes an Admin API token for each. Each
 server is the release `tools/zabbix-sources.lock` names, its images pinned by their index digests, and its pod's
 `zabbix-release` label names that release. The token is the built-in Admin's, a Super admin: on 8.0 the other built-in
 roles have no API access until a role grants it, so a live test that calls the API as another user gives that user a

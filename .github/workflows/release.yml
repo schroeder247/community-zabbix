@@ -35,7 +35,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # As CI's Linux job, which runs the same build and suites, and more here: the SBOMs and the staged modules.
+    timeout-minutes: 60
     outputs:
       version: ${{ steps.version.outputs.version }}
       prerelease: ${{ steps.version.outputs.prerelease }}
@@ -80,6 +81,14 @@ jobs:
           global-json-file: global.json
           dotnet-version: 10.0.x
 
+      # The .NET 8 runtime for the one attach test that reads a .NET 8 application's event counters, as in CI
+      # (docs/TESTING.md), so the release runs every test CI does whatever the runner's image carries.
+      - name: The .NET 8 runtime for the attach test
+        run: |
+          root="${DOTNET_ROOT:-$(dirname "$(command -v dotnet)")}"
+          curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/dotnet-install.sh" https://dot.net/v1/dotnet-install.sh
+          sudo bash "$RUNNER_TEMP/dotnet-install.sh" --runtime dotnet --channel 8.0 --install-dir "$root" --no-path
+
       - name: The tag names the version
         id: version
         shell: pwsh
@@ -90,7 +99,8 @@ jobs:
 
       - run: dotnet restore Zabbix.slnx --locked-mode
       - run: dotnet build Zabbix.slnx --configuration Release --no-restore -warnaserror
-      - run: dotnet test --solution Zabbix.slnx --configuration Release --no-build
+      # Two test modules at a time, as in CI: more at once puts timing tests past their deadlines on a four-core runner.
+      - run: dotnet test --solution Zabbix.slnx --configuration Release --no-build --max-parallel-test-modules 2
       # Each package carries its SPDX 2.2 SBOM (ZabbixSbom, Directory.Build.targets; serial, see there); the release
       # also attaches it beside the package as <package>.spdx.json.
       - run: dotnet pack Zabbix.slnx --configuration Release --no-build -warnaserror -m:1 -p:ZabbixSbom=true --output packages
