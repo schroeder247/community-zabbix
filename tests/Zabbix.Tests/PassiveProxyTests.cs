@@ -111,29 +111,22 @@ public sealed class PassiveProxyTests
 
     private static async Task ConfigureAsync(Running proxy, string config = Config)
     {
-        await using ServerSide server = await ServerSide.ConnectAsync(proxy.Node);
-        await server.SendAsync("""{"request":"proxy config"}""");
-        await server.ReceiveAsync();
+        await using ServerSide server = await OpenConfigurationAsync(proxy);
         await server.SendAsync(config);
         await server.ReceiveAsync();
     }
 
-    // A push right after another can find the first one's sync still marked in progress, answered failed with no
-    // exchange measured: the server pushes again, and so does this.
-    private static async Task ConfigureAgainAsync(Running proxy, string config)
+    // The server's push up to the proxy's revisions; the configuration goes next. A push right after another can find the
+    // first one's sync still marked in progress, and is answered failed: the server pushes again, and so does this.
+    private static async Task<ServerSide> OpenConfigurationAsync(Running proxy)
     {
         while (true)
         {
-            await using ServerSide server = await ServerSide.ConnectAsync(proxy.Node);
+            ServerSide server = await ServerSide.ConnectAsync(proxy.Node);
             await server.SendAsync("""{"request":"proxy config"}""");
-            if ((await server.ReceiveAsync()).TryGetProperty("response", out _))
-            {
-                await Task.Yield();                                                      // the first push's finally is a few instructions away
-                continue;
-            }
-            await server.SendAsync(config);
-            await server.ReceiveAsync();
-            return;
+            if (!(await server.ReceiveAsync()).TryGetProperty("response", out _)) return server;
+            await server.DisposeAsync();
+            await Task.Yield();                                                          // the first push's finally is a few instructions away
         }
     }
 
@@ -221,7 +214,7 @@ public sealed class PassiveProxyTests
         await Assert.ThrowsAnyAsync<Exception>(() => AskOverAsync(proxy, ask, HostKey));     // no configuration, no key
         await ConfigureAsync(proxy, PskConfig(1, HostKey));
         string? first = await AskOverAsync(proxy, ask, HostKey);
-        await ConfigureAgainAsync(proxy, PskConfig(2, NewHostKey));
+        await ConfigureAsync(proxy, PskConfig(2, NewHostKey));
         string? changed = await AskOverAsync(proxy, ask, NewHostKey);
 
         Assert.Equal(("success", "success"), (first, changed));
@@ -381,7 +374,7 @@ public sealed class PassiveProxyTests
         await using Running proxy = await StartAsync(register: services => services.AddMetrics());
         using var durations = new MetricCollector<double>(proxy.Provider.GetRequiredService<IMeterFactory>(), ZabbixProxyTelemetry.Name, ZabbixProxyTelemetry.DurationInstrument);
         await ConfigureAsync(proxy);
-        await ConfigureAgainAsync(proxy, Config.Replace("\"config_revision\":9", "\"config_revision\":10", StringComparison.Ordinal));
+        await ConfigureAsync(proxy, Config.Replace("\"config_revision\":9", "\"config_revision\":10", StringComparison.Ordinal));
         using ZabbixSender sender = new ZabbixSender([proxy.Node]);
         await sender.SendAsync([new ZabbixValue("web-01", "cpu", "1", DateTimeOffset.UnixEpoch), new ZabbixValue("web-01", "cpu", "2", DateTimeOffset.UnixEpoch), new ZabbixValue("web-01", "cpu", "3", DateTimeOffset.UnixEpoch)], TestContext.Current.CancellationToken);
         await PullAsync(proxy, """{"response":"success"}""");                                // a page of two values, on one connection
@@ -655,10 +648,8 @@ public sealed class PassiveProxyTests
         var value = new ZabbixValue("web-01", "cpu", "0.5", DateTimeOffset.FromUnixTimeSeconds(1_700_000_000));
         ZabbixSenderResponse refused = await sender.SendAsync([value], TestContext.Current.CancellationToken);
 
-        await using (ServerSide server = await ServerSide.ConnectAsync(proxy.Node))
+        await using (ServerSide server = await OpenConfigurationAsync(proxy))
         {
-            await server.SendAsync("""{"request":"proxy config"}""");
-            await server.ReceiveAsync();
             await server.SendAsync("{}");                                                          // the same configuration
             Assert.Equal("success", (await server.ReceiveAsync()).GetProperty("response").GetString());
             Assert.True(ZabbixHeader.IsNoReply(await Assert.ThrowsAsync<InvalidDataException>(server.ReceiveAsync)));   // closed: the conversation is over
