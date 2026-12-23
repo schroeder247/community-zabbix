@@ -204,6 +204,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **Zabbix 7.0.33, 7.4.17 and 8.0.1.** The API model is extracted from these release tags, and the live tests run against their
+  images. One thing changes: an LDAP directory test's `BindPassword` is no longer held to 128 characters before it is sent.
 - **An upload that fails is tried again after at most 5 seconds** (`Resilience.Upload`), where it waited up to 30. A proxy whose store
   had filled during an outage went on dropping values for as long after the server was back.
 - **A key that takes no parameters refuses them** (`system.uptime[]`, `agent.ping[x]`), as Zabbix's agents do, and an age in months or years

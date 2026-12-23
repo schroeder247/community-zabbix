@@ -13,7 +13,7 @@ field that version doesn't have before it sends anything.
 | | 7.0 LTS | 7.4 | 8.0 |
 | --- | :---: | :---: | :---: |
 | Supported | ✅ | ✅ | ✅ |
-| Tested against | 7.0.32 | 7.4.16 | 8.0.0 |
+| Tested against | 7.0.33 | 7.4.17 | 8.0.1 |
 
 Older servers aren't supported.
 

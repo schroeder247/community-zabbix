@@ -7,19 +7,19 @@
  ],
  "sources": {
   "7.0": {
-   "ref": "7.0.32",
-   "commit": "0d6fa36d0a0df4552d8df07e5b13deb664089047",
-   "apiVersion": "7.0.32"
+   "ref": "7.0.33",
+   "commit": "dbbe3c1c0880a7c1fd741e8b3f904b8ef2dd8758",
+   "apiVersion": "7.0.33"
   },
   "7.4": {
-   "ref": "7.4.16",
-   "commit": "b90dda2ec5983a92c9671550b5e32947cf241cd2",
-   "apiVersion": "7.4.16"
+   "ref": "7.4.17",
+   "commit": "9db3c18a5b31e242a4cf211a0383646fe27e37a4",
+   "apiVersion": "7.4.17"
   },
   "8.0": {
-   "ref": "8.0.0",
-   "commit": "c81e276e505924eaa115d0aa4bb81c388233f924",
-   "apiVersion": "8.0.0"
+   "ref": "8.0.1",
+   "commit": "03cea9fa2bcd82141b1fc6d2ea6e850ad0c34f6e",
+   "apiVersion": "8.0.1"
   }
  },
  "enums": [
@@ -58205,6 +58205,12 @@
      "summary": "The identifier of a stored LDAP directory whose saved settings, including the bind password, are used for any connection property the request leaves out."
     },
     {
+     "name": "ProvisionStatus",
+     "wire": "provision_status",
+     "kind": "bool",
+     "summary": "Whether users authenticated through this directory are provisioned automatically; provisioning also requires LDAP or SAML just-in-time provisioning to be enabled in the authentication settings. Disabled by default."
+    },
+    {
      "name": "Host",
      "wire": "host",
      "kind": "string",
@@ -58238,7 +58244,6 @@
      "name": "BindPassword",
      "wire": "bind_password",
      "kind": "string",
-     "maxLength": 128,
      "summary": "The password of the LDAP bind account; empty for anonymous binding and for direct user binding. It is never returned by the API.",
      "secret": true
     },
@@ -58262,12 +58267,6 @@
      "kind": "string",
      "maxLength": 255,
      "summary": "A custom LDAP filter used to locate the user account at login, with the %{attr} and %{user} placeholders; the server uses (%{attr}=%{user}) when empty."
-    },
-    {
-     "name": "ProvisionStatus",
-     "wire": "provision_status",
-     "kind": "bool",
-     "summary": "Whether users authenticated through this directory are provisioned automatically; provisioning also requires LDAP or SAML just-in-time provisioning to be enabled in the authentication settings. Disabled by default."
     },
     {
      "name": "GroupBaseDn",
@@ -65215,7 +65214,7 @@
      "read": false,
      "idempotent": false,
      "requiresAuthentication": true,
-     "source": "ui/include/classes/api/services/CUserDirectory.php:1073",
+     "source": "ui/include/classes/api/services/CUserDirectory.php:1072",
      "shape": "ids",
      "parameters": "list:id",
      "result": "ids:userdirectoryids"
@@ -65227,7 +65226,7 @@
      "read": true,
      "idempotent": true,
      "requiresAuthentication": true,
-     "source": "ui/include/classes/api/services/CUserDirectory.php:1171",
+     "source": "ui/include/classes/api/services/CUserDirectory.php:1170",
      "shape": "call",
      "parameters": "object:UserDirectoryTestRequest",
      "batch": false,

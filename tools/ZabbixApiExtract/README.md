@@ -23,9 +23,9 @@ git.zabbix.com):
 
 | Version | Ref | Commit |
 | --- | --- | --- |
-| 7.0 | tag `7.0.32` | `0d6fa36d0a0d` |
-| 7.4 | tag `7.4.16` | `b90dda2ec598` |
-| 8.0 | tag `8.0.0` | `c81e276e5059` |
+| 7.0 | tag `7.0.33` | `dbbe3c1c0880` |
+| 7.4 | tag `7.4.17` | `9db3c18a5b31` |
+| 8.0 | tag `8.0.1` | `03cea9fa2bcd` |
 
 `tools/fetch-zabbix-sources.sh` makes a shallow, blob-filtered, sparse clone of each pinned commit into
 `<sources>/<version>` (default `.zabbix-sources/` at the repository root, ignored by git; `$ZABBIX_SOURCES` overrides

@@ -1076,7 +1076,7 @@ public sealed class GeneratedApiTests
     }
 
     /// <summary>
-    /// The 8.0 model is the tag 8.0.0's (<c>tools/zabbix-sources.lock</c>): an event processing rule's window types are
+    /// The 8.0 model is the pinned 8.0 release's (<c>tools/zabbix-sources.lock</c>): an event processing rule's window types are
     /// <c>CCepRuleHelper::WINDOW_*</c> as 8.0 numbers them, its four APM objects exist from 8.0 only, 8.0 keeps only
     /// <c>hostinterface.get</c> of the interface methods while the host methods still take interfaces, a discovery rule
     /// runs a telemetry query and a user group carries APM filters from 8.0 only, and the version gates the 7.0, 7.4 and
