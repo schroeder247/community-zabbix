@@ -72,7 +72,7 @@ Stop-ZbxPassiveProxy -Name 'dmz-proxy'
 Remove-Item -Path './dmz-proxy-buffer' -Recurse
 ```
 
-Values queued with Write-ZbxPassiveProxyHistory wait in memory by default, and end with the session. With -BufferMode Hybrid (ProxyBufferMode in a Zabbix proxy) they move to files under -BufferPath when the server stays away and when the session stops, and the next session of this name hands them over. -OfflineBuffer is how long a value is kept.
+Values queued with Write-ZbxPassiveProxyHistory wait in memory by default, and end with the session. With -BufferMode Hybrid (ProxyBufferMode in a Zabbix proxy) they move to files under -BufferPath when memory fills and when the session stops, and the next session of this name hands them over. -OfflineBuffer is how long a value is kept.
 
 ### Example 4: Keep the listener for the length of a script
 
@@ -212,7 +212,7 @@ Which connections are accepted (Zabbix's TLSAccept): Unencrypted, Psk, Certifica
 
 ### -BufferMode
 
-Where the proxy keeps the values the server hasn't taken yet, by the words of Zabbix proxy's ProxyBufferMode: Memory (the default), Disk, or Hybrid, which keeps them in memory and moves them to disk while the server is away or the memory fills, and when the session stops. Disk and Hybrid need -BufferPath; Hybrid takes -MemoryBufferSize and -MemoryBufferAge too.
+Where the proxy keeps the values the server hasn't taken yet, by the words of Zabbix proxy's ProxyBufferMode: Memory (the default), Disk, or Hybrid, which keeps them in memory and moves them to disk when the memory fills or a value has waited -MemoryBufferAge, and when the session stops. Disk and Hybrid need -BufferPath; Hybrid takes -MemoryBufferSize and -MemoryBufferAge too.
 
 | | |
 | --- | --- |

@@ -82,7 +82,7 @@ Stop-ZbxActiveAgent -Name 'web-agent'
 
 #region Keep unsent values through an outage and a restart
 # Values the server hasn't taken wait in memory by default, and end with the session. With -BufferMode Hybrid they move to
-# files under -BufferPath while the server is away and when the session stops, and the next session of the same name sends
+# files under -BufferPath when memory fills and when the session stops, and the next session of the same name sends
 # them first; Disk writes each value to the files before it's sent.
 Start-ZbxActiveAgent -Name 'web-agent' -Hostname 'web-01' -Server 'zabbix.example:10051' -BufferMode Hybrid -BufferPath './agent-buffer'
 Get-ZbxActiveAgent -Name 'web-agent' | Select-Object Name, Kind, @{ Name = 'Waiting'; Expression = { $_.AgentStatus.Stored } }

@@ -273,7 +273,7 @@ Stop-ZbxActiveAgent -Name 'web-agent'
 Remove-Item -Path './agent-buffer' -Recurse
 ```
 
-Values the server hasn't taken wait in memory by default, and end with the session. With -BufferMode Hybrid they move to files under -BufferPath while the server is away and when the session stops, and the next session of the same name sends them first; Disk writes each value to the files before it's sent.
+Values the server hasn't taken wait in memory by default, and end with the session. With -BufferMode Hybrid they move to files under -BufferPath when memory fills and when the session stops, and the next session of the same name sends them first; Disk writes each value to the files before it's sent.
 
 ### Example 8: Run an agent for the length of a script
 
@@ -415,7 +415,7 @@ How the connection is protected (Zabbix's TLSConnect): Unencrypted, Psk or Certi
 
 ### -BufferMode
 
-Where the agent keeps the values the server hasn't taken yet, by the words of Zabbix proxy's ProxyBufferMode: Memory (the default), Disk, or Hybrid, which keeps them in memory and moves them to disk while the server is away or the memory fills, and when the session stops. Disk and Hybrid need -BufferPath; Hybrid takes -MemoryBufferSize and -MemoryBufferAge too.
+Where the agent keeps the values the server hasn't taken yet, by the words of Zabbix proxy's ProxyBufferMode: Memory (the default), Disk, or Hybrid, which keeps them in memory and moves them to disk when the memory fills or a value has waited -MemoryBufferAge, and when the session stops. Disk and Hybrid need -BufferPath; Hybrid takes -MemoryBufferSize and -MemoryBufferAge too.
 
 | | |
 | --- | --- |
