@@ -101,7 +101,7 @@ Query fields appended to the URL.
 | --- | --- |
 | Type | `ZabbixHttpTestStepQueryFieldRequest[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | QueryFields |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -131,7 +131,7 @@ Variables that the step defines or extracts from the response, for use in later 
 | --- | --- |
 | Type | `ZabbixHttpTestStepVariableRequest[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | Variables |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -146,7 +146,7 @@ HTTP headers sent with the request.
 | --- | --- |
 | Type | `ZabbixHttpTestStepHeaderRequest[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | Headers |
 | Required | False |
 | Position | Named |
 | Default value | None |

@@ -25,6 +25,7 @@ internal sealed class ZabbixFlagsAttribute<TEnum> : ArgumentTransformationAttrib
     public override object? Transform(EngineIntrinsics engineIntrinsics, object? inputData)
     {
         object? input = inputData is PSObject wrapped ? wrapped.BaseObject : inputData;
+        if (ZabbixPipedRecord.IsEmptyCell(input)) return input;
         if (input is null) return null;
         long combined = 0;
         bool any = false;

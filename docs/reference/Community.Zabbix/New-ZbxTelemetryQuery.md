@@ -74,7 +74,7 @@ The columns that the query returns.
 | --- | --- |
 | Type | `ZabbixItemQueryColumnRequest[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | Columns |
 | Required | True |
 | Position | Named |
 | Default value | None |
@@ -89,7 +89,7 @@ The aggregated columns that the query computes; at least one is required.
 | --- | --- |
 | Type | `ZabbixItemQueryAggregatedColumnRequest[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | AggregatedColumns |
 | Required | True |
 | Position | Named |
 | Default value | None |

@@ -24,6 +24,7 @@ internal sealed class ZabbixDateAttribute : ArgumentTransformationAttribute
     public override object? Transform(EngineIntrinsics engineIntrinsics, object? inputData)
     {
         object? input = inputData is PSObject wrapped ? wrapped.BaseObject : inputData;
+        if (ZabbixPipedRecord.IsEmptyCell(input)) return input;
         return input switch
         {
             null or DateOnly => input,

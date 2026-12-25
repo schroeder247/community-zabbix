@@ -105,6 +105,8 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         _entityByObject = entities.ToDictionary(e => e.Object, StringComparer.Ordinal);
         CheckReferenceNames();
         files.Add(new("ZabbixEntities.g.cs", EmitEntities(entities)));
+        FindReadParts();
+        files.Add(new("ZabbixParts.g.cs", EmitParts()));
 
         foreach (ServiceDescription service in api.Services)
         {
@@ -1867,9 +1869,12 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         // (-IconId: an image's ImageId), so Get-Zbx<Object> pipes into it.
         if (builder is not null && field.Required && IdEntityOf(info.Type) is { } referenced && !_types[builder.Record].Fields.Any(other => string.Equals(BuilderPropertyName(builder, other), referenced.IdMember, StringComparison.OrdinalIgnoreCase)))
             aliases.Add(referenced.IdMember);
+        // The part read back carries the field by its record's name (a page's Widgets), so it binds what it holds.
+        if (builder is not null) aliases.AddRange(ReadNames(builder, field));
         aliases.RemoveAll(alias => string.Equals(alias, cmdletProperty, StringComparison.OrdinalIgnoreCase));
         if (aliases.Count > 0)
             code.Append("    [global::System.Management.Automation.Alias(").Append(string.Join(", ", aliases.Distinct(StringComparer.OrdinalIgnoreCase).Select(Lit))).Append(")]\n");
+        bool booleanField = SwitchOf(serviceObject, field) is not null || info.Type == "bool?";
         if (info.Reference is not null || info.Scalar is not null)
         {
             string entityType = Qualified(info.Reference?.EntityReadType ?? info.Scalar!.Read.Name);
@@ -2229,6 +2234,69 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
     }
 
     // ----- nested-record builders ------------------------------------------------------------------------------
+
+    // The records the server answers for each nested request record: what create and update take as a field, the get answers
+    // under the same wire name (dashboard.create's pages, a dashboard's pages), level by level.
+    private readonly SortedDictionary<string, SortedSet<string>> _readParts = new(StringComparer.Ordinal);
+
+    private void FindReadParts()
+    {
+        _readParts.Clear();
+        foreach (ServiceDescription service in api.Services)
+        {
+            if (service.Model is not { } model || !_types.TryGetValue(model, out TypeDescription? read)) continue;
+            foreach (MethodDescription method in service.Methods)
+            {
+                if (!method.IsRead && ObjectOf(method.Parameters) is { } name && _types.TryGetValue(name, out TypeDescription? request)) Pair(request, read);
+            }
+        }
+        foreach (BuilderDescription builder in api.CmdletShape.Builders)
+        {
+            if (builder.Source is { } source && _types.TryGetValue(builder.Record, out TypeDescription? request) && _types.TryGetValue(source, out TypeDescription? read) && Add(request.Name, read.Name)) Pair(request, read);
+        }
+
+        void Pair(TypeDescription request, TypeDescription read)
+        {
+            foreach (FieldDescription field in request.Fields)
+            {
+                if (ObjectOf(field.Kind) is not { } part || !_types.TryGetValue(part, out TypeDescription? taken)) continue;
+                // A list of records that only name an object by its id is no part of its own: the object itself, or its id, stands for it.
+                if (field.Kind.StartsWith("list:", StringComparison.Ordinal) && taken.Fields.Length == 1 && taken.Fields[0].Kind == "id") continue;
+                if (read.Fields.FirstOrDefault(f => f.Wire == field.Wire) is not { } answered || ObjectOf(answered.Kind) is not { } answer || !_types.TryGetValue(answer, out TypeDescription? given) || !given.IsRead) continue;
+                if (Add(taken.Name, given.Name)) Pair(taken, given);
+            }
+        }
+
+        bool Add(string request, string read)
+        {
+            if (!_readParts.TryGetValue(request, out SortedSet<string>? reads)) _readParts[request] = reads = new(StringComparer.Ordinal);
+            return reads.Add(read);
+        }
+    }
+
+    // The record a kind holds, one or a list of them; null for any other kind.
+    private static string? ObjectOf(string kind)
+        => kind.StartsWith("list:object:", StringComparison.Ordinal) ? kind["list:object:".Length..]
+            : kind.StartsWith("object:", StringComparison.Ordinal) ? kind["object:".Length..] : null;
+
+    private string EmitParts()
+    {
+        var code = new StringBuilder(Header("The parts of an object as the server answers them, and the request records that send the same part."));
+        code.Append("namespace Community.Zabbix.PowerShell;\n\ninternal static partial class ZabbixParts\n{\n");
+        code.Append("    private static readonly global::System.Collections.Frozen.FrozenDictionary<global::System.Type, global::System.Type[]> s_requests = global::System.Collections.Frozen.FrozenDictionary.ToFrozenDictionary(new global::System.Collections.Generic.Dictionary<global::System.Type, global::System.Type[]>\n    {\n");
+        foreach (IGrouping<string, string> read in _readParts.SelectMany(pair => pair.Value.Select(read => (Read: read, Request: pair.Key))).GroupBy(pair => pair.Read, pair => pair.Request).OrderBy(group => group.Key, StringComparer.Ordinal))
+            code.Append("        [typeof(").Append(Qualified(read.Key)).Append(")] = [").Append(string.Join(", ", read.Select(request => "typeof(" + Qualified(request) + ")"))).Append("],\n");
+        return code.Append("    });\n}\n").ToString();
+    }
+
+    // The names a builder's field has on the records its part is read back as, where they are not the parameter's own: a
+    // dashboard page's Widgets for -Widget. A name another parameter of the builder has is that parameter's.
+    private IEnumerable<string> ReadNames(BuilderDescription builder, FieldDescription field)
+    {
+        if (!_readParts.TryGetValue(builder.Record, out SortedSet<string>? reads)) return [];
+        HashSet<string> own = new(_types[builder.Record].Fields.Select(f => BuilderPropertyName(builder, f)), StringComparer.OrdinalIgnoreCase);
+        return reads.SelectMany(read => _types[read].Fields).Where(f => f.Wire == field.Wire && !own.Contains(f.Name)).Select(f => f.Name).Distinct(StringComparer.Ordinal).OrderBy(name => name, StringComparer.Ordinal);
+    }
 
     private string EmitNestedBuilders()
     {

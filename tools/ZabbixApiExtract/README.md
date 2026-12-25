@@ -57,7 +57,8 @@ never structure. The tool reports on stderr everything it could not decide.
 
 The overlay's sections that shape the model (each with a `_source` naming the Zabbix file and line it rests on):
 `fieldEnums` (a field's define family, a list of defines, `none` for a number), `nested` (a nested record's name;
-the paths given one name are one record, its required flags unioned), `selects` (what a `select*` returns: an API object, a table, or a reviewed field list), `extraFields` (fields a method
+the paths given one name are one record, its required flags unioned), `selects` (what a `select*` returns: an API object, a table, or a reviewed field list; `without` names
+the columns the service takes out of the answer and `add` the fields it puts in, each a kind as in `extraFields`), `extraFields` (fields a method
 takes that its rules do not name: another method's element `list:obj.method`, another method's field
 `field:obj.method/wire`, a table's rows `list:table:t`, named fields `list:fields:a=id!,b=string` with `!` for
 required; any other kind is a generator kind as written, `attributes=map:string`), `nestedTables`, `readFields`,
@@ -134,7 +135,7 @@ authentication, every request field and nested field, required flags, `in` lists
 kinds, filter/search/sort whitelists, output fields, each select's accepted fields (`OUTPUT-IN`), relation shapes and the tables a request is stored in. Every
 difference is one line (`<version> <CODE> <api> <path>: … [file:line]`). The run fails on any line not recorded in
 `schema/verify-exceptions.json` with the source reason it is not a defect (globs allowed), and on a recorded exception
-that no longer occurs. Run it after every regeneration; a new line is either a defect to fix here or a reason to record.
+that no longer occurs. `SELECT-KEY` is a `select*` whose answer the source writes under another key than the model reads. Run it after every regeneration; a new line is either a defect to fix here or a reason to record.
 
 **A set of values nobody could read is a line, not a silence (`IN-UNKNOWN`).** A rule's `'in'` the extractor cannot
 evaluate (it is built from the request, or by code the interpreter does not follow) is recorded in the facts as

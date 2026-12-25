@@ -20,6 +20,7 @@ internal sealed class ZabbixUserMacroNameAttribute : ArgumentTransformationAttri
     public override object? Transform(EngineIntrinsics engineIntrinsics, object? inputData)
     {
         object? input = inputData is PSObject wrapped ? wrapped.BaseObject : inputData;
+        if (ZabbixPipedRecord.IsEmptyCell(input)) return input;
         return input switch
         {
             string text => Normalize(text),

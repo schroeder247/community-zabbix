@@ -1028,7 +1028,6 @@ Community.Zabbix.ZabbixActionReadOperationCondition.OperationConditionId.get -> 
 Community.Zabbix.ZabbixActionReadOperationCondition.OperationConditionId.init -> void
 Community.Zabbix.ZabbixActionReadOperationCondition.OperationId.get -> Community.Zabbix.ZabbixActionOperationId?
 Community.Zabbix.ZabbixActionReadOperationCondition.OperationId.init -> void
-Community.Zabbix.ZabbixActionReadOperationCondition.Operator.get -> int?
 Community.Zabbix.ZabbixActionReadOperationCondition.Operator.init -> void
 Community.Zabbix.ZabbixActionReadOperationCondition.Value.get -> string?
 Community.Zabbix.ZabbixActionReadOperationCondition.Value.init -> void
@@ -1054,7 +1053,6 @@ Community.Zabbix.ZabbixActionReadOperationInventory.OperationId.init -> void
 Community.Zabbix.ZabbixActionReadOperationInventory.ZabbixActionReadOperationInventory() -> void
 Community.Zabbix.ZabbixActionReadOperationMessage
 Community.Zabbix.ZabbixActionReadOperationMessage.<Clone>$() -> Community.Zabbix.ZabbixActionReadOperationMessage!
-Community.Zabbix.ZabbixActionReadOperationMessage.DefaultMessage.get -> int?
 Community.Zabbix.ZabbixActionReadOperationMessage.DefaultMessage.init -> void
 Community.Zabbix.ZabbixActionReadOperationMessage.Equals(Community.Zabbix.ZabbixActionReadOperationMessage? other) -> bool
 Community.Zabbix.ZabbixActionReadOperationMessage.MediaTypeId.get -> Community.Zabbix.ZabbixMediaTypeId?
@@ -2846,7 +2844,6 @@ Community.Zabbix.ZabbixCepRuleWindow.ZabbixCepRuleWindow() -> void
 Community.Zabbix.ZabbixCepRuleWindowFields
 Community.Zabbix.Requests.ZabbixCepRuleWindowRequest
 Community.Zabbix.Requests.ZabbixCepRuleWindowRequest.<Clone>$() -> Community.Zabbix.Requests.ZabbixCepRuleWindowRequest!
-Community.Zabbix.Requests.ZabbixCepRuleWindowRequest.Capacity.get -> int?
 Community.Zabbix.Requests.ZabbixCepRuleWindowRequest.Capacity.init -> void
 Community.Zabbix.Requests.ZabbixCepRuleWindowRequest.Duration.get -> Community.Zabbix.ZabbixDuration?
 Community.Zabbix.Requests.ZabbixCepRuleWindowRequest.Duration.init -> void
@@ -3433,7 +3430,6 @@ Community.Zabbix.ZabbixConnectorStatus.Enabled = 1 -> Community.Zabbix.ZabbixCon
 Community.Zabbix.ZabbixConnectorTag
 Community.Zabbix.ZabbixConnectorTag.<Clone>$() -> Community.Zabbix.ZabbixConnectorTag!
 Community.Zabbix.ZabbixConnectorTag.Equals(Community.Zabbix.ZabbixConnectorTag? other) -> bool
-Community.Zabbix.ZabbixConnectorTag.Operator.get -> int?
 Community.Zabbix.ZabbixConnectorTag.Operator.init -> void
 Community.Zabbix.ZabbixConnectorTag.Tag.get -> string?
 Community.Zabbix.ZabbixConnectorTag.Tag.init -> void
@@ -3724,11 +3720,9 @@ Community.Zabbix.ZabbixDashboard.Pages.get -> System.Collections.Generic.IReadOn
 Community.Zabbix.ZabbixDashboard.Pages.init -> void
 Community.Zabbix.ZabbixDashboard.Private.get -> bool?
 Community.Zabbix.ZabbixDashboard.Private.init -> void
-Community.Zabbix.ZabbixDashboard.UserGroups.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixUserGroup!>?
 Community.Zabbix.ZabbixDashboard.UserGroups.init -> void
 Community.Zabbix.ZabbixDashboard.UserId.get -> Community.Zabbix.ZabbixUserId?
 Community.Zabbix.ZabbixDashboard.UserId.init -> void
-Community.Zabbix.ZabbixDashboard.Users.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixUser!>?
 Community.Zabbix.ZabbixDashboard.Users.init -> void
 Community.Zabbix.ZabbixDashboard.ZabbixDashboard() -> void
 Community.Zabbix.Requests.ZabbixDashboardCreateRequest
@@ -3791,9 +3785,7 @@ Community.Zabbix.Requests.ZabbixDashboardGetParameters.SearchWildcardsEnabled.ge
 Community.Zabbix.Requests.ZabbixDashboardGetParameters.SearchWildcardsEnabled.set -> void
 Community.Zabbix.Requests.ZabbixDashboardGetParameters.SelectPages.get -> Community.Zabbix.ZabbixOutput<Community.Zabbix.ZabbixDashboardPage!>?
 Community.Zabbix.Requests.ZabbixDashboardGetParameters.SelectPages.set -> void
-Community.Zabbix.Requests.ZabbixDashboardGetParameters.SelectUserGroups.get -> Community.Zabbix.ZabbixOutput<Community.Zabbix.ZabbixUserGroup!>?
 Community.Zabbix.Requests.ZabbixDashboardGetParameters.SelectUserGroups.set -> void
-Community.Zabbix.Requests.ZabbixDashboardGetParameters.SelectUsers.get -> Community.Zabbix.ZabbixOutput<Community.Zabbix.ZabbixUser!>?
 Community.Zabbix.Requests.ZabbixDashboardGetParameters.SelectUsers.set -> void
 Community.Zabbix.Requests.ZabbixDashboardGetParameters.Sort.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixSort<Community.Zabbix.ZabbixDashboard!>>?
 Community.Zabbix.Requests.ZabbixDashboardGetParameters.Sort.set -> void
@@ -4865,19 +4857,10 @@ Community.Zabbix.Requests.ZabbixDiscoveryRuleOverrideFilterConditionRequest.Zabb
 Community.Zabbix.ZabbixDiscoveryRuleOverride
 Community.Zabbix.ZabbixDiscoveryRuleOverride.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRuleOverride!
 Community.Zabbix.ZabbixDiscoveryRuleOverride.Equals(Community.Zabbix.ZabbixDiscoveryRuleOverride? other) -> bool
-Community.Zabbix.ZabbixDiscoveryRuleOverride.EvaluationType.get -> Community.Zabbix.ZabbixConditionEvaluationType?
-Community.Zabbix.ZabbixDiscoveryRuleOverride.EvaluationType.init -> void
-Community.Zabbix.ZabbixDiscoveryRuleOverride.Formula.get -> string?
-Community.Zabbix.ZabbixDiscoveryRuleOverride.Formula.init -> void
-Community.Zabbix.ZabbixDiscoveryRuleOverride.ItemId.get -> Community.Zabbix.ZabbixItemId?
-Community.Zabbix.ZabbixDiscoveryRuleOverride.ItemId.init -> void
-Community.Zabbix.ZabbixDiscoveryRuleOverride.LowLevelDiscoveryOverrideId.get -> Community.Zabbix.ZabbixLowLevelDiscoveryOverrideId?
-Community.Zabbix.ZabbixDiscoveryRuleOverride.LowLevelDiscoveryOverrideId.init -> void
 Community.Zabbix.ZabbixDiscoveryRuleOverride.Name.get -> string?
 Community.Zabbix.ZabbixDiscoveryRuleOverride.Name.init -> void
 Community.Zabbix.ZabbixDiscoveryRuleOverride.Step.get -> int?
 Community.Zabbix.ZabbixDiscoveryRuleOverride.Step.init -> void
-Community.Zabbix.ZabbixDiscoveryRuleOverride.Stop.get -> int?
 Community.Zabbix.ZabbixDiscoveryRuleOverride.Stop.init -> void
 Community.Zabbix.ZabbixDiscoveryRuleOverride.ZabbixDiscoveryRuleOverride() -> void
 Community.Zabbix.ZabbixDiscoveryRuleOverrideFields
@@ -5540,19 +5523,10 @@ Community.Zabbix.Requests.ZabbixDiscoveryRulePrototypeOverrideFilterConditionReq
 Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride
 Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride.<Clone>$() -> Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride!
 Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride.Equals(Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride? other) -> bool
-Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride.EvaluationType.get -> Community.Zabbix.ZabbixConditionEvaluationType?
-Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride.EvaluationType.init -> void
-Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride.Formula.get -> string?
-Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride.Formula.init -> void
-Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride.ItemId.get -> Community.Zabbix.ZabbixItemId?
-Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride.ItemId.init -> void
-Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride.LowLevelDiscoveryOverrideId.get -> Community.Zabbix.ZabbixLowLevelDiscoveryOverrideId?
-Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride.LowLevelDiscoveryOverrideId.init -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride.Name.get -> string?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride.Name.init -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride.Step.get -> int?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride.Step.init -> void
-Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride.Stop.get -> int?
 Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride.Stop.init -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride.ZabbixDiscoveryRulePrototypeOverride() -> void
 Community.Zabbix.ZabbixDiscoveryRulePrototypeOverrideFields
@@ -9006,13 +8980,11 @@ Community.Zabbix.Requests.ZabbixHostPrototypeInterfaceDetailRequest.Community.in
 Community.Zabbix.Requests.ZabbixHostPrototypeInterfaceDetailRequest.ContextName.get -> string?
 Community.Zabbix.Requests.ZabbixHostPrototypeInterfaceDetailRequest.ContextName.init -> void
 Community.Zabbix.Requests.ZabbixHostPrototypeInterfaceDetailRequest.Equals(Community.Zabbix.Requests.ZabbixHostPrototypeInterfaceDetailRequest? other) -> bool
-Community.Zabbix.Requests.ZabbixHostPrototypeInterfaceDetailRequest.MaxRepetitions.get -> int?
 Community.Zabbix.Requests.ZabbixHostPrototypeInterfaceDetailRequest.MaxRepetitions.init -> void
 Community.Zabbix.Requests.ZabbixHostPrototypeInterfaceDetailRequest.PrivacyPassphrase.get -> string?
 Community.Zabbix.Requests.ZabbixHostPrototypeInterfaceDetailRequest.PrivacyPassphrase.init -> void
 Community.Zabbix.Requests.ZabbixHostPrototypeInterfaceDetailRequest.PrivacyProtocol.get -> Community.Zabbix.ZabbixSnmpPrivacyProtocol?
 Community.Zabbix.Requests.ZabbixHostPrototypeInterfaceDetailRequest.PrivacyProtocol.init -> void
-Community.Zabbix.Requests.ZabbixHostPrototypeInterfaceDetailRequest.Retries.get -> int?
 Community.Zabbix.Requests.ZabbixHostPrototypeInterfaceDetailRequest.Retries.init -> void
 Community.Zabbix.Requests.ZabbixHostPrototypeInterfaceDetailRequest.SecurityLevel.get -> Community.Zabbix.ZabbixSnmpSecurityLevel?
 Community.Zabbix.Requests.ZabbixHostPrototypeInterfaceDetailRequest.SecurityLevel.init -> void
@@ -9500,7 +9472,6 @@ Community.Zabbix.ZabbixHttpTestStatus.Disabled = 1 -> Community.Zabbix.ZabbixHtt
 Community.Zabbix.ZabbixHttpTestStep
 Community.Zabbix.ZabbixHttpTestStep.<Clone>$() -> Community.Zabbix.ZabbixHttpTestStep!
 Community.Zabbix.ZabbixHttpTestStep.Equals(Community.Zabbix.ZabbixHttpTestStep? other) -> bool
-Community.Zabbix.ZabbixHttpTestStep.FollowRedirects.get -> int?
 Community.Zabbix.ZabbixHttpTestStep.FollowRedirects.init -> void
 Community.Zabbix.ZabbixHttpTestStep.HttpStepId.get -> Community.Zabbix.ZabbixHttpTestStepId?
 Community.Zabbix.ZabbixHttpTestStep.HttpStepId.init -> void
@@ -9508,7 +9479,6 @@ Community.Zabbix.ZabbixHttpTestStep.HttpTestId.get -> Community.Zabbix.ZabbixHtt
 Community.Zabbix.ZabbixHttpTestStep.HttpTestId.init -> void
 Community.Zabbix.ZabbixHttpTestStep.Name.get -> string?
 Community.Zabbix.ZabbixHttpTestStep.Name.init -> void
-Community.Zabbix.ZabbixHttpTestStep.Posts.get -> string?
 Community.Zabbix.ZabbixHttpTestStep.Posts.init -> void
 Community.Zabbix.ZabbixHttpTestStep.PostType.get -> Community.Zabbix.ZabbixItemPostType?
 Community.Zabbix.ZabbixHttpTestStep.PostType.init -> void
@@ -11718,7 +11688,6 @@ Community.Zabbix.ZabbixMaintenance.ZabbixMaintenance() -> void
 Community.Zabbix.ZabbixMaintenanceEventName
 Community.Zabbix.ZabbixMaintenanceEventName.<Clone>$() -> Community.Zabbix.ZabbixMaintenanceEventName!
 Community.Zabbix.ZabbixMaintenanceEventName.Equals(Community.Zabbix.ZabbixMaintenanceEventName? other) -> bool
-Community.Zabbix.ZabbixMaintenanceEventName.Operator.get -> int?
 Community.Zabbix.ZabbixMaintenanceEventName.Operator.init -> void
 Community.Zabbix.ZabbixMaintenanceEventName.Value.get -> string?
 Community.Zabbix.ZabbixMaintenanceEventName.Value.init -> void
@@ -11732,7 +11701,6 @@ Community.Zabbix.ZabbixMaintenanceTag.MaintenanceId.get -> Community.Zabbix.Zabb
 Community.Zabbix.ZabbixMaintenanceTag.MaintenanceId.init -> void
 Community.Zabbix.ZabbixMaintenanceTag.MaintenanceTagId.get -> Community.Zabbix.ZabbixMaintenanceTagId?
 Community.Zabbix.ZabbixMaintenanceTag.MaintenanceTagId.init -> void
-Community.Zabbix.ZabbixMaintenanceTag.Operator.get -> int?
 Community.Zabbix.ZabbixMaintenanceTag.Operator.init -> void
 Community.Zabbix.ZabbixMaintenanceTag.Tag.get -> string?
 Community.Zabbix.ZabbixMaintenanceTag.Tag.init -> void
@@ -12017,8 +11985,6 @@ Community.Zabbix.ZabbixMapElement
 Community.Zabbix.ZabbixMapElement.<Clone>$() -> Community.Zabbix.ZabbixMapElement!
 Community.Zabbix.ZabbixMapElement.AreaType.get -> Community.Zabbix.ZabbixMapElementAreaType?
 Community.Zabbix.ZabbixMapElement.AreaType.init -> void
-Community.Zabbix.ZabbixMapElement.ElementId.get -> ulong?
-Community.Zabbix.ZabbixMapElement.ElementId.init -> void
 Community.Zabbix.ZabbixMapElement.ElementSubType.get -> Community.Zabbix.ZabbixMapElementSubType?
 Community.Zabbix.ZabbixMapElement.ElementSubType.init -> void
 Community.Zabbix.ZabbixMapElement.ElementType.get -> Community.Zabbix.ZabbixMapElementType?
@@ -12121,7 +12087,6 @@ Community.Zabbix.ZabbixMapElementSubType.HostGroupElements = 1 -> Community.Zabb
 Community.Zabbix.Requests.ZabbixMapElementTagRequest
 Community.Zabbix.Requests.ZabbixMapElementTagRequest.<Clone>$() -> Community.Zabbix.Requests.ZabbixMapElementTagRequest!
 Community.Zabbix.Requests.ZabbixMapElementTagRequest.Equals(Community.Zabbix.Requests.ZabbixMapElementTagRequest? other) -> bool
-Community.Zabbix.Requests.ZabbixMapElementTagRequest.Operator.get -> string?
 Community.Zabbix.Requests.ZabbixMapElementTagRequest.Operator.init -> void
 Community.Zabbix.Requests.ZabbixMapElementTagRequest.Tag.get -> string!
 Community.Zabbix.Requests.ZabbixMapElementTagRequest.Tag.init -> void
@@ -12710,7 +12675,6 @@ Community.Zabbix.ZabbixMapUser.MapId.get -> Community.Zabbix.ZabbixMapId?
 Community.Zabbix.ZabbixMapUser.MapId.init -> void
 Community.Zabbix.ZabbixMapUser.MapUserId.get -> Community.Zabbix.ZabbixMapUserId?
 Community.Zabbix.ZabbixMapUser.MapUserId.init -> void
-Community.Zabbix.ZabbixMapUser.Permission.get -> int?
 Community.Zabbix.ZabbixMapUser.Permission.init -> void
 Community.Zabbix.ZabbixMapUser.UserId.get -> Community.Zabbix.ZabbixUserId?
 Community.Zabbix.ZabbixMapUser.UserId.init -> void
@@ -12723,7 +12687,6 @@ Community.Zabbix.ZabbixMapUserGroup.MapId.get -> Community.Zabbix.ZabbixMapId?
 Community.Zabbix.ZabbixMapUserGroup.MapId.init -> void
 Community.Zabbix.ZabbixMapUserGroup.MapUserGroupId.get -> Community.Zabbix.ZabbixMapUserGroupId?
 Community.Zabbix.ZabbixMapUserGroup.MapUserGroupId.init -> void
-Community.Zabbix.ZabbixMapUserGroup.Permission.get -> int?
 Community.Zabbix.ZabbixMapUserGroup.Permission.init -> void
 Community.Zabbix.ZabbixMapUserGroup.UserGroupId.get -> Community.Zabbix.ZabbixUserGroupId?
 Community.Zabbix.ZabbixMapUserGroup.UserGroupId.init -> void
@@ -13075,7 +13038,6 @@ Community.Zabbix.ZabbixMediaTypeKind.Webhook = 4 -> Community.Zabbix.ZabbixMedia
 Community.Zabbix.ZabbixMediaTypeMessageTemplate
 Community.Zabbix.ZabbixMediaTypeMessageTemplate.<Clone>$() -> Community.Zabbix.ZabbixMediaTypeMessageTemplate!
 Community.Zabbix.ZabbixMediaTypeMessageTemplate.Equals(Community.Zabbix.ZabbixMediaTypeMessageTemplate? other) -> bool
-Community.Zabbix.ZabbixMediaTypeMessageTemplate.EventSource.get -> int?
 Community.Zabbix.ZabbixMediaTypeMessageTemplate.EventSource.init -> void
 Community.Zabbix.ZabbixMediaTypeMessageTemplate.MediaTypeId.get -> Community.Zabbix.ZabbixMediaTypeId?
 Community.Zabbix.ZabbixMediaTypeMessageTemplate.MediaTypeId.init -> void
@@ -14680,7 +14642,6 @@ Community.Zabbix.Requests.ZabbixRegExpCreateRequest.ZabbixRegExpCreateRequest() 
 Community.Zabbix.Requests.ZabbixRegExpCreateRequest.ZabbixRegExpCreateRequest(string! name, System.Collections.Generic.IReadOnlyList<Community.Zabbix.Requests.ZabbixRegExpExpressionRequest!>! expressions) -> void
 Community.Zabbix.ZabbixRegExpExpression
 Community.Zabbix.ZabbixRegExpExpression.<Clone>$() -> Community.Zabbix.ZabbixRegExpExpression!
-Community.Zabbix.ZabbixRegExpExpression.CaseSensitive.get -> int?
 Community.Zabbix.ZabbixRegExpExpression.CaseSensitive.init -> void
 Community.Zabbix.ZabbixRegExpExpression.Equals(Community.Zabbix.ZabbixRegExpExpression? other) -> bool
 Community.Zabbix.ZabbixRegExpExpression.ExpDelimiter.get -> string?
@@ -14948,7 +14909,6 @@ Community.Zabbix.ZabbixReportUser.<Clone>$() -> Community.Zabbix.ZabbixReportUse
 Community.Zabbix.ZabbixReportUser.AccessUserId.get -> Community.Zabbix.ZabbixUserId?
 Community.Zabbix.ZabbixReportUser.AccessUserId.init -> void
 Community.Zabbix.ZabbixReportUser.Equals(Community.Zabbix.ZabbixReportUser? other) -> bool
-Community.Zabbix.ZabbixReportUser.Exclude.get -> int?
 Community.Zabbix.ZabbixReportUser.Exclude.init -> void
 Community.Zabbix.ZabbixReportUser.UserId.get -> Community.Zabbix.ZabbixUserId?
 Community.Zabbix.ZabbixReportUser.UserId.init -> void
@@ -16474,7 +16434,6 @@ Community.Zabbix.ZabbixSlaScheduleFields
 Community.Zabbix.ZabbixSlaServiceTag
 Community.Zabbix.ZabbixSlaServiceTag.<Clone>$() -> Community.Zabbix.ZabbixSlaServiceTag!
 Community.Zabbix.ZabbixSlaServiceTag.Equals(Community.Zabbix.ZabbixSlaServiceTag? other) -> bool
-Community.Zabbix.ZabbixSlaServiceTag.Operator.get -> int?
 Community.Zabbix.ZabbixSlaServiceTag.Operator.init -> void
 Community.Zabbix.ZabbixSlaServiceTag.Tag.get -> string?
 Community.Zabbix.ZabbixSlaServiceTag.Tag.init -> void
@@ -19155,7 +19114,6 @@ Community.Zabbix.ZabbixUserDirectoryProvisionMedia.Name.get -> string?
 Community.Zabbix.ZabbixUserDirectoryProvisionMedia.Name.init -> void
 Community.Zabbix.ZabbixUserDirectoryProvisionMedia.Period.init -> void
 Community.Zabbix.ZabbixUserDirectoryProvisionMedia.Severity.init -> void
-Community.Zabbix.ZabbixUserDirectoryProvisionMedia.Status.get -> int?
 Community.Zabbix.ZabbixUserDirectoryProvisionMedia.Status.init -> void
 Community.Zabbix.ZabbixUserDirectoryProvisionMedia.UserDirectoryMediaId.get -> Community.Zabbix.ZabbixUserDirectoryMediaId?
 Community.Zabbix.ZabbixUserDirectoryProvisionMedia.UserDirectoryMediaId.init -> void
@@ -19716,7 +19674,6 @@ Community.Zabbix.ZabbixUserGroupHostGroupRight.<Clone>$() -> Community.Zabbix.Za
 Community.Zabbix.ZabbixUserGroupHostGroupRight.Equals(Community.Zabbix.ZabbixUserGroupHostGroupRight? other) -> bool
 Community.Zabbix.ZabbixUserGroupHostGroupRight.Id.get -> Community.Zabbix.ZabbixHostGroupId?
 Community.Zabbix.ZabbixUserGroupHostGroupRight.Id.init -> void
-Community.Zabbix.ZabbixUserGroupHostGroupRight.Permission.get -> int?
 Community.Zabbix.ZabbixUserGroupHostGroupRight.Permission.init -> void
 Community.Zabbix.ZabbixUserGroupHostGroupRight.ZabbixUserGroupHostGroupRight() -> void
 Community.Zabbix.ZabbixUserGroupHostGroupRightFields
@@ -19748,7 +19705,6 @@ Community.Zabbix.ZabbixUserGroupRight.<Clone>$() -> Community.Zabbix.ZabbixUserG
 Community.Zabbix.ZabbixUserGroupRight.Equals(Community.Zabbix.ZabbixUserGroupRight? other) -> bool
 Community.Zabbix.ZabbixUserGroupRight.Id.get -> Community.Zabbix.ZabbixHostGroupId?
 Community.Zabbix.ZabbixUserGroupRight.Id.init -> void
-Community.Zabbix.ZabbixUserGroupRight.Permission.get -> int?
 Community.Zabbix.ZabbixUserGroupRight.Permission.init -> void
 Community.Zabbix.ZabbixUserGroupRight.ZabbixUserGroupRight() -> void
 Community.Zabbix.ZabbixUserGroupRightFields
@@ -19789,7 +19745,6 @@ Community.Zabbix.ZabbixUserGroupTemplateGroupRight.<Clone>$() -> Community.Zabbi
 Community.Zabbix.ZabbixUserGroupTemplateGroupRight.Equals(Community.Zabbix.ZabbixUserGroupTemplateGroupRight? other) -> bool
 Community.Zabbix.ZabbixUserGroupTemplateGroupRight.Id.get -> Community.Zabbix.ZabbixTemplateGroupId?
 Community.Zabbix.ZabbixUserGroupTemplateGroupRight.Id.init -> void
-Community.Zabbix.ZabbixUserGroupTemplateGroupRight.Permission.get -> int?
 Community.Zabbix.ZabbixUserGroupTemplateGroupRight.Permission.init -> void
 Community.Zabbix.ZabbixUserGroupTemplateGroupRight.ZabbixUserGroupTemplateGroupRight() -> void
 Community.Zabbix.ZabbixUserGroupTemplateGroupRightFields
@@ -26019,10 +25974,6 @@ static readonly Community.Zabbix.ZabbixDiscoveryRuleLowLevelDiscoveryMacroPathFi
 static readonly Community.Zabbix.ZabbixDiscoveryRuleLowLevelDiscoveryMacroPathFields.LowLevelDiscoveryMacro -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRuleLowLevelDiscoveryMacroPath!>
 static readonly Community.Zabbix.ZabbixDiscoveryRuleLowLevelDiscoveryMacroPathFields.LowLevelDiscoveryMacroPathId -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRuleLowLevelDiscoveryMacroPath!>
 static readonly Community.Zabbix.ZabbixDiscoveryRuleLowLevelDiscoveryMacroPathFields.Path -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRuleLowLevelDiscoveryMacroPath!>
-static readonly Community.Zabbix.ZabbixDiscoveryRuleOverrideFields.EvaluationType -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRuleOverride!>
-static readonly Community.Zabbix.ZabbixDiscoveryRuleOverrideFields.Formula -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRuleOverride!>
-static readonly Community.Zabbix.ZabbixDiscoveryRuleOverrideFields.ItemId -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRuleOverride!>
-static readonly Community.Zabbix.ZabbixDiscoveryRuleOverrideFields.LowLevelDiscoveryOverrideId -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRuleOverride!>
 static readonly Community.Zabbix.ZabbixDiscoveryRuleOverrideFields.Name -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRuleOverride!>
 static readonly Community.Zabbix.ZabbixDiscoveryRuleOverrideFields.Step -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRuleOverride!>
 static readonly Community.Zabbix.ZabbixDiscoveryRuleOverrideFields.Stop -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRuleOverride!>
@@ -26094,10 +26045,6 @@ static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeLowLevelDiscoveryMa
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeLowLevelDiscoveryMacroPathFields.LowLevelDiscoveryMacro -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototypeLowLevelDiscoveryMacroPath!>
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeLowLevelDiscoveryMacroPathFields.LowLevelDiscoveryMacroPathId -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototypeLowLevelDiscoveryMacroPath!>
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeLowLevelDiscoveryMacroPathFields.Path -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototypeLowLevelDiscoveryMacroPath!>
-static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeOverrideFields.EvaluationType -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride!>
-static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeOverrideFields.Formula -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride!>
-static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeOverrideFields.ItemId -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride!>
-static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeOverrideFields.LowLevelDiscoveryOverrideId -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride!>
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeOverrideFields.Name -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride!>
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeOverrideFields.Step -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride!>
 static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeOverrideFields.Stop -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride!>
@@ -26696,7 +26643,6 @@ static readonly Community.Zabbix.ZabbixMaintenanceTimePeriodFields.StartTime -> 
 static readonly Community.Zabbix.ZabbixMaintenanceTimePeriodFields.TimePeriodId -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixMaintenanceTimePeriod!>
 static readonly Community.Zabbix.ZabbixMaintenanceTimePeriodFields.TimePeriodType -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixMaintenanceTimePeriod!>
 static readonly Community.Zabbix.ZabbixMapElementFields.AreaType -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixMapElement!>
-static readonly Community.Zabbix.ZabbixMapElementFields.ElementId -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixMapElement!>
 static readonly Community.Zabbix.ZabbixMapElementFields.ElementSubType -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixMapElement!>
 static readonly Community.Zabbix.ZabbixMapElementFields.ElementType -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixMapElement!>
 static readonly Community.Zabbix.ZabbixMapElementFields.EvaluationType -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixMapElement!>
@@ -28855,11 +28801,6 @@ Community.Zabbix.ZabbixProblem.TriggerId.get -> Community.Zabbix.ZabbixTriggerId
 Community.Zabbix.ZabbixProblem.ItemId.get -> Community.Zabbix.ZabbixItemId?
 Community.Zabbix.ZabbixProblem.DiscoveryRuleId.get -> Community.Zabbix.ZabbixDiscoveryRuleId?
 Community.Zabbix.ZabbixProblem.ServiceId.get -> Community.Zabbix.ZabbixServiceId?
-Community.Zabbix.ZabbixMapElement.ElementHostId.get -> Community.Zabbix.ZabbixHostId?
-Community.Zabbix.ZabbixMapElement.ElementMapId.get -> Community.Zabbix.ZabbixMapId?
-Community.Zabbix.ZabbixMapElement.ElementTriggerId.get -> Community.Zabbix.ZabbixTriggerId?
-Community.Zabbix.ZabbixMapElement.ElementImageId.get -> Community.Zabbix.ZabbixImageId?
-Community.Zabbix.ZabbixMapElement.ElementHostGroupId.get -> Community.Zabbix.ZabbixHostGroupId?
 Community.Zabbix.ZabbixEvent.TriggerId.get -> Community.Zabbix.ZabbixTriggerId?
 Community.Zabbix.ZabbixEvent.ItemId.get -> Community.Zabbix.ZabbixItemId?
 Community.Zabbix.ZabbixEvent.DiscoveryRuleId.get -> Community.Zabbix.ZabbixDiscoveryRuleId?
@@ -29324,3 +29265,408 @@ Community.Zabbix.Requests.ZabbixMapUserGroupRequest.Permission.get -> Community.
 Community.Zabbix.Requests.ZabbixMapUserGroupRequest.UserGroupId.get -> Community.Zabbix.ZabbixUserGroupId
 Community.Zabbix.Requests.ZabbixMapUserGroupRequest.UserGroupId.init -> void
 Community.Zabbix.Requests.ZabbixMapUserGroupRequest.ZabbixMapUserGroupRequest(Community.Zabbix.ZabbixPermissionLevel permission, Community.Zabbix.ZabbixUserGroupId userGroupId) -> void
+Community.Zabbix.ZabbixDiscoveryRuleOverride.Filter.get -> Community.Zabbix.ZabbixLowLevelDiscoveryReadFilter?
+Community.Zabbix.ZabbixDiscoveryRuleOverride.Filter.init -> void
+Community.Zabbix.ZabbixDiscoveryRuleOverride.Operations.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation!>?
+Community.Zabbix.ZabbixDiscoveryRuleOverride.Operations.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride.Filter.get -> Community.Zabbix.ZabbixLowLevelDiscoveryReadFilter?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride.Filter.init -> void
+Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride.Operations.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation!>?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride.Operations.init -> void
+Community.Zabbix.ZabbixHttpTest.Headers.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixHttpTestHeader!>?
+Community.Zabbix.ZabbixHttpTest.Headers.init -> void
+Community.Zabbix.ZabbixHttpTest.Variables.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixHttpTestVariable!>?
+Community.Zabbix.ZabbixHttpTest.Variables.init -> void
+Community.Zabbix.ZabbixHttpTestHeader
+Community.Zabbix.ZabbixHttpTestHeader.<Clone>$() -> Community.Zabbix.ZabbixHttpTestHeader!
+Community.Zabbix.ZabbixHttpTestHeader.Equals(Community.Zabbix.ZabbixHttpTestHeader? other) -> bool
+Community.Zabbix.ZabbixHttpTestHeader.Name.get -> string?
+Community.Zabbix.ZabbixHttpTestHeader.Name.init -> void
+Community.Zabbix.ZabbixHttpTestHeader.Value.get -> string?
+Community.Zabbix.ZabbixHttpTestHeader.Value.init -> void
+Community.Zabbix.ZabbixHttpTestHeader.ZabbixHttpTestHeader() -> void
+Community.Zabbix.ZabbixHttpTestStep.Headers.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixHttpTestStepHeader!>?
+Community.Zabbix.ZabbixHttpTestStep.Headers.init -> void
+Community.Zabbix.ZabbixHttpTestStep.Posts.get -> System.Text.Json.JsonElement?
+Community.Zabbix.ZabbixHttpTestStep.QueryFields.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixHttpTestStepQueryField!>?
+Community.Zabbix.ZabbixHttpTestStep.QueryFields.init -> void
+Community.Zabbix.ZabbixHttpTestStep.Variables.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixHttpTestStepVariable!>?
+Community.Zabbix.ZabbixHttpTestStep.Variables.init -> void
+Community.Zabbix.ZabbixHttpTestStepHeader
+Community.Zabbix.ZabbixHttpTestStepHeader.<Clone>$() -> Community.Zabbix.ZabbixHttpTestStepHeader!
+Community.Zabbix.ZabbixHttpTestStepHeader.Equals(Community.Zabbix.ZabbixHttpTestStepHeader? other) -> bool
+Community.Zabbix.ZabbixHttpTestStepHeader.Name.get -> string?
+Community.Zabbix.ZabbixHttpTestStepHeader.Name.init -> void
+Community.Zabbix.ZabbixHttpTestStepHeader.Value.get -> string?
+Community.Zabbix.ZabbixHttpTestStepHeader.Value.init -> void
+Community.Zabbix.ZabbixHttpTestStepHeader.ZabbixHttpTestStepHeader() -> void
+Community.Zabbix.ZabbixHttpTestStepQueryField
+Community.Zabbix.ZabbixHttpTestStepQueryField.<Clone>$() -> Community.Zabbix.ZabbixHttpTestStepQueryField!
+Community.Zabbix.ZabbixHttpTestStepQueryField.Equals(Community.Zabbix.ZabbixHttpTestStepQueryField? other) -> bool
+Community.Zabbix.ZabbixHttpTestStepQueryField.Name.get -> string?
+Community.Zabbix.ZabbixHttpTestStepQueryField.Name.init -> void
+Community.Zabbix.ZabbixHttpTestStepQueryField.Value.get -> string?
+Community.Zabbix.ZabbixHttpTestStepQueryField.Value.init -> void
+Community.Zabbix.ZabbixHttpTestStepQueryField.ZabbixHttpTestStepQueryField() -> void
+Community.Zabbix.ZabbixHttpTestStepVariable
+Community.Zabbix.ZabbixHttpTestStepVariable.<Clone>$() -> Community.Zabbix.ZabbixHttpTestStepVariable!
+Community.Zabbix.ZabbixHttpTestStepVariable.Equals(Community.Zabbix.ZabbixHttpTestStepVariable? other) -> bool
+Community.Zabbix.ZabbixHttpTestStepVariable.Name.get -> string?
+Community.Zabbix.ZabbixHttpTestStepVariable.Name.init -> void
+Community.Zabbix.ZabbixHttpTestStepVariable.Value.get -> string?
+Community.Zabbix.ZabbixHttpTestStepVariable.Value.init -> void
+Community.Zabbix.ZabbixHttpTestStepVariable.ZabbixHttpTestStepVariable() -> void
+Community.Zabbix.ZabbixHttpTestVariable
+Community.Zabbix.ZabbixHttpTestVariable.<Clone>$() -> Community.Zabbix.ZabbixHttpTestVariable!
+Community.Zabbix.ZabbixHttpTestVariable.Equals(Community.Zabbix.ZabbixHttpTestVariable? other) -> bool
+Community.Zabbix.ZabbixHttpTestVariable.Name.get -> string?
+Community.Zabbix.ZabbixHttpTestVariable.Name.init -> void
+Community.Zabbix.ZabbixHttpTestVariable.Value.get -> string?
+Community.Zabbix.ZabbixHttpTestVariable.Value.init -> void
+Community.Zabbix.ZabbixHttpTestVariable.ZabbixHttpTestVariable() -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.<Clone>$() -> Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation!
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.Equals(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation? other) -> bool
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.OperationDiscover.get -> Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationDiscover?
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.OperationDiscover.init -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.OperationHistory.get -> Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationHistory?
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.OperationHistory.init -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.OperationInventory.get -> Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationInventory?
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.OperationInventory.init -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.OperationObject.get -> Community.Zabbix.ZabbixOperationObject?
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.OperationObject.init -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.OperationPeriod.get -> Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationPeriod?
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.OperationPeriod.init -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.OperationSeverity.get -> Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationSeverity?
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.OperationSeverity.init -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.OperationStatus.get -> Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationStatus?
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.OperationStatus.init -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.OperationTag.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTag!>?
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.OperationTag.init -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.OperationTemplate.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTemplate!>?
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.OperationTemplate.init -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.OperationTrends.get -> Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTrend?
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.OperationTrends.init -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.Operator.get -> Community.Zabbix.ZabbixConditionOperator?
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.Operator.init -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.Value.get -> string?
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.Value.init -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.ZabbixLowLevelDiscoveryReadOverrideOperation() -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationDiscover
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationDiscover.<Clone>$() -> Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationDiscover!
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationDiscover.Discover.get -> Community.Zabbix.ZabbixDiscoverMode?
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationDiscover.Discover.init -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationDiscover.Equals(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationDiscover? other) -> bool
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationDiscover.ZabbixLowLevelDiscoveryReadOverrideOperationDiscover() -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationHistory
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationHistory.<Clone>$() -> Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationHistory!
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationHistory.Equals(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationHistory? other) -> bool
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationHistory.History.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationHistory.History.init -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationHistory.ZabbixLowLevelDiscoveryReadOverrideOperationHistory() -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationInventory
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationInventory.<Clone>$() -> Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationInventory!
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationInventory.Equals(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationInventory? other) -> bool
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationInventory.InventoryMode.get -> Community.Zabbix.ZabbixHostInventoryMode?
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationInventory.InventoryMode.init -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationInventory.ZabbixLowLevelDiscoveryReadOverrideOperationInventory() -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationPeriod
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationPeriod.<Clone>$() -> Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationPeriod!
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationPeriod.Delay.get -> Community.Zabbix.ZabbixInterval?
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationPeriod.Delay.init -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationPeriod.Equals(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationPeriod? other) -> bool
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationPeriod.ZabbixLowLevelDiscoveryReadOverrideOperationPeriod() -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationSeverity
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationSeverity.<Clone>$() -> Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationSeverity!
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationSeverity.Equals(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationSeverity? other) -> bool
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationSeverity.Severity.get -> Community.Zabbix.ZabbixSeverity?
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationSeverity.Severity.init -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationSeverity.ZabbixLowLevelDiscoveryReadOverrideOperationSeverity() -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationStatus
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationStatus.<Clone>$() -> Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationStatus!
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationStatus.Equals(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationStatus? other) -> bool
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationStatus.Status.get -> Community.Zabbix.ZabbixPrototypeStatus?
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationStatus.Status.init -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationStatus.ZabbixLowLevelDiscoveryReadOverrideOperationStatus() -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTag
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTag.<Clone>$() -> Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTag!
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTag.Equals(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTag? other) -> bool
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTag.Tag.get -> string?
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTag.Tag.init -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTag.Value.get -> string?
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTag.Value.init -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTag.ZabbixLowLevelDiscoveryReadOverrideOperationTag() -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTemplate
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTemplate.<Clone>$() -> Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTemplate!
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTemplate.Equals(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTemplate? other) -> bool
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTemplate.TemplateId.get -> Community.Zabbix.ZabbixTemplateId?
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTemplate.TemplateId.init -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTemplate.ZabbixLowLevelDiscoveryReadOverrideOperationTemplate() -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTrend
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTrend.<Clone>$() -> Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTrend!
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTrend.Equals(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTrend? other) -> bool
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTrend.Trends.get -> Community.Zabbix.ZabbixDuration?
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTrend.Trends.init -> void
+Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTrend.ZabbixLowLevelDiscoveryReadOverrideOperationTrend() -> void
+Community.Zabbix.ZabbixMapElement.Elements.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixMapElementElement!>?
+Community.Zabbix.ZabbixMapElement.Elements.init -> void
+Community.Zabbix.ZabbixMapElement.Permission.get -> Community.Zabbix.ZabbixPermissionLevel?
+Community.Zabbix.ZabbixMapElement.Permission.init -> void
+Community.Zabbix.ZabbixMapElement.Tags.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixMapElementTag!>?
+Community.Zabbix.ZabbixMapElement.Tags.init -> void
+Community.Zabbix.ZabbixMapElement.Urls.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixMapElementUrl!>?
+Community.Zabbix.ZabbixMapElement.Urls.init -> void
+Community.Zabbix.ZabbixMapElementElement
+Community.Zabbix.ZabbixMapElementElement.<Clone>$() -> Community.Zabbix.ZabbixMapElementElement!
+Community.Zabbix.ZabbixMapElementElement.Equals(Community.Zabbix.ZabbixMapElementElement? other) -> bool
+Community.Zabbix.ZabbixMapElementElement.GroupId.get -> Community.Zabbix.ZabbixHostGroupId?
+Community.Zabbix.ZabbixMapElementElement.GroupId.init -> void
+Community.Zabbix.ZabbixMapElementElement.HostId.get -> Community.Zabbix.ZabbixHostId?
+Community.Zabbix.ZabbixMapElementElement.HostId.init -> void
+Community.Zabbix.ZabbixMapElementElement.MapId.get -> Community.Zabbix.ZabbixMapId?
+Community.Zabbix.ZabbixMapElementElement.MapId.init -> void
+Community.Zabbix.ZabbixMapElementElement.TriggerId.get -> Community.Zabbix.ZabbixTriggerId?
+Community.Zabbix.ZabbixMapElementElement.TriggerId.init -> void
+Community.Zabbix.ZabbixMapElementElement.ZabbixMapElementElement() -> void
+Community.Zabbix.ZabbixMapElementTag
+Community.Zabbix.ZabbixMapElementTag.<Clone>$() -> Community.Zabbix.ZabbixMapElementTag!
+Community.Zabbix.ZabbixMapElementTag.Equals(Community.Zabbix.ZabbixMapElementTag? other) -> bool
+Community.Zabbix.ZabbixMapElementTag.Operator.get -> Community.Zabbix.ZabbixTagOperator?
+Community.Zabbix.ZabbixMapElementTag.Operator.init -> void
+Community.Zabbix.ZabbixMapElementTag.Tag.get -> string?
+Community.Zabbix.ZabbixMapElementTag.Tag.init -> void
+Community.Zabbix.ZabbixMapElementTag.Value.get -> string?
+Community.Zabbix.ZabbixMapElementTag.Value.init -> void
+Community.Zabbix.ZabbixMapElementTag.ZabbixMapElementTag() -> void
+Community.Zabbix.ZabbixMapElementUrl
+Community.Zabbix.ZabbixMapElementUrl.<Clone>$() -> Community.Zabbix.ZabbixMapElementUrl!
+Community.Zabbix.ZabbixMapElementUrl.Equals(Community.Zabbix.ZabbixMapElementUrl? other) -> bool
+Community.Zabbix.ZabbixMapElementUrl.MapElementUrlId.init -> void
+Community.Zabbix.ZabbixMapElementUrl.Name.get -> string?
+Community.Zabbix.ZabbixMapElementUrl.Name.init -> void
+Community.Zabbix.ZabbixMapElementUrl.Url.get -> string?
+Community.Zabbix.ZabbixMapElementUrl.Url.init -> void
+Community.Zabbix.ZabbixMapElementUrl.ZabbixMapElementUrl() -> void
+Community.Zabbix.ZabbixMapLink.Highlights.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixMapLinkHighlight!>?
+Community.Zabbix.ZabbixMapLink.Highlights.init -> void
+Community.Zabbix.ZabbixMapLink.LinkTriggers.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixMapLinkTrigger!>?
+Community.Zabbix.ZabbixMapLink.LinkTriggers.init -> void
+Community.Zabbix.ZabbixMapLink.Permission.get -> Community.Zabbix.ZabbixPermissionLevel?
+Community.Zabbix.ZabbixMapLink.Permission.init -> void
+Community.Zabbix.ZabbixMapLink.Thresholds.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixMapLinkThreshold!>?
+Community.Zabbix.ZabbixMapLink.Thresholds.init -> void
+Community.Zabbix.ZabbixMapLinkHighlight
+Community.Zabbix.ZabbixMapLinkHighlight.<Clone>$() -> Community.Zabbix.ZabbixMapLinkHighlight!
+Community.Zabbix.ZabbixMapLinkHighlight.Color.get -> Community.Zabbix.ZabbixColor?
+Community.Zabbix.ZabbixMapLinkHighlight.Color.init -> void
+Community.Zabbix.ZabbixMapLinkHighlight.DrawType.get -> Community.Zabbix.ZabbixDrawType?
+Community.Zabbix.ZabbixMapLinkHighlight.DrawType.init -> void
+Community.Zabbix.ZabbixMapLinkHighlight.Equals(Community.Zabbix.ZabbixMapLinkHighlight? other) -> bool
+Community.Zabbix.ZabbixMapLinkHighlight.Pattern.get -> string?
+Community.Zabbix.ZabbixMapLinkHighlight.Pattern.init -> void
+Community.Zabbix.ZabbixMapLinkHighlight.Position.get -> int?
+Community.Zabbix.ZabbixMapLinkHighlight.Position.init -> void
+Community.Zabbix.ZabbixMapLinkHighlight.ZabbixMapLinkHighlight() -> void
+Community.Zabbix.ZabbixMapLinkThreshold
+Community.Zabbix.ZabbixMapLinkThreshold.<Clone>$() -> Community.Zabbix.ZabbixMapLinkThreshold!
+Community.Zabbix.ZabbixMapLinkThreshold.Color.get -> Community.Zabbix.ZabbixColor?
+Community.Zabbix.ZabbixMapLinkThreshold.Color.init -> void
+Community.Zabbix.ZabbixMapLinkThreshold.DrawType.get -> Community.Zabbix.ZabbixDrawType?
+Community.Zabbix.ZabbixMapLinkThreshold.DrawType.init -> void
+Community.Zabbix.ZabbixMapLinkThreshold.Equals(Community.Zabbix.ZabbixMapLinkThreshold? other) -> bool
+Community.Zabbix.ZabbixMapLinkThreshold.Threshold.get -> string?
+Community.Zabbix.ZabbixMapLinkThreshold.Threshold.init -> void
+Community.Zabbix.ZabbixMapLinkThreshold.ZabbixMapLinkThreshold() -> void
+Community.Zabbix.ZabbixMapLinkTrigger
+Community.Zabbix.ZabbixMapLinkTrigger.<Clone>$() -> Community.Zabbix.ZabbixMapLinkTrigger!
+Community.Zabbix.ZabbixMapLinkTrigger.Color.get -> Community.Zabbix.ZabbixColor?
+Community.Zabbix.ZabbixMapLinkTrigger.Color.init -> void
+Community.Zabbix.ZabbixMapLinkTrigger.DrawType.get -> Community.Zabbix.ZabbixDrawType?
+Community.Zabbix.ZabbixMapLinkTrigger.DrawType.init -> void
+Community.Zabbix.ZabbixMapLinkTrigger.Equals(Community.Zabbix.ZabbixMapLinkTrigger? other) -> bool
+Community.Zabbix.ZabbixMapLinkTrigger.LinkTriggerId.init -> void
+Community.Zabbix.ZabbixMapLinkTrigger.TriggerId.get -> Community.Zabbix.ZabbixTriggerId?
+Community.Zabbix.ZabbixMapLinkTrigger.TriggerId.init -> void
+Community.Zabbix.ZabbixMapLinkTrigger.ZabbixMapLinkTrigger() -> void
+override Community.Zabbix.ZabbixHttpTestHeader.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixHttpTestHeader.GetHashCode() -> int
+override Community.Zabbix.ZabbixHttpTestHeader.ToString() -> string!
+override Community.Zabbix.ZabbixHttpTestStepHeader.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixHttpTestStepHeader.GetHashCode() -> int
+override Community.Zabbix.ZabbixHttpTestStepHeader.ToString() -> string!
+override Community.Zabbix.ZabbixHttpTestStepQueryField.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixHttpTestStepQueryField.GetHashCode() -> int
+override Community.Zabbix.ZabbixHttpTestStepQueryField.ToString() -> string!
+override Community.Zabbix.ZabbixHttpTestStepVariable.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixHttpTestStepVariable.GetHashCode() -> int
+override Community.Zabbix.ZabbixHttpTestStepVariable.ToString() -> string!
+override Community.Zabbix.ZabbixHttpTestVariable.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixHttpTestVariable.GetHashCode() -> int
+override Community.Zabbix.ZabbixHttpTestVariable.ToString() -> string!
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.GetHashCode() -> int
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.ToString() -> string!
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationDiscover.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationDiscover.GetHashCode() -> int
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationDiscover.ToString() -> string!
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationHistory.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationHistory.GetHashCode() -> int
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationHistory.ToString() -> string!
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationInventory.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationInventory.GetHashCode() -> int
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationInventory.ToString() -> string!
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationPeriod.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationPeriod.GetHashCode() -> int
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationPeriod.ToString() -> string!
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationSeverity.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationSeverity.GetHashCode() -> int
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationSeverity.ToString() -> string!
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationStatus.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationStatus.GetHashCode() -> int
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationStatus.ToString() -> string!
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTag.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTag.GetHashCode() -> int
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTag.ToString() -> string!
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTemplate.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTemplate.GetHashCode() -> int
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTemplate.ToString() -> string!
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTrend.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTrend.GetHashCode() -> int
+override Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTrend.ToString() -> string!
+override Community.Zabbix.ZabbixMapElementElement.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixMapElementElement.GetHashCode() -> int
+override Community.Zabbix.ZabbixMapElementElement.ToString() -> string!
+override Community.Zabbix.ZabbixMapElementTag.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixMapElementTag.GetHashCode() -> int
+override Community.Zabbix.ZabbixMapElementTag.ToString() -> string!
+override Community.Zabbix.ZabbixMapElementUrl.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixMapElementUrl.GetHashCode() -> int
+override Community.Zabbix.ZabbixMapElementUrl.ToString() -> string!
+override Community.Zabbix.ZabbixMapLinkHighlight.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixMapLinkHighlight.GetHashCode() -> int
+override Community.Zabbix.ZabbixMapLinkHighlight.ToString() -> string!
+override Community.Zabbix.ZabbixMapLinkThreshold.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixMapLinkThreshold.GetHashCode() -> int
+override Community.Zabbix.ZabbixMapLinkThreshold.ToString() -> string!
+override Community.Zabbix.ZabbixMapLinkTrigger.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixMapLinkTrigger.GetHashCode() -> int
+override Community.Zabbix.ZabbixMapLinkTrigger.ToString() -> string!
+static Community.Zabbix.ZabbixHttpTestHeader.operator !=(Community.Zabbix.ZabbixHttpTestHeader? left, Community.Zabbix.ZabbixHttpTestHeader? right) -> bool
+static Community.Zabbix.ZabbixHttpTestHeader.operator ==(Community.Zabbix.ZabbixHttpTestHeader? left, Community.Zabbix.ZabbixHttpTestHeader? right) -> bool
+static Community.Zabbix.ZabbixHttpTestStepHeader.operator !=(Community.Zabbix.ZabbixHttpTestStepHeader? left, Community.Zabbix.ZabbixHttpTestStepHeader? right) -> bool
+static Community.Zabbix.ZabbixHttpTestStepHeader.operator ==(Community.Zabbix.ZabbixHttpTestStepHeader? left, Community.Zabbix.ZabbixHttpTestStepHeader? right) -> bool
+static Community.Zabbix.ZabbixHttpTestStepQueryField.operator !=(Community.Zabbix.ZabbixHttpTestStepQueryField? left, Community.Zabbix.ZabbixHttpTestStepQueryField? right) -> bool
+static Community.Zabbix.ZabbixHttpTestStepQueryField.operator ==(Community.Zabbix.ZabbixHttpTestStepQueryField? left, Community.Zabbix.ZabbixHttpTestStepQueryField? right) -> bool
+static Community.Zabbix.ZabbixHttpTestStepVariable.operator !=(Community.Zabbix.ZabbixHttpTestStepVariable? left, Community.Zabbix.ZabbixHttpTestStepVariable? right) -> bool
+static Community.Zabbix.ZabbixHttpTestStepVariable.operator ==(Community.Zabbix.ZabbixHttpTestStepVariable? left, Community.Zabbix.ZabbixHttpTestStepVariable? right) -> bool
+static Community.Zabbix.ZabbixHttpTestVariable.operator !=(Community.Zabbix.ZabbixHttpTestVariable? left, Community.Zabbix.ZabbixHttpTestVariable? right) -> bool
+static Community.Zabbix.ZabbixHttpTestVariable.operator ==(Community.Zabbix.ZabbixHttpTestVariable? left, Community.Zabbix.ZabbixHttpTestVariable? right) -> bool
+static Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.operator !=(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation? left, Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation? right) -> bool
+static Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation.operator ==(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation? left, Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperation? right) -> bool
+static Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationDiscover.operator !=(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationDiscover? left, Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationDiscover? right) -> bool
+static Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationDiscover.operator ==(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationDiscover? left, Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationDiscover? right) -> bool
+static Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationHistory.operator !=(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationHistory? left, Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationHistory? right) -> bool
+static Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationHistory.operator ==(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationHistory? left, Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationHistory? right) -> bool
+static Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationInventory.operator !=(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationInventory? left, Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationInventory? right) -> bool
+static Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationInventory.operator ==(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationInventory? left, Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationInventory? right) -> bool
+static Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationPeriod.operator !=(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationPeriod? left, Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationPeriod? right) -> bool
+static Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationPeriod.operator ==(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationPeriod? left, Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationPeriod? right) -> bool
+static Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationSeverity.operator !=(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationSeverity? left, Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationSeverity? right) -> bool
+static Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationSeverity.operator ==(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationSeverity? left, Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationSeverity? right) -> bool
+static Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationStatus.operator !=(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationStatus? left, Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationStatus? right) -> bool
+static Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationStatus.operator ==(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationStatus? left, Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationStatus? right) -> bool
+static Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTag.operator !=(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTag? left, Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTag? right) -> bool
+static Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTag.operator ==(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTag? left, Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTag? right) -> bool
+static Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTemplate.operator !=(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTemplate? left, Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTemplate? right) -> bool
+static Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTemplate.operator ==(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTemplate? left, Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTemplate? right) -> bool
+static Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTrend.operator !=(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTrend? left, Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTrend? right) -> bool
+static Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTrend.operator ==(Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTrend? left, Community.Zabbix.ZabbixLowLevelDiscoveryReadOverrideOperationTrend? right) -> bool
+static Community.Zabbix.ZabbixMapElementElement.operator !=(Community.Zabbix.ZabbixMapElementElement? left, Community.Zabbix.ZabbixMapElementElement? right) -> bool
+static Community.Zabbix.ZabbixMapElementElement.operator ==(Community.Zabbix.ZabbixMapElementElement? left, Community.Zabbix.ZabbixMapElementElement? right) -> bool
+static Community.Zabbix.ZabbixMapElementTag.operator !=(Community.Zabbix.ZabbixMapElementTag? left, Community.Zabbix.ZabbixMapElementTag? right) -> bool
+static Community.Zabbix.ZabbixMapElementTag.operator ==(Community.Zabbix.ZabbixMapElementTag? left, Community.Zabbix.ZabbixMapElementTag? right) -> bool
+static Community.Zabbix.ZabbixMapElementUrl.operator !=(Community.Zabbix.ZabbixMapElementUrl? left, Community.Zabbix.ZabbixMapElementUrl? right) -> bool
+static Community.Zabbix.ZabbixMapElementUrl.operator ==(Community.Zabbix.ZabbixMapElementUrl? left, Community.Zabbix.ZabbixMapElementUrl? right) -> bool
+static Community.Zabbix.ZabbixMapLinkHighlight.operator !=(Community.Zabbix.ZabbixMapLinkHighlight? left, Community.Zabbix.ZabbixMapLinkHighlight? right) -> bool
+static Community.Zabbix.ZabbixMapLinkHighlight.operator ==(Community.Zabbix.ZabbixMapLinkHighlight? left, Community.Zabbix.ZabbixMapLinkHighlight? right) -> bool
+static Community.Zabbix.ZabbixMapLinkThreshold.operator !=(Community.Zabbix.ZabbixMapLinkThreshold? left, Community.Zabbix.ZabbixMapLinkThreshold? right) -> bool
+static Community.Zabbix.ZabbixMapLinkThreshold.operator ==(Community.Zabbix.ZabbixMapLinkThreshold? left, Community.Zabbix.ZabbixMapLinkThreshold? right) -> bool
+static Community.Zabbix.ZabbixMapLinkTrigger.operator !=(Community.Zabbix.ZabbixMapLinkTrigger? left, Community.Zabbix.ZabbixMapLinkTrigger? right) -> bool
+static Community.Zabbix.ZabbixMapLinkTrigger.operator ==(Community.Zabbix.ZabbixMapLinkTrigger? left, Community.Zabbix.ZabbixMapLinkTrigger? right) -> bool
+static readonly Community.Zabbix.ZabbixDiscoveryRuleOverrideFields.Filter -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRuleOverride!>
+static readonly Community.Zabbix.ZabbixDiscoveryRuleOverrideFields.Operations -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRuleOverride!>
+static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeOverrideFields.Filter -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride!>
+static readonly Community.Zabbix.ZabbixDiscoveryRulePrototypeOverrideFields.Operations -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride!>
+static readonly Community.Zabbix.ZabbixHttpTestFields.Headers -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixHttpTest!>
+static readonly Community.Zabbix.ZabbixHttpTestFields.Variables -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixHttpTest!>
+static readonly Community.Zabbix.ZabbixHttpTestStepFields.Headers -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixHttpTestStep!>
+static readonly Community.Zabbix.ZabbixHttpTestStepFields.QueryFields -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixHttpTestStep!>
+static readonly Community.Zabbix.ZabbixHttpTestStepFields.Variables -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixHttpTestStep!>
+static readonly Community.Zabbix.ZabbixMapElementFields.Elements -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixMapElement!>
+static readonly Community.Zabbix.ZabbixMapElementFields.Permission -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixMapElement!>
+static readonly Community.Zabbix.ZabbixMapElementFields.Tags -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixMapElement!>
+static readonly Community.Zabbix.ZabbixMapElementFields.Urls -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixMapElement!>
+static readonly Community.Zabbix.ZabbixMapLinkFields.Highlights -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixMapLink!>
+static readonly Community.Zabbix.ZabbixMapLinkFields.LinkTriggers -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixMapLink!>
+static readonly Community.Zabbix.ZabbixMapLinkFields.Permission -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixMapLink!>
+static readonly Community.Zabbix.ZabbixMapLinkFields.Thresholds -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixMapLink!>
+Community.Zabbix.Requests.ZabbixCepRuleWindowRequest.Capacity.get -> string?
+Community.Zabbix.Requests.ZabbixDashboardGetParameters.SelectUserGroups.get -> Community.Zabbix.ZabbixOutput<Community.Zabbix.ZabbixDashboardUserGroup!>?
+Community.Zabbix.Requests.ZabbixDashboardGetParameters.SelectUsers.get -> Community.Zabbix.ZabbixOutput<Community.Zabbix.ZabbixDashboardUser!>?
+Community.Zabbix.Requests.ZabbixHostPrototypeInterfaceDetailRequest.MaxRepetitions.get -> string?
+Community.Zabbix.Requests.ZabbixHostPrototypeInterfaceDetailRequest.Retries.get -> string?
+Community.Zabbix.Requests.ZabbixMapElementTagRequest.Operator.get -> Community.Zabbix.ZabbixTagOperator?
+Community.Zabbix.ZabbixActionReadOperationCondition.Operator.get -> Community.Zabbix.ZabbixConditionOperator?
+Community.Zabbix.ZabbixActionReadOperationMessage.DefaultMessage.get -> bool?
+Community.Zabbix.ZabbixConnectorTag.Operator.get -> Community.Zabbix.ZabbixConditionOperator?
+Community.Zabbix.ZabbixDashboard.UserGroups.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDashboardUserGroup!>?
+Community.Zabbix.ZabbixDashboard.Users.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixDashboardUser!>?
+Community.Zabbix.ZabbixDashboardUser
+Community.Zabbix.ZabbixDashboardUser.<Clone>$() -> Community.Zabbix.ZabbixDashboardUser!
+Community.Zabbix.ZabbixDashboardUser.Equals(Community.Zabbix.ZabbixDashboardUser? other) -> bool
+Community.Zabbix.ZabbixDashboardUser.Permission.get -> Community.Zabbix.ZabbixPermissionLevel?
+Community.Zabbix.ZabbixDashboardUser.Permission.init -> void
+Community.Zabbix.ZabbixDashboardUser.UserId.get -> Community.Zabbix.ZabbixUserId?
+Community.Zabbix.ZabbixDashboardUser.UserId.init -> void
+Community.Zabbix.ZabbixDashboardUser.ZabbixDashboardUser() -> void
+Community.Zabbix.ZabbixDashboardUserFields
+Community.Zabbix.ZabbixDashboardUserGroup
+Community.Zabbix.ZabbixDashboardUserGroup.<Clone>$() -> Community.Zabbix.ZabbixDashboardUserGroup!
+Community.Zabbix.ZabbixDashboardUserGroup.Equals(Community.Zabbix.ZabbixDashboardUserGroup? other) -> bool
+Community.Zabbix.ZabbixDashboardUserGroup.Permission.get -> Community.Zabbix.ZabbixPermissionLevel?
+Community.Zabbix.ZabbixDashboardUserGroup.Permission.init -> void
+Community.Zabbix.ZabbixDashboardUserGroup.UserGroupId.get -> Community.Zabbix.ZabbixUserGroupId?
+Community.Zabbix.ZabbixDashboardUserGroup.UserGroupId.init -> void
+Community.Zabbix.ZabbixDashboardUserGroup.ZabbixDashboardUserGroup() -> void
+Community.Zabbix.ZabbixDashboardUserGroupFields
+Community.Zabbix.ZabbixDiscoveryRuleOverride.Stop.get -> bool?
+Community.Zabbix.ZabbixDiscoveryRulePrototypeOverride.Stop.get -> bool?
+Community.Zabbix.ZabbixHttpTestStep.FollowRedirects.get -> bool?
+Community.Zabbix.ZabbixMaintenanceEventName.Operator.get -> Community.Zabbix.ZabbixMaintenanceEventNameOperator?
+Community.Zabbix.ZabbixMaintenanceTag.Operator.get -> Community.Zabbix.ZabbixMaintenanceTagOperator?
+Community.Zabbix.ZabbixMapUser.Permission.get -> Community.Zabbix.ZabbixPermissionLevel?
+Community.Zabbix.ZabbixMapUserGroup.Permission.get -> Community.Zabbix.ZabbixPermissionLevel?
+Community.Zabbix.ZabbixMediaTypeMessageTemplate.EventSource.get -> Community.Zabbix.ZabbixEventSource?
+Community.Zabbix.ZabbixRegExpExpression.CaseSensitive.get -> bool?
+Community.Zabbix.ZabbixReportUser.Exclude.get -> bool?
+Community.Zabbix.ZabbixSlaServiceTag.Operator.get -> Community.Zabbix.ZabbixSlaServiceTagOperator?
+Community.Zabbix.ZabbixUserDirectoryProvisionMedia.Status.get -> Community.Zabbix.ZabbixMediaStatus?
+Community.Zabbix.ZabbixUserGroupHostGroupRight.Permission.get -> Community.Zabbix.ZabbixPermissionLevel?
+Community.Zabbix.ZabbixUserGroupRight.Permission.get -> Community.Zabbix.ZabbixPermissionLevel?
+Community.Zabbix.ZabbixUserGroupTemplateGroupRight.Permission.get -> Community.Zabbix.ZabbixPermissionLevel?
+override Community.Zabbix.ZabbixDashboardUser.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixDashboardUser.GetHashCode() -> int
+override Community.Zabbix.ZabbixDashboardUser.ToString() -> string!
+override Community.Zabbix.ZabbixDashboardUserGroup.Equals(object? obj) -> bool
+override Community.Zabbix.ZabbixDashboardUserGroup.GetHashCode() -> int
+override Community.Zabbix.ZabbixDashboardUserGroup.ToString() -> string!
+static Community.Zabbix.ZabbixDashboardUser.operator !=(Community.Zabbix.ZabbixDashboardUser? left, Community.Zabbix.ZabbixDashboardUser? right) -> bool
+static Community.Zabbix.ZabbixDashboardUser.operator ==(Community.Zabbix.ZabbixDashboardUser? left, Community.Zabbix.ZabbixDashboardUser? right) -> bool
+static Community.Zabbix.ZabbixDashboardUserGroup.operator !=(Community.Zabbix.ZabbixDashboardUserGroup? left, Community.Zabbix.ZabbixDashboardUserGroup? right) -> bool
+static Community.Zabbix.ZabbixDashboardUserGroup.operator ==(Community.Zabbix.ZabbixDashboardUserGroup? left, Community.Zabbix.ZabbixDashboardUserGroup? right) -> bool
+static readonly Community.Zabbix.ZabbixDashboardUserFields.Permission -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDashboardUser!>
+static readonly Community.Zabbix.ZabbixDashboardUserFields.UserId -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDashboardUser!>
+static readonly Community.Zabbix.ZabbixDashboardUserGroupFields.Permission -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDashboardUserGroup!>
+static readonly Community.Zabbix.ZabbixDashboardUserGroupFields.UserGroupId -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixDashboardUserGroup!>
+Community.Zabbix.ZabbixMapElementUrl.MapElementUrlId.get -> Community.Zabbix.ZabbixMapElementUrlId?
+Community.Zabbix.ZabbixMapLinkTrigger.LinkTriggerId.get -> Community.Zabbix.ZabbixMapLinkTriggerId?

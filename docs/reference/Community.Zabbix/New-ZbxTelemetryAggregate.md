@@ -71,7 +71,7 @@ Function parameters; for percentile, a single percentile from 0 to 100 with at m
 | --- | --- |
 | Type | `double[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | Parameters |
 | Required | False |
 | Position | Named |
 | Default value | None |

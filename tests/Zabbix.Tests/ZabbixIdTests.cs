@@ -117,14 +117,11 @@ public sealed class ZabbixIdTests
     {
         var trigger = new ZabbixEvent { ObjectType = ZabbixEventObject.Trigger, ObjectId = 13491 };
         var item = new ZabbixProblem { ObjectType = ZabbixEventObject.Item, ObjectId = 42237 };
-        var map = new ZabbixMapElement { ElementType = ZabbixMapElementType.Map, ElementId = 3 };
 
         Assert.Equal(new ZabbixTriggerId(13491), trigger.TriggerId);
         Assert.Null(trigger.ItemId);
         Assert.Equal(new ZabbixItemId(42237), item.ItemId);
         Assert.Null(item.TriggerId);
-        Assert.Equal(new ZabbixMapId(3), map.ElementMapId);
-        Assert.Null(map.ElementHostId);
         Assert.DoesNotContain("triggerid", JsonSerializer.Serialize(trigger, ZabbixApiJson.Default.ZabbixEvent), StringComparison.OrdinalIgnoreCase);   // read from objectid, never sent
     }
 }

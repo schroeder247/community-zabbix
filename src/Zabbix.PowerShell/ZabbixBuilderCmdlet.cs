@@ -5,6 +5,7 @@
 // SPDX-License-Identifier: MPL-2.0
 using System.Management.Automation;
 using System.Reflection;
+using System.Text.Json.Serialization.Metadata;
 
 namespace Community.Zabbix.PowerShell;
 
@@ -59,7 +60,11 @@ public abstract class ZabbixBuilderCmdlet : ZabbixCmdlet
             // A piped $null is no input: nothing to build from it.
             if (MyInvocation.ExpectingInput && InputObject is null) return;
             if (InputObject is { BaseObject: { } piped } && !Bound(piped)) return;
-            WriteObject(Build());
+            object built = Build();
+            // A part read back holds what the server made up beside what it takes (ZabbixParts.ToRequest).
+            if (InputObject?.BaseObject is { } part && ZabbixParts.TryRequestsOf(part.GetType(), out _) && ZabbixContracts.TryFind(built.GetType(), out JsonTypeInfo? contract))
+                built = ZabbixParts.ToRequest(ZabbixJsonShape.FromShell(built), contract);
+            WriteObject(built);
         }
         finally
         {
@@ -72,6 +77,11 @@ public abstract class ZabbixBuilderCmdlet : ZabbixCmdlet
     private bool Bound(object piped)
     {
         if (ZabbixEntities.IsEntity(piped.GetType()) && piped.GetType() != Source) ZabbixPipedRecord.DropForeign(this, piped.GetType(), _written, nameof(InputObject));
+        else if (ZabbixPipedRecord.MatchNames(this, InputObject, _written) is { } reason)
+        {
+            Refuse($"The input object, a {piped.GetType().Name}, cannot be bound: {reason}.");
+            return false;
+        }
         ZabbixPipedRecord.DropEmptyCells(this, InputObject, _written);
         if (!ZabbixPipedRecord.BoundAny(this, _written, nameof(InputObject)))
         {

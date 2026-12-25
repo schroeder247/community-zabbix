@@ -91,7 +91,7 @@ The DNS name the host listens on.
 
 ### -Port
 
-The port the host listens on.
+The port the host listens on; the server's default (10050) when omitted, 0 or empty.
 
 | | |
 | --- | --- |

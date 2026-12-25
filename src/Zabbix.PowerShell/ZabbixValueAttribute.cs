@@ -38,10 +38,18 @@ namespace Community.Zabbix.PowerShell;
 internal sealed class ZabbixValueAttribute<T> : ArgumentTransformationAttribute
     where T : struct, IParsable<T>
 {
+    /// <summary>
+    /// Refuses an empty text here, naming the parameter. Without it the binder's own cast does, which is right for a cell of
+    /// a row and says less where the value is written by position.
+    /// </summary>
+    public bool Required { get; init; }
+
     /// <inheritdoc/>
     public override object? Transform(EngineIntrinsics engineIntrinsics, object? inputData)
     {
         object? input = inputData is PSObject wrapped ? wrapped.BaseObject : inputData;
+        // The empty text of a type that has none (a port, a color, an item key) goes on to the binder's own cast.
+        if (!Required && typeof(T) != typeof(ZabbixDuration) && typeof(T) != typeof(ZabbixPeer) && ZabbixPipedRecord.IsEmptyCell(input)) return input;
         try
         {
             if (typeof(T) == typeof(ZabbixPeer))

@@ -46,7 +46,7 @@ internal static class ZabbixTypesEmitter
         {
             string full = FullName(type, sent);
             if (type.Role is "request" or "nested-request" or "get") bound.Add(full);
-            else if (type.Role == "read" && type.ExtensionData) adapted.Add(full);
+            else if (type.IsRead && type.ExtensionData) adapted.Add(full);
             List<XElement> extra = type.Role is "read" or "nested-read" ? ShellMembers(type, services) : [];
             if (type.Role == "read" && KeyOf(type, services) is { } key) extra.Add(KeySet(key));
             if (extra.Count > 0) members[full] = extra;

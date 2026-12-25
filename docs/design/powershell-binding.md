@@ -305,12 +305,18 @@ The module implements the verdicts above:
   case) as given, and any other text is the record's binding error. An empty cell is not given: a transformation cannot
   leave a parameter unbound (a refusal is a binding error, after which the binder binds the cell as present), so it binds
   the cell as false, and the `New-` and `Set-` bases unbind it before they read the record
-  (`ZabbixPipedRecord.DropEmptySwitches`): the field keeps its default and is not sent. A bare `-ManualClose` and
+  (`ZabbixPipedRecord.DropEmptyCells`): the field keeps its default and is not sent. A bare `-ManualClose` and
   `-ManualClose:$false` pass through as they are. A `bool?` field a generated command takes by property name
   (`-FollowRedirects`, `-AllowTraps`, `Set-ZbxTrigger -ManualClose`, …) carries `ZabbixBooleanTextAttribute` for the same reason: the
   binder converts no text to a `bool?`, so a row's `False` bound nothing and the object kept the server's value. It reads
   the same four words, binds an empty cell as `null` (the field is not sent, so no unbinding is needed), and refuses other
   text as the record's binding error. `ParameterShapeTests` holds every such parameter to it.
+- **An empty cell is not given, whatever the column.** The binder casts `''` to `0` for a number, to an empty length of time and to
+  a list of one empty element, so `DropEmptyCells` unbinds every parameter whose cell is empty, text included. A cell the binder can't cast (an
+  enum's name) it passes over by itself, by property name only, but a transformation's refusal is the whole row's error. So a
+  transformation hands empty text on instead of refusing it (`ZabbixPipedRecord.IsEmptyCell`), and the cast that fails after it leaves
+  the parameter unbound in the pipeline and is a binding error on the command line. What is written on the command line is never
+  dropped: `-Description ''` clears the field. `ParameterShapeTests.Empty_text_is_never_what_refuses_a_row` holds every parameter to it.
 - **Numbers, dates and times under any culture.** A binary cmdlet's binding converts with the session's culture
   ([about_Type_Conversion](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_type_conversion)),
   but the engine reads text as a number, and writes a number as text, in the invariant culture whatever the binder

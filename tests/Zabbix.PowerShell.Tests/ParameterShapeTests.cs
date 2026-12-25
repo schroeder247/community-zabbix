@@ -13,6 +13,40 @@ namespace Community.Zabbix.PowerShell.Tests;
 public sealed class ParameterShapeTests
 {
     [Fact]
+    public void Empty_text_is_never_what_refuses_a_row()
+    {
+        // An Import-Csv row carries every column as text. The binder passes over a cell it can't cast (an enum's name, a
+        // port), and the command drops an empty cell it did cast (a 0, a length); a transformation that refuses the empty
+        // text refuses the row, whatever the other cells hold.
+        string[] offenders = [.. ModuleUnderTest.AllCmdlets.SelectMany(type => type.GetProperties()
+            .Where(property => property.GetCustomAttributes<ParameterAttribute>().Any(use => use.ValueFromPipelineByPropertyName)
+                // A row that names no object, or misses what the command requires, is refused either way: without its id a
+                // Get- would take every object.
+                && !(property.Name is "Id" or "TraceId" || property.GetCustomAttributes<ParameterAttribute>().All(use => use.Mandatory)))
+            .Select(property => (Name: $"{type.Name}.{property.Name}", Problem: Problem(property)))
+            .Where(found => found.Problem is not null).Select(found => $"{found.Name}: {found.Problem}"))];
+
+        Assert.True(offenders.Length == 0, string.Join(Environment.NewLine, offenders));
+
+        static string? Problem(PropertyInfo property)
+        {
+            try
+            {
+                object? value = string.Empty;
+                foreach (ArgumentTransformationAttribute transformation in property.GetCustomAttributes().OfType<ArgumentTransformationAttribute>()) value = transformation.Transform(null!, value);
+                // The binder casts next, and refuses the row when the range doesn't have what an empty text became.
+                if (property.GetCustomAttribute<ValidateRangeAttribute>() is { MinRange: int least } && LanguagePrimitives.TryConvertTo(value, property.PropertyType, out object? cast) && cast is int number && number < least)
+                    return $"its range starts at {least}, and an empty text is {number}";
+                return null;
+            }
+            catch (ArgumentTransformationMetadataException refused)
+            {
+                return refused.Message;
+            }
+        }
+    }
+
+    [Fact]
     public void New_ZbxMaintenanceTimePeriod_takes_its_type_by_position()
     {
         using Shell shell = Shell.Open();
@@ -730,7 +764,7 @@ public sealed class ParameterShapeTests
         // PowerShell's own [TimeOnly]7200 is 7200 ticks; the parameter's transformation reads it as two hours.
         using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke($"(Get-Command New-ZbxMaintenanceTimePeriod).Parameters['StartTime'].Attributes.Where({{ $_ -is [System.Management.Automation.ArgumentTransformationAttribute] }}).Transform($ExecutionContext, {argument}).ToString('HH:mm:ss', [cultureinfo]::InvariantCulture)");
+        Run run = shell.Invoke($"(Get-Command New-ZbxMaintenanceTimePeriod).Parameters['StartTime'].Attributes.Where({{ $_ -is [System.Management.Automation.ArgumentTransformationAttribute] }}, 'Last').Transform($ExecutionContext, {argument}).ToString('HH:mm:ss', [cultureinfo]::InvariantCulture)");
 
         Assert.Empty(run.Errors);
         Assert.Equal(expected, Assert.Single(run.Output).ToString());

@@ -46,7 +46,7 @@ public sealed class InitializeZbxAgentHostCommand : ZabbixServerCmdlet
     /// </summary>
     [Parameter(ParameterSetName = ParameterSets.Spec, Mandatory = true)]
     [ValidateNotNullOrEmpty]
-    [ZabbixValue<ZabbixItemKey>]
+    [ZabbixValue<ZabbixItemKey>(Required = true)]
 
     [ZabbixAgentKeyCompleter]
     public ZabbixItemKey[]? Key { get; set; }

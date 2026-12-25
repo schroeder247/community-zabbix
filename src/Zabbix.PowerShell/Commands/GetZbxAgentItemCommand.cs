@@ -32,7 +32,7 @@ public sealed class GetZbxAgentItemCommand : ZabbixWireCmdlet, IZabbixRetryParam
     /// <summary>The item key(s) to query.</summary>
     [Parameter(Mandatory = true, Position = 1)]
     [ValidateNotNullOrEmpty]
-    [ZabbixValue<ZabbixItemKey>]
+    [ZabbixValue<ZabbixItemKey>(Required = true)]
     public ZabbixItemKey[]? Key { get; set; }
 
     /// <summary>The connect/read timeout, 1 to 300 seconds; 10 seconds by default. Takes Zabbix's time suffix (<c>'30s'</c>, <c>'5m'</c>), seconds or a time span.</summary>

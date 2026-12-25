@@ -72,7 +72,7 @@ Conditions an event must satisfy for the rule to process it, such as event name,
 | --- | --- |
 | Type | `ZabbixCepRuleFilterConditionRequest[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | Conditions |
 | Required | True |
 | Position | 1 |
 | Default value | None |

@@ -94,10 +94,12 @@ public sealed partial class ModuleShapeTests
         // a real -Id, as Get- does), a piped object's own <Concept>Id property (Get-ZbxHost |
         // Get-ZbxItem binds HostId), the spelling of a name that would hide a PSCmdlet member (-Host), the name host-like
         // objects share for one field (-Name, -DisplayName) and the names their read records give it (HostName, VisibleName),
-        // which a row exported from Get-ZbxHost carries, and PowerShell's own path and computer aliases. Never a former
+        // which a row exported from Get-ZbxHost carries, the name a part read back carries a New- helper's field by (a
+        // dashboard page's Widgets for -Widget), and PowerShell's own path and computer aliases. Never a former
         // spelling: a plural id list, a *Raw twin, a mechanical capitalisation.
         string[] shared = ["Id", "Host", "Name", "DisplayName", "HostName", "VisibleName", "ComputerName", "PSPath", "LP", "Path", "FullName", "LiteralPath"];
         var pipelineId = new Regex("^[A-Z][A-Za-z0-9]*Id$");
+        HashSet<string> readBack = [.. BuilderPipelineTests.PartsReadBack.SelectMany(row => typeof(ZabbixHost).Assembly.GetType(row.Data.Item2, throwOnError: true)!.GetProperties().Select(member => row.Data.Item1 + " " + member.Name))];
         using Shell shell = Shell.Open();
 
         Run run = shell.Invoke("""
@@ -111,7 +113,7 @@ public sealed partial class ModuleShapeTests
         string[] former = [.. run.Output.Select(o => o.ToString()).Where(line =>
         {
             string alias = line[(line.LastIndexOf(" -", StringComparison.Ordinal) + 2)..];
-            return !shared.Contains(alias, StringComparer.Ordinal) && !pipelineId.IsMatch(alias);
+            return !shared.Contains(alias, StringComparer.Ordinal) && !pipelineId.IsMatch(alias) && !readBack.Contains(line[..line.IndexOf(' ', StringComparison.Ordinal)] + " " + alias);
         })];
         Assert.Empty(former);
     }

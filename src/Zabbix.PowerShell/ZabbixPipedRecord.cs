@@ -45,17 +45,19 @@ internal static class ZabbixPipedRecord
             if (key == exempt || written.Contains(key)) continue;
             PropertyInfo? property = cmdlet.GetType().GetProperty(key);
             if (property is null || Owns(property, record, own)) continue;
-            property.SetValue(cmdlet, property.PropertyType.IsValueType && Nullable.GetUnderlyingType(property.PropertyType) is null ? Activator.CreateInstance(property.PropertyType) : null);
-            cmdlet.MyInvocation.BoundParameters.Remove(key);
+            Unbind(cmdlet, property, key);
         }
     }
 
     /// <summary>
-    /// Unbinds every switch and every reference the piped record gave as an empty cell (<see cref="ZabbixSwitchTextAttribute"/>
-    /// binds empty text as <see langword="false"/>, a reference transformation binds it as no reference, and the binder
-    /// binds a <see langword="null"/> cell, a row's last empty field, as present): an <c>Import-Csv</c> row carries every
-    /// column, and an empty one is not given, so the field keeps its default and is not sent (a new item's interface is
-    /// then its host's main one, as when the column is absent).
+    /// Unbinds every parameter the piped record gave as an empty cell: an <c>Import-Csv</c> row carries every column, and an
+    /// empty one is not given, so the field keeps its default, or its value on a <c>Set-</c>, and is not sent (a new item's
+    /// interface is then its host's main one, as when the column is absent). The binder binds such a cell as present, with
+    /// what the parameter's type makes of it: a <c>0</c> for a number, an empty length of time, nothing for a switch
+    /// (<see cref="ZabbixSwitchTextAttribute"/>) and a reference. One it can't cast it leaves out itself
+    /// (<see cref="IsEmptyCell"/>). A parameter that takes empty text as a value
+    /// (<see cref="AllowEmptyStringAttribute"/>) keeps it. An empty text written on the command line is a value: it clears
+    /// the field.
     /// </summary>
     /// <param name="cmdlet">The command.</param>
     /// <param name="piped">The piped record.</param>
@@ -63,21 +65,64 @@ internal static class ZabbixPipedRecord
     public static void DropEmptyCells(PSCmdlet cmdlet, PSObject? piped, IReadOnlySet<string> written)
     {
         if (piped is null) return;
+        // A record of the server is no row: an empty text it carries is its value, and only a null one it doesn't have.
+        bool row = !IsZabbixRecord(piped.BaseObject);
         foreach (string key in cmdlet.MyInvocation.BoundParameters.Keys.ToArray())
         {
             if (written.Contains(key)) continue;
             PropertyInfo? property = cmdlet.GetType().GetProperty(key);
-            bool isSwitch = property?.GetCustomAttribute<ZabbixSwitchTextAttribute>() is not null;
-            bool isReference = property?.GetCustomAttributes().Any(attribute => attribute.GetType() is { IsGenericType: true } type && type.GetGenericTypeDefinition() == typeof(ZabbixReferenceAttribute<>)) == true;
-            if (property is null || (!isSwitch && !isReference)) continue;
-            PSPropertyInfo? column = new[] { key }.Concat(property.GetCustomAttributes<AliasAttribute>(inherit: true).SelectMany(alias => alias.AliasNames))
-                .Select(name => piped.Properties[name]).FirstOrDefault(found => found is not null);
-            if (column is null) continue;
+            if (property is null || property.GetCustomAttribute<AllowEmptyStringAttribute>() is not null) continue;
+            if (Column(piped, property) is not { } column) continue;
             object? cell = column.Value is PSObject wrapped ? wrapped.BaseObject : column.Value;
-            if (cell is not null && (cell is not string text || !string.IsNullOrWhiteSpace(text))) continue;
-            property.SetValue(cmdlet, isSwitch ? default(SwitchParameter) : null);
-            cmdlet.MyInvocation.BoundParameters.Remove(key);
+            if (cell is null || (row && IsEmptyCell(cell))) Unbind(cmdlet, property, key);
         }
+    }
+
+    /// <summary>
+    /// Carries a named value over by its name where the piped record's enum isn't the parameter's: the binder casts one
+    /// enum to another by its number, and Zabbix numbers the same names differently from place to place (<c>0</c> is
+    /// "equals" in a service's problem tags and "contains" in a <c>.get</c>).
+    /// </summary>
+    /// <param name="cmdlet">The command.</param>
+    /// <param name="piped">The piped record.</param>
+    /// <param name="written">The parameters written on the command line, which the pipeline never rebinds.</param>
+    /// <returns>Why the record is refused: a name the parameter doesn't have; <see langword="null"/> when there is none.</returns>
+    public static string? MatchNames(PSCmdlet cmdlet, PSObject? piped, IReadOnlySet<string> written)
+    {
+        if (piped is null) return null;
+        foreach (PropertyInfo property in cmdlet.GetType().GetProperties())
+        {
+            Type type = Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
+            if (!type.IsEnum || written.Contains(property.Name)
+                || !property.GetCustomAttributes<ParameterAttribute>().Any(use => use.ValueFromPipelineByPropertyName)
+                || ZabbixJsonBinder.Unwrap(Column(piped, property)?.Value) is not Enum given || given.GetType() == type) continue;
+            if (!Enum.TryParse(type, given.ToString(), out object? named))
+                return $"-{property.Name} has no '{given}' here: use {string.Join(", ", Enum.GetNames(type))}";
+            property.SetValue(cmdlet, named);
+            cmdlet.MyInvocation.BoundParameters[property.Name] = named;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Whether a value is the text of an empty cell. A parameter's transformation hands it on as it is where its type has
+    /// no empty value: the binder's own cast then fails, which is a binding error on the command line (<c>-Port ''</c>),
+    /// while from the pipeline the binder passes over the property and the parameter stays not given. A transformation
+    /// that refused it would refuse the whole row, whatever its other cells hold.
+    /// </summary>
+    /// <param name="value">The value, unwrapped.</param>
+    internal static bool IsEmptyCell(object? value) => value is string text && string.IsNullOrWhiteSpace(text);
+
+    // The piped record's property that binds a parameter by its name or an alias.
+    private static PSPropertyInfo? Column(PSObject piped, PropertyInfo parameter)
+        => new[] { parameter.Name }.Concat(parameter.GetCustomAttributes<AliasAttribute>(inherit: true).SelectMany(alias => alias.AliasNames))
+            .Select(name => piped.Properties[name]).FirstOrDefault(found => found is not null);
+
+    // Takes a parameter back to not given: its type's default, and out of the bound ones.
+    private static void Unbind(PSCmdlet cmdlet, PropertyInfo property, string key)
+    {
+        property.SetValue(cmdlet, property.PropertyType.IsValueType && Nullable.GetUnderlyingType(property.PropertyType) is null ? Activator.CreateInstance(property.PropertyType) : null);
+        cmdlet.MyInvocation.BoundParameters.Remove(key);
     }
 
     /// <summary>

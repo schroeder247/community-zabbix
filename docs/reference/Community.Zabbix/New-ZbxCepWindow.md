@@ -10,7 +10,7 @@ Builds an event processing window for the -Window of New-ZbxCepRule and Set-ZbxC
 ```
 New-ZbxCepWindow
    [[-Duration] <ZabbixDuration>]
-   [-Capacity <int>]
+   [-Capacity <string>]
    [-GroupByHostGroup]
    [-GroupByHost]
    [-GroupByTags]
@@ -57,7 +57,7 @@ The maximum number of events that the window holds; user macros are supported. D
 
 | | |
 | --- | --- |
-| Type | `int` |
+| Type | `string` |
 | Parameter sets | (All) |
 | Aliases | none |
 | Required | False |
@@ -119,7 +119,7 @@ The names of the tags whose values group events into windows; required when grou
 | --- | --- |
 | Type | `string[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | Tags |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -163,10 +163,9 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `ZabbixDuration`: Bound to -Duration (ByPropertyName). A length of time as Zabbix spells it.
-- `int`: Bound to -Capacity (ByPropertyName). A number.
+- `string`: Bound to -Capacity (ByPropertyName), -EventCountTag (ByPropertyName), -Script (ByPropertyName). Text.
 - `SwitchParameter`: Bound to -GroupByHostGroup (ByPropertyName), -GroupByHost (ByPropertyName), -GroupByTags (ByPropertyName). A switch.
 - `string[]`: Bound to -Tag (ByPropertyName). Text.
-- `string`: Bound to -EventCountTag (ByPropertyName), -Script (ByPropertyName). Text.
 
 ## OUTPUTS
 

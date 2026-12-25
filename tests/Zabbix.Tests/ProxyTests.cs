@@ -618,7 +618,13 @@ public sealed class ProxyTests
     public async Task Upload_disabled_holds_the_page_probes_without_history_and_loses_nothing()
     {
         await using FakeProxyServer server = await ServerAsync();
-        server.UploadDisabled = true;
+        // From the first page with history on: an empty one, which goes out every interval, would hold the proxy before it has any.
+        server.OnProxyData = frame =>
+        {
+            if (!frame.TryGetProperty("history data", out _)) return;
+            server.OnProxyData = null;
+            server.UploadDisabled = true;
+        };
         await using Running proxy = await StartAsync(server.Node);
         using ZabbixSender sender = proxy.Sender();
         await sender.SendAsync([new ZabbixValue("web-01", "cpu", "1", DateTimeOffset.UnixEpoch)], TestContext.Current.CancellationToken);

@@ -72,7 +72,7 @@ Conditions that telemetry records must satisfy; at least one is required when th
 | --- | --- |
 | Type | `ZabbixItemQueryFilterConditionRequest[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | Conditions |
 | Required | True |
 | Position | 1 |
 | Default value | None |

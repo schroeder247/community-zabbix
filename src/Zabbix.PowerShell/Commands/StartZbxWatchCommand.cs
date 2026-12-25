@@ -49,7 +49,7 @@ public sealed class StartZbxWatchCommand : ZabbixServerCmdlet
 
     /// <summary>The item key on <c>-Host</c>: that host's one item. A key Zabbix can't read is refused at binding.</summary>
     [Parameter(Position = 2, ParameterSetName = ParameterSets.Host)]
-    [ZabbixValue<ZabbixItemKey>]
+    [ZabbixValue<ZabbixItemKey>(Required = true)]
     [ZabbixItemKeyCompleter(HostParameter = nameof(HostReference))]
     public ZabbixItemKey? Key { get; set; }
 

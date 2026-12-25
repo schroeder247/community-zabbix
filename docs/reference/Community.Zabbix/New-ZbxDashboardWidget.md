@@ -171,7 +171,7 @@ The configuration fields of the widget.
 | --- | --- |
 | Type | `ZabbixDashboardPageWidgetFieldRequest[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | Fields |
 | Required | False |
 | Position | Named |
 | Default value | None |

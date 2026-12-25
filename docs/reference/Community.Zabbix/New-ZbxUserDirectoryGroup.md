@@ -76,7 +76,7 @@ The Zabbix user groups that provisioned users in the matching group are added to
 | --- | --- |
 | Type | `ZabbixReference<ZabbixUserGroup>[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | UserGroups |
 | Required | True |
 | Position | Named |
 | Default value | None |

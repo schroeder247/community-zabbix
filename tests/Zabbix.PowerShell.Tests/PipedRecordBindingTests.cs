@@ -285,6 +285,182 @@ public sealed class PipedRecordBindingTests
     }
 
     [Fact]
+    public async Task An_empty_cell_of_any_column_is_not_given_and_an_empty_text_written_clears_the_field()
+    {
+        // The binder read an empty cell as 0 for a number and as an empty text for a duration, and refused the row for a
+        // name of an enum: a row that changed one column sent the others' empty cells to the server.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("graph.update", """{"graphids":["1","2"]}""").On("item.update", """{"itemids":["3"]}""").On("item.create", """{"itemids":["4"]}""").On("item.get", """[{"itemid":"4","name":"q","key_":"app.q"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("""
+            "GraphId,Width,PercentLeft,GraphType,NewName`n1,,,,renamed`n2,900,,Pie," | ConvertFrom-Csv | Set-ZbxGraph -Confirm:$false
+            Set-ZbxItem -Id 3 -Description '' -Timeout '' -Confirm:$false
+            "Name,Key,Type,ValueType,Delay,History,Timeout,Tag,Host,Description`nq,app.q,Trapper,Unsigned,,,,,10084," | ConvertFrom-Csv | New-ZbxItem -Confirm:$false | Out-Null
+            """);
+
+        Assert.Empty(run.Errors);
+        Assert.Equal("""[{"graphid":"1","name":"renamed"},{"graphid":"2","graphtype":2,"width":900}]""", Sorted(server.ParamsOf("graph.update")));
+        Assert.Equal("""[{"description":"","itemid":"3","timeout":""}]""", Sorted(server.ParamsOf("item.update")));
+        Assert.Equal("""[{"hostid":"10084","key_":"app.q","name":"q","type":2,"value_type":3}]""", Sorted(server.ParamsOf("item.create")));
+
+        // An interface's row without a port takes the type's own; written on the command line, an empty port is an error.
+        Run port = shell.Invoke("""("Type,IP,Port,IsMain`nSnmp,10.0.0.1,," | ConvertFrom-Csv | New-ZbxInterface).Port.ToString()""");
+        Assert.Empty(port.Errors);
+        Assert.Equal("161", Assert.Single(port.Output).ToString());
+        Assert.Equal("Port", Assert.IsType<ParameterBindingException>(Assert.Single(shell.Invoke("New-ZbxInterface Snmp 10.0.0.1 -Port ''").Errors).Exception, exactMatch: false).ParameterName);
+
+        static string Sorted(IEnumerable<JsonElement> calls) => "[" + string.Join(',', calls.SelectMany(call => call.ValueKind == JsonValueKind.Array ? call.EnumerateArray().ToArray() : [call])
+            .Select(one => "{" + string.Join(',', one.EnumerateObject().OrderBy(field => field.Name, StringComparer.Ordinal).Select(field => $"\"{field.Name}\":{field.Value.GetRawText()}")) + "}")) + "]";
+    }
+
+    [Fact]
+    public async Task The_parts_of_an_object_read_from_the_server_are_given_to_another()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("host.get", """[{"hostid":"1","host":"a","tags":[{"tag":"env","value":"prod","automatic":"0"}],"macros":[{"hostmacroid":"5","hostid":"1","macro":"{$X}","value":"1","type":"0","description":"d"}]}]""")
+            .On("host.create", """{"hostids":["2"]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("""
+            $a = Get-ZbxHost a -Include Tags, Macros
+            New-ZbxHost b -Group 2 -Tag $a.Tags -Macro $a.Macros -Confirm:$false | Out-Null
+            """);
+
+        Assert.Empty(run.Errors);
+        JsonElement sent = Assert.Single(server.ParamsOf("host.create"));
+        if (sent.ValueKind == JsonValueKind.Array) sent = sent[0];
+        Assert.Equal("""{"tag":"env","value":"prod"}""", sent.GetProperty("tags")[0].GetRawText());
+        Assert.Equal(("{$X}", "1", "d"), (sent.GetProperty("macros")[0].GetProperty("macro").GetString(), sent.GetProperty("macros")[0].GetProperty("value").GetString(), sent.GetProperty("macros")[0].GetProperty("description").GetString()));
+    }
+
+    [Fact]
+    public async Task A_filter_read_back_keeps_its_formula_ids_only_beside_a_formula()
+    {
+        // The server answers every condition with a formula id, and refuses one without a formula ("value must be empty").
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        const string Filter = """{"evaltype":"$TYPE","formula":"$FORMULA","eval_formula":"A","conditions":[{"macro":"{#A}","value":"x","operator":"8","formulaid":"A"}]}""";
+        server.On("discoveryrule.get", """[{"itemid":"1","name":"r","overrides":[{"name":"plain","step":"1","stop":"0","filter":"""
+            + Filter.Replace("$TYPE", "0", StringComparison.Ordinal).Replace("$FORMULA", "", StringComparison.Ordinal) + ""","operations":[]},{"name":"formula","step":"2","stop":"1","filter":"""
+            + Filter.Replace("$TYPE", "3", StringComparison.Ordinal).Replace("$FORMULA", "A", StringComparison.Ordinal) + ""","operations":[]}]}]""").On("discoveryrule.create", """{"itemids":["2"]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("""
+            $rule = Get-ZbxDiscoveryRule r -Include Overrides
+            New-ZbxDiscoveryRule n -Key k -Host 1 -Type Trapper -Override $rule.Overrides -Confirm:$false | Out-Null
+            $rule.Overrides.Filter | New-ZbxLldFilter
+            """);
+
+        Assert.Empty(run.Errors);
+        JsonElement sent = Assert.Single(server.ParamsOf("discoveryrule.create"));
+        if (sent.ValueKind == JsonValueKind.Array) sent = sent[0];
+        JsonElement[] filters = [.. sent.GetProperty("overrides").EnumerateArray().Select(one => one.GetProperty("filter")), .. run.Output.Select(ZabbixJsonShape.FromShell)];
+        Assert.Equal([false, true, false, true], filters.Select(filter => filter.GetProperty("conditions")[0].TryGetProperty("formulaid", out _)));
+    }
+
+    [Fact]
+    public void A_condition_piped_into_another_kinds_builder_keeps_its_operator_by_name()
+    {
+        // 0 is Equal on a service's problem tag and Like in a filter; 2 is Like and NotLike.
+        using Shell shell = Shell.Open();
+
+        Run run = shell.Invoke("""
+            [Community.Zabbix.ZabbixServiceProblemTag]@{ Tag = 'a'; Operator = 'Equal'; Value = '1' }, [Community.Zabbix.ZabbixServiceProblemTag]@{ Tag = 'b'; Operator = 'Like'; Value = '2' } | New-ZbxTagFilter
+            """);
+
+        Assert.Empty(run.Errors);
+        Assert.Equal([ZabbixTagOperator.Equal, ZabbixTagOperator.Like], run.Output.Select(record => Assert.IsType<ZabbixTagFilter>(record.BaseObject).Operator));
+    }
+
+    [Theory]
+    [InlineData(0)]   // a trigger action: its operations have steps
+    [InlineData(1)]   // a discovery action: the server refuses them there
+    public async Task An_action_read_back_is_sent_with_what_the_server_takes(int source)
+    {
+        // As action.get answers on 7.0, 7.4 and 8.0: each field below was "unexpected parameter" when it was sent back.
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        const string Steps = "\"esc_period\":\"0\",\"esc_step_from\":\"1\",\"esc_step_to\":\"1\",\"evaltype\":\"0\",\"opconditions\":[]";
+        const string Message = "\"opmessage\":{\"default_msg\":\"1\",\"subject\":\"\",\"message\":\"\",\"mediatypeid\":\"0\"}";
+        string group = source == 1 ? $",{{\"operationtype\":\"4\",{Steps},\"opgroup\":[{{\"groupid\":\"2\"}}]}}" : string.Empty;
+        server.On("action.get", $"[{{\"actionid\":\"3\",\"name\":\"a\",\"eventsource\":\"{source}\",\"filter\":{{\"evaltype\":\"0\",\"formula\":\"\",\"eval_formula\":\"A\",\"conditions\":[{{\"conditiontype\":\"4\",\"operator\":\"5\",\"value\":\"3\",\"value2\":\"\",\"formulaid\":\"A\"}}]}},"
+                + $"\"operations\":[{{\"operationtype\":\"0\",{Steps},{Message},\"opmessage_usr\":[{{\"userid\":\"1\"}}]}}{group}],\"recovery_operations\":[{{\"operationtype\":\"11\",{Message}}}]}}]")
+            .On("action.create", """{"actionids":["4"]}""").On("action.update", """{"actionids":["3"]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke($$"""
+            $a = Get-ZbxAction a -Include Filter, Operations, RecoveryOperations
+            New-ZbxAction b {{(source == 1 ? "Discovery" : "Trigger")}} -Filter $a.Filter -Operation $a.Operations -RecoveryOperation $a.RecoveryOperations | Out-Null
+            Set-ZbxAction -Id 3 -Operation ($a.Operations | New-ZbxActionOperation) -Confirm:$false
+            """);
+
+        Assert.Empty(run.Errors);
+        JsonElement created = First(Assert.Single(server.ParamsOf("action.create")));
+        Assert.Equal("evaltype,conditions", Names(created.GetProperty("filter")));
+        Assert.Equal("conditiontype,operator,value", Names(created.GetProperty("filter").GetProperty("conditions")[0]));
+        Assert.Equal("default_msg", Names(created.GetProperty("recovery_operations")[0].GetProperty("opmessage")));
+        foreach (JsonElement action in (JsonElement[])[created, First(Assert.Single(server.ParamsOf("action.update")))])
+        {
+            JsonElement[] operations = [.. action.GetProperty("operations").EnumerateArray()];
+            Assert.All(operations, operation => Assert.Equal(source == 0, operation.TryGetProperty("esc_period", out _)));
+            Assert.All(operations, operation => Assert.Equal(source == 0, operation.TryGetProperty("evaltype", out _)));
+            Assert.Equal("default_msg,mediatypeid", Names(operations[0].GetProperty("opmessage")));
+        }
+
+        static JsonElement First(JsonElement call) => call.ValueKind == JsonValueKind.Array ? call[0] : call;
+        static string Names(JsonElement record) => string.Join(',', record.EnumerateObject().Select(field => field.Name));
+    }
+
+    [Theory]
+    [InlineData("0", "period,start_date,timeperiod_type")]
+    [InlineData("2", "every,period,start_time,timeperiod_type")]
+    [InlineData("3", "dayofweek,every,period,start_time,timeperiod_type")]
+    [InlineData("4", "day,dayofweek,every,month,period,start_time,timeperiod_type")]
+    public async Task A_maintenance_period_read_back_is_sent_with_the_fields_its_kind_takes(string kind, string sent)
+    {
+        // The server answers every column of the period, and refuses the ones its kind doesn't use ("unexpected parameter").
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("maintenance.get", """[{"maintenanceid":"1","name":"m","timeperiods":[{"timeperiod_type":"$","every":"1","month":"1","dayofweek":"1","day":"0","start_time":"0","period":"3600","start_date":"1700000000"}]}]""".Replace("$", kind, StringComparison.Ordinal))
+            .On("maintenance.update", """{"maintenanceids":["1"]}""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("""
+            $read = Get-ZbxMaintenance m -Include TimePeriods
+            Set-ZbxMaintenance -Id 1 -TimePeriod $read.TimePeriods -Confirm:$false
+            Set-ZbxMaintenance -Id 1 -TimePeriod ($read.TimePeriods | New-ZbxMaintenanceTimePeriod) -Confirm:$false
+            """);
+
+        Assert.Empty(run.Errors);
+        string[] fields = [.. server.ParamsOf("maintenance.update").Select(call => call.ValueKind == JsonValueKind.Array ? call[0] : call)
+            .Select(call => string.Join(',', call.GetProperty("timeperiods")[0].EnumerateObject().Select(field => field.Name).Order(StringComparer.Ordinal)))];
+        Assert.Equal([sent, sent], fields);
+    }
+
+    [Fact]
+    public async Task A_tag_condition_read_from_one_object_is_given_to_another_by_its_operator_s_name()
+    {
+        // A maintenance numbers "contains" 2 and a map element 0: the name is carried over, not the number, and a map
+        // element's operator is text to the server, which refuses the number ("a character string is expected").
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("maintenance.get", """[{"maintenanceid":"1","name":"m","tags":[{"tag":"env","operator":"2","value":"pro"},{"tag":"role","operator":"0","value":"db"}]}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("""
+            $read = Get-ZbxMaintenance m -Include Tags
+            New-ZbxMapElement -ElementType HostGroup -Tag $read.Tags
+            """);
+
+        Assert.Empty(run.Errors);
+        Assert.Equal("""[{"tag":"env","value":"pro","operator":"0"},{"tag":"role","value":"db","operator":"1"}]""",
+            ZabbixJsonShape.FromShell(Assert.Single(run.Output)).GetProperty("tags").GetRawText());
+    }
+
+    [Fact]
     public async Task A_Boolean_field_from_csv_text_binds_as_given_an_empty_cell_as_not_given_and_other_text_as_that_rows_error()
     {
         // Import-Csv gives text, and the binder converts no text to a bool?: a row's False bound nothing, silently, so the

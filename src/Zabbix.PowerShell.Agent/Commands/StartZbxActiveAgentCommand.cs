@@ -90,7 +90,7 @@ public sealed class StartZbxActiveAgentCommand : ZabbixAgentSessionCommand, IDyn
     /// </summary>
     [Parameter]
     [ValidateNotNull]
-    [ZabbixValue<ZabbixItemKey>]
+    [ZabbixValue<ZabbixItemKey>(Required = true)]
     [ZabbixAgentKeyCompleter]
     public ZabbixItemKey? HostMetadataItem { get; set; }
 

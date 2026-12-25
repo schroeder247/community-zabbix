@@ -33,7 +33,7 @@ public sealed class TestZbxAgentItemCommand : ZabbixCmdlet
     /// <summary>The item keys to dispatch, each answered in turn, as <c>Get-ZbxAgentItem -Key</c> takes several.</summary>
     [Parameter(Mandatory = true, Position = 0, ValueFromPipeline = true)]
     [ValidateNotNullOrEmpty]
-    [ZabbixValue<ZabbixItemKey>]
+    [ZabbixValue<ZabbixItemKey>(Required = true)]
     [ZabbixAgentKeyCompleter]
     public ZabbixItemKey[] Key { get; set; } = [];
 

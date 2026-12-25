@@ -33,7 +33,7 @@ internal sealed class ZabbixHttpTestStepsAttribute<TStep> : ArgumentTransformati
     public override object? Transform(EngineIntrinsics engineIntrinsics, object? inputData)
     {
         object? input = ZabbixJsonBinder.Unwrap(inputData);
-        if (input is null) return null;
+        if (input is null || ZabbixPipedRecord.IsEmptyCell(input)) return null;
         IEnumerable<object?> items = input is IEnumerable many and not string and not IDictionary ? many.Cast<object?>() : [input];
         JsonTypeInfo<TStep> contract = ZabbixContracts.Of<TStep>();
         var steps = new List<TStep>();

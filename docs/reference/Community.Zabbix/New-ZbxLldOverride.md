@@ -111,7 +111,7 @@ Operations that change the objects created from matching prototypes.
 | --- | --- |
 | Type | `ZabbixDiscoveryRuleOverrideOperationRequest[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | Operations |
 | Required | False |
 | Position | Named |
 | Default value | None |

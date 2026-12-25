@@ -120,7 +120,7 @@ public sealed class ZabbixRecordConverter : PSTypeConverter
         return list;
     }
 
-    // A request record of the SDK's, Hashtable/OrderedDictionary/any other IDictionary, or a PSCustomObject (bare, or — the ordinary shell shape,
+    // A request record of the SDK's, a part read from the server (ZabbixParts), Hashtable/OrderedDictionary/any other IDictionary, or a PSCustomObject (bare, or — the ordinary shell shape,
     // ZabbixJsonBinder.Unwrap's own contract — wrapped in a PSObject whose BaseObject IS the PSCustomObject marker).
     private static bool IsRecordShaped(object? value) => value switch
     {
@@ -128,6 +128,6 @@ public sealed class ZabbixRecordConverter : PSTypeConverter
         IDictionary => true,
         PSObject { BaseObject: PSCustomObject } => true,
         PSCustomObject => true,
-        _ => ZabbixJsonBinder.IsRequestRecord(value),
+        _ => ZabbixJsonBinder.IsRequestRecord(value) || ZabbixParts.TryRequestsOf(value.GetType(), out _),
     };
 }

@@ -28,7 +28,7 @@ public sealed class CopyZbxItemCommand : ZabbixServerCmdlet
 
     /// <summary>The item keys to copy, each checked against the key's grammar when it binds; every item on <c>-SourceHost</c> when omitted.</summary>
     [Parameter]
-    [ZabbixValue<ZabbixItemKey>]
+    [ZabbixValue<ZabbixItemKey>(Required = true)]
     [ZabbixItemKeyCompleter(HostParameter = nameof(SourceHost))]
     public ZabbixItemKey[]? Key { get; set; }
 

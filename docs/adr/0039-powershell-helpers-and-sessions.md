@@ -31,7 +31,8 @@ A review of the 326 commands before the first release candidate found two kinds 
    do, is written by hand.
 2. **A builder is a pipeline command.** Each input object gives one part, in `ProcessRecord`, from that object's own values: an empty cell
    counts as not given, and nothing is kept for the next one. A Zabbix object gives only its id, or, when it is the same part read back,
-   all its fields. An object that gives nothing is its own error, and the rest go on.
+   all its fields: the API description pairs each read record with the request records that send it (`ZabbixParts`), so a parameter
+   that takes the part takes it as read too. An object that gives nothing is its own error, and the rest go on.
 3. **The hashtable stays as a shortcut**, converted by the parameter that takes the part. Help and guides show the builder first. Lists
    that are only names and values, such as HTTP headers, stay hashtables, as in `Invoke-RestMethod`.
 4. **A secret in a part is the name of a user macro.** A builder's object can be shown, stored or logged, so `[ZabbixSecretMacro]` refuses

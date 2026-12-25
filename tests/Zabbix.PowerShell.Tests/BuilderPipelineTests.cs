@@ -6,6 +6,8 @@
 using System.Collections;
 using System.Management.Automation;
 using System.Reflection;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace Community.Zabbix.PowerShell.Tests;
 
@@ -101,6 +103,58 @@ public sealed class BuilderPipelineTests
         Assert.All(mixed.Errors, error => Assert.StartsWith("InputObject", error.FullyQualifiedErrorId, StringComparison.Ordinal));
         Assert.Empty(none.Errors);
         Assert.Empty(none.Output);
+    }
+
+    /// <summary>Every helper whose part the server answers, with each record it answers the part as.</summary>
+    public static TheoryData<string, string> PartsReadBack
+    {
+        get
+        {
+            var data = new TheoryData<string, string>();
+            foreach (Type builder in BuilderTypes)
+            {
+                Type built = builder.GetCustomAttribute<OutputTypeAttribute>()!.Type[0].Type;
+                foreach (Type read in typeof(ZabbixHost).Assembly.GetExportedTypes().Where(type => ZabbixParts.TryRequestsOf(type, out Type[]? requests) && requests.Contains(built)).OrderBy(type => type.Name, StringComparer.Ordinal))
+                    data.Add(NameOf(builder), read.FullName!);
+            }
+            return data;
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(PartsReadBack))]
+    public void A_part_read_from_the_server_builds_the_same_part(string command, string record)
+    {
+        PropertyInfo[] parameters = ParametersOf(command);
+        var arguments = new Hashtable();
+        foreach (PropertyInfo parameter in parameters) arguments[parameter.Name] = BuilderSamples.Of(parameter);
+        using Shell shell = Shell.Open();
+        Type read = typeof(ZabbixHost).Assembly.GetType(record, throwOnError: true)!;
+
+        // What the helper builds from every parameter, as the server answers it once it is stored.
+        JsonElement built = Kept(ZabbixJsonShape.FromShell(Assert.Single(shell.Invoke($"{command} @arguments", new Dictionary<string, object?> { ["arguments"] = arguments }).Output)));
+        object answered = built.Deserialize(ZabbixJson.Options.GetTypeInfo(read))!;
+        HashSet<string> modelled = [.. ZabbixJson.Options.GetTypeInfo(read).Properties.Where(property => !property.IsExtensionData).Select(property => property.Name)];
+        Run copied = shell.Invoke($"$part | {command}", new Dictionary<string, object?> { ["part"] = answered });
+
+        Assert.Empty(copied.Errors);
+        JsonElement copy = ZabbixJsonShape.FromShell(Assert.Single(copied.Output));
+        string[] lost = [.. built.EnumerateObject().Where(field => modelled.Contains(field.Name))
+            .Where(field => !copy.TryGetProperty(field.Name, out JsonElement value) || !JsonElement.DeepEquals(value, field.Value))
+            .Select(field => $"{field.Name}: {field.Value} is {(copy.TryGetProperty(field.Name, out JsonElement value) ? value.ToString() : "not there")}")];
+        Assert.Empty(lost);
+
+        // The kind that takes the fields the samples give, which a copy leaves out of any other (ZabbixParts.ToRequest): a
+        // filter with a formula, a monthly period, which has no date, a message with a text of its own, and a condition on a
+        // tag's value.
+        static JsonElement Kept(JsonElement sample)
+        {
+            string text = Regex.Replace(sample.GetRawText(), "\"evaltype\":\\d", "\"evaltype\":3");
+            text = Regex.Replace(text, "\"timeperiod_type\":\\d", "\"timeperiod_type\":4");
+            text = Regex.Replace(text, "\"start_date\":\\d+,", string.Empty);
+            text = Regex.Replace(text, "\"conditiontype\":\\d+", "\"conditiontype\":26");
+            return JsonElement.Parse(Regex.Replace(text, "\"default_msg\":(\"?)\\d", "\"default_msg\":${1}0"));
+        }
     }
 
     [Fact]

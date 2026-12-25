@@ -5083,6 +5083,9 @@
     "uuid": {
      "name": "Uuid",
      "summary": "Universally unique identifier of the host group, which matches it to the same host group when a configuration is exported and imported."
+    },
+    "groupDiscoveries": {
+     "summary": "How low-level discovery created the host group; returned when selectGroupDiscoveries is requested."
     }
    }
   },
@@ -6120,12 +6123,10 @@
      "summary": "Tags of the web scenario; returned when selectTags is requested."
     },
     "headers": {
-     "name": "Headers",
-     "summary": "Headers. Wire field headers."
+     "summary": "HTTP headers sent with every step of the scenario."
     },
     "variables": {
-     "name": "Variables",
-     "summary": "Variables. Wire field variables."
+     "summary": "Variables the steps of the scenario use."
     }
    }
   },
@@ -6353,7 +6354,7 @@
     },
     "follow_redirects": {
      "name": "FollowRedirects",
-     "summary": "Whether HTTP redirects are followed: 0 does not follow them, 1 follows them."
+     "summary": "Whether HTTP redirects are followed."
     },
     "retrieve_mode": {
      "name": "RetrieveMode",
@@ -6361,7 +6362,7 @@
     },
     "posts": {
      "name": "Posts",
-     "summary": "HTTP POST data sent by the step, as raw data or form fields depending on the post type."
+     "summary": "Data sent in the request body: text, or a list of form fields, each a name and a value; the post type says which."
     },
     "httpstepid": {
      "summary": "ID of the scenario step."
@@ -6371,6 +6372,15 @@
     },
     "post_type": {
      "summary": "How the POST data is sent: 0 as raw data, 1 as form fields."
+    },
+    "query_fields": {
+     "summary": "Query fields appended to the URL."
+    },
+    "headers": {
+     "summary": "HTTP headers sent with the request."
+    },
+    "variables": {
+     "summary": "Variables the step sets."
     }
    }
   },
@@ -8323,6 +8333,18 @@
     },
     "sysmapid": {
      "summary": "The map this link is drawn on, by ID."
+    },
+    "linktriggers": {
+     "summary": "The triggers whose problems change the link appearance; used with the trigger indicator."
+    },
+    "thresholds": {
+     "summary": "The value thresholds that change the link appearance; used with an item value indicator for numeric items."
+    },
+    "highlights": {
+     "summary": "The patterns that change the link appearance; used with an item value indicator for text items."
+    },
+    "permission": {
+     "summary": "The access the user has to what decides how the link looks."
     }
    }
   },
@@ -8438,7 +8460,7 @@
     },
     "permission": {
      "name": "Permission",
-     "summary": "Access the user has to the map: 2 read-only, 3 read-write."
+     "summary": "Access the user has to the map: read-only or read-write."
     },
     "sysmapid": {
      "summary": "ID of the shared map."
@@ -8458,7 +8480,7 @@
     },
     "permission": {
      "name": "Permission",
-     "summary": "The access granted to the user group: 2 read-only, 3 read-write."
+     "summary": "The access granted to the user group: read-only or read-write."
     },
     "sysmapid": {
      "summary": "The ID of the shared map."
@@ -9806,6 +9828,9 @@
     },
     "apm": {
      "summary": "How the proxy collects application performance monitoring data; returned when <c>selectApm</c> is set."
+    },
+    "proxyGroup": {
+     "summary": "The proxy group the proxy belongs to; returned when selectProxyGroup is requested."
     }
    }
   },
@@ -10172,7 +10197,7 @@
     },
     "case_sensitive": {
      "name": "CaseSensitive",
-     "summary": "Whether the match is case sensitive: 0 no, 1 yes."
+     "summary": "Whether the match is case sensitive."
     },
     "exp_delimiter": {
      "summary": "The character that separates the strings when any of several strings must be included: a comma, a period or a slash. Defaults to a comma and is empty for other expression types."
@@ -10466,7 +10491,7 @@
     },
     "exclude": {
      "name": "Exclude",
-     "summary": "Whether the user is excluded from receiving the report: 0 included, 1 excluded."
+     "summary": "Whether the user is excluded from receiving the report."
     }
    }
   },
@@ -12763,11 +12788,12 @@
      "name": "Parameter",
      "summary": "The parameters of the function, with $ standing for the item reference."
     },
-    "name": {
-     "summary": "The name of the function, such as last or avg."
-    },
     "triggerid": {
      "summary": "ID of the trigger the function belongs to."
+    },
+    "function": {
+     "name": "Name",
+     "summary": "The name of the function, such as last or avg."
     }
    }
   },
@@ -13575,7 +13601,7 @@
     },
     "provision_groups": {
      "name": "ProvisionGroups",
-     "summary": "Provision groups. Wire field provision_groups."
+     "summary": "The mappings from directory group name patterns to the Zabbix user role and user groups assigned to provisioned users; returned when selectProvisionGroups is requested."
     }
    }
   },
@@ -13664,7 +13690,7 @@
      "summary": "Name of the directory attribute that holds the send-to address for the media."
     },
     "active": {
-     "summary": "Whether the media is enabled: 0 enabled, 1 disabled."
+     "summary": "Whether the media is enabled."
     },
     "period": {
      "summary": "When the media is active, as a time period such as \"1-7,00:00-24:00\", which is the default; user macros are allowed."
@@ -13831,6 +13857,9 @@
     },
     "apm_filters": {
      "summary": "The resource attributes that limit the application performance monitoring data members of the group see; returned when <c>selectApmFilters</c> is requested."
+    },
+    "proxy_groups": {
+     "summary": "Proxy groups the user group has access to; returned when selectProxyGroups is requested."
     }
    }
   },
@@ -14866,7 +14895,7 @@
      "summary": "The ID of the operation that the condition belongs to."
     },
     "operator": {
-     "summary": "How the value is compared; 0 means equals, the only operator supported for operation conditions."
+     "summary": "How the value is compared; operation conditions support only equals."
     },
     "value": {
      "summary": "The value that the property is compared with; for the acknowledgement condition, 0 means not acknowledged and 1 means acknowledged."
@@ -14899,7 +14928,7 @@
   "ActionReadOperationOpmessage": {
    "fields": {
     "default_msg": {
-     "summary": "Whether the default subject and message from the media type message templates are used: 0 uses the subject and message given here, 1 uses the defaults."
+     "summary": "Whether the default subject and message from the media type message templates are used instead of the subject and message given here."
     },
     "mediatypeid": {
      "summary": "Media type for sending the message, by ID; 0 stands for every media type."
@@ -15861,7 +15890,7 @@
   "ConnectorTag": {
    "fields": {
     "operator": {
-     "summary": "How the tag is matched: 0 equals, 1 does not equal, 2 contains, 3 does not contain, 12 exists, 13 does not exist. Defaults to 0."
+     "summary": "How the tag is compared. Defaults to equals."
     },
     "tag": {
      "summary": "The name of the event tag that the filter tests."
@@ -16225,6 +16254,32 @@
     }
    }
   },
+  "DashboardUser": {
+   "summary": "A user a dashboard is shared with.",
+   "fields": {
+    "userid": {
+     "name": "UserId",
+     "summary": "ID of the user the dashboard is shared with."
+    },
+    "permission": {
+     "name": "Permission",
+     "summary": "Access the user has to the dashboard: read-only or read-write."
+    }
+   }
+  },
+  "DashboardUserGroup": {
+   "summary": "A user group a dashboard is shared with.",
+   "fields": {
+    "usrgrpid": {
+     "name": "UserGroupId",
+     "summary": "ID of the user group the dashboard is shared with."
+    },
+    "permission": {
+     "name": "Permission",
+     "summary": "Access the user group has to the dashboard: read-only or read-write."
+    }
+   }
+  },
   "DashboardUserGroupRequest": {
    "fields": {
     "permission": {
@@ -16521,15 +16576,6 @@
   },
   "DiscoveryRuleOverride": {
    "fields": {
-    "evaltype": {
-     "summary": "How the override filter conditions are combined: 0 for and/or, 1 for and, 2 for or, 3 for a custom expression."
-    },
-    "formula": {
-     "summary": "Custom expression that combines the filter conditions by their formula IDs; used when the filter uses a custom expression."
-    },
-    "lld_overrideid": {
-     "summary": "ID of the override."
-    },
     "name": {
      "summary": "Name of the override, unique within the discovery rule."
     },
@@ -16537,10 +16583,13 @@
      "summary": "Order in which the override is applied; overrides are processed in ascending order and each must have a unique number."
     },
     "stop": {
-     "summary": "Whether processing stops after this override matches: 0 continues with the next overrides, 1 stops."
+     "summary": "Whether processing stops after this override matches, leaving out the next overrides."
     },
-    "itemid": {
-     "summary": "ID of the discovery rule this belongs to."
+    "filter": {
+     "summary": "Which discovered rows the override applies to."
+    },
+    "operations": {
+     "summary": "What the override changes on the objects discovered from the matching prototypes."
     }
    }
   },
@@ -16955,15 +17004,6 @@
   },
   "DiscoveryRulePrototypeOverride": {
    "fields": {
-    "evaltype": {
-     "summary": "How the override filter conditions are combined: 0 for and/or, 1 for and, 2 for or, 3 for a custom expression."
-    },
-    "formula": {
-     "summary": "Custom expression that combines the filter conditions by their formula IDs; used when the filter uses a custom expression."
-    },
-    "lld_overrideid": {
-     "summary": "ID of the override."
-    },
     "name": {
      "summary": "Name of the override, unique within the discovery rule."
     },
@@ -16971,10 +17011,13 @@
      "summary": "Order in which the override is applied; overrides are processed in ascending order and each must have a unique number."
     },
     "stop": {
-     "summary": "Whether processing stops after this override matches: 0 continues with the next overrides, 1 stops."
+     "summary": "Whether processing stops after this override matches, leaving out the next overrides."
     },
-    "itemid": {
-     "summary": "ID of the discovery rule prototype this belongs to."
+    "filter": {
+     "summary": "Which discovered rows the override applies to."
+    },
+    "operations": {
+     "summary": "What the override changes on the objects discovered from the matching prototypes."
     }
    }
   },
@@ -18072,7 +18115,7 @@
     }
    }
   },
-  "HostGroupGroupdiscovery": {
+  "HostGroupGroupDiscovery": {
    "fields": {
     "name": {
      "summary": "Name of the group prototype that the host group was discovered from."
@@ -20132,7 +20175,7 @@
   "MaintenanceEventName": {
    "fields": {
     "operator": {
-     "summary": "How the event name is matched: 2 contains, 3 does not contain."
+     "summary": "How the event name is compared: contains or does not contain."
     },
     "value": {
      "summary": "Text matched against the problem event name."
@@ -20148,7 +20191,7 @@
      "summary": "The ID of the maintenance tag."
     },
     "operator": {
-     "summary": "How the tag value is matched: 0 equals, 1 does not equal, 2 contains, 3 does not contain. Defaults to 2."
+     "summary": "How the tag value is compared. Defaults to contains."
     },
     "tag": {
      "summary": "The name of the problem tag that the maintenance matches."
@@ -20396,9 +20439,6 @@
     "areatype": {
      "summary": "Size of the area that holds a host group's hosts: 0 the whole map, 1 a custom size."
     },
-    "elementid": {
-     "summary": "ID of the host, host group, trigger or map that the element represents; empty for image elements."
-    },
     "elementsubtype": {
      "summary": "How a host group element is shown: 0 as a single group icon, 1 as icons for each host in the group."
     },
@@ -20455,6 +20495,18 @@
     },
     "zindex": {
      "summary": "Stacking order of the element; elements with a higher value are drawn on top."
+    },
+    "elements": {
+     "summary": "What the element represents: a host, a host group, a map or triggers, by ID; empty for an image."
+    },
+    "tags": {
+     "summary": "Tags the problems shown on the element are filtered by."
+    },
+    "urls": {
+     "summary": "Links offered in the element's menu."
+    },
+    "permission": {
+     "summary": "The access the user has to what the element represents."
     }
    }
   },
@@ -20547,7 +20599,7 @@
   "MapSelementTagRequest": {
    "fields": {
     "operator": {
-     "summary": "How the tag is matched: 0 contains, 1 equals, 2 does not contain, 3 does not equal, 4 exists, 5 does not exist."
+     "summary": "How the tag is compared."
     },
     "tag": {
      "summary": "The name of the problem tag that the element filters on."
@@ -20910,7 +20962,7 @@
   "MediaTypeMessageTemplate": {
    "fields": {
     "eventsource": {
-     "summary": "The event source that the template is used for: 0 triggers, 1 discovery, 2 autoregistration, 3 internal, 4 services."
+     "summary": "The event source that the template is used for."
     },
     "mediatype_messageid": {
      "summary": "The ID of the message template."
@@ -22196,7 +22248,7 @@
   "SlaServiceTag": {
    "fields": {
     "operator": {
-     "summary": "How the tag value is matched: 0 equals, 2 contains."
+     "summary": "How the tag value is compared: equals or contains."
     },
     "tag": {
      "summary": "Name of the service tag that selects the services covered by the SLA."
@@ -23155,14 +23207,15 @@
     "itemid": {
      "summary": "ID of the item or item prototype the function is applied to."
     },
-    "name": {
-     "summary": "Name of the function, such as last or avg."
-    },
     "parameter": {
      "summary": "Parameters passed to the function, with $ standing for the item reference."
     },
     "triggerid": {
      "summary": "ID of the trigger prototype the function belongs to."
+    },
+    "function": {
+     "name": "Name",
+     "summary": "Name of the function, such as last or avg."
     }
    }
   },
@@ -23487,7 +23540,7 @@
     }
    }
   },
-  "UserDirectoryProvisiongroup": {
+  "UserDirectoryProvisionGroup": {
    "fields": {
     "name": {
      "summary": "Name of the group in the identity provider that this mapping matches; the * wildcard is allowed."
@@ -23500,7 +23553,7 @@
     }
    }
   },
-  "UserDirectoryProvisiongroupUserGroup": {
+  "UserDirectoryProvisionGroupUserGroup": {
    "fields": {
     "usrgrpid": {
      "summary": "ID of a user group that provisioned users are added to."
@@ -23814,7 +23867,7 @@
      "summary": "The ID of the host group that the permission applies to."
     },
     "permission": {
-     "summary": "The access granted: 0 denied, 2 read-only, 3 read-write."
+     "summary": "The access granted: denied, read-only or read-write."
     }
    }
   },
@@ -23848,7 +23901,7 @@
      "summary": "The ID of the host or template group that the permission applies to."
     },
     "permission": {
-     "summary": "The access granted: 0 denied, 2 read-only, 3 read-write."
+     "summary": "The access granted: denied, read-only or read-write."
     }
    }
   },
@@ -23900,7 +23953,7 @@
      "summary": "The ID of the template group that the permission applies to."
     },
     "permission": {
-     "summary": "The access granted: 0 denied, 2 read-only, 3 read-write."
+     "summary": "The access granted: denied, read-only or read-write."
     }
    }
   },
@@ -25924,6 +25977,254 @@
     },
     "vendor": {
      "summary": "Vendor of the host."
+    }
+   }
+  },
+  "LldReadOverrideOperation": {
+   "summary": "What a discovery rule override changes on the objects discovered from the matching prototypes.",
+   "fields": {
+    "opdiscover": {
+     "summary": "Whether objects are discovered from the matching prototypes."
+    },
+    "operationobject": {
+     "summary": "Kind of prototype the operation applies to: item, trigger, graph, host or discovery rule prototype."
+    },
+    "operator": {
+     "summary": "How the prototype name is compared with the value: equals, does not equal, contains, does not contain, matches or does not match a regular expression."
+    },
+    "ophistory": {
+     "summary": "History storage period to set on items discovered from the matching item prototypes."
+    },
+    "opinventory": {
+     "summary": "Inventory mode to set on hosts discovered from the matching host prototypes."
+    },
+    "opperiod": {
+     "summary": "Update interval to set on objects discovered from the matching item or discovery rule prototypes."
+    },
+    "opseverity": {
+     "summary": "Severity to set on triggers discovered from the matching trigger prototypes."
+    },
+    "opstatus": {
+     "summary": "Status that objects discovered from the matching prototypes are created with; applies to item, trigger, host and discovery rule prototypes."
+    },
+    "optag": {
+     "summary": "Tags to add to objects discovered from the matching item, trigger or host prototypes."
+    },
+    "optemplate": {
+     "summary": "Templates to link to hosts discovered from the matching host prototypes."
+    },
+    "optrends": {
+     "summary": "Trend storage period to set on items discovered from the matching item prototypes."
+    },
+    "value": {
+     "summary": "Pattern that selects the prototypes the operation applies to; an empty value with the default operator selects every prototype of the chosen kind."
+    }
+   }
+  },
+  "LldReadOverrideOperationOpdiscover": {
+   "fields": {
+    "discover": {
+     "summary": "Whether matching objects are discovered or skipped."
+    }
+   }
+  },
+  "LldReadOverrideOperationOphistory": {
+   "fields": {
+    "history": {
+     "summary": "How long the discovered items keep history, as seconds or a time suffix from 1 hour to 25 years, or 0 to keep none; user and LLD macros are allowed."
+    }
+   }
+  },
+  "LldReadOverrideOperationOpinventory": {
+   "fields": {
+    "inventory_mode": {
+     "summary": "The inventory mode set on discovered hosts that match the operation."
+    }
+   }
+  },
+  "LldReadOverrideOperationOpperiod": {
+   "fields": {
+    "delay": {
+     "summary": "Update interval the override sets for the discovered items, as the item delay grammar writes it."
+    }
+   }
+  },
+  "LldReadOverrideOperationOpseverity": {
+   "fields": {
+    "severity": {
+     "summary": "Severity given to triggers created from the matching trigger prototypes."
+    }
+   }
+  },
+  "LldReadOverrideOperationOpstatus": {
+   "fields": {
+    "status": {
+     "summary": "Whether objects discovered from the matching prototypes are created enabled or disabled."
+    }
+   }
+  },
+  "LldReadOverrideOperationOptag": {
+   "fields": {
+    "tag": {
+     "summary": "The name of the tag added to matching discovered objects."
+    },
+    "value": {
+     "summary": "The value of the tag added to matching discovered objects."
+    }
+   }
+  },
+  "LldReadOverrideOperationOptemplate": {
+   "fields": {
+    "templateid": {
+     "summary": "ID of a template the override links to the discovered hosts."
+    }
+   }
+  },
+  "LldReadOverrideOperationOptrend": {
+   "fields": {
+    "trends": {
+     "summary": "How long trend data is kept for items created from the matching item prototypes, as a time unit with an optional suffix, or 0 to keep no trends."
+    }
+   }
+  },
+  "MapLinkThreshold": {
+   "fields": {
+    "color": {
+     "summary": "Color of the link when this indicator applies, as a six-digit hexadecimal RGB value."
+    },
+    "drawtype": {
+     "summary": "How the link is drawn when this indicator applies: line, bold line, dotted, or dashed line."
+    },
+    "threshold": {
+     "summary": "Numeric item value at which this threshold starts to apply to the link."
+    }
+   }
+  },
+  "MapLinkHighlight": {
+   "fields": {
+    "color": {
+     "summary": "The color of the link when the pattern matches, as a six-digit hexadecimal RGB value."
+    },
+    "drawtype": {
+     "summary": "How the link is drawn when the pattern matches: line, bold line, dot or dashed line."
+    },
+    "pattern": {
+     "summary": "The regular expression that the item value is matched against."
+    },
+    "sortorder": {
+     "summary": "The position of the highlight in the evaluation order; unique within the link.",
+     "name": "Position"
+    }
+   }
+  },
+  "MapLinkLinktrigger": {
+   "fields": {
+    "color": {
+     "summary": "Color of the link when this indicator applies, as a six-digit hexadecimal RGB value."
+    },
+    "drawtype": {
+     "summary": "How the link is drawn when this indicator applies: line, bold line, dotted, or dashed line."
+    },
+    "linktriggerid": {
+     "name": "LinkTriggerId",
+     "summary": "ID of the link indicator; Zabbix 7.0 sends it."
+    },
+    "triggerid": {
+     "summary": "ID of the trigger whose problem state changes how the link is drawn."
+    }
+   }
+  },
+  "MapSelementTag": {
+   "fields": {
+    "operator": {
+     "summary": "How the tag is compared with the value."
+    },
+    "tag": {
+     "summary": "The name of the problem tag that the element filters on."
+    },
+    "value": {
+     "summary": "The value that the tag value is compared with."
+    }
+   }
+  },
+  "MapSelementUrl": {
+   "fields": {
+    "name": {
+     "summary": "The label of the link shown in the element's menu."
+    },
+    "sysmapelementurlid": {
+     "name": "MapElementUrlId",
+     "summary": "ID of the link."
+    },
+    "url": {
+     "summary": "The address that the link opens; macros are supported."
+    }
+   }
+  },
+  "MapSelementElement": {
+   "summary": "What a map element represents: the ID of a host, a host group or a map, or of one of its triggers.",
+   "fields": {
+    "groupid": {
+     "summary": "ID of the host group shown by a host group element."
+    },
+    "hostid": {
+     "summary": "ID of the host shown by a host element."
+    },
+    "sysmapid": {
+     "summary": "ID of the map shown by a map element."
+    },
+    "triggerid": {
+     "summary": "ID of a trigger shown by a trigger element."
+    }
+   }
+  },
+  "HttpTestHeader": {
+   "fields": {
+    "name": {
+     "summary": "The name of the HTTP header sent with every step of the scenario."
+    },
+    "value": {
+     "summary": "The value of the HTTP header."
+    }
+   }
+  },
+  "HttpTestVariable": {
+   "fields": {
+    "name": {
+     "summary": "Name of the variable, in the {name} format."
+    },
+    "value": {
+     "summary": "Value of the variable."
+    }
+   }
+  },
+  "HttpTestStepHeader": {
+   "fields": {
+    "name": {
+     "summary": "The name of the HTTP header sent with the step request."
+    },
+    "value": {
+     "summary": "The value of the HTTP header."
+    }
+   }
+  },
+  "HttpTestStepVariable": {
+   "fields": {
+    "name": {
+     "summary": "The name of the variable, in the form {name}."
+    },
+    "value": {
+     "summary": "The value of the variable, or the regex: expression that extracts it from the response."
+    }
+   }
+  },
+  "HttpTestStepQueryField": {
+   "fields": {
+    "name": {
+     "summary": "The name of the query parameter added to the step URL."
+    },
+    "value": {
+     "summary": "The value of the query parameter."
     }
    }
   }
@@ -28554,10 +28855,12 @@
   "TriggerPrototype.discoveryData": "TriggerDiscoveryData",
   "HostCreateRequest.inventory": "HostInventoryRequest",
   "HostUpdateRequest.inventory": "HostInventoryRequest",
-  "HostMassUpdateRequest.inventory": "HostInventoryRequest"
+  "HostMassUpdateRequest.inventory": "HostInventoryRequest",
+  "DiscoveryRuleOverride.operations": "LldReadOverrideOperation",
+  "DiscoveryRulePrototypeOverride.operations": "LldReadOverrideOperation"
  },
  "selects": {
-  "_source": "7.0 selectGroups is the deprecated alias of selectHostGroups (CHost.php, CGraph.php, CTrigger.php 7.0), of selectTemplateGroups on templates (CTemplate.php 7.0); the rest were found by the LIVE drift run over every .get on 7.0.31 and 8.0.0 and read in the service that answers them; map.selectUsers/selectUserGroups/selectLinks/selectLines/selectUrls read the sysmap_user, sysmap_usrgrp, sysmaps_links, sysmap_shape and sysmap_url rows (CMap::addRelatedObjects, 8.0:3724-3830), maintenance.selectTimeperiods the timeperiods rows (CMaintenance::addRelatedObjects), trigger.selectDependencies the triggers a trigger depends on (CTriggerGeneral); host.selectInventory reads the host_inventory row (CHost::addRelatedObjects); sla.selectSchedule answers a list of sla_schedule rows (CSla.php 8.0:352-390), userdirectory.selectProvisionMedia a list of userdirectory_media rows (CUserDirectory.php 8.0:267-290), report.selectUserGroups report_usrgrp rows of usrgrpid and access_userid (CReport.php 8.0:48), and usergroup.selectRights/selectHostGroupRights/selectTemplateGroupRights rights rows of id and permission, the groupid taken out (CUserGroup.php 8.0:1720-1770)",
+  "_source": "7.0 selectGroups is the deprecated alias of selectHostGroups (CHost.php, CGraph.php, CTrigger.php 7.0), of selectTemplateGroups on templates (CTemplate.php 7.0); the rest were found by the LIVE drift run over every .get on 7.0.31 and 8.0.0 and read in the service that answers them; map.selectUsers/selectUserGroups/selectLinks/selectLines/selectUrls read the sysmap_user, sysmap_usrgrp, sysmaps_links, sysmap_shape and sysmap_url rows (CMap::addRelatedObjects, 8.0:3724-3830), maintenance.selectTimeperiods the timeperiods rows (CMaintenance::addRelatedObjects), trigger.selectDependencies the triggers a trigger depends on (CTriggerGeneral); host.selectInventory reads the host_inventory row (CHost::addRelatedObjects); sla.selectSchedule answers a list of sla_schedule rows (CSla.php 8.0:352-390), userdirectory.selectProvisionMedia a list of userdirectory_media rows (CUserDirectory.php 8.0:267-290), report.selectUserGroups report_usrgrp rows of usrgrpid and access_userid (CReport.php 8.0:48), and usergroup.selectRights/selectHostGroupRights/selectTemplateGroupRights rights rows of id and permission, the groupid taken out (CUserGroup.php 8.0:1720-1770); a map element's elementid is taken out of the answer and its elements, urls, tags and permission are added (CMap::addRelatedObjects, 8.0:3500-3707, 7.0:2470-2596), a map link's triggers, thresholds (7.4), highlights (7.4) and permission are added (8.0:3808-3945), a discovery rule override answers its filter, holding evaltype and formula, and its operations (CDiscoveryRuleGeneral.php 8.0:302-560), a trigger function answers its name as function, a web scenario step its query fields, headers, variables and its posts as text or as the form fields (CHttpTest::addRelatedObjects)",
   "host.selectGroups": {
    "object": "hostgroup",
    "many": true
@@ -28749,17 +29052,38 @@
   "trigger.selectFunctions": {
    "field": "functions",
    "table": "functions",
-   "many": true
+   "many": true,
+   "without": [
+    "name"
+   ],
+   "add": {
+    "function": "string"
+   }
   },
   "triggerprototype.selectFunctions": {
    "field": "functions",
    "table": "functions",
-   "many": true
+   "many": true,
+   "without": [
+    "name"
+   ],
+   "add": {
+    "function": "string"
+   }
   },
   "map.selectSelements": {
    "field": "selements",
    "table": "sysmaps_elements",
-   "many": true
+   "many": true,
+   "without": [
+    "elementid"
+   ],
+   "add": {
+    "elements": "list:fields:hostid=id,groupid=id,sysmapid=id,triggerid=id",
+    "tags": "list:fields:tag=string,value=string,operator=enum:TAG_OPERATOR",
+    "urls": "list:fields:sysmapelementurlid=id,name=string,url=string",
+    "permission": "enum:PERM"
+   }
   },
   "template.selectMacros": {
    "object": "usermacro",
@@ -28784,12 +29108,32 @@
   "discoveryruleprototype.selectOverrides": {
    "field": "overrides",
    "table": "lld_override",
-   "many": true
+   "many": true,
+   "without": [
+    "lld_overrideid",
+    "itemid",
+    "evaltype",
+    "formula"
+   ],
+   "add": {
+    "filter": "object:LldReadFilter",
+    "operations": "field:discoveryruleprototype.create/overrides.operations"
+   }
   },
   "discoveryrule.selectOverrides": {
    "field": "overrides",
    "table": "lld_override",
-   "many": true
+   "many": true,
+   "without": [
+    "lld_overrideid",
+    "itemid",
+    "evaltype",
+    "formula"
+   ],
+   "add": {
+    "filter": "object:LldReadFilter",
+    "operations": "field:discoveryrule.create/overrides.operations"
+   }
   },
   "event.selectRelatedObject": {
    "field": "relatedObject"
@@ -28817,6 +29161,24 @@
    "object": "hostinterface",
    "many": true
   },
+  "dashboard.selectUsers": {
+   "object": null,
+   "table": "dashboard_user",
+   "many": true,
+   "fields": [
+    "userid",
+    "permission"
+   ]
+  },
+  "dashboard.selectUserGroups": {
+   "object": null,
+   "table": "dashboard_usrgrp",
+   "many": true,
+   "fields": [
+    "usrgrpid",
+    "permission"
+   ]
+  },
   "map.selectUsers": {
    "object": null,
    "table": "sysmap_user",
@@ -28830,7 +29192,13 @@
   "map.selectLinks": {
    "object": null,
    "table": "sysmaps_links",
-   "many": true
+   "many": true,
+   "add": {
+    "linktriggers": "list:fields:linktriggerid=id,triggerid=id,drawtype=enum:DRAWTYPE,color=color",
+    "thresholds": "field:map.create/links.thresholds",
+    "highlights": "field:map.create/links.highlights",
+    "permission": "enum:PERM"
+   }
   },
   "map.selectLines": {
    "object": null,
@@ -28885,6 +29253,32 @@
   },
   "userdirectory.selectProvisionMedia": {
    "many": true
+  },
+  "httptest.selectSteps": {
+   "field": "steps",
+   "table": "httpstep",
+   "many": true,
+   "without": [
+    "posts"
+   ],
+   "add": {
+    "query_fields": "list:fields:name=string,value=string",
+    "headers": "list:fields:name=string,value=string",
+    "variables": "list:fields:name=string,value=string",
+    "posts": "json"
+   }
+  },
+  "hostgroup.selectGroupDiscoveries": {
+   "field": "groupDiscoveries"
+  },
+  "proxy.selectProxyGroup": {
+   "field": "proxyGroup"
+  },
+  "userdirectory.selectProvisionGroups": {
+   "field": "provision_groups"
+  },
+  "usergroup.selectProxyGroups": {
+   "field": "proxy_groups"
   }
  },
  "extraFields": {
@@ -29001,7 +29395,7 @@
   }
  },
  "readFields": {
-  "_source": "item: CItem::addRelatedObjects reads lastclock/lastns/lastvalue/prevvalue from CHistoryManager::getLastValues; history: the value column is float, integer or text by history table; hostinterface: details is the interface_snmp row (CHostInterface::addRelatedObjects); event.relatedObject is a trigger, discovered host, service or item by the event source (CEvent::addRelatedObjects); template.link_type is what parentTemplates adds (CHostGeneral); module.config is the module manifest object; role.rules is an object of rule lists (CRole::addRelatedObjects); suppression_data is event_suppress rows; apmlog/apmmetric/apmspan/apmtrace answer ClickHouse rows in JSONEachRow (ApmDbClickHouse.php 8.0:155), typed by their columns (CApmData::getClickHouseDbSchema, CApmData.php 8.0:17-170): String and DateTime64(9) as text, Map(String,String) as an object of text, Int64/UInt64 quoted, Float64 and the smaller integers as numbers, Bool as true/false; the nested columns (Events.*, Links.*, Exemplars.*) are lists of objects, one per index (CApmGeneral::translateRowForClickHouse, CApmGeneral.php 8.0:59); an APM metric type is the APM_METRIC_TYPE_* of the table it was read from (CApmMetric.php 8.0:124); usermacro.globalmacroid is the globalmacro row's id, which usermacro.get answers when globalmacro is set (CUserMacro::get reads the globalmacro table then, CUserMacro.php 7.0:194-203)",
+  "_source": "item: CItem::addRelatedObjects reads lastclock/lastns/lastvalue/prevvalue from CHistoryManager::getLastValues; history: the value column is float, integer or text by history table; hostinterface: details is the interface_snmp row (CHostInterface::addRelatedObjects); event.relatedObject is a trigger, discovered host, service or item by the event source (CEvent::addRelatedObjects); template.link_type is what parentTemplates adds (CHostGeneral); module.config is the module manifest object; role.rules is an object of rule lists (CRole::addRelatedObjects); suppression_data is event_suppress rows; apmlog/apmmetric/apmspan/apmtrace answer ClickHouse rows in JSONEachRow (ApmDbClickHouse.php 8.0:155), typed by their columns (CApmData::getClickHouseDbSchema, CApmData.php 8.0:17-170): String and DateTime64(9) as text, Map(String,String) as an object of text, Int64/UInt64 quoted, Float64 and the smaller integers as numbers, Bool as true/false; the nested columns (Events.*, Links.*, Exemplars.*) are lists of objects, one per index (CApmGeneral::translateRowForClickHouse, CApmGeneral.php 8.0:59); an APM metric type is the APM_METRIC_TYPE_* of the table it was read from (CApmMetric.php 8.0:124); usermacro.globalmacroid is the globalmacro row's id, which usermacro.get answers when globalmacro is set (CUserMacro::get reads the globalmacro table then, CUserMacro.php 7.0:194-203); httptest answers its headers and variables as name and value lists (CHttpTest::addRelatedObjects)",
   "usermacro": {
    "globalmacroid": "id"
   },
@@ -29125,6 +29519,10 @@
    "positive_bucket_counts": "list:long",
    "negative_offset": "int",
    "negative_bucket_counts": "list:long"
+  },
+  "httptest": {
+   "headers": "list:fields:name=string,value=string",
+   "variables": "list:fields:name=string,value=string"
   }
  },
  "keepEnums": [
@@ -29218,6 +29616,7 @@
   }
  },
  "fieldKinds": {
+  "MapSelementTagRequest.operator": "enum:TAG_OPERATOR",
   "ApmLog.timestamp": "nanotime",
   "ApmSpan.timestamp": "nanotime",
   "ApmTrace.timestamp": "nanotime",
@@ -29386,7 +29785,7 @@
   "ItemPrototypeValuemap.mappings": "list:table:valuemap_mapping",
   "TemplateValuemap.mappings": "list:table:valuemap_mapping",
   "HostInterfaceMassAddRequest.hosts": "list:fields:hostid=id",
-  "UserDirectoryProvisiongroup.user_groups": "list:fields:usrgrpid=id",
+  "UserDirectoryProvisionGroup.user_groups": "list:fields:usrgrpid=id",
   "UserDirectoryUpdateProvisionMediaRequest.userdirectory_mediaid": "id",
   "TemplateMassAddMacroRequest.config": "object:TemplateMacroConfigRequest",
   "TemplateMassMacroRequest.config": "object:TemplateMacroConfigRequest",
@@ -29441,7 +29840,7 @@
   "HostDiscoveryData.status": "enum:ZBX_LLD_STATUS",
   "HostDiscoveryData.disable_source": "enum:ZBX_DISABLE_DEFAULT,ZBX_DISABLE_SOURCE_LLD",
   "HostGroupDiscoveryData.status": "enum:ZBX_LLD_STATUS",
-  "HostGroupGroupdiscovery.status": "enum:ZBX_LLD_STATUS",
+  "HostGroupGroupDiscovery.status": "enum:ZBX_LLD_STATUS",
   "HostHostDiscovery.status": "enum:ZBX_LLD_STATUS",
   "HostHostDiscovery.disable_source": "enum:ZBX_DISABLE_DEFAULT,ZBX_DISABLE_SOURCE_LLD",
   "ItemItemDiscovery.status": "enum:ZBX_LLD_STATUS",
@@ -29496,8 +29895,6 @@
   "ActionReadOperationOpinventory.inventory_mode": "enum:HOST_INVENTORY",
   "ActionReadOperationOpcondition.conditiontype": "enum:ZBX_CONDITION_TYPE",
   "CepRuleFilter.evaltype": "enum:CONDITION_EVAL_TYPE",
-  "DiscoveryRuleOverride.evaltype": "enum:CONDITION_EVAL_TYPE",
-  "DiscoveryRulePrototypeOverride.evaltype": "enum:CONDITION_EVAL_TYPE",
   "RegExpExpression.expression_type": "enum:EXPRESSION_TYPE",
   "GraphItemGetParameters.type": "enum:GRAPH_ITEM",
   "MediaType.content_type": "enum:ZBX_MEDIA_MESSAGE_FORMAT",
@@ -29531,7 +29928,7 @@
   "HostDiscoveryData.ts_delete": "clockornone",
   "HostDiscoveryData.ts_disable": "clockornone",
   "HostGroupDiscoveryData.ts_delete": "clockornone",
-  "HostGroupGroupdiscovery.ts_delete": "clockornone",
+  "HostGroupGroupDiscovery.ts_delete": "clockornone",
   "HostHostDiscovery.ts_delete": "clockornone",
   "HostHostDiscovery.ts_disable": "clockornone",
   "HostInterface.disable_until": "clockornone",
@@ -29968,7 +30365,13 @@
   "Item.inventory_link": "enum:HOST_INVENTORY_FIELD",
   "ItemCreateRequest.inventory_link": "enum:HOST_INVENTORY_FIELD",
   "ItemUpdateRequest.inventory_link": "enum:HOST_INVENTORY_FIELD",
-  "_source.inventory_link": "inventory_link is the number of a host_inventory column as getHostInventories() numbers them (hosts.inc.php 8.0:85): the overlay's declared HOST_INVENTORY_FIELD"
+  "_source.inventory_link": "inventory_link is the number of a host_inventory column as getHostInventories() numbers them (hosts.inc.php 8.0:85): the overlay's declared HOST_INVENTORY_FIELD",
+  "LldReadOverrideOperationOphistory.history": "duration",
+  "LldReadOverrideOperationOpperiod.delay": "interval",
+  "LldReadOverrideOperationOptrend.trends": "duration",
+  "MapLinkThreshold.color": "color",
+  "MapLinkHighlight.color": "color",
+  "MapLinkLinktrigger.color": "color"
  },
  "serverDefines": {
   "_source": "the server's C defines a field's values are and no PHP file declares: ZBX_EVENT_NORMAL 0 and ZBX_EVENT_COPIED 1 (src/zabbix_server/cep/zbx_cep.h 8.0:43-44), event.flags and problem.flags",
@@ -32884,6 +33287,8 @@
    "mapelement": "MapElement",
    "maplink": "MapLink",
    "mapurl": "MapUrl",
+   "maplinktrigger": "MapLinkTrigger",
+   "mapelementurl": "MapElementUrl",
    "mapuser": "MapUser",
    "mapusergroup": "MapUserGroup",
    "userdirectorymedia": "UserDirectoryMedia",
@@ -32962,6 +33367,8 @@
    "selementid2": "mapelement",
    "linkid": "maplink",
    "sysmapurlid": "mapurl",
+   "linktriggerid": "maplinktrigger",
+   "sysmapelementurlid": "mapelementurl",
    "sysmapuserid": "mapuser",
    "sysmapusrgrpid": "mapusergroup",
    "userdirectory_mediaid": "userdirectorymedia",
