@@ -131,6 +131,8 @@ wait_for_api() { # api-port
 # DB::refreshIds would write it.
 seed_ids() { # pod
   podman exec -i "$1-db" psql -q -v ON_ERROR_STOP=1 -U zabbix -d zabbix >/dev/null <<'SQL'
+-- Once the tables are analyzed, the planner expects one row from information_schema and picks a nested loop that runs for minutes.
+SET enable_nestloop = off;
 DO $$
 DECLARE k record;
 BEGIN
