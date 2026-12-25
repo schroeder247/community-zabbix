@@ -19,8 +19,7 @@ them, with exercises to run against a lab server.
 - You use PowerShell: variables, the pipeline, `Get-Help` and `-WhatIf`.
 - You have PowerShell 7.6 or later.
 - You have a Zabbix 7.0, 7.4 or 8.0 server you may change. To run one, see [Run a lab server](../start/lab.md).
-- You have the modules. No release has been published yet, so until 1.0.0-rc.1 is, [build them from
-  source](../start/install.md#from-source) or use the lab's codespace, which has them installed.
+- You have the modules: [install them](../start/install.md), or use the lab's codespace, which has them installed.
 - New to Zabbix? Read [Zabbix concepts](../start/zabbix-concepts.md) first.
 
 ## The chapters

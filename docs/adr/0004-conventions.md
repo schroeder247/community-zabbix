@@ -112,3 +112,9 @@ stays under `obj/` and `bin/`.
 - The EF store package is rooted at `Community.Zabbix`, like the other SDK libraries. Its builder verbs are in
   `Community.Zabbix` (row 2) and its store's types under `Storage/EntityFrameworkCore/`, so row 1's examples no longer
   name it.
+
+## Amendment (2026-12-23): the icon is a gauge
+
+`assets/icon.png` is no longer the "C" ring of the amendment of 2026-10-12. It is a gauge on the same navy, a white arc
+with its last part and the needle in red, drawn from `assets/logo.svg`. It is still the project's own picture, has no "Z"
+and is not the Zabbix logo ([decisions register](../design/decisions.md#zabbixs-trademark-and-licences)).

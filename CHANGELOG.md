@@ -14,6 +14,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.0-rc.1] - 2026-12-25
+
+The release candidate for 1.0.0, and the first release. From here until 1.0.0 the public API changes only to fix what the
+candidate shows. What changed since 1.0.0-alpha.1, the repository's first commit; its own notes are the section below,
+kept as they were written. An entry that starts **Breaking:** changes something 1.0.0-alpha.1 had so that code or a script
+written for it needs a change; what 1.0.0-alpha.1 had and the SDK no longer has is under Removed, with what replaces it.
+
 ### Added
 
 - **A part read back is taken where one is written**: `New-ZbxHost -Tag $host.Tags -Macro $host.Macros`, a page of one dashboard for another,
@@ -226,599 +233,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **A console for agents and proxies,** the sample `BlazorConsole`, and a guide,
   [Manage agents and proxies on a web page](docs/guides/web-ui.md): a Blazor application that runs the SDK's agents and proxies in its
   process, and adds, changes, starts, stops and removes them on a page that shows what each reads, holds and delivers.
-
-### Changed
-
-- **A reply's numbers are the enums and flags the requests take**: a maintenance tag's or an SLA's `Operator`, a user group right's
-  `Permission`, a web scenario step's `FollowRedirects`, a regular expression's `CaseSensitive` and others were `int`. A dashboard's `Users`
-  and `UserGroups` are shares now, with their `Permission` (`ZabbixDashboardUser`), instead of users that hold only an id.
-- **An empty cell of a CSV row is not given, whatever its column**: it was sent as `0` for a number and as an empty text for others, and
-  refused the row for a port or a key. An empty text written on the command line still clears the field (`Set-ZbxItem -Id 42 -Description ''`).
-- **A web scenario step's `Posts` is JSON** (`JsonElement`): text, or the form fields.
-- **Breaking: one set of session commands for agents, proxies and watches.** `Get-ZbxSession`, `Stop-ZbxSession`, `Get-ZbxSessionLog`
-  and `Clear-ZbxSessionLog`, in `Community.Zabbix` beside `Wait-ZbxSession`, replace the sixteen removed commands that did the same
-  for one kind (`Get-ZbxActiveAgent`, `Stop-ZbxPassiveProxy`, `Get-ZbxActiveProxyLog` and the rest). A name no session has is a
-  `ZabbixSessionNotFound` error.
-- **Breaking: one set of proxy commands for both kinds of proxy.** `Register-ZbxProxyDataProvider`, `Register-ZbxProxyTaskHandler`,
-  their `Unregister-` commands and `Write-ZbxProxyHistory` replace the removed active and passive forms
-  (`Register-ZbxActiveProxyDataProvider`, `Write-ZbxPassiveProxyHistory` and the rest). An active and a passive proxy can't share
-  a name in one PowerShell session.
-- **Breaking: the `New-` commands that build a part write the SDK's typed record**, not a hashtable of wire names. A script that
-  read `$condition.conditiontype` reads `$condition.ConditionType`.
-- **Breaking: `Get-ZbxApiInfo` replaces `Get-ZbxApiVersion` and `Get-ZbxServerInfo`**, which are removed. Its `Version` is the
-  server's.
-- **Breaking: `Set-ZbxSetting` and `Test-ZbxUserDirectory` take a parameter for each field** instead of one request object.
-- **Zabbix 7.0.33, 7.4.17 and 8.0.1.** The API model is extracted from these release tags, and the live tests run against their
-  images. One thing changes: an LDAP directory test's `BindPassword` is no longer held to 128 characters before it is sent.
-- **An upload that fails is tried again after at most 5 seconds** (`Resilience.Upload`), where it waited up to 30. A proxy whose store
-  had filled during an outage went on dropping values for as long after the server was back.
-- **A key that takes no parameters refuses them** (`system.uptime[]`, `agent.ping[x]`), as Zabbix's agents do, and an age in months or years
-  (`1M`, `1y`) is refused in an item key.
-- **`ZabbixPersistentStore<T>.ReadAhead` is 1,000** instead of 256, one page of a proxy's upload.
-- **A default view names the object a record belongs to.** An item, a trigger, a problem, an event, a graph, a user macro and an
-  interface show their host, a history value and a trend their host and item, and a token its user. An item's last value has its
-  units, and history, trends and alerts lead with the time. No view shows an id, as before: `Select-Object *` does. The reads ask
-  for the parent's id, names and status (`$item.Hosts` is filled in without `-Include Hosts`), or look the names up once for
-  each page where the API has no such option. A read whose `-Filter` names its output fields is unchanged
-  ([ADR 0031](docs/adr/0031-human-centred-views.md)).
-- **Breaking:** an Entity Framework Core store of `ZabbixValue` has a `Log` column. A table an earlier build made fails at its first
-  use: let the store make a new one, or add the nullable text column.
-- **Breaking:** a user media's `Severity` is a `ZabbixSeverities` (`Severity = 'High, Disaster'`; the number still binds
-  in a hashtable), on `ZabbixUserMedia`, `ZabbixUserMediaRequest`, `ZabbixUserUpdateMediaRequest` and the user
-  directory's provisioned media. It was an `int`.
-- **Breaking:** `InventoryLink` is a `ZabbixHostInventoryField` on an item, its create and update requests and an icon
-  map's mapping (`InventoryLink = 'Type'`). It was an `int`; `ZabbixIconMapMappingRequest`'s constructor takes the enum.
-- **Breaking:** `ZabbixItemTestItem.ValueType` is a `ZabbixItemValueType` and `ZabbixItemTestConditions.State` a
-  `ZabbixItemState` (`Test-ZbxItem -Data @{ Item = @{ ValueType = 'Float' } }`); both were `int`. The two enums are
-  declared in `Community.Zabbix.Abstractions`, beside `ZabbixItemType`, under the same names and namespace.
-- **Breaking:** a typed `filter` has no member for a field Zabbix does not filter by, and its indexer refuses the
-  field's wire name. The server skips a filter on a text column without an error and answers with every object
-  (`CApiService::dbFilter`, in 7.0, 7.4 and 8.0), so `zabbix.Triggers.GetAsync(q => q.Filter.Description = [...])`
-  returned every trigger. Gone from `Filter` and from `Where` as an equality, kept on `Search`: a trigger's and trigger
-  prototype's `Description`; an item's, item prototype's and discovery rule's `Description`, `Headers`,
-  `TypeParameters`, `Posts`, `Query` and `QueryFields`; a template's `Description` and `Readme`; a correlation's, a
-  maintenance's and a user macro's `Description`; an image's data. `-Filter` refuses them too.
-- **Breaking:** a hashtable key that starts with a capital and names no property is an error that names the key, in
-  `-AdditionalProperty`, in a record parameter and in the `Filter` and `Search` of `-Filter`. It was sent as written,
-  which the server dropped or skipped (`-AdditionalProperty @{ Inventory = ... }` stored no inventory). A field the
-  record doesn't model is still sent under the API's own lower-case name.
-- The conditions in `-Filter`'s `Filter` and `Search` take the object's property names in any case, and an enumeration's
-  member names: `Get-ZbxAuditLog -Filter @{ Filter = @{ Action = 'LoginFailed' } }`. They took wire names and numbers only.
-- Generated parameter help says property and parameter names where it said wire names or PHP constants (a search
-  parameter's field, an `-Include` name, a reference filter's object, the value the server stores for a field left out).
-- Log events 7011 (a refused page) and 7020 (a refused value) say that the server's reason, or the item's key, is
-  written only where redaction is set up (`SetZabbixRedactors`), rather than ending in `(null)`. 7020's own reason, its
-  host and its peer moved before that sentence.
-- **`ZabbixQueueDelays.ItemType`, `ZabbixItemTestItem.ItemType` and `ZabbixItemTestRequest`'s item type are
-  `ZabbixItemType?`**, not a number: `ZabbixItemType` (with `ZabbixSupportedAttribute` and
-  `ZabbixUnsupportedAttribute`) moved from `Community.Zabbix.Api` to `Community.Zabbix.Abstractions`, same namespace,
-  so the wire names it. A number this version has no name for is kept as the number it is.
-- **`ZabbixDiscovery.Create` takes `(ZabbixLldMacroName Macro, string? Value)` pairs**, not `(string, string?)`: a
-  bare `"FSNAME"` converts and is written `{#FSNAME}`, and a name that isn't an LLD macro is a `FormatException` where
-  it is written.
-- **`DeliveredCount` no longer counts what the server refused inside an acknowledged batch**: it is the batch less the
-  values the server counted as failed, which `FailedCount` holds. `ZabbixSendProgress.Count` is still the whole batch.
-- **`RunAsync` after `StartAsync` runs what was started** (waits for the stop, then stops), as `IHost.StartAsync`
-  then `WaitForShutdownAsync` do, instead of throwing "already started". A component that has stopped still runs once.
-- **Breaking:** `Get-ZbxHttpTest` is generated, with the shape of every `Get-`: `-Include` (`Steps`, `Hosts`, `Tags`,
-  `InheritedTags`), `-Filter`, `-SortField`, `-Group`, `-Template`, the search parameters and `-HttpTestId` as the alias
-  of `-Id`. A name is searched by the server (`httptest.get` reads `searchWildcardsEnabled`, which
-  `ZabbixHttpTestGetParameters` now has), and a name that is a number is quoted (`Get-ZbxHttpTest '42'`).
-- **Breaking:** `New-ZbxHttpTest -VerifyPeer` and `-VerifyHost` are switches, as every flag on a `New-` is.
-  `Set-ZbxTrigger -ManualClose` and `Set-ZbxTriggerPrototype -ManualClose` take a Boolean (`-ManualClose $true`), as
-  every flag on a `Set-` does: a flag is a switch where the object is created and a Boolean where it is changed.
-- **Breaking:** `Get-` takes the visible name as `-DisplayName`, the name `New-` and `Set-` take it by (`Get-ZbxHost`,
-  `Get-ZbxHostPrototype`, `Get-ZbxTemplate`); `-VisibleName`, the record's member, stays as its alias, and `-SortField`
-  takes both.
-- **Breaking:** a web scenario step's `-Posts` takes text as the raw body, as written, and a hashtable as form fields
-  (`@{ user = 'Admin' }`, or `{name, value}` records). Text was parsed as JSON, so a form body was refused and
-  `'{"a":1}'` was sent as an object.
-- **Breaking:** a discovery check's `uniq` and `allow_redirect` are `bool` (`Unique`, `AllowRedirect`; switches on
-  `New-ZbxNetworkDiscoveryCheck`) and its `host_source` and `name_source` are `ZabbixDiscoveredNameSource`, on the read
-  record and the request. They were numbers.
-- **Breaking:** `Get-ZbxHistory` takes the item as `-Item`, an id, a name or the object, the parameter `Get-ZbxTrend`
-  and every other command take an item by; it was `-Id <ZabbixItemId[]>`, the one `-Id` that was not the id of what the
-  command writes. `Get-ZbxItem ... | Get-ZbxHistory` and a piped id work as before, a piped row's `ItemId` binds
-  through the alias, and `Get-ZbxTrend` takes a piped id or name by value too.
-- **Breaking:** `Invoke-ZbxCheckNow` writes `ZabbixTaskId`, not `UInt64`.
-- **Breaking:** a global macro's id is a `ZabbixGlobalMacroId`, not a `ZabbixUserMacroId` (the id of a host or template
-  macro, a different id space): `CreateGlobalAsync` and `UpdateGlobalAsync` return it, `DeleteGlobalAsync` takes and
-  returns it, and `ZabbixUserMacroUpdateGlobalRequest.GlobalMacroId`, `ZabbixUserMacroGetParameters.GlobalMacroIds` and
-  `Where(m => m.GlobalMacroId == id)` take it. `Get-ZbxUserMacro -GlobalMacroId` takes it too, and now reads the global
-  macros by itself, without `-Global`.
-- **Breaking:** `Get-ZbxGraphItem` takes the graph as `-Graph` and the item as `-Item`, each an id, a name or the object
-  (`GraphId` and `ItemId` are their aliases, so a piped graph still binds). Its `-Id` was the graph's id; `graphitem.get`
-  has no selection by a graph item's own id, so there is no `-Id`. `Get-ZbxHANode -Name` takes several names and
-  patterns, at position 0. `Get-ZbxSli` takes `-From`, `-Till` and `-Service` (an id, a name or the object) for
-  `-PeriodFrom`, `-PeriodTo` and `-ServiceId`.
-- **Breaking:** `Start-ZbxWatch` on a host or host group name that matches nothing, or a `-Key` the host has no item
-  for, is an error (`ZabbixReferenceNotFound`, `ZabbixWatchItemNotFound`) and starts no job. It started a job that
-  never wrote a value.
-- **Agent and proxy session commands share one shape.** `Stop-`, `Wait-`, `Set-ZbxActiveProxy` and the log commands
-  take `-Name` as an array with wildcards, by position or from the pipeline, and a name no session has is a
-  non-terminating `ObjectNotFound`; `Register-`, `Unregister-` and `Write-` commands take one `-Session`, which answers
-  to `-Name` too. `Start-ZbxActiveAgent`/`Start-ZbxPassiveAgent` take the name, then `-Server`/`-AllowedPeer` by
-  position; `-HostName` is named only. An argument a start cannot use ends the command before it asks for
-  confirmation; a start that fails as an operation, its `-Timeout` included, is a non-terminating error.
-- **`New-ZbxProxyData` writes a page** (`ZabbixProxyDataPage`) of `-History`, `-NetworkDiscovery`, `-Autoregistration`,
-  `-Availability` and `-TaskResult`, or of the entries piped in, where it wrote a request record with a proxy name and
-  a session token. `Send-ZbxProxyData -ProxyDelay` is a duration (`'2m'`), as every other one is.
-- **Data providers have names and write plain entries.** A provider returns history items, the other entries, lists of
-  them or a page, built with the module's own commands; anything else is an error in the session's log (event 14305)
-  where it was dropped in silence. `-ProviderName` (default `Default`) names it, and registering under a name again
-  replaces that provider where it added a second.
-- **A handler runs in a scope of its own each time** (state it means to keep is `$script:`), and everything it writes
-  is its value, one line for each object, where the last object alone was. A passive proxy's configuration handler
-  refuses with text, `$false` or an exception; `$true`, nothing or anything else accepts, and anything else is logged.
-- **A pre-shared key without `-PskIdentity` goes by the command's own name**, as the SDK's `WithPsk(key)` does: the
-  agent's `-HostName`, the proxy's `-ProxyName`, a passive proxy's `-Name`. What the SDK's options refuse is said in
-  the command's parameters (`-AllowedPeer`, `-Certificate`), as `ZabbixParameterInvalid`.
-- **The proxy protocol version is found out where the server tells it.** An upload the server refuses for its version
-  (`Send-ZbxProxyData`, an active proxy) asks the server for its own and is sent again at it, and warns when the
-  server names none. `Start-ZbxPassiveProxy -Version` is optional: the connected server's version, else the newest the
-  module knows; a passive proxy asked for tasks for 30 seconds and never configured logs a warning that names the
-  version it announces (event 7036). `Start-ZbxActiveProxy -RefreshInterval` defaults to 10 seconds, Zabbix's
-  `ProxyConfigFrequency`.
-- **Both learning paths were worked through, step by step, against a live server, and every step that failed was fixed.**
-  A whole program and an exercise's solution list every `using` line, and a fragment says what it continues
-  ([How each chapter works](docs/sdk/README.md#how-each-chapter-works)); `dotnet add package` lines carry `--prerelease`;
-  each chapter creates the objects its examples use, shows the output to expect, and cleans up; no example acts on an
-  object a server comes with. Member names, exception types and overloads the pages had wrong are corrected. The
-  PowerShell chapters 6 to 8 have walk-throughs against the lab for agents, active and passive proxies, pre-shared keys
-  and unattended runs, chapters 2, 6 and 7 point to the help topics, and troubleshooting has rows for PowerShell. The
-  exercises that use a sample use it as it is: 6.1 and 12.1 of the .NET path run on `LabSetup`'s host, and 7.1 of the
-  PowerShell path and 11.1 of the .NET path on the proxy samples' `--setup` and `--cleanup`.
-- **The lab server reloads its configuration every second and starts a connector worker** (`ZBX_CACHEUPDATEFREQUENCY=1`,
-  `ZBX_STARTCONNECTORS=1`, in the codespace and in [Run a lab server](docs/start/lab.md)), so a new host or item takes
-  values at once and a connector streams. The page says once how the server, in its container, reaches an agent or a
-  proxy on your machine, and the chapters and samples link to it.
-- **Every sample runs against the lab server as its README says.** The new `LabSetup` sample creates the hosts, items,
-  trigger and proxies the others report to, all named `sample-…` in the host group `SDK samples`, and `--cleanup` deletes
-  them; no sample changes an object a server comes with. Each sample prints what it does and what happened, a missing
-  variable or argument gets a usage message and exit code 2, and a failure one line and exit code 1. The samples with a
-  host start in the Development environment with the lab's addresses (`appsettings.Development.json`), and their rows
-  have names without a hyphen (`orders`, `worker`, `sample_site`, `sample_dmz`), so every key can be an environment
-  variable. `CustomProxy --setup` and `CustomProxy.ps1 -Setup` can run again, and each has a clean-up (`--cleanup`,
-  `-Cleanup`); their objects are now `sample_sites`, `sample-sites` and `SDK samples/Sites`. `ProvisionHosts` ships a
-  `hosts.csv` and a `--cleanup`, `MaintenanceWindow` a `--cleanup`, and `samples/SingleFile/LoadPlugin.cs` loads a
-  published plugin. The samples still target .NET 10 and now run on .NET 11 where it is the only runtime
-  (`RollForward` in `samples/Directory.Build.props`). Every sample README has the same sections, with the output of a
-  real run.
-- **Security: a handler runs in the language mode of the session that registered it.** A scriptblock given in a
-  `ConstrainedLanguage` session (a JEA endpoint, an application-control policy) used to run in the `FullLanguage` the
-  handler's own runspace starts in; it now runs constrained.
-- **Breaking: an instant Zabbix writes as `0` reads as `null`.** 45 fields whose `0` means "never", "not yet" or
-  "indefinitely" (an item's `lastclock`, a token's `expires_at` and `lastaccess`, a problem's `r_clock`, a
-  suppression's `suppress_until`, a user's `attempt_clock`, …) read `0` as `null` instead of `DateTimeOffset.UnixEpoch`, through the
-  schema field kind `clockornone` the generator handles. On a request, `ZabbixTokenCreateRequest.ExpiresAt`,
-  `ZabbixTokenUpdateRequest.ExpiresAt` and `ZabbixEventAcknowledgeRequest.SuppressUntil` are
-  `ZabbixOptional<DateTimeOffset>`: `ZabbixOptional<DateTimeOffset>.Null` sends the `0` that says "never" or
-  "indefinitely". `Confirm-ZbxProblem -Suppress` without `-SuppressUntil` and the `LastTime` member of an item no longer
-  carry their own workaround for it (`docs/reference/known-limitations.md`).
-- **Breaking: a network discovery rule is created with its checks.** `drule.create` refuses a rule without checks
-  ("Cannot save discovery rule without checks."), so `ZabbixNetworkDiscoveryRuleCreateRequest`'s constructor and
-  `NetworkDiscoveryRules.CreateAsync` take them after the name and the IP range, `Checks` is a required member, and
-  `New-ZbxNetworkDiscoveryRule -Check` is mandatory. An update still leaves them out to keep the rule's checks.
-- **Breaking: enums lose the members no server takes or returns.** Defines that only share a prefix with an API field's
-  values are gone: `ZabbixActionConditionType`'s eight event processing rule types (30 to 37),
-  `ZabbixCepRuleOperationConditionType.Name`, `.Acknowledged` and `.Type`, `ZabbixInterfaceType.Optional`, `.Any`,
-  `.Unknown` and `.AgentActive`, `ZabbixTimePeriodType.Hourly` and `.Yearly`, `ZabbixMonitoredBy.Any`,
-  `ZabbixReportStatus.Expired`, `ZabbixItemStatus.NotSupported` and `ZabbixVaultProvider.Unknown`. Each exclusion is
-  recorded with its source in `schema/overlay.json`. Members only a read returns stay (`ZabbixItemPostType.Form`,
-  `ZabbixPermissionLevel.None`).
-- **Breaking: writes and long API methods have default deadlines of their own.** A write waits 100 seconds
-  (`ZabbixClientOptions.WriteTimeout`) in place of the 10-second attempt, since the server may still commit it after
-  the client gives up; `history.get` and `trend.get` wait 100 seconds, and `configuration.import`, `importcompare`,
-  `export`, `history.clear` and the mass and propagate methods 300 seconds, each tried once
-  (`ZabbixClientOptions.Timeouts` starts with them). `WithTimeout(timeout)` and `-TimeoutSec` replace them all.
-- **Breaking: `Take(n).CountAsync()` on a typed query is at most `n`**, as in LINQ; it returned every match.
-
-- **Breaking, security: a proxy holds each host to the connection the server configured for it.** A proxy took a host's
-  values, and answered its `active checks`, over any connection its listener accepted: a host the server marks "PSK" could
-  be fed in clear text, or under any other key in `AllowedPsks`. It now refuses a value and `active checks` unless the
-  connection's kind is in the host's `tls_accept`, a PSK connection is under the host's `tls_psk_identity`, and a
-  certificate has the host's `tls_issuer` and `tls_subject` where set, as Zabbix's `zbx_host_check_permissions` does. A
-  host that connects over PSK needs its key in the proxy's `AllowPsk` under the identity it has in Zabbix.
-  `ZabbixRequest.Security` (`ZabbixConnectionSecurity`) tells any handler who connected; `ZabbixProxyConfigurationHost`
-  has the four TLS columns; `ZabbixProxyAdmission.GetRefusalReason` and `CreateWriter` take the connection's security;
-  and an autoregistration row carries `tls_accepted`.
-- **Breaking: a Get- searches a text field through a parameter of its own.** `-Search <Hashtable>`, `-SearchByAny`,
-  `-StartSearch`, `-ExcludeSearch` and `-SearchWildcardsEnabled` are gone: each text field Zabbix searches is a
-  `[SupportsWildcards] string[]` parameter (`Get-ZbxHost -Description '*linux*'`, `Get-ZbxItem -SnmpOid '1.3.6.*'`),
-  matched as `-like` matches text, which tab completion and `Get-Help` list. An item's, item prototype's and discovery
-  rule's `-Key` takes patterns too; a key without a wildcard is still read by the key grammar at binding.
-- **Breaking: `-CountOutput` is gone.** `-IncludeTotalCount -First 0` counts on the server and writes no object, so a Get-
-  writes only its objects.
-- **Breaking: a `New-` command's Boolean is a switch.** The 61 `[bool]` parameters of 21 `New-` commands (`-VerifyPeer`,
-  `-FollowRedirects`, `-ShowLegend`, …) are switches, as PowerShell's and Az's guidelines ask of a create: `-ShowLegend`
-  sends true, `-ShowLegend:$false` false, and leaving it out keeps the server's default. `Set-` keeps `[bool]`.
-- **Breaking: `-SortField` takes the objects' property names**, as `Sort-Object -Property` does, validated and completed:
-  `Get-ZbxHost -SortField VisibleName`, `Get-ZbxHistory -SortField Clock` (was the wire's `name`, `clock`).
-- `Get-ZbxHost -HttpTestId` is `-HttpTest`, a reference like every other filter: an id, a name or a piped web scenario
-  (`-HttpTestId` stays as its alias).
-- `Set-` and `Remove-` help lists the input types it takes by name (the object, its id, a name, an `Import-Csv` row)
-  instead of `PSObject[]`.
-- Every client's `GetAsync()` and `CountAsync()` (no parameters) is `virtual`, like the rest, so a mock can set them up.
-- Bool fields are documented as true and false, not 0 and 1.
-
-- **Breaking: colors are `ZabbixColor`.** The 43 color fields (graph items, map lines, links and shapes, the severity
-  and problem colors of the settings) take a `ZabbixColor`: `ZabbixColor.FromRgb(0x1A, 0x7C, 0x11)`,
-  `ZabbixColor.Parse("1A7C11")`, or a `System.Drawing.Color` by explicit conversion. It writes six hex digits in
-  capitals, as the frontend does; the modules' `-Color Red` and `-Color 1a7c11` still bind.
-- **Breaking: time periods are `ZabbixTimePeriod`.** The settings' `WorkPeriod`, a user's and a user directory's media
-  `Period`, and an event processing rule's time condition read `1-5,09:00-18:00;6,10:00-14:00` into `Ranges`
-  (`ZabbixTimePeriodRange`: `FirstDay`, `LastDay`, `Start`, `End`) and `Macros`, answer `Contains(day, time)`, and are
-  built with `ZabbixTimePeriod.Create(ZabbixTimePeriodRange.Create(DayOfWeek.Monday, DayOfWeek.Friday, ...))`.
-- **Breaking: APM data is typed.** A span's, trace's, log record's and metric point's time is a `ZabbixTimestamp`, an
-  instant that keeps the server's nanoseconds (`UnixTimeNanoseconds`, `Nanosecond`) and converts to a
-  `DateTimeOffset` with `ToDateTimeOffset()`. Trace and span ids are the BCL's `ActivityTraceId` and `ActivitySpanId`
-  (`null` where a record belongs to none), in the records and in the gets' `TraceIds`, `SpanIds` and `ParentSpanIds`.
-  A span's and trace's `Duration` and the gets' `MinDuration`/`MaxDuration` are `TimeSpan`.
-- **Breaking: macro names are `ZabbixMacroName` and `ZabbixLldMacroName`.** Write the bare name: `"SNMP_COMMUNITY"`
-  sends `{$SNMP_COMMUNITY}` and `"FSNAME"` sends `{#FSNAME}`; the full form is still read, and a lower-case name is
-  taken in upper case. A string converts implicitly, so `Macros = [("SNMP_COMMUNITY", "public")]` works, and `Name`,
-  `Context` and `IsRegexContext` read a macro back. `WithContext` and `WithRegexContext` add a context, which is sent in
-  quotes. The modules' `-Macro`, `-NewName`, the discovery filter's `-Macro` and `-LowLevelDiscoveryMacro` are typed the
-  same way, and `-AdditionalProperty @{ macro = 'X' }` sends `{$X}`.
-- **Breaking: more fields are typed.** Codes are enums: a correlation's operation `Type` (`CepRuleOperationType`) and
-  `ExecuteWhen` (`CepRuleOperationTrigger`) and its filter conditions' `Type` (`CepRuleOperationConditionType`), a
-  message template's `Recovery`, a user group's `GuiAccess` in MFA and user directory mappings, a proxy host's
-  `IpmiPrivilege`, `Triggers.Where(t => t.MinSeverity ...)`, and a trigger's last event `Source`, `Object`, `Value` and
-  `Severity`. Switches are `bool`: a map's `MarkElements` (`-MarkElements $true`) and a script action's
-  `NotifyIfCanceled`. Seconds are `TimeSpan`: dashboard and page `DisplayPeriod`, a media type's `AccessExpiresIn`,
-  `ServerCheckInterval`, a task's `Ttl` and an SLA schedule's `PeriodFrom`/`PeriodTo`; the modules' `-DisplayPeriod 30`
-  and `-AccessExpiresIn 3600` still mean seconds.
-- **Breaking: importing a redacted document is refused.** `ImportDocumentAsync` throws `ArgumentException` for a document
-  that holds a secret redacted to `***REDACTED***`, which used to overwrite the real passwords and SNMP communities on
-  import; pass rules and `allowRedacted: true` to import the placeholders anyway. `Import-ZbxConfiguration` refuses one in
-  JSON, XML or YAML (`ZabbixConfigurationRedacted`) unless `-AllowRedacted` is given. `ZabbixConfigurationDocument.SecretCount`
-  (and `Test-ZbxConfiguration`'s `PlaintextSecretCount`) no longer counts a placeholder; `RedactedSecretCount` does.
-- **Breaking: on Zabbix 8.0, the host and template group mass updates are the removed methods' again.**
-  `HostGroups.MassUpdateAsync` and `TemplateGroups.MassUpdateAsync` leave discovered hosts alone and refuse a group, host
-  or template that doesn't exist or isn't editable, as 7.x did, instead of skipping it; each call makes one more read.
-- **Breaking: a PSK identity is at most 128 characters**, the limit Zabbix documents: `ZabbixTlsOptions.PskIdentity`, a
-  listener's allowed identities, and the modules' `-PskIdentity` and `-TrapperPskIdentity` refuse a longer one (512 bytes
-  of UTF-8 stays the byte bound).
-- **Breaking: plugins and the .NET agent follow their docs.** On Linux and macOS a plugin is refused when a file of it,
-  its folder or a folder above it is owned by an account other than root and the agent's own (only the group and other
-  write bits were checked). `AddPlugins(options, configuration)` throws when the options list no plugins but the
-  section's `Assemblies` is a comma-separated list, which a binder leaves out. `dotnet.app.running` answers 1 for a
-  running application the `Applications` filter leaves out, and its other keys say the filter leaves it out.
-- **Breaking: the agents check what Zabbix checks, and answer as its agent does.** The active agent refuses to start
-  with a `HostName` Zabbix would refuse (empty, over 128 characters, or characters other than letters, digits, spaces,
-  `.`, `_` and `-`) or a `RefreshInterval` that isn't whole seconds from 1 to 86400, naming the setting. `system.uname`
-  answers uname()'s fields (`Linux web-01 6.8.0-45-generic #45-Ubuntu SMP x86_64`), and on Windows Zabbix's Windows line,
-  instead of the distribution's name.
-- **Breaking: `FakeZabbixServer.Refuse` answers as a server answers an unknown host**: a sender's values of that host are
-  counted failed in a success reply, its agent's data is answered success with nothing taken, and only its active checks
-  fail. An agent's value of another host's item is taken by item id.
-- **Breaking: a passive proxy takes the server's requests from its server only.** `proxy config`, `proxy data` and
-  `proxy tasks` are answered to the addresses `ZabbixProxyOptions.Server` names (Zabbix's `Server=` line for a passive
-  proxy), which a passive proxy now requires: the builders' `AllowServer` adds one, `Start-ZbxPassiveProxy` takes them as
-  `-AllowedServer` (mandatory, position 1), and the listener admits them beside its allowed peers. Anyone else asking is
-  answered `failed` (event 7035). An agent or sender the trapper admitted could pull the history and answer `success`,
-  deleting it before the server saw it, or push an empty configuration. `-AllowedPeer` is now optional: the agents and
-  senders that report to the proxy.
-- **The documentation is one site with two learning paths** ([ADR 0035](docs/adr/0035-documentation-structure.md)). The
-  guides become numbered chapters: 16 on [the .NET path](docs/sdk/README.md), from the API client to testing, and 8 on
-  [the PowerShell path](docs/powershell/README.md), from a first session to automation. Each chapter says why its part is
-  included and what it can do, and ends with exercises and a self-check. Shared pages sit under `docs/start/`, lookup
-  pages under `docs/reference/`. The README keeps a quickstart per language, and the wiki is generated from `toc.yml` as
-  a map of the site. Links into `docs/guides/`, `docs/learn/` and `docs/GETTING-STARTED.md` move to the chapters.
-- **The documentation site has its own look**: the project's logo, Zabbix's red and frontend blue, light and dark themes,
-  and a home page that leads to each path's quickstart. Its layout matches the Community NetBrain site, and each
-  path has its own sidebar. The feature list moves from the overview to its own page, `docs/reference/features.md`.
-- **The README, the wiki and the site each have one job** ([ADR 0036](docs/adr/0036-readme-wiki-site.md)). The README says
-  what the project is and how to start. The wiki holds recipes, a cheat sheet, a guide from Zabbix's own tools, version
-  notes, common fixes and an FAQ, kept in `docs/wiki/` and checked like the other pages. The site teaches and holds the
-  reference.
-- **A query's id filters take the object's id type** ([ADR 0034](docs/adr/0034-typed-ids.md)). `Where(h => h.HostId == hostId)`
-  takes the `ZabbixHostId` that `CreateAsync` returned, as the id lists (`h.GroupId.In(groupId)`) already did; a number still
-  converts. 118 filter fields across the gets change from `ulong`; polymorphic ids stay `ulong`. The lambda filter records
-  match: `q.Filter.HostId = [hostId]` takes `ZabbixHostId` too (117 members). Found in beta testing.
-- **Every id is typed, across every package and the PowerShell modules** ([ADR 0034](docs/adr/0034-typed-ids.md)). 34 parts
-  that Zabbix keys by their own id get id types (`ZabbixActionOperationId`, `ZabbixDashboardPageId`, `ZabbixMapElementId`,
-  …), and the remaining references are typed (`assigned_proxyid`, `creator_userid`, a user group's rights, an event id
-  range in `Where`). The id types move to `Community.Zabbix.Abstractions`, so the wire, agent and proxy libraries use them:
-  the proxy configuration's dictionaries, history, task, discovery and connector records, queue and status entries, and
-  item assignments. Those protocols still write ids as JSON numbers. In PowerShell, `-Id` and every id parameter take
-  the object's id type; numbers, text, CSV columns and piped records bind as before. A test now fails the build when a
-  raw `ulong` id appears in a public surface; the ids whose object another field names (`objectid`,
-  `resourceid`) are listed there and stay `ulong`. Beside them, typed accessors read the id by its kind:
-  `ZabbixEvent.TriggerId`, `ItemId`, `DiscoveryRuleId`, `ServiceId`, `DiscoveredHostId` and `DiscoveredServiceId` (and the
-  first four on `ZabbixProblem`); each is `null` when the object is another kind.
-- **An enum name the API doesn't know is refused with the names that would do**: `'Equals' is not a
-  ZabbixMaintenanceTagOperator: use Equal, NotEqual, Like, NotLike, or the member's number.`
-- **A new logo**: a gauge with its needle in Zabbix red, on the project navy. It replaces the C ring in `assets/logo.svg`
-  (site header, favicon, README and wiki) and in `assets/icon.png`, the packages' icon.
-- **Every PowerShell sample in the documentation is checked.** A test fails when a sample names a parameter the command
-  doesn't have or an enum value that doesn't exist.
-- **The learning paths are checked against live servers.** Every chapter's samples and commands ran against Zabbix 7.0,
-  and the version-specific claims against 7.4 and 8.0. The samples that didn't work as written are fixed, the setup each
-  exercise needs is stated, and every exercise has a solution. The lab adds a Zabbix agent at `localhost:10060`, and lets
-  the wire client read the server's statistics and queue.
-- **The modules carry their own symbols.** `Community.Zabbix.PowerShell.dll`, the Agent and Proxy module assemblies
-  and the OTLP export embed their PDBs, so an error from a module has line numbers and a debugger steps into the
-  sources; they are in no NuGet package, so no symbol package had them.
-- **A prerelease is `alpha.N`, `beta.N` or `rc.N` with N from 0 to 9.** The PowerShell Gallery orders prerelease labels
-  as strings, so the modules' `rc10` would have sorted below `rc2` while nuget.org put `rc.10` above `rc.2`.
-- **The version is set in one place.** The build writes each module manifest's `ModuleVersion` and `Prerelease` from
-  `Directory.Build.props`; the manifests under `src/` name none.
-- **The release workflow** publishes only a tag whose commit is on `main`, runs its publish job in the environment
-  `release`, checks the staged modules by installing them from a local repository before it publishes anything, and can
-  be run again after a failure: each feed leaves out what it already holds, and the GitHub release stays a draft until
-  every feed has the version.
-
-- **`Set-ZbxToken -ExpiresAt $null` makes a token never expire**, and `Set-ZbxReport -ActiveSince $null` /
-  `-ActiveTill $null` remove a report's dates: a parameter the API clears with null is a nullable value
-  (`DateTimeOffset?`, `DateOnly?`) and no longer a `ZabbixOptional<T>`, a type of the SDK that had no place in a
-  command's syntax. Left out, the property keeps its value. The parameter help says so.
-- **`-Posts` of the HTTP agent and web scenario commands has one rule**: a hashtable is always the form's fields
-  (names to values), so `@{ name = 'q'; value = 'x' }` is two fields; a list is `name`/`value` records
-  (`@(@{ name = 'q'; value = 'x' })`), as is an object with exactly those properties; a string is the raw body. An
-  element of a list that is no such record is refused with the element shown. Before, a hashtable with the keys
-  `name` and `value` was read as one record.
-- **`Send-ZbxProxyData -Version` is the version that is announced.** When the server refuses it, the command warns and
-  writes the refusal; it no longer sends again under the server's version. Without `-Version` the version is adopted
-  as before.
-- **An option failure a command reports names parameters by the members that failed**, not by words found in the
-  sentence: `-TlsAccept: ...`. A member that is no parameter of the command is left as the SDK names it, and
-  `IncludeBundledItems` is no longer written as `-NoBundledItems`, the switch that means the opposite. The SDK's
-  listener, server list and proxy version failures now start with the members they are about.
-
-- **A JSON-RPC batch's deadline has a ceiling.** It is still the sum of its calls' deadlines, and now stops at 300
-  seconds, or at the longest deadline one of its calls has when that is longer: Zabbix runs a batch in one PHP request,
-  which `max_execution_time` (300 seconds as installed) ends as a whole. A batch of 200 writes waited up to 20 000
-  seconds for a stalled frontend. A longer `WithTimeout` for a method, or for every call, raises the ceiling of the
-  batches that hold such a call (ADR 0014, ADR 0027).
-- **`WithTimeout(timeout)` keeps every `Timeouts` entry the application wrote.** Whether an entry is still the SDK's
-  default is recorded, no longer guessed from its value: an entry set through `Configure` or a configuration section
-  stays, also when it holds the default's value (`Timeouts["history.get"] = 100 s` was removed before).
-- **The rows a proxy's data provider gave for a page the server held (`upload: disabled`) count as abandoned**, not as
-  rejected: the server refused nothing, and the status's `LastRejected` and the health check no longer say it did.
-
-### Removed
-
-- **Fields no server sends**: a map element's `ElementId` (and `ElementHostId`, `ElementMapId` and the like, always `null`; `Elements` holds
-  the ids), and a discovery override's `EvaluationType`, `Formula`, `ItemId` and `LowLevelDiscoveryOverrideId` (`Filter` holds the first two).
-- **Breaking:** `Publish-ZbxAgentHost` is removed: `Initialize-ZbxAgentHost -Session`, run again, adds the items of new handlers.
-- **Breaking:** `Export-ZbxAgentHost` is removed: use `Export-ZbxConfiguration -Host`.
-- **Breaking:** `New-ZbxTask` is removed: `Invoke-ZbxCheckNow`, `Invoke-ZbxDiagnostic` and `Sync-ZbxProxyConfig` create each kind of task.
-- **Breaking:** `New-ZbxServiceProblemTag` is removed, replaced by `New-ZbxTagFilter`.
-
-### Fixed
-
-- **An agent or proxy with a durable or hybrid store stopped slowly while the server was away**: it kept trying for the whole
-  `DrainTimeout` (30 seconds), longer than the 10 seconds `podman stop` and `docker stop` allow, so a hybrid store could be killed before it
-  saved its memory. It stops at the first attempt that fails now, and the next start sends what the store kept.
-- **A hybrid store restarted after an outage handed out the values that were being sent when the outage began last, not first.** They go
-  to the disk ahead of the rest as the store spills, so a process that is killed during an outage keeps them too.
-- **A TCP health probe of a listener was logged and counted as a failed connection.** One that connects and sends nothing is a debug
-  message now (event 6011).
-- **`Connect-ZbxServer` refused a credential over plain `http` by naming an SDK option.** It names `-AllowUnencryptedCredential`.
-- **`Read-ZbxConnectorStream -Path` with a wildcard that matches nothing said that it "matches 0 files" and to name one.** It is a
-  `ZabbixFileNotFound` error now.
-- **`Get-ZbxHttpTest -Include Steps` and `SelectSteps` failed** for a scenario with a step that posts form fields.
-- **Four includes always came back empty**: a host group's `GroupDiscoveries`, a proxy's `ProxyGroup`, a user directory's
-  `ProvisionGroups` and a user group's `ProxyGroups`. A trigger function's `Name` was always empty too.
-- **A map element's tag could not be sent with its operator as a number**, which Zabbix refuses: `Operator` is a `ZabbixTagOperator` and goes
-  out as the text Zabbix wants.
-- **What Zabbix answers can be sent back**: an action's filter and operations, a correlation's and a discovery override's filter, and a
-  maintenance's time periods hold fields Zabbix answers and then refuses (`unexpected parameter "start_time"`). A copy leaves them out, so
-  `New-ZbxAction Copy Trigger -Filter $a.Filter -Operation $a.Operations` works.
-- **A named value piped into another kind's helper changed its meaning**: a service's problem tag with `Equal` became a tag filter with
-  `Like`, which has the same number there. The name is kept now, and a name the helper doesn't have is refused.
-- **A user macro is accepted where Zabbix takes one for a number**: an event window's `Capacity`, and a host prototype interface's
-  `MaxRepetitions` and `Retries`.
-- **Pipelines in PowerShell**: `Invoke-ZbxDiagnostic` given a `$null` proxy from a pipeline refuses it instead of asking the server
-  itself, and `New-ZbxAgentHandler` takes its values from a piped object's properties.
-- **A map is shared with the user or the user group you name.** `ZabbixMapUserRequest` had no `UserId` and `ZabbixMapUserGroupRequest` no
-  `UserGroupId`, so every share was refused. Both are required now, with `Permission`.
-- **`Set-ZbxHttpTest -Step` numbers new steps by their position**, as `New-ZbxHttpTest` does. An existing step (`httpstepid`) keeps its number.
-
-- **The file store starts after a power cut that left its newest file empty.** Some file systems keep a new file's length and lose what was
-  written to it, and the store then refused to start.
-- **The file store keeps a large commit that follows the removal of everything before it.** The file such a commit went to could be deleted
-  with the values in it.
-- **A hybrid store keeps in memory what a full disk doesn't take.** When the disk filled up in the middle of a move from memory, the values
-  that no longer fitted were dropped (counted `faulted`), though memory had room for them.
-- **`Get-ZbxApmTrace`, `Get-ZbxApmSpan`, `Get-ZbxApmLog` and `Get-ZbxApmMetric`, and the API's `Apm` nodes, read a real server's answer.**
-  Zabbix 8.0 writes a time as a number of nanoseconds, and an empty map of attributes as `[]`, and both failed. A trace's `HasRootSpan` is a
-  `bool`, and a `ZabbixTimestamp` compares with a `DateTime`: `Where-Object Timestamp -gt (Get-Date).AddHours(-1)`.
-- **The samples and tutorials work on Zabbix 8.0**, whose trapper items take values from localhost alone unless they name their senders:
-  LabSetup and the chapters on sending values now name them. The help of `-TrapperHosts` says what an empty value means in each version.
-- **DatabaseExplorer counts a partitioned table's partitions, and TimescaleDB's chunks**, in the size of the table.
-- **LdapDirectory and WmiQueries keep the default of a setting their file leaves out**, LdapDirectory says why a connection failed, and it
-  refuses `startTls` on Linux and macOS, where .NET can't upgrade the connection.
-- **An agent stopped while a send was failing keeps that batch in its durable store.** It dropped the batch (event 3108) when the last
-  attempt failed just as the drain window closed.
-- **A full durable store under `DropOldest` keeps dropping the oldest through a long outage.** Once it had dropped as many values as it
-  still held on disk alone, it could drop the incoming one instead.
-- **Expired values leave a durable store at once.** The last of them stayed on the disk until the next write.
-- **A restarted proxy keeps what its durable store holds until its first configuration.** It dropped the stored values, as values of items
-  the server had taken away (event 7014), when its first upload came before the configuration did: always, if the server was down.
-- **A restarted proxy no longer loses what its agents send before it has a configuration.** It answered `success` with each value failed,
-  and agents drop failed values. It now answers the request `failed`, so they keep the values and send them again.
-- **A proxy with a durable store sends a backlog in full pages.** Once more than about 4,000 values waited, it sent some 260 a second, less
-  than a busy site makes. It now sends about 60,000.
-- **A full durable store no longer holds up its writers.** Under `DropOldest` it removed the records it dropped one transaction at a time,
-  and the agents of a proxy timed out behind it.
-- **One badly encoded byte no longer costs a whole request.** A log line in Latin-1 made a trapper refuse every value sent with it, again
-  and again. It's stored with `?` in the byte's place, as Zabbix stores it.
-- **Values lost at a stop are all counted.** An agent counted only the batch in flight in `AbandonedCount`, and a proxy nothing. A proxy
-  also warns, with the new event 7023.
-- **Stopping a host after disposing its agent or proxy** no longer throws `ObjectDisposedException`.
-- **Bundled items answer as Zabbix's agent does** where a comparison of 590 keys found differences: `vfs.file.size` and
-  `vfs.file.contents` follow a link, `vfs.file.regexp` and `vfs.file.regmatch` take line 0, `vfs.fs.*` lists a file system mounted on a
-  file, `proc.get` gives the id of an account without a name, `system.hw.macaddr` leaves out Linux interfaces without an IPv4 address, and
-  `net.tcp.service` answers `0` for an IPv6 address on a host without IPv6.
-- **A proxy no longer has a value stored twice** when the server's reply to a page is lost and an agent's log position arrives before the
-  page is sent again: the values kept their place but took new ids.
-- **`Copy-ZbxHost` and `RenameHost` rename the host in a calculated item's formula** and in a trigger's event name
-  (`{?last(/web-01/key)}`), which named the source host still.
-- **A redacted export hides a secret kept in a named value**: a webhook parameter, a header or a text macro whose name ends in a word
-  for one (`slack_token`, `api_key`, `Authorization`), in JSON, XML and YAML. `ZabbixConfigurationDocument.IsPlaintextSecret(name, value)`
-  is the same test.
-- **A proxy answers `active checks` as the server does.** Checked against Zabbix 7.0, 7.4 and 8.0. It resolved a macro without
-  its context, functions, nested templates or vault secret, sent no global regular expressions, and gave a log item position 0,
-  so an agent read the log from the start again.
-- **A proxy refuses an autoregistration the server would refuse**: an agent whose connection `autoreg_tls_accept` doesn't allow,
-  or whose key isn't autoregistration's.
-- **`tools/Publish-ZbxModules.ps1` tries again through a Gallery outage.** A publish that failed was followed by a
-  question to the repository, and when the outage failed that question too the script ended on its first try, after
-  nuget.org already held the packages. Each try now asks and then publishes, a failure of either is followed by the
-  pause and the next try, and the first question has the same tries.
-- The help examples create, rename and remove no object a new Zabbix installation has: the generated `Set-` and
-  `Remove-` examples of host groups, template groups and network discovery rules named `Linux servers`,
-  `Templates/Databases` and `Local network`, and the written ones created `Templates/Applications`, the script `Ping`
-  and the rule `Local network`, which fail on the name or change a stock object.
-- The `Enable-ZbxTelemetry` example turns the export off when it is done, and the live run of the help runs the
-  telemetry examples alone and against a loopback port nothing listens on: the exporters are the process's, so an
-  example that ran beside it exported too, or was refused another endpoint.
-- The PowerShell proxy sample never reports a site that gave no HTTP status as status 0: the item is not supported, with
-  the reason, as the C# sample reports it.
-- The PowerShell tests find modules by name only in the engine's own folder, so a copy of the modules installed for
-  the user no longer answers a command the test removed (`AdversarialConcurrencyTests`).
-- **A listener whose address is in use says which one**: starting a passive agent, a proxy's trapper or a named
-  listener on a taken port throws an `IOException` naming the component and the end point (the socket's exception is
-  its `InnerException`), not Kestrel's bare "address already in use".
-- **The refusal events say where the reason is**: agent event 3201 and proxy event 7002 wrote `(null)` for the
-  server's reason unless redaction was set up. They now say that `Status.LastRefusal` holds it and that
-  `SetZabbixRedactors` lets the log write it.
-- **A passive proxy's bad `Server` entry is reported as `Server`**, once: the listener read the server beside its
-  allowed peers as one list and reported the entry under `AllowedPeers` too, so `Start-ZbxPassiveProxy -AllowedServer
-  'x y'` named `-AllowedPeer`, a parameter the caller never gave. It names `-AllowedServer`.
-- **A build with an absolute intermediate path** (`--artifacts-path`, `UseArtifactsOutput`) no longer writes
-  `ConfigurationSchema.json` and the API JSON context under the project folder joined to that path.
-- Yes to All and No to All at a confirmation prompt hold for the rest of the command on every command that asks
-  (`Remove-`, `Clear-ZbxHistory`, `Import-ZbxConfiguration`, a template unlink).
-- A Boolean written after a switch (`Remove-ZbxHost -Force $true`) is refused saying so; the error named `-Name` and
-  a `Boolean` type.
-- **A proxy's `Status.DeliveredCount` counts what its data providers gave.** Only rows from the proxy's store were
-  counted, so a PowerShell proxy session, which uploads only its providers' rows, showed 0 for ever.
-- **`Register-ZbxAgentHandler` with a key that is not a name** (`app.queue[orders]`) is a binding error that says why,
-  and leaves nothing registered; `New-ZbxAgentHandler` and `Unregister-ZbxAgentHandler` check the same way.
-- **The help said the server's configuration cache reloads every 60 seconds**; `CacheUpdateFrequency` is 10 by default.
-- **The API client's health check reported the server unhealthy after a call whose reply the client couldn't use**: a
-  reply larger than `MaxResponseContentBytes`, or a result the model couldn't read. The server answered both, so the
-  check stays healthy; a page that isn't the API's still fails it.
-
-- **A proxy no longer tells an agent `success` for values it did not store.** `agent data` with a value the store had no
-  room for (`FullMode` `Wait` or `DropWrite`) or failed to commit was answered `success`, so the agent dropped it, and the
-  agent's session had moved past it. It is now answered `failed` (event 6104), the session moves only over the values
-  stored before it, and the agent sends the rest again. `sender data` is unchanged: `success` with the failed count.
-- **A durable store whose backend answers the wrong number of sequences no longer stops for good.** The fault ended
-  `ZabbixPersistentStore<T>`'s loop without a log line, and every later `WriteAsync` waited for ever. The batch's writers
-  now get the fault, it is logged (event 2000), and the loop goes on.
-- **`ZabbixProxyUplinkOptions.Session` is checked when the uplink is constructed**: a session that is not 32 characters
-  throws `ArgumentException`, where the server refused every upload.
-- **`MaxPayloadBytes` takes at most 2,147,483,591**, on a listener and on a connection: a frame is one array, so a larger
-  cap validated and was not applied.
-- **Help examples and topics use the names PowerShell shows.** A hashtable an example gives a parameter is keyed by the
-  property names and takes the enumeration names and `$true`/`$false` (`@{ EvaluationType = 'AndOr'; Conditions = … }`,
-  `@{ DefaultMessage = $true }`), and a property an example selects is named as the object has it: four examples
-  selected `esc_step_from`, `line_type` and the like, which no object has, and printed empty columns.
-- **INPUTS and OUTPUTS describe each type for a shell's reader**: a reference parameter reads "A name, an id, or the
-  object itself", an id "The id of a host", and `Get-ZbxModule`'s output is the API's module, no longer the PowerShell
-  module's import hook of the same name. Parameter help no longer names SDK members (`ZabbixBatchOptions.BatchSize`,
-  `ShouldProcessUnlessForced`), and a field's name in the API reads "API name: hostids".
-- **The documents' C# samples are compiled as a reader compiles them.** `DocumentationTests` gave every sample
-  `using Community.Zabbix;` and failed only on an error that named the SDK, so a program that didn't build in a new
-  project passed. A whole
-  program now gets the implicit usings of `dotnet new console` and nothing else, a fragment continues its page's first
-  program, a solution assumes nothing, and any other error fails, whatever library it names. A member a guide names with
-  its type is looked up on the type.
-- **The PowerShell learning path's live run follows the path as it is.** `tools/Test-ZbxLearningPath.ps1` runs every
-  solution and every sample of chapters 1 to 5 in the path's order, answers the prompts, and reports a step it can't run
-  unattended as skipped, with the reason. A run that stops outside a step writes a row that says so, and `live.sh`'s
-  summary fails the suite when it left no results, where it showed nothing.
-- **A module built alone writes the same help as a full build.** The agent or proxy module built with
-  `--no-dependencies` rewrote `Community.Zabbix`'s help and reference pages without the SDK's type descriptions.
-- **The .NET quickstart didn't compile when its watch was added to the program**: the watch declared a second `stop`.
-  It is now `watchFor`.
-- **`New-ZbxMaintenance`'s tag example named an operator that doesn't exist** (`Equals`) and passed a bare number: it now
-  writes `operator = 'Equal'` and lists the four names.
-- **The wire client, again.** The server's own requests (status, queue, item tests) no longer keep going to a dead
-  configured node after a send was redirected to a proxy: the failed node moves behind the other configured nodes.
-  `TLSCRLFile` uses, for each issuer, the list that is current with the latest thisUpdate, as OpenSSL does, and ignores
-  delta lists: an older list no longer hides a newer revocation, nor an expired one refuses every peer. Subject and
-  issuer pins match names with attributes such as telephoneNumber, unstructuredName, role, mail or uid, printed by
-  OpenSSL's short names instead of `OID=#hex`. A failed or cancelled later frame of a multi-frame send hands its values
-  back in `ZabbixSenderIncompleteException` whatever their keys, instead of throwing `FormatException`. A passive check
-  whose `CheckTimeout` outlasts the Request pipeline's 30-second total is no longer cut short. On .NET 10 a compressed
-  frame asking for a zlib preset dictionary is refused with `InvalidDataException`, as on .NET 11.
-- **The API client, again.** `RenameHost`, `RenameTemplate`, `Copy-ZbxHost` and `Copy-ZbxTemplate` rewrite only a trigger
-  expression's item queries, not the same text in an item key's parameters or a string (`last(/nginx/vfs.file.exists[/etc/nginx/nginx.conf])`).
-  On 8.0 the emulated interface update and delete refuse a missing interface with Zabbix's own code (-32500). A batch
-  holding `user.logout` no longer logs in again for an expired session, and a generated logout forgets the session the
-  server ended. A watcher's read window never starts later than the client's clock, so one value stamped ahead hides no
-  other item's values. Redaction keeps a secret written as a user macro with a spaced or regex context, or as an LLD macro.
-- **Agents, again.** The active agent runs each check on its own, up to `MaxConcurrentChecks` at once, so a slow check
-  no longer delays the other items; an item list the server repeats no longer cancels the checks in progress (unchanged
-  items keep their schedule and running check, new or changed ones are collected at once, and a removed item's value in
-  progress is not sent). A passive agent keeps the connection open for as long as each key's own timeout (1 to 600 s)
-  needs, past the listener's `Timeout` (`ZabbixPassiveCheckResponder.Conversation`). `system.hw.macaddr` keeps an
-  interface name with a space whole (`[Ethernet 2] …`). The active agent sends where its host's passive agent listens
-  with active checks (`ListenAddress`, `ListenPort`, an agent file's `ListenIP` and `ListenPort`), so autoregistration
-  takes that address and port.
-- **The .NET agent, the stores and the test fakes.** A .NET application that restarts as a new process is found again by
-  the next scan, at most one interval later, instead of its tombstone answering "exited" for up to an hour. The Entity
-  Framework store keeps every write of one record instance as its own row and sequence (writing one instance twice
-  before a commit stored one row, and lost one write at a restart). DropNewest is refused only while the Entity Framework
-  store is the one chosen, and a proxy on it is refused at Build instead of at start. `FakeZabbixApi.Calls` records
-  every call of a batch a `ReplyStatus` status answers.
-- **Proxies, again.** An idle active proxy with a provider registered (every PowerShell session has one) still sends its
-  page every data interval, so the server's tasks reach it. The active checks it answers carry each key with its macros
-  expanded (user macros, `{HOST.HOST}`, `{HOST.NAME}`), as the protocol defines the key. A `trapper_hosts` entry the
-  resolver refuses outright (longer than 255 characters, as a macro holding a list resolves to) admits no one instead of
-  ending the configuration loop. A trapped row whose clock is outside Zabbix's uint31 range fails alone, as the server
-  fails it. A synchronous `Dispose()` cancels a running task as `DisposeAsync()` does; a remote command past its time to
-  live is reported expired without running (event 7021); tasks the server sends as the proxy stops are logged (event
-  7022). In a PowerShell active proxy session, the task handler runs on a runspace of its own, so a long command holds
-  no provider.
-- **The modules, again.** `-Connection $null` is refused instead of taken as the current server. A reference filter
-  written with `$null`, an empty name or `0` (`Get-ZbxItem -Host $h.HostId` for a host that was not found) is refused
-  (`ZabbixReferenceEmpty`) instead of read as no filter, which read every object; `Get-ZbxTrend` and `Get-ZbxHttpTest`
-  refuse a piped row whose id names nothing. A `Set-` sends a scalar reference given `0` (`Set-ZbxProxy -ProxyGroup 0`,
-  `-Proxy 0` for the server, `-IconMap 0`), which clears it, instead of dropping it. An agent host stays usable after
-  `Connect-ZbxServer` reaches its server again. A batched YAML export keeps the empty lines of a literal block. The
-  value table's `Host` column shows the host. `Get-ZbxHttpTest` takes `-Name` by position and a piped id or
-  `HttpTestId`. An empty Clock cell in a row piped to `Send-ZbxData` stamps the value now. `New-ZbxHost`'s interface shorthand gives an SNMP interface its SNMPv2c details (`{$SNMP_COMMUNITY}`), which
-  Zabbix requires, and an IPMI or JMX interface its own default port (623, 12345). `Compare-ZbxConfiguration`'s missing
-  objects are named by their name again, not an empty user name.
-- **Known limitation stated.** A proxy in a proxy group doesn't redirect an agent or a sender to the group's proxy for
-  its host ([known limitations](docs/reference/known-limitations.md)).
-- **`CustomProxy.ps1 -Server`, the PowerShellProxy sample, failed at once** with "Unable to find type": its data provider
-  builds the proxy library's pages before any command has loaded that library. `Community.Zabbix.Proxy` now loads it at
-  the import.
-- **The `Host` column of a watch's values was empty** in PowerShell: the view read a property `ZabbixValue` doesn't have.
-  A test now checks that every column of the modules' own views reads a property its type has.
-- **This changelog dated 1.0.0-rc.1 and linked to its release, and neither exists**: the candidate was prepared and
-  never tagged. Its heading is undated again, and CI now refuses unreleased entries under a version whose heading is
-  dated.
-
-- A server command (`Get-ZbxHost` and every other) writes what the background sessions logged before it asks for its
-  connection, so a session's error is not lost behind `No connection`.
-
-- `ZabbixBatchCanceledException` says exactly how far a run under `Bisect` or `RetryIndividually` got. When the
-  caller cancels inside a refused batch's retries, only the call the cancellation cut is `Unconfirmed`; the object the
-  refusal named is in `Failed`, and the parts whose turn never came are `NotSent`. Before, the whole batch was listed
-  as unconfirmed, though the refused call changed nothing.
-- `RunAsync` cancelled while another caller's `StartAsync` was still in flight returned at once and left the component
-  to go on and run; it now waits for that start to end and stops the component.
-
-## [1.0.0-rc.1] - Unreleased
-
-The release candidate for 1.0.0, prepared on 2026-12-18 and not released: no `v1.0.0-rc.1` tag exists and nothing was
-published. It is still the version `main` builds, so the section above is part of it; the release commit moves those
-entries here and dates this heading. From the candidate's release until 1.0.0 the public API changes only to fix what
-the candidate shows. What changed since 1.0.0-alpha.1, the repository's first commit; its own notes are the section
-below, kept as they were written. An entry that starts **Breaking:** changes something
-1.0.0-alpha.1 had so that code or a script written for it needs a change; what 1.0.0-alpha.1 had and the SDK no longer
-has is under Removed, with what replaces it.
-
-### Added
-
 - **`Enable-ZbxTelemetry`, `Disable-ZbxTelemetry` and `Get-ZbxTelemetry`** ([Telemetry](docs/sdk/15-telemetry.md)). Turn
   OTLP export on (`-Endpoint`, `-Protocol`, `-Headers`, `-ServiceName`) and off from a script, for the connections and
   sessions opened after them, instead of setting `OTEL_EXPORTER_OTLP_ENDPOINT` before `Import-Module`, which still works.
@@ -1228,6 +642,353 @@ has is under Removed, with what replaces it.
 
 ### Changed
 
+- **A reply's numbers are the enums and flags the requests take**: a maintenance tag's or an SLA's `Operator`, a user group right's
+  `Permission`, a web scenario step's `FollowRedirects`, a regular expression's `CaseSensitive` and others were `int`. A dashboard's `Users`
+  and `UserGroups` are shares now, with their `Permission` (`ZabbixDashboardUser`), instead of users that hold only an id.
+- **An empty cell of a CSV row is not given, whatever its column**: it was sent as `0` for a number and as an empty text for others, and
+  refused the row for a port or a key. An empty text written on the command line still clears the field (`Set-ZbxItem -Id 42 -Description ''`).
+- **A web scenario step's `Posts` is JSON** (`JsonElement`): text, or the form fields.
+- **Breaking: one set of session commands for agents, proxies and watches.** `Get-ZbxSession`, `Stop-ZbxSession`, `Get-ZbxSessionLog`
+  and `Clear-ZbxSessionLog`, in `Community.Zabbix` beside `Wait-ZbxSession`, replace the sixteen removed commands that did the same
+  for one kind (`Get-ZbxActiveAgent`, `Stop-ZbxPassiveProxy`, `Get-ZbxActiveProxyLog` and the rest). A name no session has is a
+  `ZabbixSessionNotFound` error.
+- **Breaking: one set of proxy commands for both kinds of proxy.** `Register-ZbxProxyDataProvider`, `Register-ZbxProxyTaskHandler`,
+  their `Unregister-` commands and `Write-ZbxProxyHistory` replace the removed active and passive forms
+  (`Register-ZbxActiveProxyDataProvider`, `Write-ZbxPassiveProxyHistory` and the rest). An active and a passive proxy can't share
+  a name in one PowerShell session.
+- **Breaking: the `New-` commands that build a part write the SDK's typed record**, not a hashtable of wire names. A script that
+  read `$condition.conditiontype` reads `$condition.ConditionType`.
+- **Breaking: `Get-ZbxApiInfo` replaces `Get-ZbxApiVersion` and `Get-ZbxServerInfo`**, which are removed. Its `Version` is the
+  server's.
+- **Breaking: `Set-ZbxSetting` and `Test-ZbxUserDirectory` take a parameter for each field** instead of one request object.
+- **Zabbix 7.0.33, 7.4.17 and 8.0.1.** The API model is extracted from these release tags, and the live tests run against their
+  images. One thing changes: an LDAP directory test's `BindPassword` is no longer held to 128 characters before it is sent.
+- **An upload that fails is tried again after at most 5 seconds** (`Resilience.Upload`), where it waited up to 30. A proxy whose store
+  had filled during an outage went on dropping values for as long after the server was back.
+- **A key that takes no parameters refuses them** (`system.uptime[]`, `agent.ping[x]`), as Zabbix's agents do, and an age in months or years
+  (`1M`, `1y`) is refused in an item key.
+- **`ZabbixPersistentStore<T>.ReadAhead` is 1,000** instead of 256, one page of a proxy's upload.
+- **A default view names the object a record belongs to.** An item, a trigger, a problem, an event, a graph, a user macro and an
+  interface show their host, a history value and a trend their host and item, and a token its user. An item's last value has its
+  units, and history, trends and alerts lead with the time. No view shows an id, as before: `Select-Object *` does. The reads ask
+  for the parent's id, names and status (`$item.Hosts` is filled in without `-Include Hosts`), or look the names up once for
+  each page where the API has no such option. A read whose `-Filter` names its output fields is unchanged
+  ([ADR 0031](docs/adr/0031-human-centred-views.md)).
+- **Breaking:** an Entity Framework Core store of `ZabbixValue` has a `Log` column. A table an earlier build made fails at its first
+  use: let the store make a new one, or add the nullable text column.
+- **Breaking:** a user media's `Severity` is a `ZabbixSeverities` (`Severity = 'High, Disaster'`; the number still binds
+  in a hashtable), on `ZabbixUserMedia`, `ZabbixUserMediaRequest`, `ZabbixUserUpdateMediaRequest` and the user
+  directory's provisioned media. It was an `int`.
+- **Breaking:** `InventoryLink` is a `ZabbixHostInventoryField` on an item, its create and update requests and an icon
+  map's mapping (`InventoryLink = 'Type'`). It was an `int`; `ZabbixIconMapMappingRequest`'s constructor takes the enum.
+- **Breaking:** `ZabbixItemTestItem.ValueType` is a `ZabbixItemValueType` and `ZabbixItemTestConditions.State` a
+  `ZabbixItemState` (`Test-ZbxItem -Data @{ Item = @{ ValueType = 'Float' } }`); both were `int`. The two enums are
+  declared in `Community.Zabbix.Abstractions`, beside `ZabbixItemType`, under the same names and namespace.
+- **Breaking:** a typed `filter` has no member for a field Zabbix does not filter by, and its indexer refuses the
+  field's wire name. The server skips a filter on a text column without an error and answers with every object
+  (`CApiService::dbFilter`, in 7.0, 7.4 and 8.0), so `zabbix.Triggers.GetAsync(q => q.Filter.Description = [...])`
+  returned every trigger. Gone from `Filter` and from `Where` as an equality, kept on `Search`: a trigger's and trigger
+  prototype's `Description`; an item's, item prototype's and discovery rule's `Description`, `Headers`,
+  `TypeParameters`, `Posts`, `Query` and `QueryFields`; a template's `Description` and `Readme`; a correlation's, a
+  maintenance's and a user macro's `Description`; an image's data. `-Filter` refuses them too.
+- **Breaking:** a hashtable key that starts with a capital and names no property is an error that names the key, in
+  `-AdditionalProperty`, in a record parameter and in the `Filter` and `Search` of `-Filter`. It was sent as written,
+  which the server dropped or skipped (`-AdditionalProperty @{ Inventory = ... }` stored no inventory). A field the
+  record doesn't model is still sent under the API's own lower-case name.
+- The conditions in `-Filter`'s `Filter` and `Search` take the object's property names in any case, and an enumeration's
+  member names: `Get-ZbxAuditLog -Filter @{ Filter = @{ Action = 'LoginFailed' } }`. They took wire names and numbers only.
+- Generated parameter help says property and parameter names where it said wire names or PHP constants (a search
+  parameter's field, an `-Include` name, a reference filter's object, the value the server stores for a field left out).
+- Log events 7011 (a refused page) and 7020 (a refused value) say that the server's reason, or the item's key, is
+  written only where redaction is set up (`SetZabbixRedactors`), rather than ending in `(null)`. 7020's own reason, its
+  host and its peer moved before that sentence.
+- **`ZabbixQueueDelays.ItemType`, `ZabbixItemTestItem.ItemType` and `ZabbixItemTestRequest`'s item type are
+  `ZabbixItemType?`**, not a number: `ZabbixItemType` (with `ZabbixSupportedAttribute` and
+  `ZabbixUnsupportedAttribute`) moved from `Community.Zabbix.Api` to `Community.Zabbix.Abstractions`, same namespace,
+  so the wire names it. A number this version has no name for is kept as the number it is.
+- **`ZabbixDiscovery.Create` takes `(ZabbixLldMacroName Macro, string? Value)` pairs**, not `(string, string?)`: a
+  bare `"FSNAME"` converts and is written `{#FSNAME}`, and a name that isn't an LLD macro is a `FormatException` where
+  it is written.
+- **`DeliveredCount` no longer counts what the server refused inside an acknowledged batch**: it is the batch less the
+  values the server counted as failed, which `FailedCount` holds. `ZabbixSendProgress.Count` is still the whole batch.
+- **`RunAsync` after `StartAsync` runs what was started** (waits for the stop, then stops), as `IHost.StartAsync`
+  then `WaitForShutdownAsync` do, instead of throwing "already started". A component that has stopped still runs once.
+- **Breaking:** `Get-ZbxHttpTest` is generated, with the shape of every `Get-`: `-Include` (`Steps`, `Hosts`, `Tags`,
+  `InheritedTags`), `-Filter`, `-SortField`, `-Group`, `-Template`, the search parameters and `-HttpTestId` as the alias
+  of `-Id`. A name is searched by the server (`httptest.get` reads `searchWildcardsEnabled`, which
+  `ZabbixHttpTestGetParameters` now has), and a name that is a number is quoted (`Get-ZbxHttpTest '42'`).
+- **Breaking:** `New-ZbxHttpTest -VerifyPeer` and `-VerifyHost` are switches, as every flag on a `New-` is.
+  `Set-ZbxTrigger -ManualClose` and `Set-ZbxTriggerPrototype -ManualClose` take a Boolean (`-ManualClose $true`), as
+  every flag on a `Set-` does: a flag is a switch where the object is created and a Boolean where it is changed.
+- **Breaking:** `Get-` takes the visible name as `-DisplayName`, the name `New-` and `Set-` take it by (`Get-ZbxHost`,
+  `Get-ZbxHostPrototype`, `Get-ZbxTemplate`); `-VisibleName`, the record's member, stays as its alias, and `-SortField`
+  takes both.
+- **Breaking:** a web scenario step's `-Posts` takes text as the raw body, as written, and a hashtable as form fields
+  (`@{ user = 'Admin' }`, or `{name, value}` records). Text was parsed as JSON, so a form body was refused and
+  `'{"a":1}'` was sent as an object.
+- **Breaking:** a discovery check's `uniq` and `allow_redirect` are `bool` (`Unique`, `AllowRedirect`; switches on
+  `New-ZbxNetworkDiscoveryCheck`) and its `host_source` and `name_source` are `ZabbixDiscoveredNameSource`, on the read
+  record and the request. They were numbers.
+- **Breaking:** `Get-ZbxHistory` takes the item as `-Item`, an id, a name or the object, the parameter `Get-ZbxTrend`
+  and every other command take an item by; it was `-Id <ZabbixItemId[]>`, the one `-Id` that was not the id of what the
+  command writes. `Get-ZbxItem ... | Get-ZbxHistory` and a piped id work as before, a piped row's `ItemId` binds
+  through the alias, and `Get-ZbxTrend` takes a piped id or name by value too.
+- **Breaking:** `Invoke-ZbxCheckNow` writes `ZabbixTaskId`, not `UInt64`.
+- **Breaking:** a global macro's id is a `ZabbixGlobalMacroId`, not a `ZabbixUserMacroId` (the id of a host or template
+  macro, a different id space): `CreateGlobalAsync` and `UpdateGlobalAsync` return it, `DeleteGlobalAsync` takes and
+  returns it, and `ZabbixUserMacroUpdateGlobalRequest.GlobalMacroId`, `ZabbixUserMacroGetParameters.GlobalMacroIds` and
+  `Where(m => m.GlobalMacroId == id)` take it. `Get-ZbxUserMacro -GlobalMacroId` takes it too, and now reads the global
+  macros by itself, without `-Global`.
+- **Breaking:** `Get-ZbxGraphItem` takes the graph as `-Graph` and the item as `-Item`, each an id, a name or the object
+  (`GraphId` and `ItemId` are their aliases, so a piped graph still binds). Its `-Id` was the graph's id; `graphitem.get`
+  has no selection by a graph item's own id, so there is no `-Id`. `Get-ZbxHANode -Name` takes several names and
+  patterns, at position 0. `Get-ZbxSli` takes `-From`, `-Till` and `-Service` (an id, a name or the object) for
+  `-PeriodFrom`, `-PeriodTo` and `-ServiceId`.
+- **Breaking:** `Start-ZbxWatch` on a host or host group name that matches nothing, or a `-Key` the host has no item
+  for, is an error (`ZabbixReferenceNotFound`, `ZabbixWatchItemNotFound`) and starts no job. It started a job that
+  never wrote a value.
+- **Agent and proxy session commands share one shape.** `Stop-`, `Wait-`, `Set-ZbxActiveProxy` and the log commands
+  take `-Name` as an array with wildcards, by position or from the pipeline, and a name no session has is a
+  non-terminating `ObjectNotFound`; `Register-`, `Unregister-` and `Write-` commands take one `-Session`, which answers
+  to `-Name` too. `Start-ZbxActiveAgent`/`Start-ZbxPassiveAgent` take the name, then `-Server`/`-AllowedPeer` by
+  position; `-HostName` is named only. An argument a start cannot use ends the command before it asks for
+  confirmation; a start that fails as an operation, its `-Timeout` included, is a non-terminating error.
+- **`New-ZbxProxyData` writes a page** (`ZabbixProxyDataPage`) of `-History`, `-NetworkDiscovery`, `-Autoregistration`,
+  `-Availability` and `-TaskResult`, or of the entries piped in, where it wrote a request record with a proxy name and
+  a session token. `Send-ZbxProxyData -ProxyDelay` is a duration (`'2m'`), as every other one is.
+- **Data providers have names and write plain entries.** A provider returns history items, the other entries, lists of
+  them or a page, built with the module's own commands; anything else is an error in the session's log (event 14305)
+  where it was dropped in silence. `-ProviderName` (default `Default`) names it, and registering under a name again
+  replaces that provider where it added a second.
+- **A handler runs in a scope of its own each time** (state it means to keep is `$script:`), and everything it writes
+  is its value, one line for each object, where the last object alone was. A passive proxy's configuration handler
+  refuses with text, `$false` or an exception; `$true`, nothing or anything else accepts, and anything else is logged.
+- **A pre-shared key without `-PskIdentity` goes by the command's own name**, as the SDK's `WithPsk(key)` does: the
+  agent's `-HostName`, the proxy's `-ProxyName`, a passive proxy's `-Name`. What the SDK's options refuse is said in
+  the command's parameters (`-AllowedPeer`, `-Certificate`), as `ZabbixParameterInvalid`.
+- **The proxy protocol version is found out where the server tells it.** An upload the server refuses for its version
+  (`Send-ZbxProxyData`, an active proxy) asks the server for its own and is sent again at it, and warns when the
+  server names none. `Start-ZbxPassiveProxy -Version` is optional: the connected server's version, else the newest the
+  module knows; a passive proxy asked for tasks for 30 seconds and never configured logs a warning that names the
+  version it announces (event 7036). `Start-ZbxActiveProxy -RefreshInterval` defaults to 10 seconds, Zabbix's
+  `ProxyConfigFrequency`.
+- **Both learning paths were worked through, step by step, against a live server, and every step that failed was fixed.**
+  A whole program and an exercise's solution list every `using` line, and a fragment says what it continues
+  ([How each chapter works](docs/sdk/README.md#how-each-chapter-works)); `dotnet add package` lines carry `--prerelease`;
+  each chapter creates the objects its examples use, shows the output to expect, and cleans up; no example acts on an
+  object a server comes with. Member names, exception types and overloads the pages had wrong are corrected. The
+  PowerShell chapters 6 to 8 have walk-throughs against the lab for agents, active and passive proxies, pre-shared keys
+  and unattended runs, chapters 2, 6 and 7 point to the help topics, and troubleshooting has rows for PowerShell. The
+  exercises that use a sample use it as it is: 6.1 and 12.1 of the .NET path run on `LabSetup`'s host, and 7.1 of the
+  PowerShell path and 11.1 of the .NET path on the proxy samples' `--setup` and `--cleanup`.
+- **The lab server reloads its configuration every second and starts a connector worker** (`ZBX_CACHEUPDATEFREQUENCY=1`,
+  `ZBX_STARTCONNECTORS=1`, in the codespace and in [Run a lab server](docs/start/lab.md)), so a new host or item takes
+  values at once and a connector streams. The page says once how the server, in its container, reaches an agent or a
+  proxy on your machine, and the chapters and samples link to it.
+- **Every sample runs against the lab server as its README says.** The new `LabSetup` sample creates the hosts, items,
+  trigger and proxies the others report to, all named `sample-…` in the host group `SDK samples`, and `--cleanup` deletes
+  them; no sample changes an object a server comes with. Each sample prints what it does and what happened, a missing
+  variable or argument gets a usage message and exit code 2, and a failure one line and exit code 1. The samples with a
+  host start in the Development environment with the lab's addresses (`appsettings.Development.json`), and their rows
+  have names without a hyphen (`orders`, `worker`, `sample_site`, `sample_dmz`), so every key can be an environment
+  variable. `CustomProxy --setup` and `CustomProxy.ps1 -Setup` can run again, and each has a clean-up (`--cleanup`,
+  `-Cleanup`); their objects are now `sample_sites`, `sample-sites` and `SDK samples/Sites`. `ProvisionHosts` ships a
+  `hosts.csv` and a `--cleanup`, `MaintenanceWindow` a `--cleanup`, and `samples/SingleFile/LoadPlugin.cs` loads a
+  published plugin. The samples still target .NET 10 and now run on .NET 11 where it is the only runtime
+  (`RollForward` in `samples/Directory.Build.props`). Every sample README has the same sections, with the output of a
+  real run.
+- **Security: a handler runs in the language mode of the session that registered it.** A scriptblock given in a
+  `ConstrainedLanguage` session (a JEA endpoint, an application-control policy) used to run in the `FullLanguage` the
+  handler's own runspace starts in; it now runs constrained.
+- **Breaking: an instant Zabbix writes as `0` reads as `null`.** 45 fields whose `0` means "never", "not yet" or
+  "indefinitely" (an item's `lastclock`, a token's `expires_at` and `lastaccess`, a problem's `r_clock`, a
+  suppression's `suppress_until`, a user's `attempt_clock`, …) read `0` as `null` instead of `DateTimeOffset.UnixEpoch`, through the
+  schema field kind `clockornone` the generator handles. On a request, `ZabbixTokenCreateRequest.ExpiresAt`,
+  `ZabbixTokenUpdateRequest.ExpiresAt` and `ZabbixEventAcknowledgeRequest.SuppressUntil` are
+  `ZabbixOptional<DateTimeOffset>`: `ZabbixOptional<DateTimeOffset>.Null` sends the `0` that says "never" or
+  "indefinitely". `Confirm-ZbxProblem -Suppress` without `-SuppressUntil` and the `LastTime` member of an item no longer
+  carry their own workaround for it (`docs/reference/known-limitations.md`).
+- **Breaking: a network discovery rule is created with its checks.** `drule.create` refuses a rule without checks
+  ("Cannot save discovery rule without checks."), so `ZabbixNetworkDiscoveryRuleCreateRequest`'s constructor and
+  `NetworkDiscoveryRules.CreateAsync` take them after the name and the IP range, `Checks` is a required member, and
+  `New-ZbxNetworkDiscoveryRule -Check` is mandatory. An update still leaves them out to keep the rule's checks.
+- **Breaking: enums lose the members no server takes or returns.** Defines that only share a prefix with an API field's
+  values are gone: `ZabbixActionConditionType`'s eight event processing rule types (30 to 37),
+  `ZabbixCepRuleOperationConditionType.Name`, `.Acknowledged` and `.Type`, `ZabbixInterfaceType.Optional`, `.Any`,
+  `.Unknown` and `.AgentActive`, `ZabbixTimePeriodType.Hourly` and `.Yearly`, `ZabbixMonitoredBy.Any`,
+  `ZabbixReportStatus.Expired`, `ZabbixItemStatus.NotSupported` and `ZabbixVaultProvider.Unknown`. Each exclusion is
+  recorded with its source in `schema/overlay.json`. Members only a read returns stay (`ZabbixItemPostType.Form`,
+  `ZabbixPermissionLevel.None`).
+- **Breaking: writes and long API methods have default deadlines of their own.** A write waits 100 seconds
+  (`ZabbixClientOptions.WriteTimeout`) in place of the 10-second attempt, since the server may still commit it after
+  the client gives up; `history.get` and `trend.get` wait 100 seconds, and `configuration.import`, `importcompare`,
+  `export`, `history.clear` and the mass and propagate methods 300 seconds, each tried once
+  (`ZabbixClientOptions.Timeouts` starts with them). `WithTimeout(timeout)` and `-TimeoutSec` replace them all.
+- **Breaking: `Take(n).CountAsync()` on a typed query is at most `n`**, as in LINQ; it returned every match.
+
+- **Breaking, security: a proxy holds each host to the connection the server configured for it.** A proxy took a host's
+  values, and answered its `active checks`, over any connection its listener accepted: a host the server marks "PSK" could
+  be fed in clear text, or under any other key in `AllowedPsks`. It now refuses a value and `active checks` unless the
+  connection's kind is in the host's `tls_accept`, a PSK connection is under the host's `tls_psk_identity`, and a
+  certificate has the host's `tls_issuer` and `tls_subject` where set, as Zabbix's `zbx_host_check_permissions` does. A
+  host that connects over PSK needs its key in the proxy's `AllowPsk` under the identity it has in Zabbix.
+  `ZabbixRequest.Security` (`ZabbixConnectionSecurity`) tells any handler who connected; `ZabbixProxyConfigurationHost`
+  has the four TLS columns; `ZabbixProxyAdmission.GetRefusalReason` and `CreateWriter` take the connection's security;
+  and an autoregistration row carries `tls_accepted`.
+- **Breaking: a Get- searches a text field through a parameter of its own.** `-Search <Hashtable>`, `-SearchByAny`,
+  `-StartSearch`, `-ExcludeSearch` and `-SearchWildcardsEnabled` are gone: each text field Zabbix searches is a
+  `[SupportsWildcards] string[]` parameter (`Get-ZbxHost -Description '*linux*'`, `Get-ZbxItem -SnmpOid '1.3.6.*'`),
+  matched as `-like` matches text, which tab completion and `Get-Help` list. An item's, item prototype's and discovery
+  rule's `-Key` takes patterns too; a key without a wildcard is still read by the key grammar at binding.
+- **Breaking: `-CountOutput` is gone.** `-IncludeTotalCount -First 0` counts on the server and writes no object, so a Get-
+  writes only its objects.
+- **Breaking: a `New-` command's Boolean is a switch.** The 61 `[bool]` parameters of 21 `New-` commands (`-VerifyPeer`,
+  `-FollowRedirects`, `-ShowLegend`, …) are switches, as PowerShell's and Az's guidelines ask of a create: `-ShowLegend`
+  sends true, `-ShowLegend:$false` false, and leaving it out keeps the server's default. `Set-` keeps `[bool]`.
+- **Breaking: `-SortField` takes the objects' property names**, as `Sort-Object -Property` does, validated and completed:
+  `Get-ZbxHost -SortField VisibleName`, `Get-ZbxHistory -SortField Clock` (was the wire's `name`, `clock`).
+- `Get-ZbxHost -HttpTestId` is `-HttpTest`, a reference like every other filter: an id, a name or a piped web scenario
+  (`-HttpTestId` stays as its alias).
+- `Set-` and `Remove-` help lists the input types it takes by name (the object, its id, a name, an `Import-Csv` row)
+  instead of `PSObject[]`.
+- Every client's `GetAsync()` and `CountAsync()` (no parameters) is `virtual`, like the rest, so a mock can set them up.
+- Bool fields are documented as true and false, not 0 and 1.
+
+- **Breaking: colors are `ZabbixColor`.** The 43 color fields (graph items, map lines, links and shapes, the severity
+  and problem colors of the settings) take a `ZabbixColor`: `ZabbixColor.FromRgb(0x1A, 0x7C, 0x11)`,
+  `ZabbixColor.Parse("1A7C11")`, or a `System.Drawing.Color` by explicit conversion. It writes six hex digits in
+  capitals, as the frontend does; the modules' `-Color Red` and `-Color 1a7c11` still bind.
+- **Breaking: time periods are `ZabbixTimePeriod`.** The settings' `WorkPeriod`, a user's and a user directory's media
+  `Period`, and an event processing rule's time condition read `1-5,09:00-18:00;6,10:00-14:00` into `Ranges`
+  (`ZabbixTimePeriodRange`: `FirstDay`, `LastDay`, `Start`, `End`) and `Macros`, answer `Contains(day, time)`, and are
+  built with `ZabbixTimePeriod.Create(ZabbixTimePeriodRange.Create(DayOfWeek.Monday, DayOfWeek.Friday, ...))`.
+- **Breaking: APM data is typed.** A span's, trace's, log record's and metric point's time is a `ZabbixTimestamp`, an
+  instant that keeps the server's nanoseconds (`UnixTimeNanoseconds`, `Nanosecond`) and converts to a
+  `DateTimeOffset` with `ToDateTimeOffset()`. Trace and span ids are the BCL's `ActivityTraceId` and `ActivitySpanId`
+  (`null` where a record belongs to none), in the records and in the gets' `TraceIds`, `SpanIds` and `ParentSpanIds`.
+  A span's and trace's `Duration` and the gets' `MinDuration`/`MaxDuration` are `TimeSpan`.
+- **Breaking: macro names are `ZabbixMacroName` and `ZabbixLldMacroName`.** Write the bare name: `"SNMP_COMMUNITY"`
+  sends `{$SNMP_COMMUNITY}` and `"FSNAME"` sends `{#FSNAME}`; the full form is still read, and a lower-case name is
+  taken in upper case. A string converts implicitly, so `Macros = [("SNMP_COMMUNITY", "public")]` works, and `Name`,
+  `Context` and `IsRegexContext` read a macro back. `WithContext` and `WithRegexContext` add a context, which is sent in
+  quotes. The modules' `-Macro`, `-NewName`, the discovery filter's `-Macro` and `-LowLevelDiscoveryMacro` are typed the
+  same way, and `-AdditionalProperty @{ macro = 'X' }` sends `{$X}`.
+- **Breaking: more fields are typed.** Codes are enums: a correlation's operation `Type` (`CepRuleOperationType`) and
+  `ExecuteWhen` (`CepRuleOperationTrigger`) and its filter conditions' `Type` (`CepRuleOperationConditionType`), a
+  message template's `Recovery`, a user group's `GuiAccess` in MFA and user directory mappings, a proxy host's
+  `IpmiPrivilege`, `Triggers.Where(t => t.MinSeverity ...)`, and a trigger's last event `Source`, `Object`, `Value` and
+  `Severity`. Switches are `bool`: a map's `MarkElements` (`-MarkElements $true`) and a script action's
+  `NotifyIfCanceled`. Seconds are `TimeSpan`: dashboard and page `DisplayPeriod`, a media type's `AccessExpiresIn`,
+  `ServerCheckInterval`, a task's `Ttl` and an SLA schedule's `PeriodFrom`/`PeriodTo`; the modules' `-DisplayPeriod 30`
+  and `-AccessExpiresIn 3600` still mean seconds.
+- **Breaking: importing a redacted document is refused.** `ImportDocumentAsync` throws `ArgumentException` for a document
+  that holds a secret redacted to `***REDACTED***`, which used to overwrite the real passwords and SNMP communities on
+  import; pass rules and `allowRedacted: true` to import the placeholders anyway. `Import-ZbxConfiguration` refuses one in
+  JSON, XML or YAML (`ZabbixConfigurationRedacted`) unless `-AllowRedacted` is given. `ZabbixConfigurationDocument.SecretCount`
+  (and `Test-ZbxConfiguration`'s `PlaintextSecretCount`) no longer counts a placeholder; `RedactedSecretCount` does.
+- **Breaking: on Zabbix 8.0, the host and template group mass updates are the removed methods' again.**
+  `HostGroups.MassUpdateAsync` and `TemplateGroups.MassUpdateAsync` leave discovered hosts alone and refuse a group, host
+  or template that doesn't exist or isn't editable, as 7.x did, instead of skipping it; each call makes one more read.
+- **Breaking: a PSK identity is at most 128 characters**, the limit Zabbix documents: `ZabbixTlsOptions.PskIdentity`, a
+  listener's allowed identities, and the modules' `-PskIdentity` and `-TrapperPskIdentity` refuse a longer one (512 bytes
+  of UTF-8 stays the byte bound).
+- **Breaking: plugins and the .NET agent follow their docs.** On Linux and macOS a plugin is refused when a file of it,
+  its folder or a folder above it is owned by an account other than root and the agent's own (only the group and other
+  write bits were checked). `AddPlugins(options, configuration)` throws when the options list no plugins but the
+  section's `Assemblies` is a comma-separated list, which a binder leaves out. `dotnet.app.running` answers 1 for a
+  running application the `Applications` filter leaves out, and its other keys say the filter leaves it out.
+- **Breaking: the agents check what Zabbix checks, and answer as its agent does.** The active agent refuses to start
+  with a `HostName` Zabbix would refuse (empty, over 128 characters, or characters other than letters, digits, spaces,
+  `.`, `_` and `-`) or a `RefreshInterval` that isn't whole seconds from 1 to 86400, naming the setting. `system.uname`
+  answers uname()'s fields (`Linux web-01 6.8.0-45-generic #45-Ubuntu SMP x86_64`), and on Windows Zabbix's Windows line,
+  instead of the distribution's name.
+- **Breaking: `FakeZabbixServer.Refuse` answers as a server answers an unknown host**: a sender's values of that host are
+  counted failed in a success reply, its agent's data is answered success with nothing taken, and only its active checks
+  fail. An agent's value of another host's item is taken by item id.
+- **Breaking: a passive proxy takes the server's requests from its server only.** `proxy config`, `proxy data` and
+  `proxy tasks` are answered to the addresses `ZabbixProxyOptions.Server` names (Zabbix's `Server=` line for a passive
+  proxy), which a passive proxy now requires: the builders' `AllowServer` adds one, `Start-ZbxPassiveProxy` takes them as
+  `-AllowedServer` (mandatory, position 1), and the listener admits them beside its allowed peers. Anyone else asking is
+  answered `failed` (event 7035). An agent or sender the trapper admitted could pull the history and answer `success`,
+  deleting it before the server saw it, or push an empty configuration. `-AllowedPeer` is now optional: the agents and
+  senders that report to the proxy.
+- **The documentation is one site with two learning paths** ([ADR 0035](docs/adr/0035-documentation-structure.md)). The
+  guides become numbered chapters: 16 on [the .NET path](docs/sdk/README.md), from the API client to testing, and 8 on
+  [the PowerShell path](docs/powershell/README.md), from a first session to automation. Each chapter says why its part is
+  included and what it can do, and ends with exercises and a self-check. Shared pages sit under `docs/start/`, lookup
+  pages under `docs/reference/`. The README keeps a quickstart per language, and the wiki is generated from `toc.yml` as
+  a map of the site. Links into `docs/guides/`, `docs/learn/` and `docs/GETTING-STARTED.md` move to the chapters.
+- **The documentation site has its own look**: the project's logo, Zabbix's red and frontend blue, light and dark themes,
+  and a home page that leads to each path's quickstart. Its layout matches the Community NetBrain site, and each
+  path has its own sidebar. The feature list moves from the overview to its own page, `docs/reference/features.md`.
+- **The README, the wiki and the site each have one job** ([ADR 0036](docs/adr/0036-readme-wiki-site.md)). The README says
+  what the project is and how to start. The wiki holds recipes, a cheat sheet, a guide from Zabbix's own tools, version
+  notes, common fixes and an FAQ, kept in `docs/wiki/` and checked like the other pages. The site teaches and holds the
+  reference.
+- **A query's id filters take the object's id type** ([ADR 0034](docs/adr/0034-typed-ids.md)). `Where(h => h.HostId == hostId)`
+  takes the `ZabbixHostId` that `CreateAsync` returned, as the id lists (`h.GroupId.In(groupId)`) already did; a number still
+  converts. 118 filter fields across the gets change from `ulong`; polymorphic ids stay `ulong`. The lambda filter records
+  match: `q.Filter.HostId = [hostId]` takes `ZabbixHostId` too (117 members). Found in beta testing.
+- **Every id is typed, across every package and the PowerShell modules** ([ADR 0034](docs/adr/0034-typed-ids.md)). 34 parts
+  that Zabbix keys by their own id get id types (`ZabbixActionOperationId`, `ZabbixDashboardPageId`, `ZabbixMapElementId`,
+  …), and the remaining references are typed (`assigned_proxyid`, `creator_userid`, a user group's rights, an event id
+  range in `Where`). The id types move to `Community.Zabbix.Abstractions`, so the wire, agent and proxy libraries use them:
+  the proxy configuration's dictionaries, history, task, discovery and connector records, queue and status entries, and
+  item assignments. Those protocols still write ids as JSON numbers. In PowerShell, `-Id` and every id parameter take
+  the object's id type; numbers, text, CSV columns and piped records bind as before. A test now fails the build when a
+  raw `ulong` id appears in a public surface; the ids whose object another field names (`objectid`,
+  `resourceid`) are listed there and stay `ulong`. Beside them, typed accessors read the id by its kind:
+  `ZabbixEvent.TriggerId`, `ItemId`, `DiscoveryRuleId`, `ServiceId`, `DiscoveredHostId` and `DiscoveredServiceId` (and the
+  first four on `ZabbixProblem`); each is `null` when the object is another kind.
+- **An enum name the API doesn't know is refused with the names that would do**: `'Equals' is not a
+  ZabbixMaintenanceTagOperator: use Equal, NotEqual, Like, NotLike, or the member's number.`
+- **A new logo**: a gauge with its needle in Zabbix red, on the project navy. It replaces the C ring in `assets/logo.svg`
+  (site header, favicon, README and wiki) and in `assets/icon.png`, the packages' icon.
+- **Every PowerShell sample in the documentation is checked.** A test fails when a sample names a parameter the command
+  doesn't have or an enum value that doesn't exist.
+- **The learning paths are checked against live servers.** Every chapter's samples and commands ran against Zabbix 7.0,
+  and the version-specific claims against 7.4 and 8.0. The samples that didn't work as written are fixed, the setup each
+  exercise needs is stated, and every exercise has a solution. The lab adds a Zabbix agent at `localhost:10060`, and lets
+  the wire client read the server's statistics and queue.
+- **The modules carry their own symbols.** `Community.Zabbix.PowerShell.dll`, the Agent and Proxy module assemblies
+  and the OTLP export embed their PDBs, so an error from a module has line numbers and a debugger steps into the
+  sources; they are in no NuGet package, so no symbol package had them.
+- **A prerelease is `alpha.N`, `beta.N` or `rc.N` with N from 0 to 9.** The PowerShell Gallery orders prerelease labels
+  as strings, so the modules' `rc10` would have sorted below `rc2` while nuget.org put `rc.10` above `rc.2`.
+- **The version is set in one place.** The build writes each module manifest's `ModuleVersion` and `Prerelease` from
+  `Directory.Build.props`; the manifests under `src/` name none.
+- **The release workflow** publishes only a tag whose commit is on `main`, runs its publish job in the environment
+  `release`, checks the staged modules by installing them from a local repository before it publishes anything, and can
+  be run again after a failure: each feed leaves out what it already holds, and the GitHub release stays a draft until
+  every feed has the version.
+
+- **`Set-ZbxToken -ExpiresAt $null` makes a token never expire**, and `Set-ZbxReport -ActiveSince $null` /
+  `-ActiveTill $null` remove a report's dates: a parameter the API clears with null is a nullable value
+  (`DateTimeOffset?`, `DateOnly?`) and no longer a `ZabbixOptional<T>`, a type of the SDK that had no place in a
+  command's syntax. Left out, the property keeps its value. The parameter help says so.
+- **`-Posts` of the HTTP agent and web scenario commands has one rule**: a hashtable is always the form's fields
+  (names to values), so `@{ name = 'q'; value = 'x' }` is two fields; a list is `name`/`value` records
+  (`@(@{ name = 'q'; value = 'x' })`), as is an object with exactly those properties; a string is the raw body. An
+  element of a list that is no such record is refused with the element shown. Before, a hashtable with the keys
+  `name` and `value` was read as one record.
+- **`Send-ZbxProxyData -Version` is the version that is announced.** When the server refuses it, the command warns and
+  writes the refusal; it no longer sends again under the server's version. Without `-Version` the version is adopted
+  as before.
+- **An option failure a command reports names parameters by the members that failed**, not by words found in the
+  sentence: `-TlsAccept: ...`. A member that is no parameter of the command is left as the SDK names it, and
+  `IncludeBundledItems` is no longer written as `-NoBundledItems`, the switch that means the opposite. The SDK's
+  listener, server list and proxy version failures now start with the members they are about.
+
+- **A JSON-RPC batch's deadline has a ceiling.** It is still the sum of its calls' deadlines, and now stops at 300
+  seconds, or at the longest deadline one of its calls has when that is longer: Zabbix runs a batch in one PHP request,
+  which `max_execution_time` (300 seconds as installed) ends as a whole. A batch of 200 writes waited up to 20 000
+  seconds for a stalled frontend. A longer `WithTimeout` for a method, or for every call, raises the ceiling of the
+  batches that hold such a call (ADR 0014, ADR 0027).
+- **`WithTimeout(timeout)` keeps every `Timeouts` entry the application wrote.** Whether an entry is still the SDK's
+  default is recorded, no longer guessed from its value: an entry set through `Configure` or a configuration section
+  stays, also when it holds the default's value (`Timeouts["history.get"] = 100 s` was removed before).
+- **The rows a proxy's data provider gave for a page the server held (`upload: disabled`) count as abandoned**, not as
+  rejected: the server refused nothing, and the status's `LastRejected` and the health check no longer say it did.
 - **Breaking:** no builder verb takes Zabbix's `;`- or `,`-joined server text; each call takes one node, and the verbs are
   named for Zabbix's keys. A wire client's or active proxy's `WithServer("zbx-1").WithServer("zbx-2")` adds the next HA
   node of its one server (`Server=`), the first call replacing one configuration set. An agent's `AddServer` is
@@ -1724,6 +1485,12 @@ has is under Removed, with what replaces it.
 
 ### Removed
 
+- **Fields no server sends**: a map element's `ElementId` (and `ElementHostId`, `ElementMapId` and the like, always `null`; `Elements` holds
+  the ids), and a discovery override's `EvaluationType`, `Formula`, `ItemId` and `LowLevelDiscoveryOverrideId` (`Filter` holds the first two).
+- **Breaking:** `Publish-ZbxAgentHost` is removed: `Initialize-ZbxAgentHost -Session`, run again, adds the items of new handlers.
+- **Breaking:** `Export-ZbxAgentHost` is removed: use `Export-ZbxConfiguration -Host`.
+- **Breaking:** `New-ZbxTask` is removed: `Invoke-ZbxCheckNow`, `Invoke-ZbxDiagnostic` and `Sync-ZbxProxyConfig` create each kind of task.
+- **Breaking:** `New-ZbxServiceProblemTag` is removed, replaced by `New-ZbxTagFilter`.
 - **`IZabbixNode`, `IZabbixReadable` and `IZabbixWatchable`.** No public member took them; code that took any node takes
   a `ZabbixNode`.
 - **`ZabbixHistoryClient` and `ZabbixTrendClient`'s `FindAsync(id)` and id indexer.** History and trend rows share their
@@ -1746,6 +1513,220 @@ has is under Removed, with what replaces it.
 
 ### Fixed
 
+- **An agent or proxy with a durable or hybrid store stopped slowly while the server was away**: it kept trying for the whole
+  `DrainTimeout` (30 seconds), longer than the 10 seconds `podman stop` and `docker stop` allow, so a hybrid store could be killed before it
+  saved its memory. It stops at the first attempt that fails now, and the next start sends what the store kept.
+- **A hybrid store restarted after an outage handed out the values that were being sent when the outage began last, not first.** They go
+  to the disk ahead of the rest as the store spills, so a process that is killed during an outage keeps them too.
+- **A TCP health probe of a listener was logged and counted as a failed connection.** One that connects and sends nothing is a debug
+  message now (event 6011).
+- **`Connect-ZbxServer` refused a credential over plain `http` by naming an SDK option.** It names `-AllowUnencryptedCredential`.
+- **`Read-ZbxConnectorStream -Path` with a wildcard that matches nothing said that it "matches 0 files" and to name one.** It is a
+  `ZabbixFileNotFound` error now.
+- **`Get-ZbxHttpTest -Include Steps` and `SelectSteps` failed** for a scenario with a step that posts form fields.
+- **Four includes always came back empty**: a host group's `GroupDiscoveries`, a proxy's `ProxyGroup`, a user directory's
+  `ProvisionGroups` and a user group's `ProxyGroups`. A trigger function's `Name` was always empty too.
+- **A map element's tag could not be sent with its operator as a number**, which Zabbix refuses: `Operator` is a `ZabbixTagOperator` and goes
+  out as the text Zabbix wants.
+- **What Zabbix answers can be sent back**: an action's filter and operations, a correlation's and a discovery override's filter, and a
+  maintenance's time periods hold fields Zabbix answers and then refuses (`unexpected parameter "start_time"`). A copy leaves them out, so
+  `New-ZbxAction Copy Trigger -Filter $a.Filter -Operation $a.Operations` works.
+- **A named value piped into another kind's helper changed its meaning**: a service's problem tag with `Equal` became a tag filter with
+  `Like`, which has the same number there. The name is kept now, and a name the helper doesn't have is refused.
+- **A user macro is accepted where Zabbix takes one for a number**: an event window's `Capacity`, and a host prototype interface's
+  `MaxRepetitions` and `Retries`.
+- **Pipelines in PowerShell**: `Invoke-ZbxDiagnostic` given a `$null` proxy from a pipeline refuses it instead of asking the server
+  itself, and `New-ZbxAgentHandler` takes its values from a piped object's properties.
+- **A map is shared with the user or the user group you name.** `ZabbixMapUserRequest` had no `UserId` and `ZabbixMapUserGroupRequest` no
+  `UserGroupId`, so every share was refused. Both are required now, with `Permission`.
+- **`Set-ZbxHttpTest -Step` numbers new steps by their position**, as `New-ZbxHttpTest` does. An existing step (`httpstepid`) keeps its number.
+
+- **The file store starts after a power cut that left its newest file empty.** Some file systems keep a new file's length and lose what was
+  written to it, and the store then refused to start.
+- **The file store keeps a large commit that follows the removal of everything before it.** The file such a commit went to could be deleted
+  with the values in it.
+- **A hybrid store keeps in memory what a full disk doesn't take.** When the disk filled up in the middle of a move from memory, the values
+  that no longer fitted were dropped (counted `faulted`), though memory had room for them.
+- **`Get-ZbxApmTrace`, `Get-ZbxApmSpan`, `Get-ZbxApmLog` and `Get-ZbxApmMetric`, and the API's `Apm` nodes, read a real server's answer.**
+  Zabbix 8.0 writes a time as a number of nanoseconds, and an empty map of attributes as `[]`, and both failed. A trace's `HasRootSpan` is a
+  `bool`, and a `ZabbixTimestamp` compares with a `DateTime`: `Where-Object Timestamp -gt (Get-Date).AddHours(-1)`.
+- **The samples and tutorials work on Zabbix 8.0**, whose trapper items take values from localhost alone unless they name their senders:
+  LabSetup and the chapters on sending values now name them. The help of `-TrapperHosts` says what an empty value means in each version.
+- **DatabaseExplorer counts a partitioned table's partitions, and TimescaleDB's chunks**, in the size of the table.
+- **LdapDirectory and WmiQueries keep the default of a setting their file leaves out**, LdapDirectory says why a connection failed, and it
+  refuses `startTls` on Linux and macOS, where .NET can't upgrade the connection.
+- **An agent stopped while a send was failing keeps that batch in its durable store.** It dropped the batch (event 3108) when the last
+  attempt failed just as the drain window closed.
+- **A full durable store under `DropOldest` keeps dropping the oldest through a long outage.** Once it had dropped as many values as it
+  still held on disk alone, it could drop the incoming one instead.
+- **Expired values leave a durable store at once.** The last of them stayed on the disk until the next write.
+- **A restarted proxy keeps what its durable store holds until its first configuration.** It dropped the stored values, as values of items
+  the server had taken away (event 7014), when its first upload came before the configuration did: always, if the server was down.
+- **A restarted proxy no longer loses what its agents send before it has a configuration.** It answered `success` with each value failed,
+  and agents drop failed values. It now answers the request `failed`, so they keep the values and send them again.
+- **A proxy with a durable store sends a backlog in full pages.** Once more than about 4,000 values waited, it sent some 260 a second, less
+  than a busy site makes. It now sends about 60,000.
+- **A full durable store no longer holds up its writers.** Under `DropOldest` it removed the records it dropped one transaction at a time,
+  and the agents of a proxy timed out behind it.
+- **One badly encoded byte no longer costs a whole request.** A log line in Latin-1 made a trapper refuse every value sent with it, again
+  and again. It's stored with `?` in the byte's place, as Zabbix stores it.
+- **Values lost at a stop are all counted.** An agent counted only the batch in flight in `AbandonedCount`, and a proxy nothing. A proxy
+  also warns, with the new event 7023.
+- **Stopping a host after disposing its agent or proxy** no longer throws `ObjectDisposedException`.
+- **Bundled items answer as Zabbix's agent does** where a comparison of 590 keys found differences: `vfs.file.size` and
+  `vfs.file.contents` follow a link, `vfs.file.regexp` and `vfs.file.regmatch` take line 0, `vfs.fs.*` lists a file system mounted on a
+  file, `proc.get` gives the id of an account without a name, `system.hw.macaddr` leaves out Linux interfaces without an IPv4 address, and
+  `net.tcp.service` answers `0` for an IPv6 address on a host without IPv6.
+- **A proxy no longer has a value stored twice** when the server's reply to a page is lost and an agent's log position arrives before the
+  page is sent again: the values kept their place but took new ids.
+- **`Copy-ZbxHost` and `RenameHost` rename the host in a calculated item's formula** and in a trigger's event name
+  (`{?last(/web-01/key)}`), which named the source host still.
+- **A redacted export hides a secret kept in a named value**: a webhook parameter, a header or a text macro whose name ends in a word
+  for one (`slack_token`, `api_key`, `Authorization`), in JSON, XML and YAML. `ZabbixConfigurationDocument.IsPlaintextSecret(name, value)`
+  is the same test.
+- **A proxy answers `active checks` as the server does.** Checked against Zabbix 7.0, 7.4 and 8.0. It resolved a macro without
+  its context, functions, nested templates or vault secret, sent no global regular expressions, and gave a log item position 0,
+  so an agent read the log from the start again.
+- **A proxy refuses an autoregistration the server would refuse**: an agent whose connection `autoreg_tls_accept` doesn't allow,
+  or whose key isn't autoregistration's.
+- **`tools/Publish-ZbxModules.ps1` tries again through a Gallery outage.** A publish that failed was followed by a
+  question to the repository, and when the outage failed that question too the script ended on its first try, after
+  nuget.org already held the packages. Each try now asks and then publishes, a failure of either is followed by the
+  pause and the next try, and the first question has the same tries.
+- The help examples create, rename and remove no object a new Zabbix installation has: the generated `Set-` and
+  `Remove-` examples of host groups, template groups and network discovery rules named `Linux servers`,
+  `Templates/Databases` and `Local network`, and the written ones created `Templates/Applications`, the script `Ping`
+  and the rule `Local network`, which fail on the name or change a stock object.
+- The `Enable-ZbxTelemetry` example turns the export off when it is done, and the live run of the help runs the
+  telemetry examples alone and against a loopback port nothing listens on: the exporters are the process's, so an
+  example that ran beside it exported too, or was refused another endpoint.
+- The PowerShell proxy sample never reports a site that gave no HTTP status as status 0: the item is not supported, with
+  the reason, as the C# sample reports it.
+- The PowerShell tests find modules by name only in the engine's own folder, so a copy of the modules installed for
+  the user no longer answers a command the test removed (`AdversarialConcurrencyTests`).
+- **A listener whose address is in use says which one**: starting a passive agent, a proxy's trapper or a named
+  listener on a taken port throws an `IOException` naming the component and the end point (the socket's exception is
+  its `InnerException`), not Kestrel's bare "address already in use".
+- **The refusal events say where the reason is**: agent event 3201 and proxy event 7002 wrote `(null)` for the
+  server's reason unless redaction was set up. They now say that `Status.LastRefusal` holds it and that
+  `SetZabbixRedactors` lets the log write it.
+- **A passive proxy's bad `Server` entry is reported as `Server`**, once: the listener read the server beside its
+  allowed peers as one list and reported the entry under `AllowedPeers` too, so `Start-ZbxPassiveProxy -AllowedServer
+  'x y'` named `-AllowedPeer`, a parameter the caller never gave. It names `-AllowedServer`.
+- **A build with an absolute intermediate path** (`--artifacts-path`, `UseArtifactsOutput`) no longer writes
+  `ConfigurationSchema.json` and the API JSON context under the project folder joined to that path.
+- Yes to All and No to All at a confirmation prompt hold for the rest of the command on every command that asks
+  (`Remove-`, `Clear-ZbxHistory`, `Import-ZbxConfiguration`, a template unlink).
+- A Boolean written after a switch (`Remove-ZbxHost -Force $true`) is refused saying so; the error named `-Name` and
+  a `Boolean` type.
+- **A proxy's `Status.DeliveredCount` counts what its data providers gave.** Only rows from the proxy's store were
+  counted, so a PowerShell proxy session, which uploads only its providers' rows, showed 0 for ever.
+- **`Register-ZbxAgentHandler` with a key that is not a name** (`app.queue[orders]`) is a binding error that says why,
+  and leaves nothing registered; `New-ZbxAgentHandler` and `Unregister-ZbxAgentHandler` check the same way.
+- **The help said the server's configuration cache reloads every 60 seconds**; `CacheUpdateFrequency` is 10 by default.
+- **The API client's health check reported the server unhealthy after a call whose reply the client couldn't use**: a
+  reply larger than `MaxResponseContentBytes`, or a result the model couldn't read. The server answered both, so the
+  check stays healthy; a page that isn't the API's still fails it.
+
+- **A proxy no longer tells an agent `success` for values it did not store.** `agent data` with a value the store had no
+  room for (`FullMode` `Wait` or `DropWrite`) or failed to commit was answered `success`, so the agent dropped it, and the
+  agent's session had moved past it. It is now answered `failed` (event 6104), the session moves only over the values
+  stored before it, and the agent sends the rest again. `sender data` is unchanged: `success` with the failed count.
+- **A durable store whose backend answers the wrong number of sequences no longer stops for good.** The fault ended
+  `ZabbixPersistentStore<T>`'s loop without a log line, and every later `WriteAsync` waited for ever. The batch's writers
+  now get the fault, it is logged (event 2000), and the loop goes on.
+- **`ZabbixProxyUplinkOptions.Session` is checked when the uplink is constructed**: a session that is not 32 characters
+  throws `ArgumentException`, where the server refused every upload.
+- **`MaxPayloadBytes` takes at most 2,147,483,591**, on a listener and on a connection: a frame is one array, so a larger
+  cap validated and was not applied.
+- **Help examples and topics use the names PowerShell shows.** A hashtable an example gives a parameter is keyed by the
+  property names and takes the enumeration names and `$true`/`$false` (`@{ EvaluationType = 'AndOr'; Conditions = … }`,
+  `@{ DefaultMessage = $true }`), and a property an example selects is named as the object has it: four examples
+  selected `esc_step_from`, `line_type` and the like, which no object has, and printed empty columns.
+- **INPUTS and OUTPUTS describe each type for a shell's reader**: a reference parameter reads "A name, an id, or the
+  object itself", an id "The id of a host", and `Get-ZbxModule`'s output is the API's module, no longer the PowerShell
+  module's import hook of the same name. Parameter help no longer names SDK members (`ZabbixBatchOptions.BatchSize`,
+  `ShouldProcessUnlessForced`), and a field's name in the API reads "API name: hostids".
+- **The documents' C# samples are compiled as a reader compiles them.** `DocumentationTests` gave every sample
+  `using Community.Zabbix;` and failed only on an error that named the SDK, so a program that didn't build in a new
+  project passed. A whole
+  program now gets the implicit usings of `dotnet new console` and nothing else, a fragment continues its page's first
+  program, a solution assumes nothing, and any other error fails, whatever library it names. A member a guide names with
+  its type is looked up on the type.
+- **The PowerShell learning path's live run follows the path as it is.** `tools/Test-ZbxLearningPath.ps1` runs every
+  solution and every sample of chapters 1 to 5 in the path's order, answers the prompts, and reports a step it can't run
+  unattended as skipped, with the reason. A run that stops outside a step writes a row that says so, and `live.sh`'s
+  summary fails the suite when it left no results, where it showed nothing.
+- **A module built alone writes the same help as a full build.** The agent or proxy module built with
+  `--no-dependencies` rewrote `Community.Zabbix`'s help and reference pages without the SDK's type descriptions.
+- **The .NET quickstart didn't compile when its watch was added to the program**: the watch declared a second `stop`.
+  It is now `watchFor`.
+- **`New-ZbxMaintenance`'s tag example named an operator that doesn't exist** (`Equals`) and passed a bare number: it now
+  writes `operator = 'Equal'` and lists the four names.
+- **The wire client, again.** The server's own requests (status, queue, item tests) no longer keep going to a dead
+  configured node after a send was redirected to a proxy: the failed node moves behind the other configured nodes.
+  `TLSCRLFile` uses, for each issuer, the list that is current with the latest thisUpdate, as OpenSSL does, and ignores
+  delta lists: an older list no longer hides a newer revocation, nor an expired one refuses every peer. Subject and
+  issuer pins match names with attributes such as telephoneNumber, unstructuredName, role, mail or uid, printed by
+  OpenSSL's short names instead of `OID=#hex`. A failed or cancelled later frame of a multi-frame send hands its values
+  back in `ZabbixSenderIncompleteException` whatever their keys, instead of throwing `FormatException`. A passive check
+  whose `CheckTimeout` outlasts the Request pipeline's 30-second total is no longer cut short. On .NET 10 a compressed
+  frame asking for a zlib preset dictionary is refused with `InvalidDataException`, as on .NET 11.
+- **The API client, again.** `RenameHost`, `RenameTemplate`, `Copy-ZbxHost` and `Copy-ZbxTemplate` rewrite only a trigger
+  expression's item queries, not the same text in an item key's parameters or a string (`last(/nginx/vfs.file.exists[/etc/nginx/nginx.conf])`).
+  On 8.0 the emulated interface update and delete refuse a missing interface with Zabbix's own code (-32500). A batch
+  holding `user.logout` no longer logs in again for an expired session, and a generated logout forgets the session the
+  server ended. A watcher's read window never starts later than the client's clock, so one value stamped ahead hides no
+  other item's values. Redaction keeps a secret written as a user macro with a spaced or regex context, or as an LLD macro.
+- **Agents, again.** The active agent runs each check on its own, up to `MaxConcurrentChecks` at once, so a slow check
+  no longer delays the other items; an item list the server repeats no longer cancels the checks in progress (unchanged
+  items keep their schedule and running check, new or changed ones are collected at once, and a removed item's value in
+  progress is not sent). A passive agent keeps the connection open for as long as each key's own timeout (1 to 600 s)
+  needs, past the listener's `Timeout` (`ZabbixPassiveCheckResponder.Conversation`). `system.hw.macaddr` keeps an
+  interface name with a space whole (`[Ethernet 2] …`). The active agent sends where its host's passive agent listens
+  with active checks (`ListenAddress`, `ListenPort`, an agent file's `ListenIP` and `ListenPort`), so autoregistration
+  takes that address and port.
+- **The .NET agent, the stores and the test fakes.** A .NET application that restarts as a new process is found again by
+  the next scan, at most one interval later, instead of its tombstone answering "exited" for up to an hour. The Entity
+  Framework store keeps every write of one record instance as its own row and sequence (writing one instance twice
+  before a commit stored one row, and lost one write at a restart). DropNewest is refused only while the Entity Framework
+  store is the one chosen, and a proxy on it is refused at Build instead of at start. `FakeZabbixApi.Calls` records
+  every call of a batch a `ReplyStatus` status answers.
+- **Proxies, again.** An idle active proxy with a provider registered (every PowerShell session has one) still sends its
+  page every data interval, so the server's tasks reach it. The active checks it answers carry each key with its macros
+  expanded (user macros, `{HOST.HOST}`, `{HOST.NAME}`), as the protocol defines the key. A `trapper_hosts` entry the
+  resolver refuses outright (longer than 255 characters, as a macro holding a list resolves to) admits no one instead of
+  ending the configuration loop. A trapped row whose clock is outside Zabbix's uint31 range fails alone, as the server
+  fails it. A synchronous `Dispose()` cancels a running task as `DisposeAsync()` does; a remote command past its time to
+  live is reported expired without running (event 7021); tasks the server sends as the proxy stops are logged (event
+  7022). In a PowerShell active proxy session, the task handler runs on a runspace of its own, so a long command holds
+  no provider.
+- **The modules, again.** `-Connection $null` is refused instead of taken as the current server. A reference filter
+  written with `$null`, an empty name or `0` (`Get-ZbxItem -Host $h.HostId` for a host that was not found) is refused
+  (`ZabbixReferenceEmpty`) instead of read as no filter, which read every object; `Get-ZbxTrend` and `Get-ZbxHttpTest`
+  refuse a piped row whose id names nothing. A `Set-` sends a scalar reference given `0` (`Set-ZbxProxy -ProxyGroup 0`,
+  `-Proxy 0` for the server, `-IconMap 0`), which clears it, instead of dropping it. An agent host stays usable after
+  `Connect-ZbxServer` reaches its server again. A batched YAML export keeps the empty lines of a literal block. The
+  value table's `Host` column shows the host. `Get-ZbxHttpTest` takes `-Name` by position and a piped id or
+  `HttpTestId`. An empty Clock cell in a row piped to `Send-ZbxData` stamps the value now. `New-ZbxHost`'s interface shorthand gives an SNMP interface its SNMPv2c details (`{$SNMP_COMMUNITY}`), which
+  Zabbix requires, and an IPMI or JMX interface its own default port (623, 12345). `Compare-ZbxConfiguration`'s missing
+  objects are named by their name again, not an empty user name.
+- **Known limitation stated.** A proxy in a proxy group doesn't redirect an agent or a sender to the group's proxy for
+  its host ([known limitations](docs/reference/known-limitations.md)).
+- **`CustomProxy.ps1 -Server`, the PowerShellProxy sample, failed at once** with "Unable to find type": its data provider
+  builds the proxy library's pages before any command has loaded that library. `Community.Zabbix.Proxy` now loads it at
+  the import.
+- **The `Host` column of a watch's values was empty** in PowerShell: the view read a property `ZabbixValue` doesn't have.
+  A test now checks that every column of the modules' own views reads a property its type has.
+- A server command (`Get-ZbxHost` and every other) writes what the background sessions logged before it asks for its
+  connection, so a session's error is not lost behind `No connection`.
+
+- `ZabbixBatchCanceledException` says exactly how far a run under `Bisect` or `RetryIndividually` got. When the
+  caller cancels inside a refused batch's retries, only the call the cancellation cut is `Unconfirmed`; the object the
+  refusal named is in `Failed`, and the parts whose turn never came are `NotSent`. Before, the whole batch was listed
+  as unconfirmed, though the refused call changed nothing.
+- `RunAsync` cancelled while another caller's `StartAsync` was still in flight returned at once and left the component
+  to go on and run; it now waits for that start to end and stops the component.
 - **The wire client.** A sender redirected to a proxy of a proxy group no longer sends the server's own requests
   (`status.get`, `queue.get`, `item.test`, `alert.send`), which carry the session token, to that proxy: they stay on the
   configured nodes. A passive check of `system.run` is never retried once the agent may have received it, so a timeout

@@ -52,14 +52,8 @@ dotnet add package Community.Zabbix.Wire --prerelease
 
 `Community.Zabbix.Sdk` is the API client. `Community.Zabbix.Wire` is the client that sends values.
 
-> [!IMPORTANT]
-> No release has been published yet, so the two `dotnet add package` commands find no version to add. Until 1.0.0-rc.1 is
-> published, run only the first line, then add the two packages from a build of your own, with the commands in
-> [Use your own build](../start/install.md#use-your-own-build). Those commands run from the folder above `Hello`, so go back
-> to it first with `cd ..`, and come back with `cd Hello` before you run the program.
-
-The same holds for every `dotnet add package` command on this path: from a build of your own, name the version
-(`--version 1.0.0-rc.1`) in place of `--prerelease`.
+To use a build of your own instead, see [Use your own build](../start/install.md#use-your-own-build), and name the version
+(`--version 1.0.0-rc.1`) in place of `--prerelease` in every `dotnet add package` command on this path.
 
 ## Connect
 

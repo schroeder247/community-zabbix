@@ -314,21 +314,33 @@ public sealed class RedirectTests
         // The connect phase's failover moves the list the same way: the next server request starts at the node that answered.
         await using var target = Success();
         await using var healthy = Success();
-        FramesTests.Peer moved = Answering(_ => RedirectTo(target.Node, 1));
-        ZabbixServerNode gone = moved.Node;
-        using var link = new ZabbixNodeLink([gone, healthy.Node], null, null, null, null);
-        await using (moved)
+        // The node stops listening after its first answer, and its port stays bound, without listening, so it refuses: a free
+        // port could be given to another test's server, which answers. Another test may take it in between, and then a new node is asked.
+        for (int attempt = 1; ; attempt++)
         {
-            await link.Exchange(followRedirects: true)("{}"u8.ToArray(), TestContext.Current.CancellationToken);
-        }                                                                                 // then the node stops listening
-        // Its port stays bound, without listening, so it refuses: a free port could be given to another test's server, which answers.
-        using var held = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
-        held.Bind(new IPEndPoint(IPAddress.Loopback, gone.Port));
+            FramesTests.Peer moved = Answering(_ => RedirectTo(target.Node, 1));
+            ZabbixServerNode gone = moved.Node;
+            using var link = new ZabbixNodeLink([gone, healthy.Node], null, null, null, null);
+            await using (moved)
+            {
+                await link.Exchange(followRedirects: true)("{}"u8.ToArray(), TestContext.Current.CancellationToken);
+            }
+            using var held = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+            try
+            {
+                held.Bind(new IPEndPoint(IPAddress.Loopback, gone.Port));
+            }
+            catch (SocketException taken) when (taken.SocketErrorCode == SocketError.AddressAlreadyInUse && attempt < 5)
+            {
+                continue;
+            }
 
-        await link.Exchange(followRedirects: false)("{}"u8.ToArray(), TestContext.Current.CancellationToken);
+            await link.Exchange(followRedirects: false)("{}"u8.ToArray(), TestContext.Current.CancellationToken);
 
-        Assert.Equal(1, healthy.Frames.Reader.Count);
-        Assert.Equal([(target.Node, 1UL), (healthy.Node, 0UL), (gone, 0UL)], link.Entries);
+            Assert.Equal(1, healthy.Frames.Reader.Count);
+            Assert.Equal([(target.Node, 1UL), (healthy.Node, 0UL), (gone, 0UL)], link.Entries);
+            return;
+        }
     }
 
     [Fact]
