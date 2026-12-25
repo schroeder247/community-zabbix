@@ -163,7 +163,7 @@ These are the known gaps and deliberate limits of the release candidate, before 
   acknowledgement removes rows the other still holds: a store owns its table.
 - **A hybrid store answers for memory.** `ZabbixHybridStore<T>` reports a record kept once memory holds it, so a proxy's trapper
   answers `processed` for a value a killed process then loses, as Zabbix's proxy does with `ProxyBufferMode=hybrid`. A clean stop
-  saves it. A batch leased from memory when the process is killed is lost too, spilled or not. While a move to disk is under way,
+  saves it. A batch being sent from memory when the process is killed is lost too, until the store has spilled and committed it. While a move to disk is under way,
   memory can hold up to one batch more than `MemoryBufferSize`, which is an estimate of the values' size and not a measurement.
 - **One `ZabbixFileStore` per directory, on a local disk.** A lock file keeps a second store out. It flushes each commit to the
   disk; a file system that doesn't honour the flush or the lock, as some network ones don't, takes those promises with it.

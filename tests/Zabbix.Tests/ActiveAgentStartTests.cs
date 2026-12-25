@@ -213,7 +213,7 @@ public sealed class ActiveAgentStartTests
     {
         var time = new FakeTimeProvider();
         using var logs = new LogProbe();
-        using IHost host = Host(new ZabbixServerNode("127.0.0.1", FramesTests.ClosedPort()), time, logs, o =>
+        using IHost host = Host(new ZabbixServerNode("127.0.0.1", ClosedPorts.Next()), time, logs, o =>
         {
             o.WaitForServerAtStart = true;
             o.Resilience.Config.Retry.ShouldHandle = _ => PredicateResult.False();          // one attempt: nobody takes it

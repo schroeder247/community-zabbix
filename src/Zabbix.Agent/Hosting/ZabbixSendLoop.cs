@@ -71,7 +71,7 @@ public static class ZabbixSendLoop
     {
         ZabbixSendOptions send = context.Send;
         var run = new Run<T>(deliver, PipelineOf(context), operationKey: null, context.Time, context.Logger, context.Progress);
-        return RunAsync(new Batcher<T>(source, send.BatchSize, send.FlushInterval, context.Time, run), run, send.DrainTimeout, context.Time, cancellationToken, CancellationToken.None);
+        return RunAsync(new Batcher<T>(source, send.BatchSize, send.FlushInterval, context.Time, run), run, send.DrainTimeout, keeps: false, context.Time, cancellationToken, CancellationToken.None);
     }
 
     /// <summary>Runs over <paramref name="store"/>'s acknowledged face with the default context.</summary>
@@ -117,7 +117,7 @@ public static class ZabbixSendLoop
         ArgumentNullException.ThrowIfNull(context);
         ZabbixSendOptions send = context.Send;
         var run = new Run<T>(deliver, pipeline, operationKey, context.Time, context.Logger, context.Progress);
-        return RunAsync(new LeaseBatcher<T>(store, send.BatchSize, send.FlushInterval, context.Time, run), run, send.DrainTimeout, context.Time, cancellationToken, abandoning);
+        return RunAsync(new LeaseBatcher<T>(store, send.BatchSize, send.FlushInterval, context.Time, run), run, send.DrainTimeout, keeps: store.IsDurable, context.Time, cancellationToken, abandoning);
     }
 
     // A loop run on its own builds its pipeline from its context, as a component builds its Upload; a setting Polly refuses is
@@ -153,11 +153,15 @@ public static class ZabbixSendLoop
         _ => arguments.AttemptNumber + 1 < MaxDefectAttempts,
     };
 
-    private static async Task<long> RunAsync<T>(IBatches<T> batches, Run<T> run, TimeSpan window, TimeProvider time, CancellationToken cancellationToken, CancellationToken abandoning)
+    private static async Task<long> RunAsync<T>(IBatches<T> batches, Run<T> run, TimeSpan window, bool keeps, TimeProvider time, CancellationToken cancellationToken, CancellationToken abandoning)
     {
         // Deliveries run on their own token: the stop does not interrupt one, it starts the drain window; abandoning closes it.
         using var delivering = new CancellationTokenSource(Timeout.InfiniteTimeSpan, time);
-        using CancellationTokenRegistration stop = cancellationToken.Register(() => delivering.CancelAfter(window));
+        // A source that keeps what isn't delivered for the next process (a durable store) waits in the window only for a
+        // destination that answers: from a failure on, the stop is over. What a hybrid store has in memory is on disk only
+        // after it, and a container's engine may kill the process before the window ends.
+        if (keeps) run.Failed = () => { if (cancellationToken.IsCancellationRequested) delivering.Cancel(); };
+        using CancellationTokenRegistration stop = cancellationToken.Register(() => delivering.CancelAfter(keeps && run.IsFailing ? TimeSpan.Zero : window));
         using CancellationTokenRegistration abandon = abandoning.Register(delivering.Cancel);
 
         long taken = 0;
@@ -256,6 +260,13 @@ public static class ZabbixSendLoop
         private int _failed;
         private int _attempts;
         private bool _heldLogged;
+        private volatile bool _failing;
+
+        /// <summary>Whether the last attempt wasn't taken, and the batch is to be tried again.</summary>
+        public bool IsFailing => _failing;
+
+        /// <summary>Called after an attempt that wasn't taken, before the wait for the next one.</summary>
+        public Action? Failed { get; set; }
 
         public Run(Func<IReadOnlyList<T>, CancellationToken, ValueTask<ZabbixDelivery>> deliver, ResiliencePipeline pipeline, string? operationKey, TimeProvider time, ILogger logger, IProgress<ZabbixSendProgress>? progress)
         {
@@ -313,6 +324,7 @@ public static class ZabbixSendLoop
                 AgentLog.DeliveryDefect(_logger, batch.Count, _attempts, defect);
                 outcome = ZabbixSendOutcome.Rejected;
             }
+            _failing = false;
             switch (outcome)
             {
                 case ZabbixSendOutcome.Rejected:
@@ -388,6 +400,8 @@ public static class ZabbixSendLoop
                 AgentLog.DeliveryRetrying(_logger, count, arguments.AttemptNumber + 1, arguments.RetryDelay.TotalSeconds);
                 Report(ZabbixSendOutcome.Retried, count);
             }
+            _failing = true;
+            Failed?.Invoke();
         }
 
         private void Report(ZabbixSendOutcome outcome, int count) => _progress?.Report(new ZabbixSendProgress(outcome, count, _time.GetUtcNow()));

@@ -49,6 +49,7 @@ An application runs on the runtime of the .NET it targets, and the SDK you build
 | An application that targets `net11.0`, on a machine with the .NET 11 SDK | Nothing more. The SDK brings the .NET 11 runtime and the ASP.NET Core 11 runtime. |
 | An application that targets `net10.0`, on a machine with only the .NET 11 SDK | The .NET 10 runtime, and the ASP.NET Core 10 runtime if it uses `Community.Zabbix.Proxy`. |
 | An application that uses `Community.Zabbix.Proxy`, on a machine with no SDK | The ASP.NET Core runtime beside the .NET runtime, both of the version the application targets. |
+| The same application in a container | An `aspnet` base image (`mcr.microsoft.com/dotnet/aspnet`), not `runtime`: on `runtime` it ends at once, asking for `Microsoft.AspNetCore.App`. |
 | The [samples](../../samples/README.md), built from this repository with the .NET 11 SDK | Nothing more. Every sample targets `net10.0`, and `samples/Directory.Build.props` sets `RollForward` to `Major`, so a sample runs on the .NET 11 runtimes the SDK brings where .NET 10 isn't installed. |
 | The PowerShell modules | PowerShell alone. The modules carry the parts of ASP.NET Core their listeners use. |
 

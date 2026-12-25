@@ -48,9 +48,9 @@ public sealed class CertificateTrustOwnershipTests : IDisposable
     [Fact]
     public async Task A_wire_client_releases_the_certificates_and_keys_it_read_when_disposed()
     {
-        var wire = new ZabbixWireClient(new ZabbixWireClientOptions { Server = $"127.0.0.1:{ClosedPort()}", Connection = new ZabbixConnectionOptions { Tls = _certificate }, Resilience = RetryTesting.RequestAtOnce() });
+        var wire = new ZabbixWireClient(new ZabbixWireClientOptions { Server = $"127.0.0.1:{ClosedPorts.Next()}", Connection = new ZabbixConnectionOptions { Tls = _certificate }, Resilience = RetryTesting.RequestAtOnce() });
         await Assert.ThrowsAsync<SocketException>(() => wire.PingAsync(TestContext.Current.CancellationToken));
-        await Assert.ThrowsAsync<SocketException>(() => wire.GetAgentItemAsync($"127.0.0.1:{ClosedPort()}", "agent.ping", TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<SocketException>(() => wire.GetAgentItemAsync($"127.0.0.1:{ClosedPorts.Next()}", "agent.ping", TestContext.Current.CancellationToken));
         ZabbixCertificateTrust[] trust = [.. wire.Links.Select(link => link.Trust!)];
         Assert.Equal(2, trust.Length);
         Assert.All(trust, read => Assert.False(read.IsReleased));
@@ -63,8 +63,8 @@ public sealed class CertificateTrustOwnershipTests : IDisposable
     [Fact]
     public async Task A_wire_client_reads_its_certificate_and_key_once_and_one_agent_s_spellings_share_one_connection()
     {
-        int agent = ClosedPort();
-        using var wire = new ZabbixWireClient(new ZabbixWireClientOptions { Server = $"127.0.0.1:{ClosedPort()}", Connection = new ZabbixConnectionOptions { Tls = _certificate }, Resilience = RetryTesting.RequestAtOnce() });
+        int agent = ClosedPorts.Next();
+        using var wire = new ZabbixWireClient(new ZabbixWireClientOptions { Server = $"127.0.0.1:{ClosedPorts.Next()}", Connection = new ZabbixConnectionOptions { Tls = _certificate }, Resilience = RetryTesting.RequestAtOnce() });
 
         await Assert.ThrowsAsync<SocketException>(() => wire.PingAsync(TestContext.Current.CancellationToken));
         await Assert.ThrowsAsync<SocketException>(() => wire.GetAgentItemAsync($"localhost:{agent}", "agent.ping", TestContext.Current.CancellationToken));
@@ -89,7 +89,7 @@ public sealed class CertificateTrustOwnershipTests : IDisposable
     [Fact]
     public async Task A_sender_built_from_nodes_releases_its_certificate_and_key_when_disposed()
     {
-        var sender = new ZabbixSender([new ZabbixServerNode("127.0.0.1", ClosedPort())], new ZabbixConnectionOptions { Tls = _certificate });
+        var sender = new ZabbixSender([new ZabbixServerNode("127.0.0.1", ClosedPorts.Next())], new ZabbixConnectionOptions { Tls = _certificate });
         ZabbixCertificateTrust trust = sender.Link!.Trust!;
         Assert.False(trust.IsReleased);
 
@@ -123,7 +123,7 @@ public sealed class CertificateTrustOwnershipTests : IDisposable
     [Fact]
     public void A_getter_built_for_a_node_releases_its_certificate_and_key_when_disposed()
     {
-        var getter = new ZabbixGetter(new ZabbixServerNode("127.0.0.1", ClosedPort()), new ZabbixConnectionOptions { Tls = _certificate });
+        var getter = new ZabbixGetter(new ZabbixServerNode("127.0.0.1", ClosedPorts.Next()), new ZabbixConnectionOptions { Tls = _certificate });
         ZabbixCertificateTrust trust = getter.Link!.Trust!;
         Assert.False(trust.IsReleased);
 
@@ -135,7 +135,7 @@ public sealed class CertificateTrustOwnershipTests : IDisposable
     [Fact]
     public void A_server_wire_built_for_a_node_releases_its_certificate_and_key_when_disposed()
     {
-        var wire = new ZabbixServerWire(new ZabbixServerNode("127.0.0.1", ClosedPort()), "session", new ZabbixConnectionOptions { Tls = _certificate });
+        var wire = new ZabbixServerWire(new ZabbixServerNode("127.0.0.1", ClosedPorts.Next()), "session", new ZabbixConnectionOptions { Tls = _certificate });
         ZabbixCertificateTrust trust = wire.Link!.Trust!;
         Assert.False(trust.IsReleased);
 
@@ -147,7 +147,7 @@ public sealed class CertificateTrustOwnershipTests : IDisposable
     [Fact]
     public async Task An_agent_host_releases_each_destination_s_certificate_and_key_when_disposed()
     {
-        int[] ports = ClosedPorts(2);                                                       // two destinations: two distinct ports
+        int[] ports = [ClosedPorts.Next(), ClosedPorts.Next()];    // two destinations: two distinct ports
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddZabbixPushAgent("edge").AddSource(_ => AsyncEnumerable.Empty<ZabbixValue>())
@@ -171,7 +171,7 @@ public sealed class CertificateTrustOwnershipTests : IDisposable
     {
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddZabbixActiveAgent("edge").AddServerActive(new DnsEndPoint("127.0.0.1", ClosedPort())).Configure(o => o.Connection.Tls = _certificate);
+        services.AddZabbixActiveAgent("edge").AddServerActive(new DnsEndPoint("127.0.0.1", ClosedPorts.Next())).Configure(o => o.Connection.Tls = _certificate);
         ServiceProvider provider = services.BuildServiceProvider();
         ZabbixActiveAgent agent = provider.GetRequiredKeyedService<ZabbixActiveAgent>("edge");
         await agent.HostStartingAsync(TestContext.Current.CancellationToken);                  // the refresh fails to connect, and is logged
@@ -189,7 +189,7 @@ public sealed class CertificateTrustOwnershipTests : IDisposable
     {
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddZabbixActiveProxy("proxy-01").WithServer(new System.Net.DnsEndPoint("127.0.0.1", ClosedPort()))
+        services.AddZabbixActiveProxy("proxy-01").WithServer(new System.Net.DnsEndPoint("127.0.0.1", ClosedPorts.Next()))
             .Listen(IPAddress.Loopback, 0)
             .AllowPeer(System.Net.IPAddress.Loopback)
             .Configure(o => o.Connection.Tls = _certificate);
@@ -230,28 +230,5 @@ public sealed class CertificateTrustOwnershipTests : IDisposable
         string path = Path.Combine(_directory, name);
         File.WriteAllText(path, pem);
         return path;
-    }
-
-    // A port nothing listens on: bound, read and released, so a connect to it is refused rather than answered.
-    private static int ClosedPort() => ClosedPorts(1)[0];
-
-    // As many such ports, distinct: each is held bound until all are read, so the system cannot hand one out twice.
-    private static int[] ClosedPorts(int count)
-    {
-        var probes = new List<TcpListener>(count);
-        try
-        {
-            for (int i = 0; i < count; i++)
-            {
-                var probe = new TcpListener(IPAddress.Loopback, 0);
-                probes.Add(probe);
-                probe.Start();
-            }
-            return [.. probes.Select(probe => ((IPEndPoint)probe.LocalEndpoint).Port)];
-        }
-        finally
-        {
-            foreach (TcpListener probe in probes) probe.Dispose();
-        }
     }
 }

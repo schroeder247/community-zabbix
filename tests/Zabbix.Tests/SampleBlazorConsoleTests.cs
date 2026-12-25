@@ -23,7 +23,7 @@ public sealed class SampleBlazorConsoleTests : IAsyncDisposable
     private readonly SettingsFile _file;
     private readonly ComponentFactory _factory;
     private readonly ComponentManager _manager;
-    private readonly int _port = FramesTests.ClosedPort();
+    private readonly int _port = FreePort();
 
     public SampleBlazorConsoleTests()
     {
@@ -252,5 +252,13 @@ public sealed class SampleBlazorConsoleTests : IAsyncDisposable
         {
             return false;
         }
+    }
+
+    // A port that was free a moment ago: what the page starts listens on it, so it can't be held (ClosedPorts).
+    private static int FreePort()
+    {
+        using var probe = new TcpListener(IPAddress.Loopback, 0);
+        probe.Start();
+        return ((IPEndPoint)probe.LocalEndpoint).Port;
     }
 }

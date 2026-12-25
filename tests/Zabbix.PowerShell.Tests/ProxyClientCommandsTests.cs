@@ -423,13 +423,7 @@ public sealed class ProxyClientCommandsTests
         // script's row for the same site is not supported too (state 1) and carries the reason, never a status of 0.
         string folder = Directory.CreateTempSubdirectory("zbx-sample-proxy-").FullName;
         string inventory = Path.Combine(folder, "inventory.json");
-        using (var closed = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0))
-        {
-            closed.Start();
-            int port = ((System.Net.IPEndPoint)closed.LocalEndpoint).Port;
-            closed.Stop();
-            await File.WriteAllTextAsync(inventory, "{\"sites\":[{\"name\":\"web\",\"url\":\"http://127.0.0.1:" + port + "/\"}]}", TestContext.Current.CancellationToken);
-        }
+        await File.WriteAllTextAsync(inventory, "{\"sites\":[{\"name\":\"web\",\"url\":\"http://127.0.0.1:" + ClosedPorts.Next() + "/\"}]}", TestContext.Current.CancellationToken);
         string sample = Path.Combine(ModuleUnderTest.RepositoryRoot, "samples", "PowerShellProxy", "CustomProxy.ps1");
         FakeTrapper server = FakeTrapper.Start();
         server.On("proxy config", $$"""
@@ -525,6 +519,38 @@ public sealed class ProxyClientCommandsTests
 
             JsonElement frame = await WaitForAsync(server, "proxy data", static frame => frame.TryGetProperty("tasks", out _));
             Assert.Equal("handled: ls", frame.GetProperty("tasks")[0].GetProperty("info").GetString());
+            Assert.Equal(3, frame.GetProperty("tasks")[0].GetProperty("parent_taskid").GetInt64());
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
+            await server.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task Register_ZbxProxyTaskHandler_of_an_active_proxy_reports_a_command_that_throws_as_failed_with_its_message()
+    {
+        FakeTrapper server = FakeTrapper.Start();
+        server.On("proxy config", "{}");
+        int replies = 0;
+        // The task answers the first upload that carries the provider's page: the session also uploads on its interval,
+        // and an answer to one of those, before the handler is registered, would hand the task to no handler.
+        server.On("proxy data", frame => frame.TryGetProperty("history data", out _) && Interlocked.Increment(ref replies) == 1
+            ? """{"response":"success","tasks":[{"type":2,"clock":9,"ttl":0,"command_type":0,"command":"ls","execute_on":1,"parent_taskid":3}]}"""
+            : """{"response":"success"}""");
+        using Shell shell = Shell.Open();
+        try
+        {
+            shell.Invoke($"Start-ZbxActiveProxy probe zbx-proxy '127.0.0.1:{server.Port}' -RefreshInterval 00:00:00.050 -Confirm:$false");
+            // The handler first: the provider's page is what makes the session upload, and the first upload's answer
+            // carries the task; a handler registered after it races the task.
+            Run registered = shell.Invoke("Register-ZbxProxyTaskHandler probe { param($task) throw 'no ' + $task.Command } -PassThru");
+            Assert.Empty(registered.Errors);
+            shell.Invoke("Register-ZbxProxyDataProvider probe { [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.ZabbixProxyHistoryItem[]]@([Community.Zabbix.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'kick'))) }");
+
+            JsonElement frame = await WaitForAsync(server, "proxy data", static frame => frame.TryGetProperty("tasks", out _));
+            Assert.Equal((1, "no ls"), (frame.GetProperty("tasks")[0].GetProperty("status").GetInt32(), frame.GetProperty("tasks")[0].GetProperty("info").GetString()));
             Assert.Equal(3, frame.GetProperty("tasks")[0].GetProperty("parent_taskid").GetInt64());
         }
         finally

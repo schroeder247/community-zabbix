@@ -18,9 +18,9 @@ SPDX-License-Identifier: MPL-2.0
          stream's test to read and no SIGTERM for the session script's test to send. Without the repository's own tests (ZabbixRepositoryTests=false, CI's Windows and macOS
          legs), that many fewer. A run that executes fewer fails, so a test silently dropped from discovery cannot pass
          unnoticed. -->
-    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Linux'))">3288</ZabbixTestFloor>
-    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Windows'))">3286</ZabbixTestFloor>
-    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('OSX'))">3288</ZabbixTestFloor>
+    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Linux'))">3322</ZabbixTestFloor>
+    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('Windows'))">3320</ZabbixTestFloor>
+    <ZabbixTestFloor Condition="$([MSBuild]::IsOSPlatform('OSX'))">3322</ZabbixTestFloor>
     <ZabbixRepositoryTestCount>129</ZabbixRepositoryTestCount>
     <ZabbixTestFloor Condition="'$(ZabbixRepositoryTests)' == 'false'">$([MSBuild]::Subtract($(ZabbixTestFloor), $(ZabbixRepositoryTestCount)))</ZabbixTestFloor>
     <TestingPlatformCommandLineArguments Condition="'$(ZabbixInnerLoop)' != 'true'">$(TestingPlatformCommandLineArguments) --minimum-expected-tests $(ZabbixTestFloor)</TestingPlatformCommandLineArguments>
@@ -57,6 +57,8 @@ SPDX-License-Identifier: MPL-2.0
     <!-- HelpGenTests: the help generator's source reader and MAML writer, called in-process on a checked-in sample. -->
     <ProjectReference Include="../../tools/Zabbix.PowerShell.HelpGen/Zabbix.PowerShell.HelpGen.csproj" />
     <Using Include="Xunit" />
+    <Compile Include="../Zabbix.Tests/ClosedPorts.cs" Link="ClosedPorts.cs" />
+    <Using Include="Community.Zabbix.Tests" />
   </ItemGroup>
   <ItemGroup>
     <!-- ZabbixTypesPs1XmlTests's own input: the same description ZabbixTypesEmitter/ZabbixApiEmitter/

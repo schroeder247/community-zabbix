@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // SPDX-FileCopyrightText: 2026 Community Zabbix contributors
 // SPDX-License-Identifier: MPL-2.0
-using System.Net;
 using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Text;
@@ -115,10 +114,7 @@ public sealed class ZabbixSenderTests
     public async Task A_refused_connection_is_logged_and_thrown()
     {
         var logs = new FakeLogCollector();
-        using var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
+        int port = ClosedPorts.Next();
         using var sender = new ZabbixSender([new ZabbixServerNode("127.0.0.1", port)], new ZabbixConnectionOptions { Timeout = RefusedWithin }, null, new FakeLogger<ZabbixSender>(logs));
 
         await Assert.ThrowsAsync<SocketException>(async () => await sender.SendAsync([new ZabbixValue("h", "k", "1", DateTimeOffset.UnixEpoch)], TestContext.Current.CancellationToken));
@@ -129,10 +125,7 @@ public sealed class ZabbixSenderTests
     [Fact]
     public async Task A_refused_connection_is_a_retry_verdict_not_a_dropped_exception()
     {
-        using var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
+        int port = ClosedPorts.Next();
         using var sender = new ZabbixSender([new ZabbixServerNode("127.0.0.1", port)], new ZabbixConnectionOptions { Timeout = RefusedWithin });
 
         ZabbixSendOutcome delivery = (await sender.DeliverAsync([new ZabbixValue("h", "k", "1", DateTimeOffset.UnixEpoch)], TestContext.Current.CancellationToken)).Outcome;

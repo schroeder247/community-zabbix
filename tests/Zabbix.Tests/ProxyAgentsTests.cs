@@ -288,6 +288,9 @@ public sealed class ProxyAgentsTests
 
     // ----- the macro function fmttime -------------------------------------------------------------------------------------
 
+    // The fields of strftime that depend on the date, compared with what glibc writes in the C locale.
+    private const string EveryField = "%A|%B|%c|%C|%D|%e|%g|%G|%h|%k|%l|%P|%r|%R|%U|%w|%W|%x|%X|%V|%n%t|%Q|%Oe|%j";
+
     [Theory]
     [InlineData("1700000000", "%Y-%m-%d %H:%M:%S", null, "2023-11-14 22:13:20")]
     [InlineData("2023-11-14T22:13:20", "%d.%m.%y %I:%M %p", null, "14.11.23 10:13 PM")]
@@ -298,6 +301,18 @@ public sealed class ProxyAgentsTests
     [InlineData("1700000000", "%F %T", "+1d-2h", "2023-11-15 20:13:20")]
     [InlineData("1700000000", "%a %b %j %V %u %%", null, "Tue Nov 318 46 2 %")]
     [InlineData("1700000000", "%s %z", null, "1700000000 +0000")]
+    [InlineData("1704067199", EveryField, null, "Sunday|December|Sun Dec 31 23:59:59 2023|20|12/31/23|31|23|2023|Dec|23|11|pm|11:59:59 PM|23:59|53|0|52|12/31/23|23:59:59|52|\n\t|%Q|31|365")]
+    [InlineData("1609632000", EveryField, null, "Sunday|January|Sun Jan  3 00:00:00 2021|20|01/03/21| 3|20|2020|Jan| 0|12|am|12:00:00 AM|00:00|01|0|00|01/03/21|00:00:00|53|\n\t|%Q| 3|003")]
+    [InlineData("1293840000", EveryField, null, "Saturday|January|Sat Jan  1 00:00:00 2011|20|01/01/11| 1|10|2010|Jan| 0|12|am|12:00:00 AM|00:00|00|6|00|01/01/11|00:00:00|52|\n\t|%Q| 1|001")]
+    [InlineData("1483272000", EveryField, null, "Sunday|January|Sun Jan  1 12:00:00 2017|20|01/01/17| 1|16|2016|Jan|12|12|pm|12:00:00 PM|12:00|01|0|00|01/01/17|12:00:00|52|\n\t|%Q| 1|001")]
+    [InlineData("1700000000", "%T", "+90s/m", "22:14:00")]
+    [InlineData("1700000000", "%T", "-15m/h", "21:00:00")]
+    [InlineData("1700000000", "%F", "+2w", "2023-11-28")]
+    [InlineData("1700000000", "%F", "+1y/y", "2024-01-01")]
+    [InlineData("1700000000", "%T", "/s", "22:13:20")]
+    [InlineData("1700000000", "%F", "/q", null)]
+    [InlineData("1700000000", "%F", "+1q", null)]
+    [InlineData("1700000000", "%F", "/", null)]
     [InlineData("soon", "%F", null, null)]
     [InlineData("1700000000", "%F", "1d", null)]
     [InlineData("1700000000", "%F", "-9999y", null)]

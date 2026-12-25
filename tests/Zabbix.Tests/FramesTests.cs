@@ -128,15 +128,6 @@ public sealed class FramesTests
         Assert.Equal(7, double.Parse(received.GetStructuredStateValue("ElapsedSeconds")!, System.Globalization.CultureInfo.InvariantCulture), precision: 3);
     }
 
-    internal static int ClosedPort()
-    {
-        using var closed = new TcpListener(IPAddress.Loopback, 0);
-        closed.Start();
-        int port = ((IPEndPoint)closed.LocalEndpoint).Port;
-        closed.Stop();
-        return port;
-    }
-
     [Fact]
     public async Task A_node_that_fails_after_the_write_is_not_sent_again_and_the_next_call_starts_at_the_next_node()
     {
@@ -165,7 +156,7 @@ public sealed class FramesTests
     {
         await using var answering = new Peer(Peer.Answer);
         var logs = new FakeLogCollector();
-        using var sender = new ZabbixSender([new ZabbixServerNode("127.0.0.1", ClosedPort()), answering.Node], new ZabbixConnectionOptions { Timeout = TimeSpan.FromSeconds(30) }, null, new FakeLogger<ZabbixSender>(logs));
+        using var sender = new ZabbixSender([new ZabbixServerNode("127.0.0.1", ClosedPorts.Next()), answering.Node], new ZabbixConnectionOptions { Timeout = TimeSpan.FromSeconds(30) }, null, new FakeLogger<ZabbixSender>(logs));
 
         await sender.SendAsync([Value], TestContext.Current.CancellationToken);
         await sender.SendAsync([Value], TestContext.Current.CancellationToken);
@@ -179,7 +170,7 @@ public sealed class FramesTests
     [Fact]
     public async Task When_no_node_can_be_connected_the_last_nodes_failure_is_thrown()
     {
-        int port = ClosedPort();
+        int port = ClosedPorts.Next();
         using var sender = new ZabbixSender([new ZabbixServerNode("127.0.0.1", port), new ZabbixServerNode("127.0.0.1", port)], new ZabbixConnectionOptions { Timeout = TimeSpan.FromSeconds(30) });
 
         await Assert.ThrowsAsync<SocketException>(async () => await sender.SendAsync([Value], TestContext.Current.CancellationToken));
@@ -411,7 +402,7 @@ public sealed class FramesTests
     public async Task A_failed_exchange_carries_error_type_on_the_span_and_the_duration()
     {
         using var capture = new Capture();
-        ZabbixExchangeCallback exchange = ZabbixFrames.Connect(new ZabbixServerNode("127.0.0.1", ClosedPort()), telemetry: capture.Telemetry);
+        ZabbixExchangeCallback exchange = ZabbixFrames.Connect(new ZabbixServerNode("127.0.0.1", ClosedPorts.Next()), telemetry: capture.Telemetry);
 
         await Assert.ThrowsAsync<SocketException>(async () => await exchange("{}"u8.ToArray(), TestContext.Current.CancellationToken));
 
@@ -426,7 +417,7 @@ public sealed class FramesTests
     {
         await using var answering = new Peer(Peer.Answer);
         using var capture = new Capture();
-        int refused = ClosedPort();
+        int refused = ClosedPorts.Next();
         ZabbixExchangeCallback exchange = ZabbixFrames.Over([new ZabbixServerNode("127.0.0.1", refused), answering.Node], telemetry: capture.Telemetry);
 
         await exchange("{}"u8.ToArray(), TestContext.Current.CancellationToken);

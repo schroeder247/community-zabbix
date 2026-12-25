@@ -402,7 +402,7 @@ public sealed class BundledItemsTests : IDisposable
         Assert.Equal("1", await ValueAsync(items, $"net.tcp.port[127.0.0.1,{port}]"));
         Assert.Equal("1", await ValueAsync(items, $"net.tcp.service[tcp,127.0.0.1,{port}]"));
         Assert.Equal("1", await ValueAsync(items, $"net.tcp.listen[{port}]"));
-        listener.Stop();
+        port = ClosedPorts.Next();
         Assert.Equal("0", await ValueAsync(items, $"net.tcp.port[127.0.0.1,{port}]"));
         Assert.Equal("0.000000", await ValueAsync(items, $"net.tcp.service.perf[tcp,127.0.0.1,{port}]"));
         Assert.Equal("The key's third parameter is not valid.", await ErrorAsync(items, "net.tcp.service[tcp]"));

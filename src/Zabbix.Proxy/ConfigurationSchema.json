@@ -416,7 +416,7 @@
               },
               "DrainTimeout": {
                 "type": "string",
-                "description": "How long a stopping proxy keeps trying to send what it holds: the loss window at shutdown for a memory store.",
+                "description": "How long a stopping proxy keeps trying to send what it holds: the loss window at shutdown for a memory store. With a durable or hybrid store the proxy stops at the first page the server doesn't take, since the store keeps the values.",
                 "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
                 "default": "00:00:30"
               },

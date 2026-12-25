@@ -123,7 +123,7 @@ internal sealed class ZabbixTlsAcceptor : IDisposable
         if (first.Buffer.IsEmpty)
         {
             transport.Input.AdvanceTo(first.Buffer.Start);
-            throw new EndOfStreamException("The peer closed before sending anything.");
+            throw new ZabbixNothingSentException();
         }
         byte kind = first.Buffer.FirstSpan[0];
         transport.Input.AdvanceTo(first.Buffer.Start);                                    // peeked, not consumed

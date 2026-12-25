@@ -5,8 +5,6 @@
 // SPDX-License-Identifier: MPL-2.0
 using System.Collections.Concurrent;
 using System.Diagnostics;
-using System.Net;
-using System.Net.Sockets;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
@@ -27,7 +25,7 @@ public sealed class WireTrustReleaseTests : IDisposable, IObserver<DiagnosticLis
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("zbx-trust-ps-").FullName;
     private readonly string _certificate;
-    private readonly int _port = ClosedPort();
+    private readonly int _port = ClosedPorts.Next();
     private readonly ConcurrentQueue<ZabbixWireLink> _opened = new();
     private readonly ConcurrentQueue<ZabbixWireClient> _clients = new();
     private readonly ConcurrentBag<IDisposable> _subscriptions = [];
@@ -154,13 +152,5 @@ public sealed class WireTrustReleaseTests : IDisposable, IObserver<DiagnosticLis
         string path = Path.Combine(_directory, name);
         File.WriteAllText(path, pem);
         return path;
-    }
-
-    // A port nothing listens on: bound, read and released, so a connect to it is refused rather than answered.
-    private static int ClosedPort()
-    {
-        using var probe = new TcpListener(IPAddress.Loopback, 0);
-        probe.Start();
-        return ((IPEndPoint)probe.LocalEndpoint).Port;
     }
 }

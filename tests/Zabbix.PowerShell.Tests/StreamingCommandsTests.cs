@@ -64,6 +64,33 @@ public sealed class StreamingCommandsTests
         Assert.Equal(100UL, value.ItemId);
     }
 
+    [Theory]
+    [InlineData("none*.ndjson", "ZabbixFileNotFound,")]
+    [InlineData("none.ndjson", "ZabbixFileNotFound,")]
+    [InlineData("*.ndjson", "ZabbixFileAmbiguous,")]
+    public void A_path_that_names_no_file_or_several_is_one_error_that_says_which(string pattern, string error)
+    {
+        string folder = Directory.CreateTempSubdirectory("zbx-stream-").FullName;
+        try
+        {
+            File.WriteAllText(Path.Combine(folder, "a.ndjson"), ItemLine + "\n");
+            File.WriteAllText(Path.Combine(folder, "b.ndjson"), EventLine + "\n");
+            using Shell shell = Shell.Open();
+
+            Run refused = shell.Invoke($"Read-ZbxConnectorStream -Path '{Path.Combine(folder, pattern)}'");
+            Run one = shell.Invoke($"Read-ZbxConnectorStream -Path '{Path.Combine(folder, "a*")}'");
+
+            Assert.StartsWith(error, Assert.Single(refused.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+            Assert.Empty(refused.Output);
+            Assert.Empty(one.Errors);
+            Assert.IsType<ZabbixConnectorValue>(Assert.Single(one.Output).BaseObject);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
     [Fact]
     public async Task A_fifo_s_records_are_dispatched_as_the_connector_writes_them()
     {

@@ -125,8 +125,8 @@ public sealed class ServerActiveTests
     public async Task Two_calls_are_two_destinations_each_with_a_status_of_its_own()
     {
         await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("edge")
-            .AddServerActive(cluster => cluster.AddNode(new DnsEndPoint("127.0.0.1", FramesTests.ClosedPort())).AddNode(new DnsEndPoint("127.0.0.2", FramesTests.ClosedPort())))
-            .AddServerActive(new DnsEndPoint("127.0.0.3", FramesTests.ClosedPort()))
+            .AddServerActive(cluster => cluster.AddNode(new DnsEndPoint("127.0.0.1", ClosedPorts.Next())).AddNode(new DnsEndPoint("127.0.0.2", ClosedPorts.Next())))
+            .AddServerActive(new DnsEndPoint("127.0.0.3", ClosedPorts.Next()))
             .Build();
 
         await agent.StartAsync(TestContext.Current.CancellationToken);

@@ -209,6 +209,59 @@ public sealed class SendLoopTests
         Assert.Equal([1, 2, 3], delivered);                                           // and what the store had ready followed it
     }
 
+    [Theory]
+    [InlineData(true)]    // the destination was failing when the stop came
+    [InlineData(false)]   // and fails after it
+    public async Task A_stop_over_a_durable_store_does_not_wait_for_a_destination_that_fails(bool failingBefore)
+    {
+        // A container's engine kills a process that takes longer than 10 seconds to stop, and what a hybrid store holds in
+        // memory is on disk once the stop is over. The fake clock never moves, so a window that is waited for is never over.
+        string directory = Path.Combine(Path.GetTempPath(), $"zbx-loop-{Guid.NewGuid():N}");
+        var policy = new ZabbixStorePolicy<ZabbixValue> { Name = "loop" };
+        var failed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (failingBefore) release.SetResult();
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var stop = new CancellationTokenSource();
+        try
+        {
+            await using (var durable = new ZabbixFileStore(directory, policy))
+            await using (var store = new ZabbixHybridStore<ZabbixValue>(durable))
+            {
+                Task<long> loop = ZabbixSendLoop.RunAsync<ZabbixValue>(store, async (_, _) =>
+                    {
+                        entered.TrySetResult();
+                        await release.Task;
+                        throw new IOException("the server is away");
+                    }, new ZabbixSendLoopContext { Send = new ZabbixSendOptions { BatchSize = 1 }, Time = new FakeTimeProvider(), Progress = new Failures(failed) }, stop.Token);
+                Assert.True(store.TryWrite(new ZabbixValue("web-01", "cpu", "1", DateTimeOffset.UtcNow)));
+                await (failingBefore ? failed.Task : entered.Task).WaitAsync(Guard, TestContext.Current.CancellationToken);
+
+                await stop.CancelAsync();
+                release.TrySetResult();
+
+                Assert.Equal(0, await loop.WaitAsync(Guard, TestContext.Current.CancellationToken));
+            }
+
+            await using var next = new ZabbixFileStore(directory, policy);
+            Assert.True(await next.WaitToLeaseAsync(TestContext.Current.CancellationToken));
+            Assert.True(next.TryLease(out ZabbixStoreEntry<ZabbixValue> kept));
+            Assert.Equal("1", kept.Record.Value);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    private sealed class Failures(TaskCompletionSource failed) : IProgress<ZabbixSendProgress>
+    {
+        public void Report(ZabbixSendProgress value)
+        {
+            if (value.Outcome == ZabbixSendOutcome.Retried) failed.TrySetResult();
+        }
+    }
+
     [Fact]
     public async Task When_the_window_closes_the_batch_goes_back_to_a_store_that_still_takes_writes()
     {

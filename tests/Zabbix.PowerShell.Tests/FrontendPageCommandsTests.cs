@@ -133,6 +133,40 @@ public sealed class FrontendPageCommandsTests
         Assert.Equal([page, page, page], run.Output.Select(output => (Uri)output.BaseObject));
     }
 
+    [Theory]
+    [InlineData("ZabbixHostGroupId", "hostgroup.get", "groupid")]
+    [InlineData("ZabbixTemplateId", "template.get", "templateid")]
+    [InlineData("ZabbixTemplateGroupId", "templategroup.get", "groupid")]
+    [InlineData("ZabbixItemId", "item.get", "itemid")]
+    [InlineData("ZabbixTriggerId", "trigger.get", "triggerid")]
+    [InlineData("ZabbixGraphId", "graph.get", "graphid")]
+    [InlineData("ZabbixDiscoveryRuleId", "discoveryrule.get", "itemid")]
+    [InlineData("ZabbixHttpTestId", "httptest.get", "httptestid")]
+    [InlineData("ZabbixDashboardId", "dashboard.get", "dashboardid")]
+    [InlineData("ZabbixMapId", "map.get", "sysmapid")]
+    [InlineData("ZabbixMaintenanceId", "maintenance.get", "maintenanceid")]
+    [InlineData("ZabbixUserId", "user.get", "userid")]
+    [InlineData("ZabbixUserGroupId", "usergroup.get", "usrgrpid")]
+    [InlineData("ZabbixProxyId", "proxy.get", "proxyid")]
+    [InlineData("ZabbixNetworkDiscoveryRuleId", "drule.get", "druleid")]
+    [InlineData("ZabbixActionId", "action.get", "actionid")]
+    [InlineData("ZabbixMediaTypeId", "mediatype.get", "mediatypeid")]
+    [InlineData("ZabbixScriptId", "script.get", "scriptid")]
+    [InlineData("ZabbixServiceId", "service.get", "serviceid")]
+    [InlineData("ZabbixSlaId", "sla.get", "slaid")]
+    public async Task The_typed_id_of_every_kind_with_a_page_reads_its_own_object_and_links_it(string type, string method, string field)
+    {
+        (FakeZabbix server, Shell shell, ConcurrentQueue<Uri> _) = await ConnectAsync("8.0.0");
+        await using FakeZabbix __ = server;
+        using Shell ___ = shell;
+        server.On(method, $$"""[{"{{field}}":"77","name":"n","eventsource":"0","hosts":[{"hostid":"10084","status":"0"}]}]""");
+
+        Run run = shell.Invoke($"[Community.Zabbix.{type}]77 | Show-ZbxPage -PassThru");
+
+        Assert.Empty(run.Errors);
+        Assert.Contains($"{field}=77", Assert.IsType<Uri>(Assert.Single(run.Output).BaseObject).Query, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task A_typed_id_of_an_object_with_no_page_says_so()
     {
