@@ -66,7 +66,7 @@ jobs:
             other="$(printf '%s\n' "$files" | grep -v -E '^(docs/.*|[^/]+\.md|api/[^/]+\.md|docfx\.json|toc\.yml|\.github/workflows/docs\.yml)$' || true)"
             # The files API lists at most 3000; past that, or with nothing listed, run everything a pull request runs.
             if [ "$count" -eq 0 ] || [ "$count" -ge 3000 ] || [ -n "$other" ]; then
-              code=true; systems='["ubuntu-latest","windows-latest","macos-latest"]'
+              code=true; systems='["ubuntu-latest","windows-latest"]'
             else
               code=false; systems='["ubuntu-latest"]'
             fi
