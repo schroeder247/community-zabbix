@@ -245,12 +245,13 @@ on Windows' own counters, services and WMI. The two proxies run against the lab:
 `tests/Zabbix.PowerShell.Pester/Samples.Tests.ps1`, in the smoke and the nightly. `Zabbix.PowerShell.Tests` parses every
 sample script.
 
-Three tests reach a system CI doesn't have, and run only when their variable names it:
+Four tests reach a system CI doesn't have, and run only when their variable names it:
 
 | Variable | Form | Runs |
 | --- | --- | --- |
 | `ZABBIX_TEST_RESTART_SERVICE` | a service's name | WindowsServices' restarter on that service, on Windows. The account must be allowed to stop and start it |
 | `ZABBIX_TEST_WMI_MACHINE` | a machine's name | WmiQueries' `os` query on that machine over DCOM, as this account, or as `ZABBIX_WMI_USER` with `ZABBIX_WMI_PASSWORD` |
+| `ZABBIX_TEST_AD_DOMAIN` | a domain, or one of its controllers | WindowsHostDiscovery's Active Directory reader on that domain, on Windows, as this account. It creates a computer account named `ZBXTEST-…`, disables it and deletes it, in `CN=Computers` or in the unit `ZABBIX_TEST_AD_UNIT` names (`OU=Lab`), where this account must be allowed to |
 | `ZABBIX_TEST_LDAP` | a file | LdapDirectory's searches, from a file shaped as `searches.json`, against its directory, with `ZABBIX_LDAP_PASSWORD` for a simple bind |
 
 ## The lab
