@@ -87,7 +87,7 @@ public sealed class WireResilienceTests
 
         // Unsent: no node took the connection, so the frame went nowhere; it goes again, to the trapper that answers.
         await using var answering = new FramesTests.Peer(FramesTests.Peer.Answer);
-        using var down = new ZabbixWireLink([new DnsEndPoint("127.0.0.1", FramesTests.ClosedPort())]);
+        using var down = new ZabbixWireLink([new DnsEndPoint("127.0.0.1", ClosedPorts.Next())]);
         using var up = new ZabbixWireLink([answering.Node.ToDnsEndPoint()]);
         var failures = new List<Exception>();
         int calls = 0;
@@ -142,7 +142,7 @@ public sealed class WireResilienceTests
     public async Task A_write_no_node_received_is_sent_again(string request)
     {
         await using var answering = new FramesTests.Peer(FramesTests.Peer.Answer);
-        using var down = new ZabbixWireLink([new DnsEndPoint("127.0.0.1", FramesTests.ClosedPort())]);
+        using var down = new ZabbixWireLink([new DnsEndPoint("127.0.0.1", ClosedPorts.Next())]);
         using var up = new ZabbixWireLink([answering.Node.ToDnsEndPoint()]);
         int calls = 0;
         using var wire = new ZabbixWireClient((payload, token) => (Interlocked.Increment(ref calls) == 1 ? down.AsExchange() : up.AsExchange())(payload, token),

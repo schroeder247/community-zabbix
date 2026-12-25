@@ -57,6 +57,8 @@ SPDX-License-Identifier: MPL-2.0
     <!-- HelpGenTests: the help generator's source reader and MAML writer, called in-process on a checked-in sample. -->
     <ProjectReference Include="../../tools/Zabbix.PowerShell.HelpGen/Zabbix.PowerShell.HelpGen.csproj" />
     <Using Include="Xunit" />
+    <Compile Include="../Zabbix.Tests/ClosedPorts.cs" Link="ClosedPorts.cs" />
+    <Using Include="Community.Zabbix.Tests" />
   </ItemGroup>
   <ItemGroup>
     <!-- ZabbixTypesPs1XmlTests's own input: the same description ZabbixTypesEmitter/ZabbixApiEmitter/

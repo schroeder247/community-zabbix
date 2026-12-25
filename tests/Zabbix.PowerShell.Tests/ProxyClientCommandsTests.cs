@@ -423,13 +423,7 @@ public sealed class ProxyClientCommandsTests
         // script's row for the same site is not supported too (state 1) and carries the reason, never a status of 0.
         string folder = Directory.CreateTempSubdirectory("zbx-sample-proxy-").FullName;
         string inventory = Path.Combine(folder, "inventory.json");
-        using (var closed = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0))
-        {
-            closed.Start();
-            int port = ((System.Net.IPEndPoint)closed.LocalEndpoint).Port;
-            closed.Stop();
-            await File.WriteAllTextAsync(inventory, "{\"sites\":[{\"name\":\"web\",\"url\":\"http://127.0.0.1:" + port + "/\"}]}", TestContext.Current.CancellationToken);
-        }
+        await File.WriteAllTextAsync(inventory, "{\"sites\":[{\"name\":\"web\",\"url\":\"http://127.0.0.1:" + ClosedPorts.Next() + "/\"}]}", TestContext.Current.CancellationToken);
         string sample = Path.Combine(ModuleUnderTest.RepositoryRoot, "samples", "PowerShellProxy", "CustomProxy.ps1");
         FakeTrapper server = FakeTrapper.Start();
         server.On("proxy config", $$"""

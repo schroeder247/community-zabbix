@@ -809,10 +809,7 @@ public sealed class ProxyTests
     [Fact]
     public async Task An_unreachable_server_leaves_the_held_configuration_and_logs_a_warning()
     {
-        using var closed = new TcpListener(IPAddress.Loopback, 0);
-        closed.Start();
-        int port = ((IPEndPoint)closed.LocalEndpoint).Port;
-        closed.Stop();                                                                        // nothing listens there now
+        int port = ClosedPorts.Next();
 
         // No answer at all would hold a waiting start: this proxy starts without waiting, and its loop's first pull fails.
         await using Running proxy = await StartAsync(new ZabbixServerNode("127.0.0.1", port), o =>

@@ -56,7 +56,7 @@ public sealed class ZabbixWireClientTests
     public async Task The_nodes_of_an_HA_cluster_are_tried_in_order()
     {
         (int port, Task<int> received) = MockTrapper.Collect(1);
-        using var wire = new ZabbixWireClient($"127.0.0.1:{FramesTests.ClosedPort()};127.0.0.1:{port}");
+        using var wire = new ZabbixWireClient($"127.0.0.1:{ClosedPorts.Next()};127.0.0.1:{port}");
 
         await wire.SendAsync([Value], TestContext.Current.CancellationToken);
 
@@ -67,7 +67,7 @@ public sealed class ZabbixWireClientTests
     public async Task A_client_built_from_endpoints_tries_them_in_order_as_one_cluster()
     {
         (int port, Task<int> received) = MockTrapper.Collect(1);
-        using var wire = new ZabbixWireClient(new DnsEndPoint("127.0.0.1", FramesTests.ClosedPort()), new DnsEndPoint("127.0.0.1", port));
+        using var wire = new ZabbixWireClient(new DnsEndPoint("127.0.0.1", ClosedPorts.Next()), new DnsEndPoint("127.0.0.1", port));
         using var listened = new ZabbixWireClient(new IPEndPoint(IPAddress.Loopback, port));     // what a listener hands out
 
         await wire.SendAsync([Value], TestContext.Current.CancellationToken);
@@ -490,7 +490,7 @@ public sealed class ZabbixWireClientTests
         var logs = new FakeLogCollector();
         using var provider = new FakeLoggerProvider(logs);
         using var loggers = new LoggerFactory([provider]);
-        using var wire = new ZabbixWireClient(new ZabbixWireClientOptions { Server = $"127.0.0.1:{FramesTests.ClosedPort()};{standby.Node}", Resilience = RetryTesting.RequestAtOnce() }, loggers, null, null);
+        using var wire = new ZabbixWireClient(new ZabbixWireClientOptions { Server = $"127.0.0.1:{ClosedPorts.Next()};{standby.Node}", Resilience = RetryTesting.RequestAtOnce() }, loggers, null, null);
 
         Exception failure = await Assert.ThrowsAnyAsync<Exception>(() => wire.PingAsync(TestContext.Current.CancellationToken));
 
@@ -644,7 +644,7 @@ public sealed class ZabbixWireClientTests
     [Fact]
     public async Task A_connection_refused_is_the_failure_it_always_was()
     {
-        using var wire = new ZabbixWireClient(new ZabbixWireClientOptions { Server = $"127.0.0.1:{FramesTests.ClosedPort()}" }.RetryingAtOnce());
+        using var wire = new ZabbixWireClient(new ZabbixWireClientOptions { Server = $"127.0.0.1:{ClosedPorts.Next()}" }.RetryingAtOnce());
 
         await Assert.ThrowsAsync<SocketException>(() => wire.SendAsync([Value], TestContext.Current.CancellationToken));
     }

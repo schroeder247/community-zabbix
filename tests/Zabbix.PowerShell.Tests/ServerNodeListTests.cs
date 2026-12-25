@@ -5,7 +5,6 @@
 // SPDX-License-Identifier: MPL-2.0
 using System.Management.Automation;
 using System.Net;
-using System.Net.Sockets;
 using Community.Zabbix.PowerShell.Commands;
 
 namespace Community.Zabbix.PowerShell.Tests;
@@ -45,7 +44,7 @@ public sealed class ServerNodeListTests
         using Shell shell = Shell.Open();
         shell.Connect(api);
 
-        Run run = shell.Invoke($"Get-ZbxServerStatus -Server '127.0.0.1:{ClosedPort()}', '127.0.0.1:{trapper.Port}'");
+        Run run = shell.Invoke($"Get-ZbxServerStatus -Server '127.0.0.1:{ClosedPorts.Next()}', '127.0.0.1:{trapper.Port}'");
 
         Assert.Empty(run.Errors);
         Assert.Single(run.Output);
@@ -75,7 +74,7 @@ public sealed class ServerNodeListTests
         using Shell shell = Shell.Open();
         shell.Connect(api);
 
-        Run run = shell.Invoke(command.Replace("{nodes}", $"'127.0.0.1:{ClosedPort()}', '127.0.0.1:{live.Port}'", StringComparison.Ordinal));
+        Run run = shell.Invoke(command.Replace("{nodes}", $"'127.0.0.1:{ClosedPorts.Next()}', '127.0.0.1:{live.Port}'", StringComparison.Ordinal));
 
         Assert.Empty(run.Errors);
         Assert.Single(live.FramesOf(request));
@@ -88,7 +87,7 @@ public sealed class ServerNodeListTests
         await using FakeTrapper trapper = FakeTrapper.Start();
         trapper.On("queue.get", """{"response":"success","data":[]}""");
         using Shell shell = Shell.Open();
-        shell.Connect(api, $"-Trapper '127.0.0.1:{ClosedPort()}', '127.0.0.1:{trapper.Port}'");
+        shell.Connect(api, $"-Trapper '127.0.0.1:{ClosedPorts.Next()}', '127.0.0.1:{trapper.Port}'");
 
         Run run = shell.Invoke("Get-ZbxQueue");
 
@@ -104,7 +103,7 @@ public sealed class ServerNodeListTests
         trapper.On("sender data", FakeTrapper.Success(1, 0));
         using Shell shell = Shell.Open();
 
-        Run run = shell.Invoke($"Send-ZbxData web-01 app.status ok -Server '127.0.0.1:{ClosedPort()}', '127.0.0.1:{trapper.Port}' -Confirm:$false");
+        Run run = shell.Invoke($"Send-ZbxData web-01 app.status ok -Server '127.0.0.1:{ClosedPorts.Next()}', '127.0.0.1:{trapper.Port}' -Confirm:$false");
 
         Assert.Empty(run.Errors);
         Assert.Equal(1, Assert.IsType<ZabbixSenderResponse>(Assert.Single(run.Output).BaseObject).Processed);
@@ -159,7 +158,7 @@ public sealed class ServerNodeListTests
         using Shell shell = Shell.Open();
         try
         {
-            Run started = shell.Invoke($"Start-ZbxActiveAgent probe -HostName web-01 -Server {server.Replace("{closed}", ClosedPort().ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal).Replace("{live}", live.Port.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)} -Confirm:$false");
+            Run started = shell.Invoke($"Start-ZbxActiveAgent probe -HostName web-01 -Server {server.Replace("{closed}", ClosedPorts.Next().ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal).Replace("{live}", live.Port.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)} -Confirm:$false");
 
             Assert.Empty(started.Errors);
             await WaitForAsync(() => live.FramesOf("active checks").Any());
@@ -222,16 +221,6 @@ public sealed class ServerNodeListTests
 
     private static string Transform(object value)
         => (string)new ZabbixServerActiveAttribute().Transform(null!, value)!;
-
-    // A loopback port nothing listens on: bound and released, so a connect to it is refused at once.
-    private static int ClosedPort()
-    {
-        using var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
-        return port;
-    }
 
     private static async Task WaitForAsync(Func<bool> condition)
     {

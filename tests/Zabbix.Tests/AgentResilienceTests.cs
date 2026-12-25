@@ -74,7 +74,7 @@ public sealed class AgentResilienceTests
     {
         var time = new WatchedClock();
         using var logs = new LogProbe();
-        using ServiceProvider provider = ActiveAgentTests.Agent("unreachable-list", new ZabbixServerNode("127.0.0.1", FramesTests.ClosedPort()), time, logs, o =>
+        using ServiceProvider provider = ActiveAgentTests.Agent("unreachable-list", new ZabbixServerNode("127.0.0.1", ClosedPorts.Next()), time, logs, o =>
         {
             o.RefreshInterval = TimeSpan.FromSeconds(5);
             o.Resilience.Config.Retry.UseJitter = false;
@@ -331,7 +331,7 @@ public sealed class AgentResilienceTests
     [Fact]
     public async Task An_agent_s_own_sends_never_run_through_a_wire_client_s_request_pipeline()
     {
-        await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("unstacked").AddServerActive($"127.0.0.1:{FramesTests.ClosedPort()}").Build();
+        await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("unstacked").AddServerActive($"127.0.0.1:{ClosedPorts.Next()}").Build();
 
         await agent.StartAsync(Cancel);
 

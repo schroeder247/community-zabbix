@@ -98,7 +98,7 @@ public sealed class RedirectTests
     [Fact]
     public async Task A_redirect_target_that_cannot_be_connected_fails_the_exchange_without_failover_and_the_next_call_walks_the_list()
     {
-        int closed = FramesTests.ClosedPort();
+        int closed = ClosedPorts.Next();
         await using var moved = Answering(call => call == 1 ? RedirectTo(new ZabbixServerNode("127.0.0.1", closed), 1) : Encoding.UTF8.GetBytes(MockTrapper.Success(1, 0)));
         using var sender = new ZabbixSender([moved.Node]);
 

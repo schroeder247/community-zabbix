@@ -385,10 +385,7 @@ public sealed class WireTests
     [Fact]
     public async Task A_getter_that_cannot_reach_its_agent_logs_it_and_throws()
     {
-        using var closed = new TcpListener(IPAddress.Loopback, 0);
-        closed.Start();
-        int port = ((IPEndPoint)closed.LocalEndpoint).Port;
-        closed.Stop();
+        int port = ClosedPorts.Next();
         var logs = new FakeLogCollector();
         using var getter = new ZabbixGetter(new ZabbixServerNode("127.0.0.1", port), null, null, new FakeLogger<ZabbixGetter>(logs));
 
