@@ -62,18 +62,21 @@ public sealed class ChannelsProbeTests
     [Fact]
     public async Task A_million_values_through_the_send_loop_allocate_under_thirty_two_megabytes()
     {
-        // The process-wide counter picks up whatever another collection allocates in the window, so the loop runs three
-        // times and the smallest reading is the loop's own cost: contamination only ever adds.
+        // The process-wide counter picks up whatever another collection allocates in the window, and that only ever adds, so the
+        // smallest reading is the loop's own cost. A neighbour's work can outlast a few runs: the loop runs again until a
+        // reading is under the ceiling, ten times at most. A loop that costs too much is over it every time.
+        const long ceiling = 32 * 1024 * 1024;
         long best = long.MaxValue;
         long elapsed = 0;
-        for (int run = 0; run < 3; run++)
+        int run = 0;
+        for (; run < 10 && best >= ceiling; run++)
         {
             (long bytes, long ms) = await SendLoopAllocationAsync();
             best = Math.Min(best, bytes);
             elapsed = ms;
         }
 
-        Assert.True(best < 32 * 1024 * 1024, $"{best / 1024.0 / 1024.0:F1} MB allocated for {N:N0} values in {elapsed} ms (best of 3)");
+        Assert.True(best < ceiling, $"{best / 1024.0 / 1024.0:F1} MB allocated for {N:N0} values in {elapsed} ms (best of {run})");
     }
 
     private static async Task<(long Bytes, long Milliseconds)> SendLoopAllocationAsync()
