@@ -100,7 +100,10 @@ public sealed class ZabbixProxyOptions : IValidatableObject
     /// </summary>
     public TimeSpan OfflineBuffer { get; set; } = TimeSpan.FromHours(1);
 
-    /// <summary>How long a stopping proxy keeps trying to send what it holds: the loss window at shutdown for a memory store.</summary>
+    /// <summary>
+    /// How long a stopping proxy keeps trying to send what it holds: the loss window at shutdown for a memory store. With a
+    /// durable or hybrid store the proxy stops at the first page the server doesn't take, since the store keeps the values.
+    /// </summary>
     public TimeSpan DrainTimeout { get; set; } = TimeSpan.FromSeconds(30);
 
     /// <summary>

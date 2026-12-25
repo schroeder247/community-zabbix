@@ -322,6 +322,15 @@ public sealed class ConnectZbxServerCommand : ZabbixCmdlet, IZabbixTlsParameters
             _ => ZabbixCredential.Anonymous,
         };
 
+        // The rule of ZabbixClientOptions.AllowUnencryptedCredentials, which the client applies too: checked here first, so the
+        // refusal names this command's parameter.
+        if (ParameterSetName != Anonymous && !AllowUnencryptedCredential && endpoint.Scheme == Uri.UriSchemeHttp && !endpoint.IsLoopback)
+        {
+            ThrowTerminatingError(ZabbixErrors.From(new ZabbixParameterException("ZabbixCredentialInClear",
+                $"{ZabbixEndpoint.Shown(endpoint)} is plain http to another host, so the credential would cross the network in clear; connect to https, or give -AllowUnencryptedCredential.", innerException: null), endpoint));
+            return;
+        }
+
         ZabbixConnection? connection = null;
         try
         {

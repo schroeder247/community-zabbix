@@ -95,7 +95,12 @@ public sealed class ReadZbxConnectorStreamCommand : ZabbixCmdlet
             WriteError(new ErrorRecord(unresolved, "ZabbixFileNotFound", ErrorCategory.ObjectNotFound, written));
             return;
         }
-        if (matches.Length != 1)
+        if (matches.Length == 0)
+        {
+            WriteError(new ErrorRecord(new ItemNotFoundException($"No file matches {written}."), "ZabbixFileNotFound", ErrorCategory.ObjectNotFound, written));
+            return;
+        }
+        if (matches.Length > 1)
         {
             WriteError(new ErrorRecord(new PSArgumentException($"{written} matches {matches.Length} files; the stream is read from one. Name one, or use -LiteralPath."),
                 "ZabbixFileAmbiguous", ErrorCategory.InvalidArgument, written));

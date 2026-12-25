@@ -449,6 +449,23 @@ public sealed class ListenerTests
     }
 
     [Fact]
+    public async Task A_probe_that_only_connects_is_no_failure()
+    {
+        // The TCP health probe of a container engine or a load balancer, every few seconds.
+        var logs = new FakeLogCollector();
+        (ZabbixListener listener, ZabbixServerNode node) = await StartAsync(Echo, logger: new FakeLogger<ZabbixListener>(logs));
+        try
+        {
+            using (var probe = new TcpClient()) await probe.ConnectAsync(IPAddress.Loopback, node.Port, TestContext.Current.CancellationToken);
+            await foreach (FakeLogRecord record in logs.GetLogsAsync(TestContext.Current.CancellationToken))
+                if (record.Id.Id == 6011) break;
+        }
+        finally { await StopAsync(listener); }
+
+        Assert.DoesNotContain(logs.GetSnapshot(), record => record.Level >= LogLevel.Warning);
+    }
+
+    [Fact]
     public async Task A_psk_listener_answers_each_identity_with_its_own_key_and_refuses_an_unknown_one()
     {
         const string other = "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff";

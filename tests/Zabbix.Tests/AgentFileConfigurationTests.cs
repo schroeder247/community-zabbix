@@ -425,6 +425,25 @@ public sealed class AgentFileConfigurationTests : IDisposable
     }
 
     [Theory]
+    [InlineData("30s", 30)]
+    [InlineData("2m", 120)]
+    [InlineData("1h", 3_600)]
+    [InlineData("1d", 86_400)]
+    [InlineData("1K", 1_024)]
+    public void A_number_takes_the_suffixes_both_agents_read(string written, int seconds)
+    {
+        string path = Write("zabbix_agentd.conf", $"ServerActive=zbx-01\nRefreshActiveChecks={written}\n");
+
+        (ZabbixActiveAgentOptions? active, _) = Bind(configuration => configuration.AddZabbixAgentFile(path, "web-01"));
+
+        Assert.Equal(TimeSpan.FromSeconds(seconds), active?.RefreshInterval);
+    }
+
+    [Theory]
+    [InlineData("RefreshActiveChecks=1w", "wrong value of \"RefreshActiveChecks\" in config file \"{0}\", line 2")]
+    [InlineData("RefreshActiveChecks=1G", "wrong value of \"RefreshActiveChecks\" in config file \"{0}\", line 2")]
+    [InlineData("RefreshActiveChecks=9999999T", "wrong value of \"RefreshActiveChecks\" in config file \"{0}\", line 2")]
+    [InlineData("RefreshActiveChecks=5x", "wrong value of \"RefreshActiveChecks\" in config file \"{0}\", line 2")]
     [InlineData("hostname=web-01", "unknown parameter \"hostname\" in config file \"{0}\", line 2")]
     [InlineData("NoSuchParameter=1", "unknown parameter \"NoSuchParameter\" in config file \"{0}\", line 2")]
     [InlineData("Hostname", "invalid entry \"Hostname\" (not following \"parameter=value\" notation) in config file \"{0}\", line 2")]

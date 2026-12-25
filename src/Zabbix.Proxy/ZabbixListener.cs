@@ -732,6 +732,11 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
         {
             failure = cancelled;                                                              // stopping or closed: Unset, not Error
         }
+        catch (ZabbixNothingSentException)
+        {
+            // Whether the port answers is all a health probe of a container engine or a load balancer asks: no failure.
+            ListenerLog.NothingSent(_logger, peer);
+        }
         catch (Exception broken) when (broken is not OutOfMemoryException)
         {
             LogFailed(peer, broken);

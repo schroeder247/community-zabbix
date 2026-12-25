@@ -417,8 +417,8 @@ public sealed class ContextTests
         Run refused = shell.Invoke($"{Connect} -Name clear");
         Run allowed = shell.Invoke($"{Connect} -Name allowed -AllowUnencryptedCredential");
 
-        Assert.Contains(refused.Errors, error => error.ToString().Contains("AllowUnencryptedCredentials", StringComparison.Ordinal));
-        Assert.DoesNotContain(allowed.Errors, error => error.ToString().Contains("AllowUnencryptedCredentials", StringComparison.Ordinal));
+        Assert.Contains(refused.Errors, error => error.ToString().Contains("-AllowUnencryptedCredential.", StringComparison.Ordinal));
+        Assert.DoesNotContain(allowed.Errors, error => error.ToString().Contains("AllowUnencryptedCredential", StringComparison.Ordinal));
         Assert.Contains(allowed.Warnings, warning => warning.Contains("in clear", StringComparison.Ordinal));
     }
 

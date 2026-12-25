@@ -26,6 +26,8 @@ The disk half needs an ordered append, a read from the oldest, and a removal fro
    know about it. It spills at three quarters of its memory, so a move starts before a writer has to wait.
 2. **One order.** Once it has spilled, every record goes through the durable store until the consumer has caught up. Its sequences are
    its own, because a record handed out from memory has none in the durable store.
+   What the consumer had taken from memory and not acknowledged goes into the durable store first, before what is moved (2026-12-25): it is
+   the oldest, and saved at a stop instead it came last in the next process.
 3. **`ZabbixFileStore` is the default disk half.** It appends checksummed commits to segment files with the BCL's `RandomAccess`, flushes
    each commit, and deletes a segment once all of it is acknowledged.
 4. **EF Core stays an option,** through `UseHybridStore(db => …)` in its own package, for values that must be in a database.
@@ -33,6 +35,8 @@ The disk half needs an ordered append, a read from the oldest, and a removal fro
    keeps its default cap, because its values have no age limit.
 6. **A stop that closes the drain window on a failing attempt returns the batch to the store.** It was dropped as given up (event 3108)
    when the two came together, which lost a batch that a durable store still held.
+   Over a durable store the window now ends at the first failing attempt (2026-12-25): waiting out a server that is away gains nothing the
+   store doesn't keep, and a container runtime kills after 10 seconds, before a hybrid store has saved its memory.
 
 7. **An active agent has the file and the hybrid store, and no other.** It stores a check's result for an item id, which isn't a
    `ZabbixValue`, so it has files of its own beside the file store's, written by the same engine. It numbers a value when it first sends it

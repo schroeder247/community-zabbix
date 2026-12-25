@@ -781,6 +781,32 @@ public sealed class ProxyTests
     }
 
     [Fact]
+    public async Task A_proxy_on_a_hybrid_store_stops_without_waiting_for_a_server_that_takes_nothing_and_keeps_its_values()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), $"zbx-proxy-{Guid.NewGuid():N}");
+        try
+        {
+            await using FakeProxyServer server = await ServerAsync();
+            server.RefusePages = int.MaxValue;
+            Running proxy = await StartAsync(server.Node, o => o.DrainTimeout = TimeSpan.FromHours(1), builder => builder.UseHybridStore(directory));
+            using ZabbixSender sender = proxy.Sender();
+            await sender.SendAsync([new ZabbixValue("web-01", "cpu", "1", DateTimeOffset.UtcNow)], TestContext.Current.CancellationToken);
+            await NextPageAsync(server);
+
+            await proxy.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+
+            await using var after = new ZabbixFileStore(directory, new ZabbixStorePolicy<ZabbixValue> { Name = "proxy-01" });
+            Assert.True(await after.WaitToLeaseAsync(TestContext.Current.CancellationToken));
+            Assert.True(after.TryLease(out ZabbixStoreEntry<ZabbixValue> kept));
+            Assert.Equal("1", kept.Record.Value);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task An_unreachable_server_leaves_the_held_configuration_and_logs_a_warning()
     {
         using var closed = new TcpListener(IPAddress.Loopback, 0);

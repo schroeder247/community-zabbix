@@ -304,7 +304,7 @@ The builder's verb chooses where history waits, as `ProxyBufferMode` does for Za
 - A value older than `OfflineBuffer` is dropped as `expired`.
 - At stop, an active proxy has `DrainTimeout` to send what it holds. What an in-memory store still holds after that, or when a
   passive proxy stops, is lost: event 7023 says how many values, and `Status.AbandonedCount` counts them. A durable store keeps
-  them for the next start.
+  them for the next start, so with one the proxy doesn't wait for a server that is away: it stops at the first page that fails.
 
 ## Handle tasks and add your own data
 

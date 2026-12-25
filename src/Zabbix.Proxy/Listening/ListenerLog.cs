@@ -33,6 +33,10 @@ internal static partial class ListenerLog
     [LoggerMessage(EventId = 6002, Level = LogLevel.Warning, Message = "Connection from {Peer} failed")]
     public static partial void ConnectionFailed(ILogger logger, IPAddress peer, Exception exception);
 
+    /// <summary>A peer connected and closed without sending a byte: a health probe, most often.</summary>
+    [LoggerMessage(EventId = 6011, Level = LogLevel.Debug, Message = "{Peer} connected and closed without sending anything")]
+    public static partial void NothingSent(ILogger logger, IPAddress peer);
+
     /// <summary>
     /// A connection was refused or cut before it was answered, with its <see cref="ZabbixListenerRejection"/> code: once
     /// per peer and code an hour, every one counted.

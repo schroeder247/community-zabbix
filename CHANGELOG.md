@@ -588,6 +588,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **An agent or proxy with a durable or hybrid store stopped slowly while the server was away**: it kept trying for the whole
+  `DrainTimeout` (30 seconds), longer than the 10 seconds `podman stop` and `docker stop` allow, so a hybrid store could be killed before it
+  saved its memory. It stops at the first attempt that fails now, and the next start sends what the store kept.
+- **A hybrid store restarted after an outage handed out the values that were being sent when the outage began last, not first.** They go
+  to the disk ahead of the rest as the store spills, so a process that is killed during an outage keeps them too.
+- **A TCP health probe of a listener was logged and counted as a failed connection.** One that connects and sends nothing is a debug
+  message now (event 6011).
+- **`Connect-ZbxServer` refused a credential over plain `http` by naming an SDK option.** It names `-AllowUnencryptedCredential`.
+- **`Read-ZbxConnectorStream -Path` with a wildcard that matches nothing said that it "matches 0 files" and to name one.** It is a
+  `ZabbixFileNotFound` error now.
 - **`Get-ZbxHttpTest -Include Steps` and `SelectSteps` failed** for a scenario with a step that posts form fields.
 - **Four includes always came back empty**: a host group's `GroupDiscoveries`, a proxy's `ProxyGroup`, a user directory's
   `ProvisionGroups` and a user group's `ProxyGroups`. A trigger function's `Name` was always empty too.

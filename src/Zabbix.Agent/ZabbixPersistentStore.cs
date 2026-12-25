@@ -455,7 +455,10 @@ public abstract class ZabbixPersistentStore<T> : ZabbixStore<T>
     }
 
     /// <inheritdoc/>
-    public override void Acknowledge(long sequence)
+    public override void Acknowledge(long sequence) => Remove(sequence, counted: true);
+
+    // Removes what is leased through the sequence; a store in front that has counted the acknowledgement asks for no second count.
+    internal void Remove(long sequence, bool counted)
     {
         int count = 0;
         lock (_gate)
@@ -467,7 +470,7 @@ public abstract class ZabbixPersistentStore<T> : ZabbixStore<T>
             _leased.RemoveRange(0, count);
             _held -= count;
         }
-        OnAcknowledged(count);
+        if (counted) OnAcknowledged(count);
         Signal(_room);
         Kick();
     }
@@ -636,6 +639,34 @@ public abstract class ZabbixPersistentStore<T> : ZabbixStore<T>
         return commits;
     }
 
+    /// <summary>
+    /// Takes records the store in front has handed out already, which this one keeps as leased: they are never handed out again
+    /// here, and come back in the next process. Everything this store holds has to be leased, so the order holds.
+    /// </summary>
+    /// <param name="records">The records, oldest first.</param>
+    /// <returns>For each, its sequence once it's committed, or its fault.</returns>
+    internal Task<long>[] AdoptLeased(IReadOnlyList<ZabbixStoreEntry<T>> records)
+    {
+        var commits = new Task<long>[records.Count];
+        lock (_gate)
+        {
+            for (int i = 0; i < commits.Length; i++)
+            {
+                var leased = new TaskCompletionSource<long>(TaskCreationOptions.RunContinuationsAsynchronously);
+                commits[i] = leased.Task;
+                if (_disposed)
+                {
+                    leased.TrySetException(new ObjectDisposedException(GetType().Name));
+                    continue;
+                }
+                _pending.Add(new Pending(records[i].Record, records[i].Timestamp, null, leased));
+                _held++;
+            }
+        }
+        Kick();
+        return commits;
+    }
+
     private async Task LoopAsync()
     {
         await Task.Yield();                                                             // off the kicking thread before any backend call
@@ -722,7 +753,12 @@ public abstract class ZabbixPersistentStore<T> : ZabbixStore<T>
             _pendingFrom = 0;
             _held -= left.Length;
         }
-        foreach (Pending pending in left) pending.Done?.TrySetException(new ObjectDisposedException(GetType().Name));
+        foreach (Pending pending in left)
+        {
+            var closed = new ObjectDisposedException(GetType().Name);
+            pending.Done?.TrySetException(closed);
+            pending.Leased?.TrySetException(closed);
+        }
     }
 
     private async ValueTask<bool> OpenStepAsync()
@@ -873,7 +909,12 @@ public abstract class ZabbixPersistentStore<T> : ZabbixStore<T>
             for (int i = 0; i < batch.Length; i++)
             {
                 long sequence = sequences[i];
-                if (_tailInMemory && _ahead.Count - _head < MemoryTail)
+                if (batch[i].Leased is not null)
+                {
+                    _leased.Add(new ZabbixStoreEntry<T>(sequence, batch[i].Stored, batch[i].Item));
+                    _loadedThrough = Math.Max(_loadedThrough, sequence);
+                }
+                else if (_tailInMemory && _ahead.Count - _head < MemoryTail)
                 {
                     _ahead.Add(new ZabbixStoreEntry<T>(sequence, batch[i].Stored, batch[i].Item));
                     _loadedThrough = Math.Max(_loadedThrough, sequence);
@@ -884,7 +925,11 @@ public abstract class ZabbixPersistentStore<T> : ZabbixStore<T>
                 }
             }
         }
-        foreach (Pending pending in batch) pending.Done?.TrySetResult(true);
+        for (int i = 0; i < batch.Length; i++)
+        {
+            batch[i].Done?.TrySetResult(true);
+            batch[i].Leased?.TrySetResult(sequences[i]);
+        }
         Wake();
     }
 
@@ -893,7 +938,8 @@ public abstract class ZabbixPersistentStore<T> : ZabbixStore<T>
     {
         foreach (Pending pending in failed)
         {
-            if (pending.Done is { } done) done.TrySetException(failure);
+            if (pending.Leased is { } leased) leased.TrySetException(failure);          // the store in front still holds it
+            else if (pending.Done is { } done) done.TrySetException(failure);
             else Drop(ZabbixStoreDropReason.Faulted);
         }
         Signal(_room);
@@ -1081,5 +1127,5 @@ public abstract class ZabbixPersistentStore<T> : ZabbixStore<T>
 
     private static TaskCompletionSource NewSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-    private readonly record struct Pending(T Item, DateTimeOffset Stored, TaskCompletionSource<bool>? Done);
+    private readonly record struct Pending(T Item, DateTimeOffset Stored, TaskCompletionSource<bool>? Done, TaskCompletionSource<long>? Leased = null);
 }

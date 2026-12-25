@@ -25,7 +25,7 @@ namespace Community.Zabbix;
 /// <para>A record waits in memory until the durable store has committed it. While the durable store fails, records stay in
 /// memory and the move is tried again; only a memory that is full by then sheds, as <c>FullMode</c> says.</para>
 /// <para>A process that is killed loses what only memory held: everything while the store is in memory, and once it has
-/// spilled the records not yet committed and the ones the consumer had leased from memory. A disposed store loses nothing:
+/// spilled the records not yet committed. A disposed store loses nothing:
 /// it commits what is left, the leased records that were not acknowledged included.</para>
 /// <para><see cref="ZabbixStorePolicy{T}.MaxItems"/> caps the two together. Sequences are the store's own, from 1 in each
 /// process, whatever the durable store numbers its records.</para>
@@ -66,6 +66,7 @@ public sealed class ZabbixHybridStore<T> : ZabbixStore<T>
     private long _sequence;
     private long _movingBytes;                                                          // what those take, which counts against the limit once a move has failed
     private int _moving;                                                                // in the durable store's hands, not committed yet
+    private int _handing;                                                               // of _outOfMemory, those on their way into the durable store, which counts them too
     private bool _spilled = true;                                                       // until the durable store is known to hold nothing
     private bool _caughtUp = true;                                                      // spilled, and the consumer has all but the move under way
     private bool _failing;                                                              // the last move, or the open, failed
@@ -133,7 +134,7 @@ public sealed class ZabbixHybridStore<T> : ZabbixStore<T>
     /// <inheritdoc/>
     internal override bool IsDurable => true;
 
-    private int CountLocked() => _memory.Count + _outOfMemory + _durable.Count;
+    private int CountLocked() => _memory.Count + _outOfMemory + _durable.Count - _handing;
 
     // ----- the writer face ---------------------------------------------------------------------------------------
 
@@ -618,6 +619,8 @@ public sealed class ZabbixHybridStore<T> : ZabbixStore<T>
             return false;
         }
 
+        if (await HandOverAsync().ConfigureAwait(false) is false) return false;
+
         bool trim, returned = false;
         List<Waiting> batch = [];
         Task<bool>[] commits = [];
@@ -668,6 +671,64 @@ public sealed class ZabbixHybridStore<T> : ZabbixStore<T>
         }
         Settle(failing: back.Count > 0);
         return back.Count == 0;
+    }
+
+    // What the consumer had leased from memory when the store spilled is older than all that is about to be moved, so it goes
+    // into the durable store first: the next process, if this one ends before it is acknowledged, finds the records in order.
+    // It stays leased, here and there. False when the durable store failed.
+    private async ValueTask<bool> HandOverAsync()
+    {
+        List<ZabbixStoreEntry<T>> handed;
+        Task<long>[] commits;
+        lock (_gate)
+        {
+            if (!_spilled || _caughtUp || _outOfMemory == 0) return true;
+            handed = [.. _out.Where(static leased => leased is { Stored: null, Unholdable: false }).Select(static leased => leased.Entry)];
+            if (handed.Count == 0) return true;
+            commits = _durable.AdoptLeased(handed);
+            _moving = _handing = handed.Count;
+        }
+        await Task.WhenAll((IEnumerable<Task>)commits).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        bool down = commits.All(static commit => !commit.IsCompletedSuccessfully) || commits.Any(static commit => commit.Exception?.InnerException is IOException);
+        var sequences = new long[commits.Length];                                       // 0 for one that failed
+        for (int i = 0; i < commits.Length; i++) sequences[i] = commits[i].IsCompletedSuccessfully ? await commits[i].ConfigureAwait(false) : 0;
+        long settled = 0;
+        lock (_gate)
+        {
+            _moving = _handing = 0;
+            for (int i = 0; i < sequences.Length; i++)
+            {
+                int at = _out.FindIndex(leased => leased.Entry.Sequence >= handed[i].Sequence);
+                if (at < 0) at = _out.Count;
+                bool held = at < _out.Count && _out[at].Entry.Sequence == handed[i].Sequence;
+                long stored = sequences[i];
+                if (stored == 0)
+                {
+                    if (held && !down) _out[at] = _out[at] with { Unholdable = true };  // memory alone keeps it: not tried again
+                    continue;
+                }
+                if (held)
+                {
+                    _out[at] = _out[at] with { Stored = stored };
+                    _outOfMemory--;
+                    _outOfDurable++;
+                }
+                else if (at == 0)
+                {
+                    settled = stored;                                                   // acknowledged, or dropped, while it was committed
+                }
+                else
+                {
+                    // Dropped behind one still leased: it keeps its place until that one is acknowledged (DropReleasedLocked).
+                    _out.Insert(at, new Leased(handed[i], stored, Dropped: true));
+                    _outOfDurable++;
+                    if (at < _cursor) _cursor++;
+                }
+            }
+            if (settled > 0) _durable.Remove(settled, counted: false);
+        }
+        if (down) Settle(failing: true);
+        return !down;
     }
 
     /// <summary>Whether the last move, or the durable store's open, failed.</summary>
@@ -749,6 +810,6 @@ public sealed class ZabbixHybridStore<T> : ZabbixStore<T>
 
     private readonly record struct Waiting(ZabbixStoreEntry<T> Entry, long Size);
 
-    /// <summary>A record handed out: <c>Stored</c> is its sequence in the durable store, when that holds it.</summary>
-    private readonly record struct Leased(ZabbixStoreEntry<T> Entry, long? Stored, bool Dropped = false);
+    /// <summary>A record handed out: <c>Stored</c> is its sequence in the durable store, when that holds it; <c>Unholdable</c>, that it refused it.</summary>
+    private readonly record struct Leased(ZabbixStoreEntry<T> Entry, long? Stored, bool Dropped = false, bool Unholdable = false);
 }

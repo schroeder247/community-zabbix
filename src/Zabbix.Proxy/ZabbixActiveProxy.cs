@@ -82,6 +82,8 @@ public class ZabbixActiveProxy : ZabbixComponent
     private readonly string _session = Convert.ToHexStringLower(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16));
     private Task _pullingConfig = Task.CompletedTask;
     private Task _uploading = Task.CompletedTask;
+    private volatile bool _uploadFailing;                       // the last page sent wasn't taken
+    private volatile bool _drainEndsAtFailure;                  // stopping, over a durable store: OnStopAsync
     private bool _started;
 
     /// <summary>A proxy to set up through <see cref="Options"/>; <see cref="ZabbixProxyOptions.Name"/> is required by the start.</summary>
@@ -324,6 +326,11 @@ public class ZabbixActiveProxy : ZabbixComponent
         // The configuration is no longer pulled: a proxy that never had one can't send the history an earlier process left, which
         // stays in its durable store, and doesn't wait for it.
         bool sendable = !ReferenceEquals(Configuration, ZabbixProxyConfiguration.Empty) || _stores?.AnyPendingBesideHistory() == true;
+        // A durable store keeps the history too, and what the other stores hold is found or announced again, so the proxy waits
+        // for a server that answers only: one that is away would hold the stop for the whole window, and what a hybrid store
+        // has in memory is on disk only once the stop has disposed of it. A container's engine may kill it sooner than that.
+        _drainEndsAtFailure = _stores?.History.IsDurable == true;
+        if (_drainEndsAtFailure && _uploadFailing) sendable = false;
         try { await _uploading.WaitAsync(sendable ? Options.DrainTimeout : TimeSpan.Zero, Time, cancellationToken).ConfigureAwait(false); }
         catch (TimeoutException)
         {
@@ -559,13 +566,20 @@ public class ZabbixActiveProxy : ZabbixComponent
     {
         try
         {
-            if (!beat) return await sender.TurnAsync(upload, cancellationToken).ConfigureAwait(false);
-            await sender.PullAsync(upload, cancellationToken).ConfigureAwait(false);
-            return false;
+            bool more = false;
+            if (beat) await sender.PullAsync(upload, cancellationToken).ConfigureAwait(false);
+            else more = await sender.TurnAsync(upload, cancellationToken).ConfigureAwait(false);
+            // The server answered: a page still leased is one it refused, and in a stop, when no more values come, what is left
+            // is what it takes none of now (its uploads are disabled while its history cache is full).
+            _uploadFailing = sender.AnyLeased || (_drainEndsAtFailure && !more && _stores?.History.TryPeek(out _) == true);
+            if (_drainEndsAtFailure && _uploadFailing) await _stoppingUpload.CancelAsync().ConfigureAwait(false);
+            return more;
         }
         catch (Exception failure) when (ZabbixProxyPaging.IsTransient(failure, cancellationToken))
         {
             ProxyLog.ProxyUploadFailed(_logger, Name, sender.HistoryLeased, failure);       // the pages stay leased, with their ids
+            _uploadFailing = true;
+            if (_drainEndsAtFailure) await _stoppingUpload.CancelAsync().ConfigureAwait(false);
             throw;
         }
     }

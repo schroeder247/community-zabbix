@@ -535,6 +535,38 @@ public sealed class ProxyClientCommandsTests
     }
 
     [Fact]
+    public async Task Register_ZbxProxyTaskHandler_of_an_active_proxy_reports_a_command_that_throws_as_failed_with_its_message()
+    {
+        FakeTrapper server = FakeTrapper.Start();
+        server.On("proxy config", "{}");
+        int replies = 0;
+        // The task answers the first upload that carries the provider's page: the session also uploads on its interval,
+        // and an answer to one of those, before the handler is registered, would hand the task to no handler.
+        server.On("proxy data", frame => frame.TryGetProperty("history data", out _) && Interlocked.Increment(ref replies) == 1
+            ? """{"response":"success","tasks":[{"type":2,"clock":9,"ttl":0,"command_type":0,"command":"ls","execute_on":1,"parent_taskid":3}]}"""
+            : """{"response":"success"}""");
+        using Shell shell = Shell.Open();
+        try
+        {
+            shell.Invoke($"Start-ZbxActiveProxy probe zbx-proxy '127.0.0.1:{server.Port}' -RefreshInterval 00:00:00.050 -Confirm:$false");
+            // The handler first: the provider's page is what makes the session upload, and the first upload's answer
+            // carries the task; a handler registered after it races the task.
+            Run registered = shell.Invoke("Register-ZbxProxyTaskHandler probe { param($task) throw 'no ' + $task.Command } -PassThru");
+            Assert.Empty(registered.Errors);
+            shell.Invoke("Register-ZbxProxyDataProvider probe { [Community.Zabbix.ZabbixProxyDataPage]::new([Community.Zabbix.ZabbixProxyHistoryItem[]]@([Community.Zabbix.ZabbixProxyHistoryItem]::new(1, 42, [DateTimeOffset]::FromUnixTimeSeconds(1700000000), 'kick'))) }");
+
+            JsonElement frame = await WaitForAsync(server, "proxy data", static frame => frame.TryGetProperty("tasks", out _));
+            Assert.Equal((1, "no ls"), (frame.GetProperty("tasks")[0].GetProperty("status").GetInt32(), frame.GetProperty("tasks")[0].GetProperty("info").GetString()));
+            Assert.Equal(3, frame.GetProperty("tasks")[0].GetProperty("parent_taskid").GetInt64());
+        }
+        finally
+        {
+            shell.Invoke("Stop-ZbxSession probe -Confirm:$false");
+            await server.DisposeAsync();
+        }
+    }
+
+    [Fact]
     public async Task An_active_proxy_session_sends_a_provider_s_rows_with_ids_that_rise_whatever_the_provider_numbered_them()
     {
         // The server drops a row at or below the last id it took in the session: a provider's second row, numbered 1 after

@@ -307,6 +307,67 @@ public sealed class AdversarialTlsTests : IDisposable
         return (serverCertificate, serverKey, clientCertificate, clientKey, caFile);
     }
 
+    // A network may hand over a TLS record in any pieces, the hello that tells the two modes apart included.
+    [Theory]
+    [InlineData(ZabbixTlsConnectMode.Psk, 1)]
+    [InlineData(ZabbixTlsConnectMode.Psk, 700)]
+    [InlineData(ZabbixTlsConnectMode.Certificate, 1)]
+    [InlineData(ZabbixTlsConnectMode.Certificate, 700)]
+    public async Task A_listener_of_both_modes_serves_a_peer_whose_bytes_arrive_in_pieces(ZabbixTlsConnectMode mode, int piece)
+    {
+        (string serverCertificate, string serverKey, string clientCertificate, string clientKey, string ca) = SharedPki();
+        (ZabbixListener listener, ZabbixServerNode node) = await StartAsync(o =>
+        {
+            o.TlsAccept = ZabbixTlsAcceptModes.Psk | ZabbixTlsAcceptModes.Certificate;
+            o.Tls = new ZabbixTlsOptions { CaFile = ca, CertificateFile = serverCertificate, KeyFile = serverKey };
+            o.AllowedPsks["edge-01"] = Key;
+            o.Timeout = Failsafe;
+        });
+        string sent = string.Concat(Enumerable.Range(0, piece == 1 ? 100 : 20_000).Select(i => i.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        ReadOnlyMemory<byte> reply;
+        var listening = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task relaying = RelayAsync(listening, node.Port, piece);
+        try
+        {
+            var through = new ZabbixServerNode("127.0.0.1", await listening.Task);
+            ZabbixTlsOptions tls = mode == ZabbixTlsConnectMode.Psk
+                ? new ZabbixTlsOptions { Mode = mode, PskIdentity = "edge-01", Psk = Key }
+                : new ZabbixTlsOptions { Mode = mode, CaFile = ca, CertificateFile = clientCertificate, KeyFile = clientKey };
+            ZabbixExchangeCallback exchange = ZabbixFrames.Connect(through, new ZabbixConnectionOptions { Timeout = Failsafe, Tls = tls });
+            reply = await exchange(Encoding.UTF8.GetBytes(sent), TestContext.Current.CancellationToken);
+            await relaying.WaitAsync(Failsafe, TimeProvider.System, TestContext.Current.CancellationToken);
+        }
+        finally { await StopAsync(listener); }
+
+        Assert.Equal(sent, Encoding.UTF8.GetString(reply.Span));
+    }
+
+    // Takes one connection and passes on to the port what it reads, a piece at a time, both ways.
+    private static async Task RelayAsync(TaskCompletionSource<int> listening, int port, int piece)
+    {
+        using var relay = new TcpListener(IPAddress.Loopback, 0);
+        relay.Start();
+        listening.SetResult(((IPEndPoint)relay.LocalEndpoint).Port);
+        using TcpClient near = await relay.AcceptTcpClientAsync(TestContext.Current.CancellationToken);
+        using var far = new TcpClient { NoDelay = true };
+        near.NoDelay = true;
+        await far.ConnectAsync(IPAddress.Loopback, port, TestContext.Current.CancellationToken);
+        await Task.WhenAll(PumpAsync(near.GetStream(), far.GetStream()), PumpAsync(far.GetStream(), near.GetStream()));
+
+        async Task PumpAsync(NetworkStream from, NetworkStream to)
+        {
+            var buffer = new byte[piece];
+            try
+            {
+                int read;
+                while ((read = await from.ReadAsync(buffer, TestContext.Current.CancellationToken)) > 0)
+                    await to.WriteAsync(buffer.AsMemory(0, read), TestContext.Current.CancellationToken);
+                to.Socket.Shutdown(SocketShutdown.Send);
+            }
+            catch (Exception gone) when (gone is IOException or SocketException) { /* the other side has closed */ }
+        }
+    }
+
     [Fact]
     public async Task A_cert_listener_refuses_a_peer_whose_issuer_is_not_the_pinned_one()
     {

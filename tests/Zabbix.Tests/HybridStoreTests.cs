@@ -28,9 +28,13 @@ public sealed class HybridStoreTests
     private sealed class Backend(ZabbixStorePolicy<int> policy, SortedList<long, (DateTimeOffset Stored, int Record)>? rows = null, TimeProvider? time = null) : ListBackedStore<int>(policy, time: time, rows: rows)
     {
         private int _appended;
+        private int _appending;
 
         /// <summary>How many records were ever committed to it.</summary>
         public int Appended => Volatile.Read(ref _appended);
+
+        /// <summary>How many appends have begun.</summary>
+        public int Appending => Volatile.Read(ref _appending);
 
         public bool FailOpen { get; set; }
 
@@ -44,6 +48,7 @@ public sealed class HybridStoreTests
 
         protected override async ValueTask<IReadOnlyList<long>> AppendAsync(IReadOnlyList<ZabbixStoreEntry<int>> records, CancellationToken cancellationToken)
         {
+            Interlocked.Increment(ref _appending);
             await Gate;
             if (Rows.Count + records.Count > Room) throw new IOException("No space left on device");
             IReadOnlyList<long> sequences = await base.AppendAsync(records, cancellationToken);
@@ -142,6 +147,63 @@ public sealed class HybridStoreTests
         await next.WriteAsync(10, Ct);
 
         Assert.Equal(Enumerable.Range(2, 9), (await LeaseAsync(next, 9)).Select(entry => entry.Record));
+    }
+
+    // What the consumer has in flight when the server goes away is the oldest of all, so it goes to the disk before the rest.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    [InlineData(5)]
+    public async Task What_was_leased_from_memory_comes_first_after_a_restart_that_follows_a_spill(int acknowledged)
+    {
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var backend = new Backend(Policy());
+        await using (var store = new ZabbixHybridStore<int>(backend))
+        {
+            for (int i = 0; i < 5; i++) await store.WriteAsync(i, Ct);
+            List<ZabbixStoreEntry<int>> leased = await LeaseAsync(store, 5);
+            backend.Gate = gate.Task;
+            for (int i = 5; i < 85; i++) await store.WriteAsync(i, Ct);                 // spills
+            await UntilAsync(() => backend.Appending == 1);
+            Assert.Equal(85, store.Count);
+
+            if (acknowledged > 0) store.Acknowledge(leased[acknowledged - 1].Sequence);  // while the five are being committed
+            gate.SetResult();
+            await UntilAsync(() => backend.Appended == 85);
+            Assert.Equal(85 - acknowledged, store.Count);
+
+            store.Release(leased[acknowledged == 0 ? 0 : acknowledged - 1].Sequence - (acknowledged == 0 ? 1 : 0));
+            Assert.Equal(leased.Skip(acknowledged).Select(entry => entry.Sequence), (await LeaseAsync(store, 5 - acknowledged)).Select(entry => entry.Sequence));
+            await backend.FlushAsync();
+        }
+        Assert.Equal(Enumerable.Range(acknowledged, 85 - acknowledged), backend.Rows.Values.Select(row => row.Record));
+
+        await using var next = new ZabbixHybridStore<int>(new Backend(Policy(), backend.Rows) { HighWater = backend.HighWater });
+        Assert.Equal(Enumerable.Range(acknowledged, 85 - acknowledged), (await LeaseAsync(next, 85 - acknowledged)).Select(entry => entry.Record));
+    }
+
+    [Fact]
+    public async Task A_leased_record_the_disk_has_no_room_for_is_kept_in_memory_and_tried_again()
+    {
+        var clock = new FakeTimeProvider(DateTimeOffset.UnixEpoch.AddDays(1));
+        var backend = new Backend(Policy(), time: clock) { FailAppends = true };
+        await using var store = new ZabbixHybridStore<int>(backend);
+        for (int i = 0; i < 5; i++) await store.WriteAsync(i, Ct);
+        List<ZabbixStoreEntry<int>> leased = await LeaseAsync(store, 5);
+        for (int i = 5; i < 85; i++) await store.WriteAsync(i, Ct);
+        await UntilAsync(() => store.IsFailing);
+        Assert.Equal((85, 0L), (store.Count, store.DroppedCount));
+
+        backend.FailAppends = false;
+        while (backend.Appended < 85)
+        {
+            clock.Advance(TimeSpan.FromSeconds(30));
+            await Task.Yield();
+        }
+        store.Acknowledge(leased[^1].Sequence);
+
+        Assert.Equal(Enumerable.Range(5, 80), (await LeaseAsync(store, 80)).Select(entry => entry.Record));
+        Assert.Equal((80, 0L), (store.Count, store.DroppedCount));
     }
 
     [Fact]

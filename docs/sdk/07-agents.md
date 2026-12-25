@@ -384,6 +384,9 @@ goes back to the store: a durable store keeps it for the next process, and a mem
 nothing can keep is counted and logged as abandoned (events 3008 and 3106). The default windows fit inside `StopTimeout` and the
 generic host's 30-second `HostOptions.ShutdownTimeout`.
 
+With a durable or a hybrid store, the send loop doesn't wait for a server that is away: it stops at the first attempt that fails, and
+the next process sends what's left.
+
 - A source is any `IAsyncEnumerable<ZabbixValue>`, or a store, read through its acknowledged face.
 - `ZabbixSendLoop.RunAsync` drains into a destination of your own: a delegate that takes a batch and a `CancellationToken` and
   answers a `ZabbixSendOutcome`, `Delivered`, `Rejected`, `Retried`, or `Held`. `DeliverAsync` on a `ZabbixWireClient` is one.

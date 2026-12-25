@@ -72,6 +72,85 @@ public sealed class FileStoreTests : IDisposable
         Assert.Empty(_logs.GetSnapshot());
     }
 
+    // Random writes, leases, releases, acknowledgements and restarts, against a list that does the same: whatever their order,
+    // the store hands out what the list holds, oldest first, once until it is released or the store restarts.
+#pragma warning disable CA5394 // a seeded sequence that repeats is what the test needs
+    [Theory]
+    [InlineData(false, 1)]
+    [InlineData(false, 2)]
+    [InlineData(false, 3)]
+    [InlineData(true, 4)]
+    [InlineData(true, 5)]
+    [InlineData(true, 6)]
+    public async Task Whatever_the_order_of_operations_the_store_holds_what_a_list_would(bool hybrid, int seed)
+    {
+        var random = new Random(seed);
+        var held = new List<int>();                                                     // written and not acknowledged, oldest first
+        var sequences = new List<long>();                                               // of the leased ones, which are the first of them
+        int written = 0;
+        // Segments of several index entries and memory for a few dozen records, so files, spills and saves all take part.
+        ZabbixStore<ZabbixValue> OpenOne()
+        {
+            var policy = new ZabbixStorePolicy<ZabbixValue> { MaxItems = null, MemoryBufferSize = hybrid ? 40_000 : null };
+            ZabbixFileStore files = Open(segmentSize: 300_000, policy);
+            return hybrid ? new ZabbixHybridStore<ZabbixValue>(files) : files;
+        }
+
+        ZabbixStore<ZabbixValue> store = OpenOne();
+        try
+        {
+            for (int step = 0; step < 600; step++)
+            {
+                switch (random.Next(20))
+                {
+                    case < 8:
+                        for (int i = random.Next(1, 25); i > 0; i--)
+                        {
+                            await store.WriteAsync(Value(++written, random.Next(3_000)), Ct).AsTask().WaitAsync(Guard, Ct);
+                            held.Add(written);
+                        }
+                        break;
+                    case < 13:
+                        for (int i = random.Next(1, 40); i > 0 && sequences.Count < held.Count; i--)
+                        {
+                            Assert.True(await store.WaitToLeaseAsync(Ct).AsTask().WaitAsync(Guard, Ct));
+                            Assert.True(store.TryPeek(out ZabbixStoreEntry<ZabbixValue> peeked));
+                            Assert.True(store.TryLease(out ZabbixStoreEntry<ZabbixValue> entry));
+                            Assert.Equal(peeked, entry);
+                            Assert.Equal(held[sequences.Count], int.Parse(entry.Record.Value, System.Globalization.CultureInfo.InvariantCulture));
+                            Assert.True(sequences.Count == 0 || entry.Sequence > sequences[^1]);
+                            sequences.Add(entry.Sequence);
+                        }
+                        break;
+                    case < 16 when sequences.Count > 0:
+                        int taken = random.Next(sequences.Count) + 1;
+                        store.Acknowledge(sequences[taken - 1]);
+                        held.RemoveRange(0, taken);
+                        sequences.RemoveRange(0, taken);
+                        break;
+                    case < 19 when sequences.Count > 0:
+                        int kept = random.Next(sequences.Count);
+                        store.Release(kept == 0 ? sequences[0] - 1 : sequences[kept - 1]);
+                        sequences.RemoveRange(kept, sequences.Count - kept);
+                        break;
+                    case 19:
+                        await store.DisposeAsync();
+                        store = OpenOne();
+                        sequences.Clear();
+                        break;
+                }
+            }
+            await store.DisposeAsync();
+            store = OpenOne();
+            Assert.Equal(held, Numbers(await LeaseAllAsync(store)));
+        }
+        finally
+        {
+            await store.DisposeAsync();
+        }
+    }
+#pragma warning restore CA5394
+
     [Fact]
     public async Task What_was_acknowledged_stays_gone_and_the_sequence_goes_on()
     {

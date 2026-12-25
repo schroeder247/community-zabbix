@@ -127,9 +127,13 @@ memory. It logs both changes (events 2002 and 2003), and `IsSpilled` on `ZabbixH
 | --- | --- |
 | A clean stop or restart | Everything, unless the disk refuses it (event 2004 says how many values were lost) |
 | The process is killed while the store is in memory | Nothing that memory held |
-| The process is killed after a spill | What was committed to disk. Values still on their way there, and a batch leased from memory, are lost |
+| The process is killed after a spill | What was committed to disk, the batch being sent included. Values still on their way there are lost |
 | The disk fails | Everything until memory is full. A full disk is such a failure too: what it had no room for stays in memory. The store tries the disk again after 1 to 30 seconds, and `FullMode` decides what a full memory sheds |
 
+- **A container needs a clean stop too.** `podman stop` and `docker stop` kill a container that takes longer than 10 seconds. A
+  hybrid store is saved well within that, also while the server is away. An agent or proxy that keeps its values only in memory waits for
+  `DrainTimeout`, so give the container more: `podman stop -t 40`, or `--stop-timeout 40` when you create it. The host stops its services one after another; `HostOptions.ServicesStopConcurrently`
+  stops them together.
 - **`processed` means in memory.** A trapper over a hybrid store answers once the value is held, as Zabbix's proxy does in this mode.
   Use a durable store on its own if an answered value must survive a killed process.
 - **A writer waits rather than sheds.** While a full memory is being moved to disk, `WriteAsync` waits for the room. `TryWrite` can't

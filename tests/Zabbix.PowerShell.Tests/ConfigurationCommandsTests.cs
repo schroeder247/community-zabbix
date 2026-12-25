@@ -337,6 +337,35 @@ public sealed class ConfigurationCommandsTests
             """, redacted);
     }
 
+    [Theory]
+    [InlineData("- 'ipmi_password': hush", "- 'ipmi_password': '***REDACTED***'")]
+    [InlineData("- \"ipmi_password\" : \"hu\\\"sh\" # a note", null)]
+    [InlineData("- ipmi_password: !!str hush", null)]
+    [InlineData("- ipmi_password: 'it''s: hush'", null)]
+    [InlineData("- ipmi_password: &secret hush", null)]
+    public void ZabbixDocumentSecrets_redacts_yaml_however_the_key_and_the_value_are_written(string line, string? expected)
+    {
+        (string redacted, int count) = ZabbixDocumentSecrets.Redact($"hosts:\n  {line}\n    host: web-01\n", "yaml");
+
+        Assert.Equal(1, count);
+        Assert.DoesNotContain("sh", redacted, StringComparison.Ordinal);
+        Assert.Contains("    host: web-01\n", redacted, StringComparison.Ordinal);
+        if (expected is not null) Assert.Contains(expected, redacted, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("- ipmi_password: '{$IPMI}' # hush")]
+    [InlineData("- ipmi_password: !!str '{$IPMI}'")]
+    [InlineData("- description: 'ipmi_password: hush'")]
+    [InlineData("- 'a \"password\"': hush")]
+    [InlineData("- 'password'")]
+    public void ZabbixDocumentSecrets_leaves_yaml_that_holds_no_secret_as_written(string line)
+    {
+        string document = $"hosts:\n  {line}\n";
+
+        Assert.Equal((document, 0), ZabbixDocumentSecrets.Redact(document, "yaml"));
+    }
+
     [Fact]
     public void ZabbixDocumentSecrets_refuses_what_it_cannot_read_and_counts_nothing_there()
     {

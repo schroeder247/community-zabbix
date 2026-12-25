@@ -432,7 +432,7 @@
                   },
                   "DrainTimeout": {
                     "type": "string",
-                    "description": "How long a stopped loop keeps delivering what it has taken and what its source still has ready: the loss window at shutdown, counted from the stop. What is not delivered by then goes back to a store (a durable store keeps it for the next process), is handed back to a source that can take it (a ChannelWriter that is not completed), and is lost otherwise. The default, 10 seconds, leaves an agent host's two windows (its sources, then its store) inside the generic host's default 30-second HostOptions.ShutdownTimeout.",
+                    "description": "How long a stopped loop keeps delivering what it has taken and what its source still has ready: the loss window at shutdown, counted from the stop. What is not delivered by then goes back to a store (a durable store keeps it for the next process), is handed back to a source that can take it (a ChannelWriter that is not completed), and is lost otherwise. Over a durable store the loop waits only for a destination that answers: it stops at the first attempt that fails, since the store keeps the values. The default, 10 seconds, leaves an agent host's two windows (its sources, then its store) inside the generic host's default 30-second HostOptions.ShutdownTimeout.",
                     "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
                     "default": "00:00:10"
                   },
@@ -834,7 +834,7 @@
                   },
                   "DrainTimeout": {
                     "type": "string",
-                    "description": "How long a stopped loop keeps delivering what it has taken and what its source still has ready: the loss window at shutdown, counted from the stop. What is not delivered by then goes back to a store (a durable store keeps it for the next process), is handed back to a source that can take it (a ChannelWriter that is not completed), and is lost otherwise. The default, 10 seconds, leaves an agent host's two windows (its sources, then its store) inside the generic host's default 30-second HostOptions.ShutdownTimeout.",
+                    "description": "How long a stopped loop keeps delivering what it has taken and what its source still has ready: the loss window at shutdown, counted from the stop. What is not delivered by then goes back to a store (a durable store keeps it for the next process), is handed back to a source that can take it (a ChannelWriter that is not completed), and is lost otherwise. Over a durable store the loop waits only for a destination that answers: it stops at the first attempt that fails, since the store keeps the values. The default, 10 seconds, leaves an agent host's two windows (its sources, then its store) inside the generic host's default 30-second HostOptions.ShutdownTimeout.",
                     "pattern": "^-?(\\d{1,7}|((\\d{1,7}[\\.:])?(([01]?\\d|2[0-3]):[0-5]?\\d|([01]?\\d|2[0-3]):[0-5]?\\d:[0-5]?\\d)(\\.\\d{1,7})?))$",
                     "default": "00:00:10"
                   },
