@@ -16,7 +16,7 @@ namespace Community.Zabbix.Tests;
 /// <summary>
 /// The WindowsHostDiscovery sample (samples/WindowsHostDiscovery), on every system: how it remembers what an incremental read
 /// leaves out, what it plans for each way a computer and a host can differ, what it sends, and that its loop outlives a
-/// failure. Active Directory itself, the service and the token file need a domain and Windows, and aren't reached here.
+/// failure. Active Directory itself is SampleActiveDirectoryTests', and the service and the token file aren't reached.
 /// </summary>
 public sealed class SampleWindowsHostDiscoveryTests
 {
