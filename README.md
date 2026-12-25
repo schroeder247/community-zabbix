@@ -44,19 +44,16 @@ There are also packages for durable stores, plugins, monitoring .NET application
 You need a Zabbix server and an API token. To try it with nothing to install, open
 [a codespace](docs/start/lab.md#use-a-codespace): it has a lab server and the modules ready.
 
-No release has been published yet, so build the module with the .NET 11 SDK, and use it from PowerShell 7.6 or later:
+In PowerShell 7.6 or later:
 
 ```powershell
-git clone https://github.com/schroeder247/community-zabbix
-cd community-zabbix
-dotnet build Zabbix.slnx -c Release
-Import-Module ./src/Zabbix.PowerShell/bin/Release/net10.0/Community.Zabbix.psd1
+Install-PSResource Community.Zabbix -Prerelease
 
 Connect-ZbxServer -Uri https://zabbix.example/ -ApiToken (Read-Host -AsSecureString 'API token')
 Get-ZbxHost -Name 'web-*' | Format-Table HostName, VisibleName, Status
 ```
 
-The same in C#, with [your own build of the packages](docs/start/install.md#use-your-own-build):
+The same in C#, after `dotnet add package Community.Zabbix.Sdk --prerelease`:
 
 ```csharp
 using Community.Zabbix;
@@ -80,7 +77,7 @@ foreach (ZabbixHost host in await zabbix.Hosts.GetAsync(q => q.Search.VisibleNam
 
 ## Status
 
-1.0.0-rc.1 will be the first release, the release candidate for 1.0.0. The public API is complete, and changes before 1.0.0
+1.0.0-rc.1 is the first release, the release candidate for 1.0.0. The public API is complete, and changes before 1.0.0
 only to fix what the candidate shows. One maintainer answers issues, on a best-effort basis.
 
 ## License

@@ -32,11 +32,7 @@ supported .NET always gets a build, and that release is a minor version. The mod
 supported PowerShell runs on, PowerShell 7.6 on .NET 10, and move with it. The build moves to a newer SDK in one reviewed
 change. [Features](../reference/features.md#what-the-net-11-build-adds) lists what the `net11.0` build does differently.
 
-> [!IMPORTANT]
-> No release has been published yet. Until 1.0.0-rc.1 is, use [your own build](#use-your-own-build) of the packages, or
-> [build the modules from source](#from-source). The sections on feeds and releases below apply from that release on.
-
-The first release will be 1.0.0-rc.1, the release candidate for 1.0.0. A prerelease installs only when you ask for one:
+The newest release is 1.0.0-rc.1, the release candidate for 1.0.0. A prerelease installs only when you ask for one:
 add `--prerelease` to `dotnet add package`, `-Prerelease` to `Install-PSResource`, or name the version
 (`--version 1.0.0-rc.1`, `-Version 1.0.0-rc1`). Every section below carries the same files.
 
@@ -146,7 +142,7 @@ even for public packages: create a personal access token (classic) with the `rea
 ```bash
 dotnet nuget add source https://nuget.pkg.github.com/schroeder247/index.json --name github-schroeder247 \
     --username <your GitHub user> --password <the token> --store-password-in-clear-text
-dotnet add package Community.Zabbix.Sdk
+dotnet add package Community.Zabbix.Sdk --prerelease
 ```
 
 On Windows the password is stored encrypted and `--store-password-in-clear-text` can be left out. Never commit the

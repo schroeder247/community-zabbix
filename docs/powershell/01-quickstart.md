@@ -34,25 +34,12 @@ the version, the ids, and the clock.
 - A user that may create hosts. Its user name and password are enough to start. An API token works too: in the frontend, go to
   *Users > API tokens > Create API token*, and copy the secret, which it shows once.
 
-> [!IMPORTANT]
-> No release has been published yet, so the PowerShell Gallery doesn't have the module. Until 1.0.0-rc.1 is published, build it from the
-> repository as shown below. In a [codespace](../start/lab.md#use-a-codespace) the modules are built and installed already, so
-> `Import-Module Community.Zabbix` is enough.
-
-Build the module from the repository with the .NET 11 SDK, and import the built manifest. [Install](../start/install.md) has the
-other ways, including how to import the modules by name.
-
-```powershell
-git clone https://github.com/schroeder247/community-zabbix
-cd community-zabbix
-dotnet build Zabbix.slnx -c Release
-Import-Module ./src/Zabbix.PowerShell/bin/Release/net10.0/Community.Zabbix.psd1
-```
-
-From the first release on, install the module from the PowerShell Gallery instead:
+Install the module from the PowerShell Gallery, and import it. [Install](../start/install.md) has the other ways. In a
+[codespace](../start/lab.md#use-a-codespace) the modules are built and installed already, so the second line is enough.
 
 ```powershell
 Install-PSResource Community.Zabbix -Prerelease
+Import-Module Community.Zabbix
 ```
 
 The commands below name the server `https://zabbix.example/` and its trapper `zabbix.example:10051`. Replace them with your server's

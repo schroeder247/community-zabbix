@@ -13,10 +13,10 @@ SPDX-License-Identifier: MPL-2.0
 No. It's an independent community project, free and open source.
 
 **Is it ready for production?**
-It's a release candidate for 1.0.0, and no release has been published yet. Test it against a lab server before you rely on it.
+It's a release candidate for 1.0.0. Test it against a lab server before you rely on it.
 
 **Can I install it from nuget.org or the PowerShell Gallery?**
-Not yet. Until the first release, [build it from source](../start/install.md#from-source).
+Yes, both. [Install](../start/install.md) has the commands. While only a prerelease is out, add `--prerelease` or `-Prerelease`.
 
 **Can I use it in a commercial product?**
 Yes, under the MPL-2.0. If you change its source files and distribute them, share those files. [The license page](../LEGAL.md)
