@@ -159,7 +159,7 @@ Choices offered by a list field, or the checked and unchecked values of a checkb
 | --- | --- |
 | Type | `ZabbixUserMacroConfigurationOptionRequest[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | Options |
 | Required | False |
 | Position | Named |
 | Default value | None |

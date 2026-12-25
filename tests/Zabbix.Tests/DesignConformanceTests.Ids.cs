@@ -46,7 +46,6 @@ public sealed partial class DesignConformanceTests
         "ZabbixEventGetFilter.ObjectId: IReadOnlyList`1",
         "ZabbixEventGetParameters.ObjectIds: IReadOnlyList`1",
         "ZabbixInheritedTag.ObjectId: Nullable`1",
-        "ZabbixMapElement.ElementId: Nullable`1",
         "ZabbixNotFoundException.Id: Nullable`1",
         "ZabbixPageTarget.Id: UInt64",
         "ZabbixProblem.ObjectId: Nullable`1",

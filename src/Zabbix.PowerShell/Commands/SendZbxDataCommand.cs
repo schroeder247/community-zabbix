@@ -37,7 +37,7 @@ public sealed class SendZbxDataCommand : ZabbixServerWireCmdlet
     /// <summary>The item key (<c>system.cpu.load[all,avg1]</c>), checked against the key's grammar when it binds.</summary>
     [Parameter(Mandatory = true, Position = 1, ValueFromPipelineByPropertyName = true)]
     [ValidateNotNull]
-    [ZabbixValue<ZabbixItemKey>]
+    [ZabbixValue<ZabbixItemKey>(Required = true)]
     [ZabbixItemKeyCompleter(HostParameter = nameof(HostName))]
     public ZabbixItemKey? Key { get; set; }
 

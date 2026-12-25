@@ -103,7 +103,7 @@ The item key queried by Zabbix agent checks, or the OID queried by SNMP checks.
 | --- | --- |
 | Type | `string` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | Key |
 | Required | False |
 | Position | Named |
 | Default value | None |

@@ -69,7 +69,7 @@ Resource attributes the proxy adds to the APM data it collects, each for one sig
 | --- | --- |
 | Type | `ZabbixProxyApmAdditionalResourceAttributeRequest[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | AdditionalResourceAttributes |
 | Required | False |
 | Position | Named |
 | Default value | None |

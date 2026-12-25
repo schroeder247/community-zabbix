@@ -98,7 +98,7 @@ Problem tag filters that limit which problems the element displays.
 | --- | --- |
 | Type | `ZabbixMapElementTagRequest[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | Tags |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -383,7 +383,7 @@ Objects the element represents; one for host, host group, and map elements, one 
 | --- | --- |
 | Type | `ZabbixMapElementElementRequest[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | Elements |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -398,7 +398,7 @@ URLs that open from the element's context menu.
 | --- | --- |
 | Type | `ZabbixMapElementUrlRequest[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | Urls |
 | Required | False |
 | Position | Named |
 | Default value | None |

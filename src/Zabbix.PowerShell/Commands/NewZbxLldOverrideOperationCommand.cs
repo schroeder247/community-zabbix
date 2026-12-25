@@ -77,7 +77,28 @@ public sealed class NewZbxLldOverrideOperationCommand : ZabbixBuilderCmdlet
     public ZabbixHostInventoryMode? InventoryMode { get; set; }
 
     /// <inheritdoc/>
-    private protected override object Build() => new ZabbixDiscoveryRuleOverrideOperationRequest
+    private protected override object Build()
+    {
+        ZabbixDiscoveryRuleOverrideOperationRequest given = Given();
+        // An operation read from the server holds what it sets in records of its own (OperationStatus.Status), which bind no
+        // parameter by name: each stands where the parameter is not given.
+        if (InputObject?.BaseObject is not ZabbixLowLevelDiscoveryReadOverrideOperation) return given;
+        ZabbixDiscoveryRuleOverrideOperationRequest read = ZabbixJsonBinder.Bind(InputObject, ZabbixContracts.Of<ZabbixDiscoveryRuleOverrideOperationRequest>());
+        return given with
+        {
+            OperationDiscover = given.OperationDiscover ?? read.OperationDiscover,
+            OperationStatus = given.OperationStatus ?? read.OperationStatus,
+            OperationPeriod = given.OperationPeriod ?? read.OperationPeriod,
+            OperationHistory = given.OperationHistory ?? read.OperationHistory,
+            OperationTrends = given.OperationTrends ?? read.OperationTrends,
+            OperationSeverity = given.OperationSeverity ?? read.OperationSeverity,
+            OperationTag = given.OperationTag ?? read.OperationTag,
+            OperationTemplate = given.OperationTemplate ?? read.OperationTemplate,
+            OperationInventory = given.OperationInventory ?? read.OperationInventory,
+        };
+    }
+
+    private ZabbixDiscoveryRuleOverrideOperationRequest Given() => new()
     {
         OperationObject = OperationObject,
         Operator = Operator,

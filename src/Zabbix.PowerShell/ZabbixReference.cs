@@ -152,7 +152,19 @@ internal sealed class ZabbixReferenceAttribute<TEntity> : ArgumentTransformation
 
     /// <inheritdoc/>
     public override object? Transform(EngineIntrinsics engineIntrinsics, object? inputData)
-        => IdsOnly ? RefuseNames(TransformAny(inputData)) : TransformAny(inputData);
+        => IdsOnly ? RefuseNames(TransformAny(NamedByParts(inputData))) : TransformAny(inputData);
+
+    // A part read from the server that names the object by its id (an action operation's user groups): that id. Only for a
+    // parameter of a command that builds a part, which changes nothing: elsewhere a part carries its owner's id too (a web
+    // scenario's step), and a change must land on nothing the caller did not name.
+    private static object? NamedByParts(object? inputData)
+    {
+        if (ZabbixEntities.IdMemberOf(typeof(TEntity)) is not { } member) return inputData;
+        object? input = ZabbixJsonBinder.Unwrap(inputData);
+        return input is IEnumerable many and not string and not IDictionary ? many.Cast<object?>().Select(Id).ToArray() : Id(inputData);
+
+        object? Id(object? item) => ZabbixJsonBinder.Unwrap(item) is { } part && ZabbixParts.IsPart(part.GetType()) && part.GetType().GetProperty(member)?.GetValue(part) is { } id ? id : item;
+    }
 
     private static object? RefuseNames(object? transformed)
     {

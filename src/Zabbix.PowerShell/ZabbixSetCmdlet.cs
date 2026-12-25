@@ -140,7 +140,7 @@ public abstract class ZabbixSetCmdlet<TEntity, TRequest> : ZabbixBatchedTargetCm
                 // objects' error, as an argument the server refuses is: the other runs of records go on.
                 try
                 {
-                    requests[id] = BuildRequest(id);
+                    requests[id] = (TRequest)ZabbixParts.Fit(BuildRequest(id)!);
                 }
                 catch (ZabbixParameterException refused)
                 {

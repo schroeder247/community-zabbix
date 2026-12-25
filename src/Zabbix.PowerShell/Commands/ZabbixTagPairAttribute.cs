@@ -20,7 +20,7 @@ internal sealed class ZabbixTagPairAttribute : ArgumentTransformationAttribute
     public override object? Transform(EngineIntrinsics engineIntrinsics, object? inputData)
     {
         object? input = inputData is PSObject { BaseObject: not PSCustomObject } wrapped ? wrapped.BaseObject : inputData;
-        if (input is null) return null;
+        if (input is null || ZabbixPipedRecord.IsEmptyCell(input)) return null;
         IEnumerable<object?> items = input is System.Collections.IEnumerable many and not string and not System.Collections.IDictionary ? many.Cast<object?>() : [input];
         return items.SelectMany(Pairs).ToArray();
     }

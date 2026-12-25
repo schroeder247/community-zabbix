@@ -73,7 +73,7 @@ Conditions that old and new events must satisfy for the correlation to apply.
 | --- | --- |
 | Type | `ZabbixCorrelationFilterConditionRequest[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | Conditions |
 | Required | True |
 | Position | 1 |
 | Default value | None |

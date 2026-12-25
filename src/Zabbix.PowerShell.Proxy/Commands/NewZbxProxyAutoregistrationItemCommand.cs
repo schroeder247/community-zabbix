@@ -34,9 +34,9 @@ public sealed class NewZbxProxyAutoregistrationItemCommand : ZabbixCmdlet
     [Parameter(ValueFromPipelineByPropertyName = true)]
     public string? Dns { get; set; }
 
-    /// <summary>The port the host listens on.</summary>
+    /// <summary>The port the host listens on; the server's default (10050) when omitted, 0 or empty.</summary>
     [Parameter(ValueFromPipelineByPropertyName = true)]
-    [ValidateRange(1, 65535)]
+    [ValidateRange(0, 65535)]
     public int? Port { get; set; }
 
     /// <summary>The host's metadata (Zabbix's <c>HostMetadata</c>), which auto-registration actions match.</summary>
@@ -58,5 +58,5 @@ public sealed class NewZbxProxyAutoregistrationItemCommand : ZabbixCmdlet
 
     /// <inheritdoc/>
     protected override void ProcessRecord()
-        => WriteObject(new ZabbixProxyAutoregistrationItem(Clock ?? ZabbixContext.Stamp(ZabbixContext.Time), HostName, IPAddress, Dns, Port, HostMetadata, ConnectTo, TlsAccepted));
+        => WriteObject(new ZabbixProxyAutoregistrationItem(Clock ?? ZabbixContext.Stamp(ZabbixContext.Time), HostName, IPAddress, Dns, Port is 0 ? null : Port, HostMetadata, ConnectTo, TlsAccepted));
 }

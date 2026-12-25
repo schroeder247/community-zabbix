@@ -196,6 +196,7 @@ public sealed class ModulePublicApiTests
     private static readonly Dictionary<string, string> NotPowerShell = new(StringComparer.Ordinal)
     {
         ["Community.Zabbix.PowerShell.ZabbixSearchTerm`1"] = "a Get- command's search parameter as its base reads it: the wire field, the patterns written and the field's values on a read object, which -like matching (ZabbixNamePattern) checks here; the SDK's own search is the query's Contains",
+        ["Community.Zabbix.PowerShell.ZabbixParts"] = "the generated commands' table of which request records send the part a reply holds, by which a parameter takes a part read back; a C# program copies the members it wants",
         ["Community.Zabbix.PowerShell.ZabbixIdValues"] = "the generated commands' bridge from the SDK's typed ids to the module's numbers (ADR 0034): the module's ids stay plain numbers",
         ["Community.Zabbix.PowerShell.Commands.ZabbixConfigurationElement"] = ShellForm,
         ["Community.Zabbix.PowerShell.Commands.ZabbixConfigurationText"] = ShellForm,

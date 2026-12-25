@@ -25,6 +25,7 @@ internal sealed class ZabbixTimeOfDayAttribute : ArgumentTransformationAttribute
     public override object? Transform(EngineIntrinsics engineIntrinsics, object? inputData)
     {
         object? input = inputData is PSObject wrapped ? wrapped.BaseObject : inputData;
+        if (ZabbixPipedRecord.IsEmptyCell(input)) return input;
         TimeOnly? time = input switch
         {
             null => null,

@@ -80,7 +80,7 @@ Conditions that each discovered entity's macro values must satisfy for the entit
 | --- | --- |
 | Type | `ZabbixDiscoveryRuleFilterConditionRequest[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | Conditions |
 | Required | True |
 | Position | 1 |
 | Default value | None |

@@ -16,6 +16,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **A part read back is taken where one is written**: `New-ZbxHost -Tag $host.Tags -Macro $host.Macros`, a page of one dashboard for another,
+  a discovery rule's overrides. Each `New-` helper takes the part it builds from the pipeline with everything the server stored, so
+  `(Get-ZbxDashboard Ops -Include Pages).Pages | New-ZbxDashboardPage` keeps the widgets. A tag condition keeps its operator by name,
+  because each kind of object numbers them differently.
+- **The parts of a reply that were left untyped**: a discovery override's `Filter` and `Operations`, a web scenario step's `Headers`,
+  `Variables` and `QueryFields`, a map element's `Elements`, `Tags` and `Urls`, a map link's `LinkTriggers`, `Thresholds` and
+  `Highlights`. A field of a newer Zabbix is kept in `AdditionalFields` on every part of a reply, not only on the object.
 - **A `New-` command for every part of a Zabbix object**, 52 new ones, so no command needs a hashtable: `New-ZbxPreprocessingStep`,
   `New-ZbxMacro`, `New-ZbxUserMedia`, `New-ZbxValueMapping`, `New-ZbxGraphItem`, `New-ZbxSnmpDetail`, `New-ZbxActionMessage`,
   `New-ZbxImportRule` and the others. Each builds a typed object locally and sends nothing. Its fields complete with Tab, and
@@ -222,6 +229,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **A reply's numbers are the enums and flags the requests take**: a maintenance tag's or an SLA's `Operator`, a user group right's
+  `Permission`, a web scenario step's `FollowRedirects`, a regular expression's `CaseSensitive` and others were `int`. A dashboard's `Users`
+  and `UserGroups` are shares now, with their `Permission` (`ZabbixDashboardUser`), instead of users that hold only an id.
+- **An empty cell of a CSV row is not given, whatever its column**: it was sent as `0` for a number and as an empty text for others, and
+  refused the row for a port or a key. An empty text written on the command line still clears the field (`Set-ZbxItem -Id 42 -Description ''`).
+- **A web scenario step's `Posts` is JSON** (`JsonElement`): text, or the form fields.
 - **Breaking: one set of session commands for agents, proxies and watches.** `Get-ZbxSession`, `Stop-ZbxSession`, `Get-ZbxSessionLog`
   and `Clear-ZbxSessionLog`, in `Community.Zabbix` beside `Wait-ZbxSession`, replace the sixteen removed commands that did the same
   for one kind (`Get-ZbxActiveAgent`, `Stop-ZbxPassiveProxy`, `Get-ZbxActiveProxyLog` and the rest). A name no session has is a
@@ -510,11 +523,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   the proxy configuration's dictionaries, history, task, discovery and connector records, queue and status entries, and
   item assignments. Those protocols still write ids as JSON numbers. In PowerShell, `-Id` and every id parameter take
   the object's id type; numbers, text, CSV columns and piped records bind as before. A test now fails the build when a
-  raw `ulong` id appears in a public surface; the ids whose object another field names (`objectid`, `resourceid`,
-  `elementid`) are listed there and stay `ulong`. Beside them, typed accessors read the id by its kind:
+  raw `ulong` id appears in a public surface; the ids whose object another field names (`objectid`,
+  `resourceid`) are listed there and stay `ulong`. Beside them, typed accessors read the id by its kind:
   `ZabbixEvent.TriggerId`, `ItemId`, `DiscoveryRuleId`, `ServiceId`, `DiscoveredHostId` and `DiscoveredServiceId` (and the
-  first four on `ZabbixProblem`), and `ZabbixMapElement.ElementHostId`, `ElementMapId`, `ElementTriggerId`,
-  `ElementHostGroupId` and `ElementImageId`; each is `null` when the object is another kind.
+  first four on `ZabbixProblem`); each is `null` when the object is another kind.
 - **An enum name the API doesn't know is refused with the names that would do**: `'Equals' is not a
   ZabbixMaintenanceTagOperator: use Equal, NotEqual, Like, NotLike, or the member's number.`
 - **A new logo**: a gauge with its needle in Zabbix red, on the project navy. It replaces the C ring in `assets/logo.svg`
@@ -567,6 +579,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Removed
 
+- **Fields no server sends**: a map element's `ElementId` (and `ElementHostId`, `ElementMapId` and the like, always `null`; `Elements` holds
+  the ids), and a discovery override's `EvaluationType`, `Formula`, `ItemId` and `LowLevelDiscoveryOverrideId` (`Filter` holds the first two).
 - **Breaking:** `Publish-ZbxAgentHost` is removed: `Initialize-ZbxAgentHost -Session`, run again, adds the items of new handlers.
 - **Breaking:** `Export-ZbxAgentHost` is removed: use `Export-ZbxConfiguration -Host`.
 - **Breaking:** `New-ZbxTask` is removed: `Invoke-ZbxCheckNow`, `Invoke-ZbxDiagnostic` and `Sync-ZbxProxyConfig` create each kind of task.
@@ -574,6 +588,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **`Get-ZbxHttpTest -Include Steps` and `SelectSteps` failed** for a scenario with a step that posts form fields.
+- **Four includes always came back empty**: a host group's `GroupDiscoveries`, a proxy's `ProxyGroup`, a user directory's
+  `ProvisionGroups` and a user group's `ProxyGroups`. A trigger function's `Name` was always empty too.
+- **A map element's tag could not be sent with its operator as a number**, which Zabbix refuses: `Operator` is a `ZabbixTagOperator` and goes
+  out as the text Zabbix wants.
+- **What Zabbix answers can be sent back**: an action's filter and operations, a correlation's and a discovery override's filter, and a
+  maintenance's time periods hold fields Zabbix answers and then refuses (`unexpected parameter "start_time"`). A copy leaves them out, so
+  `New-ZbxAction Copy Trigger -Filter $a.Filter -Operation $a.Operations` works.
+- **A named value piped into another kind's helper changed its meaning**: a service's problem tag with `Equal` became a tag filter with
+  `Like`, which has the same number there. The name is kept now, and a name the helper doesn't have is refused.
+- **A user macro is accepted where Zabbix takes one for a number**: an event window's `Capacity`, and a host prototype interface's
+  `MaxRepetitions` and `Retries`.
 - **Pipelines in PowerShell**: `Invoke-ZbxDiagnostic` given a `$null` proxy from a pipeline refuses it instead of asking the server
   itself, and `New-ZbxAgentHandler` takes its values from a piped object's properties.
 - **A map is shared with the user or the user group you name.** `ZabbixMapUserRequest` had no `UserId` and `ZabbixMapUserGroupRequest` no

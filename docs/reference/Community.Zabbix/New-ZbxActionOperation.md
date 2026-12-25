@@ -156,7 +156,7 @@ Conditions that must be met for the operation to run, such as whether the event 
 | --- | --- |
 | Type | `ZabbixActionOperationConditionRequest[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | OperationConditions |
 | Required | False |
 | Position | Named |
 | Default value | None |

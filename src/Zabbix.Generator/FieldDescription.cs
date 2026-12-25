@@ -20,6 +20,7 @@ namespace Community.Zabbix.Generator;
 /// <see cref="OutputFields"/>: the fields a select option takes, the server refusing any other ("value must be one of"),
 /// from <see cref="OutputFieldsSince"/> on when an older version takes any field. <see cref="ZeroIsNone"/>: an instant whose
 /// <c>0</c> is Zabbix's "none" (the description's <c>clockornone</c> kind), read as <see langword="null"/>.
+/// <see cref="AsText"/>: an enum whose number the server takes as text and refuses as a number.
 /// <see cref="Summary"/> is the sentence as the SDK's documentation says it and <see cref="ParameterSummary"/> as a cmdlet's
 /// help does: a <see cref="Nullable"/> field's sentence names its null as <c>{null}</c>, which is
 /// <c>ZabbixOptional&lt;T&gt;.Null</c> in C# and <c>$null</c> at the shell.
@@ -45,7 +46,8 @@ internal sealed record FieldDescription(
     EquatableArray<OutputField> OutputFields = default,
     string? OutputFieldsSince = null,
     QueryFact? Query = null,
-    bool ZeroIsNone = false)
+    bool ZeroIsNone = false,
+    bool AsText = false)
 {
     /// <summary>
     /// The description's kind for an instant whose <c>0</c> is Zabbix's "none" (a token that never expires, a problem not yet
@@ -94,7 +96,8 @@ internal sealed record FieldDescription(
         OutputFields: ReadOutputFields(element),
         OutputFieldsSince: ApiDescription.Text(element, "outputFieldsSince"),
         Query: QueryFact.Read(element),
-        ZeroIsNone: element.GetProperty("kind").GetString() is ClockOrNone)
+        ZeroIsNone: element.GetProperty("kind").GetString() is ClockOrNone,
+        AsText: ApiDescription.Flag(element, "text"))
     {
         ParameterSummary = AtTheShell(ApiDescription.Text(element, "summary")),
     };

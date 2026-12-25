@@ -13,7 +13,8 @@ namespace Community.Zabbix.PowerShell;
 
 /// <summary>
 /// Binds what the shell writes for a condition on a tag to the parameter's own record: a tag filter
-/// (<c>New-ZbxTagFilter</c>), a tag (<c>New-ZbxTag</c>, a read object's <c>.Tags</c>), a tag's name
+/// (<c>New-ZbxTagFilter</c>), a condition read back (a maintenance's <c>.Tags</c>), a tag (<c>New-ZbxTag</c>, a read
+/// object's <c>.Tags</c>), a tag's name
 /// (<c>-Tag env</c>), a hashtable of names to values (<c>-Tag @{ env = 'prod'; role = 'web' }</c>), or a hashtable or
 /// object with the record's own fields.
 /// </summary>
@@ -42,7 +43,7 @@ internal sealed class ZabbixTagConditionAttribute<TRecord> : ArgumentTransformat
     public override object? Transform(EngineIntrinsics engineIntrinsics, object? inputData)
     {
         object? input = ZabbixJsonBinder.Unwrap(inputData);
-        if (input is null) return null;
+        if (input is null || ZabbixPipedRecord.IsEmptyCell(input)) return null;
         IEnumerable<object?> items = input is IEnumerable many and not string and not IDictionary ? many.Cast<object?>() : [input];
         try
         {
@@ -67,6 +68,9 @@ internal sealed class ZabbixTagConditionAttribute<TRecord> : ArgumentTransformat
                 return [Build(tag.Tag, null, tag.Value ?? string.Empty)];
             case ZabbixTag tag:
                 return [Build(tag.Tag, null, tag.Value ?? string.Empty)];
+            // a condition read back (a maintenance's or a map element's .Tags): each place's own record, by the names of its members
+            case IZabbixAdditionalFields read when read.GetType() is var type && type.GetProperty("Tag") is not null && type.GetProperty("Operator") is not null:
+                return [Read(name => type.GetProperty(name, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase)?.GetValue(read))];
             case string name when !string.IsNullOrWhiteSpace(name):
                 return [Build(name, null, null)];
             case IDictionary table when Field(table, "tag") is null && Field(table, "name") is null:

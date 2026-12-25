@@ -94,11 +94,13 @@ public sealed class GrammarParameterWireTests
                 if (sent != expected) violations.Add($"{form.Name}: sent {Said(sent)}, expected {Said(expected)}");
                 continue;
             }
-            // Refused at binding, naming the parameter, with nothing written.
+            // Refused at binding, naming the parameter, with nothing written: by the transformation, or an empty text by the
+            // binder's own cast (ZabbixPipedRecord.IsEmptyCell).
             if (!run.Errors.Any(error => error.Exception is ParameterBindingException binding
                     && string.Equals(binding.ParameterName, grammarCase.Parameter, StringComparison.OrdinalIgnoreCase)
                     && (error.FullyQualifiedErrorId.StartsWith("ParameterArgumentValidationError", StringComparison.Ordinal)
-                        || error.FullyQualifiedErrorId.StartsWith("ParameterArgumentTransformationError", StringComparison.Ordinal))))
+                        || error.FullyQualifiedErrorId.StartsWith("ParameterArgumentTransformationError", StringComparison.Ordinal)
+                        || (form.Text.Length == 0 && error.FullyQualifiedErrorId.StartsWith("CannotConvertArgument", StringComparison.Ordinal)))))
                 violations.Add($"{form.Name}: expected a binding error naming -{grammarCase.Parameter}, got " + (run.Errors.Count == 0 ? "none" : string.Join(", ", run.Errors.Select(e => e.FullyQualifiedErrorId))));
             if (sent is not null) violations.Add($"{form.Name}: refused text reached the wire as {Said(sent)}");
         }

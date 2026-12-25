@@ -3937,3 +3937,61 @@ Community.Zabbix.ZabbixReportPeriod.Day = 0 -> Community.Zabbix.ZabbixReportPeri
 Community.Zabbix.ZabbixReportPeriod.Month = 2 -> Community.Zabbix.ZabbixReportPeriod
 Community.Zabbix.ZabbixReportPeriod.Week = 1 -> Community.Zabbix.ZabbixReportPeriod
 Community.Zabbix.ZabbixReportPeriod.Year = 3 -> Community.Zabbix.ZabbixReportPeriod
+Community.Zabbix.ZabbixMapElementUrlId
+Community.Zabbix.ZabbixMapElementUrlId.CompareTo(Community.Zabbix.ZabbixMapElementUrlId other) -> int
+Community.Zabbix.ZabbixMapElementUrlId.CompareTo(object? obj) -> int
+Community.Zabbix.ZabbixMapElementUrlId.Equals(Community.Zabbix.ZabbixMapElementUrlId other) -> bool
+Community.Zabbix.ZabbixMapElementUrlId.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+Community.Zabbix.ZabbixMapElementUrlId.ToString(System.IFormatProvider? provider) -> string!
+Community.Zabbix.ZabbixMapElementUrlId.ToUInt64() -> ulong
+Community.Zabbix.ZabbixMapElementUrlId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+Community.Zabbix.ZabbixMapElementUrlId.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+Community.Zabbix.ZabbixMapElementUrlId.Value.get -> ulong
+Community.Zabbix.ZabbixMapElementUrlId.ZabbixMapElementUrlId() -> void
+Community.Zabbix.ZabbixMapElementUrlId.ZabbixMapElementUrlId(ulong value) -> void
+Community.Zabbix.ZabbixMapLinkTriggerId
+Community.Zabbix.ZabbixMapLinkTriggerId.CompareTo(Community.Zabbix.ZabbixMapLinkTriggerId other) -> int
+Community.Zabbix.ZabbixMapLinkTriggerId.CompareTo(object? obj) -> int
+Community.Zabbix.ZabbixMapLinkTriggerId.Equals(Community.Zabbix.ZabbixMapLinkTriggerId other) -> bool
+Community.Zabbix.ZabbixMapLinkTriggerId.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+Community.Zabbix.ZabbixMapLinkTriggerId.ToString(System.IFormatProvider? provider) -> string!
+Community.Zabbix.ZabbixMapLinkTriggerId.ToUInt64() -> ulong
+Community.Zabbix.ZabbixMapLinkTriggerId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+Community.Zabbix.ZabbixMapLinkTriggerId.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+Community.Zabbix.ZabbixMapLinkTriggerId.Value.get -> ulong
+Community.Zabbix.ZabbixMapLinkTriggerId.ZabbixMapLinkTriggerId() -> void
+Community.Zabbix.ZabbixMapLinkTriggerId.ZabbixMapLinkTriggerId(ulong value) -> void
+override Community.Zabbix.ZabbixMapElementUrlId.GetHashCode() -> int
+override Community.Zabbix.ZabbixMapElementUrlId.ToString() -> string!
+override Community.Zabbix.ZabbixMapLinkTriggerId.GetHashCode() -> int
+override Community.Zabbix.ZabbixMapLinkTriggerId.ToString() -> string!
+static Community.Zabbix.ZabbixMapElementUrlId.explicit operator ulong(Community.Zabbix.ZabbixMapElementUrlId id) -> ulong
+static Community.Zabbix.ZabbixMapElementUrlId.FromUInt64(ulong value) -> Community.Zabbix.ZabbixMapElementUrlId
+static Community.Zabbix.ZabbixMapElementUrlId.implicit operator Community.Zabbix.ZabbixMapElementUrlId(ulong value) -> Community.Zabbix.ZabbixMapElementUrlId
+static Community.Zabbix.ZabbixMapElementUrlId.operator !=(Community.Zabbix.ZabbixMapElementUrlId left, Community.Zabbix.ZabbixMapElementUrlId right) -> bool
+static Community.Zabbix.ZabbixMapElementUrlId.operator <(Community.Zabbix.ZabbixMapElementUrlId left, Community.Zabbix.ZabbixMapElementUrlId right) -> bool
+static Community.Zabbix.ZabbixMapElementUrlId.operator <=(Community.Zabbix.ZabbixMapElementUrlId left, Community.Zabbix.ZabbixMapElementUrlId right) -> bool
+static Community.Zabbix.ZabbixMapElementUrlId.operator ==(Community.Zabbix.ZabbixMapElementUrlId left, Community.Zabbix.ZabbixMapElementUrlId right) -> bool
+static Community.Zabbix.ZabbixMapElementUrlId.operator >(Community.Zabbix.ZabbixMapElementUrlId left, Community.Zabbix.ZabbixMapElementUrlId right) -> bool
+static Community.Zabbix.ZabbixMapElementUrlId.operator >=(Community.Zabbix.ZabbixMapElementUrlId left, Community.Zabbix.ZabbixMapElementUrlId right) -> bool
+static Community.Zabbix.ZabbixMapElementUrlId.Parse(string! s) -> Community.Zabbix.ZabbixMapElementUrlId
+static Community.Zabbix.ZabbixMapElementUrlId.Parse(string! s, System.IFormatProvider? provider) -> Community.Zabbix.ZabbixMapElementUrlId
+static Community.Zabbix.ZabbixMapElementUrlId.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Community.Zabbix.ZabbixMapElementUrlId
+static Community.Zabbix.ZabbixMapElementUrlId.TryParse(string? s, System.IFormatProvider? provider, out Community.Zabbix.ZabbixMapElementUrlId result) -> bool
+static Community.Zabbix.ZabbixMapElementUrlId.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Community.Zabbix.ZabbixMapElementUrlId result) -> bool
+static Community.Zabbix.ZabbixMapLinkTriggerId.explicit operator ulong(Community.Zabbix.ZabbixMapLinkTriggerId id) -> ulong
+static Community.Zabbix.ZabbixMapLinkTriggerId.FromUInt64(ulong value) -> Community.Zabbix.ZabbixMapLinkTriggerId
+static Community.Zabbix.ZabbixMapLinkTriggerId.implicit operator Community.Zabbix.ZabbixMapLinkTriggerId(ulong value) -> Community.Zabbix.ZabbixMapLinkTriggerId
+static Community.Zabbix.ZabbixMapLinkTriggerId.operator !=(Community.Zabbix.ZabbixMapLinkTriggerId left, Community.Zabbix.ZabbixMapLinkTriggerId right) -> bool
+static Community.Zabbix.ZabbixMapLinkTriggerId.operator <(Community.Zabbix.ZabbixMapLinkTriggerId left, Community.Zabbix.ZabbixMapLinkTriggerId right) -> bool
+static Community.Zabbix.ZabbixMapLinkTriggerId.operator <=(Community.Zabbix.ZabbixMapLinkTriggerId left, Community.Zabbix.ZabbixMapLinkTriggerId right) -> bool
+static Community.Zabbix.ZabbixMapLinkTriggerId.operator ==(Community.Zabbix.ZabbixMapLinkTriggerId left, Community.Zabbix.ZabbixMapLinkTriggerId right) -> bool
+static Community.Zabbix.ZabbixMapLinkTriggerId.operator >(Community.Zabbix.ZabbixMapLinkTriggerId left, Community.Zabbix.ZabbixMapLinkTriggerId right) -> bool
+static Community.Zabbix.ZabbixMapLinkTriggerId.operator >=(Community.Zabbix.ZabbixMapLinkTriggerId left, Community.Zabbix.ZabbixMapLinkTriggerId right) -> bool
+static Community.Zabbix.ZabbixMapLinkTriggerId.Parse(string! s) -> Community.Zabbix.ZabbixMapLinkTriggerId
+static Community.Zabbix.ZabbixMapLinkTriggerId.Parse(string! s, System.IFormatProvider? provider) -> Community.Zabbix.ZabbixMapLinkTriggerId
+static Community.Zabbix.ZabbixMapLinkTriggerId.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Community.Zabbix.ZabbixMapLinkTriggerId
+static Community.Zabbix.ZabbixMapLinkTriggerId.TryParse(string? s, System.IFormatProvider? provider, out Community.Zabbix.ZabbixMapLinkTriggerId result) -> bool
+static Community.Zabbix.ZabbixMapLinkTriggerId.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Community.Zabbix.ZabbixMapLinkTriggerId result) -> bool
+~override Community.Zabbix.ZabbixMapElementUrlId.Equals(object obj) -> bool
+~override Community.Zabbix.ZabbixMapLinkTriggerId.Equals(object obj) -> bool

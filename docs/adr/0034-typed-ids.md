@@ -70,13 +70,13 @@ A link request, whose one field is the id of the record it links (`TemplateGroup
 that record's id type, so `Groups = [new(group)]` and `Groups = [groupId]` both stay typed.
 
 4. the parts (`idTypes.parts`): a part of an object that Zabbix keys by its own id but reads through its owner, such as
-   an action's operation (`ZabbixActionOperationId`), a dashboard's page and widget, a map's element, link and shape, an
-   HTTP test's step and a value map's mapping. 34 in all; each has its id type, though no client reads it alone.
+   an action's operation (`ZabbixActionOperationId`), a dashboard's page and widget, a map's element, link and shape (and an element's URL, a link's trigger), an
+   HTTP test's step and a value map's mapping. 36 in all; each has its id type, though no client reads it alone.
 
-An id whose object another field says (`objectid` beside `object`, an audit entry's `resourceid`, a map element's
-`elementid`, a page target's `Id` beside its `Kind`) stays `ulong`: no one type names it. Typed accessors sit beside an
-event's, a problem's and a map element's (`ZabbixEvent.TriggerId`, `ZabbixMapElement.ElementHostId`, …): each reads the
-id as its kind's type, and is `null` for another kind. A conformance test lists each
+An id whose object another field says (`objectid` beside `object`, an audit entry's `resourceid`, a page
+target's `Id` beside its `Kind`) stays `ulong`: no one type names it. Typed accessors sit beside an event's and a
+problem's (`ZabbixEvent.TriggerId`, `ZabbixProblem.ItemId`, …): each reads the id as its kind's type, and is `null` for
+another kind. A map element needs none: the server names what it stands for by its own id field (`ZabbixMapElement.Elements`). A conformance test lists each
 of these and fails when any other public member of any package, or any module parameter, holds a raw `ulong` id
 (`DesignConformanceTests.Every_public_id_an_object_owns_is_its_objects_id_type`,
 `ModuleShapeTests.Every_module_id_an_object_owns_is_its_objects_id_type`). Lists follow their element

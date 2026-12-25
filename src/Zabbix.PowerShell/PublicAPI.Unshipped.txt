@@ -7288,7 +7288,6 @@ Community.Zabbix.PowerShell.Commands.NewZbxCorrelationFilterCommand.Condition.ge
 Community.Zabbix.PowerShell.Commands.NewZbxCorrelationFilterCommand.Condition.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxCepWindowCommand.Duration.get -> Community.Zabbix.ZabbixDuration?
 Community.Zabbix.PowerShell.Commands.NewZbxCepWindowCommand.Duration.set -> void
-Community.Zabbix.PowerShell.Commands.NewZbxCepWindowCommand.Capacity.get -> int?
 Community.Zabbix.PowerShell.Commands.NewZbxCepWindowCommand.Capacity.set -> void
 Community.Zabbix.PowerShell.Commands.NewZbxCepWindowCommand.GroupByHostGroup.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.NewZbxCepWindowCommand.GroupByHostGroup.set -> void
@@ -7569,3 +7568,4 @@ Community.Zabbix.PowerShell.Commands.ClearZbxSessionLogCommand.Force.get -> Syst
 Community.Zabbix.PowerShell.Commands.ClearZbxSessionLogCommand.Force.set -> void
 Community.Zabbix.PowerShell.Commands.StopZbxSessionCommand.Force.get -> System.Management.Automation.SwitchParameter
 Community.Zabbix.PowerShell.Commands.StopZbxSessionCommand.Force.set -> void
+Community.Zabbix.PowerShell.Commands.NewZbxCepWindowCommand.Capacity.get -> string?

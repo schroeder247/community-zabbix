@@ -61,6 +61,7 @@ internal static class ZabbixJsonBinder
         object? unwrapped = Unwrap(value);
         if (typeInfo.Type.IsInstanceOfType(unwrapped)) return unwrapped;
         if (IsRequestRecord(unwrapped)) return FromRecord(unwrapped!, typeInfo);
+        if (unwrapped is not null && ZabbixParts.TryRequestsOf(unwrapped.GetType(), out Type[]? requests)) return FromPart(unwrapped, requests, typeInfo);
         object? shaped = AsHashtable(unwrapped) is { } table ? RemapKeys(table, typeInfo.Type) : unwrapped;
         JsonElement element = ZabbixJsonShape.FromShell(shaped);
         return element.Deserialize(typeInfo)
@@ -70,7 +71,8 @@ internal static class ZabbixJsonBinder
     /// <summary>
     /// Whether <paramref name="value"/> is one of the SDK's request records, what a <c>New-Zbx*</c> builder writes: it
     /// binds to another request's record of the same shape (a dashboard page for a create to the page of an update). A
-    /// read record is not one: it says so itself where it may become a request (<c>ToRequest</c>).
+    /// record read from the server is not one: it binds where it is the same part (<see cref="ZabbixParts"/>), or says so
+    /// itself where it may become a request (<c>ToRequest</c>).
     /// </summary>
     /// <param name="value">The unwrapped value.</param>
     internal static bool IsRequestRecord([System.Diagnostics.CodeAnalysis.NotNullWhen(true)] object? value)
@@ -92,6 +94,15 @@ internal static class ZabbixJsonBinder
 
         static Type ValueType(PropertyInfo property) => Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
         static bool SameMeaning(PropertyInfo from, PropertyInfo to) => !ValueType(from).IsEnum || ValueType(from) == ValueType(to);
+    }
+
+    // A part read from the server as the request record that sends the same part (a dashboard's page for New-ZbxDashboard):
+    // the fields both have, by the wire form they share. What only the read record has (its own id, its owner's, what the
+    // server works out) is not sent. To another owner's record of the same shape it goes through its own request record.
+    private static object FromPart(object part, Type[] requests, JsonTypeInfo target)
+    {
+        if (!requests.Contains(target.Type) && ZabbixContracts.TryFind(requests[0], out JsonTypeInfo? own)) return FromRecord(FromPart(part, requests, own), target);
+        return ZabbixParts.ToRequest(ZabbixJsonShape.FromShell(part), target);
     }
 
     /// <summary>

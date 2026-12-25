@@ -88,3 +88,23 @@ internal sealed class ZabbixEnumConverter<TEnum> : JsonConverter<TEnum> where TE
         _ => unchecked((long)Unsafe.BitCast<TEnum, ulong>(value)),
     };
 }
+
+/// <summary>
+/// An enumerated field whose number the server takes as text and refuses as a number (a map element tag's operator:
+/// <c>"a character string is expected"</c>). It reads what <see cref="ZabbixEnumConverter{TEnum}"/> reads.
+/// </summary>
+/// <typeparam name="TEnum">The enum.</typeparam>
+internal sealed class ZabbixEnumTextConverter<TEnum> : JsonConverter<TEnum> where TEnum : struct, Enum
+{
+    private static readonly ZabbixEnumConverter<TEnum> s_number = new();
+
+    /// <inheritdoc/>
+    public override TEnum Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) => s_number.Read(ref reader, typeToConvert, options);
+
+    /// <inheritdoc/>
+    public override void Write(Utf8JsonWriter writer, TEnum value, JsonSerializerOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        writer.WriteStringValue(value.ToString("D"));
+    }
+}

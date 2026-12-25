@@ -1268,6 +1268,8 @@
    "flags": false,
    "summary": "How a condition compares its value.",
    "fields": [
+    "ActionReadOperationOpcondition.operator",
+    "ConnectorTag.operator",
     "action.operator",
     "ceprule.operator",
     "connector.operator",
@@ -1642,6 +1644,7 @@
    "flags": false,
    "summary": "What made an event.",
    "fields": [
+    "MediaTypeMessageTemplate.eventsource",
     "action.eventsource",
     "alert.eventsource",
     "event.source",
@@ -3345,6 +3348,7 @@
    "flags": false,
    "summary": "How a maintenance matches event names.",
    "fields": [
+    "MaintenanceEventName.operator",
     "maintenance.operator"
    ],
    "members": [
@@ -3393,6 +3397,7 @@
    "flags": false,
    "summary": "How a maintenance's problem tag is matched.",
    "fields": [
+    "MaintenanceTag.operator",
     "maintenance.operator"
    ],
    "members": [
@@ -3607,6 +3612,7 @@
    "flags": false,
    "summary": "Whether a user's media entry or a user directory is in use.",
    "fields": [
+    "UserDirectoryProvisionMedia.active",
     "user.active",
     "userdirectory.active"
    ],
@@ -4041,6 +4047,13 @@
    "flags": false,
    "summary": "An access level (<c>PERM_*</c>, <c>defines.inc.php</c>): what a user group has to a host or template group, what a user or user group has to a shared dashboard or map, and the host permission a script needs.",
    "fields": [
+    "DashboardUser.permission",
+    "DashboardUserGroup.permission",
+    "MapUser.permission",
+    "MapUserGroup.permission",
+    "UserGroupHostgroupRight.permission",
+    "UserGroupRight.permission",
+    "UserGroupTemplategroupRight.permission",
     "dashboard.permission",
     "map.permission",
     "script.host_access",
@@ -7314,6 +7327,7 @@
    "flags": false,
    "summary": "How an SLA matches service tags.",
    "fields": [
+    "SlaServiceTag.operator",
     "sla.operator"
    ],
    "members": [
@@ -8447,7 +8461,7 @@
    "name": "ActionReadFilter",
    "role": "nested-read",
    "summary": "An action's filter as <c>action.get</c> returns it.",
-   "extensionData": false,
+   "extensionData": true,
    "fields": [
     {
      "name": "Evaltype",
@@ -8479,7 +8493,7 @@
    "name": "ActionReadFilterCondition",
    "role": "nested-read",
    "summary": "One condition of an action's filter.",
-   "extensionData": false,
+   "extensionData": true,
    "fields": [
     {
      "name": "ConditionType",
@@ -8517,7 +8531,7 @@
    "name": "ActionReadOperation",
    "role": "nested-read",
    "summary": "One operation of an action (an operation, a recovery or an update operation) as <c>action.get</c> returns it.",
-   "extensionData": false,
+   "extensionData": true,
    "fields": [
     {
      "name": "OperationId",
@@ -8633,6 +8647,7 @@
    "name": "ActionReadOperationOpcommand",
    "role": "nested-read",
    "summary": "<c>opcommand</c> of a <see cref=\"ZabbixActionReadOperation\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "OperationId",
@@ -8652,6 +8667,7 @@
    "name": "ActionReadOperationOpcommandGrp",
    "role": "nested-read",
    "summary": "<c>opcommand_grp</c> of a <see cref=\"ZabbixActionReadOperation\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "OpcommandGrpId",
@@ -8677,6 +8693,7 @@
    "name": "ActionReadOperationOpcommandHst",
    "role": "nested-read",
    "summary": "<c>opcommand_hst</c> of a <see cref=\"ZabbixActionReadOperation\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "OpcommandHstId",
@@ -8702,6 +8719,7 @@
    "name": "ActionReadOperationOpcondition",
    "role": "nested-read",
    "summary": "<c>opconditions</c> of a <see cref=\"ZabbixActionReadOperation\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "OpconditionId",
@@ -8724,8 +8742,8 @@
     {
      "name": "Operator",
      "wire": "operator",
-     "kind": "int",
-     "summary": "How the value is compared; 0 means equals, the only operator supported for operation conditions."
+     "kind": "enum:ConditionOperator",
+     "summary": "How the value is compared; operation conditions support only equals."
     },
     {
      "name": "Value",
@@ -8739,6 +8757,7 @@
    "name": "ActionReadOperationOpgroup",
    "role": "nested-read",
    "summary": "<c>opgroup</c> of a <see cref=\"ZabbixActionReadOperation\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "OpgroupId",
@@ -8764,6 +8783,7 @@
    "name": "ActionReadOperationOpinventory",
    "role": "nested-read",
    "summary": "<c>opinventory</c> of a <see cref=\"ZabbixActionReadOperation\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "OperationId",
@@ -8783,6 +8803,7 @@
    "name": "ActionReadOperationOpmessage",
    "role": "nested-read",
    "summary": "<c>opmessage</c> of a <see cref=\"ZabbixActionReadOperation\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "OperationId",
@@ -8793,8 +8814,8 @@
     {
      "name": "DefaultMsg",
      "wire": "default_msg",
-     "kind": "int",
-     "summary": "Whether the default subject and message from the media type message templates are used: 0 uses the subject and message given here, 1 uses the defaults."
+     "kind": "bool",
+     "summary": "Whether the default subject and message from the media type message templates are used instead of the subject and message given here."
     },
     {
      "name": "Subject",
@@ -8820,6 +8841,7 @@
    "name": "ActionReadOperationOpmessageGrp",
    "role": "nested-read",
    "summary": "<c>opmessage_grp</c> of a <see cref=\"ZabbixActionReadOperation\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "OpmessageGrpId",
@@ -8845,6 +8867,7 @@
    "name": "ActionReadOperationOpmessageUsr",
    "role": "nested-read",
    "summary": "<c>opmessage_usr</c> of a <see cref=\"ZabbixActionReadOperation\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "OpmessageUsrId",
@@ -8870,6 +8893,7 @@
    "name": "ActionReadOperationOptag",
    "role": "nested-read",
    "summary": "<c>optag</c> of a <see cref=\"ZabbixActionReadOperation\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "OptagId",
@@ -8901,6 +8925,7 @@
    "name": "ActionReadOperationOptemplate",
    "role": "nested-read",
    "summary": "<c>optemplate</c> of a <see cref=\"ZabbixActionReadOperation\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "OptemplateId",
@@ -10490,6 +10515,7 @@
    "name": "ApmMetricExemplar",
    "role": "nested-read",
    "summary": "A sample measurement recorded with a metric data point.",
+   "extensionData": true,
    "fields": [
     {
      "name": "FilteredAttributes",
@@ -10939,6 +10965,7 @@
    "name": "ApmSpanEvent",
    "role": "nested-read",
    "summary": "An event recorded during a span.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Timestamp",
@@ -11203,6 +11230,7 @@
    "name": "ApmSpanLink",
    "role": "nested-read",
    "summary": "A link from a span to a span of another trace.",
+   "extensionData": true,
    "fields": [
     {
      "name": "TraceId",
@@ -11439,6 +11467,7 @@
    "name": "ApmTraceEvent",
    "role": "nested-read",
    "summary": "An event recorded during a root span.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Timestamp",
@@ -11687,6 +11716,7 @@
    "name": "ApmTraceLink",
    "role": "nested-read",
    "summary": "A link from a root span to a span of another trace.",
+   "extensionData": true,
    "fields": [
     {
      "name": "TraceId",
@@ -12661,6 +12691,7 @@
    "name": "CepRuleFilter",
    "role": "nested-read",
    "summary": "<c>filter</c> of a <see cref=\"ZabbixCepRule\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Evaltype",
@@ -12986,6 +13017,7 @@
    "name": "CepRuleOperation",
    "role": "nested-read",
    "summary": "<c>operations</c> of a <see cref=\"ZabbixCepRule\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Position",
@@ -13419,6 +13451,7 @@
    "name": "CepRuleWindow",
    "role": "nested-read",
    "summary": "<c>window</c> of a <see cref=\"ZabbixCepRule\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Duration",
@@ -13486,7 +13519,7 @@
     {
      "name": "Capacity",
      "wire": "capacity",
-     "kind": "int",
+     "kind": "string",
      "since": "8.0",
      "maxLength": 255,
      "summary": "The maximum number of events that the window holds; user macros are supported. Defaults to 0."
@@ -14924,6 +14957,7 @@
    "name": "ConnectorTag",
    "role": "nested-read",
    "summary": "<c>tags</c> of a <see cref=\"ZabbixConnector\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Tag",
@@ -14934,8 +14968,8 @@
     {
      "name": "Operator",
      "wire": "operator",
-     "kind": "int",
-     "summary": "How the tag is matched: 0 equals, 1 does not equal, 2 contains, 3 does not contain, 12 exists, 13 does not exist. Defaults to 0."
+     "kind": "enum:ConditionOperator",
+     "summary": "How the tag is compared. Defaults to equals."
     },
     {
      "name": "Value",
@@ -15445,6 +15479,7 @@
    "name": "CorrelationOperation",
    "role": "nested-read",
    "summary": "<c>operations</c> of a <see cref=\"ZabbixCorrelation\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "CorrOperationId",
@@ -15484,7 +15519,7 @@
    "name": "CorrelationReadFilter",
    "role": "nested-read",
    "summary": "A correlation's filter as <c>correlation.get</c> returns it.",
-   "extensionData": false,
+   "extensionData": true,
    "fields": [
     {
      "name": "Evaltype",
@@ -15516,7 +15551,7 @@
    "name": "CorrelationReadFilterCondition",
    "role": "nested-read",
    "summary": "One condition of a correlation's filter.",
-   "extensionData": false,
+   "extensionData": true,
    "fields": [
     {
      "name": "Type",
@@ -15663,13 +15698,13 @@
     {
      "name": "Users",
      "wire": "users",
-     "kind": "list:object:User",
+     "kind": "list:object:DashboardUser",
      "summary": "Users the dashboard is shared with, each with read-only or read-write permission; returned when selectUsers is requested."
     },
     {
      "name": "UserGroups",
      "wire": "userGroups",
-     "kind": "list:object:UserGroup",
+     "kind": "list:object:DashboardUserGroup",
      "summary": "User groups the dashboard is shared with, each with read-only or read-write permission; returned when selectUserGroups is requested."
     },
     {
@@ -15892,6 +15927,7 @@
    "name": "DashboardPage",
    "role": "nested-read",
    "summary": "Dashboard page class.",
+   "extensionData": true,
    "fields": [
     {
      "name": "DashboardPageId",
@@ -15949,6 +15985,7 @@
    "name": "DashboardPageWidget",
    "role": "nested-read",
    "summary": "<c>widgets</c> of a <see cref=\"ZabbixDashboardPage\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "WidgetId",
@@ -16016,6 +16053,7 @@
    "name": "DashboardPageWidgetField",
    "role": "nested-read",
    "summary": "<c>fields</c> of a <see cref=\"ZabbixDashboardPageWidget\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Type",
@@ -16281,6 +16319,46 @@
      "kind": "list:object:DashboardUpdatePageRequest",
      "maxLength": 50,
      "summary": "Pages of the dashboard in display order; replaces the current pages, which are matched by page ID."
+    }
+   ]
+  },
+  {
+   "name": "DashboardUser",
+   "role": "nested-read",
+   "summary": "A user a dashboard is shared with.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "UserId",
+     "wire": "userid",
+     "kind": "id",
+     "summary": "ID of the user the dashboard is shared with."
+    },
+    {
+     "name": "Permission",
+     "wire": "permission",
+     "kind": "enum:PermissionLevel",
+     "summary": "Access the user has to the dashboard: read-only or read-write."
+    }
+   ]
+  },
+  {
+   "name": "DashboardUserGroup",
+   "role": "nested-read",
+   "summary": "A user group a dashboard is shared with.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "UserGroupId",
+     "wire": "usrgrpid",
+     "kind": "id",
+     "summary": "ID of the user group the dashboard is shared with."
+    },
+    {
+     "name": "Permission",
+     "wire": "permission",
+     "kind": "enum:PermissionLevel",
+     "summary": "Access the user group has to the dashboard: read-only or read-write."
     }
    ]
   },
@@ -18512,6 +18590,7 @@
    "name": "DiscoveryRuleHeader",
    "role": "nested-read",
    "summary": "<c>headers</c> of a <see cref=\"ZabbixDiscoveryRule\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Name",
@@ -18552,6 +18631,7 @@
    "name": "DiscoveryRuleLldMacroPath",
    "role": "nested-read",
    "summary": "<c>lld_macro_paths</c> of a <see cref=\"ZabbixDiscoveryRule\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "LldMacroPathId",
@@ -18606,19 +18686,8 @@
    "name": "DiscoveryRuleOverride",
    "role": "nested-read",
    "summary": "<c>overrides</c> of a <see cref=\"ZabbixDiscoveryRule\"/>.",
+   "extensionData": true,
    "fields": [
-    {
-     "name": "LldOverrideId",
-     "wire": "lld_overrideid",
-     "kind": "id",
-     "summary": "ID of the override."
-    },
-    {
-     "name": "ItemId",
-     "wire": "itemid",
-     "kind": "id",
-     "summary": "ID of the discovery rule this belongs to."
-    },
     {
      "name": "Name",
      "wire": "name",
@@ -18632,22 +18701,22 @@
      "summary": "Order in which the override is applied; overrides are processed in ascending order and each must have a unique number."
     },
     {
-     "name": "Evaltype",
-     "wire": "evaltype",
-     "kind": "enum:ConditionEvalType",
-     "summary": "How the override filter conditions are combined: 0 for and/or, 1 for and, 2 for or, 3 for a custom expression."
-    },
-    {
-     "name": "Formula",
-     "wire": "formula",
-     "kind": "string",
-     "summary": "Custom expression that combines the filter conditions by their formula IDs; used when the filter uses a custom expression."
-    },
-    {
      "name": "Stop",
      "wire": "stop",
-     "kind": "int",
-     "summary": "Whether processing stops after this override matches: 0 continues with the next overrides, 1 stops."
+     "kind": "bool",
+     "summary": "Whether processing stops after this override matches, leaving out the next overrides."
+    },
+    {
+     "name": "Filter",
+     "wire": "filter",
+     "kind": "object:LldReadFilter",
+     "summary": "Which discovered rows the override applies to."
+    },
+    {
+     "name": "Operations",
+     "wire": "operations",
+     "kind": "list:object:LldReadOverrideOperation",
+     "summary": "What the override changes on the objects discovered from the matching prototypes."
     }
    ]
   },
@@ -18967,6 +19036,7 @@
    "name": "DiscoveryRuleParameter",
    "role": "nested-read",
    "summary": "<c>parameters</c> of a <see cref=\"ZabbixDiscoveryRule\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Name",
@@ -20464,6 +20534,7 @@
    "name": "DiscoveryRulePrototypeHeader",
    "role": "nested-read",
    "summary": "<c>headers</c> of a <see cref=\"ZabbixDiscoveryRulePrototype\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Name",
@@ -20508,6 +20579,7 @@
    "name": "DiscoveryRulePrototypeLldMacroPath",
    "role": "nested-read",
    "summary": "<c>lld_macro_paths</c> of a <see cref=\"ZabbixDiscoveryRulePrototype\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "LldMacroPathId",
@@ -20564,19 +20636,8 @@
    "name": "DiscoveryRulePrototypeOverride",
    "role": "nested-read",
    "summary": "<c>overrides</c> of a <see cref=\"ZabbixDiscoveryRulePrototype\"/>.",
+   "extensionData": true,
    "fields": [
-    {
-     "name": "LldOverrideId",
-     "wire": "lld_overrideid",
-     "kind": "id",
-     "summary": "ID of the override."
-    },
-    {
-     "name": "ItemId",
-     "wire": "itemid",
-     "kind": "id",
-     "summary": "ID of the discovery rule prototype this belongs to."
-    },
     {
      "name": "Name",
      "wire": "name",
@@ -20590,22 +20651,23 @@
      "summary": "Order in which the override is applied; overrides are processed in ascending order and each must have a unique number."
     },
     {
-     "name": "Evaltype",
-     "wire": "evaltype",
-     "kind": "enum:ConditionEvalType",
-     "summary": "How the override filter conditions are combined: 0 for and/or, 1 for and, 2 for or, 3 for a custom expression."
-    },
-    {
-     "name": "Formula",
-     "wire": "formula",
-     "kind": "string",
-     "summary": "Custom expression that combines the filter conditions by their formula IDs; used when the filter uses a custom expression."
-    },
-    {
      "name": "Stop",
      "wire": "stop",
-     "kind": "int",
-     "summary": "Whether processing stops after this override matches: 0 continues with the next overrides, 1 stops."
+     "kind": "bool",
+     "summary": "Whether processing stops after this override matches, leaving out the next overrides."
+    },
+    {
+     "name": "Filter",
+     "wire": "filter",
+     "kind": "object:LldReadFilter",
+     "summary": "Which discovered rows the override applies to."
+    },
+    {
+     "name": "Operations",
+     "wire": "operations",
+     "kind": "list:object:LldReadOverrideOperation",
+     "since": "7.4",
+     "summary": "What the override changes on the objects discovered from the matching prototypes."
     }
    ]
   },
@@ -20959,6 +21021,7 @@
    "name": "DiscoveryRulePrototypeParameter",
    "role": "nested-read",
    "summary": "<c>parameters</c> of a <see cref=\"ZabbixDiscoveryRulePrototype\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Name",
@@ -21007,6 +21070,7 @@
    "name": "DiscoveryRulePrototypeQuery",
    "role": "nested-read",
    "summary": "<c>query</c> of a <see cref=\"ZabbixDiscoveryRulePrototype\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "SignalType",
@@ -21049,6 +21113,7 @@
    "name": "DiscoveryRulePrototypeQueryAggregatedColumn",
    "role": "nested-read",
    "summary": "<c>aggregated_columns</c> of a <see cref=\"ZabbixDiscoveryRulePrototypeQuery\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Function",
@@ -21123,6 +21188,7 @@
    "name": "DiscoveryRulePrototypeQueryColumn",
    "role": "nested-read",
    "summary": "<c>columns</c> of a <see cref=\"ZabbixDiscoveryRulePrototypeQuery\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Column",
@@ -21166,6 +21232,7 @@
    "name": "DiscoveryRulePrototypeQueryCondition",
    "role": "nested-read",
    "summary": "<c>conditions</c> of a <see cref=\"ZabbixDiscoveryRulePrototypeQueryFilter\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "FormulaId",
@@ -21208,6 +21275,7 @@
    "name": "DiscoveryRulePrototypeQueryField",
    "role": "nested-read",
    "summary": "<c>query_fields</c> of a <see cref=\"ZabbixDiscoveryRulePrototype\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Name",
@@ -21252,6 +21320,7 @@
    "name": "DiscoveryRulePrototypeQueryFilter",
    "role": "nested-read",
    "summary": "<c>filter</c> of a <see cref=\"ZabbixDiscoveryRulePrototypeQuery\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Evaltype",
@@ -21798,6 +21867,7 @@
    "name": "DiscoveryRuleQuery",
    "role": "nested-read",
    "summary": "<c>query</c> of a <see cref=\"ZabbixDiscoveryRule\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "SignalType",
@@ -21840,6 +21910,7 @@
    "name": "DiscoveryRuleQueryAggregatedColumn",
    "role": "nested-read",
    "summary": "<c>aggregated_columns</c> of a <see cref=\"ZabbixDiscoveryRuleQuery\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Function",
@@ -21914,6 +21985,7 @@
    "name": "DiscoveryRuleQueryColumn",
    "role": "nested-read",
    "summary": "<c>columns</c> of a <see cref=\"ZabbixDiscoveryRuleQuery\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Column",
@@ -21957,6 +22029,7 @@
    "name": "DiscoveryRuleQueryCondition",
    "role": "nested-read",
    "summary": "<c>conditions</c> of a <see cref=\"ZabbixDiscoveryRuleQueryFilter\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "FormulaId",
@@ -21999,6 +22072,7 @@
    "name": "DiscoveryRuleQueryField",
    "role": "nested-read",
    "summary": "<c>query_fields</c> of a <see cref=\"ZabbixDiscoveryRule\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Name",
@@ -22039,6 +22113,7 @@
    "name": "DiscoveryRuleQueryFilter",
    "role": "nested-read",
    "summary": "<c>filter</c> of a <see cref=\"ZabbixDiscoveryRuleQuery\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Evaltype",
@@ -22699,6 +22774,7 @@
    "name": "EventAcknowledge",
    "role": "nested-read",
    "summary": "Event acknowledge class.",
+   "extensionData": true,
    "fields": [
     {
      "name": "AcknowledgeId",
@@ -23302,6 +23378,7 @@
    "name": "EventSuppressionData",
    "role": "nested-read",
    "summary": "<c>suppression_data</c> of a <see cref=\"ZabbixEvent\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "EventSuppressId",
@@ -23346,6 +23423,7 @@
    "name": "EventUrl",
    "role": "nested-read",
    "summary": "Event url class.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Name",
@@ -23698,6 +23776,7 @@
    "name": "GraphDiscoveryData",
    "role": "nested-read",
    "summary": "How low-level discovery created a graph or a graph prototype.",
+   "extensionData": true,
    "fields": [
     {
      "name": "ParentGraphId",
@@ -24071,6 +24150,7 @@
    "name": "GraphGraphDiscovery",
    "role": "nested-read",
    "summary": "<c>graphDiscovery</c> of a <see cref=\"ZabbixGraph\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "ParentGraphId",
@@ -26378,6 +26458,7 @@
    "name": "HostDashboardPage",
    "role": "nested-read",
    "summary": "<c>pages</c> of a <see cref=\"ZabbixHostDashboard\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "DashboardPageId",
@@ -26409,6 +26490,7 @@
    "name": "HostDashboardPageWidget",
    "role": "nested-read",
    "summary": "<c>widgets</c> of a <see cref=\"ZabbixHostDashboardPage\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "WidgetId",
@@ -26476,6 +26558,7 @@
    "name": "HostDashboardPageWidgetField",
    "role": "nested-read",
    "summary": "<c>fields</c> of a <see cref=\"ZabbixHostDashboardPageWidget\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Type",
@@ -26501,6 +26584,7 @@
    "name": "HostDiscoveryData",
    "role": "nested-read",
    "summary": "How low-level discovery created a host or a host prototype.",
+   "extensionData": true,
    "fields": [
     {
      "name": "TechnicalName",
@@ -27325,10 +27409,10 @@
      "summary": "What <c>selectHosts</c> adds."
     },
     {
-     "name": "Groupdiscoveries",
-     "wire": "groupdiscoveries",
-     "kind": "list:object:HostGroupGroupdiscovery",
-     "summary": "What <c>selectGroupDiscoveries</c> adds."
+     "name": "GroupDiscoveries",
+     "wire": "groupDiscoveries",
+     "kind": "list:object:HostGroupGroupDiscovery",
+     "summary": "How low-level discovery created the host group; returned when selectGroupDiscoveries is requested."
     },
     {
      "name": "DiscoveryRules",
@@ -27378,6 +27462,7 @@
    "name": "HostGroupDiscoveryData",
    "role": "nested-read",
    "summary": "<c>discoveryData</c> of a <see cref=\"ZabbixHostGroup\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "ParentGroupPrototypeId",
@@ -27813,9 +27898,10 @@
    ]
   },
   {
-   "name": "HostGroupGroupdiscovery",
+   "name": "HostGroupGroupDiscovery",
    "role": "nested-read",
-   "summary": "<c>groupdiscoveries</c> of a <see cref=\"ZabbixHostGroup\"/>.",
+   "summary": "<c>groupDiscoveries</c> of a <see cref=\"ZabbixHostGroup\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "ParentGroupPrototypeId",
@@ -28061,6 +28147,7 @@
    "name": "HostHostDiscovery",
    "role": "nested-read",
    "summary": "<c>hostDiscovery</c> of a <see cref=\"ZabbixHost\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "TechnicalName",
@@ -28283,6 +28370,7 @@
    "name": "HostInterfaceDetail",
    "role": "nested-read",
    "summary": "<c>details</c> of a <see cref=\"ZabbixHostInterface\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "InterfaceId",
@@ -29032,6 +29120,7 @@
    "name": "HostInventory",
    "role": "nested-read",
    "summary": "<c>inventory</c> of a <see cref=\"ZabbixHost\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "HostId",
@@ -31294,6 +31383,7 @@
    "name": "HostPrototypeGroupLink",
    "role": "nested-read",
    "summary": "<c>groupLinks</c> of a <see cref=\"ZabbixHostPrototype\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "GroupId",
@@ -31321,6 +31411,7 @@
    "name": "HostPrototypeGroupPrototype",
    "role": "nested-read",
    "summary": "<c>groupPrototypes</c> of a <see cref=\"ZabbixHostPrototype\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "GroupPrototypeId",
@@ -31377,7 +31468,7 @@
     {
      "name": "MaxRepetitions",
      "wire": "max_repetitions",
-     "kind": "int",
+     "kind": "string",
      "summary": "Maximum number of repetitions in SNMP get-bulk requests used by walk items, from 1 upward; applies to SNMPv2c and SNMPv3 and defaults to 10."
     },
     {
@@ -31427,7 +31518,7 @@
     {
      "name": "Retries",
      "wire": "retries",
-     "kind": "int",
+     "kind": "string",
      "since": "8.0",
      "maxLength": 255,
      "summary": "Number of times an SNMP request is retried after a timeout, from 0 to 100, or a user macro; the default is 5."
@@ -31944,6 +32035,7 @@
    "name": "HostValuemap",
    "role": "nested-read",
    "summary": "<c>valuemaps</c> of a <see cref=\"ZabbixHost\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "ValuemapId",
@@ -31969,6 +32061,7 @@
    "name": "HostValuemapMapping",
    "role": "nested-read",
    "summary": "<c>mappings</c> of a <see cref=\"ZabbixHostValuemap\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "ValuemapMappingId",
@@ -32408,6 +32501,18 @@
      "summary": "Universally unique identifier of the web scenario, which matches it to the same web scenario when a configuration is exported and imported."
     },
     {
+     "name": "Headers",
+     "wire": "headers",
+     "kind": "list:object:HttpTestHeader",
+     "summary": "HTTP headers sent with every step of the scenario."
+    },
+    {
+     "name": "Variables",
+     "wire": "variables",
+     "kind": "list:object:HttpTestVariable",
+     "summary": "Variables the steps of the scenario use."
+    },
+    {
      "name": "Hosts",
      "wire": "hosts",
      "kind": "list:object:Host",
@@ -32795,6 +32900,26 @@
    ]
   },
   {
+   "name": "HttpTestHeader",
+   "role": "nested-read",
+   "summary": "<c>headers</c> of a <see cref=\"ZabbixHttpTest\"/>.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "Name",
+     "wire": "name",
+     "kind": "string",
+     "summary": "The name of the HTTP header sent with every step of the scenario."
+    },
+    {
+     "name": "Value",
+     "wire": "value",
+     "kind": "string",
+     "summary": "The value of the HTTP header."
+    }
+   ]
+  },
+  {
    "name": "HttpTestHeaderRequest",
    "role": "nested-request",
    "summary": "<c>headers</c> of a <see cref=\"ZabbixHttpTestCreateRequest\"/>.",
@@ -32821,6 +32946,7 @@
    "name": "HttpTestStep",
    "role": "nested-read",
    "summary": "Http test step class.",
+   "extensionData": true,
    "fields": [
     {
      "name": "HttpstepId",
@@ -32859,12 +32985,6 @@
      "summary": "Request timeout of the step, as a time unit with an optional suffix from 1 second to 1 hour or a user macro; the server uses 15 seconds when omitted."
     },
     {
-     "name": "Posts",
-     "wire": "posts",
-     "kind": "string",
-     "summary": "HTTP POST data sent by the step, as raw data or form fields depending on the post type."
-    },
-    {
      "name": "Required",
      "wire": "required",
      "kind": "string",
@@ -32879,8 +32999,8 @@
     {
      "name": "FollowRedirects",
      "wire": "follow_redirects",
-     "kind": "int",
-     "summary": "Whether HTTP redirects are followed: 0 does not follow them, 1 follows them."
+     "kind": "bool",
+     "summary": "Whether HTTP redirects are followed."
     },
     {
      "name": "RetrieveMode",
@@ -32893,6 +33013,50 @@
      "wire": "post_type",
      "kind": "enum:ItemPostType",
      "summary": "How the POST data is sent: 0 as raw data, 1 as form fields."
+    },
+    {
+     "name": "QueryFields",
+     "wire": "query_fields",
+     "kind": "list:object:HttpTestStepQueryField",
+     "summary": "Query fields appended to the URL."
+    },
+    {
+     "name": "Headers",
+     "wire": "headers",
+     "kind": "list:object:HttpTestStepHeader",
+     "summary": "HTTP headers sent with the request."
+    },
+    {
+     "name": "Variables",
+     "wire": "variables",
+     "kind": "list:object:HttpTestStepVariable",
+     "summary": "Variables the step sets."
+    },
+    {
+     "name": "Posts",
+     "wire": "posts",
+     "kind": "json",
+     "summary": "Data sent in the request body: text, or a list of form fields, each a name and a value; the post type says which."
+    }
+   ]
+  },
+  {
+   "name": "HttpTestStepHeader",
+   "role": "nested-read",
+   "summary": "<c>headers</c> of a <see cref=\"ZabbixHttpTestStep\"/>.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "Name",
+     "wire": "name",
+     "kind": "string",
+     "summary": "The name of the HTTP header sent with the step request."
+    },
+    {
+     "name": "Value",
+     "wire": "value",
+     "kind": "string",
+     "summary": "The value of the HTTP header."
     }
    ]
   },
@@ -32916,6 +33080,26 @@
      "required": true,
      "maxLength": 65535,
      "summary": "The value of the HTTP header."
+    }
+   ]
+  },
+  {
+   "name": "HttpTestStepQueryField",
+   "role": "nested-read",
+   "summary": "<c>query_fields</c> of a <see cref=\"ZabbixHttpTestStep\"/>.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "Name",
+     "wire": "name",
+     "kind": "string",
+     "summary": "The name of the query parameter added to the step URL."
+    },
+    {
+     "name": "Value",
+     "wire": "value",
+     "kind": "string",
+     "summary": "The value of the query parameter."
     }
    ]
   },
@@ -33027,6 +33211,26 @@
      "kind": "string",
      "maxLength": 255,
      "summary": "HTTP status codes accepted as success, as a comma-separated list of codes and ranges such as \"200,201,210-299\"; empty accepts any code."
+    }
+   ]
+  },
+  {
+   "name": "HttpTestStepVariable",
+   "role": "nested-read",
+   "summary": "<c>variables</c> of a <see cref=\"ZabbixHttpTestStep\"/>.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "Name",
+     "wire": "name",
+     "kind": "string",
+     "summary": "The name of the variable, in the form {name}."
+    },
+    {
+     "name": "Value",
+     "wire": "value",
+     "kind": "string",
+     "summary": "The value of the variable, or the regex: expression that extracts it from the response."
     }
    ]
   },
@@ -33285,6 +33489,26 @@
    ]
   },
   {
+   "name": "HttpTestVariable",
+   "role": "nested-read",
+   "summary": "<c>variables</c> of a <see cref=\"ZabbixHttpTest\"/>.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "Name",
+     "wire": "name",
+     "kind": "string",
+     "summary": "Name of the variable, in the {name} format."
+    },
+    {
+     "name": "Value",
+     "wire": "value",
+     "kind": "string",
+     "summary": "Value of the variable."
+    }
+   ]
+  },
+  {
    "name": "HttpTestVariableRequest",
    "role": "nested-request",
    "summary": "<c>variables</c> of a <see cref=\"ZabbixHttpTestCreateRequest\"/>.",
@@ -33492,6 +33716,7 @@
    "name": "IconMapMapping",
    "role": "nested-read",
    "summary": "Icon map mapping class.",
+   "extensionData": true,
    "fields": [
     {
      "name": "IconMappingId",
@@ -33812,6 +34037,7 @@
    "name": "InheritedTag",
    "role": "nested-read",
    "summary": "A tag an object inherits from a template it is linked to.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Tag",
@@ -34642,6 +34868,7 @@
    "name": "ItemDiscoveryData",
    "role": "nested-read",
    "summary": "How low-level discovery created an item, an item prototype or a discovery rule.",
+   "extensionData": true,
    "fields": [
     {
      "name": "ParentItemId",
@@ -35112,6 +35339,7 @@
    "name": "ItemHeader",
    "role": "nested-read",
    "summary": "<c>headers</c> of a <see cref=\"ZabbixItem\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Name",
@@ -35152,6 +35380,7 @@
    "name": "ItemItemDiscovery",
    "role": "nested-read",
    "summary": "<c>itemDiscovery</c> of a <see cref=\"ZabbixItem\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "ParentItemId",
@@ -35195,6 +35424,7 @@
    "name": "ItemParameter",
    "role": "nested-read",
    "summary": "<c>parameters</c> of a <see cref=\"ZabbixItem\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Name",
@@ -36414,6 +36644,7 @@
    "name": "ItemPrototypeHeader",
    "role": "nested-read",
    "summary": "<c>headers</c> of a <see cref=\"ZabbixItemPrototype\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Name",
@@ -36454,6 +36685,7 @@
    "name": "ItemPrototypeParameter",
    "role": "nested-read",
    "summary": "<c>parameters</c> of a <see cref=\"ZabbixItemPrototype\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Name",
@@ -36498,6 +36730,7 @@
    "name": "ItemPrototypeQuery",
    "role": "nested-read",
    "summary": "<c>query</c> of a <see cref=\"ZabbixItemPrototype\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "SignalType",
@@ -36540,6 +36773,7 @@
    "name": "ItemPrototypeQueryAggregatedColumn",
    "role": "nested-read",
    "summary": "<c>aggregated_columns</c> of a <see cref=\"ZabbixItemPrototypeQuery\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Function",
@@ -36614,6 +36848,7 @@
    "name": "ItemPrototypeQueryColumn",
    "role": "nested-read",
    "summary": "<c>columns</c> of a <see cref=\"ZabbixItemPrototypeQuery\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Column",
@@ -36657,6 +36892,7 @@
    "name": "ItemPrototypeQueryCondition",
    "role": "nested-read",
    "summary": "<c>conditions</c> of a <see cref=\"ZabbixItemPrototypeQueryFilter\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "FormulaId",
@@ -36699,6 +36935,7 @@
    "name": "ItemPrototypeQueryField",
    "role": "nested-read",
    "summary": "<c>query_fields</c> of a <see cref=\"ZabbixItemPrototype\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Name",
@@ -36739,6 +36976,7 @@
    "name": "ItemPrototypeQueryFilter",
    "role": "nested-read",
    "summary": "<c>filter</c> of a <see cref=\"ZabbixItemPrototypeQuery\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Evaltype",
@@ -37238,6 +37476,7 @@
    "name": "ItemPrototypeValuemap",
    "role": "nested-read",
    "summary": "<c>valuemap</c> of a <see cref=\"ZabbixItemPrototype\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "ValueMapId",
@@ -37263,6 +37502,7 @@
    "name": "ItemPrototypeValuemapMapping",
    "role": "nested-read",
    "summary": "<c>mappings</c> of a <see cref=\"ZabbixItemPrototypeValuemap\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "ValuemapMappingId",
@@ -37306,6 +37546,7 @@
    "name": "ItemQuery",
    "role": "nested-read",
    "summary": "<c>query</c> of a <see cref=\"ZabbixItem\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "SignalType",
@@ -37348,6 +37589,7 @@
    "name": "ItemQueryAggregatedColumn",
    "role": "nested-read",
    "summary": "<c>aggregated_columns</c> of a <see cref=\"ZabbixItemQuery\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Function",
@@ -37422,6 +37664,7 @@
    "name": "ItemQueryColumn",
    "role": "nested-read",
    "summary": "<c>columns</c> of a <see cref=\"ZabbixItemQuery\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Column",
@@ -37465,6 +37708,7 @@
    "name": "ItemQueryCondition",
    "role": "nested-read",
    "summary": "<c>conditions</c> of a <see cref=\"ZabbixItemQueryFilter\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "FormulaId",
@@ -37507,6 +37751,7 @@
    "name": "ItemQueryField",
    "role": "nested-read",
    "summary": "<c>query_fields</c> of a <see cref=\"ZabbixItem\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Name",
@@ -37547,6 +37792,7 @@
    "name": "ItemQueryFilter",
    "role": "nested-read",
    "summary": "<c>filter</c> of a <see cref=\"ZabbixItemQuery\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Evaltype",
@@ -38046,6 +38292,7 @@
    "name": "ItemValuemap",
    "role": "nested-read",
    "summary": "<c>valuemap</c> of a <see cref=\"ZabbixItem\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "ValueMapId",
@@ -38071,6 +38318,7 @@
    "name": "ItemValuemapMapping",
    "role": "nested-read",
    "summary": "<c>mappings</c> of a <see cref=\"ZabbixItemValuemap\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "ValuemapMappingId",
@@ -38114,7 +38362,7 @@
    "name": "LldReadFilter",
    "role": "nested-read",
    "summary": "A discovery rule's filter as <c>discoveryrule.get</c> returns it.",
-   "extensionData": false,
+   "extensionData": true,
    "fields": [
     {
      "name": "Evaltype",
@@ -38146,7 +38394,7 @@
    "name": "LldReadFilterCondition",
    "role": "nested-read",
    "summary": "One condition of a discovery rule's filter.",
-   "extensionData": false,
+   "extensionData": true,
    "fields": [
     {
      "name": "Macro",
@@ -38171,6 +38419,224 @@
      "wire": "formulaid",
      "kind": "string",
      "summary": "Letter that names the condition in a custom expression, such as A or B."
+    }
+   ]
+  },
+  {
+   "name": "LldReadOverrideOperation",
+   "role": "nested-read",
+   "summary": "What a discovery rule override changes on the objects discovered from the matching prototypes.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "Operationobject",
+     "wire": "operationobject",
+     "kind": "enum:OperationObject",
+     "summary": "Kind of prototype the operation applies to: item, trigger, graph, host or discovery rule prototype."
+    },
+    {
+     "name": "Operator",
+     "wire": "operator",
+     "kind": "enum:ConditionOperator",
+     "summary": "How the prototype name is compared with the value: equals, does not equal, contains, does not contain, matches or does not match a regular expression."
+    },
+    {
+     "name": "Value",
+     "wire": "value",
+     "kind": "string",
+     "maxLength": 255,
+     "summary": "Pattern that selects the prototypes the operation applies to; an empty value with the default operator selects every prototype of the chosen kind."
+    },
+    {
+     "name": "Opdiscover",
+     "wire": "opdiscover",
+     "kind": "object:LldReadOverrideOperationOpdiscover",
+     "summary": "Whether objects are discovered from the matching prototypes."
+    },
+    {
+     "name": "Opstatus",
+     "wire": "opstatus",
+     "kind": "object:LldReadOverrideOperationOpstatus",
+     "summary": "Status that objects discovered from the matching prototypes are created with; applies to item, trigger, host and discovery rule prototypes."
+    },
+    {
+     "name": "Opperiod",
+     "wire": "opperiod",
+     "kind": "object:LldReadOverrideOperationOpperiod",
+     "summary": "Update interval to set on objects discovered from the matching item or discovery rule prototypes."
+    },
+    {
+     "name": "Ophistory",
+     "wire": "ophistory",
+     "kind": "object:LldReadOverrideOperationOphistory",
+     "summary": "History storage period to set on items discovered from the matching item prototypes."
+    },
+    {
+     "name": "Optrends",
+     "wire": "optrends",
+     "kind": "object:LldReadOverrideOperationOptrend",
+     "summary": "Trend storage period to set on items discovered from the matching item prototypes."
+    },
+    {
+     "name": "Opseverity",
+     "wire": "opseverity",
+     "kind": "object:LldReadOverrideOperationOpseverity",
+     "summary": "Severity to set on triggers discovered from the matching trigger prototypes."
+    },
+    {
+     "name": "Optag",
+     "wire": "optag",
+     "kind": "list:object:LldReadOverrideOperationOptag",
+     "summary": "Tags to add to objects discovered from the matching item, trigger or host prototypes."
+    },
+    {
+     "name": "Optemplate",
+     "wire": "optemplate",
+     "kind": "list:object:LldReadOverrideOperationOptemplate",
+     "summary": "Templates to link to hosts discovered from the matching host prototypes."
+    },
+    {
+     "name": "Opinventory",
+     "wire": "opinventory",
+     "kind": "object:LldReadOverrideOperationOpinventory",
+     "summary": "Inventory mode to set on hosts discovered from the matching host prototypes."
+    }
+   ]
+  },
+  {
+   "name": "LldReadOverrideOperationOpdiscover",
+   "role": "nested-read",
+   "summary": "<c>opdiscover</c> of a <see cref=\"ZabbixLldReadOverrideOperation\"/>.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "Discover",
+     "wire": "discover",
+     "kind": "enum:DiscoverMode",
+     "summary": "Whether matching objects are discovered or skipped."
+    }
+   ]
+  },
+  {
+   "name": "LldReadOverrideOperationOphistory",
+   "role": "nested-read",
+   "summary": "<c>ophistory</c> of a <see cref=\"ZabbixLldReadOverrideOperation\"/>.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "History",
+     "wire": "history",
+     "kind": "duration",
+     "maxLength": 255,
+     "summary": "How long the discovered items keep history, as seconds or a time suffix from 1 hour to 25 years, or 0 to keep none; user and LLD macros are allowed."
+    }
+   ]
+  },
+  {
+   "name": "LldReadOverrideOperationOpinventory",
+   "role": "nested-read",
+   "summary": "<c>opinventory</c> of a <see cref=\"ZabbixLldReadOverrideOperation\"/>.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "InventoryMode",
+     "wire": "inventory_mode",
+     "kind": "enum:HostInventoryMode",
+     "summary": "The inventory mode set on discovered hosts that match the operation."
+    }
+   ]
+  },
+  {
+   "name": "LldReadOverrideOperationOpperiod",
+   "role": "nested-read",
+   "summary": "<c>opperiod</c> of a <see cref=\"ZabbixLldReadOverrideOperation\"/>.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "Delay",
+     "wire": "delay",
+     "kind": "interval",
+     "maxLength": 1024,
+     "summary": "Update interval the override sets for the discovered items, as the item delay grammar writes it."
+    }
+   ]
+  },
+  {
+   "name": "LldReadOverrideOperationOpseverity",
+   "role": "nested-read",
+   "summary": "<c>opseverity</c> of a <see cref=\"ZabbixLldReadOverrideOperation\"/>.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "Severity",
+     "wire": "severity",
+     "kind": "enum:Severity",
+     "summary": "Severity given to triggers created from the matching trigger prototypes."
+    }
+   ]
+  },
+  {
+   "name": "LldReadOverrideOperationOpstatus",
+   "role": "nested-read",
+   "summary": "<c>opstatus</c> of a <see cref=\"ZabbixLldReadOverrideOperation\"/>.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "Status",
+     "wire": "status",
+     "kind": "enum:PrototypeStatus",
+     "summary": "Whether objects discovered from the matching prototypes are created enabled or disabled."
+    }
+   ]
+  },
+  {
+   "name": "LldReadOverrideOperationOptag",
+   "role": "nested-read",
+   "summary": "<c>optag</c> of a <see cref=\"ZabbixLldReadOverrideOperation\"/>.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "Tag",
+     "wire": "tag",
+     "kind": "string",
+     "maxLength": 255,
+     "summary": "The name of the tag added to matching discovered objects."
+    },
+    {
+     "name": "Value",
+     "wire": "value",
+     "kind": "string",
+     "maxLength": 255,
+     "summary": "The value of the tag added to matching discovered objects."
+    }
+   ]
+  },
+  {
+   "name": "LldReadOverrideOperationOptemplate",
+   "role": "nested-read",
+   "summary": "<c>optemplate</c> of a <see cref=\"ZabbixLldReadOverrideOperation\"/>.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "TemplateId",
+     "wire": "templateid",
+     "kind": "id",
+     "summary": "ID of a template the override links to the discovered hosts."
+    }
+   ]
+  },
+  {
+   "name": "LldReadOverrideOperationOptrend",
+   "role": "nested-read",
+   "summary": "<c>optrends</c> of a <see cref=\"ZabbixLldReadOverrideOperation\"/>.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "Trends",
+     "wire": "trends",
+     "kind": "duration",
+     "maxLength": 255,
+     "summary": "How long trend data is kept for items created from the matching item prototypes, as a time unit with an optional suffix, or 0 to keep no trends."
     }
    ]
   },
@@ -38384,12 +38850,13 @@
    "name": "MaintenanceEventName",
    "role": "nested-read",
    "summary": "<c>event_names</c> of a <see cref=\"ZabbixMaintenance\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Operator",
      "wire": "operator",
-     "kind": "int",
-     "summary": "How the event name is matched: 2 contains, 3 does not contain."
+     "kind": "enum:MaintenanceEventNameOperator",
+     "summary": "How the event name is compared: contains or does not contain."
     },
     {
      "name": "Value",
@@ -38662,6 +39129,7 @@
    "name": "MaintenanceTag",
    "role": "nested-read",
    "summary": "<c>tags</c> of a <see cref=\"ZabbixMaintenance\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "MaintenancetagId",
@@ -38684,8 +39152,8 @@
     {
      "name": "Operator",
      "wire": "operator",
-     "kind": "int",
-     "summary": "How the tag value is matched: 0 equals, 1 does not equal, 2 contains, 3 does not contain. Defaults to 2."
+     "kind": "enum:MaintenanceTagOperator",
+     "summary": "How the tag value is compared. Defaults to contains."
     },
     {
      "name": "Value",
@@ -38727,6 +39195,7 @@
    "name": "MaintenanceTimeperiod",
    "role": "nested-read",
    "summary": "<c>timeperiods</c> of a <see cref=\"ZabbixMaintenance\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "TimeperiodId",
@@ -39664,6 +40133,7 @@
    "name": "MapLine",
    "role": "nested-read",
    "summary": "Represents a line drawn on a map.",
+   "extensionData": true,
    "fields": [
     {
      "name": "ShapeId",
@@ -39801,6 +40271,7 @@
    "name": "MapLink",
    "role": "nested-read",
    "summary": "Map link class.",
+   "extensionData": true,
    "fields": [
     {
      "name": "LinkId",
@@ -39861,6 +40332,69 @@
      "wire": "itemid",
      "kind": "id",
      "summary": "ID of the item whose value decides the link's appearance; used when the indicator type is an item value."
+    },
+    {
+     "name": "Linktriggers",
+     "wire": "linktriggers",
+     "kind": "list:object:MapLinkLinktrigger",
+     "summary": "The triggers whose problems change the link appearance; used with the trigger indicator."
+    },
+    {
+     "name": "Thresholds",
+     "wire": "thresholds",
+     "kind": "list:object:MapLinkThreshold",
+     "since": "7.4",
+     "summary": "The value thresholds that change the link appearance; used with an item value indicator for numeric items."
+    },
+    {
+     "name": "Highlights",
+     "wire": "highlights",
+     "kind": "list:object:MapLinkHighlight",
+     "since": "7.4",
+     "summary": "The patterns that change the link appearance; used with an item value indicator for text items."
+    },
+    {
+     "name": "Permission",
+     "wire": "permission",
+     "kind": "enum:PermissionLevel",
+     "summary": "The access the user has to what decides how the link looks."
+    }
+   ]
+  },
+  {
+   "name": "MapLinkHighlight",
+   "role": "nested-read",
+   "summary": "<c>highlights</c> of a <see cref=\"ZabbixMapLink\"/>.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "Pattern",
+     "wire": "pattern",
+     "kind": "string",
+     "since": "7.4",
+     "maxLength": 255,
+     "summary": "The regular expression that the item value is matched against."
+    },
+    {
+     "name": "Position",
+     "wire": "sortorder",
+     "kind": "int",
+     "since": "7.4",
+     "summary": "The position of the highlight in the evaluation order; unique within the link."
+    },
+    {
+     "name": "Drawtype",
+     "wire": "drawtype",
+     "kind": "enum:DrawType",
+     "since": "7.4",
+     "summary": "How the link is drawn when the pattern matches: line, bold line, dot or dashed line."
+    },
+    {
+     "name": "Color",
+     "wire": "color",
+     "kind": "color",
+     "since": "7.4",
+     "summary": "The color of the link when the pattern matches, as a six-digit hexadecimal RGB value."
     }
    ]
   },
@@ -39899,6 +40433,38 @@
      "kind": "color",
      "since": "7.4",
      "summary": "The color of the link when the pattern matches, as a six-digit hexadecimal RGB value."
+    }
+   ]
+  },
+  {
+   "name": "MapLinkLinktrigger",
+   "role": "nested-read",
+   "summary": "<c>linktriggers</c> of a <see cref=\"ZabbixMapLink\"/>.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "LinkTriggerId",
+     "wire": "linktriggerid",
+     "kind": "id",
+     "summary": "ID of the link indicator; Zabbix 7.0 sends it."
+    },
+    {
+     "name": "TriggerId",
+     "wire": "triggerid",
+     "kind": "id",
+     "summary": "ID of the trigger whose problem state changes how the link is drawn."
+    },
+    {
+     "name": "Drawtype",
+     "wire": "drawtype",
+     "kind": "enum:DrawType",
+     "summary": "How the link is drawn when this indicator applies: line, bold line, dotted, or dashed line."
+    },
+    {
+     "name": "Color",
+     "wire": "color",
+     "kind": "color",
+     "summary": "Color of the link when this indicator applies, as a six-digit hexadecimal RGB value."
     }
    ]
   },
@@ -40008,6 +40574,36 @@
    ]
   },
   {
+   "name": "MapLinkThreshold",
+   "role": "nested-read",
+   "summary": "<c>thresholds</c> of a <see cref=\"ZabbixMapLink\"/>.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "Threshold",
+     "wire": "threshold",
+     "kind": "string",
+     "since": "7.4",
+     "maxLength": 255,
+     "summary": "Numeric item value at which this threshold starts to apply to the link."
+    },
+    {
+     "name": "Drawtype",
+     "wire": "drawtype",
+     "kind": "enum:DrawType",
+     "since": "7.4",
+     "summary": "How the link is drawn when this indicator applies: line, bold line, dotted, or dashed line."
+    },
+    {
+     "name": "Color",
+     "wire": "color",
+     "kind": "color",
+     "since": "7.4",
+     "summary": "Color of the link when this indicator applies, as a six-digit hexadecimal RGB value."
+    }
+   ]
+  },
+  {
    "name": "MapLinkThresholdRequest",
    "role": "nested-request",
    "summary": "<c>thresholds</c> of a <see cref=\"ZabbixMapLinkRequest\"/>.",
@@ -40041,6 +40637,7 @@
    "name": "MapSelement",
    "role": "nested-read",
    "summary": "<c>selements</c> of a <see cref=\"ZabbixMap\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "SelementId",
@@ -40053,12 +40650,6 @@
      "wire": "sysmapid",
      "kind": "id",
      "summary": "The map this element is placed on, by ID."
-    },
-    {
-     "name": "ElementId",
-     "wire": "elementid",
-     "kind": "id",
-     "summary": "ID of the host, host group, trigger or map that the element represents; empty for image elements."
     },
     {
      "name": "Elementtype",
@@ -40167,6 +40758,62 @@
      "wire": "zindex",
      "kind": "int",
      "summary": "Stacking order of the element; elements with a higher value are drawn on top."
+    },
+    {
+     "name": "Elements",
+     "wire": "elements",
+     "kind": "list:object:MapSelementElement",
+     "summary": "What the element represents: a host, a host group, a map or triggers, by ID; empty for an image."
+    },
+    {
+     "name": "Tags",
+     "wire": "tags",
+     "kind": "list:object:MapSelementTag",
+     "summary": "Tags the problems shown on the element are filtered by."
+    },
+    {
+     "name": "Urls",
+     "wire": "urls",
+     "kind": "list:object:MapSelementUrl",
+     "summary": "Links offered in the element's menu."
+    },
+    {
+     "name": "Permission",
+     "wire": "permission",
+     "kind": "enum:PermissionLevel",
+     "summary": "The access the user has to what the element represents."
+    }
+   ]
+  },
+  {
+   "name": "MapSelementElement",
+   "role": "nested-read",
+   "summary": "What a map element represents: the ID of a host, a host group or a map, or of one of its triggers.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "HostId",
+     "wire": "hostid",
+     "kind": "id",
+     "summary": "ID of the host shown by a host element."
+    },
+    {
+     "name": "GroupId",
+     "wire": "groupid",
+     "kind": "id",
+     "summary": "ID of the host group shown by a host group element."
+    },
+    {
+     "name": "MapId",
+     "wire": "sysmapid",
+     "kind": "id",
+     "summary": "ID of the map shown by a map element."
+    },
+    {
+     "name": "TriggerId",
+     "wire": "triggerid",
+     "kind": "id",
+     "summary": "ID of a trigger shown by a trigger element."
     }
    ]
   },
@@ -40345,6 +40992,32 @@
    ]
   },
   {
+   "name": "MapSelementTag",
+   "role": "nested-read",
+   "summary": "<c>tags</c> of a <see cref=\"ZabbixMapSelement\"/>.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "Tag",
+     "wire": "tag",
+     "kind": "string",
+     "summary": "The name of the problem tag that the element filters on."
+    },
+    {
+     "name": "Value",
+     "wire": "value",
+     "kind": "string",
+     "summary": "The value that the tag value is compared with."
+    },
+    {
+     "name": "Operator",
+     "wire": "operator",
+     "kind": "enum:TagOperator",
+     "summary": "How the tag is compared with the value."
+    }
+   ]
+  },
+  {
    "name": "MapSelementTagRequest",
    "role": "nested-request",
    "summary": "<c>tags</c> of a <see cref=\"ZabbixMapSelementRequest\"/>.",
@@ -40367,8 +41040,35 @@
     {
      "name": "Operator",
      "wire": "operator",
+     "kind": "enum:TagOperator",
+     "summary": "How the tag is compared.",
+     "text": true
+    }
+   ]
+  },
+  {
+   "name": "MapSelementUrl",
+   "role": "nested-read",
+   "summary": "<c>urls</c> of a <see cref=\"ZabbixMapSelement\"/>.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "MapElementUrlId",
+     "wire": "sysmapelementurlid",
+     "kind": "id",
+     "summary": "ID of the link."
+    },
+    {
+     "name": "Name",
+     "wire": "name",
      "kind": "string",
-     "summary": "How the tag is matched: 0 contains, 1 equals, 2 does not contain, 3 does not equal, 4 exists, 5 does not exist."
+     "summary": "The label of the link shown in the element's menu."
+    },
+    {
+     "name": "Url",
+     "wire": "url",
+     "kind": "string",
+     "summary": "The address that the link opens; macros are supported."
     }
    ]
   },
@@ -40395,6 +41095,7 @@
    "name": "MapShape",
    "role": "nested-read",
    "summary": "Represents a geometric shape displayed on a map.",
+   "extensionData": true,
    "fields": [
     {
      "name": "ShapeId",
@@ -41211,6 +41912,7 @@
    "name": "MapUrl",
    "role": "nested-read",
    "summary": "Map url class.",
+   "extensionData": true,
    "fields": [
     {
      "name": "SysmapurlId",
@@ -41273,6 +41975,7 @@
    "name": "MapUser",
    "role": "nested-read",
    "summary": "Represents a user sharing entry for a map.",
+   "extensionData": true,
    "fields": [
     {
      "name": "MapUserId",
@@ -41295,8 +41998,8 @@
     {
      "name": "Permission",
      "wire": "permission",
-     "kind": "int",
-     "summary": "Access the user has to the map: 2 read-only, 3 read-write."
+     "kind": "enum:PermissionLevel",
+     "summary": "Access the user has to the map: read-only or read-write."
     }
    ]
   },
@@ -41304,6 +42007,7 @@
    "name": "MapUserGroup",
    "role": "nested-read",
    "summary": "Represents a user group sharing entry for a map.",
+   "extensionData": true,
    "fields": [
     {
      "name": "MapUserGroupId",
@@ -41326,8 +42030,8 @@
     {
      "name": "Permission",
      "wire": "permission",
-     "kind": "int",
-     "summary": "The access granted to the user group: 2 read-only, 3 read-write."
+     "kind": "enum:PermissionLevel",
+     "summary": "The access granted to the user group: read-only or read-write."
     }
    ]
   },
@@ -42189,6 +42893,7 @@
    "name": "MediaTypeMessageTemplate",
    "role": "nested-read",
    "summary": "<c>message_templates</c> of a <see cref=\"ZabbixMediaType\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "MediatypeMessageId",
@@ -42205,8 +42910,8 @@
     {
      "name": "Eventsource",
      "wire": "eventsource",
-     "kind": "int",
-     "summary": "The event source that the template is used for: 0 triggers, 1 discovery, 2 autoregistration, 3 internal, 4 services."
+     "kind": "enum:EventSource",
+     "summary": "The event source that the template is used for."
     },
     {
      "name": "Recovery",
@@ -42267,6 +42972,7 @@
    "name": "MediaTypeParameter",
    "role": "nested-read",
    "summary": "Media type parameter class.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Position",
@@ -42858,6 +43564,7 @@
    "name": "MfaMethodUsrgrp",
    "role": "nested-read",
    "summary": "<c>usrgrps</c> of a <see cref=\"ZabbixMfaMethod\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "UsrgrpId",
@@ -43872,6 +44579,7 @@
    "name": "PreprocessingStep",
    "role": "nested-read",
    "summary": "A preprocessing step of an item, an item prototype or a discovery rule.",
+   "extensionData": true,
    "fields": [
     {
      "name": "ItemPreprocId",
@@ -44103,6 +44811,7 @@
    "name": "ProblemAcknowledge",
    "role": "nested-read",
    "summary": "<c>acknowledges</c> of a <see cref=\"ZabbixProblem\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "AcknowledgeId",
@@ -44496,6 +45205,7 @@
    "name": "ProblemSuppressionData",
    "role": "nested-read",
    "summary": "<c>suppression_data</c> of a <see cref=\"ZabbixProblem\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "EventSuppressId",
@@ -44540,6 +45250,7 @@
    "name": "ProblemUrl",
    "role": "nested-read",
    "summary": "<c>urls</c> of a <see cref=\"ZabbixProblem\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Name",
@@ -44757,10 +45468,10 @@
      "summary": "Hosts monitored directly by the proxy; returned when selectHosts is requested."
     },
     {
-     "name": "Proxygroup",
-     "wire": "proxygroup",
+     "name": "ProxyGroup",
+     "wire": "proxyGroup",
      "kind": "object:ProxyGroup",
-     "summary": "What <c>selectProxyGroup</c> adds."
+     "summary": "The proxy group the proxy belongs to; returned when selectProxyGroup is requested."
     },
     {
      "name": "Apm",
@@ -44775,6 +45486,7 @@
    "name": "ProxyApm",
    "role": "nested-read",
    "summary": "How a proxy collects application performance monitoring data.",
+   "extensionData": true,
    "fields": [
     {
      "name": "DataCollectionStatus",
@@ -44800,6 +45512,7 @@
    "name": "ProxyApmAdditionalResourceAttributeEntry",
    "role": "nested-read",
    "summary": "A resource attribute a proxy adds to the APM data it collects.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Key",
@@ -44885,6 +45598,7 @@
    "name": "ProxyAssignedHost",
    "role": "nested-read",
    "summary": "<c>assignedHosts</c> of a <see cref=\"ZabbixProxy\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "HostId",
@@ -46044,6 +46758,7 @@
    "name": "RegExpExpression",
    "role": "nested-read",
    "summary": "Reg exp expression class.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Expression",
@@ -46066,8 +46781,8 @@
     {
      "name": "CaseSensitive",
      "wire": "case_sensitive",
-     "kind": "int",
-     "summary": "Whether the match is case sensitive: 0 no, 1 yes."
+     "kind": "bool",
+     "summary": "Whether the match is case sensitive."
     }
    ]
   },
@@ -46748,6 +47463,7 @@
    "name": "ReportUser",
    "role": "nested-read",
    "summary": "Report user class.",
+   "extensionData": true,
    "fields": [
     {
      "name": "UserId",
@@ -46764,8 +47480,8 @@
     {
      "name": "Exclude",
      "wire": "exclude",
-     "kind": "int",
-     "summary": "Whether the user is excluded from receiving the report: 0 included, 1 excluded."
+     "kind": "bool",
+     "summary": "Whether the user is excluded from receiving the report."
     }
    ]
   },
@@ -46773,6 +47489,7 @@
    "name": "ReportUserGroup",
    "role": "nested-read",
    "summary": "A user group a scheduled report is sent to.",
+   "extensionData": true,
    "fields": [
     {
      "name": "UsrgrpId",
@@ -47612,6 +48329,7 @@
    "name": "ScriptAction",
    "role": "nested-read",
    "summary": "<c>actions</c> of a <see cref=\"ZabbixScript\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "ActionId",
@@ -48226,6 +48944,7 @@
    "name": "ScriptGroup",
    "role": "nested-read",
    "summary": "<c>groups</c> of a <see cref=\"ZabbixScript\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "GroupId",
@@ -48257,6 +48976,7 @@
    "name": "ScriptParameter",
    "role": "nested-read",
    "summary": "Script parameter class.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Name",
@@ -49031,6 +49751,7 @@
    "name": "ServiceProblemEvent",
    "role": "nested-read",
    "summary": "<c>problem_events</c> of a <see cref=\"ZabbixService\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "EventId",
@@ -49056,6 +49777,7 @@
    "name": "ServiceProblemTag",
    "role": "nested-read",
    "summary": "<c>problem_tags</c> of a <see cref=\"ZabbixService\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Tag",
@@ -49168,6 +49890,7 @@
    "name": "ServiceStatusRule",
    "role": "nested-read",
    "summary": "<c>status_rules</c> of a <see cref=\"ZabbixService\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Type",
@@ -49801,6 +50524,7 @@
    "name": "SettingsApmDatabase",
    "role": "nested-read",
    "summary": "The ClickHouse database the frontend reads application performance monitoring data from; its password is never returned.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Status",
@@ -50568,6 +51292,7 @@
    "name": "SlaExcludedDowntime",
    "role": "nested-read",
    "summary": "<c>excluded_downtimes</c> of a <see cref=\"ZabbixSla\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Name",
@@ -50836,6 +51561,7 @@
    "name": "SlaSchedule",
    "role": "nested-read",
    "summary": "<c>schedule</c> of a <see cref=\"ZabbixSla\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "PeriodFrom",
@@ -50876,6 +51602,7 @@
    "name": "SlaServiceTag",
    "role": "nested-read",
    "summary": "<c>service_tags</c> of a <see cref=\"ZabbixSla\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Tag",
@@ -50886,8 +51613,8 @@
     {
      "name": "Operator",
      "wire": "operator",
-     "kind": "int",
-     "summary": "How the tag value is matched: 0 equals, 2 contains."
+     "kind": "enum:SlaServiceTagOperator",
+     "summary": "How the tag value is compared: equals or contains."
     },
     {
      "name": "Value",
@@ -51054,6 +51781,7 @@
    "name": "Tag",
    "role": "nested-read",
    "summary": "A tag of an object: a name with an optional value, such as <c>env=prod</c>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Tag",
@@ -51383,6 +52111,7 @@
    "name": "TaskRecordAlerting",
    "role": "nested-read",
    "summary": "<c>alerting</c> of a <see cref=\"ZabbixTaskRecordRequest\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Stats",
@@ -51402,6 +52131,7 @@
    "name": "TaskRecordAlertingTop",
    "role": "nested-read",
    "summary": "<c>top</c> of a <see cref=\"ZabbixTaskRecordAlerting\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "MediaAlerts",
@@ -51421,6 +52151,7 @@
    "name": "TaskRecordHistorycache",
    "role": "nested-read",
    "summary": "<c>historycache</c> of a <see cref=\"ZabbixTaskRecordRequest\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Stats",
@@ -51440,6 +52171,7 @@
    "name": "TaskRecordHistorycacheTop",
    "role": "nested-read",
    "summary": "<c>top</c> of a <see cref=\"ZabbixTaskRecordHistorycache\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Values",
@@ -51453,6 +52185,7 @@
    "name": "TaskRecordLld",
    "role": "nested-read",
    "summary": "<c>lld</c> of a <see cref=\"ZabbixTaskRecordRequest\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Stats",
@@ -51472,6 +52205,7 @@
    "name": "TaskRecordLldTop",
    "role": "nested-read",
    "summary": "<c>top</c> of a <see cref=\"ZabbixTaskRecordLld\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Values",
@@ -51485,6 +52219,7 @@
    "name": "TaskRecordPreprocessing",
    "role": "nested-read",
    "summary": "<c>preprocessing</c> of a <see cref=\"ZabbixTaskRecordRequest\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Stats",
@@ -51504,6 +52239,7 @@
    "name": "TaskRecordPreprocessingTop",
    "role": "nested-read",
    "summary": "<c>top</c> of a <see cref=\"ZabbixTaskRecordPreprocessing\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Values",
@@ -51517,6 +52253,7 @@
    "name": "TaskRecordRequest",
    "role": "nested-read",
    "summary": "<c>request</c> of a <see cref=\"ZabbixTaskRecord\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Historycache",
@@ -51566,6 +52303,7 @@
    "name": "TaskRecordValuecache",
    "role": "nested-read",
    "summary": "<c>valuecache</c> of a <see cref=\"ZabbixTaskRecordRequest\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Stats",
@@ -51585,6 +52323,7 @@
    "name": "TaskRecordValuecacheTop",
    "role": "nested-read",
    "summary": "<c>top</c> of a <see cref=\"ZabbixTaskRecordValuecache\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Values",
@@ -52194,6 +52933,7 @@
    "name": "TemplateDashboardPage",
    "role": "nested-read",
    "summary": "<c>pages</c> of a <see cref=\"ZabbixTemplateDashboard\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "DashboardPageId",
@@ -52251,6 +52991,7 @@
    "name": "TemplateDashboardPageWidget",
    "role": "nested-read",
    "summary": "<c>widgets</c> of a <see cref=\"ZabbixTemplateDashboardPage\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "WidgetId",
@@ -52318,6 +53059,7 @@
    "name": "TemplateDashboardPageWidgetField",
    "role": "nested-read",
    "summary": "<c>fields</c> of a <see cref=\"ZabbixTemplateDashboardPageWidget\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Type",
@@ -54277,6 +55019,7 @@
    "name": "TemplateValuemap",
    "role": "nested-read",
    "summary": "<c>valuemaps</c> of a <see cref=\"ZabbixTemplate\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "ValuemapId",
@@ -54308,6 +55051,7 @@
    "name": "TemplateValuemapMapping",
    "role": "nested-read",
    "summary": "<c>mappings</c> of a <see cref=\"ZabbixTemplateValuemap\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "ValuemapMappingId",
@@ -55113,6 +55857,7 @@
    "name": "TriggerDiscoveryData",
    "role": "nested-read",
    "summary": "How low-level discovery created a trigger or a trigger prototype.",
+   "extensionData": true,
    "fields": [
     {
      "name": "ParentTriggerId",
@@ -55150,6 +55895,7 @@
    "name": "TriggerFunction",
    "role": "nested-read",
    "summary": "Trigger function class.",
+   "extensionData": true,
    "fields": [
     {
      "name": "FunctionId",
@@ -55170,16 +55916,16 @@
      "summary": "ID of the trigger the function belongs to."
     },
     {
-     "name": "Name",
-     "wire": "name",
-     "kind": "string",
-     "summary": "The name of the function, such as last or avg."
-    },
-    {
      "name": "Parameter",
      "wire": "parameter",
      "kind": "string",
      "summary": "The parameters of the function, with $ standing for the item reference."
+    },
+    {
+     "name": "Name",
+     "wire": "function",
+     "kind": "string",
+     "summary": "The name of the function, such as last or avg."
     }
    ]
   },
@@ -55714,6 +56460,7 @@
    "name": "TriggerLastEvent",
    "role": "nested-read",
    "summary": "<c>lastEvent</c> of a <see cref=\"ZabbixTrigger\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "EventId",
@@ -56139,6 +56886,7 @@
    "name": "TriggerPrototypeFunction",
    "role": "nested-read",
    "summary": "<c>functions</c> of a <see cref=\"ZabbixTriggerPrototype\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "FunctionId",
@@ -56159,16 +56907,16 @@
      "summary": "ID of the trigger prototype the function belongs to."
     },
     {
-     "name": "Name",
-     "wire": "name",
-     "kind": "string",
-     "summary": "Name of the function, such as last or avg."
-    },
-    {
      "name": "Parameter",
      "wire": "parameter",
      "kind": "string",
      "summary": "Parameters passed to the function, with $ standing for the item reference."
+    },
+    {
+     "name": "Name",
+     "wire": "function",
+     "kind": "string",
+     "summary": "Name of the function, such as last or avg."
     }
    ]
   },
@@ -56782,6 +57530,7 @@
    "name": "TriggerTriggerDiscovery",
    "role": "nested-read",
    "summary": "<c>triggerDiscovery</c> of a <see cref=\"ZabbixTrigger\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "ParentTriggerId",
@@ -57493,10 +58242,10 @@
      "summary": "The media type mappings that create user media for provisioned users from directory attributes; returned when selectProvisionMedia is requested."
     },
     {
-     "name": "Provisiongroups",
-     "wire": "provisiongroups",
-     "kind": "list:object:UserDirectoryProvisiongroup",
-     "summary": "What <c>selectProvisionGroups</c> adds."
+     "name": "ProvisionGroups",
+     "wire": "provision_groups",
+     "kind": "list:object:UserDirectoryProvisionGroup",
+     "summary": "The mappings from directory group name patterns to the Zabbix user role and user groups assigned to provisioned users; returned when selectProvisionGroups is requested."
     }
    ]
   },
@@ -57906,6 +58655,32 @@
    ]
   },
   {
+   "name": "UserDirectoryProvisionGroup",
+   "role": "nested-read",
+   "summary": "<c>provision_groups</c> of a <see cref=\"ZabbixUserDirectory\"/>.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "Name",
+     "wire": "name",
+     "kind": "string",
+     "summary": "Name of the group in the identity provider that this mapping matches; the * wildcard is allowed."
+    },
+    {
+     "name": "RoleId",
+     "wire": "roleid",
+     "kind": "id",
+     "summary": "ID of the user role given to provisioned users who belong to the matching group."
+    },
+    {
+     "name": "UserGroups",
+     "wire": "user_groups",
+     "kind": "list:object:UserDirectoryProvisionGroupUserGroup",
+     "summary": "Zabbix user groups that provisioned users of the matching group are added to."
+    }
+   ]
+  },
+  {
    "name": "UserDirectoryProvisionGroupRequest",
    "role": "nested-request",
    "summary": "<c>provision_groups</c> of a <see cref=\"ZabbixUserDirectoryCreateRequest\"/>.",
@@ -57935,6 +58710,20 @@
    ]
   },
   {
+   "name": "UserDirectoryProvisionGroupUserGroup",
+   "role": "nested-read",
+   "summary": "<c>user_groups</c> of a <see cref=\"ZabbixUserDirectoryProvisionGroup\"/>.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "UsrgrpId",
+     "wire": "usrgrpid",
+     "kind": "id",
+     "summary": "ID of a user group that provisioned users are added to."
+    }
+   ]
+  },
+  {
    "name": "UserDirectoryProvisionGroupUserGroupRequest",
    "role": "nested-request",
    "summary": "<c>user_groups</c> of a <see cref=\"ZabbixUserDirectoryProvisionGroupRequest\"/>.",
@@ -57952,6 +58741,7 @@
    "name": "UserDirectoryProvisionMedia",
    "role": "nested-read",
    "summary": "User directory provision media class.",
+   "extensionData": true,
    "fields": [
     {
      "name": "UserdirectoryMediaId",
@@ -57980,8 +58770,8 @@
     {
      "name": "Active",
      "wire": "active",
-     "kind": "int",
-     "summary": "Whether the media is enabled: 0 enabled, 1 disabled."
+     "kind": "enum:MediaStatus",
+     "summary": "Whether the media is enabled."
     },
     {
      "name": "Severity",
@@ -58043,44 +58833,6 @@
      "kind": "timeperiod",
      "maxLength": 1024,
      "summary": "When the media is active, as a time period specification; defaults to 1-7,00:00-24:00."
-    }
-   ]
-  },
-  {
-   "name": "UserDirectoryProvisiongroup",
-   "role": "nested-read",
-   "summary": "<c>provisiongroups</c> of a <see cref=\"ZabbixUserDirectory\"/>.",
-   "fields": [
-    {
-     "name": "Name",
-     "wire": "name",
-     "kind": "string",
-     "summary": "Name of the group in the identity provider that this mapping matches; the * wildcard is allowed."
-    },
-    {
-     "name": "RoleId",
-     "wire": "roleid",
-     "kind": "id",
-     "summary": "ID of the user role given to provisioned users who belong to the matching group."
-    },
-    {
-     "name": "UserGroups",
-     "wire": "user_groups",
-     "kind": "list:object:UserDirectoryProvisiongroupUserGroup",
-     "summary": "Zabbix user groups that provisioned users of the matching group are added to."
-    }
-   ]
-  },
-  {
-   "name": "UserDirectoryProvisiongroupUserGroup",
-   "role": "nested-read",
-   "summary": "<c>user_groups</c> of a <see cref=\"ZabbixUserDirectoryProvisiongroup\"/>.",
-   "fields": [
-    {
-     "name": "UsrgrpId",
-     "wire": "usrgrpid",
-     "kind": "id",
-     "summary": "ID of a user group that provisioned users are added to."
     }
    ]
   },
@@ -58744,6 +59496,7 @@
    "name": "UserDirectoryUsrgrp",
    "role": "nested-read",
    "summary": "<c>usrgrps</c> of a <see cref=\"ZabbixUserDirectory\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "UsrgrpId",
@@ -59203,11 +59956,11 @@
      "summary": "What <c>selectProxies</c> adds."
     },
     {
-     "name": "Proxygroups",
-     "wire": "proxygroups",
+     "name": "ProxyGroups",
+     "wire": "proxy_groups",
      "kind": "list:object:ProxyGroup",
      "since": "8.0",
-     "summary": "What <c>selectProxyGroups</c> adds."
+     "summary": "Proxy groups the user group has access to; returned when selectProxyGroups is requested."
     }
    ]
   },
@@ -59215,6 +59968,7 @@
    "name": "UserGroupApmFilter",
    "role": "nested-read",
    "summary": "<c>apm_filters</c> of a <see cref=\"ZabbixUserGroup\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Key",
@@ -59646,6 +60400,7 @@
    "name": "UserGroupHostgroupRight",
    "role": "nested-read",
    "summary": "<c>hostgroup_rights</c> of a <see cref=\"ZabbixUserGroup\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Id",
@@ -59656,8 +60411,8 @@
     {
      "name": "Permission",
      "wire": "permission",
-     "kind": "int",
-     "summary": "The access granted: 0 denied, 2 read-only, 3 read-write."
+     "kind": "enum:PermissionLevel",
+     "summary": "The access granted: denied, read-only or read-write."
     }
    ]
   },
@@ -59716,6 +60471,7 @@
    "name": "UserGroupRight",
    "role": "nested-read",
    "summary": "<c>rights</c> of a <see cref=\"ZabbixUserGroup\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Id",
@@ -59726,8 +60482,8 @@
     {
      "name": "Permission",
      "wire": "permission",
-     "kind": "int",
-     "summary": "The access granted: 0 denied, 2 read-only, 3 read-write."
+     "kind": "enum:PermissionLevel",
+     "summary": "The access granted: denied, read-only or read-write."
     }
    ]
   },
@@ -59758,6 +60514,7 @@
    "name": "UserGroupTagFilter",
    "role": "nested-read",
    "summary": "<c>tag_filters</c> of a <see cref=\"ZabbixUserGroup\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "TagFilterId",
@@ -59823,6 +60580,7 @@
    "name": "UserGroupTemplategroupRight",
    "role": "nested-read",
    "summary": "<c>templategroup_rights</c> of a <see cref=\"ZabbixUserGroup\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Id",
@@ -59833,8 +60591,8 @@
     {
      "name": "Permission",
      "wire": "permission",
-     "kind": "int",
-     "summary": "The access granted: 0 denied, 2 read-only, 3 read-write."
+     "kind": "enum:PermissionLevel",
+     "summary": "The access granted: denied, read-only or read-write."
     }
    ]
   },
@@ -60143,6 +60901,7 @@
    "name": "UserMacroConfig",
    "role": "nested-read",
    "summary": "<c>config</c> of a <see cref=\"ZabbixUserMacro\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Type",
@@ -60206,6 +60965,7 @@
    "name": "UserMacroConfigOption",
    "role": "nested-read",
    "summary": "<c>options</c> of a <see cref=\"ZabbixUserMacroConfig\"/>.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Value",
@@ -60704,6 +61464,7 @@
    "name": "UserMedia",
    "role": "nested-read",
    "summary": "User media class.",
+   "extensionData": true,
    "fields": [
     {
      "name": "MediaId",
@@ -61194,6 +61955,7 @@
    "name": "ValueMapMapping",
    "role": "nested-read",
    "summary": "Value map mapping class.",
+   "extensionData": true,
    "fields": [
     {
      "name": "Type",
@@ -67081,6 +67843,8 @@
    "mapelement": "MapElement",
    "maplink": "MapLink",
    "mapurl": "MapUrl",
+   "maplinktrigger": "MapLinkTrigger",
+   "mapelementurl": "MapElementUrl",
    "mapuser": "MapUser",
    "mapusergroup": "MapUserGroup",
    "userdirectorymedia": "UserDirectoryMedia",
@@ -67159,6 +67923,8 @@
    "selementid2": "mapelement",
    "linkid": "maplink",
    "sysmapurlid": "mapurl",
+   "linktriggerid": "maplinktrigger",
+   "sysmapelementurlid": "mapelementurl",
    "sysmapuserid": "mapuser",
    "sysmapusrgrpid": "mapusergroup",
    "userdirectory_mediaid": "userdirectorymedia",

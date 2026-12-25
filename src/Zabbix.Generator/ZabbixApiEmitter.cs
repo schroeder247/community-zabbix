@@ -816,6 +816,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         code.Append(presence ? "    [global::System.Text.Json.Serialization.JsonIgnore]\n" : "    [global::System.Text.Json.Serialization.JsonPropertyName(" + Lit(field.Wire) + ")]\n");
         string? converter = presence ? null : field.Kind switch
         {
+            _ when field.AsText => "global::Community.Zabbix.ZabbixEnumTextConverter<" + type + ">",
             "bool" => "global::Community.Zabbix.ZabbixFlagConverter",
             "apibool" => "global::Community.Zabbix.ZabbixBoolConverter",
             // PHP writes an empty object as [] (json_encode of an empty array): a read-side object reads [] as absent

@@ -106,7 +106,7 @@ public abstract class ZabbixNewCmdlet<TEntity> : ZabbixBatchedCmdlet
                 CurrentName = one;
                 string target = CreatedName is { Length: > 0 } name ? $"{api} '{name}'" : $"new {api}";
                 // The request is built now, from this record's own bound values; it is sent with the others at the next flush.
-                if (ShouldProcessUnlessForced(target, $"New {api}", Force) && TryRun(BuildRequestAsync, out object? request, target)) _pending.Add((request, target));
+                if (ShouldProcessUnlessForced(target, $"New {api}", Force) && TryRun(BuildRequestAsync, out object? request, target)) _pending.Add((ZabbixParts.Fit(request!), target));
             }
         }
         finally

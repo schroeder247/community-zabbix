@@ -91,8 +91,9 @@ Value
   `New-` on a host uses the host's main interface of that type, and a host without one is that host's `ObjectNotFound` error.
 - `Import-Csv` rows bind by column name, one object per row. A host's or a template's row takes the names the records give them,
   `HostName` and `VisibleName`, as well as `Name` and `DisplayName`, so a row exported from `Get-ZbxHost` names the host it
-  creates. A column for a yes-or-no field (`FollowRedirects`) or a switch (`ManualClose`) takes `True`, `False`, `1` or `0`; an
-  empty cell leaves the field as it is, and other text is that row's error.
+  creates. A column for a yes-or-no field (`FollowRedirects`) or a switch (`ManualClose`) takes `True`, `False`, `1` or `0`, and
+  other text is that row's error. An empty cell of any column is not given, so a `Set-` leaves the field as it is. To clear a field,
+  write the empty text yourself: `Set-ZbxItem -Id 42 -Description ''`.
 - A parameter that takes an object with fields of its own, such as an item's preprocessing steps, has a command that builds it
   ([below](#build-the-parts-of-an-object)).
 

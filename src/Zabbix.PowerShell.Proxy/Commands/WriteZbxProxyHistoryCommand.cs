@@ -38,7 +38,7 @@ public sealed class WriteZbxProxyHistoryCommand : ZabbixCmdlet
     /// <summary>The item key (<c>system.cpu.load[all,avg1]</c>), checked against the key's grammar when it binds.</summary>
     [Parameter(Mandatory = true, Position = 2, ValueFromPipelineByPropertyName = true)]
     [ValidateNotNull]
-    [ZabbixValue<ZabbixItemKey>]
+    [ZabbixValue<ZabbixItemKey>(Required = true)]
     public ZabbixItemKey? Key { get; set; }
 
     /// <summary>The value.</summary>

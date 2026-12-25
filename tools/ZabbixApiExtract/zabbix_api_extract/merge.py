@@ -532,6 +532,7 @@ class Field:
         self.query: dict | None = None     # what a typed query's Where view makes of a get option (overlay queries)
         self.output_fields: list | None = None   # a select's accepted fields (its API_OUTPUT rule's 'in'), Merger.output_fields
         self.output_since: str | None = None     # the first version whose rule has that list, when an older one has none
+        self.text = False                  # an enum whose number the validator takes as text only (Merger.field_kinds)
         self.unevaluated: list[str] = []         # the versions whose 'in' the extractor could not evaluate and no overlay fieldEnums answers
 
     def to_json(self) -> dict:
@@ -561,6 +562,8 @@ class Field:
             out['nullable'] = True
         if self.presence:
             out['presence'] = True
+        if self.text:
+            out['text'] = True
         if self.query:
             out['query'] = self.query
         if self.output_fields:
@@ -614,6 +617,9 @@ class Record:
             out['method'] = self.method
         out['summary'] = self.summary or self.name
         out.update(self.extra)
+        if self.role in ('read', 'nested-read'):
+            # every record a reply is read into keeps the fields it does not model, a part of an object as the object does
+            out['extensionData'] = True
         out['fields'] = [f.to_json() for f in self.fields.values()]
         return out
 
@@ -756,6 +762,10 @@ class Merger:
         if t == 'cuids':
             return ('list:string', None)
         if t == 'int32':
+            # a number that takes a user macro as well is text (an event window's capacity, CCepRule.php 8.0:656; an
+            # interface's retries), unless its values are named: those are an enum's
+            if 'allow_user_macro' in (rule.get('flags') or []) and not (rule.get('in') or {}).get('names') and not any((rule.get('names') or {}).values()):
+                return ('string', None)
             return (self.int_kind(rule, where, role in ('read', 'get', 'request')), None)
         if t == 'ints32':
             k = self.int_kind(rule, where, role in ('read', 'get', 'request'))
@@ -1107,6 +1117,7 @@ class Merger:
             services.append(self.service(obj))
         self.resolve_likes()
         self.field_kinds()
+        self.part_kinds(services)
         self.mark_secrets()
         self.mark_nullable()
         self.mark_queries()
@@ -1437,7 +1448,6 @@ class Merger:
                 f.versions = sorted(fspec.get('versions') or record.versions, key=vkey)
                 f.secret = bool(fspec.get('secret'))
                 record.fields[wire] = f
-            record.extra['extensionData'] = record.role == 'read'
             self.records[name] = record
 
     def field_kinds(self) -> None:
@@ -1486,7 +1496,52 @@ class Merger:
                 nested = self.nested(name, wire, rule, role, record.object or '', self.tables(present))
                 field.kind, field.reason = ('list:object:' if spec.startswith('list:') else 'object:') + nested, None
                 continue
+            # an enum's number the validator takes as text and refuses as a number (a map element tag's operator,
+            # API_STRING_UTF8 'in' TAG_OPERATOR_*, CMap.php 8.0:2254)
+            if spec.startswith('enum:') and field.kind == 'string' and record.role in ('request', 'nested-request'):
+                family = self.enums.families.get(spec[5:]) or {}
+                field.text = not any(m.get('wire') is not None for m in (family.get('members') or {}).values())
             field.kind, field.reason = spec, None
+
+    def part_kinds(self, services: list[dict]) -> None:
+        """A reply's number is what the request that writes the same field says it is: a nested read record is built from
+        its table's column, which says int, where the request's validator names the enum or the flag (an operation
+        condition's operator, a shared map's permission)."""
+        def nested(kind: str) -> str | None:
+            mm = re.search(r'object:(\w+)$', kind)
+            return mm.group(1) if mm and mm.group(1) in self.records else None
+
+        given: dict[tuple[str, str], dict[str, str]] = {}
+        seen: set[tuple[str, str]] = set()
+
+        def pair(request: str, read: str) -> None:
+            if (request, read) in seen:
+                return
+            seen.add((request, read))
+            for wire, f in self.records[request].fields.items():
+                g = self.records[read].fields.get(wire)
+                if g is None:
+                    continue
+                if nested(f.kind) and nested(g.kind):
+                    pair(nested(f.kind), nested(g.kind))
+                elif g.kind == 'int' and (f.kind == 'bool' or f.kind.startswith('enum:')):
+                    given.setdefault((read, wire), {})[f.kind] = request
+
+        for s in services:
+            if s.get('model') not in self.records:
+                continue
+            for m in s['methods']:
+                name = nested(m.get('parameters') or '')
+                if name and self.records[name].role == 'request' and m['api'].rpartition('.')[2] in ('create', 'update'):
+                    pair(name, s['model'])
+        for (read, wire), kinds in sorted(given.items()):
+            if len(kinds) > 1:
+                self.problems.append(f'{read}.{wire}: its requests disagree on what the number is: {", ".join(sorted(kinds))}')
+                continue
+            kind = next(iter(kinds))
+            self.records[read].fields[wire].kind = kind
+            if kind.startswith('enum:'):
+                self.enums.families[kind[5:]]['fields'].append(f'{read}.{wire}')
 
     def check_strings(self, key: str, record: 'Record', wire: str, family: dict) -> None:
         """A declared set of strings given to a request's field: every member's wire text is a string the field's
@@ -1673,7 +1728,6 @@ class Merger:
             f.name = d.get('name') or pascal(wire)
             f.summary = d.get('summary') or f'What <c>{option}</c> adds.'
             record.fields[wire] = f
-        record.extra['extensionData'] = True
         for path in sorted(p for p in not_returned if '.' in p):
             # a nested field the get takes out (settings.get's apm_global_db.password, CSettings.php 8.0:132)
             parent, _, leaf = path.partition('.')
@@ -1824,6 +1878,13 @@ class Merger:
             for name in fields:
                 col = columns.get(name) or self.any_column(latest, name, hints)
                 rule_fields[name] = {'type': 'column', 'db': col.get('db') if col else None, 'versions': list(VERSIONS)}
+            for name in (forced or {}).get('without') or []:
+                # a column the service takes out of its answer (a map element's elementid, CMap.php 8.0:3694)
+                if rule_fields.pop(name, None) is None:
+                    self.problems.append(f'selects {obj}.{option}: without {name} names nothing')
+            for name, spec in ((forced or {}).get('add') or {}).items():
+                # what the service adds beside the row's columns (a web scenario step's headers, CHttpTest.php 8.0)
+                rule_fields[name] = self.extra_rule(spec, list(VERSIONS))
             rule = {'type': 'object', 'fields': rule_fields, 'versions': list(VERSIONS)}
             if forced:
                 self._resolved.pop(f'{model}.{wire}', None)   # the reviewed shape wins over an earlier guess
@@ -2173,10 +2234,15 @@ class Merger:
         if spec.startswith('field:'):
             # a field of another method's request, as that method validates it (map.update's shapes are map.create's,
             # checked on the zbx_array_diff of the old and the new, CMap.php 8.0:3097-3110), its required flags dropped
-            source, _, wire = spec[6:].partition('/')
+            # (a dot goes into the field: discoveryrule.create/overrides.operations)
+            source, _, path = spec[6:].partition('/')
             obj, _, method = source.partition('.')
-            per = {v: (self.method_facts(v, obj, method).get('params') or {}).get('fields', {}).get(wire)
-                   for v in present}
+            per = {}
+            for v in present:
+                rule = self.method_facts(v, obj, method).get('params') or {}
+                for wire in path.split('.'):
+                    rule = (rule.get('fields') or {}).get(wire) or {}
+                per[v] = rule
             per = {v: p for v, p in per.items() if p}
             if per:
                 merged = vmerge(per)
@@ -2204,6 +2270,9 @@ class Merger:
             return {'type': 'objects' if spec.startswith('list:') else 'object', 'versions': present, 'required': [], 'deprecated': [],
                     'fields': {n: dict(typed(k), versions=present, required=present if k.endswith('!') else [],
                                        deprecated=[]) for n, k in kinds.items()}}
+        if spec == 'json' or spec.startswith(('object:', 'enum:')):
+            # a generator kind as it is: a record or an enum another field has already
+            return {'type': 'kind', 'kind': spec, 'versions': present, 'required': [], 'deprecated': []}
         return {'type': 'any', 'versions': present, 'required': [], 'deprecated': []}
 
     # ------------------------------------------------------------------------------------------------------------------

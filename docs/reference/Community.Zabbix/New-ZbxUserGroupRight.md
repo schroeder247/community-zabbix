@@ -45,7 +45,7 @@ ID of the host group the permission applies to.
 | --- | --- |
 | Type | `ZabbixHostGroupId` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | Id |
 | Required | True |
 | Position | 0 |
 | Default value | None |

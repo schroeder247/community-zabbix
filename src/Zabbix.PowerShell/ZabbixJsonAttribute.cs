@@ -22,7 +22,7 @@ internal sealed class ZabbixJsonAttribute : ArgumentTransformationAttribute
     /// <inheritdoc/>
     public override object? Transform(EngineIntrinsics engineIntrinsics, object? inputData)
     {
-        if (inputData is null) return null;
+        if (inputData is null || ZabbixPipedRecord.IsEmptyCell(ZabbixJsonBinder.Unwrap(inputData))) return inputData;
         try
         {
             return ZabbixJsonShape.FromShell(inputData);

@@ -22,6 +22,7 @@ internal sealed class ZabbixMapColorAttribute : ArgumentTransformationAttribute
     public override object? Transform(EngineIntrinsics engineIntrinsics, object? inputData)
     {
         object? input = inputData is PSObject wrapped ? wrapped.BaseObject : inputData;
+        if (ZabbixPipedRecord.IsEmptyCell(input)) return input;
         if (input is not string text) return input;
         return TryHex(text, out string? hex) ? hex : throw new ArgumentTransformationMetadataException(Refusal(text));
     }

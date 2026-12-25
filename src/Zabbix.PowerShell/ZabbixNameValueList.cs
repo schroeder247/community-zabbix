@@ -38,7 +38,7 @@ internal sealed class ZabbixNameValueListAttribute<TRecord>(string nameField) : 
     public override object? Transform(EngineIntrinsics engineIntrinsics, object? inputData)
     {
         object? input = inputData is PSObject { BaseObject: not PSCustomObject } wrapped ? wrapped.BaseObject : inputData;
-        if (input is null) return null;
+        if (input is null || ZabbixPipedRecord.IsEmptyCell(input)) return null;
 
         // A dictionary is itself IEnumerable (of DictionaryEntry) — excluded from the general "is this a collection
         // of several pair-shaped things" branch, so a bare hashtable is always treated as ONE top-level item, never

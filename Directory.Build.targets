@@ -144,7 +144,9 @@ Evaluated AFTER each project body: the conditions here read what the project dec
       ~override Community.Zabbix.ZabbixItemId.Equals(object obj) -&gt; bool
       ~override Community.Zabbix.ZabbixItemPrototypeId.Equals(object obj) -&gt; bool
       ~override Community.Zabbix.ZabbixMaintenanceId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixMapElementUrlId.Equals(object obj) -&gt; bool
       ~override Community.Zabbix.ZabbixMapId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixMapLinkTriggerId.Equals(object obj) -&gt; bool
       ~override Community.Zabbix.ZabbixMediaTypeId.Equals(object obj) -&gt; bool
       ~override Community.Zabbix.ZabbixMfaMethodId.Equals(object obj) -&gt; bool
       ~override Community.Zabbix.ZabbixModuleId.Equals(object obj) -&gt; bool

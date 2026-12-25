@@ -626,6 +626,11 @@ def pure(reader: Reader, fn: Function, cls: str | None, called: str | None, args
     return Opaque('noreturn')
 
 
+def _letters(name: str) -> str:
+    """A field name without its spelling: ``proxy_groups`` and ``proxyGroups`` are one."""
+    return name.lower().replace('_', '')
+
+
 def _str(v: Any) -> str:
     if isinstance(v, bool):
         return '1' if v else ''
@@ -1118,6 +1123,7 @@ class FieldFact:
     length: int | None = None
     deprecated: bool = False
     replacement: str | None = None
+    macro: bool = False             # a user macro is taken as well (API_ALLOW_USER_MACRO)
     fields: dict | None = None      # nested object fields (name -> FieldFact)
     open: bool = False              # nested object with API_ALLOW_UNEXPECTED
     filterable: list | None = None
@@ -1178,6 +1184,7 @@ def to_fact(vocab: Vocab, rule: Any, where: str) -> FieldFact | None:
     f.required = vocab.has(rule, 'required')
     f.deprecated = vocab.has(rule, 'deprecated')
     f.count = vocab.has(rule, 'allow_count')
+    f.macro = vocab.has(rule, 'allow_user_macro')
     if isinstance(rule.get('replacement'), str):
         f.replacement = rule['replacement']
     f.values, f.ranges, f.strings = in_values(rule.get('in'))
@@ -1217,6 +1224,7 @@ def _merge_arms(arms: list[FieldFact]) -> FieldFact:
     base.values = set().union(*[a.values for a in arms if a.values]) if any(a.values for a in arms) else None
     base.length = max((a.length for a in arms if a.length), default=None)
     base.deprecated = all(a.deprecated for a in arms)
+    base.macro = any(a.macro for a in arms)
     if any(a.fields is not None for a in arms):
         names: list[str] = []
         for a in arms:
@@ -1261,6 +1269,7 @@ def merge_seq(a: FieldFact, b: FieldFact) -> FieldFact:
     out.deprecated = a.deprecated or b.deprecated
     out.replacement = a.replacement or b.replacement
     out.count = a.count or b.count
+    out.macro = a.macro or b.macro
     out.filterable = a.filterable or b.filterable
     if a.fields is not None or b.fields is not None:
         out.fields = dict(a.fields or {})
@@ -1575,6 +1584,12 @@ class Comparer:
         expected = SOURCE_KINDS.get(f.type)
         if f.type in STRING_TYPES and f.type not in SOURCE_KINDS:
             expected = ('string',)
+        # a number that takes a user macro as well is text in every version, a macro one version alone takes included
+        if f.type == 'int32' and kind == 'string' and (f.macro or vkey(v) < vkey(VERSIONS[-1])):
+            expected = ('string',)
+        # an enum the validator takes as text only is written as text, and one it takes as a number is not
+        if fd.get('text'):
+            expected = (kind,) if f.type == 'string_utf8' and f.values else ('string',)
         # a source grammar the SDK has a type for is that type, never plain text: a color is a ZabbixColor, a time period a
         # ZabbixTimePeriod (overlay fieldKinds)
         typed = TYPED_SOURCE.get(f.type)
@@ -1736,6 +1751,15 @@ class Comparer:
             for name in declared:
                 if name not in fields:
                     self.rep.add(v, 'OUTPUT-MISSING', api, f'/{name}', f'the source outputs it (OUTPUT_FIELDS / output rule), {model} lacks it', out.where if out else '')
+        # what a select option adds, under a key the service's source writes: a key it never writes is a guess, and the
+        # member it names stays empty
+        sources = '\n'.join(reader.sources.get(c.file, '') for c in reader.chain(cls))
+        for option in accepted:
+            if not option.startswith('select') or option.startswith('select_'):
+                continue
+            for key in (w for w in fields if _letters(w) == _letters(option[len('select'):])):
+                if not re.search(rf"'{key}'", sources):
+                    self.rep.add(v, 'SELECT-KEY', api, f'/{key}', f'{option} answers it according to {model}; the source never writes that key')
         # the relation maps: one or many
         for c in reader.chain(cls):
             src = reader.sources.get(c.file, '')
@@ -1743,6 +1767,10 @@ class Comparer:
                 key = m.group(2)
                 fd = fields.get(key)
                 if fd is None:
+                    # a related object put on the result under a key the model spells otherwise is never read
+                    spelled = [w for w in fields if _letters(w) == _letters(key)]
+                    if spelled:
+                        self.rep.add(v, 'SELECT-KEY', api, f'/{key}', f'the source answers {key}, {model} reads {spelled[0]}', f'{reader.rel(c.file)}:{line_of(src, m.start())}')
                     continue
                 many = m.group(1) == 'mapMany'
                 is_list = fd['kind'].startswith('list:')

@@ -150,7 +150,7 @@ The triggers whose problems change the link appearance; used with the trigger in
 | --- | --- |
 | Type | `ZabbixMapLinkTriggerRequest[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | LinkTriggers |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -210,7 +210,7 @@ The value thresholds that change the link appearance; used with an item value in
 | --- | --- |
 | Type | `ZabbixMapLinkThresholdRequest[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | Thresholds |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -225,7 +225,7 @@ The patterns that change the link appearance; used with an item value indicator 
 | --- | --- |
 | Type | `ZabbixMapLinkHighlightRequest[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | Highlights |
 | Required | False |
 | Position | Named |
 | Default value | None |

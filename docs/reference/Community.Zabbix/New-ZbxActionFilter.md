@@ -92,7 +92,7 @@ Conditions the event must satisfy for the action to run; every condition used by
 | --- | --- |
 | Type | `ZabbixActionFilterConditionRequest[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | Conditions |
 | Required | False |
 | Position | 1 |
 | Default value | None |

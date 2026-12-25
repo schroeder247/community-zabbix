@@ -90,7 +90,7 @@ The widgets placed on the page.
 | --- | --- |
 | Type | `ZabbixDashboardPageWidgetRequest[]` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | Widgets |
 | Required | False |
 | Position | Named |
 | Default value | None |

@@ -57,7 +57,7 @@ Start of the excluded downtime, as a Unix timestamp.
 | --- | --- |
 | Type | `DateTimeOffset` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | PeriodFrom |
 | Required | True |
 | Position | 1 |
 | Default value | None |
@@ -72,7 +72,7 @@ End of the excluded downtime, as a Unix timestamp.
 | --- | --- |
 | Type | `DateTimeOffset` |
 | Parameter sets | (All) |
-| Aliases | none |
+| Aliases | PeriodTo |
 | Required | True |
 | Position | 2 |
 | Default value | None |
