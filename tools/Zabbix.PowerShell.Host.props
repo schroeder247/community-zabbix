@@ -1,0 +1,21 @@
+<!--
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
+-->
+<!-- Import from a host's Directory.Packages.props when it references the SDK and loads the binary module.
+     Keep this file together with the matching checkout's module package versions. -->
+<Project>
+  <Import Project="$(MSBuildThisFileDirectory)../src/Zabbix.PowerShell/Directory.Packages.props" />
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.PowerShell.SDK" Version="7.6.8" />
+    <PackageVersion Include="System.Net.Http.WinHttpHandler" Version="10.0.16" />
+  </ItemGroup>
+  <!-- A net11 host uses the libraries' net11 assets directly and PowerShell 7.7. The module still targets net10. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <PackageVersion Update="Microsoft.PowerShell.SDK;System.Management.Automation;Microsoft.PowerShell.Commands.Utility" Version="7.7.0" />
+    <PackageVersion Update="System.Net.Http.WinHttpHandler;Microsoft.Extensions.Options.ConfigurationExtensions;Microsoft.Extensions.Diagnostics;Microsoft.Extensions.Configuration.Binder;Microsoft.Extensions.Logging;Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
+  </ItemGroup>
+</Project>

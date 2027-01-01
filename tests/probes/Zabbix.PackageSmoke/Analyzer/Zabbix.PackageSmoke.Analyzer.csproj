@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at https://mozilla.org/MPL/2.0/.
+  SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+  SPDX-License-Identifier: MPL-2.0
+
+  The version analyzer as most consumers get it: a project that references Community.Zabbix.Sdk and nothing else, which is
+  what the README and the quickstart tell a reader to install. The analyzer and the props that show it ZabbixServerVersion
+  are packed in Community.Zabbix.Api, a dependency of the Sdk's, so they must reach this project through that dependency
+  (docs/analyzer-diagnostics.md). The project names a Zabbix 7.0 server and reads a member that arrived in 7.4;
+  tools/Test-ZbxPackages.ps1 builds it from the packed packages and requires the build to report ZBX2001 there.
+  Warnings stay warnings here: the diagnostic is what the build is for.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <ZabbixServerVersion>7.0</ZabbixServerVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Community.Zabbix.Sdk" Version="$(ZabbixPackageVersion)" />
+  </ItemGroup>
+</Project>

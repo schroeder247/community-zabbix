@@ -1,0 +1,29 @@
+{
+ "_comment": "The API methods no command of Community.Zabbix calls, each with the reviewed reason. tests/Zabbix.PowerShell.Tests/ApiMethodCoverageTests.cs fails for a method of schema/zabbix-api.json that no command calls and this list does not name, and for an entry a command has come to call: add the command, or the reason, in the change that adds the method.",
+ "methods": {
+  "apiinfo.version": "Reached without the client method: Connect-ZbxServer reads the server's version through the SDK's connection.",
+  "user.login": "Reached without the client method: Connect-ZbxServer signs in through the SDK's session.",
+  "user.logout": "Reached without the client method: Disconnect-ZbxServer signs out through the SDK's session.",
+  "user.checkauthentication": "No command yet: the SDK's session keeps itself signed in. A Test-ZbxConnection would call it.",
+  "host.massupdate": "Deliberate: Set-ZbxHost changes every piped host in one host.update, with -BatchSize.",
+  "hostgroup.massupdate": "Deliberate: hostgroup.massupdate replaces the groups' hosts; Add-ZbxHostGroupMember and Remove-ZbxHostGroupMember change membership without replacing it.",
+  "template.massupdate": "Deliberate: Set-ZbxTemplate changes every piped template in one template.update, with -BatchSize.",
+  "templategroup.massupdate": "Deliberate: it replaces the groups' templates; membership is changed from the template's side with Set-ZbxTemplate -Group.",
+  "hostgroup.massadd": "Deliberate: Add-ZbxHostGroupMember sends host.massadd, the same change from the host's side.",
+  "hostgroup.massremove": "Deliberate: Remove-ZbxHostGroupMember sends host.massremove, the same change from the host's side.",
+  "hostinterface.massadd": "Deliberate: New-ZbxHostInterface creates every piped interface in one hostinterface.create.",
+  "hostinterface.massremove": "Deliberate: Remove-ZbxHostInterface deletes every piped interface in one hostinterface.delete.",
+  "hostinterface.replacehostinterfaces": "Deliberate: Set-ZbxHost -Interface replaces a host's interfaces.",
+  "template.massadd": "No command yet: templates are linked from the host's side (Add-ZbxHostTemplate, host.massadd) and with Set-ZbxTemplate.",
+  "templategroup.massadd": "No command yet: an Add-ZbxTemplateGroupMember would call it.",
+  "templategroup.massremove": "No command yet: a Remove-ZbxTemplateGroupMember would call it.",
+  "discoveryrule.copy": "No command yet: a Copy-ZbxDiscoveryRule would call it, beside Copy-ZbxItem, Copy-ZbxHost and Copy-ZbxTemplate.",
+  "script.getscriptsbyevents": "No command yet: a read of the scripts each event may run.",
+  "script.getscriptsbyhosts": "No command yet: a read of the scripts each host may run.",
+  "serverinfo.get": "No command yet: Zabbix 8.0 only.",
+  "ceprule.resettimewindows": "No command yet: Zabbix 8.0 only.",
+  "device.init": "No command yet: Zabbix 8.0 only.",
+  "device.onboard": "No command yet: Zabbix 8.0 only.",
+  "device.offboard": "No command yet: Zabbix 8.0 only."
+ }
+}

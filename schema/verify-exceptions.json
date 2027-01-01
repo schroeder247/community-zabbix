@@ -1,0 +1,161 @@
+{
+ "$comment": "verify's recorded exceptions: every line of `python3 -m zabbix_api_extract verify` that is not a defect of the description, with the source reason. A key is `<version> <CODE> <api> <path>`, globs allowed. verify fails on a new line and on a stale exception (tools/ZabbixApiExtract/zabbix_api_extract/verify.py).",
+ "exceptions": [
+  {
+   "key": "* COLUMN-MISSING hostinterface.replacehostinterfaces /interfaces/*",
+   "reason": "server-maintained interface columns (available, error, errors_from, disable_until): CHostInterface::checkInput's allow-list (array_flip, 7.0:255, 7.4:254, 8.0:247) refuses them; verify reads array_diff_key allow-lists, not this array_flip one (DOC-X-04)"
+  },
+  {
+   "key": "* FIELD-MISSING action.* /recovery_operations/op*",
+   "reason": "CAction's shared operation writers store opconditions/opinventory when an operation carries them, but recovery operations are validated by strict API_OBJECTS rules that name neither (CAction::getOperationValidationRules(ACTION_RECOVERY_OPERATION), 8.0:2469), so the server refuses them"
+  },
+  {
+   "key": "* FIELD-MISSING action.* /update_operations/op*",
+   "reason": "as recovery operations: update operations' strict rules (CAction::getOperationValidationRules(ACTION_UPDATE_OPERATION), 8.0:2482) name neither opconditions nor opinventory"
+  },
+  {
+   "key": "* FIELD-UNFOUNDED host.massadd /interfaces/*",
+   "reason": "host.massadd hands interfaces to API::HostInterface()->massAdd (CHost.php 8.0:865), whose allow-list takes these (CHostInterface.php 8.0:247); verify never follows another API method (overlay extraFields list:hostinterface.create)"
+  },
+  {
+   "key": "7.* FIELD-UNFOUNDED host.update /description",
+   "reason": "CHost::updateForce hands each host to massUpdate as array_diff_key(host, …) plus a rebuilt 'hosts' key (CHost.php 7.0:840-872), which stores the hosts row these columns belong to; verify loses the request through the rebuilt array. 8.0 validates them itself"
+  },
+  {
+   "key": "7.* FIELD-UNFOUNDED host.update /ipmi_authtype",
+   "reason": "as host.update /description: a hosts column lost through CHost::updateForce's rebuilt array (CHost.php 7.0:840-872)"
+  },
+  {
+   "key": "7.* FIELD-UNFOUNDED host.update /ipmi_password",
+   "reason": "as host.update /description: a hosts column lost through CHost::updateForce's rebuilt array (CHost.php 7.0:840-872)"
+  },
+  {
+   "key": "7.* FIELD-UNFOUNDED host.update /ipmi_privilege",
+   "reason": "as host.update /description: a hosts column lost through CHost::updateForce's rebuilt array (CHost.php 7.0:840-872)"
+  },
+  {
+   "key": "7.* FIELD-UNFOUNDED host.update /ipmi_username",
+   "reason": "as host.update /description: a hosts column lost through CHost::updateForce's rebuilt array (CHost.php 7.0:840-872)"
+  },
+  {
+   "key": "* INT-ENUM item.* /authtype",
+   "reason": "one field, two enums by item type: HTTP_AUTH_* for HTTP agent items, ITEM_AUTHTYPE_* for SSH items (API_MULTIPLE by type, CItemGeneral.php 8.0:331); kept an int"
+  },
+  {
+   "key": "* INT-ENUM itemprototype.* /authtype",
+   "reason": "as item.* /authtype: the same shared rule (CItemGeneral.php 8.0:331)"
+  },
+  {
+   "key": "* INT-ENUM discoveryrule.* /authtype",
+   "reason": "as item.* /authtype: the same shared rule (CItemGeneral.php 8.0:331)"
+  },
+  {
+   "key": "* INT-ENUM discoveryruleprototype.* /authtype",
+   "reason": "as item.* /authtype: the same shared rule (CItemGeneral.php 8.0:331)"
+  },
+  {
+   "key": "* IN-UNKNOWN Map*ShapeRequest /[xy]",
+   "reason": "a shape's corner lies within the map: 'in' is '0:' followed by the width or height the request or the stored map gives (CMap.php 8.0:2465-2466, 3099-3100; 7.0:1765-1766, 2085-2086; 7.4:2463-2464, 3097-3098), a range no rule states ahead of the request; a number, which the server bounds"
+  },
+  {
+   "key": "* IN-UNKNOWN Map*ShapeRequest /width",
+   "reason": "1 up to the map's width, read from the request or the stored map (CMap.php 8.0:2467, 3101): a number, which the server bounds"
+  },
+  {
+   "key": "* IN-UNKNOWN Map*ShapeRequest /height",
+   "reason": "1 up to the map's height, read from the request or the stored map (CMap.php 8.0:2468, 3102): a number, which the server bounds"
+  },
+  {
+   "key": "* IN-UNKNOWN Map*LineRequest /[xy][12]",
+   "reason": "a line's end points lie within the map: 'in' is '0:' followed by the map's width or height (CMap.php 8.0:2489-2492, 3128-3131), a range no rule states ahead of the request; numbers, which the server bounds"
+  },
+  {
+   "key": "* INT-ENUM maintenance.* /timeperiods/every",
+   "reason": "1-5 is the week of the month only for monthly periods; daily and weekly periods take an interval in days or weeks (CMaintenance.php 8.0:362), so every is a number"
+  },
+  {
+   "key": "7.* LENGTH role.* /rules/*",
+   "reason": "role_rule.value_str grows from 255 (schema.inc.php 7.0:8749, 7.4:8333) to 2048 (8.0:8514); the record carries the newest length and a 7.x server refuses the excess itself"
+  },
+  {
+   "key": "7.* LENGTH trigger*.* /opdata",
+   "reason": "triggers.opdata grows from 255 (schema.inc.php 7.0:3224, 7.4:2607) to 2048 (8.0:2631); the record carries the newest length and a 7.x server refuses the excess itself"
+  },
+  {
+   "key": "* KIND host.get /selectInheritedTags",
+   "reason": "API_STRINGS_UTF8 of tag fields or 'extend' (CHost.php 7.0:2009): ZabbixOutput is exactly that shape"
+  },
+  {
+   "key": "7.4 KIND template.massupdate /templates/macros",
+   "reason": "as template.massadd (CTemplate.php 7.4:489)"
+  },
+  {
+   "key": "7.0 KIND mediatype.* /parameters",
+   "reason": "a first pass takes parameters as API_OBJECT with API_ALLOW_UNEXPECTED (CMediatype.php 7.0:302,404, a PHP array); the per-type rules validate the list (API_OBJECTS, 7.0:643,671)"
+  },
+  {
+   "key": "8.0 KIND ceprule.* /window/tags",
+   "reason": "a window of no type takes only an empty list (CCepRule.php 8.0:561), every other type a list of tag names when group_by_tags is on (8.0:597): a list of text; verify composes the two passes as one"
+  },
+  {
+   "key": "* KIND-UNTYPED module.* /config",
+   "reason": "a module's configuration is its manifest's free-form object (CModule.php 8.0:138); the API names no fields"
+  },
+  {
+   "key": "* REQUIRED-EXTRA map.create /shapes/type",
+   "reason": "type is API_REQUIRED for every shape map.create is given (CMap.php 8.0:2403); verify reads the shape validation, inside if (array_key_exists('shapes', …)), as conditional"
+  },
+  {
+   "key": "* REQUIRED-EXTRA template.mass* /templates/macros/config/type",
+   "reason": "a macro config's type is required whenever a config is given to a new macro (CTemplate::getMacroConfigValidationRules); verify reads the validation, inside if (array_key_exists('config', …)), as conditional"
+  },
+  {
+   "key": "* REQUIRED-MISSING hostinterface.create /details",
+   "reason": "details are required for SNMP interfaces only (CHostInterface::checkSnmpInput, type == INTERFACE_TYPE_SNMP); optional is right for every other type"
+  },
+  {
+   "key": "* REQUIRED-MISSING hostinterface.create /details/version",
+   "reason": "version is required for SNMP details only, as details are"
+  },
+  {
+   "key": "* FIELD-MISSING hostinterface.create /interface_ref",
+   "reason": "CHostInterface::checkInput's allow-list (8.0:248) lets the configuration import's own keys through: interface_ref joins an imported interface to its items, and createInterfaces stores neither it nor items; the description leaves both out (overlay.json notFields)"
+  },
+  {
+   "key": "* FIELD-MISSING hostinterface.create /items",
+   "reason": "as /interface_ref: an import key on the same allow-list, stored by no API path"
+  },
+  {
+   "key": "* FIELD-MISSING hostinterface.replacehostinterfaces /interfaces/interface_ref",
+   "reason": "the interfaces go through hostinterface.create's checkInput (CHostInterface.php 7.4:289); as hostinterface.create"
+  },
+  {
+   "key": "* FIELD-MISSING hostinterface.replacehostinterfaces /interfaces/items",
+   "reason": "as hostinterface.replacehostinterfaces /interfaces/interface_ref"
+  },
+  {
+   "key": "* FIELD-MISSING hostinterface.update /interface_ref",
+   "reason": "as hostinterface.create (CHostInterface.php 8.0:248)"
+  },
+  {
+   "key": "* FIELD-MISSING hostinterface.update /items",
+   "reason": "as hostinterface.create (CHostInterface.php 8.0:248)"
+  },
+  {
+   "key": "* OPTION-MISSING hostinterface.get /groupids",
+   "reason": "a $defOptions default of the older get (CHostInterface.php 8.0:64) that no query reads; the description leaves it out (overlay.json notFields)"
+  },
+  {
+   "key": "* OPTION-MISSING itemprototype.get /groupids",
+   "reason": "a $defOptions default (CItemPrototype.php 8.0:78) that no query reads; the description leaves it out (overlay.json notFields)"
+  },
+  {
+   "key": "7.0 FIELD-UNFOUNDED map.create /links/linktriggers",
+   "reason": "7.0 map.create stores a link's linktriggers in sysmaps_link_triggers by hand (CMap.php 7.0:1843-1847); verify reads only the sysmaps_links table the links go to (overlay acceptedSince)"
+  },
+  {
+   "key": "* OPTION-UNFOUNDED httptest.get /searchWildcardsEnabled",
+   "reason": "httptest.get's own defaults do not name it, but its search goes through zbx_db_search (CHttpTest.php 7.0:186), which reads searchWildcardsEnabled from the options of whatever get called it (db.inc.php 7.0:576, 8.0:428), and 8.0's validator lets an unnamed option through (API_ALLOW_UNEXPECTED, CHttpTest.php 8.0:263); verify reads a get's own defaults and rules, not the shared search code (overlay searchOptions)"
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+<!--
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
+-->
+<Project>
+  <!-- The Zabbix server the project talks to, major.minor (<ZabbixServerVersion>7.0</ZabbixServerVersion>): the package's
+       analyzer warns where the code uses a member that server lacks (ZBX2001, ZBX2002; docs/analyzer-diagnostics.md).
+       Unset, nothing is checked. -->
+  <ItemGroup>
+    <CompilerVisibleProperty Include="ZabbixServerVersion" />
+  </ItemGroup>
+</Project>

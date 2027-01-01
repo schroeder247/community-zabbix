@@ -1,0 +1,52 @@
+@*
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
+*@
+@page "/"
+@inherits LivePage
+@inject ComponentManager Manager
+
+<PageTitle>Agents and proxies</PageTitle>
+<h1>Agents and proxies</h1>
+<Notice Text="@(Manager.Failure ?? _refused)" />
+@if (Manager.Components.Count == 0 && Manager.Failure is null)
+{
+    <p>There are none yet. <a href="/new">Add an agent or a proxy</a> to start.</p>
+}
+@foreach (IGrouping<bool, ManagedComponent> group in Manager.Components.GroupBy(component => component.Settings.IsProxy))
+{
+    <h2>@(group.Key ? "Proxies" : "Agents")</h2>
+    <table class="all">
+        <thead>
+            <tr><th>Name</th><th>State</th><th class="number">@(group.Key ? "Taken in" : "Read")</th><th class="number">Waiting</th><th class="number">Delivered</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (ManagedComponent component in group)
+            {
+                ComponentState state = ComponentState.Of(component);
+                <tr @key="component">
+                    <td><a href="@component.Path">@component.Settings.Name</a><small>@component.Settings.Kind.Label</small></td>
+                    <td><span class="state @state.Health.ToString().ToLowerInvariant()">@state.Text</span></td>
+                    <td class="number" data-label="@(group.Key ? "Taken in" : "Read")">@component.Activity.ValueCount</td>
+                    @if (component.Settings.Kind == ComponentKind.PassiveAgent)
+                    {
+                        <td class="hint" colspan="2">Sent as the answer</td>
+                    }
+                    else
+                    {
+                        <td class="number" data-label="Waiting">@component.WaitingCount</td>
+                        <td class="number" data-label="Delivered">@component.DeliveredCount</td>
+                    }
+                    <td class="end"><StartStop Component="component" OnRefused="why => _refused = why" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private string? _refused;
+}

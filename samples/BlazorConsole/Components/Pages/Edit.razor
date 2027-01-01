@@ -1,0 +1,49 @@
+@*
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
+*@
+@page "/{Kind}/{Name}/settings"
+@inject ComponentManager Manager
+@inject NavigationManager Navigation
+@inject SettingsFile File
+
+<PageTitle>Settings of @Name</PageTitle>
+@if (Component is not { } component)
+{
+    <h1>Not here</h1>
+    <p>There is no such agent or proxy. <a href="/">See those there are</a>.</p>
+}
+else
+{
+    <h1>Settings of <a href="@component.Path">@component.Settings.Name</a></h1>
+    <Notice Text="@_refused" />
+    <SettingsForm Settings="component.Settings" Text="@(component.Settings.Runs ? "Save and restart" : "Save")" OnSave="settings => SaveAsync(component, settings)" />
+    @if (component.Settings.IsProxy)
+    {
+        <p class="hint">
+            The proxy has @((int)ComponentFactory.DrainTimeout.TotalSeconds) seconds to send what it holds before it restarts. Values the server hasn't taken by then are lost.
+        </p>
+    }
+    <p class="hint">Saved in @File.Path</p>
+}
+
+@code {
+    private string? _refused;
+
+    [Parameter]
+    public string Kind { get; set; } = "";
+
+    [Parameter]
+    public string Name { get; set; } = "";
+
+    private ManagedComponent? Component => Enum.TryParse(Kind, out ComponentKind kind) ? Manager.Find(kind, Name) : null;
+
+    private async Task SaveAsync(ManagedComponent component, ComponentSettings settings)
+    {
+        _refused = await Manager.ChangeAsync(component, settings);
+        if (_refused is null) Navigation.NavigateTo(component.Path);
+    }
+}

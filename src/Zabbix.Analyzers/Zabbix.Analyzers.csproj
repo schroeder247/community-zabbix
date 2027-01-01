@@ -1,0 +1,33 @@
+<!--
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The analyzer that ships in Community.Zabbix.Api (analyzers/dotnet/cs): a project that names the Zabbix server it
+    talks to (<ZabbixServerVersion>7.0</ZabbixServerVersion>) is warned at compile time where it uses a member
+    [ZabbixSupported] says arrived later (ZBX2001) or [ZabbixUnsupported] says is gone (ZBX2002), as the platform
+    compatibility analyzer (CA1416) warns on [SupportedOSPlatform]. With no version named it reports nothing: the SDK's
+    run-time check (ZabbixVersionException before sending) stays the one gate. Beside it, the query analyzer reports
+    a LINQ Where whose tag conditions compile but can't be sent in one get (ZBX2004) and a batched call made on another client (ZBX2005), whatever the version. netstandard2.0 and the oldest compiler the
+    generator runs in, for the same reason as Zabbix.Generator.
+  -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>Community.Zabbix.Analyzers</RootNamespace>
+    <AssemblyName>Community.Zabbix.Analyzers</AssemblyName>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IsAotCompatible>false</IsAotCompatible>
+    <EnablePackageValidation>false</EnablePackageValidation>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" VersionOverride="4.9.2" PrivateAssets="all" />
+    <InternalsVisibleTo Include="Zabbix.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,29 @@
+{
+  "server": "dc01.example.com",
+  "port": 636,
+  "secureSocketLayer": true,
+  "startTls": false,
+  "userName": "",
+  "trustedCertificatesDirectory": "",
+  "timeout": "00:00:02",
+  "pageSize": 500,
+  "replication": false,
+  "searches": {
+    "lockedAccounts": {
+      "base": "DC=example,DC=com",
+      "filter": "(&(objectCategory=person)(objectClass=user)(lockoutTime>=1))",
+      "attributes": [ "sAMAccountName" ]
+    },
+    "disabledAccounts": {
+      "base": "DC=example,DC=com",
+      "filter": "(&(objectCategory=person)(objectClass=user)(userAccountControl:1.2.840.113556.1.4.803:=2))",
+      "attributes": [ "sAMAccountName" ]
+    },
+    "domainControllers": {
+      "base": "OU=Domain Controllers,DC=example,DC=com",
+      "filter": "(objectClass=computer)",
+      "attributes": [ "dNSHostName", "operatingSystem" ],
+      "scope": "OneLevel"
+    }
+  }
+}

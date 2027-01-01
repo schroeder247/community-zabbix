@@ -1,0 +1,49 @@
+@*
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
+*@
+@* Reads an item as a server's request would, without a server. *@
+<h2>Read an item</h2>
+<form class="send" @onsubmit="ReadAsync">
+    <input required size="40" list="keys" aria-label="Item key" placeholder="Such as @AppItems.Examples[^1]" @bind="_key" />
+    <datalist id="keys">
+        @foreach (string example in AppItems.Examples.Concat(Items.Keys).Distinct())
+        {
+            <option value="@example"></option>
+        }
+    </datalist>
+    <button type="submit" disabled="@_isBusy">@(_isBusy ? "Reading…" : "Read now")</button>
+</form>
+<Notice Text="@_refused" />
+@if (_answer is not null)
+{
+    <p class="notice @(_answer.IsSupported ? "done" : "failed")" role="status">@_read: @(_answer.IsSupported ? _answer.Value : $"not supported. {_answer.Error}")</p>
+}
+
+@code {
+    private string _key = "";
+    private string _read = "";
+    private string? _refused;
+    private bool _isBusy;
+    private ZabbixAgentAnswer? _answer;
+
+    [Parameter, EditorRequired]
+    public ZabbixItemDictionary Items { get; set; } = null!;
+
+    private async Task ReadAsync()
+    {
+        (_answer, _refused) = (null, null);
+        if (!ZabbixItemKey.TryParse(_key, out ZabbixItemKey key))
+        {
+            _refused = $"{_key} isn't an item key. A key looks like {AppItems.Examples[^1]}.";
+            return;
+        }
+
+        _isBusy = true;
+        _answer = await Items.AnswerAsync(key, TimeSpan.FromSeconds(10), CancellationToken.None);
+        (_read, _isBusy) = (_key, false);
+    }
+}

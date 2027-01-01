@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at https://mozilla.org/MPL/2.0/.
+  SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+  SPDX-License-Identifier: MPL-2.0
+  -->
+  <!-- An application's own tests: the code that uses the SDK, run without a server. An xunit v3 project on
+       Microsoft.Testing.Platform is an executable, so `dotnet test` and `dotnet run` both run it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+    <!-- Test names are sentences with underscores. -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Zabbix.Sdk/Zabbix.Sdk.csproj" />
+    <ProjectReference Include="../../src/Zabbix.Wire/Zabbix.Wire.csproj" />
+    <!-- The agent under test, and the listener a test's loopback server is made of. -->
+    <ProjectReference Include="../../src/Zabbix.Proxy/Zabbix.Proxy.csproj" />
+    <!-- The fakes, a package each: an API that answers the client by method, and a server on a loopback port. -->
+    <ProjectReference Include="../../src/Zabbix.Testing/Zabbix.Testing.csproj" />
+    <ProjectReference Include="../../src/Zabbix.Testing.Server/Zabbix.Testing.Server.csproj" />
+    <PackageReference Include="xunit.v3" />
+    <!-- A clock the test moves (FakeTimeProvider), and logging and meters it reads (AddFakeLogging, MetricCollector). -->
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.Testing" />
+    <!-- The repository's CI asks every test project for a TRX file and a GitHub summary; your own project needs neither. -->
+    <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" />
+    <PackageReference Include="Microsoft.Testing.Extensions.GitHubActionsReport" />
+    <Using Include="Community.Zabbix" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

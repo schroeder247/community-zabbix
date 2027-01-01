@@ -1,0 +1,37 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+# SPDX-License-Identifier: MPL-2.0
+- name: All documentation
+  href: README.md
+- name: Contributing
+  href: ../CONTRIBUTING.md
+- name: Changelog
+  href: ../CHANGELOG.md
+- name: Building and testing
+  href: TESTING.md
+- name: Specifications
+  href: specs/README.md
+- name: Architecture
+  href: design/architecture.md
+- name: Design decisions
+  href: design/decisions.md
+- name: Security controls
+  href: design/security-controls.md
+- name: Platform survey
+  href: design/platform-survey.md
+- name: PowerShell module
+  href: design/powershell-module.md
+- name: PowerShell binding
+  href: design/powershell-binding.md
+- name: Decision records
+  href: adr/README.md
+- name: Security
+  href: ../SECURITY.md
+- name: License, trademark, and warranty
+  href: LEGAL.md
+- name: Third-party notices
+  href: ../THIRD-PARTY-NOTICES.md
+- name: Code of conduct
+  href: ../CODE_OF_CONDUCT.md

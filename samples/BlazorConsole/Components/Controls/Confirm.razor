@@ -1,0 +1,42 @@
+@*
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
+*@
+@* A button that asks before it acts: the first press shows the question, the second does it. *@
+@if (_asking)
+{
+    <span class="confirm">
+        @Question
+        <button type="button" class="danger" disabled="@Disabled" @onclick="ActAsync">@Text</button>
+        <button type="button" class="quiet" @onclick="() => _asking = false">Keep</button>
+    </span>
+}
+else
+{
+    <button type="button" class="quiet" disabled="@Disabled" @onclick="() => _asking = true">@Text</button>
+}
+
+@code {
+    private bool _asking;
+
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public string Question { get; set; } = "";
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public EventCallback OnConfirmed { get; set; }
+
+    private async Task ActAsync()
+    {
+        _asking = false;
+        await OnConfirmed.InvokeAsync();
+    }
+}

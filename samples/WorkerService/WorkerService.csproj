@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+  <!--
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at https://mozilla.org/MPL/2.0/.
+  SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+  SPDX-License-Identifier: MPL-2.0
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Zabbix.Sdk/Zabbix.Sdk.csproj" />
+    <ProjectReference Include="../../src/Zabbix.Agent/Zabbix.Agent.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <!-- AddOpenTelemetry and UseOtlpExporter: the SDK's packages record traces and metrics, and an application chooses the exporter. -->
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
+  </ItemGroup>
+</Project>

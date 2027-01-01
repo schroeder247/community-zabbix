@@ -1,0 +1,10 @@
+The Zabbix logo files in assets/third-party/ (zabbix-logo-2025.png and zabbix-logo-2025.svg) are the Zabbix logo, Zabbix
+LLC's mark, taken unaltered from Zabbix's own logo kit
+(https://assets.zabbix.com/files/logo/Zabbix_logo_2025.zip). They are not covered by this project's licence (MPL-2.0),
+and no licence of any kind is granted for them by this project.
+
+They are shown in this project's README and documentation only as Zabbix's trademark policy
+(https://www.zabbix.com/trademark, version 1.1) allows without a licence: non-commercial, standalone and unaltered
+use that implies no official link with Zabbix. Any other use needs Zabbix's permission under that policy.
+
+This project is not affiliated with, endorsed by or sponsored by Zabbix LLC. Zabbix is a registered trademark of Zabbix LLC.

@@ -1,0 +1,39 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+# SPDX-License-Identifier: MPL-2.0
+- name: About the guides
+  href: README.md
+- name: Feed your own checks into network discovery
+  href: network-discovery.md
+- name: Poll devices Zabbix can't reach
+  href: protocol-gateway.md
+- name: Run remote commands through a proxy
+  href: remote-commands.md
+- name: Let agents register themselves
+  href: self-registering-agents.md
+- name: Explore the Zabbix database
+  href: explore-the-database.md
+- name: Keep hosts in step with Active Directory
+  href: active-directory-hosts.md
+- name: Manage agents and proxies on a web page
+  href: web-ui.md
+- name: Run a service in production
+  href: run-in-production.md
+- name: Move from Zabbix's tools
+  href: move-from-zabbix-tools.md
+- name: Keep secrets and rotate them
+  href: secrets-and-rotation.md
+- name: Send a lot of values
+  href: high-throughput.md
+- name: Ship agent plugins
+  href: ship-agent-plugins.md
+- name: LLD and dependent items
+  href: lld-and-dependent-items.md
+- name: Least-privilege automation
+  href: least-privilege-automation.md
+- name: Alert noise and correlation
+  href: alert-noise-and-correlation.md
+- name: From Python to C# and PowerShell
+  href: from-python-to-csharp-and-powershell.md

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at https://mozilla.org/MPL/2.0/.
+  SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+  SPDX-License-Identifier: MPL-2.0
+
+  A console application that calls the API, and its tests' fake, as `dotnet add package` gives them to it: the API client
+  and Community.Zabbix.Testing, nothing else. It runs on .NET's shared framework alone, and every other package it restores
+  is at the floor the packages declare, so on net11.0 it runs the nine Microsoft.Extensions libraries .NET 11 carries
+  beside the rest at those floors, a graph no test project runs. tools/Test-ZbxPackages.ps1 builds it from the packed
+  packages, checks that graph and runs it on each target framework (../Zabbix.PackageSmoke.csproj says how).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Community.Zabbix.Sdk" Version="$(ZabbixPackageVersion)" />
+    <PackageReference Include="Community.Zabbix.Testing" Version="$(ZabbixPackageVersion)" />
+    <Compile Include="../Shared/Graph.cs" />
+  </ItemGroup>
+</Project>

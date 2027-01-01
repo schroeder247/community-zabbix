@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+  <!--
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at https://mozilla.org/MPL/2.0/.
+  SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+  SPDX-License-Identifier: MPL-2.0
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Zabbix.Sdk/Zabbix.Sdk.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <!-- The Windows service lifetime and the event log. Off Windows it does nothing, and the program is a console one. -->
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+    <!-- Windows' own LDAP client, which has Active Directory's DirSync control. -->
+    <PackageReference Include="System.DirectoryServices.Protocols" />
+    <!-- DPAPI, which keeps the API token unreadable away from this machine. -->
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+    <None Update="computers.json;Install-Service.ps1" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- The sample's tests, in tests/Zabbix.Tests, reach its internal types. -->
+    <InternalsVisibleTo Include="Zabbix.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,33 @@
+<!--
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The durable store: EF Core behind ZabbixPersistentStore<T>'s asynchronous members, so any provider (Npgsql, SQLite, SQL Server…)
+       is a `new ZabbixEntityFrameworkStore<T>(o => o.UseX(…), …)` away. The store contract is Zabbix.Agent's (the first host that needs a store),
+       so this package depends on it and on nothing of the proxy's: an agent takes a durable store without the
+       listeners (docs/adr/0006-protocol-split.md). Rooted at Community.Zabbix, as the builder verb's namespace is
+       (docs/adr/0004-conventions.md): the store's files are under Storage/EntityFrameworkCore/, its namespace. -->
+  <PropertyGroup>
+    <TargetFrameworks>$(ZabbixTargetFrameworks)</TargetFrameworks>
+    <RootNamespace>Community.Zabbix</RootNamespace>
+    <AssemblyName>Community.Zabbix.Agent.Storage.EntityFrameworkCore</AssemblyName>
+    <PackageId>Community.Zabbix.Agent.Storage.EntityFrameworkCore</PackageId>
+    <Description>A durable Zabbix store on EF Core: one table per store, the record's properties as its columns, a leased batch kept until its destination acknowledges it.</Description>
+    <PackageTags>zabbix;monitoring;entityframeworkcore;store</PackageTags>
+    <!-- Not in a browser: it needs the agent it stores for, which a browser sandbox has none of (Directory.Build.targets). -->
+    <ZabbixUnsupportedOSPlatforms>browser</ZabbixUnsupportedOSPlatforms>
+    <!-- EF Core is not trim/AOT-compatible (its model building is reflection); the opt-out is the package's, not ours. -->
+    <IsAotCompatible>false</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <ProjectReference Include="../Zabbix.Agent/Zabbix.Agent.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <AdditionalFiles Include="BannedSymbols.txt" />
+  </ItemGroup>
+</Project>

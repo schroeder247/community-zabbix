@@ -1,0 +1,43 @@
+@*
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
+*@
+@page "/new"
+@page "/new/{Kind}"
+@inject ComponentManager Manager
+@inject NavigationManager Navigation
+
+<PageTitle>Add an agent or proxy</PageTitle>
+@if (Enum.TryParse(Kind, out ComponentKind kind) && Enum.IsDefined(kind))
+{
+    <h1>Add @(kind.Label[0] is 'a' ? "an" : "a") @kind.Label</h1>
+    <p>@kind.Purpose</p>
+    <Notice Text="@_refused" />
+    <SettingsForm @key="kind" Settings="ComponentSettings.For(kind)" Text="@($"Add {kind.Label}")" OnSave="AddAsync" />
+}
+else
+{
+    <h1>Add an agent or proxy</h1>
+    <ul class="kinds">
+        @foreach (ComponentKind each in Enum.GetValues<ComponentKind>())
+        {
+            <li><a href="/new/@each"><strong>@each.Label</strong><span>@each.Purpose</span></a></li>
+        }
+    </ul>
+}
+
+@code {
+    private string? _refused;
+
+    [Parameter]
+    public string? Kind { get; set; }
+
+    private async Task AddAsync(ComponentSettings settings)
+    {
+        _refused = await Manager.AddAsync(settings);
+        if (Manager.Find(settings.Kind, settings.Name) is { } added && _refused is null) Navigation.NavigateTo(added.Path);
+    }
+}

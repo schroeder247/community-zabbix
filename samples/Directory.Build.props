@@ -1,0 +1,29 @@
+<!--
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
+-->
+<!--
+The samples are applications a reader copies from: they take the solution's props directly, skip what only a package needs,
+and leave undocumented what only they use. .editorconfig's samples section turns off the rules that are for libraries.
+-->
+<Project>
+  <Import Project="../Directory.Build.props" />
+  <PropertyGroup>
+    <!-- An application targets one runtime: the samples target the one the modules do, the oldest a supported PowerShell
+         runs on, which is also the lowest the packages build for, so the tests on every target can reference a sample. The
+         packages' public API is the same on every target, so a sample compiles unchanged for .NET 11
+         (docs/adr/0029-target-frameworks.md). -->
+    <TargetFramework>$(ZabbixModuleTargetFramework)</TargetFramework>
+    <!-- A clone builds with the .NET 11 SDK, which brings the .NET 11 runtimes and not the .NET 10 ones: a sample then
+         runs on the runtime the machine has, as `dotnet run` from a clone needs, instead of stopping with "You must install
+         or update .NET". With the .NET 10 runtimes installed it runs on those. The setting is here and in no sample's
+         project file, so an application copied from a sample doesn't take it: an application chooses its own runtime. -->
+    <RollForward>Major</RollForward>
+    <IsPackable>false</IsPackable>
+    <IsPublicApiTracked>false</IsPublicApiTracked>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+</Project>

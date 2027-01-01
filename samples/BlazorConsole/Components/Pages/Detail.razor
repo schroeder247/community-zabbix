@@ -1,0 +1,170 @@
+@*
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+SPDX-License-Identifier: MPL-2.0
+*@
+@page "/{Kind}/{Name}"
+@inherits LivePage
+@inject ComponentManager Manager
+@inject NavigationManager Navigation
+
+<PageTitle>@Name</PageTitle>
+@if (Component is not { } component)
+{
+    <h1>Not here</h1>
+    <p>There is no such agent or proxy. <a href="/">See those there are</a>.</p>
+}
+else
+{
+    ComponentSettings settings = component.Settings;
+    ComponentState state = ComponentState.Of(component);
+    IReadOnlyList<ZabbixComponentStatus> statuses = component.Statuses;
+    DateTimeOffset now = DateTimeOffset.UtcNow;
+    <div class="heading">
+        <h1>@settings.Name <small>@settings.Kind.Label</small></h1>
+        <div class="actions">
+            <StartStop Component="component" OnRefused="why => _refused = why" />
+            <a class="button quiet" href="@component.Path/settings">Settings</a>
+            <Confirm Text="Remove" Question="@($"Stop {settings.Name} and forget its settings?")" OnConfirmed="() => RemoveAsync(component)" />
+        </div>
+    </div>
+    <p><span class="state @state.Health.ToString().ToLowerInvariant()" role="status">@state.Text</span></p>
+    @if (component.Current is not null)
+    {
+        <Notice Text="@_refused" />
+    }
+
+    <ol class="flow">
+        @if (settings.IsProxy)
+        {
+            <li>
+                <h2>Agents and senders</h2>
+                <strong>@component.Activity.ValueCount</strong>
+                <span>values taken in</span>
+                <p>@PortText(component)</p>
+            </li>
+            <li class="@(component.WaitingCount > 0 && state.Health != ComponentHealth.Good ? "waiting" : null)">
+                <h2>This proxy</h2>
+                <strong>@component.WaitingCount</strong>
+                <span>values waiting</span>
+                <p>Kept for @settings.OfflineHours h@(component.Store is { DroppedCount: > 0 } store ? $", {store.DroppedCount} dropped" : null)</p>
+            </li>
+        }
+        else
+        {
+            <li>
+                <h2>This agent</h2>
+                <strong>@component.Activity.ValueCount</strong>
+                <span>values read</span>
+                <p>@(component.Items is { } items ? $"Answers {items.Keys.Count()} keys" : $"One every {settings.IntervalSeconds} seconds")</p>
+            </li>
+            @if (settings.Kind == ComponentKind.PassiveAgent)
+            {
+                <li>
+                    <h2>@string.Join(", ", settings.AllowedPeers)</h2>
+                    <span>may poll it</span>
+                    <p>@PortText(component)</p>
+                </li>
+            }
+            else
+            {
+                <li class="@(state.Health == ComponentHealth.Waiting ? "waiting" : null)">
+                    <h2>On their way</h2>
+                    <strong>@component.WaitingCount</strong>
+                    <span>values waiting</span>
+                </li>
+            }
+        }
+        @if (settings.Kind != ComponentKind.PassiveAgent)
+        {
+            <li>
+                <h2>@string.Join(", ", settings.Servers)</h2>
+                <strong>@component.DeliveredCount</strong>
+                <span>values delivered</span>
+                <p>@(statuses.Max(status => status.LastDelivered) is { } last ? $"Last {Age.Of(last, now)} ago" : "None yet")@(statuses.Sum(status => status.FailedCount) is > 0 and var failed ? $", {failed} not taken" : null)</p>
+            </li>
+        }
+    </ol>
+    @if (statuses.Sum(status => status.FailedCount) > 0)
+    {
+        <p class="hint">The server doesn't take a value for a host or an item it doesn't have, or one whose item is disabled or of another type.</p>
+    }
+
+    @if (component.Items is { } keys)
+    {
+        <ReadKey Items="keys" />
+    }
+    @if (component.Configuration is { } configuration && component.Store is { } values)
+    {
+        <ProxyItems Name="@settings.Name" Configuration="configuration" Store="values" />
+    }
+
+    <h2>Newest values</h2>
+    @if (component.Activity.Values is { Count: > 0 } newest)
+    {
+        <table>
+            <thead><tr><th>Time</th><th>Host</th><th>Item</th><th>Value</th></tr></thead>
+            <tbody>
+                @foreach (ActivityValue value in newest.Take(20))
+                {
+                    <tr class="@(value.IsSupported ? null : "broken")">
+                        <td>@value.Time.ToLocalTime().ToString("T", CultureInfo.CurrentCulture)</td>
+                        <td>@value.Host</td>
+                        <td>@value.Key</td>
+                        <td class="value">@(value.IsSupported ? value.Text : $"Not supported: {value.Text}")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p class="hint">None since it started.</p>
+    }
+
+    <h2>Log</h2>
+    @if (component.Activity.Lines is { Count: > 0 } lines)
+    {
+        <table>
+            <thead><tr><th>Time</th><th>Level</th><th>Event</th><th>What happened</th></tr></thead>
+            <tbody>
+                @foreach (ActivityLine line in lines.Take(50))
+                {
+                    <tr class="@(line.Level >= LogLevel.Warning ? "broken" : null)">
+                        <td>@line.Time.ToLocalTime().ToString("T", CultureInfo.CurrentCulture)</td>
+                        <td>@line.Level</td>
+                        <td>@line.EventId</td>
+                        <td class="value">@line.Message</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p class="hint">Nothing yet.</p>
+    }
+}
+
+@code {
+    private string? _refused;
+
+    [Parameter]
+    public string Kind { get; set; } = "";
+
+    [Parameter]
+    public string Name { get; set; } = "";
+
+    private ManagedComponent? Component => Enum.TryParse(Kind, out ComponentKind kind) ? Manager.Find(kind, Name) : null;
+
+    private static string PortText(ManagedComponent component)
+        => component.Listener is { } listener ? $"Port {component.Settings.Port}, {listener.InFlight} connected" : "The port is closed.";
+
+    private async Task RemoveAsync(ManagedComponent component)
+    {
+        _refused = await Manager.RemoveAsync(component);
+        if (_refused is null) Navigation.NavigateTo("/");
+    }
+}

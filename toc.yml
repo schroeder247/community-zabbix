@@ -1,0 +1,25 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# SPDX-FileCopyrightText: 2026 Community Zabbix contributors
+# SPDX-License-Identifier: MPL-2.0
+- name: Home
+  href: index.md
+- name: Start
+  href: docs/start/
+- name: PowerShell path
+  href: docs/powershell/
+- name: .NET path
+  href: docs/sdk/
+- name: Guides
+  href: docs/guides/
+- name: Samples
+  href: samples/README.md
+- name: Reference
+  href: docs/reference/
+- name: .NET API
+  href: api/
+- name: Project
+  href: docs/
+- name: Wiki
+  href: https://github.com/schroeder247/community-zabbix/wiki
