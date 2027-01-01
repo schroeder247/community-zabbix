@@ -312,7 +312,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   declared in `Community.Zabbix.Abstractions`, beside `ZabbixItemType`, under the same names and namespace.
 - **Breaking:** a typed `filter` has no member for a field Zabbix does not filter by, and its indexer refuses the
   field's wire name. The server skips a filter on a text column without an error and answers with every object
-  (`CApiService::dbFilter`, in 7.0, 7.4 and 8.0), so `zabbix.Triggers.GetAsync(q => q.Filter.Description = [...])`
+  (`CApiService::dbFilter`, in 7.0, 7.4 and 8.0), so `zabbix.Triggers.ListAsync(q => q.Filter.Description = [...])`
   returned every trigger. Gone from `Filter` and from `Where` as an equality, kept on `Search`: a trigger's and trigger
   prototype's `Description`; an item's, item prototype's and discovery rule's `Description`, `Headers`,
   `TypeParameters`, `Posts`, `Query` and `QueryFields`; a template's `Description` and `Readme`; a correlation's, a
@@ -477,7 +477,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   (`-HttpTestId` stays as its alias).
 - `Set-` and `Remove-` help lists the input types it takes by name (the object, its id, a name, an `Import-Csv` row)
   instead of `PSObject[]`.
-- Every client's `GetAsync()` and `CountAsync()` (no parameters) is `virtual`, like the rest, so a mock can set them up.
+- Every client's `ListAsync()` and `CountAsync()` (no parameters) is `virtual`, like the rest, so a mock can set them up.
 - Bool fields are documented as true and false, not 0 and 1.
 
 - **Breaking: colors are `ZabbixColor`.** The 43 color fields (graph items, map lines, links and shapes, the severity
@@ -1010,10 +1010,11 @@ has is under Removed, with what replaces it.
   and `Jmx` make a host's interfaces from an `IPAddress` or a DNS name, the first of each type the main one. A link
   request whose one field is an object's id takes the read record too (`h.Templates = [new(template)]`), and throws
   `ArgumentException` for a record read without its id. An item is created under a host node,
-  `zabbix.Hosts["web-01"].Items.CreateAsync(key, ZabbixItemType.Trapper)`, named by its key and typed by the key's type.
-- **More of the tree.** `zabbix.HostGroups["Linux"]` reads, updates and deletes the group and reaches its hosts by name
-  or id; `zabbix.Hosts[10084]` is the node `zabbix.Hosts["web-01"]` is; `Templates`, `Proxies`, `ProxyGroups` and
-  `Users` open by name (`zabbix.Templates["Linux by Zabbix agent"]`), the first read being one get filtered by the name.
+  `zabbix.Hosts.ByName("web-01").Items.CreateAsync(key, ZabbixItemType.Trapper)`, named by its key and typed by the key's type.
+- **More of the tree.** `zabbix.HostGroups.ByName("Linux")` reads, updates and deletes the group and reaches its hosts by
+  name or id; `zabbix.Hosts.ById(10084)` is the node `zabbix.Hosts.ByName("web-01")` is; `Templates`, `Proxies`,
+  `ProxyGroups` and `Users` open by name (`zabbix.Templates.ByName("Linux by Zabbix agent")`), the first read being one get
+  filtered by the name.
   Every node has `ExistsAsync`; every `Get…Async` throws `ZabbixNotFoundException` when there's nothing to return, and a
   `Find…Async` beside it returns `null`. `ZabbixItemNode` has `UpdateAsync` and `DeleteAsync`.
   `ZabbixWatcher.LastPollFailure` keeps the exception the latest tick failed with.
@@ -1023,7 +1024,7 @@ has is under Removed, with what replaces it.
   `RenameHost` and `RenameTemplate` (the object, its references and, for a template, its parts' UUIDs).
   `ZabbixConfigurationClient.ExportDocumentAsync` exports hosts and templates in batches into one document, and
   `ImportDocumentAsync` imports one, creating what is missing and updating what exists, or under the rules given.
-  `zabbix.Hosts["web-01"].CopyAsync("web-02")` and `ZabbixTemplateClient.CopyAsync` copy a host or a template on the
+  `zabbix.Hosts.ByName("web-01").CopyAsync("web-02")` and `ZabbixTemplateClient.CopyAsync` copy a host or a template on the
   same server and read the copy back; `CopyRules` and `OverwriteCopyRules` are the rules they import under.
 - **`EnumerateAsync` reads events, problems, alerts and the audit log page by page** ([ADR
   0018](docs/adr/0018-typed-values.md)), 5,000 rows a request on the API's moving filter, from a lambda or a parameters
@@ -1212,7 +1213,7 @@ has is under Removed, with what replaces it.
   `Community.Zabbix`. Another module's OpenTelemetry, older or newer under the one assembly version every 1.x release has,
   no longer makes `Import-Module Community.Zabbix` refuse or the first exporting command fail; each module keeps its own
   copy. The export still loads only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set.
-- **A JSON-RPC batch on the API client.** `ZabbixClient.CreateBatch()` returns a `ZabbixBatch`. `Add(z => z.HostGroups.GetAsync(…))`
+- **A JSON-RPC batch on the API client.** `ZabbixClient.CreateBatch()` returns a `ZabbixBatch`. `Add(z => z.HostGroups.ListAsync(…))`
   runs a call of any typed client at once, with its argument checks and version gate, on a client whose requests the batch holds,
   and returns a `ZabbixBatchCall<TResult>`; `SendAsync` sends the held requests as one JSON-RPC array in one HTTP request. Each call
   then has the outcome it would have had alone, its answer matched by id (Zabbix 8.0 answers the calls it refuses first): `Value`
@@ -1313,9 +1314,9 @@ has is under Removed, with what replaces it.
 
 - **Breaking: an id says which object it names** ([ADR 0034](docs/adr/0034-typed-ids.md)). Each API object has its
   id type, `ZabbixHostId`, `ZabbixHostGroupId`, `ZabbixItemId` and the rest, a `readonly record struct` over the
-  number. Records, requests, gets, the clients' verbs (`FindAsync`, `DeleteAsync`, `CreateAsync`'s result), the indexers
+  number. Records, requests, gets, the clients' verbs (`FindAsync`, `DeleteAsync`, `CreateAsync`'s result), `ById`
   and the tree's nodes use it, so a group's id no longer compiles where a host's belongs. A `ulong` converts to an id
-  implicitly (`zabbix.Hosts[10084]`), and an id to a `ulong` only explicitly (`.Value`). On the wire nothing changes.
+  implicitly (`zabbix.Hosts.ById(10084)`), and an id to a `ulong` only explicitly (`.Value`). On the wire nothing changes.
   The PowerShell module's ids stay numbers.
 - **Breaking: one name for each API object, without `Record`.** `ZabbixAuditLogRecord` is `ZabbixAuditLogEntry`,
   `ZabbixMfaRecord` is `ZabbixMfaMethod`, and `ZabbixCorrelationRecord`, `ZabbixMaintenanceRecord`, `ZabbixServiceRecord`,
@@ -1345,7 +1346,7 @@ has is under Removed, with what replaces it.
 
 - **The generated API reference says what each call does.** Every generated client method's summary now starts with
   what it does to which objects ("Reads the hosts that the parameters select, as one reply."), then names the API method
-  it calls. Each call links its page in the Zabbix manual, for the newest version that has the method, and `GetAsync`,
+  it calls. Each call links its page in the Zabbix manual, for the newest version that has the method, and `ListAsync`,
   `CountAsync`, `FindAsync`, `EnumerateAsync` and the one-id `DeleteAsync` carry a short example. Every enum has a
   sentence of its own in place of a pointer to `defines.inc.php`, and 383 more enum values have one, which the
   modules' help pages show too.
@@ -1438,13 +1439,13 @@ has is under Removed, with what replaces it.
 - **Breaking: the tree and the watcher.** `Watch` returns the abstract class `ZabbixWatcher` in place of the interface
   `IZabbixWatcher`, whose `SucceededPolls` and `FailedPolls` are `SucceededPollCount` and `FailedPollCount`, and
   `ZabbixWatchPlan.WhenFull` is `FullMode`. `GetLatestAsync`, `GetHistoryAsync` and `Watch` are virtual members of
-  `ZabbixNode` and `ZabbixClient`. A host's items are `host.Items["system.uptime"]` in place of `Item(key)`, its name is
-  `HostName`, a scope's hosts and groups are indexers, an item node's host is `Host`, and an object node that the API
+  `ZabbixNode` and `ZabbixClient`. A host's items are `host.Items.ByKey("system.uptime")` in place of `Item(key)`, its name is
+  `HostName`, a scope's hosts and groups open with `ById` and `ByName`, an item node's host is `Host`, and an object node that the API
   updates is a `ZabbixUpdatableObjectNode<T, TUpdate>` in place of `ZabbixDeletableObjectNode<T>`.
   `ZabbixObjectNode<T>.Id` is a `ulong?` beside a `Name`: a node reached by name has no id until a read returns the
   record. `GetLastValueAsync` throws `ZabbixNotFoundException` where it returned `null`, which `FindLastValueAsync`
   returns, and reads the newest history row when `item.get` has none. `AllHosts` reads hosts' items only, not
-  templates'. Through `zabbix.HostGroups["Linux"].Hosts["web-01"]`, a host that is not in the group is not found and
+  templates'. Through `zabbix.HostGroups.ByName("Linux").Hosts.ByName("web-01")`, a host that is not in the group is not found and
   never changed or deleted, where any host of that name was.
 - **Breaking: exceptions take their message first, and their data through factories.**
   `ZabbixNotFoundException(objectType, name)` and `(objectType, id)` are `ZabbixNotFoundException.ForName` and `ForId`;
@@ -1788,7 +1789,7 @@ has is under Removed, with what replaces it.
 - **`IZabbixNode`, `IZabbixReadable` and `IZabbixWatchable`.** No public member took them; code that took any node takes
   a `ZabbixNode`.
 - **`ZabbixHistoryClient` and `ZabbixTrendClient`'s `FindAsync(id)` and id indexer.** History and trend rows share their
-  item's id; read them with `GetAsync`.
+  item's id; read them with `ListAsync`.
 - **`ZabbixItemType.Snmpv1`, `Snmpv2c`, `Snmpv3` and `Aggregate`.** No supported version takes or returns them.
 - **`AddMeter(meterName, interval)`.** Every meter is read every `Meters.Interval`, which `ConfigureMeters` and a
   `Meters` section set.
