@@ -166,10 +166,10 @@ dotnet exec tests/Zabbix.Tests/bin/Debug/net11.0/Zabbix.Tests.dll --minimum-expe
 
 | Floor | Linux | Windows | macOS |
 | --- | --- | --- | --- |
-| `Zabbix.Tests`, whole | 5673 | 5658 | 5657 |
-| `Zabbix.Tests`, without `Scope=Repository` | 4882 | 4867 | 4866 |
-| `Zabbix.PowerShell.Tests`, whole | 3377 | 3375 | 3377 |
-| `Zabbix.PowerShell.Tests`, without `Scope=Repository` | 3244 | 3242 | 3244 |
+| `Zabbix.Tests`, whole | 5722 | 5707 | 5707 |
+| `Zabbix.Tests`, without `Scope=Repository` | 4929 | 4914 | 4914 |
+| `Zabbix.PowerShell.Tests`, whole | 3399 | 3397 | 3399 |
+| `Zabbix.PowerShell.Tests`, without `Scope=Repository` | 3266 | 3264 | 3266 |
 
 On Linux the `Zabbix.Tests` floor counts the EF store's PostgreSQL tests: set `ZABBIX_TEST_POSTGRES` (below) to the lab's
 PostgreSQL (`tests/lab/zbxtest-postgres.yaml`, started by `tests/lab/lab.sh start pg`) before running it. Without it
@@ -224,6 +224,10 @@ and runs them from the `net11.0` build.
 
 A test that asserts what the two targets do differently (`TargetFrameworkTests`, the frame tests' allocation bounds, the
 process lookup) does so under `#if NET11_0_OR_GREATER`, and runs on both.
+
+The PowerShell request probes run in the nonparallel stress collection. Each family keeps the three-minute
+script deadline. If a probe times out, the failure names the family and the command, parameter or scenario
+it reached. The report omits the script and its argument values.
 
 ## Traits
 
@@ -289,6 +293,11 @@ Four tests reach a system CI doesn't have, and run only when their variable name
 | `ZABBIX_TEST_LDAP` | a file | LdapDirectory's searches, from a file shaped as `searches.json`, against its directory, with `ZABBIX_LDAP_PASSWORD` for a simple bind |
 
 ## The lab
+
+The active agent tests check item history and heartbeat availability separately. One test interrupts only heartbeats,
+checks that new values still arrive while the host is unavailable, then requires the same agent to restore availability.
+A failed wait reports the observed states and poll count. Set `ZABBIX_TEST_LOG_LEVEL=Debug` to see outgoing
+notifications (event 1107). A write to the socket alone cannot tell you whether the server accepted a heartbeat.
 
 `tests/lab/lab.sh` creates throwaway Zabbix servers with `podman kube play`: 7.0.33 (API port 18070, trapper 18051),
 7.4.17 (18074, 18053) and 8.0.1 (18080, 18052), plus the PostgreSQL above, and makes an Admin API token for each. Each
@@ -481,6 +490,10 @@ own threshold by its macro's context. The theory runs in the live smoke and the 
 
 ## Help examples
 
+The module examples register a temporary frontend module, change it and remove it. They exercise the API only.
+The sweep checks both the generated identifier and its matching path before deleting a registration. The mobile
+provider's Pester test covers the device lookup by name with an enrolled phone on 8.0.
+
 The help scripts in `src/Zabbix.PowerShell*/Examples/*.ps1` (one per hand-written command, and one for each major
 generated command) reach `Get-Help`; the generator writes every other generated command's examples. `HelpTests` check
 that every example binds and leaves no mandatory parameter unbound, and `HelpQualityTests` that the text keeps the
@@ -537,7 +550,8 @@ as `$token`, and rewrites each step first: the pages' addresses become the serve
 `lab-…`, their groups, the user, the maintenance, the template, and the proxy, host and group of exercise 7.1's sample) gets a
 `zbx-it-learn-` prefix of the run's own, a prompt is answered (the token, or a password of the run's own), and `Show-ZbxPage`
 gets `-PassThru`, so no browser opens. A step that can't run unattended is a Skipped row that says why: one that installs the
-modules, asks for a credential, needs TLS set up on the server, or reads a file of the reader's own. A step passes when it
+modules, asks for a credential or needs TLS set up on the server. The chapter 3 batch example reads two CSV files
+from the run's temporary folder. The runner checks the exported change and deletes the extra host. A step passes when it
 writes no error and, for an exercise, its check holds. The prefix would hide a page that creates, renames or removes a host
 group every Zabbix server comes with, such as `Databases`, so the runner reads the chapters for one before anything runs and
 fails on the line. Exercise 8.2's script runs in a `pwsh` of its own, where `Get-Secret` is a stand-in that returns the token,

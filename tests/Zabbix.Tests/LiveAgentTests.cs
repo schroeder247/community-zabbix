@@ -97,6 +97,47 @@ public sealed class LiveAgentTests
         }
     }
 
+    // src/libs/zbxavailability/avail_manager.c:52-108,408-409,532-558 (7.0, 7.4, 8.0): the server
+    // expires an active host after twice its heartbeat interval, then flushes the status separately.
+    // History can keep growing throughout. A delivered value alone cannot prove a heartbeat arrived.
+    [Theory, MemberData(nameof(LiveMatrix.Versions), MemberType = typeof(LiveMatrix))]
+    public async Task An_active_agent_recovers_availability_after_only_its_heartbeats_are_lost(string version)
+    {
+        (_, ZabbixServerNode trapper) = LiveMatrix.RequireTrapper(version);
+        await using LiveScope scope = LiveScope.Open(version, "agent-heartbeat");
+        LiveFixtures.LiveHost host = await LiveFixtures.HostAsync(scope, "agent-heartbeat", []);
+        LiveFixtures.LiveItem ping = await LiveFixtures.ItemAsync(scope, host, "agent.ping", ZabbixItemValueType.Unsigned, ZabbixItemType.ZabbixActive, ""","delay":"1s" """);
+        bool withhold = false;
+        await using var relay = new LiveRelay(trapper, payload =>
+            Volatile.Read(ref withhold) && payload.Contains("\"active check heartbeat\"", StringComparison.Ordinal)
+                ? LiveRelayAction.CutBefore : LiveRelayAction.Forward);
+        IHost app = await LiveHosting.StartAsync(services => services.AddZabbixActiveAgent("zbx")
+            .AddServerActive(new DnsEndPoint(relay.Node.Host, relay.Node.Port))
+            .Configure(o =>
+            {
+                o.HostName = host.Host;
+                o.RefreshInterval = TimeSpan.FromSeconds(2);
+                o.HeartbeatInterval = TimeSpan.FromSeconds(2);
+                o.Send.FlushInterval = TimeSpan.FromSeconds(1);
+            }));
+        try
+        {
+            await ActiveAvailableAsync(scope, host, "1");
+            Volatile.Write(ref withhold, true);
+            await ActiveAvailableAsync(scope, host, "2");
+            Assert.True(relay.Dropped > 0);
+            IReadOnlyList<ZabbixHistoryRecord> before = await LiveFixtures.HistoryAsync(scope.Server, ping, 1);
+            IReadOnlyList<ZabbixHistoryRecord> during = await LiveFixtures.HistoryAsync(scope.Server, ping, before.Count + 1);
+            Assert.Equal("1", during[^1].Value);
+            Volatile.Write(ref withhold, false);
+            await ActiveAvailableAsync(scope, host, "1");
+        }
+        finally
+        {
+            await app.ShutdownAsync();
+        }
+    }
+
     /// <summary>
     /// <c>HostMetadataItem</c> from Zabbix's agent file: an agent the server doesn't know registers by the value of its own item,
     /// and the server's autoregistration action that matches on that metadata creates the host.
@@ -280,11 +321,26 @@ public sealed class LiveAgentTests
     }
 
     // host.active_available: 0 unknown, 1 available, 2 not available (7.0+, driven by the agent's active checks and heartbeats).
-    private static Task<string> ActiveAvailableAsync(LiveScope scope, LiveFixtures.LiveHost host, string expected)
-        => LiveApi.EventuallyAsync(async () =>
+    private static async Task<string> ActiveAvailableAsync(LiveScope scope, LiveFixtures.LiveHost host, string expected)
+    {
+        int polls = 0;
+        string? last = null;
+        try
         {
-            JsonElement rows = await scope.Server.RpcAsync("host.get", new { hostids = new[] { host.HostId }, output = new[] { "active_available" } });
-            string? state = rows[0].GetProperty("active_available").GetString();
-            return state == expected ? state : null;
-        }, $"host {host.Host} active_available = {expected}");
+            return await LiveApi.EventuallyAsync(async () =>
+            {
+                JsonElement rows = await scope.Server.RpcAsync("host.get", new { hostids = new[] { host.HostId }, output = new[] { "active_available" } });
+                string? state = rows[0].GetProperty("active_available").GetString();
+                polls++;
+                if (last != state)
+                    TestContext.Current.TestOutputHelper?.WriteLine($"host {host.Host} poll {polls} active_available = {state}");
+                last = state;
+                return state == expected ? state : null;
+            }, $"host {host.Host} active_available = {expected}");
+        }
+        finally
+        {
+            TestContext.Current.TestOutputHelper?.WriteLine($"host {host.Host} after {polls} polls, last active_available = {last ?? "unknown"}, expected {expected}");
+        }
+    }
 }

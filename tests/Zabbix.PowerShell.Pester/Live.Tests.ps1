@@ -68,6 +68,9 @@ Describe 'Community.Zabbix module against <_.Label> (<_.Url>)' -ForEach $servers
                 $init = $devices.InitAsync([Community.Zabbix.Requests.ZabbixDeviceInitRequest]::new()).GetAwaiter().GetResult()
                 $request = [Community.Zabbix.Requests.ZabbixDeviceOnboardRequest]::new($init.EnrollmentToken, $idKey, $encKey, "$run-push", "$run phone")
                 $null = $devices.OnboardAsync($request).GetAwaiter().GetResult()
+                # The generated example requires this enrolled device. Only the disposable name changes.
+                $examples = (Get-Help Get-ZbxDevice -Examples).examples.example.code
+                $examples | Should -Contain "Get-ZbxDevice -Name 'jdoe phone'"
                 $phone = Get-ZbxDevice -Name "$run phone" -ErrorAction Stop
                 $phone.Uuid | Should -Be $init.Uuid
                 (Get-ZbxDevice -Id $phone.DeviceId).Status | Should -Be 'Activated'
