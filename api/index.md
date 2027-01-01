@@ -67,7 +67,7 @@ which API method it calls, and links that method's page in the Zabbix manual.
 | To | Look at |
 | --- | --- |
 | Create a client with timeouts, retries, a proxy or logging | [ZabbixClientBuilder](xref:Community.Zabbix.ZabbixClientBuilder), [ZabbixClientOptions](xref:Community.Zabbix.ZabbixClientOptions) |
-| Read objects | A client's `GetAsync`, `FindAsync` and `CountAsync`, such as [ZabbixHostClient](xref:Community.Zabbix.ZabbixHostClient) |
+| Read objects | A client's `ListAsync` for many, `GetAsync` and `FindAsync` for one, and `CountAsync`, such as [ZabbixHostClient](xref:Community.Zabbix.ZabbixHostClient) |
 | Choose which fields come back | [ZabbixOutput](xref:Community.Zabbix.ZabbixOutput), and each record's `Zabbix…Fields` class |
 | Read events, problems, alerts or the audit log page by page | `EnumerateAsync` on [ZabbixEventClient](xref:Community.Zabbix.ZabbixEventClient) and the others |
 | Work with one host, its items and its latest values | [ZabbixHostNode](xref:Community.Zabbix.ZabbixHostNode), from `zabbix.Hosts.ByName("web-01")` |

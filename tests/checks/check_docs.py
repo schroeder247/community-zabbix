@@ -4,7 +4,7 @@
 # SPDX-FileCopyrightText: 2026 Community Zabbix contributors
 # SPDX-License-Identifier: MPL-2.0
 """Check the documents for what no compiler sees: links to files (a page on the site links only to what's on the site), the README's host selection, the error ids the help topic
-names, the selection parameter in the help scripts, and the generator kinds the ZBX0002 reference lists. Run from the root."""
+names, the selection parameter in the help scripts, and the generator kinds the ZBX0002 reference lists, and the read calls the SDK no longer has. Run from the root."""
 import json
 import os
 from pathlib import Path
@@ -55,6 +55,15 @@ for page, text in pages.items():
             failures.append(f"{page}: no file {url.path}")
         elif on_site(page) and not on_site(os.path.normpath(page.parent / unquote(url.path))):
             failures.append(f"{page}: {url.path} isn't on the site; link to it under {repository}")
+
+# A sample in a page is compiled; a call named in a sentence isn't. The changelog names the old calls where they were replaced, and alpha.1's notes stay as written.
+old_call = re.compile(r"\bzabbix\.[A-Z]\w+\[|\.(?!Settings)[A-Z]\w+s\.GetAsync\((?:q =>|…|\.\.\.|\))")
+for page, text in pages.items():
+    if page == Path("CHANGELOG.md"):
+        text = text.partition("\n## [1.0.0-alpha.1]")[0]
+    for number, line in enumerate(text.splitlines(), 1):
+        if "Replace" not in line and (call := old_call.search(line)):
+            failures.append(f"{page}:{number}: {call[0]} is the old call; write ListAsync, ById, ByName or ByKey")
 
 commands = {p.stem for p in pages if p.match("docs/reference/Community.Zabbix*/*-Zbx*.md")}
 scripts = [p for p in paths if p.match("src/Zabbix.PowerShell*/Examples/*.ps1") and p.stem in commands]

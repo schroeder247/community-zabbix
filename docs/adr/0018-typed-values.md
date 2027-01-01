@@ -49,7 +49,7 @@ before 1.0 found those types in three shapes, and other values that will be hard
   modules. Each parameter is a property, a constructor parameter and a `Deconstruct` position, and none can grow
   without a break.
 - `history.push` takes its value as a `JsonElement`: `new(JsonSerializer.SerializeToElement(42.5))`.
-- Only hosts and host groups open by name. Linking a template is a `GetAsync`, `[0]` and `TemplateId!.Value`,
+- Only hosts and host groups open by name. Linking a template is a `ListAsync`, `[0]` and `TemplateId!.Value`,
   written by the caller.
 - Events, problems, alerts and the audit log are read in one reply of up to 1 GiB, though their `get` has a moving
   filter.
@@ -247,12 +247,12 @@ public virtual IAsyncEnumerable<ZabbixEvent> EnumerateAsync(Action<ZabbixEventGe
 - The method sets `Sort`, and a caller who sets it throws `ArgumentException`, naming the member. A lower bound the
   caller sets on the cursor's field seeds the cursor, and an upper bound on it ends the enumeration.
 - Cancellation between pages stops the next request.
-- `GetAsync` stays one reply. The other clients keep the decision, and its remarks name `EnumerateAsync` where it
+- `ListAsync` stays one reply. The other clients keep the decision, and its remarks name `EnumerateAsync` where it
   exists.
 - `Trends` keeps one reply: `trend.get` takes `time_from` and `limit` but no `sortfield`, so a page edge has no order
   to continue from.
 
-`Enumerate` names the lazy twin of `Get`, as `Directory.EnumerateFiles` names the twin of `GetFiles`. The `Async`
+`Enumerate` names the lazy twin of `List`, as `Directory.EnumerateFiles` names the twin of `GetFiles`. The `Async`
 suffix stays, as on `GetHistoryAsync` and `GetItemsAsync` here and on the BCL's `File.ReadLinesAsync` and
 `ChannelReader<T>.ReadAllAsync`, which return `IAsyncEnumerable<T>` too.
 
