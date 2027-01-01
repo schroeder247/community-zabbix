@@ -524,13 +524,13 @@ a fixed delay, so the test is as fast as the machine, and the clock never moves 
 - You can test how your code handles each failure the client can throw.
 
 **Scenario check 1:** You want to test that your code still gets its hosts when the frontend answers 503 once and then recovers. Do
-you override `GetAsync` in a fake `ZabbixHostClient`, or answer the HTTP calls?
+you override `ListAsync` in a fake `ZabbixHostClient`, or answer the HTTP calls?
 
 <details>
 <summary>Answer</summary>
 
 Answer the HTTP calls, with [a handler of your own](#answer-the-api-clients-http-calls) that gives the status first and the hosts
-after it. The retry is in the client beneath `GetAsync`, so an override replaces the very code you want to run. `ReplyStatus` of
+after it. The retry is in the client beneath `ListAsync`, so an override replaces the very code you want to run. `ReplyStatus` of
 `FakeZabbixApi` runs the real client too, but gives every call the status, so use it to test what your code does when the retries
 run out. A write is sent once either way.
 

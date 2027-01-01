@@ -54,7 +54,7 @@ Two exceptions can't be built with their data by a fake: `ZabbixVersionException
 
 - `docs/sdk/16-testing.md`, "Test code that uses the SDK", in three parts:
   - **Replace a client.** A subclass of `ZabbixClient` that overrides `Hosts`, and a subclass of `ZabbixHostClient`
-    that overrides `GetAsync`.
+    that overrides `ListAsync`.
   - **Fake the server.** The API client over a fake handler, through `ConfigureHttpClientBuilder`; a wire client over
     its exchange-delegate constructor; an agent sending to a loopback listener.
   - **Control time and read telemetry.** `UseTimeProvider(new FakeTimeProvider())` for the send loop and heartbeats,
