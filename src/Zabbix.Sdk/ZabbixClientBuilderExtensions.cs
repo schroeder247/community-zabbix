@@ -157,7 +157,7 @@ public static class ZabbixClientBuilderExtensions
         }
 
         /// <summary>Sets the largest reply the client reads, in bytes: a larger one fails its call (<see cref="ZabbixClientOptions.MaxResponseContentBytes"/>).</summary>
-        /// <param name="maxResponseContentBytes">The most bytes one reply may hold; 1 GiB unless set.</param>
+        /// <param name="maxResponseContentBytes">The most bytes one reply may hold; 128 MiB unless set.</param>
         /// <returns>The builder.</returns>
         public TBuilder WithMaxResponseContentBytes(long maxResponseContentBytes)
         {

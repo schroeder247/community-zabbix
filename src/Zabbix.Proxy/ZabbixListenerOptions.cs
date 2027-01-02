@@ -73,7 +73,7 @@ public class ZabbixListenerOptions : IValidatableObject
     /// <summary>How long one request may take, connect to reply.</summary>
     public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(30);
 
-    /// <summary>The largest frame accepted. At most 2,147,483,591 bytes: a frame is read into one array.</summary>
+    /// <summary>The largest frame accepted. A passive proxy takes its server's configuration up to 128 MiB, or up to this when it is higher. At most 2,147,483,591 bytes: a frame is read into one array.</summary>
     [Range(1L, ZabbixHeader.MaxFramePayload)]
     public long MaxPayloadBytes { get; set; } = 16 * 1024 * 1024;
 

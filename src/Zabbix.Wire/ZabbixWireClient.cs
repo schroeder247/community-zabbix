@@ -455,7 +455,7 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
     /// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
     /// <exception cref="ZabbixServerRefusedException">The server refused (the session is a user's, not an admin's).</exception>
     /// <exception cref="InvalidDataException">The reply isn't a test's shape.</exception>
-    public virtual Task<ZabbixItemTestResult> TestItemAsync(ZabbixItemTestRequest request, CancellationToken cancellationToken = default) => ServerWire.TestItemAsync(request, cancellationToken);
+    public virtual Task<ZabbixItemTestResult> TestItemAsync(ZabbixItemTestRequest request, CancellationToken cancellationToken = default) => CredentialWire.TestItemAsync(request, cancellationToken);
 
     /// <summary><c>alert.send</c>: a test message through a media type that takes no parameters, as the frontend's "Test" sends it.</summary>
     /// <param name="mediaTypeId">The media type.</param>
@@ -481,7 +481,7 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>What a webhook returned and logged; empty for the other media types.</returns>
     /// <exception cref="ZabbixServerRefusedException">The server refused, or the message didn't go out (the media type's error).</exception>
-    public virtual Task<ZabbixAlertSendResult> SendAlertAsync(ZabbixMediaTypeId mediaTypeId, string sendTo, string subject, string message, ZabbixAlertParameters? parameters, CancellationToken cancellationToken = default) => ServerWire.SendAlertAsync(mediaTypeId, sendTo, subject, message, parameters, cancellationToken);
+    public virtual Task<ZabbixAlertSendResult> SendAlertAsync(ZabbixMediaTypeId mediaTypeId, string sendTo, string subject, string message, ZabbixAlertParameters? parameters, CancellationToken cancellationToken = default) => CredentialWire.SendAlertAsync(mediaTypeId, sendTo, subject, message, parameters, cancellationToken);
 
     /// <summary><c>report.test</c>: a scheduled report generated now and sent to the session's user.</summary>
     /// <param name="request">The report: its dashboard, the user whose view it shows, its period, and its message.</param>
@@ -647,6 +647,25 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
         {
             if (!Options.AllowsTokenTo(node))
                 throw new InvalidOperationException($"The server {node} is another host and the connection to it is unencrypted, so the token would cross the network in clear; set TLS (WithPsk or WithCertificate), or set AllowUnencryptedCredentials.");
+        }
+    }
+
+    // For the requests whose body can hold credentials of its own (an interface's SNMP secrets, a webhook's parameters): held
+    // to the token's rule when there is no token, which Connect has checked when there is one.
+    private ZabbixServerWire CredentialWire
+    {
+        get
+        {
+            ZabbixServerWire wire = ServerWire;
+            if (_exchange is null && string.IsNullOrEmpty(Options.Token))
+            {
+                foreach (ZabbixServerNode node in ServerNodes())
+                {
+                    if (!Options.AllowsCredentialsTo(node))
+                        throw new InvalidOperationException($"The server {node} is another host and the connection to it is unencrypted, so the credentials the request can hold would cross the network in clear; set TLS (WithPsk or WithCertificate), or set AllowUnencryptedCredentials.");
+                }
+            }
+            return wire;
         }
     }
 

@@ -53,8 +53,8 @@ internal static class ZabbixFrames
     /// the request is sent again with failover; a second redirect in one exchange, or an older revision, fails the exchange
     /// with an <see cref="IOException"/>. Upstream's proxy uplink does not follow redirects (a server never sends one).
     /// </param>
-    /// <param name="allowLarge">Whether the reply may be a large frame under the large cap (<c>zbx_tcp_recv_large</c>):
-    /// upstream receives only a proxy's configuration this way.</param>
+    /// <param name="allowLarge">Whether the reply may use the large-frame header (<c>zbx_tcp_recv_large</c>), under the
+    /// connection's payload cap; upstream receives only a proxy's configuration this way.</param>
     /// <exception cref="ArgumentException"><paramref name="nodes"/> is empty or holds a <see langword="default"/> node, or <paramref name="options"/> does not validate.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The delegate is the link's only owner: its certificate trust is released when the delegate is collected (the remarks above); an owner that must release it sooner builds the link.")]
     public static ZabbixExchangeCallback Over(IReadOnlyList<ZabbixServerNode> nodes, ZabbixConnectionOptions? options = null, TimeProvider? time = null, ILogger? logger = null, ZabbixWireTelemetry? telemetry = null,

@@ -63,8 +63,8 @@
             },
             "MaxResponseContentBytes": {
               "type": "integer",
-              "description": "The largest reply body the transport will hold, in bytes; 1 GiB by default, the same bound the framed wire puts on a frame (ZBX_MAX_RECV_DATA_SIZE). A reply is read whole inside the request's deadline before it is parsed, so this is also the most memory one call can take; a larger reply fails the call with InvalidDataException and is not retried. The API itself has no such limit: a frontend's PHP memory_limit is the practical one. At most MaxValue, the most one buffer holds: a larger setting doesn't validate.",
-              "default": 1073741824
+              "description": "The largest reply body the transport will hold, in bytes; 128 MiB by default, the PHP memory_limit Zabbix's setup asks of a frontend, which builds the reply in that memory. A reply is read whole inside the request's deadline before it is parsed, so this is also the most memory one call can take; a larger reply fails the call with InvalidDataException and is not retried. Raise it for a frontend that has a higher limit and a read that can't be paged. At most MaxValue, the most one buffer holds: a larger setting doesn't validate.",
+              "default": 134217728
             },
             "Password": {
               "type": "string",
@@ -308,8 +308,8 @@
               },
               "MaxResponseContentBytes": {
                 "type": "integer",
-                "description": "The largest reply body the transport will hold, in bytes; 1 GiB by default, the same bound the framed wire puts on a frame (ZBX_MAX_RECV_DATA_SIZE). A reply is read whole inside the request's deadline before it is parsed, so this is also the most memory one call can take; a larger reply fails the call with InvalidDataException and is not retried. The API itself has no such limit: a frontend's PHP memory_limit is the practical one. At most MaxValue, the most one buffer holds: a larger setting doesn't validate.",
-                "default": 1073741824
+                "description": "The largest reply body the transport will hold, in bytes; 128 MiB by default, the PHP memory_limit Zabbix's setup asks of a frontend, which builds the reply in that memory. A reply is read whole inside the request's deadline before it is parsed, so this is also the most memory one call can take; a larger reply fails the call with InvalidDataException and is not retried. Raise it for a frontend that has a higher limit and a read that can't be paged. At most MaxValue, the most one buffer holds: a larger setting doesn't validate.",
+                "default": 134217728
               },
               "Password": {
                 "type": "string",

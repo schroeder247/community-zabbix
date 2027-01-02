@@ -605,7 +605,7 @@ Zabbix 7.0, 7.4 and 8.0 don't all read the same parameters the same way. The cli
 
 ## Large replies
 
-`ToListAsync` reads one reply whole, up to `ZabbixClientOptions.MaxResponseContentBytes` (1 GiB). For a large read, use
+`ToListAsync` reads one reply whole, up to `ZabbixClientOptions.MaxResponseContentBytes` (128 MiB). For a large read, use
 `await foreach` over the query, which reads page by page ([Read large results page by page](04-api-at-scale.md#read-large-results-page-by-page)).
 
 ## Try it

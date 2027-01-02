@@ -72,15 +72,15 @@ public sealed class ZabbixConversationContext
         => ZabbixHeader.ReadAsync(_reader, _maxPayload, allowLarge: false, cancellationToken);
 
     /// <summary>
-    /// Reads a large frame independently of the listener's limit. Upstream allows 16 GiB for a passive
-    /// proxy's configuration (<c>zbx_tcp_recv_large</c> in <c>proxyconfigwrite.c</c>). This reader uses
-    /// one array, limiting the payload to 2,147,483,591 bytes.
+    /// Reads a frame that may be large, as a passive proxy's configuration is (<c>zbx_tcp_recv_large</c> in
+    /// <c>proxyconfigwrite.c</c>): up to <see cref="ZabbixConnectionOptions.DefaultMaxLargePayloadBytes"/> (128 MiB), or the
+    /// listener's <see cref="ZabbixListenerOptions.MaxPayloadBytes"/> when that is higher. Check the peer before you call it.
     /// </summary>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>The payload, inflated.</returns>
     /// <exception cref="InvalidDataException">The bytes are not a Zabbix frame, or the peer closed the connection first.</exception>
     public ValueTask<ReadOnlyMemory<byte>> ReadLargeAsync(CancellationToken cancellationToken = default)
-        => ZabbixHeader.ReadAsync(_reader, maxPayload: null, allowLarge: true, cancellationToken);
+        => ZabbixHeader.ReadAsync(_reader, Math.Max(_maxPayload, ZabbixConnectionOptions.DefaultMaxLargePayloadBytes), allowLarge: true, cancellationToken);
 
     /// <summary>Writes one frame to the peer.</summary>
     /// <param name="payload">The payload.</param>

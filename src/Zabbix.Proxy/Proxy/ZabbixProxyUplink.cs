@@ -97,11 +97,11 @@ public sealed class ZabbixProxyUplink
     /// <summary>
     /// An uplink for the proxy named <paramref name="proxyName"/> that pulls its configuration over
     /// <paramref name="configurationExchange"/> and sends the rest over <paramref name="exchange"/>, as
-    /// <paramref name="options"/> says, with the application's logging, clock and meters. A configuration can be tens of
-    /// megabytes, so its exchange takes a large reply and <see cref="ConfigurationTimeout"/> once connected, as
-    /// <see cref="ZabbixActiveProxy"/> pulls it.
+    /// <paramref name="options"/> says, with the application's logging, clock and meters. A configuration may use large
+    /// framing, so its exchange accepts that header and takes <see cref="ConfigurationTimeout"/> once connected, as
+    /// <see cref="ZabbixActiveProxy"/> pulls it; the connection's payload cap still applies.
     /// </summary>
-    /// <param name="exchange">What carries <c>proxy data</c> to the server and returns its reply, such as a link's <c>AsExchange(ZabbixExchangeOptions.AcceptLargeReplies)</c>.</param>
+    /// <param name="exchange">What carries <c>proxy data</c> to the server and returns its ordinary-framed reply, such as a link's <c>AsExchange()</c>.</param>
     /// <param name="proxyName">The proxy's name as the server knows it.</param>
     /// <param name="options">The version to announce first and the session; the defaults when <see langword="null"/>.</param>
     /// <param name="loggers">Where to log; nowhere when <see langword="null"/>. The caller keeps owning it.</param>
@@ -115,7 +115,7 @@ public sealed class ZabbixProxyUplink
     /// <code language="csharp">
     /// using var link = new ZabbixWireLink([new DnsEndPoint("zbx-server-01", 10051)]);
     /// var uplink = new ZabbixProxyUplink(
-    ///     link.AsExchange(ZabbixExchangeOptions.AcceptLargeReplies),
+    ///     link.AsExchange(),
     ///     "proxy-01",
     ///     options: null,
     ///     loggers,

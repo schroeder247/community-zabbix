@@ -533,7 +533,7 @@ client's `Resilience`, which reloads with its configuration, as an `HttpClient`'
 | --- | --- | --- |
 | `Server` | None | The server or proxy, or the nodes of one HA cluster. A client that only reads from agents doesn't need one. |
 | `Token` | None | The API token the server's requests carry, which `WithToken` sets, or a `user.login` session's id. It's never logged. |
-| `AllowUnencryptedCredentials` | `false` | Whether the token may go over an unencrypted connection to a server that isn't a loopback host. |
+| `AllowUnencryptedCredentials` | `false` | Whether the token, an item test or a media type test may go over an unencrypted connection to a server that isn't a loopback host. |
 | `BatchSize` | 250 (`DefaultBatchSize`) | The most values one frame carries. |
 | `MaxBatchBytes` | 1 GiB (`DefaultMaxBatchBytes`) | The most bytes one frame's JSON payload carries, before compression. |
 | `CheckTimeout` | 3 s | How long a read from an agent may take: whole seconds, 1 to 600. |
@@ -545,7 +545,7 @@ client's `Resilience`, which reloads with its configuration, as an `HttpClient`'
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `Timeout` | 10 s | One attempt on one node: connect, handshake, request, and reply. |
-| `MaxPayloadBytes` | 16 MiB (`DefaultMaxPayloadBytes`) | The largest reply read, declared or inflated. A reply over it throws `InvalidDataException`. |
+| `MaxPayloadBytes` | 16 MiB (`DefaultMaxPayloadBytes`), and 128 MiB for a proxy's configuration (`DefaultMaxLargePayloadBytes`) | The largest reply read, declared or inflated. A reply over it throws `InvalidDataException`. |
 | `Compress` | `false` | Compress a request when that makes it smaller. |
 | `Tls` | Unencrypted | Certificate or pre-shared-key TLS. See [TLS and PSK](14-tls-and-psk.md). |
 
@@ -584,9 +584,8 @@ ZabbixServerStatistics stats = await wire.GetStatisticsAsync();
 
 - An exchange is one request and its reply, as a `Func`: the payload goes in, and the reply's payload comes back unframed.
 - `AsExchange(ZabbixExchangeOptions.FollowRedirects)` follows a proxy group's redirect once, and
-  `ZabbixExchangeOptions.AcceptLargeReplies` permits a large reply such as a proxy configuration. Upstream allows 16 GiB.
-  This reader uses one array, so the limit is `Array.MaxLength` (2,147,483,591 bytes) or a smaller `MaxPayloadBytes`.
-  Combine the flags with `|`.
+  `ZabbixExchangeOptions.AcceptLargeReplies` takes a large reply such as a proxy configuration, up to 128 MiB unless you set
+  `MaxPayloadBytes`. Combine the flags with `|`.
 - `AsExchange(options, exchangeTimeout)` gives the request and its reply `exchangeTimeout` once a node is connected, as a proxy's
   configuration gets upstream's 600 seconds (`ZabbixProxyUplink.ConfigurationTimeout`). The connect and the handshake keep the
   connection's `Timeout`.

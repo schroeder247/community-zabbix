@@ -20,9 +20,9 @@ public enum ZabbixExchangeOptions
     FollowRedirects = 1,
 
     /// <summary>
-    /// Accept a large reply such as a proxy's configuration (<c>zbx_tcp_recv_large</c>). Upstream allows 16 GiB.
-    /// This reader uses one array, so the limit here is 2,147,483,591 bytes or a smaller
-    /// <see cref="ZabbixConnectionOptions.MaxPayloadBytes"/>.
+    /// Accept a large reply such as a proxy's configuration (<c>zbx_tcp_recv_large</c>), up to
+    /// <see cref="ZabbixConnectionOptions.MaxPayloadBytes"/>, or
+    /// <see cref="ZabbixConnectionOptions.DefaultMaxLargePayloadBytes"/> (128 MiB) when it is unset.
     /// </summary>
     AcceptLargeReplies = 2,
 }

@@ -129,12 +129,18 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
 
     /// <summary>
     /// How many bytes of memory the values waiting in a destination's store may take, estimated, as a push agent's
-    /// <see cref="ZabbixPushAgentOptions.MemoryBufferSize"/>: at least 128 KiB. Unset, a hybrid store takes 16 MiB
-    /// (<see cref="ZabbixStorePolicy{T}.DefaultMemoryBufferSize"/>) and the in-memory store has no limit but
-    /// <see cref="MaxItems"/>. A file store on its own doesn't read it.
+    /// <see cref="ZabbixPushAgentOptions.MemoryBufferSize"/>: at least 128 KiB. Unset, it is 16 MiB
+    /// (<see cref="ZabbixStorePolicy{T}.DefaultMemoryBufferSize"/>), because the server decides what an active agent collects
+    /// and can pause its uploads; set it higher to hold more through an outage. An in-memory store whose <see cref="FullMode"/>
+    /// is <see cref="BoundedChannelFullMode.DropNewest"/>, which takes no byte limit, has only <see cref="MaxItems"/> while this
+    /// is unset. A file store on its own doesn't read it.
     /// </summary>
     [Range(128 * 1024L, long.MaxValue)]
     public long? MemoryBufferSize { get; set; }
+
+    /// <summary>The byte limit the store gets: <see cref="MemoryBufferSize"/>, or the default, except under <c>DropNewest</c>, which sheds by count alone.</summary>
+    internal long? StoreMemoryBufferSize
+        => MemoryBufferSize ?? (FullMode == BoundedChannelFullMode.DropNewest ? null : ZabbixStorePolicy<ZabbixAgentDataItem>.DefaultMemoryBufferSize);
 
     /// <summary>
     /// How long a value may wait in a hybrid store's memory before the store moves what it holds to disk: 10 minutes to 10

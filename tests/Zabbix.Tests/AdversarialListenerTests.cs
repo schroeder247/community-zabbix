@@ -11,6 +11,7 @@ using System.Text;
 using System.Text.Json;
 using Community.Zabbix.Listening;
 using Community.Zabbix.Protocol;
+using Microsoft.AspNetCore.Connections;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Logging;
@@ -189,6 +190,149 @@ public sealed class AdversarialListenerTests
         }
 
         Assert.Equal(Peers - (2 * Cap), rejected.GetMeasurementSnapshot().Count);
+    }
+
+    [Fact]
+    public async Task A_DNS_peer_flood_is_globally_bounded_before_resolution_and_allowed_connections_recover()
+    {
+        const int Peers = 20;
+        const int Cap = 2;                                                                        // Cap resolving + Cap queued
+        var time = new FakeTimeProvider();
+        using ServiceProvider metrics = Metrics();
+        using var rejected = new MetricCollector<long>(metrics.GetRequiredService<IMeterFactory>(), ZabbixListenerTelemetry.Name, ZabbixListenerTelemetry.RejectedConnections);
+        var resolving = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var capReached = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var handledAll = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        int resolutions = 0;
+        int resolvingNow = 0;
+        int handled = 0;
+        var options = new ZabbixListenerOptions
+        {
+            Address = "127.0.0.1",
+            Port = 0,
+            Timeout = TimeSpan.FromSeconds(5),
+            MaxConcurrentConnections = Cap,
+            MaxConnectionsPerPeer = 65536,
+        };
+        options.AllowedPeers.Add("allowed.example");
+        await using var listener = new ZabbixListener(options, (request, _) =>
+        {
+            if (Interlocked.Increment(ref handled) == 2 * Cap) handledAll.TrySetResult();
+            return ValueTask.FromResult(request.Payload);
+        }, ListenerTests.Transport(), loggers: null, time: time, meters: metrics.GetRequiredService<IMeterFactory>())
+        {
+            Resolver = async (_, token) =>
+            {
+                Interlocked.Increment(ref resolutions);
+                if (Interlocked.Increment(ref resolvingNow) == Cap) capReached.TrySetResult();
+                try
+                {
+                    await resolving.Task.WaitAsync(token);
+                    return [IPAddress.Loopback];
+                }
+                finally { Interlocked.Decrement(ref resolvingNow); }
+            },
+        };
+        await listener.OnStartingAsync(TestContext.Current.CancellationToken);
+        await listener.StartAsync(TestContext.Current.CancellationToken);
+        var endPoint = (IPEndPoint)listener.LocalEndPoints[0]!;
+        var clients = new List<TcpClient>();
+        try
+        {
+            for (int i = 0; i < Peers; i++)
+            {
+                TcpClient client = await ConnectAsync(endPoint);
+                clients.Add(client);
+                await client.GetStream().WriteAsync(Frame("named"u8), TestContext.Current.CancellationToken);
+            }
+            await capReached.Task.WaitAsync(Failsafe, TimeProvider.System, TestContext.Current.CancellationToken);
+            await rejected.WaitForMeasurementsAsync(Peers - (2 * Cap), Failsafe);
+
+            Assert.Equal(Cap, Volatile.Read(ref resolvingNow));                                  // only permit holders resolve
+            Assert.Equal(Cap, Volatile.Read(ref resolutions));                                   // another Cap waits without DNS work
+            Assert.All(rejected.GetMeasurementSnapshot(), refusal => Assert.Equal("listener_full", refusal.Tags[ZabbixListenerTelemetry.RejectionTag]));
+
+            resolving.SetResult();
+            await handledAll.Task.WaitAsync(Failsafe, TimeProvider.System, TestContext.Current.CancellationToken);
+            await InFlightAsync(listener, 0);
+        }
+        finally
+        {
+            resolving.TrySetResult();
+            foreach (TcpClient client in clients) client.Dispose();
+            await StopAsync(listener);
+        }
+
+        Assert.Equal(2 * Cap, Volatile.Read(ref resolutions));                                   // queued peers resolve as permits return
+        Assert.Equal(2 * Cap, Volatile.Read(ref handled));                                       // and matching peers are still served
+    }
+
+    [Fact]
+    public async Task Peers_waiting_for_a_name_lookup_take_no_slot_from_an_address_the_list_holds()
+    {
+        const int Cap = 2;
+        var looking = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        int lookups = 0;
+        var options = new ZabbixListenerOptions { Address = "127.0.0.1", Port = 0, Timeout = TimeSpan.FromSeconds(30), MaxConcurrentConnections = Cap };
+        options.AllowedPeers.Add("192.0.2.1");
+        options.AllowedPeers.Add("slow.example");
+        // Each connection comes from an address of its own, and the last from the one the list holds.
+        int accepted = 0;
+        var transport = new AddressedTransport(ListenerTests.Transport(), () => Interlocked.Increment(ref accepted) is var n && n <= 2 * Cap ? new IPAddress([198, 51, 100, (byte)n]) : IPAddress.Parse("192.0.2.1"));
+        await using var listener = new ZabbixListener(options, (request, _) => ValueTask.FromResult(request.Payload), transport, loggers: null, time: null, meters: null)
+        {
+            Resolver = async (_, token) =>
+            {
+                if (Interlocked.Increment(ref lookups) == Cap) looking.TrySetResult();
+                return await new TaskCompletionSource<IPAddress[]>(TaskCreationOptions.RunContinuationsAsynchronously).Task.WaitAsync(token);
+            },
+        };
+        await listener.OnStartingAsync(TestContext.Current.CancellationToken);
+        await listener.StartAsync(TestContext.Current.CancellationToken);
+        var endPoint = (IPEndPoint)listener.LocalEndPoints[0]!;
+        var clients = new List<TcpClient>();
+        try
+        {
+            for (int i = 0; i < 2 * Cap; i++) clients.Add(await ConnectAsync(endPoint));
+            await looking.Task.WaitAsync(Failsafe, TimeProvider.System, TestContext.Current.CancellationToken);
+            await InFlightAsync(listener, 2 * Cap);
+
+            TcpClient listed = await ConnectAsync(endPoint);
+            clients.Add(listed);
+            await listed.GetStream().WriteAsync(Frame("served"u8), TestContext.Current.CancellationToken);
+            ReadOnlyMemory<byte> reply = await ZabbixHeader.ReadAsync(listed.GetStream(), TestContext.Current.CancellationToken).WaitAsync(Failsafe, TimeProvider.System, TestContext.Current.CancellationToken);
+
+            Assert.Equal("served"u8.ToArray(), reply.ToArray());
+            Assert.Equal(Cap, Volatile.Read(ref lookups));
+        }
+        finally
+        {
+            foreach (TcpClient client in clients) client.Dispose();
+            await StopAsync(listener);
+        }
+    }
+
+    // The socket transport, with each accepted connection's address replaced.
+    private sealed class AddressedTransport(IConnectionListenerFactory inner, Func<IPAddress> address) : IConnectionListenerFactory
+    {
+        public async ValueTask<IConnectionListener> BindAsync(EndPoint endpoint, CancellationToken cancellationToken = default)
+            => new Addressed(await inner.BindAsync(endpoint, cancellationToken), address);
+
+        private sealed class Addressed(IConnectionListener inner, Func<IPAddress> address) : IConnectionListener
+        {
+            public EndPoint EndPoint => inner.EndPoint;
+
+            public async ValueTask<ConnectionContext?> AcceptAsync(CancellationToken cancellationToken = default)
+            {
+                ConnectionContext? connection = await inner.AcceptAsync(cancellationToken);
+                connection?.RemoteEndPoint = new IPEndPoint(address(), 40000);
+                return connection;
+            }
+
+            public ValueTask UnbindAsync(CancellationToken cancellationToken = default) => inner.UnbindAsync(cancellationToken);
+
+            public ValueTask DisposeAsync() => inner.DisposeAsync();
+        }
     }
 
     // Upstream reads one frame and writes the reply whatever the peer did with its sending half (comms.c zbx_tcp_recv then

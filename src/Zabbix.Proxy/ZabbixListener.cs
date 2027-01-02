@@ -575,11 +575,27 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
                     return;
                 }
                 // Upstream checks the peer first (zbx_tcp_check_allowed_peers), then serves. A name is resolved here, per
-                // connection, never on the accept loop.
-                if (!await admission.Allowed.ContainsAsync(peer, Resolver, LogUnresolved, deadline.Token).ConfigureAwait(false))
+                // connection, never on the accept loop. Lookups have a limit of their own, held only while the name is
+                // resolved: peers from many addresses can't pile up lookups, and peers still to be admitted take no slot
+                // from those that are, so a slow resolver never keeps out an address the list holds.
+                if (!admission.Allowed.ContainsLiteral(peer))
                 {
-                    Refuse(connection.LocalEndPoint, peer, ZabbixListenerRejection.PeerNotAllowed);
-                    return;
+                    bool named = false;
+                    if (admission.Allowed.Names.Count > 0)
+                    {
+                        using RateLimitLease lookup = await AcquireAsync(admission.Lookups, connection.LocalEndPoint, deadline.Token).ConfigureAwait(false);
+                        if (!lookup.IsAcquired)
+                        {
+                            Refuse(connection.LocalEndPoint, peer, ZabbixListenerRejection.ListenerFull);
+                            return;
+                        }
+                        named = await admission.Allowed.ContainsAsync(peer, Resolver, LogUnresolved, deadline.Token).ConfigureAwait(false);
+                    }
+                    if (!named)
+                    {
+                        Refuse(connection.LocalEndPoint, peer, ZabbixListenerRejection.PeerNotAllowed);
+                        return;
+                    }
                 }
                 // The global limiter queues up to its limit — a slot freeing is what admits the next connection, so a
                 // flood waits or is refused, never handled unbounded.
@@ -613,9 +629,9 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
 
     // A slot that is free is taken at once and the connection is never queued; one that isn't counts the connection on
     // queued_connections until it gets a slot or gives up, as Kestrel counts a connection waiting to start.
-    private async ValueTask<RateLimitLease> AcquireAsync(ConcurrencyLimiter global, EndPoint? local, CancellationToken deadline)
+    private async ValueTask<RateLimitLease> AcquireAsync(ConcurrencyLimiter limiter, EndPoint? local, CancellationToken deadline)
     {
-        ValueTask<RateLimitLease> acquiring = global.AcquireAsync(1, deadline);
+        ValueTask<RateLimitLease> acquiring = limiter.AcquireAsync(1, deadline);
         if (acquiring.IsCompleted) return await acquiring.ConfigureAwait(false);
         TagList endpoint = ZabbixListenerTelemetry.Endpoint(local);
         _telemetry.Queued(endpoint);
@@ -792,7 +808,7 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
         return buffer.WrittenMemory;
     }
 
-    // What StartingAsync builds before the port opens: the peer list, the TLS acceptor and the two limiters. Held as one
+    // What StartingAsync builds before the port opens: the peer list, the TLS acceptor and the three limiters. Held as one
     // object, handed to the accept loop, so nothing after start reads a field that might not be set.
     private sealed class Admission : IDisposable
     {
@@ -801,6 +817,7 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
             Allowed = options.Allowed();
             Acceptor = new ZabbixTlsAcceptor(options, logger, time, telemetry, configuredPsks);
             Global = new ConcurrencyLimiter(new ConcurrencyLimiterOptions { PermitLimit = options.MaxConcurrentConnections, QueueLimit = options.MaxConcurrentConnections, QueueProcessingOrder = QueueProcessingOrder.OldestFirst });
+            Lookups = new ConcurrencyLimiter(new ConcurrencyLimiterOptions { PermitLimit = options.MaxConcurrentConnections, QueueLimit = options.MaxConcurrentConnections, QueueProcessingOrder = QueueProcessingOrder.OldestFirst });
             int perPeer = options.MaxConnectionsPerPeer;
             PerPeer = PartitionedRateLimiter.Create<IPAddress, IPAddress>(peer => RateLimitPartition.GetConcurrencyLimiter(peer, _ => new ConcurrencyLimiterOptions { PermitLimit = perPeer, QueueLimit = 0 }));
         }
@@ -811,12 +828,16 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
 
         public ConcurrencyLimiter Global { get; }
 
+        /// <summary>The connections whose peer is being matched against a DNS name.</summary>
+        public ConcurrencyLimiter Lookups { get; }
+
         public PartitionedRateLimiter<IPAddress> PerPeer { get; }
 
         public void Dispose()
         {
             Acceptor.Dispose();
             Global.Dispose();
+            Lookups.Dispose();
             PerPeer.Dispose();
         }
     }
