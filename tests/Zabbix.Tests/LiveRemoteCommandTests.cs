@@ -16,6 +16,7 @@ namespace Community.Zabbix.Tests;
 /// <c>active checks</c> answer, the agent runs it as <c>system.run</c> once, and the output reaches the server under the
 /// command's id, which closes the action's operation.
 /// </summary>
+[Collection(nameof(LiveAvailability))]
 public sealed class LiveRemoteCommandTests
 {
     [Theory, MemberData(nameof(LiveMatrix.Versions), MemberType = typeof(LiveMatrix))]

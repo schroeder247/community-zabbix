@@ -303,6 +303,12 @@ checks that new values still arrive while the host is unavailable, then requires
 A failed wait reports the observed states and poll count. Set `ZABBIX_TEST_LOG_LEVEL=Debug` to see outgoing
 notifications (event 1107). A write to the socket alone cannot tell you whether the server accepted a heartbeat.
 
+The agent and remote command tests that wait for `active_available` share the nonparallel `LiveAvailability`
+collection. On the three pinned releases, a proxy upload carrying `host data` can clear a direct agent's pending
+availability update before the server writes it to the database. Repeated heartbeats refresh the timestamp in memory.
+The server queues another write when the state changes. See `src/libs/zbxavailability/avail_manager.c` in Zabbix,
+particularly `flush_proxy_hostdata` and `process_new_active_check_heartbeat`. Run only one live suite per lab.
+
 `tests/lab/lab.sh` creates throwaway Zabbix servers with `podman kube play`: 7.0.33 (API port 18070, trapper 18051),
 7.4.17 (18074, 18053) and 8.0.1 (18080, 18052), plus the PostgreSQL above, and makes an Admin API token for each. Each
 server is the release `tools/zabbix-sources.lock` names, its images pinned by their index digests, and its pod's

@@ -11,11 +11,19 @@ using Microsoft.Extensions.Hosting;
 
 namespace Community.Zabbix.Tests;
 
+// src/libs/zbxavailability/avail_manager.c:52-108,286-326,532-558 (7.0, 7.4, 8.0).
+// A proxy's host data commit clears the server's pending direct heartbeat updates too.
+// Later heartbeats refresh the timestamp without queuing another write until the state changes.
+// Keep callers that wait for active_available apart from every proxy in the live suite.
+[CollectionDefinition(nameof(LiveAvailability), DisableParallelization = true)]
+public sealed class LiveAvailability;
+
 /// <summary>
 /// The SDK's agents against every live server: an active agent session (items assigned by the server, collected on their
 /// delay, uploaded as <c>agent data</c>, heartbeats making the host's active checks available), the same over a
 /// pre-shared key set through the API, and the passive agent polled by the server itself across the pod boundary.
 /// </summary>
+[Collection(nameof(LiveAvailability))]
 public sealed class LiveAgentTests
 {
     [Theory, MemberData(nameof(LiveMatrix.Versions), MemberType = typeof(LiveMatrix))]
