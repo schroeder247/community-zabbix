@@ -574,19 +574,19 @@ public sealed class ZabbixListener : IHostedLifecycleService, IAsyncDisposable, 
                     Refuse(connection.LocalEndPoint, peer, ZabbixListenerRejection.PeerLimit);
                     return;
                 }
+                // The global limiter bounds all work below, including name resolution and TLS. Its queue holds at most
+                // another limit's worth, so peers from many addresses cannot accumulate unbounded pre-authorization work.
+                using RateLimitLease lease = await AcquireAsync(admission.Global, connection.LocalEndPoint, deadline.Token).ConfigureAwait(false);
+                if (!lease.IsAcquired)
+                {
+                    Refuse(connection.LocalEndPoint, peer, ZabbixListenerRejection.ListenerFull);
+                    return;
+                }
                 // Upstream checks the peer first (zbx_tcp_check_allowed_peers), then serves. A name is resolved here, per
                 // connection, never on the accept loop.
                 if (!await admission.Allowed.ContainsAsync(peer, Resolver, LogUnresolved, deadline.Token).ConfigureAwait(false))
                 {
                     Refuse(connection.LocalEndPoint, peer, ZabbixListenerRejection.PeerNotAllowed);
-                    return;
-                }
-                // The global limiter queues up to its limit — a slot freeing is what admits the next connection, so a
-                // flood waits or is refused, never handled unbounded.
-                using RateLimitLease lease = await AcquireAsync(admission.Global, connection.LocalEndPoint, deadline.Token).ConfigureAwait(false);
-                if (!lease.IsAcquired)
-                {
-                    Refuse(connection.LocalEndPoint, peer, ZabbixListenerRejection.ListenerFull);
                     return;
                 }
                 await ServeAsync(connection, admission.Acceptor, peer, started, expiry, conversing, deadline.Token).ConfigureAwait(false);

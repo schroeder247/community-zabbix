@@ -191,6 +191,81 @@ public sealed class AdversarialListenerTests
         Assert.Equal(Peers - (2 * Cap), rejected.GetMeasurementSnapshot().Count);
     }
 
+    [Fact]
+    public async Task A_DNS_peer_flood_is_globally_bounded_before_resolution_and_allowed_connections_recover()
+    {
+        const int Peers = 20;
+        const int Cap = 2;                                                                        // Cap resolving + Cap queued
+        var time = new FakeTimeProvider();
+        using ServiceProvider metrics = Metrics();
+        using var rejected = new MetricCollector<long>(metrics.GetRequiredService<IMeterFactory>(), ZabbixListenerTelemetry.Name, ZabbixListenerTelemetry.RejectedConnections);
+        var resolving = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var capReached = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var handledAll = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        int resolutions = 0;
+        int resolvingNow = 0;
+        int handled = 0;
+        var options = new ZabbixListenerOptions
+        {
+            Address = "127.0.0.1",
+            Port = 0,
+            Timeout = TimeSpan.FromSeconds(5),
+            MaxConcurrentConnections = Cap,
+            MaxConnectionsPerPeer = 65536,
+        };
+        options.AllowedPeers.Add("allowed.example");
+        var listener = new ZabbixListener(options, (request, _) =>
+        {
+            if (Interlocked.Increment(ref handled) == 2 * Cap) handledAll.TrySetResult();
+            return ValueTask.FromResult(request.Payload);
+        }, ListenerTests.Transport(), loggers: null, time: time, meters: metrics.GetRequiredService<IMeterFactory>())
+        {
+            Resolver = async (_, token) =>
+            {
+                Interlocked.Increment(ref resolutions);
+                if (Interlocked.Increment(ref resolvingNow) == Cap) capReached.TrySetResult();
+                try
+                {
+                    await resolving.Task.WaitAsync(token);
+                    return [IPAddress.Loopback];
+                }
+                finally { Interlocked.Decrement(ref resolvingNow); }
+            },
+        };
+        await listener.OnStartingAsync(TestContext.Current.CancellationToken);
+        await listener.StartAsync(TestContext.Current.CancellationToken);
+        var endPoint = (IPEndPoint)listener.LocalEndPoints[0]!;
+        var clients = new List<TcpClient>();
+        try
+        {
+            for (int i = 0; i < Peers; i++)
+            {
+                TcpClient client = await ConnectAsync(endPoint);
+                clients.Add(client);
+                await client.GetStream().WriteAsync(Frame("named"u8), TestContext.Current.CancellationToken);
+            }
+            await capReached.Task.WaitAsync(Failsafe, TimeProvider.System, TestContext.Current.CancellationToken);
+            await rejected.WaitForMeasurementsAsync(Peers - (2 * Cap), Failsafe);
+
+            Assert.Equal(Cap, Volatile.Read(ref resolvingNow));                                  // only permit holders resolve
+            Assert.Equal(Cap, Volatile.Read(ref resolutions));                                   // another Cap waits without DNS work
+            Assert.All(rejected.GetMeasurementSnapshot(), refusal => Assert.Equal("listener_full", refusal.Tags[ZabbixListenerTelemetry.RejectionTag]));
+
+            resolving.SetResult();
+            await handledAll.Task.WaitAsync(Failsafe, TimeProvider.System, TestContext.Current.CancellationToken);
+            await InFlightAsync(listener, 0);
+        }
+        finally
+        {
+            resolving.TrySetResult();
+            foreach (TcpClient client in clients) client.Dispose();
+            await StopAsync(listener);
+        }
+
+        Assert.Equal(2 * Cap, Volatile.Read(ref resolutions));                                   // queued peers resolve as permits return
+        Assert.Equal(2 * Cap, Volatile.Read(ref handled));                                       // and matching peers are still served
+    }
+
     // Upstream reads one frame and writes the reply whatever the peer did with its sending half (comms.c zbx_tcp_recv then
     // zbx_tcp_send; a FIN after the request is not a close). The socket transport fires Kestrel's
     // `connection.ConnectionClosed` when the receive side ends, so linked into the deadline after the request is read, it
