@@ -152,7 +152,7 @@ public sealed class ConnectZbxServerCommand : ZabbixCmdlet, IZabbixTlsParameters
     {
         try
         {
-            await client.Users.ListAsync(new ZabbixUserGetParameters { Output = [ZabbixUserFields.UserId], Limit = 1 }, cancellationToken).ConfigureAwait(false);
+            await client.Users.Select(u => u.UserId).AnyAsync(cancellationToken).ConfigureAwait(false);
         }
         catch (ZabbixApiException answered) when (!IsRefusal(answered.Kind))
         {

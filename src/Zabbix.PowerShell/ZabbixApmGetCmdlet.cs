@@ -73,7 +73,18 @@ public abstract class ZabbixApmGetCmdlet<TRecord, TParameters> : ZabbixServerCmd
         {
             // The API's window is of whole seconds and leaves its end out, so "now" is the next one.
             DateTimeOffset till = Till ?? DateTimeOffset.FromUnixTimeSeconds(ZabbixContext.Time.GetUtcNow().ToUnixTimeSeconds() + 1);
-            parameters = Selection(From ?? (NamesRecords ? DateTimeOffset.UnixEpoch : till.AddHours(-1)), till, Paging.Limit);
+            // A start between two seconds reads from the whole one before it, so no record after it is left out.
+            DateTimeOffset from = From is { } start ? DateTimeOffset.FromUnixTimeSeconds(start.ToUnixTimeSeconds()) : NamesRecords ? DateTimeOffset.UnixEpoch : till.AddHours(-1);
+            try
+            {
+                parameters = Selection(from, till, Paging.Limit);
+            }
+            catch (ObjectDisposedException closed)
+            {
+                // The connection closed under the command: the query starts from its client.
+                WriteError(ZabbixErrors.From(closed, null));
+                return;
+            }
         }
         if (TryRun(cancellationToken => ReadAsync(parameters, cancellationToken), out IReadOnlyList<TRecord>? records, parameters)) WritePaged(records);
     }

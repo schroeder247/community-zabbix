@@ -51,13 +51,10 @@ public sealed class ResolveZbxTrapperEndpointCommand : ZabbixServerCmdlet
     {
         ulong[] ids = [.. (await ResolveTargetsAsync(_hosts, cancellationToken).ConfigureAwait(false)).Select(target => target.Id).Distinct()];
         if (ids.Length == 0) return [];
-        var hostParameters = new ZabbixHostGetParameters
-        {
-            HostIds = [.. ids],
-            Output = [ZabbixHostFields.HostId, ZabbixHostFields.HostName, ZabbixHostFields.MonitoredBy, ZabbixHostFields.ProxyId, ZabbixHostFields.AssignedProxyId],
-        };
         Dictionary<ulong, ZabbixHost> hosts = [];
-        foreach (ZabbixHost host in await ZabbixClient.Hosts.ListAsync(hostParameters, cancellationToken).ConfigureAwait(false))
+        foreach (ZabbixHost host in await ZabbixClient.Hosts.Where(h => h.HostId.In([.. ids]))
+            .Configure(static q => q.Output = [ZabbixHostFields.HostId, ZabbixHostFields.HostName, ZabbixHostFields.MonitoredBy, ZabbixHostFields.ProxyId, ZabbixHostFields.AssignedProxyId])
+            .ToListAsync(cancellationToken).ConfigureAwait(false))
         {
             if (host.HostId is { } id) hosts[id.Value] = host;
         }
@@ -65,12 +62,9 @@ public sealed class ResolveZbxTrapperEndpointCommand : ZabbixServerCmdlet
         Dictionary<ulong, ZabbixProxy> proxies = [];
         if (proxyIds.Length > 0)
         {
-            var proxyParameters = new ZabbixProxyGetParameters
-            {
-                ProxyIds = [.. proxyIds],
-                Output = [ZabbixProxyFields.ProxyId, ZabbixProxyFields.Address, ZabbixProxyFields.Port, ZabbixProxyFields.LocalAddress, ZabbixProxyFields.LocalPort],
-            };
-            foreach (ZabbixProxy proxy in await ZabbixClient.Proxies.ListAsync(proxyParameters, cancellationToken).ConfigureAwait(false))
+            foreach (ZabbixProxy proxy in await ZabbixClient.Proxies.Where(p => p.ProxyId.In([.. proxyIds]))
+                .Configure(static q => q.Output = [ZabbixProxyFields.ProxyId, ZabbixProxyFields.Address, ZabbixProxyFields.Port, ZabbixProxyFields.LocalAddress, ZabbixProxyFields.LocalPort])
+                .ToListAsync(cancellationToken).ConfigureAwait(false))
             {
                 if (proxy.ProxyId is { } id) proxies[id.Value] = proxy;
             }

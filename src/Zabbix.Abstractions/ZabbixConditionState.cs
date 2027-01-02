@@ -367,6 +367,17 @@ internal sealed record ZabbixLoweredQuery(
     bool? SearchWildcardsEnabled,
     ZabbixQueryParameters Parameters)
 {
+    /// <summary>Gets the filter's values as the query states them, when its fields AND; none when they OR.</summary>
+    private IReadOnlyDictionary<string, IReadOnlySet<object>> Anded { get; init; } = ReadOnlyDictionary<string, IReadOnlySet<object>>.Empty;
+
+    /// <summary>
+    /// The ids a filter field holds, for the get's own list of them (<c>hostids</c>); null when the query doesn't filter by
+    /// the field, or ORs it with another, which only the filter can state.
+    /// </summary>
+    /// <typeparam name="T">The object's id type.</typeparam>
+    /// <param name="wire">The filter field (<c>hostid</c>).</param>
+    public IReadOnlyList<T>? Ids<T>(string wire) => Anded.TryGetValue(wire, out IReadOnlySet<object>? values) ? [.. values.Cast<T>()] : null;
+
     /// <summary>A query with no condition.</summary>
     public static ZabbixLoweredQuery None { get; } = new(ReadOnlyDictionary<string, ZabbixFieldValue>.Empty, ReadOnlyDictionary<string, ZabbixFieldValue>.Empty, null, null, null, null, ZabbixQueryParameters.None);
 
@@ -416,7 +427,10 @@ internal sealed record ZabbixLoweredQuery(
             !wildcards && kinds is [ZabbixSearchKind.StartsWith] ? true : null,
             c.Excluded && c.Search.Count > 0 ? true : null,
             wildcards ? true : null,
-            new(c.Values, c.Lists, bounds, c.Tags, evaluations));
+            new(c.Values, c.Lists, bounds, c.Tags, evaluations))
+        {
+            Anded = filterAny ? ReadOnlyDictionary<string, IReadOnlySet<object>>.Empty : c.Filter,
+        };
     }
 
     private static string Pattern(ZabbixSearchTerm term, bool wildcards)

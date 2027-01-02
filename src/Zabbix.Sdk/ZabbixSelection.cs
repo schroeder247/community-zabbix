@@ -9,7 +9,7 @@ namespace Community.Zabbix;
 
 /// <summary>
 /// Which items a resource is about, in the API's own words: a group by its name or id, a host by its technical name or id, a key —
-/// each narrowing what the level above selected. This <i>is</i> the <c>item.get</c> filter; there is nothing to resolve first.
+/// each narrowing what the level above selected. This <i>is</i> the <c>item.get</c> query; there is nothing to resolve first.
 /// </summary>
 /// <param name="Group">Only hosts in the group of this name.</param>
 /// <param name="Host">Only the host of this technical name.</param>
@@ -51,52 +51,58 @@ internal sealed record ZabbixSelection(string? Group = null, string? Host = null
     /// <returns>The exception that says so, naming the host and the group.</returns>
     public ZabbixNotFoundException HostNotInGroup() => ZabbixNotFoundException.NotInGroup(HostText, GroupText, Host, HostId?.Value);
 
+    /// <summary>Asks for what a value is read from: an item's fields with its latest value, and its host by id and name.</summary>
+    /// <param name="parameters">The query's parameters.</param>
+    public static void ItemFields(ZabbixItemGetParameters parameters) => (parameters.Output, parameters.SelectHosts) = (s_itemFields, s_hostFields);
+
     /// <summary>The items this selection's key might be, however the server's item writes its parameters: every key of that name on the host.</summary>
-    public ZabbixItemGetParameters ToKeySearch() => ToItemGet() with
-    {
-        Filter = null,
-        Search = new() { Key = Key is { } key ? key.Name + "[" : string.Empty },
-        StartSearch = true,
-    };
+    /// <param name="client">The client to read through.</param>
+    public ZabbixQuery<ZabbixItem, ZabbixItemWhere, ZabbixItemSort, ZabbixItemGetParameters> SameNamedItems(ZabbixClient client)
+        => Key is { } key ? (this with { Key = null }).Items(client).Where(i => i.Key.StartsWith(key.Name + "[")) : Items(client);
 
     /// <summary>
-    /// The wire form of this selection: hosts' items only (<c>templated: false</c>), since <c>item.get</c> answers templates'
-    /// items too unless told not to, and a scope is a set of hosts.
+    /// The items this selection is about: hosts' items only (<c>templated: false</c>), since <c>item.get</c> answers
+    /// templates' items too unless told not to, and a scope is a set of hosts.
     /// </summary>
-    public ZabbixItemGetParameters ToItemGet() => new()
+    /// <param name="client">The client to read through.</param>
+    public ZabbixQuery<ZabbixItem, ZabbixItemWhere, ZabbixItemSort, ZabbixItemGetParameters> Items(ZabbixClient client)
     {
-        Output = s_itemFields,
-        ItemIds = ItemId is { } itemId ? [itemId] : null,
-        HostName = Host,
-        HostIds = HostId is { } hostId ? [hostId] : null,
-        Group = Group,
-        GroupIds = GroupId is { } groupId ? [groupId] : null,
-        Templated = false,
-        Filter = Key is { } key ? new() { Key = [key] } : null,
-        SelectHosts = s_hostFields,
-        Sort = [ZabbixItemFields.ItemId],
-    };
+        ZabbixQuery<ZabbixItem, ZabbixItemWhere, ZabbixItemSort, ZabbixItemGetParameters> items = client.Items.Where(i => !i.Templated).OrderBy(i => i.ItemId);
+        if (ItemId is { } itemId) items = items.Where(i => i.ItemId == itemId);
+        if (Host is { } host) items = items.Where(i => i.HostName == host);
+        if (HostId is { } hostId) items = items.Where(i => i.HostId == hostId);
+        if (Group is { } group) items = items.Where(i => i.Group == group);
+        if (GroupId is { } groupId) items = items.Where(i => i.GroupId == groupId);
+        if (Key is { } key) items = items.Where(i => i.Key == key);
+        return items;
+    }
 
     /// <summary>
-    /// The <c>host.get</c> that finds this selection's host, by its technical name or its id, and only in its group when it
-    /// has one: the ids a group reached by name was read for (<c>host.get</c> takes a group's ids, never its name), or the
-    /// id a group was reached by.
+    /// This selection's host, by its technical name or its id, and only in its group when it has one: the ids a group
+    /// reached by name was read for (<c>host.get</c> takes a group's ids, never its name), or the id a group was reached by.
+    /// At most two are read, so that a second one shows.
     /// </summary>
+    /// <param name="client">The client to read through.</param>
     /// <param name="groupIds">The ids of the selection's group, read for its name; <see langword="null"/> when there is no group to read.</param>
-    public ZabbixHostGetParameters ToHostGet(IReadOnlyList<ZabbixHostGroupId>? groupIds) => new()
+    public ZabbixQuery<ZabbixHost, ZabbixHostWhere, ZabbixHostSort, ZabbixHostGetParameters> Hosts(ZabbixClient client, IReadOnlyList<ZabbixHostGroupId>? groupIds)
     {
-        HostIds = HostId is { } hostId ? [hostId] : null,
-        GroupIds = groupIds ?? (GroupId is { } groupId ? [groupId] : null),
-        Filter = Host is { } host ? new() { HostName = [host] } : null,
-        Limit = 2,
-    };
+        ZabbixQuery<ZabbixHost, ZabbixHostWhere, ZabbixHostSort, ZabbixHostGetParameters> hosts = client.Hosts.Take(2);
+        if (HostId is { } hostId) hosts = hosts.Where(h => h.HostId == hostId);
+        if (Host is { } host) hosts = hosts.Where(h => h.HostName == host);
+        if (groupIds is not null) hosts = hosts.Where(h => h.GroupId.In(groupIds));
+        else if (GroupId is { } groupId) hosts = hosts.Where(h => h.GroupId == groupId);
+        return hosts;
+    }
 
-    /// <summary>The <c>hostgroup.get</c> that finds this selection's group, by its name or its id.</summary>
-    public ZabbixHostGroupGetParameters ToGroupGet() => new()
+    /// <summary>This selection's group, by its name or its id. At most two are read, so that a second one shows.</summary>
+    /// <param name="client">The client to read through.</param>
+    public ZabbixQuery<ZabbixHostGroup, ZabbixHostGroupWhere, ZabbixHostGroupSort, ZabbixHostGroupGetParameters> Groups(ZabbixClient client)
     {
-        GroupIds = GroupId is { } groupId ? [groupId] : null,
-        Filter = Group is { } group ? new() { Name = [group] } : null,
-    };
+        ZabbixQuery<ZabbixHostGroup, ZabbixHostGroupWhere, ZabbixHostGroupSort, ZabbixHostGroupGetParameters> groups = client.HostGroups.Take(2);
+        if (GroupId is { } groupId) groups = groups.Where(g => g.GroupId == groupId);
+        if (Group is { } group) groups = groups.Where(g => g.Name == group);
+        return groups;
+    }
 
     /// <summary>The depth this selection is, for telemetry: <c>server</c>, <c>group</c>, <c>host</c> or <c>item</c>.</summary>
     public string Scope => Key is not null || ItemId is not null ? "item" : HasHost ? "host" : HasGroup ? "group" : "server";

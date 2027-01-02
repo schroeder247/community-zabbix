@@ -366,7 +366,7 @@ public sealed class HttpTestAndTaskCommandsTests
         Assert.Empty(byName.Errors);
         Assert.Empty(piped.Errors);
         JsonElement lookup = Assert.Single(server.ParamsOf("httptest.get"));
-        Assert.Equal("login", Assert.Single(lookup.GetProperty("filter").GetProperty("name").EnumerateArray()).GetString());
+        Assert.Equal("login", lookup.GetProperty("filter").GetProperty("name").GetString());
         JsonElement[] updates = [.. server.ParamsOf("httptest.update")];
         Assert.Equal(["2"], updates[0].EnumerateArray().Select(request => request.GetProperty("httptestid").GetString()));
         Assert.Equal(["2", "4"], updates[1].EnumerateArray().Select(request => request.GetProperty("httptestid").GetString()));

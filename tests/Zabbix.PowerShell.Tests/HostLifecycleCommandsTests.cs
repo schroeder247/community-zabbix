@@ -152,7 +152,7 @@ public sealed class HostLifecycleCommandsTests
         Assert.Single(named.Output);
         Assert.Single(row.Output);
         Assert.StartsWith("ParameterArgument", Assert.Single(number.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
-        Assert.All(server.ParamsOf("host.get"), request => Assert.Equal("""["web-01"]""", request.GetProperty("filter").GetProperty("host").GetRawText()));
+        Assert.All(server.ParamsOf("host.get"), request => Assert.Equal("\"web-01\"", request.GetProperty("filter").GetProperty("host").GetRawText()));
     }
 
     // These two set the fake clock BEFORE Connect-ZbxServer, so it is the clock of the connection Wait-ZbxHost polls on

@@ -140,22 +140,16 @@ internal sealed partial class ZabbixCmdletEmitter
     private void EmitScopeShape(StringBuilder code, ServiceDescription service, EntityInfo entity, ScopeInfo scope)
     {
         string entityType = Qualified(entity.Read.Name);
-        string parametersType = Qualified(entity.GetParameters.Name);
         FieldDescription select = entity.GetParameters.Fields.First(f => f.Wire == scope.Entry.Select);
-        FieldDescription ids = entity.GetParameters.Fields.First(f => f.Wire == scope.Entry.Id + "s");
         string nameField = entity.NameField ?? entity.IdField;
         code.Append("/// <summary>The shape the ").Append(Prose(entity.Noun)).Append(" commands read a ").Append(scope.Entry.Noun).Append(" by: <c>").Append(service.Object).Append(".get</c> with <c>")
             .Append(select.Wire).Append("</c>, the object identified by its <c>").Append(scope.Entry.Id).Append("</c>.</summary>\n");
         code.Append(GeneratedCode).Append("internal static class ").Append(scope.ShapeClass).Append("\n{\n");
         code.Append("    /// <summary>The shape.</summary>\n");
-        code.Append("    public static global::Community.Zabbix.PowerShell.ZabbixEntityShape<").Append(entityType).Append("> Instance { get; } = global::Community.Zabbix.PowerShell.ZabbixEntityShape.Create<")
-            .Append(entityType).Append(", ").Append(parametersType).Append(">(\n");
+        code.Append("    public static global::Community.Zabbix.PowerShell.ZabbixEntityShape<").Append(entityType).Append("> Instance { get; } = global::Community.Zabbix.PowerShell.ZabbixEntityShape.Create(\n");
         code.Append("        ").Append(Lit(entity.Object)).Append(", ").Append(Lit(scope.Entry.Id)).Append(", ").Append(Lit(nameField)).Append(",\n");
-        code.Append("        entity => global::Community.Zabbix.PowerShell.ZabbixIdValues.Of(entity.").Append(scope.Id.Name).Append("), ").Append(NameOf(entity)).Append(",\n");
-        code.Append("        static (client, parameters, cancellationToken) => client.").Append(entity.Property).Append(".ListAsync(parameters with { ").Append(select.Name).Append(" = true }, cancellationToken),\n");
-        code.Append("        ids => new ").Append(parametersType).Append(" { ").Append(ids.Name).Append(" = ids.Count == 0 ? null : [.. ids]").Append(RequiredEmpties(entity)).Append(" },\n");
-        code.Append("        ").Append(Materialize(entity, parametersType)).Append(",\n");
-        code.Append("        ").Append(parametersType).Append(".FilterableFields.Count == 0 || ").Append(parametersType).Append(".FilterableFields.Contains(").Append(Lit(nameField)).Append("));\n}\n\n");
+        code.Append("        static (").Append(entityType).Append(" entity) => global::Community.Zabbix.PowerShell.ZabbixIdValues.Of(entity.").Append(scope.Id.Name).Append("), ").Append(NameOf(entity)).Append(",\n");
+        code.Append("        ").Append(Selections(entity, ".Where(static where => where." + select.Name + ")", scope.Id.Name, "        ")).Append(");\n}\n\n");
     }
 
     // The scope's parameters of a Set- or Remove-: the ids, typed as the scope's own, and the switch.

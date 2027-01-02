@@ -2014,7 +2014,7 @@ class Merger:
                 # a filter with no whitelist goes to CApiService::dbFilter, which skips, without an error, a field whose
                 # column is not of a DB::SUPPORTED_FILTER_TYPES type (CApiService.php 7.0:1037-1041, 8.0:865-868): a text
                 # or blob column (a trigger's comments) is never a condition, and the get answers as if it was not given
-                unfilterable = sorted(self.unfilterable_columns(pv, present))
+                unfilterable = sorted(self.unfilterable_columns(pv, present) | set(self.overlay.get('unfilterable', {}).get(api, [])))
                 if unfilterable:
                     record.extra['unfilterable'] = unfilterable
             if searchable:

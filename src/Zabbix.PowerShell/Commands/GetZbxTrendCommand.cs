@@ -68,14 +68,15 @@ public sealed class GetZbxTrendCommand : ZabbixServerCmdlet
         {
             IReadOnlyList<ulong>? ids = Item is null ? null : await ResolveAsync(Item, cancellationToken).ConfigureAwait(false);
             if (ids is { Count: 0 }) return (IReadOnlyList<ZabbixTrendRecord>)[];
-            var parameters = new ZabbixTrendGetParameters
+            var query = ids is null ? ZabbixClient.Trends.AsQuery() : ZabbixClient.Trends.Where(t => t.ItemId.In([.. ids]));
+            if (From is { } start)
             {
-                ItemIds = ids is null ? null : [.. ids],
-                TimeFrom = From,
-                TimeTo = Till,
-                Limit = Paging.Limit,
-            };
-            return await NamedAsync(await ZabbixClient.Trends.ListAsync(parameters, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
+                var from = DateTimeOffset.FromUnixTimeSeconds(start.ToUnixTimeSeconds());      // the whole second it falls in
+                query = query.Where(t => t.Clock >= from);
+            }
+            if (Till is { } till) query = query.Where(t => t.Clock <= till);
+            if (Paging.Limit is { } limit) query = query.Take(limit);
+            return await NamedAsync(await query.ToListAsync(cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
         }, out IReadOnlyList<ZabbixTrendRecord>? trends, Item);
         if (trends is not null) WritePaged(trends);
     }

@@ -38,7 +38,7 @@ public sealed class GlobalUserMacroTests
         Assert.Empty(server.ParamsOf("usermacro.create"));
         JsonElement read = Assert.Single(server.ParamsOf("usermacro.get"));
         Assert.True(read.GetProperty("globalmacro").GetBoolean());
-        Assert.Equal("3", read.GetProperty("globalmacroids").EnumerateArray().Single().GetString());
+        Assert.Equal("3", read.GetProperty("filter").GetProperty("globalmacroid").GetString());
         ZabbixUserMacro created = Assert.IsType<ZabbixUserMacro>(Assert.Single(run.Output).BaseObject);
         Assert.Equal(new ZabbixGlobalMacroId(3), created.GlobalMacroId);
         Assert.Null(created.HostMacroId);
@@ -153,7 +153,7 @@ public sealed class GlobalUserMacroTests
         // -PassThru reads the global macro back: by its id, among the global ones.
         JsonElement read = server.ParamsOf("usermacro.get").Last();
         Assert.True(read.GetProperty("globalmacro").GetBoolean());
-        Assert.Equal("3", read.GetProperty("globalmacroids").EnumerateArray().Single().GetString());
+        Assert.Equal("3", read.GetProperty("filter").GetProperty("globalmacroid").GetString());
         Assert.Equal(new ZabbixGlobalMacroId(3), Assert.IsType<ZabbixUserMacro>(Assert.Single(run.Output).BaseObject).GlobalMacroId);
     }
 

@@ -213,11 +213,14 @@ host prototype and template create requests (the visible name is `-DisplayName`)
 `-HostReference` on `Get-` filters — and keeps `-Host` as its alias; a `Set-`'s `-NewName` takes none, since `-Host`
 would read as the host to change.
 
-**Entity shape** — each entity is registered once in `ZabbixEntities` (`ZabbixEntityShape.Create<TEntity, TParameters>`:
-API name, id and name fields, the entity's typed `ListAsync`, and whether the get's filter takes the name field, from its
-parameters' `FilterableFields`). It is what turns a name into an id (an exact `filter`, or a `search` compared exactly
-in the module where the filter refuses the name) and what completion fetches, through the typed client, so its version
-gate refuses a method the server does not have before anything is sent. The generator emits the table.
+**Entity shape** — each entity is registered once in `ZabbixEntities` (`ZabbixEntityShape.Create`: API name, id and name fields,
+and its selections). A selection is the SDK's typed query over the entity's own client, as an application writes it
+([ADR 0032](../adr/0032-typed-linq-query.md), section 8): by id `where.HostId.In(ids)`, by name `where.HostName.In(names)`, by
+pattern `where.HostName.Like(pattern)`. An entity whose get's filter refuses the name (`mfa.get`, `userdirectory.get`) has no
+condition by name: its name is searched and compared exactly in the module. The shape turns a name into an id, and completion
+and every generated `Get-` select through it, so the typed client's version gate refuses a method the server does not have before
+anything is sent. The generator emits the table. A hand-written command reads with a query of its own; `QueryUseTests` refuses a
+get's parameters written by hand.
 
 Rules every command follows (the bases enforce them; `ModuleShapeTests` checks the rest by reflection):
 - all I/O goes through `TryRun`/`WriteAll` with `StopToken`; nothing calls `WriteObject` off the pipeline thread;
