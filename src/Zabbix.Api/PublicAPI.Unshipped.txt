@@ -11435,8 +11435,6 @@ Community.Zabbix.Requests.ZabbixTemplateGetFilter.HostName.get -> System.Collect
 Community.Zabbix.Requests.ZabbixTemplateGetFilter.HostName.set -> void
 Community.Zabbix.Requests.ZabbixTemplateGetFilter.LinkType.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTemplateLinkType>?
 Community.Zabbix.Requests.ZabbixTemplateGetFilter.LinkType.set -> void
-Community.Zabbix.Requests.ZabbixTemplateGetFilter.TemplateId.get -> System.Collections.Generic.IReadOnlyList<Community.Zabbix.ZabbixTemplateId>?
-Community.Zabbix.Requests.ZabbixTemplateGetFilter.TemplateId.set -> void
 Community.Zabbix.Requests.ZabbixTemplateGetFilter.Uuid.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Community.Zabbix.Requests.ZabbixTemplateGetFilter.Uuid.set -> void
 Community.Zabbix.Requests.ZabbixTemplateGetFilter.VendorName.get -> System.Collections.Generic.IReadOnlyList<string!>?
@@ -14505,6 +14503,7 @@ Community.Zabbix.ZabbixApmSpanWhere.SpanKind.get -> Community.Zabbix.ZabbixFilte
 Community.Zabbix.ZabbixApmSpanWhere.SpanName.get -> Community.Zabbix.ZabbixTextField<Community.Zabbix.ZabbixApmSpan!, string!>!
 Community.Zabbix.ZabbixApmSpanWhere.StatusCode.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixApmSpan!, string!>!
 Community.Zabbix.ZabbixApmSpanWhere.StatusMessage.get -> Community.Zabbix.ZabbixTextField<Community.Zabbix.ZabbixApmSpan!, string!>!
+Community.Zabbix.ZabbixApmSpanWhere.Duration.get -> Community.Zabbix.ZabbixRangeField<Community.Zabbix.ZabbixApmSpan!, System.TimeSpan>!
 Community.Zabbix.ZabbixApmSpanWhere.Timestamp.get -> Community.Zabbix.ZabbixRangeField<Community.Zabbix.ZabbixApmSpan!, System.DateTimeOffset>!
 Community.Zabbix.ZabbixApmSpanWhere.TraceId.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixApmSpan!, System.Diagnostics.ActivityTraceId>!
 Community.Zabbix.ZabbixApmSpanWhere.TraceState.get -> Community.Zabbix.ZabbixTextField<Community.Zabbix.ZabbixApmSpan!, string!>!
@@ -14597,6 +14596,7 @@ Community.Zabbix.ZabbixApmTraceWhere.SpanKind.get -> Community.Zabbix.ZabbixFilt
 Community.Zabbix.ZabbixApmTraceWhere.SpanName.get -> Community.Zabbix.ZabbixTextField<Community.Zabbix.ZabbixApmTrace!, string!>!
 Community.Zabbix.ZabbixApmTraceWhere.StatusCode.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixApmTrace!, string!>!
 Community.Zabbix.ZabbixApmTraceWhere.StatusMessage.get -> Community.Zabbix.ZabbixTextField<Community.Zabbix.ZabbixApmTrace!, string!>!
+Community.Zabbix.ZabbixApmTraceWhere.Duration.get -> Community.Zabbix.ZabbixRangeField<Community.Zabbix.ZabbixApmTrace!, System.TimeSpan>!
 Community.Zabbix.ZabbixApmTraceWhere.Timestamp.get -> Community.Zabbix.ZabbixRangeField<Community.Zabbix.ZabbixApmTrace!, System.DateTimeOffset>!
 Community.Zabbix.ZabbixApmTraceWhere.TraceId.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixApmTrace!, System.Diagnostics.ActivityTraceId>!
 Community.Zabbix.ZabbixApmTraceWhere.TraceState.get -> Community.Zabbix.ZabbixTextField<Community.Zabbix.ZabbixApmTrace!, string!>!
@@ -16374,17 +16374,17 @@ Community.Zabbix.ZabbixEventWhere.Action.get -> Community.Zabbix.ZabbixValueFiel
 Community.Zabbix.ZabbixEventWhere.ActionUserId.get -> Community.Zabbix.ZabbixListField<Community.Zabbix.ZabbixEvent!, Community.Zabbix.ZabbixUserId>!
 Community.Zabbix.ZabbixEventWhere.CauseEventId.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixEvent!, Community.Zabbix.ZabbixEventId>!
 Community.Zabbix.ZabbixEventWhere.Clock.get -> Community.Zabbix.ZabbixRangeField<Community.Zabbix.ZabbixEvent!, System.DateTimeOffset>!
-Community.Zabbix.ZabbixEventWhere.EventId.get -> Community.Zabbix.ZabbixRangeField<Community.Zabbix.ZabbixEvent!, Community.Zabbix.ZabbixEventId>!
+Community.Zabbix.ZabbixEventWhere.EventId.get -> Community.Zabbix.ZabbixIdRangeField<Community.Zabbix.ZabbixEvent!, Community.Zabbix.ZabbixEventId>!
 Community.Zabbix.ZabbixEventWhere.GroupId.get -> Community.Zabbix.ZabbixListField<Community.Zabbix.ZabbixEvent!, Community.Zabbix.ZabbixHostGroupId>!
 Community.Zabbix.ZabbixEventWhere.HostId.get -> Community.Zabbix.ZabbixListField<Community.Zabbix.ZabbixEvent!, Community.Zabbix.ZabbixHostId>!
 Community.Zabbix.ZabbixEventWhere.Name.get -> Community.Zabbix.ZabbixTextField<Community.Zabbix.ZabbixEvent!, string!>!
 Community.Zabbix.ZabbixEventWhere.ObjectId.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixEvent!, ulong>!
-Community.Zabbix.ZabbixEventWhere.ObjectType.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixEvent!, Community.Zabbix.ZabbixEventObject>!
+Community.Zabbix.ZabbixEventWhere.ObjectType.get -> Community.Zabbix.ZabbixValueField<Community.Zabbix.ZabbixEvent!, Community.Zabbix.ZabbixEventObject>!
 Community.Zabbix.ZabbixEventWhere.ProblemTimeFrom.get -> Community.Zabbix.ZabbixValueField<Community.Zabbix.ZabbixEvent!, System.DateTimeOffset>!
 Community.Zabbix.ZabbixEventWhere.ProblemTimeTo.get -> Community.Zabbix.ZabbixValueField<Community.Zabbix.ZabbixEvent!, System.DateTimeOffset>!
 Community.Zabbix.ZabbixEventWhere.Severities.get -> Community.Zabbix.ZabbixListField<Community.Zabbix.ZabbixEvent!, Community.Zabbix.ZabbixSeverity>!
 Community.Zabbix.ZabbixEventWhere.Severity.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixEvent!, Community.Zabbix.ZabbixSeverity>!
-Community.Zabbix.ZabbixEventWhere.Source.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixEvent!, Community.Zabbix.ZabbixEventSource>!
+Community.Zabbix.ZabbixEventWhere.Source.get -> Community.Zabbix.ZabbixValueField<Community.Zabbix.ZabbixEvent!, Community.Zabbix.ZabbixEventSource>!
 Community.Zabbix.ZabbixEventWhere.Suppressed.get -> Community.Zabbix.ZabbixSwitch<Community.Zabbix.ZabbixEvent!>!
 Community.Zabbix.ZabbixEventWhere.Symptom.get -> Community.Zabbix.ZabbixSwitch<Community.Zabbix.ZabbixEvent!>!
 Community.Zabbix.ZabbixEventWhere.Tags.get -> Community.Zabbix.ZabbixTagsField<Community.Zabbix.ZabbixEvent!>!
@@ -16756,6 +16756,7 @@ Community.Zabbix.ZabbixHistoryRecord.ZabbixHistoryRecord() -> void
 Community.Zabbix.ZabbixHistoryRecordFields
 Community.Zabbix.ZabbixHistorySort
 Community.Zabbix.ZabbixHistorySort.Clock.get -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixHistoryRecord!>
+Community.Zabbix.ZabbixHistorySort.ClockNanoseconds.get -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixHistoryRecord!>
 Community.Zabbix.ZabbixHistorySort.ItemId.get -> Community.Zabbix.ZabbixField<Community.Zabbix.ZabbixHistoryRecord!>
 Community.Zabbix.ZabbixHistoryWhere
 Community.Zabbix.ZabbixHistoryWhere.Clock.get -> Community.Zabbix.ZabbixRangeField<Community.Zabbix.ZabbixHistoryRecord!, System.DateTimeOffset>!
@@ -19843,17 +19844,17 @@ Community.Zabbix.ZabbixProblemWhere.ActionUserId.get -> Community.Zabbix.ZabbixL
 Community.Zabbix.ZabbixProblemWhere.CauseEventId.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixProblem!, Community.Zabbix.ZabbixEventId>!
 Community.Zabbix.ZabbixProblemWhere.Clock.get -> Community.Zabbix.ZabbixRangeField<Community.Zabbix.ZabbixProblem!, System.DateTimeOffset>!
 Community.Zabbix.ZabbixProblemWhere.CorrelationId.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixProblem!, Community.Zabbix.ZabbixCorrelationId>!
-Community.Zabbix.ZabbixProblemWhere.EventId.get -> Community.Zabbix.ZabbixRangeField<Community.Zabbix.ZabbixProblem!, Community.Zabbix.ZabbixEventId>!
+Community.Zabbix.ZabbixProblemWhere.EventId.get -> Community.Zabbix.ZabbixIdRangeField<Community.Zabbix.ZabbixProblem!, Community.Zabbix.ZabbixEventId>!
 Community.Zabbix.ZabbixProblemWhere.GroupId.get -> Community.Zabbix.ZabbixListField<Community.Zabbix.ZabbixProblem!, Community.Zabbix.ZabbixHostGroupId>!
 Community.Zabbix.ZabbixProblemWhere.HostId.get -> Community.Zabbix.ZabbixListField<Community.Zabbix.ZabbixProblem!, Community.Zabbix.ZabbixHostId>!
 Community.Zabbix.ZabbixProblemWhere.Name.get -> Community.Zabbix.ZabbixTextField<Community.Zabbix.ZabbixProblem!, string!>!
 Community.Zabbix.ZabbixProblemWhere.ObjectId.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixProblem!, ulong>!
-Community.Zabbix.ZabbixProblemWhere.ObjectType.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixProblem!, Community.Zabbix.ZabbixEventObject>!
+Community.Zabbix.ZabbixProblemWhere.ObjectType.get -> Community.Zabbix.ZabbixValueField<Community.Zabbix.ZabbixProblem!, Community.Zabbix.ZabbixEventObject>!
 Community.Zabbix.ZabbixProblemWhere.Recent.get -> Community.Zabbix.ZabbixFlag<Community.Zabbix.ZabbixProblem!>!
 Community.Zabbix.ZabbixProblemWhere.RecoveryEventId.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixProblem!, Community.Zabbix.ZabbixEventId>!
 Community.Zabbix.ZabbixProblemWhere.Severities.get -> Community.Zabbix.ZabbixListField<Community.Zabbix.ZabbixProblem!, Community.Zabbix.ZabbixSeverity>!
 Community.Zabbix.ZabbixProblemWhere.Severity.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixProblem!, Community.Zabbix.ZabbixSeverity>!
-Community.Zabbix.ZabbixProblemWhere.Source.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixProblem!, Community.Zabbix.ZabbixEventSource>!
+Community.Zabbix.ZabbixProblemWhere.Source.get -> Community.Zabbix.ZabbixValueField<Community.Zabbix.ZabbixProblem!, Community.Zabbix.ZabbixEventSource>!
 Community.Zabbix.ZabbixProblemWhere.Suppressed.get -> Community.Zabbix.ZabbixSwitch<Community.Zabbix.ZabbixProblem!>!
 Community.Zabbix.ZabbixProblemWhere.Symptom.get -> Community.Zabbix.ZabbixSwitch<Community.Zabbix.ZabbixProblem!>!
 Community.Zabbix.ZabbixProblemWhere.Tags.get -> Community.Zabbix.ZabbixTagsField<Community.Zabbix.ZabbixProblem!>!
@@ -21295,7 +21296,7 @@ Community.Zabbix.ZabbixTemplateWhere.LinkType.get -> Community.Zabbix.ZabbixFilt
 Community.Zabbix.ZabbixTemplateWhere.ParentTemplateId.get -> Community.Zabbix.ZabbixListField<Community.Zabbix.ZabbixTemplate!, Community.Zabbix.ZabbixTemplateId>!
 Community.Zabbix.ZabbixTemplateWhere.Readme.get -> Community.Zabbix.ZabbixSearchField<Community.Zabbix.ZabbixTemplate!>!
 Community.Zabbix.ZabbixTemplateWhere.Tags.get -> Community.Zabbix.ZabbixTagsField<Community.Zabbix.ZabbixTemplate!>!
-Community.Zabbix.ZabbixTemplateWhere.TemplateId.get -> Community.Zabbix.ZabbixFilterField<Community.Zabbix.ZabbixTemplate!, Community.Zabbix.ZabbixTemplateId>!
+Community.Zabbix.ZabbixTemplateWhere.TemplateId.get -> Community.Zabbix.ZabbixListField<Community.Zabbix.ZabbixTemplate!, Community.Zabbix.ZabbixTemplateId>!
 Community.Zabbix.ZabbixTemplateWhere.TriggerId.get -> Community.Zabbix.ZabbixListField<Community.Zabbix.ZabbixTemplate!, Community.Zabbix.ZabbixTriggerId>!
 Community.Zabbix.ZabbixTemplateWhere.Uuid.get -> Community.Zabbix.ZabbixTextField<Community.Zabbix.ZabbixTemplate!, string!>!
 Community.Zabbix.ZabbixTemplateWhere.VendorName.get -> Community.Zabbix.ZabbixTextField<Community.Zabbix.ZabbixTemplate!, string!>!

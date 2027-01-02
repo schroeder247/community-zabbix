@@ -240,8 +240,8 @@ public sealed class ParameterShapeTests
         Assert.Empty(run.Errors);
         System.Text.Json.JsonElement sent = Assert.Single(server.ParamsOf("usermacro.get"));
         string selected = sent.TryGetProperty("filter", out System.Text.Json.JsonElement filter)
-            ? filter.GetProperty("macro").EnumerateArray().Single().GetString()!
-            : sent.GetProperty("search").GetProperty("macro").EnumerateArray().Single().GetString()!;
+            ? filter.GetProperty("macro").GetString()!
+            : sent.GetProperty("search").GetProperty("macro").GetString()!;
         Assert.Equal(wire, selected);
         Assert.False(sent.TryGetProperty("filter", out System.Text.Json.JsonElement f) && f.TryGetProperty("description", out _));
     }
@@ -912,7 +912,7 @@ public sealed class ParameterShapeTests
 
         Assert.Empty(run.Errors);
         JsonElement lookup = Assert.Single(server.ParamsOf("host.get"));
-        Assert.Equal("web-01", Assert.Single(lookup.GetProperty("filter").GetProperty("host").EnumerateArray()).GetString());
+        Assert.Equal("web-01", lookup.GetProperty("filter").GetProperty("host").GetString());
         Assert.Equal("10084", Assert.Single(server.ParamsOf("item.create")).GetProperty("hostid").GetString());
         Assert.Equal(["host.get", "item.create", "item.get"], server.Calls.Select(call => call.Method).Where(method => method is not "user.get" and not "apiinfo.version"));
     }

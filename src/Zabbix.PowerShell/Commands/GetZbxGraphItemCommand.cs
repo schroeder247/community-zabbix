@@ -60,14 +60,10 @@ public sealed class GetZbxGraphItemCommand : ZabbixServerCmdlet
                 ? await ResolveAsync(Graph!, cancellationToken).ConfigureAwait(false)
                 : await ResolveAsync(Item!, cancellationToken).ConfigureAwait(false);
             if (ids.Count == 0) return (IReadOnlyList<ZabbixGraphItem>)[];
-            var parameters = new ZabbixGraphItemGetParameters
-            {
-                GraphIds = ParameterSetName == ByGraph ? [.. ids.Select(ZabbixGraphId.FromUInt64)] : null,
-                ItemIds = ParameterSetName == ByItem ? [.. ids.Select(ZabbixItemId.FromUInt64)] : null,
-                Limit = Paging.Limit,
-                SelectGraphs = Includes(Include, "Graphs") ? ZabbixOutput.Extend : null,
-            };
-            return await NamedAsync(await ZabbixClient.GraphItems.ListAsync(parameters, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
+            var query = ParameterSetName == ByGraph ? ZabbixClient.GraphItems.Where(i => i.GraphId.In([.. ids])) : ZabbixClient.GraphItems.Where(i => i.ItemId.In([.. ids]));
+            if (Paging.Limit is { } limit) query = query.Take(limit);
+            if (Includes(Include, "Graphs")) query = query.Include(i => i.Graphs);
+            return await NamedAsync(await query.ToListAsync(cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
         }, out IReadOnlyList<ZabbixGraphItem>? items, target);
         if (items is not null) WritePaged(items);
     }

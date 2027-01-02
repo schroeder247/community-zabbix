@@ -86,12 +86,9 @@ internal static class ZabbixDashboardShorthand
             IDictionary reference = item as IDictionary ?? throw new ArgumentException("a widget's item shorthand is @{ host = ..; key = .. }");
             string host = Text(reference, "host") ?? throw new ArgumentException("a widget's item = @{ host; key } needs a 'host'");
             string key = Text(reference, "key") ?? throw new ArgumentException("a widget's item = @{ host; key } needs a 'key'");
-            var parameters = new ZabbixItemGetParameters
-            {
-                Filter = new() { Key = [ZabbixItemKey.Parse(key)] },
-                HostIds = [await api.ResolveNamedAsync<ZabbixHost>(host, cancellationToken).ConfigureAwait(false)],
-            };
-            IReadOnlyList<ZabbixItem> items = await api.Api.Items.ListAsync(parameters, cancellationToken).ConfigureAwait(false);
+            ZabbixItemKey itemKey = ZabbixItemKey.Parse(key);
+            ZabbixHostId hostId = await api.ResolveNamedAsync<ZabbixHost>(host, cancellationToken).ConfigureAwait(false);
+            IReadOnlyList<ZabbixItem> items = await api.Api.Items.Where(i => i.HostId == hostId && i.Key == itemKey).ToListAsync(cancellationToken).ConfigureAwait(false);
             ZabbixItemId itemId = items is [{ ItemId: { } only }] ? only
                 : throw new ZabbixParameterException("ZabbixReferenceNotFound", nameof(PublishZbxDashboardCommand.Document), $"-Document: no item has the key '{key}' on host '{host}'; nothing was changed");
             fields.Add(Field(ItemFieldType, "itemid.0", itemId.ToString(CultureInfo.InvariantCulture)));
@@ -104,12 +101,8 @@ internal static class ZabbixDashboardShorthand
     // name two of its graphs share is refused.
     private static async Task<ulong> HostGraphIdAsync(string host, string name, PublishZbxDashboardCommand api, CancellationToken cancellationToken)
     {
-        var parameters = new ZabbixGraphGetParameters
-        {
-            Filter = new() { Name = [name] },
-            HostIds = [await api.ResolveNamedAsync<ZabbixHost>(host, cancellationToken).ConfigureAwait(false)],
-        };
-        ulong[] graphs = [.. (await api.Api.Graphs.ListAsync(parameters, cancellationToken).ConfigureAwait(false))
+        ZabbixHostId hostId = await api.ResolveNamedAsync<ZabbixHost>(host, cancellationToken).ConfigureAwait(false);
+        ulong[] graphs = [.. (await api.Api.Graphs.Where(g => g.HostId == hostId && g.Name == name).ToListAsync(cancellationToken).ConfigureAwait(false))
             .Where(graph => string.Equals(graph.Name, name, StringComparison.Ordinal)).Select(graph => graph.GraphId).OfType<ZabbixGraphId>().Select(id => id.Value).Distinct()];
         return graphs switch
         {

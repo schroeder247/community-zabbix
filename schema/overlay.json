@@ -33033,6 +33033,12 @@
    "searchWildcardsEnabled"
   ]
  },
+ "unfilterable": {
+  "_source": "A field of the read record that the get's filter compares with something else, so a filter by it never finds the object. template.get answers hostid as templateid (CTemplate.php 7.0:270), and its filter goes to dbFilter over the hosts table (CTemplate.php 7.0:236), whose own templateid column is a host prototype's parent: the filter answers []. templateids compares hostid (CTemplate.php 7.0:129).",
+  "template.get": [
+   "templateid"
+  ]
+ },
  "queries": {
   "_source": "A typed query's Where view (ADR 0032, section 9): what the PHP says about a get's own parameters that the extraction can't. ranges: each pair of bound parameters (or a lone lower bound), the comparison the service makes with each (alert.get's clock > and <, event.get's >= and <=, the APM gets' >= and <), the Where member that states it, and the kind its value takes there when it isn't the parameter's own; read from Zabbix 8.0.0's services and checked against 7.0.32. switches: booleans each version reads both ways (true and false are two requests; every other boolean is a flag, which only 'true' can state). options: parameters that shape the reply or widen the read, never a condition, so the Where view leaves them to Configure. The merge copies each onto its get field as 'query'.",
   "ranges": {

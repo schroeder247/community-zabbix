@@ -51,7 +51,7 @@ public class ZabbixHostGroupResource : ZabbixResource
     /// <returns>The group, or <see langword="null"/> when the server has none of this name or id that the caller may read.</returns>
     public virtual async Task<ZabbixHostGroup?> FindAsync(CancellationToken cancellationToken = default)
     {
-        return ZabbixLookup.Single(await Client.HostGroups.ListAsync(Selection.ToGroupGet() with { Limit = 2 }, cancellationToken).ConfigureAwait(false));
+        return ZabbixLookup.Single(await Selection.Groups(Client).ToListAsync(cancellationToken).ConfigureAwait(false));
     }
 
     /// <summary>Deletes the group.</summary>

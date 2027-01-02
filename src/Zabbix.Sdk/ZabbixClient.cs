@@ -412,15 +412,10 @@ public partial class ZabbixClient : IDisposable, IAsyncDisposable
     public virtual async Task<IReadOnlyList<DnsEndPoint>> GetTrapperNodesAsync(CancellationToken cancellationToken = default)
     {
         ThrowIfDisposed();
-        var active = new ZabbixHANodeGetParameters
-        {
-            Output = [ZabbixHANodeFields.Address, ZabbixHANodeFields.Port, ZabbixHANodeFields.Status],
-            Filter = new() { ["status"] = (long)ZabbixHANodeStatus.Active },
-        };
         List<DnsEndPoint> nodes = [];
-        foreach (ZabbixHANode node in await HANodes.ListAsync(active, cancellationToken).ConfigureAwait(false))
+        foreach (var (address, port) in await HANodes.Where(n => n.Status == ZabbixHANodeStatus.Active).Select(n => ValueTuple.Create(n.Address, n.Port)).ToListAsync(cancellationToken).ConfigureAwait(false))
         {
-            if (!string.IsNullOrEmpty(node.Address)) nodes.Add(new DnsEndPoint(node.Address, node.Port?.Number ?? DefaultTrapperPort));
+            if (!string.IsNullOrEmpty(address)) nodes.Add(new DnsEndPoint(address, port?.Number ?? DefaultTrapperPort));
         }
         return nodes;
     }

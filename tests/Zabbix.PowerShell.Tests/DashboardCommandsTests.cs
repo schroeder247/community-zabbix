@@ -106,9 +106,9 @@ public sealed class DashboardCommandsTests
         Assert.False(widgets[0].TryGetProperty("graph", out _));
         Assert.Equal("""[{"type":4,"name":"itemid.0","value":"501"}]""", widgets[1].GetProperty("fields").GetRawText());
         Assert.False(widgets[2].TryGetProperty("fields", out _));
-        Assert.Equal("""["CPU utilization"]""", Assert.Single(server.ParamsOf("graph.get")).GetProperty("filter").GetProperty("name").GetRawText());
+        Assert.Equal("\"CPU utilization\"", Assert.Single(server.ParamsOf("graph.get")).GetProperty("filter").GetProperty("name").GetRawText());
         JsonElement itemQuery = Assert.Single(server.ParamsOf("item.get"));
-        Assert.Equal("""["system.cpu.load"]""", itemQuery.GetProperty("filter").GetProperty("key_").GetRawText());
+        Assert.Equal("\"system.cpu.load\"", itemQuery.GetProperty("filter").GetProperty("key_").GetRawText());
     }
 
     [Fact]

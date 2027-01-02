@@ -53,11 +53,104 @@ public sealed class TypedQueryTests
             .Where(h => h.HostId.In(10084UL, 10085UL))
             .ToListAsync(Cancel));
 
-        Assert.Equal(Json(typed, "filter"), Json(await SentAsync(ZabbixApiMethod.HostGet, zabbix => zabbix.Hosts
+        Assert.Equal(Json(typed, "hostids"), Json(await SentAsync(ZabbixApiMethod.HostGet, zabbix => zabbix.Hosts
             .Where(h => h.HostId == 10084UL)
-            .ToListAsync(Cancel)), "filter"));
-        Assert.Contains("10084", Json(typed, "filter"), StringComparison.Ordinal);
-        Assert.Contains("10085", Json(number, "filter"), StringComparison.Ordinal);
+            .ToListAsync(Cancel)), "hostids"));
+        Assert.Equal("""["10084"]""", Json(typed, "hostids"));
+        Assert.Equal("""["10084","10085"]""", Json(number, "hostids"));
+    }
+
+    // A get reads its own ids from its *ids option, which every object has; template.get answers nothing to
+    // filter.templateid (CTemplate.php 7.0:270), and history.get checks a user's rights to itemids alone without reading
+    // every item (CHistory.php 7.0:127).
+    [Fact]
+    public async Task An_own_id_goes_to_the_gets_id_list_beside_the_other_conditions()
+    {
+        JsonElement host = await SentAsync(ZabbixApiMethod.HostGet, zabbix => zabbix.Hosts
+            .Where(h => h.HostId.In(1, 2) && h.Status == ZabbixHostStatus.Enabled)
+            .ToListAsync(Cancel));
+        JsonElement template = await SentAsync(ZabbixApiMethod.TemplateGet, zabbix => zabbix.Templates
+            .Where(t => t.TemplateId == 10001)
+            .ToListAsync(Cancel));
+        JsonElement history = await SentAsync(ZabbixApiMethod.HistoryGet, zabbix => zabbix.History
+            .Where(h => h.ItemId == 7)
+            .ToListAsync(Cancel));
+
+        Assert.Equal(("""["1","2"]""", """{"status":0}"""), (Json(host, "hostids"), Json(host, "filter")));
+        Assert.Equal(("""["10001"]""", "(absent)"), (Json(template, "templateids"), Json(template, "filter")));
+        Assert.Equal(("""["7"]""", "(absent)"), (Json(history, "itemids"), Json(history, "filter")));
+    }
+
+    [Fact]
+    public async Task An_own_id_ored_with_another_field_stays_in_the_filter()
+    {
+        JsonElement sent = await SentAsync(ZabbixApiMethod.HostGet, zabbix => zabbix.Hosts
+            .Where(h => h.HostId == 1 || h.HostName == "web-01")
+            .ToListAsync(Cancel));
+
+        Assert.Equal(("(absent)", "true"), (Json(sent, "hostids"), Json(sent, "searchByAny")));
+        Assert.Contains("\"hostid\"", Json(sent, "filter"), StringComparison.Ordinal);
+    }
+
+    // event.get and problem.get default source and object to trigger events (CEvent.php 7.0:56), so the two are the get's
+    // own parameters: a filter beside the default matches nothing.
+    [Fact]
+    public async Task An_events_source_and_object_replace_the_gets_defaults()
+    {
+        JsonElement events = await SentAsync(ZabbixApiMethod.EventGet, zabbix => zabbix.Events
+            .Where(e => e.Source == ZabbixEventSource.Internal && e.ObjectType == ZabbixEventObject.Item)
+            .ToListAsync(Cancel));
+        JsonElement problems = await SentAsync(ZabbixApiMethod.ProblemGet, zabbix => zabbix.Problems
+            .Where(p => p.Source == ZabbixEventSource.Internal)
+            .ToListAsync(Cancel));
+
+        Assert.Equal(("3", "4", "(absent)"), (Json(events, "source"), Json(events, "object"), Json(events, "filter")));
+        Assert.Equal(("3", "(absent)"), (Json(problems, "source"), Json(problems, "filter")));
+    }
+
+    [Fact]
+    public async Task Several_event_ids_go_to_the_id_list_and_a_range_to_its_bounds()
+    {
+        JsonElement listed = await SentAsync(ZabbixApiMethod.EventGet, zabbix => zabbix.Events
+            .Where(e => e.EventId.In(5, 9) && e.EventId >= 4)
+            .ToListAsync(Cancel));
+
+        Assert.Equal(("""["5","9"]""", "4", "(absent)"), (Json(listed, "eventids"), Json(listed, "eventid_from").Trim('"'), Json(listed, "eventid_till")));
+    }
+
+    // One id is the list of one, so the server looks it up by its key; the two bounds stay for a range.
+    [Fact]
+    public async Task One_event_id_is_a_list_and_between_is_the_bounds()
+    {
+        JsonElement one = await SentAsync(ZabbixApiMethod.EventGet, zabbix => zabbix.Events.Where(e => e.EventId == 5).ToListAsync(Cancel));
+        JsonElement strict = await SentAsync(ZabbixApiMethod.ProblemGet, zabbix => zabbix.Problems.Where(p => p.EventId > 5 && p.EventId < 9).ToListAsync(Cancel));
+        JsonElement both = await SentAsync(ZabbixApiMethod.EventGet, zabbix => zabbix.Events.Where(e => e.EventId.Between(5, 9)).ToListAsync(Cancel));
+
+        Assert.Equal(("""["5"]""", "(absent)", "(absent)"), (Json(one, "eventids"), Json(one, "eventid_from"), Json(one, "eventid_till")));
+        Assert.Equal(("6", "8", "(absent)"), (Json(strict, "eventid_from").Trim('"'), Json(strict, "eventid_till").Trim('"'), Json(strict, "eventids")));
+        Assert.Equal(("5", "9"), (Json(both, "eventid_from").Trim('"'), Json(both, "eventid_till").Trim('"')));
+    }
+
+    // The APM gets compare a duration in nanoseconds, so a bound below a second is sent as it is, not rounded to one.
+    [Fact]
+    public async Task A_duration_range_is_sent_in_nanoseconds()
+    {
+        DateTimeOffset from = DateTimeOffset.FromUnixTimeSeconds(1_700_000_000);
+        JsonElement sent = await SentAsync(ZabbixApiMethod.ApmSpanGet, zabbix => zabbix.ApmSpans
+            .Where(s => s.Timestamp >= from && s.Timestamp < from.AddHours(1) && s.Duration >= TimeSpan.FromMilliseconds(1.5) && s.Duration <= TimeSpan.FromSeconds(2))
+            .ToListAsync(Cancel), new Version(8, 0, 0));
+
+        Assert.Equal(("1500000", "2000000000"), (Json(sent, "min_duration").Trim('"'), Json(sent, "max_duration").Trim('"')));
+    }
+
+    [Fact]
+    public async Task History_sorts_by_the_nanoseconds_after_the_clock()
+    {
+        JsonElement sent = await SentAsync(ZabbixApiMethod.HistoryGet, zabbix => zabbix.History
+            .OrderByDescending(h => h.Clock).ThenByDescending(h => h.ClockNanoseconds)
+            .ToListAsync(Cancel));
+
+        Assert.Equal(("""["clock","ns"]""", """["DESC","DESC"]"""), (Json(sent, "sortfield"), Json(sent, "sortorder")));
     }
 
     [Fact]

@@ -140,8 +140,7 @@ public sealed class PublishZbxDashboardCommand : ZabbixServerCmdlet
 
         if (!TryRun(async cancellationToken =>
         {
-            var byName = new ZabbixDashboardGetParameters { Filter = new() { Name = [request.Name!] } };
-            IReadOnlyList<ZabbixDashboard> existing = await ZabbixClient.Dashboards.ListAsync(byName, cancellationToken).ConfigureAwait(false);
+            IReadOnlyList<ZabbixDashboard> existing = await ZabbixClient.Dashboards.Where(d => d.Name == request.Name!).ToListAsync(cancellationToken).ConfigureAwait(false);
             ZabbixDashboardId id;
             if (existing.Count > 0)
             {
@@ -166,8 +165,7 @@ public sealed class PublishZbxDashboardCommand : ZabbixServerCmdlet
                 id = await ZabbixClient.Dashboards.CreateAsync(request, cancellationToken).ConfigureAwait(false);
             }
             if (!PassThru.IsPresent) return null;
-            IReadOnlyList<ZabbixDashboard> published = await ZabbixClient.Dashboards.ListAsync(new ZabbixDashboardGetParameters { DashboardIds = [id] }, cancellationToken).ConfigureAwait(false);
-            return published.Count > 0 ? published[0] : null;
+            return await ZabbixClient.Dashboards.Where(d => d.DashboardId == id).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         }, out ZabbixDashboard? dashboard, request.Name)) return;
         if (dashboard is not null) WriteResult(dashboard);
     }
