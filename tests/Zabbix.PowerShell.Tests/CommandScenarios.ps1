@@ -13,6 +13,7 @@ $clock = [DateTimeOffset]::FromUnixTimeSeconds(1700000000)
 $root = [IO.Directory]::CreateTempSubdirectory('zbx-scenarios-').FullName
 
 function Check([string] $case, [scriptblock] $body, [string] $errorId, [string] $method) {
+    $checkpoint.Invoke($case)
     $requests.Clear()
     try {
         $null = & $body
@@ -29,7 +30,7 @@ function Check([string] $case, [scriptblock] $body, [string] $errorId, [string] 
 }
 
 function Rpc([string] $expected, [scriptblock] $body) {
-    Check $body.ToString().Trim() $body 'ZabbixApi.*' $expected
+    Check "$expected at line $($body.Ast.Extent.StartLineNumber)" $body 'ZabbixApi.*' $expected
 }
 
 try {

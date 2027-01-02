@@ -34,7 +34,7 @@ public sealed class ProxyProviderTests
         }
     }
 
-    private static async Task<Running> StartAsync(ZabbixServerNode server, Action<IZabbixActiveProxyBuilder>? compose = null)
+    private static async Task<Running> StartAsync(ZabbixServerNode server, Action<IZabbixActiveProxyBuilder>? compose = null, bool waitForServerAtStart = false)
     {
         var services = new ServiceCollection();
         services.AddLogging(logging => logging.AddFakeLogging().SetMinimumLevel(LogLevel.Debug));
@@ -43,12 +43,19 @@ public sealed class ProxyProviderTests
             .WithServer(server.ToDnsEndPoint())
             .Listen(System.Net.IPAddress.Loopback, 0)
             .AllowPeer(System.Net.IPAddress.Loopback)
-            .Configure(o => { o.DataInterval = TimeSpan.FromMilliseconds(20); o.ConfigurationInterval = TimeSpan.FromMinutes(1); });
+            .Configure(o =>
+            {
+                o.DataInterval = TimeSpan.FromMilliseconds(20);
+                o.ConfigurationInterval = TimeSpan.FromMinutes(1);
+                o.WaitForServerAtStart = waitForServerAtStart;
+            });
         compose?.Invoke(proxy);
         ServiceProvider provider = services.BuildValidated();
         var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();
-        await hosted.StartingAsync(default);
-        await hosted.StartAsync(default);
+        using var startup = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        startup.CancelAfter(Guard);
+        await hosted.StartingAsync(startup.Token);
+        await hosted.StartAsync(startup.Token);
         return new Running(provider, provider.GetRequiredKeyedService<ZabbixActiveProxy>("proxy-01"), provider.GetFakeLogCollector());
     }
 
@@ -320,6 +327,24 @@ public sealed class ProxyProviderTests
 
     private static long[] Ids(JsonElement frame) => [.. frame.GetProperty("history data").EnumerateArray().Select(row => row.GetProperty("id").GetInt64())];
 
+    // A provider already knows the numeric item id. The store needs the server's mapping from host and key.
+    // The upload loop can run before the configuration loop has admitted it, even after StartAsync returns.
+    [Fact]
+    public async Task A_provider_upload_does_not_mean_the_store_can_admit_a_host_and_key()
+    {
+        await using FakeProxyServer server = await ServerAsync();
+        server.RefuseConfigs = int.MaxValue;
+        await using Running proxy = await StartAsync(server.Node, ClockNumberedProvider("provided"));
+        await WaitForAsync(server, static frame => Carries(frame, "provided"));
+        Assert.Empty(proxy.Proxy.Configuration.Items);
+
+        await proxy.Proxy.Store!.WriteAsync(new ZabbixValue("web-01", "cpu", "early", DateTimeOffset.FromUnixTimeSeconds(1_700_000_001)), TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, proxy.Proxy.Store.DroppedCount);
+        Assert.Equal(0, proxy.Proxy.Store.Count);
+        Assert.Equal("provided", Assert.Single(server.Stored).Value);
+    }
+
     [Fact]
     public async Task A_provider_s_ids_above_the_store_s_never_make_the_server_drop_the_values_the_store_sends_after_them()
     {
@@ -327,10 +352,12 @@ public sealed class ProxyProviderTests
         // same (FakeProxyServer, as process_history_data_by_itemids does): the store's own small sequences, sent after a
         // provider's row numbered from the clock, would otherwise be lost without a word.
         await using FakeProxyServer server = await ServerAsync();
-        await using Running proxy = await StartAsync(server.Node, ClockNumberedProvider("provided"));
+        await using Running proxy = await StartAsync(server.Node, ClockNumberedProvider("provided"), waitForServerAtStart: true);
+        Assert.Equal(100UL, Assert.Single(proxy.Proxy.Configuration.Items).Key);
         JsonElement provided = await WaitForAsync(server, static frame => Carries(frame, "provided"));
 
         await proxy.Proxy.Store!.WriteAsync(new ZabbixValue("web-01", "cpu", "stored", DateTimeOffset.FromUnixTimeSeconds(1_700_000_001)), TestContext.Current.CancellationToken);
+        Assert.Equal(0, proxy.Proxy.Store.DroppedCount);
         JsonElement stored = await WaitForAsync(server, static frame => Carries(frame, "stored"));
 
         Assert.Equal(["provided", "stored"], server.Stored.Select(value => value.Value));
@@ -342,11 +369,13 @@ public sealed class ProxyProviderTests
     public async Task A_page_the_server_stored_before_the_connection_was_cut_goes_again_with_the_ids_it_went_with_and_is_stored_once()
     {
         await using FakeProxyServer server = await ServerAsync();
-        await using Running proxy = await StartAsync(server.Node, ClockNumberedProvider("provided"));
+        await using Running proxy = await StartAsync(server.Node, ClockNumberedProvider("provided"), waitForServerAtStart: true);
+        Assert.Equal(100UL, Assert.Single(proxy.Proxy.Configuration.Items).Key);
         await WaitForAsync(server, static frame => Carries(frame, "provided"));
         server.CutAfterStoring = 1;                                                          // the next page is stored and its reply lost
 
         await proxy.Proxy.Store!.WriteAsync(new ZabbixValue("web-01", "cpu", "once", DateTimeOffset.FromUnixTimeSeconds(1_700_000_001)), TestContext.Current.CancellationToken);
+        Assert.Equal(0, proxy.Proxy.Store.DroppedCount);
         JsonElement cut = await WaitForAsync(server, static frame => Carries(frame, "once"));
         JsonElement again = await WaitForAsync(server, static frame => Carries(frame, "once"));
 

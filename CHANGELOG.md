@@ -629,6 +629,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Live agent and remote command tests run separately from proxy uploads. On all three tested releases,
+  a proxy reporting its hosts could clear the server's pending availability update for a direct agent.
+- PowerShell help for frontend modules names the example registration and links to its setup. The live lab tests
+  creation, updates, deletion and previews on a temporary registration.
+
 - PowerShell progress reports the outcome of each target. `Send-ZbxData` tells values that never left (Not sent) and values the
   server refused (Failed) from values that may have arrived (Unconfirmed), an API request that never reached the server counts as
   failed, and a command that ends early keeps the targets that succeeded. The percentage stays within 0 to 100, and

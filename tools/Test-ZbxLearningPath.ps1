@@ -29,7 +29,7 @@
          left out, so no browser opens on the machine that runs this.
 
     A step that can't run unattended doesn't run, and its row says why (Status Skipped): one that installs the modules,
-    asks for a credential, needs TLS set up on the server, or reads a file of the reader's own. $Unattended below is the
+    asks for a credential or needs TLS set up on the server. $Unattended below is the
     whole list. A step passes when it writes no error and its check in $Checks, if it has one, holds. Exercise 8.1
     starts from a closed connection, as its text says. Exercise 8.2's script runs as a scheduler runs it, in a pwsh
     process of its own, where Get-Secret is a stand-in that returns the server's token, so the run needs no secret vault:
@@ -133,7 +133,6 @@ $Unattended = [ordered]@{
     '\bInstall-PSResource\b|\bgit clone\b|\bdotnet build\b' = 'it installs or builds the modules, which the run has'
     '\bGet-Credential\b'                                    = 'it asks for a user name and a password'
     '-TrapperPsk\b|-Psk\b|-Certificate\b'                   = 'it needs TLS set up on the server, and a key or certificate file'
-    '(?<![-\w])(?:new-)?hosts\.csv\b'                       = "it reads a file of the reader's own"
 }
 
 # The second block of exercise 8.2's solution shows how a scheduler starts the script, which the run does itself.
@@ -179,7 +178,7 @@ function ConvertTo-Runnable([string]$Code) {
     # The names: one starts where a quote, a comma, a slash, a parenthesis or white space ends ('Lab', "lab-*", ,Lab in
     # the CSV, ./lab-hosts.csv, -Name web-01). The watch's name, lab, has no hyphen and stays: it names a job in the
     # runspace, not an object.
-    [regex]::Replace($Code, "(?<=['"",/(\s])(?=lab-|Lab\b|web-|shop-01|Web servers|Database servers|SQL servers|Patch web tier|jdoe|jd\*|sample-sites'|sample_sites'|SDK samples/Sites')", $Prefix)
+    [regex]::Replace($Code, "(?<=['"",/(\s])(?=lab-|Lab\b|web-|tmp-|shop-01|Web servers|Database servers|SQL servers|Patch web tier|jdoe|jd\*|sample-sites'|sample_sites'|SDK samples/Sites')", $Prefix)
 }
 
 # The chapters: -Filter is the file system's own pattern, which has no character classes, so a regex tells them.
@@ -299,6 +298,10 @@ try {
     }
     $env:PSModulePath = $installed + [IO.Path]::PathSeparator + $env:PSModulePath
 
+    # The batch sample updates the chapter's web-01 and creates one temporary host in the same group.
+    "Name,Description", "${Prefix}web-01,batch" | Set-Content -LiteralPath (Join-Path $script:work 'hosts.csv')
+    "Name,Group", "${Prefix}web-batch-01,${Prefix}Web servers" | Set-Content -LiteralPath (Join-Path $script:work 'new-hosts.csv')
+
     # Exercise 7.1's inventory: one site, the frontend of the server under test.
     $script:inventory = Join-Path $script:work 'inventory.json'
     Set-Content -LiteralPath $script:inventory -Value (ConvertTo-Json -Depth 3 @{ sites = @(@{ name = 'frontend'; url = $frontend }) })
@@ -337,6 +340,17 @@ try {
             elseif (-not $step.Solution) { $Unattended.Keys | Where-Object { $raw -match $_ } | ForEach-Object { $Unattended[$_] } | Select-Object -First 1 }
             if ($reason) { Add-Result $step.Name 'Skipped' $watch $reason; continue }
 
+            if ($raw -match '\bImport-Csv hosts\.csv\b') {
+                $raw += @'
+
+$written = @(Import-Csv done.csv)
+if ($written.Count -ne 1 -or $written[0].HostName -ne 'web-01' -or $written[0].Description -ne 'batch') {
+    throw 'The batch did not export the updated host.'
+}
+$created = Get-ZbxHost -Name 'web-batch-01' -ErrorAction Stop
+Remove-ZbxHost -Id $created.HostId -Confirm:$false -ErrorAction Stop
+'@
+            }
             $code = ConvertTo-Runnable $raw
             $problems = [Collections.Generic.List[string]]::new()
             if ($step.Name -eq '8.2') {

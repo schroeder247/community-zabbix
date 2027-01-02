@@ -373,7 +373,9 @@ bool kept = proxy.Store!.TryWrite(new ZabbixValue("site-web-01", "app.value", 10
 - The provider is asked before each upload, every `DataInterval`. It reads the item's id from the configuration the server gave
   the proxy, `ItemsByKey`, by host and key, and returns `null` when it has nothing to add. A history row carries a sequence, the
   item's id, a time, and the value as text.
-- `Store` is `null` before `StartAsync` and after stop. `TryWrite` returns `false` when the store refuses the value.
+- `Store` is `null` before `StartAsync` and after stop. A provider that already knows the item ID can send a row before
+  the store knows the host and key. Check `Configuration.ItemsByKey` before writing. If the store refuses a value,
+  `TryWrite` returns `false`. A refused `WriteAsync` completes and increments `DroppedCount`.
 - `OnQueue` answers a request for the proxy's queue, as `GetQueueSizeAsync` of a [wire client](05-wire-client.md) pointed at the
   proxy's trapper sends it. This handler reports the readings that wait.
 - After a few seconds, the item's history on the server holds 1001 and 1002.

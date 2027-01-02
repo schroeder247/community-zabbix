@@ -56,7 +56,7 @@ A frontend module adds widgets or pages to the Zabbix frontend; it is listed onc
 New-ZbxModule -ModuleIdentifier 'inventory-report' -RelativePath 'modules/inventory-report' -Status Enabled
 ```
 
-Creates a frontend module. The command writes the new frontend module, read back from the server.
+Creates a frontend module named inventory-report. The command writes the new frontend module, read back from the server.
 
 ## PARAMETERS
 

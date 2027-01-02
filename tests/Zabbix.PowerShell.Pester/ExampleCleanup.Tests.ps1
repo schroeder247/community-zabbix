@@ -17,6 +17,16 @@ Describe 'Help example cleanup' {
 
         function Invoke-RpcBatch([object[]] $Calls) {
             foreach ($call in $Calls) {
+                if ($call.Method -eq 'module.get') {
+                    $call.Params.search.relative_path | Should -BeExactly "modules/$Prefix"
+                    [pscustomobject]@{ result = @(
+                        @{ moduleid = '21'; id = 'zbx-doc-ex-4-inventory-report'; relative_path = 'modules/zbx-doc-ex-4-inventory-report' }
+                        @{ moduleid = '22'; id = 'zbx-doc-ex-4-inventory-report'; relative_path = 'widgets/map' }
+                        @{ moduleid = '23'; id = 'other'; relative_path = 'modules/zbx-doc-ex-4-inventory-report' }
+                        @{ moduleid = '24'; id = 'zbx-doc-ex-other'; relative_path = 'modules/zbx-doc-ex-other' }
+                    ) }
+                    continue
+                }
                 if ($call.Method -like '*.get') {
                     [pscustomobject]@{ result = @(
                         @{ name = 'zbx-doc-ex-sample'; id = '19' }
@@ -55,6 +65,11 @@ Describe 'Help example cleanup' {
         $reason = 'No permissions.'
         { Remove-Prefixed } | Should -Throw '*maintenance.delete*No permissions*'
         $sent.Count | Should -Be 2
+    }
+    It 'deletes only the example module with the matching identifier and path' {
+        $SweepTypes = ,@('module', 'moduleid', 'id')
+        Remove-Prefixed
+        ($sent -join ',') | Should -BeExactly 'module.delete 21'
     }
     It 'does not retry a different delete' {
         $reject = 'host.delete'

@@ -50,6 +50,12 @@ A frontend module adds widgets or pages to the Zabbix frontend; it is listed onc
 
 ## EXAMPLES
 
+### Before you run the examples
+
+The examples run from top to bottom in one session that is connected to a server (`Connect-ZbxServer`). Use a server you can afford to change, such as the [lab](../../start/lab.md): the setup and some examples create, change and delete objects.
+
+They work on objects that the examples of other commands create: `inventory-report` (Example 1 of [New-ZbxModule](New-ZbxModule.md)).
+
 ### Example 1: Change a frontend module
 
 ```powershell
@@ -279,4 +285,5 @@ For longer multi-item operations, use -ProgressAction SilentlyContinue to hide p
 - `Get-Help about_Community.Zabbix`
 - `Get-Help about_Community.Zabbix_Pipeline`
 - `Get-Help about_Community.Zabbix_ErrorHandling`
+- `Get-Help about_Community.Zabbix_Examples`
 - [Command index](README.md)
