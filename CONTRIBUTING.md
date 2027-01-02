@@ -130,10 +130,10 @@ and the [Azure SDK README template](https://github.com/Azure/azure-sdk/blob/main
   nothing of the reader's own. A name in camel case that a sample doesn't declare stands for a value of the reader's.
 - **Lay a C# sample out as C# is written.** Samples follow
   [Microsoft's C# conventions](https://learn.microsoft.com/dotnet/csharp/fundamentals/coding-style/coding-conventions#layout-conventions):
-  one statement to a line, each brace on its own line, and at most 100 characters to a line. A chain of calls, a list of
-  arguments or an initializer that doesn't fit has one item to a line. In a comparison, a pane is half a page: about 68 characters. A comment goes above the code it's about when it doesn't
-  fit beside it. `DocumentationTests` checks the pages, the examples in the API's documentation comments and the programs in
-  `samples/`.
+  one statement to a line, each brace on its own line, and at most 100 characters to a line, or about 68 in a comparison, where
+  a pane is half a page. A chain of calls, a list of arguments or an initializer that doesn't fit has one item to a line. A
+  comment goes above the code it's about when it doesn't fit beside it. `DocumentationTests` checks the pages, the examples in
+  the API's documentation comments and the programs in `samples/`.
 - **Use real parameters.** `DocumentedParametersTests` reads every PowerShell block in the documentation and fails when a
   command has no such parameter or an enum argument is not a member.
 - **Run what the PowerShell path teaches.** Every solution in [the PowerShell path](docs/powershell/README.md), and every sample
