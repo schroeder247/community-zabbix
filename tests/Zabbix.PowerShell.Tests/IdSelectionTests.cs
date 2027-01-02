@@ -71,6 +71,42 @@ public sealed class IdSelectionTests
     }
 
     [Fact]
+    public void A_shape_selects_by_id_by_name_and_by_pattern_as_the_typed_query_does()
+    {
+        using var client = new ZabbixClient(new Uri("https://zbx.example/api_jsonrpc.php"), "token");      // nothing is sent
+        ZabbixEntityShape<ZabbixHostGroup> shape = ZabbixEntities.Of<ZabbixHostGroup>();
+
+        var byId = Assert.IsType<ZabbixHostGroupGetParameters>(shape.ById(client, [5, 6]));
+        var byName = Assert.IsType<ZabbixHostGroupGetParameters>(shape.ByName(client, ["Linux", "Web"], limit: 2));
+        var byPattern = Assert.IsType<ZabbixHostGroupGetParameters>(shape.ByPattern(client, ["Lin*", "W*"], limit: null));
+        var everything = Assert.IsType<ZabbixHostGroupGetParameters>(shape.Everything(client, limit: 7));
+
+        Assert.Equal<ZabbixHostGroupId>([5, 6], byId.GroupIds!);
+        Assert.Empty(byId.Filter);
+        Assert.Equal<string>(["Linux", "Web"], byName.Filter.Name!);
+        Assert.Equal(2, byName.Limit);
+        Assert.Equal((true, true), (byPattern.SearchByAny, byPattern.SearchWildcardsEnabled));
+        Assert.Empty(byPattern.Filter);
+        Assert.Equal((7, null), (everything.Limit, everything.GroupIds));
+        Assert.Null(ZabbixEntities.Of<ZabbixUserDirectory>().ByName(client, ["Duo"], limit: null));        // userdirectory.get's filter refuses the name
+    }
+
+    [Fact]
+    public async Task A_name_no_user_macro_can_have_is_not_found_and_not_asked_for()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("usermacro.get", """[{"hostmacroid":"6","macro":"{$APP.PORT}"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Remove-ZbxUserMacro 'not-a-macro' -Confirm:$false");
+
+        Assert.StartsWith("ZabbixReferenceNotFound,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Empty(server.ParamsOf("usermacro.get"));
+        Assert.Empty(server.ParamsOf("usermacro.delete"));
+    }
+
+    [Fact]
     public async Task Get_ZbxTemplate_Id_selects_by_the_top_level_templateids_option_not_filter()
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();

@@ -86,6 +86,21 @@ public sealed class ApmCommandsTests
         Assert.Equal(true, Assert.Single(run.Output)?.BaseObject);
     }
 
+    // The API's window is of whole seconds and a span's time isn't: a start within a second keeps what came after it there.
+    [Fact]
+    public async Task A_window_between_two_seconds_reaches_out_to_whole_ones()
+    {
+        await using FakeZabbix server = await StartAsync();
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Get-ZbxApmSpan -From '1700000000.5' -Till '1700000600.5'");
+
+        Assert.Empty(run.Errors);
+        JsonElement spans = Assert.Single(server.ParamsOf("apmspan.get"));
+        Assert.Equal((1700000000, 1700000601), (Seconds(spans, "time_from"), Seconds(spans, "time_till")));
+    }
+
     [Fact]
     public async Task The_ids_the_window_and_the_severities_go_as_given()
     {
