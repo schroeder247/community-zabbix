@@ -77,6 +77,29 @@ public sealed class HybridStoreTests
         }
     }
 
+    // The store starts spilled and goes to memory once the backend is open and empty, which the consumer and the mover both
+    // find out. What the consumer leases right then is older than what spills next, and reaches the backend in front of it.
+    // The two meet in a window of a few instructions, so it takes many starts to hit it.
+    [Fact]
+    public async Task What_was_leased_as_the_store_came_back_to_memory_is_stored_in_front_of_what_spills_next()
+    {
+        for (int round = 0; round < 2_000; round++)
+        {
+            var rows = new SortedList<long, (DateTimeOffset Stored, int Record)>();
+            var backend = new Backend(Policy(memory: 8), rows);
+            await using (var store = new ZabbixHybridStore<int>(backend))
+            {
+                Assert.True(store.TryWrite(1));
+                Assert.True(store.TryWrite(2));
+                Assert.Equal([1, 2], (await LeaseAsync(store, 2)).Select(entry => entry.Record));
+                for (int i = 3; i <= 8; i++) Assert.True(store.TryWrite(i));            // six waiting: it spills
+                await UntilAsync(() => backend.Appended > 0);
+            }
+
+            Assert.Equal(Enumerable.Range(1, 8), rows.Values.Select(row => row.Record));
+        }
+    }
+
     [Fact]
     public async Task While_the_consumer_keeps_up_nothing_reaches_the_durable_store()
     {

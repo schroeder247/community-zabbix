@@ -624,7 +624,7 @@ public sealed class ZabbixHybridStore<T> : ZabbixStore<T>
 
         if (await HandOverAsync().ConfigureAwait(false) is false) return false;
 
-        bool trim, returned = false;
+        bool trim, returned = false, again = false;
         List<Waiting> batch = [];
         Task<bool>[] commits = [];
         lock (_gate)
@@ -633,7 +633,13 @@ public sealed class ZabbixHybridStore<T> : ZabbixStore<T>
             _trim = false;
             // Caught up is also how a store starts: with nothing left behind by an earlier process, it goes straight to memory.
             if (_spilled && _caughtUp) returned = TryReturnLocked();
-            if (_spilled && !_caughtUp)
+            // Since the hand-over above, the consumer may have taken the store back to memory and leased from it, and a write
+            // spilled it again: what it leased goes first, or the next process finds the batch in front of it.
+            if (NeedsHandOverLocked())
+            {
+                again = true;
+            }
+            else if (_spilled && !_caughtUp)
             {
                 while (batch.Count < MaxBatch && _memory.TryDequeue(out Waiting next))
                 {
@@ -652,7 +658,7 @@ public sealed class ZabbixHybridStore<T> : ZabbixStore<T>
         {
             // Told only of a change: a consumer that finds nothing asks for a turn of this loop, and must not wake itself.
             if (returned || IsFailing) Settle(failing: false);
-            return null;
+            return again ? true : null;
         }
 
         await Task.WhenAll((IEnumerable<Task>)commits).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
@@ -685,9 +691,8 @@ public sealed class ZabbixHybridStore<T> : ZabbixStore<T>
         Task<long>[] commits;
         lock (_gate)
         {
-            if (!_spilled || _caughtUp || _outOfMemory == 0) return true;
-            handed = [.. _out.Where(static leased => leased is { Stored: null, Unholdable: false }).Select(static leased => leased.Entry)];
-            if (handed.Count == 0) return true;
+            if (!NeedsHandOverLocked()) return true;
+            handed = [.. _out.Where(static leased => leased.IsToHandOver).Select(static leased => leased.Entry)];
             commits = _durable.AdoptLeased(handed);
             _moving = _handing = handed.Count;
         }
@@ -733,6 +738,8 @@ public sealed class ZabbixHybridStore<T> : ZabbixStore<T>
         if (down) Settle(failing: true);
         return !down;
     }
+
+    private bool NeedsHandOverLocked() => _spilled && !_caughtUp && _outOfMemory > 0 && _out.Exists(static leased => leased.IsToHandOver);
 
     /// <summary>Whether the last move, or the durable store's open, failed.</summary>
     internal bool IsFailing
@@ -814,5 +821,9 @@ public sealed class ZabbixHybridStore<T> : ZabbixStore<T>
     private readonly record struct Waiting(ZabbixStoreEntry<T> Entry, long Size);
 
     /// <summary>A record handed out: <c>Stored</c> is its sequence in the durable store, when that holds it; <c>Unholdable</c>, that it refused it.</summary>
-    private readonly record struct Leased(ZabbixStoreEntry<T> Entry, long? Stored, bool Dropped = false, bool Unholdable = false);
+    private readonly record struct Leased(ZabbixStoreEntry<T> Entry, long? Stored, bool Dropped = false, bool Unholdable = false)
+    {
+        /// <summary>Whether memory alone holds it, and the durable store hasn't refused it.</summary>
+        public bool IsToHandOver => Stored is null && !Unholdable;
+    }
 }

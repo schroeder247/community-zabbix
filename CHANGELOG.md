@@ -661,6 +661,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **The hybrid store keeps its order through a restart.** When the store had just gone back to memory and spilled again at once, records
+  sent and not yet acknowledged could be stored behind newer ones, so the next process sent them out of order. None was lost.
 - Live agent and remote command tests run separately from proxy uploads. On all three tested releases,
   a proxy reporting its hosts could clear the server's pending availability update for a direct agent.
 - PowerShell help for frontend modules names the example registration and links to its setup. The live lab tests
