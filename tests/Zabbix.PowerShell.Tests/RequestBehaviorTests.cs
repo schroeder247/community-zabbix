@@ -11,6 +11,17 @@ namespace Community.Zabbix.PowerShell.Tests;
 [Collection("Adversarial PowerShell stress")]
 public sealed class RequestBehaviorTests
 {
+    [Fact]
+    public void A_script_timeout_names_the_current_probe_without_printing_the_script()
+    {
+        using Shell shell = Shell.Open();
+        using var pipeline = shell.Create("Start-Sleep -Seconds 30 # fixture text");
+        TimeoutException timeout = Assert.Throws<TimeoutException>(() =>
+            Shell.Invoke(pipeline, () => "Set-ZbxHost -Status", TimeSpan.Zero));
+        Assert.Contains("Set-ZbxHost -Status", timeout.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("fixture text", timeout.Message, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("RequestBehavior.ps1", "Get")]
     [InlineData("RequestBehavior.ps1", "Set")]
@@ -31,16 +42,20 @@ public sealed class RequestBehaviorTests
         server.OnAny((_, _) => FakeZabbix.Error(-32602, "Invalid params.", "request fixture"));
         string script = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "ParameterSamples.ps1"), TestContext.Current.CancellationToken)
             + "\n" + await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, scenario), TestContext.Current.CancellationToken);
+        string current = "loading samples";
+        Action<string> checkpoint = step => Volatile.Write(ref current, step);
         Run run = shell.Invoke(script, new Dictionary<string, object?>
         {
+            ["checkpoint"] = checkpoint,
             ["sampleConnection"] = connection,
             ["legacy"] = legacy,
             ["family"] = family,
             ["oldRequests"] = old.Calls,
             ["requests"] = server.Calls,
             ["endpoint"] = server.Endpoint,
-        });
+        }, () => $"{scenario} ({family}) at {Volatile.Read(ref current)}");
 
+        Assert.NotEqual("loading samples", current);
         Assert.Empty(run.Errors);
         Assert.True(run.Output.Count == 0, string.Join('\n', run.Output.Select(item => item.ToString())));
     }

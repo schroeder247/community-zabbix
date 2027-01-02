@@ -215,13 +215,15 @@ public sealed class WatchCommandsTests
     {
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("item.get", "[]").On("host.get", FakeZabbix.Hosts(("10084", "web-01"), ("10085", "web-02")));
-        Shell shell = Shell.Open();
-        shell.Connect(server);
-        var watch = (ZabbixWatchJob)Assert.Single(shell.Invoke("Start-ZbxWatch probe web-01").Output).BaseObject;
-        ZabbixSessions sessions = shell.Context.Sessions;
-        Assert.Single(sessions.All);
-
-        shell.Dispose();                                              // closing the runspace closes the context, which closes every session
+        ZabbixWatchJob watch;
+        ZabbixSessions sessions;
+        using (Shell shell = Shell.Open())
+        {
+            shell.Connect(server);
+            watch = (ZabbixWatchJob)Assert.Single(shell.Invoke("Start-ZbxWatch probe web-01").Output).BaseObject;
+            sessions = shell.Context.Sessions;
+            Assert.Single(sessions.All);
+        }                                                             // closing the runspace closes the context, which closes every session
         await WaitForAsync(() => watch.JobStateInfo.State is JobState.Stopped or JobState.Completed or JobState.Failed);
 
         Assert.Empty(sessions.All);

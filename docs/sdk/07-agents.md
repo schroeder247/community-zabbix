@@ -487,6 +487,10 @@ refusal, which `Status.LastRefusal` holds.
 | `Resilience` | `Config` and `Upload` | How an item list and a batch that failed are asked for and sent again. See [Tune how an agent retries](#tune-how-an-agent-retries). |
 | `Meters` | 30 s, 100 series | How the agent reads the instruments its metrics rules enable, and answers them. See [Send or answer your application's metrics](#send-or-answer-your-applications-metrics). |
 
+Check item history and `host.get`'s `active_available` separately. On Zabbix 7.0.33, 7.4.17 and 8.0.1, a proxy reporting
+its hosts can clear a pending availability update for an agent connected directly to the server. The API can then
+show unknown even while the server receives heartbeats and records values. See [the live tests](../TESTING.md#the-lab).
+
 ## Tune how an agent retries
 
 Each destination of a push or active agent retries on its own resilience pipelines, which Polly runs. Each pipeline has a role:
