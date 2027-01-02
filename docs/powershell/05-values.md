@@ -79,12 +79,12 @@ web-01 app.requests 17    12/21/2026 21:59:56 True
 web-01 app.requests 21    12/21/2026 22:00:02 True
 web-01 app.requests 34    12/21/2026 22:00:08 True
 
-Clock               Value
------               -----
-12/21/2026 21:59:56 1
-12/21/2026 21:59:56 17
-12/21/2026 22:00:02 21
-12/21/2026 22:00:08 34
+Clock               Hosts  ItemName Value
+-----               -----  -------- -----
+12/21/2026 21:59:56 web-01 Requests 1
+12/21/2026 21:59:56 web-01 Requests 17
+12/21/2026 22:00:02 web-01 Requests 21
+12/21/2026 22:00:08 web-01 Requests 34
 ```
 
 A watch is a job. Its values start with the watch's first read, the latest value of each item, and go on with each
