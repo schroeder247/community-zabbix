@@ -255,6 +255,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **Building from source takes a few minutes, not ten**: [Install](docs/start/install.md#from-source) builds the module you load, or packs
+  the packages with the new `src/Packages.slnf`, in place of the samples and the tests too. The commands are the same in PowerShell and bash.
 - **The documentation and the samples query with LINQ**: `zabbix.Hosts.Where(h => h.VisibleName.Contains("web")).ToListAsync()`. Setting the
   API's own parameters with a lambda is a side note, [in chapter 2](docs/sdk/02-api-client.md#set-the-apis-own-parameters).
 - **Breaking SDK change: names follow .NET's own libraries.** Rename what you use, in this order:

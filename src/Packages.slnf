@@ -1,0 +1,20 @@
+{
+  "solution": {
+    "path": "../Zabbix.slnx",
+    "projects": [
+      "src/Zabbix.Abstractions/Zabbix.Abstractions.csproj",
+      "src/Zabbix.Generator/Zabbix.Generator.csproj",
+      "src/Zabbix.Analyzers/Zabbix.Analyzers.csproj",
+      "src/Zabbix.Api/Zabbix.Api.csproj",
+      "src/Zabbix.Sdk/Zabbix.Sdk.csproj",
+      "src/Zabbix.Wire/Zabbix.Wire.csproj",
+      "src/Zabbix.Agent/Zabbix.Agent.csproj",
+      "src/Zabbix.Proxy/Zabbix.Proxy.csproj",
+      "src/Zabbix.Agent.Plugins/Zabbix.Agent.Plugins.csproj",
+      "src/Zabbix.Agent.Storage.EntityFrameworkCore/Zabbix.Agent.Storage.EntityFrameworkCore.csproj",
+      "src/Zabbix.Agent.DotNet/Zabbix.Agent.DotNet.csproj",
+      "src/Zabbix.Testing/Zabbix.Testing.csproj",
+      "src/Zabbix.Testing.Server/Zabbix.Testing.Server.csproj"
+    ]
+  }
+}
