@@ -257,7 +257,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- **Building from source takes a few minutes, not ten**: [Install](docs/start/install.md#from-source) builds the module you load, or packs
+- **Building from source is several times faster**: [Install](docs/start/install.md#from-source) builds the module you load, or packs
   the packages with the new `src/Packages.slnf`, in place of the samples and the tests too. The commands are the same in PowerShell and bash.
 - **The PowerShell commands and the SDK's own reads are LINQ queries underneath**, the same ones an application writes, so a name, an id and a
   wildcard select the same objects in both. The commands' parameters and output stay as they were. `Get-ZbxApmTrace`,
