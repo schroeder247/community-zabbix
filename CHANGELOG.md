@@ -668,6 +668,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **The hybrid store keeps its order through a restart.** When the store had just gone back to memory and spilled again at once, records
+  sent and not yet acknowledged could be stored behind newer ones, so the next process sent them out of order. None was lost.
 - **`zabbix.Templates.Where(t => t.TemplateId == id)` found nothing**: `template.get` doesn't answer a filter by its own id. An object's own id
   now goes to the get's list of ids, on every client.
 - **`zabbix.Events.Where(e => e.Source == ...)` and the same on `Problems` found only trigger events**: the source and the object are now the get's own
