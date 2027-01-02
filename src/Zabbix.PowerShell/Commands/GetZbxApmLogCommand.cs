@@ -46,17 +46,15 @@ public sealed class GetZbxApmLogCommand : ZabbixApmGetCmdlet<ZabbixApmLog, Zabbi
     private protected override bool NamesRecords => TraceId is not null || SpanId is not null;
 
     /// <inheritdoc/>
-    private protected override ZabbixApmLogGetParameters Selection(DateTimeOffset from, DateTimeOffset till, int? limit) => new()
+    private protected override ZabbixApmLogGetParameters Selection(DateTimeOffset from, DateTimeOffset till, int? limit)
     {
-        TimeFrom = from,
-        TimeTo = till,
-        TraceIds = TraceId,
-        SpanIds = SpanId,
-        SeverityNumbers = SeverityNumber,
-        Filter = new() { ServiceName = ServiceName },
-        Sort = [new(new ZabbixField<ZabbixApmLog>("timestamp"), System.ComponentModel.ListSortDirection.Ascending)],
-        Limit = limit,
-    };
+        var query = ZabbixClient.ApmLogs.Where(l => l.Timestamp >= from && l.Timestamp < till).OrderBy(l => l.Timestamp);
+        if (ServiceName is not null) query = query.Where(l => l.ServiceName.In(ServiceName));
+        if (TraceId is not null) query = query.Where(l => l.TraceId.In(TraceId));
+        if (SpanId is not null) query = query.Where(l => l.SpanId.In(SpanId));
+        if (SeverityNumber is not null) query = query.Where(l => l.SeverityNumber.In(SeverityNumber));
+        return (limit is { } most ? query.Take(most) : query).ToParameters()!;
+    }
 
     /// <inheritdoc/>
     private protected override Task<IReadOnlyList<ZabbixApmLog>> ReadAsync(ZabbixApmLogGetParameters parameters, CancellationToken cancellationToken)

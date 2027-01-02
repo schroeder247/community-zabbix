@@ -14,7 +14,7 @@ namespace Community.Zabbix;
 /// Represents a range a get takes as two parameters (<c>time_from</c> and <c>time_till</c>, <c>eventid_from</c> and
 /// <c>eventid_till</c>). Every comparison compiles, and each is sent exactly, whatever the service's own bounds are:
 /// <c>alert.get</c>'s are strict, <c>event.get</c>'s inclusive, the APM gets' half-open. A bound between two whole
-/// units the server compares (seconds, ids) rounds the way that keeps the comparison true.
+/// units the server compares (seconds, ids, a duration's ticks) rounds the way that keeps the comparison true.
 /// </summary>
 /// <typeparam name="TRecord">The record the get returns.</typeparam>
 /// <typeparam name="TValue">The field's type.</typeparam>
@@ -26,12 +26,14 @@ public sealed class ZabbixRangeField<TRecord, TValue>
 {
     private readonly ZabbixRangeBound? _from;
     private readonly ZabbixRangeBound? _till;
+    private readonly bool _ticks;
 
-    internal ZabbixRangeField(string? fromWire, bool fromInclusive, string? tillWire, bool tillInclusive)
+    internal ZabbixRangeField(string? fromWire, bool fromInclusive, string? tillWire, bool tillInclusive, bool ticks = false)
     {
         (string, string)? pair = fromWire is not null && tillWire is not null ? (fromWire, tillWire) : null;
         _from = fromWire is null ? null : new(fromWire, fromInclusive, pair);
         _till = tillWire is null ? null : new(tillWire, tillInclusive, pair);
+        _ticks = ticks;
     }
 
     /// <summary>The field is at least <paramref name="value"/>.</summary>
@@ -43,7 +45,7 @@ public sealed class ZabbixRangeField<TRecord, TValue>
     public static ZabbixCondition<TRecord> operator >=(ZabbixRangeField<TRecord, TValue> field, TValue value)
     {
         ArgumentNullException.ThrowIfNull(field);
-        return new(field.Lower(ZabbixQueryValues.Whole(value).Ceiling));
+        return new(field.Lower(field.Whole(value).Ceiling));
     }
 
     /// <summary>The field is above <paramref name="value"/>.</summary>
@@ -55,7 +57,7 @@ public sealed class ZabbixRangeField<TRecord, TValue>
     public static ZabbixCondition<TRecord> operator >(ZabbixRangeField<TRecord, TValue> field, TValue value)
     {
         ArgumentNullException.ThrowIfNull(field);
-        return new(field.Lower(ZabbixQueryValues.Whole(value).Floor + 1));
+        return new(field.Lower(field.Whole(value).Floor + 1));
     }
 
     /// <summary>The field is at most <paramref name="value"/>.</summary>
@@ -67,7 +69,7 @@ public sealed class ZabbixRangeField<TRecord, TValue>
     public static ZabbixCondition<TRecord> operator <=(ZabbixRangeField<TRecord, TValue> field, TValue value)
     {
         ArgumentNullException.ThrowIfNull(field);
-        return new(field.Upper(ZabbixQueryValues.Whole(value).Floor));
+        return new(field.Upper(field.Whole(value).Floor));
     }
 
     /// <summary>The field is below <paramref name="value"/>.</summary>
@@ -79,7 +81,7 @@ public sealed class ZabbixRangeField<TRecord, TValue>
     public static ZabbixCondition<TRecord> operator <(ZabbixRangeField<TRecord, TValue> field, TValue value)
     {
         ArgumentNullException.ThrowIfNull(field);
-        return new(field.Upper(ZabbixQueryValues.Whole(value).Ceiling - 1));
+        return new(field.Upper(field.Whole(value).Ceiling - 1));
     }
 
     /// <summary>The field is exactly <paramref name="value"/>: both bounds.</summary>
@@ -110,7 +112,11 @@ public sealed class ZabbixRangeField<TRecord, TValue>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="from"/> or <paramref name="till"/> is an id above the largest one Zabbix stores.</exception>
     /// <exception cref="NotSupportedException">The get takes only one of the two bounds for this field.</exception>
     public ZabbixCondition<TRecord> Between(TValue from, TValue till)
-        => new(ZabbixConditionState.And(Lower(ZabbixQueryValues.Whole(from).Ceiling), Upper(ZabbixQueryValues.Whole(till).Floor)));
+        => new(ZabbixConditionState.And(Lower(Whole(from).Ceiling), Upper(Whole(till).Floor)));
+
+    // A duration the server compares in nanoseconds (the APM gets') is whole in .NET's own unit, as the record's member
+    // holds it; every other bound is whole in the server's: seconds, ids.
+    private (long Floor, long Ceiling) Whole(TValue value) => _ticks && value is TimeSpan span ? (span.Ticks, span.Ticks) : ZabbixQueryValues.Whole(value);
 
     // the lowest whole value the field may hold, sent as the service's own bound: v for >=, v - 1 for >
     private ZabbixConditionState Lower(long lowest) => _from is { } from

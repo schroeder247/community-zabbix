@@ -199,10 +199,10 @@ public abstract class ZabbixServerWireCmdlet : ZabbixServerCmdlet, IZabbixTlsPar
         if (wanted.Length == 0) return names;
         try
         {
-            var parameters = new ZabbixProxyGetParameters { ProxyIds = [.. wanted], Output = [ZabbixProxyFields.ProxyId, ZabbixProxyFields.Name] };
-            foreach (ZabbixProxy proxy in await ZabbixClient.Proxies.ListAsync(parameters, cancellationToken).ConfigureAwait(false))
+            foreach ((ZabbixProxyId? proxyId, string? proxyName) in await ZabbixClient.Proxies.Where(p => p.ProxyId.In([.. wanted]))
+                .Select(p => ValueTuple.Create(p.ProxyId, p.Name)).ToListAsync(cancellationToken).ConfigureAwait(false))
             {
-                if (proxy.ProxyId is { } id && proxy.Name is { } name) names[id.Value] = name;
+                if (proxyId is { } id && proxyName is { } name) names[id.Value] = name;
             }
         }
         catch (ZabbixRefusedException)
@@ -236,13 +236,9 @@ public abstract class ZabbixServerWireCmdlet : ZabbixServerCmdlet, IZabbixTlsPar
         if (wanted.Length == 0) return names;
         try
         {
-            var parameters = new ZabbixItemGetParameters
-            {
-                ItemIds = [.. wanted],
-                Output = [ZabbixItemFields.ItemId, ZabbixItemFields.Name],
-                SelectHosts = [ZabbixHostFields.HostName, ZabbixHostFields.VisibleName],
-            };
-            foreach (ZabbixItem item in await ZabbixClient.Items.ListAsync(parameters, cancellationToken).ConfigureAwait(false))
+            foreach (ZabbixItem item in await ZabbixClient.Items.Where(i => i.ItemId.In([.. wanted]))
+                .Configure(static q => (q.Output, q.SelectHosts) = ([ZabbixItemFields.ItemId, ZabbixItemFields.Name], [ZabbixHostFields.HostName, ZabbixHostFields.VisibleName]))
+                .ToListAsync(cancellationToken).ConfigureAwait(false))
             {
                 ZabbixHost? host = item.Hosts is { Count: > 0 } hosts ? hosts[0] : null;
                 if (item.ItemId is { } id) names[id.Value] = (item.Name, host?.VisibleName ?? host?.HostName);

@@ -152,7 +152,7 @@ public sealed class FluentApiTests
 
         ZabbixHost host = await fluent.Zabbix.Hosts.ByName("web-01").GetAsync(TestContext.Current.CancellationToken);
         Assert.Equal(10084UL, host.HostId);
-        Assert.Equal("""["web-01"]""", fluent.Api.ParamsOf("host.get").Single().GetProperty("filter").GetProperty("host").GetRawText());
+        Assert.Equal("\"web-01\"", fluent.Api.ParamsOf("host.get").Single().GetProperty("filter").GetProperty("host").GetRawText());
 
         await fluent.Zabbix.Hosts.ByName("web-01").DeleteAsync(TestContext.Current.CancellationToken);
         Assert.Equal("10084", fluent.Api.ParamsOf("host.delete").Single()[0].ToString());
@@ -1248,7 +1248,7 @@ public sealed class FluentApiTests
         await linux.DeleteAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(("Linux", 7UL), (linux.Name, group.GroupId));
-        Assert.Equal("""["Linux"]""", fluent.Api.ParamsOf("hostgroup.get").First().GetProperty("filter").GetProperty("name").GetRawText());
+        Assert.Equal("\"Linux\"", fluent.Api.ParamsOf("hostgroup.get").First().GetProperty("filter").GetProperty("name").GetRawText());
         Assert.Equal("7", fluent.Api.ParamsOf("hostgroup.delete").Single()[0].ToString());
     }
 
@@ -1363,11 +1363,11 @@ public sealed class FluentApiTests
 
         Assert.Equal((10084UL, 10084UL), (byId.HostId, byName.HostId));
         Assert.Equal(["host.get", "hostgroup.get", "host.get"], fluent.Api.Calls.Select(call => call.Method.Name));
-        Assert.Equal("""["Linux"]""", Assert.Single(fluent.Api.ParamsOf("hostgroup.get")).GetProperty("filter").GetProperty("name").GetRawText());
+        Assert.Equal("\"Linux\"", Assert.Single(fluent.Api.ParamsOf("hostgroup.get")).GetProperty("filter").GetProperty("name").GetRawText());
         Assert.All(fluent.Api.ParamsOf("host.get"), sent =>
         {
             Assert.Equal("""["7"]""", sent.GetProperty("groupids").GetRawText());
-            Assert.Equal("""["web-01"]""", sent.GetProperty("filter").GetProperty("host").GetRawText());
+            Assert.Equal("\"web-01\"", sent.GetProperty("filter").GetProperty("host").GetRawText());
         });
     }
 
@@ -1483,9 +1483,9 @@ public sealed class FluentApiTests
         JsonElement[] reads = [.. fluent.Api.ParamsOf("item.get")];
         Assert.Equal(3, reads.Length);                                                            // the server's, the key's, the key's parts
         Assert.All(reads, sent => Assert.False(sent.GetProperty("templated").GetBoolean()));
-        Assert.Equal("net.if.in[\"eth0\"]", Assert.Single(reads[1].GetProperty("filter").GetProperty("key_").EnumerateArray()).GetString());
+        Assert.Equal("net.if.in[\"eth0\"]", reads[1].GetProperty("filter").GetProperty("key_").GetString());
         Assert.Equal("net.if.in[", reads[2].GetProperty("search").GetProperty("key_").GetString());
-        Assert.Equal("Linux", Assert.Single(fluent.Api.ParamsOf("hostgroup.get").Single().GetProperty("filter").GetProperty("name").EnumerateArray()).GetString());
+        Assert.Equal("Linux", fluent.Api.ParamsOf("hostgroup.get").Single().GetProperty("filter").GetProperty("name").GetString());
     }
 
     [Fact]
@@ -1527,7 +1527,7 @@ public sealed class FluentApiTests
 #pragma warning restore xUnit1051
 
         Assert.All([windowed, bare, ranged], Assert.Empty);
-        Assert.Equal(3, fluent.Api.ParamsOf("item.get").Count(sent => sent.GetProperty("filter").GetProperty("key_")[0].GetString() == "system.cpu.load[all,avg1]"));
+        Assert.Equal(3, fluent.Api.ParamsOf("item.get").Count(sent => sent.GetProperty("filter").GetProperty("key_").GetString() == "system.cpu.load[all,avg1]"));
         Assert.Contains(fluent.Api.ParamsOf("history.get"), sent => sent.GetProperty("time_from").ToString() == "0");
     }
 

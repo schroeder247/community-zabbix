@@ -13,10 +13,9 @@ namespace Community.Zabbix.PowerShell.Tests;
 /// <c>Get-Zbx&lt;Entity&gt; -Id</c> and <c>New-</c>/<c>Set-</c>'s post-write readback do not always
 /// select by <c>filter.&lt;idfield&gt;</c>, which some objects' <c>.get</c> rejects outright (e.g.
 /// <c>template.get {"filter":{"templateid":[...]}}</c> answers <c>[]</c> even for a real id, though
-/// <c>template.get {"templateids":[...]}</c> works). <see cref="ZabbixEntityShape{TEntity}.BuildIdSelection"/>
-/// (generator-supplied per entity in <c>ZabbixCmdletEmitter.EmitEntities</c>) selects by the entity's own top-level
-/// <c>*ids</c> option when its <c>*GetParameters</c> carries one, falling back to <c>filter.&lt;idfield&gt;</c> only
-/// when it does not.
+/// <c>template.get {"templateids":[...]}</c> works). <see cref="ZabbixEntityShape{TEntity}.ById"/>
+/// is the entity's typed query by its id, which sends the entity's own top-level <c>*ids</c> option when its
+/// <c>*GetParameters</c> carries one, and <c>filter.&lt;idfield&gt;</c> only when it does not.
 /// </summary>
 public sealed class IdSelectionTests
 {
@@ -28,12 +27,13 @@ public sealed class IdSelectionTests
     public void Every_generated_entitys_id_selection_uses_its_own_ids_option_when_its_GetParameters_carries_one()
     {
         // Sweep: every generated
-        // entity's ZabbixEntityShape.BuildIdSelection either sets the *GetParameters member whose wire name is
+        // entity's query by id either sets the *GetParameters member whose wire name is
         // idField + "s" directly (never touching Filter), or, only when no such member exists, falls back to the
         // filter.<idfield> shape. Reflection over the compiled ZabbixEntities table, not the generator's own
         // source text, so this catches a regression even if the generator's code changes shape later.
         MethodInfo ofMethod = typeof(ZabbixEntities).GetMethod(nameof(ZabbixEntities.Of))!;
         Assert.NotEmpty(GeneratedGetCommands);
+        using var client = new ZabbixClient(new Uri("https://zbx.example/api_jsonrpc.php"), "token");      // nothing is sent
 
         foreach (Type command in GeneratedGetCommands)
         {
@@ -49,8 +49,8 @@ public sealed class IdSelectionTests
                     && p.PropertyType.GetGenericTypeDefinition() == typeof(IReadOnlyList<>) && p.PropertyType.GetGenericArguments()[0] is var element
                     && (element == typeof(ulong) || typeof(IZabbixId).IsAssignableFrom(element)));
 
-            object built = shape.GetType().GetMethod(nameof(ZabbixEntityShape<object>.BuildIdSelection))!
-                .Invoke(shape, [new ulong[] { 123 }])!;
+            object built = shape.GetType().GetMethod(nameof(ZabbixEntityShape<object>.ById))!
+                .Invoke(shape, [client, new ulong[] { 123 }])!;
 
             PropertyInfo filterProperty = parametersType.GetProperty("Filter")!;
             object? filter = filterProperty.GetValue(built);
@@ -68,31 +68,6 @@ public sealed class IdSelectionTests
                 Assert.True(dictionary.ContainsKey(idField), $"{command.Name}: no *ids option on {parametersType.Name}, expected the filter.{idField} fallback");
             }
         }
-    }
-
-    [Fact]
-    public void The_fallback_shape_sends_filter_by_idfield_when_the_entity_has_no_ids_option()
-    {
-        // Direct unit test of ZabbixEntityShape.Create's fallback lambda shape (ZabbixCmdletEmitter emits this exact
-        // shape for an entity whose *GetParameters carries no *ids option of its own — none currently do, so this
-        // pins the fallback's own correctness independent of whether any live entity ever exercises it).
-        var shape = ZabbixEntityShape.Create<ZabbixHostGroup, ZabbixHostGroupGetParameters>(
-            "hostgroup", "groupid", "name",
-            entity => entity.GroupId?.Value, entity => entity.Name,
-            static (client, parameters, cancellationToken) => client.HostGroups.ListAsync(parameters, cancellationToken),
-            ids => new ZabbixHostGroupGetParameters
-            {
-                Filter = ids.Count == 0 ? null : new() { GroupId = [.. ids] },
-            },
-            selection => new ZabbixHostGroupGetParameters { Output = selection.Output is { } output ? [.. output.Select(static name => new ZabbixField<ZabbixHostGroup>(name))] : null, Filter = new(selection.Filter), Search = new(selection.Search), SearchByAny = selection.SearchByAny, StartSearch = selection.StartSearch, SearchWildcardsEnabled = selection.SearchWildcardsEnabled, Limit = selection.Limit },
-            nameFilterable: true);
-
-        IZabbixGetParameters built = shape.BuildIdSelection([5, 6]);
-        var parameters = Assert.IsType<ZabbixHostGroupGetParameters>(built);
-
-        Assert.Null(parameters.GroupIds);
-        Assert.NotNull(parameters.Filter);
-        Assert.Equal<ZabbixHostGroupId>([5, 6], parameters.Filter.GroupId!);
     }
 
     [Fact]

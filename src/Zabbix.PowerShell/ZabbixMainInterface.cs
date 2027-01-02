@@ -40,11 +40,9 @@ internal static class ZabbixMainInterface
     public static async Task<ZabbixHostInterfaceId> FindAsync(ZabbixClient client, ZabbixHostId hostId, ZabbixInterfaceType type, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(client);
-        IReadOnlyList<ZabbixHostInterface> found = await client.HostInterfaces.ListAsync(new ZabbixHostInterfaceGetParameters
-        {
-            HostIds = [hostId],
-            Filter = new() { Main = [ZabbixInterfacePriority.Primary], Type = [type] },
-        }, cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<ZabbixHostInterface> found = await client.HostInterfaces
+            .Where(i => i.HostId == hostId && i.Main == ZabbixInterfacePriority.Primary && i.Type == type)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
         return found.Select(polled => polled.InterfaceId).FirstOrDefault(id => id is not null)
             ?? throw new ZabbixParameterException(NotFound, "Interface", string.Create(System.Globalization.CultureInfo.InvariantCulture,
                 $"-Interface: host {hostId} has no main {type} interface, which an item of this type is polled through; give -Interface, or add one with New-ZbxHostInterface; nothing was created"));

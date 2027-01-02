@@ -87,7 +87,7 @@ internal sealed partial class ZabbixApiEmitter
         code.Append("    /// <param name=\"order\">The query's sort, in order; empty for none.</param>\n    /// <param name=\"limit\">The most records to read; null for no limit.</param>\n    /// <param name=\"output\">The fields to return; null for the get's default.</param>\n");
         code.Append("    internal static void Apply(").Append(parameters).Append(" parameters, global::Community.Zabbix.ZabbixLoweredQuery lowered, global::System.Collections.Generic.IReadOnlyList<global::Community.Zabbix.ZabbixSort<").Append(record)
             .Append(">> order, int? limit, global::System.Collections.Generic.IReadOnlyList<global::Community.Zabbix.ZabbixField<").Append(record).Append(">>? output)\n    {\n");
-        code.Append(GrammarApply(get, method));
+        code.Append(GrammarApply(get, method, OwnIds(get, model, members)));
         code.Append("        global::Community.Zabbix.ZabbixQueryParameters query = lowered.Parameters;\n");
         foreach (WhereMember member in members)
         {
@@ -170,9 +170,17 @@ internal sealed partial class ZabbixApiEmitter
             }
             else
             {
-                members.Add(new(rangeMember, QueryNamespace + "ZabbixRangeField<" + record + ", " + type + ">",
-                    "new(" + Lit(from.Wire) + ", " + (from.Query!.Inclusive ? "true" : "false") + ", " + Lit(till.Wire) + ", " + (till.Query!.Inclusive ? "true" : "false") + ")",
-                    "A range: every comparison, sent exactly whatever the service's own bounds are (it compares " + compared + ")." + Sentence(from.Summary), apply.ToString()));
+                // an id the get takes as a list too (event.get's eventids beside eventid_from and eventid_till): In sends it
+                FieldDescription? list = get.Fields.FirstOrDefault(f => f.Kind == "list:id" && Member(f.Name) == rangeMember + "s" && f.Deprecated is null && f.Removed is null);
+                string bounds = Lit(from.Wire) + ", " + (from.Query!.Inclusive ? "true" : "false") + ", " + Lit(till.Wire) + ", " + (till.Query!.Inclusive ? "true" : "false");
+                if (list is not null)
+                {
+                    string local = Local(Member(list.Name));
+                    apply.Append("        if (query.List<").Append(type).Append(">(").Append(Lit(list.Wire)).Append(") is { } ").Append(local).Append(") parameters.").Append(Member(list.Name)).Append(" = ").Append(local).Append(";\n");
+                }
+                members.Add(new(rangeMember, QueryNamespace + (list is null ? "ZabbixRangeField<" : "ZabbixIdRangeField<") + record + ", " + type + ">",
+                    "new(" + bounds + (list is not null ? ", " + Lit(list.Wire) : from.Kind == "nanoseconds" ? ", ticks: true" : string.Empty) + ")",
+                    "A range: every comparison, sent exactly whatever the service's own bounds are (it compares " + compared + ")" + (list is null ? "." : ", and <c>In</c> for several ids, sent as <c>" + list.Wire + "</c>.") + Sentence(from.Summary), apply.ToString()));
             }
         }
 
@@ -185,6 +193,15 @@ internal sealed partial class ZabbixApiEmitter
             members.Add(new(property, QueryNamespace + "ZabbixSwitch<" + record + ">", "new(" + Lit(field.Wire) + ")",
                 "<c>" + field.Wire + "</c>, a switch Zabbix reads both ways: on, or <c>!</c> off." + Sentence(field.Summary),
                 "        if (query.Value(" + Lit(field.Wire) + ") is bool " + Local(property) + ") parameters." + property + " = " + Local(property) + ";\n"));
+        }
+
+        // a value parameter the get defaults (event.get's source and object) over a filter field of its name: the default
+        // is a condition of its own, so a filter by any other value would match nothing (CEvent.php 7.0:56, 218)
+        foreach (FieldDescription field in get.Fields)
+        {
+            if (s_queryGrammar.Contains(field.Wire) || field.Query is not null || field.Deprecated is not null || field.Removed is not null || !field.Kind.StartsWith("enum:", StringComparison.Ordinal)) continue;
+            if (field.Wire.EndsWith("evaltype", StringComparison.Ordinal) || ScalarType(field.Kind) is not { } scalar || FieldOf(model, field.Wire) is not ({ }, { })) continue;
+            if (names.Add(Member(field.Name))) members.Add(ValueMember(field, scalar, record));
         }
 
         // filter and search, merged by wire: a field in both is a text field
@@ -273,13 +290,20 @@ internal sealed partial class ZabbixApiEmitter
             else if (ScalarType(field.Kind) is { } scalar)
             {
                 if (wire.EndsWith("evaltype", StringComparison.Ordinal)) continue;
-                member = new(property, QueryNamespace + "ZabbixValueField<" + record + ", " + scalar + ">", "new(" + Lit(wire) + ")",
-                    "<c>" + wire + "</c>: <c>==</c> one value." + Sentence(field.Summary),
-                    "        if (query.Value(" + Lit(wire) + ") is " + scalar + " " + local + ") " + set + " = " + local + ";\n");
+                member = ValueMember(field, scalar, record);
             }
             if (member is not null && names.Add(member.Name)) members.Add(member);
         }
         return members;
+    }
+
+    // a parameter of one value: ==, and nothing else
+    private static WhereMember ValueMember(FieldDescription field, string scalar, string record)
+    {
+        string property = Member(field.Name), local = Local(property);
+        return new(property, QueryNamespace + "ZabbixValueField<" + record + ", " + scalar + ">", "new(" + Lit(field.Wire) + ")",
+            "<c>" + field.Wire + "</c>: <c>==</c> one value." + Sentence(field.Summary),
+            "        if (query.Value(" + Lit(field.Wire) + ") is " + scalar + " " + local + ") parameters." + property + " = " + local + ";\n");
     }
 
     // a scalar a list or value parameter holds, as C# types it; null for what isn't a scalar
@@ -297,6 +321,7 @@ internal sealed partial class ZabbixApiEmitter
     // the type a range's value takes in a query: the reviewed kind, else the parameter's own
     private string? RangeValueType(FieldDescription field, TypeDescription get) => (field.Query?.Kind ?? field.Kind) == "id"
         ? ClrType("id", get.Name, field.Wire)                                                           // an id range takes the object's id type
+        : field.Kind == "nanoseconds" ? "global::System.TimeSpan"                                       // an APM duration, compared to the tick
         : ScalarType(field.Query?.Kind ?? field.Kind);
 
     // one bound: the whole value the query lowered it to, as the parameter's member types it
@@ -308,6 +333,7 @@ internal sealed partial class ZabbixApiEmitter
         {
             "clock" => "global::Community.Zabbix.ZabbixQueryParameters.Time(" + local + ")",
             "id" or "ulong" => "checked((ulong)" + local + ")",
+            "nanoseconds" => "global::System.TimeSpan.FromTicks(" + local + ")",
             "int" => "checked((int)" + local + ")",
             // an enum range (a trigger's min_severity) bounds the member's number
             _ when field.Kind.StartsWith("enum:", StringComparison.Ordinal) && ClrType(field.Kind, "query", null) is { } type => "(" + type + ")checked((int)" + local + ")",
@@ -327,15 +353,36 @@ internal sealed partial class ZabbixApiEmitter
     // take ids of another kind than the get's records, and token.generate answers tokens, not ids: they stay out)
     private static readonly HashSet<string> s_queryActions = new(StringComparer.Ordinal) { "DeleteAsync", "UnblockAsync", "ProvisionAsync", "ResetTotpAsync" };
 
+    // The record's own id beside the get's list of them (hostid, hostids): a query that ANDs the id sends the list, as
+    // FindAsync and Get- -Id do, and only an OR with another field sends the filter. The list is the id lookup every get
+    // has; the filter is not the same everywhere: history.get checks the items it may read by itemids, and without them reads
+    // every item of a caller who isn't a Super admin first (CHistory.php 7.0:127-137).
+    private (string Wire, string Option, string Type)? OwnIds(TypeDescription get, TypeDescription model, List<WhereMember> members)
+    {
+        if (api.Services.FirstOrDefault(s => s.Object == get.Object) is not { } service || ZabbixCmdletEmitter.EntityIdField(service, model) is not { Kind: "id" } id) return null;
+        if (get.Fields.FirstOrDefault(f => f.Kind == "list:id" && f.Wire == id.Wire + "s" && f.Removed is null) is not { } list) return null;
+        if (ClrType("id", get.Name, list.Wire) is not { } type) return null;
+        return members.Exists(m => m.Apply is null && m.Initializer == "new(" + Lit(id.Wire) + ")" && m.Type.EndsWith(", " + type + ">", StringComparison.Ordinal))
+            ? (id.Wire, Member(list.Name), type)
+            : null;
+    }
+
     // the get's own spelling of the common grammar: what it has is set, and what a query asks of what it lacks throws
-    private static string GrammarApply(TypeDescription get, string method)
+    private static string GrammarApply(TypeDescription get, string method, (string Wire, string Option, string Type)? ownIds)
     {
         bool Has(string wire) => get.Fields.Any(f => f.Wire == wire && f.Removed is null);
         string Lacks(string what) => "throw new global::System.NotSupportedException(" + Lit(method + " has no " + what + ".") + ")";
         var code = new StringBuilder();
+        if (ownIds is { } own)
+        {
+            code.Append("        global::System.Collections.Generic.IReadOnlyList<").Append(own.Type).Append(">? own = lowered.Ids<").Append(own.Type).Append(">(").Append(Lit(own.Wire)).Append(");\n");
+            code.Append("        if (own is not null) parameters.").Append(own.Option).Append(" = own;\n");
+        }
         foreach ((string part, string wire) in new[] { ("Filter", "filter"), ("Search", "search") })
         {
-            if (Has(wire)) code.Append("        foreach (global::System.Collections.Generic.KeyValuePair<string, global::Community.Zabbix.ZabbixFieldValue> pair in lowered.").Append(part).Append(") parameters.").Append(part).Append("[pair.Key] = pair.Value;\n");
+            if (part == "Filter" && ownIds is { } listed)
+                code.Append("        foreach (global::System.Collections.Generic.KeyValuePair<string, global::Community.Zabbix.ZabbixFieldValue> pair in lowered.Filter)\n            if (own is null || pair.Key != ").Append(Lit(listed.Wire)).Append(") parameters.Filter[pair.Key] = pair.Value;\n");
+            else if (Has(wire)) code.Append("        foreach (global::System.Collections.Generic.KeyValuePair<string, global::Community.Zabbix.ZabbixFieldValue> pair in lowered.").Append(part).Append(") parameters.").Append(part).Append("[pair.Key] = pair.Value;\n");
             else code.Append("        if (lowered.").Append(part).Append(".Count > 0) ").Append(Lacks(wire)).Append(";\n");
         }
         foreach ((string property, string wire) in new[] { ("SearchByAny", "searchByAny"), ("StartSearch", "startSearch"), ("ExcludeSearch", "excludeSearch"), ("SearchWildcardsEnabled", "searchWildcardsEnabled") })
@@ -433,6 +480,15 @@ internal sealed partial class ZabbixApiEmitter
         var seen = new HashSet<string>(StringComparer.Ordinal) { name, "Instance" };
         foreach (string wire in get.Sortable)
         {
+            // a clock's nanoseconds, folded into the one member (ZabbixClockPairs), sort by themselves: after the clock
+            if (model.Fields.FirstOrDefault(f => f.Nanoseconds == wire) is { } clock)
+            {
+                string nanoseconds = Member(clock.Name).TrimStart('@') + "Nanoseconds";
+                if (!seen.Add(nanoseconds)) continue;
+                code.Append("\n    /// <summary>Sorts by the nanoseconds of <see cref=\"").Append(recordName).Append('.').Append(Member(clock.Name).TrimStart('@')).Append("\"/> (<c>").Append(Doc(wire, wire)).Append("</c>): what <c>ThenBy</c> takes after the clock.</summary>\n");
+                code.Append("    public global::Community.Zabbix.ZabbixField<").Append(record).Append("> ").Append(nanoseconds).Append(" { get; } = new(").Append(Lit(wire)).Append(");\n");
+                continue;
+            }
             if (FieldOf(model, wire) is not ({ } owner, { } field) || owner != model) continue;
             string member = Member(field.Name);
             if (!seen.Add(member)) continue;

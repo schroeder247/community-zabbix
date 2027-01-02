@@ -142,7 +142,7 @@ def main() -> None:
                     rows.append(f"| `{wire}` | switch `h.{f['name']}`, `!h.{f['name']}` | AND-only |"); count("switch")
                 continue
             if kind.startswith("list:") and wire == g["object"] + "ids" if "object" in g else False:
-                rows.append(f"| `{wire}` | the record's own id: `h.{member(f['name'])} == x` goes to `filter`, so it ORs | filter |"); count("own id"); continue
+                rows.append(f"| `{wire}` | the record's own id: `h.{member(f['name'])} == x` goes to this list; ORed with another field it stays in `filter` | filter |"); count("own id"); continue
             if kind.startswith("list:"):
                 rows.append(f"| `{wire}` | `h.{member(f['name'])} == x`, `.In(...)` ({kind[5:]}) | AND-only |"); count("list"); continue
             if kind.startswith("enum:") or kind in ("string", "int", "id", "ulong"):

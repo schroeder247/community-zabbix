@@ -191,20 +191,13 @@ public sealed class ShowZbxPageCommand : ZabbixServerCmdlet
     private async Task<ZabbixPageTarget?> ReadAsync(ZabbixPageKind kind, ulong id, CancellationToken cancellationToken)
     {
         ZabbixClient api = ZabbixClient;
-        ulong[] ids = [id];
-        ZabbixOutput<ZabbixHost> hosts = s_hostsAndStatus;
         object? record = kind switch
         {
-            ZabbixPageKind.Item => FirstOf(await api.Items.ListAsync(
-                new ZabbixItemGetParameters { ItemIds = [.. ids], Output = s_itemFields, SelectHosts = hosts }, cancellationToken).ConfigureAwait(false)),
-            ZabbixPageKind.DiscoveryRule => FirstOf(await api.DiscoveryRules.ListAsync(
-                new ZabbixDiscoveryRuleGetParameters { ItemIds = [.. ids], Output = s_discoveryRuleFields, SelectHosts = hosts }, cancellationToken).ConfigureAwait(false)),
-            ZabbixPageKind.Trigger => FirstOf(await api.Triggers.ListAsync(
-                new ZabbixTriggerGetParameters { TriggerIds = [.. ids], Output = s_triggerFields, SelectHosts = hosts }, cancellationToken).ConfigureAwait(false)),
-            ZabbixPageKind.Graph => FirstOf(await api.Graphs.ListAsync(
-                new ZabbixGraphGetParameters { GraphIds = [.. ids], Output = s_graphFields, SelectHosts = hosts }, cancellationToken).ConfigureAwait(false)),
-            ZabbixPageKind.WebScenario => FirstOf(await api.HttpTests.ListAsync(
-                new ZabbixHttpTestGetParameters { HttpTestIds = [.. ids], Output = s_webScenarioFields, SelectHosts = hosts }, cancellationToken).ConfigureAwait(false)),
+            ZabbixPageKind.Item => await api.Items.Where(record => record.ItemId == id).Configure(static q => (q.Output, q.SelectHosts) = (s_itemFields, s_hostsAndStatus)).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false),
+            ZabbixPageKind.DiscoveryRule => await api.DiscoveryRules.Where(record => record.ItemId == id).Configure(static q => (q.Output, q.SelectHosts) = (s_discoveryRuleFields, s_hostsAndStatus)).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false),
+            ZabbixPageKind.Trigger => await api.Triggers.Where(record => record.TriggerId == id).Configure(static q => (q.Output, q.SelectHosts) = (s_triggerFields, s_hostsAndStatus)).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false),
+            ZabbixPageKind.Graph => await api.Graphs.Where(record => record.GraphId == id).Configure(static q => (q.Output, q.SelectHosts) = (s_graphFields, s_hostsAndStatus)).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false),
+            ZabbixPageKind.WebScenario => await api.HttpTests.Where(record => record.HttpTestId == id).Configure(static q => (q.Output, q.SelectHosts) = (s_webScenarioFields, s_hostsAndStatus)).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false),
             ZabbixPageKind.Host => await ByIdAsync<ZabbixHost>(id, cancellationToken).ConfigureAwait(false),
             ZabbixPageKind.HostGroup => await ByIdAsync<ZabbixHostGroup>(id, cancellationToken).ConfigureAwait(false),
             ZabbixPageKind.Template => await ByIdAsync<ZabbixTemplate>(id, cancellationToken).ConfigureAwait(false),

@@ -33,6 +33,11 @@ public sealed class PipelineMatrixTests
     private const string ServerId = "4242";
     private const string ServerName = "zbx-matrix";
 
+    // A user macro's name is its macro, which the query types, so the server's one macro has a name a macro can have.
+    private const string ServerMacro = "{$ZBX_MATRIX}";
+
+    private static string NameOf(string api) => api == "usermacro" ? ServerMacro : ServerName;
+
     // The cases run in parts, each a test class of its own (PipelineMatrixCases0Tests to PipelineMatrixCases3Tests,
     // PipelineMatrixNames0Tests and PipelineMatrixNames1Tests, below): a class's tests run one
     // after another, and the 400 cases in this one class were the whole suite's longest path (110 s of a 137 s run).
@@ -161,7 +166,7 @@ public sealed class PipelineMatrixTests
             {
                 if (parameters.ValueKind == JsonValueKind.Object && parameters.TryGetProperty("countOutput", out JsonElement count) && count.ValueKind == JsonValueKind.True) return "\"1\"";
                 // an object named by its id (an alert, a history row) answers the id under that one field
-                var row = new Dictionary<string, string> { [fields.Name] = ServerName, [fields.Id] = ServerId };
+                var row = new Dictionary<string, string> { [fields.Name] = NameOf(api), [fields.Id] = ServerId };
                 return "[" + JsonSerializer.Serialize(row) + "]";
             }
             return "{\"" + fields.Id + "s\":[\"" + ServerId + "\"]}";
@@ -348,7 +353,7 @@ public sealed class PipelineMatrixTests
                 // ZabbixTargetCmdlet.Route does; PipedSelectionTests holds that refusal.
                 bool named = type.GetProperty("Name")?.IsDefined(typeof(ParameterAttribute)) == true;
                 if (parameter.IsReference && valueBinds && nameMember is not null && nameMember != idMember && named)
-                    yield return new Form("d' bare name", "$piped | " + call, ServerName, (run, calls) => ResolvedByName(run, calls, NameFilterable(parameter.Entity!))) { Outcome = "resolved by name" };
+                    yield return new Form("d' bare name", "$piped | " + call, NameOf(parameter.Entity! == typeof(ZabbixUserMacro) ? "usermacro" : string.Empty), (run, calls) => ResolvedByName(run, calls, NameFilterable(parameter.Entity!), NameOf(parameter.Entity! == typeof(ZabbixUserMacro) ? "usermacro" : string.Empty))) { Outcome = "resolved by name" };
                 // A copy names one copy, so it copies the first piped object and refuses the second
                 // (ZabbixCopyNeedsOneSource): two imports under one -NewName would merge two objects into one copy.
                 bool oneSource = type == typeof(Commands.CopyZbxHostCommand) || type == typeof(Commands.CopyZbxTemplateCommand);
@@ -410,12 +415,11 @@ public sealed class PipelineMatrixTests
                     yield return "the second piped object was not refused as a second source";
             }
 
-            private static IEnumerable<string> ResolvedByName(Run run, (string Method, JsonElement Params, string? Authorization)[] calls, bool filterable)
+            private static IEnumerable<string> ResolvedByName(Run run, (string Method, JsonElement Params, string? Authorization)[] calls, bool filterable, string lookup)
             {
                 foreach (ErrorRecord error in run.Errors) yield return "error " + error.FullyQualifiedErrorId + ": " + error.Exception.Message;
                 // A name is matched as Zabbix stores it: a .get whose filter names it, or, where the get's filter refuses the
                 // name field (mfa.get, userdirectory.get), whose search names it, the module comparing what it answers.
-                string lookup = ServerName;
                 string condition = filterable ? "filter" : "search";
                 if (!calls.Any(c => c.Method.EndsWith(".get", StringComparison.Ordinal) && c.Params.ValueKind == JsonValueKind.Object
                         && c.Params.TryGetProperty(condition, out JsonElement selected) && selected.GetRawText().Contains(lookup, StringComparison.Ordinal)))

@@ -67,10 +67,8 @@ internal sealed class ZabbixRowNames(ZabbixClient client)
                 break;
             case IReadOnlyList<ZabbixToken> tokens:
                 await ReadAsync(_users, tokens.Select(token => token.UserId?.Value), async ids =>
-                {
-                    var parameters = new ZabbixUserGetParameters { UserIds = [.. ids], Output = [ZabbixUserFields.UserId, ZabbixUserFields.UserName] };
-                    return (await client.Users.ListAsync(parameters, cancellationToken).ConfigureAwait(false)).Select(user => (user.UserId?.Value, user.UserName));
-                }).ConfigureAwait(false);
+                    (await client.Users.Where(u => u.UserId.In([.. ids])).Select(u => ValueTuple.Create(u.UserId, u.UserName)).ToListAsync(cancellationToken).ConfigureAwait(false))
+                        .Select(user => (user.Item1?.Value, user.Item2))).ConfigureAwait(false);
                 foreach (ZabbixToken token in tokens) Note(token, "UserName", Of(_users, token.UserId?.Value));
                 break;
             case IReadOnlyList<ZabbixValueMap> maps:
@@ -94,28 +92,26 @@ internal sealed class ZabbixRowNames(ZabbixClient client)
 
     // webitems: a web scenario's own items (web.test.time) have history too, and item.get leaves them out unless asked.
     private Task ReadItemsAsync(IEnumerable<ulong?> ids, CancellationToken cancellationToken) => ReadAsync(_items, ids, async wanted =>
-    {
-        var parameters = new ZabbixItemGetParameters { ItemIds = [.. wanted], WebItems = true, Output = [ZabbixItemFields.ItemId, ZabbixItemFields.Name], SelectHosts = HostNames };
-        return (await client.Items.ListAsync(parameters, cancellationToken).ConfigureAwait(false)).Select(item => (item.ItemId?.Value, (ZabbixItem?)item));
-    });
+        (await client.Items.Where(i => i.ItemId.In([.. wanted]))
+            .Configure(static q => (q.WebItems, q.Output, q.SelectHosts) = (true, [ZabbixItemFields.ItemId, ZabbixItemFields.Name], HostNames))
+            .ToListAsync(cancellationToken).ConfigureAwait(false)).Select(item => (item.ItemId?.Value, (ZabbixItem?)item)));
 
     private Task ReadTriggersAsync(IEnumerable<ulong?> ids, CancellationToken cancellationToken) => ReadAsync(_triggerHosts, ids, async wanted =>
-    {
-        var parameters = new ZabbixTriggerGetParameters { TriggerIds = [.. wanted], Output = [ZabbixTriggerFields.TriggerId], SelectHosts = HostNames };
-        return (await client.Triggers.ListAsync(parameters, cancellationToken).ConfigureAwait(false)).Select(trigger => (trigger.TriggerId?.Value, trigger.Hosts));
-    });
+        (await client.Triggers.Where(t => t.TriggerId.In([.. wanted]))
+            .Configure(static q => (q.Output, q.SelectHosts) = ([ZabbixTriggerFields.TriggerId], HostNames))
+            .ToListAsync(cancellationToken).ConfigureAwait(false)).Select(trigger => (trigger.TriggerId?.Value, trigger.Hosts)));
 
     // A value map's hostid is a host's or a template's: host.get answers the hosts, and template.get the rest, each as the
     // host record it is in Zabbix's own table.
     private Task ReadHostsAsync(IEnumerable<ulong?> ids, CancellationToken cancellationToken) => ReadAsync(_hosts, ids, async wanted =>
     {
-        IReadOnlyList<ZabbixHost> hosts = await client.Hosts.ListAsync(new ZabbixHostGetParameters { HostIds = [.. wanted], Output = HostNames }, cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<ZabbixHost> hosts = await client.Hosts.Where(h => h.HostId.In([.. wanted])).Configure(static q => q.Output = HostNames).ToListAsync(cancellationToken).ConfigureAwait(false);
         ulong[] rest = [.. wanted.Except(hosts.Select(host => host.HostId?.Value ?? 0))];
         if (rest.Length > 0)
         {
-            var parameters = new ZabbixTemplateGetParameters { TemplateIds = [.. rest], Output = [ZabbixTemplateFields.TemplateId, ZabbixTemplateFields.HostName, ZabbixTemplateFields.VisibleName] };
-            IReadOnlyList<ZabbixTemplate> templates = await client.Templates.ListAsync(parameters, cancellationToken).ConfigureAwait(false);
-            hosts = [.. hosts, .. templates.Select(template => new ZabbixHost { HostId = template.TemplateId?.Value, HostName = template.HostName, VisibleName = template.VisibleName })];
+            hosts = [.. hosts, .. await client.Templates.Where(t => t.TemplateId.In([.. rest]))
+                .Select(t => new ZabbixHost { HostId = t.TemplateId == null ? null : t.TemplateId.Value.Value, HostName = t.HostName, VisibleName = t.VisibleName })
+                .ToListAsync(cancellationToken).ConfigureAwait(false)];
         }
         return hosts.Select(host => (host.HostId?.Value, (IReadOnlyList<ZabbixHost>?)[host]));
     });

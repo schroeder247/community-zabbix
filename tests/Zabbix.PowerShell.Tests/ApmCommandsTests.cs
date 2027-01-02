@@ -62,13 +62,13 @@ public sealed class ApmCommandsTests
         JsonElement traces = server.ParamsOf("apmtrace.get").First();
         Assert.Equal("2000000000", traces.GetProperty("min_duration").ToString());
         Assert.Equal("60000000000", traces.GetProperty("max_duration").ToString());
-        Assert.Equal("GET /cart", Assert.Single(traces.GetProperty("filter").GetProperty("span_name").EnumerateArray()).GetString());
+        Assert.Equal("GET /cart", traces.GetProperty("filter").GetProperty("span_name").GetString());
         foreach (string method in (string[])["apmspan.get", "apmlog.get"])
         {
             JsonElement request = Assert.Single(server.ParamsOf(method));
-            Assert.Equal(TraceId, Assert.Single(request.GetProperty("traceids").EnumerateArray()).GetString());
+            Assert.Equal(TraceId, request.GetProperty("filter").GetProperty("traceid").GetString());
             Assert.Equal(0, Seconds(request, "time_from"));
-            Assert.False(request.TryGetProperty("spanids", out _));
+            Assert.False(request.GetProperty("filter").TryGetProperty("spanid", out _));
         }
     }
 
@@ -101,14 +101,14 @@ public sealed class ApmCommandsTests
 
         Assert.Empty(run.Errors);
         JsonElement spans = Assert.Single(server.ParamsOf("apmspan.get"));
-        Assert.Equal(TraceId, Assert.Single(spans.GetProperty("traceids").EnumerateArray()).GetString());
-        Assert.Equal("b7ad6b7169203331", Assert.Single(spans.GetProperty("parent_spanids").EnumerateArray()).GetString());
+        Assert.Equal(TraceId, spans.GetProperty("filter").GetProperty("traceid").GetString());
+        Assert.Equal("b7ad6b7169203331", spans.GetProperty("filter").GetProperty("parent_spanid").GetString());
         Assert.Equal((1700000000, 1700000600), (Seconds(spans, "time_from"), Seconds(spans, "time_till")));
         JsonElement logs = Assert.Single(server.ParamsOf("apmlog.get"));
-        Assert.Equal("b7ad6b7169203331", Assert.Single(logs.GetProperty("spanids").EnumerateArray()).GetString());
-        Assert.Equal([17, 18], logs.GetProperty("severity_numbers").EnumerateArray().Select(number => number.GetInt32()));
+        Assert.Equal("b7ad6b7169203331", logs.GetProperty("filter").GetProperty("spanid").GetString());
+        Assert.Equal([17, 18], logs.GetProperty("filter").GetProperty("severity_number").EnumerateArray().Select(number => number.GetInt32()));
         JsonElement metrics = Assert.Single(server.ParamsOf("apmmetric.get"));
-        Assert.Equal("cpu.time", Assert.Single(metrics.GetProperty("filter").GetProperty("metric_name").EnumerateArray()).GetString());
+        Assert.Equal("cpu.time", metrics.GetProperty("filter").GetProperty("metric_name").GetString());
         Assert.Equal(1, metrics.GetProperty("types").GetArrayLength());
     }
 

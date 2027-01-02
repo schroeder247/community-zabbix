@@ -54,7 +54,7 @@ public sealed class SelectionTests
         // Names with no wildcard are one filter, each matched exactly, as Zabbix stores it.
         Assert.Equal("""["Zabbix server","web01"]""", calls[1].GetProperty("filter").GetProperty("host").GetRawText());
         Assert.False(calls[1].TryGetProperty("search", out _));
-        Assert.Equal("""["web*"]""", calls[2].GetProperty("search").GetProperty("host").GetRawText());
+        Assert.Equal("\"web*\"", calls[2].GetProperty("search").GetProperty("host").GetRawText());
         Assert.True(calls[2].GetProperty("searchWildcardsEnabled").GetBoolean());
         Assert.Equal(5, calls[2].GetProperty("limit").GetInt32());
         Assert.Equal(2, calls[3].GetProperty("limit").GetInt32());
@@ -83,10 +83,10 @@ public sealed class SelectionTests
         JsonElement[] fetches = [.. server.ParamsOf("host.get")];
         Assert.Equal(2, fetches.Length);
         Assert.Equal("""["hostid","host"]""", fetches[0].GetProperty("output").GetRawText());
-        Assert.Equal("""["we"]""", fetches[0].GetProperty("search").GetProperty("host").GetRawText());
-        Assert.True(fetches[0].GetProperty("startSearch").GetBoolean());
+        Assert.Equal("\"we*\"", fetches[0].GetProperty("search").GetProperty("host").GetRawText());
+        Assert.True(fetches[0].GetProperty("searchWildcardsEnabled").GetBoolean());
         Assert.Equal(ZabbixCompletion.Limit, fetches[0].GetProperty("limit").GetInt32());
-        Assert.Equal("""["Zab"]""", fetches[1].GetProperty("search").GetProperty("host").GetRawText());
+        Assert.Equal("\"Zab*\"", fetches[1].GetProperty("search").GetProperty("host").GetRawText());
     }
 
     [Fact]
@@ -233,7 +233,7 @@ public sealed class SelectionTests
         JsonElement[] calls = [.. server.ParamsOf("host.get")];
         Assert.Equal(2, calls.Length);
         Assert.Equal("""["10084"]""", calls[0].GetProperty("hostids").GetRawText());
-        Assert.Equal("""["web-02"]""", calls[1].GetProperty("filter").GetProperty("host").GetRawText());
+        Assert.Equal("\"web-02\"", calls[1].GetProperty("filter").GetProperty("host").GetRawText());
         Assert.False(calls[1].TryGetProperty("hostids", out _));
     }
 
@@ -304,7 +304,7 @@ public sealed class SelectionTests
         Assert.Empty(run.Errors);
         Assert.Single(run.Output);
         JsonElement sent = Assert.Single(server.ParamsOf("valuemap.get"));
-        Assert.Equal("""["A*"]""", sent.GetProperty("search").GetProperty("name").GetRawText());
+        Assert.Equal("\"A*\"", sent.GetProperty("search").GetProperty("name").GetRawText());
         Assert.Equal(1, sent.GetProperty("limit").GetInt32());
     }
 
@@ -333,9 +333,8 @@ public sealed class SelectionTests
         Assert.All(gets, sent =>
         {
             Assert.False(sent.TryGetProperty("filter", out _));
-            Assert.Equal("""["Duo"]""", sent.GetProperty("search").GetProperty("name").GetRawText());
+            Assert.Equal("\"Duo\"", sent.GetProperty("search").GetProperty("name").GetRawText());
             Assert.True(sent.GetProperty("searchWildcardsEnabled").GetBoolean());
-            Assert.True(sent.GetProperty("searchByAny").GetBoolean());
         });
     }
 }

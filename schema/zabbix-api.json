@@ -53315,7 +53315,8 @@
    "getParameters": true,
    "unfilterable": [
     "description",
-    "readme"
+    "readme",
+    "templateid"
    ],
    "sortable": [
     "host",
