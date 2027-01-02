@@ -92,7 +92,7 @@ public sealed class TestZbxUserDirectoryCommand : ZabbixServerCmdlet
         if (UserDirectory is not null)
         {
             ulong id = (await ResolveFieldAsync([UserDirectory], nameof(UserDirectory), cancellationToken).ConfigureAwait(false))[0];
-            IReadOnlyList<ZabbixUserDirectory> found = await ZabbixClient.UserDirectories.ListAsync(new ZabbixUserDirectoryGetParameters { UserDirectoryIds = [id] }, cancellationToken).ConfigureAwait(false);
+            IReadOnlyList<ZabbixUserDirectory> found = await ZabbixClient.UserDirectories.Where(d => d.UserDirectoryId == id).ToListAsync(cancellationToken).ConfigureAwait(false);
             stored = found.Count == 1 ? found[0] : throw new ItemNotFoundException($"no user directory has the id {id}");
         }
         // userdirectory.test takes the stored bind password for a directory it is given the id of, and wants the rest said.

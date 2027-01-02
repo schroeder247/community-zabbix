@@ -13,10 +13,9 @@ namespace Community.Zabbix.PowerShell.Tests;
 /// <c>Get-Zbx&lt;Entity&gt; -Id</c> and <c>New-</c>/<c>Set-</c>'s post-write readback do not always
 /// select by <c>filter.&lt;idfield&gt;</c>, which some objects' <c>.get</c> rejects outright (e.g.
 /// <c>template.get {"filter":{"templateid":[...]}}</c> answers <c>[]</c> even for a real id, though
-/// <c>template.get {"templateids":[...]}</c> works). <see cref="ZabbixEntityShape{TEntity}.BuildIdSelection"/>
-/// (generator-supplied per entity in <c>ZabbixCmdletEmitter.EmitEntities</c>) selects by the entity's own top-level
-/// <c>*ids</c> option when its <c>*GetParameters</c> carries one, falling back to <c>filter.&lt;idfield&gt;</c> only
-/// when it does not.
+/// <c>template.get {"templateids":[...]}</c> works). <see cref="ZabbixEntityShape{TEntity}.ById"/>
+/// is the entity's typed query by its id, which sends the entity's own top-level <c>*ids</c> option when its
+/// <c>*GetParameters</c> carries one, and <c>filter.&lt;idfield&gt;</c> only when it does not.
 /// </summary>
 public sealed class IdSelectionTests
 {
@@ -28,12 +27,13 @@ public sealed class IdSelectionTests
     public void Every_generated_entitys_id_selection_uses_its_own_ids_option_when_its_GetParameters_carries_one()
     {
         // Sweep: every generated
-        // entity's ZabbixEntityShape.BuildIdSelection either sets the *GetParameters member whose wire name is
+        // entity's query by id either sets the *GetParameters member whose wire name is
         // idField + "s" directly (never touching Filter), or, only when no such member exists, falls back to the
         // filter.<idfield> shape. Reflection over the compiled ZabbixEntities table, not the generator's own
         // source text, so this catches a regression even if the generator's code changes shape later.
         MethodInfo ofMethod = typeof(ZabbixEntities).GetMethod(nameof(ZabbixEntities.Of))!;
         Assert.NotEmpty(GeneratedGetCommands);
+        using var client = new ZabbixClient(new Uri("https://zbx.example/api_jsonrpc.php"), "token");      // nothing is sent
 
         foreach (Type command in GeneratedGetCommands)
         {
@@ -49,8 +49,8 @@ public sealed class IdSelectionTests
                     && p.PropertyType.GetGenericTypeDefinition() == typeof(IReadOnlyList<>) && p.PropertyType.GetGenericArguments()[0] is var element
                     && (element == typeof(ulong) || typeof(IZabbixId).IsAssignableFrom(element)));
 
-            object built = shape.GetType().GetMethod(nameof(ZabbixEntityShape<object>.BuildIdSelection))!
-                .Invoke(shape, [new ulong[] { 123 }])!;
+            object built = shape.GetType().GetMethod(nameof(ZabbixEntityShape<object>.ById))!
+                .Invoke(shape, [client, new ulong[] { 123 }])!;
 
             PropertyInfo filterProperty = parametersType.GetProperty("Filter")!;
             object? filter = filterProperty.GetValue(built);
@@ -71,28 +71,39 @@ public sealed class IdSelectionTests
     }
 
     [Fact]
-    public void The_fallback_shape_sends_filter_by_idfield_when_the_entity_has_no_ids_option()
+    public void A_shape_selects_by_id_by_name_and_by_pattern_as_the_typed_query_does()
     {
-        // Direct unit test of ZabbixEntityShape.Create's fallback lambda shape (ZabbixCmdletEmitter emits this exact
-        // shape for an entity whose *GetParameters carries no *ids option of its own — none currently do, so this
-        // pins the fallback's own correctness independent of whether any live entity ever exercises it).
-        var shape = ZabbixEntityShape.Create<ZabbixHostGroup, ZabbixHostGroupGetParameters>(
-            "hostgroup", "groupid", "name",
-            entity => entity.GroupId?.Value, entity => entity.Name,
-            static (client, parameters, cancellationToken) => client.HostGroups.ListAsync(parameters, cancellationToken),
-            ids => new ZabbixHostGroupGetParameters
-            {
-                Filter = ids.Count == 0 ? null : new() { GroupId = [.. ids] },
-            },
-            selection => new ZabbixHostGroupGetParameters { Output = selection.Output is { } output ? [.. output.Select(static name => new ZabbixField<ZabbixHostGroup>(name))] : null, Filter = new(selection.Filter), Search = new(selection.Search), SearchByAny = selection.SearchByAny, StartSearch = selection.StartSearch, SearchWildcardsEnabled = selection.SearchWildcardsEnabled, Limit = selection.Limit },
-            nameFilterable: true);
+        using var client = new ZabbixClient(new Uri("https://zbx.example/api_jsonrpc.php"), "token");      // nothing is sent
+        ZabbixEntityShape<ZabbixHostGroup> shape = ZabbixEntities.Of<ZabbixHostGroup>();
 
-        IZabbixGetParameters built = shape.BuildIdSelection([5, 6]);
-        var parameters = Assert.IsType<ZabbixHostGroupGetParameters>(built);
+        var byId = Assert.IsType<ZabbixHostGroupGetParameters>(shape.ById(client, [5, 6]));
+        var byName = Assert.IsType<ZabbixHostGroupGetParameters>(shape.ByName(client, ["Linux", "Web"], limit: 2));
+        var byPattern = Assert.IsType<ZabbixHostGroupGetParameters>(shape.ByPattern(client, ["Lin*", "W*"], limit: null));
+        var everything = Assert.IsType<ZabbixHostGroupGetParameters>(shape.Everything(client, limit: 7));
 
-        Assert.Null(parameters.GroupIds);
-        Assert.NotNull(parameters.Filter);
-        Assert.Equal<ZabbixHostGroupId>([5, 6], parameters.Filter.GroupId!);
+        Assert.Equal<ZabbixHostGroupId>([5, 6], byId.GroupIds!);
+        Assert.Empty(byId.Filter);
+        Assert.Equal<string>(["Linux", "Web"], byName.Filter.Name!);
+        Assert.Equal(2, byName.Limit);
+        Assert.Equal((true, true), (byPattern.SearchByAny, byPattern.SearchWildcardsEnabled));
+        Assert.Empty(byPattern.Filter);
+        Assert.Equal((7, null), (everything.Limit, everything.GroupIds));
+        Assert.Null(ZabbixEntities.Of<ZabbixUserDirectory>().ByName(client, ["Duo"], limit: null));        // userdirectory.get's filter refuses the name
+    }
+
+    [Fact]
+    public async Task A_name_no_user_macro_can_have_is_not_found_and_not_asked_for()
+    {
+        await using FakeZabbix server = await FakeZabbix.StartAsync();
+        server.On("usermacro.get", """[{"hostmacroid":"6","macro":"{$APP.PORT}"}]""");
+        using Shell shell = Shell.Open();
+        shell.Connect(server);
+
+        Run run = shell.Invoke("Remove-ZbxUserMacro 'not-a-macro' -Confirm:$false");
+
+        Assert.StartsWith("ZabbixReferenceNotFound,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
+        Assert.Empty(server.ParamsOf("usermacro.get"));
+        Assert.Empty(server.ParamsOf("usermacro.delete"));
     }
 
     [Fact]

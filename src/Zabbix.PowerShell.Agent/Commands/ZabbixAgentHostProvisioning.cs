@@ -68,7 +68,7 @@ internal static class ZabbixAgentHostProvisioning
         ulong groupId = await EnsureGroupAsync(client, hostGroup, cancellationToken).ConfigureAwait(false);
         ulong createdHostId = (await client.Hosts.CreateAsync(hostName, [groupId], host => host.Interfaces = [AgentInterface(interfaceAddress, interfacePort)], cancellationToken).ConfigureAwait(false)).Value;
 
-        IReadOnlyList<ZabbixHostInterface> interfaces = await client.HostInterfaces.ListAsync(q => q.HostIds = [createdHostId], cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<ZabbixHostInterface> interfaces = await client.HostInterfaces.Where(i => i.HostId == createdHostId).ToListAsync(cancellationToken).ConfigureAwait(false);
         return new ZabbixAgentHostRecord(createdHostId, hostName, interfaces.Count > 0 ? interfaces[0].InterfaceId?.Value : null, hostCreated: true, interfaceCreated: true);
     }
 
@@ -106,7 +106,7 @@ internal static class ZabbixAgentHostProvisioning
         var result = new Dictionary<string, ulong>(StringComparer.Ordinal);
         if (keys.Count == 0) return result;
 
-        IReadOnlyList<ZabbixItem> existing = await client.Items.ListAsync(q => q.HostIds = [hostId], cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<ZabbixItem> existing = await client.Items.Where(i => i.HostId == hostId).ToListAsync(cancellationToken).ConfigureAwait(false);
         HashSet<string> present = new(StringComparer.Ordinal);
         foreach (ZabbixItem item in existing)
             if (item.Key is { } key) present.Add(key.ToString());

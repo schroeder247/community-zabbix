@@ -109,6 +109,16 @@ public sealed class LiveSourceAgreementTests
         Assert.Equal(id, found?.EventId);
         Assert.Equal(id, known?.EventId);
         Assert.True(await scope.Server.Events.ById(id).ExistsAsync(Cancel));
+
+        // a query by the source replaces the get's default; the same source as a filter beside it answers nothing
+        ulong item = ulong.Parse(itemId, CultureInfo.InvariantCulture);
+        IReadOnlyList<ZabbixEvent> bySource = await scope.Server.Events
+            .Where(e => e.Source == ZabbixEventSource.Internal && e.ObjectType == ZabbixEventObject.Item && e.ObjectId == item && e.EventId.In(id))
+            .ToListAsync(Cancel);
+        JsonElement filtered = await scope.Server.RpcAsync("event.get", new { filter = new { source = 3, @object = 4, objectid = itemId }, output = new[] { "eventid" } });
+
+        Assert.Equal(id, Assert.Single(bySource).EventId);
+        Assert.Equal(0, filtered.GetArrayLength());
     }
 
     [Theory, MemberData(nameof(LiveMatrix.Versions), MemberType = typeof(LiveMatrix))]

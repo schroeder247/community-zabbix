@@ -485,7 +485,7 @@ public sealed class ConfigurationDocumentTests
         IReadOnlyList<DnsEndPoint> nodes = await api.Zabbix.GetTrapperNodesAsync(Cancel);
 
         Assert.Equal([new DnsEndPoint("zabbix-a", 10061), new DnsEndPoint("zabbix-b", 10051)], nodes);
-        Assert.Equal(["""hanode.get {"filter":{"status":3},"output":["address","port","status"]}"""], Sent(api.Script));
+        Assert.Equal(["""hanode.get {"filter":{"status":3},"output":["address","port"]}"""], Sent(api.Script));
     }
 
     [Fact]

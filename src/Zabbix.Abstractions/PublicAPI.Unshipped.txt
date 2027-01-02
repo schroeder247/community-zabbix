@@ -46,6 +46,9 @@ Community.Zabbix.IZabbixId<TSelf>
 Community.Zabbix.IZabbixId<TSelf>.FromUInt64(ulong value) -> TSelf
 Community.Zabbix.ZabbixIdJsonConverter<TId>
 Community.Zabbix.ZabbixIdJsonConverter<TId>.ZabbixIdJsonConverter() -> void
+Community.Zabbix.ZabbixIdRangeField<TRecord, TValue>
+Community.Zabbix.ZabbixIdRangeField<TRecord, TValue>.In(params System.ReadOnlySpan<TValue> values) -> Community.Zabbix.ZabbixCondition<TRecord>!
+Community.Zabbix.ZabbixIdRangeField<TRecord, TValue>.In(System.Collections.Generic.IEnumerable<TValue>! values) -> Community.Zabbix.ZabbixCondition<TRecord>!
 Community.Zabbix.ZabbixTelemetryNames
 Community.Zabbix.IZabbixAdditionalFields
 Community.Zabbix.IZabbixAdditionalFields.AdditionalFields.get -> System.Collections.Generic.IDictionary<string!, System.Text.Json.JsonElement>?
@@ -1155,6 +1158,7 @@ Community.Zabbix.ZabbixListField<TRecord, TValue>.In(System.Collections.Generic.
 Community.Zabbix.ZabbixLowerBoundField<TRecord, TValue>
 Community.Zabbix.ZabbixRangeField<TRecord, TValue>
 Community.Zabbix.ZabbixRangeField<TRecord, TValue>.Between(TValue from, TValue till) -> Community.Zabbix.ZabbixCondition<TRecord>!
+Community.Zabbix.ZabbixIdRangeField<TRecord, TValue>.Between(TValue from, TValue till) -> Community.Zabbix.ZabbixCondition<TRecord>!
 Community.Zabbix.ZabbixSearch<TRecord>
 Community.Zabbix.ZabbixSearchField<TRecord>
 Community.Zabbix.ZabbixSearchField<TRecord>.Contains(string! text) -> Community.Zabbix.ZabbixSearch<TRecord>!
@@ -1215,11 +1219,17 @@ static Community.Zabbix.ZabbixMacroName.Parse(System.ReadOnlySpan<char> s) -> Co
 static Community.Zabbix.ZabbixMacroName.TryParse(System.ReadOnlySpan<byte> utf8Text, out Community.Zabbix.ZabbixMacroName result) -> bool
 static Community.Zabbix.ZabbixMacroName.TryParse(string? s, out Community.Zabbix.ZabbixMacroName result) -> bool
 static Community.Zabbix.ZabbixRangeField<TRecord, TValue>.operator !=(Community.Zabbix.ZabbixRangeField<TRecord, TValue>! field, TValue value) -> Community.Zabbix.ZabbixCondition<TRecord>!
+static Community.Zabbix.ZabbixIdRangeField<TRecord, TValue>.operator !=(Community.Zabbix.ZabbixIdRangeField<TRecord, TValue>! field, TValue value) -> Community.Zabbix.ZabbixCondition<TRecord>!
 static Community.Zabbix.ZabbixRangeField<TRecord, TValue>.operator <(Community.Zabbix.ZabbixRangeField<TRecord, TValue>! field, TValue value) -> Community.Zabbix.ZabbixCondition<TRecord>!
+static Community.Zabbix.ZabbixIdRangeField<TRecord, TValue>.operator <(Community.Zabbix.ZabbixIdRangeField<TRecord, TValue>! field, TValue value) -> Community.Zabbix.ZabbixCondition<TRecord>!
 static Community.Zabbix.ZabbixRangeField<TRecord, TValue>.operator <=(Community.Zabbix.ZabbixRangeField<TRecord, TValue>! field, TValue value) -> Community.Zabbix.ZabbixCondition<TRecord>!
+static Community.Zabbix.ZabbixIdRangeField<TRecord, TValue>.operator <=(Community.Zabbix.ZabbixIdRangeField<TRecord, TValue>! field, TValue value) -> Community.Zabbix.ZabbixCondition<TRecord>!
 static Community.Zabbix.ZabbixRangeField<TRecord, TValue>.operator ==(Community.Zabbix.ZabbixRangeField<TRecord, TValue>! field, TValue value) -> Community.Zabbix.ZabbixCondition<TRecord>!
+static Community.Zabbix.ZabbixIdRangeField<TRecord, TValue>.operator ==(Community.Zabbix.ZabbixIdRangeField<TRecord, TValue>! field, TValue value) -> Community.Zabbix.ZabbixCondition<TRecord>!
 static Community.Zabbix.ZabbixRangeField<TRecord, TValue>.operator >(Community.Zabbix.ZabbixRangeField<TRecord, TValue>! field, TValue value) -> Community.Zabbix.ZabbixCondition<TRecord>!
+static Community.Zabbix.ZabbixIdRangeField<TRecord, TValue>.operator >(Community.Zabbix.ZabbixIdRangeField<TRecord, TValue>! field, TValue value) -> Community.Zabbix.ZabbixCondition<TRecord>!
 static Community.Zabbix.ZabbixRangeField<TRecord, TValue>.operator >=(Community.Zabbix.ZabbixRangeField<TRecord, TValue>! field, TValue value) -> Community.Zabbix.ZabbixCondition<TRecord>!
+static Community.Zabbix.ZabbixIdRangeField<TRecord, TValue>.operator >=(Community.Zabbix.ZabbixIdRangeField<TRecord, TValue>! field, TValue value) -> Community.Zabbix.ZabbixCondition<TRecord>!
 static Community.Zabbix.ZabbixSearch<TRecord>.operator !(Community.Zabbix.ZabbixSearch<TRecord>! condition) -> Community.Zabbix.ZabbixSearch<TRecord>!
 static Community.Zabbix.ZabbixSearch<TRecord>.operator false(Community.Zabbix.ZabbixSearch<TRecord>! condition) -> bool
 static Community.Zabbix.ZabbixSearch<TRecord>.operator true(Community.Zabbix.ZabbixSearch<TRecord>! condition) -> bool

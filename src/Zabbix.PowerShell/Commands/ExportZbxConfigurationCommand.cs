@@ -372,22 +372,15 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
     internal static async Task<IReadOnlyList<ulong>> HostsInAsync(ZabbixClient client, IReadOnlyList<ulong>? groupIds, CancellationToken cancellationToken)
     {
         if (groupIds is not { Count: > 0 }) return [];
-        IReadOnlyList<ZabbixHost> hosts = await client.Hosts.ListAsync(
-            new ZabbixHostGetParameters { GroupIds = [.. groupIds], Output = s_hostIdField }, cancellationToken).ConfigureAwait(false);
-        return [.. hosts.Select(host => host.HostId!.Value.Value)];
+        return await client.Hosts.Where(h => h.GroupId.In([.. groupIds])).Select(h => h.HostId!.Value.Value).ToListAsync(cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>The ids of the templates in <paramref name="groupIds"/> (<c>template.get groupids</c>); none asked for, no call.</summary>
     internal static async Task<IReadOnlyList<ulong>> TemplatesInAsync(ZabbixClient client, IReadOnlyList<ulong>? groupIds, CancellationToken cancellationToken)
     {
         if (groupIds is not { Count: > 0 }) return [];
-        IReadOnlyList<ZabbixTemplate> templates = await client.Templates.ListAsync(
-            new ZabbixTemplateGetParameters { GroupIds = [.. groupIds], Output = s_templateIdField }, cancellationToken).ConfigureAwait(false);
-        return [.. templates.Select(template => template.TemplateId!.Value.Value)];
+        return await client.Templates.Where(t => t.GroupId.In([.. groupIds])).Select(t => t.TemplateId!.Value.Value).ToListAsync(cancellationToken).ConfigureAwait(false);
     }
-
-    private static readonly ZabbixOutput<ZabbixHost> s_hostIdField = [ZabbixHostFields.HostId];
-    private static readonly ZabbixOutput<ZabbixTemplate> s_templateIdField = [ZabbixTemplateFields.TemplateId];
 
     /// <summary>The named ids and the groups' members, each once; <see langword="null"/> (the option omitted) when both are empty.</summary>
     internal static IReadOnlyList<ulong>? Union(IReadOnlyList<ulong>? named, IReadOnlyList<ulong> members)

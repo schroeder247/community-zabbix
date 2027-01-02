@@ -47,7 +47,7 @@ public sealed class GetZbxTaskCommand : ZabbixServerCmdlet
             return;
         }
         if (Paging.Exhausted) return;
-        var parameters = new ZabbixTaskGetParameters { TaskIds = ids };
-        if (TryRun(cancellationToken => ZabbixClient.Tasks.ListAsync(parameters, cancellationToken), out IReadOnlyList<ZabbixTaskRecord>? tasks, parameters)) WritePaged(tasks);
+        var query = ids is null ? ZabbixClient.Tasks.AsQuery() : ZabbixClient.Tasks.Where(t => t.TaskId.In(ids));
+        if (TryRun(query.ToListAsync, out IReadOnlyList<ZabbixTaskRecord>? tasks, query.ToParameters())) WritePaged(tasks);
     }
 }

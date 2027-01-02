@@ -26,8 +26,6 @@ namespace Community.Zabbix;
 /// </remarks>
 public abstract class ZabbixResource
 {
-    private static readonly ZabbixOutput<ZabbixItem> s_itemHostIdField = [ZabbixItemFields.HostId];
-    private static readonly ZabbixOutput<ZabbixHost> s_hostIdField = [ZabbixHostFields.HostId];
     private static readonly ZabbixOutput<ZabbixHostGroup> s_groupIdField = [ZabbixHostGroupFields.GroupId];
 
     // Null only in a resource built for mocking, whose members are overridden.
@@ -67,7 +65,7 @@ public abstract class ZabbixResource
         }
 
         bool any = false;
-        await foreach (ZabbixItem item in Client.Items.EnumerateAsync(Selection.ToItemGet(), cancellationToken).ConfigureAwait(false))
+        await foreach (ZabbixItem item in Selection.Items(Client).Configure(ZabbixSelection.ItemFields).AsAsyncEnumerable(cancellationToken).ConfigureAwait(false))
         {
             any = true;
             yield return item;
@@ -78,7 +76,7 @@ public abstract class ZabbixResource
     /// <summary>The items this resource selects, as <c>item.get</c> returns them; empty when there are none, whatever the reason.</summary>
     internal async Task<IReadOnlyList<ZabbixItem>> ReadItemsAsync(CancellationToken cancellationToken)
     {
-        IReadOnlyList<ZabbixItem> items = await Client.Items.ListAsync(Selection.ToItemGet(), cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<ZabbixItem> items = await Selection.Items(Client).Configure(ZabbixSelection.ItemFields).ToListAsync(cancellationToken).ConfigureAwait(false);
         return items.Count == 0 && Selection.Key is { Parameters.Count: > 0 } key ? await SameKeyAsync(key, cancellationToken).ConfigureAwait(false) : items;
     }
 
@@ -86,7 +84,7 @@ public abstract class ZabbixResource
     // net.if.in[eth0] are one key. So a key with parameters that wasn't found as written is matched by its parts.
     private async Task<IReadOnlyList<ZabbixItem>> SameKeyAsync(ZabbixItemKey key, CancellationToken cancellationToken)
     {
-        IReadOnlyList<ZabbixItem> named = await Client.Items.ListAsync(Selection.ToKeySearch(), cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<ZabbixItem> named = await Selection.SameNamedItems(Client).Configure(ZabbixSelection.ItemFields).ToListAsync(cancellationToken).ConfigureAwait(false);
         return [.. named.Where(item => item.Key is { } other && other.Name == key.Name && other.Parameters.SequenceEqual(key.Parameters))];
     }
 
@@ -102,9 +100,8 @@ public abstract class ZabbixResource
         if (Selection.ItemId is { } itemId) return await Client.Items.FindAsync(itemId, cancellationToken).ConfigureAwait(false) is not null;
         if (Selection.Key is { } itemKey)
         {
-            foreach (ZabbixItem _ in await Client.Items.ListAsync(Selection.ToItemGet() with { Output = s_itemHostIdField, SelectHosts = null, Limit = 1 }, cancellationToken).ConfigureAwait(false))
-                return true;
-            return itemKey.Parameters.Count > 0 && (await SameKeyAsync(itemKey, cancellationToken).ConfigureAwait(false)).Count > 0;
+            return await Selection.Items(Client).Select(static i => i.HostId).AnyAsync(cancellationToken).ConfigureAwait(false)
+                || itemKey.Parameters.Count > 0 && (await SameKeyAsync(itemKey, cancellationToken).ConfigureAwait(false)).Count > 0;
         }
         if (Selection.HasHost) return await HostExistsAsync(groupIds: null, cancellationToken).ConfigureAwait(false);
         if (Selection.HasGroup) return (await GroupIdsAsync(cancellationToken).ConfigureAwait(false)).Count > 0;
@@ -146,28 +143,26 @@ public abstract class ZabbixResource
     // it has one: groupIds are the group's ids when they were read already, null to read them here.
     private async Task<bool> HostExistsAsync(IReadOnlyList<ZabbixHostGroupId>? groupIds, CancellationToken cancellationToken)
     {
-        if ((groupIds is not null ? Selection.ToHostGet(groupIds) : await HostGetAsync(cancellationToken).ConfigureAwait(false)) is not { } get) return false;
-        foreach (ZabbixHost _ in await Client.Hosts.ListAsync(get with { Output = s_hostIdField }, cancellationToken).ConfigureAwait(false))
-            return true;
-        return false;
+        ZabbixQuery<ZabbixHost, ZabbixHostWhere, ZabbixHostSort, ZabbixHostGetParameters>? hosts = groupIds is not null ? Selection.Hosts(Client, groupIds) : await HostsAsync(cancellationToken).ConfigureAwait(false);
+        return hosts is not null && await hosts.Select(static h => h.HostId).AnyAsync(cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
-    /// The <c>host.get</c> that finds the selection's host, in its host group when it has one. A group reached by id is sent as
+    /// The query that finds the selection's host, in its host group when it has one. A group reached by id is sent as
     /// its id; a group reached by name is read for its ids first, since <c>host.get</c> takes a group's ids and never its name.
     /// <see langword="null"/> when no group has that name, so no host is in it.
     /// </summary>
-    internal async Task<ZabbixHostGetParameters?> HostGetAsync(CancellationToken cancellationToken)
+    internal async Task<ZabbixQuery<ZabbixHost, ZabbixHostWhere, ZabbixHostSort, ZabbixHostGetParameters>?> HostsAsync(CancellationToken cancellationToken)
     {
-        if (Selection.Group is null) return Selection.ToHostGet(groupIds: null);
+        if (Selection.Group is null) return Selection.Hosts(Client, groupIds: null);
         IReadOnlyList<ZabbixHostGroupId> groups = await GroupIdsAsync(cancellationToken).ConfigureAwait(false);
-        return groups.Count == 0 ? null : Selection.ToHostGet(groups);
+        return groups.Count == 0 ? null : Selection.Hosts(Client, groups);
     }
 
     /// <summary>The ids of the selection's group, by its name or its id: empty when there is none.</summary>
     internal async Task<IReadOnlyList<ZabbixHostGroupId>> GroupIdsAsync(CancellationToken cancellationToken)
     {
-        ZabbixHostGroup? group = ZabbixLookup.Single(await Client.HostGroups.ListAsync(Selection.ToGroupGet() with { Output = s_groupIdField, Limit = 2 }, cancellationToken).ConfigureAwait(false));
+        ZabbixHostGroup? group = ZabbixLookup.Single(await Selection.Groups(Client).Configure(static q => q.Output = s_groupIdField).ToListAsync(cancellationToken).ConfigureAwait(false));
         return group?.GroupId is { } id ? [id] : [];
     }
 

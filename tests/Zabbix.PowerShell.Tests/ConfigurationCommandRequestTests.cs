@@ -264,6 +264,6 @@ public sealed class ConfigurationCommandRequestTests
 
         Assert.Empty(run.Errors);
         Assert.Equal(["zabbix-a:10051"], run.Output.Select(o => ZabbixEndPoint.Format((System.Net.DnsEndPoint)o.BaseObject)));
-        Assert.Equal(["""hanode.get {"filter":{"status":3},"output":["address","port","status"]}"""], Sent(server));
+        Assert.Equal(["""hanode.get {"filter":{"status":3},"output":["address","port"]}"""], Sent(server));
     }
 }

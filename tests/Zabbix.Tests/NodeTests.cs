@@ -27,7 +27,7 @@ public sealed class NodeTests
     private static string WebItemsFor(System.Text.Json.JsonElement request)
     {
         if (!request.TryGetProperty("filter", out var filter)) return WebItems;
-        string? key = filter.GetProperty("key_")[0].GetString();
+        string? key = filter.GetProperty("key_").GetString();
         using var data = System.Text.Json.JsonDocument.Parse(WebItems);
         return "[" + string.Join(",", data.RootElement.EnumerateArray().Where(row => row.GetProperty("key_").GetString() == key).Select(row => row.GetRawText())) + "]";
     }
@@ -64,7 +64,7 @@ public sealed class NodeTests
         var sent = nodes.Api.ParamsOf("host.get").ToArray();
         Assert.Equal(5, sent.Length);
         Assert.Equal("extend", sent[3].GetProperty("selectTags").GetString());
-        Assert.Equal("00042", sent[3].GetProperty("filter").GetProperty("host")[0].GetString());
+        Assert.Equal("00042", sent[3].GetProperty("filter").GetProperty("host").GetString());
         Assert.Equal("extend", sent[4].GetProperty("selectItems").GetString());
         Assert.Equal("10084", sent[4].GetProperty("hostids")[0].GetString());
         Assert.Equal("10084", sent[0].GetProperty("hostids")[0].ToString());
@@ -232,7 +232,7 @@ public sealed class NodeTests
         Assert.Equal("10084", Assert.Single(nodes.Api.ParamsOf("host.get")).GetProperty("hostids")[0].ToString());   // the read, and no other
         Assert.Equal("10084", Assert.Single(nodes.Api.ParamsOf("host.update")).GetProperty("hostid").ToString());
         Assert.Equal("10084", Assert.Single(nodes.Api.ParamsOf("host.delete"))[0].ToString());
-        Assert.Equal("10084", Assert.Single(nodes.Api.ParamsOf("item.get")).GetProperty("hostids")[0].ToString());
+        Assert.Equal("10084", Assert.Single(nodes.Api.ParamsOf("item.get")).GetProperty("filter").GetProperty("hostid").ToString());
     }
 
     [Fact]
@@ -247,7 +247,7 @@ public sealed class NodeTests
         await host.UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled, TestContext.Current.CancellationToken);
         await host.DeleteAsync(TestContext.Current.CancellationToken);
 
-        Assert.All(nodes.Api.ParamsOf("host.get"), sent => Assert.Equal("""["web-01"]""", sent.GetProperty("filter").GetProperty("host").GetRawText()));
+        Assert.All(nodes.Api.ParamsOf("host.get"), sent => Assert.Equal("web-01", sent.GetProperty("filter").GetProperty("host").GetString()));
         Assert.Equal(2, nodes.Api.ParamsOf("host.get").Count());
         Assert.Equal("10084", Assert.Single(nodes.Api.ParamsOf("host.update")).GetProperty("hostid").ToString());
         Assert.Equal("10084", Assert.Single(nodes.Api.ParamsOf("host.delete"))[0].ToString());
@@ -292,7 +292,7 @@ public sealed class NodeTests
         Assert.Same(host, byKey.Host);
         Assert.Equal("0.42", value.Value);
         Assert.Equal(["system.cpu.load[all,avg1]", "agent.ping"], all.Select(item => item.Key.ToString()));
-        Assert.Equal("system.cpu.load[all,avg1]", nodes.Api.ParamsOf("item.get").First().GetProperty("filter").GetProperty("key_")[0].GetString());
+        Assert.Equal("system.cpu.load[all,avg1]", nodes.Api.ParamsOf("item.get").First().GetProperty("filter").GetProperty("key_").GetString());
         Assert.Throws<FormatException>(() => host.Items.ByKey("not a key["));
     }
 
@@ -305,7 +305,7 @@ public sealed class NodeTests
         ZabbixValue value = await nodes.Zabbix.Hosts.ById(10084).Items.ByKey("agent.ping").GetLastAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(("1", "web-01"), (value.Value, value.HostName));
-        Assert.Equal("10084", Assert.Single(nodes.Api.ParamsOf("item.get")).GetProperty("hostids")[0].ToString());
+        Assert.Equal("10084", Assert.Single(nodes.Api.ParamsOf("item.get")).GetProperty("filter").GetProperty("hostid").ToString());
     }
 
     // ----- Get throws, Find returns null ---------------------------------------------------------------------------------

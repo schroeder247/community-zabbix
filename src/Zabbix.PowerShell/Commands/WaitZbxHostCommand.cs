@@ -65,8 +65,8 @@ public sealed class WaitZbxHostCommand : ZabbixServerCmdlet
         }
         if (TryRun(async cancellationToken =>
             {
-                // The name exactly, as Zabbix stores it: the filter every name resolution sends.
-                var parameters = new ZabbixHostGetParameters { Filter = new() { HostName = [name] } };
+                // The name exactly, as Zabbix stores it: the condition every name resolution sends.
+                var named = ZabbixClient.Hosts.Where(h => h.HostName == name);
                 TimeProvider time = Connected.Time;
                 // A deadline on the monotonic clock: setting the machine's clock neither ends nor extends the wait.
                 long waitStarted = time.GetTimestamp();
@@ -74,8 +74,7 @@ public sealed class WaitZbxHostCommand : ZabbixServerCmdlet
                 using var timer = new PeriodicTimer(Interval, time);
                 while (true)
                 {
-                    IReadOnlyList<ZabbixHost> hosts = await ZabbixClient.Hosts.ListAsync(parameters, cancellationToken).ConfigureAwait(false);
-                    if (hosts.Count > 0) return hosts[0];
+                    if (await named.FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false) is { } appeared) return appeared;
                     if (time.GetElapsedTime(waitStarted) >= timeout || !await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false))
                         throw new TimeoutException($"host '{name}' did not appear within {Timeout}");
                 }

@@ -62,8 +62,8 @@ public class ZabbixHostResource : ZabbixResource
     /// </returns>
     public virtual async Task<ZabbixHost?> FindAsync(CancellationToken cancellationToken = default)
     {
-        if (await HostGetAsync(cancellationToken).ConfigureAwait(false) is not { } get) return null;
-        return ZabbixLookup.Single(await Client.Hosts.ListAsync(get, cancellationToken).ConfigureAwait(false));
+        if (await HostsAsync(cancellationToken).ConfigureAwait(false) is not { } hosts) return null;
+        return ZabbixLookup.Single(await hosts.ToListAsync(cancellationToken).ConfigureAwait(false));
     }
 
     /// <summary>
@@ -105,9 +105,8 @@ public class ZabbixHostResource : ZabbixResource
 
     private async Task<ZabbixHost?> FindCoreAsync(Action<ZabbixHostReadOptions> configure, CancellationToken cancellationToken)
     {
-        if (await HostGetAsync(cancellationToken).ConfigureAwait(false) is not { } selected) return null;
-        configure(new ZabbixHostReadOptions(selected));
-        return ZabbixLookup.Single(await Client.Hosts.ListAsync(selected, cancellationToken).ConfigureAwait(false));
+        if (await HostsAsync(cancellationToken).ConfigureAwait(false) is not { } hosts) return null;
+        return ZabbixLookup.Single(await hosts.Configure(q => configure(new ZabbixHostReadOptions(q))).ToListAsync(cancellationToken).ConfigureAwait(false));
     }
 
     /// <summary>
