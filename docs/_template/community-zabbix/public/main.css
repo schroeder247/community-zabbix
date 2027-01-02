@@ -223,3 +223,72 @@ article details summary {
 article table code {
   white-space: nowrap;
 }
+
+/* A comparison: the same task in several languages, or a query and its request. One column until there is room for two. */
+.czb-compare {
+  margin: 1rem 0 1.25rem;
+}
+
+.czb-compare pre {
+  font-size: 0.8125rem;
+  margin-bottom: 0;
+}
+
+/* Half a page is narrower than the samples' lines: wrap them, so nothing of a comparison is out of sight. */
+.czb-compare pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.czb-pane pre + pre {
+  margin-top: 0.5rem;
+}
+
+.czb-ready {
+  display: grid;
+  gap: 1rem;
+}
+
+.czb-pane {
+  min-width: 0;
+}
+
+.czb-pane > p:not(.czb-label),
+.czb-pane > .alert {
+  margin: 0.75rem 0;
+}
+
+.czb-compare .czb-label {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2rem;
+  margin: 0 0 0.4rem;
+}
+
+.czb-choices button {
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--czb-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--bs-body-color);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.czb-choices button[aria-pressed="true"] {
+  border-color: var(--czb-accent);
+  background: var(--czb-accent);
+  color: #ffffff;
+}
+
+@media (min-width: 992px) {
+  .czb-ready {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* A page of comparisons gives their code the room that the list of the page's sections takes. */
+  body.czb-wide:not([data-search])[data-layout] > main > .affix {
+    display: none;
+  }
+}

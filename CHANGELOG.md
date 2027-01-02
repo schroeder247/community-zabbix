@@ -22,6 +22,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `(options, loggers, time, meters)`, as the wire client and the agents have. The client copies the options.
 - **`EnumerateAsync()` without parameters** reads every object page by page, as `ListAsync()` reads them in one reply.
 - **Five guides for production**: run a service, move from Zabbix's tools, rotate secrets, send a lot of values, and ship agent plugins.
+- **Comparisons side by side on the site**: each task of [From Python to C# and PowerShell](docs/guides/from-python-to-csharp-and-powershell.md)
+  has Python on the left and your choice of C# or PowerShell on the right, and [the LINQ chapter](docs/sdk/03-linq-queries.md#compare-a-query-with-its-request)
+  puts queries beside the requests they send.
 - **Samples for more of the SDK**: CopyHosts works on many hosts at once, PushAgent keeps unsent values through a restart (`--keep`), PushWorker sends
   its health checks, WorkerService exports traces and metrics over OTLP, and TriageProblems links each problem to its page.
 - **Reference pages for what you look up**: [log events](docs/reference/log-events.md), [configuration keys](docs/reference/configuration-keys.md),

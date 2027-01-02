@@ -23,6 +23,28 @@ recipe or a quick answer, use the [wiki](https://github.com/schroeder247/communi
 
 ## Learn
 
+The two paths teach the same things, each in its own language:
+
+| To | In C# | In PowerShell |
+| --- | --- | --- |
+| Create a host, send a value and read it back | [1. Your first program](sdk/01-quickstart.md) | [1. Your first commands](powershell/01-quickstart.md) |
+| Connect, and read any object | [2. The API client](sdk/02-api-client.md), [3. Query with LINQ](sdk/03-linq-queries.md) | [2. Connect and read](powershell/02-connect-and-read.md) |
+| Create, change and remove objects, in batches | [2. The API client](sdk/02-api-client.md), [4. The API at scale](sdk/04-api-at-scale.md) | [3. Manage objects](powershell/03-manage-objects.md), [4. Administration tasks](powershell/04-admin-tasks.md) |
+| Send, read and watch values | [5. The wire client](sdk/05-wire-client.md), [6. Read and watch values](sdk/06-read-and-watch-values.md) | [5. Send, read and watch values](powershell/05-values.md) |
+| Run an agent that answers your own keys | [7. Agents](sdk/07-agents.md), [8. Custom items](sdk/08-custom-items.md) | [6. Agents](powershell/06-agents.md) |
+| Run a proxy, and read a connector's stream | [11. Proxies](sdk/11-proxies.md), [12. Listeners](sdk/12-listeners.md) | [7. Proxies and connectors](powershell/07-proxies.md) |
+| Run unattended, with TLS, logs and telemetry | [13. Configuration](sdk/13-configuration.md), [14. TLS and PSK](sdk/14-tls-and-psk.md), [15. Telemetry](sdk/15-telemetry.md) | [8. Automation](powershell/08-automation.md) |
+
+Each kind of page answers a different question:
+
+| You ask | Read |
+| --- | --- |
+| "Teach me, step by step" | A path's chapters, in order |
+| "How do I solve this problem?" | [The guides](guides/README.md), which use several parts together, and the [samples](../samples/README.md) |
+| "Give me the lines to copy" | The [wiki](https://github.com/schroeder247/community-zabbix/wiki)'s recipes and cheat sheet |
+| "What does this take and return?" | [Reference](#reference), or `Get-Help` in the shell |
+| "Why does it work this way?" | [Zabbix concepts](start/zabbix-concepts.md), and the [architecture](design/architecture.md) |
+
 ### The .NET path
 
 | Level | Chapters |
@@ -45,10 +67,15 @@ recipe or a quick answer, use the [wiki](https://github.com/schroeder247/communi
 | [Explore the Zabbix database](guides/explore-the-database.md) | Totals across every item and trigger, with EF Core, in C# and PowerShell |
 | [Keep hosts in step with Active Directory](guides/active-directory-hosts.md) | A Windows service that creates a host for each computer in the domain |
 | [Manage agents and proxies on a web page](guides/web-ui.md) | A page of your own that sets up, changes and watches the SDK's agents and proxies |
+| [Run a service in production](guides/run-in-production.md) | Survive restarts, outages and a container's stop |
+| [Move from Zabbix's tools](guides/move-from-zabbix-tools.md) | Replace `zabbix_sender`, `zabbix_get`, `curl` or an agent without a gap |
+| [Keep secrets and rotate them](guides/secrets-and-rotation.md) | Change tokens, keys and certificates without an outage |
+| [Send a lot of values](guides/high-throughput.md) | Which number to change when values arrive late or get lost |
+| [Ship agent plugins](guides/ship-agent-plugins.md) | Teams add item keys to one agent, each with its own releases |
 | [LLD and dependent items](guides/lld-and-dependent-items.md) | Discover dynamic entities inside a host from one JSON snapshot |
 | [Least-privilege automation](guides/least-privilege-automation.md) | Scoped API roles, tag-filtered user groups, expiring tokens, and secret/vault macros |
 | [Alert noise and correlation](guides/alert-noise-and-correlation.md) | Cut duplicate alerts with global event correlation, actions, and webhooks |
-| [From Python to C# and PowerShell](guides/from-python-to-csharp-and-powershell.md) | Side-by-side translation of 14 real-world `zabbix_utils` / `pyzabbix` tasks |
+| [From Python to C# and PowerShell](guides/from-python-to-csharp-and-powershell.md) | Thirteen tasks of `zabbix_utils` and `pyzabbix` scripts, side by side in the three languages |
 
 ### The PowerShell path
 

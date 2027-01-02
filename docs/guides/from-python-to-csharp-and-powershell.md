@@ -5,43 +5,43 @@ file, You can obtain one at https://mozilla.org/MPL/2.0/.
 SPDX-FileCopyrightText: 2026 Community Zabbix contributors
 SPDX-License-Identifier: MPL-2.0
 -->
-# From Python (`zabbix_utils` / `pyzabbix`) to clean C# and PowerShell
+# From Python to C# and PowerShell
 
-Most production Zabbix automation starts as Python scripts built on [`zabbix_utils`](https://github.com/zabbix/python-zabbix-utils)
-or legacy `pyzabbix`. This guide translates **14 real-world automation tasks** side by side into:
+Thirteen tasks in Python, C# and PowerShell, side by side. Find what your script does in the table, and read the version you want to
+move to beside the one you have. The Python is written for [`zabbix_utils`](https://github.com/zabbix/python-zabbix-utils), Zabbix's
+own library. `pyzabbix` names its API calls the same way, so they read alike.
 
-- **Idiomatic C#** (compile-time LINQ queries, named resource methods, implicit ID/tuple conversions, `ZabbixBatch` + `ZabbixBatchProgress`, typed `ZabbixItemKey<T>`, Native AOT compatibility, and automatic `Authorization: Bearer` headers), and
-- **PowerShell 7.6 one-liners and pipelines** (flat `-Filter` folding, `-Tag` hashtable shorthand, parameter aliases, `-WhatIf` previews, `-BatchSize` / `-ThrottleLimit`, native `-ProgressAction` tracking, and `Import-Csv` / `Export-Csv`).
+On the [documentation site](https://schroeder247.github.io/community-zabbix/docs/guides/from-python-to-csharp-and-powershell.html), Python is
+on the left, and you choose C# or PowerShell for the right. On GitHub, the three follow each other.
 
-- **Target versions:** Zabbix `7.0.33`, `7.4.17`, and `8.0.1`
+## Find your task
 
-## Quick translation map
-
-| Python (`zabbix_utils` / `pyzabbix`) | C# (.NET SDK) | PowerShell (one-liner / pipeline) |
-| --- | --- | --- |
-| `zabbix_utils.ZabbixAPI(url)` + `login(token=...)` | `new ZabbixClient(url, token)` | `Connect-ZbxServer -Uri ... -ApiToken ...` |
-| `api.api_version()` | `await zabbix.GetApiVersionAsync()` | `Get-ZbxContext` |
-| `api.host.get({'selectInterfaces': ...})` | `zabbix.Hosts.Where(...).Select(...).ToListAsync()` | `Get-ZbxHost -Status Enabled -Include Tags` |
-| Chunked `api.host.create(...)` loop | `zabbix.Hosts.CreateAsync(requests, options)` | `Import-Csv \| New-ZbxHost -BatchSize 50 -ThrottleLimit 4` |
-| `api.host.massupdate` / `massadd` | `Query.UpdateAsync(...)` / `Query.MassAddAsync(...)` | `Get-ZbxHost \| Disable-ZbxHost` / `Add-ZbxHostTemplate` |
-| `api.maintenance.create(...)` | `zabbix.Maintenances.CreateAsync(...)` | `New-ZbxMaintenance` |
-| `api.problem.get` + `event.acknowledge` | `zabbix.Problems.Where(...).AcknowledgeAsync(...)` | `Get-ZbxProblem \| Confirm-ZbxProblem` |
-| `Sender(...).send([ItemValue(...)])` | `wire.SendAsync(b => b.Add(...).Add(...))` | `Send-ZbxData` |
-| `api.history.push(...)` (7.0+) | `zabbix.History.PushAsync(...)` | `Send-ZbxHistory` |
-| `Getter(host, 10050).get(key)` | `wire.GetAgentItemAsync(host, key)` | `Get-ZbxAgentItem` |
-| `api.configuration.export` / `importcompare` | `zabbix.Configuration.ExportAsync` / `ImportCompareAsync` | `Export-ZbxConfiguration` / `Compare-ZbxConfiguration` |
-| `api.item.get` (unsupported audit) | `zabbix.Items.Where(...).Include(i => i.Hosts)` | `Get-ZbxItem -State NotSupported \| Export-Csv` |
-| `api.trend.get` / `api.sla.getsli` | `EnumerateTrendsAsync(...)` / `Slas.GetSliAsync(...)` | `Get-ZbxTrend` / `Get-ZbxSli` |
-| `api.role.create` / `correlation.create` / `proxygroup.get` | `Roles.CreateAsync` / `Correlations.CreateAsync` / `ProxyGroups.AsQuery()` | `New-ZbxRole` / `New-ZbxCorrelation` / `Get-ZbxProxyGroup` |
+| Task | Python | C# | PowerShell |
+| --- | --- | --- | --- |
+| [Connect](#1-connect-and-check-the-servers-version) | `zabbix_utils.ZabbixAPI(url)`, `login(token=…)` | `new ZabbixClient(url, token)` | `Connect-ZbxServer` |
+| [Read hosts](#2-find-hosts-and-write-a-csv-file) | `api.host.get(…)` | `zabbix.Hosts.Where(…).ToListAsync()` | `Get-ZbxHost` |
+| [Create hosts](#3-create-hosts-from-a-csv-file) | `api.host.create([…])` in a loop | `zabbix.Hosts.CreateAsync(requests, options)` | `Import-Csv … \| New-ZbxHost` |
+| [Change hosts](#4-change-many-hosts-at-once) | `api.host.update([…])`, `api.host.massadd(…)` | `UpdateAsync`, `MassAddAsync` on a query | `Disable-ZbxHost`, `Add-ZbxHostTemplate` |
+| [Plan maintenance](#5-plan-maintenance) | `api.maintenance.create(…)` | `zabbix.Maintenances.CreateAsync(…)` | `New-ZbxMaintenance` |
+| [Acknowledge problems](#6-acknowledge-open-problems) | `api.problem.get(…)`, `api.event.acknowledge(…)` | `zabbix.Problems.Where(…).AcknowledgeAsync(…)` | `Get-ZbxProblem \| Confirm-ZbxProblem` |
+| [Send values, read an agent](#7-send-values-and-read-an-agent) | `Sender(…).send(…)`, `api.history.push(…)`, `Getter(…).get(…)` | `wire.SendAsync(…)`, `zabbix.History.PushAsync(…)`, `wire.GetAgentItemAsync(…)` | `Send-ZbxData`, `Send-ZbxHistory`, `Get-ZbxAgentItem` |
+| [Set up discovery](#8-set-up-low-level-discovery) | `api.discoveryrule.create(…)`, `api.itemprototype.create(…)` | `zabbix.DiscoveryRules.CreateAsync(…)`, `zabbix.ItemPrototypes.CreateAsync(…)` | `New-ZbxDiscoveryRule`, `New-ZbxItemPrototype` |
+| [Keep templates in files](#9-keep-templates-in-files) | `api.configuration.export(…)`, `importcompare(…)` | `zabbix.Configuration.ExportAsync`, `ImportCompareAsync` | `Export-ZbxConfiguration`, `Compare-ZbxConfiguration` |
+| [List broken items](#10-list-the-items-that-dont-work) | `api.item.get(filter={"state": 1})` | `zabbix.Items.Where(…).Include(i => i.Hosts)` | `Get-ZbxItem -State NotSupported` |
+| [Report trends and SLAs](#11-report-trends-and-slas) | `api.trend.get(…)`, `api.sla.getsli(…)` | `EnumerateTrendsAsync(…)`, `zabbix.Slas.GetSliAsync(…)` | `Get-ZbxTrend`, `Get-ZbxSli` |
+| [Limit an account](#12-give-an-account-only-what-it-needs) | `api.role.create(…)`, `api.token.create(…)` | `zabbix.Roles.CreateAsync(…)`, `zabbix.Tokens.CreateAsync(…)` | `New-ZbxRole`, `New-ZbxToken` |
+| [Correlate events](#13-correlate-events-and-read-proxy-groups) | `api.correlation.create(…)`, `api.proxygroup.get(…)` | `zabbix.Correlations.CreateAsync(…)`, `zabbix.ProxyGroups` | `New-ZbxCorrelation`, `Get-ZbxProxyGroup` |
+| [Go further](#14-do-what-the-python-library-has-no-call-for) | None | `ZabbixBatch`, `ZabbixWatcher`, agents, proxies | `Start-ZbxWatch`, `Start-ZbxActiveAgent` |
 
 > [!TIP]
-> Migrating legacy `pyzabbix` scripts to Zabbix 7.0+? Two breaking changes hit almost every script:
-> 1. **Auth header:** Zabbix replaced the JSON body `auth` field with `Authorization: Bearer <token>`. Community Zabbix sends the header automatically and strips any `user:pass@` user info from URLs.
-> 2. **Template groups:** Templates live in `templategroup` rather than `hostgroup`.
+> An older script can fail on a current server before you move it. Zabbix 8.0 refuses the `auth` field of a request's body, so the token
+> must go in the `Authorization: Bearer` header. Template groups are in `templategroup`, not `hostgroup`. Zabbix 8.0 also has no
+> `host.massupdate`, and its `maintenance.create` takes `groups` in place of `groupids`. Community Zabbix handles all four.
 
 ## Shared setup
 
-All C# fragments below reuse these two clients (create once and reuse). The final standalone snippets (`ZabbixPushAgent.CreateBuilder` and `WebApplication.CreateBuilder`) include their own `using` lines so they run directly as `Program.cs`.
+The C# samples share these two clients. Create each once, and reuse it. The last two samples of the page are whole programs of their
+own.
 
 ```csharp
 using Community.Zabbix;
@@ -50,18 +50,18 @@ await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment
 await using var wire = new ZabbixWireClient("zabbix.example");
 ```
 
-All PowerShell one-liners assume an active session:
+The PowerShell samples use the session's connection:
 
 ```powershell
 Import-Module Community.Zabbix
 Connect-ZbxServer -Uri https://zabbix.example/ -ApiToken (Read-Host -AsSecureString 'API token')
 ```
 
----
+## 1. Connect and check the server's version
 
-## 1. Authenticate with API tokens and check the server version
+<div class="czb-compare">
 
-### Python (`zabbix_utils`)
+**Python**
 
 ```python
 import os
@@ -72,26 +72,28 @@ api.login(token=os.environ["ZABBIX_API_TOKEN"])
 print(api.api_version())
 ```
 
-### C#
+**C#**
 
 ```csharp
 Version version = await zabbix.GetApiVersionAsync();
 Console.WriteLine($"Connected to Zabbix {version}");
 ```
 
-### PowerShell
+**PowerShell**
 
 ```powershell
 Get-ZbxContext
 ```
 
-**Why it's cleaner:** No manual `logout()` boilerplate for token auth, strongly typed `System.Version` in C#, and a single `Get-ZbxContext` check in PowerShell. Secrets in PowerShell are accepted only as `SecureString` or `PSCredential`.
+</div>
 
----
+**What changes:** A token needs no `logout()` in any of the three. C# returns a `System.Version`, which compares as a version. PowerShell takes the token only as a `SecureString`, or a user name and password as a `PSCredential`.
 
-## 2. Search enabled hosts with tags and interfaces (and export CSV)
+## 2. Find hosts and write a CSV file
 
-### Python (`zabbix_utils`)
+<div class="czb-compare">
+
+**Python**
 
 ```python
 import csv
@@ -113,7 +115,7 @@ with open("hosts-report.csv", "w", newline="") as f:
         w.writerow([h["host"], h["name"], ip, tags])
 ```
 
-### C#
+**C#**
 
 ```csharp
 var hosts = await zabbix.Hosts
@@ -134,7 +136,7 @@ await File.WriteAllLinesAsync("hosts-report.csv",
 ]);
 ```
 
-### PowerShell
+**PowerShell**
 
 ```powershell
 Get-ZbxHost -Status Enabled -DisplayName '*web*' -Include Tags -SortField HostName |
@@ -142,13 +144,15 @@ Get-ZbxHost -Status Enabled -DisplayName '*web*' -Include Tags -SortField HostNa
     Export-Csv ./hosts-report.csv
 ```
 
-**Why it's cleaner:** C# compiles `.Where(...).OrderBy(...).Select(...)` into **one** JSON-RPC call—automatically translating `h.Tags` and `h.Interfaces` into `selectTags` / `selectInterfaces`—and rejects untranslatable predicates at compile time. In PowerShell, `-Status Enabled` is a condition in the API's `filter`, and combines with `-DisplayName '*web*'`.
+</div>
 
----
+**What changes:** The LINQ query is one `host.get`. `Select` asks the server for only the fields it reads, `selectTags` and `selectInterfaces` among them, and a condition Zabbix can't express doesn't compile.
 
-## 3. Idempotent bulk CSV host provisioning with `Bisect` and live progress
+## 3. Create hosts from a CSV file
 
-### Python (`zabbix_utils`)
+<div class="czb-compare">
+
+**Python**
 
 ```python
 import csv
@@ -173,7 +177,7 @@ for i in range(0, len(rows), 50):
         print(f"Batch {i} failed: {exc}")
 ```
 
-### C#
+**C#**
 
 ```csharp
 using System.Net;
@@ -218,7 +222,7 @@ catch (ZabbixBatchException<ZabbixHostCreateRequest> batch)
 Console.WriteLine($"ok={progress.Succeeded} failed={progress.Failed} unconfirmed={progress.Unconfirmed}");
 ```
 
-### PowerShell
+**PowerShell**
 
 The columns of a piped CSV file bind to the parameters of the same names, so this file isn't the `Name,IP,Env` one that the
 Python and C# programs read:
@@ -241,18 +245,20 @@ Import-Csv ./new-hosts-by-parameter.csv | New-ZbxHost -BatchSize 50 -ThrottleLim
 > The host group must exist, and a host that exists already is refused and reported, where the other two programs skip it.
 > Flat CSV strings like `"env=prod"` do not bind directly to `-Tag` (which expects hashtables or `{ Tag, Value }` objects). Omit `Tag` from plain CSV files or reshape it before piping.
 
-**Why it's cleaner:** Implicit conversions turn `groupId` into a `ZabbixHostGroupRequest` and `("env", cols[2])` into a `ZabbixTagRequest`. `ZabbixBatchFailurePolicy.Bisect` isolates a single bad row instead of rolling back all 50, while `ZabbixBatchProgress` (C#) and `-ProgressAction` (PowerShell) track live progress with zero extra API calls.
+</div>
 
----
+**What changes:** `Bisect` finds the one bad row in a batch of 50 and creates the other 49, where the Python loop loses the batch. The progress object and `-ProgressAction` count rows as the server answers, with no extra call.
 
-## 4. Bulk updates: disable stale hosts, add tags safely, link templates, and clone
+## 4. Change many hosts at once
 
-### Python (`zabbix_utils`)
+<div class="czb-compare">
+
+**Python**
 
 ```python
 stale = api.host.get(search={"host": "tmp-"}, output=["hostid"])
 if stale:
-    api.host.massupdate(hosts=[{"hostid": h["hostid"]} for h in stale], status=1)
+    api.host.update([{"hostid": h["hostid"], "status": 1} for h in stale])
 
 host = api.host.get(filter={"host": ["web-01"]}, output=["hostid"], selectTags=["tag", "value"])[0]
 tags = host["tags"] + [{"tag": "owner", "value": "platform"}]
@@ -263,10 +269,10 @@ web = api.host.get(search={"host": "web-"}, output=["hostid"])
 api.host.massadd(hosts=[{"hostid": h["hostid"]} for h in web], templates=[{"templateid": tpl_id}])
 ```
 
-### C#
+**C#**
 
 ```csharp
-// Disable matching hosts in batches — no manual host.get loop or *Request import.
+// Disable matching hosts in batches.
 await zabbix.Hosts
     .Where(h => h.HostName.StartsWith("tmp-"))
     .WithBatchSize(100)
@@ -275,14 +281,14 @@ await zabbix.Hosts
 // Add a tag without wiping existing tags (Zabbix replaces the whole list on update).
 await zabbix.Hosts.ByName("web-01").AddTagsAsync([("owner", "platform")]);
 
-// Link a template directly on the LINQ query (no extra host.get or Requests namespace!).
+// Link a template directly on the LINQ query.
 ZabbixTemplate template = await zabbix.Templates.GetByNameAsync("Linux by Zabbix agent active");
 await zabbix.Hosts
     .Where(h => h.HostName.StartsWith("web-"))
     .MassAddAsync(r => r.Templates = [new(template)]);
 ```
 
-### PowerShell
+**PowerShell**
 
 ```powershell
 # Disable stale hosts (add -WhatIf to preview):
@@ -298,13 +304,15 @@ Get-ZbxHost -Name 'web-*' | Add-ZbxHostTemplate -Template 'Linux by Zabbix agent
 Copy-ZbxHost -Name 'web-01' -NewName 'web-03' -PassThru
 ```
 
-**Why it's cleaner:** Notice **zero** `using Community.Zabbix.Requests;` in C#! `UpdateAsync` and `MassAddAsync` run straight on the LINQ query, `AddTagsAsync` keeps the tags a host has, and PowerShell's `-Tag @{ ... }` shorthand adds multiple tags in one call.
+</div>
 
----
+**What changes:** The C# query and the PowerShell pipeline find the hosts and change them in one statement. `host.update` replaces a host's whole list of tags, so the Python reads the list first. `AddTagsAsync` and `Add-ZbxTag` do that for you.
 
-## 5. Schedule (one-time and recurring) and end maintenance windows
+## 5. Plan maintenance
 
-### Python (`zabbix_utils`)
+<div class="czb-compare">
+
+**Python**
 
 ```python
 import time
@@ -316,18 +324,18 @@ api.maintenance.create(
     name="Patch web tier",
     active_since=now,
     active_till=now + length,
-    groupids=[group_id],
+    groups=[{"groupid": group_id}],
     timeperiods=[{"timeperiod_type": 0, "start_date": now, "period": length}],
 )
 ```
 
-### C#
+**C#**
 
 ```csharp
 ZabbixHostGroup group = await zabbix.HostGroups.GetByNameAsync("Web servers");
 DateTimeOffset start = DateTimeOffset.UtcNow;
 
-// One-time 2-hour window (no Requests namespace or manual tick truncation needed).
+// One-time 2-hour window.
 await zabbix.Maintenances.CreateAsync(
     "Patch web tier",
     start,
@@ -347,7 +355,7 @@ await zabbix.Maintenances.CreateAsync(
 await zabbix.Maintenances.Where(m => m.Name == "Patch web tier").DeleteAsync();
 ```
 
-### PowerShell
+**PowerShell**
 
 ```powershell
 $start = Get-Date
@@ -362,13 +370,15 @@ New-ZbxMaintenance -Name 'Release window' -Host 'web-01' -Tag @{ env = 'prod' } 
 Get-ZbxMaintenance -Name 'Patch web tier' | Remove-ZbxMaintenance -Confirm:$false
 ```
 
-**Why it's cleaner:** `TimeSpan`, `DateTimeOffset`, `TimeOnly`, `ZabbixWeekdays.Saturday`, and `-Period 2h` replace Unix epoch math and integer `timeperiod_type` codes.
+</div>
 
----
+**What changes:** Dates, durations and weekdays are `DateTimeOffset`, `TimeSpan` and `ZabbixWeekdays`, or `2h` in PowerShell, in place of Unix times and the numbers of `timeperiod_type`.
 
-## 6. Triage open unacknowledged High/Disaster problems by tag
+## 6. Acknowledge open problems
 
-### Python (`zabbix_utils`)
+<div class="czb-compare">
+
+**Python**
 
 ```python
 problems = api.problem.get(
@@ -384,7 +394,7 @@ if problems:
     )
 ```
 
-### C#
+**C#**
 
 ```csharp
 await zabbix.Problems
@@ -397,20 +407,22 @@ await zabbix.Problems
         r => r.Message = "Investigating incident");
 ```
 
-### PowerShell
+**PowerShell**
 
 ```powershell
 Get-ZbxProblem -Severity High, Disaster -Tag @{ team = 'web' } -Acknowledged:$false |
     Confirm-ZbxProblem -Message 'Investigating incident'
 ```
 
-**Why it's cleaner:** All three filters—severity, tag equality, and unacknowledged status—execute server-side in one `problem.get` call. Acknowledging is a second call, `event.acknowledge`, which C# splits here into batches of 100. There are zero magic integers (`4`, `5`, `operator: 1`, `action: 6`).
+</div>
 
----
+**What changes:** The server applies all three conditions in one `problem.get`, in every version. Names replace the numbers: `4` and `5` are `High` and `Disaster`, operator `1` is `==`, and action `6` is `Acknowledge | Message`.
 
-## 7. Push metrics (single & batched Trapper, HTTP `history.push`) and poll agents
+## 7. Send values and read an agent
 
-### Python (`zabbix_utils`)
+<div class="czb-compare">
+
+**Python**
 
 ```python
 from zabbix_utils import Sender, Getter, ItemValue
@@ -427,7 +439,7 @@ uname = Getter(host="web-01", port=10050).get("system.uname")
 print(uname.value)
 ```
 
-### C#
+**C#**
 
 ```csharp
 ZabbixItemKey<ulong> requests = new("app.requests");
@@ -440,7 +452,7 @@ await wire.SendAsync(b => b
     .Add("web-01", requests, 42UL)
     .Add("web-01", ZabbixItemKeys.Cpu.Load(), 0.73));
 
-// HTTP API history.push (Zabbix 7.0+ — no TCP 10051 firewall rule needed)
+// HTTP API history.push (Zabbix 7.0 and later: over HTTPS, so port 10051 can stay closed)
 await zabbix.History.PushAsync("web-01", requests, 42UL);
 
 // Typed passive agent poll (like zabbix_get)
@@ -448,26 +460,28 @@ string uname = await wire.GetAgentItemAsync("web-01", ZabbixItemKeys.Host.Uname)
 Console.WriteLine(uname);
 ```
 
-### PowerShell
+**PowerShell**
 
 ```powershell
-# Trapper push (no API connection required when -Server is given):
+# To the trapper (with -Server, no API connection is needed):
 Send-ZbxData -Server 'zabbix.example:10051' -Host 'web-01' -Key 'app.requests' -Value 42
 
-# HTTP API history.push (Zabbix 7.0+; -Clock is mandatory):
+# Through the API, over HTTPS (-Clock is required):
 Send-ZbxHistory 'web-01' 'app.requests' 42 -Clock (Get-Date)
 
-# Passive agent read (multiple keys in one call):
+# Read an agent, several keys in one command:
 Get-ZbxAgentItem 'web-01' 'system.cpu.load[all,avg1]', 'agent.ping'
 ```
 
-**Why it's cleaner:** `ZabbixSendBatch.Add` chains fluently, `GetAgentItemAsync<T>` returns the typed value directly (`Task<string>`), and `ZabbixItemKeys` removes error-prone key strings.
+</div>
 
----
+**What changes:** A key carries its value's type, so C# sends only numbers to `app.requests` and returns `system.uname` as a `string`. `ZabbixItemKeys` names Zabbix's own keys.
 
-## 8. Low-Level Discovery (LLD): master JSON snapshot + dependent prototypes
+## 8. Set up low-level discovery
 
-### Python (`zabbix_utils`)
+<div class="czb-compare">
+
+**Python**
 
 ```python
 import json
@@ -502,7 +516,7 @@ api.itemprototype.create(
 Sender("zabbix.example", 10051).send([ItemValue("web-01", "queues.raw", json.dumps([{"name": "orders", "depth": 14}]))])
 ```
 
-### C#
+**C#**
 
 ```csharp
 using System.Net;
@@ -543,7 +557,7 @@ if (host.HostId is { } hostId)
 await wire.SendAsync("web-01", raw, """[{"name":"orders","depth":14},{"name":"billing","depth":3}]""");
 ```
 
-### PowerShell
+**PowerShell**
 
 ```powershell
 $master = New-ZbxItem -Host 'web-01' -Name 'Queues JSON snapshot' -Type Trapper -Key 'queues.raw' -ValueType Text -TrapperHosts '10.0.0.0/8'
@@ -554,13 +568,15 @@ New-ZbxItemPrototype -Host 'web-01' -RuleId $rule.ItemId -Name 'Queue depth ({#Q
     -Preprocessing (New-ZbxPreprocessingStep JsonPath '$[?(@.name==''{#QUEUE}'')].depth.first()' -ErrorHandler DiscardValue)
 ```
 
-**Why it's cleaner:** `zabbix.Hosts.ById(hostId).Items.CreateAsync(raw, ...)` infers the value type from `ZabbixItemKey<string>`, `"{#QUEUE}"` converts implicitly to `ZabbixLldMacroName`, and numeric enum codes become readable names. Single quotes around the JSONPath in PowerShell keep `$` strictly literal. Full walkthrough: [LLD and dependent items](lld-and-dependent-items.md).
+</div>
 
----
+**What changes:** Names replace the numbers of `type`, `value_type` and `error_handler`. In PowerShell, keep the JSONPath in single quotes, so that `$` stays as it is. [LLD and dependent items](lld-and-dependent-items.md) explains the design.
 
-## 9. GitOps configuration-as-code: export YAML, validate, diff, and dry-run import
+## 9. Keep templates in files
 
-### Python (`zabbix_utils`)
+<div class="czb-compare">
+
+**Python**
 
 ```python
 tpl_id = api.template.get(filter={"host": ["Linux by Zabbix agent"]})[0]["templateid"]
@@ -576,7 +592,7 @@ diff = api.configuration.importcompare(
 print("Drift detected" if diff else "No changes")
 ```
 
-### C#
+**C#**
 
 ```csharp
 using Community.Zabbix.Requests;
@@ -600,7 +616,7 @@ if (tpl.TemplateId is { } templateId)
 }
 ```
 
-### PowerShell
+**PowerShell**
 
 ```powershell
 $rules = New-ZbxImportRule -CreateMissing All -UpdateExisting All
@@ -610,13 +626,15 @@ Compare-ZbxConfiguration ./linux.yaml -Rules $rules
 Import-ZbxConfiguration ./linux.yaml -Rules $rules -WhatIf
 ```
 
-**Why it's cleaner:** `ZabbixConfigurationImportRuleRequest.CreateAndUpdate` gives you a safe non-destructive preset (tweakable via `with { ... }`), and PowerShell's positional `-Path` plus `Test-` / `Compare-` / `-WhatIf` compose cleanly in CI pipelines.
+</div>
 
----
+**What changes:** `CreateAndUpdate` is a set of import rules that deletes nothing. In PowerShell, `Test-`, `Compare-` and `-WhatIf` check a file before `Import-ZbxConfiguration` changes the server.
 
-## 10. Hygiene audit: stream unsupported items without exhausting memory
+## 10. List the items that don't work
 
-### Python (`zabbix_utils`)
+<div class="czb-compare">
+
+**Python**
 
 ```python
 items = api.item.get(
@@ -628,7 +646,7 @@ for item in items:
     print(f"{item['hosts'][0]['host']}\t{item['key_']}\t{item['error']}")
 ```
 
-### C#
+**C#**
 
 ```csharp
 await foreach (ZabbixItem item in zabbix.Items
@@ -639,7 +657,7 @@ await foreach (ZabbixItem item in zabbix.Items
 }
 ```
 
-### PowerShell
+**PowerShell**
 
 ```powershell
 Get-ZbxItem -State NotSupported -Include Hosts |
@@ -647,13 +665,15 @@ Get-ZbxItem -State NotSupported -Include Hosts |
     Export-Csv ./unsupported-items.csv
 ```
 
-**Why it's cleaner:** `ZabbixQuery` implements `IAsyncEnumerable` paging automatically (5,000 items at a time by ID), keeping one page of full records in memory plus the matching IDs. In PowerShell, `-State NotSupported` and member enumeration (`$_.Hosts.HostName`) need no nested hashtable and no `[0]`. *(Need even smaller payloads in C#? Replace `.Include(i => i.Hosts)` with `.Configure(q => { q.Output = [ZabbixItemFields.Key, ZabbixItemFields.Error]; q.SelectHosts = [ZabbixHostFields.HostName]; })`.)*
+</div>
 
----
+**What changes:** C# reads 5,000 items at a time and holds one page in memory. The Python call holds every item. To read less for each item in C#, replace `.Include(i => i.Hosts)` with `.Configure(q => { q.Output = [ZabbixItemFields.Key, ZabbixItemFields.Error]; q.SelectHosts = [ZabbixHostFields.HostName]; })`.
 
-## 11. Capacity and SLA reporting: 7-day hourly trends and `sla.getsli`
+## 11. Report trends and SLAs
 
-### Python (`zabbix_utils`)
+<div class="czb-compare">
+
+**Python**
 
 ```python
 import time
@@ -666,7 +686,7 @@ sli = api.sla.getsli(slaid=sla_id, periods=4)
 print(len(trends), len(sli["periods"]))
 ```
 
-### C#
+**C#**
 
 ```csharp
 await foreach (ZabbixTrend trend in zabbix.Hosts.ByName("web-01").Items.ByKey(ZabbixItemKeys.Cpu.Load())
@@ -683,7 +703,7 @@ if ((await zabbix.Slas.Where(s => s.Name == "Business hours SLA").FirstOrDefault
 }
 ```
 
-### PowerShell
+**PowerShell**
 
 ```powershell
 # Export 7 days of hourly trends:
@@ -695,13 +715,15 @@ Get-ZbxItem -Host 'web-01' -Key 'system.cpu.load[all,avg1]' |
 Get-ZbxSla -Name 'Business hours SLA' | Get-ZbxSli -Periods 4
 ```
 
-**Why it's cleaner:** Zero timestamp arithmetic, typed `TimeSpan` downtime/error-budget fields in C#, and two-line reporting pipelines in PowerShell.
+</div>
 
----
+**What changes:** `TimeSpan.FromDays(7)` replaces the arithmetic with seconds, and downtime and error budget are `TimeSpan` values too. `Cells` pairs each SLI with its period and service, which the API returns by position.
 
-## 12. Least-privilege RBAC: API allow-list role, tag-filtered group, and expiring token
+## 12. Give an account only what it needs
 
-### Python (`zabbix_utils`)
+<div class="czb-compare">
+
+**Python**
 
 ```python
 role_id = api.role.create(
@@ -720,7 +742,7 @@ The dedicated account `triage-bot` must exist. The role and the group limit whoe
 it belongs to, so the account gets both and the token is created for the account. Left without a user, a token belongs to the
 caller: here an administrator's, which the limited role never applies to.
 
-### C#
+**C#**
 
 ```csharp
 ZabbixRoleId roleId = await zabbix.Roles.CreateAsync("Read-only API triage", ZabbixRoleType.User, r => r.Rules = new()
@@ -755,7 +777,7 @@ string secret = (await zabbix.Tokens.GenerateAsync(tokenId)).Token
 Console.WriteLine($"Created role {roleId} and token {tokenId} (secret length {secret.Length})");
 ```
 
-### PowerShell
+**PowerShell**
 
 ```powershell
 $rules = New-ZbxRoleRule -ApiAccess -ApiMode Allow -Api 'host.get', 'problem.get'
@@ -774,20 +796,34 @@ $token = New-ZbxToken -User 'triage-bot' -Name 'triage-ci-token' -ExpiresAt (Get
 # $token.Secret is a SecureString ready for Connect-ZbxServer -ApiToken $token.Secret
 ```
 
-**Why it's cleaner:** Notice **zero** `using Community.Zabbix.Requests;` in C#, `ZabbixApiMethod.HostGet.Name` avoids string typos, and `New-ZbxToken -Generate` returns a `SecureString` `.Secret` ready for `Connect-ZbxServer`. Deep dive: [Least-privilege automation](least-privilege-automation.md).
+</div>
 
----
+**What changes:** `ZabbixApiMethod.HostGet.Name` can't be misspelled. `New-ZbxToken -Generate` returns the secret as a `SecureString`, ready for `Connect-ZbxServer -ApiToken`. [Least-privilege automation](least-privilege-automation.md) explains each part.
 
-## 13. Alert noise reduction and HA ops: global event correlation and proxy groups
+## 13. Correlate events and read proxy groups
 
-### Python (`zabbix_utils`)
+<div class="czb-compare">
+
+**Python**
 
 ```python
+api.correlation.create(
+    name="Close superseded scope alerts",
+    filter={
+        "evaltype": 1,                                             # and
+        "conditions": [
+            {"type": 0, "tag": "scope"},                           # old event tag
+            {"type": 3, "oldtag": "scope", "newtag": "scope"},     # event tag pair
+        ],
+    },
+    operations=[{"type": 0}],                                      # close old events
+)
+
 proxy_groups = api.proxygroup.get(selectProxies=["name", "state"])
 print(len(proxy_groups))
 ```
 
-### C#
+**C#**
 
 ```csharp
 using Community.Zabbix.Requests;
@@ -805,7 +841,7 @@ foreach (ZabbixProxyGroup pg in await zabbix.ProxyGroups.AsQuery().Include(p => 
     Console.WriteLine($"{pg.Name}: {pg.State} ({pg.Proxies?.Count ?? 0} proxies, min online {pg.MinOnline})");
 ```
 
-### PowerShell
+**PowerShell**
 
 ```powershell
 # Global event correlation:
@@ -817,17 +853,19 @@ New-ZbxCorrelation -Name 'Close superseded scope alerts' `
 # Smoke-test an email media type without waiting for a real alert (a webhook also needs -Parameter):
 Test-ZbxMediaType 'Email' -SendTo 'ops@example.com' -Subject 'Test' -Message 'Hello' -Server 'zabbix.example:10051' -WhatIf
 
-# Inspect proxy groups (Zabbix 7.0+ HA load balancing):
+# Read the proxy groups:
 Get-ZbxProxyGroup -Include Proxies | Select-Object Name, FailoverDelay, MinOnline
 ```
 
-**Why it's cleaner:** Target-typed `new(...)` expressions eliminate verbose request type names in C#, and inline PowerShell builders keep rules readable on a few lines. Deep dive: [Alert noise and correlation](alert-noise-and-correlation.md).
+</div>
 
----
+**What changes:** Names replace the numbers of `evaltype` and of the condition and operation types. [Alert noise and correlation](alert-noise-and-correlation.md) explains when to correlate.
 
-## 14. Real-time streaming, multi-call JSON-RPC batching, and embedded hosts
+## 14. Do what the Python library has no call for
 
-### C#: multi-call JSON-RPC batch (`ZabbixBatch`)
+`zabbix_utils` sends one API call at a time, and it has no agent, proxy or connector endpoint. So these have no Python beside them.
+
+### Send several calls in one request
 
 ```csharp
 await using ZabbixBatch batch = zabbix.CreateBatch();
@@ -838,7 +876,7 @@ await batch.SendAsync();
 Console.WriteLine($"{host.Value?.HostName}: {groups.Value.Count} proxy groups");
 ```
 
-### C#: real-time polling watcher (`ZabbixWatcher`)
+### Watch values change
 
 ```csharp
 await using ZabbixWatcher watcher = zabbix.Hosts.ByName("web-01").Watch(
@@ -847,7 +885,7 @@ await foreach (ZabbixValue value in watcher)
     Console.WriteLine($"{value.Clock:O} {value.HostName} {value.Key} = {value.Value}");
 ```
 
-### C#: embedded push agent (standalone `Program.cs`)
+### Run an agent in your program
 
 ```csharp
 using Community.Zabbix;
@@ -865,7 +903,7 @@ await agent.RunAsync(stop.Token);                        // starts the agent, an
 
 `RunAsync` sends what the agent still holds before it returns. After `StartAsync` alone, the program would end at once.
 
-### C#: HTTP connector receiver (standalone ASP.NET Core `Program.cs`)
+### Receive a connector's stream
 
 ```csharp
 using System.Threading.Channels;
@@ -891,7 +929,7 @@ Set `ZABBIX_CONNECTOR_TOKEN` to the bearer token the connector has in Zabbix. Wh
 `ArgumentException` by design: an endpoint with no token, no `AllowedPeers` and no explicit `AllowAnonymous` would take records
 from anyone, so the program doesn't start.
 
-### PowerShell: watches, NDJSON connectors, embedded agent/proxy, and raw API escape hatch
+### Do the same in PowerShell
 
 ```powershell
 # Live item watch:
@@ -911,23 +949,13 @@ Start-ZbxActiveProxy 'uplink' 'proxy-01' 'zabbix.example:10051' -BufferMode Hybr
 Invoke-ZbxApi 'apiinfo.version'
 ```
 
----
+## Choose a language
 
-## Where a snippet needs an extra step
-
-| Side | Why | What to write |
-| --- | --- | --- |
-| **C#** | `ZabbixRoleRuleRequest.Api` takes `IReadOnlyList<string>` | Use `ZabbixApiMethod.HostGet.Name` |
-| **PowerShell** | `New-ZbxItemPrototype -RuleId` has no `ItemId` alias | Pass `-RuleId $rule.ItemId` explicitly |
-| **PowerShell** | `Send-ZbxHistory -Clock` is mandatory | Always pass `-Clock (Get-Date)` |
-
-## Choosing between PowerShell one-liners and C#
-
-| Scenario | Prefer |
+| You have | Choose |
 | --- | --- |
-| Ad-hoc ops, CSV imports/exports, scheduled admin jobs, `-WhatIf` safety, interactive progress | **PowerShell 7.6 (`Community.Zabbix`)** |
-| Long-running services, embedded agents/proxies, compile-time LINQ queries, Native AOT binaries, high-throughput custom collectors | **C# (.NET SDK)** |
-| Existing Linux cron scripts or teams standardized on Python | **Python (`zabbix_utils`)** |
+| Work at a prompt, CSV files, scheduled administration, changes you want to preview with `-WhatIf` | PowerShell |
+| A service, an agent or a proxy of your own, queries the compiler checks, a Native AOT program | C# |
+| Scripts that work, and a team that writes Python | Python, with `zabbix_utils` |
 
 ## Read next
 

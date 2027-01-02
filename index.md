@@ -53,6 +53,49 @@ error handling.
 </div>
 </div>
 
+## One task, your language
+
+Acknowledge the open, severe problems of one team, in a Python script and here:
+
+<div class="czb-compare">
+
+**Python**
+
+```python
+problems = api.problem.get(
+    severities=[4, 5],
+    acknowledged=False,
+    tags=[{"tag": "team", "value": "web", "operator": 1}],
+)
+if problems:
+    api.event.acknowledge(
+        eventids=[p["eventid"] for p in problems],
+        action=2 | 4,   # acknowledge + message
+        message="Investigating incident",
+    )
+```
+
+**C#**
+
+```csharp
+await zabbix.Problems
+    .Where(p => p.Tags["team"] == "web"
+        && !p.Acknowledged
+        && p.Severities.In(ZabbixSeverity.High, ZabbixSeverity.Disaster))
+    .AcknowledgeAsync("Investigating incident");
+```
+
+**PowerShell**
+
+```powershell
+Get-ZbxProblem -Severity High, Disaster -Tag @{ team = 'web' } -Acknowledged:$false |
+    Confirm-ZbxProblem -Message 'Investigating incident'
+```
+
+</div>
+
+[From Python to C# and PowerShell](docs/guides/from-python-to-csharp-and-powershell.md) compares twelve more tasks this way.
+
 ## Choose your path
 
 | You are | You use | Start here |
@@ -72,6 +115,8 @@ New to Zabbix or to this project? Read [the overview](docs/start/overview.md) an
 | See everything each part can do | [Features](docs/reference/features.md) |
 | Fix something | [Troubleshooting](docs/reference/troubleshooting.md) and [known limitations](docs/reference/known-limitations.md) |
 | Build a custom agent or proxy for a real problem | [The advanced guides](docs/guides/README.md) |
+| Replace a Python script | [From Python to C# and PowerShell](docs/guides/from-python-to-csharp-and-powershell.md) |
+| Replace `zabbix_sender`, `zabbix_get`, `curl` or an agent | [Move from Zabbix's tools](docs/guides/move-from-zabbix-tools.md) |
 | Start from working code | [The samples](samples/README.md) |
 | Copy a recipe, or get a quick answer | [The wiki](https://github.com/schroeder247/community-zabbix/wiki) |
 | Follow the project | The [changelog](CHANGELOG.md), [security](SECURITY.md), and [contributing](CONTRIBUTING.md) |

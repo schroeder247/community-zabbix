@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 -->
 # 0036. The README introduces, the wiki answers, the site teaches
 
-- **Status:** Accepted
+- **Status:** Accepted; amended 2027-01-02 (comparisons, below)
 - **Date:** 2026-12-18
 - **Amends:** [0035](0035-documentation-structure.md) (§5: what the README and the wiki hold)
 
@@ -46,3 +46,17 @@ table of contents served every page. The install pages also named feeds that hol
   one to correct first.
 - Links to a feature's heading in `docs/start/overview.md` move to `docs/reference/features.md`.
 - The README and the install page say that no release is published. The first release changes both.
+
+## Amendment (2027-01-02): comparisons
+
+A reader often knows another way to do a task: a `zabbix_utils` script, or the JSON of a request. A page that serves such readers
+shows both ways together, in a `czb-compare` block. The home page has one task, the guide from Python has thirteen, and the
+LINQ chapter pairs queries with their requests.
+
+- **One source for both places.** The block is plain Markdown in a `div`. GitHub shows its parts in order, and the site's script lays
+  them out in two columns. docfx's own tabs (`#tab/`) were rejected: GitHub shows their syntax as broken headings, and a tab hides
+  the version the reader knows.
+- **The known version stays in view.** It keeps the left column. With more than two parts, buttons choose the right one, for the
+  whole page and the next visit.
+- **The paths keep one language each** ([0035](0035-documentation-structure.md)). A chapter compares C# with the request it sends, not
+  with PowerShell.

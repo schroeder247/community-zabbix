@@ -4,7 +4,7 @@
 # SPDX-FileCopyrightText: 2026 Community Zabbix contributors
 # SPDX-License-Identifier: MPL-2.0
 """Check the documents for what no compiler sees: links to files (a page on the site links only to what's on the site), the README's host selection, the error ids the help topic
-names, the selection parameter in the help scripts, and the generator kinds the ZBX0002 reference lists, the read calls the SDK no longer has, and the reads that aren't LINQ. Run from the root."""
+names, the selection parameter in the help scripts, and the generator kinds the ZBX0002 reference lists, the read calls the SDK no longer has, the reads that aren't LINQ, and the shape of a side-by-side comparison. Run from the root."""
 import json
 import os
 from pathlib import Path
@@ -78,6 +78,21 @@ for page, text in (pages | samples).items():
     for call in parameters_lambda.finditer(text):
         failures.append(f"{page}:{text.count(chr(10), 0, call.start()) + 1}: read with LINQ, as in Where(...).ToListAsync(); a lambda over the get's parameters is a side note of chapter 2")
 
+# The site lays a comparison out in two columns by its panes: each starts with a bold name alone, and holds a sample.
+comparisons = 0
+for page, text in pages.items():
+    opened = len(re.findall(r'^<div class="czb-compare">', text, flags=re.M))
+    boxes = re.findall(r'^<div class="czb-compare">\n\n(.*?)\n\n</div>$', text, flags=re.M | re.S)
+    comparisons += len(boxes)
+    if len(boxes) != opened:
+        failures.append(f"{page}: a czb-compare div needs a blank line after it opens and before it closes")
+    for box in boxes:
+        panes = re.split(r"^\*\*[^*\n]+\*\*$", box, flags=re.M)
+        if panes[0].strip() or len(panes) < 3 or any("```" not in pane for pane in panes[1:]):
+            failures.append(f"{page}: a comparison is two or more panes, each a bold name on a line of its own and then a sample")
+if comparisons < 15:
+    failures.append(f"Found only {comparisons} comparisons: the pattern no longer matches the pages")
+
 commands = {p.stem for p in pages if p.match("docs/reference/Community.Zabbix*/*-Zbx*.md")}
 scripts = [p for p in paths if p.match("src/Zabbix.PowerShell*/Examples/*.ps1") and p.stem in commands]
 if not scripts:
@@ -105,6 +120,6 @@ missing = kinds - set(re.findall(r"`(\w+)`", section(pages[Path("docs/generator-
 if len(kinds) < 20 or missing:
     failures.append(f"docs/generator-diagnostics.md, ZBX0002: compare with the generator's kinds {sorted(missing)}")
 
-print(f"{len(pages)} pages, {links} links to files, {len(scripts)} help scripts, {len(kinds)} kinds")
+print(f"{len(pages)} pages, {links} links to files, {comparisons} comparisons, {len(scripts)} help scripts, {len(kinds)} kinds")
 if failures:
     raise SystemExit("\n".join(failures))
