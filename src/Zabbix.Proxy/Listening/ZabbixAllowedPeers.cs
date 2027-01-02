@@ -63,9 +63,19 @@ internal sealed class ZabbixAllowedPeers : ISpanParsable<ZabbixAllowedPeers>
         // A peer that reaches a dual-mode [::] socket over IPv4 arrives as ::ffff:a.b.c.d: it is checked as a.b.c.d, the
         // address its own side has and the one an IPv4 entry names.
         if (peer.IsIPv4MappedToIPv6) peer = peer.MapToIPv4();
-        foreach (IPNetwork network in _networks)
-            if (Matches(network, peer)) return ValueTask.FromResult(true);
+        if (ContainsLiteral(peer)) return ValueTask.FromResult(true);
         return _names.Length == 0 ? ValueTask.FromResult(false) : ResolveAsync(peer, resolve, unresolved, cancellationToken);
+    }
+
+    /// <summary>Whether an address or CIDR entry holds <paramref name="peer"/>; no name is resolved.</summary>
+    /// <param name="peer">The connecting address.</param>
+    /// <returns><see langword="true"/> when a literal entry matches.</returns>
+    internal bool ContainsLiteral(IPAddress peer)
+    {
+        if (peer.IsIPv4MappedToIPv6) peer = peer.MapToIPv4();
+        foreach (IPNetwork network in _networks)
+            if (Matches(network, peer)) return true;
+        return false;
     }
 
     private async ValueTask<bool> ResolveAsync(IPAddress peer, Func<string, CancellationToken, Task<IPAddress[]>> resolve, Action<string, Exception>? unresolved, CancellationToken cancellationToken)

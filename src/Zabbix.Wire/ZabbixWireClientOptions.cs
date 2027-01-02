@@ -46,7 +46,8 @@ public sealed class ZabbixWireClientOptions : IValidatableObject
     /// it, so a client with a token refuses its first request to the server, before anything is written, unless
     /// <see cref="Connection"/> sets TLS or this is set. A loopback node (<c>localhost</c>, <c>127.0.0.1</c>, <c>::1</c>)
     /// never leaves the machine and is allowed, as <see cref="ZabbixClientOptions.AllowUnencryptedCredentials"/> allows a
-    /// loopback endpoint. A client built on an exchange isn't checked: the exchange decides how it connects.
+    /// loopback endpoint. An item test and a media type test are held to the same rule without a token, because the request
+    /// itself can hold a password, a community or a webhook's key. A client built on an exchange isn't checked: the exchange decides how it connects.
     /// </summary>
     public bool AllowUnencryptedCredentials { get; set; }
 
@@ -113,8 +114,13 @@ public sealed class ZabbixWireClientOptions : IValidatableObject
     /// <param name="node">A node the client's own link may reach.</param>
     /// <returns>Whether the token may be sent to the node.</returns>
     internal bool AllowsTokenTo(ZabbixServerNode node)
-        => string.IsNullOrEmpty(Token)
-           || ZabbixClientOptions.AllowsCredentialsTo(node.Host, Connection?.Tls?.Mode is ZabbixTlsConnectMode.Psk or ZabbixTlsConnectMode.Certificate, AllowUnencryptedCredentials);
+        => string.IsNullOrEmpty(Token) || AllowsCredentialsTo(node);
+
+    /// <summary>The same rule for a request whose body holds credentials of its own, whatever <see cref="Token"/> is.</summary>
+    /// <param name="node">A node the client's own link may reach.</param>
+    /// <returns>Whether the request may be sent to the node.</returns>
+    internal bool AllowsCredentialsTo(ZabbixServerNode node)
+        => ZabbixClientOptions.AllowsCredentialsTo(node.Host, Connection?.Tls?.Mode is ZabbixTlsConnectMode.Psk or ZabbixTlsConnectMode.Certificate, AllowUnencryptedCredentials);
 
     /// <summary>One destination of <c>ServerActive</c>'s grammar: a client talks to one server, whose nodes are the HA nodes of one cluster.</summary>
     /// <param name="server">The text that names the server.</param>

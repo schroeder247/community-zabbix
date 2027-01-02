@@ -282,6 +282,10 @@ internal static partial class AgentLog
     [LoggerMessage(EventId = 3213, Level = LogLevel.Warning, Message = "Active agent {Agent}: the result of remote command {CommandId} did not reach the server")]
     public static partial void CommandResultLost(ILogger logger, string agent, ulong commandId, Exception exception);
 
+    /// <summary>The command queue is full, so these commands were left for the server's next answer, which repeats them.</summary>
+    [LoggerMessage(EventId = 3214, Level = LogLevel.Warning, Message = "Active agent {Agent}: the command queue is full; {Count} remote command(s) wait for the server to send them again")]
+    public static partial void CommandsDeferred(ILogger logger, string agent, int count);
+
     // ----- 33xx: the runner -------------------------------------------------------------------------------------------
 
     /// <summary>The lifecycle of a component (<see cref="ZabbixComponent"/>).</summary>

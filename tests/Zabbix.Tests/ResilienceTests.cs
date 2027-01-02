@@ -290,9 +290,9 @@ public sealed class ResilienceTests
     }
 
     [Fact]
-    public void The_reply_bound_defaults_to_the_wire_s_one_gibibyte_and_must_be_positive()
+    public void The_reply_bound_defaults_to_the_frontend_s_own_memory_limit_and_must_be_positive()
     {
-        Assert.Equal(1L << 30, new ZabbixClientOptions().MaxResponseContentBytes);
+        Assert.Equal(128L << 20, new ZabbixClientOptions().MaxResponseContentBytes);
         var services = new ServiceCollection();
         services.AddZabbixClient().Configure(options => { options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"); options.MaxResponseContentBytes = 0; });
         using ServiceProvider provider = services.BuildServiceProvider();

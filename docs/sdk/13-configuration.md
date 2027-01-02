@@ -184,7 +184,7 @@ Every section is a map from a name to one row of options. A row's keys are the o
 | `FrontendUri` | The endpoint's folder | Where the web frontend is, for page links. |
 | `AllowUnencryptedCredentials` | `false` | Whether a credential may go to a plain `http` endpoint on another host. |
 | `MaxConnectionsPerServer` | 100 | The most connections held open to the server. 0 is the platform's default. |
-| `MaxResponseContentBytes` | 1 GiB | The largest reply the client reads. |
+| `MaxResponseContentBytes` | 128 MiB | The largest reply the client reads. |
 | `Timeouts` | 300 seconds for imports, exports and mass changes; 100 seconds for `history.get` and `trend.get` | A deadline per API method, replacing both the attempt and the total timeout for it. A key that names no API method fails validation. See [Change retries and timeouts](02-api-client.md#change-retries-and-timeouts). |
 | `WriteTimeout` | 100 seconds | The deadline of a method that changes the server and that `Timeouts` doesn't name. |
 | `ApplicationName` | None | Your application's name, first in the `User-Agent` of every request, such as `inventory-sync`. One word, no spaces. |

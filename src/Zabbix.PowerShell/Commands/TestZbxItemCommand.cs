@@ -52,7 +52,8 @@ public sealed class TestZbxItemCommand : ZabbixServerWireCmdlet
         }
         if (TryRun(async cancellationToken =>
             {
-                return await CallWireAsync(Server, (wire, token) => wire.TestItemAsync(request, token), cancellationToken).ConfigureAwait(false);
+                return await CallWireAsync(Server, WireRequestClass.MayContainCredentials,
+                    (wire, token) => wire.TestItemAsync(request, token), cancellationToken).ConfigureAwait(false);
             }, out ZabbixItemTestResult? result, Data))
         {
             WriteResult(result);

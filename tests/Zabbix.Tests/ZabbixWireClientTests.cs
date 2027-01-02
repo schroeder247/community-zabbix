@@ -252,6 +252,26 @@ public sealed class ZabbixWireClientTests
         Assert.False(peer.Frames.Reader.TryRead(out _));                                                   // not even the first node, on this machine, was sent anything
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_test_whose_body_can_hold_credentials_is_held_to_the_token_s_rule_without_a_token(bool item)
+    {
+        await using FramesTests.Peer peer = Pinged();
+        using var wire = new ZabbixWireClient(new ZabbixWireClientOptions { Server = $"{peer.Node};zbx-server-02" });
+
+        InvalidOperationException refused = await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+        {
+            if (item) await wire.TestItemAsync(new ZabbixItemTestRequest(new ZabbixItemTestItem { Password = "hunter2" }), TestContext.Current.CancellationToken);
+            else await wire.SendAlertAsync(9, "ops", "s", "hunter2", TestContext.Current.CancellationToken);
+        });
+
+        Assert.Contains("zbx-server-02:10051", refused.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("hunter2", refused.Message, StringComparison.Ordinal);
+        Assert.False(peer.Frames.Reader.TryRead(out _));
+        await wire.PingAsync(TestContext.Current.CancellationToken);                                       // a request with nothing to keep still goes
+    }
+
     [Fact]
     public async Task A_token_goes_unencrypted_to_a_server_on_this_machine()
     {

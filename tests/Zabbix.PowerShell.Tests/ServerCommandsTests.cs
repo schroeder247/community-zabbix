@@ -199,6 +199,46 @@ public sealed class ServerCommandsTests
         Assert.False(((ZabbixExpressionResult)run.Output[1].BaseObject).IsTrue);
     }
 
+    [Fact]
+    public async Task An_anonymous_item_test_refuses_an_unencrypted_API_discovered_trapper_before_sending_credentials()
+    {
+        await using FakeZabbix api = await FakeZabbix.StartAsync();
+        await using FakeTrapper trapper = FakeTrapper.Start();
+        api.On("hanode.get", $$"""[{"address":"127.0.0.1","port":"{{trapper.Port}}","status":"3"},{"address":"trapper.example","port":"10051","status":"3"}]""");
+        using Shell shell = Shell.Open();
+        Run connected = shell.Invoke($"Connect-ZbxServer -Uri '{api.Endpoint}'");
+        Assert.Empty(connected.Errors);
+
+        Run run = shell.Invoke("""Test-ZbxItem -Data @{ item = @{ key = 'agent.ping' }; host = @{ ipmi_password = 'item-secret' } }""");
+
+        string refused = Assert.Single(run.Errors).ToString();
+        Assert.Contains("trapper.example:10051", refused, StringComparison.Ordinal);
+        Assert.Contains("-AllowUnencryptedCredential", refused, StringComparison.Ordinal);
+        Assert.DoesNotContain("item-secret", refused, StringComparison.Ordinal);
+        Assert.Empty(run.Output);
+        Assert.Empty(trapper.Frames);                                                               // every discovered node is checked before the first frame
+    }
+
+    [Fact]
+    public async Task An_anonymous_media_test_refuses_an_unencrypted_API_discovered_trapper_before_sending_credentials()
+    {
+        await using FakeZabbix api = await FakeZabbix.StartAsync();
+        await using FakeTrapper trapper = FakeTrapper.Start();
+        api.On("hanode.get", $$"""[{"address":"127.0.0.1","port":"{{trapper.Port}}","status":"3"},{"address":"trapper.example","port":"10051","status":"3"}]""");
+        using Shell shell = Shell.Open();
+        Run connected = shell.Invoke($"Connect-ZbxServer -Uri '{api.Endpoint}'");
+        Assert.Empty(connected.Errors);
+
+        Run run = shell.Invoke("""Test-ZbxMediaType 7 -SendTo ops -Parameter @{ password = 'media-secret' } -Confirm:$false""");
+
+        string refused = Assert.Single(run.Errors).ToString();
+        Assert.Contains("trapper.example:10051", refused, StringComparison.Ordinal);
+        Assert.Contains("-AllowUnencryptedCredential", refused, StringComparison.Ordinal);
+        Assert.DoesNotContain("media-secret", refused, StringComparison.Ordinal);
+        Assert.Empty(run.Output);
+        Assert.Empty(trapper.Frames);
+    }
+
     [Theory]
     [InlineData("@{ item = @{ key = 'agent.ping'; value_type = 3 }; host = @{ interface = @{ address = '10.0.0.2'; useip = 1; port = '10050' } } }")]
     [InlineData("@{ Item = @{ Key = 'agent.ping'; ValueType = 3 }; Host = @{ Interface = @{ Address = '10.0.0.2'; UseIP = $true; Port = '10050' } } }")]

@@ -545,9 +545,9 @@ public sealed class ProxyTests
     }
 
     /// <summary>
-    /// Upstream's proxy receives its configuration with <c>zbx_tcp_recv_large</c> (commshigh.c 8.0:169), so a server
-    /// may send it as a large frame (flag <c>0x04</c>, 64-bit lengths, up to 16 GiB); the active pull must read one, as the
-    /// passive path already does.
+    /// Upstream's proxy receives its configuration with <c>zbx_tcp_recv_large</c> (commshigh.c 8.0:169), so a server may
+    /// send it as a large frame (flag <c>0x04</c>, 64-bit lengths); the active pull must read one under its connection's
+    /// payload cap, as the passive path does under its listener's cap.
     /// </summary>
     [Fact]
     public async Task A_configuration_the_server_sends_as_a_large_frame_is_received()
@@ -571,7 +571,7 @@ public sealed class ProxyTests
             stop.Dispose();
         }
 
-        // A server that answers every request with a large frame (flags 0x05: protocol and large; 8-byte length and reserved).
+        // A server that answers proxy config with a large frame, and ordinary requests with ordinary framing.
         static async Task ServeLargeAsync(TcpListener listener, CancellationToken stopping)
         {
             const string Config = """{"full_sync":1,"data":{"hosts":{"fields":["hostid","host","status"],"data":[[10,"web-01",0]]},"items":{"fields":["itemid","type","hostid","key_","status","trapper_hosts","allow_traps"],"data":[[100,2,10,"cpu",0,"",0]]}},"config_revision":1}""";
@@ -583,12 +583,15 @@ public sealed class ProxyTests
                     NetworkStream stream = client.GetStream();
                     ReadOnlyMemory<byte> request = await ZabbixHeader.ReadAsync(stream, stopping);
                     string? kind = JsonDocument.Parse(request).RootElement.GetProperty("request").GetString();
-                    byte[] body = System.Text.Encoding.UTF8.GetBytes(kind == "proxy config" ? Config : """{"upload":"enabled","response":"success"}""");
-                    byte[] frame = new byte[5 + 16 + body.Length];
+                    bool large = kind == "proxy config";
+                    byte[] body = System.Text.Encoding.UTF8.GetBytes(large ? Config : """{"upload":"enabled","response":"success"}""");
+                    int headerLength = large ? 21 : 13;
+                    byte[] frame = new byte[headerLength + body.Length];
                     "ZBXD"u8.CopyTo(frame);
-                    frame[4] = 0x05;
-                    System.Buffers.Binary.BinaryPrimitives.WriteUInt64LittleEndian(frame.AsSpan(5), (ulong)body.Length);
-                    body.CopyTo(frame.AsSpan(21));
+                    frame[4] = large ? (byte)0x05 : (byte)0x01;
+                    if (large) System.Buffers.Binary.BinaryPrimitives.WriteUInt64LittleEndian(frame.AsSpan(5), (ulong)body.Length);
+                    else System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(frame.AsSpan(5), (uint)body.Length);
+                    body.CopyTo(frame.AsSpan(headerLength));
                     await stream.WriteAsync(frame, stopping);
                 }
             }

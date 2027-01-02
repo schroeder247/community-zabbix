@@ -137,7 +137,7 @@ peers. A push agent's trapper's verbs write these options under the agent's name
 | `MaxConnectionsPerPeer` | 16 | Beyond it, a peer's connection is refused, not queued. |
 | `MaxConcurrentConnections` | 256 | Beyond it, as many again wait for a slot, and the rest are refused. |
 | `Timeout` | 30 s | One request, connect to reply. |
-| `MaxPayloadBytes` | 16 MiB | The largest frame accepted. |
+| `MaxPayloadBytes` | 16 MiB | The largest frame accepted. A passive proxy takes its server's configuration up to 128 MiB, or up to this when it's higher. |
 | `Compress` | `false` | Whether replies are compressed. |
 | `TlsAccept` | `Unencrypted` | A set of `ZabbixTlsAcceptModes`: `Unencrypted`, `Psk`, `Certificate`. |
 | `Tls`, `AllowedPsks` | None | The certificate files, or PSK identities and their hex keys. |

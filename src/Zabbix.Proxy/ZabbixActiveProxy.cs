@@ -240,14 +240,14 @@ public class ZabbixActiveProxy : ZabbixComponent
         Status.Attach(stores.History);
         // The one server or HA cluster: the start has checked that Server names one.
         IReadOnlyList<ZabbixServerNode> nodes = ZabbixServerActive.Parse(Options.Server!, CultureInfo.InvariantCulture)[0];
-        // allowLarge: upstream's proxy receives its configuration with zbx_tcp_recv_large (commshigh.c 8.0:169), up to 16 GiB,
-        // as the passive path reads it. The data exchange's replies are small; accepting the large flag on them too is
-        // lenient, not wrong. Both exchanges are one link, so they share its nodes and the node that last answered.
+        // allowLarge: upstream's proxy receives its configuration with zbx_tcp_recv_large (commshigh.c 8.0:169), as the
+        // passive path reads it. Data acknowledgements are small and use ordinary framing. Both exchanges are one link, so
+        // they share its finite reply cap, its nodes and the node that last answered.
         // The host owns the link (a certificate's key among it) and disposes it with itself.
         var link = new ZabbixNodeLink(nodes, Options.Connection, Time, Loggers.CreateLogger<ZabbixProxyUplink>(), _wire);
         Interlocked.Exchange(ref _link, link)?.Dispose();
         // The requests carry the name the server knows the proxy by; the logs and metrics keep the proxy's own.
-        var uplink = new ZabbixProxyUplink(link.Exchange(followRedirects: false, allowLarge: true), Options.HostName ?? Name,
+        var uplink = new ZabbixProxyUplink(link.Exchange(followRedirects: false, allowLarge: false), Options.HostName ?? Name,
             Options.ProtocolVersion, Time, Loggers.CreateLogger<ZabbixProxyUplink>(), _session, _telemetry,
             configExchange: link.Exchange(followRedirects: false, allowLarge: true, ConfigExchangeTimeout), component: Name);
         // The container's pipelines, or, for a proxy constructed without one, the proxy's own, built from its options now.

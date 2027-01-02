@@ -99,10 +99,29 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     // How long a command's id is remembered, and its result offered: upstream's commands_hash keeps it an hour.
     private static readonly TimeSpan s_commandLife = TimeSpan.FromHours(1);
 
+    // Commands are uncommon and the server repeats one until it has a result. A full queue therefore refuses new ids
+    // for the next refresh instead of retaining an arbitrary reply. The byte cap counts the command strings still queued
+    // or running; the channel's count cap bounds their fixed overhead, and the history cap bounds completed ids.
+    internal const int CommandQueueCapacity = 64;
+    internal const long CommandQueueBytes = 1024 * 1024;
+    private const int CommandHistoryCapacity = 65_536;
+    private const string InvalidCommand = "The command cannot be written as an item key.";
+    private const string DeniedCommand = "This agent does not answer the key.";
+    private const string OversizedCommand = "The command is too large for this agent's command queue.";
+
+    private sealed record QueuedCommand(ulong Id, string? Command, bool Wait, TimeSpan Timeout, string? Error, long Bytes, bool Received);
+
     // The remote commands the refresh loop took and the command loop runs, and when each id was taken: the server repeats a
     // command until it has the result.
-    private readonly Channel<ZabbixAgentCommand> _commands = Channel.CreateUnbounded<ZabbixAgentCommand>(new UnboundedChannelOptions { SingleWriter = true });
+    private readonly Lock _commandsGate = new();
+    private readonly Channel<QueuedCommand> _commands = Channel.CreateBounded<QueuedCommand>(new BoundedChannelOptions(CommandQueueCapacity)
+    {
+        FullMode = BoundedChannelFullMode.Wait,
+        SingleReader = true,
+        SingleWriter = true,
+    });
     private readonly Dictionary<ulong, long> _commandsTaken = [];
+    private long _commandBytes;
     private Task _commanding = Task.CompletedTask;
     private Task _draining = Task.CompletedTask;
     private bool _started;
@@ -234,7 +253,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
             Name = StoreName,
             MaxItems = _options.MaxItems ?? ZabbixStorePolicy<ZabbixAgentDataItem>.DefaultMaxItems,
             FullMode = _options.FullMode,
-            MemoryBufferSize = _options.MemoryBufferSize,
+            MemoryBufferSize = _options.StoreMemoryBufferSize,
             MemoryBufferAge = _options.MemoryBufferAge,
             SizeOf = ZabbixAgentDataItem.SizeOf,
         };
@@ -502,7 +521,10 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         Status.Configured(_time.GetUtcNow());
         Upload(response.Upload);
         // A server whose revision went back is another database's, whose command ids start over (active_checks.c does the same).
-        if (response.Data is not null && (response.ConfigurationRevision ?? 0) < Volatile.Read(ref _configRevision)) _commandsTaken.Clear();
+        if (response.Data is not null && (response.ConfigurationRevision ?? 0) < Volatile.Read(ref _configRevision))
+        {
+            lock (_commandsGate) _commandsTaken.Clear();
+        }
         Take(response.Commands);
         if (response.Data is null) return;                                                // the revision matched: nothing changed
         FrozenDictionary<ulong, ZabbixItemAssignment> assignments = Assign(response.Data);
@@ -835,9 +857,52 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     {
         if (commands is not { Count: > 0 }) return;
         long now = _time.GetTimestamp();
+        lock (_commandsGate)
+        {
+            ExpireCommands(now);
+            int deferred = 0;
+            foreach (ZabbixAgentCommand command in commands)
+            {
+                if (command is not { Id: { } id, Command.Length: > 0 } || _commandsTaken.ContainsKey(id)) continue;
+                if (_commandsTaken.Count < CommandHistoryCapacity && Prepare(command, id) is var queued
+                    && queued.Bytes <= CommandQueueBytes - _commandBytes && _commands.Writer.TryWrite(queued))
+                {
+                    _commandsTaken.Add(id, now);
+                    _commandBytes += queued.Bytes;
+                }
+                else
+                {
+                    deferred++;
+                }
+            }
+            if (deferred > 0) AgentLog.CommandsDeferred(_logger, _name, deferred);
+        }
+    }
+
+    // Authorization is decided before the queue retains the command text. A denied, malformed or individually oversized
+    // command keeps only its id and fixed error; its result still goes back through the bounded command workers.
+    private QueuedCommand Prepare(ZabbixAgentCommand command, ulong id)
+    {
+        string text = command.Command!;
+        bool wait = command.Wait is not 0;
+        TimeSpan timeout = command.Timeout?.Length is { } length && length > TimeSpan.Zero ? length : _options.CheckTimeout;
+        long bytes = (long)text.Length * sizeof(char);
+        if (bytes > CommandQueueBytes) return new(id, null, wait, timeout, OversizedCommand, 0, Received: true);
+        if (!ZabbixItemKey.TryCreate("system.run", [text, wait ? "wait" : "nowait"], out ZabbixItemKey key))
+            return new(id, null, wait, timeout, InvalidCommand, 0, Received: false);
+        if (!_handlers.KeyRules.Allows(key)) return new(id, null, wait, timeout, DeniedCommand, 0, Received: true);
+        return new(id, text, wait, timeout, null, bytes, Received: true);
+    }
+
+    private void ExpireCommands(long now)
+    {
         foreach (ulong old in _commandsTaken.Where(taken => _time.GetElapsedTime(taken.Value, now) >= s_commandLife).Select(taken => taken.Key).ToList()) _commandsTaken.Remove(old);
-        foreach (ZabbixAgentCommand command in commands)
-            if (command is { Id: { } id, Command.Length: > 0 } && _commandsTaken.TryAdd(id, now)) _ = _commands.Writer.TryWrite(command);   // unbounded
+    }
+
+    // Visible to the focused tests without exposing command text.
+    internal (int Remembered, long Bytes) CommandRetention
+    {
+        get { lock (_commandsGate) return (_commandsTaken.Count, _commandBytes); }
     }
 
     // Apart from the checks, so a long command holds up neither them nor the next item list.
@@ -849,26 +914,32 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     /// <c>system.run[command,wait]</c> or <c>[command,nowait]</c>, which the agent's key rules must allow and a handler of its
     /// items answer. The result goes at once, in an <c>agent data</c> of its own.
     /// </summary>
-    private async ValueTask RunAsync(ZabbixAgentCommand command, CancellationToken cancellationToken)
+    private async ValueTask RunAsync(QueuedCommand command, CancellationToken cancellationToken)
     {
-        ulong id = command.Id.GetValueOrDefault();
-        ZabbixAgentCommandResult result = new(id, null, "The command cannot be written as an item key.");
-        if (ZabbixItemKey.TryCreate("system.run", [command.Command!, command.Wait is 0 ? "nowait" : "wait"], out ZabbixItemKey key))
-        {
-            AgentLog.CommandReceived(_logger, _name, id);
-            TimeSpan timeout = command.Timeout?.Length is { } length && length > TimeSpan.Zero ? length : _options.CheckTimeout;
-            ZabbixAgentAnswer answer = await _handlers.AnswerLoggedAsync(key, timeout, _time, _logger, cancellationToken).ConfigureAwait(false);
-            result = answer.IsSupported ? new(id, answer.Value ?? string.Empty, null) : new(id, null, answer.Error ?? "not supported");
-        }
-        using var expiry = new CancellationTokenSource(s_commandLife, _time);
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, expiry.Token);
         try
         {
-            await ZabbixPipelineExecution.ExecuteAsync(_config, AgentData, token => ReportAsync(result, token), linked.Token).ConfigureAwait(false);
+            ZabbixAgentCommandResult result = new(command.Id, null, command.Error ?? InvalidCommand);
+            if (command.Received) AgentLog.CommandReceived(_logger, _name, command.Id);
+            if (command.Command is { } text
+                && ZabbixItemKey.TryCreate("system.run", [text, command.Wait ? "wait" : "nowait"], out ZabbixItemKey key))
+            {
+                ZabbixAgentAnswer answer = await _handlers.AnswerLoggedAsync(key, command.Timeout, _time, _logger, cancellationToken).ConfigureAwait(false);
+                result = answer.IsSupported ? new(command.Id, answer.Value ?? string.Empty, null) : new(command.Id, null, answer.Error ?? "not supported");
+            }
+            using var expiry = new CancellationTokenSource(s_commandLife, _time);
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, expiry.Token);
+            try
+            {
+                await ZabbixPipelineExecution.ExecuteAsync(_config, AgentData, token => ReportAsync(result, token), linked.Token).ConfigureAwait(false);
+            }
+            catch (Exception failure) when (ZabbixAgentLoop.IsExchangeFailure(failure, cancellationToken))
+            {
+                AgentLog.CommandResultLost(_logger, _name, command.Id, failure);
+            }
         }
-        catch (Exception failure) when (ZabbixAgentLoop.IsExchangeFailure(failure, cancellationToken))
+        finally
         {
-            AgentLog.CommandResultLost(_logger, _name, id, failure);
+            lock (_commandsGate) _commandBytes -= command.Bytes;
         }
     }
 
