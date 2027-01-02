@@ -59,7 +59,8 @@ public sealed class GetZbxQueueCommand : ZabbixServerWireCmdlet
         {
             if (TryRun(async cancellationToken =>
                 {
-                    ZabbixQueueDetails details = await CallWireAsync(Server, (wire, token) => wire.GetQueueDetailsAsync(DetailsCount(), token), cancellationToken).ConfigureAwait(false);
+                    ZabbixQueueDetails details = await CallWireAsync(Server, WireRequestClass.NoCredentials,
+                        (wire, token) => wire.GetQueueDetailsAsync(DetailsCount(), token), cancellationToken).ConfigureAwait(false);
                     return (details, await ItemNamesAsync(details.Items.Select(item => item.ItemId.Value), cancellationToken).ConfigureAwait(false));
                 }, out (ZabbixQueueDetails Details, Dictionary<ulong, (string? Item, string? Host)> Names) answer, Server is null ? Connected.Name : string.Join(", ", Server.Select(ZabbixEndPoint.Format))))
             {
@@ -76,7 +77,8 @@ public sealed class GetZbxQueueCommand : ZabbixServerWireCmdlet
         else if (TryRun(async cancellationToken =>
             {
                 ZabbixQueueOverview overview = ByProxy ? ZabbixQueueOverview.ByProxy : ZabbixQueueOverview.ByItemType;
-                IReadOnlyList<ZabbixQueueDelays> rows = await CallWireAsync(Server, (wire, token) => wire.GetQueueAsync(overview, token), cancellationToken).ConfigureAwait(false);
+                IReadOnlyList<ZabbixQueueDelays> rows = await CallWireAsync(Server, WireRequestClass.NoCredentials,
+                    (wire, token) => wire.GetQueueAsync(overview, token), cancellationToken).ConfigureAwait(false);
                 return (rows, ByProxy ? await ProxyNamesAsync(rows.Select(row => row.ProxyId?.Value ?? 0), cancellationToken).ConfigureAwait(false) : []);
             }, out (IReadOnlyList<ZabbixQueueDelays> Rows, Dictionary<ulong, string> Names) queue, Server is null ? Connected.Name : string.Join(", ", Server.Select(ZabbixEndPoint.Format))))
         {

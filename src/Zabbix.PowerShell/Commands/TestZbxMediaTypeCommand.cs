@@ -65,7 +65,8 @@ public sealed class TestZbxMediaTypeCommand : ZabbixServerWireCmdlet
                 IReadOnlyList<ulong> ids = await ResolveAsync([MediaType!], cancellationToken).ConfigureAwait(false);
                 if (ids.Count == 0) return null;
                 ZabbixAlertParameters? parameters = Given(Parameter) ?? await SavedParametersAsync(ids[0], cancellationToken).ConfigureAwait(false);
-                return await CallWireAsync(Server, (wire, token) => wire.SendAlertAsync(ids[0], SendTo!, Subject, Message, parameters, token), cancellationToken).ConfigureAwait(false);
+                return await CallWireAsync(Server, WireRequestClass.MayContainCredentials,
+                    (wire, token) => wire.SendAlertAsync(ids[0], SendTo!, Subject, Message, parameters, token), cancellationToken).ConfigureAwait(false);
             }, out ZabbixAlertSendResult? result, MediaType) && result is not null)
         {
             WriteResult(result);

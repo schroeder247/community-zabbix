@@ -103,6 +103,10 @@ The [project policy](../../SECURITY.md) describes the support and reporting rule
   have separate checks. They cover credential binding, token presentation, session
   redaction and runspace routing. The [OTLP exporter](https://github.com/schroeder247/community-zabbix/blob/main/src/Zabbix.PowerShell.Otlp/ZabbixOtlpExporters.cs)
   has a process-level log threshold check. It does not evaluate a production collector.
+- [Server-wire command tests](https://github.com/schroeder247/community-zabbix/blob/main/tests/Zabbix.PowerShell.Tests/ServerCommandsTests.cs)
+  require anonymous item and media tests to reject an unencrypted API-discovered remote node before any frame is sent.
+  [TLS command tests](https://github.com/schroeder247/community-zabbix/blob/main/tests/Zabbix.PowerShell.Tests/WireTlsCommandsTests.cs)
+  keep the same API-discovered item test available over an authenticated pre-shared-key connection.
 - [Confirmation tests](https://github.com/schroeder247/community-zabbix/blob/main/tests/Zabbix.PowerShell.Tests/ErrorAndConfirmationTests.cs)
   verify previews and noninteractive behavior. [Import tests](https://github.com/schroeder247/community-zabbix/blob/main/tests/Zabbix.PowerShell.Tests/ImportRuleGateTests.cs)
   exercise the extra question for deletion rules. Use

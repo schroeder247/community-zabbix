@@ -7,6 +7,7 @@ using System.Management.Automation;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using System.Text.Json;
 using Community.Zabbix.PowerShell.Commands;
 using Community.Zabbix.Proxy;
 
@@ -181,6 +182,24 @@ public sealed class WireTlsCommandsTests : IDisposable
 
         Assert.Empty(queue.Errors);
         Assert.Equal("test-token", Assert.Single(trapper.FramesOf("queue.get")).GetProperty("sid").GetString());
+    }
+
+    [Fact]
+    public async Task An_anonymous_item_test_sends_credentials_to_an_API_discovered_trapper_over_PSK()
+    {
+        await using FakeZabbix api = await FakeZabbix.StartAsync();
+        await using FakeTrapper trapper = FakeTrapper.StartPsk(Identity, Key);
+        api.On("hanode.get", $$"""[{"address":"127.0.0.1","port":"{{trapper.Port}}","status":"3"},{"address":"trapper.example","port":"10051","status":"3"}]""");
+        trapper.On("item.test", """{"response":"success","data":{"item":{"result":"1"}}}""");
+        using Shell shell = Shell.Open();
+        Run connected = shell.Invoke($"Connect-ZbxServer -Uri '{api.Endpoint}' -TrapperPskIdentity {Identity} -TrapperPsk {KeyArgument}");
+        Assert.Empty(connected.Errors);
+
+        Run run = shell.Invoke("""Test-ZbxItem -Data @{ item = @{ key = 'agent.ping' }; host = @{ ipmi_password = 'item-secret' } }""");
+
+        Assert.Empty(run.Errors);
+        JsonElement sent = Assert.Single(trapper.FramesOf("item.test")).GetProperty("data");
+        Assert.Equal("item-secret", sent.GetProperty("host").GetProperty("ipmi_password").GetString());
     }
 
     [Fact]
