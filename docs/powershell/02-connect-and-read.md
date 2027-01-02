@@ -32,9 +32,7 @@ chapter covers connecting to one or several servers and reading anything the API
 
 Three PowerShell modules, for PowerShell 7.6 and 7.7, put the SDK in a shell.
 
-> [!IMPORTANT]
-> No release has been published yet, so the PowerShell Gallery doesn't have the modules. Until 1.0.0-rc.1 is published,
-> [build them from source](../start/install.md#from-source). From that release on, install them from the Gallery:
+Install them from the PowerShell Gallery ([Install](../start/install.md) has the other ways):
 
 ```powershell
 Install-PSResource Community.Zabbix -Prerelease
