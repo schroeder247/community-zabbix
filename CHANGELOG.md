@@ -661,6 +661,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- An active agent's default in-memory store starts shedding waiting values at an estimated 16 MiB, so a server that pauses uploads makes
+  the store shed by its `FullMode` instead of retaining up to 100,000 large results. An explicit `MemoryBufferSize` still replaces
+  the limit, and code can set it to `null` to remove the byte limit.
 - Live agent and remote command tests run separately from proxy uploads. On all three tested releases,
   a proxy reporting its hosts could clear the server's pending availability update for a direct agent.
 - PowerShell help for frontend modules names the example registration and links to its setup. The live lab tests

@@ -129,12 +129,12 @@ public sealed class ZabbixActiveAgentOptions : IValidatableObject
 
     /// <summary>
     /// How many bytes of memory the values waiting in a destination's store may take, estimated, as a push agent's
-    /// <see cref="ZabbixPushAgentOptions.MemoryBufferSize"/>: at least 128 KiB. Unset, a hybrid store takes 16 MiB
-    /// (<see cref="ZabbixStorePolicy{T}.DefaultMemoryBufferSize"/>) and the in-memory store has no limit but
-    /// <see cref="MaxItems"/>. A file store on its own doesn't read it.
+    /// <see cref="ZabbixPushAgentOptions.MemoryBufferSize"/>: at least 128 KiB. 16 MiB
+    /// (<see cref="ZabbixStorePolicy{T}.DefaultMemoryBufferSize"/>) by default. <see langword="null"/> leaves the in-memory
+    /// store with only its <see cref="MaxItems"/> limit; a hybrid store still takes 16 MiB. A file store on its own doesn't read it.
     /// </summary>
     [Range(128 * 1024L, long.MaxValue)]
-    public long? MemoryBufferSize { get; set; }
+    public long? MemoryBufferSize { get; set; } = ZabbixStorePolicy<ZabbixAgentDataItem>.DefaultMemoryBufferSize;
 
     /// <summary>
     /// How long a value may wait in a hybrid store's memory before the store moves what it holds to disk: 10 minutes to 10

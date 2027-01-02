@@ -233,7 +233,7 @@ public sealed class StartZbxActiveAgentCommand : ZabbixAgentSessionCommand, IDyn
             options.RefreshInterval = RefreshInterval;
             options.HeartbeatInterval = HeartbeatInterval;
             if (tls is not null || file is null) options.Connection.Tls = tls;
-            options.MemoryBufferSize = MemoryBufferSize;
+            if (MemoryBufferSize is { } memoryBufferSize) options.MemoryBufferSize = memoryBufferSize;
             options.MemoryBufferAge = MemoryBufferAge;
             options.WaitForServerAtStart = !NoWait;                                     // a command finishes its action, within -Timeout
             ApplyKeys(options.KeyRules, bundled => options.IncludeBundledItems = bundled);

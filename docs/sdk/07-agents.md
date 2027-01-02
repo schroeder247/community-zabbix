@@ -483,7 +483,7 @@ refusal, which `Status.LastRefusal` holds.
 | `MaxConcurrentChecks` | 4 per processor | How many checks run at once. |
 | `KeyRules`, `IncludeBundledItems` | None, `true` | Which keys the agent answers. See [Bundled items](../reference/bundled-items.md). |
 | `ServerActive`, `Connection`, `MaxItems`, `FullMode`, `Send` | [As on the push agent](#send-to-several-destinations) | `Wait` is refused here too, because checks run on a schedule. |
-| `MemoryBufferSize`, `MemoryBufferAge` | None; 16 MiB and none with a hybrid store | As on the push agent. |
+| `MemoryBufferSize`, `MemoryBufferAge` | 16 MiB, none | How much memory waiting values may take and when a hybrid store spills them. Set `MemoryBufferSize` to `null` to remove an in-memory store's byte limit; a hybrid store still uses 16 MiB. |
 | `Resilience` | `Config` and `Upload` | How an item list and a batch that failed are asked for and sent again. See [Tune how an agent retries](#tune-how-an-agent-retries). |
 | `Meters` | 30 s, 100 series | How the agent reads the instruments its metrics rules enable, and answers them. See [Send or answer your application's metrics](#send-or-answer-your-applications-metrics). |
 

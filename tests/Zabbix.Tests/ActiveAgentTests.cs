@@ -786,6 +786,16 @@ public sealed class ActiveAgentTests
     }
 
     [Fact]
+    public void An_active_agent_limits_its_memory_store_by_default_and_takes_an_explicit_size()
+    {
+        var configured = new ZabbixActiveAgentOptions { MemoryBufferSize = 32L * 1024 * 1024 };
+
+        Assert.Equal(ZabbixStorePolicy<ZabbixAgentDataItem>.DefaultMemoryBufferSize, new ZabbixActiveAgentOptions().MemoryBufferSize);
+        Assert.Equal(32L * 1024 * 1024, configured.MemoryBufferSize);
+        Assert.Null(new ZabbixActiveAgentOptions { MemoryBufferSize = null }.MemoryBufferSize);
+    }
+
+    [Fact]
     public void Wait_is_refused_as_the_overflow_of_an_active_agent()
     {
         var services = new ServiceCollection();

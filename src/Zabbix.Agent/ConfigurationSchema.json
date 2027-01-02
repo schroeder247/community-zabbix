@@ -148,7 +148,8 @@
               },
               "MemoryBufferSize": {
                 "type": "integer",
-                "description": "How many bytes of memory the values waiting in a destination's store may take, estimated, as a push agent's MemoryBufferSize: at least 128 KiB. Unset, a hybrid store takes 16 MiB (DefaultMemoryBufferSize) and the in-memory store has no limit but MaxItems. A file store on its own doesn't read it."
+                "description": "How many bytes of memory the values waiting in a destination's store may take, estimated, as a push agent's MemoryBufferSize: at least 128 KiB. 16 MiB (DefaultMemoryBufferSize) by default. null leaves the in-memory store with only its MaxItems limit; a hybrid store still takes 16 MiB. A file store on its own doesn't read it.",
+                "default": 16777216
               },
               "Meters": {
                 "type": "object",

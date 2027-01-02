@@ -196,7 +196,7 @@ Read once. They're the same for each of an agent's destinations, which has a sto
 | --- | --- | --- | --- | --- |
 | `MaxItems` | Number | 100000 | 1 or more | The most values a store holds. |
 | `FullMode` | Name | `DropOldest` | `DropOldest`, `DropWrite`, and `DropNewest` with a memory store without `MemoryBufferSize`. `Wait` is refused. | What a full store drops. |
-| `MemoryBufferSize` | Number | None. 16 MiB with a hybrid store. | 131072 (128 KiB) or more | The most bytes of memory that waiting values take. |
+| `MemoryBufferSize` | Number | Active agents: 16777216 (16 MiB). Push agents: none. A hybrid store uses 16 MiB when unset. | 131072 (128 KiB) or more | The most bytes of memory that waiting values take. |
 | `MemoryBufferAge` | Duration | None | 10 minutes to 10 days | How long a value waits in a hybrid store's memory before the store moves to disk. |
 | `Send:BatchSize` | Number | 250 | 1 to 100000 | The most values one frame carries. |
 | `Send:FlushInterval` | Duration | `00:00:05` | More than zero | How long a batch that isn't full waits. |
