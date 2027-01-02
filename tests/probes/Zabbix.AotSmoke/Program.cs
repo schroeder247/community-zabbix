@@ -130,7 +130,7 @@ catch (HttpRequestException e)
 {
     Console.WriteLine($"count: {e.GetType().Name}");
 }
-ZabbixHostNode byId = client.Hosts.ById(10084);
+ZabbixHostResource byId = client.Hosts.ById(10084);
 if (byId.GetType() != client.Hosts.ByName("smoke").GetType() || byId.Items.ByKey("agent.ping").Key.ToString() != "agent.ping")
 {
     Console.WriteLine("aot smoke: a host's node by id isn't the node its name reaches");
@@ -583,7 +583,7 @@ doors.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
 doors.AddZabbixClient("smoke");
 doors.AddZabbixClients();
 var fakeApi = new FakeZabbixApi().Reply(ZabbixApiMethod.HostGroupGet, new[] { new ZabbixHostGroup { GroupId = 5, Name = "smoke" } });
-doors.Services.AddZabbixClient("faked").Bind("Probe:faked").UseFakeApi(fakeApi);
+doors.Services.AddZabbixClient("faked").BindConfiguration("Probe:faked").UseFakeApi(fakeApi);
 doors.Services.AddHealthChecks().AddZabbixClient("faked");
 await using (Microsoft.AspNetCore.Builder.WebApplication host = doors.Build())
 {

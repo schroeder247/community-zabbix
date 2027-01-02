@@ -18,6 +18,6 @@ Get-ZbxAuthentication | Select-Object AuthenticationType, PasswordMinLength, Pas
 #endregion
 
 #region Check whether multi-factor authentication is on
-# MfaStatus is true when users must give a second factor; MfaId is the default method.
-(Get-ZbxAuthentication).MfaStatus
+# MfaEnabled is true when users must give a second factor; MfaId is the default method.
+(Get-ZbxAuthentication).MfaEnabled
 #endregion

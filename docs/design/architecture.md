@@ -32,21 +32,21 @@ that space and earns its surface by being honest about which axes it spans:
 | --- | --- | --- |
 | `ZabbixItemKey` | key (schema only) | `Name`, `Parameters[i]` — a key is its parameters |
 | `ZabbixValue` | one (host, key) at one instant | — (the sample; a record) |
-| `ZabbixItemNode` | key, live on one host | `Watch`, `GetLatestAsync`, `GetLastAsync`/`FindLastAsync`, `GetHistoryAsync(range)`, `GetTrendsAsync(range)` |
-| `ZabbixHostNode` | key set, live on one host | `Items.ByKey(key)` and the enumeration of its items, `ExistsAsync` |
+| `ZabbixHostItemResource` | key, live on one host | `Watch`, `EnumerateLastValuesAsync`, `GetLastAsync`/`FindLastAsync`, `EnumerateHistoryAsync(range)`, `EnumerateTrendsAsync(range)` |
+| `ZabbixHostResource` | key set, live on one host | `Items.ByKey(key)` and the enumeration of its items, `ExistsAsync` |
 | `ZabbixClient` (root) | host × key, live | `Hosts.ByName("web-01")`, `HostGroups.ByName("Linux")` (a view), `AllHosts` |
 
 Each axis keeps its own verb because each axis has its own geometry. The **host** axis is a flat set
 (a host is in many groups, has many templates, is placed on at most one proxy — so groups, templates
 and proxies are *selections* over the set, never rungs of a tree). The **key** axis is a set of
 structured names per host (`name[param, …]`; no tree, so no subtree verb — `Items.ByKey(key)` and LINQ's `Where`
-are enough). The **time** axis is a stream: `Watch` for live, `GetHistoryAsync(range)` for samples and
-`GetTrendsAsync(range)` for hourly aggregates of numeric items.
+are enough). The **time** axis is a stream: `Watch` for live, `EnumerateHistoryAsync(range)` for samples and
+`EnumerateTrendsAsync(range)` for hourly aggregates of numeric items.
 
 For a single read use `Hosts.GetAsync(id)` or `Hosts.GetByNameAsync("web-01")`. Both throw `ZabbixNotFoundException`
 when no matching host is visible. `FindAsync` and `FindByNameAsync` return `null` in that case. Use `ListAsync` for a collection.
 
-For several operations on the same host, keep the node returned by `Hosts.ByName("web-01")` or `Hosts.ById(id)`.
+For several operations on the same host, keep the resource returned by `Hosts.ByName("web-01")` or `Hosts.ById(id)`.
 Creating it makes no request. Each operation reads the current state.
 Use `Items.ById(itemId)` to work with a known item directly, or `host.Items.ByKey(key)` to select a key on one host.
 
@@ -54,7 +54,7 @@ Everything else Zabbix has is one of three things about that function, and the S
 
 | Zabbix thing | What it is | Where it lives in the SDK |
 | --- | --- | --- |
-| items, item prototypes, templates, discovery rules, value maps | the **schema** of the function | the entity clients (control plane), and the items a host node enumerates (`GetItemsAsync`) |
+| items, item prototypes, templates, discovery rules, value maps | the **schema** of the function | the entity clients (control plane), and the items a host resource enumerates (`EnumerateItemsAsync`) |
 | host groups, proxies, proxy groups, maintenance | **placement and selection** | views over the host set; a proxy is also a node on the push path |
 | triggers, events, problems, actions, alerts, SLA, reports | **derivations** of the function's stream | the entity clients; a client-side reaction is LINQ over `Watch` |
 | users, roles, tokens, media, dashboards, maps, settings | the **server's own configuration** | the entity clients only |
@@ -68,7 +68,7 @@ ZabbixClient                 the root — one API endpoint + one credential; wha
 ├── control plane            the Zabbix API: one entity client per API object, generated from the API description
 │     client.Hosts / .Items / .Triggers / .Templates / … each with GetAsync(id) · ListAsync(params) · CountAsync · CreateAsync/UpdateAsync/DeleteAsync
 └── data plane               the function: value = f(host, key, time)
-      pull   server ⊃ AllHosts ⊃ Items every node answers GetLatestAsync, GetHistoryAsync, GetTrendsAsync and Watch
+      pull   server ⊃ AllHosts ⊃ Items every node answers EnumerateLastValuesAsync, EnumerateHistoryAsync, EnumerateTrendsAsync and Watch
       push   source → Agent → Proxy → Sender → Server    every stage takes a ZabbixValue; every edge is a bounded channel
 ```
 
@@ -81,7 +81,7 @@ container of their own, and that client is the caller's ([ADR 0013](../adr/0013-
 `SocketsHttpHandler` primary, the `DelegatingHandler` chain, `AddStandardResilienceHandler`, and one
 `JsonSerializerContext` for every model. Nothing of the SDK's own mimics them.
 `SetHandlerLifetime(Timeout.InfiniteTimeSpan)` keeps one handler, so the connection cap is not fragmented.
-The root and the tree's nodes are mockable as the Azure guidelines ask: protected parameterless constructors and
+The root and the tree's resources are mockable as the Azure guidelines ask: protected parameterless constructors and
 virtual members, and constructors without default parameters ([Azure SDK .NET
 guidelines](https://azure.github.io/azure-sdk/dotnet_introduction.html), `dotnet-client-constructor-for-mocking`,
 `dotnet-client-constructor-no-default-params`). The generated clients are too: each has a protected constructor (the
@@ -112,15 +112,15 @@ plane reads the generated `ZabbixItem` record.
 
 ```
 ZabbixClient        contains Hosts          (a set; Groups are views over it)
-  ZabbixHostNode    contains Items          (a set keyed by ZabbixItemKey)
-    ZabbixItemNode  the leaf: a definition (delay, value type) and the value stream
+  ZabbixHostResource    contains Items          (a set keyed by ZabbixItemKey)
+    ZabbixHostItemResource  the leaf: a definition (delay, value type) and the value stream
 ```
 
-Every node, and the client, answers the **same two kinds of call**. They are virtual members of the classes
-(`ZabbixNode`, `ZabbixClient`), not public interfaces, so a member added later breaks no implementer:
+Every resource, and the client, answers the **same two kinds of call**. They are virtual members of the classes
+(`ZabbixResource`, `ZabbixClient`), not public interfaces, so a member added later breaks no implementer:
 
-- **Read** — ask it for data: `GetLatestAsync()` (`item.get` with `lastvalue`/`lastclock`,
-  filtered to this node) and `GetHistoryAsync(range)` (`history.get`, paged oldest-first by a `(clock, ns)` cursor, a
+- **Read** — ask it for data: `EnumerateLastValuesAsync()` (`item.get` with `lastvalue`/`lastclock`,
+  filtered to this resource) and `EnumerateHistoryAsync(range)` (`history.get`, paged oldest-first by a `(clock, ns)` cursor, a
   saturated second read whole, value types merged in clock order, yielded as they arrive). Every read returns
   `IAsyncEnumerable<ZabbixValue>`. The SDK pages through history by time. For the latest values it enumerates
   the matching items, reading further pages by id when the first page fills up
@@ -128,22 +128,22 @@ Every node, and the client, answers the **same two kinds of call**. They are vir
 - **Watch** — tell it to observe: `Watch(plan)` returns a running `ZabbixWatcher`, an abstract class that is an
   `IAsyncEnumerable<ZabbixValue>` (the implementation is internal; a test derives its own). `LastPollFailure` keeps the
   latest failed tick's exception until a tick succeeds. The plan says
-  how often; the node says which items. Every node passes the caller's plan through unchanged; a node does not yet
+  how often; the resource says which items. Every resource passes the caller's plan through unchanged; a resource does not yet
   carry an interval of its own that would override the plan.
 
-A group exposes a `ZabbixHostScope`, and a host exposes a `ZabbixItemScope`. Both support asynchronous
+A group exposes a `ZabbixHostCollection`, and a host exposes a `ZabbixItemCollection`. Both support asynchronous
 enumeration. `client.HostGroups.ByName("Linux").Hosts.ByName("web-01")` selects the host only within that group.
-The host node keeps the original selector, either the id or the technical name.
+The host resource keeps the original selector, either the id or the technical name.
 
-The receiver determines which items `GetLatestAsync` reads. Each call below returns a stream. Enumerating it sends
+The receiver determines which items `EnumerateLastValuesAsync` reads. Each call below returns a stream. Enumerating it sends
 `item.get` with the corresponding filter.
 
 ```csharp
-client.GetLatestAsync()                                                       // All hosts
-client.HostGroups.ByName("Linux servers").GetLatestAsync()                    // group
-client.Hosts.ByName("web-01").GetLatestAsync()                                // host
-client.Hosts.ByName("web-01").Items.ByKey("system.cpu.load").GetLatestAsync() // host and filter.key_
-client.Items.ById(itemId).GetLatestAsync()                                    // itemids
+client.EnumerateLastValuesAsync()                                                       // All hosts
+client.HostGroups.ByName("Linux servers").EnumerateLastValuesAsync()                    // group
+client.Hosts.ByName("web-01").EnumerateLastValuesAsync()                                // host
+client.Hosts.ByName("web-01").Items.ByKey("system.cpu.load").EnumerateLastValuesAsync() // host and filter.key_
+client.Items.ById(itemId).EnumerateLastValuesAsync()                                    // itemids
 ```
 
 The SDK sends names as `group` and `host`, ids as `groupids` and `hostids`. A key with parameters that does
@@ -157,10 +157,10 @@ with the plan's full mode and a counted drop. A slow reader costs dropped sample
 Each tick reads **history since the last clock it saw**, so every value the items collected between two ticks is
 emitted, whatever each item's own `delay` (a `lastvalue` poll would see only the latest of several values collected
 between ticks); the item set is refreshed on its own interval, a failed tick is counted and logged, and the watcher
-stops with its client. `Start-ZbxWatch` in the PowerShell module is a thin consumer of this node.
+stops with its client. `Start-ZbxWatch` in the PowerShell module is a thin consumer of this resource.
 
-**Data travels up.** A node's stream is every item beneath it, read at the node's own depth: a tick asks one
-`item.get` for the node's items and one paged `history.get` per value type, merged into clock order, never a channel
+**Data travels up.** A resource's stream is every item beneath it, read at the resource's own depth: a tick asks one
+`item.get` for the resource's items and one paged `history.get` per value type, merged into clock order, never a channel
 per child. The collection is the merge; there is no `WatchAll`.
 
 **Identity is stamped on the way up.** A `ZabbixValue` already carries `Host` and `Key`; a watcher
@@ -194,7 +194,7 @@ A source is any `IAsyncEnumerable<ZabbixValue>` handed to the agent builder — 
 the internal `ZabbixPoll.Every`) or `WithTrapper` (in `Zabbix.Proxy`). The active agent's
 per-item delays are its due queue over `ZabbixItemDelay`.
 
-- **An agent is a host node pointed the other way**: it holds items, each producing on its own delay
+- **An agent is a host resource pointed the other way**: it holds items, each producing on its own delay
   (`ZabbixItemDelay`, upstream's flexible and scheduling intervals, on a due queue over `TimeProvider`);
   its output is the merge. The `active checks` refresh and `agent data` are request/reply on the same
   wire; the heartbeat is a **notification** (`ZabbixNotificationCallback`: written, never read), because a Zabbix server
@@ -307,9 +307,9 @@ same core, and the module adapts to the SDK, never the other way.
 | Behaviour | Falls out of | So there is no… |
 | --- | --- | --- |
 | Fan-in | a host's stream being its items' merged | `WatchAll`, a merge the caller writes |
-| Blast radius | choosing which node you call | a `hostids:` parameter on every read verb |
-| The `.get` filter | the node compiling itself | a query-builder that lies about `IQueryable` |
-| Precedence | the plan passing through nodes with `with` | a config merger |
+| Blast radius | choosing which resource you call | a `hostids:` parameter on every read verb |
+| The `.get` filter | the resource compiling itself | a query-builder that lies about `IQueryable` |
+| Precedence | the plan passing through resources with `with` | a config merger |
 | Batching on the wire | the sender's frames (`BatchSize`, `MaxBatchBytes`), and the store draining in batches, one frame each | a batch scheduler |
 | Back-pressure | the store between an autonomous producer and the sender; `Held` as a delivery outcome | a flow controller, an `upload: disabled` flag |
 | Durability | the durable store being a `ZabbixPersistentStore<T>` with an acknowledged face | `InMemory`/`File`/`Sqlite` stores each with their own locks |
@@ -319,10 +319,10 @@ same core, and the module adapts to the SDK, never the other way.
 | Failover | one node walk that fails over only at connect or handshake, sticky to the node that answered | a `for (node in nodes)` loop with `lastException`; a retry that re-sends after the write |
 | Entity clients | the generator over the API description, extracted from the Zabbix source per version (`tools/ZabbixApiExtract`) | hand-written services, interfaces and builders per API object |
 | The PowerShell CRUD surface | the same generator | hand-maintained CRUD cmdlets |
-| No god object | no node knowing anything but its children | manager, coordinator, engine — at all |
+| No god object | no resource knowing anything but its children | manager, coordinator, engine — at all |
 
 **The design rule:** if a container has to grow a method to coordinate its children, the containment
-model has failed. A new capability is a new node type, a new predicate, or a new generated entity —
+model has failed. A new capability is a new resource type, a new predicate, or a new generated entity —
 never a new manager.
 
 ---
@@ -377,7 +377,7 @@ span and the duration sample together (seconds, `error.type`, `server.*` where t
 | Layer | What it is | Source and meter | Log, ids |
 | --- | --- | --- | --- |
 | API | `ZabbixClient`, `JsonRpcTransport` over `IHttpClientFactory` + the standard resilience handler + `ZabbixResponseBufferingHandler` (the body inside the deadline), the generated clients, `ZabbixSessionCredential` (logs in with `userData: true` and refuses once, with the reason, a user whose group requires MFA), `ZabbixApiErrorKind`, `ZabbixFrontend` (page links by the server's version) | `Community.Zabbix.Api` (`ZabbixApiTelemetry`: `rpc.client.call.duration`, `rpc.system.name`, `zabbix.api.error.code`/`kind`) | `ApiLog`, 40xx |
-| Tree | `ZabbixClient`/`ZabbixHostScope`/`ZabbixHostGroupNode`/`ZabbixHostNode`/`ZabbixItemNode`, `ZabbixHistoryRead`, `ZabbixWatcher` | `Community.Zabbix.Tree` (`ZabbixTreeTelemetry`) | `TreeLog`, 50xx |
+| Tree | `ZabbixClient`/`ZabbixHostCollection`/`ZabbixHostGroupResource`/`ZabbixHostResource`/`ZabbixHostItemResource`, `ZabbixHistoryRead`, `ZabbixWatcher` | `Community.Zabbix.Tree` (`ZabbixTreeTelemetry`) | `TreeLog`, 50xx |
 | Wire | `ZabbixHeader` (upstream's frame rules; a reply is capped at 16 MiB unless `MaxPayloadBytes` says otherwise, a proxy's configuration at `Array.MaxLength`, 2,147,483,591 bytes, because a frame is read into one array; upstream's own cap is 16 GiB), `ZabbixNodeLink` (the node walk; owns certificate mode's trust and is disposed by whoever built it: a wire client, the agents and proxies), `ZabbixFrames` (`Over` = exchange, `Notify` = notification, over a link nobody disposes), `ZabbixTls` (CA-only trust, `ZabbixCertificateName` pins, `ZabbixRevocationLists`, BouncyCastle PSK), `ZabbixWireClient` (over `ZabbixSender`, `ZabbixGetter` and `ZabbixServerWire`, internal: sends, reads from an agent, and the server's own trapper requests; a span per request named for it) | `Community.Zabbix.Wire` (`ZabbixWireTelemetry`) | `WireLog`, 1000–1399 |
 | Store | `ZabbixStore<T>` (a `ChannelWriter<T>`, a stream face and an acknowledged face: `WaitToLeaseAsync`/`TryLease`/`TryPeek`/`Acknowledge`/`Release`), `ZabbixMemoryStore<T>`, `ZabbixPersistentStore<T>`, `ZabbixFileStore` (a directory per store), `ZabbixHybridStore<T>` (memory in front of a durable store), `ZabbixEntityFrameworkStore<T>` (a table per store). The proxies keep a failed page in memory and re-send it rather than releasing it, because a page re-leased later could map differently against a newer config. An agent's own backing comes through its builder's `UseStore`, `(policy, loggers, time, meters) => …` or `(provider, policy, loggers, time, meters) => …` (`UseEntityFrameworkStore` is one), and a proxy's through `AddStore`, called once per destination | `Community.Zabbix.Store` (`zabbix.store.dropped`, `.acknowledged`, `.pending`) | `StoreLog`, 20xx, 21xx |
 | Agent | `ZabbixSendLoop` (an owned enumerator; drains within one window from the stop), `ZabbixPushAgent`, `ZabbixActiveAgent` (a due queue by `ZabbixItemDelay`, the heartbeat a notification), `ZabbixItemDictionary` (an agent's one table of keys), health; `ZabbixComponent`, the lifetime every agent and proxy shares with no host, and `ZabbixHostedComponent`, the adapter a host runs it through ([ADR 0010](../adr/0010-agent-proxy-client-classes.md)) | `Community.Zabbix.Agent` (`ZabbixAgentTelemetry`) | `AgentLog`, 30xx–33xx |
@@ -401,7 +401,7 @@ the Zabbix 7.0, 7.4 and 8.0 PHP source by `tools/ZabbixApiExtract`): `client.Hos
 parameters leave out what changes the shape of its reply),
 `CreateAsync`/`UpdateAsync`/`DeleteAsync` return the ids the server names, and the mass verbs and the object's other
 methods are there when the API has them. A write takes a lambda as a read does (ADR 0013, section 4): a create takes the
-fields it requires and a lambda for the rest, and a node's `UpdateAsync` builds the request from the node's id and lets a
+fields it requires and a lambda for the rest, and a resource's `UpdateAsync` builds the request from the resource's id and lets a
 lambda set what changes. The records live in `Zabbix.Api`, the clients in `Zabbix.Sdk`; a user who
 needs a method no client names has `client.SendAsync` and `ZabbixJson` for every record. The tree's own
 reads (`item.get`, `history.get`, `host.get`, `hostgroup.get`) go through the same clients. A method or get option
@@ -414,7 +414,7 @@ is also warned at compile time by the analyzer `Community.Zabbix.Api` ships (ZBX
 The design names these and the code does not have them yet:
 
 - `Templates`/`Proxies` views beside `HostGroups.ByName("Linux")`;
-- a per-node interval in a watch plan (every node passes the caller's plan through);
+- a per-resource interval in a watch plan (every resource passes the caller's plan through);
 - the per-endpoint `PartitionedRateLimiter<Uri>` in front of the API;
 - Zabbix preprocessing on the proxy.
 
@@ -425,6 +425,6 @@ Numeric object ids use their own types backed by `ulong` where an object owns th
 
 One root that is the Azure client shape over the platform's own HTTP pipeline, exposing the API as
 generated entity clients and the function `value = f(host, key, time)` as a three-level tree whose
-nodes all answer *ask me* and *watch me*; the same sample flowing the other way through sources,
+resources all answer *ask me* and *watch me*; the same sample flowing the other way through sources,
 agents and proxies through bounded edges into one store and out through the sender; the whole thing described by one
 options graph that a chain, a file and a hashtable all write; and a shell that is one consumer of it.

@@ -55,7 +55,7 @@ A namespace can't move after 1.0 without breaking every caller who names a type 
 
 - **`Community.Zabbix` holds what a caller names:** every component and client, its builder interface and builder, its
   options, its `Add…`, `Map…` and verb extensions, the typed values (`ZabbixItemKey`, `ZabbixPort`, …), the records a
-  read returns, the enums, the `…Fields` catalogues, the exceptions and the nodes.
+  read returns, the enums, the `…Fields` catalogues, the exceptions and the resources.
 - **A sub-namespace holds what a caller reaches through a lambda, a target-typed `new` or a handler's parameter,** and
   the layers an application doesn't use directly.
 - A type that is both named often and reached through a lambda goes by the first: it stays in the root.

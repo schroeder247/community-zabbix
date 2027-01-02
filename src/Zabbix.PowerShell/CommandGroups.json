@@ -88,7 +88,7 @@
     {
       "title": "Server settings and status",
       "summary": "Read and change the server-wide settings, and see how the server is doing: its statistics, queue, cluster nodes, tasks, diagnostics and audit log.",
-      "nouns": ["ZbxServerStatus", "ZbxQueue", "ZbxHANode", "ZbxDiagnostic", "ZbxTask", "ZbxAuditLog", "ZbxSetting", "ZbxHousekeeping", "ZbxRegExp", "ZbxConnector", "ZbxModule", "ZbxRegExpExpression"]
+      "nouns": ["ZbxServerStatus", "ZbxQueue", "ZbxHANode", "ZbxDiagnostic", "ZbxTask", "ZbxAuditLog", "ZbxSetting", "ZbxHousekeeping", "ZbxRegularExpression", "ZbxConnector", "ZbxModule", "ZbxRegularExpressionPart"]
     },
     {
       "title": "Troubleshooting and telemetry",

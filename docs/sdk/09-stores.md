@@ -95,10 +95,10 @@ for Npgsql. With SQLite the database is a file and needs no server: the line is
   or a proxy whose `FullMode` is `DropNewest` is refused when it's built.
 - The store's name is the agent's name. With several destinations, it's the agent's name and the destination's nodes, so each
   destination gets its own table. Give two agents that share a database names of their own.
-- `UseStore` chooses any other store, built from what its constructor takes, the destination's policy and the agent's logging,
-  clock and meters: `UseStore((policy, loggers, time, meters) => new MyStore(policy, loggers, time, meters))`. A store that needs
-  the agent's container takes it first: `UseStore((provider, policy, loggers, time, meters) => …)`. Each destination must get a
-  store of its own: a factory that returns one store for two destinations is refused at start.
+- `UseStore` chooses any other store. Its callback takes a `ZabbixStoreContext`, which holds the destination's `Policy`, the
+  agent's `LoggerFactory`, `TimeProvider` and `MeterFactory`, and its container as `Services`:
+  `UseStore(context => new MyStore(context.Policy, context.LoggerFactory, context.TimeProvider, context.MeterFactory))`.
+  Each destination must get a store of its own: a factory that returns one store for two destinations is refused at start.
 - `UseFileStore(directory)` keeps the values in files instead, with no database and no other package. See
   [Use the file store](#use-the-file-store).
 - `UseMemoryStore()` chooses the in-memory store, the default. A later `Use…Store` replaces an earlier one.

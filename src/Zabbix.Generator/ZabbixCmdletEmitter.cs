@@ -837,7 +837,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         code.Append("    /// <inheritdoc/>\n");
         code.Append("    private protected override global::System.Threading.Tasks.Task<long> CountAsync(ZabbixClient client, ").Append(parametersType)
             .Append(" parameters, global::System.Threading.CancellationToken cancellationToken)\n    {\n        global::System.ArgumentNullException.ThrowIfNull(client);\n        return client.")
-            .Append(service.Property).Append(".CountAsync(parameters, cancellationToken);\n    }\n");
+            .Append(service.Property).Append(".LongCountAsync(parameters, cancellationToken);\n    }\n");
     }
 
     // The reference filters, resolved to ids in one .get each before the selection is sent.

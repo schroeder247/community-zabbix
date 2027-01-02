@@ -450,7 +450,7 @@ internal sealed partial class ZabbixApiEmitter
     {
         var code = new StringBuilder(Header(api.Range,
             "Starts a typed query (ADR 0032) on each client with a <c>.get</c>: <c>Where</c>, <c>OrderBy</c>, <c>OrderByDescending</c>, <c>Take</c>, <c>Select</c> and <c>AsQuery</c>, so <c>from h in zabbix.Hosts where ... select ...</c> binds with no step between."));
-        code.Append("/// <remarks>Each query runs through the client's own <c>ListAsync</c> and <c>CountAsync</c>, so a client a test substitutes answers its queries too.</remarks>\n");
+        code.Append("/// <remarks>Each query runs through the client's own <c>ListAsync</c> and <c>LongCountAsync</c>, so a client a test substitutes answers its queries too.</remarks>\n");
         code.Append("public static class ZabbixQueryExtensions\n{\n");
         bool first = true;
         foreach (ServiceDescription service in api.Services)
@@ -513,7 +513,7 @@ internal sealed partial class ZabbixApiEmitter
         code.Append("    public static ").Append(query).Append(" AsQuery(this ").Append(client).Append(" client)\n    {\n");
         code.Append("        global::System.ArgumentNullException.ThrowIfNull(client);\n");
         code.Append("        return new(new ").Append(source).Append('(').Append(where).Append(".Create, ").Append(where).Append(".Instance, ").Append(sort).Append(".Instance, ")
-            .Append(where).Append(".Apply, ").Append(where).Append(".WireOf, ").Append(where).Append(".Include, client.ListAsync, ").Append(m.Count ? "client.CountAsync" : "null").Append(", client").Append(QueryEnumerate(service, m, q.Model)).Append("));\n    }\n\n");
+            .Append(where).Append(".Apply, ").Append(where).Append(".WireOf, ").Append(where).Append(".Include, client.ListAsync, ").Append(m.Count ? "client.LongCountAsync" : "null").Append(", client").Append(QueryEnumerate(service, m, q.Model)).Append("));\n    }\n\n");
         code.Append("    /// <summary>Starts a typed query of <c>").Append(api).Append("</c> with the records <paramref name=\"predicate\"/> states: <c>from x in client where ... select ...</c> binds here.</summary>\n");
         code.Append(ClientDoc).Append("    /// <param name=\"predicate\">The condition, over what the get can filter, search and select by.</param>\n");
         code.Append("    /// <returns>The query; nothing is sent until it's read.</returns>\n");

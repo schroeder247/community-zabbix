@@ -5,6 +5,7 @@
 // SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.Metrics;
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
@@ -51,7 +52,7 @@ public partial class ZabbixClient : IDisposable, IAsyncDisposable
 
     private static readonly JsonTypeInfo<JsonElement> s_element = (JsonTypeInfo<JsonElement>)ZabbixJson.Options.GetTypeInfo(typeof(JsonElement));
     // Null only in a client built for mocking, whose members are overridden; Built says so to a member that is not.
-    private readonly ZabbixHostScope? _all;
+    private readonly ZabbixHostCollection? _all;
     private readonly Uri? _endpoint;
     private readonly Uri? _frontendUri;
     private readonly IZabbixTransport? _transport;
@@ -84,7 +85,7 @@ public partial class ZabbixClient : IDisposable, IAsyncDisposable
         Name = Options.DefaultName;
         Time = TimeProvider.System;
         Loggers = Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance;
-        NodeLogger = Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance;
+        ResourceLogger = Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance;
         Stopping = _disposed.Token;
     }
 
@@ -155,6 +156,48 @@ public partial class ZabbixClient : IDisposable, IAsyncDisposable
     {
     }
 
+    /// <summary>Initializes a client as <paramref name="options"/> say: its address, its token or login, and its limits and deadlines.</summary>
+    /// <param name="options">The client's options, copied: a later change to them doesn't reach the client.</param>
+    /// <exception cref="ArgumentException">The options don't validate: there is no <see cref="ZabbixClientOptions.Endpoint"/>, for one. The inner exception holds each failure.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
+    /// <example>
+    /// <code language="csharp">
+    /// await using var zabbix = new ZabbixClient(new ZabbixClientOptions
+    /// {
+    ///     Endpoint = new Uri("https://zabbix.example/"),
+    ///     ApiToken = token,
+    ///     MaxConnectionsPerServer = 20,
+    /// });
+    /// </code>
+    /// </example>
+    public ZabbixClient(ZabbixClientOptions options)
+        : this(options, null, null, null)
+    {
+    }
+
+    /// <summary>Initializes a client as <paramref name="options"/> say, with the application's logging, clock and meters.</summary>
+    /// <param name="options">The client's options, copied: a later change to them doesn't reach the client.</param>
+    /// <param name="loggers">Where to log; nowhere when <see langword="null"/>. The caller keeps owning it.</param>
+    /// <param name="time">The clock the deadlines, sessions and watchers run on; the system's when <see langword="null"/>.</param>
+    /// <param name="meters">The application's meter factory, which the client's metrics are created on; the client's own when <see langword="null"/>. The caller keeps owning it.</param>
+    /// <exception cref="ArgumentException">The options don't validate; the inner exception holds each failure.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
+    public ZabbixClient(ZabbixClientOptions options, ILoggerFactory? loggers, TimeProvider? time, IMeterFactory? meters)
+        : this(ZabbixClientBuilder.Compose(null, null, options, loggers, time, meters))
+    {
+    }
+
+    /// <summary>Initializes a client at <paramref name="endpoint"/>, spoken to with <paramref name="credential"/>, whose limits and deadlines <paramref name="options"/> say.</summary>
+    /// <param name="endpoint">The frontend's address, e.g. <c>https://zabbix.example/</c>, or the JSON-RPC endpoint; an absolute URL. It replaces the options' <see cref="ZabbixClientOptions.Endpoint"/>.</param>
+    /// <param name="credential">How requests prove who they are. It stays yours: the client never disposes it. The options may not carry another: no <see cref="ZabbixClientOptions.ApiToken"/>, and no login.</param>
+    /// <param name="options">The client's other options, copied: a later change to them doesn't reach the client.</param>
+    /// <exception cref="ArgumentException"><paramref name="endpoint"/> isn't an absolute address, or the options don't validate with the other two; the inner exception holds each failure.</exception>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    public ZabbixClient(Uri endpoint, ZabbixCredential credential, ZabbixClientOptions options)
+        : this(ZabbixClientBuilder.Compose(endpoint ?? throw new ArgumentNullException(nameof(endpoint)), credential ?? throw new ArgumentNullException(nameof(credential)), options, null, null, null))
+    {
+    }
+
     // The container a constructor composed, which the client owns from here.
     private ZabbixClient(ServiceProvider container)
         : this(Options.DefaultName, container, container)
@@ -192,9 +235,9 @@ public partial class ZabbixClient : IDisposable, IAsyncDisposable
         _container = container;
         Stopping = _disposed.Token;
         _logger = Loggers.CreateLogger<ZabbixClient>();
-        NodeLogger = Loggers.CreateLogger<ZabbixNode>();
+        ResourceLogger = Loggers.CreateLogger<ZabbixResource>();
         _api = Wire(new ZabbixApi(_transport, GetApiVersionAsync));
-        _all = new ZabbixHostScope(this, new ZabbixSelection());
+        _all = new ZabbixHostCollection(this, new ZabbixSelection());
     }
 
     /// <summary>
@@ -218,13 +261,13 @@ public partial class ZabbixClient : IDisposable, IAsyncDisposable
         Loggers = client.Loggers;
         Stopping = client.Stopping;
         _logger = client._logger;
-        NodeLogger = client.NodeLogger;
+        ResourceLogger = client.ResourceLogger;
         _shared = true;
         _api = Wire(new ZabbixApi(transport, apiVersion));
-        _all = new ZabbixHostScope(this, new ZabbixSelection());
+        _all = new ZabbixHostCollection(this, new ZabbixSelection());
     }
 
-    // The clients that reach this client back (a host's node, a group's, a template's) and the history's clock.
+    // The clients that reach this client back (a host's resource, a group's, a template's) and the history's clock.
     private ZabbixApi Wire(ZabbixApi api)
     {
         api.Hosts.Owner = this;
@@ -331,16 +374,16 @@ public partial class ZabbixClient : IDisposable, IAsyncDisposable
     /// <summary>The clock every watcher on this client polls by.</summary>
     internal TimeProvider Time { get; }
 
-    /// <summary>Where this client's nodes log.</summary>
+    /// <summary>Where this client's resources log.</summary>
     internal ILoggerFactory Loggers { get; }
 
-    /// <summary>The one logger every node of this client writes to, made once.</summary>
-    internal ILogger NodeLogger { get; }
+    /// <summary>The one logger every resource of this client writes to, made once.</summary>
+    internal ILogger ResourceLogger { get; }
 
     /// <summary>Every host on the server: enumerate it for the hosts, reach one by name, <c>AllHosts.ByName("web-01")</c>, or ask it and every item answers.</summary>
     /// <exception cref="ObjectDisposedException">The client was disposed.</exception>
     /// <exception cref="InvalidOperationException">The client was built for mocking, and this member isn't overridden.</exception>
-    public virtual ZabbixHostScope AllHosts
+    public virtual ZabbixHostCollection AllHosts
     {
         get
         {
@@ -384,26 +427,26 @@ public partial class ZabbixClient : IDisposable, IAsyncDisposable
         return nodes;
     }
 
-    /// <inheritdoc cref="ZabbixNode.GetLatestAsync(CancellationToken)"/>
-    public virtual IAsyncEnumerable<ZabbixValue> GetLatestAsync(CancellationToken cancellationToken = default)
+    /// <inheritdoc cref="ZabbixResource.EnumerateLastValuesAsync(CancellationToken)"/>
+    public virtual IAsyncEnumerable<ZabbixValue> EnumerateLastValuesAsync(CancellationToken cancellationToken = default)
     {
         ThrowIfDisposed();
-        return Built(_all).GetLatestAsync(cancellationToken);
+        return Built(_all).EnumerateLastValuesAsync(cancellationToken);
     }
 
-    /// <inheritdoc cref="ZabbixNode.GetHistoryAsync(DateTimeOffset, CancellationToken)"/>
-    public IAsyncEnumerable<ZabbixValue> GetHistoryAsync(DateTimeOffset from, CancellationToken cancellationToken = default) => GetHistoryAsync(from, null, cancellationToken);
+    /// <inheritdoc cref="ZabbixResource.EnumerateHistoryAsync(DateTimeOffset, CancellationToken)"/>
+    public IAsyncEnumerable<ZabbixValue> EnumerateHistoryAsync(DateTimeOffset from, CancellationToken cancellationToken = default) => EnumerateHistoryAsync(from, null, cancellationToken);
 
-    /// <inheritdoc cref="ZabbixNode.GetHistoryAsync(DateTimeOffset, DateTimeOffset?, CancellationToken)"/>
+    /// <inheritdoc cref="ZabbixResource.EnumerateHistoryAsync(DateTimeOffset, DateTimeOffset?, CancellationToken)"/>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1716:Identifiers should not match keywords",
         Justification = "The window is from and to, as the history.get parameters' TimeFrom and TimeTo are; a Visual Basic caller writes [to].")]
-    public virtual IAsyncEnumerable<ZabbixValue> GetHistoryAsync(DateTimeOffset from, DateTimeOffset? to, CancellationToken cancellationToken = default)
+    public virtual IAsyncEnumerable<ZabbixValue> EnumerateHistoryAsync(DateTimeOffset from, DateTimeOffset? to, CancellationToken cancellationToken = default)
     {
         ThrowIfDisposed();
-        return Built(_all).GetHistoryAsync(from, to, cancellationToken);
+        return Built(_all).EnumerateHistoryAsync(from, to, cancellationToken);
     }
 
-    /// <summary>Observes every item on the server under <paramref name="plan"/>, as <see cref="ZabbixNode.Watch(ZabbixWatchPlan)"/> observes a node's.</summary>
+    /// <summary>Observes every item on the server under <paramref name="plan"/>, as <see cref="ZabbixResource.Watch(ZabbixWatchPlan)"/> observes a node's.</summary>
     /// <param name="plan">How often, and how a reader is buffered.</param>
     /// <returns>The running watcher.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="plan"/> is <see langword="null"/>.</exception>

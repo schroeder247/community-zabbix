@@ -95,10 +95,10 @@ public sealed class StartZbxWatchCommand : ZabbixServerCmdlet
     private protected override void ProcessInput()
     {
         // An id selects by id, a name by name: the watcher resolves the selection itself, as it does every cadence.
-        ZabbixHostNode? host = HostReference is { } hostReference
+        ZabbixHostResource? host = HostReference is { } hostReference
             ? hostReference.Id is { } hostId ? ZabbixClient.Hosts.ById(hostId) : ZabbixClient.Hosts.ByName(hostReference.Name!)
             : null;
-        ZabbixNode node = host is not null
+        ZabbixResource resource = host is not null
             ? Key is { } key ? host.Items.ByKey(key) : host
             : HostGroup is { } group ? group.Id is { } groupId ? ZabbixClient.HostGroups.ById(groupId) : ZabbixClient.HostGroups.ByName(group.Name!)
             : ZabbixClient.AllHosts;
@@ -121,7 +121,7 @@ public sealed class StartZbxWatchCommand : ZabbixServerCmdlet
         var plan = new ZabbixWatchPlan(Interval) { AllowedLateness = AllowedLateness, StartsOnFirstReader = true };
         if (MaxItems is { } maxItems) plan = plan with { MaxItems = maxItems };
         if (RefreshInterval is { } refresh) plan = plan with { RefreshInterval = refresh };
-        ZabbixWatcher watcher = node.Watch(plan);
+        ZabbixWatcher watcher = resource.Watch(plan);
         var job = new ZabbixWatchJob(Name!, $"Start-ZbxWatch {scope}", watcher, Connected, ZabbixContext.Sessions);
         // TryAdd is the authoritative gate (the TryGet above only avoids starting and then immediately stopping a
         // watcher this call would not keep); a race lost here, two commands naming the same watch in the same
@@ -144,7 +144,7 @@ public sealed class StartZbxWatchCommand : ZabbixServerCmdlet
         if (HostReference is null) return;
         ulong hostId = (await ResolveFieldAsync([HostReference], nameof(HostReference), cancellationToken).ConfigureAwait(false))[0];
         if (Key is not { } key) return;
-        ZabbixItemNode item = ZabbixClient.Hosts.ById(ZabbixHostId.FromUInt64(hostId)).Items.ByKey(key);
+        ZabbixHostItemResource item = ZabbixClient.Hosts.ById(ZabbixHostId.FromUInt64(hostId)).Items.ByKey(key);
         if (!await item.ExistsAsync(cancellationToken).ConfigureAwait(false))
             throw new ZabbixParameterException("ZabbixWatchItemNotFound", nameof(Key), $"host {Said(HostReference)} has no item with the key '{key}' on {Connected.Name}; no watch was started");
     }

@@ -13,7 +13,7 @@ namespace Community.Zabbix;
 /// </summary>
 /// <example>
 /// <code language="csharp">
-/// long late = await wire.Queue.Where(q =&gt; q.Delay &gt;= TimeSpan.FromMinutes(10)).CountAsync();
+/// int late = await wire.Queue.Where(q =&gt; q.Delay &gt;= TimeSpan.FromMinutes(10)).CountAsync();
 /// IReadOnlyList&lt;ZabbixQueuedItem&gt; worst = await wire.Queue.Take(20).ToListAsync();
 /// </code>
 /// </example>
@@ -70,7 +70,13 @@ public sealed class ZabbixQueue
     /// <summary>How many items are overdue: <c>zabbix.stats</c> with <c>type: queue</c>, at least 6 seconds late, as the server counts by default.</summary>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>The count.</returns>
-    public Task<long> CountAsync(CancellationToken cancellationToken = default) => _client.GetQueueSizeAsync(null, null, cancellationToken);
+    /// <exception cref="OverflowException">More than <see cref="int.MaxValue"/> items are overdue: use <see cref="LongCountAsync(CancellationToken)"/>.</exception>
+    public async Task<int> CountAsync(CancellationToken cancellationToken = default) => checked((int)await LongCountAsync(cancellationToken).ConfigureAwait(false));
+
+    /// <summary>How many items are overdue, as a 64-bit integer: <c>zabbix.stats</c> with <c>type: queue</c>, at least 6 seconds late, as the server counts by default.</summary>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>The count.</returns>
+    public Task<long> LongCountAsync(CancellationToken cancellationToken = default) => _client.GetQueueSizeAsync(null, null, cancellationToken);
 
     /// <summary><c>queue.get</c> as an overview: the overdue items counted by delay, for each item type or each proxy.</summary>
     /// <param name="key">What to count by: <c>q =&gt; q.ItemType</c> or <c>q =&gt; q.Proxy</c>.</param>

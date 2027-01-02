@@ -16,6 +16,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **`ZabbixClient` takes its options in a constructor**: `new ZabbixClient(options)`, `new ZabbixClient(endpoint, credential, options)`, and
+  `(options, loggers, time, meters)`, as the wire client and the agents have. The client copies the options.
+- **`EnumerateAsync()` without parameters** reads every object page by page, as `ListAsync()` reads them in one reply.
 - **Five guides for production**: run a service, move from Zabbix's tools, rotate secrets, send a lot of values, and ship agent plugins.
 - **Samples for more of the SDK**: CopyHosts works on many hosts at once, PushAgent keeps unsent values through a restart (`--keep`), PushWorker sends
   its health checks, WorkerService exports traces and metrics over OTLP, and TriageProblems links each problem to its page.
@@ -27,7 +30,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   images, maps, media types, regular expressions, reports, roles, SLAs, template groups and user groups gain it.
   It makes no call until the object is read, updated or deleted.
 - **Every typed id reads UTF-8** (`IUtf8SpanParsable<TSelf>`), as the SDK's other values do.
-- **A host's node reads what you ask for and adds tags**: `Hosts.GetByNameAsync("web-01", p => p.SelectTags = ZabbixOutput.Extend)`, `FindByNameAsync` the
+- **A host's resource reads what you ask for and adds tags**: `Hosts.GetByNameAsync("web-01", p => p.SelectTags = ZabbixOutput.Extend)`, `FindByNameAsync` the
   same way, and `AddTagsAsync`, which keeps the tags the host has.
 - `Tokens.GenerateAsync(id)` generates one token's secret and returns it, a query's `AcknowledgeAsync("message")` acknowledges with a message, and
   `ZabbixSliReport.Cells()` gives each SLI with its period and service.
@@ -83,7 +86,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **A proxy reports its active agents' heartbeats** as `ZabbixProxyDataPage.HostAvailability`, so the server shows them available.
 - **`ZabbixMaintenancePeriod`** makes a maintenance's time periods: `OneTime`, `Daily`, `Weekly` and `Monthly` (by day, or by a
   `ZabbixWeekOfMonth` such as the second Tuesday), each with only the fields its kind has.
-- **`GetTrendsAsync`** on every node of the tree reads the hourly trends of the numeric items beneath it, as `ZabbixTrend`, in clock
+- **`EnumerateTrendsAsync`** on every node of the tree reads the hourly trends of the numeric items beneath it, as `ZabbixTrend`, in clock
   order.
 - **Analyzer rule `ZBX2005`** (warning): a call added to a `ZabbixBatch` that is made on another client, which is sent at once on
   its own instead of with the batch.
@@ -252,6 +255,33 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **Breaking SDK change: names follow .NET's own libraries.** Rename what you use, in this order:
+  - A handle to one object is a resource, and a set of them a collection. `ZabbixHostNode` is `ZabbixHostResource`, `ZabbixHostGroupNode`
+    `ZabbixHostGroupResource`, `ZabbixItemNode` `ZabbixHostItemResource`, `ZabbixNode` `ZabbixResource`, `ZabbixHostScope`
+    `ZabbixHostCollection` and `ZabbixItemScope` `ZabbixItemCollection`; `ZabbixObjectNode`, `ZabbixUpdatableObjectNode` and
+    `ZabbixDeletableObjectNode` end in `Resource` too.
+  - A stream is enumerated. `GetHistoryAsync` is `EnumerateHistoryAsync`, `GetTrendsAsync` `EnumerateTrendsAsync`, `GetItemsAsync`
+    `EnumerateItemsAsync` and `GetLatestAsync` `EnumerateLastValuesAsync`.
+  - `CountAsync` returns an `int`, and throws `OverflowException` past `int.MaxValue`. `LongCountAsync` returns a `long`. A test double of
+    a client's count overrides `LongCountAsync`.
+  - `Bind("Zabbix:…")`, with a path, is `BindConfiguration("Zabbix:…")`. `Bind(section)` stays.
+  - `UseStore` and `UseHybridStore` take one `ZabbixStoreContext`, and `OnConfiguration` one `ZabbixProxyConfigurationContext`
+    (`Incoming`, `Current`), in place of two to five arguments.
+  - `zabbix.RegExps` is `zabbix.RegularExpressions`, and every `ZabbixRegExp…` type `ZabbixRegularExpression…`; one of its parts is a
+    `ZabbixRegularExpressionPart`. `GlobalRegexes` in an import or export is `GlobalRegularExpressions`.
+    The values `RegExp` and `NotRegExp` of `ZabbixConditionOperator`, `ZabbixValueMapMappingType` and `ZabbixAuditResource` are
+    `RegularExpression` and `NotRegularExpression`.
+- **Breaking: a true or false property says what true means**, in the SDK and as a PowerShell parameter: `MfaStatus` is `MfaEnabled`,
+  `LdapJitStatus` `LdapJitEnabled`, `SamlJitStatus` `SamlJitEnabled`, `ScimStatus` `ScimEnabled`, `ProvisionStatus`
+  `ProvisioningEnabled`, `CompressionStatus` `CompressionEnabled`, `DataCollectionStatus` `DataCollectionEnabled`, `DebugMode`
+  `DebugModeEnabled`, `Housekeeping…Mode` `Housekeeping…Enabled`, `HousekeepingHistoryGlobal` `OverrideItemHistoryPeriod`,
+  `HousekeepingTrendsGlobal` `OverrideItemTrendPeriod`, `AuditLogMode` `LogSystemActions`, `LabelFormat` `AdvancedLabels`, `GridShow`
+  `ShowGrid`, `GridAlign` `AlignToGrid`, `OkAcknowledgedStyle` and its three siblings `BlinkAcknowledgedOk` and so on, a role rule's
+  `Status` `Allowed`. In the SDK only, a propagation's `Permissions` and `TagFilters` are `PropagatePermissions` and
+  `PropagateTagFilters`, a trigger read's `Maintenance` is `InMaintenance`, and a user read's `GetAccess` is `IncludeAccess`.
+- **Breaking module change: `*-ZbxRegExp` is `*-ZbxRegularExpression`**, `New-ZbxRegExpExpression` is `New-ZbxRegularExpressionPart`, and
+  `Export-ZbxConfiguration -RegExp` is `-RegularExpression`. The values `Regexp` and `NotRegexp` of `-Operator`, and `Regexp` of a value mapping's type,
+  are `RegularExpression` and `NotRegularExpression`.
 - **Breaking SDK change.** Replace collection reads such as `Hosts.GetAsync(q => q.Limit = 10)` with
   `Hosts.ListAsync(q => q.Limit = 10)`. Update test doubles that override those reads. Singletons retain `GetAsync`.
   Use `GetAsync(id)` or `GetByNameAsync(name)` for a required record and the corresponding `Find` method for a nullable
@@ -1018,7 +1048,7 @@ has is under Removed, with what replaces it.
   `ProxyGroups` and `Users` open by name (`zabbix.Templates.ByName("Linux by Zabbix agent")`), the first read being one get
   filtered by the name.
   Every node has `ExistsAsync`; every `Get…Async` throws `ZabbixNotFoundException` when there's nothing to return, and a
-  `Find…Async` beside it returns `null`. `ZabbixItemNode` has `UpdateAsync` and `DeleteAsync`.
+  `Find…Async` beside it returns `null`. `ZabbixHostItemResource` has `UpdateAsync` and `DeleteAsync`.
   `ZabbixWatcher.LastPollFailure` keeps the exception the latest tick failed with.
 - **Copies and configuration documents.** `ZabbixConfigurationDocument` is a JSON configuration export kept as its text:
   `Parse`, `Merge`, `Redact` (every password, passphrase, key, token and SNMP community, with `SecretCount` and
@@ -1329,9 +1359,9 @@ has is under Removed, with what replaces it.
 - **Breaking: selects say what they add.** `SelectDServices` is `SelectDiscoveredServices`, `SelectDHosts` is
   `SelectDiscoveredHosts`, and a user's `SelectMediatypes` is `SelectMediaTypes`, as an alert's is; the cmdlets'
   switches follow.
-- **Breaking: one verb for a last value.** `ZabbixItemNode.GetLastValueAsync` and `FindLastValueAsync` are
+- **Breaking: one verb for a last value.** `ZabbixHostItemResource.GetLastValueAsync` and `FindLastValueAsync` are
   `GetLastAsync` and `FindLastAsync`, as on a host (`host.GetLastAsync(key)`).
-- Every node reads its history over a window (`node.GetHistoryAsync(TimeSpan.FromHours(1))`), as a host's typed read
+- Every node reads its history over a window (`node.EnumerateHistoryAsync(TimeSpan.FromHours(1))`), as a host's typed read
   already did.
 - **Clearer documentation.** The API reference has a landing page that finds the right type by task, and explains how API
   objects map to types. Three new [samples](samples/README.md) cover everyday API work: `ProvisionHosts` creates
@@ -1440,11 +1470,11 @@ has is under Removed, with what replaces it.
   server dropped it and widened the read; the get options 7.4 removed but ignores are gated too.
 - **Breaking: the tree and the watcher.** `Watch` returns the abstract class `ZabbixWatcher` in place of the interface
   `IZabbixWatcher`, whose `SucceededPolls` and `FailedPolls` are `SucceededPollCount` and `FailedPollCount`, and
-  `ZabbixWatchPlan.WhenFull` is `FullMode`. `GetLatestAsync`, `GetHistoryAsync` and `Watch` are virtual members of
-  `ZabbixNode` and `ZabbixClient`. A host's items are `host.Items.ByKey("system.uptime")` in place of `Item(key)`, its name is
+  `ZabbixWatchPlan.WhenFull` is `FullMode`. `EnumerateLastValuesAsync`, `EnumerateHistoryAsync` and `Watch` are virtual members of
+  `ZabbixResource` and `ZabbixClient`. A host's items are `host.Items.ByKey("system.uptime")` in place of `Item(key)`, its name is
   `HostName`, a scope's hosts and groups open with `ById` and `ByName`, an item node's host is `Host`, and an object node that the API
-  updates is a `ZabbixUpdatableObjectNode<T, TUpdate>` in place of `ZabbixDeletableObjectNode<T>`.
-  `ZabbixObjectNode<T>.Id` is a `ulong?` beside a `Name`: a node reached by name has no id until a read returns the
+  updates is a `ZabbixUpdatableObjectResource<T, TUpdate>` in place of `ZabbixDeletableObjectResource<T>`.
+  `ZabbixObjectResource<T>.Id` is a `ulong?` beside a `Name`: a node reached by name has no id until a read returns the
   record. `GetLastValueAsync` throws `ZabbixNotFoundException` where it returned `null`, which `FindLastValueAsync`
   returns, and reads the newest history row when `item.get` has none. `AllHosts` reads hosts' items only, not
   templates'. Through `zabbix.HostGroups.ByName("Linux").Hosts.ByName("web-01")`, a host that is not in the group is not found and
@@ -1462,7 +1492,7 @@ has is under Removed, with what replaces it.
   `ZabbixListener.StartAsync` throws `InvalidOperationException` for options that don't validate, as every component's
   start does.
 - **Breaking: overloads, not default arguments.** A public member takes no default argument but its `CancellationToken`:
-  `GetHistoryAsync`, `UriFor`, the wire client's queue, alert and compression members, the item-key catalogue's
+  `EnumerateHistoryAsync`, `UriFor`, the wire client's queue, alert and compression members, the item-key catalogue's
   factories (`ZabbixItemKeys.Cpu.Load()`, `Load(scope)`, `Load(scope, window)`, so a call that named a later argument
   passes the earlier ones) and the bundled items' constructors (`ZabbixSystemItems()` and `ZabbixSystemItems(time)`).
   Source that passes every argument compiles unchanged; a compiled caller rebuilds.
@@ -1789,7 +1819,7 @@ has is under Removed, with what replaces it.
 ### Removed
 
 - **`IZabbixNode`, `IZabbixReadable` and `IZabbixWatchable`.** No public member took them; code that took any node takes
-  a `ZabbixNode`.
+  a `ZabbixResource`.
 - **`ZabbixHistoryClient` and `ZabbixTrendClient`'s `FindAsync(id)` and id indexer.** History and trend rows share their
   item's id; read them with `ListAsync`.
 - **`ZabbixItemType.Snmpv1`, `Snmpv2c`, `Snmpv3` and `Aggregate`.** No supported version takes or returns them.

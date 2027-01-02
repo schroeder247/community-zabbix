@@ -68,8 +68,8 @@ public static class ZabbixEntityFrameworkStoreBuilderExtensions
             ArgumentNullException.ThrowIfNull(configureDatabase);
             // Chosen as a durable store: the component's options refuse DropNewest only while it is the store chosen, so a later
             // Use…Store that replaces it takes the refusal away with it.
-            builder.SetStore((provider, policy, loggers, time, meters) =>
-                new ZabbixEntityFrameworkStore<ZabbixValue>(database => configureDatabase(provider, database), policy, loggers, time, meters), ZabbixStoreKind.Durable);
+            builder.SetStore(context =>
+                new ZabbixEntityFrameworkStore<ZabbixValue>(database => configureDatabase(context.Services, database), context.Policy, context.LoggerFactory, context.TimeProvider, context.MeterFactory), ZabbixStoreKind.Durable);
             return builder;
         }
 
@@ -102,8 +102,8 @@ public static class ZabbixEntityFrameworkStoreBuilderExtensions
         public TBuilder UseHybridStore(Action<IServiceProvider, DbContextOptionsBuilder> configureDatabase)
         {
             ArgumentNullException.ThrowIfNull(configureDatabase);
-            return builder.UseHybridStore((provider, policy, loggers, time, meters) =>
-                new ZabbixEntityFrameworkStore<ZabbixValue>(database => configureDatabase(provider, database), policy, loggers, time, meters));
+            return builder.UseHybridStore(context =>
+                new ZabbixEntityFrameworkStore<ZabbixValue>(database => configureDatabase(context.Services, database), context.Policy, context.LoggerFactory, context.TimeProvider, context.MeterFactory));
         }
     }
 }

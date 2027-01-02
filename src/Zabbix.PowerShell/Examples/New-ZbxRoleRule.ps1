@@ -7,6 +7,6 @@
 
 #region Create a role that sees problems and may not use the API
 # With -UIDefaultAccess:$false, only the pages listed are allowed.
-$rules = New-ZbxRoleRule -UIDefaultAccess:$false -UI (New-ZbxRoleAccess 'monitoring.problems' -Status) -ApiAccess:$false
+$rules = New-ZbxRoleRule -UIDefaultAccess:$false -UI (New-ZbxRoleAccess 'monitoring.problems' -Allowed) -ApiAccess:$false
 New-ZbxRole -Name 'Read-only operators' -Type User -Rules $rules | Select-Object Name, Type
 #endregion

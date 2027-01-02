@@ -18,7 +18,7 @@ public enum ZabbixImportObject
     DiscoveryRules = 2,
 
     /// <summary>Global regular expressions.</summary>
-    GlobalRegexes = 3,
+    GlobalRegularExpressions = 3,
 
     /// <summary>Graphs.</summary>
     Graphs = 4,

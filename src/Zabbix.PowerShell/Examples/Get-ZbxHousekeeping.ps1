@@ -14,7 +14,7 @@ Super admin's connection.
 #>
 #region Read how long history and trends are kept
 # A period is a time with a unit, such as 31d or 365d.
-Get-ZbxHousekeeping | Select-Object HousekeepingHistoryGlobal, HousekeepingHistory, HousekeepingTrendsGlobal, HousekeepingTrends
+Get-ZbxHousekeeping | Select-Object OverrideItemHistoryPeriod, HousekeepingHistory, OverrideItemTrendPeriod, HousekeepingTrends
 #endregion
 
 #region Read every setting

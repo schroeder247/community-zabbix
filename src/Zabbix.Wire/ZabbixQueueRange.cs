@@ -38,7 +38,13 @@ public sealed class ZabbixQueueRange
     /// <summary>How many items are overdue by as long as the range states.</summary>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>The count; 0 without a call when the range is empty.</returns>
-    public Task<long> CountAsync(CancellationToken cancellationToken = default)
+    /// <exception cref="OverflowException">More than <see cref="int.MaxValue"/> items are overdue: use <see cref="LongCountAsync(CancellationToken)"/>.</exception>
+    public async Task<int> CountAsync(CancellationToken cancellationToken = default) => checked((int)await LongCountAsync(cancellationToken).ConfigureAwait(false));
+
+    /// <summary>How many items are overdue by as long as the range states, as a 64-bit integer.</summary>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>The count; 0 without a call when the range is empty.</returns>
+    public Task<long> LongCountAsync(CancellationToken cancellationToken = default)
     {
         if (ZabbixLoweredQuery.Lower(_condition) is not { } lowered) return Task.FromResult(0L);
         long? from = lowered.Parameters.Bound("from"), to = lowered.Parameters.Bound("to");
@@ -49,7 +55,7 @@ public sealed class ZabbixQueueRange
     /// <summary>Whether any item is overdue by as long as the range states.</summary>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>Whether one is.</returns>
-    public async Task<bool> AnyAsync(CancellationToken cancellationToken = default) => await CountAsync(cancellationToken).ConfigureAwait(false) > 0;
+    public async Task<bool> AnyAsync(CancellationToken cancellationToken = default) => await LongCountAsync(cancellationToken).ConfigureAwait(false) > 0;
 
     /// <summary>Unsupported: the server counts a delay range and lists none.</summary>
     /// <param name="cancellationToken">Cancels the call.</param>

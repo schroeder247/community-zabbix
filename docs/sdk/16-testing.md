@@ -43,7 +43,7 @@ package fakes: `FakeZabbixApi` in `Community.Zabbix.Testing`, which takes the AP
 
 | To test | Use | What runs |
 | --- | --- | --- |
-| Your code's logic, with the answers you choose | A subclass of `ZabbixClient` and of the object clients and nodes your code calls | Your code only |
+| Your code's logic, with the answers you choose | A subclass of `ZabbixClient` and of the object clients and resources your code calls | Your code only |
 | Your code and what the API client sends and reads | `FakeZabbixApi`, given to `UseFakeApi`, or an `HttpMessageHandler` of your own given to `ConfigureHttpClientBuilder` | Your code and the API client, retries included |
 | Your code and what the wire client sends and reads | The `ZabbixWireClient(exchange)` constructor, with an exchange that answers each request | Your code and the wire client, retries included |
 | Your code that runs an agent | `FakeZabbixServer`, or a `ZabbixListener` of your own, on a loopback port | Your code and the agent, its store and its connection |
@@ -68,7 +68,7 @@ the snippets list those they need. A snippet that shows no `using` line needs `u
 
 ## Replace a client
 
-`ZabbixClient`, its object clients such as `ZabbixHostClient`, and its nodes such as `ZabbixHostNode` each have a protected
+`ZabbixClient`, its object clients such as `ZabbixHostClient`, and its resources such as `ZabbixHostResource` each have a protected
 constructor for a fake, and their members are virtual. Override the members your code calls:
 
 ```csharp
@@ -89,10 +89,10 @@ sealed class FakeHosts : ZabbixHostClient
     public override Task<IReadOnlyList<ZabbixHost>> ListAsync(Action<ZabbixHostGetParameters> configure, CancellationToken cancellationToken = default)
         => Task.FromResult<IReadOnlyList<ZabbixHost>>([new ZabbixHost { HostName = "web-01" }]);
 
-    public override ZabbixHostNode ByName(string name) => new FakeHost();
+    public override ZabbixHostResource ByName(string name) => new FakeHost();
 }
 
-sealed class FakeHost : ZabbixHostNode
+sealed class FakeHost : ZabbixHostResource
 {
     public override Task<T> GetLastAsync<T>(ZabbixItemKey<T> key, CancellationToken cancellationToken = default)
         => Task.FromResult((T)(object)0.5);
@@ -104,7 +104,7 @@ sealed class FakeHost : ZabbixHostNode
 - The records the API returns, such as `ZabbixHost`, have a public constructor and `init` properties, so a fake builds them with an
   initializer. Every type a client returns can be built this way, or by a public constructor or a subclass, so the SDK has no
   model factory.
-- `Watch` returns a `ZabbixWatcher`, an abstract class. A fake node's `Watch` returns a subclass that yields the values the test
+- `Watch` returns a `ZabbixWatcher`, an abstract class. A fake resource's `Watch` returns a subclass that yields the values the test
   chooses and sets `FailedPollCount` and `LastPollFailure`, so code that reports a failed poll is tested without a server.
 
 ### Throw what the client throws

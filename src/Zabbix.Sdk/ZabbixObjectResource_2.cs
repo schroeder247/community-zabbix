@@ -9,12 +9,12 @@ namespace Community.Zabbix;
 
 /// <summary>
 /// Represents one object of an API client, by its id, <c>zabbix.Items.ById(id)</c>, or by the name that is unique to it,
-/// <c>zabbix.Templates.ByName("Linux by Zabbix agent")</c>: the same node either way. No call is made until it's asked.
+/// <c>zabbix.Templates.ByName("Linux by Zabbix agent")</c>: the same resource either way. No call is made until it's asked.
 /// </summary>
 /// <typeparam name="T">The record the API reads the object as.</typeparam>
 /// <typeparam name="TId">The object's id type (docs/adr/0034-typed-ids.md).</typeparam>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
-public class ZabbixObjectNode<T, TId>
+public class ZabbixObjectResource<T, TId>
     where T : class
     where TId : struct, IZabbixId<TId>
 {
@@ -25,19 +25,19 @@ public class ZabbixObjectNode<T, TId>
     private readonly Func<string, CancellationToken, Task<T?>>? _findByName;
     private readonly Func<T, TId?>? _idOf;
 
-    /// <summary>Initializes a node for mocking; every member of a node built this way is to be overridden.</summary>
-    protected ZabbixObjectNode()
+    /// <summary>Initializes a resource for mocking; every member of a resource built this way is to be overridden.</summary>
+    protected ZabbixObjectResource()
     {
     }
 
-    internal ZabbixObjectNode(TId id, string objectType, Func<TId, CancellationToken, Task<T?>> find)
+    internal ZabbixObjectResource(TId id, string objectType, Func<TId, CancellationToken, Task<T?>> find)
     {
         Id = id;
         _objectType = objectType;
         _find = find;
     }
 
-    internal ZabbixObjectNode(string name, string objectType, Func<TId, CancellationToken, Task<T?>> find, Func<string, CancellationToken, Task<T?>> findByName, Func<T, TId?> idOf)
+    internal ZabbixObjectResource(string name, string objectType, Func<TId, CancellationToken, Task<T?>> find, Func<string, CancellationToken, Task<T?>> findByName, Func<T, TId?> idOf)
     {
         Name = name;
         _objectType = objectType;
@@ -47,12 +47,12 @@ public class ZabbixObjectNode<T, TId>
     }
 
     /// <summary>
-    /// Gets the id the node was reached by; <see langword="null"/> for a node reached by name, which stays so after a read
+    /// Gets the id the resource was reached by; <see langword="null"/> for a resource reached by name, which stays so after a read
     /// (the record a read returns carries the id).
     /// </summary>
     public virtual TId? Id { get; }
 
-    /// <summary>Gets the object's name, when the node was reached by it; <see langword="null"/> when it was reached by id.</summary>
+    /// <summary>Gets the object's name, when the resource was reached by it; <see langword="null"/> when it was reached by id.</summary>
     public virtual string? Name { get; }
 
     /// <summary>Reads the object.</summary>
@@ -81,7 +81,7 @@ public class ZabbixObjectNode<T, TId>
     }
 
     /// <summary>
-    /// The object's id: the node's own, or, for a node reached by name, read in one call filtered by the name, so a change
+    /// The object's id: the resource's own, or, for a resource reached by name, read in one call filtered by the name, so a change
     /// or a delete names the object as the API requires.
     /// </summary>
     internal async Task<TId> IdAsync(CancellationToken cancellationToken)
@@ -95,5 +95,5 @@ public class ZabbixObjectNode<T, TId>
     private ZabbixNotFoundException NotFound()
         => Id is { } id ? ZabbixNotFoundException.ForId(_objectType ?? "object", id.Value) : ZabbixNotFoundException.ForName(_objectType ?? "object", Name ?? string.Empty);
 
-    private static InvalidOperationException Mocked() => new("The node was built for mocking, and this member is not overridden.");
+    private static InvalidOperationException Mocked() => new("The resource was built for mocking, and this member is not overridden.");
 }

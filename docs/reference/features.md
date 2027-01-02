@@ -16,7 +16,7 @@ What each package and module can do, in detail. For what each part is for, read 
 - Every method of the Zabbix 7.0, 7.4 and 8.0 API, 244 methods on 68 objects, as typed clients (`zabbix.Hosts`,
   `zabbix.Items`, …), read with a lambda (`zabbix.Hosts.ListAsync(q => q.Search.VisibleName = "web")`), created from the
   fields they require and a lambda for the rest (`zabbix.Hosts.CreateAsync("web-02", [groupId], h => h.Tags = [("env", "prod")])`),
-  and changed through a node's lambda (`zabbix.Hosts.ByName("web-02").UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled)`).
+  and changed through a resource's lambda (`zabbix.Hosts.ByName("web-02").UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled)`).
 - Requests whose required fields the compiler checks, and nested values without `new`: a group by its id, a tag or a user
   macro as a pair, and a host's interface from `ZabbixInterface.Agent(address)`, `Snmp`, `Ipmi` or `Jmx`.
 - Types where the API takes text: a get's output, select and sort fields are the record's own (`ZabbixField<TRecord>`), so a
@@ -37,7 +37,7 @@ What each package and module can do, in detail. For what each part is for, read 
   result or error, matched by id.
 - A tree of hosts, groups and items: `zabbix.Hosts.ByName("web-01").GetLastAsync(ZabbixItemKeys.Cpu.Load())` reads a value as its
   type, `zabbix.Hosts.ById(10084)` is the same host by its id, `host.Items.ByKey("system.uptime")` reaches an item,
-  `zabbix.HostGroups.ByName("Linux").Hosts.ByName("web-01")` reaches a host through its group, and `GetLatestAsync` and `GetHistoryAsync`
+  `zabbix.HostGroups.ByName("Linux").Hosts.ByName("web-01")` reaches a host through its group, and `EnumerateLastValuesAsync` and `EnumerateHistoryAsync`
   read values as streams. A `Get…Async` throws when there's nothing to return, and its `Find…Async` returns `null`.
 - Every asynchronous method takes an optional `CancellationToken` last, on every form: `zabbix.Hosts.ListAsync()`,
   `ListAsync(stoppingToken)`, `ListAsync(q => q.Limit = 10, stoppingToken)`.

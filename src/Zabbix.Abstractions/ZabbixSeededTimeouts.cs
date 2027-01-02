@@ -26,6 +26,15 @@ internal sealed class ZabbixSeededTimeouts : IDictionary<string, TimeSpan>
         _defaults = new(defaults.Keys, StringComparer.OrdinalIgnoreCase);
     }
 
+    /// <summary>Makes this table the same as <paramref name="source"/>: its entries, and which of them are still the defaults.</summary>
+    /// <param name="source">The table to copy.</param>
+    public void CopyFrom(ZabbixSeededTimeouts source)
+    {
+        Clear();
+        foreach ((string key, TimeSpan value) in source._entries) _entries.Add(key, value);
+        _defaults.UnionWith(source._defaults);
+    }
+
     /// <summary>Removes each entry still as the table started with it.</summary>
     public void RemoveDefaults()
     {

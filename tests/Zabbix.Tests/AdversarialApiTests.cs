@@ -75,7 +75,7 @@ public sealed class AdversarialApiTests
         (ZabbixClient client, ServiceProvider provider) = Build(api);
         using ServiceProvider owned = provider;
 
-        await Assert.ThrowsAsync<InvalidDataException>(async () => await client.Hosts.ByName("web-01").GetHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken)
+        await Assert.ThrowsAsync<InvalidDataException>(async () => await client.Hosts.ByName("web-01").EnumerateHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken)
             .ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
     }
 

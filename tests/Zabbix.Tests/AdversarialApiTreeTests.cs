@@ -136,7 +136,7 @@ public sealed class AdversarialApiTreeTests
             });
         using Harness harness = Build(api);
 
-        Task<List<ZabbixValue>> reading = Task.Run(async () => await harness.Server.Hosts.ByName("web-01").GetHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(T0), cancellationToken: stop.Token).ToListAsync(stop.Token), TestContext.Current.CancellationToken);
+        Task<List<ZabbixValue>> reading = Task.Run(async () => await harness.Server.Hosts.ByName("web-01").EnumerateHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(T0), cancellationToken: stop.Token).ToListAsync(stop.Token), TestContext.Current.CancellationToken);
         await asked.Task.WaitAsync(Wait, TestContext.Current.CancellationToken);
         await stop.CancelAsync();
 

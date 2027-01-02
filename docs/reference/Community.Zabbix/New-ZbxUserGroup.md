@@ -12,11 +12,11 @@ Creates a user group.
 ```
 New-ZbxUserGroup
    [-Name] <string[]>
-   [-DebugMode]
+   [-DebugModeEnabled]
    [-GuiAccess <ZabbixGuiAccess>]
    [-UsersStatus <ZabbixGroupStatus>]
    [-UserDirectory <ZabbixReference<ZabbixUserDirectory>>]
-   [-MfaStatus]
+   [-MfaEnabled]
    [-Mfa <ZabbixReference<ZabbixMfaMethod>>]
    [-Right <ZabbixUserGroupRightRequest[]>]
    [-HostGroupRight <ZabbixUserGroupHostGroupRightRequest[]>]
@@ -43,11 +43,11 @@ New-ZbxUserGroup
 ```
 New-ZbxUserGroup
    [[-Name] <string[]>]
-   [-DebugMode]
+   [-DebugModeEnabled]
    [-GuiAccess <ZabbixGuiAccess>]
    [-UsersStatus <ZabbixGroupStatus>]
    [-UserDirectory <ZabbixReference<ZabbixUserDirectory>>]
-   [-MfaStatus]
+   [-MfaEnabled]
    [-Mfa <ZabbixReference<ZabbixMfaMethod>>]
    [-Right <ZabbixUserGroupRightRequest[]>]
    [-HostGroupRight <ZabbixUserGroupHostGroupRightRequest[]>]
@@ -107,7 +107,7 @@ The unique name of the user group. Several names create one object each, every o
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -DebugMode
+### -DebugModeEnabled
 
 Whether debug mode is enabled in the frontend for members of the group. The default is disabled.
 
@@ -167,7 +167,7 @@ The ID of the user directory used to authenticate members of the group; applies 
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -MfaStatus
+### -MfaEnabled
 
 Whether multi-factor authentication is required for members of the group. The default is disabled.
 
@@ -475,7 +475,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `string[]`: Bound to -Name (ByPropertyName). Text.
-- `SwitchParameter`: Bound to -DebugMode (ByPropertyName), -MfaStatus (ByPropertyName). A switch.
+- `SwitchParameter`: Bound to -DebugModeEnabled (ByPropertyName), -MfaEnabled (ByPropertyName). A switch.
 - `ZabbixGuiAccess`: Bound to -GuiAccess (ByPropertyName). How a user group's members log on to the frontend.
 - `ZabbixGroupStatus`: Bound to -UsersStatus (ByPropertyName). Whether a user group's members are enabled.
 - `ZabbixReference<ZabbixUserDirectory>`: Bound to -UserDirectory (ByPropertyName). A name, an id, or the object itself: a ZabbixUserDirectory that a Get- command wrote.

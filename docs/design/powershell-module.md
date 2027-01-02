@@ -75,7 +75,7 @@ parameter has no syntax line of its own, so its help is in the description of th
 `-From`/`-Till` (`DateTimeOffset`: a date, Unix seconds or `clock.ns` text), and one that takes history's value type gets
 `-ValueType` (a piped item's `ValueType` binds), so `Get-ZbxItem | Get-ZbxHistory` reads each item's
 own table (`Get-ZbxHistory`, `-Trend`, `-Event`, `-Problem`, `-Alert`, `-AuditLog`). A count is the engine's
-`-IncludeTotalCount` (`-First 0` writes the count alone), which calls the client's `CountAsync` with the same
+`-IncludeTotalCount` (`-First 0` writes the count alone), which calls the client's `LongCountAsync` with the same
 parameters; where the command still matches names or search patterns itself, the server's count is an upper bound and is
 written as an estimate. There is no `-CountOutput`: one parameter set writes one type (`OutputType`). The generated class
 (simplified: the real one also emits the search parameters and the entity's reference filters):
@@ -422,7 +422,7 @@ The modules use the SDK as an application does, so whatever a script does, a C# 
   the seam the register records for it (decisions.md, "One raw door"); nothing registers the transport unkeyed.
 - **A configuration document** is the SDK's `ZabbixConfigurationDocument` in JSON: `Export-ZbxConfiguration` merges a
   batched JSON export and redacts it with it, `Copy-ZbxHost` and `Copy-ZbxTemplate` call the SDK's
-  copy, `ZabbixHostNode.CopyAsync` and `ZabbixTemplateClient.CopyAsync`, with `CopyRules` or, under `-Force`,
+  copy, `ZabbixHostResource.CopyAsync` and `ZabbixTemplateClient.CopyAsync`, with `CopyRules` or, under `-Force`,
   `OverwriteCopyRules`, and refuse a second source for one `-NewName` (`ZabbixCopyNeedsOneSource`), and the trapper a sender finds is `ZabbixClient.GetTrapperNodesAsync`. `-Format` is the model's
   `ZabbixConfigurationFormat`. YAML and XML stay at the module's edge, carried as the server wrote them, since the SDK
   reads neither (ADR 0023, section 2).

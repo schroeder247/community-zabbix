@@ -58,9 +58,10 @@ internal sealed partial class ZabbixApiEmitter
     /// <param name="m">The get.</param>
     /// <param name="p">What the read is written from.</param>
     /// <param name="parameters">The parameters' type.</param>
+    /// <param name="required">Whether the parameters must be given, so that there is no form without them.</param>
     /// <param name="validation">The statements <c>ListAsync</c> checks its parameters with, before it sends them.</param>
     /// <param name="throws">The get's exceptions.</param>
-    private void EmitEnumerateByIds(StringBuilder code, ServiceDescription service, MethodDescription m, IdPagedRead p, string parameters, string validation, string throws)
+    private void EmitEnumerateByIds(StringBuilder code, ServiceDescription service, MethodDescription m, IdPagedRead p, string parameters, bool required, string validation, string throws)
     {
         string nouns = Nouns(service).Many;
         string item = Variable(service);
@@ -78,6 +79,10 @@ internal sealed partial class ZabbixApiEmitter
             + p.Id.Wire + "\"]</c>, no selects): a few bytes an object, read into a list of ids, not into records. Each page after it is a <c>" + m.Api + "</c> with the same parameters and <c>"
             + p.Ids.Wire + "</c> set to the next 5,000 of those ids not yet read, put back in their order. An object deleted between the calls is skipped; one created after the ids' call isn't read. "
             + "The exceptions of each call are thrown by the enumeration. <see cref=\"ListAsync(" + parameters.Replace("global::", string.Empty) + ", System.Threading.CancellationToken)\"/> reads one reply instead.</remarks>\n";
+
+        if (!required)
+            EmitEnumerateEverything(code, m, p.Record, parameters, "Reads every " + Nouns(service).One + ", page by page, as they're enumerated. Calls <c>" + m.Api + calls.Replace("</summary>\n", string.Empty),
+                order, throws + remarks, service, item);
 
         code.Append("\n    /// <summary>Reads the ").Append(nouns).Append(" that the parameters <paramref name=\"configure\"/> fills select, page by page, as they're enumerated. Calls <c>").Append(m.Api)
             .Append(calls);
@@ -107,6 +112,7 @@ internal sealed partial class ZabbixApiEmitter
         code.Append(remarks);
         code.Append(Manual(m));
         code.Append(Versioning(m.Since, m.Removed, m.Replacement, "    "));
+        if (!required) code.Append("    [global::System.Runtime.CompilerServices.OverloadResolutionPriority(1)]\n");
         code.Append("    public virtual global::System.Collections.Generic.IAsyncEnumerable<").Append(p.Record).Append("> EnumerateAsync(").Append(parameters).Append(" parameters, ").Append(Token).Append(" cancellationToken = default)\n    {\n");
         code.Append("        global::System.ArgumentNullException.ThrowIfNull(parameters);\n");
         if (p.Limit is { } limit)
@@ -143,6 +149,16 @@ internal sealed partial class ZabbixApiEmitter
     }
 
     private static string IdsMethod(ServiceDescription service) => "Read" + service.Property + "IdsAsync";
+
+    // EnumerateAsync() reads everything, as ListAsync() does: the parameters' form with none set, which a test double overrides.
+    private void EmitEnumerateEverything(StringBuilder code, MethodDescription m, string record, string parameters, string summary, string order, string details, ServiceDescription service, string item)
+    {
+        code.Append("\n    /// <summary>").Append(summary).Append("</summary>\n    /// <param name=\"cancellationToken\">Stops the next request.</param>\n");
+        code.Append("    /// <returns>The objects, ").Append(order).Append("; each page is read when the enumeration reaches it.</returns>\n").Append(details);
+        code.Append(Example("await foreach (var " + item + " in zabbix." + service.Property + ".EnumerateAsync())", "{", "    // each page is read when the loop reaches it", "}"));
+        code.Append(Manual(m)).Append(Versioning(m.Since, m.Removed, m.Replacement, "    "));
+        code.Append("    public virtual global::System.Collections.Generic.IAsyncEnumerable<").Append(record).Append("> EnumerateAsync(").Append(Token).Append(" cancellationToken = default)\n        => EnumerateAsync(new ").Append(parameters).Append("(), cancellationToken);\n");
+    }
 }
 
 /// <summary>How a list get's <c>EnumerateAsync</c> pages, if it has one.</summary>

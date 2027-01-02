@@ -26,7 +26,7 @@ public sealed class SingletonAndUnfilteredCommandsTests
 
         Assert.Empty(run.Errors);
         dynamic settings = Assert.Single(run.Output).BaseObject;
-        Assert.True((bool)settings.HousekeepingEventsMode);
+        Assert.True((bool)settings.HousekeepingEventsEnabled);
     }
 
     [Fact]
@@ -88,11 +88,11 @@ public sealed class SingletonAndUnfilteredCommandsTests
         using Shell shell = Shell.Open();
         shell.Connect(server);
 
-        Run run = shell.Invoke("Set-ZbxAuthentication -MfaStatus $true -PassThru");
+        Run run = shell.Invoke("Set-ZbxAuthentication -MfaEnabled $true -PassThru");
 
         Assert.Empty(run.Errors);
         dynamic settings = Assert.Single(run.Output).BaseObject;
-        Assert.True((bool)settings.MfaStatus);
+        Assert.True((bool)settings.MfaEnabled);
         JsonElement request = Assert.Single(server.ParamsOf("authentication.update"));
         Assert.Equal("1", request.GetProperty("mfa_status").GetString());
         Assert.False(request.TryGetProperty("ldap_auth_enabled", out _));

@@ -206,20 +206,20 @@ public sealed class ZabbixClientTests
 
     private sealed class StandInHosts : ZabbixHostClient
     {
-        public override ZabbixHostNode ByName(string name) => new StandInHost();
+        public override ZabbixHostResource ByName(string name) => new StandInHost();
     }
 
-    private sealed class StandInHost : ZabbixHostNode
+    private sealed class StandInHost : ZabbixHostResource
     {
-        public override ZabbixItemScope Items { get; } = new StandInItems();
+        public override ZabbixItemCollection Items { get; } = new StandInItems();
     }
 
-    private sealed class StandInItems : ZabbixItemScope
+    private sealed class StandInItems : ZabbixItemCollection
     {
-        public override ZabbixItemNode ByKey(string key) => new StandInItem();
+        public override ZabbixHostItemResource ByKey(string key) => new StandInItem();
     }
 
-    private sealed class StandInItem : ZabbixItemNode
+    private sealed class StandInItem : ZabbixHostItemResource
     {
         public override Task<ZabbixValue> GetLastAsync(CancellationToken cancellationToken = default)
             => Task.FromResult(new ZabbixValue("web-01", "agent.ping", "1", DateTimeOffset.UnixEpoch));

@@ -42,7 +42,7 @@ dotnet add package Community.Zabbix.Sdk --prerelease
 ```csharp
 double load = await zabbix.Hosts.ByName("web-01").GetLastAsync(ZabbixItemKeys.Cpu.Load());
 
-await foreach (ZabbixValue value in zabbix.Hosts.ByName("web-01").GetLatestAsync())
+await foreach (ZabbixValue value in zabbix.Hosts.ByName("web-01").EnumerateLastValuesAsync())
     Console.WriteLine($"{value.Key} = {value.Value} at {value.Clock:u}");
 ```
 
@@ -69,7 +69,7 @@ using Community.Zabbix.Requests;   // names the item's request
 
 await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
-ZabbixHostNode host = zabbix.Hosts.ByName("web-01");
+ZabbixHostResource host = zabbix.Hosts.ByName("web-01");
 ZabbixHostId hostId = (await host.GetAsync()).HostId!.Value;
 ZabbixHostInterfaceId agent = (await zabbix.HostInterfaces.ListAsync(q => q.HostIds = [hostId]))[0].InterfaceId!.Value;
 Action<ZabbixItemCreateRequest> polled = item =>
@@ -87,27 +87,27 @@ The first values arrive within a minute.
 
 ## Choose what to read
 
-| Node | Reached by | A read covers |
+| Resource | Reached by | A read covers |
 | --- | --- | --- |
 | `ZabbixClient` | The root | Every item on the server |
-| `ZabbixHostScope` | `zabbix.AllHosts`, `zabbix.HostGroups.ByName("Linux servers").Hosts` | Every item of every host in the set |
-| `ZabbixHostGroupNode` | `zabbix.HostGroups.ByName("Linux servers")`, `zabbix.HostGroups.ById(5)` | Every item of every host in the group |
-| `ZabbixHostNode` | `zabbix.Hosts.ByName("web-01")`, `zabbix.Hosts.ById(10084)`, `zabbix.HostGroups.ByName("Linux servers").Hosts.ByName("web-01")`, `zabbix.AllHosts.ByName("web-01")` | Every item of one host |
+| `ZabbixHostCollection` | `zabbix.AllHosts`, `zabbix.HostGroups.ByName("Linux servers").Hosts` | Every item of every host in the set |
+| `ZabbixHostGroupResource` | `zabbix.HostGroups.ByName("Linux servers")`, `zabbix.HostGroups.ById(5)` | Every item of every host in the group |
+| `ZabbixHostResource` | `zabbix.Hosts.ByName("web-01")`, `zabbix.Hosts.ById(10084)`, `zabbix.HostGroups.ByName("Linux servers").Hosts.ByName("web-01")`, `zabbix.AllHosts.ByName("web-01")` | Every item of one host |
 | `ZabbixItemResource` | `zabbix.Items.ById(itemId)` | One item by id, with latest values, history, trends and watches |
-| `ZabbixItemNode` | `host.Items.ByKey("system.uptime")`, `host.Items.ByKey(key)` | One item |
+| `ZabbixHostItemResource` | `host.Items.ByKey("system.uptime")`, `host.Items.ByKey(key)` | One item |
 
 - Name a host by its technical name (the API's `host` field) or its id, a group by its name or its id, and an item by its key's
   text or a `ZabbixItemKey`. `Items.ByKey(string)` throws `FormatException` for text that isn't an item key.
-- A host reached by id and one reached by name are the same node, with the same members. So are two groups. `Id` and `Name` hold
-  what the node was reached by.
-- Building a node makes no call.
-- A host reached through its group is read, changed and deleted only while it's in the group. Outside it, the node answers as
+- A host reached by id and one reached by name are the same resource, with the same members. So are two groups. `Id` and `Name` hold
+  what the resource was reached by.
+- Building a resource makes no call.
+- A host reached through its group is read, changed and deleted only while it's in the group. Outside it, the resource answers as
   for a host that isn't there: `FindAsync` returns `null` and `ExistsAsync` `false`, and the other reads and the writes throw
   `ZabbixNotFoundException`, whose message names the group.
-- A host's or a group's node reads its object with `GetAsync`, or `FindAsync` for `null` when there's none, changes it with
-  `UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled)`, and deletes it with `DeleteAsync`. A node reached by name reads the
-  id first. An item's node reads and changes its item the same way.
-- The level you call a read at is both the scope of the request and the size of its reply. `client.GetLatestAsync()` reads every item
+- A host's or a group's resource reads its object with `GetAsync`, or `FindAsync` for `null` when there's none, changes it with
+  `UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled)`, and deletes it with `DeleteAsync`. A resource reached by name reads the
+  id first. An item's resource reads and changes its item the same way.
+- The level you call a read at is both the scope of the request and the size of its reply. `client.EnumerateLastValuesAsync()` reads every item
   on the server.
 
 ## Read the latest values
@@ -116,18 +116,18 @@ The first values arrive within a minute.
 ZabbixValue uptime = await zabbix.Hosts.ByName("web-01").Items.ByKey("system.uptime").GetLastAsync();
 ```
 
-- `GetLatestAsync` pages `item.get` and yields each item’s last value. `item.get` fills the last value from the
+- `EnumerateLastValuesAsync` pages `item.get` and yields each item’s last value. `item.get` fills the last value from the
   server's history period only (24 hours unless it is set otherwise), so an item with nothing newer yields nothing.
-- `ZabbixItemNode.GetLastAsync` returns the item's last value. When `item.get` has none, it reads the newest row of the item's
+- `ZabbixHostItemResource.GetLastAsync` returns the item's last value. When `item.get` has none, it reads the newest row of the item's
   history with one more call (`history.get`, one row, newest first), so an item polled once a day still has a last value. It throws
   `ZabbixNotFoundException` when the item exists and its history holds no value. `FindLastAsync` returns `null` instead.
 
 ## Read history
 
 ```csharp
-ZabbixItemNode load = zabbix.Hosts.ByName("web-01").Items.ByKey("system.cpu.load[all,avg1]");
+ZabbixHostItemResource load = zabbix.Hosts.ByName("web-01").Items.ByKey("system.cpu.load[all,avg1]");
 
-await foreach (ZabbixValue value in load.GetHistoryAsync(DateTimeOffset.UtcNow.AddHours(-1)))
+await foreach (ZabbixValue value in load.EnumerateHistoryAsync(DateTimeOffset.UtcNow.AddHours(-1)))
     Console.WriteLine(value);
 ```
 
@@ -138,19 +138,19 @@ ZabbixValue { HostName = web-01, Key = system.cpu.load[all,avg1], Value = 0.9609
 ZabbixValue { HostName = web-01, Key = system.cpu.load[all,avg1], Value = 0.886719, Clock = 12/21/2026 21:59:04 +00:00, IsSupported = True }
 ```
 
-- `GetHistoryAsync(from, to)` reads `history.get` between two instants, both inclusive to the nanosecond. Omit `to` to read up to
+- `EnumerateHistoryAsync(from, to)` reads `history.get` between two instants, both inclusive to the nanosecond. Omit `to` to read up to
   the current time.
-- Values come in clock order across all the items and value types beneath the node.
+- Values come in clock order across all the items and value types beneath the resource.
 - The read goes page by page, so a long history never sits in memory whole. A second that fills a page is read whole, so nothing is
   truncated.
 
 ## Read trends
 
 For weeks and months, read trends: Zabbix keeps the count, the lowest, the average and the highest value of each hour of a numeric
-item, and keeps them after the history is gone. `GetTrendsAsync` takes the same window as `GetHistoryAsync`:
+item, and keeps them after the history is gone. `EnumerateTrendsAsync` takes the same window as `EnumerateHistoryAsync`:
 
 ```csharp
-await foreach (ZabbixTrend hour in load.GetTrendsAsync(TimeSpan.FromDays(30)))
+await foreach (ZabbixTrend hour in load.EnumerateTrendsAsync(TimeSpan.FromDays(30)))
     Console.WriteLine($"{hour.Hour:u}: {hour.Minimum} to {hour.Maximum}, {hour.Average} on average");
 ```
 
@@ -163,14 +163,14 @@ Each enumeration reads the server again: two `await foreach` over one sequence a
 twice.
 
 ```csharp
-List<ZabbixValue> values = await zabbix.Hosts.ByName("web-01").GetLatestAsync().ToListAsync();
+List<ZabbixValue> values = await zabbix.Hosts.ByName("web-01").EnumerateLastValuesAsync().ToListAsync();
 ```
 
 ## List hosts and items
 
 ```csharp
-await foreach (ZabbixHostNode host in zabbix.HostGroups.ByName("Linux servers").Hosts)
-    await foreach (ZabbixItemNode item in host.Items)
+await foreach (ZabbixHostResource host in zabbix.HostGroups.ByName("Linux servers").Hosts)
+    await foreach (ZabbixHostItemResource item in host.Items)
         Console.WriteLine($"{host.HostName} {item.Key}");
 ```
 
@@ -179,16 +179,16 @@ await foreach (ZabbixHostNode host in zabbix.HostGroups.ByName("Linux servers").
 | `await foreach` | A scope | Its hosts, from one `host.get` |
 | `await foreach` | A host's `Items` | Its items |
 | `GetAsync` | A host or an item | The `ZabbixHost` or `ZabbixItem` as the API returns it at that moment |
-| `GetItemsAsync` | A scope, a host, or an item | The item records beneath it. For the whole server, call `client.AllHosts.GetItemsAsync()`. |
+| `EnumerateItemsAsync` | A scope, a host, or an item | The item records beneath it. For the whole server, call `client.AllHosts.EnumerateItemsAsync()`. |
 
 ## Handle a missing host, group, or item
 
 ```csharp
-ZabbixHostNode web = zabbix.Hosts.ByName("web-01");
+ZabbixHostResource web = zabbix.Hosts.ByName("web-01");
 if (!await web.ExistsAsync()) return;
 ```
 
-- The first read of a node whose host, group, or item doesn't exist throws `ZabbixNotFoundException`, a `KeyNotFoundException`. Its
+- The first read of a resource whose host, group, or item doesn't exist throws `ZabbixNotFoundException`, a `KeyNotFoundException`. Its
   `ObjectType` (`host`, `hostgroup`, or `item`) and `Name` or `Id` say what's missing. `ExistsAsync` asks first.
 - Every `Get…Async` throws `ZabbixNotFoundException` when there's nothing to return, and its `Find…Async` returns `null`:
   `GetAsync` and `FindAsync`, and `GetLastAsync` and `FindLastAsync` (a host takes the item's key, an item takes none).
@@ -212,8 +212,8 @@ catch (OperationCanceledException) when (stop.IsCancellationRequested)
 }
 ```
 
-`Watch` turns a node into a running stream. Each tick reads the history written since the newest clock the watcher has seen, for every
-item beneath the node, and yields each value once, whatever each item's own `delay`.
+`Watch` turns a resource into a running stream. Each tick reads the history written since the newest clock the watcher has seen, for every
+item beneath the resource, and yields each value once, whatever each item's own `delay`.
 
 ```mermaid
 flowchart TD
@@ -234,7 +234,7 @@ A tick reads the item set when it's due, then the history, and hands each reader
 fails ends that tick only. The first tick takes the latest values from the item read, and reads history only when an item collected
 after you called `Watch`.
 
-`ZabbixWatchPlan` is the policy. Its interval applies to every node it watches.
+`ZabbixWatchPlan` is the policy. Its interval applies to every resource it watches.
 
 | Member | Default | Meaning |
 | --- | --- | --- |
@@ -261,7 +261,7 @@ What to expect:
   `null` again once a tick succeeds. A `ZabbixApiException` whose `Kind` is `TokenExpired` says the credential needs renewing;
   an `HttpRequestException` says the server can't be reached.
 - A value that reaches the server's history later than `AllowedLateness` after the watcher read a newer value, such as a proxy
-  delivering a backlog, isn't seen by the watcher. `GetHistoryAsync` over that window reads it.
+  delivering a backlog, isn't seen by the watcher. `EnumerateHistoryAsync` over that window reads it.
 - The newest clock seen is never later than your clock: a value stamped in the future, by a collector whose clock runs fast, doesn't
   move the read window past the other items' values.
 
@@ -279,7 +279,7 @@ double free = await zabbix.Hosts.ByName("web-01").GetLastAsync(ZabbixItemKeys.Di
 if (await zabbix.Hosts.ByName("web-01").FindLastAsync(requests) is { } last)
     Console.WriteLine($"{last.Value} at {last.Clock:u}");
 
-await foreach (ZabbixSample<long> sample in zabbix.Hosts.ByName("web-01").GetHistoryAsync(requests, TimeSpan.FromHours(1)))
+await foreach (ZabbixSample<long> sample in zabbix.Hosts.ByName("web-01").EnumerateHistoryAsync(requests, TimeSpan.FromHours(1)))
     Console.WriteLine($"{sample.Clock:u} {sample.Value}");
 ```
 
@@ -313,13 +313,13 @@ Every read and watch yields a `ZabbixValue`, with these members:
 ## Cancel a read and stop a watch
 
 Every read takes a `CancellationToken` last, which reaches the socket:
-`host.GetHistoryAsync(requests, TimeSpan.FromHours(1), cancellationToken)`. `WithCancellation` on the sequence passes one too.
+`host.EnumerateHistoryAsync(requests, TimeSpan.FromHours(1), cancellationToken)`. `WithCancellation` on the sequence passes one too.
 
 | What you do | What happens |
 | --- | --- |
 | Cancel a watcher's enumeration | The `await foreach` throws `OperationCanceledException` and that reader detaches. The watcher keeps running for its other readers. |
 | Dispose the watcher (`await using`, `DisposeAsync`) | The poll stops, and every reader's loop ends normally. |
-| Dispose the client | All of its watchers stop. After that, `Watch` on any of its nodes, `ById` and `ByName` on `Hosts` and `HostGroups`, and the reads on the client itself, throw `ObjectDisposedException`. A client from a container is the container's: your dispose leaves it running, and the container's disposal stops it. |
+| Dispose the client | All of its watchers stop. After that, `Watch` on any of its resources, `ById` and `ByName` on `Hosts` and `HostGroups`, and the reads on the client itself, throw `ObjectDisposedException`. A client from a container is the container's: your dispose leaves it running, and the container's disposal stops it. |
 | Abandon an enumerator without disposing it | It keeps its buffer until the watcher is disposed. `await foreach` always disposes it. |
 
 ## Read what the tree doesn't cover
@@ -342,7 +342,7 @@ foreach (ZabbixTrendRecord hour in hours)
 - The server writes a trend once an hour, so an item created less than an hour ago has none yet and the loop prints nothing.
 - The tree has no template or proxy nodes and no query language. A node selects by group, host, and key only. For anything else, use
   the API's parameters.
-- A watch has one interval. A node can't poll at its own.
+- A watch has one interval. A resource can't poll at its own.
 
 [Known limitations](../reference/known-limitations.md#behaviour) has the full list.
 
@@ -358,7 +358,7 @@ internal sealed class GroupWatch(IZabbixClientFactory clients) : BackgroundServi
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        ZabbixHostGroupNode group = clients.CreateClient("prod").HostGroups.ByName("Linux servers");
+        ZabbixHostGroupResource group = clients.CreateClient("prod").HostGroups.ByName("Linux servers");
         await using ZabbixWatcher watcher = group.Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
 
         await foreach (ZabbixValue value in watcher.WithCancellation(stoppingToken))
@@ -438,7 +438,7 @@ using Community.Zabbix;
 await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
 ZabbixItemKey<ulong> depth = new("app.queue.depth");
-ZabbixHostNode host = zabbix.Hosts.ByName("window-01");                                         // makes no call
+ZabbixHostResource host = zabbix.Hosts.ByName("window-01");                                         // makes no call
 
 try
 {
@@ -473,7 +473,7 @@ try
     }
 
     await Task.Delay(TimeSpan.FromSeconds(5));                                           // and writes the history
-    await foreach (ZabbixSample<ulong> sample in host.GetHistoryAsync(depth, TimeSpan.FromHours(1)))
+    await foreach (ZabbixSample<ulong> sample in host.EnumerateHistoryAsync(depth, TimeSpan.FromHours(1)))
         Console.WriteLine(sample.Value);
 }
 finally

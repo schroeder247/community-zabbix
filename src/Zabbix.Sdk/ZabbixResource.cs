@@ -10,54 +10,54 @@ using Microsoft.Extensions.Logging;
 namespace Community.Zabbix;
 
 /// <summary>
-/// What every node shares: the client it asks through, and the reads compiled from its selection. Its members are
-/// virtual and a derived type has a protected constructor, so a test can stand in for any node of the tree.
+/// What every resource shares: the client it asks through, and the reads compiled from its selection. Its members are
+/// virtual and a derived type has a protected constructor, so a test can stand in for any resource of the tree.
 /// </summary>
 /// <remarks>
-/// A node reads the latest values, history and trends of the items beneath it (the client, a group, a host, an item). The depth
-/// you call at is the scope: the node compiles itself to the <c>item.get</c> filter, so there is no targeting parameter
+/// A resource reads the latest values, history and trends of the items beneath it (the client, a group, a host, an item). The depth
+/// you call at is the scope: the resource compiles itself to the <c>item.get</c> filter, so there is no targeting parameter
 /// anywhere. Every read is a stream: history is paged and yields page by page, so a long history never sits in memory
 /// whole. The latest values are one <c>item.get</c> reply (the API has no cursor for <c>item.get</c>: no offset and no
 /// range filter on <c>itemid</c>), read whole and then yielded, so the depth you call at is also the size of that reply.
 /// The streams are cold: each enumeration reads the server again (two <c>await foreach</c> over one
-/// <see cref="GetHistoryAsync(DateTimeOffset, DateTimeOffset?, CancellationToken)"/> sequence are two full reads), so
+/// <see cref="EnumerateHistoryAsync(DateTimeOffset, DateTimeOffset?, CancellationToken)"/> sequence are two full reads), so
 /// materialise a result to share it. The reads and <see cref="Watch(ZabbixWatchPlan)"/> are members of the class, not of a
 /// public interface, so a member added later breaks no derived type.
 /// </remarks>
-public abstract class ZabbixNode
+public abstract class ZabbixResource
 {
     private static readonly ZabbixOutput<ZabbixItem> s_itemHostIdField = [ZabbixItemFields.HostId];
     private static readonly ZabbixOutput<ZabbixHost> s_hostIdField = [ZabbixHostFields.HostId];
     private static readonly ZabbixOutput<ZabbixHostGroup> s_groupIdField = [ZabbixHostGroupFields.GroupId];
 
-    // Null only in a node built for mocking, whose members are overridden.
+    // Null only in a resource built for mocking, whose members are overridden.
     private readonly ZabbixClient? _client;
 
-    /// <summary>Initializes a node for mocking; every member of a node built this way is to be overridden.</summary>
-    protected ZabbixNode()
+    /// <summary>Initializes a resource for mocking; every member of a resource built this way is to be overridden.</summary>
+    protected ZabbixResource()
     {
         Selection = new ZabbixSelection();
     }
 
-    internal ZabbixNode(ZabbixClient client, ZabbixSelection selection)
+    internal ZabbixResource(ZabbixClient client, ZabbixSelection selection)
     {
         _client = client;
         Selection = selection;
     }
 
-    /// <summary>The client this node belongs to.</summary>
-    /// <exception cref="InvalidOperationException">The node was built for mocking, and this member isn't overridden.</exception>
-    public virtual ZabbixClient Client => _client ?? throw new InvalidOperationException("The node was built for mocking, and this member is not overridden.");
+    /// <summary>The client this resource belongs to.</summary>
+    /// <exception cref="InvalidOperationException">The resource was built for mocking, and this member isn't overridden.</exception>
+    public virtual ZabbixClient Client => _client ?? throw new InvalidOperationException("The resource was built for mocking, and this member is not overridden.");
 
     internal ZabbixSelection Selection { get; }
 
-    internal ILogger Logger => Client.NodeLogger;
+    internal ILogger Logger => Client.ResourceLogger;
 
-    /// <summary>The item definitions beneath this node, with their latest values.</summary>
+    /// <summary>The item definitions beneath this resource, with their latest values.</summary>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>The items, as <c>item.get</c> returns them.</returns>
-    /// <exception cref="ZabbixNotFoundException">This node's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
-    public virtual async IAsyncEnumerable<ZabbixItem> GetItemsAsync([EnumeratorCancellation] CancellationToken cancellationToken = default)
+    /// <exception cref="ZabbixNotFoundException">This resource's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
+    public virtual async IAsyncEnumerable<ZabbixItem> EnumerateItemsAsync([EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         if (Selection.Key is not null || Selection.ItemId is not null)
         {
@@ -75,7 +75,7 @@ public abstract class ZabbixNode
         if (!any) await ThrowIfAbsentAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>The items this node selects, as <c>item.get</c> returns them; empty when there are none, whatever the reason.</summary>
+    /// <summary>The items this resource selects, as <c>item.get</c> returns them; empty when there are none, whatever the reason.</summary>
     internal async Task<IReadOnlyList<ZabbixItem>> ReadItemsAsync(CancellationToken cancellationToken)
     {
         IReadOnlyList<ZabbixItem> items = await Client.Items.ListAsync(Selection.ToItemGet(), cancellationToken).ConfigureAwait(false);
@@ -91,7 +91,7 @@ public abstract class ZabbixNode
     }
 
     /// <summary>
-    /// Whether this node's host, group or item exists on the server (Tester-Doer beside the reads, which throw
+    /// Whether this resource's host, group or item exists on the server (Tester-Doer beside the reads, which throw
     /// <see cref="ZabbixNotFoundException"/> for a missing host, group or item). A host reached through a host group exists
     /// here only while it's in the group. The server itself always exists.
     /// </summary>
@@ -114,7 +114,7 @@ public abstract class ZabbixNode
     /// <summary>
     /// After a read that found nothing: nothing because the group, the host (or the host's place in the group) or the item is
     /// absent throws; nothing on a present host or group is an answer. The group is asked first, so a host is never said to
-    /// be outside a group that doesn't exist. An item node's read filters on its key, so an empty answer on a present host
+    /// be outside a group that doesn't exist. An item resource's read filters on its key, so an empty answer on a present host
     /// means the key is not there.
     /// </summary>
     internal async Task ThrowIfAbsentAsync(CancellationToken cancellationToken)
@@ -171,55 +171,55 @@ public abstract class ZabbixNode
         return group?.GroupId is { } id ? [id] : [];
     }
 
-    /// <summary>The latest value of every item beneath this node (<c>item.get</c> with <c>lastvalue</c>); an item with no value in the server's history period (24 hours unless set otherwise) yields nothing. <see cref="ZabbixItemResource.FindLastAsync"/> reads one item's older value from its history.</summary>
+    /// <summary>The latest value of every item beneath this resource (<c>item.get</c> with <c>lastvalue</c>); an item with no value in the server's history period (24 hours unless set otherwise) yields nothing. <see cref="ZabbixItemResource.FindLastAsync"/> reads one item's older value from its history.</summary>
     /// <param name="cancellationToken">A cancellation token, which reaches the socket.</param>
     /// <returns>Each collected item's last value, stamped with its host.</returns>
-    /// <exception cref="ZabbixNotFoundException">This node's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
-    public virtual async IAsyncEnumerable<ZabbixValue> GetLatestAsync([EnumeratorCancellation] CancellationToken cancellationToken = default)
+    /// <exception cref="ZabbixNotFoundException">This resource's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
+    public virtual async IAsyncEnumerable<ZabbixValue> EnumerateLastValuesAsync([EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         var keys = new ZabbixItemKeyReport(Logger);
-        await foreach (ZabbixItem item in GetItemsAsync(cancellationToken).ConfigureAwait(false))
+        await foreach (ZabbixItem item in EnumerateItemsAsync(cancellationToken).ConfigureAwait(false))
             if (ToValue(item, keys) is { } value) yield return value;
     }
 
-    /// <summary>The history of every item beneath this node from an instant until now; see <see cref="GetHistoryAsync(DateTimeOffset, DateTimeOffset?, CancellationToken)"/>.</summary>
+    /// <summary>The history of every item beneath this resource from an instant until now; see <see cref="EnumerateHistoryAsync(DateTimeOffset, DateTimeOffset?, CancellationToken)"/>.</summary>
     /// <param name="from">The start, inclusive.</param>
     /// <param name="cancellationToken">A cancellation token, which reaches the socket.</param>
-    /// <returns>The values collected since <paramref name="from"/>, in clock order across every item beneath this node.</returns>
-    /// <exception cref="ZabbixNotFoundException">This node's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
+    /// <returns>The values collected since <paramref name="from"/>, in clock order across every item beneath this resource.</returns>
+    /// <exception cref="ZabbixNotFoundException">This resource's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
     /// <exception cref="InvalidDataException">The reply carries a row without a value, or a row of an item that wasn't asked for.</exception>
-    public IAsyncEnumerable<ZabbixValue> GetHistoryAsync(DateTimeOffset from, CancellationToken cancellationToken = default) => GetHistoryAsync(from, null, cancellationToken);
+    public IAsyncEnumerable<ZabbixValue> EnumerateHistoryAsync(DateTimeOffset from, CancellationToken cancellationToken = default) => EnumerateHistoryAsync(from, null, cancellationToken);
 
-    /// <summary>The history of every item beneath this node over the last <paramref name="window"/>, until now; see <see cref="GetHistoryAsync(DateTimeOffset, DateTimeOffset?, CancellationToken)"/>.</summary>
+    /// <summary>The history of every item beneath this resource over the last <paramref name="window"/>, until now; see <see cref="EnumerateHistoryAsync(DateTimeOffset, DateTimeOffset?, CancellationToken)"/>.</summary>
     /// <param name="window">How far back to read, from now on the client's <see cref="TimeProvider"/>.</param>
     /// <param name="cancellationToken">A cancellation token, which reaches the socket.</param>
-    /// <returns>The values collected in the window, in clock order across every item beneath this node.</returns>
-    /// <exception cref="ZabbixNotFoundException">This node's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
+    /// <returns>The values collected in the window, in clock order across every item beneath this resource.</returns>
+    /// <exception cref="ZabbixNotFoundException">This resource's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
     /// <exception cref="InvalidDataException">The reply carries a row without a value, or a row of an item that wasn't asked for.</exception>
-    public IAsyncEnumerable<ZabbixValue> GetHistoryAsync(TimeSpan window, CancellationToken cancellationToken = default) => GetHistoryAsync(Client.Time.GetUtcNow() - window, null, cancellationToken);
+    public IAsyncEnumerable<ZabbixValue> EnumerateHistoryAsync(TimeSpan window, CancellationToken cancellationToken = default) => EnumerateHistoryAsync(Client.Time.GetUtcNow() - window, null, cancellationToken);
 
     /// <summary>
-    /// The history of every item beneath this node between two instants, in clock order across every item and value type
+    /// The history of every item beneath this resource between two instants, in clock order across every item and value type
     /// (<c>history.get</c>, paged; a second that fills a page is read whole, so nothing is truncated).
     /// </summary>
     /// <param name="from">The start, inclusive.</param>
     /// <param name="to">The end, inclusive; now when <see langword="null"/>.</param>
     /// <param name="cancellationToken">A cancellation token, which reaches the socket.</param>
-    /// <returns>The values collected in the window, in clock order across every item beneath this node.</returns>
+    /// <returns>The values collected in the window, in clock order across every item beneath this resource.</returns>
     /// <remarks>
     /// One <c>history.get</c> cursor per value type the items have, merged into one time line in clock order; each cursor
     /// reads a saturated second whole, so nothing is truncated. Rows outside <c>[from, to]</c> to the nanosecond are
     /// left out (the API's bounds are whole seconds).
     /// </remarks>
-    /// <exception cref="ZabbixNotFoundException">This node's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
+    /// <exception cref="ZabbixNotFoundException">This resource's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
     /// <exception cref="InvalidDataException">The reply carries a row without a value, or a row of an item that wasn't asked for.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1716:Identifiers should not match keywords",
         Justification = "The window is from and to, as the history.get parameters' TimeFrom and TimeTo are; a Visual Basic caller writes [to].")]
-    public virtual async IAsyncEnumerable<ZabbixValue> GetHistoryAsync(DateTimeOffset from, DateTimeOffset? to, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    public virtual async IAsyncEnumerable<ZabbixValue> EnumerateHistoryAsync(DateTimeOffset from, DateTimeOffset? to, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         var keys = new ZabbixItemKeyReport(Logger);
         Dictionary<ZabbixItemId, (string HostName, ZabbixItemKey Key, ZabbixItemValueType Type)> items = [];
-        await foreach (ZabbixItem item in GetItemsAsync(cancellationToken).ConfigureAwait(false))
+        await foreach (ZabbixItem item in EnumerateItemsAsync(cancellationToken).ConfigureAwait(false))
             if (item is { ItemId: { } id, ValueType: { } type, HostName: { } host } && keys.TryRead(item, out ZabbixItemKey key)) items[id] = (host, key, type);
 
         ZabbixClock start = from;
@@ -247,45 +247,45 @@ public abstract class ZabbixNode
                 : throw new InvalidDataException($"The history.get reply carries a row of item {row.Record.ItemId?.ToString(CultureInfo.InvariantCulture) ?? "(none)"}, which was not asked for.");
     }
 
-    /// <summary>The hourly trends of every numeric item beneath this node from an instant until now; see <see cref="GetTrendsAsync(DateTimeOffset, DateTimeOffset?, CancellationToken)"/>.</summary>
+    /// <summary>The hourly trends of every numeric item beneath this resource from an instant until now; see <see cref="EnumerateTrendsAsync(DateTimeOffset, DateTimeOffset?, CancellationToken)"/>.</summary>
     /// <param name="from">The start: the first hour is the one that starts then or next.</param>
     /// <param name="cancellationToken">A cancellation token, which reaches the socket.</param>
-    /// <returns>The hours since <paramref name="from"/>, in clock order across every item beneath this node.</returns>
-    /// <exception cref="ZabbixNotFoundException">This node's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
+    /// <returns>The hours since <paramref name="from"/>, in clock order across every item beneath this resource.</returns>
+    /// <exception cref="ZabbixNotFoundException">This resource's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
     /// <exception cref="InvalidDataException">The reply carries an incomplete row, or a row of an item that wasn't asked for.</exception>
-    public IAsyncEnumerable<ZabbixTrend> GetTrendsAsync(DateTimeOffset from, CancellationToken cancellationToken = default) => GetTrendsAsync(from, null, cancellationToken);
+    public IAsyncEnumerable<ZabbixTrend> EnumerateTrendsAsync(DateTimeOffset from, CancellationToken cancellationToken = default) => EnumerateTrendsAsync(from, null, cancellationToken);
 
-    /// <summary>The hourly trends of every numeric item beneath this node over the last <paramref name="window"/>, until now; see <see cref="GetTrendsAsync(DateTimeOffset, DateTimeOffset?, CancellationToken)"/>.</summary>
+    /// <summary>The hourly trends of every numeric item beneath this resource over the last <paramref name="window"/>, until now; see <see cref="EnumerateTrendsAsync(DateTimeOffset, DateTimeOffset?, CancellationToken)"/>.</summary>
     /// <param name="window">How far back to read, from now on the client's <see cref="TimeProvider"/>.</param>
     /// <param name="cancellationToken">A cancellation token, which reaches the socket.</param>
-    /// <returns>The hours that started in the window, in clock order across every item beneath this node.</returns>
-    /// <exception cref="ZabbixNotFoundException">This node's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
+    /// <returns>The hours that started in the window, in clock order across every item beneath this resource.</returns>
+    /// <exception cref="ZabbixNotFoundException">This resource's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
     /// <exception cref="InvalidDataException">The reply carries an incomplete row, or a row of an item that wasn't asked for.</exception>
-    public IAsyncEnumerable<ZabbixTrend> GetTrendsAsync(TimeSpan window, CancellationToken cancellationToken = default) => GetTrendsAsync(Client.Time.GetUtcNow() - window, null, cancellationToken);
+    public IAsyncEnumerable<ZabbixTrend> EnumerateTrendsAsync(TimeSpan window, CancellationToken cancellationToken = default) => EnumerateTrendsAsync(Client.Time.GetUtcNow() - window, null, cancellationToken);
 
     /// <summary>
-    /// The hourly trends of every numeric item beneath this node, of the hours that start between two instants, in clock
+    /// The hourly trends of every numeric item beneath this resource, of the hours that start between two instants, in clock
     /// order across every item (<c>trend.get</c>, read a stretch of time after another).
     /// </summary>
     /// <param name="from">The start, inclusive.</param>
     /// <param name="to">The end, inclusive; now when <see langword="null"/>.</param>
     /// <param name="cancellationToken">A cancellation token, which reaches the socket.</param>
-    /// <returns>The hours in the window, in clock order across every item beneath this node, and by item within an hour.</returns>
+    /// <returns>The hours in the window, in clock order across every item beneath this resource, and by item within an hour.</returns>
     /// <remarks>
     /// Only items whose type of information is numeric have trends, so the others are left out, as is an item that keeps
     /// none. The server writes an hour's trend once the hour is over, so the hour under way isn't there. Prefer this to
-    /// <see cref="GetHistoryAsync(DateTimeOffset, DateTimeOffset?, CancellationToken)"/> for weeks and months: it reads one
+    /// <see cref="EnumerateHistoryAsync(DateTimeOffset, DateTimeOffset?, CancellationToken)"/> for weeks and months: it reads one
     /// row an hour, and trends are kept after the history is gone.
     /// </remarks>
-    /// <exception cref="ZabbixNotFoundException">This node's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
+    /// <exception cref="ZabbixNotFoundException">This resource's host, group or item does not exist, or its host is not in the host group it was reached through.</exception>
     /// <exception cref="InvalidDataException">The reply carries an incomplete row, or a row of an item that wasn't asked for.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1716:Identifiers should not match keywords",
         Justification = "The window is from and to, as the trend.get parameters' TimeFrom and TimeTo are; a Visual Basic caller writes [to].")]
-    public virtual async IAsyncEnumerable<ZabbixTrend> GetTrendsAsync(DateTimeOffset from, DateTimeOffset? to, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    public virtual async IAsyncEnumerable<ZabbixTrend> EnumerateTrendsAsync(DateTimeOffset from, DateTimeOffset? to, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         var keys = new ZabbixItemKeyReport(Logger);
         Dictionary<ZabbixItemId, (string HostName, ZabbixItemKey Key)> items = [];
-        await foreach (ZabbixItem item in GetItemsAsync(cancellationToken).ConfigureAwait(false))
+        await foreach (ZabbixItem item in EnumerateItemsAsync(cancellationToken).ConfigureAwait(false))
             if (item is { ItemId: { } id, ValueType: ZabbixItemValueType.Float or ZabbixItemValueType.Unsigned, HostName: { } host } && keys.TryRead(item, out ZabbixItemKey key)) items[id] = (host, key);
         if (items.Count == 0) yield break;
 
@@ -298,7 +298,7 @@ public abstract class ZabbixNode
         }
     }
 
-    /// <summary>Observes this node under <paramref name="plan"/>: the watcher reads what the node's items collected since its last read, on its own heartbeat from construction (or from its first reader, when the plan says <see cref="ZabbixWatchPlan.StartsOnFirstReader"/>), whether or not anyone is reading, and yields every value in clock order.</summary>
+    /// <summary>Observes this resource under <paramref name="plan"/>: the watcher reads what the resource's items collected since its last read, on its own heartbeat from construction (or from its first reader, when the plan says <see cref="ZabbixWatchPlan.StartsOnFirstReader"/>), whether or not anyone is reading, and yields every value in clock order.</summary>
     /// <param name="plan">How often, and how a reader is buffered.</param>
     /// <returns>The running watcher.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="plan"/> is <see langword="null"/>.</exception>
@@ -308,7 +308,7 @@ public abstract class ZabbixNode
     public virtual ZabbixWatcher Watch(ZabbixWatchPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        return new ZabbixPollingWatcher(this, plan, Logger);                                      // the tree logs under ZabbixNode, its public type
+        return new ZabbixPollingWatcher(this, plan, Logger);                                      // the tree logs under ZabbixResource, its public type
     }
 
     internal static ZabbixValue? ToValue(ZabbixItem item, ZabbixItemKeyReport keys)

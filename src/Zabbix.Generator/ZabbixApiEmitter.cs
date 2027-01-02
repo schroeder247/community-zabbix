@@ -917,7 +917,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
     /// <c>CreateAsync("web-02", [groupId], h =&gt; h.Status = …)</c>, as the Azure SDK's options are, a required one too, so
     /// a lambda can change what a short create filled in for it (an item created from a typed key is named after its key
     /// until the lambda names it). An id the request requires is set once, by its constructor or an initializer, so a
-    /// node's <c>UpdateAsync</c> lambda can't change the id it updates. A record nested in a request, and what a read
+    /// resource's <c>UpdateAsync</c> lambda can't change the id it updates. A record nested in a request, and what a read
     /// returns, are values: <c>with</c> makes a changed copy.
     /// </summary>
     private static string Setter(TypeDescription t, FieldDescription field, bool required)
@@ -1491,7 +1491,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         code.Append("    /// <summary>For a type that derives from this client to substitute it in a test; every call is virtual, or calls one that is. A client built\n");
         code.Append("    /// this way has no transport, so a call it does not override fails.</summary>\n");
         code.Append("    protected ").Append(client).Append("()\n    {\n    }\n\n");
-        // null only in a client built for mocking: a call it doesn't override says so, as the hand-written clients and nodes do
+        // null only in a client built for mocking: a call it doesn't override says so, as the hand-written clients and resources do
         const string VersionRead = "global::System.Func<global::System.Threading.CancellationToken, global::System.Threading.Tasks.Task<global::System.Version>>";
         const string Mocked = "throw new global::System.InvalidOperationException(\"The client was built for mocking, and this member is not overridden.\")";
         code.Append("    private readonly global::Community.Zabbix.IZabbixTransport? _transport;\n\n");
@@ -2002,8 +2002,8 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
             ConfiguredExample: limit is null ? string.Empty : Example("// at most 10, with every field", "var " + found + " = await " + client + ".ListAsync(q =>", "{", "    q.Output = ZabbixOutput.Extend;", "    q." + Member(limit.Name) + " = 10;", "});")), body.ToString());
         if (m.Shape != "get-list" || !_types.ContainsKey(record)) return;
         if (!required) EmitGetById(code, service, m, record, parameters, result);
-        if (enumerated is not null) EmitEnumerate(code, service, m, enumerated, parameters, Throws(m.Api, gated, refused));
-        else if (byIds is not null) EmitEnumerateByIds(code, service, m, byIds, parameters, validation, argumentDoc + Throws(m.Api, gated, refused));
+        if (enumerated is not null) EmitEnumerate(code, service, m, enumerated, parameters, required, Throws(m.Api, gated, refused));
+        else if (byIds is not null) EmitEnumerateByIds(code, service, m, byIds, parameters, required, validation, argumentDoc + Throws(m.Api, gated, refused));
         if (m.Count)
         {
             var count = new StringBuilder(filtered ? "        global::Community.Zabbix.ZabbixGetConditions.ThrowIfEmptyList(parameters.Filter, nameof(parameters));\n" : string.Empty).Append(selection).Append(gate);
@@ -2011,27 +2011,41 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
             EmitOutputChecks(count, Method(service, m), selects);
             count.Append("        return global::Community.Zabbix.ZabbixApiResults.ReadCount(await Transport.SendAsync(").Append(Lit(m.Api)).Append(", global::Community.Zabbix.ZabbixApiResults.Counting(parameters, ").Append(Root(parameters)).Append("), ")
                 .Append(Root("global::System.Text.Json.Nodes.JsonNode")).Append(", cancellationToken).ConfigureAwait(false), ").Append(Lit(m.Api)).Append(");\n");
+            // CountAsync is the int every LINQ count is, through LongCountAsync, which queries and the cmdlets call
             EmitReads(code, new Reads(
-                "CountAsync", parameters, "global::System.Threading.Tasks.Task<long>", required,
+                "CountAsync", parameters, "global::System.Threading.Tasks.Task<int>", required,
                 Everything: "Counts every " + noun + ", without reading them. Calls <c>" + m.Api + "</c> with <c>countOutput</c>.",
                 EverythingReturns: "How many objects there are.",
                 Selecting: "Counts the " + nouns + " that the parameters select, without reading them. Calls <c>" + m.Api + "</c> with <c>countOutput</c>.",
                 Configured: "Counts the " + nouns + " that the parameters select, without reading them. Calls <c>" + m.Api + "</c> with <c>countOutput</c> and the parameters <paramref name=\"configure\"/> fills.",
                 ParametersDoc: "What to select.",
                 Returns: "How many objects the parameters select.",
+                Details: Overflow + argumentDoc + Throws(m.Api, gated, refused) + Remarks(m, emulated: false) + Manual(m),
+                Attributes: Versioning(m.Since, m.Removed, m.Replacement, "    "),
+                EverythingExample: Example("int count = await " + client + ".CountAsync();")), "        return checked((int)await LongCountAsync(parameters, cancellationToken).ConfigureAwait(false));\n");
+            EmitReads(code, new Reads(
+                "LongCountAsync", parameters, "global::System.Threading.Tasks.Task<long>", required,
+                Everything: "Counts every " + noun + " as a 64-bit integer, without reading them. Calls <c>" + m.Api + "</c> with <c>countOutput</c>.",
+                EverythingReturns: "How many objects there are.",
+                Selecting: "Counts the " + nouns + " that the parameters select as a 64-bit integer, without reading them. Calls <c>" + m.Api + "</c> with <c>countOutput</c>.",
+                Configured: "Counts the " + nouns + " that the parameters select as a 64-bit integer, without reading them. Calls <c>" + m.Api + "</c> with <c>countOutput</c> and the parameters <paramref name=\"configure\"/> fills.",
+                ParametersDoc: "What to select.",
+                Returns: "How many objects the parameters select.",
                 Details: argumentDoc + Throws(m.Api, gated, refused) + Remarks(m, emulated: false) + Manual(m),
                 Attributes: Versioning(m.Since, m.Removed, m.Replacement, "    "),
-                EverythingExample: Example("long count = await " + client + ".CountAsync();")), count.ToString());
+                EverythingExample: Example("long count = await " + client + ".LongCountAsync();")), count.ToString());
         }
     }
 
     /// <summary>
-    /// The words of one read verb, <c>ListAsync</c> or <c>CountAsync</c>: its types, whether its parameters are required, and
+    /// The words of one read verb, <c>ListAsync</c>, <c>CountAsync</c> or <c>LongCountAsync</c>: its types, whether its parameters are required, and
     /// what each of its overloads says.
     /// </summary>
     private sealed record Reads(string Verb, string Parameters, string ReturnType, bool Required, string Everything, string EverythingReturns,
         string Selecting, string Configured, string ParametersDoc, string Returns, string Details, string Attributes,
         string EverythingExample = "", string ConfiguredExample = "");
+
+    private const string Overflow = "    /// <exception cref=\"global::System.OverflowException\">There are more than <see cref=\"int.MaxValue\"/> objects: use <c>LongCountAsync</c>.</exception>\n";
 
     private const string Token = "global::System.Threading.CancellationToken";
 
@@ -2123,7 +2137,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
     /// when the call is made, not when the enumeration starts. A caller's lower bound on the cursor's field seeds the
     /// cursor, an upper bound ends the read, and a limit caps the total.
     /// </summary>
-    private void EmitEnumerate(StringBuilder code, ServiceDescription service, MethodDescription m, PagedRead p, string parameters, string throws)
+    private void EmitEnumerate(StringBuilder code, ServiceDescription service, MethodDescription m, PagedRead p, string parameters, bool required, string throws)
     {
         string nouns = Nouns(service).Many;
         string item = Variable(service);
@@ -2139,6 +2153,10 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
                 : "the id after the last one read, so no object is read twice.")
             + " The first page starts at the lower bound the parameters set, if any, and no page goes back before it; an upper bound is sent on every page and ends the read."
             + " The exceptions of each page's call are thrown by the enumeration. <see cref=\"ListAsync(" + parameters.Replace("global::", string.Empty) + ", System.Threading.CancellationToken)\"/> reads one reply instead.</remarks>\n";
+
+        if (!required)
+            EmitEnumerateEverything(code, m, p.Record, parameters, "Reads every " + Nouns(service).One + ", page by page, as they're enumerated. Calls <c>" + m.Api + "</c> for each page, in <c>" + p.SortWire + "</c> order, 5,000 to a request.",
+                "in <c>" + p.SortWire + "</c> order", throws + remarks, service, item);
 
         // The lambda form fills the parameters and hands them to the parameters form, as ListAsync's two forms do, so a
         // stored query enumerates as a written one and an override of the parameters form serves both.
@@ -2172,6 +2190,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         code.Append(remarks);
         code.Append(Manual(m));
         code.Append(Versioning(m.Since, m.Removed, m.Replacement, "    "));
+        if (!required) code.Append("    [global::System.Runtime.CompilerServices.OverloadResolutionPriority(1)]\n");
         code.Append("    public virtual global::System.Collections.Generic.IAsyncEnumerable<").Append(p.Record).Append("> EnumerateAsync(").Append(parameters).Append(" parameters, ").Append(Token).Append(" cancellationToken = default)\n    {\n");
         code.Append("        global::System.ArgumentNullException.ThrowIfNull(parameters);\n");
         code.Append("        if (parameters.Sort is not null) throw new global::System.ArgumentException(").Append(Lit("EnumerateAsync sorts by " + p.SortWire + " to page; leave Sort unset.")).Append(", nameof(parameters));\n");
@@ -2232,18 +2251,18 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         // Hosts, groups and items additionally expose the monitoring tree.
         if (s_namedNodes.Contains(service.Object))
         {
-            string type = service.Object == "host" ? "ZabbixHostNode" : "ZabbixHostGroupNode";
+            string type = service.Object == "host" ? "ZabbixHostResource" : "ZabbixHostGroupResource";
             EmitNamedLookup(code, service, m, read, get, id, type, element, parameters, null);
             return;
         }
         if (service.Object == "item" || _ids.Of(service.Object) is not { } own) return;
         bool deletes = service.Methods.Any(d => d.Name == "DeleteAsync" && d.Parameters == "list:id" && d.Result.StartsWith("ids:", StringComparison.Ordinal));
         string? update = deletes ? UpdateById(service) : null;
-        string node = "global::Community.Zabbix." + (update is not null ? "ZabbixUpdatableObjectNode<" + element + ", " + own + ", " + update + ">" : "ZabbixObjectNode<" + element + ", " + own + ">");
+        string node = "global::Community.Zabbix." + (update is not null ? "ZabbixUpdatableObjectResource<" + element + ", " + own + ", " + update + ">" : "ZabbixObjectResource<" + element + ", " + own + ">");
         code.Append("\n    /// <summary>One <c>").Append(service.Object).Append("</c>, by its id; no call is made until it's asked.</summary>\n");
-        code.Append("    /// <param name=\"id\">The object's id.</param>\n    /// <returns>The object's node.</returns>\n");
+        code.Append("    /// <param name=\"id\">The object's id.</param>\n    /// <returns>The object's resource.</returns>\n");
         code.Append("    public virtual ").Append(node).Append(" ById(").Append(own).Append(" id) => new(id, ").Append(Lit(service.Object)).Append(", FindAsync");
-        // the node fills in its id and sends the request through UpdateAsync, so a test double that overrides it serves the node too
+        // the resource fills in its id and sends the request through UpdateAsync, so a test double that overrides it serves the resource too
         if (update is not null) code.Append(", DeleteAsync, static objectId => new ").Append(update).Append("(objectId), UpdateAsync");
         code.Append(");\n");
         EmitNamedLookup(code, service, m, read, get, id, node, element, parameters, update);
@@ -2264,7 +2283,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
             .Append(name is null ? "ForId(" : "ForName(").Append(Lit(service.Object)).Append(name is null ? ", id.Value);\n" : ", name);\n");
     }
 
-    // The clients whose object has a name unique to it, which open a node by it as hosts and host groups do (ADR 0018,
+    // The clients whose object has a name unique to it, which open a resource by it as hosts and host groups do (ADR 0018,
     // section 5): by the field ZabbixCmdletEmitter.EntityNameField picks, host for a template, username for a user, name for
     // the others. Each refuses a second object of the name on create and update ('... already exists.', checkDuplicates in its
     // API class). Left out, as one name can be several objects: a token (unique to its user), a script (to its menu path), a
@@ -2276,8 +2295,8 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         "proxy", "proxygroup", "regexp", "report", "role", "sla", "template", "templategroup", "user", "usergroup",
     };
 
-    // ByName returns the node ById does without making a call. The node's first read is one get filtered
-    // by the name, through the list get, so a type that overrides that for a test serves the node too.
+    // ByName returns the resource ById does without making a call. The resource's first read is one get filtered
+    // by the name, through the list get, so a type that overrides that for a test serves the resource too.
     private static void EmitNamedLookup(StringBuilder code, ServiceDescription service, MethodDescription m, TypeDescription read, TypeDescription get, FieldDescription id,
         string node, string element, string parameters, string? update)
     {
@@ -2295,7 +2314,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         {
             code.Append("\n    /// <summary>One <c>").Append(service.Object).Append("</c>, by its ").Append(what).Append(" (<c>").Append(name.Wire).Append("</c>), which is unique to it; no call is made until it's asked.</summary>\n");
             code.Append("    /// <param name=\"name\">The object's ").Append(what).Append(".</param>\n");
-            code.Append("    /// <returns>The object's node, the one its id reaches too. Its first read is one <c>").Append(m.Api).Append("</c> filtered by the ").Append(what)
+            code.Append("    /// <returns>The object's resource, the one its id reaches too. Its first read is one <c>").Append(m.Api).Append("</c> filtered by the ").Append(what)
                 .Append(", and a missing one throws <see cref=\"global::Community.Zabbix.ZabbixNotFoundException\"/> there.</returns>\n");
             code.Append("    /// <exception cref=\"global::System.ArgumentNullException\"><paramref name=\"name\"/> is <see langword=\"null\"/>.</exception>\n");
             code.Append("    /// <exception cref=\"global::System.ArgumentException\"><paramref name=\"name\"/> is empty or white space.</exception>\n");
@@ -2328,14 +2347,14 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
     internal static bool HasOwnId(ServiceDescription service, TypeDescription get)
         => service.IdField is not null || get.Fields.Any(f => f.Wire == "preservekeys");
 
-    // The objects whose nodes are written by hand, a host's and a host group's: one node type whether reached by id or by name.
+    // The objects whose resources are written by hand, a host's and a host group's: one resource type whether reached by id or by name.
     private static readonly HashSet<string> s_namedNodes = new(StringComparer.Ordinal) { "host", "hostgroup" };
 
     // The objects whose FindAsync and ById are written by hand, beside the client.
     private static readonly HashSet<string> s_ownFind = new(StringComparer.Ordinal) { "event" };
 
-    // The request a node of this client updates its object with, when the update takes several and requires only the
-    // object's id: the node's UpdateAsync builds it from the id and a lambda sets the rest.
+    // The request a resource of this client updates its object with, when the update takes several and requires only the
+    // object's id: the resource's UpdateAsync builds it from the id and a lambda sets the rest.
     private string? UpdateById(ServiceDescription service)
     {
         if (service.Methods.FirstOrDefault(u => u.Name == "UpdateAsync" && u.Batch && u.Parameters.StartsWith("list:object:", StringComparison.Ordinal) && u.Result.StartsWith("ids:", StringComparison.Ordinal)) is not { } method) return null;

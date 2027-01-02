@@ -41,7 +41,7 @@ The rules say which parts of the frontend, services, modules, API methods and ac
 ### Example 1: Create a role that sees problems and may not use the API
 
 ```powershell
-$rules = New-ZbxRoleRule -UIDefaultAccess:$false -UI (New-ZbxRoleAccess 'monitoring.problems' -Status) -ApiAccess:$false
+$rules = New-ZbxRoleRule -UIDefaultAccess:$false -UI (New-ZbxRoleAccess 'monitoring.problems' -Allowed) -ApiAccess:$false
 New-ZbxRole -Name 'Read-only operators' -Type User -Rules $rules | Select-Object Name, Type
 ```
 

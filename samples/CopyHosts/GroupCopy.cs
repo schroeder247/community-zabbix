@@ -47,7 +47,7 @@ internal sealed class GroupCopy(ZabbixClient zabbix, TimeProvider time)
     public async Task<List<ItemCount>> CountItemsAsync(IEnumerable<ZabbixHost> hosts, CancellationToken cancellationToken)
     {
         await using ZabbixBatch batch = zabbix.CreateBatch();
-        List<(string Host, ZabbixBatchCall<long> Source, ZabbixBatchCall<long> Copy)> calls = [];
+        List<(string Host, ZabbixBatchCall<int> Source, ZabbixBatchCall<int> Copy)> calls = [];
         foreach (ZabbixHost host in hosts)
         {
             string name = host.HostName!;

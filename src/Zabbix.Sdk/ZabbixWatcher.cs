@@ -15,8 +15,8 @@ namespace Community.Zabbix;
 /// <see cref="DroppedCount"/> until the watcher is disposed; it never delays a poll.
 /// </summary>
 /// <remarks>
-/// A class, not an interface, as the client and the nodes are: a member added later is virtual with a default, which no
-/// derived type has to write. <see cref="ZabbixNode.Watch(ZabbixWatchPlan)"/> returns the SDK's own; a test stands in for
+/// A class, not an interface, as the client and the resources are: a member added later is virtual with a default, which no
+/// derived type has to write. <see cref="ZabbixResource.Watch(ZabbixWatchPlan)"/> returns the SDK's own; a test stands in for
 /// one by deriving from it, through the protected constructor.
 /// <para>
 /// The SDK's watcher is thread-safe: any thread may read its state or take a reader, and each reader has one consumer.

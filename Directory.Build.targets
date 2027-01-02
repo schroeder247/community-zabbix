@@ -154,7 +154,7 @@ Evaluated AFTER each project body: the conditions here read what the project dec
       ~override Community.Zabbix.ZabbixNetworkDiscoveryRuleId.Equals(object obj) -&gt; bool
       ~override Community.Zabbix.ZabbixProxyGroupId.Equals(object obj) -&gt; bool
       ~override Community.Zabbix.ZabbixProxyId.Equals(object obj) -&gt; bool
-      ~override Community.Zabbix.ZabbixRegExpId.Equals(object obj) -&gt; bool
+      ~override Community.Zabbix.ZabbixRegularExpressionId.Equals(object obj) -&gt; bool
       ~override Community.Zabbix.ZabbixReportId.Equals(object obj) -&gt; bool
       ~override Community.Zabbix.ZabbixRoleId.Equals(object obj) -&gt; bool
       ~override Community.Zabbix.ZabbixScriptId.Equals(object obj) -&gt; bool

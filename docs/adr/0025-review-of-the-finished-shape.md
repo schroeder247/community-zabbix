@@ -97,7 +97,7 @@ building a progress report or a proxy page still had to import a layer.
   useful default, and a member added later can be virtual with one. The review proposed a concrete class with virtual
   members; abstract keeps a test's subclass honest about every member.
 - `IZabbixNode`, `IZabbixReadable` and `IZabbixWatchable` are deleted, not made internal: nothing consumed them, and
-  internal interfaces under public virtual members fail CA2119. Reads and `Watch` are virtual members of `ZabbixNode`
+  internal interfaces under public virtual members fail CA2119. Reads and `Watch` are virtual members of `ZabbixResource`
   and `ZabbixClient`.
 - `LastPollFailure` keeps the latest failed tick's exception until a tick succeeds. It is written before
   `FailedPollCount` counts the failure, so a reader that sees the count move sees the failure.
@@ -152,7 +152,7 @@ building a progress report or a proxy page still had to import a layer.
 - The connector has two doors on the host builder: `builder.AddZabbixConnector()` binds `Zabbix:Connector`, and
   `builder.AddZabbixConnector(name)` binds `Zabbix:Connectors:{name}`. A connector has no builder, so both return the
   host's builder.
-- `Bind(path)` on a builder whose container has no `IConfiguration`, such as a `CreateBuilder`'s, throws at the call,
+- `BindConfiguration(path)` on a builder whose container has no `IConfiguration`, such as a `CreateBuilder`'s, throws at the call,
   naming `Bind(section)`. That holds for every component, the API client included.
 
 ### 7. PowerShell
@@ -163,7 +163,7 @@ building a progress report or a proxy page still had to import a layer.
   name is `-KeyName`, with no `-Key` alias: the module's alias rule refuses a former spelling, and nothing has shipped.
   `Port`, `InterfacePort` and `Timeout` stay on the reviewed list: the API's macro-taking `ZabbixPort` and
   `ZabbixDuration` beside a listener's port number and a command's wait.
-- `Copy-ZbxHost` and `Copy-ZbxTemplate` call the SDK's copy (`ZabbixHostNode.CopyAsync`, the new
+- `Copy-ZbxHost` and `Copy-ZbxTemplate` call the SDK's copy (`ZabbixHostResource.CopyAsync`, the new
   `ZabbixTemplateClient.CopyAsync`) and refuse a second source for one `-NewName`.
 - Every `-Session` takes the session by value, never by property name. `Test-ZbxAgentItem`'s optional `-Session` is
   the exception: its pipeline carries keys.

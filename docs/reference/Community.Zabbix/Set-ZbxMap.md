@@ -28,9 +28,9 @@ Set-ZbxMap
    [-MarkElements <bool>]
    [-ShowUnacknowledged <ZabbixMapShowUnacknowledged>]
    [-GridSize <int>]
-   [-GridShow <bool>]
-   [-GridAlign <bool>]
-   [-LabelFormat <bool>]
+   [-ShowGrid <bool>]
+   [-AlignToGrid <bool>]
+   [-AdvancedLabels <bool>]
    [-LabelTypeHost <ZabbixMapLabelType>]
    [-LabelTypeHostGroup <ZabbixMapLabelType>]
    [-LabelTypeTrigger <ZabbixMapLabelType>]
@@ -85,9 +85,9 @@ Set-ZbxMap
    [-MarkElements <bool>]
    [-ShowUnacknowledged <ZabbixMapShowUnacknowledged>]
    [-GridSize <int>]
-   [-GridShow <bool>]
-   [-GridAlign <bool>]
-   [-LabelFormat <bool>]
+   [-ShowGrid <bool>]
+   [-AlignToGrid <bool>]
+   [-AdvancedLabels <bool>]
    [-LabelTypeHost <ZabbixMapLabelType>]
    [-LabelTypeHostGroup <ZabbixMapLabelType>]
    [-LabelTypeTrigger <ZabbixMapLabelType>]
@@ -142,9 +142,9 @@ Set-ZbxMap
    [-MarkElements <bool>]
    [-ShowUnacknowledged <ZabbixMapShowUnacknowledged>]
    [-GridSize <int>]
-   [-GridShow <bool>]
-   [-GridAlign <bool>]
-   [-LabelFormat <bool>]
+   [-ShowGrid <bool>]
+   [-AlignToGrid <bool>]
+   [-AdvancedLabels <bool>]
    [-LabelTypeHost <ZabbixMapLabelType>]
    [-LabelTypeHostGroup <ZabbixMapLabelType>]
    [-LabelTypeTrigger <ZabbixMapLabelType>]
@@ -492,7 +492,7 @@ Grid spacing, in pixels, that map elements snap to: 20, 40, 50, 75 or 100. Defau
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -GridShow
+### -ShowGrid
 
 Whether the grid is drawn when editing the map.
 
@@ -507,7 +507,7 @@ Whether the grid is drawn when editing the map.
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -GridAlign
+### -AlignToGrid
 
 Whether elements snap to the grid when moved.
 
@@ -522,7 +522,7 @@ Whether elements snap to the grid when moved.
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -LabelFormat
+### -AdvancedLabels
 
 Whether advanced labels are used: false applies one label type to all elements, true enables a separate label type and custom label per element type. Defaults to false.
 
@@ -992,7 +992,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixReference<ZabbixImage>`: Bound to -Background (ByPropertyName). A name, an id, or the object itself: a ZabbixImage that a Get- command wrote.
 - `ZabbixMapLabelType`: Bound to -LabelType (ByPropertyName), -LabelTypeHost (ByPropertyName), -LabelTypeHostGroup (ByPropertyName), -LabelTypeTrigger (ByPropertyName), -LabelTypeMap (ByPropertyName), -LabelTypeImage (ByPropertyName). What a map element's label shows.
 - `ZabbixMapLabelLocation`: Bound to -LabelLocation (ByPropertyName). Where a map element's label is placed.
-- `bool`: Bound to -Highlight (ByPropertyName), -MarkElements (ByPropertyName), -GridShow (ByPropertyName), -GridAlign (ByPropertyName), -LabelFormat (ByPropertyName), -ExpandMacros (ByPropertyName), -Private (ByPropertyName), -ShowSuppressed (ByPropertyName). True or false.
+- `bool`: Bound to -Highlight (ByPropertyName), -MarkElements (ByPropertyName), -ShowGrid (ByPropertyName), -AlignToGrid (ByPropertyName), -AdvancedLabels (ByPropertyName), -ExpandMacros (ByPropertyName), -Private (ByPropertyName), -ShowSuppressed (ByPropertyName). True or false.
 - `ZabbixMapExpandProblem`: Bound to -ExpandProblem (ByPropertyName). How a map shows the problems of an element.
 - `ZabbixMapShowUnacknowledged`: Bound to -ShowUnacknowledged (ByPropertyName). Which problems a map shows by acknowledgement.
 - `ZabbixReference<ZabbixIconMap>`: Bound to -IconMap (ByPropertyName). A name, an id, or the object itself: a ZabbixIconMap that a Get- command wrote.

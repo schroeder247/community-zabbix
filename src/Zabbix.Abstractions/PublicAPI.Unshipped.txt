@@ -3205,38 +3205,38 @@ Community.Zabbix.ZabbixProxyId.TryFormat(System.Span<char> destination, out int 
 Community.Zabbix.ZabbixProxyId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
 static Community.Zabbix.ZabbixProxyId.Parse(string! s) -> Community.Zabbix.ZabbixProxyId
 static Community.Zabbix.ZabbixProxyId.Parse(string! s, System.IFormatProvider? provider) -> Community.Zabbix.ZabbixProxyId
-static Community.Zabbix.ZabbixRegExpId.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Community.Zabbix.ZabbixRegExpId
-Community.Zabbix.ZabbixRegExpId
-Community.Zabbix.ZabbixRegExpId.Equals(Community.Zabbix.ZabbixRegExpId other) -> bool
-Community.Zabbix.ZabbixRegExpId.ZabbixRegExpId() -> void
-override Community.Zabbix.ZabbixRegExpId.GetHashCode() -> int
+static Community.Zabbix.ZabbixRegularExpressionId.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Community.Zabbix.ZabbixRegularExpressionId
+Community.Zabbix.ZabbixRegularExpressionId
+Community.Zabbix.ZabbixRegularExpressionId.Equals(Community.Zabbix.ZabbixRegularExpressionId other) -> bool
+Community.Zabbix.ZabbixRegularExpressionId.ZabbixRegularExpressionId() -> void
+override Community.Zabbix.ZabbixRegularExpressionId.GetHashCode() -> int
 static Community.Zabbix.ZabbixMacroName.operator ==(Community.Zabbix.ZabbixMacroName left, Community.Zabbix.ZabbixMacroName right) -> bool
-static Community.Zabbix.ZabbixRegExpId.operator !=(Community.Zabbix.ZabbixRegExpId left, Community.Zabbix.ZabbixRegExpId right) -> bool
-static Community.Zabbix.ZabbixRegExpId.operator ==(Community.Zabbix.ZabbixRegExpId left, Community.Zabbix.ZabbixRegExpId right) -> bool
-~override Community.Zabbix.ZabbixRegExpId.Equals(object obj) -> bool
-static Community.Zabbix.ZabbixRegExpId.TryParse(string? s, System.IFormatProvider? provider, out Community.Zabbix.ZabbixRegExpId result) -> bool
-static Community.Zabbix.ZabbixRegExpId.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Community.Zabbix.ZabbixRegExpId result) -> bool
-static Community.Zabbix.ZabbixRegExpId.Parse(System.ReadOnlySpan<byte> utf8Text, System.IFormatProvider? provider) -> Community.Zabbix.ZabbixRegExpId
-static Community.Zabbix.ZabbixRegExpId.TryParse(System.ReadOnlySpan<byte> utf8Text, System.IFormatProvider? provider, out Community.Zabbix.ZabbixRegExpId result) -> bool
-Community.Zabbix.ZabbixRegExpId.ZabbixRegExpId(ulong value) -> void
-Community.Zabbix.ZabbixRegExpId.Value.get -> ulong
-static Community.Zabbix.ZabbixRegExpId.implicit operator Community.Zabbix.ZabbixRegExpId(ulong value) -> Community.Zabbix.ZabbixRegExpId
-static Community.Zabbix.ZabbixRegExpId.explicit operator ulong(Community.Zabbix.ZabbixRegExpId id) -> ulong
-static Community.Zabbix.ZabbixRegExpId.FromUInt64(ulong value) -> Community.Zabbix.ZabbixRegExpId
-Community.Zabbix.ZabbixRegExpId.ToUInt64() -> ulong
-Community.Zabbix.ZabbixRegExpId.CompareTo(Community.Zabbix.ZabbixRegExpId other) -> int
-Community.Zabbix.ZabbixRegExpId.CompareTo(object? obj) -> int
-static Community.Zabbix.ZabbixRegExpId.operator <(Community.Zabbix.ZabbixRegExpId left, Community.Zabbix.ZabbixRegExpId right) -> bool
-static Community.Zabbix.ZabbixRegExpId.operator >(Community.Zabbix.ZabbixRegExpId left, Community.Zabbix.ZabbixRegExpId right) -> bool
-static Community.Zabbix.ZabbixRegExpId.operator <=(Community.Zabbix.ZabbixRegExpId left, Community.Zabbix.ZabbixRegExpId right) -> bool
-static Community.Zabbix.ZabbixRegExpId.operator >=(Community.Zabbix.ZabbixRegExpId left, Community.Zabbix.ZabbixRegExpId right) -> bool
-override Community.Zabbix.ZabbixRegExpId.ToString() -> string!
-Community.Zabbix.ZabbixRegExpId.ToString(System.IFormatProvider? provider) -> string!
-Community.Zabbix.ZabbixRegExpId.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
-Community.Zabbix.ZabbixRegExpId.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
-Community.Zabbix.ZabbixRegExpId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
-static Community.Zabbix.ZabbixRegExpId.Parse(string! s) -> Community.Zabbix.ZabbixRegExpId
-static Community.Zabbix.ZabbixRegExpId.Parse(string! s, System.IFormatProvider? provider) -> Community.Zabbix.ZabbixRegExpId
+static Community.Zabbix.ZabbixRegularExpressionId.operator !=(Community.Zabbix.ZabbixRegularExpressionId left, Community.Zabbix.ZabbixRegularExpressionId right) -> bool
+static Community.Zabbix.ZabbixRegularExpressionId.operator ==(Community.Zabbix.ZabbixRegularExpressionId left, Community.Zabbix.ZabbixRegularExpressionId right) -> bool
+~override Community.Zabbix.ZabbixRegularExpressionId.Equals(object obj) -> bool
+static Community.Zabbix.ZabbixRegularExpressionId.TryParse(string? s, System.IFormatProvider? provider, out Community.Zabbix.ZabbixRegularExpressionId result) -> bool
+static Community.Zabbix.ZabbixRegularExpressionId.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Community.Zabbix.ZabbixRegularExpressionId result) -> bool
+static Community.Zabbix.ZabbixRegularExpressionId.Parse(System.ReadOnlySpan<byte> utf8Text, System.IFormatProvider? provider) -> Community.Zabbix.ZabbixRegularExpressionId
+static Community.Zabbix.ZabbixRegularExpressionId.TryParse(System.ReadOnlySpan<byte> utf8Text, System.IFormatProvider? provider, out Community.Zabbix.ZabbixRegularExpressionId result) -> bool
+Community.Zabbix.ZabbixRegularExpressionId.ZabbixRegularExpressionId(ulong value) -> void
+Community.Zabbix.ZabbixRegularExpressionId.Value.get -> ulong
+static Community.Zabbix.ZabbixRegularExpressionId.implicit operator Community.Zabbix.ZabbixRegularExpressionId(ulong value) -> Community.Zabbix.ZabbixRegularExpressionId
+static Community.Zabbix.ZabbixRegularExpressionId.explicit operator ulong(Community.Zabbix.ZabbixRegularExpressionId id) -> ulong
+static Community.Zabbix.ZabbixRegularExpressionId.FromUInt64(ulong value) -> Community.Zabbix.ZabbixRegularExpressionId
+Community.Zabbix.ZabbixRegularExpressionId.ToUInt64() -> ulong
+Community.Zabbix.ZabbixRegularExpressionId.CompareTo(Community.Zabbix.ZabbixRegularExpressionId other) -> int
+Community.Zabbix.ZabbixRegularExpressionId.CompareTo(object? obj) -> int
+static Community.Zabbix.ZabbixRegularExpressionId.operator <(Community.Zabbix.ZabbixRegularExpressionId left, Community.Zabbix.ZabbixRegularExpressionId right) -> bool
+static Community.Zabbix.ZabbixRegularExpressionId.operator >(Community.Zabbix.ZabbixRegularExpressionId left, Community.Zabbix.ZabbixRegularExpressionId right) -> bool
+static Community.Zabbix.ZabbixRegularExpressionId.operator <=(Community.Zabbix.ZabbixRegularExpressionId left, Community.Zabbix.ZabbixRegularExpressionId right) -> bool
+static Community.Zabbix.ZabbixRegularExpressionId.operator >=(Community.Zabbix.ZabbixRegularExpressionId left, Community.Zabbix.ZabbixRegularExpressionId right) -> bool
+override Community.Zabbix.ZabbixRegularExpressionId.ToString() -> string!
+Community.Zabbix.ZabbixRegularExpressionId.ToString(System.IFormatProvider? provider) -> string!
+Community.Zabbix.ZabbixRegularExpressionId.ToString(string? format, System.IFormatProvider? formatProvider) -> string!
+Community.Zabbix.ZabbixRegularExpressionId.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+Community.Zabbix.ZabbixRegularExpressionId.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+static Community.Zabbix.ZabbixRegularExpressionId.Parse(string! s) -> Community.Zabbix.ZabbixRegularExpressionId
+static Community.Zabbix.ZabbixRegularExpressionId.Parse(string! s, System.IFormatProvider? provider) -> Community.Zabbix.ZabbixRegularExpressionId
 static Community.Zabbix.ZabbixReportId.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Community.Zabbix.ZabbixReportId
 Community.Zabbix.ZabbixReportId
 Community.Zabbix.ZabbixReportId.Equals(Community.Zabbix.ZabbixReportId other) -> bool

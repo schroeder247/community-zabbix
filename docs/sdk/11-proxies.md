@@ -334,7 +334,7 @@ await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01"
 | --- | --- | --- |
 | `OnTask` | Both | Runs a task the server hands back, and returns the result to upload, or `null` for a task that has none, such as check-now. `ZabbixProxyTaskResult.Completed(task, output)` and `Failed(task, error)` make the result, with the type that answers the task's kind and the task's clock, time to live and parent. Tasks run one at a time, apart from the exchange that brought them, so a long command holds no upload; the handler's token is the proxy's stopping. Without it, tasks are only logged (event 7015). A handler that throws is logged (event 7018), and a remote command is reported as failed. |
 | `AddProvider` | Both | Adds a page of your own values to each upload. A provider that throws is skipped for that turn (event 7017). |
-| `OnConfiguration` | Passive | Can veto a pushed configuration: return `ZabbixProxyConfigurationVerdict.Refuse(reason)`, or `ZabbixProxyConfigurationVerdict.Accepted` to take it. A veto keeps the configuration held, and the server reads the reason (event 7032). A handler that throws keeps it too, and is logged (event 7034). |
+| `OnConfiguration` | Passive | Can veto a pushed configuration. The handler takes a `ZabbixProxyConfigurationContext`, with the configuration pushed as `Incoming` and the one held as `Current`: return `ZabbixProxyConfigurationVerdict.Refuse(reason)`, or `ZabbixProxyConfigurationVerdict.Accepted` to take it. A veto keeps the configuration held, and the server reads the reason (event 7032). A handler that throws keeps it too, and is logged (event 7034). |
 | `OnStatistics` | Both | Answers `zabbix.stats` for the internal statistics: the handler takes the request, a `ZabbixProxyStatisticsRequest`, and returns a `ZabbixServerStatistics`, written as the wire client reads it. Without it, the reply's `data` is empty. |
 | `OnQueue` | Both | Answers `zabbix.stats` for the queue (the request's `Type` is `Queue`): the handler takes the request, with the queue's `From` and `To`, and returns the count. Without it, the reply's `data` is empty. |
 
@@ -389,7 +389,7 @@ using Community.Zabbix;
 await using ZabbixPassiveProxy proxy = ZabbixPassiveProxy.CreateBuilder("dmz-proxy")
     .WithVersion("7.4")
     .AllowServer(IPAddress.Parse("192.0.2.10"))
-    .OnConfiguration((incoming, held, cancellationToken) => ValueTask.FromResult(incoming.Hosts.Count > 10_000
+    .OnConfiguration((context, cancellationToken) => ValueTask.FromResult(context.Incoming.Hosts.Count > 10_000
         ? ZabbixProxyConfigurationVerdict.Refuse("This proxy takes at most 10,000 hosts.")
         : ZabbixProxyConfigurationVerdict.Accepted))
     .Build();
@@ -573,7 +573,7 @@ await builder.Build().RunAsync();
 - The proxy is a keyed service under its name: `GetRequiredKeyedService<ZabbixActiveProxy>("proxy-01")`, or
   `GetRequiredKeyedService<ZabbixPassiveProxy>("dmz-proxy")`. Registering a name again continues setting up the same proxy.
 - The container owns the proxy. Disposing the one you resolve leaves it running, and the container disposes it at shutdown.
-- `UseStore` also takes the container, as `(provider, policy, loggers, time, meters)`.
+- `UseStore`'s callback takes a `ZabbixStoreContext`, whose `Services` is the container.
 - `AddZabbixActiveProxy` and `AddZabbixPassiveProxy` on `services.AddHealthChecks()` add `zabbix-active-proxy-{name}` or
   `zabbix-passive-proxy-{name}`, with the `zabbix` and `proxy` tags, unless you pass a `name` and `tags` of your own. An active
   proxy's check reports its uploads as an agent's check does, and a passive proxy's its store and the pages the server took. Each

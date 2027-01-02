@@ -108,7 +108,8 @@ Each of these gives the same client, with the same HTTP pipeline and resilience:
 | To | Use |
 | --- | --- |
 | Pass the address and a credential | `new ZabbixClient(endpoint, token)`, with a `NetworkCredential` or a `ZabbixCredential` in place of the token if you need one |
-| Set more | `ZabbixClient.CreateBuilder()`, its verbs, and `Build()` |
+| Pass options you hold | `new ZabbixClient(options)`, or `new ZabbixClient(endpoint, credential, options)`. The client copies the options. |
+| Set more, such as a retry rule or a proxy | `ZabbixClient.CreateBuilder()`, its verbs, and `Build()` |
 | Share a client in an application with a host | `AddZabbixClient`, with the same verbs. See [In an application with a host](#in-an-application-with-a-host). |
 
 The builder's verbs apply in the order you call them. `WithEndpoint` and one credential (`WithToken`, `WithLogin` or
@@ -117,7 +118,7 @@ The builder's verbs apply in the order you call them. `WithEndpoint` and one cre
 
 - `Build()` checks the options with the rules a host checks at start. If they don't validate, it throws `InvalidOperationException`,
   with each failure in the `OptionsValidationException` inside. A constructor checks the same rules, and throws `ArgumentException`
-  naming `endpoint` instead, with the same `OptionsValidationException` inside: what you passed it is what's wrong.
+  naming `endpoint` or `options` instead, with the same `OptionsValidationException` inside: what you passed it is what's wrong.
 - `Build()` runs once. To build another client, create another builder.
 - You must dispose the client you build. The logger factory you pass to `UseLogging` stays yours.
 - Without `UseLogging`, the client logs nowhere. Its traces and metrics still flow, because activity sources and meters are
@@ -236,7 +237,7 @@ object's methods, with typed records.
 
 ```csharp
 var enabled = await zabbix.Hosts.ListAsync(q => q.Filter.Status = [ZabbixHostStatus.Enabled]);
-long webHosts = await zabbix.Hosts.CountAsync(q => q.Search.VisibleName = "web");
+int webHosts = await zabbix.Hosts.CountAsync(q => q.Search.VisibleName = "web");
 
 ZabbixHost host = await zabbix.Hosts.GetByNameAsync("Zabbix server");        // one host, by name
 ZabbixHost same = await zabbix.Hosts.GetAsync(host.HostId!.Value);    // the same host, by id
@@ -245,7 +246,7 @@ ZabbixHost tagged = await zabbix.Hosts.GetByNameAsync("Zabbix server", p => p.Se
 ```
 
 `ZabbixHostReadOptions` lets a single host read select fields and related objects, here its tags. The host id or technical name fixes the selection. To add tags and keep the ones a host has, call
-`AddTagsAsync` on the node: an update's `Tags` replaces them all.
+`AddTagsAsync` on the resource: an update's `Tags` replaces them all.
 
 `Zabbix server` is the host a new server monitors itself as, and group 4 is its group, `Zabbix servers`, on a new server.
 
@@ -258,7 +259,7 @@ var firstPage = await zabbix.Hosts.ListAsync(new() { Limit = 20 });
 ```
 
 Use `ById` or `ByName` to keep a selection for more than one operation. They make no request and cache no results.
-A handle scopes each read to the same object. The indexed forms remain available for compatibility.
+A handle scopes each read to the same object. The SDK has no indexers that reach an object.
 
 ```csharp
 var ping = zabbix.Hosts.ByName("web-01").Items.ByKey("agent.ping");
@@ -274,18 +275,18 @@ A client takes a name where Zabbix gives each of its objects a name of its own: 
 | `FindByNameAsync(name)` | Looks up a unique name. Hosts and templates use their technical name. Users use their username. | The record or `null` |
 | `ListAsync` | Reads the objects its parameters select. Pass a lambda that sets them, a `*GetParameters` record, or nothing for every object. | The records |
 | `FindAsync` | Reads one object by id, on a client whose objects have an id of their own: history and trends, whose rows share their item's id, have none. For an event, see [Find one object by a name or id](03-linq-queries.md#find-one-object-by-a-name-or-id). | The record, or `null` when there's none you may read |
-| `CountAsync` | Counts objects, with the same parameters (`countOutput`) | The count |
+| `CountAsync` | Counts objects, with the same parameters (`countOutput`) | The count, an `int`. `LongCountAsync` returns a `long`, for more than `int.MaxValue` rows of history or trends. |
 | `CreateAsync`, `UpdateAsync` | Changes one object or several | The ids the server answered |
 | `DeleteAsync` | Deletes one object or several | For several, the ids the server answered. For one, nothing. |
-| `ById(id)` | Open a resource for `GetAsync`, `FindAsync`, and `UpdateAsync` and `DeleteAsync` where the API changes and deletes it. It makes no call until you ask. | A node |
-| `ByName(name)` | Open the same resource by its unique name where the client supports it | A node |
-| `EnumerateAsync` | Reads what its parameters select page by page, on every list read that has ids or a cursor. See below. | The records, one at a time |
+| `ById(id)` | Open a resource for `GetAsync`, `FindAsync`, and `UpdateAsync` and `DeleteAsync` where the API changes and deletes it. It makes no call until you ask. | A resource |
+| `ByName(name)` | Open the same resource by its unique name where the client supports it | A resource |
+| `EnumerateAsync` | Reads what its parameters select page by page, or everything without them, on every list read that has ids or a cursor. See below. | The records, one at a time |
 
 To write the same reads as a query, `zabbix.Hosts.Where(h => h.Status == ZabbixHostStatus.Enabled).ToListAsync()`, see
 [Query with LINQ](03-linq-queries.md).
 
 - `Hosts.ByName("web-01")` takes a host's name, and `HostGroups.ByName("Linux servers")` a group's. `Hosts.ById(10084)` and `HostGroups.ById(5)` take
-  their ids and give the same node. Each node reads, finds, updates, and deletes its object, a host's reaches its items,
+  their ids and give the same resource. Each resource reads, finds, updates, and deletes its object, a host's reaches its items,
   `Hosts.ByName("web-01").Items.ByKey("system.uptime")`, and a group's its hosts, `HostGroups.ByName("Linux servers").Hosts.ByName("web-01")`. See
   [6. Read and watch values](06-read-and-watch-values.md).
 - A `Get…Async` throws `ZabbixNotFoundException` when there's nothing to return, and its `Find…Async` returns `null`.
@@ -363,7 +364,7 @@ var items = await zabbix.Items.ListAsync(q => q.HostIds = [serverId]);
 
 ## Create and update objects
 
-A create takes the fields the API requires, and a lambda that sets any of the others. A node changes its object with a lambda, and
+A create takes the fields the API requires, and a lambda that sets any of the others. A resource changes its object with a lambda, and
 fills in the object's id.
 
 ```csharp
@@ -407,11 +408,11 @@ ZabbixHostGroup servers = await zabbix.HostGroups.GetByNameAsync("Linux servers"
 ZabbixHostId web04 = await zabbix.Hosts.CreateAsync(new("web-04", [new(servers)]) { Templates = [new(active)] });
 ```
 
-- An item is created under a host node too. The node reads the host's id once, and a missing host throws
+- An item is created under a host resource too. The resource reads the host's id once, and a missing host throws
   `ZabbixNotFoundException` before anything is written:
   `await zabbix.Hosts.ByName("web-02").Items.CreateAsync(pending, ZabbixItemType.Trapper)`.
 
-- A node by name reads its object's id first, and throws `ZabbixNotFoundException` when there's none. A node by id sends the update
+- A resource by name reads its object's id first, and throws `ZabbixNotFoundException` when there's none. A resource by id sends the update
   without reading. The lambda can't change the id: a request's required members are set once.
 - A value nested in a request needs no `new`. A group is its id, a tag or a macro is a pair, a switch is a `bool`, a choice is an
   enum, and a length of time is a `TimeSpan`: `Tags = [("env", "prod")]`, `Delay = TimeSpan.FromMinutes(5)`.
@@ -438,7 +439,7 @@ ZabbixHostId web04 = await zabbix.Hosts.CreateAsync(new("web-04", [new(servers)]
 
 ### Delete objects
 
-A node deletes its object, and a client deletes one object or several by id. Deleting a host deletes its items. The sections
+A resource deletes its object, and a client deletes one object or several by id. Deleting a host deletes its items. The sections
 after this one, and chapters 3 and 4, still use `web-02` and its item, so run this only if you stop here:
 [chapter 4's clean-up](04-api-at-scale.md#clean-up) deletes what the three chapters create.
 
@@ -759,7 +760,7 @@ foreach (ZabbixHost host in lab)
 Console.WriteLine($"enabled {lab.Count}");
 ```
 
-With only `web-02` tagged, it prints `disabled 1`, then `enabled 1`. A node by id, `Hosts.ById(id)`, sends the update without reading
+With only `web-02` tagged, it prints `disabled 1`, then `enabled 1`. A resource by id, `Hosts.ById(id)`, sends the update without reading
 the host first. The lambda sets only `Status`, so nothing else
 changes. [Chapter 3](03-linq-queries.md#act-on-what-a-query-selects) does the same in one call with a query.
 

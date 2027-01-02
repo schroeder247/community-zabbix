@@ -552,7 +552,6 @@ public sealed class ParameterShapeTests
             "Script: Reference, String",
             "Server: DnsEndPoint, String",
             "ServiceTag: Record, ZabbixTagFilter",
-            "Status: Boolean, Enum",
             "Step: Int32, Record",
             "Stop: Boolean, Enum",
             "Tag: Record, String, ZabbixTagFilter",

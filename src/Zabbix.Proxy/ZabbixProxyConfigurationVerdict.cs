@@ -13,7 +13,7 @@ namespace Community.Zabbix;
 /// </summary>
 /// <example>
 /// <code language="csharp">
-/// builder.OnConfiguration((incoming, held, cancellationToken) => ValueTask.FromResult(incoming.Hosts.Count > 10_000
+/// builder.OnConfiguration((context, cancellationToken) => ValueTask.FromResult(context.Incoming.Hosts.Count > 10_000
 ///     ? ZabbixProxyConfigurationVerdict.Refuse("This proxy takes at most 10,000 hosts.")
 ///     : ZabbixProxyConfigurationVerdict.Accepted));
 /// </code>

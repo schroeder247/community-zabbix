@@ -62,7 +62,7 @@ public sealed class CallerScenarioTests
 
         long last = await zabbix.Hosts.ByName("web-01").GetLastAsync(Requests, cancellationToken);
         double load = await zabbix.Hosts.ByName("web-01").GetLastAsync(ZabbixItemKeys.Cpu.Load(), cancellationToken);
-        await foreach (ZabbixSample<long> sample in zabbix.Hosts.ByName("web-01").GetHistoryAsync(Requests, TimeSpan.FromHours(1), cancellationToken)) _ = sample.Value + last + load + created.Value + hosts.Count + web.Count + host.HostName!.Length;
+        await foreach (ZabbixSample<long> sample in zabbix.Hosts.ByName("web-01").EnumerateHistoryAsync(Requests, TimeSpan.FromHours(1), cancellationToken)) _ = sample.Value + last + load + created.Value + hosts.Count + web.Count + host.HostName!.Length;
     }
 
     private static async Task WireAsync(CancellationToken cancellationToken)

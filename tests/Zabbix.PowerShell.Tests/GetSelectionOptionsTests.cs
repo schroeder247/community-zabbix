@@ -25,7 +25,7 @@ public sealed class GetSelectionOptionsTests
     [InlineData("Get-ZbxUserGroup -Filter @{filter=@{proxy_mode=1}}", "usergroup.get")]
     [InlineData("Get-ZbxProxy -TlsIssuer 'abc*'", "proxy.get")]
     [InlineData("Get-ZbxProxy -TlsIssuer 'abc*','def*'", "proxy.get")]
-    [InlineData("Get-ZbxRegExp -Description 'abc*'", "regexp.get")]
+    [InlineData("Get-ZbxRegularExpression -Description 'abc*'", "regexp.get")]
     [InlineData("Get-ZbxEvent -SortField rowscount", "event.get")]
     public async Task Unsupported_selections_report_one_error_and_never_read(string command, string method)
     {

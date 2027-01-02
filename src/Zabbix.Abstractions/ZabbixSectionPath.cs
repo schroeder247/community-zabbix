@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Community.Zabbix;
 
 /// <summary>
-/// The check every <c>Bind(configurationSectionPath)</c> makes at the call: a path is read from the host's configuration, the
+/// The check every <c>BindConfiguration(configurationSectionPath)</c> makes at the call: a path is read from the host's configuration, the
 /// <see cref="IConfiguration"/> in the container, so a builder over a container without one, such as a <c>CreateBuilder</c>'s,
 /// is refused there, naming the verb that works, rather than when the options are first read.
 /// </summary>

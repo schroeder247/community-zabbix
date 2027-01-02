@@ -16,12 +16,12 @@ needs a Super admin's connection.
 #>
 #region Keep audit records for a year
 # A period is a time with a unit; the housekeeper deletes older records on its next run.
-Set-ZbxHousekeeping -HousekeepingAuditMode $true -HousekeepingAudit '365d' -PassThru | Select-Object HousekeepingAuditMode, HousekeepingAudit
+Set-ZbxHousekeeping -HousekeepingAuditEnabled $true -HousekeepingAudit '365d' -PassThru | Select-Object HousekeepingAuditEnabled, HousekeepingAudit
 #endregion
 
 #region Preview overriding every item's history period
-# With HousekeepingHistoryGlobal, the one period applies to every item; -WhatIf makes no change.
-Set-ZbxHousekeeping -HousekeepingHistoryGlobal $true -HousekeepingHistory '90d' -WhatIf
+# With OverrideItemHistoryPeriod, the one period applies to every item; -WhatIf makes no change.
+Set-ZbxHousekeeping -OverrideItemHistoryPeriod $true -HousekeepingHistory '90d' -WhatIf
 #endregion
 
-Set-ZbxHousekeeping -HousekeepingAuditMode $before.HousekeepingAuditMode -HousekeepingAudit $before.HousekeepingAudit
+Set-ZbxHousekeeping -HousekeepingAuditEnabled $before.HousekeepingAuditEnabled -HousekeepingAudit $before.HousekeepingAudit

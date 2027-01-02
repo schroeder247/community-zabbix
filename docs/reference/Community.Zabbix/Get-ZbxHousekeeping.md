@@ -22,7 +22,7 @@ The Get-ZbxHousekeeping cmdlet reads the housekeeping settings with housekeeping
 ### Example 1: Read how long history and trends are kept
 
 ```powershell
-Get-ZbxHousekeeping | Select-Object HousekeepingHistoryGlobal, HousekeepingHistory, HousekeepingTrendsGlobal, HousekeepingTrends
+Get-ZbxHousekeeping | Select-Object OverrideItemHistoryPeriod, HousekeepingHistory, OverrideItemTrendPeriod, HousekeepingTrends
 ```
 
 A period is a time with a unit, such as 31d or 365d.

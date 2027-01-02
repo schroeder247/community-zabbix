@@ -69,22 +69,22 @@ internal sealed class ZabbixTreeTelemetry : ZabbixLayerTelemetry
     }
 
     /// <summary>Opens a watcher tick.</summary>
-    /// <param name="scope">The watched node's depth.</param>
+    /// <param name="scope">The watched resource's depth.</param>
     /// <returns>The operation.</returns>
     internal ZabbixOperation StartWatcherTick(string scope)
         => Start(WatcherTickSpan, ActivityKind.Internal, new TagList { { OperationTag, "watcher.tick" }, { ScopeTag, scope } });
 
     /// <summary>Counts a completed watcher tick.</summary>
-    /// <param name="scope">The watched node's depth.</param>
+    /// <param name="scope">The watched resource's depth.</param>
     internal void Polled(string scope) => _polls.Add(1, new KeyValuePair<string, object?>(ScopeTag, scope));
 
     /// <summary>Counts a failed watcher tick.</summary>
-    /// <param name="scope">The watched node's depth.</param>
+    /// <param name="scope">The watched resource's depth.</param>
     /// <param name="errorType">What failed, as the tick's span says it (<see cref="ZabbixApiErrorType"/>).</param>
     internal void PollFailed(string scope, string errorType)
         => _failures.Add(1, new KeyValuePair<string, object?>(ScopeTag, scope), new KeyValuePair<string, object?>("error.type", errorType));
 
     /// <summary>Counts a value a reader's bound shed.</summary>
-    /// <param name="scope">The watched node's depth.</param>
+    /// <param name="scope">The watched resource's depth.</param>
     internal void Dropped(string scope) => _dropped.Add(1, new KeyValuePair<string, object?>(ScopeTag, scope));
 }

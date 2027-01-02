@@ -86,7 +86,7 @@ Most existing Zabbix automation scripts use the official [`zabbix_utils`](https:
 | `api.configuration.export` / `import` / `importcompare` | `zabbix.Configuration.ExportAsync` / `ImportAsync` / `ImportCompareAsync` | `Export-ZbxConfiguration`, `Import-ZbxConfiguration`, `Compare-ZbxConfiguration`, `Test-ZbxConfiguration` |
 | `api.maintenance.create(...)` | `zabbix.Maintenances.CreateAsync(...)` | `New-ZbxMaintenance` |
 | `api.problem.get` + `event.acknowledge` | `zabbix.Problems.ListAsync` / `AcknowledgeAsync` | `Get-ZbxProblem` + `Confirm-ZbxProblem` |
-| `api.history.get` / `api.trend.get` | `GetHistoryAsync` / `GetTrendsAsync` | `Get-ZbxHistory` / `Get-ZbxTrend` |
+| `api.history.get` / `api.trend.get` | `EnumerateHistoryAsync` / `EnumerateTrendsAsync` | `Get-ZbxHistory` / `Get-ZbxTrend` |
 | `api.sla.getsli(...)` | `zabbix.Slas.GetSliAsync(...)` | `Get-ZbxSli` |
 | `Sender(server, port, chunk_size=250).send([ItemValue(...)])` | `ZabbixWireClient.SendAsync(...)` | `Send-ZbxData` |
 | `Sender(use_config=True)` | `AddZabbixAgentFile(...)` | Explicit connection parameters |

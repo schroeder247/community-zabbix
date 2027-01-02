@@ -299,7 +299,7 @@ Each entry says what kind it is:
   standard resilience handler's concurrency limiter admits 1,000 calls at once and queues none: the next call fails at
   once with an `HttpRequestException` whose inner exception is Polly's `RateLimiterRejectedException`
   (`ConfigureResilience(r => r.RateLimiter.DefaultRateLimiterOptions.QueueLimit = …)` changes it). A watch
-  plan's interval applies to every node it watches; a node cannot poll at its own interval.
+  plan's interval applies to every resource it watches; a resource cannot poll at its own interval.
 - **An agent's meters are read on its interval.** *Deliberate limit.*
   A push agent sends the values a meter recorded since its last interval when
   the next one closes, or when it stops; a measurement recorded after the stop's close isn't sent. A series, once made, stays until

@@ -87,7 +87,7 @@ public sealed class ZabbixNamesTests
     [InlineData("UserUsrgrpRequest", "UserGroupRequest")]
     [InlineData("NetworkDiscoveryRule", "NetworkDiscoveryRule")]
     [InlineData("SlaExcludedDowntime", "SlaExcludedDowntime")]
-    [InlineData("RegExpExpression", "RegExpExpression")]
+    [InlineData("RegularExpressionPart", "RegularExpressionPart")]
     [InlineData("HostTagRequest", "HostTagRequest")]
     public void A_record_or_enum_is_named_by_its_words_a_repeated_word_said_once(string name, string named)
         => Assert.Equal(named, ZabbixNames.TypeName(name));
@@ -106,12 +106,12 @@ public sealed class ZabbixNamesTests
     [Fact]
     public void Every_record_and_enum_name_part_the_vocabulary_cannot_split_is_a_reviewed_abbreviation()
     {
-        // reg and exp: RegExp, the regexp object's own name; regex: the import rule's globalRegex; sli: an SLA's service
+        // sli: an SLA's service
         // level indicator (sla.getsli); h and v: HAlign and VAlign (halign, valign: a map shape's label alignment); y: the Y
         // axis of GraphYAxisType and GraphYAxisSide; a, h, i, p and u: the letters of the two-letter acronyms the
         // respellings write in capitals (HANode, the host interface's UseIP, the role rules' UI), which a name split at each
         // capital reads one at a time. Every other part of every name is words.
-        string[] reviewed = ["a", "exp", "h", "i", "p", "reg", "regex", "sli", "u", "v", "y"];
+        string[] reviewed = ["a", "h", "i", "p", "sli", "u", "v", "y"];
 
         string[] unsplit = [.. Description.Types.Select(t => t.Name).Concat(Description.Enums.Select(e => e.Name)).SelectMany(ZabbixNames.UnsplitType).Distinct().Order(StringComparer.Ordinal)];
 
@@ -139,12 +139,12 @@ public sealed class ZabbixNamesTests
     [Fact]
     public void Every_enum_member_name_part_the_vocabulary_cannot_split_is_a_reviewed_abbreviation()
     {
-        // The record and field gaps again (exp, reg, regex), the letters of the two-letter acronyms written in capitals (a,
+        // The field gap again (regex), the letters of the two-letter acronyms written in capitals (a,
         // h, i and p: HANode, DiscoveredHostIP, IP), and the parts a member name keeps as one word on purpose: aes192c,
         // aes256c and v2c (cipher and SNMP version names); d, n, v and x (Pie3D, AtLeastN, V1, XPath); hashi, corp,
         // cyber and ark (HashiCorp and CyberArk, the vendors' own spelling); b, c and e (the host inventory's lettered
         // fields: SerialNoB, UrlC, SoftwareAppE); o and s (its OS, a two-letter acronym in capitals).
-        string[] reviewed = ["a", "aes192c", "aes256c", "ark", "b", "c", "corp", "cyber", "d", "e", "exp", "h", "hashi", "i", "n", "o", "p", "reg", "regex", "s", "v", "v2c", "x"];
+        string[] reviewed = ["a", "aes192c", "aes256c", "ark", "b", "c", "corp", "cyber", "d", "e", "h", "hashi", "i", "n", "o", "p", "regex", "s", "v", "v2c", "x"];
 
         string[] unsplit = [.. Description.Enums.SelectMany(e => e.Members).Select(m => m.Name).SelectMany(ZabbixNames.UnsplitType).Distinct().Order(StringComparer.Ordinal)];
 

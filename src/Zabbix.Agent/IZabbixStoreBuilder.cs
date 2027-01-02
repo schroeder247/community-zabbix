@@ -27,7 +27,7 @@ public interface IZabbixStoreBuilder
     IServiceCollection Services { get; }
 
     /// <summary>Sets the store the component builds when it starts.</summary>
-    /// <param name="create">Builds the store from the component's container, the store's policy, and the component's logging, clock and meters; <see langword="null"/> for the in-memory store.</param>
+    /// <param name="create">Builds the store from what its context holds; <see langword="null"/> for the in-memory store.</param>
     /// <param name="kind">What the store is, which decides what the component's options may ask of it.</param>
     internal void SetStore(ZabbixStoreFactory? create, ZabbixStoreKind kind);
 }

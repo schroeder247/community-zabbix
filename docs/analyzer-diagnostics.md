@@ -95,5 +95,5 @@ batch.Add(z => z.Hosts.ListAsync());             // held for the batch
 warning ZBX2005: 'zabbix' isn't the client the batch gives this lambda, so the call is sent on its own, at once: make it on the lambda's parameter
 ```
 
-The rule also reports a service or a node kept in a variable (`_ => hosts.ListAsync()`), when the lambda doesn't use its own
+The rule also reports a service or a resource kept in a variable (`_ => hosts.ListAsync()`), when the lambda doesn't use its own
 client. It doesn't follow a call into a method of your own.

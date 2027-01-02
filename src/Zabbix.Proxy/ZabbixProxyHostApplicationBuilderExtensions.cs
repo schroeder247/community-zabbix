@@ -91,10 +91,10 @@ public static class ZabbixProxyHostApplicationBuilderExtensions
         /// <exception cref="InvalidOperationException">The builder's container has no <c>IConfiguration</c> to read the path from: pass the section, <c>Bind(section)</c>.</exception>
         /// <example>
         /// <code language="csharp">
-        /// builder.Services.AddZabbixActiveProxy("proxy-01").Bind("Zabbix:Proxies:proxy-01");
+        /// builder.Services.AddZabbixActiveProxy("proxy-01").BindConfiguration("Zabbix:Proxies:proxy-01");
         /// </code>
         /// </example>
-        public TBuilder Bind(string configurationSectionPath)
+        public TBuilder BindConfiguration(string configurationSectionPath)
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(configurationSectionPath);

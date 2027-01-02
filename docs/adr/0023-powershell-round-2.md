@@ -122,7 +122,7 @@ public partial class ZabbixConfigurationClient
         Action<ZabbixConfigurationImportRuleRequest> rules, CancellationToken cancellationToken = default);
 }
 
-public class ZabbixHostNode
+public class ZabbixHostResource
 {
     public virtual Task<ZabbixHost> CopyAsync(string newName, CancellationToken cancellationToken = default);
     public virtual Task<ZabbixHost> CopyAsync(string newName, Action<ZabbixConfigurationImportRuleRequest> rules,
@@ -146,7 +146,7 @@ public partial class ZabbixClient
 - The module reads and writes YAML and XML at its edge, with its own reader and writer, and hands the SDK JSON:
   `Export-ZbxConfiguration -Format Yaml` exports a document, then writes it as YAML; `Import-ZbxConfiguration` of a
   YAML file reads it, then imports it as JSON or sends the text as it was, as before.
-- `CopyAsync` is on the node, so it reads `zabbix.Hosts.ByName("web-01").CopyAsync("web-02")`, as `UpdateAsync` and
+- `CopyAsync` is on the resource, so it reads `zabbix.Hosts.ByName("web-01").CopyAsync("web-02")`, as `UpdateAsync` and
   `DeleteAsync` are on it. It exports, renames and imports in JSON, then reads the copy back.
 - Resolve one name with `FindByNameAsync` ([0018](0018-typed-values.md) §5). For many names use one `ListAsync` filtered by names.
   The module's `ResolveCoreAsync` stays in the module: its output is `ErrorRecord`s, which are PowerShell's.

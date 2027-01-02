@@ -148,15 +148,15 @@ using Community.Zabbix;
 
 await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("sample_site")
     .WithServer(Environment.GetEnvironmentVariable("ZABBIX_SERVER")!)
-    .UseStore((policy, loggers, time, meters) => new ZabbixMemoryStore<ZabbixValue>(policy with
+    .UseStore(context => new ZabbixMemoryStore<ZabbixValue>(context.Policy with
     {
         Admit = value =>
         {
-            if (policy.Admit?.Invoke(value) == false) return false;         // the proxy's own rule comes first
+            if (context.Policy.Admit?.Invoke(value) == false) return false;         // the proxy's own rule comes first
             Console.WriteLine($"{value.HostName} {value.Key} = {value.Value}");
             return true;
         },
-    }, loggers, time, meters))
+    }, context.LoggerFactory, context.TimeProvider, context.MeterFactory))
     .Build();
 ```
 

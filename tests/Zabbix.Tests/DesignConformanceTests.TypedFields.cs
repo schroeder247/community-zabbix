@@ -156,7 +156,7 @@ public sealed partial class DesignConformanceTests
         public string? HousekeepingHistory { get; init; }
 
         [JsonPropertyName("hk_history_mode")]
-        public bool? HousekeepingHistoryMode { get; init; }
+        public bool? HousekeepingHistoryEnabled { get; init; }
 
         [JsonPropertyName("key_")]
         public string? Key { get; init; }

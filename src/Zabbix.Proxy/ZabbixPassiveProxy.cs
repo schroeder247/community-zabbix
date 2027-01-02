@@ -426,7 +426,7 @@ public class ZabbixPassiveProxy : ZabbixComponent
                     ZabbixProxyConfigurationVerdict verdict;
                     try
                     {
-                        verdict = await onConfig(merged, held.Configuration, cancellationToken).ConfigureAwait(false);
+                        verdict = await onConfig(new ZabbixProxyConfigurationContext { Incoming = merged, Current = held.Configuration }, cancellationToken).ConfigureAwait(false);
                     }
                     catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                     {

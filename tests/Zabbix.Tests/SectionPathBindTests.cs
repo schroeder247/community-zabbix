@@ -13,14 +13,14 @@ public sealed class SectionPathBindTests
 {
     public static TheoryData<string, Action> Builders => new()
     {
-        { "Zabbix:PushAgents:a", () => ZabbixPushAgent.CreateBuilder("a").Bind("Zabbix:PushAgents:a") },
-        { "Zabbix:ActiveAgents:a", () => ZabbixActiveAgent.CreateBuilder("a").Bind("Zabbix:ActiveAgents:a") },
-        { "Zabbix:PassiveAgents:a", () => ZabbixPassiveAgent.CreateBuilder("a").Bind("Zabbix:PassiveAgents:a") },
-        { "Zabbix:Proxies:a", () => ZabbixActiveProxy.CreateBuilder("a").Bind("Zabbix:Proxies:a") },
-        { "Zabbix:Proxies:b", () => ZabbixPassiveProxy.CreateBuilder("b").Bind("Zabbix:Proxies:b") },
-        { "Zabbix:Listeners:a", () => ZabbixListener.CreateBuilder().Bind("Zabbix:Listeners:a") },
-        { "Zabbix:WireClients:a", () => ZabbixWireClient.CreateBuilder().Bind("Zabbix:WireClients:a") },
-        { "Zabbix:Clients:a", () => ZabbixClient.CreateBuilder().Bind("Zabbix:Clients:a") },
+        { "Zabbix:PushAgents:a", () => ZabbixPushAgent.CreateBuilder("a").BindConfiguration("Zabbix:PushAgents:a") },
+        { "Zabbix:ActiveAgents:a", () => ZabbixActiveAgent.CreateBuilder("a").BindConfiguration("Zabbix:ActiveAgents:a") },
+        { "Zabbix:PassiveAgents:a", () => ZabbixPassiveAgent.CreateBuilder("a").BindConfiguration("Zabbix:PassiveAgents:a") },
+        { "Zabbix:Proxies:a", () => ZabbixActiveProxy.CreateBuilder("a").BindConfiguration("Zabbix:Proxies:a") },
+        { "Zabbix:Proxies:b", () => ZabbixPassiveProxy.CreateBuilder("b").BindConfiguration("Zabbix:Proxies:b") },
+        { "Zabbix:Listeners:a", () => ZabbixListener.CreateBuilder().BindConfiguration("Zabbix:Listeners:a") },
+        { "Zabbix:WireClients:a", () => ZabbixWireClient.CreateBuilder().BindConfiguration("Zabbix:WireClients:a") },
+        { "Zabbix:Clients:a", () => ZabbixClient.CreateBuilder().BindConfiguration("Zabbix:Clients:a") },
     };
 
     [Theory]

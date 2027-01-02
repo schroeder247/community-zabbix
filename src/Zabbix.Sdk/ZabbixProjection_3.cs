@@ -156,7 +156,17 @@ public sealed class ZabbixProjection<TRecord, TParameters, TResult>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>The count; 0 without a call when no record can match.</returns>
     /// <exception cref="NotSupportedException">The get can't count.</exception>
-    public Task<long> CountAsync(CancellationToken cancellationToken = default) => _query.CountAsync(_limit, cancellationToken);
+    /// <exception cref="OverflowException">More than <see cref="int.MaxValue"/> records match: use <see cref="LongCountAsync(CancellationToken)"/>.</exception>
+    public async Task<int> CountAsync(CancellationToken cancellationToken = default) => checked((int)await LongCountAsync(cancellationToken).ConfigureAwait(false));
+
+    /// <summary>
+    /// How many records the query returns, as a 64-bit integer: <c>countOutput</c>, which Zabbix counts without sending them, and no more than
+    /// <see cref="Take"/> allows. The shape plays no part: no record is read.
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>The count; 0 without a call when no record can match.</returns>
+    /// <exception cref="NotSupportedException">The get can't count.</exception>
+    public Task<long> LongCountAsync(CancellationToken cancellationToken = default) => _query.LongCountAsync(_limit, cancellationToken);
 
     /// <summary>Whether any record matches, with <c>limit: 1</c>. The record is read and not shaped.</summary>
     /// <param name="cancellationToken">Cancels the call.</param>

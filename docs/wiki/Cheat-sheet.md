@@ -40,8 +40,8 @@ current connection.
 | Send a value | `Send-ZbxData -HostName web-01 -Key app.requests -Value 42` | `wire.SendAsync("web-01", requests, 42)` | `zabbix_sender` |
 | Read an agent's item | `Get-ZbxAgentItem -Agent web-01 -Key agent.ping` | `wire.GetAgentItemAsync("web-01", "agent.ping")` | `zabbix_get` |
 | Backfill with timestamps | `Send-ZbxHistory` | `zabbix.History.PushAsync(values)` | `history.push` |
-| Read history | `Get-ZbxItem … \| Get-ZbxHistory` | `zabbix.Hosts.ByName("web-01").Items.ByKey(key).GetHistoryAsync(from)` | `history.get` |
-| Read trends | `Get-ZbxItem … \| Get-ZbxTrend` | `zabbix.Hosts.ByName("web-01").Items.ByKey(key).GetTrendsAsync(TimeSpan.FromDays(30))` | `trend.get` |
+| Read history | `Get-ZbxItem … \| Get-ZbxHistory` | `zabbix.Hosts.ByName("web-01").Items.ByKey(key).EnumerateHistoryAsync(from)` | `history.get` |
+| Read trends | `Get-ZbxItem … \| Get-ZbxTrend` | `zabbix.Hosts.ByName("web-01").Items.ByKey(key).EnumerateTrendsAsync(TimeSpan.FromDays(30))` | `trend.get` |
 | Watch values | `Start-ZbxWatch -Name cpu -Host web-01` | `zabbix.Hosts.ByName("web-01").Watch(plan)` | polls `history.get` |
 | List problems | `Get-ZbxProblem -Severity High` | `zabbix.Problems.Where(p => p.Severity.In(ZabbixSeverity.High)).ToListAsync()` | `problem.get` |
 | Acknowledge | `Confirm-ZbxProblem -Message 'on it'` | `AcknowledgeAsync(actions)` on a problem query | `event.acknowledge` |

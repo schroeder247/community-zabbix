@@ -75,17 +75,17 @@ public static class ZabbixPassiveProxyBuilderExtensions
         /// throws is logged (event 7034) and keeps the one held, and the server reads <c>failed</c>. Without it, every
         /// configuration is taken. A later <c>OnConfiguration</c> replaces it.
         /// </summary>
-        /// <param name="handler">Takes the configuration pushed and the one held, and answers whether to take it.</param>
+        /// <param name="handler">Takes the configuration pushed beside the one held (<see cref="ZabbixProxyConfigurationContext"/>), and answers whether to take it.</param>
         /// <returns>The builder.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
         /// <example>
         /// <code language="csharp">
-        /// builder.OnConfiguration((incoming, held, cancellationToken) => ValueTask.FromResult(incoming.Hosts.Count > 10_000
+        /// builder.OnConfiguration((context, cancellationToken) => ValueTask.FromResult(context.Incoming.Hosts.Count > 10_000
         ///     ? ZabbixProxyConfigurationVerdict.Refuse("This proxy takes at most 10,000 hosts.")
         ///     : ZabbixProxyConfigurationVerdict.Accepted));
         /// </code>
         /// </example>
-        public TBuilder OnConfiguration(Func<ZabbixProxyConfiguration, ZabbixProxyConfiguration, CancellationToken, ValueTask<ZabbixProxyConfigurationVerdict>> handler)
+        public TBuilder OnConfiguration(Func<ZabbixProxyConfigurationContext, CancellationToken, ValueTask<ZabbixProxyConfigurationVerdict>> handler)
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(handler);
@@ -99,15 +99,15 @@ public static class ZabbixPassiveProxyBuilderExtensions
         /// <c>OnConfiguration(handler)</c>. A later <c>OnConfiguration</c> replaces it.
         /// </summary>
         /// <typeparam name="TService">The service the handler takes.</typeparam>
-        /// <param name="handler">Takes the service, the configuration pushed and the one held, and answers whether to take it.</param>
+        /// <param name="handler">Takes the service, and the configuration pushed beside the one held, and answers whether to take it.</param>
         /// <returns>The builder.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
-        public TBuilder OnConfiguration<TService>(Func<TService, ZabbixProxyConfiguration, ZabbixProxyConfiguration, CancellationToken, ValueTask<ZabbixProxyConfigurationVerdict>> handler)
+        public TBuilder OnConfiguration<TService>(Func<TService, ZabbixProxyConfigurationContext, CancellationToken, ValueTask<ZabbixProxyConfigurationVerdict>> handler)
             where TService : notnull
         {
             ArgumentNullException.ThrowIfNull(handler);
-            return builder.WithServices<TBuilder, TService>("OnConfiguration", (options, services) => options.ConfigurationHandler = (incoming, held, cancellationToken)
-                => ZabbixServiceDelegates.ReadAsync<TService, ZabbixProxyConfigurationVerdict>(services, (service, token) => handler(service, incoming, held, token), cancellationToken));
+            return builder.WithServices<TBuilder, TService>("OnConfiguration", (options, services) => options.ConfigurationHandler = (context, cancellationToken)
+                => ZabbixServiceDelegates.ReadAsync<TService, ZabbixProxyConfigurationVerdict>(services, (service, token) => handler(service, context, token), cancellationToken));
         }
     }
 }

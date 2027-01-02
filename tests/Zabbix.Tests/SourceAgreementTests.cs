@@ -163,7 +163,7 @@ public sealed class SourceAgreementTests
     public async Task A_last_value_older_than_the_history_period_is_read_from_history()
     {
         using Api api = Build(s => s.On("item.get", OldItem).On("history.get", """[{"itemid":"7","clock":"1699000000","ns":"5","value":"42"}]"""));
-        ZabbixItemNode item = api.Client.Hosts.ByName("db-01").Items.ByKey("daily.check");
+        ZabbixHostItemResource item = api.Client.Hosts.ByName("db-01").Items.ByKey("daily.check");
 
         ZabbixValue? found = await item.FindLastAsync(TestContext.Current.CancellationToken);
         ZabbixValue got = await item.GetLastAsync(TestContext.Current.CancellationToken);
@@ -196,7 +196,7 @@ public sealed class SourceAgreementTests
     public async Task An_item_whose_history_is_empty_is_found_null_and_got_as_not_found()
     {
         using Api api = Build(s => s.On("item.get", OldItem).On("history.get", "[]"));
-        ZabbixItemNode item = api.Client.Hosts.ByName("db-01").Items.ByKey("daily.check");
+        ZabbixHostItemResource item = api.Client.Hosts.ByName("db-01").Items.ByKey("daily.check");
 
         Assert.Null(await item.FindLastAsync(TestContext.Current.CancellationToken));
         await Assert.ThrowsAsync<ZabbixNotFoundException>(() => item.GetLastAsync(TestContext.Current.CancellationToken));

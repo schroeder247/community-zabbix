@@ -27,8 +27,21 @@ same options as keys of a configuration file.
 | `WithTimeout` | How long a call may take, retries included, or how long one method's calls may take. See [Change retries and timeouts](../sdk/02-api-client.md#change-retries-and-timeouts). |
 | `ConfigureResilience`, `AddResilience`, `ConfigureHttpClientBuilder` | The standard resilience handler's options, a strategy that runs inside it, and the builder of the client's `HttpClient`. See [Change retries and timeouts](../sdk/02-api-client.md#change-retries-and-timeouts). |
 | `Configure` | Any option, through a delegate. [Configuration](../sdk/13-configuration.md) lists the options. |
-| `Bind` | The options in a configuration section, keyed by their names. |
+| `Bind`, `BindConfiguration` | The options in a configuration section, keyed by their names: a section you hold, or the path of one in the host's configuration. |
 | `UseLogging`, `UseTimeProvider`, `UseMeterFactory` | Where the client logs, the clock it reads, and the meters it counts on. Only the builder from `CreateBuilder()` has these: in a host, the client uses the host's. |
+
+## Constructors
+
+Without a builder, a constructor takes what it needs, and throws `ArgumentException` when the options don't validate:
+
+| Constructor | What it takes |
+| --- | --- |
+| `new ZabbixClient(endpoint, token)` | The address, and an API token, a `NetworkCredential` or a `ZabbixCredential`. |
+| `new ZabbixClient(options)` | A `ZabbixClientOptions`, with the address and the credential in it. |
+| `new ZabbixClient(endpoint, credential, options)` | The address and a `ZabbixCredential`, and options for the rest. The address replaces the options' own, and options that carry a credential too are refused. |
+| `new ZabbixClient(options, loggers, time, meters)` | The options, and the application's logging, clock and meters, each of which may be `null`. |
+
+The client copies the options, so a later change to them doesn't reach it.
 
 ## Values in a request
 

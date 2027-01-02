@@ -8,7 +8,7 @@ using Community.Zabbix.Requests;
 namespace ClientTests;
 
 /// <summary>
-/// The API client faked by subclass. <see cref="ZabbixClient"/>, its object clients and its nodes have a protected
+/// The API client faked by subclass. <see cref="ZabbixClient"/>, its object clients and its resources have a protected
 /// constructor for this, and their members are virtual: override the ones your code calls.
 /// </summary>
 public sealed class FakeClientTests
@@ -46,10 +46,10 @@ public sealed class FakeClientTests
         public override Task<IReadOnlyList<ZabbixHost>> ListAsync(Action<ZabbixHostGetParameters> configure, CancellationToken cancellationToken = default)
             => Task.FromResult<IReadOnlyList<ZabbixHost>>([.. loads.Keys.Select(name => new ZabbixHost { HostName = name })]);
 
-        public override ZabbixHostNode ByName(string name) => new FakeHost(loads[name]);
+        public override ZabbixHostResource ByName(string name) => new FakeHost(loads[name]);
     }
 
-    private sealed class FakeHost(double? load) : ZabbixHostNode
+    private sealed class FakeHost(double? load) : ZabbixHostResource
     {
         public override Task<T> GetLastAsync<T>(ZabbixItemKey<T> key, CancellationToken cancellationToken = default)
             => load is { } value

@@ -471,8 +471,8 @@ public sealed class ConfigurationDocumentTests
     [Fact]
     public void The_copy_rule_sets_create_what_is_missing_and_only_the_overwrite_set_updates_what_exists()
     {
-        Assert.Equal((true, false), (ZabbixHostNode.CopyRules.Hosts!.CreateMissing, ZabbixHostNode.CopyRules.Hosts.UpdateExisting));
-        Assert.Equal((true, true), (ZabbixHostNode.OverwriteCopyRules.Items!.CreateMissing, ZabbixHostNode.OverwriteCopyRules.Items.UpdateExisting));
+        Assert.Equal((true, false), (ZabbixHostResource.CopyRules.Hosts!.CreateMissing, ZabbixHostResource.CopyRules.Hosts.UpdateExisting));
+        Assert.Equal((true, true), (ZabbixHostResource.OverwriteCopyRules.Items!.CreateMissing, ZabbixHostResource.OverwriteCopyRules.Items.UpdateExisting));
         Assert.Equal((true, false), (ZabbixTemplateClient.CopyRules.Templates!.CreateMissing, ZabbixTemplateClient.CopyRules.Templates.UpdateExisting));
         Assert.Equal((true, true), (ZabbixTemplateClient.OverwriteCopyRules.TemplateDashboards!.CreateMissing, ZabbixTemplateClient.OverwriteCopyRules.TemplateDashboards.UpdateExisting));
     }

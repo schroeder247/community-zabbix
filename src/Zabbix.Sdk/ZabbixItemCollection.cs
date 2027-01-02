@@ -10,40 +10,41 @@ namespace Community.Zabbix;
 /// enumerate them (one page at a time). A typed read takes its key on the host,
 /// <c>host.GetLastAsync(ZabbixItemKeys.Cpu.Load())</c>.
 /// </summary>
-public class ZabbixItemScope : IAsyncEnumerable<ZabbixItemNode>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1711:Identifiers should not have incorrect suffix", Justification = "It is a collection, read from the server as it is enumerated: IAsyncEnumerable<T>, which the rule does not count as one. Azure.ResourceManager names its own this way.")]
+public class ZabbixItemCollection : IAsyncEnumerable<ZabbixHostItemResource>
 {
-    // Null only in a scope built for mocking, whose members are overridden.
-    private readonly ZabbixHostNode? _host;
+    // Null only in a collection built for mocking, whose members are overridden.
+    private readonly ZabbixHostResource? _host;
 
-    /// <summary>Initializes a scope for mocking; every member of a scope built this way is to be overridden.</summary>
-    protected ZabbixItemScope()
+    /// <summary>Initializes a collection for mocking; every member of a collection built this way is to be overridden.</summary>
+    protected ZabbixItemCollection()
     {
     }
 
-    internal ZabbixItemScope(ZabbixHostNode host) => _host = host;
+    internal ZabbixItemCollection(ZabbixHostResource host) => _host = host;
 
-    private ZabbixHostNode Host => _host ?? throw new InvalidOperationException("The scope was built for mocking, and this member is not overridden.");
+    private ZabbixHostResource Host => _host ?? throw new InvalidOperationException("The collection was built for mocking, and this member is not overridden.");
 
     /// <summary>Gets one item of the host, by its key's text: <c>Items.ByKey("system.cpu.load[all,avg1]")</c>. No call is made until it's asked.</summary>
     /// <param name="key">The item's key, as Zabbix writes it.</param>
-    /// <returns>The item's node.</returns>
+    /// <returns>The item's resource.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
     /// <exception cref="FormatException"><paramref name="key"/> isn't an item key.</exception>
-    public virtual ZabbixItemNode ByKey(string key) => ByKey(ZabbixItemKey.Parse(key));
+    public virtual ZabbixHostItemResource ByKey(string key) => ByKey(ZabbixItemKey.Parse(key));
 
     /// <summary>Gets one item of the host, by its key: <c>Items.ByKey(ZabbixItemKeys.Cpu.Load())</c>. No call is made until it's asked.</summary>
     /// <param name="key">The item's key.</param>
-    /// <returns>The item's node.</returns>
-    public virtual ZabbixItemNode ByKey(ZabbixItemKey key)
+    /// <returns>The item's resource.</returns>
+    public virtual ZabbixHostItemResource ByKey(ZabbixItemKey key)
     {
-        ZabbixHostNode host = Host;
+        ZabbixHostResource host = Host;
         host.Client.ThrowIfDisposed();
-        return new ZabbixItemNode(host.Client, host.Selection with { Key = key }, host);
+        return new ZabbixHostItemResource(host.Client, host.Selection with { Key = key }, host);
     }
 
     /// <summary>
     /// <c>item.create</c> for <paramref name="key"/> on this host (writes): reads the host's id once, by the name or the id
-    /// the node was reached by, then creates the item as <see cref="ZabbixItemClient.CreateAsync{T}(ZabbixHostId, ZabbixItemKey{T}, ZabbixItemType, CancellationToken)"/>
+    /// the resource was reached by, then creates the item as <see cref="ZabbixItemClient.CreateAsync{T}(ZabbixHostId, ZabbixItemKey{T}, ZabbixItemType, CancellationToken)"/>
     /// does: its key and name are the key's text, and its value type follows <typeparamref name="T"/>.
     /// </summary>
     /// <typeparam name="T">The type of the item's values.</typeparam>
@@ -52,7 +53,7 @@ public class ZabbixItemScope : IAsyncEnumerable<ZabbixItemNode>
     /// <param name="cancellationToken">Cancels the calls.</param>
     /// <returns>The id of the item the call created.</returns>
     /// <exception cref="ArgumentException"><paramref name="key"/> is the default value.</exception>
-    /// <exception cref="ZabbixNotFoundException">The host does not exist, or is not in the host group the node was reached through; nothing is created.</exception>
+    /// <exception cref="ZabbixNotFoundException">The host does not exist, or is not in the host group the resource was reached through; nothing is created.</exception>
     /// <exception cref="ZabbixApiException">The server refused the read or the create.</exception>
     /// <example>
     /// <code language="csharp">
@@ -79,7 +80,7 @@ public class ZabbixItemScope : IAsyncEnumerable<ZabbixItemNode>
     /// <returns>The id of the item the call created.</returns>
     /// <exception cref="ArgumentException"><paramref name="key"/> is the default value.</exception>
     /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ZabbixNotFoundException">The host does not exist, or is not in the host group the node was reached through; nothing is created.</exception>
+    /// <exception cref="ZabbixNotFoundException">The host does not exist, or is not in the host group the resource was reached through; nothing is created.</exception>
     /// <exception cref="ZabbixApiException">The server refused the read or the create.</exception>
     public virtual Task<ZabbixItemId> CreateAsync<T>(ZabbixItemKey<T> key, ZabbixItemType type, Action<ZabbixItemCreateRequest> configure, CancellationToken cancellationToken = default)
         where T : ISpanParsable<T>
@@ -92,18 +93,18 @@ public class ZabbixItemScope : IAsyncEnumerable<ZabbixItemNode>
     // The host's id first, so a missing host throws before anything is written.
     private async Task<ZabbixItemId> CreateCoreAsync(Func<ZabbixHostId, Task<ZabbixItemId>> create, CancellationToken cancellationToken)
     {
-        ZabbixHostNode host = Host;
+        ZabbixHostResource host = Host;
         host.Client.ThrowIfDisposed();
         return await create(await host.IdAsync(cancellationToken).ConfigureAwait(false)).ConfigureAwait(false);
     }
 
     /// <inheritdoc/>
     /// <exception cref="ZabbixNotFoundException">The host does not exist.</exception>
-    public virtual async IAsyncEnumerator<ZabbixItemNode> GetAsyncEnumerator(CancellationToken cancellationToken = default)
+    public virtual async IAsyncEnumerator<ZabbixHostItemResource> GetAsyncEnumerator(CancellationToken cancellationToken = default)
     {
-        ZabbixHostNode host = Host;
+        ZabbixHostResource host = Host;
         var keys = new ZabbixItemKeyReport(host.Logger);
-        await foreach (ZabbixItem item in host.GetItemsAsync(cancellationToken).ConfigureAwait(false))
-            if (keys.TryRead(item, out ZabbixItemKey key)) yield return new ZabbixItemNode(host.Client, host.Selection with { Key = key }, host);
+        await foreach (ZabbixItem item in host.EnumerateItemsAsync(cancellationToken).ConfigureAwait(false))
+            if (keys.TryRead(item, out ZabbixItemKey key)) yield return new ZabbixHostItemResource(host.Client, host.Selection with { Key = key }, host);
     }
 }

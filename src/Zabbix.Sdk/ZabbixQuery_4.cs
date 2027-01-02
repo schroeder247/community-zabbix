@@ -299,7 +299,17 @@ public sealed class ZabbixQuery<TRecord, TWhere, TSort, TParameters> : IZabbixPr
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>The count; 0 without a call when no record can match.</returns>
     /// <exception cref="NotSupportedException">The get can't count.</exception>
-    public async Task<long> CountAsync(CancellationToken cancellationToken = default)
+    /// <exception cref="OverflowException">More than <see cref="int.MaxValue"/> records match: use <see cref="LongCountAsync(CancellationToken)"/>.</exception>
+    public async Task<int> CountAsync(CancellationToken cancellationToken = default) => checked((int)await LongCountAsync(cancellationToken).ConfigureAwait(false));
+
+    /// <summary>
+    /// How many records the query returns, as a 64-bit integer: <c>countOutput</c>, which Zabbix counts without sending them, and no more than
+    /// <see cref="Take"/> allows, so <c>Take(10).LongCountAsync()</c> is at most 10, as the count of the list it reads is.
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>The count; 0 without a call when no record can match.</returns>
+    /// <exception cref="NotSupportedException">The get can't count.</exception>
+    public async Task<long> LongCountAsync(CancellationToken cancellationToken = default)
     {
         Func<TParameters, CancellationToken, Task<long>> count = _source.Count ?? throw new NotSupportedException("This get can't count (it has no countOutput).");
         // Zabbix counts every match whatever limit the call carries (the limit applies to the one row the count is), so the
@@ -425,8 +435,18 @@ public sealed class ZabbixQuery<TRecord, TWhere, TSort, TParameters> : IZabbixPr
     /// <returns>The count; 0 without a call when no record can match.</returns>
     /// <exception cref="NotSupportedException">The get can't count.</exception>
     /// <exception cref="ArgumentException">The condition mixes AND and OR in a way one get can't send; thrown before any call.</exception>
-    public Task<long> CountAsync(Func<TWhere, ZabbixCondition<TRecord>> predicate, CancellationToken cancellationToken = default)
+    /// <exception cref="OverflowException">More than <see cref="int.MaxValue"/> records match: use <see cref="LongCountAsync(Func{TWhere, ZabbixCondition{TRecord}}, CancellationToken)"/>.</exception>
+    public Task<int> CountAsync(Func<TWhere, ZabbixCondition<TRecord>> predicate, CancellationToken cancellationToken = default)
         => Where(predicate).CountAsync(cancellationToken);
+
+    /// <summary>How many records match <paramref name="predicate"/> as well, as a 64-bit integer: <c>Where(predicate).LongCountAsync()</c>.</summary>
+    /// <param name="predicate">The condition, as <see cref="Where"/> takes it.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>The count; 0 without a call when no record can match.</returns>
+    /// <exception cref="NotSupportedException">The get can't count.</exception>
+    /// <exception cref="ArgumentException">The condition mixes AND and OR in a way one get can't send; thrown before any call.</exception>
+    public Task<long> LongCountAsync(Func<TWhere, ZabbixCondition<TRecord>> predicate, CancellationToken cancellationToken = default)
+        => Where(predicate).LongCountAsync(cancellationToken);
 
     /// <summary>Whether any record matches <paramref name="predicate"/> as well, with <c>limit: 1</c>: <c>Where(predicate).AnyAsync()</c>.</summary>
     /// <param name="predicate">The condition, as <see cref="Where"/> takes it.</param>
@@ -507,8 +527,8 @@ public sealed class ZabbixQuery<TRecord, TWhere, TSort, TParameters> : IZabbixPr
 
     TParameters? IZabbixProjectionSource<TRecord, TParameters>.ToParameters(IReadOnlyList<string>? output, int? limit) => ToParameters(output, limit);
 
-    Task<long> IZabbixProjectionSource<TRecord, TParameters>.CountAsync(int? limit, CancellationToken cancellationToken)
-        => (limit is { } most ? Take(most) : this).CountAsync(cancellationToken);
+    Task<long> IZabbixProjectionSource<TRecord, TParameters>.LongCountAsync(int? limit, CancellationToken cancellationToken)
+        => (limit is { } most ? Take(most) : this).LongCountAsync(cancellationToken);
 
     private TParameters? ToParameters(IReadOnlyList<string>? output, int? limit)
     {
@@ -578,7 +598,7 @@ internal interface IZabbixProjectionSource<TRecord, TParameters>
     IAsyncEnumerable<TRecord> EnumerateAsync(TParameters parameters, CancellationToken cancellationToken);
 
     /// <summary>How many records the query returns, held to <paramref name="limit"/> as well as its own.</summary>
-    Task<long> CountAsync(int? limit, CancellationToken cancellationToken);
+    Task<long> LongCountAsync(int? limit, CancellationToken cancellationToken);
 }
 
 /// <summary>

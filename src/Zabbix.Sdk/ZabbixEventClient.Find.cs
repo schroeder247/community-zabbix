@@ -70,6 +70,6 @@ public partial class ZabbixEventClient
 
     /// <summary>One <c>event</c>, by its id, of any source and object; no call is made until it's asked.</summary>
     /// <param name="id">The event's id.</param>
-    /// <returns>The event's node, which reads it as <see cref="FindAsync(ZabbixEventId, CancellationToken)"/> does.</returns>
-    public virtual ZabbixObjectNode<ZabbixEvent, ZabbixEventId> ById(ZabbixEventId id) => new(id, "event", FindAsync);
+    /// <returns>The event's resource, which reads it as <see cref="FindAsync(ZabbixEventId, CancellationToken)"/> does.</returns>
+    public virtual ZabbixObjectResource<ZabbixEvent, ZabbixEventId> ById(ZabbixEventId id) => new(id, "event", FindAsync);
 }

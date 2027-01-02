@@ -336,12 +336,12 @@ The export's options take ids: `Hosts`, `Templates`, `HostGroups` and the other 
 - `ImportDocumentAsync` refuses a redacted document with `ArgumentException`, because the import would write the
   placeholder over each real secret. Import the document as it was exported. To move a host without its secrets, import the
   redacted document with rules and `allowRedacted: true`,
-  `ImportDocumentAsync(redacted, ZabbixHostNode.CopyRules, allowRedacted: true)`, and then set the real
+  `ImportDocumentAsync(redacted, ZabbixHostResource.CopyRules, allowRedacted: true)`, and then set the real
   secrets on the new server: until you do, each secret there is the text `***REDACTED***`.
 - `ImportDocumentAsync` creates what is missing and updates what exists, for every kind of object that 7.0 to 8.0
   import. It deletes nothing. Pass a `ZabbixConfigurationImportRuleRequest` for other rules.
 - `CopyAsync` exports the host, renames it and its references, imports the copy and reads it back. A host that already
-  has the new name keeps what it has, unless the rules you pass update it: `ZabbixHostNode.OverwriteCopyRules` does.
+  has the new name keeps what it has, unless the rules you pass update it: `ZabbixHostResource.OverwriteCopyRules` does.
 - `Templates.CopyAsync` copies a template by its id the same way, and gives the copy new UUIDs, since the import matches
   a template and its parts by UUID before name. `ZabbixTemplateClient.CopyRules` and `OverwriteCopyRules` are its rules.
 - The SDK reads JSON only. To export or import YAML or XML, send a `ZabbixConfigurationExportRequest` or a
@@ -377,7 +377,7 @@ ZabbixHost copy = await zabbix.Hosts.GetByNameAsync("web-02-copy");
 Console.WriteLine($"copied to {copy.HostName} ({copy.HostId})");
 ```
 
-`RenameHost` renames the host and its references inside the document, so the import creates a new host. The node's
+`RenameHost` renames the host and its references inside the document, so the import creates a new host. The resource's
 `CopyAsync("web-02-copy")` does the same three steps in one call. Delete the copy when you've seen it:
 `await zabbix.Hosts.ByName("web-02-copy").DeleteAsync()`.
 
@@ -457,7 +457,7 @@ for (int attempt = 0; attempt < 12 && refused > 0; attempt++)
 Console.WriteLine($"stored {values.Count - refused}, refused {refused}");
 
 await Task.Delay(TimeSpan.FromSeconds(5));                                               // and writes the history
-await foreach (ZabbixSample<ulong> sample in zabbix.Hosts.ByName("backfill-01").GetHistoryAsync(requests, TimeSpan.FromHours(2)))
+await foreach (ZabbixSample<ulong> sample in zabbix.Hosts.ByName("backfill-01").EnumerateHistoryAsync(requests, TimeSpan.FromHours(2)))
     Console.WriteLine($"{sample.Clock:u} {sample.Value}");
 ```
 

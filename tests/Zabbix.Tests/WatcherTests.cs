@@ -285,7 +285,7 @@ public sealed class WatcherTests
         Assert.Throws<ObjectDisposedException>(() => client.Hosts.ByName("web-01"));
         Assert.Throws<ObjectDisposedException>(() => client.HostGroups.ByName("Linux servers"));
         Assert.Throws<ObjectDisposedException>(() => client.Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(1))));
-        Assert.Throws<ObjectDisposedException>(() => client.GetLatestAsync(TestContext.Current.CancellationToken));
+        Assert.Throws<ObjectDisposedException>(() => client.EnumerateLastValuesAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -401,7 +401,7 @@ public sealed class WatcherTests
         Assert.Contains(logs, record => record.Id.Id == 4000);
         Assert.Contains(logs, record => record.Id.Id == 5002);
         Assert.All(logs.Where(record => record.Id.Id is >= 4000 and < 5000), record => Assert.Equal(typeof(ZabbixClient).FullName, record.Category));
-        Assert.All(logs.Where(record => record.Id.Id is >= 5000 and < 6000), record => Assert.Equal(typeof(ZabbixNode).FullName, record.Category));
+        Assert.All(logs.Where(record => record.Id.Id is >= 5000 and < 6000), record => Assert.Equal(typeof(ZabbixResource).FullName, record.Category));
     }
 
     [Fact]
@@ -458,7 +458,7 @@ public sealed class WatcherTests
     {
         // A member added to a class later is virtual with a default; added to a public interface it breaks every implementer.
         Assert.True(typeof(ZabbixWatcher).IsClass);
-        Assert.DoesNotContain(typeof(ZabbixNode).GetInterfaces(), type => type.Assembly == typeof(ZabbixNode).Assembly);
+        Assert.DoesNotContain(typeof(ZabbixResource).GetInterfaces(), type => type.Assembly == typeof(ZabbixResource).Assembly);
         Assert.DoesNotContain(typeof(ZabbixClient).GetInterfaces(), type => type.Assembly == typeof(ZabbixClient).Assembly);
         await using ZabbixWatcher fake = new StandIn();
         Assert.Equal(0, fake.FailedPollCount);

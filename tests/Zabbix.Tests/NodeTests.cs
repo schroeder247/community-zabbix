@@ -106,7 +106,7 @@ public sealed class NodeTests
     {
         using Nodes nodes = Build(api => api.On("item.get", """[{"itemid":"2","hostid":"10084","key_":"agent.ping","value_type":"3","lastvalue":"1","lastclock":"1700000001","lastns":"0","hosts":[{"hostid":"10084","host":"web-01"}]}]"""));
         ZabbixItemResource item = nodes.Zabbix.Items.ById(2);
-        ZabbixItemNode scoped = nodes.Zabbix.HostGroups.ByName("Linux").Hosts.ById(10084).Items.ByKey("agent.ping");
+        ZabbixHostItemResource scoped = nodes.Zabbix.HostGroups.ByName("Linux").Hosts.ById(10084).Items.ByKey("agent.ping");
         Assert.Equal("agent.ping", scoped.Key.ToString());
         Assert.Empty(nodes.Api.Calls);
 
@@ -124,7 +124,7 @@ public sealed class NodeTests
         Assert.Equal(61, clients.Count(t => t.GetMethods().Any(m => m.Name == "ListAsync")));
         int ids = 0;
         int names = 0;
-        foreach (Type type in clients.Append(typeof(ZabbixClient)).Append(typeof(ZabbixHostScope)).Append(typeof(ZabbixItemScope)))
+        foreach (Type type in clients.Append(typeof(ZabbixClient)).Append(typeof(ZabbixHostCollection)).Append(typeof(ZabbixItemCollection)))
             Assert.DoesNotContain(type.GetProperties(), p => p.GetIndexParameters().Length > 0);
         foreach (Type client in clients)
         {
@@ -153,10 +153,10 @@ public sealed class NodeTests
     {
         using Nodes nodes = Build(api => api);
 
-        ZabbixHostNode byId = nodes.Zabbix.Hosts.ById(10084);
-        ZabbixHostNode byName = nodes.Zabbix.Hosts.ByName("web-01");
-        ZabbixHostGroupNode groupById = nodes.Zabbix.HostGroups.ById(5);
-        ZabbixHostGroupNode groupByName = nodes.Zabbix.HostGroups.ByName("Linux servers");
+        ZabbixHostResource byId = nodes.Zabbix.Hosts.ById(10084);
+        ZabbixHostResource byName = nodes.Zabbix.Hosts.ByName("web-01");
+        ZabbixHostGroupResource groupById = nodes.Zabbix.HostGroups.ById(5);
+        ZabbixHostGroupResource groupByName = nodes.Zabbix.HostGroups.ByName("Linux servers");
 
         Assert.Equal(byName.GetType(), byId.GetType());
         Assert.Equal(groupByName.GetType(), groupById.GetType());
@@ -166,9 +166,9 @@ public sealed class NodeTests
         Assert.Equal(((ulong?)null, "web-01"), (byName.Id, byName.HostName));
         Assert.Equal((5UL, (string?)null), (groupById.Id, groupById.Name));
         Assert.Empty(nodes.Api.Calls);                                                             // no call until asked
-        string[] verbs = ["GetAsync", "FindAsync", "UpdateAsync", "DeleteAsync", "GetLastAsync", "FindLastAsync", "GetHistoryAsync", "GetItemsAsync", "GetLatestAsync"];
-        Assert.All(verbs, verb => Assert.NotEmpty(typeof(ZabbixHostNode).GetMember(verb, BindingFlags.Public | BindingFlags.Instance)));
-        Assert.NotNull(typeof(ZabbixHostNode).GetProperty(nameof(ZabbixHostNode.Items)));
+        string[] verbs = ["GetAsync", "FindAsync", "UpdateAsync", "DeleteAsync", "GetLastAsync", "FindLastAsync", "EnumerateHistoryAsync", "EnumerateItemsAsync", "EnumerateLastValuesAsync"];
+        Assert.All(verbs, verb => Assert.NotEmpty(typeof(ZabbixHostResource).GetMember(verb, BindingFlags.Public | BindingFlags.Instance)));
+        Assert.NotNull(typeof(ZabbixHostResource).GetProperty(nameof(ZabbixHostResource.Items)));
     }
 
     [Fact]
@@ -220,7 +220,7 @@ public sealed class NodeTests
             .On("host.update", """{"hostids":["10084"]}""")
             .On("host.delete", """{"hostids":["10084"]}""")
             .On("item.get", WebItemsFor));
-        ZabbixHostNode host = nodes.Zabbix.Hosts.ById(10084);
+        ZabbixHostResource host = nodes.Zabbix.Hosts.ById(10084);
 
         ZabbixHost read = await host.GetAsync(TestContext.Current.CancellationToken);
         await host.UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled, TestContext.Current.CancellationToken);
@@ -242,7 +242,7 @@ public sealed class NodeTests
             .On("host.get", """[{"hostid":"10084","host":"web-01"}]""")
             .On("host.update", """{"hostids":["10084"]}""")
             .On("host.delete", """{"hostids":["10084"]}"""));
-        ZabbixHostNode host = nodes.Zabbix.Hosts.ByName("web-01");
+        ZabbixHostResource host = nodes.Zabbix.Hosts.ByName("web-01");
 
         await host.UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled, TestContext.Current.CancellationToken);
         await host.DeleteAsync(TestContext.Current.CancellationToken);
@@ -261,9 +261,9 @@ public sealed class NodeTests
             .On("host.get", """[{"hostid":"10084","host":"web-01"}]""")
             .On("hostgroup.update", """{"groupids":["5"]}""")
             .On("hostgroup.delete", """{"groupids":["5"]}"""));
-        ZabbixHostGroupNode group = nodes.Zabbix.HostGroups.ById(5);
+        ZabbixHostGroupResource group = nodes.Zabbix.HostGroups.ById(5);
 
-        List<ZabbixHostNode> hosts = await group.Hosts.ToListAsync(TestContext.Current.CancellationToken);
+        List<ZabbixHostResource> hosts = await group.Hosts.ToListAsync(TestContext.Current.CancellationToken);
         await group.UpdateAsync(g => g.Name = "Linux", TestContext.Current.CancellationToken);
         await group.DeleteAsync(TestContext.Current.CancellationToken);
 
@@ -280,13 +280,13 @@ public sealed class NodeTests
     public async Task A_host_s_items_open_by_key_text_or_key_and_support_enumeration()
     {
         using Nodes nodes = Build(api => api.On("item.get", WebItemsFor));
-        ZabbixHostNode host = nodes.Zabbix.Hosts.ByName("web-01");
+        ZabbixHostResource host = nodes.Zabbix.Hosts.ByName("web-01");
 
-        ZabbixItemNode byText = host.Items.ByKey("system.cpu.load[all,avg1]");
-        ZabbixItemNode byKey = host.Items.ByKey(ZabbixItemKeys.Cpu.Load());
+        ZabbixHostItemResource byText = host.Items.ByKey("system.cpu.load[all,avg1]");
+        ZabbixHostItemResource byKey = host.Items.ByKey(ZabbixItemKeys.Cpu.Load());
         Assert.Empty(nodes.Api.Calls);                                                             // no call until asked
         ZabbixValue value = await byText.GetLastAsync(TestContext.Current.CancellationToken);
-        List<ZabbixItemNode> all = await host.Items.ToListAsync(TestContext.Current.CancellationToken);
+        List<ZabbixHostItemResource> all = await host.Items.ToListAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(byText.Key, byKey.Key);
         Assert.Same(host, byKey.Host);
@@ -337,7 +337,7 @@ public sealed class NodeTests
     public async Task A_key_a_present_host_does_not_have_is_found_null_and_got_as_not_found()
     {
         using Nodes nodes = Build(api => api.On("host.get", """[{"hostid":"10084"}]""").On("item.get", "[]"));
-        ZabbixItemNode absent = nodes.Zabbix.Hosts.ById(10084).Items.ByKey("no.such.key");
+        ZabbixHostItemResource absent = nodes.Zabbix.Hosts.ById(10084).Items.ByKey("no.such.key");
 
         Assert.Null(await absent.FindAsync(TestContext.Current.CancellationToken));
         ZabbixNotFoundException got = await Assert.ThrowsAsync<ZabbixNotFoundException>(() => absent.GetAsync(TestContext.Current.CancellationToken));

@@ -137,7 +137,7 @@ Common builders (27 of 77; the command reference lists all 77 by task):
 | Tags of any object, and what a `Get-` command's `-Tag` looks for | `New-ZbxTag`, `New-ZbxTagFilter` |
 | A host | `New-ZbxInterface`, `New-ZbxSnmpDetail`, `New-ZbxMacro` |
 | An item or a discovery rule | `New-ZbxPreprocessingStep`, `New-ZbxLldFilter`, `New-ZbxLldFilterCondition`, `New-ZbxLldMacroPath`, `New-ZbxLldOverride`, `New-ZbxLldOverrideOperation` |
-| A graph, a value map, an icon map, a regular expression | `New-ZbxGraphItem`, `New-ZbxValueMapping`, `New-ZbxIconMapping`, `New-ZbxRegExpExpression` |
+| A graph, a value map, an icon map, a regular expression | `New-ZbxGraphItem`, `New-ZbxValueMapping`, `New-ZbxIconMapping`, `New-ZbxRegularExpressionPart` |
 | An action | `New-ZbxActionFilter`, `New-ZbxActionCondition`, `New-ZbxActionOperation`, `New-ZbxActionMessage` |
 | A user, a user group, a role | `New-ZbxUserMedia`, `New-ZbxUserGroupRight`, `New-ZbxUserGroupTagFilter`, `New-ZbxRoleRule` |
 | A dashboard | `New-ZbxDashboardPage`, `New-ZbxDashboardWidget`, `New-ZbxDashboardWidgetField` |

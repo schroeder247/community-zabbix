@@ -25,7 +25,7 @@ await agent.StartAsync();
 
 In an application with a host, `builder.Services.AddZabbixPushAgent("web-01")` registers the same class, and its builder takes
 the same `UseEntityFrameworkStore`. A proxy's builder, from `Community.Zabbix.Proxy`, takes it too, for the proxy's history. A
-store of your own construction goes to `UseStore((policy, loggers, time, meters) => …)`.
+store of your own construction goes to `UseStore(context => …)`.
 
 Prerequisites: the .NET runtime, and the EF Core 10 or later provider package of your database, such as `Npgsql.EntityFrameworkCore.PostgreSQL` or `Microsoft.EntityFrameworkCore.Sqlite`.
 

@@ -77,11 +77,11 @@ public sealed class ZabbixPassiveProxySession : ZabbixProxySession, IZabbixSessi
         ArgumentNullException.ThrowIfNull(arguments);
         ZabbixScriptRunspace bridge = Bridge();
         ILogger log = HandlerLog();
-        _registered.Config = async (incoming, held, cancellationToken) =>
+        _registered.Config = async (context, cancellationToken) =>
         {
             try
             {
-                PSDataCollection<PSObject> output = await bridge.InvokeAsync(script, [incoming, held, .. arguments], cancellationToken).ConfigureAwait(false);
+                PSDataCollection<PSObject> output = await bridge.InvokeAsync(script, [context.Incoming, context.Current, .. arguments], cancellationToken).ConfigureAwait(false);
                 ZabbixProxyConfigurationVerdict verdict = Verdict(output, out IReadOnlyList<string> refused);
                 if (refused.Count > 0)
                 {
@@ -313,8 +313,8 @@ public sealed class ZabbixPassiveProxySession : ZabbixProxySession, IZabbixSessi
         }
 
         // Nothing registered accepts the configuration, as a proxy without OnConfiguration does.
-        public ValueTask<ZabbixProxyConfigurationVerdict> ConfigAsync(ZabbixProxyConfiguration incoming, ZabbixProxyConfiguration held, CancellationToken cancellationToken)
-            => Config is { } config ? config(incoming, held, cancellationToken) : ValueTask.FromResult(ZabbixProxyConfigurationVerdict.Accepted);
+        public ValueTask<ZabbixProxyConfigurationVerdict> ConfigAsync(ZabbixProxyConfigurationContext context, CancellationToken cancellationToken)
+            => Config is { } config ? config(context, cancellationToken) : ValueTask.FromResult(ZabbixProxyConfigurationVerdict.Accepted);
 
         // Nothing registered answers an empty data object, as a proxy without OnStatistics does.
         public async ValueTask<ZabbixServerStatistics?> StatsAsync(ZabbixProxyStatisticsRequest request, CancellationToken cancellationToken)

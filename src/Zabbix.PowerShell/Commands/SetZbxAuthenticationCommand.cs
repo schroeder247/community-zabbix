@@ -55,13 +55,13 @@ public sealed class SetZbxAuthenticationCommand : ZabbixSingletonSetCmdlet<Zabbi
     [Parameter, ZabbixValue<ZabbixDuration>] public ZabbixDuration? JitProvisionInterval { get; set; }
 
     /// <summary>Whether SAML just-in-time provisioning is enabled (<c>saml_jit_status</c>).</summary>
-    [Parameter] public bool? SamlJitStatus { get; set; }
+    [Parameter] public bool? SamlJitEnabled { get; set; }
 
     /// <summary>Whether LDAP just-in-time provisioning is enabled (<c>ldap_jit_status</c>).</summary>
-    [Parameter] public bool? LdapJitStatus { get; set; }
+    [Parameter] public bool? LdapJitEnabled { get; set; }
 
     /// <summary>Whether multi-factor authentication is enabled (<c>mfa_status</c>).</summary>
-    [Parameter] public bool? MfaStatus { get; set; }
+    [Parameter] public bool? MfaEnabled { get; set; }
 
     /// <summary>The default MFA method (<c>mfaid</c>): an id, a name, or the object (e.g. from Get-ZbxMfa).</summary>
     [Parameter]
@@ -110,9 +110,9 @@ public sealed class SetZbxAuthenticationCommand : ZabbixSingletonSetCmdlet<Zabbi
         PasswordCheckRules = PasswordCheckRules,
         DisabledUserGroupId = _disabledUserGroupId,
         JitProvisionInterval = JitProvisionInterval,
-        SamlJitStatus = SamlJitStatus,
-        LdapJitStatus = LdapJitStatus,
-        MfaStatus = MfaStatus,
+        SamlJitEnabled = SamlJitEnabled,
+        LdapJitEnabled = LdapJitEnabled,
+        MfaEnabled = MfaEnabled,
         MfaId = _mfaId,
         HttpAuthenticationEnabled = HttpAuthenticationEnabled,
         HttpLoginForm = HttpLoginForm,

@@ -20,7 +20,7 @@ Export-ZbxConfiguration
    [-MediaType <ZabbixReference<ZabbixMediaType>[]>]
    [-Dashboard <ZabbixReference<ZabbixDashboard>[]>]
    [-Image <ZabbixReference<ZabbixImage>[]>]
-   [-RegExp <ZabbixReference<ZabbixRegExp>[]>]
+   [-RegularExpression <ZabbixReference<ZabbixRegularExpression>[]>]
    [-BatchSize <int>]
    [-Unredacted]
    [-Force]
@@ -43,7 +43,7 @@ Export-ZbxConfiguration
    [-MediaType <ZabbixReference<ZabbixMediaType>[]>]
    [-Dashboard <ZabbixReference<ZabbixDashboard>[]>]
    [-Image <ZabbixReference<ZabbixImage>[]>]
-   [-RegExp <ZabbixReference<ZabbixRegExp>[]>]
+   [-RegularExpression <ZabbixReference<ZabbixRegularExpression>[]>]
    [-BatchSize <int>]
    -Path <string>
    [-NoClobber]
@@ -68,7 +68,7 @@ Export-ZbxConfiguration
    [-MediaType <ZabbixReference<ZabbixMediaType>[]>]
    [-Dashboard <ZabbixReference<ZabbixDashboard>[]>]
    [-Image <ZabbixReference<ZabbixImage>[]>]
-   [-RegExp <ZabbixReference<ZabbixRegExp>[]>]
+   [-RegularExpression <ZabbixReference<ZabbixRegularExpression>[]>]
    [-BatchSize <int>]
    -LiteralPath <string>
    [-NoClobber]
@@ -82,7 +82,7 @@ Export-ZbxConfiguration
 
 ## DESCRIPTION
 
-Name what to export with -HostGroup, -TemplateGroup, -HostReference, -Template, -Map, -MediaType, -Dashboard, -Image and -RegExp, or pipe the objects in (e.g. from Get-ZbxHost): everything the pipeline brings is one export, written once when it ends. A host group exports with the hosts in it, and a template group with the templates in it, so a group export can be imported as it stands. Hosts and templates are exported -BatchSize at a time (a single large export exhausts the frontend's PHP memory limit) and the answers merge into one document, written to the pipeline as text, or to -Path (replacing the file unless -NoClobber; -WhatIf previews the write), in the format the file's extension names unless -Format names it. The plaintext secrets in the export (passwords, SNMPv3 passphrases, client secrets) are redacted by default, with a warning; pass -Unredacted to keep them. An export whose secrets cannot be found is not written.
+Name what to export with -HostGroup, -TemplateGroup, -HostReference, -Template, -Map, -MediaType, -Dashboard, -Image and -RegularExpression, or pipe the objects in (e.g. from Get-ZbxHost): everything the pipeline brings is one export, written once when it ends. A host group exports with the hosts in it, and a template group with the templates in it, so a group export can be imported as it stands. Hosts and templates are exported -BatchSize at a time (a single large export exhausts the frontend's PHP memory limit) and the answers merge into one document, written to the pipeline as text, or to -Path (replacing the file unless -NoClobber; -WhatIf previews the write), in the format the file's extension names unless -Format names it. The plaintext secrets in the export (passwords, SNMPv3 passphrases, client secrets) are redacted by default, with a warning; pass -Unredacted to keep them. An export whose secrets cannot be found is not written.
 
 ## EXAMPLES
 
@@ -265,15 +265,15 @@ The images to export: names, ids, or the objects Get-ZbxImage writes.
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -RegExp
+### -RegularExpression
 
-The global regular expressions to export: names, ids, or the objects Get-ZbxRegExp writes. Needs Zabbix 8.0 or later.
+The global regular expressions to export: names, ids, or the objects Get-ZbxRegularExpression writes. Needs Zabbix 8.0 or later.
 
 | | |
 | --- | --- |
-| Type | `ZabbixReference<ZabbixRegExp>[]` |
+| Type | `ZabbixReference<ZabbixRegularExpression>[]` |
 | Parameter sets | (All) |
-| Aliases | RegExpId |
+| Aliases | RegularExpressionId |
 | Required | False |
 | Position | Named |
 | Default value | None |
@@ -429,7 +429,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixReference<ZabbixMediaType>[]`: Bound to -MediaType (ByPropertyName). A name, an id, or the object itself: a ZabbixMediaType that a Get- command wrote.
 - `ZabbixReference<ZabbixDashboard>[]`: Bound to -Dashboard (ByPropertyName). A name, an id, or the object itself: a ZabbixDashboard that a Get- command wrote.
 - `ZabbixReference<ZabbixImage>[]`: Bound to -Image (ByPropertyName). A name, an id, or the object itself: a ZabbixImage that a Get- command wrote.
-- `ZabbixReference<ZabbixRegExp>[]`: Bound to -RegExp (ByPropertyName). A name, an id, or the object itself: a ZabbixRegExp that a Get- command wrote.
+- `ZabbixReference<ZabbixRegularExpression>[]`: Bound to -RegularExpression (ByPropertyName). A name, an id, or the object itself: a ZabbixRegularExpression that a Get- command wrote.
 
 ## OUTPUTS
 

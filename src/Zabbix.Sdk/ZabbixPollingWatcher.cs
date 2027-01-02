@@ -12,9 +12,9 @@ using Microsoft.Extensions.Logging;
 namespace Community.Zabbix;
 
 /// <summary>
-/// Observes a node. From construction (or, when the plan says <see cref="ZabbixWatchPlan.StartsOnFirstReader"/>, from
+/// Observes a resource. From construction (or, when the plan says <see cref="ZabbixWatchPlan.StartsOnFirstReader"/>, from
 /// the first reader's attach), a <see cref="PeriodicTimer"/> on the client's clock ticks at the plan's interval,
-/// and each tick reads the <c>history.get</c> of the node's items since the newest clock it has seen (less the allowed
+/// and each tick reads the <c>history.get</c> of the resource's items since the newest clock it has seen (less the allowed
 /// lateness), so every value an item collects is yielded, whatever the item's own <c>delay</c>; a sampler of
 /// <c>lastvalue</c> would skip them. The item set is read at start (its latest values seed <see cref="Current"/>) and
 /// again every <see cref="ZabbixWatchPlan.RefreshInterval"/>, never per tick, because <c>item.get</c> has no cursor and
@@ -31,7 +31,7 @@ internal sealed class ZabbixPollingWatcher : ZabbixWatcher
     // The longest interval a PeriodicTimer takes: uint.MaxValue - 1 milliseconds.
     private static readonly TimeSpan s_longestInterval = TimeSpan.FromMilliseconds(uint.MaxValue - 1);
 
-    private readonly ZabbixNode _node;
+    private readonly ZabbixResource _resource;
     private readonly ZabbixTreeTelemetry _telemetry;
     private readonly TimeProvider _time;
     private readonly ILogger _logger;
@@ -64,7 +64,7 @@ internal sealed class ZabbixPollingWatcher : ZabbixWatcher
     private Exception? _lastFailure;
     private bool _disposed;
 
-    internal ZabbixPollingWatcher(ZabbixNode node, ZabbixWatchPlan plan, ILogger logger)
+    internal ZabbixPollingWatcher(ZabbixResource resource, ZabbixWatchPlan plan, ILogger logger)
     {
         if (plan.FullMode == BoundedChannelFullMode.Wait)
             throw new ArgumentException("A reader may not pace the poll: the plan's full mode must drop, not wait.", nameof(plan));
@@ -77,15 +77,15 @@ internal sealed class ZabbixPollingWatcher : ZabbixWatcher
         // A periodic timer takes at most uint.MaxValue - 1 milliseconds (about 49.7 days); a longer interval would stop the poll at its first tick.
         ArgumentOutOfRangeException.ThrowIfGreaterThan(plan.Interval, s_longestInterval, nameof(plan));
         if (plan.AllowedLateness is { } late) ArgumentOutOfRangeException.ThrowIfLessThan(late, TimeSpan.Zero, nameof(plan));
-        ZabbixClient client = node.Client;
+        ZabbixClient client = resource.Client;
         _serverStopping = client.Stopping;
         ObjectDisposedException.ThrowIf(_serverStopping.IsCancellationRequested, client);
-        _node = node;
+        _resource = resource;
         Plan = plan;
         _telemetry = client.TreeTelemetry;
         _time = client.Time;
         _logger = logger;
-        _scope = node.Selection.Scope;
+        _scope = resource.Selection.Scope;
         _keys = new ZabbixItemKeyReport(logger);
         _lateness = (long)Math.Ceiling((plan.AllowedLateness ?? plan.Interval).TotalSeconds);
         _stopping = CancellationTokenSource.CreateLinkedTokenSource(_serverStopping);
@@ -200,7 +200,7 @@ internal sealed class ZabbixPollingWatcher : ZabbixWatcher
         long high = _highWater;
         var present = new HashSet<ZabbixItemId>();
         var joined = new List<ZabbixValue>();
-        await foreach (ZabbixItem item in _node.GetItemsAsync(stopping).ConfigureAwait(false))
+        await foreach (ZabbixItem item in _resource.EnumerateItemsAsync(stopping).ConfigureAwait(false))
         {
             if (item is not { ItemId: { } id, ValueType: { } type, HostName: { } host } || !_keys.TryRead(item, out ZabbixItemKey key)) continue;
             present.Add(id);
@@ -252,7 +252,7 @@ internal sealed class ZabbixPollingWatcher : ZabbixWatcher
         // The two views of the item set, rebuilt only when a refresh changed it, not on every tick.
         Dictionary<(string HostName, ZabbixItemKey Key), WatchedItem> byKey = _byKey ??= _items.Values.ToDictionary(item => (item.Host, item.Key));
         Dictionary<ZabbixItemId, (string HostName, ZabbixItemKey Key, ZabbixItemValueType Type)> ids = _ids ??= _items.ToDictionary(item => item.Key, item => (item.Value.Host, item.Value.Key, item.Value.Type));
-        await foreach (ZabbixValue value in _node.ReadHistoryAsync(ids, _highWater - _lateness, to: null, stopping).ConfigureAwait(false))
+        await foreach (ZabbixValue value in _resource.ReadHistoryAsync(ids, _highWater - _lateness, to: null, stopping).ConfigureAwait(false))
         {
             WatchedItem item = byKey[(value.HostName, value.Key)];
             if (value.Instant <= item.LastSeen) continue;                                // read on an earlier tick

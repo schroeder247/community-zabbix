@@ -19,9 +19,9 @@ Set-ZbxAuthentication
    [-PasswordCheckRules <ZabbixPasswordCheckRules>]
    [-DisabledUserGroup <ZabbixReference<ZabbixUserGroup>>]
    [-JitProvisionInterval <ZabbixDuration>]
-   [-SamlJitStatus <bool>]
-   [-LdapJitStatus <bool>]
-   [-MfaStatus <bool>]
+   [-SamlJitEnabled <bool>]
+   [-LdapJitEnabled <bool>]
+   [-MfaEnabled <bool>]
    [-Mfa <ZabbixReference<ZabbixMfaMethod>>]
    [-HttpAuthenticationEnabled <bool>]
    [-HttpLoginForm <ZabbixHttpLoginForm>]
@@ -228,7 +228,7 @@ How often JIT-provisioned users are refreshed (jit_provision_interval).
 | Pipeline input | False |
 | Wildcards | False |
 
-### -SamlJitStatus
+### -SamlJitEnabled
 
 Whether SAML just-in-time provisioning is enabled (saml_jit_status).
 
@@ -243,7 +243,7 @@ Whether SAML just-in-time provisioning is enabled (saml_jit_status).
 | Pipeline input | False |
 | Wildcards | False |
 
-### -LdapJitStatus
+### -LdapJitEnabled
 
 Whether LDAP just-in-time provisioning is enabled (ldap_jit_status).
 
@@ -258,7 +258,7 @@ Whether LDAP just-in-time provisioning is enabled (ldap_jit_status).
 | Pipeline input | False |
 | Wildcards | False |
 
-### -MfaStatus
+### -MfaEnabled
 
 Whether multi-factor authentication is enabled (mfa_status).
 

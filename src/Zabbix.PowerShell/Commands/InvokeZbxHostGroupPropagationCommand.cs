@@ -72,8 +72,8 @@ public sealed class InvokeZbxHostGroupPropagationCommand : ZabbixTargetCmdlet<Za
         var request = new ZabbixHostGroupPropagateRequest
         {
             Groups = [.. ids.Select(id => new ZabbixHostGroupPropagateGroupRequest { GroupId = id })],
-            Permissions = Permissions.IsPresent,
-            TagFilters = TagFilters.IsPresent,
+            PropagatePermissions = Permissions.IsPresent,
+            PropagateTagFilters = TagFilters.IsPresent,
         };
         if (!TryRun(cancellationToken => ZabbixClient.HostGroups.PropagateAsync(request, cancellationToken), out _, ids) || !PassThru) return;
         if (TryRun(cancellationToken => ZabbixEntities.Of<ZabbixHostGroup>().SelectByIdAsync(ZabbixClient, ids, cancellationToken), out IReadOnlyList<ZabbixHostGroup>? groups, ids.ToArray()))

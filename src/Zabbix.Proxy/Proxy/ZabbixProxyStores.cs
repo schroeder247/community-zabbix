@@ -44,7 +44,7 @@ internal sealed class ZabbixProxyStores : IAsyncDisposable, IDisposable
     /// was registered in; <see langword="null"/> for the in-memory default.
     /// </summary>
     public static Func<ZabbixStorePolicy<ZabbixValue>, ILoggerFactory, TimeProvider, IMeterFactory?, ZabbixStore<ZabbixValue>>? HistoryFactory(ZabbixProxyOptions options, IServiceProvider provider)
-        => options.Storage is { } storage ? (policy, loggers, time, meters) => storage(provider, policy, loggers, time, meters) : null;
+        => options.Storage is { } storage ? (policy, loggers, time, meters) => storage(new ZabbixStoreContext { Services = provider, Policy = policy, LoggerFactory = loggers, TimeProvider = time, MeterFactory = meters }) : null;
 
     public ZabbixStore<ZabbixValue> History { get; }
 

@@ -63,7 +63,7 @@ wire's spans and durations moved from the tree's telemetry to the wire's (`rpc.m
 events (1300–1302) to `WireLog`, ids unchanged. `Zabbix.Abstractions`' declared public surface went from 532 lines to
 306 with the moves and to 265 with the deletions below.
 
-*Amended by [0025](0025-review-of-the-finished-shape.md) §3:* The tree has no public interfaces: reads and `Watch` are virtual members of `ZabbixNode` and `ZabbixClient`, `Watch` returns the abstract class `ZabbixWatcher`, whose `LastPollFailure` keeps the latest failed tick's exception until a tick succeeds.
+*Amended by [0025](0025-review-of-the-finished-shape.md) §3:* The tree has no public interfaces: reads and `Watch` are virtual members of `ZabbixResource` and `ZabbixClient`, `Watch` returns the abstract class `ZabbixWatcher`, whose `LastPollFailure` keeps the latest failed tick's exception until a tick succeeds.
 
 The PowerShell module `Zabbix` references `Zabbix.Sdk` and `Zabbix.Wire`: `Send-ZbxData` belongs beside `Get-ZbxHost`,
 and the wire is small. `Zabbix.Agent` and `Zabbix.Proxy` keep their scope.

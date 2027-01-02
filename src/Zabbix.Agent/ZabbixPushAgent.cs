@@ -172,7 +172,7 @@ public class ZabbixPushAgent : ZabbixComponent
     private ZabbixStore<ZabbixValue> StoreFor(ZabbixPushAgentOptions agent, string name)
     {
         var policy = new ZabbixStorePolicy<ZabbixValue> { Name = name, MaxItems = agent.MaxItems ?? ZabbixStorePolicy<ZabbixValue>.DefaultMaxItems, FullMode = agent.FullMode, MemoryBufferSize = agent.MemoryBufferSize, MemoryBufferAge = agent.MemoryBufferAge };
-        if (_storage is { } storage) return storage(_provider, policy, Loggers, Time, _meters);
+        if (_storage is { } storage) return storage(new ZabbixStoreContext { Services = _provider, Policy = policy, LoggerFactory = Loggers, TimeProvider = Time, MeterFactory = _meters });
         return new ZabbixMemoryStore<ZabbixValue>(policy, Loggers, Time, _meters);
     }
 

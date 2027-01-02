@@ -19,7 +19,7 @@ This section describes the code as this record found it, before the decision.
 The SDK has the seams a test needs:
 
 - `Zabbix.Sdk` has 873 `virtual` members and protected parameterless constructors, so a test can subclass a client,
-  a sub-client or a node.
+  a sub-client or a resource.
 - `ZabbixWireClient`'s constructor that takes a
   `Func<ReadOnlyMemory<byte>, CancellationToken, ValueTask<ReadOnlyMemory<byte>>>` answers each frame from a delegate.
 - The client builder's `ConfigureHttpClientBuilder` verb can put a fake handler under the client.

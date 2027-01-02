@@ -544,16 +544,16 @@
    }
   },
   "regexp": {
-   "stem": "RegExp",
-   "property": "RegExps",
-   "model": "RegExp",
-   "parameters": "RegExpGetParameters",
+   "stem": "RegularExpression",
+   "property": "RegularExpressions",
+   "model": "RegularExpression",
+   "parameters": "RegularExpressionGetParameters",
    "summary": "A global regular expression is a named set of expressions that log items, low-level discovery filters and other fields refer to as @name.",
    "help": {
     "noun": "global regular expression",
     "role": "that log items and discovery filters refer to",
     "sample": "Application errors",
-    "create": "-Expression (New-ZbxRegExpExpression MatchesRegex '(ERROR|FATAL)')",
+    "create": "-Expression (New-ZbxRegularExpressionPart MatchesRegex '(ERROR|FATAL)')",
     "change": "-TestString '2026-01-01 12:00:00 ERROR payment failed'",
     "changeNote": "Sets the text the frontend tests {target} against."
    }
@@ -1686,15 +1686,15 @@
      "summary": "ID of the default MFA method for user groups that require multi-factor authentication. Required when multi-factor authentication is enabled."
     },
     "mfa_status": {
-     "name": "MfaStatus",
+     "name": "MfaEnabled",
      "summary": "Whether multi-factor authentication is enabled for all configured MFA methods."
     },
     "ldap_jit_status": {
-     "name": "LdapJitStatus",
+     "name": "LdapJitEnabled",
      "summary": "Whether just-in-time provisioning is enabled for configured LDAP identity providers."
     },
     "saml_jit_status": {
-     "name": "SamlJitStatus",
+     "name": "SamlJitEnabled",
      "summary": "Whether just-in-time provisioning is enabled for configured SAML identity providers."
     },
     "jit_provision_interval": {
@@ -5951,7 +5951,7 @@
    "summary": "The housekeeping settings read model, as returned by the Zabbix API.",
    "fields": {
     "hk_events_mode": {
-     "name": "HkEventsMode",
+     "name": "HousekeepingEventsEnabled",
      "summary": "Whether the housekeeper removes old events and alerts."
     },
     "hk_events_trigger": {
@@ -5975,7 +5975,7 @@
      "summary": "How long autoregistration events are kept, as a time unit from 1 day to 25 years."
     },
     "hk_services_mode": {
-     "name": "HkServicesMode",
+     "name": "HousekeepingServicesEnabled",
      "summary": "Whether the housekeeper removes old service data."
     },
     "hk_services": {
@@ -5983,7 +5983,7 @@
      "summary": "How long service data is kept, as a time unit from 1 day to 25 years."
     },
     "hk_audit_mode": {
-     "name": "HkAuditMode",
+     "name": "HousekeepingAuditEnabled",
      "summary": "Whether the housekeeper removes old audit log records."
     },
     "hk_audit": {
@@ -5991,7 +5991,7 @@
      "summary": "How long audit log records are kept, as a time unit from 1 day to 25 years."
     },
     "hk_sessions_mode": {
-     "name": "HkSessionsMode",
+     "name": "HousekeepingSessionsEnabled",
      "summary": "Whether the housekeeper removes old user sessions."
     },
     "hk_sessions": {
@@ -5999,11 +5999,11 @@
      "summary": "How long user sessions are kept, as a time unit from 1 day to 25 years."
     },
     "hk_history_mode": {
-     "name": "HkHistoryMode",
+     "name": "HousekeepingHistoryEnabled",
      "summary": "Whether the housekeeper removes old item history."
     },
     "hk_history_global": {
-     "name": "HkHistoryGlobal",
+     "name": "OverrideItemHistoryPeriod",
      "summary": "Whether the global history storage period overrides the storage period set on each item."
     },
     "hk_history": {
@@ -6011,11 +6011,11 @@
      "summary": "How long item history is kept when the global period overrides item settings, as a time unit of 0 or from 1 hour to 25 years."
     },
     "hk_trends_mode": {
-     "name": "HkTrendsMode",
+     "name": "HousekeepingTrendsEnabled",
      "summary": "Whether the housekeeper removes old item trends."
     },
     "hk_trends_global": {
-     "name": "HkTrendsGlobal",
+     "name": "OverrideItemTrendPeriod",
      "summary": "Whether the global trend storage period overrides the storage period set on each item."
     },
     "hk_trends": {
@@ -6023,7 +6023,7 @@
      "summary": "How long item trends are kept when the global period overrides item settings, as a time unit of 0 or from 1 day to 25 years."
     },
     "compression_status": {
-     "name": "CompressionStatus",
+     "name": "CompressionEnabled",
      "summary": "Whether history and trends compression is enabled; applies when the TimescaleDB extension is used."
     },
     "compress_older": {
@@ -7886,7 +7886,7 @@
      "summary": "Where element labels are placed relative to the icon: bottom, left, right or top. Defaults to bottom."
     },
     "label_format": {
-     "name": "LabelFormat",
+     "name": "AdvancedLabels",
      "summary": "Whether advanced labels are used: false applies one label type to all elements, true enables a separate label type and custom label per element type. Defaults to false."
     },
     "label_type_host": {
@@ -7962,7 +7962,7 @@
      "summary": "Lowest trigger severity shown on the map; problems below it are not displayed."
     },
     "grid_show": {
-     "name": "GridShow",
+     "name": "ShowGrid",
      "summary": "Whether the grid is drawn when editing the map."
     },
     "grid_size": {
@@ -7970,7 +7970,7 @@
      "summary": "Grid spacing, in pixels, that map elements snap to: 20, 40, 50, 75 or 100. Defaults to 50."
     },
     "grid_align": {
-     "name": "GridAlign",
+     "name": "AlignToGrid",
      "summary": "Whether elements snap to the grid when moved."
     },
     "highlight": {
@@ -8077,9 +8077,11 @@
      "summary": "How an element with exactly one problem is shown: by the name of the problem trigger, or by the number of problems."
     },
     "grid_align": {
+     "name": "AlignToGrid",
      "summary": "Whether elements snap to the grid when moved."
     },
     "grid_show": {
+     "name": "ShowGrid",
      "summary": "Whether the grid is drawn when editing the map."
     },
     "grid_size": {
@@ -8089,6 +8091,7 @@
      "summary": "ID of the icon map used to pick host element icons from inventory, or 0 for none."
     },
     "label_format": {
+     "name": "AdvancedLabels",
      "summary": "Whether advanced labels are used: false applies one label type to all elements, true enables a separate label type and custom label per element type. Defaults to false."
     },
     "label_string_host": {
@@ -10138,11 +10141,11 @@
     }
    }
   },
-  "RegExp": {
+  "RegularExpression": {
    "summary": "Represents a global regular expression.",
    "fields": {
     "regexpid": {
-     "name": "RegExpId",
+     "name": "RegularExpressionId",
      "summary": "The global regular expression, by ID."
     },
     "name": {
@@ -10162,7 +10165,7 @@
     }
    }
   },
-  "RegExpCreateRequest": {
+  "RegularExpressionCreateRequest": {
    "summary": "Write-request payload for the reg exp .create API method.",
    "fields": {
     "name": {
@@ -10181,7 +10184,7 @@
     }
    }
   },
-  "RegExpExpression": {
+  "RegularExpressionPart": {
    "summary": "Reg exp expression class.",
    "fields": {
     "expression": {
@@ -10201,11 +10204,11 @@
     }
    }
   },
-  "RegExpGetParameters": {
+  "RegularExpressionGetParameters": {
    "summary": "Query parameters for the reg exp .get API method.",
    "fields": {
     "regexpids": {
-     "name": "RegExpIds",
+     "name": "RegularExpressionIds",
      "summary": "Limits the result to the global regular expressions whose IDs are listed."
     },
     "selectExpressions": {
@@ -11305,19 +11308,19 @@
      "summary": "The hexadecimal color of acknowledged resolved events; 009900 by default."
     },
     "problem_unack_style": {
-     "name": "ProblemUnackStyle",
+     "name": "BlinkUnacknowledgedProblem",
      "summary": "Whether unacknowledged problem events blink. On by default."
     },
     "problem_ack_style": {
-     "name": "ProblemAckStyle",
+     "name": "BlinkAcknowledgedProblem",
      "summary": "Whether acknowledged problem events blink. On by default."
     },
     "ok_unack_style": {
-     "name": "OkUnackStyle",
+     "name": "BlinkUnacknowledgedOk",
      "summary": "Whether unacknowledged resolved events blink. On by default."
     },
     "ok_ack_style": {
-     "name": "OkAckStyle",
+     "name": "BlinkAcknowledgedOk",
      "summary": "Whether acknowledged resolved events blink. On by default."
     },
     "login_attempts": {
@@ -11403,6 +11406,7 @@
      "summary": "Whether changes are recorded in the audit log. On by default."
     },
     "auditlog_mode": {
+     "name": "LogSystemActions",
      "summary": "Whether the audit log also records the low-level discovery, network discovery and autoregistration changes made by the server as the System user. On by default."
     },
     "default_inventory_mode": {
@@ -12858,7 +12862,7 @@
      "summary": "When true, return only triggers that depend on other triggers; when false, only triggers without dependencies."
     },
     "maintenance": {
-     "name": "Maintenance",
+     "name": "InMaintenance",
      "summary": "When true, return only enabled triggers on hosts in maintenance; when false, only enabled triggers on hosts not in maintenance."
     },
     "lastChangeSince": {
@@ -13153,7 +13157,7 @@
      "summary": "Keeps enabled trigger prototypes on monitored hosts whose items are all enabled."
     },
     "maintenance": {
-     "name": "Maintenance",
+     "name": "InMaintenance",
      "summary": "When true, return only enabled trigger prototypes of hosts in maintenance; when false, only those of hosts not in maintenance."
     },
     "expandExpression": {
@@ -13492,7 +13496,7 @@
      "summary": "A custom LDAP filter used to locate the user account at login, with the %{attr} and %{user} placeholders; the server uses (%{attr}=%{user}) when empty."
     },
     "provision_status": {
-     "name": "ProvisionStatus",
+     "name": "ProvisioningEnabled",
      "summary": "Whether users authenticated through this directory are provisioned automatically; provisioning also requires LDAP or SAML just-in-time provisioning to be enabled in the authentication settings. Disabled by default."
     },
     "group_basedn": {
@@ -13584,7 +13588,7 @@
      "summary": "Whether SAML assertions are encrypted. Off by default."
     },
     "scim_status": {
-     "name": "ScimStatus",
+     "name": "ScimEnabled",
      "summary": "Whether SCIM provisioning is enabled for the SAML directory. Off by default."
     },
     "idp_certificate_hash": {
@@ -13728,7 +13732,7 @@
      "summary": "Return a role property with the user's role."
     },
     "getAccess": {
-     "name": "GetAccess",
+     "name": "IncludeAccess",
      "summary": "If set, add each user's frontend access method, debug mode and disabled status to the result."
     },
     "output": {
@@ -13815,11 +13819,11 @@
      "summary": "Whether the members of the group are enabled; when disabled, they cannot log in or use the API."
     },
     "debug_mode": {
-     "name": "DebugMode",
+     "name": "DebugModeEnabled",
      "summary": "Whether debug mode is enabled in the frontend for members of the group."
     },
     "mfa_status": {
-     "name": "MfaStatus",
+     "name": "MfaEnabled",
      "summary": "Whether multi-factor authentication is required for members of the group."
     },
     "mfaid": {
@@ -13892,9 +13896,11 @@
      "summary": "The tag-based permissions of the group; each entry limits access in a host group to problems whose tags match the given tag name and value."
     },
     "debug_mode": {
+     "name": "DebugModeEnabled",
      "summary": "Whether debug mode is enabled in the frontend for members of the group. The default is disabled."
     },
     "mfa_status": {
+     "name": "MfaEnabled",
      "summary": "Whether multi-factor authentication is required for members of the group. The default is disabled."
     },
     "mfaid": {
@@ -14010,6 +14016,7 @@
      "summary": "When true, return the result as an object keyed by user group ID instead of an array."
     },
     "mfa_status": {
+     "name": "MfaEnabled",
      "summary": "Return only user groups whose multi-factor authentication is on (true) or off (false)."
     },
     "mfaids": {
@@ -15178,12 +15185,14 @@
      "summary": "Whether user names are matched case-sensitively when logging in through LDAP. Defaults to case-sensitive."
     },
     "ldap_jit_status": {
+     "name": "LdapJitEnabled",
      "summary": "Whether just-in-time provisioning is enabled for configured LDAP identity providers."
     },
     "ldap_userdirectoryid": {
      "summary": "ID of the default LDAP user directory, used for user groups that authenticate through LDAP or the system default. Required when LDAP authentication is enabled."
     },
     "mfa_status": {
+     "name": "MfaEnabled",
      "summary": "Whether multi-factor authentication is enabled for all configured MFA methods."
     },
     "mfaid": {
@@ -15202,6 +15211,7 @@
      "summary": "Whether user names are matched case-sensitively when logging in through SAML. Defaults to case-sensitive."
     },
     "saml_jit_status": {
+     "name": "SamlJitEnabled",
      "summary": "Whether just-in-time provisioning is enabled for configured SAML identity providers."
     }
    }
@@ -15614,6 +15624,7 @@
      "summary": "IDs of the global dashboards to export."
     },
     "global_regexes": {
+     "name": "GlobalRegularExpressions",
      "summary": "IDs of the global regular expressions to export."
     },
     "host_groups": {
@@ -15662,7 +15673,7 @@
     }
    }
   },
-  "ConfigurationImportRuleGlobalRegexRequest": {
+  "ConfigurationImportRuleGlobalRegularExpressionRequest": {
    "fields": {
     "createMissing": {
      "summary": "Whether the import creates global regular expressions that exist in the import data but not in Zabbix; the default is false."
@@ -15770,6 +15781,7 @@
      "summary": "Rules that control whether low-level discovery rules are created, updated, or deleted during the import."
     },
     "global_regexes": {
+     "name": "GlobalRegularExpressions",
      "summary": "Rules that control whether global regular expressions are created, updated, or deleted during the import."
     },
     "graphs": {
@@ -18151,10 +18163,12 @@
      "summary": "Host groups whose settings are copied to all of their subgroups. Required."
     },
     "permissions": {
-     "summary": "When true, copy the user group permissions of each host group to its subgroups. Defaults to false; this or TagFilters must be true."
+     "name": "PropagatePermissions",
+     "summary": "When true, copy the user group permissions of each host group to its subgroups. Defaults to false; this or PropagateTagFilters must be true."
     },
     "tag_filters": {
-     "summary": "When true, copy the user group tag filters of each host group to its subgroups. Defaults to false; this or Permissions must be true."
+     "name": "PropagateTagFilters",
+     "summary": "When true, copy the user group tag filters of each host group to its subgroups. Defaults to false; this or PropagatePermissions must be true."
     }
    }
   },
@@ -19050,12 +19064,14 @@
      "summary": "How old history and trend records must be before they are compressed, as a time unit from 7 days to 25 years."
     },
     "compression_status": {
+     "name": "CompressionEnabled",
      "summary": "Whether history and trends compression is enabled; applies when the TimescaleDB extension is used."
     },
     "hk_audit": {
      "summary": "How long audit log records are kept, as a time unit from 1 day to 25 years."
     },
     "hk_audit_mode": {
+     "name": "HousekeepingAuditEnabled",
      "summary": "Whether the housekeeper removes old audit log records."
     },
     "hk_events_autoreg": {
@@ -19068,6 +19084,7 @@
      "summary": "How long internal events are kept, as a time unit from 1 day to 25 years."
     },
     "hk_events_mode": {
+     "name": "HousekeepingEventsEnabled",
      "summary": "Whether the housekeeper removes old events and alerts."
     },
     "hk_events_service": {
@@ -19080,30 +19097,36 @@
      "summary": "How long item history is kept when the global period overrides item settings, as a time unit of 0 or from 1 hour to 25 years."
     },
     "hk_history_global": {
+     "name": "OverrideItemHistoryPeriod",
      "summary": "Whether the global history storage period overrides the storage period set on each item."
     },
     "hk_history_mode": {
+     "name": "HousekeepingHistoryEnabled",
      "summary": "Whether the housekeeper removes old item history."
     },
     "hk_services": {
      "summary": "How long service data is kept, as a time unit from 1 day to 25 years."
     },
     "hk_services_mode": {
+     "name": "HousekeepingServicesEnabled",
      "summary": "Whether the housekeeper removes old service data."
     },
     "hk_sessions": {
      "summary": "How long user sessions are kept, as a time unit from 1 day to 25 years."
     },
     "hk_sessions_mode": {
+     "name": "HousekeepingSessionsEnabled",
      "summary": "Whether the housekeeper removes old user sessions."
     },
     "hk_trends": {
      "summary": "How long item trends are kept when the global period overrides item settings, as a time unit of 0 or from 1 day to 25 years."
     },
     "hk_trends_global": {
+     "name": "OverrideItemTrendPeriod",
      "summary": "Whether the global trend storage period overrides the storage period set on each item."
     },
     "hk_trends_mode": {
+     "name": "HousekeepingTrendsEnabled",
      "summary": "Whether the housekeeper removes old item trends."
     }
    }
@@ -20758,9 +20781,11 @@
      "summary": "How an element with exactly one problem is shown: by the name of the problem trigger, or by the number of problems."
     },
     "grid_align": {
+     "name": "AlignToGrid",
      "summary": "Whether elements snap to the grid when moved."
     },
     "grid_show": {
+     "name": "ShowGrid",
      "summary": "Whether the grid is drawn when editing the map."
     },
     "grid_size": {
@@ -20776,6 +20801,7 @@
      "summary": "ID of the icon map used to pick host element icons from inventory, or 0 for none."
     },
     "label_format": {
+     "name": "AdvancedLabels",
      "summary": "Whether advanced labels are used: false applies one label type to all elements, true enables a separate label type and custom label per element type. Defaults to false."
     },
     "label_location": {
@@ -21039,12 +21065,14 @@
   "MfaMethodUsrgrp": {
    "fields": {
     "debug_mode": {
+     "name": "DebugModeEnabled",
      "summary": "Whether debug mode is on for the group's users."
     },
     "gui_access": {
      "summary": "Frontend authentication method for the group's users: 0 system default, 1 internal, 2 LDAP, 3 frontend access disabled."
     },
     "mfa_status": {
+     "name": "MfaEnabled",
      "summary": "Whether multi-factor authentication is required for the group's users."
     },
     "name": {
@@ -21380,7 +21408,7 @@
     }
    }
   },
-  "RegExpExpressionRequest": {
+  "RegularExpressionPartRequest": {
    "fields": {
     "case_sensitive": {
      "summary": "Whether the expression is case-sensitive; the default is false."
@@ -21396,7 +21424,7 @@
     }
    }
   },
-  "RegExpUpdateRequest": {
+  "RegularExpressionUpdateRequest": {
    "fields": {
     "description": {
      "summary": "Free-form description of the global regular expression."
@@ -21496,6 +21524,7 @@
      "summary": "The name of the action that the rule allows or denies, such as edit_dashboards."
     },
     "status": {
+     "name": "Allowed",
      "summary": "Whether the action is allowed; defaults to true."
     }
    }
@@ -21506,6 +21535,7 @@
      "summary": "The name of the mobile device action that the rule allows or denies, such as manage_own or manage_user."
     },
     "status": {
+     "name": "Allowed",
      "summary": "Whether the action is allowed; defaults to true."
     }
    }
@@ -21516,6 +21546,7 @@
      "summary": "ID of the frontend module."
     },
     "status": {
+     "name": "Allowed",
      "summary": "Whether users with the role can use the module."
     }
    }
@@ -21615,6 +21646,7 @@
      "summary": "Name of the user interface element, such as monitoring.hosts."
     },
     "status": {
+     "name": "Allowed",
      "summary": "Whether the role grants access to the user interface element."
     }
    }
@@ -21973,6 +22005,7 @@
      "summary": "Whether changes are recorded in the audit log. On by default."
     },
     "auditlog_mode": {
+     "name": "LogSystemActions",
      "summary": "Whether the audit log also records the low-level discovery, network discovery and autoregistration changes made by the server as the System user. On by default."
     },
     "blink_period": {
@@ -22048,6 +22081,7 @@
      "summary": "The hexadecimal color of acknowledged resolved events; 009900 by default."
     },
     "ok_ack_style": {
+     "name": "BlinkAcknowledgedOk",
      "summary": "Whether acknowledged resolved events blink. On by default."
     },
     "ok_period": {
@@ -22057,6 +22091,7 @@
      "summary": "The hexadecimal color of unacknowledged resolved events; 009900 by default."
     },
     "ok_unack_style": {
+     "name": "BlinkUnacknowledgedOk",
      "summary": "Whether unacknowledged resolved events blink. On by default."
     },
     "period_default": {
@@ -22066,12 +22101,14 @@
      "summary": "The hexadecimal color of acknowledged problem events; CC0000 by default."
     },
     "problem_ack_style": {
+     "name": "BlinkAcknowledgedProblem",
      "summary": "Whether acknowledged problem events blink. On by default."
     },
     "problem_unack_color": {
      "summary": "The hexadecimal color of unacknowledged problem events; CC0000 by default."
     },
     "problem_unack_style": {
+     "name": "BlinkUnacknowledgedProblem",
      "summary": "Whether unacknowledged problem events blink. On by default."
     },
     "proxy_secrets_provider": {
@@ -22770,6 +22807,7 @@
      "summary": "Template groups whose settings are copied to their subgroups; each entry needs only the group ID."
     },
     "permissions": {
+     "name": "PropagatePermissions",
      "summary": "Whether to copy the user group permissions of each template group to its subgroups; must be true."
     }
    }
@@ -23438,9 +23476,11 @@
      "summary": "The mappings from directory attributes to the user media created for provisioned users, such as an e-mail address."
     },
     "provision_status": {
+     "name": "ProvisioningEnabled",
      "summary": "Whether users authenticated through this directory are provisioned automatically; provisioning also requires LDAP or SAML just-in-time provisioning to be enabled in the authentication settings. Disabled by default."
     },
     "scim_status": {
+     "name": "ScimEnabled",
      "summary": "Whether SCIM provisioning is enabled for the SAML directory. Off by default."
     },
     "search_attribute": {
@@ -23645,6 +23685,7 @@
      "summary": "The media type mappings to evaluate for the test user when provisioning is enabled."
     },
     "provision_status": {
+     "name": "ProvisioningEnabled",
      "summary": "Whether users authenticated through this directory are provisioned automatically; provisioning also requires LDAP or SAML just-in-time provisioning to be enabled in the authentication settings. Disabled by default."
     },
     "search_attribute": {
@@ -23764,9 +23805,11 @@
      "summary": "The mappings from directory attributes to user media for provisioned users; the given list replaces the existing mappings, and an entry that carries an existing mapping ID updates that mapping."
     },
     "provision_status": {
+     "name": "ProvisioningEnabled",
      "summary": "Whether users authenticated through this directory are provisioned automatically; provisioning also requires LDAP or SAML just-in-time provisioning to be enabled in the authentication settings. Disabled by default."
     },
     "scim_status": {
+     "name": "ScimEnabled",
      "summary": "Whether SCIM provisioning is enabled for the SAML directory. Off by default."
     },
     "search_attribute": {
@@ -23831,12 +23874,14 @@
   "UserDirectoryUsrgrp": {
    "fields": {
     "debug_mode": {
+     "name": "DebugModeEnabled",
      "summary": "Whether debug mode is enabled for the group members."
     },
     "gui_access": {
      "summary": "Frontend authentication method of the group members: 0 system default, 1 internal, 2 LDAP, 3 frontend access disabled."
     },
     "mfa_status": {
+     "name": "MfaEnabled",
      "summary": "Whether multi-factor authentication is required for the group members."
     },
     "mfaid": {
@@ -23971,6 +24016,7 @@
   "UserGroupUpdateRequest": {
    "fields": {
     "debug_mode": {
+     "name": "DebugModeEnabled",
      "summary": "Whether debug mode is enabled in the frontend for members of the group."
     },
     "gui_access": {
@@ -23980,6 +24026,7 @@
      "summary": "The permissions the group has on host groups; each entry pairs a host group ID with deny, read-only or read-write access."
     },
     "mfa_status": {
+     "name": "MfaEnabled",
      "summary": "Whether multi-factor authentication is required for members of the group."
     },
     "mfaid": {
@@ -25121,6 +25168,7 @@
    "summary": "How a proxy collects application performance monitoring data.",
    "fields": {
     "data_collection_status": {
+     "name": "DataCollectionEnabled",
      "summary": "Whether the proxy collects APM data, the traces, metrics and logs its OpenTelemetry receiver accepts. Off by default."
     },
     "max_messages_per_second": {
@@ -25135,6 +25183,7 @@
    "summary": "How a proxy collects application performance monitoring data.",
    "fields": {
     "data_collection_status": {
+     "name": "DataCollectionEnabled",
      "summary": "Whether the proxy collects APM data, the traces, metrics and logs its OpenTelemetry receiver accepts. Off by default."
     },
     "max_messages_per_second": {
@@ -28858,7 +28907,11 @@
   "HostUpdateRequest.inventory": "HostInventoryRequest",
   "HostMassUpdateRequest.inventory": "HostInventoryRequest",
   "DiscoveryRuleOverride.operations": "LldReadOverrideOperation",
-  "DiscoveryRulePrototypeOverride.operations": "LldReadOverrideOperation"
+  "DiscoveryRulePrototypeOverride.operations": "LldReadOverrideOperation",
+  "RegularExpression.expressions": "RegularExpressionPart",
+  "RegularExpressionCreateRequest.expressions": "RegularExpressionPartRequest",
+  "RegularExpressionUpdateRequest.expressions": "RegularExpressionPartRequest",
+  "ConfigurationImportRuleRequest.global_regexes": "ConfigurationImportRuleGlobalRegularExpressionRequest"
  },
  "selects": {
   "_source": "7.0 selectGroups is the deprecated alias of selectHostGroups (CHost.php, CGraph.php, CTrigger.php 7.0), of selectTemplateGroups on templates (CTemplate.php 7.0); the rest were found by the LIVE drift run over every .get on 7.0.31 and 8.0.0 and read in the service that answers them; map.selectUsers/selectUserGroups/selectLinks/selectLines/selectUrls read the sysmap_user, sysmap_usrgrp, sysmaps_links, sysmap_shape and sysmap_url rows (CMap::addRelatedObjects, 8.0:3724-3830), maintenance.selectTimeperiods the timeperiods rows (CMaintenance::addRelatedObjects), trigger.selectDependencies the triggers a trigger depends on (CTriggerGeneral); host.selectInventory reads the host_inventory row (CHost::addRelatedObjects); sla.selectSchedule answers a list of sla_schedule rows (CSla.php 8.0:352-390), userdirectory.selectProvisionMedia a list of userdirectory_media rows (CUserDirectory.php 8.0:267-290), report.selectUserGroups report_usrgrp rows of usrgrpid and access_userid (CReport.php 8.0:48), and usergroup.selectRights/selectHostGroupRights/selectTemplateGroupRights rights rows of id and permission, the groupid taken out (CUserGroup.php 8.0:1720-1770); a map element's elementid is taken out of the answer and its elements, urls, tags and permission are added (CMap::addRelatedObjects, 8.0:3500-3707, 7.0:2470-2596), a map link's triggers, thresholds (7.4), highlights (7.4) and permission are added (8.0:3808-3945), a discovery rule override answers its filter, holding evaltype and formula, and its operations (CDiscoveryRuleGeneral.php 8.0:302-560), a trigger function answers its name as function, a web scenario step its query fields, headers, variables and its posts as text or as the form fields (CHttpTest::addRelatedObjects)",
@@ -29896,7 +29949,7 @@
   "ActionReadOperationOpinventory.inventory_mode": "enum:HOST_INVENTORY",
   "ActionReadOperationOpcondition.conditiontype": "enum:ZBX_CONDITION_TYPE",
   "CepRuleFilter.evaltype": "enum:CONDITION_EVAL_TYPE",
-  "RegExpExpression.expression_type": "enum:EXPRESSION_TYPE",
+  "RegularExpressionPart.expression_type": "enum:EXPRESSION_TYPE",
   "GraphItemGetParameters.type": "enum:GRAPH_ITEM",
   "MediaType.content_type": "enum:ZBX_MEDIA_MESSAGE_FORMAT",
   "MediaTypeCreateRequest.content_type": "enum:ZBX_MEDIA_MESSAGE_FORMAT",
@@ -30909,7 +30962,7 @@
     },
     "debug_mode": {
      "kind": "bool",
-     "name": "DebugMode",
+     "name": "DebugModeEnabled",
      "summary": "Whether one of the user's groups turns the frontend's debug mode on."
     },
     "deprovisioned": {
@@ -32665,14 +32718,14 @@
     "what": "The attribute is added to the telemetry data a proxy forwards (Zabbix 8.0 and later)."
    },
    {
-    "concept": "RegExpExpression",
-    "record": "RegExpExpressionRequest",
+    "concept": "RegularExpressionPart",
+    "record": "RegularExpressionPartRequest",
     "positional": [
      "expression_type",
      "expression"
     ],
     "noun": "regular expression part",
-    "use": "the -Expression of New-ZbxRegExp and Set-ZbxRegExp",
+    "use": "the -Expression of New-ZbxRegularExpression and Set-ZbxRegularExpression",
     "what": "A global regular expression is made of parts, each a text or a pattern that must, or must not, be found."
    },
    {
@@ -33265,7 +33318,7 @@
    "module": "Module",
    "proxy": "Proxy",
    "proxygroup": "ProxyGroup",
-   "regexp": "RegExp",
+   "regexp": "RegularExpression",
    "report": "Report",
    "role": "Role",
    "script": "Script",

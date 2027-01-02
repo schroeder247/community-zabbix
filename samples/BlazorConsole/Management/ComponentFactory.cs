@@ -84,7 +84,7 @@ public sealed class ComponentFactory(IConfiguration configuration, ILoggerFactor
         ZabbixActiveProxyBuilder builder = ZabbixActiveProxy.CreateBuilder(settings.Name)
             .ListenAnyIP(settings.Port)
             .Configure(options => Keep(options, settings))
-            .UseStore((policy, logs, time, meters) => new ZabbixMemoryStore<ZabbixValue>(Noting(policy, activity), logs, time, meters))
+            .UseStore(context => new ZabbixMemoryStore<ZabbixValue>(Noting(context.Policy, activity), context.LoggerFactory, context.TimeProvider, context.MeterFactory))
             .UseLogging(logging);
         foreach (string node in settings.Servers) builder.WithServer(node);
         AllowPeers(builder, settings);
@@ -98,7 +98,7 @@ public sealed class ComponentFactory(IConfiguration configuration, ILoggerFactor
             .WithVersion(settings.ServerVersion)
             .ListenAnyIP(settings.Port)
             .Configure(options => Keep(options, settings))
-            .UseStore((policy, logs, time, meters) => new ZabbixMemoryStore<ZabbixValue>(Noting(policy, activity), logs, time, meters))
+            .UseStore(context => new ZabbixMemoryStore<ZabbixValue>(Noting(context.Policy, activity), context.LoggerFactory, context.TimeProvider, context.MeterFactory))
             .UseLogging(logging);
         foreach (string server in settings.Servers)
         {

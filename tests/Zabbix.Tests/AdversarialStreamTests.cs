@@ -69,7 +69,7 @@ public sealed class AdversarialStreamTests
     public async Task A_history_reader_that_takes_one_value_and_is_disposed_costs_one_page_and_no_more()
     {
         using Tree tree = PagedHistory();
-        IAsyncEnumerable<ZabbixValue> history = tree.Server.Hosts.ByName("web-01").GetHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken);
+        IAsyncEnumerable<ZabbixValue> history = tree.Server.Hosts.ByName("web-01").EnumerateHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken);
 
         await using (IAsyncEnumerator<ZabbixValue> reader = history.GetAsyncEnumerator(TestContext.Current.CancellationToken))
             Assert.True(await reader.MoveNextAsync());
@@ -81,7 +81,7 @@ public sealed class AdversarialStreamTests
     public async Task A_history_reader_that_never_asks_again_after_the_first_value_holds_no_server_call_open()
     {
         using Tree tree = PagedHistory();
-        IAsyncEnumerator<ZabbixValue> reader = tree.Server.Hosts.ByName("web-01").GetHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken)
+        IAsyncEnumerator<ZabbixValue> reader = tree.Server.Hosts.ByName("web-01").EnumerateHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken)
             .GetAsyncEnumerator(TestContext.Current.CancellationToken);
 
         Assert.True(await reader.MoveNextAsync());                                             // and then the consumer walks away
@@ -99,7 +99,7 @@ public sealed class AdversarialStreamTests
 
         Exception? ended = await Record.ExceptionAsync(async () =>
         {
-            await foreach (ZabbixValue _ in tree.Server.Hosts.ByName("web-01").GetHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken).WithCancellation(cancel.Token))
+            await foreach (ZabbixValue _ in tree.Server.Hosts.ByName("web-01").EnumerateHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken).WithCancellation(cancel.Token))
                 if (++read == 1) await cancel.CancelAsync();
         });
 
@@ -111,7 +111,7 @@ public sealed class AdversarialStreamTests
     public async Task Two_enumerations_of_one_history_sequence_are_two_independent_reads()
     {
         using Tree tree = PagedHistory();
-        IAsyncEnumerable<ZabbixValue> history = tree.Server.Hosts.ByName("web-01").GetHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken);
+        IAsyncEnumerable<ZabbixValue> history = tree.Server.Hosts.ByName("web-01").EnumerateHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken);
 
         List<ZabbixValue>[] both = await Task.WhenAll(history.ToListAsync(TestContext.Current.CancellationToken).AsTask(), history.ToListAsync(TestContext.Current.CancellationToken).AsTask());
 
@@ -124,9 +124,9 @@ public sealed class AdversarialStreamTests
     public async Task A_host_scope_enumerated_twice_reads_the_server_twice_and_a_disposed_one_stops()
     {
         using Tree tree = Build(api => api.On("host.get", """[{"hostid":"10","host":"web-01","name":"web","status":"0"},{"hostid":"11","host":"db-01","name":"db","status":"0"}]"""));
-        ZabbixHostScope hosts = tree.Server.AllHosts;
+        ZabbixHostCollection hosts = tree.Server.AllHosts;
 
-        await using (IAsyncEnumerator<ZabbixHostNode> first = hosts.GetAsyncEnumerator(TestContext.Current.CancellationToken))
+        await using (IAsyncEnumerator<ZabbixHostResource> first = hosts.GetAsyncEnumerator(TestContext.Current.CancellationToken))
             Assert.True(await first.MoveNextAsync());
         int all = await hosts.CountAsync(TestContext.Current.CancellationToken);
 

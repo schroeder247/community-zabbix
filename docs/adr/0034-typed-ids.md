@@ -81,7 +81,7 @@ of these and fails when any other public member of any package, or any module pa
 (`DesignConformanceTests.Every_public_id_an_object_owns_is_its_objects_id_type`,
 `ModuleShapeTests.Every_module_id_an_object_owns_is_its_objects_id_type`). Lists follow their element
 (`IReadOnlyList<ZabbixHostId>`), and so do the client's verbs: `DeleteAsync(ZabbixHostId)`, `FindAsync(ZabbixHostId)`,
-`CreateAsync` returning `Task<ZabbixHostId>`, the `ById` methods, and the tree's nodes (`ZabbixHostNode.Id` is a
+`CreateAsync` returning `Task<ZabbixHostId>`, the `ById` methods, and the tree's resources (`ZabbixHostResource.Id` is a
 `ZabbixHostId?`).
 
 On the wire an id is still the string Zabbix sends; `ZabbixIdJsonConverter<TId>` reads a number or a string and

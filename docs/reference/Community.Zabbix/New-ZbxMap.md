@@ -33,9 +33,9 @@ New-ZbxMap
    [-MarkElements]
    [-ShowUnacknowledged <ZabbixMapShowUnacknowledged>]
    [-GridSize <int>]
-   [-GridShow]
-   [-GridAlign]
-   [-LabelFormat]
+   [-ShowGrid]
+   [-AlignToGrid]
+   [-AdvancedLabels]
    [-LabelTypeHost <ZabbixMapLabelType>]
    [-LabelTypeHostGroup <ZabbixMapLabelType>]
    [-LabelTypeTrigger <ZabbixMapLabelType>]
@@ -87,9 +87,9 @@ New-ZbxMap
    [-MarkElements]
    [-ShowUnacknowledged <ZabbixMapShowUnacknowledged>]
    [-GridSize <int>]
-   [-GridShow]
-   [-GridAlign]
-   [-LabelFormat]
+   [-ShowGrid]
+   [-AlignToGrid]
+   [-AdvancedLabels]
    [-LabelTypeHost <ZabbixMapLabelType>]
    [-LabelTypeHostGroup <ZabbixMapLabelType>]
    [-LabelTypeTrigger <ZabbixMapLabelType>]
@@ -462,7 +462,7 @@ Grid spacing, in pixels, that map elements snap to: 20, 40, 50, 75 or 100. Defau
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -GridShow
+### -ShowGrid
 
 Whether the grid is drawn when editing the map.
 
@@ -477,7 +477,7 @@ Whether the grid is drawn when editing the map.
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -GridAlign
+### -AlignToGrid
 
 Whether elements snap to the grid when moved.
 
@@ -492,7 +492,7 @@ Whether elements snap to the grid when moved.
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -LabelFormat
+### -AdvancedLabels
 
 Whether advanced labels are used: false applies one label type to all elements, true enables a separate label type and custom label per element type. Defaults to false.
 
@@ -860,7 +860,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `string`: Bound to -Name (ByPropertyName), -LabelStringHost (ByPropertyName), -LabelStringHostGroup (ByPropertyName), -LabelStringTrigger (ByPropertyName), -LabelStringMap (ByPropertyName), -LabelStringImage (ByPropertyName). Text.
-- `SwitchParameter`: Bound to -Private (ByPropertyName), -ShowSuppressed (ByPropertyName), -Highlight (ByPropertyName), -MarkElements (ByPropertyName), -GridShow (ByPropertyName), -GridAlign (ByPropertyName), -LabelFormat (ByPropertyName), -ExpandMacros (ByPropertyName). A switch.
+- `SwitchParameter`: Bound to -Private (ByPropertyName), -ShowSuppressed (ByPropertyName), -Highlight (ByPropertyName), -MarkElements (ByPropertyName), -ShowGrid (ByPropertyName), -AlignToGrid (ByPropertyName), -AdvancedLabels (ByPropertyName), -ExpandMacros (ByPropertyName). A switch.
 - `ZabbixMapExpandProblem`: Bound to -ExpandProblem (ByPropertyName). How a map shows the problems of an element.
 - `ZabbixMapShapeRequest[]`: Bound to -Shape (ByPropertyName).
 - `ZabbixMapLineRequest[]`: Bound to -Line (ByPropertyName).
