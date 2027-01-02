@@ -75,7 +75,34 @@ var hosts = await zabbix.Hosts.Where(h => h.HostName == "web-01").ToListAsync();
 
 ## Python (`zabbix_utils` and `pyzabbix`)
 
-Most existing Zabbix automation scripts use the official [`zabbix_utils`](https://github.com/zabbix/python-zabbix-utils) library or the older `pyzabbix` wrapper. For **14 full side-by-side scripts** translating real-world Python tasks into idiomatic C# and PowerShell one-liners, see [From Python (`zabbix_utils` / `pyzabbix`) to clean C# and PowerShell](../guides/from-python-to-csharp-and-powershell.md). This table maps those patterns directly to Community Zabbix:
+The same work in the three languages:
+
+```python
+from zabbix_utils import ZabbixAPI, Sender, ItemValue
+
+api = ZabbixAPI(url="https://zabbix.example/")
+api.login(token=token)
+hosts = api.host.get(filter={"host": ["web-01"]}, selectInterfaces=["ip"])
+Sender(server="zabbix.example", port=10051).send([ItemValue("web-01", "app.requests", 42)])
+```
+
+```csharp
+using Community.Zabbix;
+
+await using var zabbix = new ZabbixClient("https://zabbix.example/", token);
+await using var wire = new ZabbixWireClient("zabbix.example");
+var hosts = await zabbix.Hosts.Where(h => h.HostName == "web-01").Include(h => h.Interfaces).ToListAsync();
+await wire.SendAsync("web-01", new ZabbixItemKey<long>("app.requests"), 42);
+```
+
+```powershell
+Connect-ZbxServer -Uri https://zabbix.example/ -ApiToken $token -Trapper zabbix.example:10051
+$hosts = Get-ZbxHost -Name 'web-01' -Include Interfaces
+Send-ZbxData -HostName 'web-01' -Key 'app.requests' -Value 42
+```
+
+[From Python to C# and PowerShell](../guides/from-python-to-csharp-and-powershell.md) compares thirteen whole tasks side by side. This
+table maps the calls:
 
 | Python (`zabbix_utils` / `pyzabbix`) | Community Zabbix (.NET) | Community Zabbix (PowerShell) |
 | --- | --- | --- |
@@ -94,18 +121,8 @@ Most existing Zabbix automation scripts use the official [`zabbix_utils`](https:
 | `api.history.push(...)` (7.0+) | `zabbix.History.PushAsync(...)` | `Send-ZbxHistory` |
 
 > [!TIP]
-> Migrating older `pyzabbix` scripts to Zabbix 7.0+ usually hits two API changes: the JSON `auth` body field was replaced by the `Authorization: Bearer` header (handled automatically here), and templates moved out of `hostgroup` into `templategroup`.
-
-Example in Python (`zabbix_utils`):
-
-```python
-from zabbix_utils import ZabbixAPI, Sender, ItemValue
-
-api = ZabbixAPI(url="https://zabbix.example/")
-api.login(token=token)
-hosts = api.host.get({"filter": {"host": ["web-01"]}, "selectInterfaces": ["ip"]})
-Sender(server="zabbix.example", port=10051).send([ItemValue("web-01", "app.requests", 42)])
-```
+> An older script can fail on a current server before you move it: Zabbix 8.0 refuses the `auth` field of a request's body, so the token
+> goes in the `Authorization: Bearer` header, and template groups are in `templategroup`, not `hostgroup`.
 
 ## Choosing between Community Zabbix, Python, Ansible and Terraform
 

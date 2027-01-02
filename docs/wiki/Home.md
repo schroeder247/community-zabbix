@@ -29,7 +29,7 @@ SPDX-License-Identifier: MPL-2.0
 | Copy a script for a common task | [PowerShell recipes](PowerShell-recipes.md) |
 | Copy C# for a common task | [.NET recipes](DotNet-recipes.md) |
 | See the same task in PowerShell, C# and the API | [Cheat sheet](Cheat-sheet.md) |
-| Replace `zabbix_sender`, `zabbix_get` or `curl` | [Coming from Zabbix's tools](Coming-from-Zabbix-tools.md) |
+| Replace a Python script, `zabbix_sender`, `zabbix_get` or `curl` | [Coming from Zabbix's tools](Coming-from-Zabbix-tools.md) |
 | Know what differs between Zabbix versions | [Zabbix versions](Zabbix-versions.md) |
 | Fix something that fails | [Fix a problem](Fix-a-problem.md) |
 | Get a quick answer | [FAQ](FAQ.md) |

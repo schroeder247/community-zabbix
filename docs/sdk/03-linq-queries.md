@@ -23,6 +23,7 @@ before anything is sent. Either way, a query never quietly reads more than you a
 | Task | Where |
 | --- | --- |
 | Select objects with typed conditions, and sort, limit and choose fields | [Write conditions](#write-conditions), [Sort, limit, and choose fields](#sort-limit-and-choose-fields) |
+| Learn what a query sends, from the query and its request side by side | [Compare a query with its request](#compare-a-query-with-its-request) |
 | Read the results as a list, a count, one record or a stream | [Read the results](#read-the-results) |
 | Delete, update, or add to everything a query selects, in batches | [Act on what a query selects](#act-on-what-a-query-selects) |
 | See exactly what a query sends, and what LINQ operators map to | [How a query becomes one request](#how-a-query-becomes-one-request) |
@@ -60,6 +61,113 @@ The samples after this one continue it: they use its `zabbix`, and names such as
 of your own. The reads run on any server. The samples that change objects, under
 [Act on what a query selects](#act-on-what-a-query-selects), use the hosts that
 [chapter 2](02-api-client.md#create-and-update-objects) creates.
+
+## Compare a query with its request
+
+Each query is beside the request it sends. Read one this way when you know Zabbix's API and want the C#, or the reverse.
+
+A filter, a search, a sort, a limit and the fields to read:
+
+<div class="czb-compare">
+
+**C#**
+
+```csharp
+var hosts = await zabbix.Hosts
+    .Where(h => h.Status == ZabbixHostStatus.Enabled && h.VisibleName.StartsWith("web"))
+    .OrderBy(h => h.HostName)
+    .Take(10)
+    .Select(h => new { h.HostId, h.HostName })
+    .ToListAsync();
+```
+
+**Request**
+
+```json
+{
+  "method": "host.get",
+  "params": {
+    "filter": { "status": 0 },
+    "search": { "name": "web" },
+    "startSearch": true,
+    "output": ["hostid", "host"],
+    "sortfield": ["host"],
+    "sortorder": ["ASC"],
+    "limit": 10
+  }
+}
+```
+
+</div>
+
+Tags and a switch:
+
+<div class="czb-compare">
+
+**C#**
+
+```csharp
+var open = await zabbix.Problems
+    .Where(p => p.Tags["team"] == "web" && !p.Acknowledged)
+    .Where(p => p.Severity.In(ZabbixSeverity.High, ZabbixSeverity.Disaster))
+    .ToListAsync();
+```
+
+**Request**
+
+```json
+{
+  "method": "problem.get",
+  "params": {
+    "tags": [{ "tag": "team", "operator": 1, "value": "web" }],
+    "evaltype": 0,
+    "acknowledged": false,
+    "filter": { "severity": [4, 5] }
+  }
+}
+```
+
+</div>
+
+A change to everything a query selects reads the ids, then sends one update:
+
+<div class="czb-compare">
+
+**C#**
+
+```csharp
+await zabbix.Hosts
+    .Where(h => h.VisibleName.StartsWith("tmp-"))
+    .UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled);
+```
+
+**Requests**
+
+```json
+{
+  "method": "host.get",
+  "params": {
+    "search": { "name": "tmp-" },
+    "startSearch": true,
+    "output": ["hostid"]
+  }
+}
+```
+
+```json
+{
+  "method": "host.update",
+  "params": [
+    { "hostid": "10101", "status": 1 },
+    { "hostid": "10102", "status": 1 }
+  ]
+}
+```
+
+</div>
+
+The client adds the rest of the JSON-RPC message, and the token as a header. [How a query becomes one request](#how-a-query-becomes-one-request)
+has every operator. To see the requests your own program sends, [test it with a fake API](16-testing.md#answer-the-api-client-from-a-fake-api), which records them.
 
 ## Start a query
 

@@ -112,6 +112,10 @@ and the [Azure SDK README template](https://github.com/Azure/azure-sdk/blob/main
   lookup material (errors, limits, terms) under `docs/reference/` and link to it.
 - **Lead with what the reader can do.** A section opens with what the piece is for, in a sentence or two, and the smallest
   sample that works.
+- **Compare side by side.** Where a reader knows another way to do the task, such as a Python script or a raw request, put both in a
+  `<div class="czb-compare">`: what they know first, each part under a bold name on a line of its own. The site shows them in
+  columns, and GitHub shows them in order. `tests/checks/check_docs.py` checks the shape, and `DocumentedRequestsTests` checks
+  the requests in the LINQ chapter.
 - **Name each section for a task.** Write "Send a value", not "Sending" or "The sender". Use sentence case and no end punctuation.
 - **Show, then explain.** Put the sample first, then only what the reader needs to use it. Prefer short sentences, lists, and tables.
 - **Talk to the reader.** Write "you", start instructions with a verb, and use contractions. Write "you must" when the reader must

@@ -79,6 +79,7 @@ foreach (ZabbixHost host in hosts)
 | --- | --- |
 | Learn step by step | [The PowerShell path](docs/powershell/README.md) or [the .NET path](docs/sdk/README.md) |
 | Copy a recipe, or get a quick answer | [The wiki](https://github.com/schroeder247/community-zabbix/wiki) |
+| Replace a Python script, or `zabbix_sender` and `curl` | [Python, C# and PowerShell side by side](docs/guides/from-python-to-csharp-and-powershell.md), and [Move from Zabbix's tools](docs/guides/move-from-zabbix-tools.md) |
 | Look up a command or a type | [Commands](docs/reference/Community.Zabbix/README.md) and [the .NET API](https://schroeder247.github.io/community-zabbix/api/) |
 | Learn how Zabbix works | [Zabbix concepts](docs/start/zabbix-concepts.md) |
 | Report a bug or contribute | [Issues](https://github.com/schroeder247/community-zabbix/issues) and [CONTRIBUTING.md](CONTRIBUTING.md) |
