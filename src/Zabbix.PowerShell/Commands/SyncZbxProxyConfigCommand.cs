@@ -64,7 +64,7 @@ public sealed class SyncZbxProxyConfigCommand : ZabbixTargetCmdlet<ZabbixProxy>
         {
             ZabbixTaskId taskId = await ZabbixClient.Tasks.CreateAsync(request, cancellationToken).ConfigureAwait(false);
             // The created task, read back: task.create answers only its id.
-            return await ZabbixClient.Tasks.ListAsync(new ZabbixTaskGetParameters { TaskIds = [taskId] }, cancellationToken).ConfigureAwait(false);
+            return await ZabbixClient.Tasks.Where(t => t.TaskId == taskId).ToListAsync(cancellationToken).ConfigureAwait(false);
         }, out IReadOnlyList<ZabbixTaskRecord>? created, ids)) return;
         foreach (ZabbixTaskRecord task in created) WriteResult(task);
     }

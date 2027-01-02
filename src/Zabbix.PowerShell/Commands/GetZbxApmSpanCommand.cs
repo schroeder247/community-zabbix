@@ -61,19 +61,18 @@ public sealed class GetZbxApmSpanCommand : ZabbixApmGetCmdlet<ZabbixApmSpan, Zab
     private protected override bool NamesRecords => TraceId is not null || SpanId is not null;
 
     /// <inheritdoc/>
-    private protected override ZabbixApmSpanGetParameters Selection(DateTimeOffset from, DateTimeOffset till, int? limit) => new()
+    private protected override ZabbixApmSpanGetParameters Selection(DateTimeOffset from, DateTimeOffset till, int? limit)
     {
-        TimeFrom = from,
-        TimeTo = till,
-        TraceIds = TraceId,
-        SpanIds = SpanId,
-        ParentSpanIds = ParentSpanId,
-        MinDuration = MinDuration,
-        MaxDuration = MaxDuration,
-        Filter = new() { ServiceName = ServiceName, SpanName = SpanName },
-        Sort = [new(new ZabbixField<ZabbixApmSpan>("timestamp"), System.ComponentModel.ListSortDirection.Ascending)],
-        Limit = limit,
-    };
+        var query = ZabbixClient.ApmSpans.Where(s => s.Timestamp >= from && s.Timestamp < till).OrderBy(s => s.Timestamp);
+        if (ServiceName is not null) query = query.Where(s => s.ServiceName.In(ServiceName));
+        if (TraceId is not null) query = query.Where(s => s.TraceId.In(TraceId));
+        if (SpanId is not null) query = query.Where(s => s.SpanId.In(SpanId));
+        if (ParentSpanId is not null) query = query.Where(s => s.ParentSpanId.In(ParentSpanId));
+        if (SpanName is not null) query = query.Where(s => s.SpanName.In(SpanName));
+        if (MinDuration is { } shortest) query = query.Where(s => s.Duration >= shortest);
+        if (MaxDuration is { } longest) query = query.Where(s => s.Duration <= longest);
+        return (limit is { } most ? query.Take(most) : query).ToParameters()!;
+    }
 
     /// <inheritdoc/>
     private protected override Task<IReadOnlyList<ZabbixApmSpan>> ReadAsync(ZabbixApmSpanGetParameters parameters, CancellationToken cancellationToken)

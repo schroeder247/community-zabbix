@@ -190,7 +190,9 @@ only what Zabbix accepts.
 | A field the get filters | `h.Status == ZabbixHostStatus.Enabled`, `h.HostName.In("web-01", "web-02")` | `filter` |
 | A field the get also searches | `h.VisibleName.Contains("web")`, `.StartsWith("web")`, `.Like("web-*-prod")` | `search`, with `startSearch` or `searchWildcardsEnabled` |
 | A field the get only searches | `h.Description.Contains("rack 4")` | `search` |
-| A range | `p.Clock >= since && p.Clock < until`, `e.EventId > lastSeen`, `.Between(a, b)` | `time_from`, `time_till`, `eventid_from`, … |
+| The object's own id | `h.HostId == hostId`, `t.TemplateId.In(10001UL, 10002UL)` | `hostids`, `templateids`, … (`filter` when `\|\|` joins it to another field) |
+| An event's id | `e.EventId == id`, `e.EventId.In(5UL, 9UL)`, `e.EventId > lastSeen` | `eventids`, or `eventid_from` and `eventid_till` |
+| A range | `p.Clock >= since && p.Clock < until`, `s.Duration >= TimeSpan.FromMilliseconds(250)`, `.Between(a, b)` | `time_from`, `time_till`, `min_duration`, … |
 | An id list | `h.GroupId.In(2UL, 4UL)`, `i.HostId == 10084UL`, `i.HostId == hostId` | `groupids`, `hostids`, … |
 | A switch | `p.Acknowledged`, `!p.Suppressed` | `acknowledged: true` or `false` |
 | A flag | `h.WithTriggers`, `p.Recent` | `with_triggers: true` (a flag has no `!`) |

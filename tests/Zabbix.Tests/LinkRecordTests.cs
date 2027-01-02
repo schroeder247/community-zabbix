@@ -104,7 +104,7 @@ public sealed class LinkRecordTests
 
         Assert.Equal(4711UL, created);
         Assert.Equal(["host.get", "item.create"], api.Script.Calls.Select(call => call.Method.Name));
-        Assert.Equal("web-01", Assert.Single(api.Script.ParamsOf("host.get")).GetProperty("filter").GetProperty("host")[0].GetString());
+        Assert.Equal("web-01", Assert.Single(api.Script.ParamsOf("host.get")).GetProperty("filter").GetProperty("host").GetString());
         System.Text.Json.JsonElement item = Assert.Single(api.Script.ParamsOf("item.create"));
         Assert.Equal("10084", item.GetProperty("hostid").ToString());
         Assert.Equal("app.orders.rate", item.GetProperty("key_").GetString());

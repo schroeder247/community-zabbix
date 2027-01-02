@@ -68,7 +68,7 @@ public sealed class WatchCommandsTests
         Assert.IsType<ZabbixWatchJob>(Assert.Single(run.Output).BaseObject);
         shell.Invoke("Get-Job | Stop-Job");
         Assert.Contains(server.ParamsOf("item.get"), sent => sent.TryGetProperty("search", out var search)
-            && search.GetProperty("key_").GetString() == "net.if.in[" && sent.GetProperty("hostids")[0].ToString() == "10084");
+            && search.GetProperty("key_").GetString() == "net.if.in[" && sent.GetProperty("filter").GetProperty("hostid").GetString() == "10084");
     }
 
     [Fact]

@@ -65,7 +65,7 @@ public sealed class NamePatternTests
         // One rule for a name, everywhere: exact, as Zabbix stores it (filter), as the SDK's tree selects a name. The
         // stand-in answers as a server does, the name as stored only.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
-        server.On("hostgroup.get", request => request.TryGetProperty("filter", out JsonElement filter) && filter.GetProperty("name")[0].GetString() == "Linux servers"
+        server.On("hostgroup.get", request => request.TryGetProperty("filter", out JsonElement filter) && filter.GetProperty("name").GetString() == "Linux servers"
             ? """[{"groupid":"2","name":"Linux servers"}]""" : "[]");
         using Shell shell = Shell.Open();
         shell.Connect(server);
@@ -76,7 +76,7 @@ public sealed class NamePatternTests
         Assert.Empty(exact.Errors);
         Assert.Single(exact.Output);
         JsonElement sent = server.ParamsOf("hostgroup.get").First();
-        Assert.Equal("""["Linux servers"]""", sent.GetProperty("filter").GetProperty("name").GetRawText());
+        Assert.Equal("\"Linux servers\"", sent.GetProperty("filter").GetProperty("name").GetRawText());
         Assert.Equal(3, sent.GetProperty("limit").GetInt32());
         Assert.False(sent.TryGetProperty("search", out _));
         Assert.Empty(other.Output);
@@ -110,7 +110,7 @@ public sealed class NamePatternTests
         Run run = shell.Invoke("Remove-ZbxHost 'WEB-01' -Confirm:$false");
 
         Assert.StartsWith("ZabbixReferenceNotFound,", Assert.Single(run.Errors).FullyQualifiedErrorId, StringComparison.Ordinal);
-        Assert.Equal("""["WEB-01"]""", Assert.Single(server.ParamsOf("host.get")).GetProperty("filter").GetProperty("host").GetRawText());
+        Assert.Equal("\"WEB-01\"", Assert.Single(server.ParamsOf("host.get")).GetProperty("filter").GetProperty("host").GetRawText());
         Assert.Empty(server.ParamsOf("host.delete"));
     }
 
@@ -144,7 +144,7 @@ public sealed class NamePatternTests
         Assert.Empty(run.Errors);
         Assert.Equal(["web01"], run.Output.Select(o => ((ZabbixHostGroup)o.BaseObject).Name));
         JsonElement sent = Assert.Single(server.ParamsOf("hostgroup.get"));
-        Assert.Equal("""["web0*"]""", sent.GetProperty("search").GetProperty("name").GetRawText());
+        Assert.Equal("\"web0*\"", sent.GetProperty("search").GetProperty("name").GetRawText());
         // the server's limit is a page of the read (ADR 0033), never the caller's -First, which counts matches here
         Assert.Equal(5_000, sent.GetProperty("limit").GetInt32());
     }
@@ -199,7 +199,7 @@ public sealed class NamePatternTests
         Assert.Empty(run.Errors);
         Assert.Equal(["Login check"], run.Output.Select(o => ((ZabbixHttpTest)o.BaseObject).Name));
         JsonElement sent = Assert.Single(server.ParamsOf("httptest.get"));
-        Assert.Equal("log* check", sent.GetProperty("search").GetProperty("name")[0].GetString());
+        Assert.Equal("log* check", sent.GetProperty("search").GetProperty("name").GetString());
         Assert.True(sent.GetProperty("searchWildcardsEnabled").GetBoolean());
         Assert.False(sent.TryGetProperty("filter", out _));
     }
@@ -219,7 +219,7 @@ public sealed class NamePatternTests
         Assert.Empty(run.Errors);
         JsonElement sent = Assert.Single(server.ParamsOf("userdirectory.get"));
         Assert.False(sent.TryGetProperty("filter", out _));
-        Assert.Equal("""["corp-ldap"]""", sent.GetProperty("search").GetProperty("name").GetRawText());
+        Assert.Equal("\"corp-ldap\"", sent.GetProperty("search").GetProperty("name").GetRawText());
         Assert.False(sent.GetProperty("search").TryGetProperty("host", out _));
         Assert.Equal("corp-ldap", Assert.IsType<ZabbixUserDirectory>(Assert.Single(run.Output).BaseObject).Name);
     }

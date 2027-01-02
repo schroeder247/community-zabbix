@@ -49,17 +49,16 @@ public sealed class GetZbxApmTraceCommand : ZabbixApmGetCmdlet<ZabbixApmTrace, Z
     private protected override bool NamesRecords => TraceId is not null;
 
     /// <inheritdoc/>
-    private protected override ZabbixApmTraceGetParameters Selection(DateTimeOffset from, DateTimeOffset till, int? limit) => new()
+    private protected override ZabbixApmTraceGetParameters Selection(DateTimeOffset from, DateTimeOffset till, int? limit)
     {
-        TimeFrom = from,
-        TimeTo = till,
-        TraceIds = TraceId,
-        MinDuration = MinDuration,
-        MaxDuration = MaxDuration,
-        Filter = new() { ServiceName = ServiceName, SpanName = SpanName },
-        Sort = [new(new ZabbixField<ZabbixApmTrace>("timestamp"), System.ComponentModel.ListSortDirection.Ascending)],
-        Limit = limit,
-    };
+        var query = ZabbixClient.ApmTraces.Where(t => t.Timestamp >= from && t.Timestamp < till).OrderBy(t => t.Timestamp);
+        if (ServiceName is not null) query = query.Where(t => t.ServiceName.In(ServiceName));
+        if (TraceId is not null) query = query.Where(t => t.TraceId.In(TraceId));
+        if (SpanName is not null) query = query.Where(t => t.SpanName.In(SpanName));
+        if (MinDuration is { } shortest) query = query.Where(t => t.Duration >= shortest);
+        if (MaxDuration is { } longest) query = query.Where(t => t.Duration <= longest);
+        return (limit is { } most ? query.Take(most) : query).ToParameters()!;
+    }
 
     /// <inheritdoc/>
     private protected override Task<IReadOnlyList<ZabbixApmTrace>> ReadAsync(ZabbixApmTraceGetParameters parameters, CancellationToken cancellationToken)

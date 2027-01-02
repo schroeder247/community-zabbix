@@ -21,6 +21,20 @@ internal static class ZabbixIdValues
         return !string.IsNullOrEmpty(text) && text[^1] != '\0' && ulong.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out id);
     }
 
+    // The ids among names, for an object whose only name is its id.
+    public static IEnumerable<ulong> Among(IReadOnlyList<string> names)
+    {
+        foreach (string name in names)
+            if (TryParse(name, out ulong id)) yield return id;
+    }
+
+    // The macro names among names: no macro has a name that isn't one.
+    public static IEnumerable<ZabbixMacroName> Macros(IReadOnlyList<string> names)
+    {
+        foreach (string name in names)
+            if (ZabbixMacroName.TryParse(name, out ZabbixMacroName macro)) yield return macro;
+    }
+
     public static ulong Of(ulong id) => id;
 
     public static ulong Of<TId>(TId id)

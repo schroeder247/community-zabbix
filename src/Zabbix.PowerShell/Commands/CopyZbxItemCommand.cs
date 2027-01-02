@@ -74,12 +74,9 @@ public sealed class CopyZbxItemCommand : ZabbixServerCmdlet
 
     private async Task<IReadOnlyList<ZabbixItem>> CopyAsync(ulong sourceId, IReadOnlyList<ulong> targetIds, CancellationToken cancellationToken)
     {
-        var itemParameters = new ZabbixItemGetParameters
-        {
-            HostIds = [sourceId],
-            Filter = Key is { Length: > 0 } ? new() { Key = [.. Key] } : null,
-        };
-        IReadOnlyList<ZabbixItem> items = await ZabbixClient.Items.ListAsync(itemParameters, cancellationToken).ConfigureAwait(false);
+        var wanted = ZabbixClient.Items.Where(i => i.HostId == sourceId);
+        if (Key is { Length: > 0 }) wanted = wanted.Where(i => i.Key.In(Key));
+        IReadOnlyList<ZabbixItem> items = await wanted.ToListAsync(cancellationToken).ConfigureAwait(false);
         foreach (ZabbixItemKey missing in (Key ?? []).Where(key => !items.Any(item => item.Key == key)))
         {
             ZabbixPipeline.Current?.Post(new ErrorWrite(new ErrorRecord(new ItemNotFoundException($"{SourceHost} has no item with the key '{missing}'"),
@@ -87,7 +84,7 @@ public sealed class CopyZbxItemCommand : ZabbixServerCmdlet
         }
         if (items.Count == 0) return [];
 
-        IReadOnlyList<ZabbixHost> targets = await ZabbixClient.Hosts.ListAsync(new ZabbixHostGetParameters { HostIds = [.. targetIds] }, cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<ZabbixHost> targets = await ZabbixClient.Hosts.Where(h => h.HostId.In([.. targetIds])).ToListAsync(cancellationToken).ConfigureAwait(false);
         string document = await ZabbixClient.Configuration.ExportAsync(
             new ZabbixConfigurationExportRequest { Format = ZabbixConfigurationFormat.Json, Options = new ZabbixConfigurationExportOptionRequest { Hosts = [sourceId] } },
             cancellationToken).ConfigureAwait(false);
@@ -116,11 +113,8 @@ public sealed class CopyZbxItemCommand : ZabbixServerCmdlet
             await ZabbixClient.Configuration.ImportAsync(new ZabbixConfigurationImportRequest { Format = ZabbixConfigurationFormat.Json, Source = exported.ToJsonString(), Rules = rules }, cancellationToken).ConfigureAwait(false);
         }
         if (!PassThru) return [];
-        var copied = new ZabbixItemGetParameters
-        {
-            HostIds = [.. targets.Select(target => target.HostId!.Value)],
-            Filter = new() { Key = [.. items.Select(item => item.Key).OfType<ZabbixItemKey>()] },
-        };
-        return await ZabbixClient.Items.ListAsync(copied, cancellationToken).ConfigureAwait(false);
+        return await ZabbixClient.Items
+            .Where(i => i.HostId.In(targets.Select(target => target.HostId!.Value)) && i.Key.In(items.Select(item => item.Key).OfType<ZabbixItemKey>()))
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
     }
 }

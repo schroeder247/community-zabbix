@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Queries reach more of what a get takes**: `zabbix.Events.Where(e => e.EventId.In(5UL, 9UL))`, a span's and a trace's `Duration` as a
+  range, sent to the nanosecond, and history sorted below the second with `ThenBy(h => h.ClockNanoseconds)`.
 - **`ZabbixClient` takes its options in a constructor**: `new ZabbixClient(options)`, `new ZabbixClient(endpoint, credential, options)`, and
   `(options, loggers, time, meters)`, as the wire client and the agents have. The client copies the options.
 - **`EnumerateAsync()` without parameters** reads every object page by page, as `ListAsync()` reads them in one reply.
@@ -258,6 +260,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **The PowerShell commands and the SDK's own reads are LINQ queries underneath**, the same ones an application writes, so a name, an id and a
+  wildcard select the same objects in both. The commands' parameters and output stay as they were. `Get-ZbxApmTrace`,
+  `Get-ZbxApmSpan` and `Get-ZbxApmLog` send trace and span ids in `filter`, which Zabbix 8.0 takes as it takes `traceids`.
 - **The documentation and the samples query with LINQ**: `zabbix.Hosts.Where(h => h.VisibleName.Contains("web")).ToListAsync()`. Setting the
   API's own parameters with a lambda is a side note, [in chapter 2](docs/sdk/02-api-client.md#set-the-apis-own-parameters).
 - **Breaking SDK change: names follow .NET's own libraries.** Rename what you use, in this order:
@@ -664,6 +669,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **`zabbix.Templates.Where(t => t.TemplateId == id)` found nothing**: `template.get` doesn't answer a filter by its own id. An object's own id
+  now goes to the get's list of ids, on every client.
+- **`zabbix.Events.Where(e => e.Source == ...)` and the same on `Problems` found only trigger events**: the source and the object are now the get's own
+  parameters, which replace its defaults.
 - Live agent and remote command tests run separately from proxy uploads. On all three tested releases,
   a proxy reporting its hosts could clear the server's pending availability update for a direct agent.
 - PowerShell help for frontend modules names the example registration and links to its setup. The live lab tests

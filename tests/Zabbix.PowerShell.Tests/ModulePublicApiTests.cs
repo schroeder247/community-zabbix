@@ -216,7 +216,7 @@ public sealed class ModulePublicApiTests
         ["Community.Zabbix.PowerShell.ZabbixEntities"] = GeneratedCommands,
         ["Community.Zabbix.PowerShell.ZabbixEntityShape"] = GeneratedCommands,
         ["Community.Zabbix.PowerShell.ZabbixEntityShape`1"] = GeneratedCommands,
-        ["Community.Zabbix.PowerShell.ZabbixGetSelection"] = GeneratedCommands,
+        ["Community.Zabbix.PowerShell.ZabbixEntityShape`4"] = GeneratedCommands,
         ["Community.Zabbix.PowerShell.ZabbixMainInterface"] = "the generated New- commands' interface when -Interface is not given: the host's main one of the type the item needs, as the frontend picks it",
         ["Community.Zabbix.PowerShell.ZabbixModuleDependencies"] = ModuleLoading,
         ["Community.Zabbix.PowerShell.ZabbixModuleLoadContext"] = ModuleLoading,

@@ -221,25 +221,48 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             ?? read.Fields.FirstOrDefault(f => f.Wire == "description");
     }
 
-    // The factory the generic Get- path builds the entity's *GetParameters through (ZabbixEntityShape.Materialize): the
-    // common options the selection carries, plus every option the record requires, at its empty value; a required
-    // option always has a mandatory parameter (EmitGetFilterParameter) whose value replaces it
-    // before the request is sent.
-    // The selection names its output's fields by the API's names, and the factory makes them the entity's fields.
-    private string Materialize(EntityInfo e, string parametersType)
-        => "selection => new " + parametersType + " { Output = selection.Output is { } output ? [.. global::System.Linq.Enumerable.Select(output, static name => new global::Community.Zabbix.ZabbixField<" + Qualified(e.Read.Name) + ">(name))] : null, Filter = new(selection.Filter), Search = new(selection.Search), SearchByAny = selection.SearchByAny, StartSearch = selection.StartSearch, SearchWildcardsEnabled = selection.SearchWildcardsEnabled, Limit = selection.Limit" + RequiredEmpties(e) + " }";
-
-    // Every option the entity's *GetParameters requires, at its empty value, as object-initializer members (", HostIds = []"):
-    // what every generated construction of the record must carry to compile; the mandatory parameter's value replaces it.
-    private static string RequiredEmpties(EntityInfo e)
+    // The selections a shape makes (ZabbixEntityShape.Create), as the entity's own typed query: the query itself, with what
+    // the get requires stated (query), the condition on the record's id (idMember), and the conditions on its name.
+    private string Selections(EntityInfo e, string query, string idMember, string indent)
     {
-        var code = new StringBuilder();
-        foreach (FieldDescription field in e.GetParameters.Fields.Where(f => f.Required))
+        string name = e.NameMember ?? e.IdMember;
+        string named, like;
+        if (e.NameMember is null)
         {
-            string empty = field.Kind.StartsWith("list:", StringComparison.Ordinal) ? "[]" : field.Kind == "string" ? "\"\"" : "default!";
-            code.Append(", ").Append(field.Name).Append(" = ").Append(empty);
+            // an object named by its id: the ids among the names, or a CUID as it is
+            named = "static (where, names) => where." + name + ".In([.. " + (e.IdKind == "id" ? "global::Community.Zabbix.PowerShell.ZabbixIdValues.Among(names)" : "names") + "])";
+            like = "like: null";
         }
-        return code.ToString();
+        else
+        {
+            bool macro = e.Read.Fields.Any(f => f.Wire == e.NameField && f.Kind is ZabbixTypedFields.UserMacro);
+            // mfa.get and userdirectory.get filter by other fields and not by the name: it is searched, and matched exactly by the caller
+            named = e.GetParameters.Filterable.Count > 0 && !e.GetParameters.Filterable.Contains(e.NameField!)
+                ? "named: null"
+                : "static (where, names) => where." + name + ".In([.. " + (macro ? "global::Community.Zabbix.PowerShell.ZabbixIdValues.Macros(names)" : "names") + "])";
+            like = "static (where, pattern) => where." + name + ".Like(pattern)";
+        }
+        string ids = e.IdKind == "id" ? "ids" : "global::System.Linq.Enumerable.Select(ids, static id => id.ToString(global::System.Globalization.CultureInfo.InvariantCulture))";
+        string fields = Qualified(e.Read.Name) + "Fields.";
+        return string.Join(",\n" + indent, new[]
+        {
+            "static client => client." + e.Property + query,
+            "static (where, ids) => where." + idMember + ".In([.. " + ids + "])",
+            named,
+            like,
+            "static parameters => parameters.Output = [" + fields + idMember + (e.NameMember is null ? string.Empty : ", " + fields + name) + "]",
+            "static parameters => parameters with { }",
+        });
+    }
+
+    // The query every selection of the entity starts from. A get that requires an option (hostdashboard.get its hosts) has
+    // it stated as id 0, which no object has; the option's mandatory parameter (EmitGetFilterParameter) replaces it
+    // before the request is sent.
+    private static string Query(EntityInfo e)
+    {
+        FieldDescription[] required = [.. e.GetParameters.Fields.Where(f => f.Required)];
+        return required.Length == 0 ? ".AsQuery()"
+            : ".Where(static where => " + string.Join(" && ", required.Select(f => "where." + f.Name[..^1] + ".In(0)")) + ")";
     }
 
     private string EmitEntities(IReadOnlyList<EntityInfo> entities)
@@ -251,30 +274,13 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         foreach (EntityInfo e in entities)
         {
             string entityType = Qualified(e.Read.Name);
-            string parametersType = Qualified(e.GetParameters.Name);
             string nameField = e.NameField ?? e.IdField;
-            // The entity's own top-level *ids option (e.parametersType's IdsMember, e.g. TemplateIds) when it has
-            // one, else the typed filter's member for the id field (the audit log's, whose key is a CUID the filter
-            // types as text).
-            string idSelection = e.IdsMember is not null
-                ? "ids => new " + parametersType + " { " + e.IdsMember + " = ids.Count == 0 ? null : [.. ids]" + RequiredEmpties(e) + " }"
-                : "ids => new " + parametersType + " { Filter = ids.Count == 0 ? null : new() { " + e.IdMember + " = "
-                    + (e.IdKind == "id" ? "[.. ids]" : "[.. global::System.Linq.Enumerable.Select(ids, static id => id.ToString(global::System.Globalization.CultureInfo.InvariantCulture))]")
-                    + " }" + RequiredEmpties(e) + " }";
-            code.Append("        shapes[typeof(").Append(entityType).Append(")] = global::Community.Zabbix.PowerShell.ZabbixEntityShape.Create<").Append(entityType).Append(", ").Append(parametersType).Append(">(\n");
+            code.Append("        shapes[typeof(").Append(entityType).Append(")] = global::Community.Zabbix.PowerShell.ZabbixEntityShape.Create(\n");
             code.Append("            ").Append(Lit(e.Object)).Append(", ").Append(Lit(e.IdField)).Append(", ").Append(Lit(nameField)).Append(",\n");
             // A CUID key is a string: the shape has no numeric id to read off a piped record (the command has no -Id set).
-            string idOf = e.IdKind == "id" ? "entity => global::Community.Zabbix.PowerShell.ZabbixIdValues.Of(entity." + e.IdMember + ")" : "entity => (ulong?)null";
+            string idOf = e.IdKind == "id" ? "static (" + entityType + " entity) => global::Community.Zabbix.PowerShell.ZabbixIdValues.Of(entity." + e.IdMember + ")" : "static (" + entityType + " _) => (ulong?)null";
             code.Append("            ").Append(idOf).Append(", ").Append(NameOf(e)).Append(",\n");
-            // The entity's typed read, so every selection the module makes passes the SDK's version gate.
-            code.Append("            static (client, parameters, cancellationToken) => client.").Append(e.Property).Append(".ListAsync(parameters, cancellationToken),\n");
-            code.Append("            ").Append(idSelection).Append(",\n");
-            code.Append("            ").Append(Materialize(e, parametersType)).Append(",\n");
-            // Whether the get's filter takes the name field, from the record's own FilterableFields, which is empty where
-            // the API names no list (any column): mfa.get and userdirectory.get list theirs without the name, so their
-            // names are selected by search and matched exactly.
-            code.Append("            ").Append(parametersType).Append(".FilterableFields.Count == 0 || ")
-                .Append(parametersType).Append(".FilterableFields.Contains(").Append(Lit(nameField)).Append(')').Append(ForView(e)).Append(");\n");
+            code.Append("            ").Append(Selections(e, Query(e), e.IdMember, "            ")).Append(ForView(e)).Append(");\n");
         }
         code.Append("        return shapes;\n    }\n}\n");
         return code.ToString();
@@ -298,9 +304,9 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
             TypeDescription nested = api.Types.First(t => t.Name == record);
             IEnumerable<string> fields = nested.Fields.Where(f => f.Wire is "host" or "name" or "ip" or "dns" or "port" || (record == "Host" && f.Wire == "status")).Select(f => f.Name)
                 .Prepend(nested.Fields.First(f => f.Kind == "id").Name);
-            selects.Add(select.Name + " = parameters." + select.Name + " ?? [" + string.Join(", ", fields.Select(name => Qualified(record) + "Fields." + name)) + "]");
+            selects.Add("parameters." + select.Name + " ??= [" + string.Join(", ", fields.Select(name => Qualified(record) + "Fields." + name)) + "];");
         }
-        return selects.Count == 0 ? string.Empty : ",\n            parameters => parameters with { " + string.Join(", ", selects) + " }";
+        return selects.Count == 0 ? string.Empty : ",\n            static parameters => { " + string.Join(" ", selects) + " }";
     }
 
     // How a shape reads the name off a record: the name field, or the id where the object has no name.
@@ -309,7 +315,7 @@ internal sealed partial class ZabbixCmdletEmitter(ApiDescription api)
         string nameField = e.NameField ?? e.IdField;
         // a name the record types (a user macro's) is shown and matched as Zabbix writes it
         bool typedName = e.NameMember is not null && e.Read.Fields.Any(f => f.Wire == nameField && f.Kind is ZabbixTypedFields.UserMacro or ZabbixTypedFields.LldMacro);
-        return "entity => entity." + (e.NameMember ?? e.IdMember) + (e.NameMember is null ? "?.ToString(global::System.Globalization.CultureInfo.InvariantCulture)" : typedName ? ".ToString()" : string.Empty);
+        return "static entity => entity." + (e.NameMember ?? e.IdMember) + (e.NameMember is null ? "?.ToString(global::System.Globalization.CultureInfo.InvariantCulture)" : typedName ? ".ToString()" : string.Empty);
     }
 
     // ----- CRUD cmdlets ----------------------------------------------------------------------------------------

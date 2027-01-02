@@ -97,7 +97,7 @@ public sealed class ReferenceFieldTests
 
         Assert.Empty(run.Errors);
         JsonElement lookup = Assert.Single(server.ParamsOf("usermacro.get"));
-        Assert.Equal("{$APP.PORT}", lookup.GetProperty("filter").GetProperty("macro").EnumerateArray().Single().GetString());
+        Assert.Equal("{$APP.PORT}", lookup.GetProperty("filter").GetProperty("macro").GetString());
         Assert.Equal("""["6"]""", Assert.Single(server.ParamsOf("usermacro.delete")).GetRawText());
     }
 
@@ -133,7 +133,7 @@ public sealed class ReferenceFieldTests
         Assert.Empty(run.Errors);
         JsonElement update = Assert.Single(Assert.Single(server.ParamsOf("host.update")).EnumerateArray());
         Assert.Equal("7", update.GetProperty("proxyid").GetString());
-        Assert.Equal("proxy-01", Assert.Single(Assert.Single(server.ParamsOf("proxy.get")).GetProperty("filter").GetProperty("name").EnumerateArray()).GetString());
+        Assert.Equal("proxy-01", Assert.Single(server.ParamsOf("proxy.get")).GetProperty("filter").GetProperty("name").GetString());
     }
 
     [Fact]
@@ -196,7 +196,7 @@ public sealed class ReferenceFieldTests
         Assert.Empty(created.Errors);
         Assert.Empty(changed.Errors);
         JsonElement lookup = Assert.Single(server.ParamsOf("user.get"), call => call.TryGetProperty("filter", out JsonElement filter) && filter.TryGetProperty("username", out _));
-        Assert.Equal("jdoe", Assert.Single(lookup.GetProperty("filter").GetProperty("username").EnumerateArray()).GetString());
+        Assert.Equal("jdoe", lookup.GetProperty("filter").GetProperty("username").GetString());
         Assert.Equal("4", Assert.Single(server.ParamsOf("map.create")).GetProperty("userid").GetString());
         Assert.Equal("9", Assert.Single(Assert.Single(server.ParamsOf("report.update")).EnumerateArray()).GetProperty("userid").GetString());
     }

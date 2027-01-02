@@ -51,22 +51,14 @@ public sealed class GetZbxHANodeCommand : ZabbixServerCmdlet
         WildcardPattern[]? patterns = Name is { Length: > 0 } && Name.Any(WildcardPattern.ContainsWildcardCharacters)
             ? [.. Name.Select(name => WildcardPattern.Get(name, WildcardOptions.IgnoreCase))]
             : null;
-        Dictionary<string, ZabbixFieldValue>? filter = null;
-        if (Name is not null || Address is not null || Status is not null)
-        {
-            filter = new Dictionary<string, ZabbixFieldValue>(StringComparer.Ordinal);
-            if (Name is { Length: > 0 } && patterns is null) filter["name"] = Name;
-            if (Address is not null) filter["address"] = Address;
-            if (Status is not null) filter["status"] = (int)Status.Value;
-        }
-        var parameters = new ZabbixHANodeGetParameters
-        {
-            HANodeIds = ParameterSetName == ZabbixParameterSets.ById ? [.. Id!] : null,
-            Filter = new(filter),
-            // A page of the nodes a pattern matches is cut here, after the match.
-            Limit = patterns is null ? Paging.Limit : null,
-        };
-        if (!TryRun(cancellationToken => ZabbixClient.HANodes.ListAsync(parameters, cancellationToken), out IReadOnlyList<ZabbixHANode>? nodes, parameters)) return;
+        var query = ZabbixClient.HANodes.AsQuery();
+        if (ParameterSetName == ZabbixParameterSets.ById) query = query.Where(n => n.HANodeId.In([.. Id!]));
+        if (Name is { Length: > 0 } && patterns is null) query = query.Where(n => n.Name.In(Name));
+        if (Address is { } address) query = query.Where(n => n.Address.In(address));
+        if (Status is { } status) query = query.Where(n => n.Status == status);
+        // A page of the nodes a pattern matches is cut here, after the match.
+        if (patterns is null && Paging.Limit is { } limit) query = query.Take(limit);
+        if (!TryRun(query.ToListAsync, out IReadOnlyList<ZabbixHANode>? nodes, query.ToParameters())) return;
         WritePaged(patterns is null ? nodes : [.. nodes.Where(node => node.Name is { } name && patterns.Any(pattern => pattern.IsMatch(name)))]);
     }
 }
