@@ -51,7 +51,7 @@ public static class ZabbixStoreBuilderExtensions
         /// <exception cref="ArgumentNullException"><paramref name="create"/> is <see langword="null"/>.</exception>
         /// <example>
         /// <code language="csharp">
-        /// builder.UseStore(context =&gt; new MyStore(context.Policy, context.LoggerFactory, context.TimeProvider, context.MeterFactory));
+        /// ZabbixPushAgent.CreateBuilder("web-01").UseStore(context =&gt; new ZabbixMemoryStore&lt;ZabbixValue&gt;(context.Policy, context.LoggerFactory, context.TimeProvider, context.MeterFactory));
         /// </code>
         /// </example>
         public TBuilder UseStore(Func<ZabbixStoreContext, ZabbixStore<ZabbixValue>> create)
