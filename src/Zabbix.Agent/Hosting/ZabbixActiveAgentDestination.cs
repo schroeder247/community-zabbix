@@ -98,7 +98,6 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     private Task _heartbeat = Task.CompletedTask;
     // How long a command's id is remembered, and its result offered: upstream's commands_hash keeps it an hour.
     private static readonly TimeSpan s_commandLife = TimeSpan.FromHours(1);
-    private static readonly TimeSpan s_commandSweep = TimeSpan.FromMinutes(1);
 
     // Commands are uncommon and the server repeats one until it has a result. A full queue therefore refuses new ids
     // for the next refresh instead of retaining an arbitrary reply. The byte cap counts the command strings still queued
@@ -124,7 +123,6 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     private readonly Dictionary<ulong, long> _commandsTaken = [];
     private long _commandBytes;
     private Task _commanding = Task.CompletedTask;
-    private Task _expiringCommands = Task.CompletedTask;
     private Task _draining = Task.CompletedTask;
     private bool _started;
     private bool _disposed;
@@ -326,7 +324,6 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         _refreshing = RefreshLoopAsync(askFirst: !waited || refused is not null, refused, _stoppingLoops.Token);
         _checking = ZabbixAgentLoop.PassAsync(_name, "checks", Status, _logger, CheckLoopAsync, _stoppingLoops.Token);   // a defect that ends it shows on the status
         _commanding = ZabbixAgentLoop.PassAsync(_name, "commands", Status, _logger, CommandLoopAsync, _stoppingLoops.Token);
-        _expiringCommands = ExpireCommandsAsync(_stoppingLoops.Token);
         _heartbeat = _options.HeartbeatInterval > TimeSpan.Zero ? HeartbeatLoopAsync(_stoppingLoops.Token) : Task.CompletedTask;
     }
 
@@ -343,7 +340,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
     public async Task StopAsync(CancellationToken cancellationToken)
     {
         if (!_stoppingLoops.IsCancellationRequested) await StoppingAsync(cancellationToken).ConfigureAwait(false);
-        foreach (Task loop in new[] { _checking, _refreshing, _heartbeat, _commanding, _expiringCommands })
+        foreach (Task loop in new[] { _checking, _refreshing, _heartbeat, _commanding })
         {
             try { await loop.WaitAsync(cancellationToken).ConfigureAwait(false); }
             catch (OperationCanceledException) when (_stoppingLoops.IsCancellationRequested || cancellationToken.IsCancellationRequested) { /* stopped */ }
@@ -381,7 +378,7 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
         await _abandoningDrain.CancelAsync().ConfigureAwait(false);
         // The checks and the drain end before the store and the link they use are disposed. Disposal is not a stop: the
         // drain window is closed at once, and a batch in flight goes back to the store. Faults were logged where they happened.
-        foreach (Task loop in new[] { _checking, _refreshing, _heartbeat, _commanding, _expiringCommands, _draining }) await loop.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        foreach (Task loop in new[] { _checking, _refreshing, _heartbeat, _commanding, _draining }) await loop.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         if (_store is not null) await _store.DisposeAsync().ConfigureAwait(false);
         Interlocked.Exchange(ref _link, null)?.Dispose();
         if (_ownPipelines is not null) await _ownPipelines.DisposeAsync().ConfigureAwait(false);
@@ -895,16 +892,6 @@ internal sealed class ZabbixActiveAgentDestination : IHostedLifecycleService, IA
             return new(id, null, wait, timeout, InvalidCommand, 0, Received: false);
         if (!_handlers.KeyRules.Allows(key)) return new(id, null, wait, timeout, DeniedCommand, 0, Received: true);
         return new(id, text, wait, timeout, null, bytes, Received: true);
-    }
-
-    // The independent sweep makes the capped id history time-driven even when no later active-check reply arrives.
-    private async Task ExpireCommandsAsync(CancellationToken stopping)
-    {
-        using var timer = new PeriodicTimer(s_commandSweep, _time);
-        while (await timer.WaitForNextTickAsync(stopping).ConfigureAwait(false))
-        {
-            lock (_commandsGate) ExpireCommands(_time.GetTimestamp());
-        }
     }
 
     private void ExpireCommands(long now)

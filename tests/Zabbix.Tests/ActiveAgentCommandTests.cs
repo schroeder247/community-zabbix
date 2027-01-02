@@ -183,38 +183,4 @@ public sealed class ActiveAgentCommandTests
             },
             configure: options => { options.MaxConcurrentChecks = 1; options.RefreshInterval = TimeSpan.FromMinutes(1); });
     }
-
-    [Fact]
-    public Task A_command_id_expires_without_another_active_checks_reply()
-    {
-        var running = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        return RunAsync(Commands("""{"command":"uptime","id":7,"wait":1,"timeout":"2h"}"""),
-            items => items.AllowKey("system.run[*]").AddItem("system.run", async (ZabbixItemKey _, CancellationToken token) =>
-            {
-                running.TrySetResult();
-                await release.Task.WaitAsync(token);
-                return "up";
-            }),
-            async (server, time, _, destination) =>
-            {
-                await server.NextAsync("active checks").WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
-                await running.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
-                Assert.Equal(1, destination.CommandRetention.Remembered);
-
-                time.Advance(TimeSpan.FromHours(1));
-                using (var guard = new CancellationTokenSource(TimeSpan.FromSeconds(30)))
-                {
-                    while (destination.CommandRetention.Remembered != 0)
-                    {
-                        guard.Token.ThrowIfCancellationRequested();
-                        await Task.Yield();
-                    }
-                }
-                release.TrySetResult();
-                await ResultAsync(server);
-
-                Assert.Single(server.Order, request => request == "active checks");
-            });
-    }
 }

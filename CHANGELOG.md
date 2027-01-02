@@ -670,8 +670,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- **A revoked certificate whose serial number starts with a high bit is refused.** The CRL check compared two encodings
-  that differ for such a serial, and let the certificate through.
+- **On Windows, a revoked certificate whose serial number starts with a high bit is refused.** The CRL check compared the
+  serial as Windows shortens it, never found such a one, and let the certificate through.
 - **An item test or a media type test sends nothing to another host in clear, with or without a token.** The request can hold an SNMP
   secret or a webhook's key. `ZabbixWireClient.TestItemAsync` and `SendAlertAsync`, `Test-ZbxItem` and `Test-ZbxMediaType` refuse unless
   the connection has TLS or you allow it (`AllowUnencryptedCredentials`, `-AllowUnencryptedCredential`).

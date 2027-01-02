@@ -56,7 +56,8 @@ internal sealed class ZabbixRevocationLists
     }
 
     // The serial as the certificate writes it, read by the rules its CRL entry is read by: X509Certificate2's own serial bytes
-    // may lack the zero octet that keeps a high bit from being a sign. RFC 5280 asks a reader to take a negative serial,
+    // are the platform's, and Windows removes the zero octet that keeps a high bit from being a sign (wincrypt.h, CERT_INFO),
+    // so a comparison of octets let such a revoked certificate through there. RFC 5280 asks a reader to take a negative serial,
     // which some CAs have issued, so one is compared as written too (section 4.1.2.2).
     private static BigInteger SerialOf(X509Certificate2 certificate)
     {
