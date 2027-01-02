@@ -118,6 +118,10 @@ internal static partial class ProxyLog
     [LoggerMessage(EventId = 7023, Level = LogLevel.Warning, Message = "Proxy {Proxy} stopped with {Count} value(s) the server never took. Its store is in memory, so they are lost; a durable store (UseEntityFrameworkStore) keeps them for the next start")]
     public static partial void ProxyValuesAbandoned(ILogger logger, string proxy, int count);
 
+    /// <summary>Server tasks exceeded the runner's finite count or estimated-memory budget and were not queued.</summary>
+    [LoggerMessage(EventId = 7024, Level = LogLevel.Warning, Message = "Proxy {Proxy}: {Count} server task(s) did not fit the task queue's limits of {MaxTasks} tasks and {MaxBytes} estimated bytes; remote commands were reported failed")]
+    public static partial void ProxyTasksDroppedAtCapacity(ILogger logger, string proxy, int count, int maxTasks, long maxBytes);
+
     /// <summary>A peer that is not one of a passive proxy's servers sent one of the server's requests; it was answered <c>failed</c>.</summary>
     [LoggerMessage(EventId = 7035, Level = LogLevel.Warning, Message = "Proxy {Proxy} refused {Request} from {Peer}: it is not one of the proxy's servers")]
     public static partial void ProxyServerRequestRefused(ILogger logger, string proxy, string request, string peer);

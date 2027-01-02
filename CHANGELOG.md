@@ -661,6 +661,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **A server could grow a proxy's pending task queue without bound while a task handler was blocked.** The runner now
+  limits both task count and estimated retained bytes, rejects expired and duplicate tasks before queueing, and reports
+  overflowed remote commands as failed without holding up proxy uploads.
 - Live agent and remote command tests run separately from proxy uploads. On all three tested releases,
   a proxy reporting its hosts could clear the server's pending availability update for a direct agent.
 - PowerShell help for frontend modules names the example registration and links to its setup. The live lab tests

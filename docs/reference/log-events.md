@@ -189,6 +189,7 @@ The listeners (60xx), the trapper (61xx), the passive agent (62xx), the connecto
 | 7021 | Warning | `ProxyTaskExpired` | A remote command arrived after its time to live. It wasn't run, and its result says that it expired. | Run it again from the server. Check whether an earlier command blocks the queue. |
 | 7022 | Warning | `ProxyTasksDroppedAtStop` | The server sent tasks while the proxy stopped. They weren't run. | Run them again from the server. |
 | 7023 | Warning | `ProxyValuesAbandoned` | The proxy stopped with values the server never took, in a store in memory. They're lost. | **Alert.** Use a durable store, or raise `DrainTimeout`. |
+| 7024 | Warning | `ProxyTasksDroppedAtCapacity` | Server tasks exceeded the runner's task-count or estimated-memory limit. Remote commands were reported failed; other task kinds weren't run. | **Alert.** Check for a blocked task handler and an unexpected task rate. |
 | 7030 | Error | `ProxyLoopFaulted` | One of the proxy's loops met a failure it doesn't expect, and stopped. Stopping the proxy throws it. | **Alert.** Restart the proxy, and report the exception. |
 | 7031 | Warning | `ProxyConversationFailed` | A conversation with a passive proxy's server failed or was refused. What it carried is kept. | Check the connection if it repeats. |
 | 7032 | Warning | `ProxyConfigVetoed` | Your configuration callback refused a configuration. The proxy keeps the one it holds. | Nothing, if you meant to refuse it. |

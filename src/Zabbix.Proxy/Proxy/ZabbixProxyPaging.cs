@@ -432,13 +432,7 @@ internal static class ZabbixProxyPaging
             ZabbixProxyTaskResult? result;
             // A remote command past its time to live is not run, as upstream's task manager answers it: queued behind a long
             // one, it would otherwise run after the server stopped waiting for it.
-            if (task.Type == ZabbixProxyTaskType.RemoteCommand && task.Ttl > TimeSpan.Zero && task.Clock + task.Ttl < (time ?? TimeProvider.System).GetUtcNow())
-            {
-                ProxyLog.ProxyTaskExpired(logger, proxy, task.Type);
-                if (!tasksStore.TryWrite(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, ZabbixProxyTaskResultStatus.Failed, ExpiredCommand, task.ParentTaskId ?? 0UL)))
-                    ProxyLog.ProxyTaskResultDropped(logger, proxy, task.Type);
-                continue;
-            }
+            if (TryReportExpiredTask(task, tasksStore, logger, proxy, (time ?? TimeProvider.System).GetUtcNow())) continue;
             try
             {
                 result = await handler(task, cancellationToken).ConfigureAwait(false);
@@ -460,5 +454,16 @@ internal static class ZabbixProxyPaging
             // continuation, the upload loop's, inline). TryWrite applies the same refusal/drop policy synchronously.
             if (!tasksStore.TryWrite(result)) ProxyLog.ProxyTaskResultDropped(logger, proxy, task.Type);
         }
+    }
+
+    /// <summary>Reports a remote command already past its time to live, before queue admission or callback execution.</summary>
+    internal static bool TryReportExpiredTask(ZabbixProxyTask task, ZabbixStore<ZabbixProxyTaskResult> tasksStore, ILogger logger, string proxy, DateTimeOffset now)
+    {
+        if (task.Type != ZabbixProxyTaskType.RemoteCommand || task.Ttl <= TimeSpan.Zero || task.Clock + task.Ttl >= now) return false;
+        ProxyLog.ProxyTaskExpired(logger, proxy, task.Type);
+        if (!tasksStore.TryWrite(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl,
+            ZabbixProxyTaskResultStatus.Failed, ExpiredCommand, task.ParentTaskId ?? 0UL)))
+            ProxyLog.ProxyTaskResultDropped(logger, proxy, task.Type);
+        return true;
     }
 }

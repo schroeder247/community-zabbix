@@ -138,6 +138,7 @@
 7021	Community.Zabbix.Proxy	Warning	ProxyTaskExpired
 7022	Community.Zabbix.Proxy	Warning	ProxyTasksDroppedAtStop
 7023	Community.Zabbix.Proxy	Warning	ProxyValuesAbandoned
+7024	Community.Zabbix.Proxy	Warning	ProxyTasksDroppedAtCapacity
 7030	Community.Zabbix.Proxy	Error	ProxyLoopFaulted
 7031	Community.Zabbix.Proxy	Warning	ProxyConversationFailed
 7032	Community.Zabbix.Proxy	Warning	ProxyConfigVetoed

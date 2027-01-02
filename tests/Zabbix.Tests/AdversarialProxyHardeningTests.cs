@@ -13,6 +13,7 @@ using Community.Zabbix.Proxy;
 using Microsoft.AspNetCore.Connections;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Community.Zabbix.Tests;
 
@@ -152,6 +153,91 @@ public sealed class AdversarialProxyHardeningTests
     }
 
     [Fact]
+    public async Task A_blocked_task_handler_keeps_only_the_bounded_number_of_server_tasks()
+    {
+        var logs = new FakeLogCollector();
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        int handled = 0;
+        await using var results = new ZabbixMemoryStore<ZabbixProxyTaskResult>();
+        await using var runner = new ZabbixProxyTaskRunner("proxy-01", () => async ValueTask<ZabbixProxyTaskResult?> (_, cancellationToken) =>
+        {
+            Interlocked.Increment(ref handled);
+            started.TrySetResult();
+            await release.Task.WaitAsync(cancellationToken);
+            return null;
+        }, results, new FakeLogger(logs), TimeProvider.System);
+        runner.Enqueue(Response(RemoteCommand(1, "first")));
+        await started.Task.WaitAsync(Failsafe, TimeProvider.System, TestContext.Current.CancellationToken);
+        for (ulong id = 2; id <= ZabbixProxyTaskRunner.MaxPendingTasks; id++) runner.Enqueue(Response(RemoteCommand(id, "queued")));
+
+        runner.Enqueue(Response(RemoteCommand(ZabbixProxyTaskRunner.MaxPendingTasks + 1UL, "overflow")));
+
+        Assert.True(results.TryLease(out ZabbixStoreEntry<ZabbixProxyTaskResult> overflow));
+        Assert.Equal((ZabbixProxyTaskResultStatus.Failed, ZabbixProxyTaskRunner.QueueFull, ZabbixProxyTaskRunner.MaxPendingTasks + 1UL),
+            (overflow.Record.Status, overflow.Record.Info, overflow.Record.ParentTaskId.Value));
+        FakeLogRecord warning = Assert.Single(logs.GetSnapshot(), record => record.Id.Id == 7024);
+        Assert.Contains($"limits of {ZabbixProxyTaskRunner.MaxPendingTasks} tasks", warning.Message, StringComparison.Ordinal);
+        release.TrySetResult();
+        await runner.IdleAsync().WaitAsync(Failsafe, TimeProvider.System, TestContext.Current.CancellationToken);
+        Assert.Equal(ZabbixProxyTaskRunner.MaxPendingTasks, Volatile.Read(ref handled));
+    }
+
+    [Fact]
+    public async Task An_oversized_task_is_refused_without_displacing_an_ordinary_task()
+    {
+        var logs = new FakeLogCollector();
+        var handled = new List<ZabbixTaskId>();
+        await using var results = new ZabbixMemoryStore<ZabbixProxyTaskResult>();
+        await using var runner = new ZabbixProxyTaskRunner("proxy-01", () => (task, _) =>
+        {
+            handled.Add(task.ParentTaskId.GetValueOrDefault());
+            return ValueTask.FromResult<ZabbixProxyTaskResult?>(null);
+        }, results, new FakeLogger(logs), TimeProvider.System);
+        string tooLarge = new('x', checked((int)(ZabbixProxyTaskRunner.MaxPendingTaskBytes / 2)));
+
+        runner.Enqueue(Response(RemoteCommand(40, tooLarge), RemoteCommand(41, "echo ok")));
+        await runner.IdleAsync().WaitAsync(Failsafe, TimeProvider.System, TestContext.Current.CancellationToken);
+
+        Assert.Equal(new[] { new ZabbixTaskId(41) }, handled);
+        Assert.True(results.TryLease(out ZabbixStoreEntry<ZabbixProxyTaskResult> overflow));
+        Assert.Equal((ZabbixProxyTaskResultStatus.Failed, ZabbixProxyTaskRunner.QueueFull, 40UL),
+            (overflow.Record.Status, overflow.Record.Info, overflow.Record.ParentTaskId.Value));
+        Assert.Contains(logs.GetSnapshot(), record => record.Id.Id == 7024 && record.Level == LogLevel.Warning);
+    }
+
+    [Fact]
+    public async Task Expired_and_duplicate_task_ids_never_enter_the_task_queue()
+    {
+        DateTimeOffset now = DateTimeOffset.FromUnixTimeSeconds(1_800_000_000);
+        var time = new FakeTimeProvider(now);
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var handled = new List<ZabbixTaskId>();
+        await using var results = new ZabbixMemoryStore<ZabbixProxyTaskResult>();
+        await using var runner = new ZabbixProxyTaskRunner("proxy-01", () => async ValueTask<ZabbixProxyTaskResult?> (task, cancellationToken) =>
+        {
+            handled.Add(task.ParentTaskId.GetValueOrDefault());
+            started.TrySetResult();
+            await release.Task.WaitAsync(cancellationToken);
+            return null;
+        }, results, new FakeLogger(new FakeLogCollector()), time);
+        var expired = new ZabbixProxyTask(ZabbixProxyTaskType.RemoteCommand, now - TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(1)) { ParentTaskId = 50, Command = "late" };
+        ZabbixProxyTask repeated = RemoteCommand(51, "once");
+        runner.Enqueue(Response(repeated));
+        await started.Task.WaitAsync(Failsafe, TimeProvider.System, TestContext.Current.CancellationToken);
+
+        runner.Enqueue(Response(expired, repeated));
+
+        Assert.True(results.TryLease(out ZabbixStoreEntry<ZabbixProxyTaskResult> expiry));
+        Assert.Equal((ZabbixProxyTaskResultStatus.Failed, ZabbixProxyPaging.ExpiredCommand, 50UL),
+            (expiry.Record.Status, expiry.Record.Info, expiry.Record.ParentTaskId.Value));
+        release.TrySetResult();
+        await runner.IdleAsync().WaitAsync(Failsafe, TimeProvider.System, TestContext.Current.CancellationToken);
+        Assert.Equal(new[] { new ZabbixTaskId(51) }, handled);
+    }
+
+    [Fact]
     public async Task Tasks_the_server_sends_once_the_task_runner_stopped_are_logged_not_lost_silently()
     {
         // The server marked them in progress: they wait until their time to live with nothing in the proxy's log otherwise.
@@ -174,4 +260,10 @@ public sealed class AdversarialProxyHardeningTests
     [InlineData(null, "The server refused proxy data: no reason given.")]
     public void A_refusal_is_reported_as_one_sentence(string? info, string message)
         => Assert.Equal(message, ZabbixProxyRefusedException.ForRequest("proxy data", info, null).Message);
+
+    private static ZabbixProxyTask RemoteCommand(ulong id, string command)
+        => new(ZabbixProxyTaskType.RemoteCommand, DateTimeOffset.FromUnixTimeSeconds(1_800_000_000), TimeSpan.Zero) { ParentTaskId = id, Command = command };
+
+    private static ZabbixProxyResponse Response(params ZabbixProxyTask[] tasks)
+        => new("success", null, uploadDisabled: false, version: null, tasks);
 }
