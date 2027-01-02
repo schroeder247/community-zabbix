@@ -19,9 +19,8 @@ order, or start at the first one whose *Check yourself* list you can't complete.
 - You write C# and know `async` and `await`.
 - You have the .NET 10 or .NET 11 SDK.
 - You have a Zabbix 7.0, 7.4 or 8.0 server you may change. To run one, see [Run a lab server](../start/lab.md).
-- You can add the packages. No release has been published yet, so until 1.0.0-rc.1 is, a `dotnet add package` line on these
-  pages finds no version: [use your own build](../start/install.md#use-your-own-build), and name its version
-  (`--version 1.0.0-rc.1`) where a page writes `--prerelease`.
+- You can add the packages from nuget.org. To work with a build of your own instead, see
+  [Use your own build](../start/install.md#use-your-own-build).
 - New to Zabbix? Read [Zabbix concepts](../start/zabbix-concepts.md) first. It explains hosts, items, keys and the two
   protocols the chapters build on.
 

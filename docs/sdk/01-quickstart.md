@@ -43,15 +43,17 @@ On the lab server, use `http://localhost:8080/`, `localhost:10051` and `localhos
 
 ## Create the project
 
-Nothing is published yet, so build the packages yourself, with .NET SDK 11.0.101. In an empty folder, run
+Create a console project, and add `Community.Zabbix.Sdk` (the API client) and `Community.Zabbix.Wire` (the sender):
 
 ```bash
 dotnet new console -o Hello
+cd Hello
+dotnet add package Community.Zabbix.Sdk --prerelease
+dotnet add package Community.Zabbix.Wire --prerelease
 ```
 
-Stay in that folder, and run the commands in [Use your own build](../start/install.md#use-your-own-build). They build the packages,
-add `Community.Zabbix.Sdk` (the API client) and `Community.Zabbix.Wire` (the sender) to the project, and end in `Hello`.
-For later packages on this path, replace `--prerelease` with `--version 1.0.0-rc.1`.
+To use a build of your own instead, see [Use your own build](../start/install.md#use-your-own-build), and write
+`--version 1.0.0-rc.1` in place of `--prerelease` in every `dotnet add package` command on this path.
 
 ## Connect
 
