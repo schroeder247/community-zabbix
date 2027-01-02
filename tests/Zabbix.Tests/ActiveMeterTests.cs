@@ -300,6 +300,7 @@ public sealed class ActiveMeterTests
             {
                 o.HostName = "edge-01";
                 o.Connection.Timeout = TimeSpan.FromDays(1);                             // stepping the fake clock never expires an exchange in flight
+                o.CheckTimeout = TimeSpan.FromDays(1);                                   // nor a check
                 o.RefreshInterval = TimeSpan.FromDays(1);
                 o.HeartbeatInterval = TimeSpan.Zero;
                 o.Send.FlushInterval = TimeSpan.FromSeconds(1);
@@ -313,8 +314,10 @@ public sealed class ActiveMeterTests
         await hosted.StartingAsync(TestContext.Current.CancellationToken);
         await hosted.StartAsync(TestContext.Current.CancellationToken);
         Dictionary<long, JsonElement> uploaded = [];
-        // Each check reaches a frame when it's collected, so the items arrive over the first frames, not in one.
-        for (int frame = 0; frame < 20 && !(uploaded.ContainsKey(200) && uploaded.ContainsKey(201) && uploaded.ContainsKey(203)); frame++)
+        // Each check reaches a frame when it's collected, on its own: the quick ones fill frame after frame while a slow one
+        // still runs, so the wait is bounded by real time, not by a count of frames.
+        long start = TimeProvider.System.GetTimestamp();
+        while (TimeProvider.System.GetElapsedTime(start) < TimeSpan.FromSeconds(30) && !(uploaded.ContainsKey(200) && uploaded.ContainsKey(201) && uploaded.ContainsKey(203)))
         {
             Task<JsonElement> next = server.NextAsync("agent data");
             await time.StepUntilAsync(next, TimeSpan.FromSeconds(1), TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(15), TestContext.Current.CancellationToken);
