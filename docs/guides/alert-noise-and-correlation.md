@@ -66,8 +66,9 @@ ZabbixCorrelationId correlationId = await zabbix.Correlations.CreateAsync(
 
 // 2. Inspect configured actions and webhook media types.
 IReadOnlyList<ZabbixAction> actions = await zabbix.Actions.ListAsync();
-IReadOnlyList<ZabbixMediaType> webhooks = await zabbix.MediaTypes.ListAsync(
-    q => q.Filter.Type = [ZabbixMediaTypeKind.Webhook]);
+IReadOnlyList<ZabbixMediaType> webhooks = await zabbix.MediaTypes
+    .Where(m => m.Type == ZabbixMediaTypeKind.Webhook)
+    .ToListAsync();
 Console.WriteLine($"Correlation={correlationId} Actions={actions.Count} Webhooks={webhooks.Count}");
 ```
 

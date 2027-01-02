@@ -67,15 +67,15 @@ try
     });
     Console.WriteLine($"created {hostName} ({hostId})");
 
-    var hosts = await zabbix.Hosts.ListAsync(q =>
-    {
-        q.Filter.HostName = [hostName];
-        q.Output = [ZabbixHostFields.HostId, ZabbixHostFields.HostName];
-    });
+    var hosts = await zabbix.Hosts
+        .Where(h => h.HostName == hostName)
+        .ToListAsync();
     foreach (ZabbixHost host in hosts)
         Console.WriteLine($"host:   {host.HostId} {host.HostName}");
 
-    var items = await zabbix.Items.ListAsync(q => q.HostIds = [hostId.Value]);
+    var items = await zabbix.Items
+        .Where(i => i.HostId == hostId.Value)
+        .ToListAsync();
     Console.WriteLine($"items:  {string.Join(", ", items.Select(i => i.Key))}");
 
     // The server takes a new item into its cache within seconds, and refuses the value until then: send until it's taken.

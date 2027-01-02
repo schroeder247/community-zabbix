@@ -34,7 +34,7 @@ on the server.
 ```mermaid
 flowchart TD
     start["What are you doing at scale?"]
-    start -->|"Read more rows than fit in memory"| enum["EnumerateAsync<br/>(5,000 rows per page)"]
+    start -->|"Read more rows than fit in memory"| enum["await foreach over a query<br/>(5,000 rows per page)"]
     start -->|"Create, update, or delete many objects"| batch["WithBatchSize / ZabbixBatchOptions<br/>(splits list calls + optional parallelism)"]
     start -->|"Combine distinct API calls"| jrpc["CreateBatch<br/>(one HTTP POST, sequential on server)"]
     start -->|"Backfill timestamped values via HTTPS"| push["History.PushAsync<br/>(API token, port 443)"]
@@ -42,42 +42,45 @@ flowchart TD
 
 ## Start here
 
-`EnumerateAsync` reads any number of objects and holds one page of them at a time. This counts every item you may read, and
-changes nothing:
+`await foreach` over a query reads any number of objects and holds one page of them at a time. This goes through every item you may
+read, and changes nothing:
 
 ```csharp
 int count = 0;
-await foreach (ZabbixItem item in zabbix.Items.EnumerateAsync(q => q.Output = [ZabbixItemFields.ItemId]))
+await foreach (ZabbixItemId? id in zabbix.Items.Select(i => i.ItemId))
     count++;
 Console.WriteLine($"{count} items");
 ```
 
-`ListAsync` would ask for them all in one reply. The sections below cover large reads first, then large writes, several calls in
+`ToListAsync` would ask for them all in one reply. The sections below cover large reads first, then large writes, several calls in
 one request, values with clocks of their own, and configuration documents.
 
 ## Read large results page by page
 
-Items, triggers, events and the audit log can be too many for one reply. `EnumerateAsync` reads them 5,000 at a time and
-returns each record as it comes, as `Directory.EnumerateFiles` is the lazy twin of `GetFiles`. It takes the same lambda as
-`ListAsync`, or the parameters themselves, so a stored query enumerates as a written one. It returns `IAsyncEnumerable<T>`,
-so `await foreach` reads it and .NET's own `System.Linq.AsyncEnumerable` operators (`Where`, `Select`, `Take`) compose
-over it on the client.
+Items, triggers, events and the audit log can be too many for one reply. Read the query with `await foreach` instead of
+`ToListAsync`: it reads 5,000 objects at a time and returns each record as it comes, as `Directory.EnumerateFiles` is the lazy
+twin of `GetFiles`.
 
 ```csharp
-await foreach (ZabbixItem item in zabbix.Items.EnumerateAsync(q =>
-{
-    q.Output = [ZabbixItemFields.ItemId, ZabbixItemFields.Name, ZabbixItemFields.LastValue];
-    q.Monitored = true;
-}))
+await foreach (var item in zabbix.Items
+    .Where(i => i.Monitored)
+    .Select(i => new { i.ItemId, i.Name, i.LastValue }))
     Console.WriteLine($"{item.Name}: {item.LastValue}");
 ```
 
-Most reads have no cursor, so `EnumerateAsync` pages them by their ids:
+`AsAsyncEnumerable()` gives the same records as an `IAsyncEnumerable<T>`, over which .NET's own `System.Linq.AsyncEnumerable`
+operators (`Where`, `Select`, `Take`) run on the client.
+
+> [!NOTE]
+> A query pages through the client's `EnumerateAsync`, which you can also call yourself: with nothing, for every object, or with
+> [the API's own parameters](02-api-client.md#set-the-apis-own-parameters).
+
+Most reads have no cursor, so they're paged by their ids:
 
 - The first page is the `.get` itself, limited to 5,000. A read that fits is that one call.
-- When the first page is full, the next call reads only the ids the parameters select, with no selects: a few bytes an
+- When the first page is full, the next call reads only the ids the query selects, with no selects: a few bytes an
   object. Then each page is the same `.get` with the next 5,000 of those ids, and comes back in the ids' order.
-- `Sort` and `Limit` apply to the ids, so they decide what is read and in what order. With no `Sort`, the order is by id.
+- `OrderBy` and `Take` apply to the ids, so they decide what is read and in what order. With no `OrderBy`, the order is by id.
 - An object deleted between the two calls is skipped, and one created after the first call isn't read.
 
 Events, problems, alerts and the audit log have a cursor of their own, so they page on it instead:
@@ -85,24 +88,25 @@ Events, problems, alerts and the audit log have a cursor of their own, so they p
 ```csharp
 DateTimeOffset since = DateTimeOffset.UtcNow.AddDays(-1);
 
-await foreach (ZabbixAuditLogEntry record in zabbix.AuditLogs.EnumerateAsync(q => q.TimeFrom = since))
+await foreach (ZabbixAuditLogEntry record in zabbix.AuditLogs.Where(a => a.Clock >= since))
     Console.WriteLine($"{record.Clock} {record.UserName} {record.ResourceName}");
 
-await foreach (ZabbixEvent e in zabbix.Events.EnumerateAsync(q => q.Severities = [ZabbixSeverity.High, ZabbixSeverity.Disaster]))
+await foreach (ZabbixEvent e in zabbix.Events.Where(e => e.Severity.In(ZabbixSeverity.High, ZabbixSeverity.Disaster)))
     Console.WriteLine(e.Name);
 ```
 
 - Events and problems continue from the event id after the last one read, in `eventid` order. Alerts and
   the audit log continue from the second after the last one read, in `clock` order. A second that a page ends inside is read
   again whole, so records that share it are neither lost nor read twice.
-- On these four, the method sets the sort. Setting `Sort` throws `ArgumentException`, which names it.
-- A lower bound on the cursor's field starts the read there: `EventIdFrom` for events and problems, `TimeFrom` for alerts and
-  the audit log. No page goes back before it. An upper bound, `EventIdTo` or `TimeTo`, is sent on every page and ends the read.
-- `Limit` caps the total, and the last page asks only for the rest.
+- On these four, paging sets the sort. A query with an `OrderBy` of its own is read whole, in one reply, and
+  `EnumerateAsync` throws `ArgumentException` when its parameters set `Sort`.
+- A lower bound on the cursor's field starts the read there: `EventId` for events and problems, `Clock` for alerts and the audit
+  log. No page goes back before it. An upper bound is sent on every page and ends the read.
+- `Take` caps the total, and the last page asks only for the rest.
 - A page is read when the loop reaches it. Cancelling stops the next request.
-- An `Output` that names fields gets the cursor's field added.
-- Trends have neither a sort nor ids of their own, so they have no `EnumerateAsync`. Read them in time windows with `TimeFrom`
-  and `TimeTo`.
+- A `Select` that leaves out the cursor's field still asks the server for it.
+- Trends have neither a sort nor ids of their own, so a query on them is read whole. Read them in time windows:
+  `Where(t => t.Clock >= from && t.Clock < to)`.
 
 ## Split a call over many objects into batches
 
@@ -217,8 +221,8 @@ lambda is given, then send the batch:
 using System.Net;
 
 await using ZabbixBatch batch = zabbix.CreateBatch();
-ZabbixBatchCall<IReadOnlyList<ZabbixHostGroup>> groups = batch.Add(z => z.HostGroups.ListAsync(q => q.Filter.Name = ["Linux servers"]));
-ZabbixBatchCall<IReadOnlyList<ZabbixTemplate>> templates = batch.Add(z => z.Templates.ListAsync(q => q.Filter.HostName = ["Linux by Zabbix agent"]));
+ZabbixBatchCall<IReadOnlyList<ZabbixHostGroup>> groups = batch.Add(z => z.HostGroups.Where(g => g.Name == "Linux servers").ToListAsync());
+ZabbixBatchCall<IReadOnlyList<ZabbixTemplate>> templates = batch.Add(z => z.Templates.Where(t => t.HostName == "Linux by Zabbix agent").ToListAsync());
 await batch.SendAsync();
 
 ZabbixHostId hostId = await zabbix.Hosts.CreateAsync("web-03", [groups.Value[0].GroupId!.Value], h =>

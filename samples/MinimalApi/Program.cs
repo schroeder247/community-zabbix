@@ -31,9 +31,8 @@ WebApplication app = builder.Build();
 
 app.MapGet("/hosts", async ([FromKeyedServices("prod")] ZabbixClient zabbix, CancellationToken cancellationToken) =>
 {
-    IReadOnlyList<ZabbixHost> hosts = await zabbix.Hosts.ListAsync(
-        q => q.Output = [ZabbixHostFields.HostName, ZabbixHostFields.VisibleName], cancellationToken);
-    return hosts.Select(host => host.VisibleName ?? host.HostName).ToArray();
+    IReadOnlyList<string?> names = await zabbix.Hosts.Select(host => host.VisibleName ?? host.HostName).ToListAsync(cancellationToken);
+    return names;
 });
 
 // The connector posts here; each batch goes to the service, from the request's scope.

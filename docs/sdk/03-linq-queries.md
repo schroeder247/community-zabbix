@@ -332,8 +332,10 @@ var hosts = await zabbix.Hosts
     .ToListAsync();
 ```
 
-The lambda form of `ListAsync` (see [The API client](02-api-client.md#read-objects)) stays: it sets every parameter by name,
-and a query and a lambda send the same request for the same conditions.
+> [!NOTE]
+> A read can also be written in the API's own terms: `zabbix.Hosts.ListAsync(q => q.Search.VisibleName = "web")` sets the parameters
+> by name, and sends what the query sends for the same conditions. It helps when you copy a request from Zabbix's documentation. See
+> [Set the API's own parameters](02-api-client.md#set-the-apis-own-parameters).
 
 ## How a query becomes one request
 
@@ -460,8 +462,8 @@ Zabbix 7.0, 7.4 and 8.0 don't all read the same parameters the same way. The cli
 
 ## What the SDK doesn't name
 
-- For a field the SDK doesn't name yet, use the wire name: `q.Filter["a_new_field"] = "x"`, and
-  `q.Output = [new ZabbixField<ZabbixHost>("a_new_field")]`. A parameter the SDK doesn't name goes in `AdditionalFields`, which
+- For a field the SDK doesn't name yet, use the wire name in the query's `Configure`: `.Configure(p => p.Filter["a_new_field"] = "x")`,
+  and `p.Output = [new ZabbixField<ZabbixHost>("a_new_field")]`. A parameter the SDK doesn't name goes in `AdditionalFields`, which
   refuses the ones that would change the reply's shape.
 - A field the server sends that a record doesn't model is kept in its `AdditionalFields` (`IZabbixAdditionalFields`).
 - For a method the clients don't name, `zabbix.SendAsync(method, parameters, cancellationToken)` sends raw JSON and returns the raw
@@ -473,8 +475,8 @@ Zabbix 7.0, 7.4 and 8.0 don't all read the same parameters the same way. The cli
 
 ## Large replies
 
-`ListAsync` reads one reply whole, up to `ZabbixClientOptions.MaxResponseContentBytes` (1 GiB). For a large read, use
-`EnumerateAsync`, which reads page by page ([Read large results page by page](04-api-at-scale.md#read-large-results-page-by-page)).
+`ToListAsync` reads one reply whole, up to `ZabbixClientOptions.MaxResponseContentBytes` (1 GiB). For a large read, use
+`await foreach` over the query, which reads page by page ([Read large results page by page](04-api-at-scale.md#read-large-results-page-by-page)).
 
 ## Try it
 
@@ -505,8 +507,7 @@ foreach (ZabbixHost host in disabled)
     Console.WriteLine($"{host.HostName} ({host.VisibleName})");
 ```
 
-The query sends one `host.get` with `filter: {status: 1}`. The same read with the lambda form is
-`zabbix.Hosts.ListAsync(q => q.Filter.Status = [ZabbixHostStatus.Disabled])`.
+The query sends one `host.get` with `filter: {status: 1}` and `sortfield: host`.
 
 </details>
 

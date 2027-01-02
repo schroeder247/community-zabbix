@@ -119,8 +119,10 @@ ZabbixNetworkDiscoveryRuleId ruleId = await zabbix.NetworkDiscoveryRules.CreateA
     rule.Delay = TimeSpan.FromSeconds(30);
 });
 
-ZabbixNetworkDiscoveryCheckId modelCheck = (await zabbix.NetworkDiscoveryChecks.ListAsync(q => q.NetworkDiscoveryRuleIds = [ruleId]))
-    .Single(check => check.Key == "acme.model").NetworkDiscoveryCheckId!.Value;
+ZabbixNetworkDiscoveryCheck model = await zabbix.NetworkDiscoveryChecks
+    .Where(check => check.NetworkDiscoveryRuleId == ruleId && check.Key == "acme.model")
+    .SingleAsync();
+ZabbixNetworkDiscoveryCheckId modelCheck = model.NetworkDiscoveryCheckId!.Value;
 
 await zabbix.Actions.CreateAsync("Add Acme devices", ZabbixEventSource.Discovery, action =>
 {
@@ -323,15 +325,12 @@ using Community.Zabbix;
 
 await using var zabbix = new ZabbixClient(Environment.GetEnvironmentVariable("ZABBIX_URL")!, Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
-foreach (ZabbixAction action in await zabbix.Actions.ListAsync(q => q.Filter.Name = ["Add Acme devices", "Disable lost Acme devices"]))
-    await zabbix.Actions.DeleteAsync(action.ActionId!.Value);
-foreach (ZabbixNetworkDiscoveryRule rule in await zabbix.NetworkDiscoveryRules.ListAsync(q => q.Filter.Name = ["Acme devices"]))
-    await zabbix.NetworkDiscoveryRules.DeleteAsync(rule.NetworkDiscoveryRuleId!.Value);
+await zabbix.Actions.Where(a => a.Name.In("Add Acme devices", "Disable lost Acme devices")).DeleteAsync();
+await zabbix.NetworkDiscoveryRules.Where(r => r.Name == "Acme devices").DeleteAsync();
 foreach (string host in new[] { "reactor-01", "reactor-02" })
     if (await zabbix.Hosts.ByName(host).ExistsAsync()) await zabbix.Hosts.ByName(host).DeleteAsync();
 await zabbix.Templates.ByName("Acme 7100").DeleteAsync();
-foreach (ZabbixTemplateGroup group in await zabbix.TemplateGroups.ListAsync(q => q.Filter.Name = ["Site 01 templates"]))
-    await zabbix.TemplateGroups.DeleteAsync(group.GroupId!.Value);
+await zabbix.TemplateGroups.Where(g => g.Name == "Site 01 templates").DeleteAsync();
 await zabbix.HostGroups.ByName("Site 01 devices").DeleteAsync();
 await zabbix.Proxies.ByName("site-gateway").DeleteAsync();
 ```

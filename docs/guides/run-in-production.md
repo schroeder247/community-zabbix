@@ -107,7 +107,7 @@ WebApplication app = builder.Build();
 app.MapPost("/orders", (OrderMetrics metrics) => metrics.Placed.Add(1));
 app.MapGet("/problems", async (ZabbixClient zabbix, CancellationToken cancellationToken) =>
 {
-    IReadOnlyList<ZabbixProblem> problems = await zabbix.Problems.ListAsync(q => q.Limit = 20, cancellationToken);
+    IReadOnlyList<ZabbixProblem> problems = await zabbix.Problems.Take(20).ToListAsync(cancellationToken);
     return problems.Select(problem => problem.Name).ToArray();
 });
 app.MapHealthChecks("/live", new HealthCheckOptions { Predicate = _ => false });       // the process answers

@@ -106,13 +106,12 @@ using Community.Zabbix;
 
 await using var zabbix = new ZabbixClient(Environment.GetEnvironmentVariable("ZABBIX_URL")!, Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
-IReadOnlyList<ZabbixHost> managed = await zabbix.Hosts.ListAsync(q =>
-{
-    q.Tags = [new("ad.guid") { Operator = ZabbixTagOperator.Exists }];
-    q.SelectTags = ZabbixOutput.Extend;
-    q.SelectHostGroups = ZabbixOutput.Extend;
-    q.SelectInterfaces = ZabbixOutput.Extend;
-});
+IReadOnlyList<ZabbixHost> managed = await zabbix.Hosts
+    .Where(h => h.Tags["ad.guid"].Exists())
+    .Include(h => h.Tags)
+    .Include(h => h.HostGroups)
+    .Include(h => h.Interfaces)
+    .ToListAsync();
 Console.WriteLine($"{managed.Count} hosts come from the directory");
 ```
 

@@ -19,12 +19,11 @@ internal sealed class GroupCopy(ZabbixClient zabbix, TimeProvider time)
         List<ZabbixHost> found = [];
         if (await zabbix.HostGroups.FindByNameAsync(group, cancellationToken) is not { GroupId: { } groupId }) return found;
 
-        // EnumerateAsync reads page by page, so a group of any size is never one reply.
-        await foreach (ZabbixHost host in zabbix.Hosts.EnumerateAsync(q =>
-        {
-            q.GroupIds = [groupId];
-            q.Output = [ZabbixHostFields.HostId, ZabbixHostFields.HostName];
-        }, cancellationToken))
+        // await foreach reads the query page by page, so a group of any size is never one reply.
+        await foreach (ZabbixHost host in zabbix.Hosts
+            .Where(host => host.GroupId == groupId)
+            .Select(host => new ZabbixHost { HostId = host.HostId, HostName = host.HostName })
+            .AsAsyncEnumerable(cancellationToken))
         {
             if (host.HostName!.EndsWith(Suffix, StringComparison.Ordinal) == copies) found.Add(host);
         }
@@ -52,8 +51,8 @@ internal sealed class GroupCopy(ZabbixClient zabbix, TimeProvider time)
         {
             string name = host.HostName!;
             calls.Add((name,
-                batch.Add(z => z.Items.CountAsync(q => q.HostName = name, cancellationToken)),
-                batch.Add(z => z.Items.CountAsync(q => q.HostName = name + Suffix, cancellationToken))));
+                batch.Add(z => z.Items.Where(item => item.HostName == name).CountAsync(cancellationToken)),
+                batch.Add(z => z.Items.Where(item => item.HostName == name + Suffix).CountAsync(cancellationToken))));
         }
 
         await batch.SendAsync(cancellationToken);

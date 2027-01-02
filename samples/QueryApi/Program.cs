@@ -34,9 +34,9 @@ try
             .Build();
     Console.WriteLine($"Connected to {endpoint}: Zabbix API {await zabbix.GetApiVersionAsync()}");
 
-    var hosts = await zabbix.Hosts.ListAsync(q => q.Output = [ZabbixHostFields.HostId, ZabbixHostFields.HostName, ZabbixHostFields.VisibleName]);
+    var hosts = await zabbix.Hosts.Select(host => new { host.HostName, host.VisibleName }).ToListAsync();
     Console.WriteLine($"{hosts.Count} host(s):");
-    foreach (ZabbixHost host in hosts.OrderBy(host => host.VisibleName, StringComparer.OrdinalIgnoreCase))
+    foreach (var host in hosts.OrderBy(host => host.VisibleName, StringComparer.OrdinalIgnoreCase))
         Console.WriteLine($"  {host.VisibleName}");
 
     // The server's own host has values on every server; a server without it shows its first host's.

@@ -116,7 +116,7 @@ async Task SetUpAsync()
         await EnsureHostAsync(host, groupId, configure: null);
 
     // A trigger the SendValues sample fires with its 42, so that the TriageProblems sample has a problem to list.
-    if ((await zabbix.Triggers.ListAsync(q => q.Filter.Name = [ProblemName])).Count > 0)
+    if (await zabbix.Triggers.Where(t => t.Name == ProblemName).AnyAsync())
     {
         Console.WriteLine($"exists:   trigger {ProblemName}");
     }
@@ -183,15 +183,14 @@ async Task EnsureHostAsync(SampleHost host, ZabbixHostGroupId groupId, Action<Za
     }
 
     // The host's interface, when it has one: a polled item names it.
-    ZabbixHost withInterfaces = (await zabbix.Hosts.ListAsync(q =>
-    {
-        q.HostIds = [hostId];
-        q.SelectInterfaces = ZabbixOutput.Extend;
-    }))[0];
+    ZabbixHost withInterfaces = await zabbix.Hosts
+        .Where(h => h.HostId == hostId)
+        .Include(h => h.Interfaces)
+        .SingleAsync();
     ZabbixHostInterfaceId? interfaceId = withInterfaces.Interfaces is [{ InterfaceId: { } first }, ..] ? first : null;
 
-    HashSet<string> keys = [.. (await zabbix.Items.ListAsync(q => q.HostIds = [hostId])).Select(item => $"{item.Key}")];
-    keys.UnionWith((await zabbix.DiscoveryRules.ListAsync(q => q.HostIds = [hostId])).Select(rule => $"{rule.Key}"));
+    HashSet<string> keys = [.. (await zabbix.Items.Where(i => i.HostId == hostId).ToListAsync()).Select(item => $"{item.Key}")];
+    keys.UnionWith((await zabbix.DiscoveryRules.Where(r => r.HostId == hostId).ToListAsync()).Select(rule => $"{rule.Key}"));
     foreach (SampleItem item in host.Items)
     {
         if (keys.Contains(item.Key)) continue;
@@ -250,7 +249,7 @@ async Task CleanUpAsync()
         Console.WriteLine($"deleted:  host {name}");
     }
 
-    foreach (ZabbixProxy proxy in await zabbix.Proxies.ListAsync(q => q.Filter.Name = [ActiveProxy, PassiveProxy]))
+    foreach (ZabbixProxy proxy in await zabbix.Proxies.Where(p => p.Name.In(ActiveProxy, PassiveProxy)).ToListAsync())
     {
         await zabbix.Proxies.DeleteAsync(proxy.ProxyId!.Value);
         Console.WriteLine($"deleted:  proxy {proxy.Name}");
@@ -258,7 +257,7 @@ async Task CleanUpAsync()
 
     if (await zabbix.HostGroups.FindByNameAsync(Group) is { GroupId: { } groupId })
     {
-        if ((await zabbix.Hosts.ListAsync(q => q.GroupIds = [groupId])).Count > 0)
+        if (await zabbix.Hosts.Where(h => h.GroupId == groupId).AnyAsync())
         {
             Console.WriteLine($"kept:     host group {Group}, which holds hosts this program didn't create");
         }

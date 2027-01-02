@@ -65,7 +65,7 @@ and the trigger.
 
 ## Read next
 
-[Read objects](../../docs/sdk/02-api-client.md#read-objects) and
+[Query with LINQ](../../docs/sdk/03-linq-queries.md) and
 [Link to a page in the web frontend](../../docs/sdk/02-api-client.md#link-to-a-page-in-the-web-frontend) explain what this sample
 uses. The [samples](../README.md) list
 the others.

@@ -127,7 +127,7 @@ delete hosts:
 
 ```csharp
 ZabbixHostGroupId workers = (await zabbix.HostGroups.GetByNameAsync("Orders workers")).GroupId!.Value;
-foreach (ZabbixHost host in await zabbix.Hosts.ListAsync(q => q.GroupIds = [workers]))
+foreach (ZabbixHost host in await zabbix.Hosts.Where(h => h.GroupId == workers).ToListAsync())
 {
     if (host.ActiveAvailability != ZabbixAvailability.False) continue;
     Console.WriteLine($"removing {host.HostName}");
@@ -153,14 +153,11 @@ unavailable for longer than any outage you expect.
 ## Clean up
 
 ```csharp
-foreach (ZabbixAction action in await zabbix.Actions.ListAsync(q => q.Filter.Name = ["Register orders workers"]))
-    await zabbix.Actions.DeleteAsync(action.ActionId!.Value);
+await zabbix.Actions.Where(a => a.Name == "Register orders workers").DeleteAsync();
 await zabbix.Autoregistration.UpdateAsync(new ZabbixAutoregistrationUpdateRequest { TlsAccept = ZabbixTlsAcceptModes.Unencrypted });
-foreach (ZabbixHost host in await zabbix.Hosts.ListAsync(q => q.GroupIds = [workers]))
-    await zabbix.Hosts.DeleteAsync(host.HostId!.Value);
+await zabbix.Hosts.Where(h => h.GroupId == workers).DeleteAsync();
 await zabbix.Templates.ByName("Orders worker").DeleteAsync();
-foreach (ZabbixTemplateGroup group in await zabbix.TemplateGroups.ListAsync(q => q.Filter.Name = ["Orders templates"]))
-    await zabbix.TemplateGroups.DeleteAsync(group.GroupId!.Value);
+await zabbix.TemplateGroups.Where(g => g.Name == "Orders templates").DeleteAsync();
 await zabbix.HostGroups.ByName("Orders workers").DeleteAsync();
 ```
 

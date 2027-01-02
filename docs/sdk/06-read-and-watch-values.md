@@ -71,7 +71,7 @@ await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment
 
 ZabbixHostResource host = zabbix.Hosts.ByName("web-01");
 ZabbixHostId hostId = (await host.GetAsync()).HostId!.Value;
-ZabbixHostInterfaceId agent = (await zabbix.HostInterfaces.ListAsync(q => q.HostIds = [hostId]))[0].InterfaceId!.Value;
+ZabbixHostInterfaceId agent = (await zabbix.HostInterfaces.Where(i => i.HostId == hostId).FirstAsync()).InterfaceId!.Value;
 Action<ZabbixItemCreateRequest> polled = item =>
 {
     item.InterfaceId = agent;                     // the interface the server polls the item through
@@ -324,24 +324,22 @@ Every read takes a `CancellationToken` last, which reaches the socket:
 
 ## Read what the tree doesn't cover
 
-The tree reads values by host, group and key. The API clients take the API's own parameters. Here `trend.get` reads an item's trends by
-its id:
+The tree reads values by host, group and key. For any other condition, query an API client with [LINQ](03-linq-queries.md). Here
+`trend.get` reads an item's trends by its id:
 
 ```csharp
 ZabbixItem cpu = await zabbix.Hosts.ByName("web-01").Items.ByKey("system.cpu.load[all,avg1]").GetAsync();
 
-var hours = await zabbix.Trends.ListAsync(q =>
-{
-    q.ItemIds = [cpu.ItemId!.Value];
-    q.TimeFrom = DateTimeOffset.UtcNow.AddDays(-7);
-});
+var hours = await zabbix.Trends
+    .Where(t => t.ItemId == cpu.ItemId!.Value && t.Clock >= DateTimeOffset.UtcNow.AddDays(-7))
+    .ToListAsync();
 foreach (ZabbixTrendRecord hour in hours)
     Console.WriteLine($"{hour.Clock:u}: avg {hour.ValueAverage}, max {hour.ValueMax}");
 ```
 
 - The server writes a trend once an hour, so an item created less than an hour ago has none yet and the loop prints nothing.
 - The tree has no template or proxy nodes and no query language. A node selects by group, host, and key only. For anything else, use
-  the API's parameters.
+  a query.
 - A watch has one interval. A resource can't poll at its own.
 
 [Known limitations](../reference/known-limitations.md#behaviour) has the full list.

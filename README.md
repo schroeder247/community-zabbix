@@ -66,11 +66,9 @@ using Community.Zabbix;
 
 await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
-var hosts = await zabbix.Hosts.ListAsync(q =>
-{
-    q.Search.HostName = "web-*";
-    q.SearchWildcardsEnabled = true;
-});
+var hosts = await zabbix.Hosts
+    .Where(h => h.HostName.Like("web-*"))
+    .ToListAsync();
 foreach (ZabbixHost host in hosts)
     Console.WriteLine($"{host.HostName}: {host.Status}");
 ```

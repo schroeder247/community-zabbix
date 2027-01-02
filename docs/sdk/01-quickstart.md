@@ -109,21 +109,23 @@ try
 
 ## Read it back
 
-`ListAsync` takes a lambda that sets the API's parameters. `Filter` matches exactly, `Search` matches a substring, and `Output` picks
-the fields that come back.
+Read objects with LINQ. `Where` states what to select, and `ToListAsync` sends the query, as one API request.
 
 ```csharp
-    hosts = await zabbix.Hosts.ListAsync(q =>
-    {
-        q.Filter.HostName = [hostName];
-        q.Output = [ZabbixHostFields.HostId, ZabbixHostFields.HostName];
-    });
+    hosts = await zabbix.Hosts
+        .Where(h => h.HostName == hostName)
+        .ToListAsync();
     foreach (ZabbixHost host in hosts)
         Console.WriteLine($"host:   {host.HostId} {host.HostName}");
 
-    var items = await zabbix.Items.ListAsync(q => q.HostIds = [hostId.Value]);
+    var items = await zabbix.Items
+        .Where(i => i.HostId == hostId.Value)
+        .ToListAsync();
     Console.WriteLine($"items:  {string.Join(", ", items.Select(i => i.Key))}");
 ```
+
+`==` matches exactly, and `Contains` matches part of a text, whatever its case. [Chapter 3](03-linq-queries.md) covers the rest:
+sorting, limits, choosing fields, and changing what a query selects.
 
 ## Send a value
 

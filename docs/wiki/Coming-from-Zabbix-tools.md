@@ -70,7 +70,7 @@ Invoke-ZbxApi -Method host.get -Body @{ filter = @{ host = 'web-01' } }     # th
 ```
 
 ```csharp
-var hosts = await zabbix.Hosts.ListAsync(q => q.Filter.HostName = ["web-01"]);
+var hosts = await zabbix.Hosts.Where(h => h.HostName == "web-01").ToListAsync();
 ```
 
 ## Python (`zabbix_utils` and `pyzabbix`)
@@ -81,11 +81,11 @@ Most existing Zabbix automation scripts use the official [`zabbix_utils`](https:
 | --- | --- | --- |
 | `zabbix_utils.ZabbixAPI(url)` + `login(token=...)` | `new ZabbixClient(url, token)` | `Connect-ZbxServer -Uri ... -ApiToken ...` |
 | `AsyncZabbixAPI` (`aiohttp`) | Native `async`/`await`, `ZabbixBatch` | `-BatchSize` with `-ThrottleLimit`, or `ForEach-Object -Parallel` |
-| `api.host.get({'output': [...], 'selectInterfaces': [...]})` | `zabbix.Hosts.ListAsync(...)` or LINQ `Where(...)` | `Get-ZbxHost -Include Interfaces` |
+| `api.host.get({'output': [...], 'selectInterfaces': [...]})` | `zabbix.Hosts.Where(...).Include(h => h.Interfaces).ToListAsync()` | `Get-ZbxHost -Include Interfaces` |
 | `api.host.massadd(...)` | `zabbix.Hosts.MassAddAsync(...)` | `Add-ZbxHostTemplate`, `Add-ZbxHostGroupMember` |
 | `api.configuration.export` / `import` / `importcompare` | `zabbix.Configuration.ExportAsync` / `ImportAsync` / `ImportCompareAsync` | `Export-ZbxConfiguration`, `Import-ZbxConfiguration`, `Compare-ZbxConfiguration`, `Test-ZbxConfiguration` |
 | `api.maintenance.create(...)` | `zabbix.Maintenances.CreateAsync(...)` | `New-ZbxMaintenance` |
-| `api.problem.get` + `event.acknowledge` | `zabbix.Problems.ListAsync` / `AcknowledgeAsync` | `Get-ZbxProblem` + `Confirm-ZbxProblem` |
+| `api.problem.get` + `event.acknowledge` | `zabbix.Problems.Where(...).AcknowledgeAsync(...)` | `Get-ZbxProblem` + `Confirm-ZbxProblem` |
 | `api.history.get` / `api.trend.get` | `EnumerateHistoryAsync` / `EnumerateTrendsAsync` | `Get-ZbxHistory` / `Get-ZbxTrend` |
 | `api.sla.getsli(...)` | `zabbix.Slas.GetSliAsync(...)` | `Get-ZbxSli` |
 | `Sender(server, port, chunk_size=250).send([ItemValue(...)])` | `ZabbixWireClient.SendAsync(...)` | `Send-ZbxData` |

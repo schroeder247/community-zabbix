@@ -26,13 +26,10 @@ try
 {
     await using var zabbix = new ZabbixClient(endpoint, token);
 
-    var problems = await zabbix.Problems.ListAsync(q =>
-    {
-        q.Severities = [ZabbixSeverity.High, ZabbixSeverity.Disaster];
-        q.Acknowledged = false;
-        q.Recent = false;   // open problems only
-        q.SelectTags = ZabbixOutput.Extend;
-    });
+    var problems = await zabbix.Problems      // open problems only, unless the query asks for p.Recent
+        .Where(p => p.Severity.In(ZabbixSeverity.High, ZabbixSeverity.Disaster) && !p.Acknowledged)
+        .Include(p => p.Tags)
+        .ToListAsync();
 
     // The links are the frontend's own, by the routes of the server's version.
     ZabbixFrontend frontend = await zabbix.GetFrontendAsync();

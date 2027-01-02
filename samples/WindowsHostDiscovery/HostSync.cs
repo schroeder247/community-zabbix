@@ -47,7 +47,7 @@ internal sealed partial class HostSync(ZabbixClient zabbix, IOptions<DiscoveryOp
         int deleted = 0;
         foreach (ZabbixHostGroup group in groups)
         {
-            if (await zabbix.Hosts.CountAsync(q => q.GroupIds = [group.GroupId!.Value], cancellationToken) > 0) continue;
+            if (await zabbix.Hosts.Where(host => host.GroupId == group.GroupId!.Value).AnyAsync(cancellationToken)) continue;
             await zabbix.HostGroups.DeleteAsync(group.GroupId!.Value, cancellationToken);
             deleted++;
         }
@@ -55,20 +55,24 @@ internal sealed partial class HostSync(ZabbixClient zabbix, IOptions<DiscoveryOp
         LogCleanedUp(logger, hosts.Count, deleted);
     }
 
-    private Task<IReadOnlyList<ZabbixHost>> ReadHostsAsync(CancellationToken cancellationToken) => zabbix.Hosts.ListAsync(q =>
-    {
-        q.Output = [ZabbixHostFields.HostId, ZabbixHostFields.HostName, ZabbixHostFields.Status];
-        q.Tags = [new(HostPlan.IdTag) { Operator = ZabbixTagOperator.Exists }];
-        q.SelectTags = ZabbixOutput.Extend;
-        q.SelectHostGroups = [ZabbixHostGroupFields.GroupId, ZabbixHostGroupFields.Name];
-        q.SelectInterfaces = ZabbixOutput.Extend;
-    }, cancellationToken);
+    private Task<IReadOnlyList<ZabbixHost>> ReadHostsAsync(CancellationToken cancellationToken) => zabbix.Hosts
+        .Where(host => host.Tags[HostPlan.IdTag].Exists())
+        .Select(host => new ZabbixHost
+        {
+            HostId = host.HostId,
+            HostName = host.HostName,
+            Status = host.Status,
+            Tags = host.Tags,
+            HostGroups = host.HostGroups,
+            Interfaces = host.Interfaces,
+        })
+        .ToListAsync(cancellationToken);
 
     private async Task<Dictionary<string, ZabbixHostGroupId>> EnsureGroupsAsync(IEnumerable<string> names, CancellationToken cancellationToken)
     {
         string[] wanted = [.. names.Distinct(StringComparer.Ordinal)];
         if (wanted.Length == 0) return [];
-        Dictionary<string, ZabbixHostGroupId> groups = (await zabbix.HostGroups.ListAsync(q => q.Filter.Name = wanted, cancellationToken))
+        Dictionary<string, ZabbixHostGroupId> groups = (await zabbix.HostGroups.Where(group => group.Name.In(wanted)).ToListAsync(cancellationToken))
             .ToDictionary(group => group.Name!, group => group.GroupId!.Value, StringComparer.Ordinal);
         foreach (string name in wanted.Where(name => !groups.ContainsKey(name)))
             groups[name] = await zabbix.HostGroups.CreateAsync(name, cancellationToken);

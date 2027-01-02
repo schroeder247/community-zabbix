@@ -4,7 +4,7 @@
 # SPDX-FileCopyrightText: 2026 Community Zabbix contributors
 # SPDX-License-Identifier: MPL-2.0
 """Check the documents for what no compiler sees: links to files (a page on the site links only to what's on the site), the README's host selection, the error ids the help topic
-names, the selection parameter in the help scripts, and the generator kinds the ZBX0002 reference lists, and the read calls the SDK no longer has. Run from the root."""
+names, the selection parameter in the help scripts, and the generator kinds the ZBX0002 reference lists, the read calls the SDK no longer has, and the reads that aren't LINQ. Run from the root."""
 import json
 import os
 from pathlib import Path
@@ -68,6 +68,16 @@ for page, text in pages.items():
         if (stream := old_stream.search(line)) and page.name != "CHANGELOG.md":
             failures.append(f"{page}:{number}: {stream[0]} is the old name; a stream is EnumerateHistoryAsync, EnumerateTrendsAsync, EnumerateItemsAsync or EnumerateLastValuesAsync")
 
+# A page or a sample reads with LINQ. Setting the get's own parameters is a side note, which chapter 2 has and chapter 3 points to.
+parameters_lambda = re.compile(r"\.(?:List|Count|LongCount|Enumerate)Async\(\s*\(?\w+\)?\s*=>")
+side_notes = {Path("docs/sdk/02-api-client.md"), Path("docs/sdk/03-linq-queries.md"), Path("CHANGELOG.md")}
+samples = {p: p.read_text(encoding="utf-8") for p in paths if p.suffix == ".cs" and p.is_relative_to("samples")}
+for page, text in (pages | samples).items():
+    if page in side_notes or page.is_relative_to("docs/adr") or page.is_relative_to("docs/design"):
+        continue
+    for call in parameters_lambda.finditer(text):
+        failures.append(f"{page}:{text.count(chr(10), 0, call.start()) + 1}: read with LINQ, as in Where(...).ToListAsync(); a lambda over the get's parameters is a side note of chapter 2")
+
 commands = {p.stem for p in pages if p.match("docs/reference/Community.Zabbix*/*-Zbx*.md")}
 scripts = [p for p in paths if p.match("src/Zabbix.PowerShell*/Examples/*.ps1") and p.stem in commands]
 if not scripts:
@@ -81,7 +91,7 @@ failures += [f"about_Community.Zabbix_ErrorHandling omits {e}" for e in ("Zabbix
 # Verify-Lab.ps1 runs these two selections against a server; the README has to keep showing what it runs.
 quickstart = section(pages[Path("README.md")], "Quickstart")
 failures += [f"README.md, Quickstart: expected {e}" for e in
-             ("Get-ZbxHost -Name 'web-*'", 'q.Search.HostName = "web-*"', "q.SearchWildcardsEnabled = true") if e not in quickstart]
+             ("Get-ZbxHost -Name 'web-*'", '.Where(h => h.HostName.Like("web-*"))') if e not in quickstart]
 
 schema = json.loads(Path("schema/zabbix-api.json").read_text(encoding="utf-8"))
 typed = Path("src/Zabbix.Generator/ZabbixTypedFields.cs").read_text(encoding="utf-8")
