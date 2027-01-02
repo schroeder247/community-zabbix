@@ -27,7 +27,7 @@ problem with several parts together, and start with why you would build it at al
 | [Discover entities inside a host with LLD and dependent items](lld-and-dependent-items.md) | Monitor dynamic queues, tenants, or shards from one JSON snapshot without polling each one separately |
 | [Run automation with least-privilege roles, tag filters, and expiring tokens](least-privilege-automation.md) | Replace shared admin credentials with scoped API allow-lists, tag-filtered groups, and expiring tokens |
 | [Cut alert noise with event correlation, actions, and webhooks](alert-noise-and-correlation.md) | Suppress duplicate symptom alerts and wire tested webhook notifications without manual UI clicks |
-| [From Python (`zabbix_utils` / `pyzabbix`) to clean C# and PowerShell](from-python-to-csharp-and-powershell.md) | Translate 14 real-world Python automation scripts into idiomatic C# and PowerShell one-liners |
+| [From Python to C# and PowerShell](from-python-to-csharp-and-powershell.md) | Your scripts use `zabbix_utils` or `pyzabbix`, and you want to see each task in C# or PowerShell beside them |
 
 The first three build one program, a gateway for a remote site. Each also stands alone. The one
 for Active Directory is a Windows service that uses the API instead of an agent or a proxy.

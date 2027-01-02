@@ -45,7 +45,7 @@ public sealed partial class DocumentationTests
     private static IEnumerable<string> ReaderPages()
     {
         string root = Repository.Root;
-        IEnumerable<string> pages = [Path.Combine(root, "README.md"), Path.Combine(root, "samples", "README.md")];
+        IEnumerable<string> pages = [Path.Combine(root, "README.md"), Path.Combine(root, "index.md"), Path.Combine(root, "samples", "README.md")];
         return pages
             .Concat(Directory.EnumerateFiles(Path.Combine(root, "docs"), "*.md"))
             .Concat(Directory.EnumerateFiles(Path.Combine(root, "docs", "start"), "*.md"))
