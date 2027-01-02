@@ -12,7 +12,7 @@ Changes a user directory.
 ```
 Set-ZbxUserDirectory
    [-IdpType <ZabbixIdpType>]
-   [-ProvisionStatus <bool>]
+   [-ProvisioningEnabled <bool>]
    [-NewName <string>]
    [-Description <string>]
    [-LdapHost <string>]
@@ -44,7 +44,7 @@ Set-ZbxUserDirectory
    [-SignLogoutResponses <bool>]
    [-EncryptNameId <bool>]
    [-EncryptAssertions <bool>]
-   [-ScimStatus <bool>]
+   [-ScimEnabled <bool>]
    [-ProvisionGroup <ZabbixUserDirectoryProvisionGroupRequest[]>]
    [-ProvisionMedia <ZabbixUserDirectoryUpdateProvisionMediaRequest[]>]
    [-IdpCertificate <string>]
@@ -69,7 +69,7 @@ Set-ZbxUserDirectory
 Set-ZbxUserDirectory
    [-Name] <string[]>
    [-IdpType <ZabbixIdpType>]
-   [-ProvisionStatus <bool>]
+   [-ProvisioningEnabled <bool>]
    [-NewName <string>]
    [-Description <string>]
    [-LdapHost <string>]
@@ -101,7 +101,7 @@ Set-ZbxUserDirectory
    [-SignLogoutResponses <bool>]
    [-EncryptNameId <bool>]
    [-EncryptAssertions <bool>]
-   [-ScimStatus <bool>]
+   [-ScimEnabled <bool>]
    [-ProvisionGroup <ZabbixUserDirectoryProvisionGroupRequest[]>]
    [-ProvisionMedia <ZabbixUserDirectoryUpdateProvisionMediaRequest[]>]
    [-IdpCertificate <string>]
@@ -126,7 +126,7 @@ Set-ZbxUserDirectory
 Set-ZbxUserDirectory
    -Id <ZabbixUserDirectoryId[]>
    [-IdpType <ZabbixIdpType>]
-   [-ProvisionStatus <bool>]
+   [-ProvisioningEnabled <bool>]
    [-NewName <string>]
    [-Description <string>]
    [-LdapHost <string>]
@@ -158,7 +158,7 @@ Set-ZbxUserDirectory
    [-SignLogoutResponses <bool>]
    [-EncryptNameId <bool>]
    [-EncryptAssertions <bool>]
-   [-ScimStatus <bool>]
+   [-ScimEnabled <bool>]
    [-ProvisionGroup <ZabbixUserDirectoryProvisionGroupRequest[]>]
    [-ProvisionMedia <ZabbixUserDirectoryUpdateProvisionMediaRequest[]>]
    [-IdpCertificate <string>]
@@ -252,7 +252,7 @@ The authentication protocol of the identity provider behind the directory, LDAP 
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -ProvisionStatus
+### -ProvisioningEnabled
 
 Whether users authenticated through this directory are provisioned automatically; provisioning also requires LDAP or SAML just-in-time provisioning to be enabled in the authentication settings. Disabled by default.
 
@@ -732,7 +732,7 @@ Whether SAML assertions are encrypted. Off by default.
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -ScimStatus
+### -ScimEnabled
 
 Whether SCIM provisioning is enabled for the SAML directory. Off by default.
 
@@ -984,7 +984,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `string`: A name, matched exactly as Zabbix stores it, or an id as decimal text.
 - `PSCustomObject`: A row, such as one Import-Csv reads, whose UserDirectoryId or Name column selects the object.
 - `ZabbixIdpType`: Bound to -IdpType (ByPropertyName). The kind of identity provider a user directory is.
-- `bool`: Bound to -ProvisionStatus (ByPropertyName), -StartTls (ByPropertyName), -SignMessages (ByPropertyName), -SignAssertions (ByPropertyName), -SignAuthnRequests (ByPropertyName), -SignLogoutRequests (ByPropertyName), -SignLogoutResponses (ByPropertyName), -EncryptNameId (ByPropertyName), -EncryptAssertions (ByPropertyName), -ScimStatus (ByPropertyName). True or false.
+- `bool`: Bound to -ProvisioningEnabled (ByPropertyName), -StartTls (ByPropertyName), -SignMessages (ByPropertyName), -SignAssertions (ByPropertyName), -SignAuthnRequests (ByPropertyName), -SignLogoutRequests (ByPropertyName), -SignLogoutResponses (ByPropertyName), -EncryptNameId (ByPropertyName), -EncryptAssertions (ByPropertyName), -ScimEnabled (ByPropertyName). True or false.
 - `ZabbixPort`: Bound to -Port (ByPropertyName). A port as Zabbix takes it.
 - `ZabbixUserDirectoryProvisionGroupRequest[]`: Bound to -ProvisionGroup (ByPropertyName).
 - `ZabbixUserDirectoryUpdateProvisionMediaRequest[]`: Bound to -ProvisionMedia (ByPropertyName).

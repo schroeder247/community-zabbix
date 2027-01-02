@@ -44,7 +44,7 @@ try
     if (shown is not null)
     {
         Console.WriteLine($"The latest values of {shown}, ten at most:");
-        await foreach (ZabbixValue value in zabbix.Hosts.ByName(shown).GetLatestAsync().Take(10))
+        await foreach (ZabbixValue value in zabbix.Hosts.ByName(shown).EnumerateLastValuesAsync().Take(10))
             Console.WriteLine($"  {value.Key} = {value.Value}");
     }
 

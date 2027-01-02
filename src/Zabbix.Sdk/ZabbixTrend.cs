@@ -9,7 +9,7 @@ namespace Community.Zabbix;
 /// <summary>Represents an hour of a numeric item: how many values it collected, and their lowest, average and highest.</summary>
 /// <remarks>
 /// Zabbix writes one of these for each hour of an item whose type of information is numeric, and keeps them for longer
-/// than the values themselves. <see cref="ZabbixNode.GetTrendsAsync(TimeSpan, CancellationToken)"/> reads them.
+/// than the values themselves. <see cref="ZabbixResource.EnumerateTrendsAsync(TimeSpan, CancellationToken)"/> reads them.
 /// </remarks>
 public sealed record ZabbixTrend
 {

@@ -757,7 +757,7 @@ public sealed class FluentApiTests
     public async Task On_task_on_config_on_stats_and_add_provider_reach_the_proxy_they_build()
     {
         ZabbixProxyTaskCallback onTask = (task, _) => ValueTask.FromResult<ZabbixProxyTaskResult?>(new ZabbixProxyTaskResult(ZabbixProxyTaskType.RemoteCommandResult, task.Clock, task.Ttl, 0, "ok", 0));
-        Func<ZabbixProxyConfiguration, ZabbixProxyConfiguration, CancellationToken, ValueTask<ZabbixProxyConfigurationVerdict>> onConfig = (_, _, _) => ValueTask.FromResult(ZabbixProxyConfigurationVerdict.Refuse("not today"));
+        Func<ZabbixProxyConfigurationContext, CancellationToken, ValueTask<ZabbixProxyConfigurationVerdict>> onConfig = (_, _) => ValueTask.FromResult(ZabbixProxyConfigurationVerdict.Refuse("not today"));
         ZabbixProxyDataCallback provider = (_, _) => ValueTask.FromResult<ZabbixProxyDataPage?>(null);
         await using ZabbixPassiveProxy proxy = ZabbixPassiveProxy.CreateBuilder("proxy-dmz")
             .WithVersion("7.4")
@@ -851,12 +851,12 @@ public sealed class FluentApiTests
     {
         static TBuilder Shared<TBuilder>(TBuilder builder) where TBuilder : IZabbixProxyBuilder
             => builder.ListenAnyIP(0).Configure(o => o.Trapper.Timeout = TimeSpan.FromSeconds(5)).AllowPeer(IPNetwork.Parse("10.0.0.0/8")).AllowPsk("web-01", Psk)
-                .UseStore((policy, loggers, time, meters) => new ZabbixMemoryStore<ZabbixValue>(policy, loggers, time, meters))
+                .UseStore(context => new ZabbixMemoryStore<ZabbixValue>(context.Policy, context.LoggerFactory, context.TimeProvider, context.MeterFactory))
                 .AddProvider((_, _) => ValueTask.FromResult<ZabbixProxyDataPage?>(null)).Configure(o => o.PageSize = 10);
         static TBuilder Active<TBuilder>(TBuilder builder) where TBuilder : IZabbixActiveProxyBuilder
             => Shared(builder).WithServer("zbx-1").WithServer("zbx-2").WithPsk("proxy-01", Psk);
         static TBuilder Passive<TBuilder>(TBuilder builder) where TBuilder : IZabbixPassiveProxyBuilder
-            => Shared(builder).WithVersion(new Version(7, 4)).WithPsk("proxy-dmz", Psk).OnConfiguration((_, _, _) => ValueTask.FromResult(ZabbixProxyConfigurationVerdict.Accepted));
+            => Shared(builder).WithVersion(new Version(7, 4)).WithPsk("proxy-dmz", Psk).OnConfiguration((_, _) => ValueTask.FromResult(ZabbixProxyConfigurationVerdict.Accepted));
 
         using ZabbixActiveProxy active = Active(ZabbixActiveProxy.CreateBuilder("proxy-01")).Build();
         using ZabbixPassiveProxy passive = Passive(ZabbixPassiveProxy.CreateBuilder("proxy-dmz")).Build();
@@ -1241,7 +1241,7 @@ public sealed class FluentApiTests
             .On("hostgroup.get", """[{"groupid":"7","name":"Linux"}]""")
             .On("hostgroup.delete", """{"groupids":["7"]}"""));
 
-        ZabbixHostGroupNode linux = fluent.Zabbix.HostGroups.ByName("Linux");
+        ZabbixHostGroupResource linux = fluent.Zabbix.HostGroups.ByName("Linux");
         Assert.Empty(fluent.Api.Calls);
 
         ZabbixHostGroup group = await linux.GetAsync(TestContext.Current.CancellationToken);
@@ -1271,9 +1271,9 @@ public sealed class FluentApiTests
             .On("host.get", """[{"hostid":"10084","host":"web-01"}]""")
             .On("hostgroup.get", """[{"groupid":"7","name":"Linux"}]"""));
 
-        ZabbixHostNode web = fluent.Zabbix.HostGroups.ByName("Linux").Hosts.ByName("web-01");
-        List<ZabbixValue> latest = await web.GetLatestAsync(TestContext.Current.CancellationToken).ToListAsync(TestContext.Current.CancellationToken);
-        List<ZabbixHostNode> hosts = await fluent.Zabbix.HostGroups.ByName("Linux").Hosts.ToListAsync(TestContext.Current.CancellationToken);
+        ZabbixHostResource web = fluent.Zabbix.HostGroups.ByName("Linux").Hosts.ByName("web-01");
+        List<ZabbixValue> latest = await web.EnumerateLastValuesAsync(TestContext.Current.CancellationToken).ToListAsync(TestContext.Current.CancellationToken);
+        List<ZabbixHostResource> hosts = await fluent.Zabbix.HostGroups.ByName("Linux").Hosts.ToListAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal("web-01", web.HostName);
         Assert.Empty(latest);
@@ -1313,7 +1313,7 @@ public sealed class FluentApiTests
     {
         using Fluent fluent = Build(OneHostInLinux);
         CancellationToken token = TestContext.Current.CancellationToken;
-        ZabbixHostNode web = byId ? fluent.Zabbix.HostGroups.ById(9).Hosts.ByName("web-01") : fluent.Zabbix.HostGroups.ByName("Decommissioned").Hosts.ByName("web-01");
+        ZabbixHostResource web = byId ? fluent.Zabbix.HostGroups.ById(9).Hosts.ByName("web-01") : fluent.Zabbix.HostGroups.ByName("Decommissioned").Hosts.ByName("web-01");
 
         ZabbixNotFoundException read = await Assert.ThrowsAsync<ZabbixNotFoundException>(() => web.GetAsync(token));
         ZabbixHost? found = await web.FindAsync(token);
@@ -1340,10 +1340,10 @@ public sealed class FluentApiTests
     {
         using Fluent fluent = Build(OneHostInLinux);
         CancellationToken token = TestContext.Current.CancellationToken;
-        ZabbixHostNode web = byId ? fluent.Zabbix.HostGroups.ById(99).Hosts.ByName("web-01") : fluent.Zabbix.HostGroups.ByName("none").Hosts.ByName("web-01");
+        ZabbixHostResource web = byId ? fluent.Zabbix.HostGroups.ById(99).Hosts.ByName("web-01") : fluent.Zabbix.HostGroups.ByName("none").Hosts.ByName("web-01");
 
         ZabbixNotFoundException read = await Assert.ThrowsAsync<ZabbixNotFoundException>(() => web.GetAsync(token));
-        ZabbixNotFoundException items = await Assert.ThrowsAsync<ZabbixNotFoundException>(async () => await web.GetLatestAsync(token).ToListAsync(token));
+        ZabbixNotFoundException items = await Assert.ThrowsAsync<ZabbixNotFoundException>(async () => await web.EnumerateLastValuesAsync(token).ToListAsync(token));
 
         (string? Name, ulong? Id) group = byId ? (null, 99UL) : ("none", null);
         Assert.Equal("hostgroup", read.ObjectType);
@@ -1376,7 +1376,7 @@ public sealed class FluentApiTests
     {
         using Fluent fluent = Build(OneHostInLinux);
         CancellationToken token = TestContext.Current.CancellationToken;
-        ZabbixHostNode listed = Assert.Single(await fluent.Zabbix.HostGroups.ByName("Linux").Hosts.ToListAsync(token));
+        ZabbixHostResource listed = Assert.Single(await fluent.Zabbix.HostGroups.ByName("Linux").Hosts.ToListAsync(token));
 
         await fluent.Zabbix.HostGroups.ById(7).Hosts.ByName("web-01").UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled, token);
         await listed.DeleteAsync(token);
@@ -1392,9 +1392,9 @@ public sealed class FluentApiTests
     {
         using Fluent fluent = Build(OneHostInLinux);
         CancellationToken token = TestContext.Current.CancellationToken;
-        ZabbixHostNode web = fluent.Zabbix.HostGroups.ByName("Decommissioned").Hosts.ByName("web-01");
+        ZabbixHostResource web = fluent.Zabbix.HostGroups.ByName("Decommissioned").Hosts.ByName("web-01");
 
-        ZabbixNotFoundException latest = await Assert.ThrowsAsync<ZabbixNotFoundException>(async () => await web.GetLatestAsync(token).ToListAsync(token));
+        ZabbixNotFoundException latest = await Assert.ThrowsAsync<ZabbixNotFoundException>(async () => await web.EnumerateLastValuesAsync(token).ToListAsync(token));
         ZabbixNotFoundException last = await Assert.ThrowsAsync<ZabbixNotFoundException>(() => web.Items.ByKey("system.uptime").GetLastAsync(token));
         ZabbixValue inLinux = await fluent.Zabbix.HostGroups.ByName("Linux").Hosts.ByName("web-01").Items.ByKey("system.uptime").GetLastAsync(token);
 
@@ -1444,7 +1444,7 @@ public sealed class FluentApiTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => fluent.Zabbix.Hosts.DeleteAsync(1UL, cancelled));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => fluent.Zabbix.SendAsync(ZabbixApiMethod.HostGet, JsonElement.Parse("{}"), cancelled));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
-            await fluent.Zabbix.Hosts.ByName("web-01").GetHistoryAsync(ZabbixItemKeys.Cpu.Load(), TimeSpan.FromHours(1), cancelled).ToListAsync(TestContext.Current.CancellationToken));
+            await fluent.Zabbix.Hosts.ByName("web-01").EnumerateHistoryAsync(ZabbixItemKeys.Cpu.Load(), TimeSpan.FromHours(1), cancelled).ToListAsync(TestContext.Current.CancellationToken));
 
         Assert.Empty(fluent.Api.Calls);
     }
@@ -1476,7 +1476,7 @@ public sealed class FluentApiTests
         using Fluent fluent = Build(api => api.On("item.get", "[]").On("hostgroup.get", """[{"groupid":"7","name":"Linux"}]"""));
         CancellationToken token = TestContext.Current.CancellationToken;
 
-        await fluent.Zabbix.AllHosts.GetItemsAsync(token).CountAsync(cancellationToken: token);
+        await fluent.Zabbix.AllHosts.EnumerateItemsAsync(token).CountAsync(cancellationToken: token);
         Assert.False(await fluent.Zabbix.Hosts.ByName("web-01").Items.ByKey("net.if.in[\"eth0\"]").ExistsAsync(token));
         Assert.True(await fluent.Zabbix.HostGroups.ByName("Linux").ExistsAsync(token));
 
@@ -1499,7 +1499,7 @@ public sealed class FluentApiTests
         CancellationToken token = TestContext.Current.CancellationToken;
 
         await fluent.Zabbix.Hosts.ByName("web-01").Items.ByKey("agent.ping").DeleteAsync(token);
-        ZabbixHostNode byId = fluent.Zabbix.HostGroups.ByName("Linux").Hosts.ById(10084);
+        ZabbixHostResource byId = fluent.Zabbix.HostGroups.ByName("Linux").Hosts.ById(10084);
         ZabbixHost host = await byId.GetAsync(token);
 
         Assert.Equal("501", Assert.Single(fluent.Api.ParamsOf("item.delete"))[0].ToString());
@@ -1518,12 +1518,12 @@ public sealed class FluentApiTests
         using Fluent fluent = Build(api => api
             .On("item.get", """[{"itemid":"1","hostid":"10","key_":"system.cpu.load[all,avg1]","value_type":"0","hosts":[{"hostid":"10","host":"web-01"}]}]""")
             .On("history.get", "[]"));
-        ZabbixHostNode web = fluent.Zabbix.Hosts.ByName("web-01");
+        ZabbixHostResource web = fluent.Zabbix.Hosts.ByName("web-01");
 
-        List<ZabbixSample<double>> windowed = await web.GetHistoryAsync(ZabbixItemKeys.Cpu.Load(), TimeSpan.FromHours(1), TestContext.Current.CancellationToken).ToListAsync(TestContext.Current.CancellationToken);
+        List<ZabbixSample<double>> windowed = await web.EnumerateHistoryAsync(ZabbixItemKeys.Cpu.Load(), TimeSpan.FromHours(1), TestContext.Current.CancellationToken).ToListAsync(TestContext.Current.CancellationToken);
 #pragma warning disable xUnit1051 // a call that leaves the optional token out is what this pins
-        List<ZabbixSample<double>> bare = await web.GetHistoryAsync(ZabbixItemKeys.Cpu.Load(), TimeSpan.FromHours(1)).ToListAsync(TestContext.Current.CancellationToken);
-        List<ZabbixSample<double>> ranged = await web.GetHistoryAsync(ZabbixItemKeys.Cpu.Load(), DateTimeOffset.UnixEpoch, null).ToListAsync(TestContext.Current.CancellationToken);
+        List<ZabbixSample<double>> bare = await web.EnumerateHistoryAsync(ZabbixItemKeys.Cpu.Load(), TimeSpan.FromHours(1)).ToListAsync(TestContext.Current.CancellationToken);
+        List<ZabbixSample<double>> ranged = await web.EnumerateHistoryAsync(ZabbixItemKeys.Cpu.Load(), DateTimeOffset.UnixEpoch, null).ToListAsync(TestContext.Current.CancellationToken);
 #pragma warning restore xUnit1051
 
         Assert.All([windowed, bare, ranged], Assert.Empty);

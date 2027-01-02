@@ -7,23 +7,23 @@ namespace Community.Zabbix;
 
 public partial class ZabbixHostClient
 {
-    /// <summary>Sets the client the nodes read through.</summary>
+    /// <summary>Sets the client the resources read through.</summary>
     internal ZabbixClient? Owner { get; set; }
 
     /// <summary>Gets one host, by technical name: <c>zabbix.Hosts.ByName("web-01")</c>. No call is made until it's asked.</summary>
     /// <param name="name">The host's technical name.</param>
-    /// <returns>The host's node, the one its id reaches too.</returns>
+    /// <returns>The host's resource, the one its id reaches too.</returns>
     /// <exception cref="ArgumentException"><paramref name="name"/> is empty.</exception>
-    public virtual ZabbixHostNode ByName(string name)
+    public virtual ZabbixHostResource ByName(string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        return new ZabbixHostNode(Root, new ZabbixSelection(Host: name));
+        return new ZabbixHostResource(Root, new ZabbixSelection(Host: name));
     }
 
     /// <summary>Gets one host, by its id: <c>zabbix.Hosts.ById(10084)</c>. No call is made until it's asked.</summary>
     /// <param name="id">The host's id.</param>
-    /// <returns>The host's node, the one its technical name reaches too.</returns>
-    public virtual ZabbixHostNode ById(ZabbixHostId id) => new(Root, new ZabbixSelection(HostId: id));
+    /// <returns>The host's resource, the one its technical name reaches too.</returns>
+    public virtual ZabbixHostResource ById(ZabbixHostId id) => new(Root, new ZabbixSelection(HostId: id));
 
     /// <summary>Reads a host by id with selected fields and related objects.</summary>
     /// <param name="id">The host's id.</param>
@@ -59,7 +59,7 @@ public partial class ZabbixHostClient
     public virtual Task<ZabbixHost?> FindByNameAsync(string name, Action<ZabbixHostReadOptions> configure, CancellationToken cancellationToken = default)
         => ByName(name).FindAsync(configure, cancellationToken);
 
-    // The client the nodes read through, which a client built for mocking hasn't got.
+    // The client the resources read through, which a client built for mocking hasn't got.
     private ZabbixClient Root
     {
         get

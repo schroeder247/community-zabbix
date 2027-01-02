@@ -4,9 +4,7 @@
 // SPDX-FileCopyrightText: 2026 Community Zabbix contributors
 // SPDX-License-Identifier: MPL-2.0
 using System.Diagnostics.CodeAnalysis;
-using System.Diagnostics.Metrics;
 using System.Threading.Channels;
-using Microsoft.Extensions.Logging;
 
 namespace Community.Zabbix;
 
@@ -43,33 +41,24 @@ public static class ZabbixStoreBuilderExtensions
     extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixStoreBuilder
     {
         /// <summary>
-        /// Uses a store other than the in-memory one, a durable one, which <paramref name="create"/> builds at start from the
-        /// store's policy and the component's logging, clock and meters: once for each destination of a push agent, and once
-        /// for a proxy's history. The policy carries the component's cap and full mode, and names the store after the
-        /// component. Each call must return a store of its own. A later <c>Use…Store</c> replaces it.
+        /// Uses a store other than the in-memory one, which <paramref name="create"/> builds at start from what its
+        /// <see cref="ZabbixStoreContext"/> holds: once for each destination of a push agent, and once for a proxy's history.
+        /// The policy there carries the component's cap and full mode, and names the store after the component. Each call must
+        /// return a store of its own. A later <c>Use…Store</c> replaces it.
         /// </summary>
-        /// <param name="create">Builds one store from what its constructor takes: <c>(policy, loggers, time, meters) =&gt; new MyStore(policy, loggers, time, meters)</c>.</param>
+        /// <param name="create">Builds one store.</param>
         /// <returns>The builder.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="create"/> is <see langword="null"/>.</exception>
-        public TBuilder UseStore(Func<ZabbixStorePolicy<ZabbixValue>, ILoggerFactory, TimeProvider, IMeterFactory?, ZabbixStore<ZabbixValue>> create)
-        {
-            ArgumentNullException.ThrowIfNull(create);
-            return builder.UseStore((_, policy, loggers, time, meters) => create(policy, loggers, time, meters));
-        }
-
-        /// <summary>
-        /// Uses a store other than the in-memory one, which <paramref name="create"/> builds at start from the component's
-        /// container, the store's policy, and the component's logging, clock and meters: once for each destination of a push
-        /// agent, and once for a proxy's history. Each call must return a store of its own. A later <c>Use…Store</c> replaces it.
-        /// </summary>
-        /// <param name="create">Builds one store: <c>(provider, policy, loggers, time, meters) =&gt; …</c>.</param>
-        /// <returns>The builder.</returns>
-        /// <exception cref="ArgumentNullException"><paramref name="create"/> is <see langword="null"/>.</exception>
-        public TBuilder UseStore(Func<IServiceProvider, ZabbixStorePolicy<ZabbixValue>, ILoggerFactory, TimeProvider, IMeterFactory?, ZabbixStore<ZabbixValue>> create)
+        /// <example>
+        /// <code language="csharp">
+        /// builder.UseStore(context =&gt; new MyStore(context.Policy, context.LoggerFactory, context.TimeProvider, context.MeterFactory));
+        /// </code>
+        /// </example>
+        public TBuilder UseStore(Func<ZabbixStoreContext, ZabbixStore<ZabbixValue>> create)
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(create);
-            builder.SetStore((provider, policy, loggers, time, meters) => create(provider, policy, loggers, time, meters), ZabbixStoreKind.Custom);
+            builder.SetStore(create, ZabbixStoreKind.Custom);
             return builder;
         }
 
@@ -86,7 +75,7 @@ public static class ZabbixStoreBuilderExtensions
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentException.ThrowIfNullOrWhiteSpace(directory);
-            builder.SetStore((_, policy, loggers, time, meters) => new ZabbixFileStore(directory, policy, loggers, time, meters), ZabbixStoreKind.Durable);
+            builder.SetStore(context => new ZabbixFileStore(directory, context.Policy, context.LoggerFactory, context.TimeProvider, context.MeterFactory), ZabbixStoreKind.Durable);
             return builder;
         }
 
@@ -101,35 +90,21 @@ public static class ZabbixStoreBuilderExtensions
         public TBuilder UseHybridStore(string directory)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(directory);
-            return builder.UseHybridStore((policy, loggers, time, meters) => new ZabbixFileStore(directory, policy, loggers, time, meters));
+            return builder.UseHybridStore(context => new ZabbixFileStore(directory, context.Policy, context.LoggerFactory, context.TimeProvider, context.MeterFactory));
         }
 
         /// <summary>
         /// Keeps values in memory, and moves them to the durable store <paramref name="createDurable"/> builds when the server is
         /// away for long enough to fill it, and at stop. A later <c>Use…Store</c> replaces it.
         /// </summary>
-        /// <param name="createDurable">Builds one durable store from what its constructor takes, as <c>UseStore</c>'s does. The hybrid store disposes it.</param>
+        /// <param name="createDurable">Builds one durable store from what its <see cref="ZabbixStoreContext"/> holds, as <c>UseStore</c>'s does. The hybrid store disposes it.</param>
         /// <returns>The builder.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="createDurable"/> is <see langword="null"/>.</exception>
-        public TBuilder UseHybridStore(Func<ZabbixStorePolicy<ZabbixValue>, ILoggerFactory, TimeProvider, IMeterFactory?, ZabbixPersistentStore<ZabbixValue>> createDurable)
-        {
-            ArgumentNullException.ThrowIfNull(createDurable);
-            return builder.UseHybridStore((_, policy, loggers, time, meters) => createDurable(policy, loggers, time, meters));
-        }
-
-        /// <summary>
-        /// Keeps values in memory, and moves them to the durable store <paramref name="createDurable"/> builds from the
-        /// component's container when the server is away for long enough to fill it, and at stop. A later <c>Use…Store</c>
-        /// replaces it.
-        /// </summary>
-        /// <param name="createDurable">Builds one durable store: <c>(provider, policy, loggers, time, meters) =&gt; …</c>. The hybrid store disposes it.</param>
-        /// <returns>The builder.</returns>
-        /// <exception cref="ArgumentNullException"><paramref name="createDurable"/> is <see langword="null"/>.</exception>
-        public TBuilder UseHybridStore(Func<IServiceProvider, ZabbixStorePolicy<ZabbixValue>, ILoggerFactory, TimeProvider, IMeterFactory?, ZabbixPersistentStore<ZabbixValue>> createDurable)
+        public TBuilder UseHybridStore(Func<ZabbixStoreContext, ZabbixPersistentStore<ZabbixValue>> createDurable)
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(createDurable);
-            builder.SetStore((provider, policy, loggers, time, meters) => new ZabbixHybridStore<ZabbixValue>(createDurable(provider, policy, loggers, time, meters), loggers, time, meters), ZabbixStoreKind.Hybrid);
+            builder.SetStore(context => new ZabbixHybridStore<ZabbixValue>(createDurable(context), context.LoggerFactory, context.TimeProvider, context.MeterFactory), ZabbixStoreKind.Hybrid);
             return builder;
         }
 

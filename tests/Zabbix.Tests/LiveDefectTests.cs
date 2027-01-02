@@ -89,7 +89,7 @@ public sealed class LiveDefectTests
     }
 
     /// <summary>
-    /// A watcher runs from construction and yields every value the watched items collect (<c>ZabbixNode.Watch</c>,
+    /// A watcher runs from construction and yields every value the watched items collect (<c>ZabbixResource.Watch</c>,
     /// <c>ZabbixWatcher</c>), including the values collected between <c>Watch</c> and its first poll: seeding an item
     /// from <c>item.get</c>'s <c>lastclock</c> and reading history only after it would collapse those values to the latest
     /// one. The test holds the first <c>item.get</c> until three values of one second are in history, so the window is

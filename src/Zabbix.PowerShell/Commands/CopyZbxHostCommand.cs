@@ -93,7 +93,7 @@ public sealed class CopyZbxHostCommand : ZabbixTargetCmdlet<ZabbixHost>
             _source = (id, target);
             if (!ShouldProcess($"{target} -> '{NewName}'", "Copy host")) continue;
             // The SDK's copy: the export, the rename, the import under its rules, and the copy read back by its new name.
-            if (TryRun(cancellationToken => ZabbixClient.Hosts.ById(id).CopyAsync(NewName!, Force ? ZabbixHostNode.OverwriteCopyRules : ZabbixHostNode.CopyRules, cancellationToken), out ZabbixHost? copy, target) && PassThru)
+            if (TryRun(cancellationToken => ZabbixClient.Hosts.ById(id).CopyAsync(NewName!, Force ? ZabbixHostResource.OverwriteCopyRules : ZabbixHostResource.CopyRules, cancellationToken), out ZabbixHost? copy, target) && PassThru)
                 WriteResult(copy);
         }
     }

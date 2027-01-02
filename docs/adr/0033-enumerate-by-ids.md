@@ -26,7 +26,7 @@ The SDK already streams where Zabbix does:
 | In | A connector's NDJSON body | `ZabbixConnectorFeed.ReadAsync(Stream)`, over `JsonSerializer.DeserializeAsyncEnumerable` |
 | In | The connector endpoint | `MapZabbixConnector(pattern, ChannelWriter<ZabbixConnectorRecord>)`: a bounded channel with `Wait` pushes back on the server; `ReadAllAsync` is the consumer's `IAsyncEnumerable` |
 | Out | Events, problems, alerts, the audit log | `EnumerateAsync`, on the API's moving filter (0018, section 6) |
-| Out | History | The tree's `GetHistoryAsync`, paged by time and merged across value types |
+| Out | History | The tree's `EnumerateHistoryAsync`, paged by time and merged across value types |
 | Out | A watch | `ZabbixWatcher : IAsyncEnumerable<ZabbixValue>` |
 
 Every other list get, 48 of them (items, triggers, hosts, templates and the rest), read one reply whole. On a large

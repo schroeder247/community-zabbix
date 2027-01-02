@@ -8,8 +8,8 @@
 #region Create a global regular expression from two parts
 # A name matches when every part holds: it is an Ethernet interface, and not a virtual one.
 $parts = @(
-    New-ZbxRegExpExpression MatchesRegex '^(eth|en)' -CaseSensitive
-    New-ZbxRegExpExpression NotMatchesRegex '^veth'
+    New-ZbxRegularExpressionPart MatchesRegex '^(eth|en)' -CaseSensitive
+    New-ZbxRegularExpressionPart NotMatchesRegex '^veth'
 )
-New-ZbxRegExp -Name 'Ethernet interfaces' -Expression $parts | Select-Object Name
+New-ZbxRegularExpression -Name 'Ethernet interfaces' -Expression $parts | Select-Object Name
 #endregion

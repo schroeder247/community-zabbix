@@ -42,10 +42,10 @@ public sealed class HostingStoreTests
         services.AddZabbixPushAgent("edge")
             .AddServerActive(new DnsEndPoint("127.0.0.1", 10061)).AddServerActive(new DnsEndPoint("127.0.0.2", 10061))
             .Configure(o => { o.MaxItems = 7; o.FullMode = BoundedChannelFullMode.DropWrite; })
-            .UseStore((policy, loggers, time, meters) =>
+            .UseStore(context =>
             {
-                built.Add((policy, time, meters));
-                return new ZabbixMemoryStore<ZabbixValue>(policy, loggers, time, meters);
+                built.Add((context.Policy, context.TimeProvider, context.MeterFactory));
+                return new ZabbixMemoryStore<ZabbixValue>(context.Policy, context.LoggerFactory, context.TimeProvider, context.MeterFactory);
             });
         await using ServiceProvider provider = services.BuildValidated();
 
@@ -65,7 +65,7 @@ public sealed class HostingStoreTests
         // Two send loops draining one store would each take a share of the values: every destination must get every value.
         await using var shared = new ZabbixMemoryStore<ZabbixValue>();
         var services = new ServiceCollection();
-        services.AddZabbixPushAgent("edge").AddServerActive(new DnsEndPoint("127.0.0.1", 10061)).AddServerActive(new DnsEndPoint("127.0.0.2", 10061)).UseStore((_, _, _, _) => shared);
+        services.AddZabbixPushAgent("edge").AddServerActive(new DnsEndPoint("127.0.0.1", 10061)).AddServerActive(new DnsEndPoint("127.0.0.2", 10061)).UseStore(_ => shared);
         await using ServiceProvider provider = services.BuildValidated();
         var hosted = (IHostedLifecycleService)provider.GetServices<IHostedService>().Single();
 
@@ -84,11 +84,11 @@ public sealed class HostingStoreTests
             return new ZabbixMemoryStore<ZabbixValue>(policy, loggers, time, meters);
         }
         await using ZabbixPushAgent replaced = ZabbixPushAgent.CreateBuilder("edge").AddServerActive(new DnsEndPoint("127.0.0.1", 10061))
-            .UseStore((policy, loggers, time, meters) => Memory(built, "first", policy, loggers, time, meters))
-            .UseStore((provider, policy, loggers, time, meters) => Memory(built, "second", policy, loggers, time, meters))
+            .UseStore(context => Memory(built, "first", context.Policy, context.LoggerFactory, context.TimeProvider, context.MeterFactory))
+            .UseStore(context => Memory(built, "second", context.Policy, context.LoggerFactory, context.TimeProvider, context.MeterFactory))
             .Build();
         await using ZabbixPushAgent memory = ZabbixPushAgent.CreateBuilder("edge").AddServerActive(new DnsEndPoint("127.0.0.1", 10061))
-            .UseStore((policy, loggers, time, meters) => Memory(built, "dropped", policy, loggers, time, meters))
+            .UseStore(context => Memory(built, "dropped", context.Policy, context.LoggerFactory, context.TimeProvider, context.MeterFactory))
             .UseMemoryStore()
             .Build();
 
@@ -109,7 +109,7 @@ public sealed class HostingStoreTests
                 .UseEntityFrameworkStore(db => db.UseSqlite($"Data Source={file};Pooling=False"))
                 .Build())
             await using (ServiceProvider none = new ServiceCollection().BuildServiceProvider())
-            await using (ZabbixStore<ZabbixValue> store = agent.Options.Storage!(none, new ZabbixStorePolicy<ZabbixValue> { Name = "edge" }, Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance, TimeProvider.System, null))
+            await using (ZabbixStore<ZabbixValue> store = agent.Options.Storage!(new ZabbixStoreContext { Services = none, Policy = new ZabbixStorePolicy<ZabbixValue> { Name = "edge" }, LoggerFactory = Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance, TimeProvider = TimeProvider.System }))
             {
                 Assert.StartsWith("zbx_store_edge_", Assert.IsType<ZabbixEntityFrameworkStore<ZabbixValue>>(store).Table, StringComparison.Ordinal);
             }
@@ -139,7 +139,7 @@ public sealed class HostingStoreTests
             await using ServiceProvider provider = services.BuildServiceProvider();
             ZabbixPushAgentOptions options = provider.GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<ZabbixPushAgentOptions>>().Get("edge");
 
-            await using (ZabbixStore<ZabbixValue> store = options.Storage!(provider, new ZabbixStorePolicy<ZabbixValue> { Name = "edge" }, Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance, TimeProvider.System, null))
+            await using (ZabbixStore<ZabbixValue> store = options.Storage!(new ZabbixStoreContext { Services = provider, Policy = new ZabbixStorePolicy<ZabbixValue> { Name = "edge" }, LoggerFactory = Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance, TimeProvider = TimeProvider.System }))
                 await store.WriteAsync(new ZabbixValue("edge", "app.ping", "1", DateTimeOffset.UnixEpoch), TestContext.Current.CancellationToken);
             await using (ZabbixEntityFrameworkStore<ZabbixValue> reopened = new(db => db.UseSqlite($"Data Source={file};Pooling=False"), new ZabbixStorePolicy<ZabbixValue> { Name = "edge" }))
             {
@@ -196,10 +196,10 @@ public sealed class HostingStoreTests
             .AllowPeer(System.Net.IPAddress.Loopback)
             .WithVersion("7.4.15")
             .Configure(o => o.MaxItems = 9)
-            .UseStore((policy, loggers, time, meters) =>
+            .UseStore(context =>
             {
-                built = (policy, time, meters);
-                return new ZabbixMemoryStore<ZabbixValue>(policy, loggers, time, meters);
+                built = (context.Policy, context.TimeProvider, context.MeterFactory);
+                return new ZabbixMemoryStore<ZabbixValue>(context.Policy, context.LoggerFactory, context.TimeProvider, context.MeterFactory);
             });
         await using ServiceProvider provider = services.BuildValidated();
 

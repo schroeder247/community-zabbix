@@ -298,7 +298,7 @@ ZabbixValue { HostName = Zabbix server, Key = zabbix[version], Value = 7.0.32, C
 A group whose hosts collect nothing, such as `Linux servers` on a new server, prints only the summary.
 
 A failed tick doesn't end the watcher. A group that doesn't exist yet counts in `FailedPollCount`, and the next tick tries
-again. A one-time read, such as `GetLatestAsync`, of a name that matches nothing throws `ZabbixNotFoundException`. To check
+again. A one-time read, such as `EnumerateLastValuesAsync`, of a name that matches nothing throws `ZabbixNotFoundException`. To check
 first, call `ExistsAsync`.
 
 ## Run an agent
@@ -389,7 +389,7 @@ await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment
 
 ZabbixItemKey<string> version = new("app.version");
 ZabbixItemKey<long> diskFree = new("app.disk.free");
-ZabbixHostNode host = zabbix.Hosts.ByName("gs-web-01");
+ZabbixHostResource host = zabbix.Hosts.ByName("gs-web-01");
 await host.Items.CreateAsync(version, ZabbixItemType.ZabbixActive, item => item.Delay = TimeSpan.FromSeconds(30));
 await host.Items.CreateAsync(diskFree.With("/"), ZabbixItemType.ZabbixActive, item => item.Delay = TimeSpan.FromSeconds(30));
 ```

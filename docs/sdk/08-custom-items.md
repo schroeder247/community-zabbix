@@ -591,7 +591,7 @@ await zabbix.ItemPrototypes.CreateAsync(new ZabbixItemPrototypeCreateRequest(hos
 ```
 
 The agent answers the prototype's items by their first parameter. Within two minutes, each drive has an item with its free
-space: `await foreach (ZabbixValue value in zabbix.Hosts.ByName("web-01").GetLatestAsync())` lists `app.drive.free[/]` and the others
+space: `await foreach (ZabbixValue value in zabbix.Hosts.ByName("web-01").EnumerateLastValuesAsync())` lists `app.drive.free[/]` and the others
 with their values.
 
 </details>

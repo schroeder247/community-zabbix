@@ -10,7 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Community.Zabbix.Tests;
 
-/// <summary><c>GetTrendsAsync</c>: numeric items only, in clock order, whatever the size of the answer.</summary>
+/// <summary><c>EnumerateTrendsAsync</c>: numeric items only, in clock order, whatever the size of the answer.</summary>
 public sealed class TreeTrendsTests
 {
     private const long First = 1_800_000_000 / 3600 * 3600;
@@ -41,7 +41,7 @@ public sealed class TreeTrendsTests
         var api = new FakeZabbixApi().On("host.get", """[{"hostid":"10","host":"web-01"}]""").On("item.get", Items).On("trend.get", Trends(3));
         using ZabbixClient zabbix = Client(api);
 
-        List<ZabbixTrend> read = await zabbix.Hosts.ByName("web-01").GetTrendsAsync(DateTimeOffset.FromUnixTimeSeconds(First + 1), DateTimeOffset.FromUnixTimeSeconds(First + 7200), TestContext.Current.CancellationToken)
+        List<ZabbixTrend> read = await zabbix.Hosts.ByName("web-01").EnumerateTrendsAsync(DateTimeOffset.FromUnixTimeSeconds(First + 1), DateTimeOffset.FromUnixTimeSeconds(First + 7200), TestContext.Current.CancellationToken)
             .ToListAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(
@@ -61,7 +61,7 @@ public sealed class TreeTrendsTests
         var api = new FakeZabbixApi().On("host.get", """[{"hostid":"10","host":"web-01"}]""").On("item.get", Items).On("trend.get", Trends(Hours));
         using ZabbixClient zabbix = Client(api);
 
-        List<ZabbixTrend> read = await zabbix.Hosts.ByName("web-01").GetTrendsAsync(DateTimeOffset.MinValue, DateTimeOffset.FromUnixTimeSeconds(First + (Hours * 3600L)), TestContext.Current.CancellationToken)
+        List<ZabbixTrend> read = await zabbix.Hosts.ByName("web-01").EnumerateTrendsAsync(DateTimeOffset.MinValue, DateTimeOffset.FromUnixTimeSeconds(First + (Hours * 3600L)), TestContext.Current.CancellationToken)
             .ToListAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(Hours * 2, read.Count);
@@ -77,7 +77,7 @@ public sealed class TreeTrendsTests
             .On("trend.get", """[{"itemid":"9","clock":"1800000000","num":"1","value_min":"1","value_avg":"1","value_max":"1"}]""");
         using ZabbixClient zabbix = Client(api);
 
-        await Assert.ThrowsAsync<InvalidDataException>(async () => await zabbix.Hosts.ByName("web-01").GetTrendsAsync(DateTimeOffset.FromUnixTimeSeconds(First), DateTimeOffset.FromUnixTimeSeconds(First + 1), TestContext.Current.CancellationToken)
+        await Assert.ThrowsAsync<InvalidDataException>(async () => await zabbix.Hosts.ByName("web-01").EnumerateTrendsAsync(DateTimeOffset.FromUnixTimeSeconds(First), DateTimeOffset.FromUnixTimeSeconds(First + 1), TestContext.Current.CancellationToken)
             .ToListAsync(TestContext.Current.CancellationToken));
     }
 

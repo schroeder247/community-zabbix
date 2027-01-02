@@ -58,7 +58,7 @@ ADRs: a lower document may add to a higher one and never contradicts it. Where t
   ([.NET Azure SDK guidelines](https://azure.github.io/azure-sdk/dotnet_introduction.html)), and
   `IZabbixClientFactory` keeps the `IHttpClientFactory` shape. Not `ZabbixServer`: it reads as the server itself, which
   this library never runs.
-- **`Watch` is the one word for continuous observation** (`node.Watch(plan)`, and the watch `Start-ZbxWatch` starts:
+- **`Watch` is the one word for continuous observation** (`resource.Watch(plan)`, and the watch `Start-ZbxWatch` starts:
   a job, which `Receive-Job` reads and `Stop-Job` stops, ADR 0023). **`Send` is the
   verb on the push seam** (`zabbix_sender` is the tool, `sender data` the request). A proxy *uploads* (`proxy data`).
   A store is **drained** by the sender and **pumped** into by an agent; "block", "link", "post" and "offer" are not in
@@ -226,7 +226,15 @@ A lookup that receives several matches fails before any write. `ListAsync` reads
 pages where the server supports it. A singleton retains `GetAsync`. A client's operations follow the result shape
 even though the underlying RPC method ends in `.get` for all three.
 
+The verb also says the shape on a handle: `Get…Async` answers one value or throws, `Find…Async` one or `null`, `List…Async` a list,
+and `Enumerate…Async` a stream (`EnumerateHistoryAsync`, `EnumerateTrendsAsync`, `EnumerateItemsAsync`, `EnumerateLastValuesAsync`).
+`CountAsync` is an `int` and `LongCountAsync` a `long`, as in LINQ and EF Core. A `bool` is named for what `true` means
+(`MfaEnabled`, `ShowGrid`), whatever the wire calls the field; `schema/overlay.json` holds such names.
+
 `client.Hosts.ByName("web-01")`, `client.Hosts.ById(10084)` and `host.Items.ByKey(key)` create local handles.
+A handle to one object is a `…Resource` (`ZabbixHostResource`) and a set of them a `…Collection` (`ZabbixHostCollection`), as
+Azure.ResourceManager names the two; *node* means only a node of an HA cluster. Azure's management libraries are the closest
+precedent: a local object, made without a call, that reads, changes and deletes one server object.
 The same methods carry scope through a group, a host and an item. The SDK exposes no resource indexers.
 `client.Items.ById(id)` supports the same value and history operations as a host's item. Its id alone selects the
 item, so creating it needs neither a host lookup nor a fabricated key.
@@ -401,7 +409,7 @@ Each layer has a `{Layer}Log` of `[LoggerMessage]` events in an id block recorde
 `{Layer}Telemetry` whose one `Start`/`Finish` pair writes the span and the duration together. *Why:* a central catalogue
 of events nobody emits is not logging; a conformance test checks that every catalogued event is emitted. A layer logs
 under the category of its public type, never an internal class's, so an operator's filter survives an internal rename:
-the API under `ZabbixClient`, the tree under `ZabbixNode`, the wire under `ZabbixWireClient` (ADR 0010).
+the API under `ZabbixClient`, the tree under `ZabbixResource`, the wire under `ZabbixWireClient` (ADR 0010).
 
 Three rules hold the signals to what a consumer can use. A duration histogram carries `InstrumentAdvice` bucket
 boundaries in seconds (5 ms to 60 s, the OpenTelemetry request set plus the wire's 30 s deadline): without them an

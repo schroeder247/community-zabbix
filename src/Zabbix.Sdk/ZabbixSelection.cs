@@ -8,7 +8,7 @@ using System.Globalization;
 namespace Community.Zabbix;
 
 /// <summary>
-/// Which items a node is about, in the API's own words: a group by its name or id, a host by its technical name or id, a key —
+/// Which items a resource is about, in the API's own words: a group by its name or id, a host by its technical name or id, a key —
 /// each narrowing what the level above selected. This <i>is</i> the <c>item.get</c> filter; there is nothing to resolve first.
 /// </summary>
 /// <param name="Group">Only hosts in the group of this name.</param>

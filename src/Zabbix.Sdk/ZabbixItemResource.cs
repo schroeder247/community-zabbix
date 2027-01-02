@@ -6,7 +6,7 @@
 namespace Community.Zabbix;
 
 /// <summary>One item selected by id or by its key on a host. Its history and watch use the same selection.</summary>
-public class ZabbixItemResource : ZabbixNode
+public class ZabbixItemResource : ZabbixResource
 {
     /// <summary>Initializes an item resource for mocking.</summary>
     protected ZabbixItemResource()
@@ -109,7 +109,7 @@ public class ZabbixItemResource : ZabbixNode
     public virtual async Task<ZabbixValue?> FindLastAsync(CancellationToken cancellationToken = default)
     {
         var keys = new ZabbixItemKeyReport(Logger);
-        await foreach (ZabbixItem item in GetItemsAsync(cancellationToken).ConfigureAwait(false))
+        await foreach (ZabbixItem item in EnumerateItemsAsync(cancellationToken).ConfigureAwait(false))
         {
             if (ToValue(item, keys) is { } value) return value;
             // a value in the window but a key or host the reply left unreadable is no reason to read history

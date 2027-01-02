@@ -663,7 +663,7 @@ public sealed class PassiveProxyTests
     [Fact]
     public async Task A_configuration_handler_that_throws_is_logged_and_answered_failed_and_the_configuration_held_stays()
     {
-        await using Running proxy = await StartAsync(builder => builder.OnConfiguration((_, _, _) => throw new InvalidOperationException("the application's own fault")));
+        await using Running proxy = await StartAsync(builder => builder.OnConfiguration((_, _) => throw new InvalidOperationException("the application's own fault")));
         await using ServerSide server = await ServerSide.ConnectAsync(proxy.Node);
 
         await server.SendAsync("""{"request":"proxy config"}""");
@@ -727,7 +727,7 @@ public sealed class PassiveProxyTests
     [Fact]
     public async Task A_registered_config_handler_can_veto_a_pushed_configuration()
     {
-        await using Running proxy = await StartAsync(builder => builder.OnConfiguration((_, _, _) => ValueTask.FromResult(ZabbixProxyConfigurationVerdict.Refuse("not today"))));
+        await using Running proxy = await StartAsync(builder => builder.OnConfiguration((_, _) => ValueTask.FromResult(ZabbixProxyConfigurationVerdict.Refuse("not today"))));
         await using ServerSide server = await ServerSide.ConnectAsync(proxy.Node);
 
         await server.SendAsync("""{"request":"proxy config"}""");
@@ -744,9 +744,15 @@ public sealed class PassiveProxyTests
     [Fact]
     public async Task A_registered_config_handler_that_accepts_lets_the_configuration_through()
     {
-        await using Running proxy = await StartAsync(builder => builder.OnConfiguration((_, _, _) => ValueTask.FromResult(ZabbixProxyConfigurationVerdict.Accepted)));
+        (long Incoming, long Current) seen = default;
+        await using Running proxy = await StartAsync(builder => builder.OnConfiguration((context, _) =>
+        {
+            seen = (context.Incoming.ConfigurationRevision, context.Current.ConfigurationRevision);
+            return ValueTask.FromResult(ZabbixProxyConfigurationVerdict.Accepted);
+        }));
         await ConfigureAsync(proxy);
 
+        Assert.Equal((9, 0), seen);                                                             // the one pushed, beside the empty one held
         Assert.Equal(9, proxy.Proxy.Configuration.ConfigurationRevision);
     }
 
@@ -1155,7 +1161,7 @@ public sealed class PassiveProxyTests
         int madeBefore = Volatile.Read(ref Counter.Made);
         await using Running proxy = await StartAsync(
             builder => builder
-                .OnConfiguration((Counter _, ZabbixProxyConfiguration incoming, ZabbixProxyConfiguration held, CancellationToken _) => ValueTask.FromResult(ZabbixProxyConfigurationVerdict.Accepted))
+                .OnConfiguration((Counter _, ZabbixProxyConfigurationContext _, CancellationToken _) => ValueTask.FromResult(ZabbixProxyConfigurationVerdict.Accepted))
                 .OnStatistics((Counter _, ZabbixProxyStatisticsRequest request, CancellationToken _) => ValueTask.FromResult<ZabbixServerStatistics?>(new ZabbixServerStatistics { HostCount = 7 }))
                 .OnQueue((Counter _, ZabbixProxyStatisticsRequest request, CancellationToken _) => ValueTask.FromResult<long?>(5))
                 .AddProvider((Counter _, ZabbixProxyConfiguration configuration, CancellationToken _) => ValueTask.FromResult<ZabbixProxyDataPage?>(
@@ -1203,7 +1209,7 @@ public sealed class PassiveProxyTests
     {
         var rows = new SortedList<long, (DateTimeOffset, ZabbixValue)>();
         for (int i = 1; i <= 5; i++) rows.Add(i, (TimeProvider.System.GetUtcNow(), new ZabbixValue("web-01", "cpu", i.ToString(CultureInfo.InvariantCulture), DateTimeOffset.UnixEpoch.AddSeconds(i))));
-        await using Running proxy = await StartAsync(builder => builder.UseStore((policy, loggers, time, meters) => new ListBackedStore<ZabbixValue>(policy, loggers, time, meters, rows)));
+        await using Running proxy = await StartAsync(builder => builder.UseStore(context => new ListBackedStore<ZabbixValue>(context.Policy, context.LoggerFactory, context.TimeProvider, context.MeterFactory, rows)));
         await ConfigureAsync(proxy);
 
         JsonElement first = await PullAsync(proxy, """{"response":"success"}""");
@@ -1232,7 +1238,7 @@ public sealed class PassiveProxyTests
     [Fact]
     public async Task A_proxy_that_stops_with_values_in_a_durable_store_loses_none_and_says_nothing()
     {
-        Running proxy = await StartAsync(builder => builder.UseStore((policy, loggers, time, meters) => new ListBackedStore<ZabbixValue>(policy, loggers, time, meters)));
+        Running proxy = await StartAsync(builder => builder.UseStore(context => new ListBackedStore<ZabbixValue>(context.Policy, context.LoggerFactory, context.TimeProvider, context.MeterFactory)));
         await ConfigureAsync(proxy);
         await proxy.Proxy.Store!.WriteAsync(new ZabbixValue("web-01", "cpu", "1", DateTimeOffset.UnixEpoch), TestContext.Current.CancellationToken);
         await proxy.DisposeAsync();

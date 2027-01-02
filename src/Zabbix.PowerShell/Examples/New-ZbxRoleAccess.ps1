@@ -4,7 +4,7 @@
 # SPDX-FileCopyrightText: 2026 Community Zabbix contributors
 # SPDX-License-Identifier: MPL-2.0
 #region Name the pages a role may open
-# Each access is a name and whether it is allowed; -Status:$false denies it.
-New-ZbxRoleAccess 'monitoring.problems' -Status
-New-ZbxRoleAccess 'monitoring.latest_data' -Status:$false
+# Each access is a name and whether it is allowed; -Allowed:$false denies it.
+New-ZbxRoleAccess 'monitoring.problems' -Allowed
+New-ZbxRoleAccess 'monitoring.latest_data' -Allowed:$false
 #endregion

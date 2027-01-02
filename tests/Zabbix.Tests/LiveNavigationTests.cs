@@ -24,7 +24,7 @@ public sealed class LiveNavigationTests
         LiveFixtures.LiveHost host = await LiveFixtures.HostAsync(scope, "web", [(key, ZabbixItemValueType.Unsigned)]);
         ZabbixItemId id = host[key].ItemId;
         ZabbixItemResource direct = scope.Server.Items.ById(id);
-        ZabbixItemNode scoped = scope.Server.HostGroups.ById(host.GroupId).Hosts.ByName(host.Host).Items.ByKey(key);
+        ZabbixHostItemResource scoped = scope.Server.HostGroups.ById(host.GroupId).Hosts.ByName(host.Host).Items.ByKey(key);
 
         ZabbixHost projected = await scope.Server.Hosts.GetAsync(host.HostId, p => p.SelectItems = ZabbixOutput.Extend, Cancel);
         Assert.Equal(id, Assert.Single(projected.Items!).ItemId);
@@ -32,7 +32,7 @@ public sealed class LiveNavigationTests
         Assert.Equal(id, (await direct.GetAsync(Cancel)).ItemId);
         Assert.True(await direct.ExistsAsync(Cancel));
         Assert.Null(await direct.FindLastAsync(Cancel));
-        Assert.Empty(await direct.GetHistoryAsync(DateTimeOffset.UtcNow.AddHours(-1), null, Cancel).ToListAsync(Cancel));
+        Assert.Empty(await direct.EnumerateHistoryAsync(DateTimeOffset.UtcNow.AddHours(-1), null, Cancel).ToListAsync(Cancel));
         ZabbixNotFoundException missing = await Assert.ThrowsAsync<ZabbixNotFoundException>(() => direct.GetLastAsync(Cancel));
         Assert.Equal(id.Value, missing.Id);
     }

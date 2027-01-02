@@ -175,7 +175,7 @@ compile.
 | `ToListAsync` | the get | every record, as `IReadOnlyList<T>` |
 | `FirstOrDefaultAsync`, `FirstAsync` | the get with `limit: 1` | one record |
 | `SingleOrDefaultAsync`, `SingleAsync` | the get with `limit: 2` | one record, or an exception when there are two |
-| `CountAsync` | the get with `countOutput` | the count, at most what `Take` allows |
+| `CountAsync` | the get with `countOutput` | the count as an `int`, at most what `Take` allows; `LongCountAsync` gives a `long` |
 | `AnyAsync` | the get with `limit: 1` | whether a record matches |
 | `ToDictionaryAsync`, `ToHashSetAsync` | the get | every record, as `IReadOnlyDictionary<TKey, T>` or `IReadOnlySet<T>` |
 | `AsAsyncEnumerable`, `await foreach` | the get, page by page | the records, one at a time, as each page arrives |
@@ -429,7 +429,7 @@ Use `Templates.GetByNameAsync("Linux by Zabbix agent")` for a required template 
 For proxies and proxy groups, pass the name. For users, pass the username.
 
 To work with the same resource more than once, use `Proxies.ByName("edge-01")`, `ProxyGroups.ByName("site-a")`
-or `Users.ByName("Admin")`. Each returns the same type as `ById(id)`. Creating the node sends no request.
+or `Users.ByName("Admin")`. Each returns the same type as `ById(id)`. Creating the resource sends no request.
 Its `Name` holds the name and its `Id` is `null`. If the name is absent, `GetAsync` throws
 `ZabbixNotFoundException`, `FindAsync` returns `null` and `ExistsAsync` returns `false`.
 

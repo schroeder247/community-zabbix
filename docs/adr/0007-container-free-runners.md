@@ -26,7 +26,7 @@ dependency-injection container.
 | Ask the server's status | `new ZabbixServerWire(new ZabbixServerNode("zbx-server-01"))` | a node object for one server name |
 
 Once a client exists, using it is short: `client.Api.Hosts.ListAsync()` takes no required argument, and
-`client.Host("web-01").GetLatestAsync()` is one call. The README's quick start nonetheless opened with a
+`client.Host("web-01").EnumerateLastValuesAsync()` is one call. The README's quick start nonetheless opened with a
 `ServiceCollection`, which teaches the container where none is needed.
 
 **The hosted components**, the agent (`AddZabbixAgent`), the active agent, the passive agent, the trapper and the

@@ -58,12 +58,15 @@ for page, text in pages.items():
 
 # A sample in a page is compiled; a call named in a sentence isn't. The changelog names the old calls where they were replaced, and alpha.1's notes stay as written.
 old_call = re.compile(r"\bzabbix\.[A-Z]\w+\[|\.(?!Settings)[A-Z]\w+s\.GetAsync\((?:q =>|…|\.\.\.|\))")
+old_stream = re.compile(r"\bGet(?:History|Trends|Latest|Items)Async\b")
 for page, text in pages.items():
     if page == Path("CHANGELOG.md"):
         text = text.partition("\n## [1.0.0-alpha.1]")[0]
     for number, line in enumerate(text.splitlines(), 1):
         if "Replace" not in line and (call := old_call.search(line)):
             failures.append(f"{page}:{number}: {call[0]} is the old call; write ListAsync, ById, ByName or ByKey")
+        if (stream := old_stream.search(line)) and page.name != "CHANGELOG.md":
+            failures.append(f"{page}:{number}: {stream[0]} is the old name; a stream is EnumerateHistoryAsync, EnumerateTrendsAsync, EnumerateItemsAsync or EnumerateLastValuesAsync")
 
 commands = {p.stem for p in pages if p.match("docs/reference/Community.Zabbix*/*-Zbx*.md")}
 scripts = [p for p in paths if p.match("src/Zabbix.PowerShell*/Examples/*.ps1") and p.stem in commands]

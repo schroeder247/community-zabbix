@@ -68,7 +68,7 @@ public sealed class InvokeZbxTemplateGroupPropagationCommand : ZabbixTargetCmdle
         var request = new ZabbixTemplateGroupPropagateRequest
         {
             Groups = [.. ids.Select(id => new ZabbixTemplateGroupPropagateGroupRequest { GroupId = id })],
-            Permissions = Permissions.IsPresent,
+            PropagatePermissions = Permissions.IsPresent,
         };
         if (!TryRun(cancellationToken => ZabbixClient.TemplateGroups.PropagateAsync(request, cancellationToken), out _, ids) || !PassThru) return;
         if (TryRun(cancellationToken => ZabbixEntities.Of<ZabbixTemplateGroup>().SelectByIdAsync(ZabbixClient, ids, cancellationToken), out IReadOnlyList<ZabbixTemplateGroup>? groups, ids.ToArray()))

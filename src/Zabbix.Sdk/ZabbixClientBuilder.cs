@@ -139,6 +139,29 @@ public sealed class ZabbixClientBuilder : IZabbixClientBuilder
             static failure => failure is OptionsValidationException invalid ? ZabbixOptionsCheck.InvalidArgument(nameof(endpoint), invalid) : failure);
     }
 
+    /// <summary>The container a constructor that takes options builds its client from, checked as <see cref="Build"/> checks it.</summary>
+    /// <param name="endpoint">The address, in place of the options'; <see langword="null"/> for the options' own.</param>
+    /// <param name="credential">The credential given in code; <see langword="null"/> for the options' own.</param>
+    /// <param name="options">The client's options, copied.</param>
+    /// <param name="loggers">Where to log; nowhere when <see langword="null"/>.</param>
+    /// <param name="time">The clock; the system's when <see langword="null"/>.</param>
+    /// <param name="meters">The application's meters; the container's own when <see langword="null"/>.</param>
+    /// <returns>The container, which the client owns.</returns>
+    /// <exception cref="ArgumentException">The options don't validate; the inner <see cref="OptionsValidationException"/> holds each failure.</exception>
+    internal static ServiceProvider Compose(Uri? endpoint, ZabbixCredential? credential, ZabbixClientOptions options, ILoggerFactory? loggers, TimeProvider? time, IMeterFactory? meters)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        var builder = new ZabbixClientBuilder();
+        builder._services.Configure<ZabbixClientOptions>(builder.Name, options.CopyTo);
+        if (endpoint is not null) builder.WithEndpoint(endpoint);
+        if (credential is not null) builder.WithCredential(credential);
+        if (loggers is not null) builder.UseLogging(loggers);
+        if (time is not null) builder.UseTimeProvider(time);
+        if (meters is not null) builder.UseMeterFactory(meters);
+        return ZabbixOptionsCheck.Build(builder.Compose, static container => container,
+            static failure => failure is OptionsValidationException invalid ? ZabbixOptionsCheck.InvalidArgument(nameof(options), invalid) : failure);
+    }
+
     // The builder's container, which checks every registration it can construct; the one Build() core checks the options it
     // validates on start, and releases the container when they fail.
     private ServiceProvider Compose()

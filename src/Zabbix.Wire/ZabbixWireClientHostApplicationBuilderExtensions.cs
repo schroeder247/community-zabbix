@@ -132,10 +132,10 @@ public static class ZabbixWireClientHostApplicationBuilderExtensions
         /// <exception cref="InvalidOperationException">The builder's container has no <c>IConfiguration</c> to read the path from: pass the section, <c>Bind(section)</c>.</exception>
         /// <example>
         /// <code language="csharp">
-        /// builder.Services.AddZabbixWireClient("trapper").Bind("Zabbix:WireClients:trapper");
+        /// builder.Services.AddZabbixWireClient("trapper").BindConfiguration("Zabbix:WireClients:trapper");
         /// </code>
         /// </example>
-        public TBuilder Bind(string configurationSectionPath)
+        public TBuilder BindConfiguration(string configurationSectionPath)
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(configurationSectionPath);

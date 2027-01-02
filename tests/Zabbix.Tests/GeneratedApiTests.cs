@@ -1142,7 +1142,7 @@ public sealed class GeneratedApiTests
         foreach (Type parameters in new[] { typeof(ZabbixTemplateGetParameters), typeof(ZabbixScriptGetParameters), typeof(ZabbixTriggerGetParameters), typeof(ZabbixGraphGetParameters) })
             Assert.Equal("7.4", parameters.GetProperty("SelectGroups")!.GetCustomAttribute<ZabbixUnsupportedAttribute>()!.Version);
         Assert.Equal("7.4", typeof(ZabbixUserGroupGetParameters).GetProperty("SelectRights")!.GetCustomAttribute<ZabbixUnsupportedAttribute>()!.Version);
-        Assert.Equal("8.0", typeof(ZabbixRegExp).GetProperty(nameof(ZabbixRegExp.Description))!.GetCustomAttribute<ZabbixSupportedAttribute>()!.Version);
+        Assert.Equal("8.0", typeof(ZabbixRegularExpression).GetProperty(nameof(ZabbixRegularExpression.Description))!.GetCustomAttribute<ZabbixSupportedAttribute>()!.Version);
         Assert.Equal("8.0", typeof(ZabbixEvent).GetProperty(nameof(ZabbixEvent.CepRuleId))!.GetCustomAttribute<ZabbixSupportedAttribute>()!.Version);
     }
 

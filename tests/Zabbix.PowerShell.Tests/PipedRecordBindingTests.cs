@@ -550,7 +550,7 @@ public sealed class PipedRecordBindingTests
         { "Remove-ZbxHostTemplate", "-Template zbx-matrix", "ZabbixHost" },
         { "Add-ZbxTag", "-Name zbx-tag", "ZabbixHost ZabbixTemplate ZabbixItem ZabbixTrigger ZabbixHttpTest ZabbixService ZabbixHostPrototype ZabbixItemPrototype ZabbixTriggerPrototype" },
         { "Remove-ZbxTag", "-Name zbx-tag", "ZabbixHost ZabbixTemplate ZabbixItem ZabbixTrigger ZabbixHttpTest ZabbixService ZabbixHostPrototype ZabbixItemPrototype ZabbixTriggerPrototype" },
-        { "Export-ZbxConfiguration", "", "ZabbixHostGroup ZabbixTemplateGroup ZabbixHost ZabbixTemplate ZabbixMap ZabbixMediaType ZabbixDashboard ZabbixImage ZabbixRegExp" },
+        { "Export-ZbxConfiguration", "", "ZabbixHostGroup ZabbixTemplateGroup ZabbixHost ZabbixTemplate ZabbixMap ZabbixMediaType ZabbixDashboard ZabbixImage ZabbixRegularExpression" },
     };
 
     [Theory]

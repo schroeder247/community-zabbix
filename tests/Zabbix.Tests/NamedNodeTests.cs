@@ -38,7 +38,7 @@ public sealed class NamedNodeTests
     {
         using Api api = Build(script => script);
 
-        ZabbixUpdatableObjectNode<ZabbixTemplate, ZabbixTemplateId, ZabbixTemplateUpdateRequest> node = api.Zabbix.Templates.ByName("Linux by Zabbix agent");
+        ZabbixUpdatableObjectResource<ZabbixTemplate, ZabbixTemplateId, ZabbixTemplateUpdateRequest> node = api.Zabbix.Templates.ByName("Linux by Zabbix agent");
 
         Assert.Equal("Linux by Zabbix agent", node.Name);
         Assert.Null(node.Id);
@@ -50,7 +50,7 @@ public sealed class NamedNodeTests
     {
         using Api api = Build(script => script);
 
-        ZabbixUpdatableObjectNode<ZabbixTemplate, ZabbixTemplateId, ZabbixTemplateUpdateRequest> node = api.Zabbix.Templates.ById(10001);
+        ZabbixUpdatableObjectResource<ZabbixTemplate, ZabbixTemplateId, ZabbixTemplateUpdateRequest> node = api.Zabbix.Templates.ById(10001);
 
         Assert.Equal(10001UL, node.Id);
         Assert.Null(node.Name);
@@ -98,7 +98,7 @@ public sealed class NamedNodeTests
         { "maintenance", zabbix => zabbix.Maintenances.ByName("Night").ExistsAsync(Cancel) },
         { "map", zabbix => zabbix.Maps.ByName("Night").ExistsAsync(Cancel) },
         { "mediatype", zabbix => zabbix.MediaTypes.ByName("Night").ExistsAsync(Cancel) },
-        { "regexp", zabbix => zabbix.RegExps.ByName("Night").ExistsAsync(Cancel) },
+        { "regexp", zabbix => zabbix.RegularExpressions.ByName("Night").ExistsAsync(Cancel) },
         { "report", zabbix => zabbix.Reports.ByName("Night").ExistsAsync(Cancel) },
         { "role", zabbix => zabbix.Roles.ByName("Night").ExistsAsync(Cancel) },
         { "sla", zabbix => zabbix.Slas.ByName("Night").ExistsAsync(Cancel) },

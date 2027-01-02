@@ -9,25 +9,25 @@ Changes how long the server keeps history, trends, events and records.
 
 ```
 Set-ZbxHousekeeping
-   [-HousekeepingEventsMode <bool>]
+   [-HousekeepingEventsEnabled <bool>]
    [-HousekeepingEventsTrigger <ZabbixDuration>]
    [-HousekeepingEventsService <ZabbixDuration>]
    [-HousekeepingEventsInternal <ZabbixDuration>]
    [-HousekeepingEventsDiscovery <ZabbixDuration>]
    [-HousekeepingEventsAutoregistration <ZabbixDuration>]
-   [-HousekeepingServicesMode <bool>]
+   [-HousekeepingServicesEnabled <bool>]
    [-HousekeepingServices <ZabbixDuration>]
-   [-HousekeepingAuditMode <bool>]
+   [-HousekeepingAuditEnabled <bool>]
    [-HousekeepingAudit <ZabbixDuration>]
-   [-HousekeepingSessionsMode <bool>]
+   [-HousekeepingSessionsEnabled <bool>]
    [-HousekeepingSessions <ZabbixDuration>]
-   [-HousekeepingHistoryMode <bool>]
-   [-HousekeepingHistoryGlobal <bool>]
+   [-HousekeepingHistoryEnabled <bool>]
+   [-OverrideItemHistoryPeriod <bool>]
    [-HousekeepingHistory <ZabbixDuration>]
-   [-HousekeepingTrendsMode <bool>]
-   [-HousekeepingTrendsGlobal <bool>]
+   [-HousekeepingTrendsEnabled <bool>]
+   [-OverrideItemTrendPeriod <bool>]
    [-HousekeepingTrends <ZabbixDuration>]
-   [-CompressionStatus <bool>]
+   [-CompressionEnabled <bool>]
    [-CompressOlder <ZabbixDuration>]
    [-AdditionalProperty <Hashtable>]
    [-Force]
@@ -57,7 +57,7 @@ $before = Get-ZbxHousekeeping
 ### Example 1: Keep audit records for a year
 
 ```powershell
-Set-ZbxHousekeeping -HousekeepingAuditMode $true -HousekeepingAudit '365d' -PassThru | Select-Object HousekeepingAuditMode, HousekeepingAudit
+Set-ZbxHousekeeping -HousekeepingAuditEnabled $true -HousekeepingAudit '365d' -PassThru | Select-Object HousekeepingAuditEnabled, HousekeepingAudit
 ```
 
 A period is a time with a unit; the housekeeper deletes older records on its next run.
@@ -65,22 +65,22 @@ A period is a time with a unit; the housekeeper deletes older records on its nex
 ### Example 2: Preview overriding every item's history period
 
 ```powershell
-Set-ZbxHousekeeping -HousekeepingHistoryGlobal $true -HousekeepingHistory '90d' -WhatIf
+Set-ZbxHousekeeping -OverrideItemHistoryPeriod $true -HousekeepingHistory '90d' -WhatIf
 ```
 
-With HousekeepingHistoryGlobal, the one period applies to every item; -WhatIf makes no change.
+With OverrideItemHistoryPeriod, the one period applies to every item; -WhatIf makes no change.
 
 ### Clean up
 
 When you are done, this puts back what the setup and the examples changed:
 
 ```powershell
-Set-ZbxHousekeeping -HousekeepingAuditMode $before.HousekeepingAuditMode -HousekeepingAudit $before.HousekeepingAudit
+Set-ZbxHousekeeping -HousekeepingAuditEnabled $before.HousekeepingAuditEnabled -HousekeepingAudit $before.HousekeepingAudit
 ```
 
 ## PARAMETERS
 
-### -HousekeepingEventsMode
+### -HousekeepingEventsEnabled
 
 Whether events are removed by an age (hk_events_mode).
 
@@ -170,7 +170,7 @@ How long autoregistration events are kept (hk_events_autoreg).
 | Pipeline input | False |
 | Wildcards | False |
 
-### -HousekeepingServicesMode
+### -HousekeepingServicesEnabled
 
 Whether old service data is removed by an age (hk_services_mode).
 
@@ -200,7 +200,7 @@ How long service data is kept (hk_services).
 | Pipeline input | False |
 | Wildcards | False |
 
-### -HousekeepingAuditMode
+### -HousekeepingAuditEnabled
 
 Whether the audit log is removed by an age (hk_audit_mode).
 
@@ -230,7 +230,7 @@ How long the audit log is kept (hk_audit).
 | Pipeline input | False |
 | Wildcards | False |
 
-### -HousekeepingSessionsMode
+### -HousekeepingSessionsEnabled
 
 Whether old user sessions are removed by an age (hk_sessions_mode).
 
@@ -260,7 +260,7 @@ How long user sessions are kept (hk_sessions).
 | Pipeline input | False |
 | Wildcards | False |
 
-### -HousekeepingHistoryMode
+### -HousekeepingHistoryEnabled
 
 Whether history is removed by an age (hk_history_mode).
 
@@ -275,7 +275,7 @@ Whether history is removed by an age (hk_history_mode).
 | Pipeline input | False |
 | Wildcards | False |
 
-### -HousekeepingHistoryGlobal
+### -OverrideItemHistoryPeriod
 
 Whether every item uses the global history period, rather than its own (hk_history_global).
 
@@ -305,7 +305,7 @@ The global history period (hk_history).
 | Pipeline input | False |
 | Wildcards | False |
 
-### -HousekeepingTrendsMode
+### -HousekeepingTrendsEnabled
 
 Whether trends are removed by an age (hk_trends_mode).
 
@@ -320,7 +320,7 @@ Whether trends are removed by an age (hk_trends_mode).
 | Pipeline input | False |
 | Wildcards | False |
 
-### -HousekeepingTrendsGlobal
+### -OverrideItemTrendPeriod
 
 Whether every item uses the global trend period, rather than its own (hk_trends_global).
 
@@ -350,7 +350,7 @@ The global trend period (hk_trends).
 | Pipeline input | False |
 | Wildcards | False |
 
-### -CompressionStatus
+### -CompressionEnabled
 
 Whether history/trend compression is enabled (compression_status).
 

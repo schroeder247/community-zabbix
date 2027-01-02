@@ -23,7 +23,7 @@ SPDX-License-Identifier: MPL-2.0
 - **Text where .NET has types.** Allowed peers are `"10.0.0.0/8,::1"`, an item's delay and an interface's port are text, and output and sort fields are strings that any object's query accepts.
 - **Writes nest `new`.** A host's interface or tag is a `new` inside the request's `new`.
 - **A name clash.** `ZabbixItem<T>`, the typed key, and `ZabbixItem`, the API's item record, share a name.
-- **Cancellation varies.** Some methods take a token through an overload, some through a default, and `GetHistoryAsync<T>(item, window)` through neither.
+- **Cancellation varies.** Some methods take a token through an overload, some through a default, and `EnumerateHistoryAsync<T>(item, window)` through neither.
 
 ## What the sources say
 
@@ -49,7 +49,7 @@ No source has a rule on a lambda for a request's body, or on a builder for each 
 
 - **`CreateBuilder(...)`**, a static method that takes what identifies the component and returns its builder. `Build()` returns the component.
 - **`services.AddZabbix…(name)`**, which returns the same kind of builder over the application's container.
-- **A constructor**, only where one input is enough: `new ZabbixClient(endpoint, token)` and `new ZabbixWireClient(server)`.
+- **A constructor**, where what identifies the component is enough, or where the application holds its options: `new ZabbixClient(endpoint, token)`, `new ZabbixClient(options)` and `new ZabbixWireClient(server)`.
 
 A builder interface has two members, as `IHttpClientBuilder` does:
 
@@ -78,6 +78,13 @@ extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPushAgentBuilder
 - A component from the container, or from a factory by its name, is shared: the container owns it and disposes it, and a caller's `Dispose` leaves it running, as disposing an `HttpClient` from `IHttpClientFactory` leaves its handler.
 - The classes keep 0010's constructors `()`, `(options)` and `(options, loggers, time, meters)`, for an application that sets `Options` itself. The positional ones go, and so do the instance `Add…` methods: the builders are the fluent path, so there's one copy of each verb.
 
+*Amended 2027-01-01, before 1.0:* `ZabbixClient` takes its options in a constructor, as the wire client and the agents do, and as
+Azure's clients take `(endpoint, credential, options)`: `(options)`, `(options, loggers, time, meters)` and `(endpoint, credential, options)`.
+It copies them, and composes in the same container a builder does. A callback that took several positional arguments takes one
+context object: `UseStore` and `UseHybridStore` a `ZabbixStoreContext`, `OnConfiguration` a `ZabbixProxyConfigurationContext`, so two
+arguments of one type can't be swapped and a later version can add to them. `Bind` takes a section, and `BindConfiguration` a path, as
+`OptionsBuilder` names the two.
+
 ### 2. One meaning per verb
 
 | Verb | Means | Examples |
@@ -88,7 +95,7 @@ extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPushAgentBuilder
 | `Allow…` | Who may connect | `AllowPeer`, `AllowPsk`, `AllowUnencryptedCredentials` |
 | `On…` | What answers a request the component receives | `OnTask`, `OnConfiguration`, `OnStatistics`, `OnRequest` |
 | `Configure`, `Configure…` | Any option, or one part's options, through a delegate, applied in order | `Configure(o => o.Send.BatchSize = 100)`, `ConfigureResilience(r => r.Upload.Retry.MaxDelay = TimeSpan.FromMinutes(1))`, `ConfigureHttpClientBuilder(...)` |
-| `Bind` | Options from configuration | `Bind(configuration.GetSection("Zabbix:Agent"))` |
+| `Bind`, `BindConfiguration` | Options from configuration: a section, or a path | `Bind(configuration.GetSection("Zabbix:Agent"))`, `BindConfiguration("Zabbix:Agent")` |
 
 *Amended by [0025](0025-review-of-the-finished-shape.md) §6:* A listener's builder answers a request with `OnRequest` (one frame in, one out) and a connection with `OnConnection` (a conversation of several frames).
 
@@ -130,10 +137,10 @@ ulong id = await zabbix.Hosts.CreateAsync("web-02", [linux], h =>
 await zabbix.Hosts.ByName("web-02").UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled);
 ```
 
-- A create with a short overload also takes a lambda for the optional fields. A node's `UpdateAsync` takes one, and fills in the id.
+- A create with a short overload also takes a lambda for the optional fields. A resource's `UpdateAsync` takes one, and fills in the id.
 - A request's required fields are `required`, and its constructor takes them. Its optional fields have setters, as the Azure guidelines have them, so `CreateAsync(new("web-02", [linux]) { Tags = [("env", "prod")] })` works too.
 - Nested values have factories and conversions: `ZabbixInterface.Agent(address)`, a tag from a `(string, string)` tuple, and a group or template from its id.
-- A group's node selects a host by name, `zabbix.HostGroups.ByName("Linux").Hosts.ByName("web-01")`, and a host's node its items, `host.Items.ByKey("system.uptime")`. A typed read takes its key, `host.GetHistoryAsync(ZabbixItemKeys.Cpu.Load(), TimeSpan.FromHours(1))`. A host reached by id or by name is the same node type.
+- A group's resource selects a host by name, `zabbix.HostGroups.ByName("Linux").Hosts.ByName("web-01")`, and a host's resource its items, `host.Items.ByKey("system.uptime")`. A typed read takes its key, `host.EnumerateHistoryAsync(ZabbixItemKeys.Cpu.Load(), TimeSpan.FromHours(1))`. A host reached by id or by name is the same resource type.
 - `Get…` throws when there's nothing to return and `Find…` returns `null`, everywhere.
 - A get's parameters leave out what changes the shape of the reply (`countOutput`, `preservekeys`): `CountAsync` counts.
 
@@ -184,7 +191,7 @@ var hosts = await zabbix.Hosts.ListAsync(q =>
     q.Output = [ZabbixHostFields.HostId, ZabbixHostFields.VisibleName];
 });
 
-await foreach (var (time, load) in zabbix.Hosts.ByName("web-01").GetHistoryAsync(ZabbixItemKeys.Cpu.Load(), TimeSpan.FromHours(1)))
+await foreach (var (time, load) in zabbix.Hosts.ByName("web-01").EnumerateHistoryAsync(ZabbixItemKeys.Cpu.Load(), TimeSpan.FromHours(1)))
     Console.WriteLine($"{time:t}  {load:F2}");
 
 // Sending a value

@@ -234,13 +234,13 @@ public sealed class HostApplicationBuilderTests
             ("Elsewhere:proxy-01:Trapper:AllowedPeers:0", "127.0.0.1"),
             ("Elsewhere:intake:Port", "20051"),
             ("Elsewhere:intake:AllowedPeers:0", "127.0.0.1"));
-        builder.Services.AddZabbixClient("prod").Bind("Elsewhere:prod");
-        builder.Services.AddZabbixWireClient("trapper").Bind("Elsewhere:trapper");
-        builder.Services.AddZabbixPushAgent("web-01").Bind("Elsewhere:web-01");
-        builder.Services.AddZabbixActiveAgent("roaming-01").Bind("Elsewhere:roaming-01");
-        builder.Services.AddZabbixPassiveAgent("probe-01").Bind("Elsewhere:probe-01");
-        builder.Services.AddZabbixActiveProxy("proxy-01").Bind("Elsewhere:proxy-01");
-        builder.Services.AddZabbixListener("intake").Bind("Elsewhere:intake");
+        builder.Services.AddZabbixClient("prod").BindConfiguration("Elsewhere:prod");
+        builder.Services.AddZabbixWireClient("trapper").BindConfiguration("Elsewhere:trapper");
+        builder.Services.AddZabbixPushAgent("web-01").BindConfiguration("Elsewhere:web-01");
+        builder.Services.AddZabbixActiveAgent("roaming-01").BindConfiguration("Elsewhere:roaming-01");
+        builder.Services.AddZabbixPassiveAgent("probe-01").BindConfiguration("Elsewhere:probe-01");
+        builder.Services.AddZabbixActiveProxy("proxy-01").BindConfiguration("Elsewhere:proxy-01");
+        builder.Services.AddZabbixListener("intake").BindConfiguration("Elsewhere:intake");
 
         using IHost host = builder.Build();
         IServiceProvider services = host.Services;

@@ -142,10 +142,10 @@ public static class ZabbixClientHostApplicationBuilderExtensions
         /// <exception cref="InvalidOperationException">The builder's container has no <c>IConfiguration</c> to read the path from: pass the section, <c>Bind(section)</c>.</exception>
         /// <example>
         /// <code language="csharp">
-        /// builder.Services.AddZabbixClient("prod").Bind("Zabbix:Clients:prod");
+        /// builder.Services.AddZabbixClient("prod").BindConfiguration("Zabbix:Clients:prod");
         /// </code>
         /// </example>
-        public TBuilder Bind(string configurationSectionPath)
+        public TBuilder BindConfiguration(string configurationSectionPath)
         {
             ArgumentNullException.ThrowIfNull(builder);
             ArgumentNullException.ThrowIfNull(configurationSectionPath);

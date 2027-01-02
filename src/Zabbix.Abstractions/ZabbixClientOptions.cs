@@ -188,6 +188,26 @@ public sealed class ZabbixClientOptions : IValidatableObject
     [Microsoft.Extensions.Options.ValidateObjectMembers(typeof(ZabbixBatchOptionsValidator))]
     public ZabbixBatchOptions Batch { get; } = new();
 
+    /// <summary>Writes every option to <paramref name="target"/>, as a constructor that takes the options does, so a later change to these doesn't reach the client.</summary>
+    /// <param name="target">The client's own options.</param>
+    internal void CopyTo(ZabbixClientOptions target)
+    {
+        target.Endpoint = Endpoint;
+        target.FrontendUri = FrontendUri;
+        target.ApiToken = ApiToken;
+        target.UserName = UserName;
+        target.Password = Password;
+        target.ApplicationName = ApplicationName;
+        target.AllowUnencryptedCredentials = AllowUnencryptedCredentials;
+        target.MaxConnectionsPerServer = MaxConnectionsPerServer;
+        target.MaxResponseContentBytes = MaxResponseContentBytes;
+        target._timeouts.CopyFrom(_timeouts);
+        target.WriteTimeout = WriteTimeout;
+        target.Batch.BatchSize = Batch.BatchSize;
+        target.Batch.MaxDegreeOfParallelism = Batch.MaxDegreeOfParallelism;
+        target.Batch.FailurePolicy = Batch.FailurePolicy;
+    }
+
     /// <summary>The validation message for a client with no endpoint.</summary>
     internal const string EndpointRequired = "Endpoint is required: the web frontend's address or its api_jsonrpc.php.";
 

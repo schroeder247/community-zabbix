@@ -104,16 +104,16 @@ public sealed class SetZbxSettingCommand : ZabbixSingletonSetCmdlet<ZabbixSettin
     [Parameter, ZabbixMapColor, ZabbixMapColorCompletions] public ZabbixColor? OkAcknowledgedColor { get; set; }
 
     /// <summary>Whether unacknowledged problem events blink. On by default (<c>problem_unack_style</c>).</summary>
-    [Parameter] public bool? ProblemUnacknowledgedStyle { get; set; }
+    [Parameter] public bool? BlinkUnacknowledgedProblem { get; set; }
 
     /// <summary>Whether acknowledged problem events blink. On by default (<c>problem_ack_style</c>).</summary>
-    [Parameter] public bool? ProblemAcknowledgedStyle { get; set; }
+    [Parameter] public bool? BlinkAcknowledgedProblem { get; set; }
 
     /// <summary>Whether unacknowledged resolved events blink. On by default (<c>ok_unack_style</c>).</summary>
-    [Parameter] public bool? OkUnacknowledgedStyle { get; set; }
+    [Parameter] public bool? BlinkUnacknowledgedOk { get; set; }
 
     /// <summary>Whether acknowledged resolved events blink. On by default (<c>ok_ack_style</c>).</summary>
-    [Parameter] public bool? OkAcknowledgedStyle { get; set; }
+    [Parameter] public bool? BlinkAcknowledgedOk { get; set; }
 
     /// <summary>The host group in which network discovery places discovered hosts (<c>discovery_groupid</c>): an id, a name, or the object.</summary>
     [Parameter]
@@ -190,7 +190,7 @@ public sealed class SetZbxSettingCommand : ZabbixSingletonSetCmdlet<ZabbixSettin
     [Parameter] public bool? AuditLogEnabled { get; set; }
 
     /// <summary>Whether the audit log also records the low-level discovery, network discovery and autoregistration changes made by the server as the System user. On by default (<c>auditlog_mode</c>).</summary>
-    [Parameter] public bool? AuditLogMode { get; set; }
+    [Parameter] public bool? LogSystemActions { get; set; }
 
     /// <summary>The tile provider of geographical maps, such as OpenStreetMap.Mapnik or OpenTopoMap; an empty string means a custom provider described by the tile URL, maximum zoom and attribution properties (<c>geomaps_tile_provider</c>).</summary>
     [Parameter] public string? GeomapsTileProvider { get; set; }
@@ -311,10 +311,10 @@ public sealed class SetZbxSettingCommand : ZabbixSingletonSetCmdlet<ZabbixSettin
         ProblemAcknowledgedColor = ProblemAcknowledgedColor,
         OkUnacknowledgedColor = OkUnacknowledgedColor,
         OkAcknowledgedColor = OkAcknowledgedColor,
-        ProblemUnacknowledgedStyle = ProblemUnacknowledgedStyle,
-        ProblemAcknowledgedStyle = ProblemAcknowledgedStyle,
-        OkUnacknowledgedStyle = OkUnacknowledgedStyle,
-        OkAcknowledgedStyle = OkAcknowledgedStyle,
+        BlinkUnacknowledgedProblem = BlinkUnacknowledgedProblem,
+        BlinkAcknowledgedProblem = BlinkAcknowledgedProblem,
+        BlinkUnacknowledgedOk = BlinkUnacknowledgedOk,
+        BlinkAcknowledgedOk = BlinkAcknowledgedOk,
         DiscoveryGroupId = _discoveryGroupId,
         DefaultInventoryMode = DefaultInventoryMode,
         AlertUserGroupId = _alertUserGroupId,
@@ -337,7 +337,7 @@ public sealed class SetZbxSettingCommand : ZabbixSingletonSetCmdlet<ZabbixSettin
         Url = Url,
         ReportTestTimeout = ReportTestTimeout,
         AuditLogEnabled = AuditLogEnabled,
-        AuditLogMode = AuditLogMode,
+        LogSystemActions = LogSystemActions,
         GeomapsTileProvider = GeomapsTileProvider,
         GeomapsTileUrl = GeomapsTileUrl,
         GeomapsMaxZoom = GeomapsMaxZoom,

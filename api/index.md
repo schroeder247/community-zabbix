@@ -34,7 +34,7 @@ the test doubles are in `Community.Zabbix.Testing`, and the EF Core store is in 
 | --- | --- |
 | `Community.Zabbix.Abstractions` | Shared value types, typed IDs, keys, exceptions, and `ZabbixApiErrorKind` |
 | `Community.Zabbix.Api` | Generated API models, enums, requests, and typed query metadata |
-| `Community.Zabbix.Sdk` | `ZabbixClient`, 68 sub-clients, LINQ queries, batching, tree nodes, and watcher |
+| `Community.Zabbix.Sdk` | `ZabbixClient`, 68 sub-clients, LINQ queries, batching, tree resources, and watcher |
 | `Community.Zabbix.Wire` | `ZabbixWireClient` for sender, agent-get, status, statistics, and queue protocols |
 | `Community.Zabbix.Agent` | `ZabbixPushAgent`, `ZabbixActiveAgent`, file/hybrid stores, and bundled items |
 | `Community.Zabbix.Proxy` | `ZabbixActiveProxy`, `ZabbixPassiveProxy`, `ZabbixPassiveAgent`, listeners, and connector endpoint |
@@ -70,7 +70,7 @@ which API method it calls, and links that method's page in the Zabbix manual.
 | Read objects | A client's `ListAsync` for many, `GetAsync` and `FindAsync` for one, and `CountAsync`, such as [ZabbixHostClient](xref:Community.Zabbix.ZabbixHostClient) |
 | Choose which fields come back | [ZabbixOutput](xref:Community.Zabbix.ZabbixOutput), and each record's `Zabbix…Fields` class |
 | Read events, problems, alerts or the audit log page by page | `EnumerateAsync` on [ZabbixEventClient](xref:Community.Zabbix.ZabbixEventClient) and the others |
-| Work with one host, its items and its latest values | [ZabbixHostNode](xref:Community.Zabbix.ZabbixHostNode), from `zabbix.Hosts.ByName("web-01")` |
+| Work with one host, its items and its latest values | [ZabbixHostResource](xref:Community.Zabbix.ZabbixHostResource), from `zabbix.Hosts.ByName("web-01")` |
 | Watch new values as they arrive | [ZabbixWatcher](xref:Community.Zabbix.ZabbixWatcher), [ZabbixWatchPlan](xref:Community.Zabbix.ZabbixWatchPlan) |
 | Send several calls in one request | [ZabbixBatch](xref:Community.Zabbix.ZabbixBatch) |
 | Export and import configuration | [ZabbixConfigurationClient](xref:Community.Zabbix.ZabbixConfigurationClient) |

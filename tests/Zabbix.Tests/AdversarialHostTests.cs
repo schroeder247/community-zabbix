@@ -399,7 +399,7 @@ public sealed class AdversarialHostTests
             try
             {
                 await using (Proxy proxy = await ProxyAsync(server.Node, o => o.DrainTimeout = TimeSpan.FromMilliseconds(200),
-                    compose: builder => builder.UseStore((policy, loggers, time, meters) => new ZabbixEntityFrameworkStore<ZabbixValue>(o => o.UseSqlite($"Data Source={file};Pooling=False"), policy, loggers, time, meters))))
+                    compose: builder => builder.UseStore(context => new ZabbixEntityFrameworkStore<ZabbixValue>(o => o.UseSqlite($"Data Source={file};Pooling=False"), context.Policy, context.LoggerFactory, context.TimeProvider, context.MeterFactory))))
                 {
                     await proxy.SendAsync(Values(0, 3));
                     JsonElement page;
@@ -524,7 +524,7 @@ public sealed class AdversarialHostTests
         builder.Services.AddZabbixPushAgent("adv")
             .WithTrapper(t => t.Listen(IPAddress.Loopback, 0).AllowPeer(IPAddress.Loopback))
             .AddServerActive(new DnsEndPoint(destination.Node.Host, destination.Node.Port))
-            .UseStore((_, _, _, _) => new AdversarialRowStore<ZabbixValue>(new ZabbixStorePolicy<ZabbixValue> { MaxItems = 1, FullMode = System.Threading.Channels.BoundedChannelFullMode.Wait }))
+            .UseStore(_ => new AdversarialRowStore<ZabbixValue>(new ZabbixStorePolicy<ZabbixValue> { MaxItems = 1, FullMode = System.Threading.Channels.BoundedChannelFullMode.Wait }))
             .Configure(o => { o.Send.BatchSize = 1; o.Send.DrainTimeout = TimeSpan.FromSeconds(10); });
         using IHost host = builder.Build();
         await host.StartAsync(TestContext.Current.CancellationToken);

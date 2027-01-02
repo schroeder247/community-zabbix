@@ -10,24 +10,24 @@ Builds a role access entry for the -Ui and -Action of New-ZbxRoleRule.
 ```
 New-ZbxRoleAccess
    [-Name] <string>
-   [[-Status]]
+   [[-Allowed]]
    [<CommonParameters>]
 ```
 
 ## DESCRIPTION
 
-The entry opens or closes one part of the frontend, or one action, to a role's users. The New-ZbxRoleAccess cmdlet writes it as a typed object, which the -Ui and -Action of New-ZbxRoleRule take as it is, alone or in an array. -Name and -Status are positional. Nothing is sent to the server, so the command needs no connection.
+The entry opens or closes one part of the frontend, or one action, to a role's users. The New-ZbxRoleAccess cmdlet writes it as a typed object, which the -Ui and -Action of New-ZbxRoleRule take as it is, alone or in an array. -Name and -Allowed are positional. Nothing is sent to the server, so the command needs no connection.
 
 ## EXAMPLES
 
 ### Example 1: Name the pages a role may open
 
 ```powershell
-New-ZbxRoleAccess 'monitoring.problems' -Status
-New-ZbxRoleAccess 'monitoring.latest_data' -Status:$false
+New-ZbxRoleAccess 'monitoring.problems' -Allowed
+New-ZbxRoleAccess 'monitoring.latest_data' -Allowed:$false
 ```
 
-Each access is a name and whether it is allowed; -Status:$false denies it.
+Each access is a name and whether it is allowed; -Allowed:$false denies it.
 
 ## PARAMETERS
 
@@ -46,7 +46,7 @@ Name of the user interface element, such as monitoring.hosts.
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -Status
+### -Allowed
 
 Whether the role grants access to the user interface element.
 
@@ -68,7 +68,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 ## INPUTS
 
 - `string`: Bound to -Name (ByPropertyName). Text.
-- `SwitchParameter`: Bound to -Status (ByPropertyName). A switch.
+- `SwitchParameter`: Bound to -Allowed (ByPropertyName). A switch.
 
 ## OUTPUTS
 

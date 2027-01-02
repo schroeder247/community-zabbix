@@ -67,7 +67,7 @@ builder.AddZabbixPushAgent("web-01").AddMeter("Orders");
   client, an agent or an active proxy.
 - The verbs chained on the returned builder apply last.
 - A component that ends with no server fails at start, naming both places it looked.
-- `Bind` gains a section-path form, `Bind("Zabbix:Agents:web-01")`, read from the host's configuration.
+- A builder gains a section-path form, `BindConfiguration("Zabbix:Agents:web-01")`, read from the host's configuration.
 - The packages reference `Microsoft.Extensions.Hosting.Abstractions` only. Telemetry stays the application's own
   `AddSource` and `AddMeter` lines with `ZabbixTelemetryNames`: the SDK references no OpenTelemetry package.
 

@@ -10,11 +10,11 @@ namespace Community.Zabbix;
 
 /// <summary>
 /// The exception that is thrown when a host, a group or another object, by its name or id, or an item key, does not exist on
-/// the server, when a host is not in the host group a node reached it through, or when an item has no value in its history.
-/// Absence is answered one way across the tree: the first read of a node whose host, group or item does not exist throws
+/// the server, when a host is not in the host group a resource reached it through, or when an item has no value in its history.
+/// Absence is answered one way across the tree: the first read of a resource whose host, group or item does not exist throws
 /// this (a <see cref="KeyNotFoundException"/>, so a <c>catch</c> on the BCL type still sees it), and every <c>Get…Async</c>
 /// that finds nothing throws it where its <c>Find…Async</c> returns <see langword="null"/>. A caller that would rather test
-/// first calls <see cref="ZabbixNode.ExistsAsync"/> (Tester-Doer). A host that exists and has no items is not absent: it
+/// first calls <see cref="ZabbixResource.ExistsAsync"/> (Tester-Doer). A host that exists and has no items is not absent: it
 /// answers with nothing.
 /// </summary>
 public sealed class ZabbixNotFoundException : KeyNotFoundException, IZabbixErrorTyped
@@ -86,7 +86,7 @@ public sealed class ZabbixNotFoundException : KeyNotFoundException, IZabbixError
     internal static ZabbixNotFoundException NoValue(ZabbixItemId id)
         => new($"The Zabbix item with id {id} has no value in history.", "item", null, id.Value);
 
-    /// <summary>A host that is not in the host group a node reached it through: it is in other groups, or absent.</summary>
+    /// <summary>A host that is not in the host group a resource reached it through: it is in other groups, or absent.</summary>
     /// <param name="host">The host, as it was asked for: its technical name, or its id.</param>
     /// <param name="group">The group, as it was asked for: its name, or its id.</param>
     /// <param name="hostName">The host's technical name, when it was asked for by it.</param>
@@ -95,7 +95,7 @@ public sealed class ZabbixNotFoundException : KeyNotFoundException, IZabbixError
         => new($"The Zabbix host {host} is not in the host group {group}.", "host", hostName, hostName is null ? hostId : null);
 
     /// <summary>
-    /// The API object that is absent: <c>host</c>, <c>hostgroup</c>, the object of an API client's node, or <c>item</c>
+    /// The API object that is absent: <c>host</c>, <c>hostgroup</c>, the object of an API client's resource, or <c>item</c>
     /// (then <see cref="Name"/> is the key).
     /// </summary>
     public string? ObjectType { get; }

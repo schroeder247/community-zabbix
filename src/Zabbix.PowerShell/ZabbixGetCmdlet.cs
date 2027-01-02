@@ -778,7 +778,7 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
 
     /// <summary>
     /// Counts the objects <paramref name="parameters"/> selects (<c>countOutput</c>), for <c>-IncludeTotalCount</c>:
-    /// <c>client.&lt;Entities&gt;.CountAsync(parameters, cancellationToken)</c>.
+    /// <c>client.&lt;Entities&gt;.LongCountAsync(parameters, cancellationToken)</c>.
     /// </summary>
     /// <param name="client">The server.</param>
     /// <param name="parameters">The selection.</param>

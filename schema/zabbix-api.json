@@ -12166,7 +12166,7 @@
      "summary": "How the user signs in to the frontend, from their groups."
     },
     {
-     "name": "DebugMode",
+     "name": "DebugModeEnabled",
      "wire": "debug_mode",
      "kind": "bool",
      "summary": "Whether one of the user's groups turns the frontend's debug mode on."
@@ -12296,19 +12296,19 @@
      "summary": "How often a logged-in user is reprovisioned from LDAP, as a time unit from 1 hour to 25 years; month and year suffixes are allowed. Defaults to 1h."
     },
     {
-     "name": "SamlJitStatus",
+     "name": "SamlJitEnabled",
      "wire": "saml_jit_status",
      "kind": "bool",
      "summary": "Whether just-in-time provisioning is enabled for configured SAML identity providers."
     },
     {
-     "name": "LdapJitStatus",
+     "name": "LdapJitEnabled",
      "wire": "ldap_jit_status",
      "kind": "bool",
      "summary": "Whether just-in-time provisioning is enabled for configured LDAP identity providers."
     },
     {
-     "name": "MfaStatus",
+     "name": "MfaEnabled",
      "wire": "mfa_status",
      "kind": "bool",
      "summary": "Whether multi-factor authentication is enabled for all configured MFA methods."
@@ -12413,19 +12413,19 @@
      "summary": "How often a logged-in user is reprovisioned from LDAP, as a time unit from 1 hour to 25 years; month and year suffixes are allowed. Defaults to 1h."
     },
     {
-     "name": "SamlJitStatus",
+     "name": "SamlJitEnabled",
      "wire": "saml_jit_status",
      "kind": "bool",
      "summary": "Whether just-in-time provisioning is enabled for configured SAML identity providers."
     },
     {
-     "name": "LdapJitStatus",
+     "name": "LdapJitEnabled",
      "wire": "ldap_jit_status",
      "kind": "bool",
      "summary": "Whether just-in-time provisioning is enabled for configured LDAP identity providers."
     },
     {
-     "name": "MfaStatus",
+     "name": "MfaEnabled",
      "wire": "mfa_status",
      "kind": "bool",
      "summary": "Whether multi-factor authentication is enabled for all configured MFA methods."
@@ -13799,7 +13799,7 @@
      "summary": "IDs of the global dashboards to export."
     },
     {
-     "name": "GlobalRegexes",
+     "name": "GlobalRegularExpressions",
      "wire": "global_regexes",
      "kind": "list:id",
      "since": "8.0",
@@ -13935,7 +13935,7 @@
    ]
   },
   {
-   "name": "ConfigurationImportRuleGlobalRegexRequest",
+   "name": "ConfigurationImportRuleGlobalRegularExpressionRequest",
    "role": "nested-request",
    "summary": "<c>global_regexes</c> of a <see cref=\"ZabbixConfigurationImportRuleRequest\"/>.",
    "fields": [
@@ -14228,9 +14228,9 @@
      "summary": "Rules that control whether global dashboards are created, updated, or deleted during the import."
     },
     {
-     "name": "GlobalRegexes",
+     "name": "GlobalRegularExpressions",
      "wire": "global_regexes",
-     "kind": "object:ConfigurationImportRuleGlobalRegexRequest",
+     "kind": "object:ConfigurationImportRuleGlobalRegularExpressionRequest",
      "since": "8.0",
      "summary": "Rules that control whether global regular expressions are created, updated, or deleted during the import."
     }
@@ -28086,16 +28086,16 @@
      "summary": "Host groups whose settings are copied to all of their subgroups. Required."
     },
     {
-     "name": "Permissions",
+     "name": "PropagatePermissions",
      "wire": "permissions",
      "kind": "apibool",
-     "summary": "When true, copy the user group permissions of each host group to its subgroups. Defaults to false; this or TagFilters must be true."
+     "summary": "When true, copy the user group permissions of each host group to its subgroups. Defaults to false; this or PropagateTagFilters must be true."
     },
     {
-     "name": "TagFilters",
+     "name": "PropagateTagFilters",
      "wire": "tag_filters",
      "kind": "apibool",
-     "summary": "When true, copy the user group tag filters of each host group to its subgroups. Defaults to false; this or Permissions must be true."
+     "summary": "When true, copy the user group tag filters of each host group to its subgroups. Defaults to false; this or PropagatePermissions must be true."
     }
    ]
   },
@@ -32125,7 +32125,7 @@
    "extensionData": true,
    "fields": [
     {
-     "name": "HkEventsMode",
+     "name": "HousekeepingEventsEnabled",
      "wire": "hk_events_mode",
      "kind": "bool",
      "summary": "Whether the housekeeper removes old events and alerts."
@@ -32161,7 +32161,7 @@
      "summary": "How long autoregistration events are kept, as a time unit from 1 day to 25 years."
     },
     {
-     "name": "HkServicesMode",
+     "name": "HousekeepingServicesEnabled",
      "wire": "hk_services_mode",
      "kind": "bool",
      "summary": "Whether the housekeeper removes old service data."
@@ -32173,7 +32173,7 @@
      "summary": "How long service data is kept, as a time unit from 1 day to 25 years."
     },
     {
-     "name": "HkAuditMode",
+     "name": "HousekeepingAuditEnabled",
      "wire": "hk_audit_mode",
      "kind": "bool",
      "summary": "Whether the housekeeper removes old audit log records."
@@ -32185,7 +32185,7 @@
      "summary": "How long audit log records are kept, as a time unit from 1 day to 25 years."
     },
     {
-     "name": "HkSessionsMode",
+     "name": "HousekeepingSessionsEnabled",
      "wire": "hk_sessions_mode",
      "kind": "bool",
      "summary": "Whether the housekeeper removes old user sessions."
@@ -32197,13 +32197,13 @@
      "summary": "How long user sessions are kept, as a time unit from 1 day to 25 years."
     },
     {
-     "name": "HkHistoryMode",
+     "name": "HousekeepingHistoryEnabled",
      "wire": "hk_history_mode",
      "kind": "bool",
      "summary": "Whether the housekeeper removes old item history."
     },
     {
-     "name": "HkHistoryGlobal",
+     "name": "OverrideItemHistoryPeriod",
      "wire": "hk_history_global",
      "kind": "bool",
      "summary": "Whether the global history storage period overrides the storage period set on each item."
@@ -32215,13 +32215,13 @@
      "summary": "How long item history is kept when the global period overrides item settings, as a time unit of 0 or from 1 hour to 25 years."
     },
     {
-     "name": "HkTrendsMode",
+     "name": "HousekeepingTrendsEnabled",
      "wire": "hk_trends_mode",
      "kind": "bool",
      "summary": "Whether the housekeeper removes old item trends."
     },
     {
-     "name": "HkTrendsGlobal",
+     "name": "OverrideItemTrendPeriod",
      "wire": "hk_trends_global",
      "kind": "bool",
      "summary": "Whether the global trend storage period overrides the storage period set on each item."
@@ -32239,7 +32239,7 @@
      "summary": "The database extension in use for history storage, such as timescaledb; empty when none is configured. Read-only."
     },
     {
-     "name": "CompressionStatus",
+     "name": "CompressionEnabled",
      "wire": "compression_status",
      "kind": "bool",
      "summary": "Whether history and trends compression is enabled; applies when the TimescaleDB extension is used."
@@ -32260,7 +32260,7 @@
    "summary": "What <c>housekeeping.update</c> takes.",
    "fields": [
     {
-     "name": "HkEventsMode",
+     "name": "HousekeepingEventsEnabled",
      "wire": "hk_events_mode",
      "kind": "bool",
      "summary": "Whether the housekeeper removes old events and alerts."
@@ -32296,7 +32296,7 @@
      "summary": "How long autoregistration events are kept, as a time unit from 1 day to 25 years."
     },
     {
-     "name": "HkServicesMode",
+     "name": "HousekeepingServicesEnabled",
      "wire": "hk_services_mode",
      "kind": "bool",
      "summary": "Whether the housekeeper removes old service data."
@@ -32308,7 +32308,7 @@
      "summary": "How long service data is kept, as a time unit from 1 day to 25 years."
     },
     {
-     "name": "HkAuditMode",
+     "name": "HousekeepingAuditEnabled",
      "wire": "hk_audit_mode",
      "kind": "bool",
      "summary": "Whether the housekeeper removes old audit log records."
@@ -32320,7 +32320,7 @@
      "summary": "How long audit log records are kept, as a time unit from 1 day to 25 years."
     },
     {
-     "name": "HkSessionsMode",
+     "name": "HousekeepingSessionsEnabled",
      "wire": "hk_sessions_mode",
      "kind": "bool",
      "summary": "Whether the housekeeper removes old user sessions."
@@ -32332,13 +32332,13 @@
      "summary": "How long user sessions are kept, as a time unit from 1 day to 25 years."
     },
     {
-     "name": "HkHistoryMode",
+     "name": "HousekeepingHistoryEnabled",
      "wire": "hk_history_mode",
      "kind": "bool",
      "summary": "Whether the housekeeper removes old item history."
     },
     {
-     "name": "HkHistoryGlobal",
+     "name": "OverrideItemHistoryPeriod",
      "wire": "hk_history_global",
      "kind": "bool",
      "summary": "Whether the global history storage period overrides the storage period set on each item."
@@ -32350,13 +32350,13 @@
      "summary": "How long item history is kept when the global period overrides item settings, as a time unit of 0 or from 1 hour to 25 years."
     },
     {
-     "name": "HkTrendsMode",
+     "name": "HousekeepingTrendsEnabled",
      "wire": "hk_trends_mode",
      "kind": "bool",
      "summary": "Whether the housekeeper removes old item trends."
     },
     {
-     "name": "HkTrendsGlobal",
+     "name": "OverrideItemTrendPeriod",
      "wire": "hk_trends_global",
      "kind": "bool",
      "summary": "Whether the global trend storage period overrides the storage period set on each item."
@@ -32368,7 +32368,7 @@
      "summary": "How long item trends are kept when the global period overrides item settings, as a time unit of 0 or from 1 day to 25 years."
     },
     {
-     "name": "CompressionStatus",
+     "name": "CompressionEnabled",
      "wire": "compression_status",
      "kind": "bool",
      "summary": "Whether history and trends compression is enabled; applies when the TimescaleDB extension is used."
@@ -39515,19 +39515,19 @@
      "summary": "Grid spacing, in pixels, that map elements snap to: 20, 40, 50, 75 or 100. Defaults to 50."
     },
     {
-     "name": "GridShow",
+     "name": "ShowGrid",
      "wire": "grid_show",
      "kind": "bool",
      "summary": "Whether the grid is drawn when editing the map."
     },
     {
-     "name": "GridAlign",
+     "name": "AlignToGrid",
      "wire": "grid_align",
      "kind": "bool",
      "summary": "Whether elements snap to the grid when moved."
     },
     {
-     "name": "LabelFormat",
+     "name": "AdvancedLabels",
      "wire": "label_format",
      "kind": "bool",
      "summary": "Whether advanced labels are used: false applies one label type to all elements, true enables a separate label type and custom label per element type. Defaults to false."
@@ -39845,19 +39845,19 @@
      "summary": "Grid spacing, in pixels, that map elements snap to: 20, 40, 50, 75 or 100. Defaults to 50."
     },
     {
-     "name": "GridShow",
+     "name": "ShowGrid",
      "wire": "grid_show",
      "kind": "bool",
      "summary": "Whether the grid is drawn when editing the map."
     },
     {
-     "name": "GridAlign",
+     "name": "AlignToGrid",
      "wire": "grid_align",
      "kind": "bool",
      "summary": "Whether elements snap to the grid when moved."
     },
     {
-     "name": "LabelFormat",
+     "name": "AdvancedLabels",
      "wire": "label_format",
      "kind": "bool",
      "summary": "Whether advanced labels are used: false applies one label type to all elements, true enables a separate label type and custom label per element type. Defaults to false."
@@ -41630,19 +41630,19 @@
      "summary": "Grid spacing, in pixels, that map elements snap to: 20, 40, 50, 75 or 100. Defaults to 50."
     },
     {
-     "name": "GridShow",
+     "name": "ShowGrid",
      "wire": "grid_show",
      "kind": "bool",
      "summary": "Whether the grid is drawn when editing the map."
     },
     {
-     "name": "GridAlign",
+     "name": "AlignToGrid",
      "wire": "grid_align",
      "kind": "bool",
      "summary": "Whether elements snap to the grid when moved."
     },
     {
-     "name": "LabelFormat",
+     "name": "AdvancedLabels",
      "wire": "label_format",
      "kind": "bool",
      "summary": "Whether advanced labels are used: false applies one label type to all elements, true enables a separate label type and custom label per element type. Defaults to false."
@@ -43590,7 +43590,7 @@
      "summary": "Whether the group's users are enabled: 0 enabled, 1 disabled."
     },
     {
-     "name": "DebugMode",
+     "name": "DebugModeEnabled",
      "wire": "debug_mode",
      "kind": "bool",
      "summary": "Whether debug mode is on for the group's users."
@@ -43602,7 +43602,7 @@
      "summary": "ID of the user directory used to authenticate the group's users; 0 uses the default directory."
     },
     {
-     "name": "MfaStatus",
+     "name": "MfaEnabled",
      "wire": "mfa_status",
      "kind": "bool",
      "summary": "Whether multi-factor authentication is required for the group's users."
@@ -45488,7 +45488,7 @@
    "extensionData": true,
    "fields": [
     {
-     "name": "DataCollectionStatus",
+     "name": "DataCollectionEnabled",
      "wire": "data_collection_status",
      "kind": "bool",
      "summary": "Whether the proxy collects APM data, the traces, metrics and logs its OpenTelemetry receiver accepts. Off by default."
@@ -45571,7 +45571,7 @@
    "summary": "How a proxy collects application performance monitoring data.",
    "fields": [
     {
-     "name": "DataCollectionStatus",
+     "name": "DataCollectionEnabled",
      "wire": "data_collection_status",
      "kind": "bool",
      "since": "8.0",
@@ -46674,7 +46674,7 @@
    ]
   },
   {
-   "name": "RegExp",
+   "name": "RegularExpression",
    "role": "read",
    "object": "regexp",
    "method": "regexp.get",
@@ -46682,7 +46682,7 @@
    "extensionData": true,
    "fields": [
     {
-     "name": "RegExpId",
+     "name": "RegularExpressionId",
      "wire": "regexpid",
      "kind": "id",
      "summary": "The global regular expression, by ID."
@@ -46709,13 +46709,13 @@
     {
      "name": "Expressions",
      "wire": "expressions",
-     "kind": "list:object:RegExpExpression",
+     "kind": "list:object:RegularExpressionPart",
      "summary": "Expressions that make up the global regular expression, each with its type, text, delimiter and case sensitivity."
     }
    ]
   },
   {
-   "name": "RegExpCreateRequest",
+   "name": "RegularExpressionCreateRequest",
    "role": "request",
    "object": "regexp",
    "method": "regexp.create",
@@ -46739,7 +46739,7 @@
     {
      "name": "Expressions",
      "wire": "expressions",
-     "kind": "list:object:RegExpExpressionRequest",
+     "kind": "list:object:RegularExpressionPartRequest",
      "required": true,
      "summary": "Expressions that make up the global regular expression, each with its type, text, delimiter and case sensitivity."
     },
@@ -46754,72 +46754,7 @@
    ]
   },
   {
-   "name": "RegExpExpression",
-   "role": "nested-read",
-   "summary": "Reg exp expression class.",
-   "extensionData": true,
-   "fields": [
-    {
-     "name": "Expression",
-     "wire": "expression",
-     "kind": "string",
-     "summary": "The string or regular expression that the subexpression tests."
-    },
-    {
-     "name": "ExpressionType",
-     "wire": "expression_type",
-     "kind": "enum:ExpressionType",
-     "summary": "How the expression is tested: 0 the string is included, 1 any of the delimited strings is included, 2 the string is not included, 3 the regular expression matches, 4 the regular expression does not match."
-    },
-    {
-     "name": "ExpDelimiter",
-     "wire": "exp_delimiter",
-     "kind": "string",
-     "summary": "The character that separates the strings when any of several strings must be included: a comma, a period or a slash. Defaults to a comma and is empty for other expression types."
-    },
-    {
-     "name": "CaseSensitive",
-     "wire": "case_sensitive",
-     "kind": "bool",
-     "summary": "Whether the match is case sensitive."
-    }
-   ]
-  },
-  {
-   "name": "RegExpExpressionRequest",
-   "role": "nested-request",
-   "summary": "<c>expressions</c> of a <see cref=\"ZabbixRegExpCreateRequest\"/>.",
-   "fields": [
-    {
-     "name": "ExpressionType",
-     "wire": "expression_type",
-     "kind": "enum:ExpressionType",
-     "required": true,
-     "summary": "How the expression is applied: the character string is included, any of the character strings is included, the character string is not included, the result is true, or the result is false."
-    },
-    {
-     "name": "Expression",
-     "wire": "expression",
-     "kind": "string",
-     "required": true,
-     "summary": "Text or regular expression to test."
-    },
-    {
-     "name": "ExpDelimiter",
-     "wire": "exp_delimiter",
-     "kind": "string",
-     "summary": "Delimiter that separates the strings when the type is \"any character string included\": a comma, a period or a slash."
-    },
-    {
-     "name": "CaseSensitive",
-     "wire": "case_sensitive",
-     "kind": "bool",
-     "summary": "Whether the expression is case-sensitive; the default is false."
-    }
-   ]
-  },
-  {
-   "name": "RegExpGetParameters",
+   "name": "RegularExpressionGetParameters",
    "role": "get",
    "object": "regexp",
    "method": "regexp.get",
@@ -46840,7 +46775,7 @@
    ],
    "fields": [
     {
-     "name": "RegExpIds",
+     "name": "RegularExpressionIds",
      "wire": "regexpids",
      "kind": "list:id",
      "summary": "Limits the result to the global regular expressions whose IDs are listed."
@@ -46935,14 +46870,79 @@
    ]
   },
   {
-   "name": "RegExpUpdateRequest",
+   "name": "RegularExpressionPart",
+   "role": "nested-read",
+   "summary": "Reg exp expression class.",
+   "extensionData": true,
+   "fields": [
+    {
+     "name": "Expression",
+     "wire": "expression",
+     "kind": "string",
+     "summary": "The string or regular expression that the subexpression tests."
+    },
+    {
+     "name": "ExpressionType",
+     "wire": "expression_type",
+     "kind": "enum:ExpressionType",
+     "summary": "How the expression is tested: 0 the string is included, 1 any of the delimited strings is included, 2 the string is not included, 3 the regular expression matches, 4 the regular expression does not match."
+    },
+    {
+     "name": "ExpDelimiter",
+     "wire": "exp_delimiter",
+     "kind": "string",
+     "summary": "The character that separates the strings when any of several strings must be included: a comma, a period or a slash. Defaults to a comma and is empty for other expression types."
+    },
+    {
+     "name": "CaseSensitive",
+     "wire": "case_sensitive",
+     "kind": "bool",
+     "summary": "Whether the match is case sensitive."
+    }
+   ]
+  },
+  {
+   "name": "RegularExpressionPartRequest",
+   "role": "nested-request",
+   "summary": "<c>expressions</c> of a <see cref=\"ZabbixRegularExpressionCreateRequest\"/>.",
+   "fields": [
+    {
+     "name": "ExpressionType",
+     "wire": "expression_type",
+     "kind": "enum:ExpressionType",
+     "required": true,
+     "summary": "How the expression is applied: the character string is included, any of the character strings is included, the character string is not included, the result is true, or the result is false."
+    },
+    {
+     "name": "Expression",
+     "wire": "expression",
+     "kind": "string",
+     "required": true,
+     "summary": "Text or regular expression to test."
+    },
+    {
+     "name": "ExpDelimiter",
+     "wire": "exp_delimiter",
+     "kind": "string",
+     "summary": "Delimiter that separates the strings when the type is \"any character string included\": a comma, a period or a slash."
+    },
+    {
+     "name": "CaseSensitive",
+     "wire": "case_sensitive",
+     "kind": "bool",
+     "summary": "Whether the expression is case-sensitive; the default is false."
+    }
+   ]
+  },
+  {
+   "name": "RegularExpressionUpdateRequest",
    "role": "request",
    "object": "regexp",
    "method": "regexp.update",
    "summary": "What <c>regexp.update</c> takes.",
    "fields": [
     {
-     "name": "RegExpId",
+     "name": "RegularExpressionId",
      "wire": "regexpid",
      "kind": "id",
      "required": true,
@@ -46965,7 +46965,7 @@
     {
      "name": "Expressions",
      "wire": "expressions",
-     "kind": "list:object:RegExpExpressionRequest",
+     "kind": "list:object:RegularExpressionPartRequest",
      "summary": "Expressions that make up the global regular expression; replaces all current expressions."
     },
     {
@@ -47837,7 +47837,7 @@
      "summary": "The name of the action that the rule allows or denies, such as edit_dashboards."
     },
     {
-     "name": "Status",
+     "name": "Allowed",
      "wire": "status",
      "kind": "bool",
      "summary": "Whether the action is allowed; defaults to true."
@@ -47859,7 +47859,7 @@
      "summary": "The name of the mobile device action that the rule allows or denies, such as manage_own or manage_user."
     },
     {
-     "name": "Status",
+     "name": "Allowed",
      "wire": "status",
      "kind": "bool",
      "since": "8.0",
@@ -47880,7 +47880,7 @@
      "summary": "ID of the frontend module."
     },
     {
-     "name": "Status",
+     "name": "Allowed",
      "wire": "status",
      "kind": "bool",
      "summary": "Whether users with the role can use the module."
@@ -48062,7 +48062,7 @@
      "summary": "Name of the user interface element, such as monitoring.hosts."
     },
     {
-     "name": "Status",
+     "name": "Allowed",
      "wire": "status",
      "kind": "bool",
      "summary": "Whether the role grants access to the user interface element."
@@ -50225,25 +50225,25 @@
      "summary": "The hexadecimal color of acknowledged resolved events; 009900 by default."
     },
     {
-     "name": "ProblemUnackStyle",
+     "name": "BlinkUnacknowledgedProblem",
      "wire": "problem_unack_style",
      "kind": "bool",
      "summary": "Whether unacknowledged problem events blink. On by default."
     },
     {
-     "name": "ProblemAckStyle",
+     "name": "BlinkAcknowledgedProblem",
      "wire": "problem_ack_style",
      "kind": "bool",
      "summary": "Whether acknowledged problem events blink. On by default."
     },
     {
-     "name": "OkUnackStyle",
+     "name": "BlinkUnacknowledgedOk",
      "wire": "ok_unack_style",
      "kind": "bool",
      "summary": "Whether unacknowledged resolved events blink. On by default."
     },
     {
-     "name": "OkAckStyle",
+     "name": "BlinkAcknowledgedOk",
      "wire": "ok_ack_style",
      "kind": "bool",
      "summary": "Whether acknowledged resolved events blink. On by default."
@@ -50381,7 +50381,7 @@
      "summary": "Whether changes are recorded in the audit log. On by default."
     },
     {
-     "name": "AuditlogMode",
+     "name": "LogSystemActions",
      "wire": "auditlog_mode",
      "kind": "bool",
      "summary": "Whether the audit log also records the low-level discovery, network discovery and autoregistration changes made by the server as the System user. On by default."
@@ -50846,25 +50846,25 @@
      "summary": "The hexadecimal color of acknowledged resolved events; 009900 by default."
     },
     {
-     "name": "ProblemUnackStyle",
+     "name": "BlinkUnacknowledgedProblem",
      "wire": "problem_unack_style",
      "kind": "bool",
      "summary": "Whether unacknowledged problem events blink. On by default."
     },
     {
-     "name": "ProblemAckStyle",
+     "name": "BlinkAcknowledgedProblem",
      "wire": "problem_ack_style",
      "kind": "bool",
      "summary": "Whether acknowledged problem events blink. On by default."
     },
     {
-     "name": "OkUnackStyle",
+     "name": "BlinkUnacknowledgedOk",
      "wire": "ok_unack_style",
      "kind": "bool",
      "summary": "Whether unacknowledged resolved events blink. On by default."
     },
     {
-     "name": "OkAckStyle",
+     "name": "BlinkAcknowledgedOk",
      "wire": "ok_ack_style",
      "kind": "bool",
      "summary": "Whether acknowledged resolved events blink. On by default."
@@ -51006,7 +51006,7 @@
      "summary": "Whether changes are recorded in the audit log. On by default."
     },
     {
-     "name": "AuditlogMode",
+     "name": "LogSystemActions",
      "wire": "auditlog_mode",
      "kind": "bool",
      "summary": "Whether the audit log also records the low-level discovery, network discovery and autoregistration changes made by the server as the System user. On by default."
@@ -54197,7 +54197,7 @@
      "summary": "Template groups whose settings are copied to their subgroups; each entry needs only the group ID."
     },
     {
-     "name": "Permissions",
+     "name": "PropagatePermissions",
      "wire": "permissions",
      "kind": "apibool",
      "required": true,
@@ -56022,7 +56022,7 @@
      "presence": true
     },
     {
-     "name": "Maintenance",
+     "name": "InMaintenance",
      "wire": "maintenance",
      "kind": "apibool",
      "summary": "When true, return only enabled triggers on hosts in maintenance; when false, only enabled triggers on hosts not in maintenance.",
@@ -57009,7 +57009,7 @@
      "presence": true
     },
     {
-     "name": "Maintenance",
+     "name": "InMaintenance",
      "wire": "maintenance",
      "kind": "apibool",
      "summary": "When true, return only enabled trigger prototypes of hosts in maintenance; when false, only those of hosts not in maintenance.",
@@ -58019,7 +58019,7 @@
      "summary": "The authentication protocol of the identity provider behind the directory, LDAP or SAML; only one SAML directory can exist."
     },
     {
-     "name": "ProvisionStatus",
+     "name": "ProvisioningEnabled",
      "wire": "provision_status",
      "kind": "bool",
      "summary": "Whether users authenticated through this directory are provisioned automatically; provisioning also requires LDAP or SAML just-in-time provisioning to be enabled in the authentication settings. Disabled by default."
@@ -58199,7 +58199,7 @@
      "summary": "Whether SAML assertions are encrypted. Off by default."
     },
     {
-     "name": "ScimStatus",
+     "name": "ScimEnabled",
      "wire": "scim_status",
      "kind": "bool",
      "summary": "Whether SCIM provisioning is enabled for the SAML directory. Off by default."
@@ -58266,7 +58266,7 @@
      "summary": "Unique user directory name; an LDAP directory requires it, and the SAML directory leaves it empty unless an update sets it."
     },
     {
-     "name": "ProvisionStatus",
+     "name": "ProvisioningEnabled",
      "wire": "provision_status",
      "kind": "bool",
      "summary": "Whether users authenticated through this directory are provisioned automatically; provisioning also requires LDAP or SAML just-in-time provisioning to be enabled in the authentication settings. Disabled by default."
@@ -58454,7 +58454,7 @@
      "summary": "Whether SAML assertions are encrypted. Off by default."
     },
     {
-     "name": "ScimStatus",
+     "name": "ScimEnabled",
      "wire": "scim_status",
      "kind": "bool",
      "summary": "Whether SCIM provisioning is enabled for the SAML directory. Off by default."
@@ -58968,7 +58968,7 @@
      "summary": "The identifier of a stored LDAP directory whose saved settings, including the bind password, are used for any connection property the request leaves out."
     },
     {
-     "name": "ProvisionStatus",
+     "name": "ProvisioningEnabled",
      "wire": "provision_status",
      "kind": "bool",
      "summary": "Whether users authenticated through this directory are provisioned automatically; provisioning also requires LDAP or SAML just-in-time provisioning to be enabled in the authentication settings. Disabled by default."
@@ -59251,7 +59251,7 @@
      "summary": "The authentication protocol of the identity provider behind the directory, LDAP or SAML; only one SAML directory can exist."
     },
     {
-     "name": "ProvisionStatus",
+     "name": "ProvisioningEnabled",
      "wire": "provision_status",
      "kind": "bool",
      "summary": "Whether users authenticated through this directory are provisioned automatically; provisioning also requires LDAP or SAML just-in-time provisioning to be enabled in the authentication settings. Disabled by default."
@@ -59445,7 +59445,7 @@
      "summary": "Whether SAML assertions are encrypted. Off by default."
     },
     {
-     "name": "ScimStatus",
+     "name": "ScimEnabled",
      "wire": "scim_status",
      "kind": "bool",
      "summary": "Whether SCIM provisioning is enabled for the SAML directory. Off by default."
@@ -59519,7 +59519,7 @@
      "summary": "Whether the group members are enabled: 0 enabled, 1 disabled."
     },
     {
-     "name": "DebugMode",
+     "name": "DebugModeEnabled",
      "wire": "debug_mode",
      "kind": "bool",
      "summary": "Whether debug mode is enabled for the group members."
@@ -59531,7 +59531,7 @@
      "summary": "ID of the user directory used for LDAP authentication of the group members."
     },
     {
-     "name": "MfaStatus",
+     "name": "MfaEnabled",
      "wire": "mfa_status",
      "kind": "bool",
      "summary": "Whether multi-factor authentication is required for the group members."
@@ -59782,7 +59782,7 @@
      "outputFieldsSince": "7.4"
     },
     {
-     "name": "GetAccess",
+     "name": "IncludeAccess",
      "wire": "getAccess",
      "kind": "apibool",
      "summary": "If set, add each user's frontend access method, debug mode and disabled status to the result.",
@@ -59869,7 +59869,7 @@
      "summary": "Whether the members of the group are enabled; when disabled, they cannot log in or use the API."
     },
     {
-     "name": "DebugMode",
+     "name": "DebugModeEnabled",
      "wire": "debug_mode",
      "kind": "bool",
      "summary": "Whether debug mode is enabled in the frontend for members of the group."
@@ -59881,7 +59881,7 @@
      "summary": "The ID of the user directory used to authenticate members of the group; applies when frontend access uses the system default method or LDAP."
     },
     {
-     "name": "MfaStatus",
+     "name": "MfaEnabled",
      "wire": "mfa_status",
      "kind": "bool",
      "summary": "Whether multi-factor authentication is required for members of the group."
@@ -60033,7 +60033,7 @@
      "summary": "The unique name of the user group."
     },
     {
-     "name": "DebugMode",
+     "name": "DebugModeEnabled",
      "wire": "debug_mode",
      "kind": "bool",
      "summary": "Whether debug mode is enabled in the frontend for members of the group. The default is disabled."
@@ -60057,7 +60057,7 @@
      "summary": "The ID of the user directory used to authenticate members of the group; applies when frontend access uses the system default method or LDAP."
     },
     {
-     "name": "MfaStatus",
+     "name": "MfaEnabled",
      "wire": "mfa_status",
      "kind": "bool",
      "summary": "Whether multi-factor authentication is required for members of the group. The default is disabled."
@@ -60201,7 +60201,7 @@
      "summary": "Filters user groups by status, where 0 is enabled and 1 is disabled."
     },
     {
-     "name": "MfaStatus",
+     "name": "MfaEnabled",
      "wire": "mfa_status",
      "kind": "bool",
      "summary": "Return only user groups whose multi-factor authentication is on (true) or off (false).",
@@ -60635,7 +60635,7 @@
      "summary": "The unique name of the user group."
     },
     {
-     "name": "DebugMode",
+     "name": "DebugModeEnabled",
      "wire": "debug_mode",
      "kind": "bool",
      "summary": "Whether debug mode is enabled in the frontend for members of the group."
@@ -60659,7 +60659,7 @@
      "summary": "The ID of the user directory used to authenticate members of the group; applies when frontend access uses the system default method or LDAP."
     },
     {
-     "name": "MfaStatus",
+     "name": "MfaEnabled",
      "wire": "mfa_status",
      "kind": "bool",
      "summary": "Whether multi-factor authentication is required for members of the group."
@@ -64694,18 +64694,18 @@
   },
   {
    "object": "regexp",
-   "client": "ZabbixRegExpClient",
-   "property": "RegExps",
+   "client": "ZabbixRegularExpressionClient",
+   "property": "RegularExpressions",
    "summary": "A global regular expression is a named set of expressions that log items, low-level discovery filters and other fields refer to as @name.",
    "help": {
     "noun": "global regular expression",
     "role": "that log items and discovery filters refer to",
     "sample": "Application errors",
-    "create": "-Expression (New-ZbxRegExpExpression MatchesRegex '(ERROR|FATAL)')",
+    "create": "-Expression (New-ZbxRegularExpressionPart MatchesRegex '(ERROR|FATAL)')",
     "change": "-TestString '2026-01-01 12:00:00 ERROR payment failed'",
     "changeNote": "Sets the text the frontend tests {target} against."
    },
-   "model": "RegExp",
+   "model": "RegularExpression",
    "methods": [
     {
      "api": "regexp.get",
@@ -64716,8 +64716,8 @@
      "requiresAuthentication": true,
      "source": "ui/include/classes/api/services/CRegexp.php:40",
      "shape": "get-list",
-     "parameters": "object:RegExpGetParameters",
-     "result": "list:object:RegExp",
+     "parameters": "object:RegularExpressionGetParameters",
+     "result": "list:object:RegularExpression",
      "count": true
     },
     {
@@ -64729,7 +64729,7 @@
      "requiresAuthentication": true,
      "source": "ui/include/classes/api/services/CRegexp.php:101",
      "shape": "call",
-     "parameters": "list:object:RegExpCreateRequest",
+     "parameters": "list:object:RegularExpressionCreateRequest",
      "batch": true,
      "result": "ids:regexpids"
     },
@@ -64742,7 +64742,7 @@
      "requiresAuthentication": true,
      "source": "ui/include/classes/api/services/CRegexp.php:277",
      "shape": "call",
-     "parameters": "list:object:RegExpUpdateRequest",
+     "parameters": "list:object:RegularExpressionUpdateRequest",
      "batch": true,
      "result": "ids:regexpids"
     },
@@ -67473,14 +67473,14 @@
     "what": "The attribute is added to the telemetry data a proxy forwards (Zabbix 8.0 and later)."
    },
    {
-    "concept": "RegExpExpression",
-    "record": "RegExpExpressionRequest",
+    "concept": "RegularExpressionPart",
+    "record": "RegularExpressionPartRequest",
     "positional": [
      "expression_type",
      "expression"
     ],
     "noun": "regular expression part",
-    "use": "the -Expression of New-ZbxRegExp and Set-ZbxRegExp",
+    "use": "the -Expression of New-ZbxRegularExpression and Set-ZbxRegularExpression",
     "what": "A global regular expression is made of parts, each a text or a pattern that must, or must not, be found."
    },
    {
@@ -67817,7 +67817,7 @@
    "module": "Module",
    "proxy": "Proxy",
    "proxygroup": "ProxyGroup",
-   "regexp": "RegExp",
+   "regexp": "RegularExpression",
    "report": "Report",
    "role": "Role",
    "script": "Script",

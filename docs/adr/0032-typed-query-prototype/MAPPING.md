@@ -578,7 +578,7 @@ Totals: flag 55, list 170, method 14, option 122, own id 33, range 16, skip 4, s
 | Parameter | In a query | Combines |
 | --- | --- | --- |
 | filter / search / sort | `==`, `In` on 2 fields; `Contains`... on 3; `orderby` on 2 | filter, search |
-| `regexpids` | the record's own id: `h.RegExpId == x` goes to `filter`, so it ORs | filter |
+| `regexpids` | the record's own id: `h.RegularExpressionId == x` goes to `filter`, so it ORs | filter |
 | `preservekeys` | option, not a condition: `Configure(q => q.PreserveKeys = ...)` | |
 
 ## `report.get`
@@ -776,7 +776,7 @@ Totals: flag 55, list 170, method 14, option 122, own id 33, range 16, skip 4, s
 | `mediaids` | `h.MediaId == x`, `.In(...)` (id) | AND-only |
 | `mediatypeids` | `h.MediaTypeId == x`, `.In(...)` (id) | AND-only |
 | `editable` | option, not a condition: `Configure(q => q.Editable = ...)` | |
-| `getAccess` | option, not a condition: `Configure(q => q.GetAccess = ...)` | |
+| `getAccess` | option, not a condition: `Configure(q => q.IncludeAccess = ...)` | |
 | `preservekeys` | option, not a condition: `Configure(q => q.PreserveKeys = ...)` | |
 | `current` | option, not a condition: `Configure(q => q.Current = ...)` | |
 
@@ -797,7 +797,7 @@ Totals: flag 55, list 170, method 14, option 122, own id 33, range 16, skip 4, s
 | `userids` | `h.UserId == x`, `.In(...)` (id) | AND-only |
 | `mfaids` | `h.MfaId == x`, `.In(...)` (id) | AND-only |
 | `status` | `h.Status == x` (enum:GroupStatus) | AND-only |
-| `mfa_status` | flag `h.MfaStatus` | AND-only |
+| `mfa_status` | flag `h.MfaEnabled` | AND-only |
 | `editable` | option, not a condition: `Configure(q => q.Editable = ...)` | |
 | `preservekeys` | option, not a condition: `Configure(q => q.PreserveKeys = ...)` | |
 | `proxyids` | `h.ProxyId == x`, `.In(...)` (id) | AND-only |

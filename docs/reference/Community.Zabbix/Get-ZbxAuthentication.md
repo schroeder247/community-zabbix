@@ -30,10 +30,10 @@ PasswordCheckRules is a set of flags: the character classes a password must cont
 ### Example 2: Check whether multi-factor authentication is on
 
 ```powershell
-(Get-ZbxAuthentication).MfaStatus
+(Get-ZbxAuthentication).MfaEnabled
 ```
 
-MfaStatus is true when users must give a second factor; MfaId is the default method.
+MfaEnabled is true when users must give a second factor; MfaId is the default method.
 
 ## PARAMETERS
 

@@ -12,11 +12,11 @@ Changes a user group.
 ```
 Set-ZbxUserGroup
    [-NewName <string>]
-   [-DebugMode <bool>]
+   [-DebugModeEnabled <bool>]
    [-GuiAccess <ZabbixGuiAccess>]
    [-UsersStatus <ZabbixGroupStatus>]
    [-UserDirectory <ZabbixReference<ZabbixUserDirectory>>]
-   [-MfaStatus <bool>]
+   [-MfaEnabled <bool>]
    [-Mfa <ZabbixReference<ZabbixMfaMethod>>]
    [-Right <ZabbixUserGroupRightRequest[]>]
    [-HostGroupRight <ZabbixUserGroupHostGroupRightRequest[]>]
@@ -46,11 +46,11 @@ Set-ZbxUserGroup
 Set-ZbxUserGroup
    [-Name] <string[]>
    [-NewName <string>]
-   [-DebugMode <bool>]
+   [-DebugModeEnabled <bool>]
    [-GuiAccess <ZabbixGuiAccess>]
    [-UsersStatus <ZabbixGroupStatus>]
    [-UserDirectory <ZabbixReference<ZabbixUserDirectory>>]
-   [-MfaStatus <bool>]
+   [-MfaEnabled <bool>]
    [-Mfa <ZabbixReference<ZabbixMfaMethod>>]
    [-Right <ZabbixUserGroupRightRequest[]>]
    [-HostGroupRight <ZabbixUserGroupHostGroupRightRequest[]>]
@@ -80,11 +80,11 @@ Set-ZbxUserGroup
 Set-ZbxUserGroup
    -Id <ZabbixUserGroupId[]>
    [-NewName <string>]
-   [-DebugMode <bool>]
+   [-DebugModeEnabled <bool>]
    [-GuiAccess <ZabbixGuiAccess>]
    [-UsersStatus <ZabbixGroupStatus>]
    [-UserDirectory <ZabbixReference<ZabbixUserDirectory>>]
-   [-MfaStatus <bool>]
+   [-MfaEnabled <bool>]
    [-Mfa <ZabbixReference<ZabbixMfaMethod>>]
    [-Right <ZabbixUserGroupRightRequest[]>]
    [-HostGroupRight <ZabbixUserGroupHostGroupRightRequest[]>]
@@ -183,7 +183,7 @@ Renames the user group to this name. The unique name of the user group.
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -DebugMode
+### -DebugModeEnabled
 
 Whether debug mode is enabled in the frontend for members of the group.
 
@@ -243,7 +243,7 @@ The ID of the user directory used to authenticate members of the group; applies 
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -MfaStatus
+### -MfaEnabled
 
 Whether multi-factor authentication is required for members of the group.
 
@@ -569,7 +569,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 - `ZabbixUserGroupId`: An id, as the server gives it.
 - `string`: A name, matched exactly as Zabbix stores it, or an id as decimal text.
 - `PSCustomObject`: A row, such as one Import-Csv reads, whose UserGroupId or Name column selects the object.
-- `bool`: Bound to -DebugMode (ByPropertyName), -MfaStatus (ByPropertyName). True or false.
+- `bool`: Bound to -DebugModeEnabled (ByPropertyName), -MfaEnabled (ByPropertyName). True or false.
 - `ZabbixGuiAccess`: Bound to -GuiAccess (ByPropertyName). How a user group's members log on to the frontend.
 - `ZabbixGroupStatus`: Bound to -UsersStatus (ByPropertyName). Whether a user group's members are enabled.
 - `ZabbixReference<ZabbixUserDirectory>`: Bound to -UserDirectory (ByPropertyName). A name, an id, or the object itself: a ZabbixUserDirectory that a Get- command wrote.

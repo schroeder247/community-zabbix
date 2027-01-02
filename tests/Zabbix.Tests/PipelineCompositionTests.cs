@@ -184,7 +184,7 @@ public sealed class PipelineCompositionTests
 
         Task reading = Task.Run(async () =>
         {
-            await foreach (ZabbixValue _ in composed.Server.Hosts.ByName("web-01").GetHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(T0), cancellationToken: stop.Token))
+            await foreach (ZabbixValue _ in composed.Server.Hosts.ByName("web-01").EnumerateHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(T0), cancellationToken: stop.Token))
                 read++;
         }, TestContext.Current.CancellationToken);
         await api.Held.Task.WaitAsync(Wait, TestContext.Current.CancellationToken);           // the whole-second read is on the wire
@@ -212,7 +212,7 @@ public sealed class PipelineCompositionTests
 
         ZabbixApiException failed = await Assert.ThrowsAsync<ZabbixApiException>(async () =>
         {
-            await foreach (ZabbixValue _ in composed.Server.Hosts.ByName("web-01").GetHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(T0), cancellationToken: TestContext.Current.CancellationToken))
+            await foreach (ZabbixValue _ in composed.Server.Hosts.ByName("web-01").EnumerateHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(T0), cancellationToken: TestContext.Current.CancellationToken))
                 read++;
         });
 
@@ -286,7 +286,7 @@ public sealed class PipelineCompositionTests
         using Composed<FakeZabbixApi> composed = Build(() => new FakeZabbixApi().On("item.get", TwoTypes).On("history.get", "[]"));
         FakeZabbixApi api = composed.Api;
 
-        List<ZabbixValue> values = await composed.Server.Hosts.ByName("web-01").GetHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(T0), cancellationToken: TestContext.Current.CancellationToken)
+        List<ZabbixValue> values = await composed.Server.Hosts.ByName("web-01").EnumerateHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(T0), cancellationToken: TestContext.Current.CancellationToken)
             .ToListAsync(TestContext.Current.CancellationToken);
 
         Assert.Empty(values);

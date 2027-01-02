@@ -15,7 +15,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 public sealed class SetZbxHousekeepingCommand : ZabbixSingletonSetCmdlet<ZabbixHousekeepingUpdateRequest>
 {
     /// <summary>Whether events are removed by an age (<c>hk_events_mode</c>).</summary>
-    [Parameter] public bool? HousekeepingEventsMode { get; set; }
+    [Parameter] public bool? HousekeepingEventsEnabled { get; set; }
 
     /// <summary>How long trigger events are kept, e.g. <c>365d</c> (<c>hk_events_trigger</c>).</summary>
     [Parameter, ZabbixValue<ZabbixDuration>] public ZabbixDuration? HousekeepingEventsTrigger { get; set; }
@@ -33,43 +33,43 @@ public sealed class SetZbxHousekeepingCommand : ZabbixSingletonSetCmdlet<ZabbixH
     [Parameter, ZabbixValue<ZabbixDuration>] public ZabbixDuration? HousekeepingEventsAutoregistration { get; set; }
 
     /// <summary>Whether old service data is removed by an age (<c>hk_services_mode</c>).</summary>
-    [Parameter] public bool? HousekeepingServicesMode { get; set; }
+    [Parameter] public bool? HousekeepingServicesEnabled { get; set; }
 
     /// <summary>How long service data is kept (<c>hk_services</c>).</summary>
     [Parameter, ZabbixValue<ZabbixDuration>] public ZabbixDuration? HousekeepingServices { get; set; }
 
     /// <summary>Whether the audit log is removed by an age (<c>hk_audit_mode</c>).</summary>
-    [Parameter] public bool? HousekeepingAuditMode { get; set; }
+    [Parameter] public bool? HousekeepingAuditEnabled { get; set; }
 
     /// <summary>How long the audit log is kept (<c>hk_audit</c>).</summary>
     [Parameter, ZabbixValue<ZabbixDuration>] public ZabbixDuration? HousekeepingAudit { get; set; }
 
     /// <summary>Whether old user sessions are removed by an age (<c>hk_sessions_mode</c>).</summary>
-    [Parameter] public bool? HousekeepingSessionsMode { get; set; }
+    [Parameter] public bool? HousekeepingSessionsEnabled { get; set; }
 
     /// <summary>How long user sessions are kept (<c>hk_sessions</c>).</summary>
     [Parameter, ZabbixValue<ZabbixDuration>] public ZabbixDuration? HousekeepingSessions { get; set; }
 
     /// <summary>Whether history is removed by an age (<c>hk_history_mode</c>).</summary>
-    [Parameter] public bool? HousekeepingHistoryMode { get; set; }
+    [Parameter] public bool? HousekeepingHistoryEnabled { get; set; }
 
     /// <summary>Whether every item uses the global history period, rather than its own (<c>hk_history_global</c>).</summary>
-    [Parameter] public bool? HousekeepingHistoryGlobal { get; set; }
+    [Parameter] public bool? OverrideItemHistoryPeriod { get; set; }
 
     /// <summary>The global history period (<c>hk_history</c>).</summary>
     [Parameter, ZabbixValue<ZabbixDuration>] public ZabbixDuration? HousekeepingHistory { get; set; }
 
     /// <summary>Whether trends are removed by an age (<c>hk_trends_mode</c>).</summary>
-    [Parameter] public bool? HousekeepingTrendsMode { get; set; }
+    [Parameter] public bool? HousekeepingTrendsEnabled { get; set; }
 
     /// <summary>Whether every item uses the global trend period, rather than its own (<c>hk_trends_global</c>).</summary>
-    [Parameter] public bool? HousekeepingTrendsGlobal { get; set; }
+    [Parameter] public bool? OverrideItemTrendPeriod { get; set; }
 
     /// <summary>The global trend period (<c>hk_trends</c>).</summary>
     [Parameter, ZabbixValue<ZabbixDuration>] public ZabbixDuration? HousekeepingTrends { get; set; }
 
     /// <summary>Whether history/trend compression is enabled (<c>compression_status</c>).</summary>
-    [Parameter] public bool? CompressionStatus { get; set; }
+    [Parameter] public bool? CompressionEnabled { get; set; }
 
     /// <summary>How old data must be before it is compressed (<c>compress_older</c>).</summary>
     [Parameter, ZabbixValue<ZabbixDuration>] public ZabbixDuration? CompressOlder { get; set; }
@@ -80,25 +80,25 @@ public sealed class SetZbxHousekeepingCommand : ZabbixSingletonSetCmdlet<ZabbixH
     /// <inheritdoc/>
     private protected override ZabbixHousekeepingUpdateRequest BuildRequest() => new()
     {
-        HousekeepingEventsMode = HousekeepingEventsMode,
+        HousekeepingEventsEnabled = HousekeepingEventsEnabled,
         HousekeepingEventsTrigger = HousekeepingEventsTrigger,
         HousekeepingEventsService = HousekeepingEventsService,
         HousekeepingEventsInternal = HousekeepingEventsInternal,
         HousekeepingEventsDiscovery = HousekeepingEventsDiscovery,
         HousekeepingEventsAutoregistration = HousekeepingEventsAutoregistration,
-        HousekeepingServicesMode = HousekeepingServicesMode,
+        HousekeepingServicesEnabled = HousekeepingServicesEnabled,
         HousekeepingServices = HousekeepingServices,
-        HousekeepingAuditMode = HousekeepingAuditMode,
+        HousekeepingAuditEnabled = HousekeepingAuditEnabled,
         HousekeepingAudit = HousekeepingAudit,
-        HousekeepingSessionsMode = HousekeepingSessionsMode,
+        HousekeepingSessionsEnabled = HousekeepingSessionsEnabled,
         HousekeepingSessions = HousekeepingSessions,
-        HousekeepingHistoryMode = HousekeepingHistoryMode,
-        HousekeepingHistoryGlobal = HousekeepingHistoryGlobal,
+        HousekeepingHistoryEnabled = HousekeepingHistoryEnabled,
+        OverrideItemHistoryPeriod = OverrideItemHistoryPeriod,
         HousekeepingHistory = HousekeepingHistory,
-        HousekeepingTrendsMode = HousekeepingTrendsMode,
-        HousekeepingTrendsGlobal = HousekeepingTrendsGlobal,
+        HousekeepingTrendsEnabled = HousekeepingTrendsEnabled,
+        OverrideItemTrendPeriod = OverrideItemTrendPeriod,
         HousekeepingTrends = HousekeepingTrends,
-        CompressionStatus = CompressionStatus,
+        CompressionEnabled = CompressionEnabled,
         CompressOlder = CompressOlder,
     };
 

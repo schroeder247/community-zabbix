@@ -11,7 +11,7 @@ SPDX-License-Identifier: MPL-2.0
 - **Date:** 2026-12-04
 - **Amends:** [0013](0013-builders-verbs-and-typed-values.md) §5 (every typed value takes one shape, and two bit sets
   become flags); [decisions.md](../design/decisions.md), "A list read is one reply" (reopened on the ground it names: the API has a moving
-  filter); decisions.md, "Single reads and reusable selections" (four more clients mint a node by name)
+  filter); decisions.md, "Single reads and reusable selections" (four more clients mint a resource by name)
 
 ## Amendment for direct reads and named navigation
 
@@ -204,7 +204,7 @@ public virtual Task<ZabbixHistoryPushResult> PushAsync<T>(string hostName, Zabbi
 - A per-value error stays in `ZabbixHistoryPushResult.Values`, in the order sent. The method doesn't throw for it:
   0014 §4 already treats `history.push` as a write that is never sent twice.
 
-### 5. A node by name for every client whose object has a unique name
+### 5. A resource by name for every client whose object has a unique name
 
 `Templates`, `Proxies`, `ProxyGroups` and `Users` expose `ByName(string name)`, generated from the field
 `ZabbixCmdletEmitter.EntityNameField` already picks (`host` for a template, `name` for a proxy and a proxy group,
@@ -216,9 +216,9 @@ types, regular expressions, reports, roles, SLAs, template groups and user group
 second one of the same name. Tokens, scripts, services and user directories don't, because one name can be several of
 them, and neither do MFA methods, because `mfa.get` doesn't filter by name.
 
-- `ByName` and `ById` return the same node type. Neither method sends a request.
-- `ZabbixObjectNode<T, TId>.Id` is `TId?`, as `ZabbixHostNode.Id` is, and the node gains `string? Name`. One node
-  type serves a node reached by id and one reached by name. A node reached by name has no id until it is read;
+- `ByName` and `ById` return the same resource type. Neither method sends a request.
+- `ZabbixObjectResource<T, TId>.Id` is `TId?`, as `ZabbixHostResource.Id` is, and the resource gains `string? Name`. One resource
+  type serves a resource reached by id and one reached by name. A resource reached by name has no id until it is read;
   `UpdateAsync` and `DeleteAsync` read the id first, in one `get` filtered by name, then send.
 - For a missing name, `GetAsync` throws `ZabbixNotFoundException`, `FindAsync` returns `null` and `ExistsAsync` returns `false`.
 - A template and a host group link through a constructor of the request that takes the record, so a caller writes
@@ -253,7 +253,7 @@ public virtual IAsyncEnumerable<ZabbixEvent> EnumerateAsync(Action<ZabbixEventGe
   to continue from.
 
 `Enumerate` names the lazy twin of `List`, as `Directory.EnumerateFiles` names the twin of `GetFiles`. The `Async`
-suffix stays, as on `GetHistoryAsync` and `GetItemsAsync` here and on the BCL's `File.ReadLinesAsync` and
+suffix stays, as on `EnumerateHistoryAsync` and `EnumerateItemsAsync` here and on the BCL's `File.ReadLinesAsync` and
 `ChannelReader<T>.ReadAllAsync`, which return `IAsyncEnumerable<T>` too.
 
 ### 7. Weekday and month sets are flags
@@ -287,7 +287,7 @@ numbers: their meaning depends on another field.
   without a reason; the reason here is the break each new fact would be.
 - **`Enumerate` without the `Async` suffix**, read as a suffix that belongs only to methods that return a task. The
   BCL's `File.ReadLinesAsync` and `ChannelReader<T>.ReadAllAsync` return `IAsyncEnumerable<T>` and carry it, and so
-  do this SDK's `GetHistoryAsync` and `GetItemsAsync`.
+  do this SDK's `EnumerateHistoryAsync` and `EnumerateItemsAsync`.
 - **`GetAllAsync`, or an `AsPages()` view** on the enumeration. `GetAll` reads as "into a list", which is what the
   decision avoids. A by-page view needs a continuation token, and the API's cursor is a filter value the caller
   can set without one.
@@ -301,13 +301,13 @@ numbers: their meaning depends on another field.
   `TimeSpan`, half a second. They stay implicit, as the BCL's own are: `Index` from a negative `int` and `DateTimeOffset`
   from a `DateTime` out of its range throw `ArgumentOutOfRangeException`. Nothing is lost silently, the mistake is in a
   literal more often than not, and `Delay = TimeSpan.FromSeconds(30)` is what the types are for.
-- **A named node type beside `ZabbixObjectNode<T>`.** Two node types for one object is what decisions.md
+- **A named resource type beside `ZabbixObjectResource<T>`.** Two resource types for one object is what decisions.md
   "Single reads and reusable selections" ended for hosts.
 
 ## Consequences
 
 - Breaking: four value types change kind; `ZabbixItemKey`'s format-and-provider members become explicit;
-  `ZabbixObjectNode<T, TId>.Id` is `TId?`; seven records lose their positional constructors and `Deconstruct`;
+  `ZabbixObjectResource<T, TId>.Id` is `TId?`; seven records lose their positional constructors and `Deconstruct`;
   `ZabbixTokenRequestContext` becomes a class; seven `int?` members become enums. Nothing has shipped.
 - A generic method `where T : ISpanParsable<T>, ISpanFormattable` takes each typed value, and the JSON converters can
   write UTF-8 without a string.

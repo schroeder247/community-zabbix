@@ -62,9 +62,9 @@ The words these docs use, in one place. Zabbix's own terms come first, then the 
 | Wire client | `ZabbixWireClient`. It speaks the Zabbix protocol over TCP, to send values, read an agent's item, and ask a server for its status. |
 | Door | One of the four ways to create a client, agent or proxy: `new`, `CreateBuilder()`, `services.Add…` on a service collection, or `builder.Add…` on the host builder. Each door takes the same settings. See [Create a client](../sdk/02-api-client.md#create-a-client). |
 | Builder | The object `CreateBuilder()` returns. Its `With…` methods set options, and `Build()` makes the client, agent or proxy. |
-| Node | One object in the tree that you reach by name or id, such as `zabbix.Hosts.ByName("web-01")`. Making a node sends nothing: it calls the API only when you read from it or change it. |
+| Resource | One object in the tree that you reach by name or id, such as `zabbix.Hosts.ByName("web-01")`. Making a resource sends nothing: it calls the API only when you read from it or change it. |
 | Tree | The nodes a `ZabbixClient` reaches: the server, its host groups and hosts, and their items. See [The tree and the watcher](../sdk/06-read-and-watch-values.md). |
-| Watcher | A running read that returns each new value of a node's items as it arrives. See [Watch values](../sdk/06-read-and-watch-values.md#watch-values). |
+| Watcher | A running read that returns each new value of a resource's items as it arrives. See [Watch values](../sdk/06-read-and-watch-values.md#watch-values). |
 | Typed key | A `ZabbixItemKey<T>`: an item key declared once with the type of its values, so a send or a read of the wrong type doesn't compile. |
 | Provider | Your code that answers item keys for an agent: a `ZabbixItemProvider`. See [Items](../sdk/08-custom-items.md). |
 | Plugin | A library an agent loads from a folder, holding providers. See [Plugins](../sdk/08-custom-items.md#load-keys-from-plugins). |

@@ -31,7 +31,7 @@ or legacy `pyzabbix`. This guide translates **14 real-world automation tasks** s
 | `Getter(host, 10050).get(key)` | `wire.GetAgentItemAsync(host, key)` | `Get-ZbxAgentItem` |
 | `api.configuration.export` / `importcompare` | `zabbix.Configuration.ExportAsync` / `ImportCompareAsync` | `Export-ZbxConfiguration` / `Compare-ZbxConfiguration` |
 | `api.item.get` (unsupported audit) | `zabbix.Items.Where(...).Include(i => i.Hosts)` | `Get-ZbxItem -State NotSupported \| Export-Csv` |
-| `api.trend.get` / `api.sla.getsli` | `GetTrendsAsync(...)` / `Slas.GetSliAsync(...)` | `Get-ZbxTrend` / `Get-ZbxSli` |
+| `api.trend.get` / `api.sla.getsli` | `EnumerateTrendsAsync(...)` / `Slas.GetSliAsync(...)` | `Get-ZbxTrend` / `Get-ZbxSli` |
 | `api.role.create` / `correlation.create` / `proxygroup.get` | `Roles.CreateAsync` / `Correlations.CreateAsync` / `ProxyGroups.AsQuery()` | `New-ZbxRole` / `New-ZbxCorrelation` / `Get-ZbxProxyGroup` |
 
 > [!TIP]
@@ -670,7 +670,7 @@ print(len(trends), len(sli["periods"]))
 
 ```csharp
 await foreach (ZabbixTrend trend in zabbix.Hosts.ByName("web-01").Items.ByKey(ZabbixItemKeys.Cpu.Load())
-    .GetTrendsAsync(TimeSpan.FromDays(7)))
+    .EnumerateTrendsAsync(TimeSpan.FromDays(7)))
 {
     Console.WriteLine($"{trend.Hour:u} avg={trend.Average:F2} max={trend.Maximum:F2}");
 }

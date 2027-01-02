@@ -13,7 +13,7 @@ Creates a user directory.
 New-ZbxUserDirectory
    [[-Name] <string>]
    [-IdpType] <ZabbixIdpType>
-   [-ProvisionStatus]
+   [-ProvisioningEnabled]
    [-Description <string>]
    [-LdapHost <string>]
    [-Port <ZabbixPort>]
@@ -44,7 +44,7 @@ New-ZbxUserDirectory
    [-SignLogoutResponses]
    [-EncryptNameId]
    [-EncryptAssertions]
-   [-ScimStatus]
+   [-ScimEnabled]
    [-ProvisionGroup <ZabbixUserDirectoryProvisionGroupRequest[]>]
    [-ProvisionMedia <ZabbixUserDirectoryProvisionMediaRequest[]>]
    [-IdpCertificate <string>]
@@ -67,7 +67,7 @@ New-ZbxUserDirectory
 New-ZbxUserDirectory
    [[-Name] <string>]
    [[-IdpType] <ZabbixIdpType>]
-   [-ProvisionStatus]
+   [-ProvisioningEnabled]
    [-Description <string>]
    [-LdapHost <string>]
    [-Port <ZabbixPort>]
@@ -98,7 +98,7 @@ New-ZbxUserDirectory
    [-SignLogoutResponses]
    [-EncryptNameId]
    [-EncryptAssertions]
-   [-ScimStatus]
+   [-ScimEnabled]
    [-ProvisionGroup <ZabbixUserDirectoryProvisionGroupRequest[]>]
    [-ProvisionMedia <ZabbixUserDirectoryProvisionMediaRequest[]>]
    [-IdpCertificate <string>]
@@ -162,7 +162,7 @@ Unique user directory name; an LDAP directory requires it, and the SAML director
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -ProvisionStatus
+### -ProvisioningEnabled
 
 Whether users authenticated through this directory are provisioned automatically; provisioning also requires LDAP or SAML just-in-time provisioning to be enabled in the authentication settings. Disabled by default.
 
@@ -627,7 +627,7 @@ Whether SAML assertions are encrypted. Off by default.
 | Pipeline input | True (ByPropertyName) |
 | Wildcards | False |
 
-### -ScimStatus
+### -ScimEnabled
 
 Whether SCIM provisioning is enabled for the SAML directory. Off by default.
 
@@ -861,7 +861,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 - `ZabbixIdpType`: Bound to -IdpType (ByPropertyName). The kind of identity provider a user directory is.
 - `string`: Bound to -Name (ByPropertyName), -Description (ByPropertyName), -LdapHost (ByPropertyName), -BaseDN (ByPropertyName), -BindDN (ByPropertyName), -SearchAttribute (ByPropertyName), -SearchFilter (ByPropertyName), -GroupBaseDN (ByPropertyName), -UserReferenceAttribute (ByPropertyName), -GroupName (ByPropertyName), -UserUserName (ByPropertyName), -UserLastName (ByPropertyName), -GroupMember (ByPropertyName), -GroupFilter (ByPropertyName), -GroupMembership (ByPropertyName), -IdpEntityId (ByPropertyName), -SsoUrl (ByPropertyName), -SloUrl (ByPropertyName), -SPEntityId (ByPropertyName), -NameIdFormat (ByPropertyName), -UserNameAttribute (ByPropertyName), -IdpCertificate (ByPropertyName), -SPCertificate (ByPropertyName). Text.
-- `SwitchParameter`: Bound to -ProvisionStatus (ByPropertyName), -StartTls (ByPropertyName), -SignMessages (ByPropertyName), -SignAssertions (ByPropertyName), -SignAuthnRequests (ByPropertyName), -SignLogoutRequests (ByPropertyName), -SignLogoutResponses (ByPropertyName), -EncryptNameId (ByPropertyName), -EncryptAssertions (ByPropertyName), -ScimStatus (ByPropertyName). A switch.
+- `SwitchParameter`: Bound to -ProvisioningEnabled (ByPropertyName), -StartTls (ByPropertyName), -SignMessages (ByPropertyName), -SignAssertions (ByPropertyName), -SignAuthnRequests (ByPropertyName), -SignLogoutRequests (ByPropertyName), -SignLogoutResponses (ByPropertyName), -EncryptNameId (ByPropertyName), -EncryptAssertions (ByPropertyName), -ScimEnabled (ByPropertyName). A switch.
 - `ZabbixPort`: Bound to -Port (ByPropertyName). A port as Zabbix takes it.
 - `ZabbixUserDirectoryProvisionGroupRequest[]`: Bound to -ProvisionGroup (ByPropertyName).
 - `ZabbixUserDirectoryProvisionMediaRequest[]`: Bound to -ProvisionMedia (ByPropertyName).

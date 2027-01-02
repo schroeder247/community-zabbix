@@ -420,7 +420,7 @@ On the server, `web-01` must have items of type "Zabbix agent (active)" with the
 interval the agent collects it on. Create them once, with the API client:
 
 ```csharp
-ZabbixHostNode host = zabbix.Hosts.ByName("web-01");
+ZabbixHostResource host = zabbix.Hosts.ByName("web-01");
 await host.Items.CreateAsync(cpus, ZabbixItemType.ZabbixActive, item => item.Delay = TimeSpan.FromSeconds(30));
 await host.Items.CreateAsync(diskFree.With("/"), ZabbixItemType.ZabbixActive, item => item.Delay = TimeSpan.FromSeconds(30));
 ```
@@ -982,7 +982,7 @@ polled 11: 10 delivered, 0 stored, 0 held
 Then read the item's history:
 
 ```csharp
-await foreach (ZabbixSample<long> sample in zabbix.Hosts.ByName("web-01").GetHistoryAsync(new ZabbixItemKey<long>("lab.tick"), TimeSpan.FromMinutes(10)))
+await foreach (ZabbixSample<long> sample in zabbix.Hosts.ByName("web-01").EnumerateHistoryAsync(new ZabbixItemKey<long>("lab.tick"), TimeSpan.FromMinutes(10)))
     Console.WriteLine($"{sample.Clock:T} {sample.Value}");
 ```
 

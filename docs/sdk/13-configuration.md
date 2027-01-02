@@ -132,8 +132,8 @@ builder.AddZabbixPushAgent("web-01").AddMeter("Orders");    // Zabbix:PushAgents
 - A door adds no health check, traces or metrics. Add them where you add your others, for example
   `builder.Services.AddHealthChecks().AddZabbixPushAgent("web-01")`, and `AddSource` and `AddMeter` with the names in
   `ZabbixTelemetryNames` ([Telemetry](15-telemetry.md)).
-- A builder from `builder.Services` binds a path of the host's configuration with `Bind(path)`:
-  `builder.Services.AddZabbixPushAgent("web-01").Bind("Zabbix:PushAgents:web-01")`. `Bind(section)` takes a section you hold.
+- A builder from `builder.Services` binds a path of the host's configuration with `BindConfiguration(path)`:
+  `builder.Services.AddZabbixPushAgent("web-01").BindConfiguration("Zabbix:PushAgents:web-01")`. `Bind(section)` takes a section you hold.
 
 ## Choose the sections to bind
 

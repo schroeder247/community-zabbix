@@ -37,10 +37,10 @@ Set-ZbxSetting
    [-ProblemAcknowledgedColor <ZabbixColor>]
    [-OkUnacknowledgedColor <ZabbixColor>]
    [-OkAcknowledgedColor <ZabbixColor>]
-   [-ProblemUnacknowledgedStyle <bool>]
-   [-ProblemAcknowledgedStyle <bool>]
-   [-OkUnacknowledgedStyle <bool>]
-   [-OkAcknowledgedStyle <bool>]
+   [-BlinkUnacknowledgedProblem <bool>]
+   [-BlinkAcknowledgedProblem <bool>]
+   [-BlinkUnacknowledgedOk <bool>]
+   [-BlinkAcknowledgedOk <bool>]
    [-DiscoveryGroup <ZabbixReference<ZabbixHostGroup>>]
    [-DefaultInventoryMode <ZabbixHostInventoryMode>]
    [-AlertUserGroup <ZabbixReference<ZabbixUserGroup>>]
@@ -63,7 +63,7 @@ Set-ZbxSetting
    [-Url <string>]
    [-ReportTestTimeout <ZabbixDuration>]
    [-AuditLogEnabled <bool>]
-   [-AuditLogMode <bool>]
+   [-LogSystemActions <bool>]
    [-GeomapsTileProvider <string>]
    [-GeomapsTileUrl <string>]
    [-GeomapsMaxZoom <int>]
@@ -560,7 +560,7 @@ The hexadecimal color of acknowledged resolved events; 009900 by default (ok_ack
 | Pipeline input | False |
 | Wildcards | False |
 
-### -ProblemUnacknowledgedStyle
+### -BlinkUnacknowledgedProblem
 
 Whether unacknowledged problem events blink. On by default (problem_unack_style).
 
@@ -575,7 +575,7 @@ Whether unacknowledged problem events blink. On by default (problem_unack_style)
 | Pipeline input | False |
 | Wildcards | False |
 
-### -ProblemAcknowledgedStyle
+### -BlinkAcknowledgedProblem
 
 Whether acknowledged problem events blink. On by default (problem_ack_style).
 
@@ -590,7 +590,7 @@ Whether acknowledged problem events blink. On by default (problem_ack_style).
 | Pipeline input | False |
 | Wildcards | False |
 
-### -OkUnacknowledgedStyle
+### -BlinkUnacknowledgedOk
 
 Whether unacknowledged resolved events blink. On by default (ok_unack_style).
 
@@ -605,7 +605,7 @@ Whether unacknowledged resolved events blink. On by default (ok_unack_style).
 | Pipeline input | False |
 | Wildcards | False |
 
-### -OkAcknowledgedStyle
+### -BlinkAcknowledgedOk
 
 Whether acknowledged resolved events blink. On by default (ok_ack_style).
 
@@ -950,7 +950,7 @@ Whether changes are recorded in the audit log. On by default (auditlog_enabled).
 | Pipeline input | False |
 | Wildcards | False |
 
-### -AuditLogMode
+### -LogSystemActions
 
 Whether the audit log also records the low-level discovery, network discovery and autoregistration changes made by the server as the System user. On by default (auditlog_mode).
 

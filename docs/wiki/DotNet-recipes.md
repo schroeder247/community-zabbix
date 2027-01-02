@@ -165,8 +165,8 @@ if (sent.HasFailures) Console.WriteLine($"{sent.Failed} of {sent.Total} refused"
 ```csharp
 double load = await zabbix.Hosts.ByName("web-01").GetLastAsync(ZabbixItemKeys.Cpu.Load());
 
-ZabbixItemNode item = zabbix.Hosts.ByName("web-01").Items.ByKey("system.cpu.load[all,avg1]");
-await foreach (ZabbixValue value in item.GetHistoryAsync(DateTimeOffset.UtcNow.AddHours(-1)))
+ZabbixHostItemResource item = zabbix.Hosts.ByName("web-01").Items.ByKey("system.cpu.load[all,avg1]");
+await foreach (ZabbixValue value in item.EnumerateHistoryAsync(DateTimeOffset.UtcNow.AddHours(-1)))
     Console.WriteLine(value);
 ```
 
@@ -188,8 +188,8 @@ Console.WriteLine(answer.IsSupported ? answer.Value : $"not supported: {answer.E
 ### Read hourly trends
 
 ```csharp
-ZabbixItemNode item = zabbix.Hosts.ByName("web-01").Items.ByKey("system.cpu.load[all,avg1]");
-await foreach (ZabbixTrend trend in item.GetTrendsAsync(TimeSpan.FromDays(7)))
+ZabbixHostItemResource item = zabbix.Hosts.ByName("web-01").Items.ByKey("system.cpu.load[all,avg1]");
+await foreach (ZabbixTrend trend in item.EnumerateTrendsAsync(TimeSpan.FromDays(7)))
     Console.WriteLine($"{trend.Hour:u} avg={trend.Average:F2} max={trend.Maximum:F2}");
 ```
 

@@ -67,7 +67,7 @@ the same options yourself, assign `Connection.Tls`.
 
 The server must accept the same identity and key for the host it receives values for. In the host's encryption settings,
 "Connections from host" must include PSK. In the API, those settings are `tls_accept`, `tls_psk_identity`, and `tls_psk`, which a
-host's node sets with the [API client](02-api-client.md), and `Set-ZbxHost` too:
+host's resource sets with the [API client](02-api-client.md), and `Set-ZbxHost` too:
 
 ```csharp
 await zabbix.Hosts.ByName("web-01").UpdateAsync(h =>

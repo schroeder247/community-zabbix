@@ -10,16 +10,17 @@ namespace Community.Zabbix;
 /// Enumerate it for the hosts (read one page at a time); reach one by its technical name,
 /// <c>Hosts.ByName("web-01")</c>, at no cost; ask it and every item beneath answers.
 /// </summary>
-public class ZabbixHostScope : ZabbixNode, IAsyncEnumerable<ZabbixHostNode>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1711:Identifiers should not have incorrect suffix", Justification = "It is a collection, read from the server as it is enumerated: IAsyncEnumerable<T>, which the rule does not count as one. Azure.ResourceManager names its own this way.")]
+public class ZabbixHostCollection : ZabbixResource, IAsyncEnumerable<ZabbixHostResource>
 {
     private static readonly ZabbixOutput<ZabbixHost> s_hostFields = [ZabbixHostFields.HostId, ZabbixHostFields.HostName];
 
-    /// <summary>Initializes a scope for mocking; every member of a scope built this way is to be overridden.</summary>
-    protected ZabbixHostScope()
+    /// <summary>Initializes a collection for mocking; every member of a collection built this way is to be overridden.</summary>
+    protected ZabbixHostCollection()
     {
     }
 
-    internal ZabbixHostScope(ZabbixClient client, ZabbixSelection selection) : base(client, selection)
+    internal ZabbixHostCollection(ZabbixClient client, ZabbixSelection selection) : base(client, selection)
     {
     }
 
@@ -28,30 +29,30 @@ public class ZabbixHostScope : ZabbixNode, IAsyncEnumerable<ZabbixHostNode>
     /// while it's in the group. No call is made until it's asked.
     /// </summary>
     /// <param name="hostName">The host's technical name.</param>
-    /// <returns>The host's node.</returns>
+    /// <returns>The host's resource.</returns>
     /// <exception cref="ArgumentException"><paramref name="hostName"/> is empty.</exception>
-    public virtual ZabbixHostNode ByName(string hostName)
+    public virtual ZabbixHostResource ByName(string hostName)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(hostName);
         Client.ThrowIfDisposed();
-        return new ZabbixHostNode(Client, Selection with { Host = hostName });
+        return new ZabbixHostResource(Client, Selection with { Host = hostName });
     }
 
     /// <summary>
-    /// Gets one host of this set, by id: <c>HostGroups.ByName("Linux").Hosts.ById(10084)</c>, the same node as by name. A group's host is
+    /// Gets one host of this set, by id: <c>HostGroups.ByName("Linux").Hosts.ById(10084)</c>, the same resource as by name. A group's host is
     /// read, changed and deleted only while it's in the group. No call is made until it's asked.
     /// </summary>
     /// <param name="hostId">The host's id.</param>
-    /// <returns>The host's node.</returns>
-    public virtual ZabbixHostNode ById(ZabbixHostId hostId)
+    /// <returns>The host's resource.</returns>
+    public virtual ZabbixHostResource ById(ZabbixHostId hostId)
     {
         Client.ThrowIfDisposed();
-        return new ZabbixHostNode(Client, Selection with { HostId = hostId });
+        return new ZabbixHostResource(Client, Selection with { HostId = hostId });
     }
 
     /// <inheritdoc/>
     /// <exception cref="ZabbixNotFoundException">The group does not exist.</exception>
-    public virtual async IAsyncEnumerator<ZabbixHostNode> GetAsyncEnumerator(CancellationToken cancellationToken = default)
+    public virtual async IAsyncEnumerator<ZabbixHostResource> GetAsyncEnumerator(CancellationToken cancellationToken = default)
     {
         IReadOnlyList<ZabbixHostGroupId>? groups = null;
         if (Selection.HasGroup)
@@ -61,7 +62,7 @@ public class ZabbixHostScope : ZabbixNode, IAsyncEnumerable<ZabbixHostNode>
         }
         await foreach (ZabbixHost host in Client.Hosts.EnumerateAsync(new ZabbixHostGetParameters { Output = s_hostFields, GroupIds = groups }, cancellationToken).ConfigureAwait(false))
         {
-            if (host.HostName is { } name) yield return new ZabbixHostNode(Client, Selection with { Host = name, HostId = host.HostId });
+            if (host.HostName is { } name) yield return new ZabbixHostResource(Client, Selection with { Host = name, HostId = host.HostId });
         }
     }
 }

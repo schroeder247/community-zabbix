@@ -21,10 +21,10 @@ public sealed class AgentLifecycleTests
         // store and its sender are released, not left to the collector.
         var built = new List<ZabbixStore<ZabbixValue>>();
         var options = new ZabbixPushAgentOptions { HostName = "web-01", ServerActive = "127.0.0.1:10051,127.0.0.2:10051" };
-        options.Storage = (_, policy, loggers, time, meters) =>
+        options.Storage = context =>
         {
             if (built.Count == 1) return built[0];
-            var store = new ZabbixMemoryStore<ZabbixValue>(policy, loggers, time, meters);
+            var store = new ZabbixMemoryStore<ZabbixValue>(context.Policy, context.LoggerFactory, context.TimeProvider, context.MeterFactory);
             built.Add(store);
             return store;
         };
@@ -46,7 +46,7 @@ public sealed class AgentLifecycleTests
             ServerActive = "127.0.0.1:10051",
             Connection = { Tls = new ZabbixTlsOptions { Mode = ZabbixTlsConnectMode.Certificate, CaFile = absent, CertificateFile = absent, KeyFile = absent } },
         };
-        options.Storage = (_, policy, loggers, time, meters) => built = new ZabbixMemoryStore<ZabbixValue>(policy, loggers, time, meters);
+        options.Storage = context => built = new ZabbixMemoryStore<ZabbixValue>(context.Policy, context.LoggerFactory, context.TimeProvider, context.MeterFactory);
         await using var agent = new ZabbixPushAgent(options);
 
         await Assert.ThrowsAnyAsync<Exception>(() => agent.StartAsync(TestContext.Current.CancellationToken));   // the certificate's files can't be read
@@ -207,7 +207,7 @@ public sealed class AgentLifecycleTests
         }
         ZabbixMemoryStore<ZabbixValue>? store = null;
         services.AddZabbixPushAgent("edge").AddSource(_ => Source()).AddServerActive(new DnsEndPoint("127.0.0.1", silent.Node.Port))
-            .UseStore((policy, loggers, time, meters) => store = new ZabbixMemoryStore<ZabbixValue>(policy, loggers, time, meters))
+            .UseStore(context => store = new ZabbixMemoryStore<ZabbixValue>(context.Policy, context.LoggerFactory, context.TimeProvider, context.MeterFactory))
             .Configure(o => { o.Send.BatchSize = 1; o.Connection.Timeout = TimeSpan.FromMinutes(5); });
         using ServiceProvider provider = services.BuildValidated();
         IHostedLifecycleService hosted = Assert.IsAssignableFrom<IHostedLifecycleService>(provider.GetServices<IHostedService>().Single());
@@ -237,7 +237,7 @@ public sealed class AgentLifecycleTests
         await using var silent = new FramesTests.Peer(FramesTests.Peer.Stall);              // takes the first batch, never answers
         ZabbixMemoryStore<ZabbixValue>? store = null;
         ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("edge").AddSource(_ => Three()).AddServerActive(new DnsEndPoint("127.0.0.1", silent.Node.Port))
-            .UseStore((policy, loggers, time, meters) => store = new ZabbixMemoryStore<ZabbixValue>(policy, loggers, time, meters))
+            .UseStore(context => store = new ZabbixMemoryStore<ZabbixValue>(context.Policy, context.LoggerFactory, context.TimeProvider, context.MeterFactory))
             .Configure(o => { o.Send.BatchSize = 1; o.Connection.Timeout = TimeSpan.FromMinutes(5); }).Build();
         await agent.StartAsync(TestContext.Current.CancellationToken);
         await silent.Frames.Reader.ReadAsync(TestContext.Current.CancellationToken).AsTask().WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);

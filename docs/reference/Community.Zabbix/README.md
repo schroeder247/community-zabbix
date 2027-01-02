@@ -458,10 +458,10 @@ Read and change the server-wide settings, and see how the server is doing: its s
 | [Set-ZbxSetting](Set-ZbxSetting.md) | Changes the frontend's global settings. |
 | [Get-ZbxHousekeeping](Get-ZbxHousekeeping.md) | Gets the server's housekeeping settings. |
 | [Set-ZbxHousekeeping](Set-ZbxHousekeeping.md) | Changes how long the server keeps history, trends, events and records. |
-| [Get-ZbxRegExp](Get-ZbxRegExp.md) | Gets the global regular expressions that log items and discovery filters refer to. |
-| [New-ZbxRegExp](New-ZbxRegExp.md) | Creates a global regular expression. |
-| [Remove-ZbxRegExp](Remove-ZbxRegExp.md) | Removes global regular expressions. |
-| [Set-ZbxRegExp](Set-ZbxRegExp.md) | Changes a global regular expression. |
+| [Get-ZbxRegularExpression](Get-ZbxRegularExpression.md) | Gets the global regular expressions that log items and discovery filters refer to. |
+| [New-ZbxRegularExpression](New-ZbxRegularExpression.md) | Creates a global regular expression. |
+| [Remove-ZbxRegularExpression](Remove-ZbxRegularExpression.md) | Removes global regular expressions. |
+| [Set-ZbxRegularExpression](Set-ZbxRegularExpression.md) | Changes a global regular expression. |
 | [Get-ZbxConnector](Get-ZbxConnector.md) | Gets the connectors that stream item values and events to other systems. |
 | [New-ZbxConnector](New-ZbxConnector.md) | Creates a connector. |
 | [Remove-ZbxConnector](Remove-ZbxConnector.md) | Removes connectors. |
@@ -470,7 +470,7 @@ Read and change the server-wide settings, and see how the server is doing: its s
 | [New-ZbxModule](New-ZbxModule.md) | Creates a frontend module. |
 | [Remove-ZbxModule](Remove-ZbxModule.md) | Removes frontend modules. |
 | [Set-ZbxModule](Set-ZbxModule.md) | Changes a frontend module. |
-| [New-ZbxRegExpExpression](New-ZbxRegExpExpression.md) | Builds a regular expression part for the -Expression of New-ZbxRegExp and Set-ZbxRegExp. |
+| [New-ZbxRegularExpressionPart](New-ZbxRegularExpressionPart.md) | Builds a regular expression part for the -Expression of New-ZbxRegularExpression and Set-ZbxRegularExpression. |
 
 ### Troubleshooting and telemetry
 
@@ -554,7 +554,7 @@ Read the Zabbix errors of the session in full, and export the module's logs, tra
 | [Get-ZbxProxy](Get-ZbxProxy.md) | [Proxies](#proxies) |
 | [Get-ZbxProxyGroup](Get-ZbxProxyGroup.md) | [Proxies](#proxies) |
 | [Get-ZbxQueue](Get-ZbxQueue.md) | [Server settings and status](#server-settings-and-status) |
-| [Get-ZbxRegExp](Get-ZbxRegExp.md) | [Server settings and status](#server-settings-and-status) |
+| [Get-ZbxRegularExpression](Get-ZbxRegularExpression.md) | [Server settings and status](#server-settings-and-status) |
 | [Get-ZbxReport](Get-ZbxReport.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
 | [Get-ZbxRole](Get-ZbxRole.md) | [Users and access](#users-and-access) |
 | [Get-ZbxScript](Get-ZbxScript.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
@@ -661,8 +661,8 @@ Read the Zabbix errors of the session in full, and export the module's logs, tra
 | [New-ZbxProxyApm](New-ZbxProxyApm.md) | [Proxies](#proxies) |
 | [New-ZbxProxyApmAttribute](New-ZbxProxyApmAttribute.md) | [Proxies](#proxies) |
 | [New-ZbxProxyGroup](New-ZbxProxyGroup.md) | [Proxies](#proxies) |
-| [New-ZbxRegExp](New-ZbxRegExp.md) | [Server settings and status](#server-settings-and-status) |
-| [New-ZbxRegExpExpression](New-ZbxRegExpExpression.md) | [Server settings and status](#server-settings-and-status) |
+| [New-ZbxRegularExpression](New-ZbxRegularExpression.md) | [Server settings and status](#server-settings-and-status) |
+| [New-ZbxRegularExpressionPart](New-ZbxRegularExpressionPart.md) | [Server settings and status](#server-settings-and-status) |
 | [New-ZbxReport](New-ZbxReport.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
 | [New-ZbxReportUser](New-ZbxReportUser.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
 | [New-ZbxReportUserGroup](New-ZbxReportUserGroup.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
@@ -729,7 +729,7 @@ Read the Zabbix errors of the session in full, and export the module's logs, tra
 | [Remove-ZbxNetworkDiscoveryRule](Remove-ZbxNetworkDiscoveryRule.md) | [Network discovery and autoregistration](#network-discovery-and-autoregistration) |
 | [Remove-ZbxProxy](Remove-ZbxProxy.md) | [Proxies](#proxies) |
 | [Remove-ZbxProxyGroup](Remove-ZbxProxyGroup.md) | [Proxies](#proxies) |
-| [Remove-ZbxRegExp](Remove-ZbxRegExp.md) | [Server settings and status](#server-settings-and-status) |
+| [Remove-ZbxRegularExpression](Remove-ZbxRegularExpression.md) | [Server settings and status](#server-settings-and-status) |
 | [Remove-ZbxReport](Remove-ZbxReport.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
 | [Remove-ZbxRole](Remove-ZbxRole.md) | [Users and access](#users-and-access) |
 | [Remove-ZbxScript](Remove-ZbxScript.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |
@@ -781,7 +781,7 @@ Read the Zabbix errors of the session in full, and export the module's logs, tra
 | [Set-ZbxNetworkDiscoveryRule](Set-ZbxNetworkDiscoveryRule.md) | [Network discovery and autoregistration](#network-discovery-and-autoregistration) |
 | [Set-ZbxProxy](Set-ZbxProxy.md) | [Proxies](#proxies) |
 | [Set-ZbxProxyGroup](Set-ZbxProxyGroup.md) | [Proxies](#proxies) |
-| [Set-ZbxRegExp](Set-ZbxRegExp.md) | [Server settings and status](#server-settings-and-status) |
+| [Set-ZbxRegularExpression](Set-ZbxRegularExpression.md) | [Server settings and status](#server-settings-and-status) |
 | [Set-ZbxReport](Set-ZbxReport.md) | [Dashboards, maps and reports](#dashboards-maps-and-reports) |
 | [Set-ZbxRole](Set-ZbxRole.md) | [Users and access](#users-and-access) |
 | [Set-ZbxScript](Set-ZbxScript.md) | [Actions, notifications and scripts](#actions-notifications-and-scripts) |

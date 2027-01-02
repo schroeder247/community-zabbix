@@ -32,7 +32,7 @@ function Get-FieldValue($p) {
         'New-ZbxCorrelation/Filter' { return @{ evaltype=0; conditions=@() } }
         'New-ZbxHttpTest/Step' { return @{ name='home'; url='http://localhost/' } }
         'New-ZbxIconMap/Mapping' { return @{ iconid='42'; inventory_link=1; expression='example' } }
-        'New-ZbxRegExp/Expression' { return @{ expression_type=0; expression='example' } }
+        'New-ZbxRegularExpression/Expression' { return @{ expression_type=0; expression='example' } }
         'New-ZbxValueMap/Mapping' { return @{ newvalue='example' } }
     }
     if ($type.Name -eq 'ZabbixItemType' -and $p.Name -eq 'Type') { return 'Trapper' }
@@ -69,6 +69,7 @@ foreach ($cmd in Get-Command -Module Community.Zabbix -CommandType Cmdlet) {
         'DiscoveredHost' { 'dhost' }
         'DiscoveredService' { 'dservice' }
         'Setting' { 'settings' }
+        'RegularExpression' { 'regexp' }
         default { $_.ToLowerInvariant() }
     }
     $base = $cmd.ImplementingType.BaseType.Name

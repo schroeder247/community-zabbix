@@ -13,7 +13,7 @@ using Community.Zabbix;
 
 string token = Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!;          // never a token in source
 await using var zabbix = new ZabbixClient("https://zabbix.example/", token);
-await foreach (ZabbixValue value in zabbix.Hosts.ByName("web-01").GetLatestAsync())
+await foreach (ZabbixValue value in zabbix.Hosts.ByName("web-01").EnumerateLastValuesAsync())
     Console.WriteLine($"{value.Key} = {value.Value}");
 ```
 

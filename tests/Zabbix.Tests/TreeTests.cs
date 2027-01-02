@@ -63,10 +63,10 @@ public sealed class TreeTests
     {
         using Tree tree = Build();
 
-        await tree.Server.GetLatestAsync(TestContext.Current.CancellationToken).CountAsync(cancellationToken: TestContext.Current.CancellationToken);
-        await tree.Server.HostGroups.ByName("Linux servers").GetLatestAsync(TestContext.Current.CancellationToken).CountAsync(cancellationToken: TestContext.Current.CancellationToken);
-        await tree.Server.Hosts.ByName("web-01").GetLatestAsync(TestContext.Current.CancellationToken).CountAsync(cancellationToken: TestContext.Current.CancellationToken);
-        await tree.Server.Hosts.ByName("web-01").Items.ByKey("system.cpu.load[all,avg1]").GetLatestAsync(TestContext.Current.CancellationToken).CountAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await tree.Server.EnumerateLastValuesAsync(TestContext.Current.CancellationToken).CountAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await tree.Server.HostGroups.ByName("Linux servers").EnumerateLastValuesAsync(TestContext.Current.CancellationToken).CountAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await tree.Server.Hosts.ByName("web-01").EnumerateLastValuesAsync(TestContext.Current.CancellationToken).CountAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await tree.Server.Hosts.ByName("web-01").Items.ByKey("system.cpu.load[all,avg1]").EnumerateLastValuesAsync(TestContext.Current.CancellationToken).CountAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         JsonElement[] calls = [.. tree.Api.ParamsOf("item.get")];
         Assert.Equal(4, calls.Length);
@@ -83,7 +83,7 @@ public sealed class TreeTests
     {
         using Tree tree = Build();
 
-        await tree.Server.Hosts.ByName("web-01").Items.ByKey("k[\"a\"]").GetLatestAsync(TestContext.Current.CancellationToken).CountAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await tree.Server.Hosts.ByName("web-01").Items.ByKey("k[\"a\"]").EnumerateLastValuesAsync(TestContext.Current.CancellationToken).CountAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal("k[\"a\"]", tree.Api.ParamsOf("item.get").Single().GetProperty("filter").GetProperty("key_")[0].GetString());
     }
@@ -93,7 +93,7 @@ public sealed class TreeTests
     {
         using Tree tree = Build();
 
-        List<ZabbixValue> values = await tree.Server.GetLatestAsync(TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
+        List<ZabbixValue> values = await tree.Server.EnumerateLastValuesAsync(TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(2, values.Count);                                                  // the never-collected item yields nothing
         Assert.Equal("web-01", values[0].HostName);
@@ -109,8 +109,8 @@ public sealed class TreeTests
             .On("host.get", """[{"hostid":"10","host":"web-01","name":"Web 01","status":"0"},{"hostid":"11","host":"db-01","name":"DB 01","status":"0"}]""")
             .On("hostgroup.get", """[{"groupid":"2","name":"Linux servers"}]"""));
 
-        List<ZabbixHostNode> hosts = await tree.Server.HostGroups.ByName("Linux servers").Hosts.ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
-        List<ZabbixItemNode> items = await tree.Server.Hosts.ByName("web-01").Items.ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
+        List<ZabbixHostResource> hosts = await tree.Server.HostGroups.ByName("Linux servers").Hosts.ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
+        List<ZabbixHostItemResource> items = await tree.Server.Hosts.ByName("web-01").Items.ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(["web-01", "db-01"], hosts.Select(host => host.HostName));
         Assert.Equal("2", tree.Api.ParamsOf("host.get").Single().GetProperty("groupids")[0].GetString());
@@ -124,7 +124,7 @@ public sealed class TreeTests
         using Tree tree = Build(api => api.On("hostgroup.get", "[]").On("item.get", "[]"));
 
         ZabbixNotFoundException enumerated = await Assert.ThrowsAsync<ZabbixNotFoundException>(async () => await tree.Server.HostGroups.ByName("nope").Hosts.ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
-        ZabbixNotFoundException read = await Assert.ThrowsAsync<ZabbixNotFoundException>(async () => await tree.Server.HostGroups.ByName("nope").GetLatestAsync(TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
+        ZabbixNotFoundException read = await Assert.ThrowsAsync<ZabbixNotFoundException>(async () => await tree.Server.HostGroups.ByName("nope").EnumerateLastValuesAsync(TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Equal(("hostgroup", "nope"), (enumerated.ObjectType, enumerated.Name));
         Assert.Equal(("hostgroup", "nope"), (read.ObjectType, read.Name));
@@ -136,7 +136,7 @@ public sealed class TreeTests
     {
         using Tree tree = Build(api => api.On("item.get", "[]").On("host.get", "[]"));
 
-        ZabbixNotFoundException missing = await Assert.ThrowsAsync<ZabbixNotFoundException>(async () => await tree.Server.Hosts.ByName("typo").GetLatestAsync(TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
+        ZabbixNotFoundException missing = await Assert.ThrowsAsync<ZabbixNotFoundException>(async () => await tree.Server.Hosts.ByName("typo").EnumerateLastValuesAsync(TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Equal(("host", "typo"), (missing.ObjectType, missing.Name));
         Assert.Equal("""["typo"]""", tree.Api.ParamsOf("host.get").Single().GetProperty("filter").GetProperty("host").GetRawText());
@@ -147,7 +147,7 @@ public sealed class TreeTests
     {
         using Tree tree = Build(api => api.On("item.get", "[]").On("host.get", """[{"hostid":"10"}]"""));
 
-        Assert.Empty(await tree.Server.Hosts.ByName("empty-01").GetLatestAsync(TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Empty(await tree.Server.Hosts.ByName("empty-01").EnumerateLastValuesAsync(TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
     }
 
     [Theory]
@@ -180,7 +180,7 @@ public sealed class TreeTests
             """;
         using Tree tree = Build(api => api.On("item.get", items));
 
-        List<ZabbixValue> values = await tree.Server.Hosts.ByName("web-01").GetLatestAsync(TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
+        List<ZabbixValue> values = await tree.Server.Hosts.ByName("web-01").EnumerateLastValuesAsync(TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal("net.tcp.service[tcp,,[80,443]]", Assert.Single(values).Key.ToString());   // an array key Zabbix accepts is read
         Assert.Single(tree.Logs.GetSnapshot(), record => record.Id.Id == 5005);
@@ -199,7 +199,7 @@ public sealed class TreeTests
         }
         using Tree tree = Build(api => api.On("item.get", Items).On("history.get", table.Answer));
 
-        List<ZabbixValue> history = await tree.Server.Hosts.ByName("web-01").GetHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S - 1), cancellationToken: TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
+        List<ZabbixValue> history = await tree.Server.Hosts.ByName("web-01").EnumerateHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S - 1), cancellationToken: TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(6000 + 20 + 10, history.Count);
         Assert.Equal(history.Count, history.Select(value => (value.Key, value.Instant)).Distinct().Count());             // each row exactly once
@@ -231,7 +231,7 @@ public sealed class TreeTests
         using (var root = new Activity("history page test"))
         {
             trace = root.Start().TraceId;
-            await tree.Server.Hosts.ByName("web-01").GetHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
+            await tree.Server.Hosts.ByName("web-01").EnumerateHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
         }
 
         Activity[] pages;
@@ -253,7 +253,7 @@ public sealed class TreeTests
         using Tree tree = Build(api => api.On("item.get", Items).On("history.get", table.Answer));
 
         List<ZabbixValue> history = await tree.Server.Hosts.ByName("web-01")
-            .GetHistoryAsync(new ZabbixClock(S, 500).ToDateTimeOffset(), new ZabbixClock(S + 1, 0).ToDateTimeOffset(), TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
+            .EnumerateHistoryAsync(new ZabbixClock(S, 500).ToDateTimeOffset(), new ZabbixClock(S + 1, 0).ToDateTimeOffset(), TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(["in"], history.Select(value => value.Value));
     }
@@ -271,7 +271,7 @@ public sealed class TreeTests
         }
         using Tree tree = Build(api => api.On("item.get", Items).On("history.get", Page));
 
-        List<ZabbixValue> history = await tree.Server.Hosts.ByName("web-01").GetHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
+        List<ZabbixValue> history = await tree.Server.Hosts.ByName("web-01").EnumerateHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(10, history.Count);
         Assert.Contains(tree.Logs.GetSnapshot(), record => record.Id.Id == 5007);
@@ -284,7 +284,7 @@ public sealed class TreeTests
             ? $$"""[{"itemid":"1","clock":"{{S}}","ns":"0","value":"ok"},{"itemid":"1","ns":"0","value":"no clock"}]"""
             : "[]"));
 
-        List<ZabbixValue> history = await tree.Server.Hosts.ByName("web-01").GetHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
+        List<ZabbixValue> history = await tree.Server.Hosts.ByName("web-01").EnumerateHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(["ok"], history.Select(value => value.Value));
         Assert.Contains(tree.Logs.GetSnapshot(), record => record.Id.Id == 5008);
@@ -297,7 +297,7 @@ public sealed class TreeTests
         var table = new FakeHistory().Add("1", ZabbixItemValueType.Float, S, 0, "x");
         using Tree tree = Build(api => api.On("item.get", Items).On("history.get", table.Answer));
 
-        await tree.Server.Hosts.ByName("web-01").GetHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await tree.Server.Hosts.ByName("web-01").EnumerateHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         IReadOnlyList<Activity> pages = [.. capture.Spans.Where(span => span.OperationName == ZabbixTreeTelemetry.HistoryPageSpan)];
         Assert.Equal(2, pages.Count);                                                        // one per value type the host has
@@ -322,10 +322,10 @@ public sealed class TreeTests
         // Absence is answered one way at every depth: an item node whose key the host does not have is
         // not "an item that never collected".
         using Tree tree = Build(api => api.On("item.get", "[]").On("host.get", """[{"hostid":"10"}]"""));
-        ZabbixItemNode item = tree.Server.Hosts.ByName("web-01").Items.ByKey("no.such.key");
+        ZabbixHostItemResource item = tree.Server.Hosts.ByName("web-01").Items.ByKey("no.such.key");
 
         ZabbixNotFoundException read = await Assert.ThrowsAsync<ZabbixNotFoundException>(async () => await item.GetLastAsync(TestContext.Current.CancellationToken));
-        ZabbixNotFoundException history = await Assert.ThrowsAsync<ZabbixNotFoundException>(async () => await item.GetHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
+        ZabbixNotFoundException history = await Assert.ThrowsAsync<ZabbixNotFoundException>(async () => await item.EnumerateHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Equal(("item", "no.such.key"), (read.ObjectType, read.Name));
         Assert.Equal(("item", "no.such.key"), (history.ObjectType, history.Name));
@@ -338,7 +338,7 @@ public sealed class TreeTests
     {
         const string never = """[{"itemid":"3","hostid":"11","key_":"agent.ping","value_type":"3","lastvalue":"","lastclock":"0","lastns":"0","hosts":[{"hostid":"11","host":"db-01"}]}]""";
         using Tree tree = Build(api => api.On("item.get", never).On("history.get", "[]"));
-        ZabbixItemNode ping = tree.Server.Hosts.ByName("db-01").Items.ByKey("agent.ping");
+        ZabbixHostItemResource ping = tree.Server.Hosts.ByName("db-01").Items.ByKey("agent.ping");
 
         Assert.Null(await ping.FindLastAsync(TestContext.Current.CancellationToken));
         ZabbixNotFoundException got = await Assert.ThrowsAsync<ZabbixNotFoundException>(() => ping.GetLastAsync(TestContext.Current.CancellationToken));
@@ -369,7 +369,7 @@ public sealed class TreeTests
             .Add("6", ZabbixItemValueType.Json, S, 2, "{}");
         using Tree tree = Build(api => api.On("apiinfo.version", $"\"{version}\"").On("item.get", items).On("history.get", table.Answer));
 
-        List<ZabbixValue> history = await tree.Server.Hosts.ByName("web-01").GetHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
+        List<ZabbixValue> history = await tree.Server.Hosts.ByName("web-01").EnumerateHistoryAsync(DateTimeOffset.FromUnixTimeSeconds(S), cancellationToken: TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(["1.5", "AAEC", "{}"], history.Select(value => value.Value));
         foreach (JsonElement call in tree.Api.ParamsOf("history.get"))
@@ -386,7 +386,7 @@ public sealed class TreeTests
     {
         using Tree tree = Build();
 
-        int count = await tree.Server.AllHosts.GetLatestAsync(TestContext.Current.CancellationToken).CountAsync(cancellationToken: TestContext.Current.CancellationToken);
+        int count = await tree.Server.AllHosts.EnumerateLastValuesAsync(TestContext.Current.CancellationToken).CountAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(2, count);
         Assert.Single(tree.Api.ParamsOf("item.get"));

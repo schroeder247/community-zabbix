@@ -9,7 +9,7 @@ Builds a set of proxy telemetry settings for the -Apm of New-ZbxProxy and Set-Zb
 
 ```
 New-ZbxProxyApm
-   [-DataCollectionStatus]
+   [-DataCollectionEnabled]
    [-MaxMessagesPerSecond <int>]
    [-AdditionalResourceAttribute <ZabbixProxyApmAdditionalResourceAttributeRequest[]>]
    [<CommonParameters>]
@@ -24,14 +24,14 @@ The settings say whether a proxy takes telemetry data, and how much (Zabbix 8.0 
 ### Example 1: Let a proxy take application data
 
 ```powershell
-New-ZbxProxyApm -DataCollectionStatus -MaxMessagesPerSecond 1000 -AdditionalResourceAttribute (New-ZbxProxyApmAttribute 'site' 'dmz' -SignalType Traces)
+New-ZbxProxyApm -DataCollectionEnabled -MaxMessagesPerSecond 1000 -AdditionalResourceAttribute (New-ZbxProxyApmAttribute 'site' 'dmz' -SignalType Traces)
 ```
 
 The settings go to New-ZbxProxy or Set-ZbxProxy -Apm (Zabbix 8.0 and later); the attribute is added to all it receives.
 
 ## PARAMETERS
 
-### -DataCollectionStatus
+### -DataCollectionEnabled
 
 Whether the proxy collects APM data, the traces, metrics and logs its OpenTelemetry receiver accepts. Off by default.
 
@@ -82,7 +82,7 @@ This command supports the common parameters: `-Debug`, `-ErrorAction`, `-ErrorVa
 
 ## INPUTS
 
-- `SwitchParameter`: Bound to -DataCollectionStatus (ByPropertyName). A switch.
+- `SwitchParameter`: Bound to -DataCollectionEnabled (ByPropertyName). A switch.
 - `int`: Bound to -MaxMessagesPerSecond (ByPropertyName). A number.
 - `ZabbixProxyApmAdditionalResourceAttributeRequest[]`: Bound to -AdditionalResourceAttribute (ByPropertyName). A resource attribute a proxy adds to the APM data it collects.
 

@@ -378,7 +378,7 @@ foreach (ZabbixQueueDelays row in await wire.GetQueueAsync(ZabbixQueueOverview.B
 `wire.Queue` asks the same questions as a query, with what each one sends:
 
 ```csharp
-long stuck = await wire.Queue.Where(q => q.Delay >= TimeSpan.FromMinutes(5) && q.Delay < TimeSpan.FromMinutes(10)).CountAsync();
+int stuck = await wire.Queue.Where(q => q.Delay >= TimeSpan.FromMinutes(5) && q.Delay < TimeSpan.FromMinutes(10)).CountAsync();
 IReadOnlyList<ZabbixQueuedItem> worst = await wire.Queue.Take(20).ToListAsync();
 IReadOnlyList<ZabbixQueueDelays> byProxy = await wire.Queue.CountByAsync(q => q.Proxy);
 ```
@@ -472,7 +472,7 @@ The builder's verbs set what `ZabbixWireClientOptions` holds, in the order you c
 | `WithBatchSize`, `WithCheckTimeout` | The most values one frame carries, and how long an agent may take to answer. |
 | `ConfigureResilience`, `AddResilience` | How a call is retried, and a strategy that runs inside the retry. See [Retry a call](#retry-a-call). |
 | `Configure` | Any option, through a delegate. |
-| `Bind` | The options in a configuration section, keyed by their names. |
+| `Bind`, `BindConfiguration` | The options in a configuration section, keyed by their names: a section you hold, or the path of one in the host's configuration. |
 | `UseLogging`, `UseTimeProvider`, `UseMeterFactory` | Where the client logs, the clock it reads, and the meters it counts on. Only the builder from `CreateBuilder()` has these: in a host, the client uses the host's. |
 
 The connection verbs, `WithPsk` through `WithCompression`, are the ones the agents' and the proxies' builders have too. The two

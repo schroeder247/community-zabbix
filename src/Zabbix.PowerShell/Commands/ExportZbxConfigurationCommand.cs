@@ -11,7 +11,7 @@ namespace Community.Zabbix.PowerShell.Commands;
 /// <para type="synopsis">Exports hosts, templates and other objects as a document (<c>configuration.export</c>).</para>
 /// <para type="description">
 /// Name what to export with <c>-HostGroup</c>, <c>-TemplateGroup</c>, <c>-HostReference</c>, <c>-Template</c>, <c>-Map</c>,
-/// <c>-MediaType</c>, <c>-Dashboard</c>, <c>-Image</c> and <c>-RegExp</c>, or pipe the objects in (e.g. from
+/// <c>-MediaType</c>, <c>-Dashboard</c>, <c>-Image</c> and <c>-RegularExpression</c>, or pipe the objects in (e.g. from
 /// <c>Get-ZbxHost</c>): everything the pipeline brings is one export, written once when it ends. A host group exports
 /// with the hosts in it, and a template group with the templates in it, so a group export can be imported as it stands.
 /// Hosts and templates are exported <c>-BatchSize</c> at a time (a single large export exhausts the frontend's PHP
@@ -96,12 +96,12 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
     [ZabbixCompleter<ZabbixImage>]
     public ZabbixReference<ZabbixImage>[]? Image { get; set; }
 
-    /// <summary>The global regular expressions to export: names, ids, or the objects <c>Get-ZbxRegExp</c> writes. Needs Zabbix 8.0 or later.</summary>
+    /// <summary>The global regular expressions to export: names, ids, or the objects <c>Get-ZbxRegularExpression</c> writes. Needs Zabbix 8.0 or later.</summary>
     [Parameter(ValueFromPipelineByPropertyName = true)]
-    [Alias("RegExpId")]
-    [ZabbixReference<ZabbixRegExp>]
-    [ZabbixCompleter<ZabbixRegExp>]
-    public ZabbixReference<ZabbixRegExp>[]? RegExp { get; set; }
+    [Alias("RegularExpressionId")]
+    [ZabbixReference<ZabbixRegularExpression>]
+    [ZabbixCompleter<ZabbixRegularExpression>]
+    public ZabbixReference<ZabbixRegularExpression>[]? RegularExpression { get; set; }
 
     /// <summary>
     /// The piped object, which the parameters above read by property name: an object a <c>Get-</c> command wrote (a host
@@ -179,7 +179,7 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
     private readonly List<ZabbixReference<ZabbixMediaType>> _mediaTypes = [];
     private readonly List<ZabbixReference<ZabbixDashboard>> _dashboards = [];
     private readonly List<ZabbixReference<ZabbixImage>> _images = [];
-    private readonly List<ZabbixReference<ZabbixRegExp>> _regExps = [];
+    private readonly List<ZabbixReference<ZabbixRegularExpression>> _regularExpressions = [];
 
     // Whether a record was taken: a pipeline whose every object was refused, or that brought none, exports nothing.
     private bool _taken;
@@ -203,7 +203,7 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
             Gather(nameof(MediaType), MediaType, _mediaTypes);
             Gather(nameof(Dashboard), Dashboard, _dashboards);
             Gather(nameof(Image), Image, _images);
-            Gather(nameof(RegExp), RegExp, _regExps);
+            Gather(nameof(RegularExpression), RegularExpression, _regularExpressions);
         }
         finally
         {
@@ -224,7 +224,7 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
         if (!_taken) return;
         Progress.Select((HostGroup?.Length ?? 0) + (TemplateGroup?.Length ?? 0) + (HostReference?.Length ?? 0)
             + (Template?.Length ?? 0) + (Map?.Length ?? 0) + (MediaType?.Length ?? 0)
-            + (Dashboard?.Length ?? 0) + (Image?.Length ?? 0) + (RegExp?.Length ?? 0));
+            + (Dashboard?.Length ?? 0) + (Image?.Length ?? 0) + (RegularExpression?.Length ?? 0));
         string? file = null;
         ZabbixConfigurationFormat? format = Format;
         if ((Path ?? LiteralPath) is { } written)
@@ -261,7 +261,7 @@ public sealed class ExportZbxConfigurationCommand : ZabbixServerCmdlet
                 MediaTypes = ZabbixIdValues.Ids<ZabbixMediaTypeId>(await IdsAsync(nameof(MediaType), MediaType, _mediaTypes, cancellationToken).ConfigureAwait(false)),
                 Dashboards = ZabbixIdValues.Ids<ZabbixTemplateDashboardId>(await IdsAsync(nameof(Dashboard), Dashboard, _dashboards, cancellationToken).ConfigureAwait(false)),
                 Images = ZabbixIdValues.Ids<ZabbixImageId>(await IdsAsync(nameof(Image), Image, _images, cancellationToken).ConfigureAwait(false)),
-                GlobalRegexes = ZabbixIdValues.Ids<ZabbixRegExpId>(await IdsAsync(nameof(RegExp), RegExp, _regExps, cancellationToken).ConfigureAwait(false)),
+                GlobalRegularExpressions = ZabbixIdValues.Ids<ZabbixRegularExpressionId>(await IdsAsync(nameof(RegularExpression), RegularExpression, _regularExpressions, cancellationToken).ConfigureAwait(false)),
             };
             // Objects named and none of one kind found (each a not-found error already): an export of the rest would leave
             // out what was asked for, and one of nothing would replace -Path with an empty document.
