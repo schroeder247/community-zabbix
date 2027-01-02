@@ -62,9 +62,9 @@ The sections up to [Run it](#run-it) each add to it, in order.
 using System.Net;
 using Community.Zabbix;
 
-var endpoint = new Uri(args[0]);                               // https://zabbix.example/
-string token = (await File.ReadAllTextAsync(args[1])).Trim();  // zabbix.token
-string trapper = args[2];                                      // zabbix.example:10051
+var endpoint = new Uri(args[0]);                              // https://zabbix.example/
+string token = (await File.ReadAllTextAsync(args[1])).Trim(); // zabbix.token
+string trapper = args[2];                                     // zabbix.example:10051
 
 await using var zabbix = new ZabbixClient(endpoint, token);
 Console.WriteLine($"Zabbix API {await zabbix.GetApiVersionAsync()}");
@@ -88,11 +88,13 @@ try
 {
     groupId = await zabbix.HostGroups.CreateAsync("Getting started");
     hostId = await zabbix.Hosts.CreateAsync(hostName, [groupId.Value]);
-    ZabbixItemKey<ulong> requests = new("app.requests");                 // the item's key, and the type of its values
+    // the item's key, and the type of its values
+    ZabbixItemKey<ulong> requests = new("app.requests");
     await zabbix.Items.CreateAsync(hostId.Value, requests, ZabbixItemType.Trapper, item =>
     {
         item.Name = "Requests";
-        item.TrapperHosts = [IPNetwork.Parse("0.0.0.0/0"), IPNetwork.Parse("::/0")];   // who may send to it
+        // who may send to it
+        item.TrapperHosts = [IPNetwork.Parse("0.0.0.0/0"), IPNetwork.Parse("::/0")];
     });
     Console.WriteLine($"created {hostName} ({hostId})");
 ```
@@ -166,13 +168,15 @@ The item's `ZabbixItemKey<T>` sends the value too. Passing anything but a `ulong
         do
         {
             sent = await wire.SendAsync(hostName, requests, 42UL, stop.Token);
-            if (sent.Processed == 0) await Task.Delay(TimeSpan.FromSeconds(5), stop.Token);
+            if (sent.Processed == 0)
+                await Task.Delay(TimeSpan.FromSeconds(5), stop.Token);
         }
         while (sent.Processed == 0);
     }
     catch (OperationCanceledException) when (stop.IsCancellationRequested)
     {
-        Console.WriteLine("sent:   the server took no value: check the host's name, the item, and its TrapperHosts");
+        Console.WriteLine(
+            "sent:   the server took no value: check the host's name, the item, and its TrapperHosts");
         return 1;
     }
     Console.WriteLine($"sent:   processed={sent.Processed} failed={sent.Failed}");
@@ -230,8 +234,10 @@ catch (ZabbixApiException refused)
 }
 finally
 {
-    if (hostId is { } host) await zabbix.Hosts.DeleteAsync(host);
-    if (groupId is { } group) await zabbix.HostGroups.DeleteAsync(group);
+    if (hostId is { } host)
+        await zabbix.Hosts.DeleteAsync(host);
+    if (groupId is { } group)
+        await zabbix.HostGroups.DeleteAsync(group);
     Console.WriteLine(groupId is null ? "created nothing" : "deleted");
 }
 ```
@@ -263,8 +269,8 @@ Every object has a page in the web frontend. Add this after the program reads th
 
 ```csharp
 ZabbixFrontend frontend = await zabbix.GetFrontendAsync();
-Console.WriteLine(frontend.UriFor(hosts[0]));                         // the host's form
-Console.WriteLine(frontend.UriFor(hosts[0], ZabbixPageView.Latest));  // its latest data
+Console.WriteLine(frontend.UriFor(hosts[0]));                        // the host's form
+Console.WriteLine(frontend.UriFor(hosts[0], ZabbixPageView.Latest)); // its latest data
 ```
 
 If the frontend isn't at the API's address, set `ZabbixClientOptions.FrontendUri`.
@@ -276,7 +282,8 @@ server, and yields each new value once.
 
 ```csharp
 using var watchFor = new CancellationTokenSource(TimeSpan.FromMinutes(5));
-await using ZabbixWatcher watcher = zabbix.HostGroups.ByName("Zabbix servers").Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
+await using ZabbixWatcher watcher = zabbix.HostGroups.ByName("Zabbix servers")
+    .Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
 try
 {
     await foreach (ZabbixValue changed in watcher.WithCancellation(watchFor.Token))
@@ -284,7 +291,8 @@ try
 }
 catch (OperationCanceledException)
 {
-    Console.WriteLine($"stopped: {watcher.SucceededPollCount} polls, {watcher.FailedPollCount} failed, {watcher.DroppedCount} dropped");
+    Console.WriteLine(
+        $"stopped: {watcher.SucceededPollCount} polls, {watcher.FailedPollCount} failed, {watcher.DroppedCount} dropped");
 }
 ```
 
@@ -319,10 +327,11 @@ Replace `Program.cs` with this program. It runs until you press Enter, and dispo
 ```csharp
 using Community.Zabbix;
 
-long handled = 0;                                                                 // your application counts its requests here
+long handled = 0; // your application counts its requests here
 ZabbixItemKey<long> requests = new("app.requests");
 
-await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("gs-web-01")    // the host, as Zabbix knows it
+// the host, as Zabbix knows it
+await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("gs-web-01")
     .AddServerActive("zbx-server-01")
     .AddPoll(requests, TimeSpan.FromSeconds(30), () => Interlocked.Read(ref handled))
     .Build();
@@ -372,7 +381,8 @@ ZabbixItemKey<long> diskFree = new("app.disk.free");
 await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("gs-web-01")
     .AddServerActive("zbx-server-01")
     .AddItem(version, () => "2.4.1")
-    .AddItem(diskFree, key => new DriveInfo(key[0]).AvailableFreeSpace)          // key[0]: the / in app.disk.free[/]
+    // key[0]: the / in app.disk.free[/]
+    .AddItem(diskFree, key => new DriveInfo(key[0]).AvailableFreeSpace)
     .Build();
 await agent.StartAsync();
 
@@ -385,13 +395,21 @@ collects it on. Create them once, in the frontend or with the API client from a 
 ```csharp
 using Community.Zabbix;
 
-await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    "https://zabbix.example/",
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
 ZabbixItemKey<string> version = new("app.version");
 ZabbixItemKey<long> diskFree = new("app.disk.free");
 ZabbixHostResource host = zabbix.Hosts.ByName("gs-web-01");
-await host.Items.CreateAsync(version, ZabbixItemType.ZabbixActive, item => item.Delay = TimeSpan.FromSeconds(30));
-await host.Items.CreateAsync(diskFree.With("/"), ZabbixItemType.ZabbixActive, item => item.Delay = TimeSpan.FromSeconds(30));
+await host.Items.CreateAsync(
+    version,
+    ZabbixItemType.ZabbixActive,
+    item => item.Delay = TimeSpan.FromSeconds(30));
+await host.Items.CreateAsync(
+    diskFree.With("/"),
+    ZabbixItemType.ZabbixActive,
+    item => item.Delay = TimeSpan.FromSeconds(30));
 ```
 
 The agent prints nothing. The server hands out a new item after its next configuration refresh, so within a minute or two
@@ -420,7 +438,8 @@ builder.Services.AddZabbixClient("prod")
     .WithEndpoint("https://zabbix.example/")
     .WithToken(File.ReadAllText("zabbix.token").Trim());
 builder.Logging.EnableRedaction();
-builder.Services.AddRedaction(redaction => redaction.SetZabbixRedactors());   // erases the token from logs
+// erases the token from logs
+builder.Services.AddRedaction(redaction => redaction.SetZabbixRedactors());
 
 using IHost app = builder.Build();
 ZabbixClient zabbix = app.Services.GetRequiredService<IZabbixClientFactory>().CreateClient("prod");
@@ -457,10 +476,13 @@ An agent is a hosted service in the same application. Add this before `builder.B
 `await app.RunAsync()`:
 
 ```csharp
-long handled = 0;    // the application's request count, which its endpoints add to
+long handled = 0; // the application's request count, which its endpoints add to
 builder.Services.AddZabbixPushAgent("gs-web-01")
     .AddServerActive("zbx-server-01")
-    .AddPoll(new ZabbixItemKey<long>("app.requests"), TimeSpan.FromSeconds(30), () => Interlocked.Read(ref handled));
+    .AddPoll(
+        new ZabbixItemKey<long>("app.requests"),
+        TimeSpan.FromSeconds(30),
+        () => Interlocked.Read(ref handled));
 builder.Services.AddHealthChecks().AddZabbixPushAgent("gs-web-01");
 ```
 
@@ -488,12 +510,14 @@ The type you give `ZabbixItemKey<T>` decides the item's value type, and what a s
 using System.Net;
 using Community.Zabbix;
 
-await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    "https://zabbix.example/",
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
-ZabbixItemKey<double> ratio = new("app.ratio");                     // double: a float item
+ZabbixItemKey<double> ratio = new("app.ratio"); // double: a float item
 ZabbixHost host = await zabbix.Hosts.GetByNameAsync("gs-web-01");
 await zabbix.Items.CreateAsync(host.HostId!.Value, ratio, ZabbixItemType.Trapper, item =>
-    item.TrapperHosts = [IPNetwork.Parse("0.0.0.0/0")]);            // a lab only: anyone may send
+    item.TrapperHosts = [IPNetwork.Parse("0.0.0.0/0")]); // a lab only: anyone may send
 
 await using var wire = new ZabbixWireClient("zabbix.example:10051");
 ZabbixSenderResponse sent = await wire.SendAsync("gs-web-01", ratio, 0.5);
@@ -513,9 +537,11 @@ and with [exercise 4.3](04-api-at-scale.md#try-it), which writes to it too, dele
 ```csharp
 using Community.Zabbix;
 
-await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    "https://zabbix.example/",
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
-await zabbix.Hosts.ByName("gs-web-01").DeleteAsync();              // its items go with it
+await zabbix.Hosts.ByName("gs-web-01").DeleteAsync(); // its items go with it
 await zabbix.HostGroups.ByName("Getting started").DeleteAsync();
 ```
 

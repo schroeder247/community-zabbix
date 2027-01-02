@@ -69,12 +69,16 @@ integration layer for applications that have a host; it calls the same code, nev
 
 ```csharp
 // Query the API: the frontend URL and a token.
-await using var client = new ZabbixClient("https://zabbix.example/", ZabbixCredential.FromApiToken(token));
+await using var client = new ZabbixClient(
+    "https://zabbix.example/",
+    ZabbixCredential.FromApiToken(token));
 IReadOnlyList<ZabbixHost> hosts = await client.Api.Hosts.ListAsync();
 
 // Send a value, read an agent item, ask the server's status: a server name, or host:port.
 using var sender = new ZabbixSender("zbx-server-01");
-await sender.SendAsync([new ZabbixValue("web-01", "app.requests", "42", DateTimeOffset.UtcNow)], cancellationToken);
+await sender.SendAsync(
+    [new ZabbixValue("web-01", "app.requests", "42", DateTimeOffset.UtcNow)],
+    cancellationToken);
 using var getter = new ZabbixGetter("web-01:10050");
 ```
 
@@ -115,7 +119,9 @@ await using ZabbixRunner active = await ZabbixRunner.StartActiveAgentAsync("web-
 
 // Any combination of the hosting packages' registrations:
 await using ZabbixRunner both = ZabbixRunner.Create(services => services
-    .AddZabbixAgent("edge-01", a => a.AddTrapper(10051, o => o.AllowedPeers.Add("10.0.0.0/8")).SendTo("zbx-server-01")));
+    .AddZabbixAgent(
+        "edge-01",
+        a => a.AddTrapper(10051, o => o.AllowedPeers.Add("10.0.0.0/8")).SendTo("zbx-server-01")));
 await both.StartAsync();
 ```
 

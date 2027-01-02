@@ -61,14 +61,19 @@ await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
     .AddServerActive("zabbix.example")
     .AddPlugins(new ZabbixPluginOptions
     {
-        Path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "zabbix-plugins"),
+        Path = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            "zabbix-plugins"),
         Assemblies = { "ItemPlugin" },
     })
     .Build();
 await agent.StartAsync();
 
-ZabbixAgentAnswer answer = await agent.Items.AnswerAsync(ZabbixItemKey.Parse("app.uptime"), TimeSpan.FromSeconds(3));
-Console.WriteLine($"app.uptime: {answer.Value}");          // app.uptime: 0, the seconds since the plugin loaded
+ZabbixAgentAnswer answer = await agent.Items.AnswerAsync(
+    ZabbixItemKey.Parse("app.uptime"),
+    TimeSpan.FromSeconds(3));
+// app.uptime: 0, the seconds since the plugin loaded
+Console.WriteLine($"app.uptime: {answer.Value}");
 ```
 
 ## Read next

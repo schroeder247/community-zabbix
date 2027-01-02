@@ -11,7 +11,9 @@ using Microsoft.Extensions.Configuration;
 
 namespace ItemPlugin;
 
-/// <summary>What an agent loads from its plugin folder: it adds this plugin's keys to the agent.</summary>
+/// <summary>
+/// What an agent loads from its plugin folder: it adds this plugin's keys to the agent.
+/// </summary>
 public sealed class UptimePlugin : ZabbixPluginEntry
 {
     /// <inheritdoc/>
@@ -19,7 +21,10 @@ public sealed class UptimePlugin : ZabbixPluginEntry
         => items.AddItems(new UptimeItems(TimeProvider.System));
 }
 
-/// <summary>A set of keys. A library ships this class on its own, and an agent adds it with <c>AddItems</c> on its builder, or <c>agent.Items.Add</c>.</summary>
+/// <summary>
+/// A set of keys. A library ships this class on its own, and an agent adds it with <c>AddItems</c>
+/// on its builder, or <c>agent.Items.Add</c>.
+/// </summary>
 public sealed class UptimeItems(TimeProvider time) : ZabbixItemProvider
 {
     private readonly DateTimeOffset _started = time.GetUtcNow();
@@ -29,9 +34,12 @@ public sealed class UptimeItems(TimeProvider time) : ZabbixItemProvider
         [new("app.uptime", "Seconds since the plugin loaded")];
 
     /// <inheritdoc/>
-    public override ValueTask<ZabbixAgentAnswer> GetValueAsync(ZabbixItemKey key, CancellationToken cancellationToken = default)
+    public override ValueTask<ZabbixAgentAnswer> GetValueAsync(
+        ZabbixItemKey key,
+        CancellationToken cancellationToken = default)
     {
         double seconds = (time.GetUtcNow() - _started).TotalSeconds;
-        return ValueTask.FromResult(ZabbixAgentAnswer.Supported(key, seconds.ToString("0", CultureInfo.InvariantCulture)));
+        return ValueTask.FromResult(
+            ZabbixAgentAnswer.Supported(key, seconds.ToString("0", CultureInfo.InvariantCulture)));
     }
 }

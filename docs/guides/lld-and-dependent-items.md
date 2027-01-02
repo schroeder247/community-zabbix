@@ -100,7 +100,10 @@ using Community.Zabbix;
 
 await using var wire = new ZabbixWireClient("zabbix.example");
 const string payload = """[{"name":"orders","depth":14},{"name":"emails","depth":3}]""";
-ZabbixSenderResponse sent = await wire.SendAsync("web-01", new ZabbixItemKey<string>("queues.raw"), payload);
+ZabbixSenderResponse sent = await wire.SendAsync(
+    "web-01",
+    new ZabbixItemKey<string>("queues.raw"),
+    payload);
 Console.WriteLine($"processed={sent.Processed} failed={sent.Failed}");
 ```
 

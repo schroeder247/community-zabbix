@@ -9,8 +9,9 @@ using Community.Zabbix;
 namespace BlazorConsole.Management;
 
 /// <summary>
-/// The items the console's agents answer beside Zabbix's own. This is the file to change for keys of yours: every active and
-/// passive agent answers what's here, and every push agent sends <see cref="Memory"/>.
+/// The items the console's agents answer beside Zabbix's own. This is the file to change for keys
+/// of yours: every active and passive agent answers what's here, and every push agent sends
+/// <see cref="Memory"/>.
 /// </summary>
 public static class AppItems
 {
@@ -24,7 +25,12 @@ public static class AppItems
     public static readonly ZabbixItemKey<long> DiskFree = new("app.disk.free");
 
     /// <summary>Gets each item as a person would type it.</summary>
-    public static IReadOnlyList<string> Examples { get; } = [$"{Version}", $"{Memory}", $"{DiskFree}[/]"];
+    public static IReadOnlyList<string> Examples { get; } =
+    [
+        $"{Version}",
+        $"{Memory}",
+        $"{DiskFree}[/]"
+    ];
 
     /// <summary>Reads <see cref="Memory"/>.</summary>
     /// <returns>The bytes in use.</returns>
@@ -34,8 +40,15 @@ public static class AppItems
     /// <typeparam name="TBuilder">The agent's builder.</typeparam>
     /// <param name="agent">The builder.</param>
     /// <returns>The builder.</returns>
-    public static TBuilder AddAppItems<TBuilder>(this TBuilder agent) where TBuilder : IZabbixItemsBuilder => agent
-        .AddItem(Version, () => typeof(AppItems).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown")
-        .AddItem(Memory, ReadMemory)
-        .AddItem(DiskFree, key => new DriveInfo(key[0]).AvailableFreeSpace);
+    public static TBuilder AddAppItems<TBuilder>(this TBuilder agent)
+        where TBuilder : IZabbixItemsBuilder
+        => agent
+            .AddItem(Version, ReadVersion)
+            .AddItem(Memory, ReadMemory)
+            .AddItem(DiskFree, key => new DriveInfo(key[0]).AvailableFreeSpace);
+
+    private static string ReadVersion()
+        => typeof(AppItems).Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+            ?.InformationalVersion ?? "unknown";
 }

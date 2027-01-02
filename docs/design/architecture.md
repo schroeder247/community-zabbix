@@ -139,11 +139,20 @@ The receiver determines which items `EnumerateLastValuesAsync` reads. Each call 
 `item.get` with the corresponding filter.
 
 ```csharp
-client.EnumerateLastValuesAsync()                                                       // All hosts
-client.HostGroups.ByName("Linux servers").EnumerateLastValuesAsync()                    // group
-client.Hosts.ByName("web-01").EnumerateLastValuesAsync()                                // host
-client.Hosts.ByName("web-01").Items.ByKey("system.cpu.load").EnumerateLastValuesAsync() // host and filter.key_
-client.Items.ById(itemId).EnumerateLastValuesAsync()                                    // itemids
+// All hosts
+client.EnumerateLastValuesAsync()
+
+// group
+client.HostGroups.ByName("Linux servers").EnumerateLastValuesAsync()
+
+// host
+client.Hosts.ByName("web-01").EnumerateLastValuesAsync()
+
+// host and filter.key_
+client.Hosts.ByName("web-01").Items.ByKey("system.cpu.load").EnumerateLastValuesAsync()
+
+// itemids
+client.Items.ById(itemId).EnumerateLastValuesAsync()
 ```
 
 The SDK sends names as `group` and `host`, ids as `groupids` and `hostids`. A key with parameters that does

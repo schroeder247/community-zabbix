@@ -81,7 +81,9 @@ if problems:
 await zabbix.Problems
     .Where(p => p.Tags["team"] == "web"
         && !p.Acknowledged
-        && p.Severities.In(ZabbixSeverity.High, ZabbixSeverity.Disaster))
+        && p.Severities.In(
+            ZabbixSeverity.High,
+            ZabbixSeverity.Disaster))
     .AcknowledgeAsync("Investigating incident");
 ```
 

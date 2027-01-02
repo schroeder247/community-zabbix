@@ -73,10 +73,12 @@ destination, at start:
 using Microsoft.EntityFrameworkCore;
 using Community.Zabbix;
 
-string buffer = Environment.GetEnvironmentVariable("ZABBIX_BUFFER")!;          // the database's connection string
+// the database's connection string
+string buffer = Environment.GetEnvironmentVariable("ZABBIX_BUFFER")!;
 ZabbixItemKey<long> memory = new("app.memory");
 
-await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")    // the store's name comes from the agent's
+// the store's name comes from the agent's
+await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
     .AddServerActive("zabbix.example")
     .AddPoll(memory, TimeSpan.FromSeconds(30), () => GC.GetTotalMemory(false))
     .UseEntityFrameworkStore(db => db.UseNpgsql(buffer))
@@ -116,8 +118,8 @@ using Community.Zabbix;
 
 await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01")
     .WithServer("zabbix.example")
-    .UseHybridStore("/var/lib/zabbix-proxy")                                   // a file store in this directory
-    .Configure(o => o.MemoryBufferSize = 64 * 1024 * 1024)                     // 16 MiB unless you say so
+    .UseHybridStore("/var/lib/zabbix-proxy")               // a file store in this directory
+    .Configure(o => o.MemoryBufferSize = 64 * 1024 * 1024) // 16 MiB unless you say so
     .Build();
 ```
 
@@ -164,14 +166,18 @@ using Community.Zabbix.Hosting;
 while (await store.WaitToLeaseAsync(cancellationToken))
 {
     List<ZabbixStoreEntry<ZabbixValue>> batch = [];
-    while (batch.Count < 250 && store.TryLease(out ZabbixStoreEntry<ZabbixValue> entry)) batch.Add(entry);
-    if (batch.Count == 0) continue;
-    ZabbixSendOutcome answer = await wire.DeliverAsync([.. batch.Select(leased => leased.Record)], cancellationToken);
+    while (batch.Count < 250 && store.TryLease(out ZabbixStoreEntry<ZabbixValue> entry))
+        batch.Add(entry);
+    if (batch.Count == 0)
+        continue;
+    ZabbixSendOutcome answer = await wire.DeliverAsync(
+        [.. batch.Select(leased => leased.Record)],
+        cancellationToken);
     if (answer is ZabbixSendOutcome.Delivered or ZabbixSendOutcome.Rejected)
-        store.Acknowledge(batch[^1].Sequence);                            // the batch has its final answer
+        store.Acknowledge(batch[^1].Sequence); // the batch has its final answer
     else
     {
-        store.Release(batch[0].Sequence - 1);                             // lease it again, with the same sequences
+        store.Release(batch[0].Sequence - 1); // lease it again, with the same sequences
         await Task.Delay(TimeSpan.FromSeconds(5), cancellationToken);
     }
 }
@@ -212,7 +218,11 @@ as it's read.
 
 ```csharp
 
-var policy = new ZabbixStorePolicy<ZabbixValue> { MaxItems = 1_000_000, MaxAge = TimeSpan.FromHours(24) };
+var policy = new ZabbixStorePolicy<ZabbixValue>
+{
+    MaxItems = 1_000_000,
+    MaxAge = TimeSpan.FromHours(24)
+};
 var store = new ZabbixMemoryStore<ZabbixValue>(policy);
 ```
 
@@ -248,7 +258,8 @@ of each reason.
 
 ```csharp
 
-var store = new ZabbixMemoryStore<ZabbixValue>(new ZabbixStorePolicy<ZabbixValue> { Name = "edge-01" });
+var store = new ZabbixMemoryStore<ZabbixValue>(
+    new ZabbixStorePolicy<ZabbixValue> { Name = "edge-01" });
 ```
 
 `new ZabbixMemoryStore<T>(policy)` is a channel with the policy as its options. Nothing survives the process: `Acknowledge` only
@@ -288,7 +299,9 @@ written twice: each is a row of its own.
 `Community.Zabbix.Agent`:
 
 ```csharp
-await using var files = new ZabbixFileStore("/var/lib/edge-01", new ZabbixStorePolicy<ZabbixValue> { Name = "edge-01" });
+await using var files = new ZabbixFileStore(
+    "/var/lib/edge-01",
+    new ZabbixStorePolicy<ZabbixValue> { Name = "edge-01" });
 Console.WriteLine(files.Location);
 ```
 
@@ -340,7 +353,8 @@ using Microsoft.EntityFrameworkCore;
 
 builder.Services.AddZabbixPushAgent("edge-01")
     .AddServerActive("zabbix.example")
-    .UseEntityFrameworkStore(db => db.UseNpgsql(builder.Configuration.GetConnectionString("buffer")));
+    .UseEntityFrameworkStore(db => db.UseNpgsql(
+        builder.Configuration.GetConnectionString("buffer")));
 ```
 
 What the database needs from the container, such as a data source or an interceptor, comes through the form that takes the
@@ -391,8 +405,9 @@ await using (ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
 {
     await agent.StartAsync();
     await Task.Delay(TimeSpan.FromSeconds(11));
-    Console.WriteLine($"{agent.Status.DeliveredCount} delivered, {agent.Status.Stored} stored, {agent.Status.Held} held");
-}                                                          // disposing sends what it can, for DrainTimeout at most
+    Console.WriteLine(
+        $"{agent.Status.DeliveredCount} delivered, {agent.Status.Stored} stored, {agent.Status.Held} held");
+} // disposing sends what it can, for DrainTimeout at most
 ```
 
 Run it twice against the [lab server](../start/lab.md): first with a port nothing listens on, then with the trapper.
@@ -437,13 +452,14 @@ string directory = Path.Combine(Path.GetTempPath(), $"hybrid-{Guid.NewGuid():N}"
 await using (var store = new ZabbixHybridStore<ZabbixValue>(new ZabbixFileStore(directory)))
 {
     foreach (int number in new[] { 1, 2, 3 })
-        await store.WriteAsync(new ZabbixValue("store-01", "lab.order", number, DateTimeOffset.UtcNow));
+        await store.WriteAsync(
+            new ZabbixValue("store-01", "lab.order", number, DateTimeOffset.UtcNow));
 
     ZabbixStoreEntry<ZabbixValue> first = await LeaseAsync(store);
-    store.Acknowledge(first.Sequence);                                 // the server has it
-    ZabbixStoreEntry<ZabbixValue> second = await LeaseAsync(store);    // sent, and never answered
+    store.Acknowledge(first.Sequence);                              // the server has it
+    ZabbixStoreEntry<ZabbixValue> second = await LeaseAsync(store); // sent, and never answered
     Console.WriteLine($"acknowledged {first.Record.Value}, in flight {second.Record.Value}");
-}                                                                      // a clean stop: memory is saved to the files
+} // a clean stop: memory is saved to the files
 
 await using (var reopened = new ZabbixHybridStore<ZabbixValue>(new ZabbixFileStore(directory)))
 {
@@ -460,7 +476,8 @@ static async Task<ZabbixStoreEntry<ZabbixValue>> LeaseAsync(ZabbixStore<ZabbixVa
 {
     while (true)
     {
-        if (store.TryLease(out ZabbixStoreEntry<ZabbixValue> entry)) return entry;
+        if (store.TryLease(out ZabbixStoreEntry<ZabbixValue> entry))
+            return entry;
         await store.WaitToLeaseAsync();
     }
 }

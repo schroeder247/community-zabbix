@@ -373,7 +373,8 @@ public static class ZabbixClientBuilderExtensions
         /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
         /// <example>
         /// <code language="csharp">
-        /// builder.ConfigureSocketsHttpHandler(handler =&gt; handler.SslOptions.RemoteCertificateValidationCallback = ValidateAgainstOurCa);
+        /// builder.ConfigureSocketsHttpHandler(handler =&gt;
+        ///     handler.SslOptions.RemoteCertificateValidationCallback = ValidateAgainstOurCa);
         /// </code>
         /// </example>
         public TBuilder ConfigureSocketsHttpHandler(Action<SocketsHttpHandler> configure)

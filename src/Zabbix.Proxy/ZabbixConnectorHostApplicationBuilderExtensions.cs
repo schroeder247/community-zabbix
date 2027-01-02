@@ -57,7 +57,10 @@ public static class ZabbixConnectorHostApplicationBuilderExtensions
     /// </code>
     /// <code language="csharp">
     /// builder.AddZabbixConnector("events");
-    /// app.MapZabbixConnector&lt;ProblemLog&gt;("/zabbix/events", "events", (log, batch, ct) =&gt; log.WriteAsync(batch, ct));
+    /// app.MapZabbixConnector&lt;ProblemLog&gt;(
+    ///     "/zabbix/events",
+    ///     "events",
+    ///     (log, batch, ct) =&gt; log.WriteAsync(batch, ct));
     /// </code>
     /// </example>
     public static IHostApplicationBuilder AddZabbixConnector(this IHostApplicationBuilder builder, string name)

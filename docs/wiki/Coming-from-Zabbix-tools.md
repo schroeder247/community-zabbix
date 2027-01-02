@@ -91,7 +91,10 @@ using Community.Zabbix;
 
 await using var zabbix = new ZabbixClient("https://zabbix.example/", token);
 await using var wire = new ZabbixWireClient("zabbix.example");
-var hosts = await zabbix.Hosts.Where(h => h.HostName == "web-01").Include(h => h.Interfaces).ToListAsync();
+var hosts = await zabbix.Hosts
+    .Where(h => h.HostName == "web-01")
+    .Include(h => h.Interfaces)
+    .ToListAsync();
 await wire.SendAsync("web-01", new ZabbixItemKey<long>("app.requests"), 42);
 ```
 

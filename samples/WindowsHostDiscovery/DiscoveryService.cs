@@ -7,21 +7,30 @@ using Microsoft.Extensions.Options;
 
 namespace WindowsHostDiscovery;
 
-/// <summary>The loop: read the directory every poll, and run a pass when something changed or a full read is due.</summary>
-internal sealed partial class DiscoveryService(IComputerDirectory directory, HostSync hosts, IOptions<DiscoveryOptions> options, TimeProvider time, ILogger<DiscoveryService> logger) : BackgroundService
+/// <summary>
+/// The loop: read the directory every poll, and run a pass when something changed or a full read is
+/// due.
+/// </summary>
+internal sealed partial class DiscoveryService(
+    IComputerDirectory directory,
+    HostSync hosts,
+    IOptions<DiscoveryOptions> options,
+    TimeProvider time,
+    ILogger<DiscoveryService> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         DiscoveryOptions settings = options.Value;
         var known = new KnownComputers();
-        bool isBehind = false;                       // Zabbix hasn't got what was read
+        bool isBehind = false; // Zabbix hasn't got what was read
         long? lastFullRead = null;
         using var timer = new PeriodicTimer(settings.PollInterval, time);
         do
         {
             try
             {
-                bool full = lastFullRead is not { } last || time.GetElapsedTime(last) >= settings.FullReadInterval;
+                bool full = lastFullRead is not { } last
+                    || time.GetElapsedTime(last) >= settings.FullReadInterval;
                 long started = time.GetTimestamp();
                 DirectoryRead read = await directory.ReadAsync(full, stoppingToken);
                 known.Apply(read);
@@ -32,13 +41,15 @@ internal sealed partial class DiscoveryService(IComputerDirectory directory, Hos
                 }
 
                 isBehind |= read.IsFull || read.Changes.Count > 0;
-                if (!isBehind) continue;
+                if (!isBehind)
+                    continue;
                 await hosts.RunAsync(known.All.Values, stoppingToken);
                 isBehind = false;
             }
             catch (Exception failure) when (!stoppingToken.IsCancellationRequested)
             {
-                // The directory or Zabbix is away, or refuses the service. A service outlives that: the next poll tries again.
+                // The directory or Zabbix is away, or refuses the service. A service outlives that:
+                // the next poll tries again.
                 LogFailed(logger, settings.PollInterval, failure);
             }
         }

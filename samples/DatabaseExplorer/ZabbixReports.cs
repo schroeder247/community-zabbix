@@ -14,7 +14,9 @@ public sealed class TableSize
 
     public long Bytes { get; init; }
 
-    /// <summary>The planner's estimate, which costs nothing to read. A count would scan the table.</summary>
+    /// <summary>
+    /// The planner's estimate, which costs nothing to read. A count would scan the table.
+    /// </summary>
     public long EstimatedRows { get; init; }
 }
 

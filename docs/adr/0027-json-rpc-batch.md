@@ -46,8 +46,10 @@ itself, and the calls after it still run.
 
 ```csharp
 ZabbixBatch batch = zabbix.CreateBatch();
-ZabbixBatchCall<IReadOnlyList<ZabbixHostGroup>> groups = batch.Add(z => z.HostGroups.ListAsync(q => q.Filter.Name = ["Linux servers"]));
-ZabbixBatchCall<IReadOnlyList<ZabbixTemplate>> templates = batch.Add(z => z.Templates.ListAsync(q => q.Filter.HostName = ["Linux by Zabbix agent"]));
+ZabbixBatchCall<IReadOnlyList<ZabbixHostGroup>> groups = batch.Add(z => z.HostGroups
+    .ListAsync(q => q.Filter.Name = ["Linux servers"]));
+ZabbixBatchCall<IReadOnlyList<ZabbixTemplate>> templates = batch.Add(z => z.Templates
+    .ListAsync(q => q.Filter.HostName = ["Linux by Zabbix agent"]));
 await batch.SendAsync(cancellationToken);
 
 ulong groupId = groups.Value[0].GroupId!.Value;

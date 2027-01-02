@@ -11,10 +11,13 @@ dotnet add package Community.Zabbix.Sdk
 ```csharp
 using Community.Zabbix;
 
-string token = Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!;          // never a token in source
+string token = Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!; // never a token in source
 await using var zabbix = new ZabbixClient("https://zabbix.example/", token);
 
-var hosts = await zabbix.Hosts.Where(h => h.VisibleName.Contains("web")).OrderBy(h => h.VisibleName).ToListAsync();
+var hosts = await zabbix.Hosts
+    .Where(h => h.VisibleName.Contains("web"))
+    .OrderBy(h => h.VisibleName)
+    .ToListAsync();
 Console.WriteLine($"{hosts.Count} web hosts");
 
 await foreach (ZabbixValue value in zabbix.Hosts.ByName("web-01").EnumerateLastValuesAsync())

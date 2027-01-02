@@ -123,7 +123,9 @@ public interface IZabbixResilienceBuilder
 extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixResilienceBuilder
 {
     public TBuilder ConfigureResilience(Action<ZabbixResilienceOptions> configure);
-    public TBuilder AddResilience(Action<ResiliencePipelineBuilder, AddResiliencePipelineContext<ZabbixPipelineKey>> configure);
+    public TBuilder AddResilience(
+        Action<ResiliencePipelineBuilder, AddResiliencePipelineContext<ZabbixPipelineKey>>
+            configure);
 }
 ```
 
@@ -146,13 +148,16 @@ timeout as a `TimeoutException` and any other refusal, such as an open circuit, 
 exception inside, so refusals and failures stay [two families](../design/decisions.md#refusals-and-failures-are-two-families).
 
 ```csharp
-ZabbixPushAgent.CreateBuilder("web-01").AddServerActive(cluster => cluster.AddNode("zbx-1").AddNode("zbx-2"))
+ZabbixPushAgent.CreateBuilder("web-01")
+    .AddServerActive(cluster => cluster.AddNode("zbx-1").AddNode("zbx-2"))
     .ConfigureResilience(resilience => resilience.Upload.Retry.MaxDelay = TimeSpan.FromMinutes(1))
     .Build();
 
-services.AddZabbixActiveAgent("web-01").AddServerActive(cluster => cluster.AddNode("zbx-1").AddNode("zbx-2"))
-    .Bind(section)                                      // "Resilience": { "Config": { "Retry": { "MaxDelay": "00:02:00" } } }
-    .AddResilience((pipeline, _) => pipeline.AddCircuitBreaker(new CircuitBreakerStrategyOptions()));
+services.AddZabbixActiveAgent("web-01")
+    .AddServerActive(cluster => cluster.AddNode("zbx-1").AddNode("zbx-2"))
+    .Bind(section) // "Resilience": { "Config": { "Retry": { "MaxDelay": "00:02:00" } } }
+    .AddResilience((pipeline, _) => pipeline.AddCircuitBreaker(
+        new CircuitBreakerStrategyOptions()));
 ```
 
 ### 6. Timeouts

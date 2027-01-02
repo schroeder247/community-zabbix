@@ -82,7 +82,8 @@ static async Task Device(string address, string name)
         await writer.WriteLineAsync(await reader.ReadLineAsync() switch
         {
             "ID" => $"{name};acme-7100",
-            "TEMP" => (60 + Random.Shared.NextDouble() * 20).ToString("F1", System.Globalization.CultureInfo.InvariantCulture),
+            "TEMP" => (60 + Random.Shared.NextDouble() * 20)
+                .ToString("F1", System.Globalization.CultureInfo.InvariantCulture),
             "RESTART" => "OK",
             _ => "ERR",
         });
@@ -97,27 +98,36 @@ Run this once. It creates the proxy, the rule with its two slots, and two action
 ```csharp
 using Community.Zabbix;
 
-await using var zabbix = new ZabbixClient(Environment.GetEnvironmentVariable("ZABBIX_URL")!, Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    Environment.GetEnvironmentVariable("ZABBIX_URL")!,
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
-ZabbixProxyId proxyId = await zabbix.Proxies.CreateAsync("site-gateway", ZabbixProxyOperatingMode.Active);
+ZabbixProxyId proxyId = await zabbix.Proxies.CreateAsync(
+    "site-gateway",
+    ZabbixProxyOperatingMode.Active);
 ZabbixHostGroupId groupId = await zabbix.HostGroups.CreateAsync("Site 01 devices");
-ZabbixTemplateGroupId templateGroupId = await zabbix.TemplateGroups.CreateAsync("Site 01 templates");
+ZabbixTemplateGroupId templateGroupId =
+    await zabbix.TemplateGroups.CreateAsync("Site 01 templates");
 ZabbixTemplateId templateId = await zabbix.Templates.CreateAsync("Acme 7100", [templateGroupId]);
 
-ZabbixNetworkDiscoveryRuleId ruleId = await zabbix.NetworkDiscoveryRules.CreateAsync("Acme devices", "127.0.0.11-13",
-[
-    new(ZabbixNetworkDiscoveryCheckType.ZabbixAgent)
+ZabbixNetworkDiscoveryRuleId ruleId = await zabbix.NetworkDiscoveryRules.CreateAsync(
+    "Acme devices",
+    "127.0.0.11-13",
+    [
+        new(ZabbixNetworkDiscoveryCheckType.ZabbixAgent)
+        {
+            Key = "acme.name",
+            Ports = "7100",
+            // the host is named by what this check returns
+            HostSource = ZabbixDiscoveredNameSource.Value,
+        },
+        new(ZabbixNetworkDiscoveryCheckType.ZabbixAgent) { Key = "acme.model", Ports = "7100" },
+    ],
+    rule =>
     {
-        Key = "acme.name",
-        Ports = "7100",
-        HostSource = ZabbixDiscoveredNameSource.Value,       // the host is named by what this check returns
-    },
-    new(ZabbixNetworkDiscoveryCheckType.ZabbixAgent) { Key = "acme.model", Ports = "7100" },
-], rule =>
-{
-    rule.ProxyId = proxyId;
-    rule.Delay = TimeSpan.FromSeconds(30);
-});
+        rule.ProxyId = proxyId;
+        rule.Delay = TimeSpan.FromSeconds(30);
+    });
 
 ZabbixNetworkDiscoveryCheck model = await zabbix.NetworkDiscoveryChecks
     .Where(check => check.NetworkDiscoveryRuleId == ruleId && check.Key == "acme.model")
@@ -131,8 +141,12 @@ await zabbix.Actions.CreateAsync("Add Acme devices", ZabbixEventSource.Discovery
         Conditions =
         [
             new(ZabbixActionConditionType.NetworkDiscoveryCheck) { Value = $"{modelCheck}" },
-            new(ZabbixActionConditionType.DiscoveryValue) { Operator = ZabbixConditionOperator.Like, Value = "acme-7100" },
-            new(ZabbixActionConditionType.DiscoveryStatus) { Value = "0" },          // 0 is up
+            new(ZabbixActionConditionType.DiscoveryValue)
+            {
+                Operator = ZabbixConditionOperator.Like,
+                Value = "acme-7100"
+            },
+            new(ZabbixActionConditionType.DiscoveryStatus) { Value = "0" }, // 0 is up
         ],
     };
     action.Operations =
@@ -151,8 +165,12 @@ await zabbix.Actions.CreateAsync("Disable lost Acme devices", ZabbixEventSource.
         Conditions =
         [
             new(ZabbixActionConditionType.NetworkDiscoveryCheck) { Value = $"{modelCheck}" },
-            new(ZabbixActionConditionType.DiscoveryStatus) { Value = "1" },          // 1 is down
-            new(ZabbixActionConditionType.DiscoveryUptime) { Operator = ZabbixConditionOperator.MoreEqual, Value = "60" },
+            new(ZabbixActionConditionType.DiscoveryStatus) { Value = "1" }, // 1 is down
+            new(ZabbixActionConditionType.DiscoveryUptime)
+            {
+                Operator = ZabbixConditionOperator.MoreEqual,
+                Value = "60"
+            },
         ],
     };
     action.Operations = [new(ZabbixOperationType.HostDisable)];
@@ -178,8 +196,14 @@ static class AcmeDevice
 {
     public const int Port = 7100;
 
-    /// <summary>Sends one command and reads the answer; null when the device doesn't answer within two seconds.</summary>
-    public static async Task<string?> AskAsync(IPAddress address, string command, CancellationToken cancellationToken)
+    /// <summary>
+    /// Sends one command and reads the answer; null when the device doesn't answer within two
+    /// seconds.
+    /// </summary>
+    public static async Task<string?> AskAsync(
+        IPAddress address,
+        string command,
+        CancellationToken cancellationToken)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         deadline.CancelAfter(TimeSpan.FromSeconds(2));
@@ -209,7 +233,11 @@ using System.Net;
 using Community.Zabbix;
 
 using var stop = new CancellationTokenSource();
-Console.CancelKeyPress += (_, press) => { press.Cancel = true; stop.Cancel(); };
+Console.CancelKeyPress += (_, press) =>
+{
+    press.Cancel = true;
+    stop.Cancel();
+};
 
 await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("site-gateway")
     .WithServer(Environment.GetEnvironmentVariable("ZABBIX_SERVER")!)
@@ -221,28 +249,43 @@ try
 {
     while (true)
     {
-        // The rule as an operator set it in the frontend. The server sends each change; a disabled rule isn't there.
-        var rule = proxy.Configuration.NetworkDiscoveryRules.Values.FirstOrDefault(rule => rule.Name == "Acme devices");
+        // The rule as an operator set it in the frontend. The server sends each change; a disabled
+        // rule isn't there.
+        var rule = proxy.Configuration.NetworkDiscoveryRules.Values
+            .FirstOrDefault(rule => rule.Name == "Acme devices");
         if (rule is null)
         {
             await Task.Delay(TimeSpan.FromSeconds(1), stop.Token);
             continue;
         }
 
-        ZabbixNetworkDiscoveryCheckId nameCheck = rule.Checks.Single(check => check.Key == "acme.name").NetworkDiscoveryCheckId;
-        ZabbixNetworkDiscoveryCheckId modelCheck = rule.Checks.Single(check => check.Key == "acme.model").NetworkDiscoveryCheckId;
-        await Parallel.ForEachAsync(Addresses(rule.IPRange), new ParallelOptions { MaxDegreeOfParallelism = 32, CancellationToken = stop.Token }, async (address, ct) =>
-        {
-            string[]? identity = (await AcmeDevice.AskAsync(address, "ID", ct))?.Split(';');       // "reactor-01;acme-7100"
-            bool isUp = identity is [_, _];
-            await proxy.DiscoveryStore!.WriteAsync(new ZabbixProxyDiscoveredHost(rule.NetworkDiscoveryRuleId, address, DateTimeOffset.UtcNow,
-            [
-                new(nameCheck, AcmeDevice.Port, isUp, identity?[0]),
-                new(modelCheck, AcmeDevice.Port, isUp, identity?[^1]),
-            ]), ct);
-            Console.WriteLine($"{address}: {(isUp ? string.Join(' ', identity!) : "no answer")}");
-        });
-        await Task.Delay(rule.Delay.Length ?? TimeSpan.FromMinutes(1), stop.Token);                // null when the delay is a macro
+        ZabbixNetworkDiscoveryCheckId nameCheck = rule.Checks
+            .Single(check => check.Key == "acme.name").NetworkDiscoveryCheckId;
+        ZabbixNetworkDiscoveryCheckId modelCheck = rule.Checks
+            .Single(check => check.Key == "acme.model").NetworkDiscoveryCheckId;
+        await Parallel.ForEachAsync(
+            Addresses(rule.IPRange),
+            new ParallelOptions { MaxDegreeOfParallelism = 32, CancellationToken = stop.Token },
+            async (address, ct) =>
+            {
+                // "reactor-01;acme-7100"
+                string[]? identity = (await AcmeDevice.AskAsync(address, "ID", ct))?.Split(';');
+                bool isUp = identity is [_, _];
+                await proxy.DiscoveryStore!.WriteAsync(
+                    new ZabbixProxyDiscoveredHost(
+                        rule.NetworkDiscoveryRuleId,
+                        address,
+                        DateTimeOffset.UtcNow,
+                        [
+                            new(nameCheck, AcmeDevice.Port, isUp, identity?[0]),
+                            new(modelCheck, AcmeDevice.Port, isUp, identity?[^1]),
+                        ]),
+                    ct);
+                Console.WriteLine(
+                    $"{address}: {(isUp ? string.Join(' ', identity!) : "no answer")}");
+            });
+        // null when the delay is a macro
+        await Task.Delay(rule.Delay.Length ?? TimeSpan.FromMinutes(1), stop.Token);
     }
 }
 catch (OperationCanceledException) when (stop.IsCancellationRequested)
@@ -256,7 +299,8 @@ static IEnumerable<IPAddress> Addresses(string ranges)
         string[] ends = range.Split('-');
         byte[] first = IPAddress.Parse(ends[0]).GetAddressBytes();
         int last = ends.Length == 2 ? int.Parse(ends[1]) : first[^1];
-        return Enumerable.Range(first[^1], last - first[^1] + 1).Select(octet => new IPAddress([.. first[..^1], (byte)octet]));
+        return Enumerable.Range(first[^1], last - first[^1] + 1)
+            .Select(octet => new IPAddress([.. first[..^1], (byte)octet]));
     });
 ```
 
@@ -323,12 +367,17 @@ Keep the objects if you go on to the next guide. Otherwise:
 ```csharp
 using Community.Zabbix;
 
-await using var zabbix = new ZabbixClient(Environment.GetEnvironmentVariable("ZABBIX_URL")!, Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    Environment.GetEnvironmentVariable("ZABBIX_URL")!,
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
-await zabbix.Actions.Where(a => a.Name.In("Add Acme devices", "Disable lost Acme devices")).DeleteAsync();
+await zabbix.Actions
+    .Where(a => a.Name.In("Add Acme devices", "Disable lost Acme devices"))
+    .DeleteAsync();
 await zabbix.NetworkDiscoveryRules.Where(r => r.Name == "Acme devices").DeleteAsync();
 foreach (string host in new[] { "reactor-01", "reactor-02" })
-    if (await zabbix.Hosts.ByName(host).ExistsAsync()) await zabbix.Hosts.ByName(host).DeleteAsync();
+    if (await zabbix.Hosts.ByName(host).ExistsAsync())
+        await zabbix.Hosts.ByName(host).DeleteAsync();
 await zabbix.Templates.ByName("Acme 7100").DeleteAsync();
 await zabbix.TemplateGroups.Where(g => g.Name == "Site 01 templates").DeleteAsync();
 await zabbix.HostGroups.ByName("Site 01 devices").DeleteAsync();

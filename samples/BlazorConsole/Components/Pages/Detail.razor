@@ -157,14 +157,18 @@ else
     [Parameter]
     public string Name { get; set; } = "";
 
-    private ManagedComponent? Component => Enum.TryParse(Kind, out ComponentKind kind) ? Manager.Find(kind, Name) : null;
+    private ManagedComponent? Component
+        => Enum.TryParse(Kind, out ComponentKind kind) ? Manager.Find(kind, Name) : null;
 
     private static string PortText(ManagedComponent component)
-        => component.Listener is { } listener ? $"Port {component.Settings.Port}, {listener.InFlight} connected" : "The port is closed.";
+        => component.Listener is { } listener
+            ? $"Port {component.Settings.Port}, {listener.InFlight} connected"
+            : "The port is closed.";
 
     private async Task RemoveAsync(ManagedComponent component)
     {
         _refused = await Manager.RemoveAsync(component);
-        if (_refused is null) Navigation.NavigateTo("/");
+        if (_refused is null)
+            Navigation.NavigateTo("/");
     }
 }

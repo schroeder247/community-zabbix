@@ -87,8 +87,8 @@ request for the batch. A call made on another client compiles, and is sent at on
 
 ```csharp
 await using ZabbixBatch batch = zabbix.CreateBatch();
-batch.Add(_ => zabbix.Hosts.ListAsync());        // ZBX2005: sent at once, not with the batch
-batch.Add(z => z.Hosts.ListAsync());             // held for the batch
+batch.Add(_ => zabbix.Hosts.ListAsync()); // ZBX2005: sent at once, not with the batch
+batch.Add(z => z.Hosts.ListAsync());      // held for the batch
 ```
 
 ```text

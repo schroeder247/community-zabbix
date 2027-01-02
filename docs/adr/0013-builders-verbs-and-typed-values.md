@@ -68,7 +68,11 @@ Each verb is written once, as an extension of the interface with a generic recei
 ```csharp
 extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPushAgentBuilder
 {
-    public TBuilder AddServerActive(DnsEndPoint server) { /* register through builder.Services */ return builder; }
+    public TBuilder AddServerActive(DnsEndPoint server)
+    {
+        // register through builder.Services
+        return builder;
+    }
 }
 ```
 
@@ -191,8 +195,11 @@ var hosts = await zabbix.Hosts.ListAsync(q =>
     q.Output = [ZabbixHostFields.HostId, ZabbixHostFields.VisibleName];
 });
 
-await foreach (var (time, load) in zabbix.Hosts.ByName("web-01").EnumerateHistoryAsync(ZabbixItemKeys.Cpu.Load(), TimeSpan.FromHours(1)))
+await foreach (var (time, load) in zabbix.Hosts.ByName("web-01")
+    .EnumerateHistoryAsync(ZabbixItemKeys.Cpu.Load(), TimeSpan.FromHours(1)))
+{
     Console.WriteLine($"{time:t}  {load:F2}");
+}
 
 // Sending a value
 await using var wire = new ZabbixWireClient("zbx-server-01");

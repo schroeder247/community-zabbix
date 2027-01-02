@@ -264,6 +264,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   asks of a frontend's PHP; raise `MaxResponseContentBytes` for a bigger one. A proxy's configuration is at most 128 MiB (2 GiB before);
   raise `MaxPayloadBytes` on the active proxy's connection or the passive proxy's listener. An active agent's memory store holds about
   16 MiB of waiting values and then does what `FullMode` says; raise `MemoryBufferSize` to hold more through an outage.
+- **The C# samples are easier to read**: every page, every example in the API's documentation comments and every program in
+  `samples/` follows Microsoft's C# layout conventions, with one statement, one chained call or one argument to a line, and at most 100 characters unless a text is longer. A test keeps it so.
+- **The documentation site shows code whole**: a long declaration in the API reference has a parameter to a line, samples fit the page, and a
+  line that wraps on a phone or in a side-by-side comparison keeps its indentation.
 - **Building from source is several times faster**: [Install](docs/start/install.md#from-source) builds the module you load, or packs
   the packages with the new `src/Packages.slnf`, in place of the samples and the tests too. The commands are the same in PowerShell and bash.
 - **The PowerShell commands and the SDK's own reads are LINQ queries underneath**, the same ones an application writes, so a name, an id and a

@@ -133,10 +133,14 @@ internal sealed partial class ZabbixApiEmitter
     private static string Example(params string[] lines)
     {
         var code = new StringBuilder("    /// <example>\n    /// <code language=\"csharp\">\n");
-        foreach (string line in lines)
+        foreach (string line in lines.SelectMany(line => line.Split('\n')))
             code.Append("    /// ").Append(line.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;")).Append('\n');
         return code.Append("    /// </code>\n    /// </example>\n").ToString();
     }
+
+    /// <summary>An example's call: on one line, or, where an example's line (100 characters) has no room for it, with the call on its own.</summary>
+    private static string Call(string client, string call)
+        => client.Length + call.Length <= 100 ? client + call : client + "\n    " + call;
 
     /// <summary>A local's name for one of the service's objects: <c>host</c>, <c>hostGroup</c>.</summary>
     private static string Variable(ServiceDescription service)

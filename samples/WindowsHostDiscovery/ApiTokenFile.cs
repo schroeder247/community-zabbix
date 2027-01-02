@@ -10,18 +10,26 @@ using System.Text;
 namespace WindowsHostDiscovery;
 
 /// <summary>
-/// The API token, encrypted with Windows' data protection (DPAPI) under the machine's key: a copy of the file, in a backup for
-/// example, can't be read on another machine. On this one any account could decrypt it, so Install-Service.ps1 lets only
-/// administrators and the service open the folder.
+/// The API token, encrypted with Windows' data protection (DPAPI) under the machine's key: a copy
+/// of the file, in a backup for example, can't be read on another machine. On this one any account
+/// could decrypt it, so Install-Service.ps1 lets only administrators and the service open the
+/// folder.
 /// </summary>
 [SupportedOSPlatform("windows")]
 internal static class ApiTokenFile
 {
-    private static readonly string s_file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "WindowsHostDiscovery", "token.bin");
+    private static readonly string s_file = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+        "WindowsHostDiscovery",
+        "token.bin");
 
     /// <summary>Reads the token, or returns <see langword="null"/> when none was kept.</summary>
     public static string? Read() => File.Exists(s_file)
-        ? Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(s_file), null, DataProtectionScope.LocalMachine))
+        ? Encoding.UTF8.GetString(
+            ProtectedData.Unprotect(
+                File.ReadAllBytes(s_file),
+                null,
+                DataProtectionScope.LocalMachine))
         : null;
 
     /// <summary>Keeps a token.</summary>
@@ -34,14 +42,21 @@ internal static class ApiTokenFile
             return 2;
         }
 
-        // The folder is the installer's, with its permissions. One made here would let every user read the file.
+        // The folder is the installer's, with its permissions. One made here would let every user
+        // read the file.
         if (!Directory.Exists(Path.GetDirectoryName(s_file)))
         {
-            Console.Error.WriteLine($"{Path.GetDirectoryName(s_file)} doesn't exist. Run Install-Service.ps1 first.");
+            Console.Error.WriteLine(
+                $"{Path.GetDirectoryName(s_file)} doesn't exist. Run Install-Service.ps1 first.");
             return 1;
         }
 
-        File.WriteAllBytes(s_file, ProtectedData.Protect(Encoding.UTF8.GetBytes(token.Trim()), null, DataProtectionScope.LocalMachine));
+        File.WriteAllBytes(
+            s_file,
+            ProtectedData.Protect(
+                Encoding.UTF8.GetBytes(token.Trim()),
+                null,
+                DataProtectionScope.LocalMachine));
         Console.WriteLine($"Kept in {s_file}.");
         return 0;
     }

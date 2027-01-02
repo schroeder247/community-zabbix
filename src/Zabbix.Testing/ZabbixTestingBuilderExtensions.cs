@@ -31,7 +31,9 @@ public static class ZabbixTestingBuilderExtensions
         /// <exception cref="ArgumentNullException"><paramref name="api"/> is <see langword="null"/>.</exception>
         /// <example>
         /// <code language="csharp">
-        /// var api = new FakeZabbixApi().Reply(ZabbixApiMethod.HostGet, new[] { new ZabbixHost { HostName = "web-01" } });
+        /// var api = new FakeZabbixApi().Reply(
+        ///     ZabbixApiMethod.HostGet,
+        ///     new[] { new ZabbixHost { HostName = "web-01" } });
         /// await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).Build();
         /// </code>
         /// </example>

@@ -14,10 +14,16 @@ dotnet add package Community.Zabbix.Agent.Plugins
 ```csharp
 using Community.Zabbix;
 
-// /opt/zabbix-dotnet/plugins/SqlServer/ holds the plugin's dotnet publish output, SqlServer.dll among it.
+// /opt/zabbix-dotnet/plugins/SqlServer/ holds the plugin's dotnet publish output, SqlServer.dll
+// among it.
 await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
     .AddServerActive("zbx-server-01")
-    .AddPlugins(new ZabbixPluginOptions { Path = "/opt/zabbix-dotnet/plugins", Assemblies = { "SqlServer" } })
+    .AddPlugins(
+        new ZabbixPluginOptions
+        {
+            Path = "/opt/zabbix-dotnet/plugins",
+            Assemblies = { "SqlServer" }
+        })
     .Build();
 await agent.StartAsync();
 ```

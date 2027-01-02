@@ -36,7 +36,8 @@ public static class ZabbixActiveAgentHostApplicationBuilderExtensions
     /// { "Zabbix": { "ActiveAgents": { "web-01": { "ServerActive": "zbx-server-01" } } } }
     /// </code>
     /// <code language="csharp">
-    /// builder.AddZabbixActiveAgent("web-01").AddItem(new ZabbixItemKey&lt;string&gt;("app.version"), () =&gt; "2.4.1");
+    /// builder.AddZabbixActiveAgent("web-01")
+    ///     .AddItem(new ZabbixItemKey&lt;string&gt;("app.version"), () =&gt; "2.4.1");
     /// </code>
     /// </example>
     public static IZabbixActiveAgentBuilder AddZabbixActiveAgent(this IHostApplicationBuilder builder, string name)

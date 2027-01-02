@@ -7,10 +7,13 @@ using Community.Zabbix;
 
 namespace DatabaseExplorer;
 
-// The Zabbix tables the queries read, one class each, with only the columns they need. A column left out is never read, so
-// the secrets some of these tables hold (a host's pre-shared key, an item's password) stay in the database.
+// The Zabbix tables the queries read, one class each, with only the columns they need. A column
+// left out is never read, so the secrets some of these tables hold (a host's pre-shared key, an
+// item's password) stay in the database.
 
-/// <summary>The <c>flags</c> column of hosts and items: what low-level discovery has to do with the row.</summary>
+/// <summary>
+/// The <c>flags</c> column of hosts and items: what low-level discovery has to do with the row.
+/// </summary>
 [Flags]
 public enum DiscoveryRole
 {
@@ -63,7 +66,10 @@ public sealed class ItemRow
     public DiscoveryRole Discovery { get; init; }
 }
 
-/// <summary>A row of any history table: they share these columns, which are the key, and differ in the value's type.</summary>
+/// <summary>
+/// A row of any history table: they share these columns, which are the key, and differ in the
+/// value's type.
+/// </summary>
 public sealed class HistoryRow
 {
     public ZabbixItemId ItemId { get; init; }

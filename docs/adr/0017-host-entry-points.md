@@ -56,7 +56,7 @@ Every `services.AddZabbix…(name)` has a twin on `IHostApplicationBuilder`, in 
 returns the same builder:
 
 ```csharp
-builder.AddZabbixClient("prod");                       // IZabbixClientBuilder: the same verbs follow
+builder.AddZabbixClient("prod"); // IZabbixClientBuilder: the same verbs follow
 builder.AddZabbixPushAgent("web-01").AddMeter("Orders");
 ```
 

@@ -7,15 +7,17 @@ using Community.Zabbix;
 using Microsoft.Extensions.Options;
 using WindowsHostDiscovery;
 
-// Keeps Zabbix's hosts in step with Active Directory's computers. Installed as a Windows service it runs unattended; started
-// in a console it does the same and logs there. `dotnet run` starts it in the Development environment, where the computers
-// come from computers.json and the server is the lab's, so it runs without a domain and on any system.
-// args: --set-token, which reads an API token and keeps it for the service | --cleanup, which deletes the hosts it made.
+// Keeps Zabbix's hosts in step with Active Directory's computers. Installed as a Windows service it
+// runs unattended; started in a console it does the same and logs there. `dotnet run` starts it in
+// the Development environment, where the computers come from computers.json and the server is the
+// lab's, so it runs without a domain and on any system. args: --set-token, which reads an API token
+// and keeps it for the service | --cleanup, which deletes the hosts it made.
 if (args is ["--set-token"])
 {
     if (!OperatingSystem.IsWindows())
     {
-        await Console.Error.WriteLineAsync("--set-token keeps the token with Windows' data protection. Here, set Zabbix__Client__ApiToken.");
+        await Console.Error.WriteLineAsync(
+            "--set-token keeps the token with Windows' data protection. Here, set Zabbix__Client__ApiToken.");
         return 2;
     }
 
@@ -24,8 +26,12 @@ if (args is ["--set-token"])
 
 bool cleanup = args is ["--cleanup"];
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(cleanup ? [] : args);
-if (OperatingSystem.IsWindows() && string.IsNullOrEmpty(builder.Configuration["Zabbix:Client:ApiToken"]) && ApiTokenFile.Read() is { } token)
+if (OperatingSystem.IsWindows()
+    && string.IsNullOrEmpty(builder.Configuration["Zabbix:Client:ApiToken"])
+    && ApiTokenFile.Read() is { } token)
+{
     builder.Configuration["Zabbix:Client:ApiToken"] = token;
+}
 if (string.IsNullOrEmpty(builder.Configuration["Zabbix:Client:ApiToken"]))
 {
     await Console.Error.WriteLineAsync("""
@@ -37,15 +43,21 @@ if (string.IsNullOrEmpty(builder.Configuration["Zabbix:Client:ApiToken"]))
     return 2;
 }
 
-builder.Services.AddWindowsService(o => o.ServiceName = "WindowsHostDiscovery");   // only when Windows started it as one
-builder.AddZabbixClient();                                                         // Zabbix:Client
+// only when Windows started it as one
+builder.Services.AddWindowsService(o => o.ServiceName = "WindowsHostDiscovery");
+builder.AddZabbixClient(); // Zabbix:Client
 builder.Services.AddOptions<DiscoveryOptions>().BindConfiguration("Discovery").ValidateOnStart();
 builder.Services.AddSingleton<IValidateOptions<DiscoveryOptions>, DiscoveryOptionsValidator>();
-builder.Services.AddSingleton<IComputerDirectory>(services => services.GetRequiredService<IOptions<DiscoveryOptions>>().Value is { ComputersFile: { Length: > 0 } file }
-    ? new ComputersFile(Path.Combine(builder.Environment.ContentRootPath, file))
-    : ActivatorUtilities.CreateInstance<ActiveDirectory>(services));
+builder.Services.AddSingleton<IComputerDirectory>(services =>
+{
+    string? file = services.GetRequiredService<IOptions<DiscoveryOptions>>().Value.ComputersFile;
+    return string.IsNullOrEmpty(file)
+        ? ActivatorUtilities.CreateInstance<ActiveDirectory>(services)
+        : new ComputersFile(Path.Combine(builder.Environment.ContentRootPath, file));
+});
 builder.Services.AddSingleton<HostSync>();
-if (!cleanup) builder.Services.AddHostedService<DiscoveryService>();
+if (!cleanup)
+    builder.Services.AddHostedService<DiscoveryService>();
 
 using IHost host = builder.Build();
 if (cleanup)

@@ -45,7 +45,8 @@ using Community.Zabbix;
 
 ZabbixItemKey<string> version = new("app.version");
 
-await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")   // the host, as the server knows it
+// the host, as the server knows it
+await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
     .AddServerActive("zbx-server-01")
     .AddItem(version, () => "2.4.1")
     .Build();
@@ -84,12 +85,16 @@ ZabbixItemKey<long> queueDepth = new("app.queue.depth");
 ZabbixItemKey<long> diskFree = new("app.disk.free");
 ZabbixItemKey<long> pending = new("orders.pending");
 
-ZabbixActiveAgentBuilder builder = ZabbixActiveAgent.CreateBuilder("web-01").AddServerActive("zbx-server-01");
+ZabbixActiveAgentBuilder builder = ZabbixActiveAgent.CreateBuilder("web-01")
+    .AddServerActive("zbx-server-01");
 builder.Services.AddSingleton<IOrderQueue, OrderQueue>();
 builder
-    .AddItem(queueDepth, () => Environment.ProcessorCount)                              // a value at hand
-    .AddItem(diskFree, key => new DriveInfo(key[0]).AvailableFreeSpace)                 // app.disk.free[/]: the key's parameters
-    .AddItem(pending, (IOrderQueue queue) => queue.Count);                              // a service from the agent's container
+    // a value at hand
+    .AddItem(queueDepth, () => Environment.ProcessorCount)
+    // app.disk.free[/]: the key's parameters
+    .AddItem(diskFree, key => new DriveInfo(key[0]).AvailableFreeSpace)
+    // a service from the agent's container
+    .AddItem(pending, (IOrderQueue queue) => queue.Count);
 
 interface IOrderQueue
 {
@@ -126,7 +131,11 @@ A discovery rule reads rows of LLD macros. `ZabbixDiscovery` writes them as Zabb
 ```csharp
 ZabbixItemKey<ZabbixDiscovery> queues = new("orders.queue.discovery");
 
-builder.AddItem(queues, () => ZabbixDiscovery.Create(Queues.All, queue => [("{#QUEUE}", queue.Name), ("{#KIND}", queue.Kind)]));
+builder.AddItem(
+    queues,
+    () => ZabbixDiscovery.Create(
+        Queues.All,
+        queue => [("{#QUEUE}", queue.Name), ("{#KIND}", queue.Kind)]));
 ```
 
 The rule's item prototypes then take the macros: `orders.queue.depth[{#QUEUE}]`.
@@ -152,12 +161,15 @@ using Community.Zabbix;
 
 ZabbixActiveAgentBuilder builder = ZabbixActiveAgent.CreateBuilder("web-01")
     .AddServerActive("zbx-server-01")
-    .AddItem("app.version", _ => "2.4.1")                                     // text
-    .AddItem("app.orders", async (key, ct) => (await Orders.CountAsync(ct)).ToString())    // asynchronous, within the deadline
+    // text
+    .AddItem("app.version", _ => "2.4.1")
+    // asynchronous, within the deadline
+    .AddItem("app.orders", async (key, ct) => (await Orders.CountAsync(ct)).ToString())
     .AddItem("app.feature", (key, cancellationToken) => ValueTask.FromResult(
         Features.IsOn(key[0])
             ? ZabbixAgentAnswer.Supported(key, "1")
-            : ZabbixAgentAnswer.NotSupported(key, $"no feature named {key[0]}")));   // the answer, not supported included
+            // the answer, not supported included
+            : ZabbixAgentAnswer.NotSupported(key, $"no feature named {key[0]}")));
 ```
 
 `Orders` and `Features` stand for your application's own code.
@@ -177,9 +189,9 @@ The passive agent (`ZabbixPassiveAgent`, in `Community.Zabbix.Proxy`) has the sa
 await agent.StartAsync();
 
 agent.Items
-    .Add("app.late", _ => "added after the start")            // answered from the next check on
+    .Add("app.late", _ => "added after the start") // answered from the next check on
     .Add(new ZabbixItemKey<long>("app.later"), () => 1);
-agent.Items.Remove("app.late");                               // not supported from the next check on
+agent.Items.Remove("app.late"); // not supported from the next check on
 ```
 
 The agent answers from `Items` as it stands at each check. `Items.Add` takes the delegates `AddItem` takes, except the ones that
@@ -195,13 +207,24 @@ keys and answers them. A library implements it against `Community.Zabbix.Abstrac
 using System.Globalization;
 using Community.Zabbix;
 
-public sealed class QueueItems(IQueueReader queues) : ZabbixItemProvider    // IQueueReader: the library's own client
+// IQueueReader: the library's own client
+public sealed class QueueItems(IQueueReader queues) : ZabbixItemProvider
 {
     public override IReadOnlyList<ZabbixItemDefinition> Items { get; } =
-        [new("app.queue.depth", "Messages waiting in a queue") { TestKey = "app.queue.depth[orders]" }];
+        [
+            new("app.queue.depth", "Messages waiting in a queue")
+            {
+                TestKey = "app.queue.depth[orders]"
+            }
+        ];
 
-    public override async ValueTask<ZabbixAgentAnswer> GetValueAsync(ZabbixItemKey key, CancellationToken cancellationToken = default)
-        => ZabbixAgentAnswer.Supported(key, (await queues.DepthAsync(key[0], cancellationToken)).ToString(CultureInfo.InvariantCulture));
+    public override async ValueTask<ZabbixAgentAnswer> GetValueAsync(
+        ZabbixItemKey key,
+        CancellationToken cancellationToken = default)
+    {
+        long depth = await queues.DepthAsync(key[0], cancellationToken);
+        return ZabbixAgentAnswer.Supported(key, depth.ToString(CultureInfo.InvariantCulture));
+    }
 }
 ```
 
@@ -213,14 +236,15 @@ using Community.Zabbix;
 
 ZabbixActiveAgentBuilder builder = ZabbixActiveAgent.CreateBuilder("web-01")
     .AddServerActive("zbx-server-01")
-    .AddItems(new QueueItems(new QueueReader("Server=mq-01")));       // a provider you built, which stays yours
+    // a provider you built, which stays yours
+    .AddItems(new QueueItems(new QueueReader("Server=mq-01")));
 ```
 
 A running agent that doesn't have the provider yet takes it through `Items` instead. Don't do both on one agent: the second
 `QueueItems` lists a key name the first holds, and is refused.
 
 ```csharp
-agent.Items.Add(new QueueItems(new QueueReader("Server=mq-01")));     // the same, while the agent runs
+agent.Items.Add(new QueueItems(new QueueReader("Server=mq-01"))); // the same, while the agent runs
 ```
 
 | On an agent's builder | Builds the provider | Who disposes it |
@@ -244,9 +268,12 @@ A constructor's parameters come from the agent's container, so you must register
 ## Try a key without a server
 
 ```csharp
-ZabbixItemDictionary table = ZabbixItemDictionary.BuiltIn("web-01").Add("app.version", _ => "2.4.1");
-ZabbixAgentAnswer answer = await table.AnswerAsync(ZabbixItemKey.Parse("app.version"), TimeSpan.FromSeconds(3));
-Console.WriteLine(answer.IsSupported ? answer.Value : answer.Error);     // 2.4.1
+ZabbixItemDictionary table = ZabbixItemDictionary.BuiltIn("web-01")
+    .Add("app.version", _ => "2.4.1");
+ZabbixAgentAnswer answer = await table.AnswerAsync(
+    ZabbixItemKey.Parse("app.version"),
+    TimeSpan.FromSeconds(3));
+Console.WriteLine(answer.IsSupported ? answer.Value : answer.Error); // 2.4.1
 ```
 
 `AnswerAsync` answers as an agent does:
@@ -279,7 +306,8 @@ flowchart TD
 isn't supported, and neither is one whose handler throws or takes too long.
 
 ```csharp
-agent.Items["agent.hostname"] = (key, cancellationToken) =>           // the indexer replaces; Add refuses a name held
+// the indexer replaces; Add refuses a name held
+agent.Items["agent.hostname"] = (key, cancellationToken) =>
     ValueTask.FromResult(ZabbixAgentAnswer.Supported(key, "web-01"));
 ```
 
@@ -340,13 +368,16 @@ public sealed class QueueOptions
 
 public static class QueueItemsRegistration
 {
-    public static TBuilder AddQueueItems<TBuilder>(this TBuilder builder, Action<QueueOptions> configure)
+    public static TBuilder AddQueueItems<TBuilder>(
+        this TBuilder builder,
+        Action<QueueOptions> configure)
         where TBuilder : IZabbixItemsBuilder
     {
         string agent = builder.Name;
-        builder.Services.Configure(agent, configure);                    // this agent's options
+        builder.Services.Configure(agent, configure); // this agent's options
         builder.AddItems(services => new QueueItems(new QueueReader(
-            services.GetRequiredService<IOptionsMonitor<QueueOptions>>().Get(agent).ConnectionString)));
+            services.GetRequiredService<IOptionsMonitor<QueueOptions>>()
+                .Get(agent).ConnectionString)));
         return builder;
     }
 }
@@ -375,7 +406,8 @@ using Community.Zabbix;
 
 await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
     .AddServerActive("zbx-server-01")
-    .AddPlugins(new ZabbixPluginOptions { Path = "/opt/zabbix-dotnet/plugins", Assemblies = { "Queues" } })
+    .AddPlugins(
+        new ZabbixPluginOptions { Path = "/opt/zabbix-dotnet/plugins", Assemblies = { "Queues" } })
     .Build();
 await agent.StartAsync();
 ```
@@ -478,7 +510,7 @@ using Microsoft.Extensions.Configuration;
 
 IConfigurationSection row = builder.Configuration.GetSection("Zabbix:ActiveAgents:web-01");
 builder.Services.AddZabbixActiveAgent("web-01")
-    .Bind(row)                                                            // ServerActive
+    .Bind(row) // ServerActive
     .AddPlugins(row.GetSection("Plugins"));
 ```
 
@@ -558,7 +590,7 @@ await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
     .AddItem(drives, () => ZabbixDiscovery.Create(
         DriveInfo.GetDrives().Where(drive => drive.DriveType == DriveType.Fixed && drive.IsReady),
         drive => [("{#DRIVE}", drive.Name)]))
-    .AddItem(free, key => new DriveInfo(key[0]).AvailableFreeSpace)    // app.drive.free[{#DRIVE}]
+    .AddItem(free, key => new DriveInfo(key[0]).AvailableFreeSpace) // app.drive.free[{#DRIVE}]
     .Build();
 await agent.StartAsync();
 ```
@@ -569,19 +601,30 @@ holds a key once, so the rule [exercise 5.1](05-wire-client.md#try-it) made with
 
 ```csharp
 using Community.Zabbix;
-using Community.Zabbix.Requests;   // names the prototype's request
+using Community.Zabbix.Requests; // names the prototype's request
 
-await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    "https://zabbix.example/",
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
 ZabbixHostId hostId = (await zabbix.Hosts.GetByNameAsync("web-01")).HostId!.Value;
 await zabbix.DiscoveryRules
     .Where(r => r.HostId == hostId && r.Key == ZabbixItemKey.Parse("app.drive.discovery"))
-    .DeleteAsync();                                                       // exercise 5.1's rule, and the items it discovered
+    .DeleteAsync(); // exercise 5.1's rule, and the items it discovered
 
-ZabbixDiscoveryRuleId ruleId = await zabbix.DiscoveryRules.CreateAsync(hostId, "Drives", ZabbixItemType.ZabbixActive,
-    ZabbixItemKey.Parse("app.drive.discovery"), rule => rule.Delay = TimeSpan.FromSeconds(30));
-await zabbix.ItemPrototypes.CreateAsync(new ZabbixItemPrototypeCreateRequest(hostId, ruleId, "Drive {#DRIVE}: free",
-    ZabbixItemType.ZabbixActive, ZabbixItemKey.Parse("app.drive.free[{#DRIVE}]"), ZabbixItemValueType.Unsigned)
+ZabbixDiscoveryRuleId ruleId = await zabbix.DiscoveryRules.CreateAsync(
+    hostId,
+    "Drives",
+    ZabbixItemType.ZabbixActive,
+    ZabbixItemKey.Parse("app.drive.discovery"),
+    rule => rule.Delay = TimeSpan.FromSeconds(30));
+await zabbix.ItemPrototypes.CreateAsync(new ZabbixItemPrototypeCreateRequest(
+    hostId,
+    ruleId,
+    "Drive {#DRIVE}: free",
+    ZabbixItemType.ZabbixActive,
+    ZabbixItemKey.Parse("app.drive.free[{#DRIVE}]"),
+    ZabbixItemValueType.Unsigned)
 {
     Delay = TimeSpan.FromSeconds(30),
 });
@@ -611,12 +654,25 @@ using System.Globalization;
 
 ZabbixItemDictionary table = ZabbixItemDictionary.BuiltIn("web-01")
     .Add("app.version", _ => "2.4.1")
-    .Add("app.drive.free", key => new DriveInfo(key[0]).AvailableFreeSpace.ToString(CultureInfo.InvariantCulture));
+    .Add(
+        "app.drive.free",
+        key => new DriveInfo(key[0]).AvailableFreeSpace.ToString(CultureInfo.InvariantCulture));
 
-foreach (string key in new[] { "app.version", "app.drive.free[/]", "app.drive.free", "app.drive.free[/no/such/drive]", "app.nothing", "agent.ping" })
+foreach (string key in new[]
 {
-    ZabbixAgentAnswer answer = await table.AnswerAsync(ZabbixItemKey.Parse(key), TimeSpan.FromSeconds(3));
-    Console.WriteLine($"{key}: {(answer.IsSupported ? answer.Value : "not supported: " + answer.Error)}");
+    "app.version",
+    "app.drive.free[/]",
+    "app.drive.free",
+    "app.drive.free[/no/such/drive]",
+    "app.nothing",
+    "agent.ping"
+})
+{
+    ZabbixAgentAnswer answer = await table.AnswerAsync(
+        ZabbixItemKey.Parse(key),
+        TimeSpan.FromSeconds(3));
+    Console.WriteLine(
+        $"{key}: {(answer.IsSupported ? answer.Value : "not supported: " + answer.Error)}");
 }
 ```
 

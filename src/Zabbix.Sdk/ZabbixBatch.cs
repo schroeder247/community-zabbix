@@ -34,10 +34,15 @@ namespace Community.Zabbix;
 /// <code language="csharp">
 /// await using ZabbixBatch batch = zabbix.CreateBatch();
 /// var groups = batch.Add(z =&gt; z.HostGroups.Where(g =&gt; g.Name == "Linux servers").ToListAsync());
-/// var templates = batch.Add(z =&gt; z.Templates.Where(t =&gt; t.HostName == "Linux by Zabbix agent").ToListAsync());
+/// var templates = batch.Add(z =&gt; z.Templates
+///     .Where(t =&gt; t.HostName == "Linux by Zabbix agent")
+///     .ToListAsync());
 /// await batch.SendAsync();
 ///
-/// ZabbixHostId hostId = await zabbix.Hosts.CreateAsync("web-03", [groups.Value[0].GroupId!.Value], h =&gt; h.Templates = [templates.Value[0].TemplateId!.Value]);
+/// ZabbixHostId hostId = await zabbix.Hosts.CreateAsync(
+///     "web-03",
+///     [groups.Value[0].GroupId!.Value],
+///     h =&gt; h.Templates = [templates.Value[0].TemplateId!.Value]);
 /// </code>
 /// </example>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
@@ -138,7 +143,8 @@ public class ZabbixBatch : IDisposable, IAsyncDisposable
     /// <code language="csharp">
     /// await batch.SendAsync();
     /// foreach (ZabbixBatchCall call in batch.Calls)
-    ///     if (call.Exception is { } failure) Console.WriteLine(failure.Message);
+    ///     if (call.Exception is { } failure)
+    ///         Console.WriteLine(failure.Message);
     /// </code>
     /// </example>
     public virtual IReadOnlyList<ZabbixBatchCall> Calls

@@ -19,9 +19,13 @@ Without a logger factory, the SDK logs nothing. Pass one to any class. `AddConso
 using Microsoft.Extensions.Logging;
 using Community.Zabbix;
 
-using ILoggerFactory loggers = LoggerFactory.Create(logging => logging.AddConsole().SetMinimumLevel(LogLevel.Debug));
+using ILoggerFactory loggers = LoggerFactory.Create(logging => logging.AddConsole()
+    .SetMinimumLevel(LogLevel.Debug));
 
-await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder().WithServer("zbx-server-01").UseLogging(loggers).Build();
+await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
+    .WithServer("zbx-server-01")
+    .UseLogging(loggers)
+    .Build();
 ```
 
 - `ZabbixClient` and the agents and proxies take it the same way, in their longest constructor. In a host, they use the host's logging.
@@ -55,7 +59,7 @@ await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder().WithServer(
       logging.EnableRedaction();
       logging.Services.AddRedaction(redaction => redaction
           .SetZabbixRedactors()
-          .SetRedactor<NullRedactor>(ZabbixDataClassifications.PeerText));   // trusted sinks only
+          .SetRedactor<NullRedactor>(ZabbixDataClassifications.PeerText)); // trusted sinks only
   });
   ```
 

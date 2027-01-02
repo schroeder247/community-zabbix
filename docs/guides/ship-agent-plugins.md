@@ -62,7 +62,10 @@ using Microsoft.Extensions.Configuration;
 public sealed class SpoolPlugin : ZabbixPluginEntry
 {
     public override void Register(IZabbixItemsBuilder items, IConfiguration section)
-        => items.AddItems(new SpoolItems(section["Folder"] ?? throw new InvalidOperationException("Set the plugin's Folder.")));
+        => items.AddItems(
+            new SpoolItems(
+                section["Folder"]
+                    ?? throw new InvalidOperationException("Set the plugin's Folder.")));
 }
 
 public sealed class SpoolItems(string folder) : ZabbixItemProvider
@@ -73,7 +76,9 @@ public sealed class SpoolItems(string folder) : ZabbixItemProvider
         new("spool.version", "The plugin's version"),
     ];
 
-    public override ValueTask<ZabbixAgentAnswer> GetValueAsync(ZabbixItemKey key, CancellationToken cancellationToken = default)
+    public override ValueTask<ZabbixAgentAnswer> GetValueAsync(
+        ZabbixItemKey key,
+        CancellationToken cancellationToken = default)
     {
         string value = key.Name == "spool.version"
             ? typeof(SpoolItems).Assembly.GetName().Version!.ToString(3)

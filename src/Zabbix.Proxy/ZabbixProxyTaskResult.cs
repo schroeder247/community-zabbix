@@ -45,7 +45,8 @@ public sealed record ZabbixProxyTaskResult
     /// <exception cref="ArgumentNullException"><paramref name="task"/> is <see langword="null"/>.</exception>
     /// <example>
     /// <code language="csharp">
-    /// builder.OnTask((task, ct) =&gt; ValueTask.FromResult&lt;ZabbixProxyTaskResult?&gt;(ZabbixProxyTaskResult.Completed(task, "done")));
+    /// builder.OnTask((task, ct) =&gt; ValueTask.FromResult&lt;ZabbixProxyTaskResult?&gt;(
+    ///     ZabbixProxyTaskResult.Completed(task, "done")));
     /// </code>
     /// </example>
     public static ZabbixProxyTaskResult Completed(ZabbixProxyTask task, string? output)

@@ -6,16 +6,21 @@
 #:project ../../src/Zabbix.Wire/Zabbix.Wire.csproj
 using Community.Zabbix;
 
-// dotnet run SendValue.cs -- <host> <key> <value>: sends one value to a trapper item, as zabbix_sender does.
+// dotnet run SendValue.cs -- <host> <key> <value>: sends one value to a trapper item, as
+// zabbix_sender does.
 if (args.Length != 3)
 {
     await Console.Error.WriteLineAsync("Usage: dotnet run SendValue.cs -- <host> <key> <value>");
     return 2;
 }
 
-string server = Environment.GetEnvironmentVariable("ZABBIX_SERVER") ?? "localhost";     // port 10051 unless you name another
+// port 10051 unless you name another
+string server = Environment.GetEnvironmentVariable("ZABBIX_SERVER") ?? "localhost";
 using var wire = new ZabbixWireClient(server);
 
-ZabbixSenderResponse sent = await wire.SendAsync(args[0], new ZabbixItemKey<string>(args[1]), args[2]);
+ZabbixSenderResponse sent = await wire.SendAsync(
+    args[0],
+    new ZabbixItemKey<string>(args[1]),
+    args[2]);
 Console.WriteLine($"processed {sent.Processed}, failed {sent.Failed}");
 return sent.Failed == 0 ? 0 : 1;

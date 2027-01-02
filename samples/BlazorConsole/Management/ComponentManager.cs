@@ -5,8 +5,14 @@
 // SPDX-License-Identifier: MPL-2.0
 namespace BlazorConsole.Management;
 
-/// <summary>The agents and proxies of this process. It starts them with the application, and makes one change at a time.</summary>
-public sealed partial class ComponentManager(ComponentFactory factory, SettingsFile file, ILogger<ComponentManager> logger) : IHostedService, IDisposable
+/// <summary>
+/// The agents and proxies of this process. It starts them with the application, and makes one
+/// change at a time.
+/// </summary>
+public sealed partial class ComponentManager(
+    ComponentFactory factory,
+    SettingsFile file,
+    ILogger<ComponentManager> logger) : IHostedService, IDisposable
 {
     private readonly SemaphoreSlim _turn = new(1, 1);
     private readonly ILogger _logger = logger;
@@ -15,7 +21,10 @@ public sealed partial class ComponentManager(ComponentFactory factory, SettingsF
     /// <summary>Gets the agents and proxies, by name.</summary>
     public IReadOnlyList<ManagedComponent> Components => _components;
 
-    /// <summary>Gets why the settings weren't read. Nothing is saved over a file this application can't read.</summary>
+    /// <summary>
+    /// Gets why the settings weren't read. Nothing is saved over a file this application can't
+    /// read.
+    /// </summary>
     public string? Failure { get; private set; }
 
     /// <summary>Finds an agent or a proxy.</summary>
@@ -23,28 +32,36 @@ public sealed partial class ComponentManager(ComponentFactory factory, SettingsF
     /// <param name="name">Its name.</param>
     /// <returns>It, or <see langword="null"/> when there is none.</returns>
     public ManagedComponent? Find(ComponentKind kind, string name)
-        => _components.FirstOrDefault(component => component.Settings.Kind == kind && component.Settings.Name == name);
+        => _components.FirstOrDefault(component => component.Settings.Kind == kind
+            && component.Settings.Name == name);
 
-    /// <summary>Starts those that are to run. One that can't start leaves the others and the page running.</summary>
+    /// <summary>
+    /// Starts those that are to run. One that can't start leaves the others and the page running.
+    /// </summary>
     /// <param name="cancellationToken">Cancels the read of the settings.</param>
     /// <returns>A task that ends when each has started or failed to.</returns>
     public async Task StartAsync(CancellationToken cancellationToken)
     {
         try
         {
-            _components = InOrder((await file.ReadAsync(cancellationToken)).Select(settings => new ManagedComponent(factory, settings)));
+            _components = InOrder(
+                (await file.ReadAsync(cancellationToken))
+                    .Select(settings => new ManagedComponent(factory, settings)));
         }
-        catch (Exception unreadable) when (unreadable is InvalidDataException or IOException or UnauthorizedAccessException)
+        catch (Exception unreadable)
+            when (unreadable is InvalidDataException or IOException or UnauthorizedAccessException)
         {
             Failure = unreadable.Message;
             LogUnread(unreadable.Message);
             return;
         }
 
-        await Task.WhenAll(_components.Where(component => component.Settings.Runs).Select(async component =>
-        {
-            if (await component.ApplyAsync(component.Settings) is { } why) LogNotStarted(component.Settings.Kind, component.Settings.Name, why);
-        }));
+        await Task.WhenAll(
+            _components.Where(component => component.Settings.Runs).Select(async component =>
+            {
+                if (await component.ApplyAsync(component.Settings) is { } why)
+                    LogNotStarted(component.Settings.Kind, component.Settings.Name, why);
+            }));
     }
 
     /// <summary>Stops them all as the application stops. They run again when it starts.</summary>
@@ -68,9 +85,11 @@ public sealed partial class ComponentManager(ComponentFactory factory, SettingsF
     /// <returns>Why it was refused, or <see langword="null"/> when it's there.</returns>
     public Task<string?> AddAsync(ComponentSettings settings) => TakeTurnAsync(async () =>
     {
-        if (Find(settings.Kind, settings.Name) is not null) return Taken(settings);
+        if (Find(settings.Kind, settings.Name) is not null)
+            return Taken(settings);
         var added = new ManagedComponent(factory, settings);
-        if (await added.ApplyAsync(settings) is { } refused) return refused;
+        if (await added.ApplyAsync(settings) is { } refused)
+            return refused;
         _components = InOrder(_components.Append(added));
         return null;
     });
@@ -79,13 +98,16 @@ public sealed partial class ComponentManager(ComponentFactory factory, SettingsF
     /// <param name="component">The agent or proxy.</param>
     /// <param name="settings">Its settings from now on.</param>
     /// <returns>Why they were refused, or <see langword="null"/> when they're in force.</returns>
-    public Task<string?> ChangeAsync(ManagedComponent component, ComponentSettings settings) => TakeTurnAsync(async () =>
-    {
-        if (Find(settings.Kind, settings.Name) is { } other && other != component) return Taken(settings);
-        if (await component.ApplyAsync(settings) is { } refused) return refused;
-        _components = InOrder(_components);
-        return null;
-    });
+    public Task<string?> ChangeAsync(ManagedComponent component, ComponentSettings settings)
+        => TakeTurnAsync(async () =>
+        {
+            if (Find(settings.Kind, settings.Name) is { } other && other != component)
+                return Taken(settings);
+            if (await component.ApplyAsync(settings) is { } refused)
+                return refused;
+            _components = InOrder(_components);
+            return null;
+        });
 
     /// <summary>Stops an agent or a proxy, and forgets it.</summary>
     /// <param name="component">The agent or proxy.</param>
@@ -102,11 +124,13 @@ public sealed partial class ComponentManager(ComponentFactory factory, SettingsF
 
     private async Task<string?> TakeTurnAsync(Func<Task<string?>> change)
     {
-        if (Failure is not null) return Failure;
+        if (Failure is not null)
+            return Failure;
         await _turn.WaitAsync();
         try
         {
-            if (await change() is { } refused) return refused;
+            if (await change() is { } refused)
+                return refused;
             await file.WriteAsync(_components.Select(component => component.Settings));
             return null;
         }
@@ -121,10 +145,19 @@ public sealed partial class ComponentManager(ComponentFactory factory, SettingsF
     }
 
     // Two of one kind and name would report as one to the server, which would lose track of both.
-    private static string Taken(ComponentSettings settings) => $"There is already one of this kind named {settings.Name}.";
+    private static string Taken(ComponentSettings settings)
+        => $"There is already one of this kind named {settings.Name}.";
 
     private static ManagedComponent[] InOrder(IEnumerable<ManagedComponent> components)
-        => [.. components.OrderBy(component => component.Settings.IsProxy).ThenBy(component => component.Settings.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(component => component.Settings.Kind)];
+        =>
+        [
+            .. components
+                .OrderBy(component => component.Settings.IsProxy)
+                .ThenBy(
+                    component => component.Settings.Name,
+                    StringComparer.CurrentCultureIgnoreCase)
+                .ThenBy(component => component.Settings.Kind)
+        ];
 
     [LoggerMessage(LogLevel.Error, "{Kind} {Name} didn't start: {Reason}")]
     private partial void LogNotStarted(ComponentKind kind, string name, string reason);

@@ -14,10 +14,14 @@ dotnet add package Community.Zabbix.Testing
 using Community.Zabbix;
 using Community.Zabbix.Testing;
 
-var api = new FakeZabbixApi().Reply(ZabbixApiMethod.HostGet, new[] { new ZabbixHost { HostName = "web-01" } });
+var api = new FakeZabbixApi().Reply(
+    ZabbixApiMethod.HostGet,
+    new[] { new ZabbixHost { HostName = "web-01" } });
 await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).Build();
 
-IReadOnlyList<ZabbixHost> hosts = await zabbix.Hosts.Where(h => h.HostName == "web-01").ToListAsync();
+IReadOnlyList<ZabbixHost> hosts = await zabbix.Hosts
+    .Where(h => h.HostName == "web-01")
+    .ToListAsync();
 // api.Calls holds the host.get call and the parameters the client wrote
 ```
 

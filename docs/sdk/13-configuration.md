@@ -65,7 +65,8 @@ using Microsoft.Extensions.Logging;
 using Community.Zabbix;
 
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
-builder.Services.AddZabbixClients(builder.Configuration.GetSection(ZabbixConfigurationSections.Section));
+builder.Services.AddZabbixClients(
+    builder.Configuration.GetSection(ZabbixConfigurationSections.Section));
 builder.Logging.EnableRedaction();
 builder.Services.AddRedaction(redaction => redaction.SetZabbixRedactors());
 
@@ -93,9 +94,10 @@ using Microsoft.Extensions.Hosting;
 using Community.Zabbix;
 
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
-builder.AddZabbixClient();                                  // Zabbix:Client, then ConnectionStrings:Zabbix
-builder.AddZabbixClient("prod");                            // Zabbix:Clients:prod, then ConnectionStrings:prod
-builder.AddZabbixPushAgent("web-01").AddMeter("Orders");    // Zabbix:PushAgents:web-01, then ConnectionStrings:web-01
+builder.AddZabbixClient();       // Zabbix:Client, then ConnectionStrings:Zabbix
+builder.AddZabbixClient("prod"); // Zabbix:Clients:prod, then ConnectionStrings:prod
+// Zabbix:PushAgents:web-01, then ConnectionStrings:web-01
+builder.AddZabbixPushAgent("web-01").AddMeter("Orders");
 ```
 
 | Door | Row | Connection string |
@@ -123,10 +125,11 @@ builder.AddZabbixPushAgent("web-01").AddMeter("Orders");    // Zabbix:PushAgents
   `AddZabbixClients()` also registers the unnamed client when the document has a `Zabbix:Client` row:
 
   ```csharp
-  builder.AddZabbixClients();        // every row of Zabbix:Clients, and Zabbix:Client
-  builder.AddZabbixWireClients();    // every row of Zabbix:WireClients, and Zabbix:WireClient
-  builder.AddZabbixAgents();         // every row of Zabbix:PushAgents and Zabbix:ActiveAgents
-  builder.AddZabbixPassiveAgents();  // every row of Zabbix:PassiveAgents, from Community.Zabbix.Proxy
+  builder.AddZabbixClients();       // every row of Zabbix:Clients, and Zabbix:Client
+  builder.AddZabbixWireClients();   // every row of Zabbix:WireClients, and Zabbix:WireClient
+  builder.AddZabbixAgents();        // every row of Zabbix:PushAgents and Zabbix:ActiveAgents
+  // every row of Zabbix:PassiveAgents, from Community.Zabbix.Proxy
+  builder.AddZabbixPassiveAgents();
   ```
 
 - A door adds no health check, traces or metrics. Add them where you add your others, for example
@@ -230,15 +233,17 @@ Every section is a map from a name to one row of options. A row's keys are the o
 ```
 
 ```csharp
-builder.Services.AddZabbixAgents(builder.Configuration);    // PushAgents and ActiveAgents
-builder.Services.AddZabbixProxies(builder.Configuration);   // PushAgents with their Trapper, PassiveAgents, and Proxies
+builder.Services.AddZabbixAgents(builder.Configuration); // PushAgents and ActiveAgents
+// PushAgents with their Trapper, PassiveAgents, and Proxies
+builder.Services.AddZabbixProxies(builder.Configuration);
 ```
 
 A process that hosts passive agents and no proxy binds the passive rows alone:
 
 ```csharp
-builder.Services.AddZabbixAgents(builder.Configuration);           // PushAgents and ActiveAgents
-builder.Services.AddZabbixPassiveAgents(builder.Configuration);    // PassiveAgents, from Community.Zabbix.Proxy
+builder.Services.AddZabbixAgents(builder.Configuration); // PushAgents and ActiveAgents
+// PassiveAgents, from Community.Zabbix.Proxy
+builder.Services.AddZabbixPassiveAgents(builder.Configuration);
 ```
 
 - **A row's name.** It's the agent's name, and its host name unless the row sets `HostName`, which binds from Zabbix's spelling,
@@ -289,14 +294,17 @@ store.
 string password = builder.Configuration["ZabbixLogin:Password"]
     ?? throw new InvalidOperationException("ZabbixLogin:Password is not set.");
 
-builder.Services.AddZabbixClients(builder.Configuration);              // prod: endpoint, resilience
-builder.Services.AddZabbixClient("prod")                               // the same client, continued
+builder.Services.AddZabbixClients(builder.Configuration); // prod: endpoint, resilience
+builder.Services.AddZabbixClient("prod")                  // the same client, continued
     .WithCredential(ZabbixCredential.FromLogin("api-reader", password));
 
-builder.Services.AddZabbixAgents(builder.Configuration);               // edge-01: where to send, batching
-builder.Services.AddZabbixPushAgent("edge-01")                         // edge-01: what to send
+builder.Services.AddZabbixAgents(builder.Configuration); // edge-01: where to send, batching
+builder.Services.AddZabbixPushAgent("edge-01")           // edge-01: what to send
     .Configure(o => o.HostName = "web-01")
-    .AddPoll(new ZabbixItemKey<long>("app.requests"), TimeSpan.FromSeconds(30), () => Environment.ProcessorCount);
+    .AddPoll(
+        new ZabbixItemKey<long>("app.requests"),
+        TimeSpan.FromSeconds(30),
+        () => Environment.ProcessorCount);
 ```
 
 - Each binding and each verb is one step on the same named options, run in the order you registered them. For a value both set,
@@ -305,7 +313,8 @@ builder.Services.AddZabbixPushAgent("edge-01")                         // edge-0
   in its place among the others, and `PostConfigureAll` sets it after every row and verb:
 
   ```csharp
-  builder.Services.PostConfigureAll<ZabbixPushAgentOptions>(o => o.Send.FlushInterval = TimeSpan.FromSeconds(5));
+  builder.Services.PostConfigureAll<ZabbixPushAgentOptions>(o =>
+      o.Send.FlushInterval = TimeSpan.FromSeconds(5));
   ```
 
 - A credential given in code and an `ApiToken` or a login in the row are two credentials for one client, and validation refuses
@@ -323,9 +332,13 @@ using Microsoft.Extensions.Hosting;
 using Community.Zabbix;
 
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
-builder.Configuration.AddZabbixAgentFile("/etc/zabbix/zabbix_agentd.conf", "web-01", optional: false, reloadOnChange: true);
-builder.AddZabbixAgents();                  // the active row
-builder.AddZabbixPassiveAgents();           // the passive row, from Community.Zabbix.Proxy
+builder.Configuration.AddZabbixAgentFile(
+    "/etc/zabbix/zabbix_agentd.conf",
+    "web-01",
+    optional: false,
+    reloadOnChange: true);
+builder.AddZabbixAgents();        // the active row
+builder.AddZabbixPassiveAgents(); // the passive row, from Community.Zabbix.Proxy
 ```
 
 - The overloads are `AddIniFile`'s, each with the rows' name after the path, and `AddZabbixAgentStream(stream, name)` reads a stream.
@@ -430,16 +443,21 @@ using Community.Zabbix;
 
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 
-long requests = 0;                                                           // your service counts here
-builder.AddZabbixPushAgent("web-01")                                         // Zabbix:PushAgents:web-01
-    .AddPoll(new ZabbixItemKey<long>("app.requests"), TimeSpan.FromSeconds(30), () => Interlocked.Read(ref requests));
+long requests = 0;                   // your service counts here
+builder.AddZabbixPushAgent("web-01") // Zabbix:PushAgents:web-01
+    .AddPoll(
+        new ZabbixItemKey<long>("app.requests"),
+        TimeSpan.FromSeconds(30),
+        () => Interlocked.Read(ref requests));
 builder.Services.AddHealthChecks().AddZabbixPushAgent("web-01");
 
 using IHost app = builder.Build();
 await app.StartAsync();
 
-// A worker has no endpoint to ask, so read the checks once and print them. A web application maps them with MapHealthChecks.
-HealthReport report = await app.Services.GetRequiredService<HealthCheckService>().CheckHealthAsync();
+// A worker has no endpoint to ask, so read the checks once and print them. A web application maps
+// them with MapHealthChecks.
+HealthReport report = await app.Services.GetRequiredService<HealthCheckService>()
+    .CheckHealthAsync();
 foreach ((string name, HealthReportEntry entry) in report.Entries)
     Console.WriteLine($"{name}: {entry.Status} {entry.Description}");
 

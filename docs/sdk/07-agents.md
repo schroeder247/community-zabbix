@@ -95,7 +95,7 @@ await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
     .Build();
 await agent.StartAsync();
 
-Console.ReadLine();    // the agent runs until it's disposed, which drains it
+Console.ReadLine(); // the agent runs until it's disposed, which drains it
 ```
 
 The builder's name, `web-01`, is the agent's name and the host its values are for, as Zabbix knows it. The agent samples every 30
@@ -114,18 +114,24 @@ or before the agent starts:
 using System.Net;
 using Community.Zabbix;
 
-await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    "https://zabbix.example/",
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
 ZabbixItemKey<long> memory = new("app.memory");
-await zabbix.Hosts.ByName("web-01").Items.CreateAsync(memory, ZabbixItemType.Trapper,
-    item => item.TrapperHosts = [IPNetwork.Parse("0.0.0.0/0"), IPNetwork.Parse("::/0")]);       // any sender: a lab server only
+await zabbix.Hosts.ByName("web-01").Items.CreateAsync(
+    memory,
+    ZabbixItemType.Trapper,
+    // any sender: a lab server only
+    item => item.TrapperHosts = [IPNetwork.Parse("0.0.0.0/0"), IPNetwork.Parse("::/0")]);
 ```
 
 The agent prints nothing. To see what it did, print its status and read the item's last value back, a minute after the start:
 
 ```csharp
 foreach (ZabbixComponentStatus status in agent.Statuses)
-    Console.WriteLine($"{status.Name}: {status.DeliveredCount} delivered, {status.Stored} stored, {status.Held} held");
+    Console.WriteLine(
+        $"{status.Name}: {status.DeliveredCount} delivered, {status.Stored} stored, {status.Held} held");
 Console.WriteLine(await zabbix.Hosts.ByName("web-01").FindLastAsync(memory));
 ```
 
@@ -150,9 +156,10 @@ Channel<ZabbixValue> orders = Channel.CreateUnbounded<ZabbixValue>();
 
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
     .AddServerActive("zbx-server-01")
-    .AddSource(_ => orders.Reader)                                     // a channel your application writes to
+    .AddSource(_ => orders.Reader) // a channel your application writes to
     .WithTrapper(t => t.ListenAnyIP(10051)
-        .AllowPeer(IPNetwork.Parse("10.0.0.0/8")))                     // values from senders, with Community.Zabbix.Proxy
+        // values from senders, with Community.Zabbix.Proxy
+        .AllowPeer(IPNetwork.Parse("10.0.0.0/8")))
     .Build();
 ```
 
@@ -176,7 +183,8 @@ using Community.Zabbix;
 
 ZabbixItemKey<long> pending = new("orders.pending");
 
-ZabbixPushAgentBuilder builder = ZabbixPushAgent.CreateBuilder("web-01").AddServerActive("zbx-server-01");
+ZabbixPushAgentBuilder builder = ZabbixPushAgent.CreateBuilder("web-01")
+    .AddServerActive("zbx-server-01");
 builder.Services.AddSingleton<OrderQueue>();
 builder.AddPoll(pending, TimeSpan.FromMinutes(1), (OrderQueue queue) => queue.Count);
 
@@ -199,8 +207,9 @@ A service the container doesn't have fails `Build()`.
 using Community.Zabbix;
 
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-    .AddServerActive(cluster => cluster.AddNode("zbx1").AddNode("zbx2"))  // one destination: the HA nodes of one cluster, tried in order
-    .AddServerActive("proxy-b:10051")                                      // a second destination, which gets every value too
+    // one destination: the HA nodes of one cluster, tried in order
+    .AddServerActive(cluster => cluster.AddNode("zbx1").AddNode("zbx2"))
+    .AddServerActive("proxy-b:10051") // a second destination, which gets every value too
     .Configure(o => o.Send.BatchSize = 100)
     .Build();
 ```
@@ -253,11 +262,14 @@ Counter<long> placed = meter.CreateCounter<long>("orders.placed", "{order}");
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
     .AddServerActive("zbx-server-01")
     .AddMeter("Orders", "Microsoft.AspNetCore.Hosting")
-    .ConfigureMeters(meters => meters.Instruments["orders.placed"] = new ZabbixInstrumentOptions { Tags = { "region", "status" } })
+    .ConfigureMeters(meters => meters.Instruments["orders.placed"] = new ZabbixInstrumentOptions
+    {
+        Tags = { "region", "status" }
+    })
     .Build();
 await agent.StartAsync();
 
-placed.Add(1, new("region", "eu"), new("status", "ok"));                // the agent sends orders.placed[eu,ok]
+placed.Add(1, new("region", "eu"), new("status", "ok")); // the agent sends orders.placed[eu,ok]
 ```
 
 - **Which meters.** `AddMeter` adds Microsoft's metrics rule for the agent, whose name is the listener's name. A name matches as
@@ -364,8 +376,8 @@ var context = new ZabbixSendLoopContext { Send = new ZabbixSendOptions { BatchSi
 
 Task<long> drain = wire.DrainAsync(store, context);
 await store.WriteAsync(new ZabbixValue("web-01", "app.requests", 42, DateTimeOffset.UtcNow));
-store.TryComplete();                 // no more values: the drain ends once the store is empty
-long answered = await drain;         // values delivered or rejected
+store.TryComplete();         // no more values: the drain ends once the store is empty
+long answered = await drain; // values delivered or rejected
 ```
 
 The loop cuts the values into batches by `BatchSize` or `FlushInterval`, sends each batch as one frame, and delivers one batch at
@@ -407,9 +419,10 @@ using Community.Zabbix;
 ZabbixItemKey<long> cpus = new("app.cpu.count");
 ZabbixItemKey<long> diskFree = new("app.disk.free");
 
-await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")    // the host, as the server knows it
+// the host, as the server knows it
+await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
     .AddServerActive("zbx-server-01")
-    .Configure(o => o.HostMetadata = "Linux web")                                   // what autoregistration matches on
+    .Configure(o => o.HostMetadata = "Linux web") // what autoregistration matches on
     .AddItem(cpus, () => Environment.ProcessorCount)
     .AddItem(diskFree, key => new DriveInfo(key[0]).AvailableFreeSpace)
     .Build();
@@ -421,8 +434,14 @@ interval the agent collects it on. Create them once, with the API client:
 
 ```csharp
 ZabbixHostResource host = zabbix.Hosts.ByName("web-01");
-await host.Items.CreateAsync(cpus, ZabbixItemType.ZabbixActive, item => item.Delay = TimeSpan.FromSeconds(30));
-await host.Items.CreateAsync(diskFree.With("/"), ZabbixItemType.ZabbixActive, item => item.Delay = TimeSpan.FromSeconds(30));
+await host.Items.CreateAsync(
+    cpus,
+    ZabbixItemType.ZabbixActive,
+    item => item.Delay = TimeSpan.FromSeconds(30));
+await host.Items.CreateAsync(
+    diskFree.With("/"),
+    ZabbixItemType.ZabbixActive,
+    item => item.Delay = TimeSpan.FromSeconds(30));
 ```
 
 The server hands out a new item after its next configuration refresh. With a logger
@@ -535,10 +554,12 @@ using Community.Zabbix;
 
 ZabbixItemKey<long> queueDepth = new("app.queue.depth");
 
-await using ZabbixPassiveAgent agent = ZabbixPassiveAgent.CreateBuilder("web-01")   // what agent.hostname answers
-    .AllowPeer(IPNetwork.Parse("10.0.0.0/24"))                                     // who may poll
+// what agent.hostname answers
+await using ZabbixPassiveAgent agent = ZabbixPassiveAgent.CreateBuilder("web-01")
+    .AllowPeer(IPNetwork.Parse("10.0.0.0/24")) // who may poll
     .AddItem("app.version", _ => "2.4.1")
-    .AddItem(queueDepth, key => Queues.Depth(key[0]))                              // Queues: your own; key[0]: the first parameter
+    // Queues: your own; key[0]: the first parameter
+    .AddItem(queueDepth, key => Queues.Depth(key[0]))
     .Build();
 await agent.StartAsync();
 ```
@@ -565,7 +586,7 @@ To try the agent from its own machine, also allow `IPAddress.Loopback`, and read
 using Community.Zabbix;
 
 await using var wire = new ZabbixWireClient();
-Console.WriteLine((await wire.GetAgentItemAsync("127.0.0.1", "app.version")).Value);     // 2.4.1
+Console.WriteLine((await wire.GetAgentItemAsync("127.0.0.1", "app.version")).Value); // 2.4.1
 ```
 
 For a server to poll the agent, the host needs an agent interface at an address where the server reaches your machine, and
@@ -626,7 +647,7 @@ using Community.Zabbix;
 
 await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
     .AddServerActive("zbx-server-01")
-    .AddDotNetApplications("orders-*")                       // Community.Zabbix.Agent.DotNet
+    .AddDotNetApplications("orders-*") // Community.Zabbix.Agent.DotNet
     .Build();
 ```
 
@@ -642,7 +663,11 @@ Every agent and proxy derives from `ZabbixComponent`, which gives it one lifetim
 
 ```csharp
 using var stop = new CancellationTokenSource();
-Console.CancelKeyPress += (_, press) => { press.Cancel = true; stop.Cancel(); };
+Console.CancelKeyPress += (_, press) =>
+{
+    press.Cancel = true;
+    stop.Cancel();
+};
 
 agent.StopTimeout = TimeSpan.FromSeconds(10);
 await agent.RunAsync(stop.Token);
@@ -673,7 +698,8 @@ the `Microsoft.Extensions.Logging.Console` package, which the agents' packages d
 using Microsoft.Extensions.Logging;
 using Community.Zabbix;
 
-using ILoggerFactory loggers = LoggerFactory.Create(logging => logging.AddConsole());   // your application's own logging
+// your application's own logging
+using ILoggerFactory loggers = LoggerFactory.Create(logging => logging.AddConsole());
 
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
     .AddServerActive("zbx-server-01")
@@ -694,7 +720,8 @@ proxy has a `Status`: the proxies report the same states, and a passive agent, w
 
 ```csharp
 foreach (ZabbixComponentStatus status in agent.Statuses)
-    Console.WriteLine($"{status.Name}: {status.DeliveredCount} delivered, {status.Stored} stored, {status.Held} held");
+    Console.WriteLine(
+        $"{status.Name}: {status.DeliveredCount} delivered, {status.Stored} stored, {status.Held} held");
 ```
 
 ## Alert on log events
@@ -811,9 +838,13 @@ HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 
 builder.Services.AddHealthChecks()
     .AddCheck("web", () => HealthCheckResult.Healthy())
-    .AddCheck("db", () => HealthCheckResult.Unhealthy("The database refused the connection."), tags: ["ready"]);
+    .AddCheck(
+        "db",
+        () => HealthCheckResult.Unhealthy("The database refused the connection."),
+        tags: ["ready"]);
 
-builder.Services.Configure<HealthCheckPublisherOptions>(options => options.Period = TimeSpan.FromMinutes(1));
+builder.Services
+    .Configure<HealthCheckPublisherOptions>(options => options.Period = TimeSpan.FromMinutes(1));
 
 builder.Services.AddZabbixPushAgent("edge-01")
     .AddServerActive("zbx-server-01")
@@ -860,9 +891,10 @@ using Community.Zabbix;
 
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 builder.Configuration.AddZabbixAgentFile("/etc/zabbix/zabbix_agentd.conf", "web-01");
-builder.AddZabbixAgents();                                     // the active agent, when the file's ServerActive turns it on
-builder.AddZabbixPassiveAgents();                              // the passive one, when its Server does: Community.Zabbix.Proxy
-builder.AddZabbixActiveAgent("web-01").AddItem(new ZabbixItemKey<string>("app.version"), () => "2.4.1");
+builder.AddZabbixAgents();        // the active agent, when the file's ServerActive turns it on
+builder.AddZabbixPassiveAgents(); // the passive one, when its Server does: Community.Zabbix.Proxy
+builder.AddZabbixActiveAgent("web-01")
+    .AddItem(new ZabbixItemKey<string>("app.version"), () => "2.4.1");
 
 await builder.Build().RunAsync();
 ```
@@ -911,8 +943,11 @@ On the server, give the host `web-01` a trapper item with the key `lab.jobs`, as
 using System.Net;
 
 ZabbixItemKey<long> labJobs = new("lab.jobs");
-await zabbix.Hosts.ByName("web-01").Items.CreateAsync(labJobs, ZabbixItemType.Trapper,
-    item => item.TrapperHosts = [IPNetwork.Parse("0.0.0.0/0"), IPNetwork.Parse("::/0")]);       // any sender: a lab server only
+await zabbix.Hosts.ByName("web-01").Items.CreateAsync(
+    labJobs,
+    ZabbixItemType.Trapper,
+    // any sender: a lab server only
+    item => item.TrapperHosts = [IPNetwork.Parse("0.0.0.0/0"), IPNetwork.Parse("::/0")]);
 ```
 
 Then, once the server has loaded the item at its next configuration refresh, ten seconds or so later:
@@ -930,8 +965,9 @@ await using (ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
     .Build())
 {
     await agent.StartAsync();
-    for (int i = 0; i < 3; i++) jobs.Add(1);
-}                                                          // disposing sends what the agent still holds
+    for (int i = 0; i < 3; i++)
+        jobs.Add(1);
+} // disposing sends what the agent still holds
 ```
 
 The item's latest value is `3`, which `await zabbix.Hosts.ByName("web-01").FindLastAsync(labJobs)` reads back as
@@ -962,13 +998,19 @@ using Community.Zabbix;
 long ticks = 0;
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
     .AddServerActive("zbx-server-01")
-    .AddPoll(new ZabbixItemKey<long>("lab.tick"), TimeSpan.FromSeconds(5), () => Interlocked.Increment(ref ticks))
+    .AddPoll(
+        new ZabbixItemKey<long>("lab.tick"),
+        TimeSpan.FromSeconds(5),
+        () => Interlocked.Increment(ref ticks))
     .Build();
 await agent.StartAsync();
 
-using var report = new Timer(_ => Console.WriteLine(
-    $"polled {Interlocked.Read(ref ticks)}: {agent.Status.DeliveredCount} delivered, {agent.Status.Stored} stored, {agent.Status.Held} held"),
-    null, TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(10));
+using var report = new Timer(
+    _ => Console.WriteLine(
+        $"polled {Interlocked.Read(ref ticks)}: {agent.Status.DeliveredCount} delivered, {agent.Status.Stored} stored, {agent.Status.Held} held"),
+    null,
+    TimeSpan.FromSeconds(10),
+    TimeSpan.FromSeconds(10));
 Console.ReadLine();
 ```
 
@@ -986,8 +1028,11 @@ polled 11: 10 delivered, 0 stored, 0 held
 Then read the item's history:
 
 ```csharp
-await foreach (ZabbixSample<long> sample in zabbix.Hosts.ByName("web-01").EnumerateHistoryAsync(new ZabbixItemKey<long>("lab.tick"), TimeSpan.FromMinutes(10)))
+await foreach (ZabbixSample<long> sample in zabbix.Hosts.ByName("web-01")
+    .EnumerateHistoryAsync(new ZabbixItemKey<long>("lab.tick"), TimeSpan.FromMinutes(10)))
+{
     Console.WriteLine($"{sample.Clock:T} {sample.Value}");
+}
 ```
 
 It holds every number from 1 up, five seconds apart, with none missing: the store kept the values

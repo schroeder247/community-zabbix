@@ -166,7 +166,7 @@ dotnet exec tests/Zabbix.Tests/bin/Debug/net11.0/Zabbix.Tests.dll --minimum-expe
 
 | Floor | Linux | Windows | macOS |
 | --- | --- | --- | --- |
-| `Zabbix.Tests`, whole | 5747 | 5732 | 5732 |
+| `Zabbix.Tests`, whole | 5762 | 5747 | 5747 |
 | `Zabbix.Tests`, without `Scope=Repository` | 4954 | 4939 | 4939 |
 | `Zabbix.PowerShell.Tests`, whole | 3405 | 3403 | 3405 |
 | `Zabbix.PowerShell.Tests`, without `Scope=Repository` | 3272 | 3270 | 3272 |

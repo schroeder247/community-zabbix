@@ -71,14 +71,21 @@ else
     [Parameter, EditorRequired]
     public ZabbixStore<ZabbixValue> Store { get; set; } = null!;
 
-    private void Choose(ZabbixProxyConfigurationItem item) => (_chosen, _text, _sent, _refused) = (item.ItemId, "", null, null);
+    private void Choose(ZabbixProxyConfigurationItem item)
+        => (_chosen, _text, _sent, _refused) = (item.ItemId, "", null, null);
 
-    // The store takes the value as it takes an agent's: by the server's configuration, and until the server has it.
+    // The store takes the value as it takes an agent's: by the server's configuration, and until
+    // the server has it.
     private void Send(ZabbixProxyConfigurationHost host, ZabbixProxyConfigurationItem item)
     {
-        var value = new ZabbixValue(host.HostName, Configuration.ResolveKey(item), _text, DateTimeOffset.UtcNow);
-        if (Store.TryWrite(value)) (_sent, _refused) = ($"The proxy took {_text} for {value.Key}, and sends it to the server.", null);
-        else (_sent, _refused) = (null, $"The proxy didn't take it: {value.Key} isn't an enabled item of an enabled host.");
+        var value = new ZabbixValue(
+            host.HostName,
+            Configuration.ResolveKey(item),
+            _text,
+            DateTimeOffset.UtcNow);
+        (_sent, _refused) = Store.TryWrite(value)
+            ? ($"The proxy took {_text} for {value.Key}, and sends it to the server.", (string?)null)
+            : (null, $"The proxy didn't take it: {value.Key} isn't an enabled item of an enabled host.");
         _chosen = null;
     }
 

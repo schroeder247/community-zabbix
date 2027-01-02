@@ -74,7 +74,8 @@ public static class ZabbixResilienceBuilderExtensions
         /// <code language="csharp">
         /// services.AddZabbixActiveAgent("web-01")
         ///     .AddServerActive(cluster =&gt; cluster.AddNode("zbx-1").AddNode("zbx-2"))
-        ///     .AddResilience((pipeline, _) =&gt; pipeline.AddCircuitBreaker(new CircuitBreakerStrategyOptions()));
+        ///     .AddResilience((pipeline, _) =&gt; pipeline.AddCircuitBreaker(
+        ///         new CircuitBreakerStrategyOptions()));
         /// </code>
         /// </example>
         public TBuilder AddResilience(Action<ResiliencePipelineBuilder, AddResiliencePipelineContext<ZabbixPipelineKey>> configure)

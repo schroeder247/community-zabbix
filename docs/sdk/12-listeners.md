@@ -47,7 +47,7 @@ using Community.Zabbix;
 await using ZabbixPushAgent relay = ZabbixPushAgent.CreateBuilder("relay")
     .AddServerActive("zbx-server-01")
     .WithTrapper(t => t.ListenAnyIP(10051)
-        .AllowPeer(IPNetwork.Parse("10.0.0.0/8")))                  // required: an empty list is refused
+        .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))) // required: an empty list is refused
     .Build();
 await relay.StartAsync();
 ```
@@ -72,9 +72,9 @@ Every listener fails closed: it needs a list of who may connect.
 
 ```csharp
 builder.WithTrapper(t => t.ListenAnyIP(10051)
-    .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))             // a CIDR block
-    .AllowPeer(IPAddress.Parse("192.0.2.10"))             // an address
-    .AllowPeer("zbx-01.example"));                        // a DNS name
+    .AllowPeer(IPNetwork.Parse("10.0.0.0/8")) // a CIDR block
+    .AllowPeer(IPAddress.Parse("192.0.2.10")) // an address
+    .AllowPeer("zbx-01.example"));            // a DNS name
 ```
 
 - `AllowedPeers` reads as Zabbix's `Server=` setting does: IP addresses, CIDR blocks, and DNS names, one per entry or
@@ -111,7 +111,8 @@ listener's name.
 ```csharp
 builder.WithTrapper(t => t.ListenAnyIP(10051)
     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
-    .AllowPsk("web-01", Convert.FromHexString(File.ReadAllText("web-01.psk").Trim())));   // unencrypted connections are refused
+    // unencrypted connections are refused
+    .AllowPsk("web-01", Convert.FromHexString(File.ReadAllText("web-01.psk").Trim())));
 ```
 
 - For certificate mode, set `o.Tls = new ZabbixTlsOptions { CertificateFile = …, KeyFile = …, CaFile = … }`. Leave `Tls.Mode`
@@ -186,11 +187,12 @@ using Community.Zabbix;
 using Community.Zabbix.Connector;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
-builder.AddZabbixConnector("events");                                              // Zabbix:Connectors:events: BearerToken, AllowedPeers
+builder.AddZabbixConnector("events"); // Zabbix:Connectors:events: BearerToken, AllowedPeers
 WebApplication app = builder.Build();
 
 Channel<ZabbixConnectorRecord> records = Channel.CreateBounded<ZabbixConnectorRecord>(
-    new BoundedChannelOptions(10_000) { FullMode = BoundedChannelFullMode.Wait });    // Wait paces the server and loses nothing
+    // Wait paces the server and loses nothing
+    new BoundedChannelOptions(10_000) { FullMode = BoundedChannelFullMode.Wait });
 app.MapZabbixConnector("/zabbix/connector", "events", records.Writer);
 await app.RunAsync();
 ```
@@ -228,11 +230,13 @@ first parameter can be a service, which comes from the request's scope:
 using Community.Zabbix;
 using Community.Zabbix.Connector;
 
-app.MapZabbixConnector("/zabbix/events", async (IReadOnlyList<ZabbixConnectorRecord> batch, CancellationToken cancellationToken) =>
-{
-    foreach (ZabbixConnectorEvent problem in batch.OfType<ZabbixConnectorEvent>())
-        await Console.Out.WriteLineAsync(problem.Name.AsMemory(), cancellationToken);
-});
+app.MapZabbixConnector(
+    "/zabbix/events",
+    async (IReadOnlyList<ZabbixConnectorRecord> batch, CancellationToken cancellationToken) =>
+    {
+        foreach (ZabbixConnectorEvent problem in batch.OfType<ZabbixConnectorEvent>())
+            await Console.Out.WriteLineAsync(problem.Name.AsMemory(), cancellationToken);
+    });
 ```
 
 With a service, name its type. The endpoint resolves it from the request's scope for each batch:
@@ -243,12 +247,16 @@ using Community.Zabbix.Connector;
 
 builder.Services.AddScoped<ProblemDesk>();
 // ...
-app.MapZabbixConnector<ProblemDesk>("/zabbix/problems", (desk, batch, cancellationToken) => desk.OpenAsync(batch, cancellationToken));
+app.MapZabbixConnector<ProblemDesk>(
+    "/zabbix/problems",
+    (desk, batch, cancellationToken) => desk.OpenAsync(batch, cancellationToken));
 
 sealed class ProblemDesk
 {
-    public ValueTask OpenAsync(IReadOnlyList<ZabbixConnectorRecord> batch, CancellationToken cancellationToken)
-        => ValueTask.CompletedTask;          // open a ticket for each ZabbixConnectorEvent
+    public ValueTask OpenAsync(
+        IReadOnlyList<ZabbixConnectorRecord> batch,
+        CancellationToken cancellationToken)
+        => ValueTask.CompletedTask; // open a ticket for each ZabbixConnectorEvent
 }
 ```
 
@@ -296,11 +304,11 @@ Channel<ZabbixValue> values = Channel.CreateBounded<ZabbixValue>(
     new BoundedChannelOptions(10_000) { FullMode = BoundedChannelFullMode.Wait });
 
 await using ZabbixListener listener = ZabbixListener.CreateBuilder()
-    .Listen(IPAddress.Loopback, 0)                                   // port 0: the platform picks one
+    .Listen(IPAddress.Loopback, 0) // port 0: the platform picks one
     .AllowPeer(IPAddress.Loopback)
     .OnRequest(new ZabbixTrapper(values.Writer).Handler)
     .Build();
-await listener.StartAsync(cancellationToken);                        // binds the port and starts accepting
+await listener.StartAsync(cancellationToken); // binds the port and starts accepting
 Console.WriteLine(string.Join(", ", listener.LocalEndPoints));
 ```
 
@@ -492,20 +500,24 @@ Channel<ZabbixValue> intake = Channel.CreateBounded<ZabbixValue>(
     new BoundedChannelOptions(2) { FullMode = BoundedChannelFullMode.Wait });
 
 await using ZabbixListener listener = ZabbixListener.CreateBuilder()
-    .Listen(IPAddress.Loopback, 0)                                   // the platform picks a port
+    .Listen(IPAddress.Loopback, 0) // the platform picks a port
     .AllowPeer(IPAddress.Loopback)
     .OnRequest(new ZabbixTrapper(intake.Writer).Handler)
     .Build();
 await listener.StartAsync();
 
 await using var wire = new ZabbixWireClient(listener.LocalEndPoints[0]);
-List<ZabbixValue> values = [.. Enumerable.Range(1, 3).Select(number =>
-    new ZabbixValue("intake-01", "lab.order", number, DateTimeOffset.UtcNow))];
+List<ZabbixValue> values =
+[
+    .. Enumerable.Range(1, 3).Select(number =>
+        new ZabbixValue("intake-01", "lab.order", number, DateTimeOffset.UtcNow))
+];
 
 ZabbixSenderResponse sent = await wire.SendAsync(values);
 Console.WriteLine($"processed {sent.Processed}, failed {sent.Failed}");
 
-while (intake.Reader.TryRead(out ZabbixValue? value)) Console.WriteLine($"took {value.Value}");
+while (intake.Reader.TryRead(out ZabbixValue? value))
+    Console.WriteLine($"took {value.Value}");
 
 sent = await wire.SendAsync([values[2]]);
 Console.WriteLine($"processed {sent.Processed}, failed {sent.Failed}");

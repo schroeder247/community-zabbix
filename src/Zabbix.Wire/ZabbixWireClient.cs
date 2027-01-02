@@ -108,7 +108,9 @@ public class ZabbixWireClient : IDisposable, IAsyncDisposable
     /// <exception cref="ArgumentException">No node, a node named twice, or a node on port 0.</exception>
     /// <example>
     /// <code language="csharp">
-    /// using var wire = new ZabbixWireClient(new DnsEndPoint("zbx-1", 10051), new DnsEndPoint("zbx-2", 10051));
+    /// using var wire = new ZabbixWireClient(
+    ///     new DnsEndPoint("zbx-1", 10051),
+    ///     new DnsEndPoint("zbx-2", 10051));
     /// </code>
     /// </example>
     public ZabbixWireClient(params ReadOnlySpan<DnsEndPoint> nodes)

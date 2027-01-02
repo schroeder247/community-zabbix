@@ -24,14 +24,24 @@ namespace Community.Zabbix;
 /// disposed with it; one added as an instance stays the caller's.</para>
 /// </remarks>
 /// <example>
-/// <code>
+/// <code language="csharp">
 /// public sealed class QueueItems(IQueueReader queues) : ZabbixItemProvider
 /// {
 ///     public override IReadOnlyList&lt;ZabbixItemDefinition&gt; Items { get; } =
-///         [new("app.queue.depth", "Messages waiting in a queue") { TestKey = "app.queue.depth[orders]" }];
+///         [
+///             new("app.queue.depth", "Messages waiting in a queue")
+///             {
+///                 TestKey = "app.queue.depth[orders]"
+///             }
+///         ];
 ///
-///     public override async ValueTask&lt;ZabbixAgentAnswer&gt; GetValueAsync(ZabbixItemKey key, CancellationToken cancellationToken = default)
-///         => ZabbixAgentAnswer.Supported(key, (await queues.DepthAsync(key[0], cancellationToken)).ToString(CultureInfo.InvariantCulture));
+///     public override async ValueTask&lt;ZabbixAgentAnswer&gt; GetValueAsync(
+///         ZabbixItemKey key,
+///         CancellationToken cancellationToken = default)
+///     {
+///         long depth = await queues.DepthAsync(key[0], cancellationToken);
+///         return ZabbixAgentAnswer.Supported(key, depth.ToString(CultureInfo.InvariantCulture));
+///     }
 /// }
 /// </code>
 /// </example>

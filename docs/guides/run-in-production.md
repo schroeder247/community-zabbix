@@ -52,14 +52,25 @@ You need the [lab server](../start/lab.md) or another you may change, with `ZABB
 using System.Net;
 using Community.Zabbix;
 
-await using var zabbix = new ZabbixClient(Environment.GetEnvironmentVariable("ZABBIX_URL")!, Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    Environment.GetEnvironmentVariable("ZABBIX_URL")!,
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
 ZabbixHostGroupId groupId = await zabbix.HostGroups.CreateAsync("Orders service");
 await zabbix.Hosts.CreateAsync("orders-01", [groupId]);
-ZabbixPeer[] anyone = [IPNetwork.Parse("0.0.0.0/0"), IPNetwork.Parse("::/0")];                    // a lab server only
-await zabbix.Hosts.ByName("orders-01").Items.CreateAsync(new ZabbixItemKey<long>("orders.placed"), ZabbixItemType.Trapper, item => item.TrapperHosts = anyone);
-await zabbix.Hosts.ByName("orders-01").Items.CreateAsync(new ZabbixItemKey<long>("app.memory"), ZabbixItemType.Trapper, item => item.TrapperHosts = anyone);
-await zabbix.Hosts.ByName("orders-01").Items.CreateAsync(new ZabbixItemKey<string>("app.release"), ZabbixItemType.Trapper, item => item.TrapperHosts = anyone);
+ZabbixPeer[] anyone = [IPNetwork.Parse("0.0.0.0/0"), IPNetwork.Parse("::/0")]; // a lab server only
+await zabbix.Hosts.ByName("orders-01").Items.CreateAsync(
+    new ZabbixItemKey<long>("orders.placed"),
+    ZabbixItemType.Trapper,
+    item => item.TrapperHosts = anyone);
+await zabbix.Hosts.ByName("orders-01").Items.CreateAsync(
+    new ZabbixItemKey<long>("app.memory"),
+    ZabbixItemType.Trapper,
+    item => item.TrapperHosts = anyone);
+await zabbix.Hosts.ByName("orders-01").Items.CreateAsync(
+    new ZabbixItemKey<string>("app.release"),
+    ZabbixItemType.Trapper,
+    item => item.TrapperHosts = anyone);
 ```
 
 ## Write the service
@@ -84,11 +95,14 @@ using OpenTelemetry;
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<HostOptions>(host => host.ShutdownTimeout = TimeSpan.FromSeconds(30));
 
-builder.AddZabbixClient();                                                  // ConnectionStrings:Zabbix
-builder.AddZabbixWireClient();                                              // ConnectionStrings:ZabbixWire
-builder.AddZabbixPushAgent("orders")                                        // ConnectionStrings:orders
-    .AddMeter(OrderMetrics.MeterName)                                       // orders.placed
-    .AddPoll(new ZabbixItemKey<long>("app.memory"), TimeSpan.FromSeconds(30), () => GC.GetTotalMemory(false))
+builder.AddZabbixClient();            // ConnectionStrings:Zabbix
+builder.AddZabbixWireClient();        // ConnectionStrings:ZabbixWire
+builder.AddZabbixPushAgent("orders")  // ConnectionStrings:orders
+    .AddMeter(OrderMetrics.MeterName) // orders.placed
+    .AddPoll(
+        new ZabbixItemKey<long>("app.memory"),
+        TimeSpan.FromSeconds(30),
+        () => GC.GetTotalMemory(false))
     .UseHybridStore(builder.Configuration["BufferPath"] ?? "buffer");
 builder.Services.AddSingleton<OrderMetrics>();
 builder.Services.AddHostedService<ReleaseNote>();
@@ -101,40 +115,54 @@ builder.Services.AddOpenTelemetry()
     .WithTracing(tracing => tracing.AddSource(ZabbixTelemetryNames.Subscription))
     .WithMetrics(metrics => metrics.AddMeter(ZabbixTelemetryNames.Subscription))
     .WithLogging()
-    .UseOtlpExporter();                                                     // OTEL_EXPORTER_OTLP_ENDPOINT
+    .UseOtlpExporter(); // OTEL_EXPORTER_OTLP_ENDPOINT
 
 WebApplication app = builder.Build();
 app.MapPost("/orders", (OrderMetrics metrics) => metrics.Placed.Add(1));
 app.MapGet("/problems", async (ZabbixClient zabbix, CancellationToken cancellationToken) =>
 {
-    IReadOnlyList<ZabbixProblem> problems = await zabbix.Problems.Take(20).ToListAsync(cancellationToken);
+    IReadOnlyList<ZabbixProblem> problems = await zabbix.Problems
+        .Take(20)
+        .ToListAsync(cancellationToken);
     return problems.Select(problem => problem.Name).ToArray();
 });
-app.MapHealthChecks("/live", new HealthCheckOptions { Predicate = _ => false });       // the process answers
-app.MapHealthChecks("/health/zabbix");                                                 // so does Zabbix
+// the process answers
+app.MapHealthChecks("/live", new HealthCheckOptions { Predicate = _ => false });
+app.MapHealthChecks("/health/zabbix"); // so does Zabbix
 await app.RunAsync();
 
 internal sealed class OrderMetrics(IMeterFactory meters)
 {
     public const string MeterName = "Orders";
 
-    public Counter<long> Placed { get; } = meters.Create(MeterName).CreateCounter<long>("orders.placed", "{order}");
+    public Counter<long> Placed { get; } = meters.Create(MeterName)
+        .CreateCounter<long>("orders.placed", "{order}");
 }
 
 /// <summary>Records the version once, at each start.</summary>
-internal sealed class ReleaseNote(ZabbixWireClient wire, ILogger<ReleaseNote> logger) : BackgroundService
+internal sealed class ReleaseNote(
+    ZabbixWireClient wire,
+    ILogger<ReleaseNote> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         try
         {
-            string version = typeof(ReleaseNote).Assembly.GetName().Version?.ToString() ?? "unknown";
-            ZabbixSenderResponse reply = await wire.SendAsync("orders-01", new ZabbixItemKey<string>("app.release"), version, stoppingToken);
-            if (reply.HasFailures) logger.LogWarning("Zabbix didn't take the release: check the item and its allowed hosts");
+            string version = typeof(ReleaseNote).Assembly.GetName().Version?.ToString()
+                ?? "unknown";
+            ZabbixSenderResponse reply = await wire.SendAsync(
+                "orders-01",
+                new ZabbixItemKey<string>("app.release"),
+                version,
+                stoppingToken);
+            if (reply.HasFailures)
+                logger.LogWarning(
+                    "Zabbix didn't take the release: check the item and its allowed hosts");
         }
         catch (Exception failed) when (failed is not OperationCanceledException)
         {
-            logger.LogWarning("The release wasn't recorded: {ErrorType}", failed.GetType().Name);      // no reason to stop the service
+            // no reason to stop the service
+            logger.LogWarning("The release wasn't recorded: {ErrorType}", failed.GetType().Name);
         }
     }
 }

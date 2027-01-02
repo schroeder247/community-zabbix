@@ -106,7 +106,8 @@ public readonly struct ZabbixPort :
     public static bool TryParse([NotNullWhen(true)] string? s, out ZabbixPort result);
     public static bool TryParse(ReadOnlySpan<char> s, out ZabbixPort result);
     public static bool TryParse(ReadOnlySpan<byte> utf8Text, out ZabbixPort result);
-    // The members that take a format or a provider are explicit interface implementations, as IPAddress has them.
+    // The members that take a format or a provider are explicit interface implementations, as
+    // IPAddress has them.
 }
 ```
 
@@ -188,9 +189,15 @@ where the tuple is the point, and a conformance test lists each with its reason:
 beside the generated `PushAsync(ZabbixHistoryPushRequest)` and `PushAsync(IEnumerable<ZabbixHistoryPushRequest>)`:
 
 ```csharp
-public virtual Task<ZabbixHistoryPushResult> PushAsync(IEnumerable<ZabbixValue> values, CancellationToken cancellationToken = default);
+public virtual Task<ZabbixHistoryPushResult> PushAsync(
+    IEnumerable<ZabbixValue> values,
+    CancellationToken cancellationToken = default);
 
-public virtual Task<ZabbixHistoryPushResult> PushAsync<T>(string hostName, ZabbixItemKey<T> key, T value, CancellationToken cancellationToken = default)
+public virtual Task<ZabbixHistoryPushResult> PushAsync<T>(
+    string hostName,
+    ZabbixItemKey<T> key,
+    T value,
+    CancellationToken cancellationToken = default)
     where T : ISpanParsable<T>;
 ```
 
@@ -234,7 +241,8 @@ The tree keeps three tiers: "Groups, templates and proxies are selections, not r
 The generated clients whose `get` has a moving filter, and a sort that makes it a cursor, gain:
 
 ```csharp
-public virtual IAsyncEnumerable<ZabbixEvent> EnumerateAsync(Action<ZabbixEventGetParameters> configure,
+public virtual IAsyncEnumerable<ZabbixEvent> EnumerateAsync(
+    Action<ZabbixEventGetParameters> configure,
     CancellationToken cancellationToken = default);
 ```
 
@@ -259,8 +267,29 @@ suffix stays, as on `EnumerateHistoryAsync` and `EnumerateItemsAsync` here and o
 ### 7. Weekday and month sets are flags
 
 ```csharp
-[Flags] public enum ZabbixWeekdays { None = 0, Monday = 1, Tuesday = 2, Wednesday = 4, Thursday = 8, Friday = 16, Saturday = 32, Sunday = 64 }
-[Flags] public enum ZabbixMonths { None = 0, January = 1, February = 2, /* … */ November = 1024, December = 2048 }
+[Flags]
+public enum ZabbixWeekdays
+{
+    None = 0,
+    Monday = 1,
+    Tuesday = 2,
+    Wednesday = 4,
+    Thursday = 8,
+    Friday = 16,
+    Saturday = 32,
+    Sunday = 64
+}
+
+[Flags]
+public enum ZabbixMonths
+{
+    None = 0,
+    January = 1,
+    February = 2,
+    // …
+    November = 1024,
+    December = 2048
+}
 ```
 
 They are two `flags: true` enums in `schema/zabbix-api.json`, as `TlsAcceptModes` is, and seven members take them:

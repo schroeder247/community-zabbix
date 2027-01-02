@@ -51,7 +51,8 @@ dotnet add package Community.Zabbix.Proxy --prerelease    # what listens
 ```csharp
 using Community.Zabbix;
 
-byte[] key = Convert.FromHexString(File.ReadAllText("/etc/zabbix/web-01.psk").Trim());   // a TLSPSKFile holds the key as hex
+// a TLSPSKFile holds the key as hex
+byte[] key = Convert.FromHexString(File.ReadAllText("/etc/zabbix/web-01.psk").Trim());
 
 await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
     .WithServer("zabbix.example")
@@ -92,7 +93,7 @@ await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
     .WithServer("zabbix.example")
     .WithCertificate("/etc/zabbix/web-01.crt", "/etc/zabbix/web-01.key", "/etc/zabbix/ca.crt")
     .WithPeerCertificateIssuer("CN=Zabbix CA,O=Example")
-    .WithPeerCertificateSubject("CN=zabbix-server,O=Example")             // the server's certificate
+    .WithPeerCertificateSubject("CN=zabbix-server,O=Example") // the server's certificate
     .Build();
 ```
 
@@ -109,12 +110,15 @@ await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
 using System.Security.Cryptography.X509Certificates;
 using Community.Zabbix;
 
-X509Certificate2Collection bundle = X509CertificateLoader.LoadPkcs12CollectionFromFile("web-01.pfx", pfxPassword);
+X509Certificate2Collection bundle = X509CertificateLoader.LoadPkcs12CollectionFromFile(
+    "web-01.pfx",
+    pfxPassword);
 X509Certificate2 certificate = bundle.First(c => c.HasPrivateKey);
 
 await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
     .WithServer("zabbix.example")
-    .WithCertificate(certificate, [.. bundle.Where(c => !c.HasPrivateKey)])   // this end's certificate, and the CAs to trust
+    // this end's certificate, and the CAs to trust
+    .WithCertificate(certificate, [.. bundle.Where(c => !c.HasPrivateKey)])
     .Build();
 ```
 
@@ -243,8 +247,8 @@ await using ZabbixPushAgent relay = ZabbixPushAgent.CreateBuilder("relay")
     .AddServerActive("zbx-server-01")
     .WithTrapper(t => t.ListenAnyIP(10051)
         .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
-        .AllowPsk("web-01", web01Key)                                      // one identity per sending host, its key's bytes
-        .AllowPsk("web-02", web02Key))                                     // read from your secret store
+        .AllowPsk("web-01", web01Key)  // one identity per sending host, its key's bytes
+        .AllowPsk("web-02", web02Key)) // read from your secret store
     .Build();
 await relay.StartAsync();
 ```
@@ -269,9 +273,11 @@ await using ZabbixListener listener = ZabbixListener.CreateBuilder()
     .AllowPsk("web-01", web01Key)
     .OnRequest((request, cancellationToken) =>
     {
-        ZabbixConnectionSecurity security = request.Security;     // Mode, and PskIdentity or CertificateIssuer and CertificateSubject
+        // Mode, and PskIdentity or CertificateIssuer and CertificateSubject
+        ZabbixConnectionSecurity security = request.Security;
         bool known = security.Mode == ZabbixTlsConnectMode.Psk && security.PskIdentity == "web-01";
-        return ValueTask.FromResult<ReadOnlyMemory<byte>>(known ? "ok"u8.ToArray() : "refused"u8.ToArray());
+        return ValueTask.FromResult<ReadOnlyMemory<byte>>(
+            known ? "ok"u8.ToArray() : "refused"u8.ToArray());
     })
     .Build();
 ```
@@ -289,10 +295,11 @@ await using ZabbixPassiveAgent probe = ZabbixPassiveAgent.CreateBuilder("probe-0
         o.TlsAccept = ZabbixTlsAcceptModes.Certificate;
         o.Tls = new ZabbixTlsOptions
         {
-            CaFile = "/etc/zabbix/ca.crt",                                // signs the server's certificate
+            CaFile = "/etc/zabbix/ca.crt", // signs the server's certificate
             CertificateFile = "/etc/zabbix/probe-01.crt",
             KeyFile = "/etc/zabbix/probe-01.key",
-            PeerCertificateSubject = "CN=zabbix-server,O=Example",         // the connecting peer's certificate
+            // the connecting peer's certificate
+            PeerCertificateSubject = "CN=zabbix-server,O=Example",
         };
     })
     .Build();
@@ -367,7 +374,9 @@ using System.Security.Authentication;
 using System.Security.Cryptography;
 using Community.Zabbix;
 
-await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    "https://zabbix.example/",
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
 byte[] key = RandomNumberGenerator.GetBytes(32);
 await zabbix.Hosts.ByName("gs-web-01").UpdateAsync(h =>
@@ -383,7 +392,8 @@ await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
     .Build();
 ZabbixItemKey<ulong> requests = new("app.requests");
 
-// The server loads the host's new key at its next configuration refresh, and refuses the handshake until then.
+// The server loads the host's new key at its next configuration refresh, and refuses the handshake
+// until then.
 for (int attempt = 0; ; attempt++)
 {
     try
@@ -445,7 +455,8 @@ await using (ZabbixListener both = ZabbixListener.CreateBuilder()
     .Build())
 {
     await both.StartAsync();
-    Console.WriteLine($"both keys: old {await SendAsync(both, "sender-old", oldKey)}, new {await SendAsync(both, "sender-new", newKey)}");
+    Console.WriteLine(
+        $"both keys: old {await SendAsync(both, "sender-old", oldKey)}, new {await SendAsync(both, "sender-new", newKey)}");
 }
 
 await using ZabbixListener retired = ZabbixListener.CreateBuilder()
@@ -455,7 +466,8 @@ await using ZabbixListener retired = ZabbixListener.CreateBuilder()
     .OnRequest(new ZabbixTrapper(values.Writer).Handler)
     .Build();
 await retired.StartAsync();
-Console.WriteLine($"new key only: old {await SendAsync(retired, "sender-old", oldKey)}, new {await SendAsync(retired, "sender-new", newKey)}");
+Console.WriteLine(
+    $"new key only: old {await SendAsync(retired, "sender-old", oldKey)}, new {await SendAsync(retired, "sender-new", newKey)}");
 
 static async Task<string> SendAsync(ZabbixListener listener, string identity, byte[] key)
 {
@@ -465,7 +477,10 @@ static async Task<string> SendAsync(ZabbixListener listener, string identity, by
         .Build();
     try
     {
-        ZabbixSenderResponse sent = await wire.SendAsync("rotate-01", new ZabbixItemKey<long>("lab.order"), 1);
+        ZabbixSenderResponse sent = await wire.SendAsync(
+            "rotate-01",
+            new ZabbixItemKey<long>("lab.order"),
+            1);
         return sent.Processed == 1 ? "taken" : "failed";
     }
     catch (Exception refused) when (refused is AuthenticationException or IOException)

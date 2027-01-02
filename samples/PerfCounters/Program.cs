@@ -6,13 +6,15 @@
 using Community.Zabbix;
 using PerfCounters;
 
-// A passive agent that answers Windows performance counters. win.perf.discovery[Processor] lists the category's instances
-// as {#INSTANCE} rows; win.perf.get[Processor] answers every counter of every instance as one JSON document, which
-// dependent item prototypes read with JSONPath, such as $['{#INSTANCE}']['% Processor Time']. Give win.perf.get a timeout
-// of 5 s: a category's first read takes its second sample a second after the first.
+// A passive agent that answers Windows performance counters. win.perf.discovery[Processor] lists
+// the category's instances as {#INSTANCE} rows; win.perf.get[Processor] answers every counter of
+// every instance as one JSON document, which dependent item prototypes read with JSONPath, such as
+// $['{#INSTANCE}']['% Processor Time']. Give win.perf.get a timeout of 5 s: a category's first read
+// takes its second sample a second after the first.
 if (!OperatingSystem.IsWindows())
 {
-    await Console.Error.WriteLineAsync("PerfCounters reads Windows performance counters: run it on Windows.");
+    await Console.Error.WriteLineAsync(
+        "PerfCounters reads Windows performance counters: run it on Windows.");
     return 1;
 }
 
@@ -23,14 +25,16 @@ Console.CancelKeyPress += (_, press) =>
     stop.Cancel();
 };
 
-// The one peer that may poll this agent: the Zabbix server or proxy, by its address or DNS name (ServerPeer.cs).
+// The one peer that may poll this agent: the Zabbix server or proxy, by its address or DNS name
+// (ServerPeer.cs).
 string? server = Environment.GetEnvironmentVariable("ZABBIX_SERVER");
 await using ZabbixPassiveAgent agent = ZabbixPassiveAgent.CreateBuilder(Environment.MachineName)
     .AllowServer(server)
     .AddItems(new CounterItems(TimeProvider.System))
     .Build();
 
-Console.WriteLine($"Answering win.perf.discovery[<category>] and win.perf.get[<category>] on port 10050 to {server ?? "this machine only: set ZABBIX_SERVER to the address of the server or proxy that polls"}. Press Ctrl+C to stop.");
+Console.WriteLine(
+    $"Answering win.perf.discovery[<category>] and win.perf.get[<category>] on port 10050 to {server ?? "this machine only: set ZABBIX_SERVER to the address of the server or proxy that polls"}. Press Ctrl+C to stop.");
 await agent.RunAsync(stop.Token);
 Console.WriteLine("Stopped.");
 return 0;

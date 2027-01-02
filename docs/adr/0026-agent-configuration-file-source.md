@@ -39,16 +39,45 @@ host name, timeouts, the buffer, key rules and TLS. The SDK's agent options alre
 `Community.Zabbix.Agent` gets a file source in the root namespace, with the rows' name after the path:
 
 ```csharp
-public static IConfigurationBuilder AddZabbixAgentFile(this IConfigurationBuilder builder, string path, string name);
-public static IConfigurationBuilder AddZabbixAgentFile(this IConfigurationBuilder builder, string path, string name, bool optional);
-public static IConfigurationBuilder AddZabbixAgentFile(this IConfigurationBuilder builder, string path, string name, bool optional, bool reloadOnChange);
-public static IConfigurationBuilder AddZabbixAgentFile(this IConfigurationBuilder builder, IFileProvider? provider, string path, string name, bool optional, bool reloadOnChange);
-public static IConfigurationBuilder AddZabbixAgentFile(this IConfigurationBuilder builder, Action<ZabbixAgentFileConfigurationSource>? configureSource);
-public static IConfigurationBuilder AddZabbixAgentStream(this IConfigurationBuilder builder, Stream stream, string name);
+public static IConfigurationBuilder AddZabbixAgentFile(
+    this IConfigurationBuilder builder,
+    string path,
+    string name);
+public static IConfigurationBuilder AddZabbixAgentFile(
+    this IConfigurationBuilder builder,
+    string path,
+    string name,
+    bool optional);
+public static IConfigurationBuilder AddZabbixAgentFile(
+    this IConfigurationBuilder builder,
+    string path,
+    string name,
+    bool optional,
+    bool reloadOnChange);
+public static IConfigurationBuilder AddZabbixAgentFile(
+    this IConfigurationBuilder builder,
+    IFileProvider? provider,
+    string path,
+    string name,
+    bool optional,
+    bool reloadOnChange);
+public static IConfigurationBuilder AddZabbixAgentFile(
+    this IConfigurationBuilder builder,
+    Action<ZabbixAgentFileConfigurationSource>? configureSource);
+public static IConfigurationBuilder AddZabbixAgentStream(
+    this IConfigurationBuilder builder,
+    Stream stream,
+    string name);
 
-public sealed class ZabbixAgentFileConfigurationSource : FileConfigurationSource { public string? Name { get; set; } }
+public sealed class ZabbixAgentFileConfigurationSource : FileConfigurationSource
+{
+    public string? Name { get; set; }
+}
 public sealed class ZabbixAgentFileConfigurationProvider : FileConfigurationProvider { }
-public sealed class ZabbixAgentStreamConfigurationSource : StreamConfigurationSource { public string? Name { get; set; } }
+public sealed class ZabbixAgentStreamConfigurationSource : StreamConfigurationSource
+{
+    public string? Name { get; set; }
+}
 public sealed class ZabbixAgentStreamConfigurationProvider : StreamConfigurationProvider { }
 ```
 

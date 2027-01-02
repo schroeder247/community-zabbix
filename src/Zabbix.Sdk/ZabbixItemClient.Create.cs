@@ -86,7 +86,11 @@ public partial class ZabbixItemClient
     /// <exception cref="System.Text.Json.JsonException">The result is not what the model reads.</exception>
     /// <example>
     /// <code language="csharp">
-    /// await zabbix.Items.CreateAsync(hostId, Pending, ZabbixItemType.Trapper, i =&gt; i.Name = "Pending orders");
+    /// await zabbix.Items.CreateAsync(
+    ///     hostId,
+    ///     Pending,
+    ///     ZabbixItemType.Trapper,
+    ///     i =&gt; i.Name = "Pending orders");
     /// </code>
     /// </example>
     public virtual Task<ZabbixItemId> CreateAsync<T>(ZabbixHostId hostId, ZabbixItemKey<T> key, ZabbixItemType type, Action<ZabbixItemCreateRequest> configure, CancellationToken cancellationToken = default)

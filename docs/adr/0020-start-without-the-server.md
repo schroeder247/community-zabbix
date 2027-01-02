@@ -81,7 +81,9 @@ public sealed class ZabbixActiveAgentOptions
 
 public sealed class ZabbixProxyOptions
 {
-    /// <summary>Whether an active proxy's StartAsync waits for the first configuration. False by default.</summary>
+    /// <summary>
+    /// Whether an active proxy's StartAsync waits for the first configuration. False by default.
+    /// </summary>
     public bool WaitForServerAtStart { get; set; }
 }
 ```

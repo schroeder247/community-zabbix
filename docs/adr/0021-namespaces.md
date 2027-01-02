@@ -29,8 +29,10 @@ Of those, 607 (the requests, parameters, filters and searches) are reached throu
 and a caller seldom names them:
 
 ```csharp
-await zabbix.Hosts.CreateAsync("web-02", [linux], h => h.Tags = [("env", "prod")]);   // ZabbixHostCreateRequest, unnamed
-var hosts = await zabbix.Hosts.ListAsync(q => q.Filter.Status = [ZabbixHostStatus.Enabled]);   // three more, unnamed
+// ZabbixHostCreateRequest, unnamed
+await zabbix.Hosts.CreateAsync("web-02", [linux], h => h.Tags = [("env", "prod")]);
+// three more, unnamed
+var hosts = await zabbix.Hosts.ListAsync(q => q.Filter.Status = [ZabbixHostStatus.Enabled]);
 ```
 
 The documents name a request type 19 times (`new ZabbixItemTestRequest` 15 of them), and the PowerShell help and

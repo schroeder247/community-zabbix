@@ -65,26 +65,42 @@ dotnet add package System.DirectoryServices.Protocols
 ```csharp
 using System.DirectoryServices.Protocols;
 
-using var directory = new LdapConnection(new LdapDirectoryIdentifier((string?)null), null, AuthType.Negotiate);   // the machine's own domain
+// the machine's own domain
+using var directory = new LdapConnection(
+    new LdapDirectoryIdentifier((string?)null),
+    null,
+    AuthType.Negotiate);
 directory.SessionOptions.ProtocolVersion = 3;
 directory.SessionOptions.Signing = true;
 directory.SessionOptions.Sealing = true;
 
-var root = (SearchResponse)directory.SendRequest(new SearchRequest("", "(objectClass=*)", SearchScope.Base, "defaultNamingContext"));
+var root = (SearchResponse)directory.SendRequest(
+    new SearchRequest("", "(objectClass=*)", SearchScope.Base, "defaultNamingContext"));
 string domain = (string)root.Entries[0].Attributes["defaultNamingContext"][0];
 
 byte[]? cookie = null;
 while (true)
 {
-    var request = new SearchRequest(domain, "(objectClass=computer)", SearchScope.Subtree, "name", "dNSHostName", "operatingSystem", "userAccountControl", "isDeleted");
-    request.Controls.Add(new DirSyncRequestControl(cookie, DirectorySynchronizationOptions.ObjectSecurity));
+    var request = new SearchRequest(
+        domain,
+        "(objectClass=computer)",
+        SearchScope.Subtree,
+        "name",
+        "dNSHostName",
+        "operatingSystem",
+        "userAccountControl",
+        "isDeleted");
+    request.Controls.Add(
+        new DirSyncRequestControl(cookie, DirectorySynchronizationOptions.ObjectSecurity));
     var response = (SearchResponse)directory.SendRequest(request);
     foreach (SearchResultEntry entry in response.Entries)
-        Console.WriteLine($"{entry.DistinguishedName}: {string.Join(", ", entry.Attributes.AttributeNames.Cast<string>())}");
+        Console.WriteLine(
+            $"{entry.DistinguishedName}: {string.Join(", ", entry.Attributes.AttributeNames.Cast<string>())}");
 
     DirSyncResponseControl page = response.Controls.OfType<DirSyncResponseControl>().Single();
     cookie = page.Cookie;
-    if (!page.MoreData) await Task.Delay(TimeSpan.FromMinutes(1));
+    if (!page.MoreData)
+        await Task.Delay(TimeSpan.FromMinutes(1));
 }
 ```
 
@@ -104,7 +120,9 @@ the host by that tag alone:
 ```csharp
 using Community.Zabbix;
 
-await using var zabbix = new ZabbixClient(Environment.GetEnvironmentVariable("ZABBIX_URL")!, Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    Environment.GetEnvironmentVariable("ZABBIX_URL")!,
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
 IReadOnlyList<ZabbixHost> managed = await zabbix.Hosts
     .Where(h => h.Tags["ad.guid"].Exists())
@@ -134,10 +152,19 @@ A host has two owners: the directory and your operators. The service changes onl
 
 ```csharp
 ZabbixHost host = managed[0];
-await zabbix.Hosts.UpdateAsync(new Community.Zabbix.Requests.ZabbixHostUpdateRequest(host.HostId!.Value)
-{
-    Tags = [.. host.Tags!.Where(tag => tag.Tag != "ad.os").Select(tag => new Community.Zabbix.Requests.ZabbixTagRequest(tag.Tag!, tag.Value ?? "")), ("ad.os", "Windows Server 2025")],
-});
+await zabbix.Hosts.UpdateAsync(
+    new Community.Zabbix.Requests.ZabbixHostUpdateRequest(host.HostId!.Value)
+    {
+        Tags =
+        [
+            .. host.Tags!
+                .Where(tag => tag.Tag != "ad.os")
+                .Select(tag => new Community.Zabbix.Requests.ZabbixTagRequest(
+                    tag.Tag!,
+                    tag.Value ?? "")),
+            ("ad.os", "Windows Server 2025")
+        ],
+    });
 ```
 
 ## Plan first, then act

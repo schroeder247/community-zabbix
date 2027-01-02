@@ -14,7 +14,10 @@ namespace Community.Zabbix;
 /// </summary>
 /// <example>
 /// <code language="csharp">
-/// builder.ConfigureMeters(meters =&gt; meters.Instruments["orders.placed"] = new() { Tags = { "region", "status" } });
+/// builder.ConfigureMeters(meters =&gt; meters.Instruments["orders.placed"] = new()
+/// {
+///     Tags = { "region", "status" }
+/// });
 /// </code>
 /// </example>
 public sealed class ZabbixInstrumentOptions

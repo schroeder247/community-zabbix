@@ -53,15 +53,18 @@ Create the script:
 ```csharp
 using Community.Zabbix;
 
-await using var zabbix = new ZabbixClient(Environment.GetEnvironmentVariable("ZABBIX_URL")!, Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    Environment.GetEnvironmentVariable("ZABBIX_URL")!,
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
-ZabbixHostGroupId groupId = (await zabbix.HostGroups.GetByNameAsync("Site 01 devices")).GroupId!.Value;
+ZabbixHostGroupId groupId =
+    (await zabbix.HostGroups.GetByNameAsync("Site 01 devices")).GroupId!.Value;
 await zabbix.Scripts.CreateAsync("Restart device", ZabbixScriptScope.ManualHost, script =>
 {
     script.Type = ZabbixScriptType.Script;
     script.ExecuteOn = ZabbixScriptExecuteOn.Proxy;
-    script.Command = "device.restart";                 // a name the proxy knows, not a shell command
-    script.GroupId = groupId;                          // offered on these hosts only
+    script.Command = "device.restart"; // a name the proxy knows, not a shell command
+    script.GroupId = groupId;          // offered on these hosts only
     script.HostAccess = ZabbixPermissionLevel.ReadWrite;
     script.Confirmation = "Restart {HOST.NAME}?";
 });
@@ -82,8 +85,14 @@ static class AcmeDevice
 {
     public const int Port = 7100;
 
-    /// <summary>Sends one command and reads the answer; null when the device doesn't answer within two seconds.</summary>
-    public static async Task<string?> AskAsync(IPAddress address, string command, CancellationToken cancellationToken)
+    /// <summary>
+    /// Sends one command and reads the answer; null when the device doesn't answer within two
+    /// seconds.
+    /// </summary>
+    public static async Task<string?> AskAsync(
+        IPAddress address,
+        string command,
+        CancellationToken cancellationToken)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         deadline.CancelAfter(TimeSpan.FromSeconds(2));
@@ -113,36 +122,52 @@ using System.Net;
 using Community.Zabbix;
 
 using var stop = new CancellationTokenSource();
-Console.CancelKeyPress += (_, press) => { press.Cancel = true; stop.Cancel(); };
-
-// Every command this proxy runs. Anything else is refused.
-Dictionary<string, Func<IPAddress, CancellationToken, Task<string>>> commands = new(StringComparer.Ordinal)
+Console.CancelKeyPress += (_, press) =>
 {
-    ["device.restart"] = async (address, ct) => await AcmeDevice.AskAsync(address, "RESTART", ct) == "OK"
-        ? "The device is restarting."
-        : throw new IOException("The device did not accept the restart."),
+    press.Cancel = true;
+    stop.Cancel();
 };
 
-ZabbixActiveProxy? running = null;                                                        // the handler reads its configuration
+// Every command this proxy runs. Anything else is refused.
+Dictionary<string, Func<IPAddress, CancellationToken, Task<string>>> commands = new(
+    StringComparer.Ordinal)
+{
+    ["device.restart"] = async (address, ct) =>
+        await AcmeDevice.AskAsync(address, "RESTART", ct) == "OK"
+            ? "The device is restarting."
+            : throw new IOException("The device did not accept the restart."),
+};
+
+ZabbixActiveProxy? running = null; // the handler reads its configuration
 await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("site-gateway")
     .WithServer(Environment.GetEnvironmentVariable("ZABBIX_SERVER")!)
     .OnTask(RunAsync)
     .Build();
 running = proxy;
 await proxy.StartAsync(stop.Token);
-try { await Task.Delay(Timeout.Infinite, stop.Token); } catch (OperationCanceledException) { }
-
-async ValueTask<ZabbixProxyTaskResult?> RunAsync(ZabbixProxyTask task, CancellationToken cancellationToken)
+try
 {
-    if (task.Type != ZabbixProxyTaskType.RemoteCommand) return null;                      // check-now has no result
+    await Task.Delay(Timeout.Infinite, stop.Token);
+}
+catch (OperationCanceledException) { }
+
+async ValueTask<ZabbixProxyTaskResult?> RunAsync(
+    ZabbixProxyTask task,
+    CancellationToken cancellationToken)
+{
+    if (task.Type != ZabbixProxyTaskType.RemoteCommand)
+        return null; // check-now has no result
     Console.WriteLine($"{DateTime.Now:T} asked for '{task.Command}' on host {task.HostId}");
 
     if (task.Command is null || !commands.TryGetValue(task.Command.Trim(), out var command))
         return ZabbixProxyTaskResult.Failed(task, "This proxy does not run that command.");
     if (task.HostId is not { } hostId
         || !running!.Configuration.Hosts.TryGetValue(hostId, out var host)
-        || host.Interfaces is not [var first, ..] || !IPAddress.TryParse(first.Address, out IPAddress? address))
+        || host.Interfaces is not [var first, ..]
+        || !IPAddress.TryParse(first.Address, out IPAddress? address))
+    {
         return ZabbixProxyTaskResult.Failed(task, "The host has no address.");
+    }
 
     try
     {
@@ -150,7 +175,8 @@ async ValueTask<ZabbixProxyTaskResult?> RunAsync(ZabbixProxyTask task, Cancellat
     }
     catch (IOException error)
     {
-        return ZabbixProxyTaskResult.Failed(task, error.Message);                         // the operator reads this in the frontend
+        // the operator reads this in the frontend
+        return ZabbixProxyTaskResult.Failed(task, error.Message);
     }
 }
 ```
@@ -171,14 +197,15 @@ restarting.* Stop the stand-in devices and try again, and it shows *The device d
 From code, the same call and its answer:
 
 ```csharp
-using Community.Zabbix.Requests;   // names the request
+using Community.Zabbix.Requests; // names the request
 
 ZabbixScript restart = await zabbix.Scripts.Where(s => s.Name == "Restart device").SingleAsync();
-ZabbixScriptExecuteResult result = await zabbix.Scripts.ExecuteAsync(new ZabbixScriptExecuteRequest(restart.ScriptId!.Value)
-{
-    HostId = (await zabbix.Hosts.GetByNameAsync("reactor-01")).HostId,
-});
-Console.WriteLine(result.Value);                        // The device is restarting.
+ZabbixScriptExecuteResult result = await zabbix.Scripts.ExecuteAsync(
+    new ZabbixScriptExecuteRequest(restart.ScriptId!.Value)
+    {
+        HostId = (await zabbix.Hosts.GetByNameAsync("reactor-01")).HostId,
+    });
+Console.WriteLine(result.Value); // The device is restarting.
 ```
 
 A command the proxy refuses throws `ZabbixApiException`, with the proxy's reason in its message.

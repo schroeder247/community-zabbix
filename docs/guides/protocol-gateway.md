@@ -47,16 +47,26 @@ Add an item and a trigger to the template. The discovered hosts get both:
 ```csharp
 using Community.Zabbix;
 
-await using var zabbix = new ZabbixClient(Environment.GetEnvironmentVariable("ZABBIX_URL")!, Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    Environment.GetEnvironmentVariable("ZABBIX_URL")!,
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
-ZabbixTemplateId templateId = (await zabbix.Templates.GetByNameAsync("Acme 7100")).TemplateId!.Value;
-await zabbix.Items.CreateAsync(templateId.Value, new ZabbixItemKey<double>("acme.temp"), ZabbixItemType.External, item =>
-{
-    item.Name = "Temperature";
-    item.Units = "°C";
-    item.Delay = TimeSpan.FromSeconds(30);
-});
-await zabbix.Triggers.CreateAsync("{HOST.NAME} is too hot", "last(/Acme 7100/acme.temp)>75", trigger => trigger.Severity = ZabbixSeverity.High);
+ZabbixTemplateId templateId =
+    (await zabbix.Templates.GetByNameAsync("Acme 7100")).TemplateId!.Value;
+await zabbix.Items.CreateAsync(
+    templateId.Value,
+    new ZabbixItemKey<double>("acme.temp"),
+    ZabbixItemType.External,
+    item =>
+    {
+        item.Name = "Temperature";
+        item.Units = "°C";
+        item.Delay = TimeSpan.FromSeconds(30);
+    });
+await zabbix.Triggers.CreateAsync(
+    "{HOST.NAME} is too hot",
+    "last(/Acme 7100/acme.temp)>75",
+    trigger => trigger.Severity = ZabbixSeverity.High);
 ```
 
 A template's id is passed as its number, because the API takes a template wherever an item takes a host.
@@ -73,8 +83,14 @@ static class AcmeDevice
 {
     public const int Port = 7100;
 
-    /// <summary>Sends one command and reads the answer; null when the device doesn't answer within two seconds.</summary>
-    public static async Task<string?> AskAsync(IPAddress address, string command, CancellationToken cancellationToken)
+    /// <summary>
+    /// Sends one command and reads the answer; null when the device doesn't answer within two
+    /// seconds.
+    /// </summary>
+    public static async Task<string?> AskAsync(
+        IPAddress address,
+        string command,
+        CancellationToken cancellationToken)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         deadline.CancelAfter(TimeSpan.FromSeconds(2));
@@ -105,7 +121,11 @@ using System.Net;
 using Community.Zabbix;
 
 using var stop = new CancellationTokenSource();
-Console.CancelKeyPress += (_, press) => { press.Cancel = true; stop.Cancel(); };
+Console.CancelKeyPress += (_, press) =>
+{
+    press.Cancel = true;
+    stop.Cancel();
+};
 
 ConcurrentQueue<ZabbixItemId> checkNow = new();
 await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("site-gateway")
@@ -113,8 +133,9 @@ await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("site-gate
     .Configure(o => o.WaitForServerAtStart = true)
     .OnTask((task, cancellationToken) =>
     {
-        if (task is { Type: ZabbixProxyTaskType.CheckNow, ItemId: { } itemId }) checkNow.Enqueue(itemId);
-        return ValueTask.FromResult<ZabbixProxyTaskResult?>(null);                  // check-now has no result
+        if (task is { Type: ZabbixProxyTaskType.CheckNow, ItemId: { } itemId })
+            checkNow.Enqueue(itemId);
+        return ValueTask.FromResult<ZabbixProxyTaskResult?>(null); // check-now has no result
     })
     .Build();
 await proxy.StartAsync(stop.Token);
@@ -126,24 +147,53 @@ try
     while (await tick.WaitForNextTickAsync(stop.Token))
     {
         DateTimeOffset now = DateTimeOffset.UtcNow;
-        ZabbixProxyConfiguration configuration = proxy.Configuration;                // one revision for the whole round
-        while (checkNow.TryDequeue(out ZabbixItemId asked)) due[asked] = now;
+        // one revision for the whole round
+        ZabbixProxyConfiguration configuration = proxy.Configuration;
+        while (checkNow.TryDequeue(out ZabbixItemId asked))
+            due[asked] = now;
 
-        var items = configuration.Items.Values.Where(item => item is { Type: ZabbixItemType.External, Key: "acme.temp", Status: ZabbixItemStatus.Active }
-            && configuration.Hosts[item.HostId].Status == ZabbixHostStatus.Enabled
-            && (!due.TryGetValue(item.ItemId, out DateTimeOffset next) || next <= now)).ToList();
-        foreach (var item in items) due[item.ItemId] = item.Delay.GetNextCheck(now, TimeZoneInfo.Local, (long)item.ItemId.Value) ?? DateTimeOffset.MaxValue;
-
-        await Parallel.ForEachAsync(items, new ParallelOptions { MaxDegreeOfParallelism = 32, CancellationToken = stop.Token }, async (item, ct) =>
+        var items = configuration.Items.Values
+            .Where(item =>
+                item.Type == ZabbixItemType.External
+                && item.Key == "acme.temp"
+                && item.Status == ZabbixItemStatus.Active
+                && configuration.Hosts[item.HostId].Status == ZabbixHostStatus.Enabled
+                && (!due.TryGetValue(item.ItemId, out DateTimeOffset next) || next <= now))
+            .ToList();
+        foreach (var item in items)
         {
-            var device = configuration.Hosts[item.HostId];
-            string host = device.HostName;
-            string? answer = device.Interfaces is [var first, ..] && IPAddress.TryParse(first.Address, out IPAddress? address) ? await AcmeDevice.AskAsync(address, "TEMP", ct) : null;
-            await proxy.Store!.WriteAsync(answer is not null
-                ? new ZabbixValue(host, item.Key, answer, DateTimeOffset.UtcNow)
-                : new ZabbixValue(host, item.Key, "The device did not answer.", DateTimeOffset.UtcNow) { IsSupported = false }, ct);
-            Console.WriteLine($"{DateTime.Now:T} {host} {item.Key} = {answer ?? "no answer"}");
-        });
+            DateTimeOffset? nextCheck = item.Delay.GetNextCheck(
+                now,
+                TimeZoneInfo.Local,
+                (long)item.ItemId.Value);
+            due[item.ItemId] = nextCheck ?? DateTimeOffset.MaxValue;
+        }
+
+        await Parallel.ForEachAsync(
+            items,
+            new ParallelOptions { MaxDegreeOfParallelism = 32, CancellationToken = stop.Token },
+            async (item, ct) =>
+            {
+                var device = configuration.Hosts[item.HostId];
+                string host = device.HostName;
+                string? answer = device.Interfaces is [var first, ..]
+                    && IPAddress.TryParse(first.Address, out IPAddress? address)
+                    ? await AcmeDevice.AskAsync(address, "TEMP", ct)
+                    : null;
+                await proxy.Store!.WriteAsync(
+                    answer is not null
+                        ? new ZabbixValue(host, item.Key, answer, DateTimeOffset.UtcNow)
+                        : new ZabbixValue(
+                            host,
+                            item.Key,
+                            "The device did not answer.",
+                            DateTimeOffset.UtcNow)
+                        {
+                            IsSupported = false
+                        },
+                    ct);
+                Console.WriteLine($"{DateTime.Now:T} {host} {item.Key} = {answer ?? "no answer"}");
+            });
     }
 }
 catch (OperationCanceledException) when (stop.IsCancellationRequested)

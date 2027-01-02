@@ -46,7 +46,8 @@ public static class ZabbixClientServiceCollectionExtensions
     /// { "Zabbix": { "Clients": { "prod": { "Endpoint": "https://zbx.example/api_jsonrpc.php", "ApiToken": "..." } } } }
     /// </code>
     /// <code language="csharp">
-    /// builder.Services.AddZabbixClients(builder.Configuration.GetSection(ZabbixConfigurationSections.Section));
+    /// builder.Services.AddZabbixClients(
+    ///     builder.Configuration.GetSection(ZabbixConfigurationSections.Section));
     /// // later, from the container
     /// ZabbixClient prod = services.GetRequiredService&lt;IZabbixClientFactory&gt;().CreateClient("prod");
     /// </code>

@@ -27,7 +27,9 @@ namespace Community.Zabbix;
 /// <code language="csharp">
 /// static readonly ZabbixItemKey&lt;ZabbixDiscovery&gt; Queues = new("orders.queue.discovery");
 ///
-/// builder.AddItem(Queues, () =&gt; ZabbixDiscovery.Create(queues, queue =&gt; [("QUEUE", queue.Name), ("KIND", queue.Kind)]));
+/// builder.AddItem(
+///     Queues,
+///     () =&gt; ZabbixDiscovery.Create(queues, queue =&gt; [("QUEUE", queue.Name), ("KIND", queue.Kind)]));
 /// </code>
 /// </example>
 public sealed class ZabbixDiscovery : IReadOnlyList<IReadOnlyDictionary<string, string>>, ISpanParsable<ZabbixDiscovery>, IEquatable<ZabbixDiscovery>

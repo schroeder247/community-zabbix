@@ -38,7 +38,7 @@ var hosts = await zabbix.Hosts.ListAsync(q =>
 {
     q.Filter.TechnicalName = ["web-01"];
     q.Filter.Status = [ZabbixHostStatus.Unmonitored];
-    q.SearchByAny = true;   // ORs the filter's two fields... and the search's patterns too
+    q.SearchByAny = true; // ORs the filter's two fields... and the search's patterns too
     q.Output = [ZabbixHostFields.HostId, ZabbixHostFields.VisibleName];
 });
 ```
@@ -196,7 +196,9 @@ test or a log, and `null` when no record can match and no call will be made. Wha
 fields of a `select*`, the options, and the parameters §9 leaves out) is one escape hatch away, typed by the get's own record:
 
 ```csharp
-zabbix.Hosts.Where(h => h.VisibleName.Contains("web")).Configure(q => q.SelectInterfaces = ZabbixOutput.Extend);
+zabbix.Hosts
+    .Where(h => h.VisibleName.Contains("web"))
+    .Configure(q => q.SelectInterfaces = ZabbixOutput.Extend);
 ```
 
 The lambda overload `ListAsync(q => ...)` stays for whoever wants the grammar as it is; the query is a second

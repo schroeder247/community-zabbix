@@ -13,9 +13,10 @@ namespace Community.Zabbix;
 /// </summary>
 /// <example>
 /// <code language="csharp">
-/// builder.OnConfiguration((context, cancellationToken) => ValueTask.FromResult(context.Incoming.Hosts.Count > 10_000
-///     ? ZabbixProxyConfigurationVerdict.Refuse("This proxy takes at most 10,000 hosts.")
-///     : ZabbixProxyConfigurationVerdict.Accepted));
+/// builder.OnConfiguration((context, cancellationToken) =&gt; ValueTask.FromResult(
+///     context.Incoming.Hosts.Count &gt; 10_000
+///         ? ZabbixProxyConfigurationVerdict.Refuse("This proxy takes at most 10,000 hosts.")
+///         : ZabbixProxyConfigurationVerdict.Accepted));
 /// </code>
 /// </example>
 public readonly record struct ZabbixProxyConfigurationVerdict

@@ -21,8 +21,17 @@ namespace Community.Zabbix;
 /// <code language="csharp">
 /// // The second Tuesday of each month, from 20:00 for three hours, for a year.
 /// DateTimeOffset now = DateTimeOffset.UtcNow;
-/// await zabbix.Maintenances.CreateAsync(new ZabbixMaintenanceCreateRequest("Patch Tuesday", now, now.AddYears(1),
-///     [ZabbixMaintenancePeriod.Monthly(new TimeOnly(20, 0), TimeSpan.FromHours(3), ZabbixWeekOfMonth.Second, ZabbixWeekdays.Tuesday)])
+/// await zabbix.Maintenances.CreateAsync(new ZabbixMaintenanceCreateRequest(
+///     "Patch Tuesday",
+///     now,
+///     now.AddYears(1),
+///     [
+///         ZabbixMaintenancePeriod.Monthly(
+///             new TimeOnly(20, 0),
+///             TimeSpan.FromHours(3),
+///             ZabbixWeekOfMonth.Second,
+///             ZabbixWeekdays.Tuesday)
+///     ])
 /// {
 ///     Groups = [new(group)],
 /// });

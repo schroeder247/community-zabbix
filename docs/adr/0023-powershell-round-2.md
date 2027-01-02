@@ -75,11 +75,18 @@ Every generated `New-` whose request carries the id of an owner that a name iden
 reference, with the id's name kept as the alias a piped record binds, as `New-ZbxHttpTest` already declared it before this record:
 
 ```csharp
-[Parameter(Mandatory = true, ValueFromPipelineByPropertyName = true, ParameterSetName = ZabbixParameterSets.Fields)]
-[Alias("Host", "HostId")] [ZabbixReference<ZabbixHost>] [ZabbixCompleter<ZabbixHost>]
+[Parameter(
+    Mandatory = true,
+    ValueFromPipelineByPropertyName = true,
+    ParameterSetName = ZabbixParameterSets.Fields)]
+[Alias("Host", "HostId")]
+[ZabbixReference<ZabbixHost>]
+[ZabbixCompleter<ZabbixHost>]
 public ZabbixReference<ZabbixHost>? HostReference { get; set; }
 
-[Alias("TemplateId")] [ZabbixReference<ZabbixTemplate>] [ZabbixCompleter<ZabbixTemplate>]
+[Alias("TemplateId")]
+[ZabbixReference<ZabbixTemplate>]
+[ZabbixCompleter<ZabbixTemplate>]
 public ZabbixReference<ZabbixTemplate>? Template { get; set; }
 ```
 
@@ -96,42 +103,68 @@ The module's logic that names no PowerShell type moves into `Zabbix.Sdk`, public
 takes no YAML package and carries no YAML reader: what it moves works on the typed model or on JSON.
 
 ```csharp
-public enum ZabbixConfigurationFormat { Json, Xml, Yaml }   // Zabbix.Api, from schema/zabbix-api.json; replaces the module's
+// Zabbix.Api, from schema/zabbix-api.json; replaces the module's
+public enum ZabbixConfigurationFormat
+{
+    Json,
+    Xml,
+    Yaml
+}
 
-public sealed partial record ZabbixConfigurationExportRequest { public ZabbixConfigurationFormat Format { get; set; } }   // was string
-public sealed partial record ZabbixConfigurationImportRequest { public ZabbixConfigurationFormat Format { get; set; } }   // was string
+public sealed partial record ZabbixConfigurationExportRequest
+{
+    public ZabbixConfigurationFormat Format { get; set; } // was string
+}
 
-public sealed class ZabbixConfigurationDocument                                          // a configuration export in JSON
+public sealed partial record ZabbixConfigurationImportRequest
+{
+    public ZabbixConfigurationFormat Format { get; set; } // was string
+}
+
+public sealed class ZabbixConfigurationDocument // a configuration export in JSON
 {
     public static ZabbixConfigurationDocument Parse(string json);
-    public static ZabbixConfigurationDocument Merge(IEnumerable<ZabbixConfigurationDocument> documents);
-    public ZabbixConfigurationDocument Redact();                                          // the export's secrets, as ZabbixConfigurationSecrets finds them
+    public static ZabbixConfigurationDocument Merge(
+        IEnumerable<ZabbixConfigurationDocument> documents);
+    // the export's secrets, as ZabbixConfigurationSecrets finds them
+    public ZabbixConfigurationDocument Redact();
     public ZabbixConfigurationDocument RenameHost(string from, string to);
-    public override string ToString();                                                    // the JSON text
+    public override string ToString(); // the JSON text
 }
 
 public partial class ZabbixConfigurationClient
 {
-    public virtual Task<ZabbixConfigurationDocument> ExportDocumentAsync(ZabbixConfigurationExportOptionRequest options,
-        CancellationToken cancellationToken = default);                                   // the SDK's batch size
-    public virtual Task<ZabbixConfigurationDocument> ExportDocumentAsync(ZabbixConfigurationExportOptionRequest options,
-        int batchSize, CancellationToken cancellationToken = default);
-    public virtual Task<ZabbixConfigurationImportResult> ImportDocumentAsync(ZabbixConfigurationDocument document,
-        CancellationToken cancellationToken = default);                                   // the SDK's import rules
-    public virtual Task<ZabbixConfigurationImportResult> ImportDocumentAsync(ZabbixConfigurationDocument document,
-        Action<ZabbixConfigurationImportRuleRequest> rules, CancellationToken cancellationToken = default);
+    public virtual Task<ZabbixConfigurationDocument> ExportDocumentAsync(
+        ZabbixConfigurationExportOptionRequest options,
+        CancellationToken cancellationToken = default); // the SDK's batch size
+    public virtual Task<ZabbixConfigurationDocument> ExportDocumentAsync(
+        ZabbixConfigurationExportOptionRequest options,
+        int batchSize,
+        CancellationToken cancellationToken = default);
+    public virtual Task<ZabbixConfigurationImportResult> ImportDocumentAsync(
+        ZabbixConfigurationDocument document,
+        CancellationToken cancellationToken = default); // the SDK's import rules
+    public virtual Task<ZabbixConfigurationImportResult> ImportDocumentAsync(
+        ZabbixConfigurationDocument document,
+        Action<ZabbixConfigurationImportRuleRequest> rules,
+        CancellationToken cancellationToken = default);
 }
 
 public class ZabbixHostResource
 {
-    public virtual Task<ZabbixHost> CopyAsync(string newName, CancellationToken cancellationToken = default);
-    public virtual Task<ZabbixHost> CopyAsync(string newName, Action<ZabbixConfigurationImportRuleRequest> rules,
+    public virtual Task<ZabbixHost> CopyAsync(
+        string newName,
+        CancellationToken cancellationToken = default);
+    public virtual Task<ZabbixHost> CopyAsync(
+        string newName,
+        Action<ZabbixConfigurationImportRuleRequest> rules,
         CancellationToken cancellationToken = default);
 }
 
 public partial class ZabbixClient
 {
-    public virtual Task<IReadOnlyList<DnsEndPoint>> GetTrapperNodesAsync(CancellationToken cancellationToken = default);
+    public virtual Task<IReadOnlyList<DnsEndPoint>> GetTrapperNodesAsync(
+        CancellationToken cancellationToken = default);
 }
 ```
 
@@ -186,9 +219,10 @@ New-ZbxProxyData -Session <string>                 New-ZbxProxyData -SessionToke
 public sealed class ZabbixWatchJob : Job
 {
     public ZabbixWatchPlan Plan { get; }
-    public IReadOnlyCollection<ZabbixValue> Current { get; }   // the latest value of each item
-    // Location: the connection's name. Output: each ZabbixValue, bounded as the module's watch reader was (oldest dropped,
-    // DroppedCount). A failed poll is an Error record. StopJob() stops the watch.
+    public IReadOnlyCollection<ZabbixValue> Current { get; } // the latest value of each item
+    // Location: the connection's name. Output: each ZabbixValue, bounded as the module's watch
+    // reader was (oldest dropped, DroppedCount). A failed poll is an Error record. StopJob() stops
+    // the watch.
 }
 ```
 
@@ -210,10 +244,11 @@ Show-ZbxWatch cpu -Live                                       # stays: a live vi
 ```csharp
 [ZabbixValue<ZabbixDuration>] public ZabbixDuration? History { get; set; }
 
-internal sealed class ZabbixValueAttribute<T> : ArgumentTransformationAttribute where T : struct, IParsable<T>
-// A T, a TimeSpan, an int, an IPAddress or an IPNetwork as given (the type's implicit operators); anything else is
-// T.Parse(LanguagePrimitives.ConvertTo<string>(inputData), null), a FormatException becoming
-// ArgumentTransformationMetadataException with the SDK's message.
+internal sealed class ZabbixValueAttribute<T> : ArgumentTransformationAttribute
+    where T : struct, IParsable<T>
+// A T, a TimeSpan, an int, an IPAddress or an IPNetwork as given (the type's implicit operators);
+// anything else is T.Parse(LanguagePrimitives.ConvertTo<string>(inputData), null), a
+// FormatException becoming ArgumentTransformationMetadataException with the SDK's message.
 ```
 
 - The generator declares each grammar parameter as its request member's type, `T?`, with `[ZabbixValue<T>]`, in place

@@ -41,10 +41,12 @@ public static class ZabbixWireClientServiceCollectionExtensions
     /// <example>
     /// <code language="csharp">
     /// builder.Services.AddZabbixWireClient("prod")
-    ///     .WithServer("zbx-server-01").WithServer("zbx-server-02")
+    ///     .WithServer("zbx-server-01")
+    ///     .WithServer("zbx-server-02")
     ///     .WithTimeout(TimeSpan.FromSeconds(5));
     /// // later, from the container
-    /// ZabbixWireClient prod = services.GetRequiredService&lt;IZabbixWireClientFactory&gt;().CreateClient("prod");
+    /// ZabbixWireClient prod = services.GetRequiredService&lt;IZabbixWireClientFactory&gt;()
+    ///     .CreateClient("prod");
     /// </code>
     /// </example>
     public static IZabbixWireClientBuilder AddZabbixWireClient(this IServiceCollection services, string name)
@@ -111,7 +113,8 @@ public static class ZabbixWireClientServiceCollectionExtensions
     /// <code language="csharp">
     /// builder.Services.AddZabbixWireClients(builder.Configuration);
     /// // later, from the container
-    /// ZabbixWireClient trapper = services.GetRequiredService&lt;IZabbixWireClientFactory&gt;().CreateClient("trapper");
+    /// ZabbixWireClient trapper = services.GetRequiredService&lt;IZabbixWireClientFactory&gt;()
+    ///     .CreateClient("trapper");
     /// </code>
     /// </example>
     public static IServiceCollection AddZabbixWireClients(this IServiceCollection services, IConfiguration configuration)

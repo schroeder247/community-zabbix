@@ -58,7 +58,8 @@ public static class ZabbixEntityFrameworkStoreBuilderExtensions
         /// <example>
         /// <code language="csharp">
         /// builder.AddZabbixActiveProxy("proxy-01")
-        ///     .UseEntityFrameworkStore((provider, db) =&gt; db.UseSqlite(provider.GetRequiredService&lt;IConfiguration&gt;().GetConnectionString("buffer")));
+        ///     .UseEntityFrameworkStore((provider, db) =&gt; db.UseSqlite(
+        ///         provider.GetRequiredService&lt;IConfiguration&gt;().GetConnectionString("buffer")));
         /// </code>
         /// </example>
         [RequiresUnreferencedCode(Trimming)]

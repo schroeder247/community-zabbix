@@ -28,7 +28,8 @@ runs on Windows (x64)." The tables list each key's platforms and every differenc
 double load = await wire.GetAgentItemAsync("web-01", ZabbixItemKeys.Cpu.Load());
 long free = await wire.GetAgentItemAsync("web-01", ZabbixItemKeys.Disk.FreeBytes("/"));
 
-double percent = await zabbix.Hosts.ByName("web-01").GetLastAsync(ZabbixItemKeys.Disk.FreePercent("/"));
+double percent = await zabbix.Hosts.ByName("web-01")
+    .GetLastAsync(ZabbixItemKeys.Disk.FreePercent("/"));
 bool up = await zabbix.Hosts.ByName("web-01").GetLastAsync(ZabbixItemKeys.Agent.Ping);
 ```
 
@@ -76,9 +77,9 @@ denied unless a rule allows it, and rules that allow every key fail the agent's 
 using System.Net;
 using Community.Zabbix;
 
-await using ZabbixPassiveAgent agent = ZabbixPassiveAgent.CreateBuilder("web-01")   // the host
-    .AllowPeer(IPAddress.Parse("10.0.0.10"))                                       // the Zabbix server
-    .DenyKey(ZabbixItemKeys.File.Contents("*").Key)                                // vfs.file.contents[*], tried in order
+await using ZabbixPassiveAgent agent = ZabbixPassiveAgent.CreateBuilder("web-01") // the host
+    .AllowPeer(IPAddress.Parse("10.0.0.10")) // the Zabbix server
+    .DenyKey(ZabbixItemKeys.File.Contents("*").Key) // vfs.file.contents[*], tried in order
     .DenyKey("web.*[*]")
     .Build();
 await agent.StartAsync();
@@ -99,7 +100,9 @@ which a handler or a provider of your own can call:
 using Community.Zabbix.Items;
 
 var system = new ZabbixSystemItems();
-ZabbixAgentAnswer available = await system.GetValueAsync(ZabbixItemKey.Parse("vm.memory.size[pavailable]"), CancellationToken.None);
+ZabbixAgentAnswer available = await system.GetValueAsync(
+    ZabbixItemKey.Parse("vm.memory.size[pavailable]"),
+    CancellationToken.None);
 ```
 
 In PowerShell, `Test-ZbxAgentItem` answers a bundled key without a session, and a scriptblock handler builds a key of its own from

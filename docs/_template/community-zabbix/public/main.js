@@ -77,7 +77,40 @@ function buildComparison(box) {
   box.classList.add('czb-ready')
 }
 
+// The languages whose long lines go on below. Output and tables keep their columns, and scroll.
+const wrapped = ['csharp', 'powershell', 'python', 'bash', 'shell', 'json', 'xml', 'yaml', 'dockerfile', 'sql']
+  .map(language => `pre code.lang-${language}`).join()
+
+// Puts each line of a highlighted sample in an element of its own, which main.css indents where it wraps. The line breaks stay
+// between them, so the text that is copied is the sample.
+function splitLines(code) {
+  const open = []
+  const lines = code.innerHTML.replace(/\n$/, '').split('\n').map(html => {
+    const before = open.join('')
+    for (const [tag] of html.matchAll(/<\/?span[^>]*>/g)) {
+      if (tag.startsWith('</')) open.pop()
+      else open.push(tag)
+    }
+    const indent = html.replace(/<[^>]+>/g, '').match(/^ */)[0].length
+    return html && `<span class="czb-line" style="--czb-indent: ${indent}ch">${before}${html}${'</span>'.repeat(open.length)}</span>`
+  })
+  code.innerHTML = lines.join('\n')
+  code.classList.add('czb-lines')
+}
+
+// docfx highlights the samples after it calls start, which replaces what they hold: wait for each.
+function keepIndentation() {
+  const observer = new MutationObserver(changes => {
+    for (const { target } of changes) if (!target.classList.contains('czb-lines')) splitLines(target)
+  })
+  for (const code of document.querySelectorAll(wrapped)) {
+    if (code.dataset.highlighted) splitLines(code)
+    else observer.observe(code, { attributeFilter: ['data-highlighted'] })
+  }
+}
+
 function start() {
+  keepIndentation()
   const boxes = document.querySelectorAll('.czb-compare')
   if (!boxes.length) return
   boxes.forEach(buildComparison)
