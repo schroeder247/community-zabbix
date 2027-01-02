@@ -29,7 +29,7 @@ public sealed class NewZbxLldOverrideOperationCommand : ZabbixBuilderCmdlet
     [Parameter(Position = 1, ValueFromPipelineByPropertyName = true)]
     public string? Value { get; set; }
 
-    /// <summary>How the name is compared with <c>-Value</c>: <c>Equal</c>, <c>NotEqual</c>, <c>Like</c> (contains), <c>NotLike</c>, <c>Regexp</c> or <c>NotRegexp</c>; the server takes <c>Equal</c> when omitted.</summary>
+    /// <summary>How the name is compared with <c>-Value</c>: <c>Equal</c>, <c>NotEqual</c>, <c>Like</c> (contains), <c>NotLike</c>, <c>RegularExpression</c> or <c>NotRegularExpression</c>; the server takes <c>Equal</c> when omitted.</summary>
     [Parameter(ValueFromPipelineByPropertyName = true)]
     public ZabbixConditionOperator? Operator { get; set; }
 

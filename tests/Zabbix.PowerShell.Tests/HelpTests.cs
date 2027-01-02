@@ -330,6 +330,31 @@ public sealed class HelpTests(HelpFixture fixture) : IClassFixture<HelpFixture>
         Assert.Empty(problems);
     }
 
+    [Theory]
+    [MemberData(nameof(ModuleUnderTest.Names), MemberType = typeof(ModuleUnderTest))]
+    public void Every_enum_value_a_help_example_writes_is_one_the_parameter_takes(string module)
+    {
+        // The static binder converts no value, so a renamed enum member (-Operator NotRegexp) fails only where the example runs.
+        var problems = new List<string>();
+        foreach (HelpBinding binding in fixture.ExamplesOf(module))
+        {
+            if (binding is not { Command: { } command, Result: { } result }) continue;
+            foreach ((string name, System.Management.Automation.Language.ParameterBindingResult bound) in result.BoundParameters)
+            {
+                Type type = bound.Parameter.ParameterType;
+                type = type.GetElementType() ?? type;
+                type = Nullable.GetUnderlyingType(type) ?? type;
+                if (!type.IsEnum || bound.Parameter.Attributes.OfType<ArgumentTransformationAttribute>().Any()) continue;
+                IEnumerable<System.Management.Automation.Language.CommandElementAst> values = bound.Value is System.Management.Automation.Language.ArrayLiteralAst list ? list.Elements : [bound.Value];
+                problems.AddRange(values.OfType<System.Management.Automation.Language.StringConstantExpressionAst>()
+                    .Where(value => !LanguagePrimitives.TryConvertTo(value.Value, type, out _))
+                    .Select(value => $"{command.Extent.Text}: -{name} takes no {value.Value}"));
+            }
+        }
+
+        Assert.Empty(problems);
+    }
+
     private static List<string> UnboundMandatoryParameters(IReadOnlyList<HelpBinding> bindings)
     {
         var problems = new List<string>();

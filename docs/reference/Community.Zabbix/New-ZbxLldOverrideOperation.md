@@ -80,7 +80,7 @@ The text the prototype's name is compared with; every prototype of the kind when
 
 ### -Operator
 
-How the name is compared with -Value: Equal, NotEqual, Like (contains), NotLike, Regexp or NotRegexp; the server takes Equal when omitted.
+How the name is compared with -Value: Equal, NotEqual, Like (contains), NotLike, RegularExpression or NotRegularExpression; the server takes Equal when omitted.
 
 | | |
 | --- | --- |
