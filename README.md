@@ -44,15 +44,13 @@ There are also packages for durable stores, plugins, monitoring .NET application
 You need a Zabbix server and an API token. To try it with nothing to install, open
 [a codespace](docs/start/lab.md#use-a-codespace): it has a lab server and the modules ready.
 
-For this release candidate, build from source with **.NET SDK 11.0.101** (`global.json` disables roll-forward).
-Restore requires nuget.org or a populated cache. Use PowerShell 7.6 or later. To run the tests, also install
-the .NET 10 and ASP.NET Core 10 runtimes. See [From source](docs/start/install.md#from-source).
+Nothing is published yet, so build the module from source. You need PowerShell 7.6 or later and
+[.NET SDK 11.0.101](https://dotnet.microsoft.com/download/dotnet/11.0), exactly that version. The first build takes a few minutes.
 
 ```powershell
 git clone https://github.com/schroeder247/community-zabbix
 cd community-zabbix
-dotnet restore Zabbix.slnx --locked-mode
-dotnet build Zabbix.slnx -c Release --no-restore
+dotnet build src/Zabbix.PowerShell -c Release
 Import-Module ./src/Zabbix.PowerShell/bin/Release/net10.0/Community.Zabbix.psd1
 
 Connect-ZbxServer -Uri https://zabbix.example/ -ApiToken (Read-Host -AsSecureString 'API token')
@@ -72,6 +70,8 @@ var hosts = await zabbix.Hosts
 foreach (ZabbixHost host in hosts)
     Console.WriteLine($"{host.HostName}: {host.Status}");
 ```
+
+Both list the hosts whose name starts with `web-`. A new server has none yet, so try `Zabbix*` there: it finds the server's own host.
 
 ## Where to go next
 

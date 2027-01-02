@@ -17,6 +17,7 @@ path = [
     "**/packages.lock.json",
     "samples/SingleFile/*.lock.json",
     "Zabbix.slnx",
+    "src/Packages.slnf",
     # Plain lists the analyzers, the API tools, the tests and the scripts read whole.
     "ApiCompatExcludedAttributes.txt",
     "CodeMetricsConfig.txt",
