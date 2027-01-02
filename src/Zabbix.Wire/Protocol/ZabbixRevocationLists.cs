@@ -4,6 +4,7 @@
 // SPDX-FileCopyrightText: 2026 Community Zabbix contributors
 // SPDX-License-Identifier: MPL-2.0
 using System.Formats.Asn1;
+using System.Numerics;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 
@@ -69,7 +70,7 @@ internal sealed class ZabbixRevocationLists
             if (list is null) { reason = $"no CRL signed by {issuer.Subject} covers {certificate.Subject}"; return false; }
             if (now < list.ThisUpdate) { reason = $"the CRL of {issuer.Subject} is not valid until {list.ThisUpdate:O}"; return false; }
             if (list.NextUpdate is { } next && now > next) { reason = $"the CRL of {issuer.Subject} expired at {next:O}"; return false; }
-            if (list.Revoked.Contains(Convert.ToHexString(certificate.SerialNumberBytes.Span)))
+            if (list.Revoked.Contains(new BigInteger(certificate.SerialNumberBytes.Span, isUnsigned: true, isBigEndian: true)))
             {
                 reason = $"{certificate.Subject} (serial {certificate.SerialNumber}) is revoked by {issuer.Subject}";
                 return false;
@@ -114,7 +115,7 @@ internal sealed class ZabbixRevocationLists
 
         public DateTimeOffset? NextUpdate { get; private init; }
 
-        public HashSet<string> Revoked { get; } = new(StringComparer.Ordinal);
+        public HashSet<BigInteger> Revoked { get; } = [];
 
         /// <summary>Whether the list is a delta list (RFC 5280 §5.2.4): only the changes since a base list.</summary>
         public bool IsDelta { get; private set; }
@@ -140,7 +141,11 @@ internal sealed class ZabbixRevocationLists
             {
                 AsnReader revoked = tbs.ReadSequence();
                 while (revoked.HasData)
-                    list.Revoked.Add(Convert.ToHexString(revoked.ReadSequence().ReadIntegerBytes().Span));
+                {
+                    BigInteger serial = revoked.ReadSequence().ReadInteger();
+                    if (serial.Sign < 0) throw new AsnContentException("A revoked certificate serial number cannot be negative.");
+                    list.Revoked.Add(serial);
+                }
             }
             // crlExtensions [0] EXPLICIT Extensions: a deltaCRLIndicator makes the list a delta list.
             var extensionsTag = new Asn1Tag(TagClass.ContextSpecific, 0, isConstructed: true);

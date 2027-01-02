@@ -350,6 +350,42 @@ public sealed class TlsTests : IDisposable
         return PemEncoding.WriteString("X509 CRL", der);
     }
 
+    private static string CrlWithIntegerSerial(X509Certificate2 ca, RSA key, DateTimeOffset now, BigInteger serial)
+    {
+        var tbs = new System.Formats.Asn1.AsnWriter(System.Formats.Asn1.AsnEncodingRules.DER);
+        using (tbs.PushSequence())
+        {
+            tbs.WriteInteger(1);                                                              // v2
+            using (tbs.PushSequence())
+            {
+                tbs.WriteObjectIdentifier("1.2.840.113549.1.1.11");                          // sha256WithRSAEncryption
+                tbs.WriteNull();
+            }
+            tbs.WriteEncodedValue(ca.SubjectName.RawData);
+            tbs.WriteUtcTime(now.AddMinutes(-1));
+            tbs.WriteUtcTime(now.AddDays(1));
+            using (tbs.PushSequence())
+            using (tbs.PushSequence())
+            {
+                tbs.WriteInteger(serial);
+                tbs.WriteUtcTime(now.AddMinutes(-5));
+            }
+        }
+        byte[] signed = tbs.Encode();
+        var list = new System.Formats.Asn1.AsnWriter(System.Formats.Asn1.AsnEncodingRules.DER);
+        using (list.PushSequence())
+        {
+            list.WriteEncodedValue(signed);
+            using (list.PushSequence())
+            {
+                list.WriteObjectIdentifier("1.2.840.113549.1.1.11");
+                list.WriteNull();
+            }
+            list.WriteBitString(key.SignData(signed, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1));
+        }
+        return PemEncoding.WriteString("X509 CRL", list.Encode());
+    }
+
     // A delta CRL (RFC 5280 §5.2.4): the changes since base list 1, marked by its critical deltaCRLIndicator. .NET's builder
     // writes no extension a caller chooses, so the list is written and signed here.
     private static string DeltaCrl(X509Certificate2 ca, RSA key, DateTimeOffset thisUpdate, DateTimeOffset nextUpdate, params X509Certificate2[] revoked)
@@ -419,6 +455,43 @@ public sealed class TlsTests : IDisposable
 
             Assert.False(lists.Check(chain, now, out string? reason));
             Assert.Contains("is revoked", reason, StringComparison.Ordinal);
+        }
+    }
+
+    [Theory]
+    [InlineData(0x80)]
+    [InlineData(0xFF)]
+    public void A_crl_refuses_high_bit_revoked_serials_without_refusing_another_certificate(byte firstByte)
+    {
+        X509Certificate2 ca = CreateCa("CN=Zabbix CA", out RSA key);
+        using (key)
+        {
+            Issued revoked = Issue($"revoked-{firstByte:X2}", ca, ServerName, serverAuth: true, serial: firstByte);
+            byte allowedFirstByte = firstByte == 0x80 ? (byte)0x81 : (byte)0xFE;
+            Issued allowed = Issue($"allowed-{firstByte:X2}", ca, ServerName, serverAuth: true, serial: allowedFirstByte);
+            DateTimeOffset now = DateTimeOffset.UtcNow;
+            ZabbixRevocationLists lists = ZabbixRevocationLists.Parse(Crl(ca, now, TimeSpan.FromDays(1), revoked.Leaf), "test");
+            using X509Chain revokedChain = Chain(ca, revoked.Leaf);
+            using X509Chain allowedChain = Chain(ca, allowed.Leaf);
+
+            Assert.Equal(firstByte, revoked.Leaf.SerialNumberBytes.Span[0]);
+            Assert.False(lists.Check(revokedChain, now, out string? reason));
+            Assert.Contains("is revoked", reason, StringComparison.Ordinal);
+            Assert.True(lists.Check(allowedChain, now, out string? allowedReason), allowedReason);
+        }
+    }
+
+    [Fact]
+    public void A_crl_with_a_negative_revoked_serial_is_rejected()
+    {
+        X509Certificate2 ca = CreateCa("CN=Zabbix CA", out RSA key);
+        using (key)
+        {
+            string crl = CrlWithIntegerSerial(ca, key, DateTimeOffset.UtcNow, BigInteger.MinusOne);
+
+            InvalidDataException invalid = Assert.Throws<InvalidDataException>(() => ZabbixRevocationLists.Parse(crl, "test"));
+
+            Assert.Contains("cannot be negative", invalid.Message, StringComparison.Ordinal);
         }
     }
 
