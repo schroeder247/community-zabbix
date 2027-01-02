@@ -101,14 +101,18 @@ public sealed class ZabbixClientOptions : IValidatableObject
     public int MaxConnectionsPerServer { get; set; } = 100;
 
     /// <summary>
-    /// The largest reply body the transport will hold, in bytes; 1 GiB by default, the same bound the framed wire puts on a
-    /// frame (<c>ZBX_MAX_RECV_DATA_SIZE</c>). A reply is read whole inside the request's deadline before it is parsed, so this
-    /// is also the most memory one call can take; a larger reply fails the call with <see cref="InvalidDataException"/> and
-    /// is not retried. The API itself has no such limit: a frontend's PHP <c>memory_limit</c> is the practical one. At most
-    /// <see cref="int.MaxValue"/>, the most one buffer holds: a larger setting doesn't validate.
+    /// The largest reply body the transport will hold, in bytes; 16 MiB by default. A reply is read whole inside the request's
+    /// deadline before it is parsed, so this is also the most memory one call can take; a larger reply fails the call with
+    /// <see cref="InvalidDataException"/> and is not retried. All Zabbix API clients in the process share a 128 MiB budget for
+    /// buffered reply bodies. Set up to 64 MiB for an exceptional read, and prefer a narrower request or a paged
+    /// <c>EnumerateAsync</c> for a large result.
     /// </summary>
-    [Range(1D, int.MaxValue)]
-    public long MaxResponseContentBytes { get; set; } = 1L << 30;
+    [Range(1D, (double)MaximumResponseContentBytes)]
+    public long MaxResponseContentBytes { get; set; } = DefaultResponseContentBytes;
+
+    internal const long DefaultResponseContentBytes = 16L << 20;
+    internal const long MaximumResponseContentBytes = 64L << 20;
+    internal const long ResponseBufferCapacity = 128L << 20;
 
     /// <summary>
     /// A deadline per JSON-RPC method, for the calls the standard handler's defaults (10 s per attempt, 30 s in total) do not

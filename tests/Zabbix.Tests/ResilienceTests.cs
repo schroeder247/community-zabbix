@@ -290,9 +290,9 @@ public sealed class ResilienceTests
     }
 
     [Fact]
-    public void The_reply_bound_defaults_to_the_wire_s_one_gibibyte_and_must_be_positive()
+    public void The_reply_bound_defaults_to_sixteen_mebibytes_and_must_be_positive()
     {
-        Assert.Equal(1L << 30, new ZabbixClientOptions().MaxResponseContentBytes);
+        Assert.Equal(16L << 20, new ZabbixClientOptions().MaxResponseContentBytes);
         var services = new ServiceCollection();
         services.AddZabbixClient().Configure(options => { options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"); options.MaxResponseContentBytes = 0; });
         using ServiceProvider provider = services.BuildServiceProvider();
@@ -301,10 +301,9 @@ public sealed class ResilienceTests
     }
 
     [Fact]
-    public void The_reply_bound_validates_no_more_than_one_buffer_holds()
+    public void The_reply_bound_allows_an_explicit_large_read_only_within_the_process_budget()
     {
-        // The handler buffers a reply in one array, so a bound past int.MaxValue would be held to it silently.
-        foreach ((long bound, bool valid) in new[] { ((long)int.MaxValue, true), ((long)int.MaxValue + 1, false) })
+        foreach ((long bound, bool valid) in new[] { (64L << 20, true), ((64L << 20) + 1, false) })
         {
             var services = new ServiceCollection();
             services.AddZabbixClient().Configure(options => { options.Endpoint = new Uri("https://zbx.example/api_jsonrpc.php"); options.MaxResponseContentBytes = bound; });
@@ -314,6 +313,27 @@ public sealed class ResilienceTests
             if (valid) Assert.Equal(bound, Read().MaxResponseContentBytes);
             else Assert.Throws<OptionsValidationException>(Read);
         }
+    }
+
+    [Fact]
+    public async Task Concurrent_replies_share_the_buffer_budget_and_disposal_returns_the_bytes()
+    {
+        using var bodies = new HugeBody(600, declareLength: true);
+        using var buffering = new ZabbixResponseBufferingHandler(800, new ZabbixResponseBufferBudget(1024)) { InnerHandler = bodies };
+        using var invoker = new HttpMessageInvoker(buffering);
+        using var firstRequest = new HttpRequestMessage(HttpMethod.Get, "https://zbx.example/api_jsonrpc.php");
+        using HttpResponseMessage first = await invoker.SendAsync(firstRequest, TestContext.Current.CancellationToken);
+
+        Assert.Equal(600, Assert.IsType<ZabbixBufferedContent>(first.Content).Body.Length);
+        using var refusedRequest = new HttpRequestMessage(HttpMethod.Get, "https://zbx.example/api_jsonrpc.php");
+        InvalidDataException refused = await Assert.ThrowsAsync<InvalidDataException>(() =>
+            invoker.SendAsync(refusedRequest, TestContext.Current.CancellationToken));
+        Assert.Contains("process-wide response-buffer budget", refused.Message, StringComparison.Ordinal);
+
+        first.Dispose();
+        using var admittedRequest = new HttpRequestMessage(HttpMethod.Get, "https://zbx.example/api_jsonrpc.php");
+        using HttpResponseMessage admitted = await invoker.SendAsync(admittedRequest, TestContext.Current.CancellationToken);
+        Assert.Equal(600, Assert.IsType<ZabbixBufferedContent>(admitted.Content).Body.Length);
     }
 
     [Fact]

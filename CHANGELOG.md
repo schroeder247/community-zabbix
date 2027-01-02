@@ -255,6 +255,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **Breaking: API replies are bounded for an embedded process.** `MaxResponseContentBytes` defaults to 16 MiB and accepts
+  up to 64 MiB; every API client in the process shares a 128 MiB budget for buffered replies. Use `EnumerateAsync` for a
+  result too large for one reply.
 - **The documentation and the samples query with LINQ**: `zabbix.Hosts.Where(h => h.VisibleName.Contains("web")).ToListAsync()`. Setting the
   API's own parameters with a lambda is a side note, [in chapter 2](docs/sdk/02-api-client.md#set-the-apis-own-parameters).
 - **Breaking SDK change: names follow .NET's own libraries.** Rename what you use, in this order:

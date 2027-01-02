@@ -51,8 +51,7 @@ before 1.0 found those types in three shapes, and other values that will be hard
 - `history.push` takes its value as a `JsonElement`: `new(JsonSerializer.SerializeToElement(42.5))`.
 - Only hosts and host groups open by name. Linking a template is a `ListAsync`, `[0]` and `TemplateId!.Value`,
   written by the caller.
-- Events, problems, alerts and the audit log are read in one reply of up to 1 GiB, though their `get` has a moving
-  filter.
+- Events, problems, alerts and the audit log are read in one bounded reply, though their `get` has a moving filter.
 - A maintenance period's `DayOfWeek` and `Month` and a report's `Weekdays` are `int?` bit masks.
 
 ## What the sources say

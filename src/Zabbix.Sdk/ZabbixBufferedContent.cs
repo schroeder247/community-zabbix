@@ -19,10 +19,12 @@ namespace Community.Zabbix;
 internal sealed class ZabbixBufferedContent : HttpContent
 {
     private readonly PipeReader _reader;
+    private readonly IDisposable _reservation;
 
-    public ZabbixBufferedContent(PipeReader reader, ReadOnlySequence<byte> body, HttpContentHeaders received)
+    public ZabbixBufferedContent(PipeReader reader, ReadOnlySequence<byte> body, HttpContentHeaders received, IDisposable reservation)
     {
         _reader = reader;
+        _reservation = reservation;
         Body = body;
         foreach (KeyValuePair<string, IEnumerable<string>> header in received) Headers.TryAddWithoutValidation(header.Key, header.Value);
     }
@@ -45,7 +47,11 @@ internal sealed class ZabbixBufferedContent : HttpContent
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) _reader.Complete();
+        if (disposing)
+        {
+            try { _reader.Complete(); }
+            finally { _reservation.Dispose(); }
+        }
         base.Dispose(disposing);
     }
 }

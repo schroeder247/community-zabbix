@@ -142,7 +142,8 @@ await using ZabbixClient zabbix = ZabbixClient.CreateBuilder()
   It holds at most `MaxConnectionsPerServer` connections.
 - It doesn't follow redirects. A 301 or 302 fails the call with an `HttpRequestException` whose message, and `Data["Location"]`,
   name where the frontend moved, so you can set the endpoint to it.
-- It asks for compressed replies (`Accept-Encoding`) and inflates them. `MaxResponseContentBytes` counts the bytes after inflating.
+- It asks for compressed replies (`Accept-Encoding`) and inflates them. `MaxResponseContentBytes` counts the bytes after inflating,
+  and the process-wide response-buffer budget counts every concurrent client's inflated bytes.
   Turn compression on for `application/json` in the web server to use it. To turn it off in the client, call
   `ConfigureSocketsHttpHandler(h => h.AutomaticDecompression = DecompressionMethods.None)`.
 - `WithProxy`, `WithClientCertificate` and `ConfigureSocketsHttpHandler` change that handler after the SDK's settings, so those stay.

@@ -22,7 +22,7 @@ same options as keys of a configuration file.
 | `WithToken`, `WithLogin`, `WithCredential` | The credential: an API token, a user's name and password, or a `ZabbixCredential`. A later one replaces an earlier one. See [Authenticate](../sdk/02-api-client.md#authenticate). |
 | `AllowUnencryptedCredentials` | Lets the credential go over plain `http` to another host. |
 | `WithFrontend` | Where the web frontend is, when it isn't at the endpoint's folder. |
-| `WithMaxConnectionsPerServer`, `WithMaxResponseContentBytes` | The most connections to the server, and the largest reply the client reads. |
+| `WithMaxConnectionsPerServer`, `WithMaxResponseContentBytes` | The most connections to the server, and the largest reply the client reads: 16 MiB by default and at most 64 MiB. All clients in the process share a 128 MiB response-buffer budget. |
 | `WithProxy`, `WithClientCertificate`, `ConfigureSocketsHttpHandler` | A proxy, a client certificate for mutual TLS, or any other setting of the client's `SocketsHttpHandler`. See [Use a proxy or a client certificate](../sdk/02-api-client.md#use-a-proxy-or-a-client-certificate). |
 | `WithTimeout` | How long a call may take, retries included, or how long one method's calls may take. See [Change retries and timeouts](../sdk/02-api-client.md#change-retries-and-timeouts). |
 | `ConfigureResilience`, `AddResilience`, `ConfigureHttpClientBuilder` | The standard resilience handler's options, a strategy that runs inside it, and the builder of the client's `HttpClient`. See [Change retries and timeouts](../sdk/02-api-client.md#change-retries-and-timeouts). |
@@ -76,7 +76,7 @@ A value nested in a request needs no `new`:
 | The request couldn't be sent, the reply is an HTTP error status, the circuit is open, or the concurrency limit is reached | `HttpRequestException` |
 | The call passed its deadline | `TimeoutException` |
 | A session credential's user must complete multi-factor authentication, which the API can't | `ZabbixMfaRequiredException`, an `AuthenticationException` |
-| The reply isn't JSON-RPC (the frontend's HTML page, when the endpoint lacks `api_jsonrpc.php`), has the wrong shape, or is larger than `MaxResponseContentBytes` | `InvalidDataException`. For a reply that isn't JSON-RPC, the message names the endpoint and the `api_jsonrpc.php` to use. |
+| The reply isn't JSON-RPC (the frontend's HTML page, when the endpoint lacks `api_jsonrpc.php`), has the wrong shape, is larger than `MaxResponseContentBytes`, or exceeds the shared response-buffer budget | `InvalidDataException`. For a reply that isn't JSON-RPC, the message names the endpoint and the `api_jsonrpc.php` to use. |
 | The reply opens as JSON and then isn't, or its `result` doesn't fit the record | `JsonException` |
 
 [Handle errors](../sdk/02-api-client.md#handle-errors) shows how to catch one, and

@@ -282,10 +282,9 @@ same core, and the module adapts to the SDK, never the other way.
 - **In front of the server.** The API is bounded by the connection pool:
   `SocketsHttpHandler.MaxConnectionsPerServer`, from `ZabbixClientOptions.MaxConnectionsPerServer` (default 100), plus the
   standard resilience handler's own concurrency limiter; requests beyond the pool queue in the handler. A reply is
-  bounded too: the body is buffered inside the deadline up to `ZabbixClientOptions.MaxResponseContentBytes` (1 GiB, the
-  wire's `ZBX_MAX_RECV_DATA_SIZE`), and a larger one is `InvalidDataException`, sent once. A per-endpoint
-  `PartitionedRateLimiter<Uri>` that would take a permit per request before it is sent is part of the design and not
-  built.
+  bounded too: the body is buffered inside the deadline up to `ZabbixClientOptions.MaxResponseContentBytes` (16 MiB by
+  default, at most 64 MiB), and every client in the process shares a 128 MiB budget for those bodies. Crossing either
+  bound is `InvalidDataException`, sent once.
 - **Beneath the graph.** Every stage is bounded; the store's overflow is a named policy with a counted
   drop; `Wait` exists only on pull-driven paths (a history read paces the reader; a watcher never waits).
 - **At the socket.** The framed TCP substrate is one transport on `System.IO.Pipelines` with TLS

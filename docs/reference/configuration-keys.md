@@ -47,7 +47,7 @@ Read once. [The API client](../sdk/02-api-client.md) describes what the client d
 | `AllowUnencryptedCredentials` | `true` or `false` | `false` | | Whether a credential may go to another host over plain `http`. A loopback address is always allowed. |
 | `ApplicationName` | Text | None | One word, such as `inventory-sync` or `inventory-sync/2.1` | Your application's name, first in the `User-Agent` of each request. |
 | `MaxConnectionsPerServer` | Number | 100 | 0 or more | The most connections held open to the server. 0 is the platform's default. |
-| `MaxResponseContentBytes` | Number | 1073741824 (1 GiB) | 1 to 2147483647 | The largest reply the client reads. A larger one fails the call. |
+| `MaxResponseContentBytes` | Number | 16777216 (16 MiB) | 1 to 67108864 (64 MiB) | The largest reply the client reads. All clients in the process share a 128 MiB response-buffer budget. |
 | `Timeouts:{method}` | Duration | See [Default deadlines](api-client-options.md#default-deadlines) | More than zero. `{method}` is an API method's name, in any case. | The deadline of one API method, in place of the attempt and the total timeout. |
 | `WriteTimeout` | Duration | `00:01:40` | More than zero | The deadline of a method that changes the server and has no key under `Timeouts`. |
 | `Batch:BatchSize` | Number | None: everything in one call | 1 or more | The most objects one call sends. |

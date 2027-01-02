@@ -219,6 +219,16 @@ so its `EnumerateAsync` reads a first page and, if full, pages through the remai
 generated list read's remarks name its `EnumerateAsync`, or say why it has none
 (`GeneratedApiTests.Every_list_read_says_it_is_one_reply_and_why`). History is paged by the tree (by time).
 
+### API reply memory is one process budget
+
+The API client buffers a decompressed reply through JSON parsing. One reply is 16 MiB by default and at most 64 MiB;
+all API clients in the process share a 128 MiB budget for those bytes. Admission is counted as bytes enter the pipe,
+and crossing either bound fails the reply without waiting or retrying. *Why:* named clients and clients built in separate
+containers still allocate from the same managed heap. A container singleton would partition the limit and let concurrent
+endpoints multiply it. Waiting after several replies each hold part of the budget could deadlock them; refusal releases
+each partial buffer. *Consequence:* `ResilienceTests.Concurrent_replies_share_the_buffer_budget_and_disposal_returns_the_bytes`
+holds one response, sees another refused, then disposes the first and sees the same ordinary response admitted.
+
 ### Single reads and reusable selections
 
 `GetAsync(id)` and `GetByNameAsync(name)` read one record. Their `Find` counterparts answer `null` for no visible match.
@@ -1072,7 +1082,7 @@ Shapes that do not fit this SDK, each with the reason and what is used instead, 
 | an `I*Service` interface per API object | the contract is authored by Zabbix; an interface duplicates it | the Azure shape: one generated client per API object whose service methods are virtual ("DO make all service methods virtual", `dotnet-mocking-virtual-method`, [Azure SDK .NET guidelines](https://azure.github.io/azure-sdk/dotnet_introduction.html)). The root `ZabbixClient`, the tree's nodes and every generated client have protected parameterless constructors and virtual members, a shorter overload calling through to the longest, which is virtual ("DO make only the longest overload virtual", [member overloading](https://learn.microsoft.com/dotnet/standard/design-guidelines/member-overloading)); a read record's `init` members are its model factory (`dotnet-mocking-factory-builder`) |
 | CRTP builders with one-line setters, `Build()` returning a builder, sync-over-async inside | `record` + `init` + `with` are the builder; `Build` is terminal | request records whose `required` members the constructor takes and whose other members a lambda sets ([ADR 0013](../adr/0013-builders-verbs-and-typed-values.md), section 4) |
 | reflective string-to-number and string-to-enum converters | System.Text.Json's number handling covers numbers; reflection is not AOT-safe | the source-generated context; one generic enum converter |
-| process-global static id generator, static `Meter`/`ActivitySource`, a reflection cache under `lock` | static state is wrong in a DI-aware library | per-client counter with an echo check; `IMeterFactory` |
+| process-global identity or telemetry state, a reflection cache under `lock` | separate clients must not share identity or telemetry, and applications own telemetry lifetime | per-client counter with an echo check; `IMeterFactory`; the process-wide response-memory budget above is a resource boundary, not client state |
 | error classification by English substring in each caller | loose and repeated | one classification from the code and the `data` prefix |
 | six copies of connect → TLS → write → read, six failover loops, several PEM loaders and accept loops | one transport written six times | one framed-TCP transport on `System.IO.Pipelines`; façades over it |
 | `while (!ct) { … await Task.Delay }` with wall-clock scheduling and backoff inside the tick | untestable time; a retry inside a scheduled tick | `PeriodicTimer` over `TimeProvider`; fail the tick, count it, keep the cadence |
