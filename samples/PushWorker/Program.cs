@@ -7,18 +7,20 @@ using System.Diagnostics.Metrics;
 using Community.Zabbix;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
-// A worker service whose push agent sends the application's meter, an item of its own and the application's health. The host builder's door reads
-// the agent's row and its connection string from appsettings.json: the row is "orders", and its HostName the host the
-// values go to. `dotnet run` starts the application in the Development environment (Properties/launchSettings.json), where
-// appsettings.Development.json names the lab server.
+// A worker service whose push agent sends the application's meter, an item of its own and the
+// application's health. The host builder's door reads the agent's row and its connection string
+// from appsettings.json: the row is "orders", and its HostName the host the values go to. `dotnet
+// run` starts the application in the Development environment (Properties/launchSettings.json),
+// where appsettings.Development.json names the lab server.
 ZabbixItemKey<long> memory = new("app.memory");
 
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
-builder.AddZabbixPushAgent("orders")                                         // Zabbix:PushAgents:orders, then ConnectionStrings:orders
-    .AddMeter(Orders.MeterName)                                              // each instrument is an item: orders.placed
+builder.AddZabbixPushAgent("orders") // Zabbix:PushAgents:orders, then ConnectionStrings:orders
+    .AddMeter(Orders.MeterName)      // each instrument is an item: orders.placed
     .AddPoll(memory, TimeSpan.FromSeconds(30), () => GC.GetTotalMemory(false))
-    .AddHealthReports();                                                     // every health check below is items too
-builder.Services.AddHealthChecks().AddCheck<OrderDeskCheck>("order-desk");   // dotnet.health.status[order-desk]
+    .AddHealthReports();
+// Every health check below is items too: dotnet.health.status[order-desk].
+builder.Services.AddHealthChecks().AddCheck<OrderDeskCheck>("order-desk");
 builder.Services.AddSingleton<Orders>();
 builder.Services.AddHostedService<OrderDesk>();
 
@@ -32,7 +34,8 @@ internal sealed class Orders
     private readonly Counter<long> _placed;
     private long _last = TimeProvider.System.GetTimestamp();
 
-    public Orders(IMeterFactory meters) => _placed = meters.Create(MeterName).CreateCounter<long>("orders.placed", "{order}");
+    public Orders(IMeterFactory meters)
+        => _placed = meters.Create(MeterName).CreateCounter<long>("orders.placed", "{order}");
 
     /// <summary>How long ago the last order was placed, or the application started.</summary>
     public TimeSpan SinceLast => TimeProvider.System.GetElapsedTime(Interlocked.Read(ref _last));
@@ -47,7 +50,9 @@ internal sealed class Orders
 /// <summary>Unhealthy when no order was placed for half a minute.</summary>
 internal sealed class OrderDeskCheck(Orders orders) : IHealthCheck
 {
-    public Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
+    public Task<HealthCheckResult> CheckHealthAsync(
+        HealthCheckContext context,
+        CancellationToken cancellationToken = default)
         => Task.FromResult(orders.SinceLast < TimeSpan.FromSeconds(30)
             ? HealthCheckResult.Healthy()
             : HealthCheckResult.Unhealthy("No order was placed for 30 seconds."));

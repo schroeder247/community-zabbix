@@ -16,13 +16,20 @@ internal static class Age
     /// <returns>Such as <c>3h 12m</c>.</returns>
     public static string Of(DateTimeOffset? since, DateTimeOffset now)
     {
-        if (since is not { } start || start <= DateTimeOffset.UnixEpoch) return "never";
+        if (since is not { } start || start <= DateTimeOffset.UnixEpoch)
+            return "never";
         TimeSpan age = now > start ? now - start : TimeSpan.Zero;
         return age switch
         {
-            { TotalDays: >= 1 } => string.Create(CultureInfo.InvariantCulture, $"{(int)age.TotalDays}d {age.Hours}h"),
-            { TotalHours: >= 1 } => string.Create(CultureInfo.InvariantCulture, $"{age.Hours}h {age.Minutes}m"),
-            { TotalMinutes: >= 1 } => string.Create(CultureInfo.InvariantCulture, $"{age.Minutes}m {age.Seconds}s"),
+            { TotalDays: >= 1 } => string.Create(
+                CultureInfo.InvariantCulture,
+                $"{(int)age.TotalDays}d {age.Hours}h"),
+            { TotalHours: >= 1 } => string.Create(
+                CultureInfo.InvariantCulture,
+                $"{age.Hours}h {age.Minutes}m"),
+            { TotalMinutes: >= 1 } => string.Create(
+                CultureInfo.InvariantCulture,
+                $"{age.Minutes}m {age.Seconds}s"),
             _ => string.Create(CultureInfo.InvariantCulture, $"{age.Seconds}s"),
         };
     }

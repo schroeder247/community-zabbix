@@ -34,26 +34,52 @@ public sealed record ComponentState(ComponentHealth Health, string Text)
     public static ComponentState Of(ManagedComponent component)
     {
         if (component.Current is null)
-            return component.Failure is { } why ? new(ComponentHealth.Bad, $"Not running. {why}") : new(ComponentHealth.Stopped, "Stopped.");
+        {
+            return component.Failure is { } why
+                ? new(ComponentHealth.Bad, $"Not running. {why}")
+                : new(ComponentHealth.Stopped, "Stopped.");
+        }
 
-        // An agent with several servers has a status for each: the first that has trouble is the one to show.
+        // An agent with several servers has a status for each: the first that has trouble is the
+        // one to show.
         foreach (ZabbixComponentStatus status in component.Statuses)
         {
             string at = component.Statuses.Count > 1 ? $" {status.Name}:" : "";
-            if (status.Fault is { } fault) return new(ComponentHealth.Bad, $"Has trouble:{at} {fault.Message}");
-            if (status.LastRefusal is { } reason) return new(ComponentHealth.Bad, $"The server refused it:{at} {reason}");
-            if (status.LastRejected is { } rejected && !(status.LastDelivered >= rejected)) return new(ComponentHealth.Bad, $"The server refused its last values.{at}".TrimEnd(':'));
+            if (status.Fault is { } fault)
+                return new(ComponentHealth.Bad, $"Has trouble:{at} {fault.Message}");
+            if (status.LastRefusal is { } reason)
+                return new(ComponentHealth.Bad, $"The server refused it:{at} {reason}");
+            if (status.LastRejected is { } rejected && !(status.LastDelivered >= rejected))
+            {
+                return new(
+                    ComponentHealth.Bad,
+                    $"The server refused its last values.{at}".TrimEnd(':'));
+            }
         }
 
         return component.Current switch
         {
-            ZabbixActiveAgent when component.Statuses.Any(status => status.LastConfigured is null) => new(ComponentHealth.Waiting, "Waiting for the server's list of items."),
-            ZabbixActiveAgent => new(ComponentHealth.Good, "Running. The server gave it its items."),
-            ZabbixPassiveAgent => new(ComponentHealth.Good, "Running. It answers whoever may poll it."),
-            _ when component.Statuses.Any(status => status.Held > 0) => new(ComponentHealth.Waiting, "The server hasn't taken the newest values yet. They're sent again."),
-            ZabbixPushAgent => new(ComponentHealth.Good, "Running. It sends a value on its schedule."),
-            _ when component.IsHeld => new(ComponentHealth.Waiting, "The server asked it to hold its values for now."),
-            _ when component.Configuration is { ConfigurationRevision: 0 } => new(ComponentHealth.Waiting, "Waiting for the server's configuration. Values are refused until it arrives."),
+            ZabbixActiveAgent when component.Statuses.Any(s => s.LastConfigured is null) => new(
+                ComponentHealth.Waiting,
+                "Waiting for the server's list of items."),
+            ZabbixActiveAgent => new(
+                ComponentHealth.Good,
+                "Running. The server gave it its items."),
+            ZabbixPassiveAgent => new(
+                ComponentHealth.Good,
+                "Running. It answers whoever may poll it."),
+            _ when component.Statuses.Any(status => status.Held > 0) => new(
+                ComponentHealth.Waiting,
+                "The server hasn't taken the newest values yet. They're sent again."),
+            ZabbixPushAgent => new(
+                ComponentHealth.Good,
+                "Running. It sends a value on its schedule."),
+            _ when component.IsHeld => new(
+                ComponentHealth.Waiting,
+                "The server asked it to hold its values for now."),
+            _ when component.Configuration is { ConfigurationRevision: 0 } => new(
+                ComponentHealth.Waiting,
+                "Waiting for the server's configuration. Values are refused until it arrives."),
             _ => new(ComponentHealth.Good, "Running, and configured by the server."),
         };
     }

@@ -112,6 +112,13 @@ public sealed partial class DocumentationTests
             }
         }
 
+        // A page sends its reader to the whole programs, which are laid out as its samples are.
+        string[] programs = [.. Directory.EnumerateFiles(Path.Combine(Repository.Root, "samples"), "*.cs", SearchOption.AllDirectories)
+            .Where(file => !Path.GetRelativePath(Repository.Root, file).Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))];
+        Assert.True(programs.Length > 50, $"found only {programs.Length} files of programs: the test no longer reads them");
+        foreach (string program in programs)
+            problems.AddRange(DocumentFormat.Problems(File.ReadAllText(program), 1, TestContext.Current.CancellationToken).Select(problem => $"{Path.GetRelativePath(Repository.Root, program)}:{problem}"));
+
         // The documentation files hold the generated calls' examples too, which no source file has.
         int examples = 0;
         foreach (string file in Directory.EnumerateFiles(AppContext.BaseDirectory, "Community.Zabbix.*.xml"))

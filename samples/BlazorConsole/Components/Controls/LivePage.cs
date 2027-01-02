@@ -7,7 +7,10 @@ using Microsoft.AspNetCore.Components;
 
 namespace BlazorConsole.Components.Controls;
 
-/// <summary>A page that shows what the agents and proxies are doing: it's drawn again every second, for as long as someone looks at it.</summary>
+/// <summary>
+/// A page that shows what the agents and proxies are doing: it's drawn again every second, for as
+/// long as someone looks at it.
+/// </summary>
 public abstract class LivePage : ComponentBase, IDisposable
 {
     private PeriodicTimer? _second;
@@ -15,7 +18,8 @@ public abstract class LivePage : ComponentBase, IDisposable
     /// <inheritdoc/>
     protected override void OnAfterRender(bool firstRender)
     {
-        if (!firstRender) return;
+        if (!firstRender)
+            return;
         _second = new PeriodicTimer(TimeSpan.FromSeconds(1));
         _ = DrawAsync(_second);
     }
@@ -31,12 +35,14 @@ public abstract class LivePage : ComponentBase, IDisposable
     /// <param name="disposing">Whether <see cref="Dispose()"/> called this.</param>
     protected virtual void Dispose(bool disposing)
     {
-        if (disposing) _second?.Dispose();
+        if (disposing)
+            _second?.Dispose();
     }
 
     // Disposing the timer ends the wait with false, and with it the loop.
     private async Task DrawAsync(PeriodicTimer second)
     {
-        while (await second.WaitForNextTickAsync()) await InvokeAsync(StateHasChanged);
+        while (await second.WaitForNextTickAsync())
+            await InvokeAsync(StateHasChanged);
     }
 }

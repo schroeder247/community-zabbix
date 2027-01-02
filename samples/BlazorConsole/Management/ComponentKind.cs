@@ -8,13 +8,18 @@ namespace BlazorConsole.Management;
 /// <summary>What the console runs: the SDK's agents and proxies.</summary>
 public enum ComponentKind
 {
-    /// <summary>An agent that asks the server for its items, and sends the answers (<c>ZabbixActiveAgent</c>).</summary>
+    /// <summary>
+    /// An agent that asks the server for its items, and sends the answers
+    /// (<c>ZabbixActiveAgent</c>).
+    /// </summary>
     ActiveAgent,
 
     /// <summary>An agent the server polls (<c>ZabbixPassiveAgent</c>).</summary>
     PassiveAgent,
 
-    /// <summary>An agent that sends values of its own on a schedule (<c>ZabbixPushAgent</c>).</summary>
+    /// <summary>
+    /// An agent that sends values of its own on a schedule (<c>ZabbixPushAgent</c>).
+    /// </summary>
     PushAgent,
 
     /// <summary>A proxy that connects to the server (<c>ZabbixActiveProxy</c>).</summary>

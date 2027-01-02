@@ -8,18 +8,32 @@ using System.Runtime.Versioning;
 
 namespace LdapDirectory;
 
-/// <summary>Active Directory's replication, from System.DirectoryServices: Windows only, on a member of the domain.</summary>
+/// <summary>
+/// Active Directory's replication, from System.DirectoryServices: Windows only, on a member of the
+/// domain.
+/// </summary>
 [SupportedOSPlatform("windows")]
 internal static class ReplicationReader
 {
-    /// <summary>How many of <paramref name="domainController"/>'s inbound replication links are failing now.</summary>
-    /// <remarks>It blocks while it asks, so it runs on a pool thread; the check's deadline ends only the wait.</remarks>
-    public static Task<int> FailingLinksAsync(string domainController, CancellationToken cancellationToken)
-        => Task.Run(() => FailingLinks(domainController), cancellationToken).WaitAsync(cancellationToken);
+    /// <summary>
+    /// How many of <paramref name="domainController"/>'s inbound replication links are failing now.
+    /// </summary>
+    /// <remarks>
+    /// It blocks while it asks, so it runs on a pool thread; the check's deadline ends only the
+    /// wait.
+    /// </remarks>
+    public static Task<int> FailingLinksAsync(
+        string domainController,
+        CancellationToken cancellationToken)
+        => Task.Run(() => FailingLinks(domainController), cancellationToken)
+            .WaitAsync(cancellationToken);
 
     private static int FailingLinks(string domainController)
     {
-        using DomainController controller = DomainController.GetDomainController(new DirectoryContext(DirectoryContextType.DirectoryServer, domainController));
-        return controller.GetAllReplicationNeighbors().Cast<ReplicationNeighbor>().Count(neighbor => neighbor.ConsecutiveFailureCount > 0);
+        var context = new DirectoryContext(DirectoryContextType.DirectoryServer, domainController);
+        using DomainController controller = DomainController.GetDomainController(context);
+        return controller.GetAllReplicationNeighbors()
+            .Cast<ReplicationNeighbor>()
+            .Count(neighbor => neighbor.ConsecutiveFailureCount > 0);
     }
 }

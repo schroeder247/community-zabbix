@@ -6,12 +6,15 @@
 namespace BlazorConsole.Management;
 
 /// <summary>
-/// The logging one agent or proxy gets: the application's own, with a copy of each event for its page. Each has its own, so the
-/// page can show one's log without another's.
+/// The logging one agent or proxy gets: the application's own, with a copy of each event for its
+/// page. Each has its own, so the page can show one's log without another's.
 /// </summary>
-public sealed class ActivityLoggerFactory(ILoggerFactory application, ComponentActivity activity) : ILoggerFactory
+public sealed class ActivityLoggerFactory(
+    ILoggerFactory application,
+    ComponentActivity activity) : ILoggerFactory
 {
-    public ILogger CreateLogger(string categoryName) => new ActivityLogger(application.CreateLogger(categoryName), activity);
+    public ILogger CreateLogger(string categoryName)
+        => new ActivityLogger(application.CreateLogger(categoryName), activity);
 
     public void AddProvider(ILoggerProvider provider) => application.AddProvider(provider);
 
@@ -22,16 +25,30 @@ public sealed class ActivityLoggerFactory(ILoggerFactory application, ComponentA
 
     private sealed class ActivityLogger(ILogger application, ComponentActivity activity) : ILogger
     {
-        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => application.BeginScope(state);
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull
+            => application.BeginScope(state);
 
-        public bool IsEnabled(LogLevel logLevel) => logLevel is >= LogLevel.Information and < LogLevel.None || application.IsEnabled(logLevel);
+        public bool IsEnabled(LogLevel logLevel)
+            => logLevel is >= LogLevel.Information and < LogLevel.None
+                || application.IsEnabled(logLevel);
 
-        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        public void Log<TState>(
+            LogLevel logLevel,
+            EventId eventId,
+            TState state,
+            Exception? exception,
+            Func<TState, Exception?, string> formatter)
         {
             application.Log(logLevel, eventId, state, exception, formatter);
-            if (logLevel is < LogLevel.Information or LogLevel.None) return;
+            if (logLevel is < LogLevel.Information or LogLevel.None)
+                return;
             string message = formatter(state, exception);
-            activity.Add(new ActivityLine(DateTimeOffset.UtcNow, logLevel, eventId.Id, exception is null ? message : $"{message} ({exception.Message})"));
+            activity.Add(new ActivityLine(
+                DateTimeOffset.UtcNow,
+                logLevel,
+                eventId.Id,
+                exception is null ? message : $"{message} ({exception.Message})"));
         }
     }
 }

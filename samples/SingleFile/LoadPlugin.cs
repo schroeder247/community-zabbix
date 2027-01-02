@@ -7,12 +7,14 @@
 #:project ../../src/Zabbix.Agent.Plugins/Zabbix.Agent.Plugins.csproj
 using Community.Zabbix;
 
-// dotnet run LoadPlugin.cs -- <plugins folder> <plugin> [key]: loads a plugin into an agent, as an agent loads it at its
-// start, and asks the agent for one of the plugin's keys. The plugin is its project's `dotnet publish` output, in a folder
-// named after it inside the plugins folder: <plugins folder>/<plugin>/<plugin>.dll.
+// dotnet run LoadPlugin.cs -- <plugins folder> <plugin> [key]: loads a plugin into an agent, as an
+// agent loads it at its start, and asks the agent for one of the plugin's keys. The plugin is its
+// project's `dotnet publish` output, in a folder named after it inside the plugins folder:
+// <plugins folder>/<plugin>/<plugin>.dll.
 if (args.Length is < 2 or > 3)
 {
-    await Console.Error.WriteLineAsync("Usage: dotnet run LoadPlugin.cs -- <plugins folder> <plugin> [<key>]");
+    await Console.Error.WriteLineAsync(
+        "Usage: dotnet run LoadPlugin.cs -- <plugins folder> <plugin> [<key>]");
     return 2;
 }
 
@@ -27,7 +29,8 @@ if (!File.Exists(Path.Combine(folder, plugin, plugin + ".dll")))
     return 1;
 }
 
-// The agent is built and never started: it connects to no server, and its items answer all the same.
+// The agent is built and never started: it connects to no server, and its items answer all the
+// same.
 await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("sample-web-01")
     .AddServerActive("localhost")
     .AddPlugins(new ZabbixPluginOptions { Path = folder, Assemblies = { plugin } })
@@ -36,8 +39,11 @@ Console.WriteLine($"Loaded {plugin} from {folder}");
 
 if (args is [_, _, { } key])
 {
-    ZabbixAgentAnswer answer = await agent.Items.AnswerAsync(ZabbixItemKey.Parse(key), TimeSpan.FromSeconds(3));
-    Console.WriteLine(answer.IsSupported ? $"{key}: {answer.Value}" : $"{key} is not supported: {answer.Error}");
+    ZabbixAgentAnswer answer = await agent.Items.AnswerAsync(
+        ZabbixItemKey.Parse(key),
+        TimeSpan.FromSeconds(3));
+    Console.WriteLine(
+        answer.IsSupported ? $"{key}: {answer.Value}" : $"{key} is not supported: {answer.Error}");
     return answer.IsSupported ? 0 : 1;
 }
 

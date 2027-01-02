@@ -11,17 +11,24 @@ namespace WindowsHostDiscovery;
 /// <summary>The <c>Discovery</c> section of <c>appsettings.json</c>.</summary>
 internal sealed class DiscoveryOptions
 {
-    /// <summary>The domain, or one domain controller. Empty for the domain this machine is a member of.</summary>
+    /// <summary>
+    /// The domain, or one domain controller. Empty for the domain this machine is a member of.
+    /// </summary>
     public string Domain { get; set; } = string.Empty;
 
     /// <summary>The LDAP port.</summary>
     [Range(1, 65535)]
     public int Port { get; set; } = 389;
 
-    /// <summary>The organizational units whose computers become hosts, by distinguished name. Empty for the whole domain.</summary>
+    /// <summary>
+    /// The organizational units whose computers become hosts, by distinguished name. Empty for the
+    /// whole domain.
+    /// </summary>
     public IList<string> OrganizationalUnits { get; } = [];
 
-    /// <summary>A JSON file to read the computers from in place of a domain, to try the service without one.</summary>
+    /// <summary>
+    /// A JSON file to read the computers from in place of a domain, to try the service without one.
+    /// </summary>
     public string? ComputersFile { get; set; }
 
     /// <summary>How often to ask the directory what changed.</summary>
@@ -29,8 +36,9 @@ internal sealed class DiscoveryOptions
     public TimeSpan PollInterval { get; set; } = TimeSpan.FromMinutes(1);
 
     /// <summary>
-    /// How often to read every computer again and compare it with Zabbix. It finds what the changes can't show: a computer
-    /// deleted from the directory, when this account may not see deleted objects, and a host someone edited in Zabbix.
+    /// How often to read every computer again and compare it with Zabbix. It finds what the changes
+    /// can't show: a computer deleted from the directory, when this account may not see deleted
+    /// objects, and a host someone edited in Zabbix.
     /// </summary>
     [Range(typeof(TimeSpan), "00:00:01", "7.00:00:00")]
     public TimeSpan FullReadInterval { get; set; } = TimeSpan.FromHours(1);
@@ -39,12 +47,16 @@ internal sealed class DiscoveryOptions
     [Required]
     public string RootGroup { get; set; } = "Active Directory";
 
-    /// <summary>The templates a new host gets, by name. Afterwards a host's templates are the operators' business.</summary>
+    /// <summary>
+    /// The templates a new host gets, by name. Afterwards a host's templates are the operators'
+    /// business.
+    /// </summary>
     public IList<string> Templates { get; } = [];
 
     /// <summary>
-    /// The most hosts one pass may disable because their computers are missing. More than that looks like a lost permission or
-    /// a mistyped unit, so the pass disables none of them and logs an error.
+    /// The most hosts one pass may disable because their computers are missing. More than that
+    /// looks like a lost permission or a mistyped unit, so the pass disables none of them and logs
+    /// an error.
     /// </summary>
     [Range(0, int.MaxValue)]
     public int MaxMissing { get; set; } = 20;

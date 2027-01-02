@@ -11,7 +11,12 @@ namespace BlazorConsole.Management;
 /// <param name="Key">The item's key.</param>
 /// <param name="Text">The value, or why there is none.</param>
 /// <param name="IsSupported">Whether there is a value.</param>
-public sealed record ActivityValue(DateTimeOffset Time, string Host, string Key, string Text, bool IsSupported);
+public sealed record ActivityValue(
+    DateTimeOffset Time,
+    string Host,
+    string Key,
+    string Text,
+    bool IsSupported);
 
 /// <summary>A line of an agent's or a proxy's log.</summary>
 /// <param name="Time">When it was written.</param>
@@ -75,7 +80,8 @@ public sealed class ComponentActivity
     {
         lock (_gate)
         {
-            if (queue.Count == Kept) queue.Dequeue();
+            if (queue.Count == Kept)
+                queue.Dequeue();
             queue.Enqueue(entry);
         }
     }

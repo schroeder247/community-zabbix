@@ -120,6 +120,26 @@ article pre {
   border-radius: 6px;
 }
 
+/* A line of a sample has up to 100 characters: this size fits them beside both menus. */
+article pre code {
+  font-size: 0.8rem;
+}
+
+/* main.js puts each line of a program in an element. Where a line has no room, on a phone or in half a page, it goes on below,
+   further in than it began, so the indentation still shows what belongs to what. */
+article pre code.czb-lines {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.czb-line {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+  padding-left: calc(var(--czb-indent) + 4ch);
+  text-indent: calc(-1 * (var(--czb-indent) + 4ch));
+}
+
 /* Alerts: a coloured edge instead of a filled box. */
 .alert {
   border-width: 0 0 0 4px;
@@ -230,14 +250,7 @@ article table code {
 }
 
 .czb-compare pre {
-  font-size: 0.8125rem;
   margin-bottom: 0;
-}
-
-/* Half a page is narrower than the samples' lines: wrap them, so nothing of a comparison is out of sight. */
-.czb-compare pre code {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
 .czb-pane pre + pre {

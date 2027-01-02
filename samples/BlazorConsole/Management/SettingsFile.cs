@@ -9,8 +9,8 @@ using System.Text.Json.Serialization;
 namespace BlazorConsole.Management;
 
 /// <summary>
-/// The agents and proxies a person set up on the page, in a file of this user's. Until there is one, they are those of the
-/// <c>Components</c> section of the application's configuration.
+/// The agents and proxies a person set up on the page, in a file of this user's. Until there is
+/// one, they are those of the <c>Components</c> section of the application's configuration.
 /// </summary>
 public sealed class SettingsFile(IConfiguration configuration)
 {
@@ -21,27 +21,41 @@ public sealed class SettingsFile(IConfiguration configuration)
         Converters = { new JsonStringEnumConverter() },
     };
 
-    /// <summary>Gets where the file is: <c>SettingsFile</c> in the configuration, or a file in this user's application data.</summary>
+    /// <summary>
+    /// Gets where the file is: <c>SettingsFile</c> in the configuration, or a file in this user's
+    /// application data.
+    /// </summary>
     public string Path { get; } = configuration["SettingsFile"] ?? System.IO.Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify),
-        "community-zabbix-samples", "blazor-console.json");
+        Environment.GetFolderPath(
+            Environment.SpecialFolder.LocalApplicationData,
+            Environment.SpecialFolderOption.DoNotVerify),
+        "community-zabbix-samples",
+        "blazor-console.json");
 
     /// <summary>Reads the settings.</summary>
     /// <param name="cancellationToken">Cancels the read.</param>
     /// <returns>The saved settings, or the configuration's.</returns>
-    /// <exception cref="InvalidDataException">The file isn't one this application wrote.</exception>
-    public async Task<IReadOnlyList<ComponentSettings>> ReadAsync(CancellationToken cancellationToken)
+    /// <exception cref="InvalidDataException">The file isn't one this application
+    /// wrote.</exception>
+    public async Task<IReadOnlyList<ComponentSettings>> ReadAsync(
+        CancellationToken cancellationToken)
     {
-        if (!File.Exists(Path)) return configuration.GetSection("Components").Get<List<ComponentSettings>>() ?? [];
+        if (!File.Exists(Path))
+            return configuration.GetSection("Components").Get<List<ComponentSettings>>() ?? [];
         try
         {
             await using FileStream file = File.OpenRead(Path);
-            return await JsonSerializer.DeserializeAsync<List<ComponentSettings>>(file, s_json, cancellationToken)
+            return await JsonSerializer.DeserializeAsync<List<ComponentSettings>>(
+                file,
+                s_json,
+                cancellationToken)
                 ?? throw new InvalidDataException($"The settings file {Path} is empty.");
         }
         catch (JsonException unreadable)
         {
-            throw new InvalidDataException($"The settings file {Path} can't be read: {unreadable.Message}", unreadable);
+            throw new InvalidDataException(
+                $"The settings file {Path} can't be read: {unreadable.Message}",
+                unreadable);
         }
     }
 
@@ -50,7 +64,8 @@ public sealed class SettingsFile(IConfiguration configuration)
     /// <returns>A task that ends when the file is written.</returns>
     public async Task WriteAsync(IEnumerable<ComponentSettings> settings)
     {
-        Directory.CreateDirectory(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(Path))!);
+        Directory.CreateDirectory(
+            System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(Path))!);
         string written = Path + ".new";
         await File.WriteAllTextAsync(written, JsonSerializer.Serialize(settings, s_json));
         File.Move(written, Path, overwrite: true);

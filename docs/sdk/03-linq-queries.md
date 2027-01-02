@@ -74,7 +74,8 @@ A filter, a search, a sort, a limit and the fields to read:
 
 ```csharp
 var hosts = await zabbix.Hosts
-    .Where(h => h.Status == ZabbixHostStatus.Enabled && h.VisibleName.StartsWith("web"))
+    .Where(h => h.Status == ZabbixHostStatus.Enabled
+        && h.VisibleName.StartsWith("web"))
     .OrderBy(h => h.HostName)
     .Take(10)
     .Select(h => new { h.HostId, h.HostName })
@@ -108,8 +109,11 @@ Tags and a switch:
 
 ```csharp
 var open = await zabbix.Problems
-    .Where(p => p.Tags["team"] == "web" && !p.Acknowledged)
-    .Where(p => p.Severity.In(ZabbixSeverity.High, ZabbixSeverity.Disaster))
+    .Where(p => p.Tags["team"] == "web"
+        && !p.Acknowledged)
+    .Where(p => p.Severity.In(
+        ZabbixSeverity.High,
+        ZabbixSeverity.Disaster))
     .ToListAsync();
 ```
 
@@ -138,7 +142,8 @@ A change to everything a query selects reads the ids, then sends one update:
 ```csharp
 await zabbix.Hosts
     .Where(h => h.VisibleName.StartsWith("tmp-"))
-    .UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled);
+    .UpdateAsync(h =>
+        h.Status = ZabbixHostStatus.Disabled);
 ```
 
 **Requests**

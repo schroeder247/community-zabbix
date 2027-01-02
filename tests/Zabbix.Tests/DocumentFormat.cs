@@ -28,7 +28,9 @@ internal static class DocumentFormat
     /// <summary>The characters a line of a sample has room for.</summary>
     public const int Width = 100;
 
-    private static readonly CSharpParseOptions s_program = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview);
+    // The feature is what lets a program of one file, which "dotnet run" takes, name its packages with "#:".
+    private static readonly CSharpParseOptions s_program = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview)
+        .WithFeatures([new("FileBasedProgram", "true")]);
 
     // A sample may show a member on its own, which only a script allows outside a type.
     private static readonly CSharpParseOptions s_members = s_program.WithKind(SourceCodeKind.Script);
@@ -97,6 +99,7 @@ internal static class DocumentFormat
             SyntaxToken token = _root.FindToken(start);
             return content.Contains("://", StringComparison.Ordinal) && content.TrimStart().StartsWith("//", StringComparison.Ordinal)
                 || (token.Span.Contains(start) && token.Parent?.AncestorsAndSelf().Any(node => node is LiteralExpressionSyntax or InterpolatedStringExpressionSyntax) == true)
+                || token.Parent is ReturnStatementSyntax { Expression: LiteralExpressionSyntax or InterpolatedStringExpressionSyntax }
                 // ": text" and "? text", a conditional's half
                 || (token.Parent is ConditionalExpressionSyntax && token.GetNextToken().Parent is LiteralExpressionSyntax or InterpolatedStringExpressionSyntax);
         }

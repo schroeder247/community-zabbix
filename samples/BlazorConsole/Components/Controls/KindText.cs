@@ -25,10 +25,14 @@ public static class KindText
         /// <summary>Gets what sets the kind apart.</summary>
         public string Purpose => kind switch
         {
-            ComponentKind.ActiveAgent => "Asks the server which items to read, and sends their values. Opens no port.",
-            ComponentKind.PassiveAgent => "Listens on a port, and answers the server's polls.",
-            ComponentKind.PushAgent => "Sends values of its own on a schedule, to trapper items. Opens no port.",
-            ComponentKind.ActiveProxy => "Collects from agents and senders, and connects to the server to deliver.",
+            ComponentKind.ActiveAgent
+                => "Asks the server which items to read, and sends their values. Opens no port.",
+            ComponentKind.PassiveAgent
+                => "Listens on a port, and answers the server's polls.",
+            ComponentKind.PushAgent
+                => "Sends values of its own on a schedule, to trapper items. Opens no port.",
+            ComponentKind.ActiveProxy
+                => "Collects from agents and senders, and connects to the server to deliver.",
             _ => "Collects from agents and senders, and waits for the server to connect and fetch.",
         };
     }

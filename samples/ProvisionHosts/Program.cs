@@ -6,14 +6,16 @@
 using System.Net;
 using Community.Zabbix;
 
-// Creates hosts from a CSV file: one line per host, as name,ip,group,template. A host that exists is left alone, a group
-// that's missing is created, and a template must exist. Run it again after editing the file: it only adds what's new.
-// args: [file] | --cleanup [file], which deletes the file's hosts, and the file's groups that are then empty. Without a
-// file, the hosts.csv beside the program, whose names are the sample's own.
+// Creates hosts from a CSV file: one line per host, as name,ip,group,template. A host that exists
+// is left alone, a group that's missing is created, and a template must exist. Run it again after
+// editing the file: it only adds what's new. args: [file] | --cleanup [file], which deletes the
+// file's hosts, and the file's groups that are then empty. Without a file, the hosts.csv beside the
+// program, whose names are the sample's own.
 string? endpoint = Environment.GetEnvironmentVariable("ZABBIX_URL");
 string? token = Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN");
 bool cleanup = args is ["--cleanup", ..];
-string file = args.Skip(cleanup ? 1 : 0).FirstOrDefault() ?? Path.Combine(AppContext.BaseDirectory, "hosts.csv");
+string file = args.Skip(cleanup ? 1 : 0).FirstOrDefault()
+    ?? Path.Combine(AppContext.BaseDirectory, "hosts.csv");
 if (endpoint is null || token is null || args.Length > (cleanup ? 2 : 1) || !File.Exists(file))
 {
     await Console.Error.WriteLineAsync($"""
@@ -36,9 +38,11 @@ try
 {
     foreach (string line in await File.ReadAllLinesAsync(file))
     {
-        if (line.Length == 0 || line.StartsWith('#')) continue;
+        if (line.Length == 0 || line.StartsWith('#'))
+            continue;
         string[] fields = line.Split(',', StringSplitOptions.TrimEntries);
-        if (fields is not [string name, string ip, string group, string template] || !IPAddress.TryParse(ip, out IPAddress? address))
+        if (fields is not [string name, string ip, string group, string template]
+            || !IPAddress.TryParse(ip, out IPAddress? address))
         {
             Console.WriteLine($"skipped: '{line}' is not name,ip,group,template");
             skipped++;
@@ -67,7 +71,8 @@ try
 
         try
         {
-            // The template is read first: a line that names one the server doesn't have is skipped before its group is created.
+            // The template is read first: a line that names one the server doesn't have is skipped
+            // before its group is created.
             ZabbixTemplateId templateId = await TemplateIdAsync(template);
             ZabbixHostGroupId groupId = await GroupIdAsync(group);
             ZabbixHostId hostId = await zabbix.Hosts.CreateAsync(name, [groupId], h =>
@@ -93,10 +98,12 @@ try
 
     if (cleanup)
     {
-        // A group the file names goes when no host is left in it; one that still holds hosts isn't the file's alone.
+        // A group the file names goes when no host is left in it; one that still holds hosts isn't
+        // the file's alone.
         foreach (string group in groups.Keys)
         {
-            if (await zabbix.HostGroups.FindByNameAsync(group) is not { GroupId: { } groupId }) continue;
+            if (await zabbix.HostGroups.FindByNameAsync(group) is not { GroupId: { } groupId })
+                continue;
             if (await zabbix.Hosts.Where(h => h.GroupId == groupId).AnyAsync())
             {
                 Console.WriteLine($"kept:    host group {group}, which holds other hosts");
@@ -131,7 +138,8 @@ catch (Exception failure) when (failure is ZabbixApiException or HttpRequestExce
 // Each group and template is read once, by name, and kept for the rest of the file.
 async Task<ZabbixHostGroupId> GroupIdAsync(string name)
 {
-    if (groups.TryGetValue(name, out ZabbixHostGroupId id)) return id;
+    if (groups.TryGetValue(name, out ZabbixHostGroupId id))
+        return id;
     ZabbixHostGroup? found = await zabbix.HostGroups.FindByNameAsync(name);
     id = found is null ? await zabbix.HostGroups.CreateAsync(name) : found.GroupId!.Value;
     groups[name] = id;
@@ -140,8 +148,10 @@ async Task<ZabbixHostGroupId> GroupIdAsync(string name)
 
 async Task<ZabbixTemplateId> TemplateIdAsync(string name)
 {
-    if (templates.TryGetValue(name, out ZabbixTemplateId id)) return id;
-    ZabbixTemplate template = await zabbix.Templates.GetByNameAsync(name);   // throws ZabbixNotFoundException when there's none
+    if (templates.TryGetValue(name, out ZabbixTemplateId id))
+        return id;
+    // throws ZabbixNotFoundException when there's none
+    ZabbixTemplate template = await zabbix.Templates.GetByNameAsync(name);
     id = template.TemplateId!.Value;
     templates[name] = id;
     return id;

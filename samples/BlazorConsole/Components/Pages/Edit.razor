@@ -39,11 +39,13 @@ else
     [Parameter]
     public string Name { get; set; } = "";
 
-    private ManagedComponent? Component => Enum.TryParse(Kind, out ComponentKind kind) ? Manager.Find(kind, Name) : null;
+    private ManagedComponent? Component
+        => Enum.TryParse(Kind, out ComponentKind kind) ? Manager.Find(kind, Name) : null;
 
     private async Task SaveAsync(ManagedComponent component, ComponentSettings settings)
     {
         _refused = await Manager.ChangeAsync(component, settings);
-        if (_refused is null) Navigation.NavigateTo(component.Path);
+        if (_refused is null)
+            Navigation.NavigateTo(component.Path);
     }
 }

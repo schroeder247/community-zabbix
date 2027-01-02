@@ -38,6 +38,7 @@ else
     private async Task AddAsync(ComponentSettings settings)
     {
         _refused = await Manager.AddAsync(settings);
-        if (Manager.Find(settings.Kind, settings.Name) is { } added && _refused is null) Navigation.NavigateTo(added.Path);
+        if (Manager.Find(settings.Kind, settings.Name) is { } added && _refused is null)
+            Navigation.NavigateTo(added.Path);
     }
 }

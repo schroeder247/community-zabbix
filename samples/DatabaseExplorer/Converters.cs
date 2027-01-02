@@ -8,14 +8,22 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace DatabaseExplorer;
 
-/// <summary>One of the SDK's typed ids as the <c>bigint</c> Zabbix keeps, so an id read here goes straight to the API.</summary>
-internal sealed class IdConverter<TId>() : ValueConverter<TId, long>(id => (long)id.Value, number => Read(number))
+/// <summary>
+/// One of the SDK's typed ids as the <c>bigint</c> Zabbix keeps, so an id read here goes straight
+/// to the API.
+/// </summary>
+internal sealed class IdConverter<TId>() : ValueConverter<TId, long>(
+    id => (long)id.Value,
+    number => Read(number))
     where TId : struct, IZabbixId<TId>
 {
     // An expression tree can't call a static abstract member, so the converter calls this.
     private static TId Read(long number) => TId.FromUInt64((ulong)number);
 }
 
-/// <summary>A time as Zabbix keeps it in most tables: whole seconds since 1970, in an <c>integer</c>.</summary>
+/// <summary>
+/// A time as Zabbix keeps it in most tables: whole seconds since 1970, in an <c>integer</c>.
+/// </summary>
 internal sealed class UnixSecondsConverter() : ValueConverter<DateTimeOffset, int>(
-    time => (int)time.ToUnixTimeSeconds(), seconds => DateTimeOffset.FromUnixTimeSeconds(seconds));
+    time => (int)time.ToUnixTimeSeconds(),
+    seconds => DateTimeOffset.FromUnixTimeSeconds(seconds));

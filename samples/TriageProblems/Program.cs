@@ -6,8 +6,8 @@
 using Community.Zabbix;
 using Community.Zabbix.Requests;
 
-// Lists the open problems of high severity or worse that nobody has acknowledged, most severe first. With --ack, it
-// acknowledges them all, with a message, in one call.
+// Lists the open problems of high severity or worse that nobody has acknowledged, most severe
+// first. With --ack, it acknowledges them all, with a message, in one call.
 string? endpoint = Environment.GetEnvironmentVariable("ZABBIX_URL");
 string? token = Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN");
 bool acknowledge = args is ["--ack"];
@@ -26,7 +26,7 @@ try
 {
     await using var zabbix = new ZabbixClient(endpoint, token);
 
-    var problems = await zabbix.Problems      // open problems only, unless the query asks for p.Recent
+    var problems = await zabbix.Problems // open problems only, unless the query asks for p.Recent
         .Where(p => p.Severity.In(ZabbixSeverity.High, ZabbixSeverity.Disaster) && !p.Acknowledged)
         .Include(p => p.Tags)
         .ToListAsync();
@@ -39,13 +39,16 @@ try
         Console.WriteLine($"{problem.Severity,-8} {problem.EventId,10}  {problem.Name}  [{tags}]");
         Console.WriteLine($"         {frontend.UriFor(problem).AbsoluteUri}");
     }
-    Console.WriteLine($"{problems.Count} open, unacknowledged problem(s) of high severity or worse at {endpoint}");
+    Console.WriteLine(
+        $"{problems.Count} open, unacknowledged problem(s) of high severity or worse at {endpoint}");
 
     if (acknowledge && problems.Count > 0)
     {
         // Actions combine as flags: acknowledge, and add a message to each problem's history.
         IReadOnlyList<ZabbixEventId> ids = [.. problems.Select(p => p.EventId!.Value)];
-        await zabbix.Events.AcknowledgeAsync(new ZabbixEventAcknowledgeRequest(ZabbixEventActions.Acknowledge | ZabbixEventActions.Message, ids)
+        await zabbix.Events.AcknowledgeAsync(new ZabbixEventAcknowledgeRequest(
+            ZabbixEventActions.Acknowledge | ZabbixEventActions.Message,
+            ids)
         {
             Message = "Seen by the on-call engineer; investigating.",
         });
@@ -56,7 +59,8 @@ try
 }
 catch (Exception failure) when (failure is ZabbixApiException or HttpRequestException)
 {
-    // The API refused the request, as it does a token it doesn't know, or the frontend can't be reached.
+    // The API refused the request, as it does a token it doesn't know, or the frontend can't be
+    // reached.
     await Console.Error.WriteLineAsync($"failed: {failure.Message}");
     return 1;
 }

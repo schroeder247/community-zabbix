@@ -6,12 +6,13 @@
 using BlazorConsole.Components;
 using BlazorConsole.Management;
 
-// A console for the SDK's own agents and proxies, which run in this process: set them up, start and stop them, change them while
-// they run, and see what each reads, holds and has delivered. `dotnet run` starts the application in the Development environment
-// (Properties/launchSettings.json), where appsettings.Development.json has an agent and a proxy for the lab's server.
+// A console for the SDK's own agents and proxies, which run in this process: set them up, start and
+// stop them, change them while they run, and see what each reads, holds and has delivered. `dotnet
+// run` starts the application in the Development environment (Properties/launchSettings.json),
+// where appsettings.Development.json has an agent and a proxy for the lab's server.
 //
-// The page has no sign-in, so it listens on this machine alone (Urls in appsettings.json), and AllowedHosts refuses a request
-// that names another host.
+// The page has no sign-in, so it listens on this machine alone (Urls in appsettings.json), and
+// AllowedHosts refuses a request that names another host.
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSingleton<SettingsFile>();

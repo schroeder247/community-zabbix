@@ -121,9 +121,11 @@ with open("hosts-report.csv", "w", newline="") as f:
 
 ```csharp
 var hosts = await zabbix.Hosts
-    .Where(h => h.Status == ZabbixHostStatus.Enabled && h.VisibleName.Contains("web"))
+    .Where(h => h.Status == ZabbixHostStatus.Enabled
+        && h.VisibleName.Contains("web"))
     .OrderBy(h => h.HostName)
-    .Select(h => new { h.HostName, h.VisibleName, h.Tags, h.Interfaces })
+    .Select(h =>
+        new { h.HostName, h.VisibleName, h.Tags, h.Interfaces })
     .ToListAsync();
 
 await File.WriteAllLinesAsync(
@@ -133,7 +135,9 @@ await File.WriteAllLinesAsync(
         .. hosts.Select(h =>
         {
             string ip = h.Interfaces?.FirstOrDefault()?.IP ?? "";
-            string tags = string.Join("; ", (h.Tags ?? []).Select(t => $"{t.Tag}={t.Value}"));
+            string tags = string.Join(
+                "; ",
+                (h.Tags ?? []).Select(t => $"{t.Tag}={t.Value}"));
             return $"{h.HostName},{h.VisibleName},{ip},\"{tags}\"";
         }),
     ]);
@@ -186,7 +190,9 @@ for i in range(0, len(rows), 50):
 using System.Net;
 using Community.Zabbix.Requests;
 
-ZabbixHostGroupId groupId = (await zabbix.HostGroups.FindByNameAsync("Linux servers"))?.GroupId
+ZabbixHostGroup? linux =
+    await zabbix.HostGroups.FindByNameAsync("Linux servers");
+ZabbixHostGroupId groupId = linux?.GroupId
     ?? await zabbix.HostGroups.CreateAsync("Linux servers");
 IReadOnlySet<string> existing = await zabbix.Hosts.AsQuery()
     .Select(h => h.HostName ?? "")
@@ -194,12 +200,16 @@ IReadOnlySet<string> existing = await zabbix.Hosts.AsQuery()
 
 List<ZabbixHostCreateRequest> requests =
 [
-    .. from line in File.ReadLines("new-hosts.csv").Skip(1) // Name,IP,Env
+    // Name,IP,Env
+    .. from line in File.ReadLines("new-hosts.csv").Skip(1)
        let cols = line.Split(',')
        where !existing.Contains(cols[0])
        select new ZabbixHostCreateRequest(cols[0], [groupId])
        {
-           Interfaces = [ZabbixInterface.Agent(IPAddress.Parse(cols[1]))],
+           Interfaces =
+           [
+               ZabbixInterface.Agent(IPAddress.Parse(cols[1]))
+           ],
            Tags = [("env", cols[2])],
        },
 ];
@@ -209,12 +219,14 @@ try
 {
     if (requests.Count > 0) // the server refuses an empty create
     {
-        await zabbix.Hosts.CreateAsync(requests, new ZabbixBatchOptions(progress)
-        {
-            BatchSize = 50,
-            MaxDegreeOfParallelism = 4,
-            FailurePolicy = ZabbixBatchFailurePolicy.Bisect,
-        });
+        await zabbix.Hosts.CreateAsync(
+            requests,
+            new ZabbixBatchOptions(progress)
+            {
+                BatchSize = 50,
+                MaxDegreeOfParallelism = 4,
+                FailurePolicy = ZabbixBatchFailurePolicy.Bisect,
+            });
     }
 }
 catch (ZabbixBatchException<ZabbixHostCreateRequest> batch)
@@ -283,10 +295,13 @@ await zabbix.Hosts
     .UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled);
 
 // Add a tag without wiping existing tags (Zabbix replaces the whole list on update).
-await zabbix.Hosts.ByName("web-01").AddTagsAsync([("owner", "platform")]);
+await zabbix.Hosts.ByName("web-01")
+    .AddTagsAsync([("owner", "platform")]);
 
 // Link a template directly on the LINQ query.
-ZabbixTemplate template = await zabbix.Templates.GetByNameAsync("Linux by Zabbix agent active");
+ZabbixTemplate template =
+    await zabbix.Templates.GetByNameAsync(
+        "Linux by Zabbix agent active");
 await zabbix.Hosts
     .Where(h => h.HostName.StartsWith("web-"))
     .MassAddAsync(r => r.Templates = [new(template)]);
@@ -336,7 +351,8 @@ api.maintenance.create(
 **C#**
 
 ```csharp
-ZabbixHostGroup group = await zabbix.HostGroups.GetByNameAsync("Web servers");
+ZabbixHostGroup group =
+    await zabbix.HostGroups.GetByNameAsync("Web servers");
 DateTimeOffset start = DateTimeOffset.UtcNow;
 
 // One-time 2-hour window.
@@ -361,7 +377,9 @@ await zabbix.Maintenances.CreateAsync(
     m => m.Groups = [new(group)]);
 
 // Remove by query:
-await zabbix.Maintenances.Where(m => m.Name == "Patch web tier").DeleteAsync();
+await zabbix.Maintenances
+    .Where(m => m.Name == "Patch web tier")
+    .DeleteAsync();
 ```
 
 **PowerShell**
@@ -409,7 +427,9 @@ if problems:
 await zabbix.Problems
     .Where(p => p.Tags["team"] == "web"
         && !p.Acknowledged
-        && p.Severities.In(ZabbixSeverity.High, ZabbixSeverity.Disaster))
+        && p.Severities.In(
+            ZabbixSeverity.High,
+            ZabbixSeverity.Disaster))
     .WithBatchSize(100)
     .AcknowledgeAsync(
         ZabbixEventActions.Acknowledge | ZabbixEventActions.Message,
@@ -465,7 +485,9 @@ await wire.SendAsync(b => b
 await zabbix.History.PushAsync("web-01", requests, 42UL);
 
 // Typed passive agent poll (like zabbix_get)
-string uname = await wire.GetAgentItemAsync("web-01", ZabbixItemKeys.Host.Uname);
+string uname = await wire.GetAgentItemAsync(
+    "web-01",
+    ZabbixItemKeys.Host.Uname);
 Console.WriteLine(uname);
 ```
 
@@ -535,21 +557,26 @@ ZabbixItemKey<string> raw = new("queues.raw");
 ZabbixHost host = await zabbix.Hosts.GetByNameAsync("web-01");
 if (host.HostId is { } hostId)
 {
-    ZabbixItemId masterId = await zabbix.Hosts.ById(hostId).Items.CreateAsync(
-        raw,
-        ZabbixItemType.Trapper,
-        i => i.TrapperHosts = [IPNetwork.Parse("10.0.0.0/8")]);
+    ZabbixItemId masterId = await zabbix.Hosts.ById(hostId)
+        .Items.CreateAsync(
+            raw,
+            ZabbixItemType.Trapper,
+            i => i.TrapperHosts = [IPNetwork.Parse("10.0.0.0/8")]);
 
-    ZabbixDiscoveryRuleId ruleId = await zabbix.DiscoveryRules.CreateAsync(
-        hostId,
-        "Discover queues",
-        ZabbixItemType.Dependent,
-        ZabbixItemKey.Parse("queues.discovery"),
-        r =>
-        {
-            r.MasterItemId = masterId;
-            r.LowLevelDiscoveryMacroPaths = [new("{#QUEUE}", "$.name")];
-        });
+    ZabbixDiscoveryRuleId ruleId =
+        await zabbix.DiscoveryRules.CreateAsync(
+            hostId,
+            "Discover queues",
+            ZabbixItemType.Dependent,
+            ZabbixItemKey.Parse("queues.discovery"),
+            r =>
+            {
+                r.MasterItemId = masterId;
+                r.LowLevelDiscoveryMacroPaths =
+                [
+                    new("{#QUEUE}", "$.name")
+                ];
+            });
 
     await zabbix.ItemPrototypes.CreateAsync(new(
         hostId,
@@ -564,8 +591,10 @@ if (host.HostId is { } hostId)
         [
             new(ZabbixPreprocessingType.JsonPath)
             {
-                Parameters = "$[?(@.name=='{#QUEUE}')].depth.first()",
-                ErrorHandler = ZabbixPreprocessingErrorHandler.DiscardValue,
+                Parameters =
+                    "$[?(@.name=='{#QUEUE}')].depth.first()",
+                ErrorHandler =
+                    ZabbixPreprocessingErrorHandler.DiscardValue,
             },
         ],
     });
@@ -617,11 +646,14 @@ print("Drift detected" if diff else "No changes")
 ```csharp
 using Community.Zabbix.Requests;
 
-ZabbixTemplate tpl = await zabbix.Templates.GetByNameAsync("Linux by Zabbix agent");
+ZabbixTemplate tpl =
+    await zabbix.Templates.GetByNameAsync("Linux by Zabbix agent");
 if (tpl.TemplateId is { } templateId)
 {
     string yaml = await zabbix.Configuration.ExportAsync(
-        new(ZabbixConfigurationFormat.Yaml, new() { Templates = [templateId] }));
+        new(
+            ZabbixConfigurationFormat.Yaml,
+            new() { Templates = [templateId] }));
     await File.WriteAllTextAsync("linux.yaml", yaml);
 
     var import = new ZabbixConfigurationImportRequest(
@@ -629,7 +661,9 @@ if (tpl.TemplateId is { } templateId)
         await File.ReadAllTextAsync("linux.yaml"),
         ZabbixConfigurationImportRuleRequest.CreateAndUpdate);
 
-    ZabbixConfigurationComparison diff = await zabbix.Configuration.ImportCompareAsync(import);
+    ZabbixConfigurationComparison diff =
+        await zabbix.Configuration.ImportCompareAsync(
+            import);
     Console.WriteLine(
         $"Templates added={diff.Templates?.Added?.Count ?? 0} updated={diff.Templates?.Updated?.Count ?? 0}");
 
@@ -714,7 +748,8 @@ await foreach (ZabbixTrend trend in zabbix.Hosts.ByName("web-01")
     .Items.ByKey(ZabbixItemKeys.Cpu.Load())
     .EnumerateTrendsAsync(TimeSpan.FromDays(7)))
 {
-    Console.WriteLine($"{trend.Hour:u} avg={trend.Average:F2} max={trend.Maximum:F2}");
+    Console.WriteLine(
+        $"{trend.Hour:u} avg={trend.Average:F2} max={trend.Maximum:F2}");
 }
 
 ZabbixSla? sla = await zabbix.Slas
@@ -722,10 +757,13 @@ ZabbixSla? sla = await zabbix.Slas
     .FirstOrDefaultAsync();
 if (sla?.SlaId is { } slaId)
 {
-    ZabbixSliReport report = await zabbix.Slas.GetSliAsync(new(slaId) { Periods = 4 });
+    ZabbixSliReport report = await zabbix.Slas.GetSliAsync(
+        new(slaId) { Periods = 4 });
     foreach (var (period, service, entry) in report.Cells())
+    {
         Console.WriteLine(
             $"{period.PeriodFrom:d} service={service} SLI={entry.Sli:F2}% downtime={entry.Downtime} budget={entry.ErrorBudget}");
+    }
 }
 ```
 
@@ -778,32 +816,50 @@ ZabbixRoleId roleId = await zabbix.Roles.CreateAsync(
     {
         ApiAccess = true,
         ApiMode = ZabbixRoleRuleApiMode.Allow,
-        Api = [ZabbixApiMethod.HostGet.Name, ZabbixApiMethod.ProblemGet.Name],
+        Api =
+        [
+            ZabbixApiMethod.HostGet.Name,
+            ZabbixApiMethod.ProblemGet.Name
+        ],
     });
 
-ZabbixHostGroupId groupId = (await zabbix.HostGroups.GetByNameAsync("Web servers")).GroupId!.Value;
-ZabbixUserGroupId userGroupId = await zabbix.UserGroups.CreateAsync("Triage automation", g =>
-{
-    g.HostGroupRights = [new(groupId, ZabbixPermissionLevel.Read)];
-    g.TagFilters = [new(groupId) { Tag = "team", Value = "platform" }];
-});
+ZabbixHostGroup web =
+    await zabbix.HostGroups.GetByNameAsync("Web servers");
+ZabbixHostGroupId groupId = web.GroupId!.Value;
+ZabbixUserGroupId userGroupId = await zabbix.UserGroups.CreateAsync(
+    "Triage automation",
+    g =>
+    {
+        g.HostGroupRights =
+        [
+            new(groupId, ZabbixPermissionLevel.Read)
+        ];
+        g.TagFilters =
+        [
+            new(groupId) { Tag = "team", Value = "platform" }
+        ];
+    });
 
 // The account gets the role, and this group in place of the groups it was in.
-ZabbixUserId botId = (await zabbix.Users.GetByNameAsync("triage-bot")).UserId!.Value;
+ZabbixUserId botId =
+    (await zabbix.Users.GetByNameAsync("triage-bot")).UserId!.Value;
 await zabbix.Users.ById(botId).UpdateAsync(u =>
 {
     u.RoleId = roleId;
     u.UserGroups = [userGroupId];
 });
 
-ZabbixTokenId tokenId = await zabbix.Tokens.CreateAsync("triage-ci-token", t =>
-{
-    t.UserId = botId; // without it, the token is the caller's
-    t.ExpiresAt = DateTimeOffset.UtcNow.AddDays(90);
-});
+ZabbixTokenId tokenId = await zabbix.Tokens.CreateAsync(
+    "triage-ci-token",
+    t =>
+    {
+        t.UserId = botId; // without it, the token is the caller's
+        t.ExpiresAt = DateTimeOffset.UtcNow.AddDays(90);
+    });
 string secret = (await zabbix.Tokens.GenerateAsync(tokenId)).Token
     ?? throw new InvalidDataException("No token returned.");
-Console.WriteLine($"Created role {roleId} and token {tokenId} (secret length {secret.Length})");
+Console.WriteLine(
+    $"Created role {roleId} and token {tokenId} (secret length {secret.Length})");
 ```
 
 **PowerShell**
@@ -862,8 +918,15 @@ await zabbix.Correlations.CreateAsync(
     new(
         ZabbixConditionEvaluationType.And,
         [
-            new(ZabbixCorrelationConditionType.OldEventTag) { Tag = "scope" },
-            new(ZabbixCorrelationConditionType.EventTagPair) { OldTag = "scope", NewTag = "scope" },
+            new(ZabbixCorrelationConditionType.OldEventTag)
+            {
+                Tag = "scope"
+            },
+            new(ZabbixCorrelationConditionType.EventTagPair)
+            {
+                OldTag = "scope",
+                NewTag = "scope"
+            },
         ]),
     [new(ZabbixCorrelationOperationType.Old)]);
 

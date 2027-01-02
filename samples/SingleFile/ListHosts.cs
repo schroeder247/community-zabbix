@@ -10,7 +10,8 @@ using Community.Zabbix;
 string endpoint = Environment.GetEnvironmentVariable("ZABBIX_URL") ?? "http://localhost:8080/";
 if (Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN") is not { } token)
 {
-    await Console.Error.WriteLineAsync("Set ZABBIX_API_TOKEN to an API token, and ZABBIX_URL to the frontend's address unless it's http://localhost:8080/.");
+    await Console.Error.WriteLineAsync(
+        "Set ZABBIX_API_TOKEN to an API token, and ZABBIX_URL to the frontend's address unless it's http://localhost:8080/.");
     return 2;
 }
 

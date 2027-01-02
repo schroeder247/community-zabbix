@@ -28,7 +28,9 @@ else
     private async Task SetAsync(bool runs)
     {
         _isBusy = true;
-        string? refused = await Manager.ChangeAsync(Component, Component.Settings with { Runs = runs });
+        string? refused = await Manager.ChangeAsync(
+            Component,
+            Component.Settings with { Runs = runs });
         _isBusy = false;
         await OnRefused.InvokeAsync(refused);
     }

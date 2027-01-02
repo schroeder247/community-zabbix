@@ -6,7 +6,8 @@
 using Community.Zabbix;
 
 // Polls a host group's items every 30 seconds and prints each new value until you press Ctrl+C.
-// args: [group]. Without one, "Zabbix servers", the group of the server's own host, which every new server has.
+// args: [group]. Without one, "Zabbix servers", the group of the server's own host, which every new
+// server has.
 string group = args is [{ } named, ..] ? named : "Zabbix servers";
 string? endpoint = Environment.GetEnvironmentVariable("ZABBIX_URL");
 string? token = Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN");
@@ -34,17 +35,23 @@ if (await zabbix.HostGroups.FindByNameAsync(group) is null)
     return 1;
 }
 
-Console.WriteLine($"Watching the host group '{group}' at {endpoint}, a read every 30 seconds. Press Ctrl+C to stop.");
-await using ZabbixWatcher watcher = zabbix.HostGroups.ByName(group).Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
+Console.WriteLine(
+    $"Watching the host group '{group}' at {endpoint}, a read every 30 seconds. Press Ctrl+C to stop.");
+await using ZabbixWatcher watcher = zabbix.HostGroups.ByName(group)
+    .Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
 try
 {
     await foreach (ZabbixValue value in watcher.WithCancellation(stop.Token))
-        Console.WriteLine($"{value.Clock.ToLocalTime():T}  {value.HostName}  {value.Key} = {value.Value}");
+    {
+        Console.WriteLine(
+            $"{value.Clock.ToLocalTime():T}  {value.HostName}  {value.Key} = {value.Value}");
+    }
 }
 catch (OperationCanceledException) when (stop.IsCancellationRequested)
 {
     // Ctrl+C.
 }
 
-Console.WriteLine($"Stopped after {watcher.SucceededPollCount} reads, {watcher.FailedPollCount} failed.");
+Console.WriteLine(
+    $"Stopped after {watcher.SucceededPollCount} reads, {watcher.FailedPollCount} failed.");
 return 0;
