@@ -35,7 +35,7 @@ public sealed class TreeTests
     private static string ItemsFor(JsonElement request)
     {
         if (!request.TryGetProperty("filter", out var filter)) return Items;
-        string? key = filter.GetProperty("key_")[0].GetString();
+        string? key = filter.GetProperty("key_").GetString();
         if (key == "k[\"a\"]") return """[{"itemid":"4","hostid":"10","key_":"k[\"a\"]","hosts":[{"hostid":"10","host":"web-01"}]}]""";
         using var data = JsonDocument.Parse(Items);
         return "[" + string.Join(",", data.RootElement.EnumerateArray().Where(row => row.GetProperty("key_").GetString() == key).Select(row => row.GetRawText())) + "]";
@@ -74,7 +74,7 @@ public sealed class TreeTests
         Assert.False(calls[0].TryGetProperty("group", out _));
         Assert.Equal("Linux servers", calls[1].GetProperty("group").GetString());
         Assert.Equal("web-01", calls[2].GetProperty("host").GetString());
-        Assert.Equal("system.cpu.load[all,avg1]", calls[3].GetProperty("filter").GetProperty("key_")[0].GetString());
+        Assert.Equal("system.cpu.load[all,avg1]", calls[3].GetProperty("filter").GetProperty("key_").GetString());
         Assert.Equal("web-01", calls[3].GetProperty("host").GetString());
     }
 
@@ -85,7 +85,7 @@ public sealed class TreeTests
 
         await tree.Server.Hosts.ByName("web-01").Items.ByKey("k[\"a\"]").EnumerateLastValuesAsync(TestContext.Current.CancellationToken).CountAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-        Assert.Equal("k[\"a\"]", tree.Api.ParamsOf("item.get").Single().GetProperty("filter").GetProperty("key_")[0].GetString());
+        Assert.Equal("k[\"a\"]", tree.Api.ParamsOf("item.get").Single().GetProperty("filter").GetProperty("key_").GetString());
     }
 
     [Fact]
@@ -139,7 +139,7 @@ public sealed class TreeTests
         ZabbixNotFoundException missing = await Assert.ThrowsAsync<ZabbixNotFoundException>(async () => await tree.Server.Hosts.ByName("typo").EnumerateLastValuesAsync(TestContext.Current.CancellationToken).ToListAsync(cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Equal(("host", "typo"), (missing.ObjectType, missing.Name));
-        Assert.Equal("""["typo"]""", tree.Api.ParamsOf("host.get").Single().GetProperty("filter").GetProperty("host").GetRawText());
+        Assert.Equal("typo", tree.Api.ParamsOf("host.get").Single().GetProperty("filter").GetProperty("host").GetString());
     }
 
     [Fact]

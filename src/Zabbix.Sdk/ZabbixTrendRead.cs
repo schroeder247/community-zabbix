@@ -27,13 +27,9 @@ internal static class ZabbixTrendRead
         while (next <= last)
         {
             long end = Math.Min(last, next + (hours * Hour) - 1);
-            IReadOnlyList<ZabbixTrendRecord> page = await client.Trends.ListAsync(new ZabbixTrendGetParameters
-            {
-                ItemIds = items,
-                TimeFrom = DateTimeOffset.FromUnixTimeSeconds(next),
-                TimeTo = DateTimeOffset.FromUnixTimeSeconds(end),
-                Limit = hours == 1 ? null : PageSize + 1,
-            }, cancellationToken).ConfigureAwait(false);
+            DateTimeOffset first = DateTimeOffset.FromUnixTimeSeconds(next), till = DateTimeOffset.FromUnixTimeSeconds(end);
+            ZabbixQuery<ZabbixTrendRecord, ZabbixTrendWhere, ZabbixTrendSort, ZabbixTrendGetParameters> trends = client.Trends.Where(t => t.ItemId.In(items) && t.Clock >= first && t.Clock <= till);
+            IReadOnlyList<ZabbixTrendRecord> page = await (hours == 1 ? trends : trends.Take(PageSize + 1)).ToListAsync(cancellationToken).ConfigureAwait(false);
             if (hours > 1 && page.Count > PageSize)
             {
                 hours /= 2;

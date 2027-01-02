@@ -218,21 +218,15 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
         {
             ZabbixParameterSets.ByFilter => Filter!,
             ZabbixParameterSets.ByName => NameSelection(shape, Name!),
-            // shape.BuildIdSelection, not always Filter[shape.IdField] — some objects' .get rejects a filter-based id
-            // lookup outright (template.get {"filter":{"templateid":[...]}} answers [] even for a real id) but accepts
-            // their own top-level *ids option (templateids), which the shape's delegate (generator-supplied,
-            // ZabbixCmdletEmitter.EmitEntities) uses when the entity has one. The cast
-            // is safe: the delegate this shape was built from (ZabbixEntityShape.Create<TEntity,TParameters>) only
-            // ever returns an instance of exactly this TParameters.
             // Id 0 is Zabbix's "none" (a graph's or a host's templateid when it has none), the same rule the reference
             // parameters apply (ZabbixReferenceAttribute), so it is dropped: an object piped for another parameter binds
             // its own TemplateId "0" to Get-ZbxTemplate -Id by property name, and templateids: [0] would empty the
             // result. -Id alone, or a piped record's own id bound by property name in the default set.
-            _ when IdValues is { Length: > 0 } && IdValues.Any(id => id != 0) => (TParameters)shape.BuildIdSelection([.. IdValues.Where(id => id != 0)]),
+            _ when IdValues is { Length: > 0 } && IdValues.Any(id => id != 0) => (TParameters)shape.ById(ZabbixClient, [.. IdValues.Where(id => id != 0)]),
             // Every object, narrowed by the reference filters bound: for a command no pipeline feeds and no -Id of zeros
             // names (ProcessRecord reads nothing for one), or a piped record that narrows by a reference filter of its own
             // (a row's HostId beside its TemplateId "0"). A piped record that selects nothing else is refused.
-            _ when SelectsByTextId || (!Piped && _written?.Contains(IdParameter) != true) || RecordNarrows() => (TParameters)shape.Materialize(new ZabbixGetSelection { Limit = ServerLimit }),
+            _ when SelectsByTextId || (!Piped && _written?.Contains(IdParameter) != true) || RecordNarrows() => (TParameters)shape.Everything(ZabbixClient, ServerLimit),
             _ => throw new ParameterBindingException(MyInvocation.BoundParameters.ContainsKey(IdParameter)
                 ? $"The piped object binds no parameter: the id it carries is 0, Zabbix's id for no {shape.Noun}, and it carries no other filter to read by."
                 : $"The piped object binds no parameter: it carries no {shape.Api} id, name or filter to read by."),
@@ -483,7 +477,7 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
         RefuseWrittenSelector(shape);
         if (ZabbixIdValues.TryParse(text, out ulong parsed))
         {
-            return parsed != 0 ? (TParameters)shape.BuildIdSelection([parsed])
+            return parsed != 0 ? (TParameters)shape.ById(ZabbixClient, [parsed])
                 : throw new ParameterBindingException($"The piped object binds no parameter: 0 is Zabbix's id for no {shape.Noun}.");
         }
         if (!named)
@@ -522,23 +516,9 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
         ZabbixNamePattern[] patterns = [.. names.Select(ZabbixNamePattern.Parse)];
         _unfound = [.. names.Zip(patterns).Where(name => !name.Second.HasWildcard)];
         bool callerSearch = _termsHere is not null;
-        if (!callerSearch && shape.NameFilterable && patterns.All(pattern => !pattern.HasWildcard))
-        {
-            return (TParameters)shape.Materialize(new ZabbixGetSelection
-            {
-                Filter = new Dictionary<string, ZabbixFieldValue>(StringComparer.Ordinal) { [shape.NameField] = patterns.Select(pattern => pattern.Literal).ToArray() },
-                Limit = ServerLimit,
-            });
-        }
+        if (!callerSearch && patterns.All(pattern => !pattern.HasWildcard) && shape.ByName(ZabbixClient, [.. patterns.Select(pattern => pattern.Literal)], ServerLimit) is TParameters exact) return exact;
         if (callerSearch || patterns.Any(p => !p.Precise || !p.HasWildcard)) _namesHere = patterns;
-        if (callerSearch) return (TParameters)shape.Materialize(new ZabbixGetSelection());
-        return (TParameters)shape.Materialize(new ZabbixGetSelection
-        {
-            Search = new Dictionary<string, ZabbixFieldValue>(StringComparer.Ordinal) { [shape.NameField] = patterns.Select(p => p.Server).ToArray() },
-            SearchWildcardsEnabled = true,
-            SearchByAny = true,
-            Limit = ServerLimit,
-        });
+        return (TParameters)(callerSearch ? shape.Everything(ZabbixClient, limit: null) : shape.ByPattern(ZabbixClient, [.. patterns.Select(pattern => pattern.Server)], ServerLimit));
     }
 
     // A computed field has no server-side count. When asked for a total, retain only the requested
@@ -626,7 +606,17 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
         if (Exhausted) return;
         _namesHere = null;
         _unfound = null;
-        TParameters parameters = ApplyEntityFilters((TParameters)ZabbixEntities.Of<TEntity>().BuildIdSelection(ids));
+        TParameters parameters;
+        try
+        {
+            parameters = ApplyEntityFilters((TParameters)ZabbixEntities.Of<TEntity>().ById(ZabbixClient, ids));
+        }
+        catch (ObjectDisposedException closed)
+        {
+            // The connection closed under the command: the query starts from its client.
+            WriteError(ZabbixErrors.From(closed, null));
+            return;
+        }
         if (HasReferenceFilters)
         {
             if (!TryRun(cancellationToken => ApplyReferenceFiltersAsync(parameters, cancellationToken), out TParameters? refined, parameters)) return;
@@ -686,6 +676,12 @@ public abstract class ZabbixGetCmdlet<TEntity, TParameters> : ZabbixServerCmdlet
         catch (ZabbixParameterException refused)
         {
             ThrowTerminatingError(ZabbixErrors.From(refused, null));
+            return;
+        }
+        catch (ObjectDisposedException closed)
+        {
+            // The connection closed under the command: the query starts from its client.
+            WriteError(ZabbixErrors.From(closed, null));
             return;
         }
         catch (ParameterBindingException unbound)

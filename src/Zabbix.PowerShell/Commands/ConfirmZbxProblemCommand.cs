@@ -143,7 +143,7 @@ public sealed class ConfirmZbxProblemCommand : ZabbixBatchedTargetCmdlet<ZabbixP
             }, options, cancellationToken), id => id.Value));
         if (!PassThru || changed.Count == 0) return;
         // Recent: a problem the update closed is resolved, and problem.get leaves resolved problems out without it.
-        if (TryRun(cancellationToken => ZabbixClient.Problems.ListAsync(new ZabbixProblemGetParameters { EventIds = [.. changed.Select(id => (ZabbixEventId)id)], Recent = true }, cancellationToken),
+        if (TryRun(cancellationToken => ZabbixClient.Problems.Where(p => p.EventId.In([.. changed]) && p.Recent).ToListAsync(cancellationToken),
             out IReadOnlyList<ZabbixProblem>? problems, changed.ToArray()))
         {
             foreach (ZabbixProblem problem in problems) WriteResult(problem);

@@ -27,6 +27,7 @@ public sealed class ApiMethodCoverageTests
         (string Api, string Client, string Name)[] methods = [.. SchemaMethods()];
         HashSet<(string Client, string Name)> called = [.. ModuleUnderTest.Zabbix.Assembly.GetTypes().SelectMany(Calls)
             .Where(call => call.DeclaringType is not null)
+            .Select(call => (DeclaringType: Started(call) ?? call.DeclaringType, Name: Started(call) is null ? call.Name : "ListAsync"))
             // The schema spells a client as its object is spelled (ZabbixHaNodeClient), the SDK as its type is (ZabbixHANodeClient).
             .Select(call => (call.DeclaringType!.Name.ToUpperInvariant(), call.Name))];
         Dictionary<string, string> listed = Unmapped();
@@ -45,11 +46,16 @@ public sealed class ApiMethodCoverageTests
     public void The_scan_sees_a_call_made_inside_an_async_lambda()
     {
         // The read is only as good as what it finds: Invoke-ZbxCheckNow calls task.create from an awaited lambda.
-        HashSet<(string?, string)> called = [.. ModuleUnderTest.Zabbix.Assembly.GetTypes().SelectMany(Calls).Select(call => (call.DeclaringType?.Name, call.Name))];
+        HashSet<(string?, string)> called = [.. ModuleUnderTest.Zabbix.Assembly.GetTypes().SelectMany(Calls).Select(call => ((Started(call) ?? call.DeclaringType)?.Name, Started(call) is null ? call.Name : "ListAsync"))];
 
         Assert.Contains(("ZabbixTaskClient", "CreateAsync"), called);
         Assert.Contains(("ZabbixHostClient", "ListAsync"), called);
+        Assert.Contains(("ZabbixHANodeClient", "ListAsync"), called);                       // a query alone: client.HANodes.Where(...)
     }
+
+    // The client a query starts from (ADR 0032): client.Hosts.Where(...) and AsQuery() are extension methods, and read by
+    // the client's get, whatever runs the query.
+    private static Type? Started(MethodBase call) => call.DeclaringType?.Name == "ZabbixQueryExtensions" && call.GetParameters() is [var client, ..] ? client.ParameterType : null;
 
     // A get is reached by any of the forms the SDK gives it: the list, the pages, the count.
     private static bool Reached(HashSet<(string Client, string Name)> called, string client, string name)

@@ -34,15 +34,14 @@ public sealed class GetZbxApmMetricCommand : ZabbixApmGetCmdlet<ZabbixApmMetric,
     public override ZabbixApmMetricGetParameters? Filter { get; set; }
 
     /// <inheritdoc/>
-    private protected override ZabbixApmMetricGetParameters Selection(DateTimeOffset from, DateTimeOffset till, int? limit) => new()
+    private protected override ZabbixApmMetricGetParameters Selection(DateTimeOffset from, DateTimeOffset till, int? limit)
     {
-        TimeFrom = from,
-        TimeTo = till,
-        Types = Type,
-        Filter = new() { ServiceName = ServiceName, MetricName = MetricName },
-        Sort = [new(new ZabbixField<ZabbixApmMetric>("time_unix"), System.ComponentModel.ListSortDirection.Ascending)],
-        Limit = limit,
-    };
+        var query = ZabbixClient.ApmMetrics.Where(m => m.Timestamp >= from && m.Timestamp < till).OrderBy(m => m.TimeUnix);
+        if (ServiceName is not null) query = query.Where(m => m.ServiceName.In(ServiceName));
+        if (MetricName is not null) query = query.Where(m => m.MetricName.In(MetricName));
+        if (Type is not null) query = query.Where(m => m.Types.In(Type));
+        return (limit is { } most ? query.Take(most) : query).ToParameters()!;
+    }
 
     /// <inheritdoc/>
     private protected override Task<IReadOnlyList<ZabbixApmMetric>> ReadAsync(ZabbixApmMetricGetParameters parameters, CancellationToken cancellationToken)

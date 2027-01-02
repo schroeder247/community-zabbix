@@ -56,8 +56,7 @@ public partial class ZabbixEventClient
     /// <exception cref="System.Text.Json.JsonException">The result is not what the model reads.</exception>
     public virtual async Task<ZabbixEvent?> FindAsync(ZabbixEventId id, ZabbixEventSource source, ZabbixEventObject objectType, CancellationToken cancellationToken = default)
     {
-        IReadOnlyList<ZabbixEvent> found = await ListAsync(new ZabbixEventGetParameters { EventIds = [id], Source = source, ObjectType = objectType }, cancellationToken).ConfigureAwait(false);
-        return ZabbixLookup.Single(found);
+        return ZabbixLookup.Single(await this.Where(e => e.EventId == id && e.Source == source && e.ObjectType == objectType).ToListAsync(cancellationToken).ConfigureAwait(false));
     }
 
     /// <summary>Reads one event across all source and object pairs.</summary>

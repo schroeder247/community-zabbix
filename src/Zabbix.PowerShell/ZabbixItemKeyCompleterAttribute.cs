@@ -43,16 +43,11 @@ internal sealed class ZabbixItemKeyCompleterAttribute : ArgumentCompleterFactory
             (string? hostName, ulong? hostId) = HostOf(hostParameter is null ? null : fakeBoundParameters?[hostParameter]);
             if (!ZabbixCompletionFetch.TryFetch(context, connection, ("item.key_", prefix, hostName, hostId), "item", async (client, cancellationToken) =>
                 {
-                    var parameters = new ZabbixItemGetParameters
-                    {
-                        Output = [ZabbixItemFields.Key, ZabbixItemFields.Name],
-                        HostName = hostName,
-                        HostIds = hostId is { } id ? [id] : null,
-                        StartSearch = prefix.Length == 0 ? null : true,
-                        Limit = ZabbixCompletion.Limit,
-                    };
-                    if (prefix.Length > 0) parameters.Search.Key = prefix;
-                    IReadOnlyList<ZabbixItem> items = await client.Items.ListAsync(parameters, cancellationToken).ConfigureAwait(false);
+                    var query = client.Items.Take(ZabbixCompletion.Limit);
+                    if (hostName is not null) query = query.Where(i => i.HostName == hostName);
+                    if (hostId is { } id) query = query.Where(i => i.HostId == id);
+                    if (prefix.Length > 0) query = query.Where(i => i.Key.StartsWith(prefix));
+                    IReadOnlyList<ZabbixItem> items = await query.Configure(static q => q.Output = [ZabbixItemFields.Key, ZabbixItemFields.Name]).ToListAsync(cancellationToken).ConfigureAwait(false);
                     return [.. items
                         .Where(item => item.Key is not null)
                         .DistinctBy(item => item.Key!.ToString(), StringComparer.Ordinal)

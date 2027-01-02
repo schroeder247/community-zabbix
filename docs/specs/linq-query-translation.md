@@ -30,7 +30,10 @@ A `Where` lambda receives a generated view exposing only fields and operators th
 | Equality / membership on filterable field | `h.Status == ZabbixHostStatus.Enabled`, `h.HostName.In("web-01", "web-02")` | `filter` |
 | Substring / prefix / wildcard search | `h.VisibleName.Contains("web")`, `.StartsWith("web")`, `.Like("web-*-prod")` | `search` with `startSearch` or `searchWildcardsEnabled` (case-insensitive) |
 | Search-only field | `h.Description.Contains("rack 4")` | `search` |
+| The record's own ID | `h.HostId == id`, `t.TemplateId.In(a, b)` | the get's own list (`hostids`, `templateids`); `filter` when ORed with another field |
 | Numeric / clock range | `p.Clock >= since && p.Clock < until`, `e.EventId > lastSeen`, `.Between(a, b)` | `time_from`, `time_till`, `eventid_from`, etc. |
+| Event IDs | `e.EventId == id`, `e.EventId.In(a, b)` | `eventids` |
+| APM duration range (8.0+) | `s.Duration >= TimeSpan.FromMilliseconds(1.5)` | `min_duration`, `max_duration`, in nanoseconds |
 | Typed ID list | `h.GroupId.In(2UL, 4UL)`, `i.HostId == hostId` | `groupids`, `hostids`, etc. |
 | Boolean switch | `p.Acknowledged`, `!p.Suppressed` | `acknowledged: true` or `false` |
 | Flag | `h.WithTriggers`, `p.Recent` | `with_triggers: true` (no `!` operator) |

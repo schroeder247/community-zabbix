@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // SPDX-FileCopyrightText: 2026 Community Zabbix contributors
 // SPDX-License-Identifier: MPL-2.0
-using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Community.Zabbix.Diagnostics;
 using Microsoft.Extensions.Logging;
@@ -29,25 +28,22 @@ internal static class ZabbixHistoryRead
     internal const int PageSize = 5000;
 
     private static readonly ZabbixOutput<ZabbixHistoryRecord> s_output = [ZabbixHistoryRecordFields.ItemId, ZabbixHistoryRecordFields.Clock, ZabbixHistoryRecordFields.ClockNanoseconds, ZabbixHistoryRecordFields.Value];
-    private static readonly IReadOnlyList<ZabbixSort<ZabbixHistoryRecord>> s_sort = [ZabbixHistoryRecordFields.Clock, ZabbixHistoryRecordFields.ClockNanoseconds];
 
     /// <summary>
-    /// The one place a <c>history.get</c> is composed. Version-gated parameters join here and nowhere else: 8.0's
-    /// <c>maxValueSize</c> for binary and JSON values is set to <see cref="ZabbixOptional{T}.Null"/> by <c>PageAsync</c>,
-    /// where the field table says the server takes it.
+    /// The one place a <c>history.get</c> is composed: the items' rows of one type. 8.0 cuts a binary or JSON value at 64 KiB
+    /// by default (the <c>maxValueSize</c> rule's default, <c>CHistory.php</c> 8.0:120), and only an explicit null reads it
+    /// whole, which <see cref="ZabbixOptional{T}.Null"/> says; 7.x doesn't take the option.
     /// </summary>
-    internal static ZabbixHistoryGetParameters Page(ZabbixItemValueType type, IReadOnlyList<ZabbixItemId> itemIds, long from, long? to, int? limit) => new()
+    private static async Task<ZabbixQuery<ZabbixHistoryRecord, ZabbixHistoryWhere, ZabbixHistorySort, ZabbixHistoryGetParameters>> RowsAsync(ZabbixClient client, ZabbixItemValueType type, IReadOnlyList<ZabbixItemId> itemIds, CancellationToken cancellationToken)
     {
-        ValueType = type,
-        ItemIds = itemIds,
-        Output = s_output,
-        TimeFrom = DateTimeOffset.FromUnixTimeSeconds(from),
-        TimeTo = to is long t ? DateTimeOffset.FromUnixTimeSeconds(t) : null,
-        Sort = s_sort,
-        Limit = limit,
-    };
-
-    private static readonly IReadOnlyList<ZabbixSort<ZabbixHistoryRecord>> s_newest = [new(ZabbixHistoryRecordFields.Clock, ListSortDirection.Descending), new(ZabbixHistoryRecordFields.ClockNanoseconds, ListSortDirection.Descending)];
+        bool uncut = type is ZabbixItemValueType.Binary or ZabbixItemValueType.Json
+                     && ZabbixApiMethods.SupportsField(ZabbixApiMethod.HistoryGet, "maxValueSize", await client.GetApiVersionAsync(cancellationToken).ConfigureAwait(false));
+        return client.History.Where(h => h.ValueType == type && h.ItemId.In(itemIds)).Configure(q =>
+        {
+            q.Output = s_output;
+            if (uncut) q.MaxValueSize = ZabbixOptional<int>.Null;
+        });
+    }
 
     /// <summary>
     /// One item's newest row with a readable clock, or <see langword="null"/> when its history has none: <c>clock</c>
@@ -56,11 +52,9 @@ internal static class ZabbixHistoryRead
     /// </summary>
     internal static async Task<(ZabbixHistoryRecord Record, ZabbixClock Clock)?> NewestAsync(ZabbixClient client, ILogger logger, ZabbixItemValueType type, ZabbixItemId itemId, CancellationToken cancellationToken)
     {
-        bool uncut = type is ZabbixItemValueType.Binary or ZabbixItemValueType.Json
-                     && ZabbixApiMethods.SupportsField(ZabbixApiMethod.HistoryGet, "maxValueSize", await client.GetApiVersionAsync(cancellationToken).ConfigureAwait(false));
-        ZabbixHistoryGetParameters newest = new() { ValueType = type, ItemIds = [itemId], Output = s_output, Sort = s_newest, Limit = 1 };
-        (_, List<(ZabbixHistoryRecord, ZabbixClock)> rows) = await PageAsync(client, client.TreeTelemetry, logger, type, newest, uncut, cancellationToken).ConfigureAwait(false);
-        return rows.Count > 0 ? rows[0] : null;
+        ZabbixQuery<ZabbixHistoryRecord, ZabbixHistoryWhere, ZabbixHistorySort, ZabbixHistoryGetParameters> rows = await RowsAsync(client, type, [itemId], cancellationToken).ConfigureAwait(false);
+        (_, List<(ZabbixHistoryRecord, ZabbixClock)> newest) = await PageAsync(client.TreeTelemetry, logger, type, rows.OrderByDescending(h => h.Clock).ThenByDescending(h => h.ClockNanoseconds), 1, cancellationToken).ConfigureAwait(false);
+        return newest.Count > 0 ? newest[0] : null;
     }
 
     /// <summary>One value type's rows with a readable clock, oldest first, from second <paramref name="from"/> to <paramref name="to"/> inclusive.</summary>
@@ -69,12 +63,17 @@ internal static class ZabbixHistoryRead
         IReadOnlyList<ZabbixItemId> itemIds, long from, long? to, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         ZabbixTreeTelemetry telemetry = client.TreeTelemetry;
-        // 8.0 cuts a binary or JSON value unless told not to (CHistory.php 8.0:120); 7.x doesn't take the option
-        bool uncut = type is ZabbixItemValueType.Binary or ZabbixItemValueType.Json
-                     && ZabbixApiMethods.SupportsField(ZabbixApiMethod.HistoryGet, "maxValueSize", await client.GetApiVersionAsync(cancellationToken).ConfigureAwait(false));
+        ZabbixQuery<ZabbixHistoryRecord, ZabbixHistoryWhere, ZabbixHistorySort, ZabbixHistoryGetParameters> all = (await RowsAsync(client, type, itemIds, cancellationToken).ConfigureAwait(false)).OrderBy(h => h.Clock).ThenBy(h => h.ClockNanoseconds);
         async Task<(int, IReadOnlyList<(ZabbixHistoryRecord, ZabbixClock)>)> PageOfAsync(long? first, long? last, int? limit, CancellationToken token)
         {
-            (IReadOnlyList<ZabbixHistoryRecord> page, List<(ZabbixHistoryRecord, ZabbixClock)> rows) = await PageAsync(client, telemetry, logger, type, Page(type, itemIds, first ?? from, last, limit), uncut, token).ConfigureAwait(false);
+            DateTimeOffset start = DateTimeOffset.FromUnixTimeSeconds(first ?? from);
+            ZabbixQuery<ZabbixHistoryRecord, ZabbixHistoryWhere, ZabbixHistorySort, ZabbixHistoryGetParameters> stretch = all.Where(h => h.Clock >= start);
+            if (last is { } second)
+            {
+                DateTimeOffset end = DateTimeOffset.FromUnixTimeSeconds(second);
+                stretch = stretch.Where(h => h.Clock <= end);
+            }
+            (IReadOnlyList<ZabbixHistoryRecord> page, List<(ZabbixHistoryRecord, ZabbixClock)> rows) = await PageAsync(telemetry, logger, type, stretch, limit, token).ConfigureAwait(false);
             return (page.Count, rows);
         }
         void SecondRead(long second, int count, int seen)
@@ -194,16 +193,14 @@ internal static class ZabbixHistoryRead
         => output is { Keyword: null, Fields: { } fields } && !fields.Any(named => named.Name == field.Name) ? [.. fields, field] : output;
 
     private static async Task<(IReadOnlyList<ZabbixHistoryRecord> Page, List<(ZabbixHistoryRecord, ZabbixClock)> Rows)> PageAsync(
-        ZabbixClient client, ZabbixTreeTelemetry telemetry, ILogger logger, ZabbixItemValueType type, ZabbixHistoryGetParameters parameters, bool uncut,
+        ZabbixTreeTelemetry telemetry, ILogger logger, ZabbixItemValueType type, ZabbixQuery<ZabbixHistoryRecord, ZabbixHistoryWhere, ZabbixHistorySort, ZabbixHistoryGetParameters> query, int? limit,
         CancellationToken cancellationToken)
     {
-        ZabbixOperation operation = telemetry.StartHistoryPage(type, parameters.Limit);
+        ZabbixOperation operation = telemetry.StartHistoryPage(type, limit);
         IReadOnlyList<ZabbixHistoryRecord> page;
         try
         {
-            // 8.0 cuts a binary or JSON value at 64 KiB by default (the maxValueSize rule's default, CHistory.php); only an
-            // explicit null reads it whole, which ZabbixOptional<int>.Null says (sent as "maxValueSize": null).
-            page = await client.History.ListAsync(uncut ? parameters with { MaxValueSize = ZabbixOptional<int>.Null } : parameters, cancellationToken).ConfigureAwait(false);
+            page = await (limit is { } most ? query.Take(most) : query).ToListAsync(cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException cancelled) when (cancellationToken.IsCancellationRequested)
         {

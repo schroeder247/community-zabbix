@@ -470,7 +470,7 @@ public sealed class GeneratedCrudCommandsTests
         // is its own error, and host 1's is still created.
         await using FakeZabbix server = await FakeZabbix.StartAsync();
         server.On("host.get", FakeZabbix.Hosts(("1", "web-01"), ("2", "snmp-02")));
-        server.On("hostinterface.get", parameters => parameters.GetProperty("hostids")[0].GetString() == "1"
+        server.On("hostinterface.get", parameters => parameters.GetProperty("filter").GetProperty("hostid").GetString() == "1"
             ? """[{"interfaceid":"11","hostid":"1","main":"1","type":"1"}]"""
             : "[]");
         server.On("item.create", """{"itemids":["70"]}""").On("item.get", """[{"itemid":"70","name":"Uptime"}]""");
@@ -486,8 +486,8 @@ public sealed class GeneratedCrudCommandsTests
         Assert.Equal("1", created.GetProperty("hostid").GetString());
         Assert.Equal("11", created.GetProperty("interfaceid").GetString());
         JsonElement[] lookups = [.. server.ParamsOf("hostinterface.get")];
-        Assert.Equal(["1", "2"], lookups.Select(lookup => lookup.GetProperty("hostids")[0].GetString()));
-        Assert.All(lookups, lookup => Assert.Equal("""{"main":[1],"type":[1]}""", lookup.GetProperty("filter").GetRawText()));
+        Assert.Equal(["1", "2"], lookups.Select(lookup => lookup.GetProperty("filter").GetProperty("hostid").GetString()));
+        Assert.All(lookups, lookup => Assert.Equal((1, 1), (lookup.GetProperty("filter").GetProperty("main").GetInt32(), lookup.GetProperty("filter").GetProperty("type").GetInt32())));
     }
 
     [Theory]

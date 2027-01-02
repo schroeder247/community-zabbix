@@ -60,7 +60,8 @@ public class ZabbixHostCollection : ZabbixResource, IAsyncEnumerable<ZabbixHostR
             groups = await GroupIdsAsync(cancellationToken).ConfigureAwait(false);
             if (groups.Count == 0) throw Selection.AbsentGroup();
         }
-        await foreach (ZabbixHost host in Client.Hosts.EnumerateAsync(new ZabbixHostGetParameters { Output = s_hostFields, GroupIds = groups }, cancellationToken).ConfigureAwait(false))
+        ZabbixQuery<ZabbixHost, ZabbixHostWhere, ZabbixHostSort, ZabbixHostGetParameters> hosts = groups is null ? Client.Hosts.AsQuery() : Client.Hosts.Where(h => h.GroupId.In(groups));
+        await foreach (ZabbixHost host in hosts.Configure(static q => q.Output = s_hostFields).AsAsyncEnumerable(cancellationToken).ConfigureAwait(false))
         {
             if (host.HostName is { } name) yield return new ZabbixHostResource(Client, Selection with { Host = name, HostId = host.HostId });
         }

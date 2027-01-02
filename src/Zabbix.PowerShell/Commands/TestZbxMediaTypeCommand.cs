@@ -87,7 +87,7 @@ public sealed class TestZbxMediaTypeCommand : ZabbixServerWireCmdlet
     // values in their sort order, a webhook's by name; the other types have none.
     private async Task<ZabbixAlertParameters?> SavedParametersAsync(ulong mediaTypeId, CancellationToken cancellationToken)
     {
-        IReadOnlyList<ZabbixMediaType> found = await ZabbixClient.MediaTypes.ListAsync(new ZabbixMediaTypeGetParameters { MediaTypeIds = [mediaTypeId] }, cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<ZabbixMediaType> found = await ZabbixClient.MediaTypes.Where(m => m.MediaTypeId == mediaTypeId).ToListAsync(cancellationToken).ConfigureAwait(false);
         return found is [{ Parameters: { Count: > 0 } saved, Type: var kind }]
             ? kind switch
             {
