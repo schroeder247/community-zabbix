@@ -46,8 +46,12 @@ namespace RegistrationExamples
 """
 
 
+# What can't stand in a method, where the other fragments are compiled.
+DECLARATIONS = ("[assembly:", "public static TBuilder", "public sealed class QueueItems")
+
+
 def registration_example(text, index):
-    """Five unlabelled fragments form one library and two calls to its extension method."""
+    """The fragments that declare form one library, and two calls of its extension method are unlabelled."""
     attribute = ""
     if text.startswith("[assembly:"):
         attribute, _, text = text.partition("\n")
@@ -102,7 +106,7 @@ def surrounding_code(member, text):
     }
     if "services.AddZabbix" in text:
         candidates["services"] = "IServiceCollection"
-    if "uplink.UploadAsync(page" in text:
+    if re.search(r"uplink\.UploadAsync\(\s*page", text):
         candidates["page"] = "ZabbixProxyDataPage"
     for key, kind in candidates.items():
         declared = " " + key + " =" in text or (key == "queue" and "IOrderQueue queue" in text)
@@ -158,7 +162,7 @@ def compile_examples(tfm):
                 for code in blocks:
                     name = member.attrib["name"]
                     text = "".join(code.itertext()).strip()
-                    if code.tag == "code" and code.get("language") is None:
+                    if code.tag == "code" and (code.get("language") is None or text.startswith(DECLARATIONS)):
                         i = len(names)
                         (root / f"s{i}.cs").write_text(registration_example(text, i))
                         names.append(name)
