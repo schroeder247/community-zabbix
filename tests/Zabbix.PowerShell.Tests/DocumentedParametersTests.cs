@@ -48,6 +48,7 @@ public sealed partial class DocumentedParametersTests
                 && !Path.GetRelativePath(docs, file).Replace('\\', '/').StartsWith("reference/Community.", StringComparison.Ordinal))
             .Concat(Directory.EnumerateDirectories(Path.Combine(root, "src")).Select(project => Path.Combine(project, "README.md")).Where(File.Exists))
             .Append(Path.Combine(root, "README.md"))
+            .Append(Path.Combine(root, "index.md"))
             .Append(Path.Combine(root, "samples", "README.md"));
 
         int checkedCalls = 0;
