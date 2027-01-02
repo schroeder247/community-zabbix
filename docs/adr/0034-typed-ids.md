@@ -18,8 +18,9 @@ a host's `HostId`, an item's `HostId`, `Hosts.DeleteAsync(ulong id)`, a get's `G
 not say what it numbers, so a group's id goes where a host's belongs and the compiler is content:
 
 ```csharp
-ulong groupId = (await zabbix.HostGroups.ListAsync(q => q.Filter.Name = ["Linux"]))[0].GroupId!.Value;
-await zabbix.Hosts.DeleteAsync(groupId);          // compiles, and deletes whichever host has that number
+ulong groupId = (await zabbix.HostGroups
+    .ListAsync(q => q.Filter.Name = ["Linux"]))[0].GroupId!.Value;
+await zabbix.Hosts.DeleteAsync(groupId); // compiles, and deletes whichever host has that number
 ```
 
 `ZabbixId` failed for the opposite reason: one wrapper for every object said no more than `ulong` and cost a conversion.

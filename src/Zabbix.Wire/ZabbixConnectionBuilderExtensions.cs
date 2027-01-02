@@ -76,7 +76,8 @@ public static class ZabbixConnectionBuilderExtensions
         /// <exception cref="ArgumentException">The component has no name, or <paramref name="key"/> isn't 16 to 256 bytes.</exception>
         /// <example>
         /// <code language="csharp">
-        /// ZabbixPassiveProxy.CreateBuilder("dmz-proxy").WithVersion("7.4").WithPsk(key);   // identity "dmz-proxy"
+        /// // identity "dmz-proxy"
+        /// ZabbixPassiveProxy.CreateBuilder("dmz-proxy").WithVersion("7.4").WithPsk(key);
         /// </code>
         /// </example>
         public TBuilder WithPsk([ZabbixSecret] ReadOnlySpan<byte> key)
@@ -144,7 +145,9 @@ public static class ZabbixConnectionBuilderExtensions
         /// <exception cref="ArgumentNullException"><paramref name="certificate"/> is <see langword="null"/>.</exception>
         /// <example>
         /// <code language="csharp">
-        /// X509Certificate2Collection bundle = X509CertificateLoader.LoadPkcs12CollectionFromFile("web-01.pfx", password);
+        /// X509Certificate2Collection bundle = X509CertificateLoader.LoadPkcs12CollectionFromFile(
+        ///     "web-01.pfx",
+        ///     password);
         /// X509Certificate2 certificate = bundle.First(c =&gt; c.HasPrivateKey);
         /// builder.WithCertificate(certificate, [.. bundle.Where(c =&gt; !c.HasPrivateKey)]);
         /// </code>

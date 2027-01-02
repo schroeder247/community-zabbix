@@ -80,9 +80,10 @@ public static class ZabbixPassiveProxyBuilderExtensions
         /// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
         /// <example>
         /// <code language="csharp">
-        /// builder.OnConfiguration((context, cancellationToken) => ValueTask.FromResult(context.Incoming.Hosts.Count > 10_000
-        ///     ? ZabbixProxyConfigurationVerdict.Refuse("This proxy takes at most 10,000 hosts.")
-        ///     : ZabbixProxyConfigurationVerdict.Accepted));
+        /// builder.OnConfiguration((context, cancellationToken) =&gt; ValueTask.FromResult(
+        ///     context.Incoming.Hosts.Count &gt; 10_000
+        ///         ? ZabbixProxyConfigurationVerdict.Refuse("This proxy takes at most 10,000 hosts.")
+        ///         : ZabbixProxyConfigurationVerdict.Accepted));
         /// </code>
         /// </example>
         public TBuilder OnConfiguration(Func<ZabbixProxyConfigurationContext, CancellationToken, ValueTask<ZabbixProxyConfigurationVerdict>> handler)

@@ -29,7 +29,9 @@ public sealed record ZabbixApiCall
     /// <exception cref="JsonException">The parameters aren't a <typeparamref name="T"/>.</exception>
     /// <example>
     /// <code language="csharp">
-    /// ZabbixHostGetParameters get = api.Calls.Single(call => call.Method == ZabbixApiMethod.HostGet).ParametersAs&lt;ZabbixHostGetParameters&gt;();
+    /// ZabbixHostGetParameters get = api.Calls
+    ///     .Single(call =&gt; call.Method == ZabbixApiMethod.HostGet)
+    ///     .ParametersAs&lt;ZabbixHostGetParameters&gt;();
     /// </code>
     /// </example>
     public T ParametersAs<T>()

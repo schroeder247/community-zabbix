@@ -46,7 +46,9 @@ own.
 ```csharp
 using Community.Zabbix;
 
-await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    "https://zabbix.example/",
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 await using var wire = new ZabbixWireClient("zabbix.example");
 ```
 
@@ -124,16 +126,17 @@ var hosts = await zabbix.Hosts
     .Select(h => new { h.HostName, h.VisibleName, h.Tags, h.Interfaces })
     .ToListAsync();
 
-await File.WriteAllLinesAsync("hosts-report.csv",
-[
-    "HostName,VisibleName,IP,Tags",
-    .. hosts.Select(h =>
-    {
-        string ip = h.Interfaces?.FirstOrDefault()?.IP ?? "";
-        string tags = string.Join("; ", (h.Tags ?? []).Select(t => $"{t.Tag}={t.Value}"));
-        return $"{h.HostName},{h.VisibleName},{ip},\"{tags}\"";
-    }),
-]);
+await File.WriteAllLinesAsync(
+    "hosts-report.csv",
+    [
+        "HostName,VisibleName,IP,Tags",
+        .. hosts.Select(h =>
+        {
+            string ip = h.Interfaces?.FirstOrDefault()?.IP ?? "";
+            string tags = string.Join("; ", (h.Tags ?? []).Select(t => $"{t.Tag}={t.Value}"));
+            return $"{h.HostName},{h.VisibleName},{ip},\"{tags}\"";
+        }),
+    ]);
 ```
 
 **PowerShell**
@@ -191,7 +194,7 @@ IReadOnlySet<string> existing = await zabbix.Hosts.AsQuery()
 
 List<ZabbixHostCreateRequest> requests =
 [
-    .. from line in File.ReadLines("new-hosts.csv").Skip(1)     // Name,IP,Env
+    .. from line in File.ReadLines("new-hosts.csv").Skip(1) // Name,IP,Env
        let cols = line.Split(',')
        where !existing.Contains(cols[0])
        select new ZabbixHostCreateRequest(cols[0], [groupId])
@@ -204,7 +207,7 @@ List<ZabbixHostCreateRequest> requests =
 var progress = new ZabbixBatchProgress();
 try
 {
-    if (requests.Count > 0)     // the server refuses an empty create
+    if (requests.Count > 0) // the server refuses an empty create
     {
         await zabbix.Hosts.CreateAsync(requests, new ZabbixBatchOptions(progress)
         {
@@ -219,7 +222,8 @@ catch (ZabbixBatchException<ZabbixHostCreateRequest> batch)
     foreach (var (req, err) in batch.Failures)
         Console.Error.WriteLine($"{req.HostName}: {err.Message}");
 }
-Console.WriteLine($"ok={progress.Succeeded} failed={progress.Failed} unconfirmed={progress.Unconfirmed}");
+Console.WriteLine(
+    $"ok={progress.Succeeded} failed={progress.Failed} unconfirmed={progress.Unconfirmed}");
 ```
 
 **PowerShell**
@@ -348,7 +352,12 @@ await zabbix.Maintenances.CreateAsync(
     "Weekly patching",
     start,
     start.AddYears(1),
-    [ZabbixMaintenancePeriod.Weekly(new TimeOnly(22, 0), TimeSpan.FromHours(4), ZabbixWeekdays.Saturday)],
+    [
+        ZabbixMaintenancePeriod.Weekly(
+            new TimeOnly(22, 0),
+            TimeSpan.FromHours(4),
+            ZabbixWeekdays.Saturday)
+    ],
     m => m.Groups = [new(group)]);
 
 // Remove by query:
@@ -527,11 +536,15 @@ ZabbixHost host = await zabbix.Hosts.GetByNameAsync("web-01");
 if (host.HostId is { } hostId)
 {
     ZabbixItemId masterId = await zabbix.Hosts.ById(hostId).Items.CreateAsync(
-        raw, ZabbixItemType.Trapper,
+        raw,
+        ZabbixItemType.Trapper,
         i => i.TrapperHosts = [IPNetwork.Parse("10.0.0.0/8")]);
 
     ZabbixDiscoveryRuleId ruleId = await zabbix.DiscoveryRules.CreateAsync(
-        hostId, "Discover queues", ZabbixItemType.Dependent, ZabbixItemKey.Parse("queues.discovery"),
+        hostId,
+        "Discover queues",
+        ZabbixItemType.Dependent,
+        ZabbixItemKey.Parse("queues.discovery"),
         r =>
         {
             r.MasterItemId = masterId;
@@ -539,8 +552,12 @@ if (host.HostId is { } hostId)
         });
 
     await zabbix.ItemPrototypes.CreateAsync(new(
-        hostId, ruleId, "Queue depth ({#QUEUE})",
-        ZabbixItemType.Dependent, ZabbixItemKey.Parse("queues.depth[{#QUEUE}]"), ZabbixItemValueType.Float)
+        hostId,
+        ruleId,
+        "Queue depth ({#QUEUE})",
+        ZabbixItemType.Dependent,
+        ZabbixItemKey.Parse("queues.depth[{#QUEUE}]"),
+        ZabbixItemValueType.Float)
     {
         MasterItemId = masterId,
         Preprocessing =
@@ -554,7 +571,10 @@ if (host.HostId is { } hostId)
     });
 }
 
-await wire.SendAsync("web-01", raw, """[{"name":"orders","depth":14},{"name":"billing","depth":3}]""");
+await wire.SendAsync(
+    "web-01",
+    raw,
+    """[{"name":"orders","depth":14},{"name":"billing","depth":3}]""");
 ```
 
 **PowerShell**
@@ -610,7 +630,8 @@ if (tpl.TemplateId is { } templateId)
         ZabbixConfigurationImportRuleRequest.CreateAndUpdate);
 
     ZabbixConfigurationComparison diff = await zabbix.Configuration.ImportCompareAsync(import);
-    Console.WriteLine($"Templates added={diff.Templates?.Added?.Count ?? 0} updated={diff.Templates?.Updated?.Count ?? 0}");
+    Console.WriteLine(
+        $"Templates added={diff.Templates?.Added?.Count ?? 0} updated={diff.Templates?.Updated?.Count ?? 0}");
 
     await zabbix.Configuration.ImportAsync(import);
 }
@@ -689,17 +710,22 @@ print(len(trends), len(sli["periods"]))
 **C#**
 
 ```csharp
-await foreach (ZabbixTrend trend in zabbix.Hosts.ByName("web-01").Items.ByKey(ZabbixItemKeys.Cpu.Load())
+await foreach (ZabbixTrend trend in zabbix.Hosts.ByName("web-01")
+    .Items.ByKey(ZabbixItemKeys.Cpu.Load())
     .EnumerateTrendsAsync(TimeSpan.FromDays(7)))
 {
     Console.WriteLine($"{trend.Hour:u} avg={trend.Average:F2} max={trend.Maximum:F2}");
 }
 
-if ((await zabbix.Slas.Where(s => s.Name == "Business hours SLA").FirstOrDefaultAsync())?.SlaId is { } slaId)
+ZabbixSla? sla = await zabbix.Slas
+    .Where(s => s.Name == "Business hours SLA")
+    .FirstOrDefaultAsync();
+if (sla?.SlaId is { } slaId)
 {
     ZabbixSliReport report = await zabbix.Slas.GetSliAsync(new(slaId) { Periods = 4 });
     foreach (var (period, service, entry) in report.Cells())
-        Console.WriteLine($"{period.PeriodFrom:d} service={service} SLI={entry.Sli:F2}% downtime={entry.Downtime} budget={entry.ErrorBudget}");
+        Console.WriteLine(
+            $"{period.PeriodFrom:d} service={service} SLI={entry.Sli:F2}% downtime={entry.Downtime} budget={entry.ErrorBudget}");
 }
 ```
 
@@ -745,12 +771,15 @@ caller: here an administrator's, which the limited role never applies to.
 **C#**
 
 ```csharp
-ZabbixRoleId roleId = await zabbix.Roles.CreateAsync("Read-only API triage", ZabbixRoleType.User, r => r.Rules = new()
-{
-    ApiAccess = true,
-    ApiMode = ZabbixRoleRuleApiMode.Allow,
-    Api = [ZabbixApiMethod.HostGet.Name, ZabbixApiMethod.ProblemGet.Name],
-});
+ZabbixRoleId roleId = await zabbix.Roles.CreateAsync(
+    "Read-only API triage",
+    ZabbixRoleType.User,
+    r => r.Rules = new()
+    {
+        ApiAccess = true,
+        ApiMode = ZabbixRoleRuleApiMode.Allow,
+        Api = [ZabbixApiMethod.HostGet.Name, ZabbixApiMethod.ProblemGet.Name],
+    });
 
 ZabbixHostGroupId groupId = (await zabbix.HostGroups.GetByNameAsync("Web servers")).GroupId!.Value;
 ZabbixUserGroupId userGroupId = await zabbix.UserGroups.CreateAsync("Triage automation", g =>
@@ -769,7 +798,7 @@ await zabbix.Users.ById(botId).UpdateAsync(u =>
 
 ZabbixTokenId tokenId = await zabbix.Tokens.CreateAsync("triage-ci-token", t =>
 {
-    t.UserId = botId;                                    // without it, the token is the caller's
+    t.UserId = botId; // without it, the token is the caller's
     t.ExpiresAt = DateTimeOffset.UtcNow.AddDays(90);
 });
 string secret = (await zabbix.Tokens.GenerateAsync(tokenId)).Token
@@ -830,15 +859,22 @@ using Community.Zabbix.Requests;
 
 await zabbix.Correlations.CreateAsync(
     "Close superseded scope alerts",
-    new(ZabbixConditionEvaluationType.And,
-    [
-        new(ZabbixCorrelationConditionType.OldEventTag) { Tag = "scope" },
-        new(ZabbixCorrelationConditionType.EventTagPair) { OldTag = "scope", NewTag = "scope" },
-    ]),
+    new(
+        ZabbixConditionEvaluationType.And,
+        [
+            new(ZabbixCorrelationConditionType.OldEventTag) { Tag = "scope" },
+            new(ZabbixCorrelationConditionType.EventTagPair) { OldTag = "scope", NewTag = "scope" },
+        ]),
     [new(ZabbixCorrelationOperationType.Old)]);
 
-foreach (ZabbixProxyGroup pg in await zabbix.ProxyGroups.AsQuery().Include(p => p.Proxies).ToListAsync())
-    Console.WriteLine($"{pg.Name}: {pg.State} ({pg.Proxies?.Count ?? 0} proxies, min online {pg.MinOnline})");
+var proxyGroups = await zabbix.ProxyGroups.AsQuery()
+    .Include(p => p.Proxies)
+    .ToListAsync();
+foreach (ZabbixProxyGroup pg in proxyGroups)
+{
+    Console.WriteLine(
+        $"{pg.Name}: {pg.State} ({pg.Proxies?.Count ?? 0} proxies, min online {pg.MinOnline})");
+}
 ```
 
 **PowerShell**
@@ -891,14 +927,18 @@ await foreach (ZabbixValue value in watcher)
 using Community.Zabbix;
 
 using var stop = new CancellationTokenSource();
-Console.CancelKeyPress += (_, press) => { press.Cancel = true; stop.Cancel(); };
+Console.CancelKeyPress += (_, press) =>
+{
+    press.Cancel = true;
+    stop.Cancel();
+};
 
 ZabbixItemKey<long> memory = new("app.memory");
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
     .AddServerActive("zabbix.example")
     .AddPoll(memory, TimeSpan.FromSeconds(30), () => GC.GetTotalMemory(false))
     .Build();
-await agent.RunAsync(stop.Token);                        // starts the agent, and stops it at Ctrl+C
+await agent.RunAsync(stop.Token); // starts the agent, and stops it at Ctrl+C
 ```
 
 `RunAsync` sends what the agent still holds before it returns. After `StartAsync` alone, the program would end at once.
@@ -917,7 +957,8 @@ app.MapZabbixConnector("/zabbix/connector", records.Writer, new ZabbixConnectorO
 {
     BearerToken = Environment.GetEnvironmentVariable("ZABBIX_CONNECTOR_TOKEN"),
 });
-app.Lifetime.ApplicationStopping.Register(() => records.Writer.TryComplete());   // Ctrl+C ends the loop below
+// Ctrl+C ends the loop below
+app.Lifetime.ApplicationStopping.Register(() => records.Writer.TryComplete());
 
 await app.StartAsync();
 await foreach (ZabbixConnectorRecord record in records.Reader.ReadAllAsync())

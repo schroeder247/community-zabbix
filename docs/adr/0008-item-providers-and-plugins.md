@@ -88,16 +88,18 @@ public abstract class ZabbixItemProvider
     public abstract IReadOnlyList<ZabbixItemDefinition> Items { get; }
 
     /// The value of one key, or why it is not supported.
-    public abstract ValueTask<ZabbixAgentAnswer> GetValueAsync(ZabbixItemKey key, CancellationToken cancellationToken);
+    public abstract ValueTask<ZabbixAgentAnswer> GetValueAsync(
+        ZabbixItemKey key,
+        CancellationToken cancellationToken);
 }
 
 /// A key's name, what it measures, and a key to try it with (ZBX_METRIC's test parameter).
 public sealed record ZabbixItemDefinition
 {
-    public ZabbixItemDefinition(string keyName, string description);   // a name without parameters
+    public ZabbixItemDefinition(string keyName, string description); // a name without parameters
     public string KeyName { get; }
     public string Description { get; }
-    public string? TestKey { get; init; }                               // a key of the same name
+    public string? TestKey { get; init; } // a key of the same name
 }
 ```
 
@@ -112,11 +114,14 @@ public sealed record ZabbixItemDefinition
   offers one registration for both agents:
 
 ```csharp
-public static TBuilder AddSqlServerItems<TBuilder>(this TBuilder builder, Action<SqlServerItemsOptions>? configure = null)
+public static TBuilder AddSqlServerItems<TBuilder>(
+    this TBuilder builder,
+    Action<SqlServerItemsOptions>? configure = null)
     where TBuilder : IZabbixItemsBuilder
 {
-    string agent = builder.Name;                                       // the factory below captures it
-    if (configure is not null) builder.Services.Configure(agent, configure);
+    string agent = builder.Name; // the factory below captures it
+    if (configure is not null)
+        builder.Services.Configure(agent, configure);
     builder.AddItems(services => new SqlServerItems(
         services.GetRequiredService<IOptionsMonitor<SqlServerItemsOptions>>().Get(agent)));
     return builder;
@@ -136,9 +141,9 @@ Zabbix agent 2's interfaces map onto what .NET already has, so the contract adds
 ```csharp
 await using ZabbixRunner agent = await ZabbixRunner.StartActiveAgentAsync("web-01", a => a
     .SendTo("zbx-server-01")
-    .AddSqlServerItems(o => o.ConnectionString = connectionString)    // a library's registration
-    .AddItems<DiskItems>()                                            // a provider built by the container
-    .AddHandler("app.version", _ => "2.4.1"));                        // one key, as before
+    .AddSqlServerItems(o => o.ConnectionString = connectionString) // a library's registration
+    .AddItems<DiskItems>() // a provider built by the container
+    .AddHandler("app.version", _ => "2.4.1")); // one key, as before
 ```
 
 - **One table.** At start the agent adds each provider's `Items` to its table, each name answered by the provider's

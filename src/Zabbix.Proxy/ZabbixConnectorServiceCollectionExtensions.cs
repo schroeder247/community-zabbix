@@ -29,7 +29,9 @@ public static class ZabbixConnectorServiceCollectionExtensions
     /// <exception cref="ArgumentNullException"><paramref name="services"/> or <paramref name="configure"/> is <see langword="null"/>.</exception>
     /// <example>
     /// <code language="csharp">
-    /// builder.Services.AddZabbixConnector(options => options.BearerToken = builder.Configuration["Zabbix:ConnectorToken"]);
+    /// builder.Services
+    ///     .AddZabbixConnector(options =&gt;
+    ///         options.BearerToken = builder.Configuration["Zabbix:ConnectorToken"]);
     /// </code>
     /// </example>
     public static IServiceCollection AddZabbixConnector(this IServiceCollection services, Action<ZabbixConnectorOptions> configure)

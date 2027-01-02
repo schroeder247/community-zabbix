@@ -40,7 +40,8 @@ namespace Community.Zabbix;
 ///     orderby h.VisibleName
 ///     select new { h.HostId, h.VisibleName };
 ///
-/// foreach (var host in await web.Take(10).ToListAsync()) Console.WriteLine(host.VisibleName);
+/// foreach (var host in await web.Take(10).ToListAsync())
+///     Console.WriteLine(host.VisibleName);
 /// </code>
 /// </example>
 [SuppressMessage("Naming", "CA1711:Identifiers should not have incorrect suffix", Justification = "Not a collection: the query's name is what it is.")]

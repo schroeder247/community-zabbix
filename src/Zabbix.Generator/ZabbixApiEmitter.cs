@@ -2171,7 +2171,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         code.Append("    /// <exception cref=\"global::System.ArgumentOutOfRangeException\">The limit is below 1.</exception>\n");
         code.Append(throws);
         code.Append(remarks);
-        code.Append(Example("await foreach (var " + item + " in zabbix." + service.Property + ".EnumerateAsync(q => q." + limit + " = 20_000))", "{", "    // each page is read when the loop reaches it", "}"));
+        code.Append(Example(Call("await foreach (var " + item + " in zabbix." + service.Property, ".EnumerateAsync(q => q." + limit + " = 20_000))"), "{", "    // each page is read when the loop reaches it", "}"));
         code.Append(Manual(m));
         code.Append(Versioning(m.Since, m.Removed, m.Replacement, "    "));
         code.Append("    public virtual global::System.Collections.Generic.IAsyncEnumerable<").Append(p.Record).Append("> EnumerateAsync(global::System.Action<").Append(parameters).Append("> configure, ").Append(Token).Append(" cancellationToken = default)\n    {\n");
@@ -2243,7 +2243,7 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
         code.Append("    /// <returns>The object, or <see langword=\"null\"/> when the server has none with that id that the caller may read.</returns>\n");
         code.Append(Throws(m.Api, Gated(service, m), VersionedFields(service, m)));
         code.Append(Remarks(m, emulated: false));
-        code.Append(Example("var " + variable + " = await zabbix." + service.Property + ".FindAsync(" + variable + "Id);", "if (" + variable + " is null)", "{", "    // no such " + Nouns(service).One + ", or the caller may not read it", "}"));
+        code.Append(Example(Call("var " + variable + " = await zabbix." + service.Property, ".FindAsync(" + variable + "Id);"), "if (" + variable + " is null)", "{", "    // no such " + Nouns(service).One + ", or the caller may not read it", "}"));
         code.Append(Manual(m));
         code.Append(Versioning(m.Since, m.Removed, m.Replacement, "    "));
         code.Append("    public virtual async global::System.Threading.Tasks.Task<").Append(element).Append("?> FindAsync(").Append(OwnId(service)).Append(" id, global::System.Threading.CancellationToken cancellationToken = default)\n    {\n");

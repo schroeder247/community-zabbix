@@ -65,22 +65,29 @@ agent through the host's agent interface.
 
 ```csharp
 using Community.Zabbix;
-using Community.Zabbix.Requests;   // names the item's request
+using Community.Zabbix.Requests; // names the item's request
 
-await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    "https://zabbix.example/",
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
 ZabbixHostResource host = zabbix.Hosts.ByName("web-01");
 ZabbixHostId hostId = (await host.GetAsync()).HostId!.Value;
-ZabbixHostInterfaceId agent = (await zabbix.HostInterfaces.Where(i => i.HostId == hostId).FirstAsync()).InterfaceId!.Value;
+ZabbixHostInterfaceId agent = (await zabbix.HostInterfaces
+    .Where(i => i.HostId == hostId)
+    .FirstAsync()).InterfaceId!.Value;
 Action<ZabbixItemCreateRequest> polled = item =>
 {
-    item.InterfaceId = agent;                     // the interface the server polls the item through
-    item.Delay = TimeSpan.FromSeconds(30);        // how often
+    item.InterfaceId = agent;              // the interface the server polls the item through
+    item.Delay = TimeSpan.FromSeconds(30); // how often
 };
 
-await host.Items.CreateAsync(ZabbixItemKeys.Cpu.Load(), ZabbixItemType.Zabbix, polled);               // system.cpu.load[all,avg1]
-await host.Items.CreateAsync(ZabbixItemKeys.Host.Uptime, ZabbixItemType.Zabbix, polled);              // system.uptime
-await host.Items.CreateAsync(ZabbixItemKeys.Disk.FreePercent("/"), ZabbixItemType.Zabbix, polled);    // vfs.fs.size[/,pfree]
+// system.cpu.load[all,avg1]
+await host.Items.CreateAsync(ZabbixItemKeys.Cpu.Load(), ZabbixItemType.Zabbix, polled);
+// system.uptime
+await host.Items.CreateAsync(ZabbixItemKeys.Host.Uptime, ZabbixItemType.Zabbix, polled);
+// vfs.fs.size[/,pfree]
+await host.Items.CreateAsync(ZabbixItemKeys.Disk.FreePercent("/"), ZabbixItemType.Zabbix, polled);
 ```
 
 The first values arrive within a minute.
@@ -113,7 +120,9 @@ The first values arrive within a minute.
 ## Read the latest values
 
 ```csharp
-ZabbixValue uptime = await zabbix.Hosts.ByName("web-01").Items.ByKey("system.uptime").GetLastAsync();
+ZabbixValue uptime = await zabbix.Hosts.ByName("web-01")
+    .Items.ByKey("system.uptime")
+    .GetLastAsync();
 ```
 
 - `EnumerateLastValuesAsync` pages `item.get` and yields each item’s last value. `item.get` fills the last value from the
@@ -125,7 +134,8 @@ ZabbixValue uptime = await zabbix.Hosts.ByName("web-01").Items.ByKey("system.upt
 ## Read history
 
 ```csharp
-ZabbixHostItemResource load = zabbix.Hosts.ByName("web-01").Items.ByKey("system.cpu.load[all,avg1]");
+ZabbixHostItemResource load = zabbix.Hosts.ByName("web-01")
+    .Items.ByKey("system.cpu.load[all,avg1]");
 
 await foreach (ZabbixValue value in load.EnumerateHistoryAsync(DateTimeOffset.UtcNow.AddHours(-1)))
     Console.WriteLine(value);
@@ -151,7 +161,8 @@ item, and keeps them after the history is gone. `EnumerateTrendsAsync` takes the
 
 ```csharp
 await foreach (ZabbixTrend hour in load.EnumerateTrendsAsync(TimeSpan.FromDays(30)))
-    Console.WriteLine($"{hour.Hour:u}: {hour.Minimum} to {hour.Maximum}, {hour.Average} on average");
+    Console.WriteLine(
+        $"{hour.Hour:u}: {hour.Minimum} to {hour.Maximum}, {hour.Average} on average");
 ```
 
 The server writes an hour's trend when the hour is over, so an item you have just created has none yet. Items that aren't numeric
@@ -163,7 +174,9 @@ Each enumeration reads the server again: two `await foreach` over one sequence a
 twice.
 
 ```csharp
-List<ZabbixValue> values = await zabbix.Hosts.ByName("web-01").EnumerateLastValuesAsync().ToListAsync();
+List<ZabbixValue> values = await zabbix.Hosts.ByName("web-01")
+    .EnumerateLastValuesAsync()
+    .ToListAsync();
 ```
 
 ## List hosts and items
@@ -185,7 +198,8 @@ await foreach (ZabbixHostResource host in zabbix.HostGroups.ByName("Linux server
 
 ```csharp
 ZabbixHostResource web = zabbix.Hosts.ByName("web-01");
-if (!await web.ExistsAsync()) return;
+if (!await web.ExistsAsync())
+    return;
 ```
 
 - The first read of a resource whose host, group, or item doesn't exist throws `ZabbixNotFoundException`, a `KeyNotFoundException`. Its
@@ -200,7 +214,8 @@ if (!await web.ExistsAsync()) return;
 ```csharp
 using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(5));
 
-await using ZabbixWatcher watcher = zabbix.HostGroups.ByName("Linux servers").Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
+await using ZabbixWatcher watcher = zabbix.HostGroups.ByName("Linux servers")
+    .Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
 try
 {
     await foreach (ZabbixValue changed in watcher.WithCancellation(stop.Token))
@@ -208,7 +223,8 @@ try
 }
 catch (OperationCanceledException) when (stop.IsCancellationRequested)
 {
-    Console.WriteLine($"{watcher.SucceededPollCount} polls, {watcher.FailedPollCount} failed, {watcher.DroppedCount} dropped");
+    Console.WriteLine(
+        $"{watcher.SucceededPollCount} polls, {watcher.FailedPollCount} failed, {watcher.DroppedCount} dropped");
 }
 ```
 
@@ -274,13 +290,17 @@ declare your own.
 ZabbixItemKey<long> requests = new("app.requests");
 
 long count = await zabbix.Hosts.ByName("web-01").GetLastAsync(requests);
-double free = await zabbix.Hosts.ByName("web-01").GetLastAsync(ZabbixItemKeys.Disk.FreePercent("/"));
+double free = await zabbix.Hosts.ByName("web-01")
+    .GetLastAsync(ZabbixItemKeys.Disk.FreePercent("/"));
 
 if (await zabbix.Hosts.ByName("web-01").FindLastAsync(requests) is { } last)
     Console.WriteLine($"{last.Value} at {last.Clock:u}");
 
-await foreach (ZabbixSample<long> sample in zabbix.Hosts.ByName("web-01").EnumerateHistoryAsync(requests, TimeSpan.FromHours(1)))
+await foreach (ZabbixSample<long> sample in zabbix.Hosts.ByName("web-01")
+    .EnumerateHistoryAsync(requests, TimeSpan.FromHours(1)))
+{
     Console.WriteLine($"{sample.Clock:u} {sample.Value}");
+}
 ```
 
 - `GetLastAsync` throws `ZabbixNotFoundException` when the item has no value, and `FindLastAsync` returns `null`.
@@ -294,7 +314,7 @@ await foreach (ZabbixSample<long> sample in zabbix.Hosts.ByName("web-01").Enumer
 The reads that mix items yield `ZabbixValue`, and its `As<T>` reads the value as a type:
 
 ```csharp
-ZabbixItemKey key = ZabbixItemKey.Create("vfs.fs.size", "/", "pfree");   // vfs.fs.size[/,pfree]
+ZabbixItemKey key = ZabbixItemKey.Create("vfs.fs.size", "/", "pfree"); // vfs.fs.size[/,pfree]
 
 if (await zabbix.Hosts.ByName("web-01").Items.ByKey(key).FindLastAsync() is { } last)
     Console.WriteLine($"{key.Name}: {last.As<double>():0.0} % free at {last.Clock:u}");
@@ -328,7 +348,9 @@ The tree reads values by host, group and key. For any other condition, query an 
 `trend.get` reads an item's trends by its id:
 
 ```csharp
-ZabbixItem cpu = await zabbix.Hosts.ByName("web-01").Items.ByKey("system.cpu.load[all,avg1]").GetAsync();
+ZabbixItem cpu = await zabbix.Hosts.ByName("web-01")
+    .Items.ByKey("system.cpu.load[all,avg1]")
+    .GetAsync();
 
 var hours = await zabbix.Trends
     .Where(t => t.ItemId == cpu.ItemId!.Value && t.Clock >= DateTimeOffset.UtcNow.AddDays(-7))
@@ -356,8 +378,10 @@ internal sealed class GroupWatch(IZabbixClientFactory clients) : BackgroundServi
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        ZabbixHostGroupResource group = clients.CreateClient("prod").HostGroups.ByName("Linux servers");
-        await using ZabbixWatcher watcher = group.Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
+        ZabbixHostGroupResource group = clients.CreateClient("prod")
+            .HostGroups.ByName("Linux servers");
+        await using ZabbixWatcher watcher = group.Watch(
+            new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
 
         await foreach (ZabbixValue value in watcher.WithCancellation(stoppingToken))
             Console.WriteLine(value);
@@ -433,10 +457,12 @@ See [Handle a missing host, group, or item](#handle-a-missing-host-group-or-item
 using System.Net;
 using Community.Zabbix;
 
-await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    "https://zabbix.example/",
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
 ZabbixItemKey<ulong> depth = new("app.queue.depth");
-ZabbixHostResource host = zabbix.Hosts.ByName("window-01");                                         // makes no call
+ZabbixHostResource host = zabbix.Hosts.ByName("window-01"); // makes no call
 
 try
 {
@@ -447,12 +473,14 @@ catch (ZabbixNotFoundException missing)
     Console.WriteLine($"missing {missing.ObjectType}: {missing.Name}");
 }
 
-ZabbixHostGroup group = await zabbix.HostGroups.GetByNameAsync("Linux servers");             // on every new server
+// on every new server
+ZabbixHostGroup group = await zabbix.HostGroups.GetByNameAsync("Linux servers");
 ZabbixHostId hostId = await zabbix.Hosts.CreateAsync("window-01", [group.GroupId!.Value]);
 try
 {
     await zabbix.Items.CreateAsync(hostId, depth, ZabbixItemType.Trapper, item =>
-        item.TrapperHosts = [IPNetwork.Parse("0.0.0.0/0"), IPNetwork.Parse("::/0")]);    // a lab only: anyone may send
+        // a lab only: anyone may send
+        item.TrapperHosts = [IPNetwork.Parse("0.0.0.0/0"), IPNetwork.Parse("::/0")]);
     Console.WriteLine(await host.FindLastAsync(depth) is null ? "no value yet" : "has a value");
 
     DateTimeOffset now = DateTimeOffset.UtcNow;
@@ -465,14 +493,18 @@ try
     int refused = values.Count;
     for (int attempt = 0; attempt < 12 && refused > 0; attempt++)
     {
-        await Task.Delay(TimeSpan.FromSeconds(5));                                       // the server learns of the item
+        await Task.Delay(TimeSpan.FromSeconds(5)); // the server learns of the item
         ZabbixHistoryPushResult result = await zabbix.History.PushAsync(values);
         refused = (result.Values ?? []).Count(row => row.Error is not null);
     }
 
-    await Task.Delay(TimeSpan.FromSeconds(5));                                           // and writes the history
-    await foreach (ZabbixSample<ulong> sample in host.EnumerateHistoryAsync(depth, TimeSpan.FromHours(1)))
+    await Task.Delay(TimeSpan.FromSeconds(5)); // and writes the history
+    await foreach (ZabbixSample<ulong> sample in host.EnumerateHistoryAsync(
+        depth,
+        TimeSpan.FromHours(1)))
+    {
         Console.WriteLine(sample.Value);
+    }
 }
 finally
 {

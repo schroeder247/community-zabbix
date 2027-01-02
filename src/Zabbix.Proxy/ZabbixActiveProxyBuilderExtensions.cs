@@ -41,7 +41,8 @@ public static class ZabbixActiveProxyBuilderExtensions
         /// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="null"/>.</exception>
         /// <example>
         /// <code language="csharp">
-        /// builder.WithServer("zbx-server-01").WithServer("zbx-server-02");   // one HA cluster: tried in this order
+        /// // one HA cluster: tried in this order
+        /// builder.WithServer("zbx-server-01").WithServer("zbx-server-02");
         /// </code>
         /// </example>
         public TBuilder WithServer(string node)

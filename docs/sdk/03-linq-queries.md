@@ -177,7 +177,7 @@ can be kept and built on.
 
 ```csharp
 var linux = zabbix.Hosts.Where(h => h.GroupId.In(2UL));
-var webLinux = linux.Where(h => h.VisibleName.Contains("web"));   // linux is unchanged
+var webLinux = linux.Where(h => h.VisibleName.Contains("web")); // linux is unchanged
 ```
 
 ## Write conditions
@@ -244,7 +244,8 @@ fraction of a second is rounded inward.
 ```csharp
 var lastHour = zabbix.Alerts.Where(a => a.Clock >= DateTimeOffset.UtcNow.AddHours(-1));
 var newer = zabbix.Events.Where(e => e.EventId > lastSeenEventId);
-var severe = zabbix.Triggers.Where(t => t.MinSeverity >= ZabbixSeverity.High);   // min_severity: a lower bound only
+// min_severity: a lower bound only
+var severe = zabbix.Triggers.Where(t => t.MinSeverity >= ZabbixSeverity.High);
 ```
 
 ## Sort, limit, and choose fields
@@ -264,7 +265,7 @@ var names = await zabbix.Hosts
 
 var withGroups = await zabbix.Hosts
     .Where(h => h.VisibleName.StartsWith("web"))
-    .Include(h => h.HostGroups)                     // selectHostGroups: extend
+    .Include(h => h.HostGroups) // selectHostGroups: extend
     .ToListAsync();
 
 // Put the type after all top-level statements or in its own file.
@@ -311,7 +312,7 @@ IReadOnlyDictionary<string, ZabbixHostId> idByName = await zabbix.Hosts.AsQuery(
     .ToDictionaryAsync(h => h.HostName!, h => h.HostId!.Value);
 
 IReadOnlySet<string> names = await zabbix.Hosts.AsQuery()
-    .Select(h => h.HostName!)                       // reads only the name
+    .Select(h => h.HostName!) // reads only the name
     .ToHashSetAsync();
 ```
 
@@ -344,15 +345,19 @@ IReadOnlyList<ZabbixHostId> deleted = await zabbix.Hosts
     .Where(h => h.VisibleName.StartsWith("tmp-") && h.Status == ZabbixHostStatus.Disabled)
     .DeleteAsync();
 
-ZabbixHostId web02 = (await zabbix.Hosts.GetByNameAsync("web-02")).HostId!.Value;   // chapter 2's host
+// chapter 2's host
+ZabbixHostId web02 = (await zabbix.Hosts.GetByNameAsync("web-02")).HostId!.Value;
 await zabbix.Items
     .Where(i => i.HostId == web02 && i.Key.StartsWith("orders."))
-    .UpdateAsync(i => i.Status = ZabbixItemStatus.Disabled);   // one item.update: [{itemid, status}, ...]
+    // one item.update: [{itemid, status}, ...]
+    .UpdateAsync(i => i.Status = ZabbixItemStatus.Disabled);
 
-ZabbixHostGroupId servers = (await zabbix.HostGroups.GetByNameAsync("Linux servers")).GroupId!.Value;
+ZabbixHostGroupId servers =
+    (await zabbix.HostGroups.GetByNameAsync("Linux servers")).GroupId!.Value;
 await zabbix.Hosts
     .Where(h => h.HostName.StartsWith("web-"))
-    .MassAddAsync(r => r.Groups = [servers]);   // one host.massadd: hosts [{hostid}, ...], groups [{groupid}]
+    // one host.massadd: hosts [{hostid}, ...], groups [{groupid}]
+    .MassAddAsync(r => r.Groups = [servers]);
 
 await zabbix.Problems
     .Where(p => p.Tags["team"] == "web" && !p.Acknowledged)
@@ -360,7 +365,7 @@ await zabbix.Problems
 
 IReadOnlyDictionary<ulong, long> perTrigger = await zabbix.Events
     .Where(e => e.Severity == ZabbixSeverity.High)
-    .CountByObjectAsync();                          // countOutput with groupBy: ["objectid"]
+    .CountByObjectAsync(); // countOutput with groupBy: ["objectid"]
 ```
 
 | Method | On | Sends |
@@ -383,15 +388,25 @@ acts on one record a call, in the order the query reads them, and stops at the f
 ```csharp
 try
 {
-    await zabbix.Hosts.Where(h => h.VisibleName.StartsWith("tmp-")).WithBatchSize(1).DeleteAsync();
+    await zabbix.Hosts
+        .Where(h => h.VisibleName.StartsWith("tmp-"))
+        .WithBatchSize(1)
+        .DeleteAsync();
 }
 catch (ZabbixBatchException<ZabbixHostId> failure)
 {
-    // failure.Succeeded were deleted, failure.Failed was refused (failure.InnerException says why), failure.NotSent remain
+    // failure.Succeeded were deleted, failure.Failed was refused (failure.InnerException says why),
+    // failure.NotSent remain
 }
 
-await zabbix.Hosts.Where(h => h.VisibleName.StartsWith("tmp-"))
-    .WithBatchOptions(o => { o.BatchSize = 50; o.MaxDegreeOfParallelism = 4; o.FailurePolicy = ZabbixBatchFailurePolicy.Bisect; })
+await zabbix.Hosts
+    .Where(h => h.VisibleName.StartsWith("tmp-"))
+    .WithBatchOptions(o =>
+    {
+        o.BatchSize = 50;
+        o.MaxDegreeOfParallelism = 4;
+        o.FailurePolicy = ZabbixBatchFailurePolicy.Bisect;
+    })
     .UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled);
 ```
 
@@ -607,7 +622,9 @@ A filter field compares with `==` or `In(...)`. See [Write conditions](#write-co
 ```csharp
 using Community.Zabbix;
 
-await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    "https://zabbix.example/",
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
 var disabled = await zabbix.Hosts
     .Where(h => h.Status == ZabbixHostStatus.Disabled)

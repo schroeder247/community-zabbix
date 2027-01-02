@@ -51,9 +51,13 @@ using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 
 using TracerProvider traces = Sdk.CreateTracerProviderBuilder()
-    .AddSource(ZabbixTelemetryNames.Subscription).AddOtlpExporter().Build();            // "Community.Zabbix.*"
+    .AddSource(ZabbixTelemetryNames.Subscription)
+    .AddOtlpExporter()
+    .Build(); // "Community.Zabbix.*"
 using MeterProvider metrics = Sdk.CreateMeterProviderBuilder()
-    .AddMeter(ZabbixTelemetryNames.Subscription).AddOtlpExporter().Build();
+    .AddMeter(ZabbixTelemetryNames.Subscription)
+    .AddOtlpExporter()
+    .Build();
 ```
 
 - The sources and meters are process-wide, so these providers see every client and agent in the process.
@@ -80,17 +84,18 @@ using OpenTelemetry.Logs;
 using ILoggerFactory loggers = LoggerFactory.Create(logging =>
 {
     logging.EnableRedaction().AddOpenTelemetry(o => o.AddOtlpExporter());
-    logging.Services.AddRedaction(redaction => redaction.SetZabbixRedactors());         // secrets and item keys stay out
+    // secrets and item keys stay out
+    logging.Services.AddRedaction(redaction => redaction.SetZabbixRedactors());
 });
 
 await using ZabbixClient client = ZabbixClient.CreateBuilder()
     .WithEndpoint("https://zabbix.example/")
     .WithToken(apiToken)
-    .UseLogging(loggers)                                                              // where the client logs
+    .UseLogging(loggers) // where the client logs
     .Build();
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
     .AddServerActive("zbx-server-01")
-    .UseLogging(loggers)                                                              // where the agent logs
+    .UseLogging(loggers) // where the agent logs
     .Build();
 ```
 
@@ -115,9 +120,13 @@ changes fails your build and not your dashboard:
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Community.Zabbix;
 
-using var values = new MetricCollector<long>(meters, ZabbixTelemetryNames.Agent, ZabbixTelemetryNames.Instruments.AgentValues);
+using var values = new MetricCollector<long>(
+    meters,
+    ZabbixTelemetryNames.Agent,
+    ZabbixTelemetryNames.Instruments.AgentValues);
 // ... run the agent ...
-object? outcome = values.LastMeasurement?.Tags[ZabbixTelemetryNames.Tags.AgentDeliveryOutcome];            // "delivered"
+// "delivered"
+object? outcome = values.LastMeasurement?.Tags[ZabbixTelemetryNames.Tags.AgentDeliveryOutcome];
 ```
 
 The attributes an OpenTelemetry convention defines, such as `server.address`, `error.type`, `rpc.method` and `network.type`, keep the
@@ -284,7 +293,10 @@ using OpenTelemetry;
 using OpenTelemetry.Metrics;
 
 using MeterProvider metrics = Sdk.CreateMeterProviderBuilder()
-    .AddMeter("Polly").AddMeter(ZabbixTelemetryNames.Subscription).AddOtlpExporter().Build();
+    .AddMeter("Polly")
+    .AddMeter(ZabbixTelemetryNames.Subscription)
+    .AddOtlpExporter()
+    .Build();
 ```
 
 | Tag | What it holds |
@@ -334,7 +346,7 @@ using Community.Zabbix;
 builder.Logging.EnableRedaction();
 builder.Services.AddRedaction(redaction => redaction
     .SetZabbixRedactors()
-    .SetRedactor<NullRedactor>(ZabbixDataClassifications.ItemKey));   // trusted sinks only
+    .SetRedactor<NullRedactor>(ZabbixDataClassifications.ItemKey)); // trusted sinks only
 ```
 
 `ZabbixDataClassifications.PeerText` passed through the same way shows why a server refused a request: event 3201 then ends in
@@ -366,15 +378,15 @@ The host's own builder subscribes once, for every registration:
 
 ```csharp
 using Community.Zabbix;
-using OpenTelemetry;                                 // UseOtlpExporter
+using OpenTelemetry; // UseOtlpExporter
 
 builder.Logging.EnableRedaction();
 builder.Services.AddRedaction(redaction => redaction.SetZabbixRedactors());
 builder.Services.AddOpenTelemetry()
-    .WithTracing(t => t.AddSource(ZabbixTelemetryNames.Subscription))      // "Community.Zabbix.*"
+    .WithTracing(t => t.AddSource(ZabbixTelemetryNames.Subscription)) // "Community.Zabbix.*"
     .WithMetrics(m => m.AddMeter(ZabbixTelemetryNames.Subscription))
     .WithLogging()
-    .UseOtlpExporter();                    // reads OTEL_EXPORTER_OTLP_ENDPOINT and the other OTEL_* variables
+    .UseOtlpExporter(); // reads OTEL_EXPORTER_OTLP_ENDPOINT and the other OTEL_* variables
 ```
 
 ## Try it
@@ -404,9 +416,12 @@ using OpenTelemetry.Trace;
 
 using ActivitySource lab = new("Lab");
 using TracerProvider traces = Sdk.CreateTracerProviderBuilder()
-    .AddSource("Lab").AddSource(ZabbixTelemetryNames.Subscription).AddOtlpExporter().Build();
+    .AddSource("Lab")
+    .AddSource(ZabbixTelemetryNames.Subscription)
+    .AddOtlpExporter()
+    .Build();
 
-await using var wire = new ZabbixWireClient("localhost:10099");              // nothing listens here
+await using var wire = new ZabbixWireClient("localhost:10099"); // nothing listens here
 using (Activity? call = lab.StartActivity("send one value"))
 {
     try

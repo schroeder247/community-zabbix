@@ -51,13 +51,22 @@ item once, with the API client of [chapter 2](02-api-client.md), in a program of
 using System.Net;
 using Community.Zabbix;
 
-await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    "https://zabbix.example/",
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
-ZabbixHostGroup group = await zabbix.HostGroups.GetByNameAsync("Linux servers");                  // a group every new server has
-await zabbix.Hosts.CreateAsync("web-01", [group.GroupId!.Value],
-    host => host.Interfaces = [ZabbixInterface.Agent("zabbix-agent")]);                        // the lab's agent: chapter 6 reads it
-await zabbix.Hosts.ByName("web-01").Items.CreateAsync(new ZabbixItemKey<long>("app.requests"), ZabbixItemType.Trapper,
-    item => item.TrapperHosts = [IPNetwork.Parse("0.0.0.0/0"), IPNetwork.Parse("::/0")]);       // any sender: a lab server only
+// a group every new server has
+ZabbixHostGroup group = await zabbix.HostGroups.GetByNameAsync("Linux servers");
+await zabbix.Hosts.CreateAsync(
+    "web-01",
+    [group.GroupId!.Value],
+    // the lab's agent: chapter 6 reads it
+    host => host.Interfaces = [ZabbixInterface.Agent("zabbix-agent")]);
+await zabbix.Hosts.ByName("web-01").Items.CreateAsync(
+    new ZabbixItemKey<long>("app.requests"),
+    ZabbixItemType.Trapper,
+    // any sender: a lab server only
+    item => item.TrapperHosts = [IPNetwork.Parse("0.0.0.0/0"), IPNetwork.Parse("::/0")]);
 ```
 
 The interface names the lab's own agent as the server reaches it: `zabbix-agent` among the four containers, and
@@ -105,7 +114,11 @@ item with that key must exist on the server.
 ZabbixValue[] values =
 [
     new ZabbixValue("web-01", "app.requests", 42, DateTimeOffset.UtcNow),
-    new ZabbixValue("web-01", "app.status", "collector down", DateTimeOffset.UtcNow) { IsSupported = false },   // the reason
+    // the reason
+    new ZabbixValue("web-01", "app.status", "collector down", DateTimeOffset.UtcNow)
+    {
+        IsSupported = false
+    },
 ];
 
 ZabbixSenderResponse sent = await wire.SendAsync(values);
@@ -159,7 +172,8 @@ above, and `cancellationToken` is your own:
 try
 {
     ZabbixSenderResponse sent = await wire.SendAsync(values, cancellationToken);
-    if (sent.HasFailures) Console.WriteLine($"the server refused {sent.Failed} of {sent.Total}");
+    if (sent.HasFailures)
+        Console.WriteLine($"the server refused {sent.Failed} of {sent.Total}");
 }
 catch (ZabbixSenderIncompleteException partial)
 {
@@ -188,9 +202,10 @@ ZabbixItemKey<ZabbixDiscovery> queuesFound = new("app.queue.discovery");
 string[] queues = ["orders", "invoices", "emails"];
 
 ZabbixDiscovery rows = ZabbixDiscovery.Create(queues, queue => [("{#QUEUE}", queue)]);
-await wire.SendAsync("web-01", queuesFound, rows);                    // [{"{#QUEUE}":"orders"},…]
+await wire.SendAsync("web-01", queuesFound, rows); // [{"{#QUEUE}":"orders"},…]
 
-ZabbixItemKey<long> depth = new("app.queue.depth[orders]");          // an item the prototype app.queue.depth[{#QUEUE}] created
+// an item the prototype app.queue.depth[{#QUEUE}] created
+ZabbixItemKey<long> depth = new("app.queue.depth[orders]");
 await wire.SendAsync("web-01", depth, 17);
 ```
 
@@ -199,14 +214,27 @@ the frontend:
 
 ```csharp
 using System.Net;
-using Community.Zabbix.Requests;   // names the prototype's request
+using Community.Zabbix.Requests; // names the prototype's request
 
-IPNetwork[] anyone = [IPNetwork.Parse("0.0.0.0/0"), IPNetwork.Parse("::/0")];       // any sender: a lab server only
+// any sender: a lab server only
+IPNetwork[] anyone = [IPNetwork.Parse("0.0.0.0/0"), IPNetwork.Parse("::/0")];
 ZabbixHost host = await zabbix.Hosts.GetByNameAsync("web-01");
-ZabbixDiscoveryRuleId ruleId = await zabbix.DiscoveryRules.CreateAsync(host.HostId!.Value, "Queues", ZabbixItemType.Trapper,
-    ZabbixItemKey.Parse("app.queue.discovery"), rule => rule.TrapperHosts = [.. anyone]);
-await zabbix.ItemPrototypes.CreateAsync(new ZabbixItemPrototypeCreateRequest(host.HostId!.Value, ruleId, "Queue {#QUEUE}: depth",
-    ZabbixItemType.Trapper, ZabbixItemKey.Parse("app.queue.depth[{#QUEUE}]"), ZabbixItemValueType.Unsigned) { TrapperHosts = [.. anyone] });
+ZabbixDiscoveryRuleId ruleId = await zabbix.DiscoveryRules.CreateAsync(
+    host.HostId!.Value,
+    "Queues",
+    ZabbixItemType.Trapper,
+    ZabbixItemKey.Parse("app.queue.discovery"),
+    rule => rule.TrapperHosts = [.. anyone]);
+await zabbix.ItemPrototypes.CreateAsync(new ZabbixItemPrototypeCreateRequest(
+    host.HostId!.Value,
+    ruleId,
+    "Queue {#QUEUE}: depth",
+    ZabbixItemType.Trapper,
+    ZabbixItemKey.Parse("app.queue.depth[{#QUEUE}]"),
+    ZabbixItemValueType.Unsigned)
+{
+    TrapperHosts = [.. anyone]
+});
 ```
 
 - Say who may send to the rule and to the items its prototypes make. Without `TrapperHosts`, Zabbix 8.0 takes values only from
@@ -234,7 +262,8 @@ as a string or a `DnsEndPoint`. The constructors take Zabbix's own `;`-joined sp
 using Community.Zabbix;
 
 await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
-    .WithServer("zbx-server-01").WithServer("zbx-server-02:10051")
+    .WithServer("zbx-server-01")
+    .WithServer("zbx-server-02:10051")
     .WithTimeout(TimeSpan.FromSeconds(5))
     .Build();
 ```
@@ -297,7 +326,8 @@ another attempt would present the same certificate or key.
 using Community.Zabbix;
 
 await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
-    .WithServer("zbx-server-01").WithServer("zbx-server-02")
+    .WithServer("zbx-server-01")
+    .WithServer("zbx-server-02")
     .ConfigureResilience(resilience =>
     {
         resilience.Request.Retry.MaxRetryAttempts = 5;
@@ -365,20 +395,25 @@ using Community.Zabbix;
 await using ZabbixWireClient wire = ZabbixWireClient.CreateBuilder()
     .WithServer("zabbix.example")
     .WithToken(apiToken)
-    .WithCertificate("/etc/zabbix/client.crt", "/etc/zabbix/client.key", "/etc/zabbix/ca.crt")   // TLS: see TLS and PSK
+    // TLS: see TLS and PSK
+    .WithCertificate("/etc/zabbix/client.crt", "/etc/zabbix/client.key", "/etc/zabbix/ca.crt")
     .Build();
 
 await wire.PingAsync();
 ZabbixServerStatus status = await wire.GetStatusAsync();
-Console.WriteLine($"{status.EnabledHostCount} hosts enabled, {status.RequiredPerformance:F1} new values per second");
+Console.WriteLine(
+    $"{status.EnabledHostCount} hosts enabled, {status.RequiredPerformance:F1} new values per second");
 foreach (ZabbixQueueDelays row in await wire.GetQueueAsync(ZabbixQueueOverview.ByProxy))
-    Console.WriteLine($"proxy {row.ProxyId}: {row.Delay5} overdue 5-10 s, {row.Delay600} over 10 min");
+    Console.WriteLine(
+        $"proxy {row.ProxyId}: {row.Delay5} overdue 5-10 s, {row.Delay600} over 10 min");
 ```
 
 `wire.Queue` asks the same questions as a query, with what each one sends:
 
 ```csharp
-int stuck = await wire.Queue.Where(q => q.Delay >= TimeSpan.FromMinutes(5) && q.Delay < TimeSpan.FromMinutes(10)).CountAsync();
+int stuck = await wire.Queue
+    .Where(q => q.Delay >= TimeSpan.FromMinutes(5) && q.Delay < TimeSpan.FromMinutes(10))
+    .CountAsync();
 IReadOnlyList<ZabbixQueuedItem> worst = await wire.Queue.Take(20).ToListAsync();
 IReadOnlyList<ZabbixQueueDelays> byProxy = await wire.Queue.CountByAsync(q => q.Proxy);
 ```
@@ -416,9 +451,13 @@ shape throws `InvalidDataException`. A failed exchange throws what a send throws
 
 ```csharp
 ZabbixServerStatistics stats = await wire.GetStatisticsAsync();
-Console.WriteLine($"up {stats.Uptime}, write cache {stats.WriteCache?.History?.UsedPercent:F1}% used");
-foreach ((string process, ZabbixProcessUtilization busy) in stats.Processes ?? new Dictionary<string, ZabbixProcessUtilization>())
+Console.WriteLine(
+    $"up {stats.Uptime}, write cache {stats.WriteCache?.History?.UsedPercent:F1}% used");
+foreach ((string process, ZabbixProcessUtilization busy) in stats.Processes
+    ?? new Dictionary<string, ZabbixProcessUtilization>())
+{
     Console.WriteLine($"{process}: {busy.Busy?.Average:F1}% busy");
+}
 ```
 
 A server and a proxy answer different parts, and the parts change between versions. The record holds what every
@@ -432,15 +471,16 @@ server's (`item.test` reads them by the item table's names): the item's type, va
 `ZabbixItemType`, `ZabbixItemValueType` and `ZabbixItemState`, and the other enumerations the API types are their numbers:
 
 ```csharp
-ZabbixItemTestResult result = await wire.TestItemAsync(new ZabbixItemTestRequest(new ZabbixItemTestItem
-{
-    ItemType = ZabbixItemType.Calculated,   // a number without a name casts: (ZabbixItemType)15
-    ValueType = ZabbixItemValueType.Float,
-    Key = ZabbixItemKey.Parse("calc"),      // any key: the server refuses a test without one
-    Parameters = "1+1",
-}));
-Console.WriteLine(result.Item?.Result ?? result.Item?.Error);                    // 2.000000
-Console.WriteLine(result.Preprocessing?.Result ?? result.Preprocessing?.Error);  // 2
+ZabbixItemTestResult result = await wire.TestItemAsync(
+    new ZabbixItemTestRequest(new ZabbixItemTestItem
+    {
+        ItemType = ZabbixItemType.Calculated, // a number without a name casts: (ZabbixItemType)15
+        ValueType = ZabbixItemValueType.Float,
+        Key = ZabbixItemKey.Parse("calc"), // any key: the server refuses a test without one
+        Parameters = "1+1",
+    }));
+Console.WriteLine(result.Item?.Result ?? result.Item?.Error);                   // 2.000000
+Console.WriteLine(result.Preprocessing?.Result ?? result.Preprocessing?.Error); // 2
 ```
 
 Without a key, Zabbix 7.0 answers "Value was not provided for the preprocessing test."
@@ -524,14 +564,19 @@ injector in a test, or to send a request the client doesn't model:
 using Community.Zabbix;
 using Community.Zabbix.Protocol;
 
-using var link = new ZabbixWireLink([ZabbixEndPoint.Parse("zbx-server-01"), ZabbixEndPoint.Parse("zbx-server-02")]);
+using var link = new ZabbixWireLink(
+[
+    ZabbixEndPoint.Parse("zbx-server-01"),
+    ZabbixEndPoint.Parse("zbx-server-02")
+]);
 var real = link.AsExchange();
-Func<ReadOnlyMemory<byte>, CancellationToken, ValueTask<ReadOnlyMemory<byte>>> logged = async (request, cancellationToken) =>
-{
-    ReadOnlyMemory<byte> reply = await real(request, cancellationToken);
-    Console.WriteLine($"{request.Length} bytes sent, {reply.Length} answered");
-    return reply;
-};
+Func<ReadOnlyMemory<byte>, CancellationToken, ValueTask<ReadOnlyMemory<byte>>> logged =
+    async (request, cancellationToken) =>
+    {
+        ReadOnlyMemory<byte> reply = await real(request, cancellationToken);
+        Console.WriteLine($"{request.Length} bytes sent, {reply.Length} answered");
+        return reply;
+    };
 
 await using var wire = new ZabbixWireClient(logged);
 ZabbixServerStatistics stats = await wire.GetStatisticsAsync();
@@ -594,11 +639,13 @@ using Microsoft.Extensions.Hosting;
 
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 builder.Services.AddZabbixWireClient("prod")
-    .WithServer("zbx-server-01").WithServer("zbx-server-02")
+    .WithServer("zbx-server-01")
+    .WithServer("zbx-server-02")
     .WithTimeout(TimeSpan.FromSeconds(5));
 
 using IHost app = builder.Build();
-ZabbixWireClient wire = app.Services.GetRequiredService<IZabbixWireClientFactory>().CreateClient("prod");
+ZabbixWireClient wire = app.Services.GetRequiredService<IZabbixWireClientFactory>()
+    .CreateClient("prod");
 await wire.SendAsync("web-01", new ZabbixItemKey<long>("app.requests"), 42);
 ```
 
@@ -649,16 +696,31 @@ The rule and its prototype are configuration, so create them first, on the host 
 ```csharp
 using System.Net;
 using Community.Zabbix;
-using Community.Zabbix.Requests;   // names the prototype's request
+using Community.Zabbix.Requests; // names the prototype's request
 
-await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    "https://zabbix.example/",
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
-IPNetwork[] anyone = [IPNetwork.Parse("0.0.0.0/0"), IPNetwork.Parse("::/0")];       // any sender: a lab server only
+// any sender: a lab server only
+IPNetwork[] anyone = [IPNetwork.Parse("0.0.0.0/0"), IPNetwork.Parse("::/0")];
 ZabbixHost host = await zabbix.Hosts.GetByNameAsync("web-01");
-ZabbixDiscoveryRuleId ruleId = await zabbix.DiscoveryRules.CreateAsync(host.HostId!.Value, "Drives", ZabbixItemType.Trapper,
-    ZabbixItemKey.Parse("app.drive.discovery"), rule => rule.TrapperHosts = [.. anyone]);
-await zabbix.ItemPrototypes.CreateAsync(new ZabbixItemPrototypeCreateRequest(host.HostId!.Value, ruleId, "Drive {#DRIVE}: free",
-    ZabbixItemType.Trapper, ZabbixItemKey.Parse("app.drive.free[{#DRIVE}]"), ZabbixItemValueType.Unsigned) { TrapperHosts = [.. anyone] });
+ZabbixDiscoveryRuleId ruleId = await zabbix.DiscoveryRules.CreateAsync(
+    host.HostId!.Value,
+    "Drives",
+    ZabbixItemType.Trapper,
+    ZabbixItemKey.Parse("app.drive.discovery"),
+    rule => rule.TrapperHosts = [.. anyone]);
+await zabbix.ItemPrototypes.CreateAsync(new ZabbixItemPrototypeCreateRequest(
+    host.HostId!.Value,
+    ruleId,
+    "Drive {#DRIVE}: free",
+    ZabbixItemType.Trapper,
+    ZabbixItemKey.Parse("app.drive.free[{#DRIVE}]"),
+    ZabbixItemValueType.Unsigned)
+{
+    TrapperHosts = [.. anyone]
+});
 ```
 
 Then send. The server refuses the rows until it has loaded the rule, and the values until it has created the drives' items, so
@@ -669,25 +731,36 @@ using Community.Zabbix;
 
 await using var wire = new ZabbixWireClient("zabbix.example");
 
-DriveInfo[] drives = [.. DriveInfo.GetDrives().Where(drive => drive.DriveType == DriveType.Fixed && drive.IsReady)];
+DriveInfo[] drives =
+[
+    .. DriveInfo.GetDrives().Where(drive => drive.DriveType == DriveType.Fixed && drive.IsReady)
+];
 ZabbixItemKey<ZabbixDiscovery> found = new("app.drive.discovery");
 
 ZabbixSenderResponse sent;
 do
 {
-    await Task.Delay(TimeSpan.FromSeconds(5));       // the server loads the new rule at its next configuration refresh
-    sent = await wire.SendAsync("web-01", found, ZabbixDiscovery.Create(drives, drive => [("{#DRIVE}", drive.Name)]));
+    // the server loads the new rule at its next configuration refresh
+    await Task.Delay(TimeSpan.FromSeconds(5));
+    sent = await wire.SendAsync(
+        "web-01",
+        found,
+        ZabbixDiscovery.Create(drives, drive => [("{#DRIVE}", drive.Name)]));
 }
 while (sent.Processed == 0);
 Console.WriteLine($"discovery: processed {sent.Processed}, failed {sent.Failed}");
 
 do
 {
-    await Task.Delay(TimeSpan.FromSeconds(5));       // then it creates an item per drive from app.drive.free[{#DRIVE}]
+    // then it creates an item per drive from app.drive.free[{#DRIVE}]
+    await Task.Delay(TimeSpan.FromSeconds(5));
     sent = await wire.SendAsync(batch =>
     {
         foreach (DriveInfo drive in drives)
-            batch.Add("web-01", new ZabbixItemKey<long>($"app.drive.free[{drive.Name}]"), drive.AvailableFreeSpace);
+            batch.Add(
+                "web-01",
+                new ZabbixItemKey<long>($"app.drive.free[{drive.Name}]"),
+                drive.AvailableFreeSpace);
     });
 }
 while (sent.HasFailures);

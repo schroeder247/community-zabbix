@@ -114,8 +114,16 @@ public sealed class ZabbixProxyUplink
     /// <example>
     /// <code language="csharp">
     /// using var link = new ZabbixWireLink([new DnsEndPoint("zbx-server-01", 10051)]);
-    /// var uplink = new ZabbixProxyUplink(link.AsExchange(ZabbixExchangeOptions.AcceptLargeReplies), "proxy-01", options: null, loggers, time, meters,
-    ///     link.AsExchange(ZabbixExchangeOptions.AcceptLargeReplies, ZabbixProxyUplink.ConfigurationTimeout));
+    /// var uplink = new ZabbixProxyUplink(
+    ///     link.AsExchange(ZabbixExchangeOptions.AcceptLargeReplies),
+    ///     "proxy-01",
+    ///     options: null,
+    ///     loggers,
+    ///     time,
+    ///     meters,
+    ///     link.AsExchange(
+    ///         ZabbixExchangeOptions.AcceptLargeReplies,
+    ///         ZabbixProxyUplink.ConfigurationTimeout));
     /// </code>
     /// </example>
     public ZabbixProxyUplink(ZabbixExchangeCallback exchange, string proxyName, ZabbixProxyUplinkOptions? options, ILoggerFactory? loggers, TimeProvider? time, IMeterFactory? meters,
@@ -269,7 +277,10 @@ public sealed class ZabbixProxyUplink
     /// <exception cref="JsonException">The server's reply isn't an answer to <c>proxy data</c>.</exception>
     /// <example>
     /// <code language="csharp">
-    /// ZabbixProxyResponse answer = await uplink.UploadAsync(page, ZabbixProxyBacklog.More, TimeSpan.FromSeconds(30));
+    /// ZabbixProxyResponse answer = await uplink.UploadAsync(
+    ///     page,
+    ///     ZabbixProxyBacklog.More,
+    ///     TimeSpan.FromSeconds(30));
     /// </code>
     /// </example>
     public Task<ZabbixProxyResponse> UploadAsync(ZabbixProxyDataPage page, ZabbixProxyBacklog backlog, TimeSpan proxyDelay, CancellationToken cancellationToken = default)

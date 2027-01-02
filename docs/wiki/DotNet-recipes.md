@@ -12,8 +12,10 @@ The recipes share these two clients. Create each once, and reuse it.
 ```csharp
 using Community.Zabbix;
 
-await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
-await using var wire = new ZabbixWireClient("zabbix.example");          // port 10051
+await using var zabbix = new ZabbixClient(
+    "https://zabbix.example/",
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var wire = new ZabbixWireClient("zabbix.example"); // port 10051
 ```
 
 **On this page:** [Hosts](#hosts) · [Problems](#problems) · [Values](#values) · [Audits and reporting](#audits-and-reporting) · [Configuration files](#configuration-files) · [Maintenance](#maintenance) · [Agents](#agents) · [Applications with a host](#applications-with-a-host) · [Tests](#tests)
@@ -31,8 +33,12 @@ ZabbixHostId host = await zabbix.Hosts.CreateAsync("web-01", [group], h =>
     h.Interfaces = [ZabbixInterface.Agent(IPAddress.Parse("10.0.0.11"))];
     h.Tags = [("env", "prod")];
 });
-await zabbix.Items.CreateAsync(host, new ZabbixItemKey<ulong>("app.requests"), ZabbixItemType.Trapper,
-    item => item.TrapperHosts = [IPNetwork.Parse("10.0.0.0/8")]);          // who may send to it: on 8.0, only localhost otherwise
+await zabbix.Items.CreateAsync(
+    host,
+    new ZabbixItemKey<ulong>("app.requests"),
+    ZabbixItemType.Trapper,
+    // who may send to it: on 8.0, only localhost otherwise
+    item => item.TrapperHosts = [IPNetwork.Parse("10.0.0.0/8")]);
 ```
 
 ### Find hosts with a query
@@ -50,7 +56,8 @@ The query is one API request. A condition Zabbix can't express doesn't compile.
 ### Disable every host that matches, in batches
 
 ```csharp
-await zabbix.Hosts.Where(h => h.VisibleName.StartsWith("tmp-"))
+await zabbix.Hosts
+    .Where(h => h.VisibleName.StartsWith("tmp-"))
     .WithBatchSize(50)
     .UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled);
 ```
@@ -62,24 +69,30 @@ using System.Net;
 using Community.Zabbix.Requests;
 
 // inventory.csv: Name,IP,Location
-Dictionary<string, string[]> wanted = File.ReadLines("inventory.csv").Skip(1)
+Dictionary<string, string[]> wanted = File.ReadLines("inventory.csv")
+    .Skip(1)
     .Select(line => line.Split(','))
     .ToDictionary(row => row[0], StringComparer.Ordinal);
-if (wanted.Count == 0) throw new InvalidDataException("inventory.csv lists no hosts, so nothing was changed.");
+if (wanted.Count == 0)
+    throw new InvalidDataException("inventory.csv lists no hosts, so nothing was changed.");
 
 ZabbixHostGroupId group = (await zabbix.HostGroups.GetByNameAsync("Web servers")).GroupId!.Value;
-IReadOnlyList<ZabbixHost> managed = await zabbix.Hosts.Where(h => h.Tags["source"] == "inventory").ToListAsync();
+IReadOnlyList<ZabbixHost> managed = await zabbix.Hosts
+    .Where(h => h.Tags["source"] == "inventory")
+    .ToListAsync();
 HashSet<string> known = [.. managed.Select(h => h.HostName!)];
 
 List<ZabbixHostCreateRequest> missing =
 [
-    .. wanted.Values.Where(row => !known.Contains(row[0])).Select(row => new ZabbixHostCreateRequest(row[0], [group])
-    {
-        Interfaces = [ZabbixInterface.Agent(IPAddress.Parse(row[1]))],
-        Tags = [("source", "inventory")],
-        InventoryMode = ZabbixHostInventoryMode.Manual,
-        Inventory = new() { Location = row[2] },
-    }),
+    .. wanted.Values
+        .Where(row => !known.Contains(row[0]))
+        .Select(row => new ZabbixHostCreateRequest(row[0], [group])
+        {
+            Interfaces = [ZabbixInterface.Agent(IPAddress.Parse(row[1]))],
+            Tags = [("source", "inventory")],
+            InventoryMode = ZabbixHostInventoryMode.Manual,
+            Inventory = new() { Location = row[2] },
+        }),
 ];
 List<ZabbixHostUpdateRequest> changes =
 [
@@ -90,11 +103,14 @@ List<ZabbixHostUpdateRequest> changes =
             InventoryMode = ZabbixHostInventoryMode.Manual,
             Inventory = new() { Location = row[2] },
         }
-        : new ZabbixHostUpdateRequest(h.HostId!.Value) { Status = ZabbixHostStatus.Disabled }),      // gone from the file
+        // gone from the file
+        : new ZabbixHostUpdateRequest(h.HostId!.Value) { Status = ZabbixHostStatus.Disabled }),
 ];
 
-if (missing.Count > 0) await zabbix.Hosts.CreateAsync(missing);
-if (changes.Count > 0) await zabbix.Hosts.UpdateAsync(changes);
+if (missing.Count > 0)
+    await zabbix.Hosts.CreateAsync(missing);
+if (changes.Count > 0)
+    await zabbix.Hosts.UpdateAsync(changes);
 Console.WriteLine($"created {missing.Count}, updated or disabled {changes.Count}");
 ```
 
@@ -116,10 +132,16 @@ await foreach (ZabbixItem item in zabbix.Items.Where(i => i.Monitored))
 ```csharp
 ZabbixHostId host = (await zabbix.Hosts.GetByNameAsync("web-01")).HostId!.Value;
 
-await zabbix.UserMacros.CreateAsync(host, "{$DB.PASSWORD}", Environment.GetEnvironmentVariable("DB_PASSWORD")!,
+await zabbix.UserMacros.CreateAsync(
+    host,
+    "{$DB.PASSWORD}",
+    Environment.GetEnvironmentVariable("DB_PASSWORD")!,
     macro => macro.Type = ZabbixMacroType.Secret);
 
-await zabbix.UserMacros.CreateAsync(host, "{$SHOP.PASSWORD}", "secret/zabbix:password",     // where it is, not what it is
+await zabbix.UserMacros.CreateAsync(
+    host,
+    "{$SHOP.PASSWORD}",
+    "secret/zabbix:password", // where it is, not what it is
     macro => macro.Type = ZabbixMacroType.Vault);
 ```
 
@@ -136,7 +158,9 @@ More: [The API client](../sdk/02-api-client.md), [Query with LINQ](../sdk/03-lin
 ```csharp
 await zabbix.Problems
     .Where(p => p.Tags["team"] == "web" && !p.Acknowledged)
-    .AcknowledgeAsync(ZabbixEventActions.Acknowledge | ZabbixEventActions.Message, r => r.Message = "on it");
+    .AcknowledgeAsync(
+        ZabbixEventActions.Acknowledge | ZabbixEventActions.Message,
+        r => r.Message = "on it");
 ```
 
 ### Tell one API error from another
@@ -148,7 +172,7 @@ try
 }
 catch (ZabbixApiException e) when (e.Kind == ZabbixApiErrorKind.Validation)
 {
-    Console.WriteLine(e.Message);   // the method, then what the server said
+    Console.WriteLine(e.Message); // the method, then what the server said
 }
 ```
 
@@ -159,7 +183,8 @@ catch (ZabbixApiException e) when (e.Kind == ZabbixApiErrorKind.Validation)
 ```csharp
 ZabbixItemKey<long> requests = new("app.requests");
 ZabbixSenderResponse sent = await wire.SendAsync("web-01", requests, 42);
-if (sent.HasFailures) Console.WriteLine($"{sent.Failed} of {sent.Total} refused");
+if (sent.HasFailures)
+    Console.WriteLine($"{sent.Failed} of {sent.Total} refused");
 ```
 
 ### Read the latest value, and an hour of history
@@ -167,7 +192,8 @@ if (sent.HasFailures) Console.WriteLine($"{sent.Failed} of {sent.Total} refused"
 ```csharp
 double load = await zabbix.Hosts.ByName("web-01").GetLastAsync(ZabbixItemKeys.Cpu.Load());
 
-ZabbixHostItemResource item = zabbix.Hosts.ByName("web-01").Items.ByKey("system.cpu.load[all,avg1]");
+ZabbixHostItemResource item = zabbix.Hosts.ByName("web-01")
+    .Items.ByKey("system.cpu.load[all,avg1]");
 await foreach (ZabbixValue value in item.EnumerateHistoryAsync(DateTimeOffset.UtcNow.AddHours(-1)))
     Console.WriteLine(value);
 ```
@@ -175,7 +201,8 @@ await foreach (ZabbixValue value in item.EnumerateHistoryAsync(DateTimeOffset.Ut
 ### Watch a host group
 
 ```csharp
-await using ZabbixWatcher watcher = zabbix.HostGroups.ByName("Linux servers").Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
+await using ZabbixWatcher watcher = zabbix.HostGroups.ByName("Linux servers")
+    .Watch(new ZabbixWatchPlan(TimeSpan.FromSeconds(30)));
 await foreach (ZabbixValue changed in watcher)
     Console.WriteLine(changed);
 ```
@@ -190,7 +217,8 @@ Console.WriteLine(answer.IsSupported ? answer.Value : $"not supported: {answer.E
 ### Read hourly trends
 
 ```csharp
-ZabbixHostItemResource item = zabbix.Hosts.ByName("web-01").Items.ByKey("system.cpu.load[all,avg1]");
+ZabbixHostItemResource item = zabbix.Hosts.ByName("web-01")
+    .Items.ByKey("system.cpu.load[all,avg1]");
 await foreach (ZabbixTrend trend in item.EnumerateTrendsAsync(TimeSpan.FromDays(7)))
     Console.WriteLine($"{trend.Hour:u} avg={trend.Average:F2} max={trend.Maximum:F2}");
 ```
@@ -215,8 +243,13 @@ Streaming the query with `await foreach` keeps memory constant even when thousan
 ### List disabled hosts
 
 ```csharp
-foreach (ZabbixHost host in await zabbix.Hosts.Where(h => h.Status == ZabbixHostStatus.Disabled).OrderBy(h => h.HostName).ToListAsync())
+foreach (ZabbixHost host in await zabbix.Hosts
+    .Where(h => h.Status == ZabbixHostStatus.Disabled)
+    .OrderBy(h => h.HostName)
+    .ToListAsync())
+{
     Console.WriteLine($"{host.HostName}: {host.Description}");
+}
 ```
 
 A disabled host collects nothing and raises no problem, so a forgotten one is a gap nobody sees.
@@ -227,16 +260,20 @@ A disabled host collects nothing and raises no problem, so a forgotten one is a 
 DateTimeOffset since = DateTimeOffset.UtcNow.AddDays(-7);
 IReadOnlyDictionary<ulong, long> problems = await zabbix.Events
     .Where(e => e.Clock >= since && e.Value == ZabbixTriggerValue.Problem)
-    .CountByObjectAsync();                                                  // trigger id, number of problems
+    .CountByObjectAsync(); // trigger id, number of problems
 
-List<KeyValuePair<ulong, long>> noisiest = [.. problems.OrderByDescending(count => count.Value).Take(10)];
+List<KeyValuePair<ulong, long>> noisiest =
+[
+    .. problems.OrderByDescending(count => count.Value).Take(10)
+];
 IReadOnlyDictionary<ZabbixTriggerId, ZabbixTrigger> triggers = await zabbix.Triggers
     .Where(t => t.TriggerId.In(noisiest.Select(count => new ZabbixTriggerId(count.Key))))
     .Include(t => t.Hosts)
     .ToDictionaryAsync(t => t.TriggerId!.Value);
 
 foreach ((ulong id, long count) in noisiest)
-    if (triggers.TryGetValue(id, out ZabbixTrigger? trigger))               // a deleted trigger leaves its events behind
+    // a deleted trigger leaves its events behind
+    if (triggers.TryGetValue(id, out ZabbixTrigger? trigger))
         Console.WriteLine($"{count,6} {trigger.Hosts?.FirstOrDefault()?.HostName}: {trigger.Name}");
 ```
 
@@ -248,10 +285,13 @@ The server does the counting, so no event is read. For the whole database's hist
 ```csharp
 using Community.Zabbix.Requests;
 
-IReadOnlyList<ZabbixSla> slas = await zabbix.Slas.Where(s => s.Name == "Business hours SLA").ToListAsync();
+IReadOnlyList<ZabbixSla> slas = await zabbix.Slas
+    .Where(s => s.Name == "Business hours SLA")
+    .ToListAsync();
 if (slas is [{ SlaId: { } slaId }, ..])
 {
-    ZabbixSliReport report = await zabbix.Slas.GetSliAsync(new ZabbixSlaGetSliRequest(slaId) { Periods = 4 });
+    ZabbixSliReport report = await zabbix.Slas.GetSliAsync(
+        new ZabbixSlaGetSliRequest(slaId) { Periods = 4 });
     foreach (var (period, service, sli) in report.Cells())
     {
         Console.WriteLine($"{period.PeriodFrom:d} service {service}: "
@@ -269,13 +309,19 @@ if (slas is [{ SlaId: { } slaId }, ..])
 ```csharp
 using Community.Zabbix.Requests;
 
-IReadOnlyList<ZabbixTemplate> templates = await zabbix.Templates.Where(t => t.HostName == "Linux by Zabbix agent").ToListAsync();
+IReadOnlyList<ZabbixTemplate> templates = await zabbix.Templates
+    .Where(t => t.HostName == "Linux by Zabbix agent")
+    .ToListAsync();
 if (templates is [{ TemplateId: { } templateId }, ..])
 {
     string yaml = await zabbix.Configuration.ExportAsync(
-        new ZabbixConfigurationExportRequest(ZabbixConfigurationFormat.Yaml, new() { Templates = [templateId] }));
+        new ZabbixConfigurationExportRequest(
+            ZabbixConfigurationFormat.Yaml,
+            new() { Templates = [templateId] }));
     ZabbixConfigurationComparison diff = await zabbix.Configuration.ImportCompareAsync(
-        new ZabbixConfigurationImportRequest(ZabbixConfigurationFormat.Yaml, yaml,
+        new ZabbixConfigurationImportRequest(
+            ZabbixConfigurationFormat.Yaml,
+            yaml,
             new() { Templates = new() { CreateMissing = true, UpdateExisting = true } }));
     Console.WriteLine(diff.Templates is null ? "No template changes" : "Template drift detected");
 }
@@ -294,7 +340,10 @@ ZabbixHostGroup group = await zabbix.HostGroups.GetByNameAsync("Web servers");
 DateTimeOffset start = DateTimeOffset.UtcNow;
 TimeSpan length = TimeSpan.FromHours(2);
 
-await zabbix.Maintenances.CreateAsync(new ZabbixMaintenanceCreateRequest("Patch web tier", start, start + length,
+await zabbix.Maintenances.CreateAsync(new ZabbixMaintenanceCreateRequest(
+    "Patch web tier",
+    start,
+    start + length,
     [ZabbixMaintenancePeriod.OneTime(start, length)])
 {
     Groups = [new(group)],
@@ -314,7 +363,10 @@ using Community.Zabbix;
 
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
     .AddServerActive("zabbix.example")
-    .AddPoll(new ZabbixItemKey<long>("app.memory"), TimeSpan.FromSeconds(30), () => GC.GetTotalMemory(false))
+    .AddPoll(
+        new ZabbixItemKey<long>("app.memory"),
+        TimeSpan.FromSeconds(30),
+        () => GC.GetTotalMemory(false))
     .Build();
 await agent.StartAsync();
 Console.ReadLine();
@@ -345,10 +397,11 @@ using Microsoft.Extensions.Hosting;
 using Community.Zabbix;
 
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
-builder.Services.AddZabbixClients(builder.Configuration);               // Zabbix:Clients:{name} in appsettings.json
+// Zabbix:Clients:{name} in appsettings.json
+builder.Services.AddZabbixClients(builder.Configuration);
 builder.Services.AddZabbixPushAgent("web-01")
     .AddServerActive("zabbix.example")
-    .AddMeter("MyApp");                                                 // your System.Diagnostics.Metrics meter
+    .AddMeter("MyApp"); // your System.Diagnostics.Metrics meter
 builder.Services.AddHealthChecks().AddZabbixPushAgent("web-01");
 await builder.Build().RunAsync();
 ```
@@ -364,7 +417,9 @@ using Community.Zabbix;
 using Community.Zabbix.Testing;
 
 var api = new FakeZabbixApi()
-    .Reply(ZabbixApiMethod.HostGet, new[] { new ZabbixHost { HostId = 10084, HostName = "web-01" } });
+    .Reply(
+        ZabbixApiMethod.HostGet,
+        new[] { new ZabbixHost { HostId = 10084, HostName = "web-01" } });
 await using ZabbixClient fake = ZabbixClient.CreateBuilder().UseFakeApi(api).Build();
 
 IReadOnlyList<ZabbixHost> hosts = await fake.Hosts.ListAsync();

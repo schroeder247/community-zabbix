@@ -13,14 +13,15 @@ dotnet add package Community.Zabbix.Api
 
 ```csharp
 using Community.Zabbix;
-using Community.Zabbix.Requests;   // the requests and parameters, when a caller names one
+using Community.Zabbix.Requests; // the requests and parameters, when a caller names one
 
 var request = new ZabbixHostGetParameters
 {
     Output = ZabbixOutput.Extend,
     Limit = 10,
 };
-Console.WriteLine(ZabbixApiMethods.All.Count);   // the methods the description knows, with their versions
+// the methods the description knows, with their versions
+Console.WriteLine(ZabbixApiMethods.All.Count);
 ```
 
 Requires .NET 10 or .NET 11: the package carries a build for each (`net10.0`, `net11.0`). Works with Zabbix 7.0, 7.4 and 8.0 ([known limitations](https://github.com/schroeder247/community-zabbix/blob/main/docs/reference/known-limitations.md)).

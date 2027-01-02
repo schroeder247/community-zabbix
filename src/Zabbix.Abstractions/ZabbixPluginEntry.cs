@@ -14,7 +14,7 @@ namespace Community.Zabbix;
 /// constructor, once, while the agent's registration runs.
 /// </summary>
 /// <example>
-/// <code>
+/// <code language="csharp">
 /// [assembly: ZabbixPlugin(typeof(QueuePlugin))]
 ///
 /// public sealed class QueuePlugin : ZabbixPluginEntry

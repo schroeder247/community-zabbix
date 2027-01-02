@@ -52,14 +52,21 @@ using System.Net;
 using Community.Zabbix;
 using Community.Zabbix.Requests;
 
-await using var zabbix = new ZabbixClient(Environment.GetEnvironmentVariable("ZABBIX_URL")!, Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    Environment.GetEnvironmentVariable("ZABBIX_URL")!,
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
 ZabbixHostGroupId groupId = await zabbix.HostGroups.CreateAsync("Load test");
 ZabbixHostId hostId = await zabbix.Hosts.CreateAsync("load-01", [groupId]);
 var items = Enumerable.Range(0, 1_000).Select(i =>
-    new ZabbixItemCreateRequest(hostId, $"Load {i}", ZabbixItemType.Trapper, ZabbixItemKey.Parse($"load.value[{i}]"), ZabbixItemValueType.Unsigned)
+    new ZabbixItemCreateRequest(
+        hostId,
+        $"Load {i}",
+        ZabbixItemType.Trapper,
+        ZabbixItemKey.Parse($"load.value[{i}]"),
+        ZabbixItemValueType.Unsigned)
     {
-        TrapperHosts = [IPNetwork.Parse("0.0.0.0/0"), IPNetwork.Parse("::/0")],          // a lab server only
+        TrapperHosts = [IPNetwork.Parse("0.0.0.0/0"), IPNetwork.Parse("::/0")], // a lab server only
     });
 await zabbix.Items.CreateAsync(items, batch =>
 {
@@ -77,9 +84,13 @@ The second program writes values at the rate you give it, and prints what the ag
 using System.Threading.Channels;
 using Community.Zabbix;
 
-int rate = args.Length > 0 ? int.Parse(args[0]) : 5_000;                                 // values a second
+int rate = args.Length > 0 ? int.Parse(args[0]) : 5_000; // values a second
 using var stop = new CancellationTokenSource();
-Console.CancelKeyPress += (_, press) => { press.Cancel = true; stop.Cancel(); };
+Console.CancelKeyPress += (_, press) =>
+{
+    press.Cancel = true;
+    stop.Cancel();
+};
 
 var values = Channel.CreateBounded<ZabbixValue>(10_000);
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("load-01")
@@ -97,17 +108,28 @@ await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("load-01")
     .Build();
 await agent.StartAsync();
 
-using var report = new Timer(_ => Console.WriteLine($"{agent.Status.DeliveredCount} delivered, {agent.Status.FailedCount} failed, {agent.Status.Stored} stored"),
-    null, TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(5));
+using var report = new Timer(
+    _ => Console.WriteLine(
+        $"{agent.Status.DeliveredCount} delivered, {agent.Status.FailedCount} failed, {agent.Status.Stored} stored"),
+    null,
+    TimeSpan.FromSeconds(5),
+    TimeSpan.FromSeconds(5));
 using var tick = new PeriodicTimer(TimeSpan.FromMilliseconds(100));
 long written = 0;
 try
 {
     while (await tick.WaitForNextTickAsync(stop.Token))
     {
-        if (agent.Status.Stored > 400_000) continue;                                     // backpressure: produce less before the store drops
+        if (agent.Status.Stored > 400_000)
+            continue; // backpressure: produce less before the store drops
         for (int i = 0; i < rate / 10; i++, written++)
-            await values.Writer.WriteAsync(new ZabbixValue("load-01", $"load.value[{written % 1_000}]", written, DateTimeOffset.UtcNow), stop.Token);
+            await values.Writer.WriteAsync(
+                new ZabbixValue(
+                    "load-01",
+                    $"load.value[{written % 1_000}]",
+                    written,
+                    DateTimeOffset.UtcNow),
+                stop.Token);
     }
 }
 catch (OperationCanceledException)
@@ -168,8 +190,12 @@ using Community.Zabbix;
 await using var wire = new ZabbixWireClient(Environment.GetEnvironmentVariable("ZABBIX_SERVER")!);
 ZabbixServerStatistics server = await wire.GetStatisticsAsync();
 Console.WriteLine($"{server.WriteCache?.History?.UsedPercent:F1}% of the history cache is used");
-foreach ((string process, ZabbixProcessUtilization busy) in server.Processes ?? new Dictionary<string, ZabbixProcessUtilization>())
-    if (busy.Busy?.Average > 75) Console.WriteLine($"{process}: {busy.Busy.Average:F1}% busy");
+foreach ((string process, ZabbixProcessUtilization busy) in server.Processes
+    ?? new Dictionary<string, ZabbixProcessUtilization>())
+{
+    if (busy.Busy?.Average > 75)
+        Console.WriteLine($"{process}: {busy.Busy.Average:F1}% busy");
+}
 ```
 
 It answers only the addresses in the server's `StatsAllowedIP`. Busy trappers need a higher `StartTrappers`. A full history

@@ -134,7 +134,7 @@ await using ZabbixClient zabbix = ZabbixClient.CreateBuilder()
     .WithEndpoint("https://zabbix.example/")
     .WithToken(token)
     .WithProxy(new WebProxy("http://proxy.example:3128"))
-    .WithClientCertificate(certificate)   // an X509Certificate2 with its private key
+    .WithClientCertificate(certificate) // an X509Certificate2 with its private key
     .Build();
 ```
 
@@ -156,12 +156,13 @@ with `ConfigureHttpClientBuilder`. It runs inside the SDK's pipeline, once for e
 
 ```csharp
 using System.Net;
-using Microsoft.Extensions.DependencyInjection;    // AddHttpMessageHandler
+using Microsoft.Extensions.DependencyInjection; // AddHttpMessageHandler
 
 builder.Services.AddZabbixClient("prod")
     .WithProxy(new WebProxy("http://proxy.example:3128"))
     .WithClientCertificate(certificate)
-    .ConfigureHttpClientBuilder(http => http.AddHttpMessageHandler(() => new AuditHandler()));   // a DelegatingHandler of yours
+    // a DelegatingHandler of yours
+    .ConfigureHttpClientBuilder(http => http.AddHttpMessageHandler(() => new AuditHandler()));
 ```
 
 [16. Test your code](16-testing.md#answer-the-api-clients-http-calls) gives `ConfigureHttpClientBuilder` a primary handler
@@ -185,7 +186,9 @@ configured endpoint ([SECURITY.md](../../SECURITY.md)).
 using System.Net;
 using Community.Zabbix;
 
-await using var client = new ZabbixClient("https://zabbix.example/", new NetworkCredential("api-reader", password));
+await using var client = new ZabbixClient(
+    "https://zabbix.example/",
+    new NetworkCredential("api-reader", password));
 ```
 
 - The client logs in once, however many requests race for it.
@@ -215,7 +218,9 @@ To read a token from a vault, for example, derive from `ZabbixCredential`:
 ```csharp
 internal sealed class VaultCredential(IVault vault) : ZabbixCredential
 {
-    public override async ValueTask<string?> GetTokenAsync(ZabbixTokenRequestContext context, CancellationToken cancellationToken = default)
+    public override async ValueTask<string?> GetTokenAsync(
+        ZabbixTokenRequestContext context,
+        CancellationToken cancellationToken = default)
         => await vault.ReadTokenAsync(cancellationToken);
 
     public override bool Invalidate(string token, ZabbixApiException refusal)
@@ -241,10 +246,12 @@ var enabled = await zabbix.Hosts
     .ToListAsync();
 int webHosts = await zabbix.Hosts.Where(h => h.VisibleName.Contains("web")).CountAsync();
 
-ZabbixHost host = await zabbix.Hosts.GetByNameAsync("Zabbix server");        // one host, by name
+ZabbixHost host = await zabbix.Hosts.GetByNameAsync("Zabbix server"); // one host, by name
 ZabbixHost same = await zabbix.Hosts.GetAsync(host.HostId!.Value);    // the same host, by id
 ZabbixHostGroup group = await zabbix.HostGroups.GetAsync(4);          // one group by id
-ZabbixHost tagged = await zabbix.Hosts.GetByNameAsync("Zabbix server", p => p.SelectTags = ZabbixOutput.Extend);
+ZabbixHost tagged = await zabbix.Hosts.GetByNameAsync(
+    "Zabbix server",
+    p => p.SelectTags = ZabbixOutput.Extend);
 ```
 
 Each query is one API request, and a condition Zabbix can't express doesn't compile. `==` and `In` match exactly. `Contains`,
@@ -307,9 +314,9 @@ one, a record carries one, and the calls that take an id take that type, so a gr
 
 ```csharp
 ZabbixHost server = await zabbix.Hosts.GetByNameAsync("Zabbix server");
-ZabbixHostId serverId = server.HostId!.Value;     // the record's id
-ZabbixHostId fromNumber = 10084;                  // a number converts to an id
-ulong number = serverId.Value;                    // an id converts back only when you ask: .Value, or (ulong)serverId
+ZabbixHostId serverId = server.HostId!.Value; // the record's id
+ZabbixHostId fromNumber = 10084; // a number converts to an id
+ulong number = serverId.Value; // an id converts back only when you ask: .Value, or (ulong)serverId
 
 var items = await zabbix.Items.Where(i => i.HostId == serverId).ToListAsync();
 ```
@@ -332,7 +339,10 @@ Zabbix's documentation or want a parameter under Zabbix's name. Inside a query,
 [`Configure`](03-linq-queries.md#reach-a-parameter-the-query-doesnt-model) sets a single parameter the same way.
 
 ```csharp
-// zabbix.Hosts.Where(h => h.Status == ZabbixHostStatus.Enabled && h.VisibleName.Contains("web")).Take(10), in Zabbix's terms
+// In Zabbix's terms:
+// zabbix.Hosts
+//     .Where(h => h.Status == ZabbixHostStatus.Enabled && h.VisibleName.Contains("web"))
+//     .Take(10)
 var sameRead = await zabbix.Hosts.ListAsync(q =>
 {
     q.Filter.Status = [ZabbixHostStatus.Enabled];
@@ -371,12 +381,12 @@ var withInterfaces = await zabbix.Hosts.ListAsync(q =>
 var webHostsByPrefix = await zabbix.Hosts.ListAsync(q =>
 {
     q.Search.HostName = "web-";
-    q.StartSearch = true;                  // names that start with web-
+    q.StartSearch = true; // names that start with web-
 });
 var secondOfEach = await zabbix.Hosts.ListAsync(q =>
 {
     q.Search.HostName = "*-02";
-    q.SearchWildcardsEnabled = true;       // * matches any text
+    q.SearchWildcardsEnabled = true; // * matches any text
 });
 ```
 
@@ -423,7 +433,8 @@ A second run stops at the first line with a `ZabbixApiException`, because the gr
 ```csharp
 ZabbixTemplate active = await zabbix.Templates.GetByNameAsync("Linux by Zabbix agent active");
 ZabbixHostGroup servers = await zabbix.HostGroups.GetByNameAsync("Linux servers");
-ZabbixHostId web04 = await zabbix.Hosts.CreateAsync(new("web-04", [new(servers)]) { Templates = [new(active)] });
+ZabbixHostId web04 = await zabbix.Hosts.CreateAsync(
+    new("web-04", [new(servers)]) { Templates = [new(active)] });
 ```
 
 - An item is created under a host resource too. The resource reads the host's id once, and a missing host throws
@@ -463,7 +474,7 @@ after this one, and chapters 3 and 4, still use `web-02` and its item, so run th
 
 ```csharp
 await zabbix.Hosts.ByName("web-04").DeleteAsync();
-await zabbix.Hosts.DeleteAsync(id);          // web-02, by the id its create returned
+await zabbix.Hosts.DeleteAsync(id); // web-02, by the id its create returned
 await zabbix.HostGroups.ById(web).DeleteAsync();
 ```
 
@@ -472,11 +483,12 @@ await zabbix.HostGroups.ById(web).DeleteAsync();
 ```csharp
 try
 {
-    await zabbix.HostGroups.CreateAsync("Linux servers");   // exists on every new server, so the server refuses it
+    // exists on every new server, so the server refuses it
+    await zabbix.HostGroups.CreateAsync("Linux servers");
 }
 catch (ZabbixApiException e) when (e.Kind == ZabbixApiErrorKind.Validation)
 {
-    Console.WriteLine(e.Message);   // the method, then what the server said
+    Console.WriteLine(e.Message); // the method, then what the server said
 }
 ```
 
@@ -503,11 +515,12 @@ object of a batch. An error that names no parameter, such as a duplicate name, l
 ```csharp
 try
 {
-    await zabbix.Items.ById(pendingId).UpdateAsync(i => i.Delay = TimeSpan.FromMinutes(5));   // a trapper item has no interval
+    // a trapper item has no interval
+    await zabbix.Items.ById(pendingId).UpdateAsync(i => i.Delay = TimeSpan.FromMinutes(5));
 }
 catch (ZabbixApiException e) when (e.ParameterPath is not null)
 {
-    Console.WriteLine($"{e.ParameterPath}: {e.Reason}");   // /1/delay: value must be 0
+    Console.WriteLine($"{e.ParameterPath}: {e.Reason}"); // /1/delay: value must be 0
 }
 ```
 
@@ -521,7 +534,8 @@ Change the pipeline per client, with the verbs of a builder or of a [registered 
 builder.Services.AddZabbixClient("prod")
     .WithEndpoint("https://zabbix.example/")
     .WithToken(token)
-    .WithTimeout(ZabbixApiMethod.ConfigurationImport, TimeSpan.FromMinutes(5))   // this method's attempt and total timeout
+    // this method's attempt and total timeout
+    .WithTimeout(ZabbixApiMethod.ConfigurationImport, TimeSpan.FromMinutes(5))
     .ConfigureResilience(resilience =>
     {
         resilience.Retry.MaxRetryAttempts = 5;
@@ -651,9 +665,9 @@ The generated model refuses some calls without a request, so you hear about the 
 ```csharp
 ZabbixFrontend frontend = await zabbix.GetFrontendAsync();
 
-Uri form = frontend.UriFor(host);                                         // any API record with a page
+Uri form = frontend.UriFor(host); // any API record with a page
 Uri latest = frontend.UriFor(host, ZabbixPageView.Latest);
-Uri map = frontend.UriFor(new ZabbixPageTarget(ZabbixPageKind.Map, 3UL));   // a bare id
+Uri map = frontend.UriFor(new ZabbixPageTarget(ZabbixPageKind.Map, 3UL)); // a bare id
 ```
 
 `GetFrontendAsync` pairs the frontend's address with the server's version, whose routes the links follow. Zabbix 7.0 opens most forms
@@ -685,9 +699,11 @@ using Community.Zabbix;
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 builder.Services.AddZabbixClient("prod")
     .WithEndpoint("https://zabbix.example/")
-    .Bind(builder.Configuration.GetSection("Zabbix:Clients:prod"));   // the token, kept out of the source
+    // the token, kept out of the source
+    .Bind(builder.Configuration.GetSection("Zabbix:Clients:prod"));
 builder.Logging.EnableRedaction();
-builder.Services.AddRedaction(redaction => redaction.SetZabbixRedactors());   // erases [ZabbixSecret] values from logs
+// erases [ZabbixSecret] values from logs
+builder.Services.AddRedaction(redaction => redaction.SetZabbixRedactors());
 
 using IHost app = builder.Build();
 ZabbixClient zabbix = app.Services.GetRequiredService<IZabbixClientFactory>().CreateClient("prod");
@@ -760,18 +776,22 @@ Read the hosts with their tags, then update each one through `Hosts.ById`. See [
 ```csharp
 using Community.Zabbix;
 
-await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    "https://zabbix.example/",
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
 var lab = await zabbix.Hosts
     .Where(h => h.Tags["env"] == "lab")
     .ToListAsync();
 
 foreach (ZabbixHost host in lab)
-    await zabbix.Hosts.ById(host.HostId!.Value).UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled);
+    await zabbix.Hosts.ById(host.HostId!.Value)
+        .UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled);
 Console.WriteLine($"disabled {lab.Count}");
 
 foreach (ZabbixHost host in lab)
-    await zabbix.Hosts.ById(host.HostId!.Value).UpdateAsync(h => h.Status = ZabbixHostStatus.Enabled);
+    await zabbix.Hosts.ById(host.HostId!.Value)
+        .UpdateAsync(h => h.Status = ZabbixHostStatus.Enabled);
 Console.WriteLine($"enabled {lab.Count}");
 ```
 
@@ -797,7 +817,9 @@ See [Handle errors](#handle-errors).
 ```csharp
 using Community.Zabbix;
 
-await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    "https://zabbix.example/",
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
 try
 {

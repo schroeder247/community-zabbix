@@ -58,17 +58,24 @@ to it in the frontend (Administration → Proxies, then the host's "Monitored by
 ```csharp
 using Community.Zabbix;
 
-await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    "https://zabbix.example/",
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
-ZabbixProxyId proxyId = await zabbix.Proxies.CreateAsync("proxy-01", ZabbixProxyOperatingMode.Active);
+ZabbixProxyId proxyId = await zabbix.Proxies.CreateAsync(
+    "proxy-01",
+    ZabbixProxyOperatingMode.Active);
 
 ZabbixHostGroupId groupId = await zabbix.HostGroups.CreateAsync("Site 01");
 ZabbixHostId hostId = await zabbix.Hosts.CreateAsync("site-web-01", [groupId], host =>
 {
-    host.MonitoredBy = ZabbixMonitoredBy.Proxy;      // the proxy collects for this host
+    host.MonitoredBy = ZabbixMonitoredBy.Proxy; // the proxy collects for this host
     host.ProxyId = proxyId;
 });
-await zabbix.Items.CreateAsync(hostId, new ZabbixItemKey<ulong>("app.value"), ZabbixItemType.Trapper);
+await zabbix.Items.CreateAsync(
+    hostId,
+    new ZabbixItemKey<ulong>("app.value"),
+    ZabbixItemType.Trapper);
 ```
 
 - The proxy's name is the one you pass to `CreateBuilder`, and its mode is the class you run: `Active` for `ZabbixActiveProxy`,
@@ -76,11 +83,14 @@ await zabbix.Items.CreateAsync(hostId, new ZabbixItemKey<ulong>("app.value"), Za
 - A passive proxy also takes the address and port the server connects to:
 
   ```csharp
-  ZabbixProxyId passiveId = await zabbix.Proxies.CreateAsync("dmz-proxy", ZabbixProxyOperatingMode.Passive, proxy =>
-  {
-      proxy.Address = "192.0.2.20";        // where the server reaches the proxy's trapper
-      proxy.Port = 10051;
-  });
+  ZabbixProxyId passiveId = await zabbix.Proxies.CreateAsync(
+      "dmz-proxy",
+      ZabbixProxyOperatingMode.Passive,
+      proxy =>
+      {
+          proxy.Address = "192.0.2.20"; // where the server reaches the proxy's trapper
+          proxy.Port = 10051;
+      });
   ```
 
 - The server loads a new proxy, host, or item at its next configuration refresh (`CacheUpdateFrequency`, 10 seconds by default).
@@ -168,7 +178,8 @@ using System.Net;
 using Community.Zabbix;
 
 await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01")
-    .WithServer("zbx-server-01").WithServer("zbx-server-02")                    // one cluster: its nodes, in the order they're tried
+    .WithServer("zbx-server-01")
+    .WithServer("zbx-server-02") // one cluster: its nodes, in the order they're tried
     .ListenAnyIP(10051)
     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
     .Build();
@@ -186,7 +197,8 @@ using System.Net;
 using Community.Zabbix;
 
 await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01")
-    .WithServer("zbx-server-01").WithServer("zbx-server-02")
+    .WithServer("zbx-server-01")
+    .WithServer("zbx-server-02")
     .ListenAnyIP(10051)
     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
     .ConfigureResilience(resilience => resilience.Config.Retry.MaxDelay = TimeSpan.FromMinutes(5))
@@ -205,9 +217,9 @@ using System.Net;
 using Community.Zabbix;
 
 await using ZabbixPassiveProxy proxy = ZabbixPassiveProxy.CreateBuilder("dmz-proxy")
-    .WithVersion("7.4")                                           // the server's major.minor
-    .AllowServer("zbx-server-01")                                 // only the server may push config and pull data
-    .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))                     // the agents and senders that report here
+    .WithVersion("7.4")                       // the server's major.minor
+    .AllowServer("zbx-server-01")             // only the server may push config and pull data
+    .AllowPeer(IPNetwork.Parse("10.0.0.0/8")) // the agents and senders that report here
     .Build();
 await proxy.StartAsync();
 ```
@@ -324,9 +336,10 @@ await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01"
     .WithServer("zbx-server-01")
     .ListenAnyIP(10051)
     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
-    .OnTask((task, cancellationToken) => ValueTask.FromResult(task.Type == ZabbixProxyTaskType.RemoteCommand
-        ? ZabbixProxyTaskResult.Completed(task, "done")
-        : null))                                                  // a check-now task has no result
+    .OnTask((task, cancellationToken) => ValueTask.FromResult(
+        task.Type == ZabbixProxyTaskType.RemoteCommand
+            ? ZabbixProxyTaskResult.Completed(task, "done")
+            : null)) // a check-now task has no result
     .Build();
 ```
 
@@ -352,22 +365,31 @@ an item of the proxy's configuration: the host `site-web-01` and its item `app.v
 using System.Collections.Concurrent;
 using Community.Zabbix;
 
-ConcurrentQueue<string> readings = new(["1001"]);                 // what your own collector gathered
+ConcurrentQueue<string> readings = new(["1001"]); // what your own collector gathered
 long sequence = 0;
 
 await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("proxy-01")
     .WithServer("zbx-server-01")
-    .Configure(o => o.WaitForServerAtStart = true)                // StartAsync returns once the server has answered
+    // StartAsync returns once the server has answered
+    .Configure(o => o.WaitForServerAtStart = true)
     .AddProvider((configuration, cancellationToken) =>
-        configuration.ItemsByKey.TryGetValue(("site-web-01", "app.value"), out var item) && readings.TryDequeue(out string? reading)
+        configuration.ItemsByKey.TryGetValue(("site-web-01", "app.value"), out var item)
+            && readings.TryDequeue(out string? reading)
             ? ValueTask.FromResult<ZabbixProxyDataPage?>(new ZabbixProxyDataPage(
-                [new ZabbixProxyHistoryItem(++sequence, item.ItemId, DateTimeOffset.UtcNow, reading)]))
-            : ValueTask.FromResult<ZabbixProxyDataPage?>(null))   // nothing to add to this upload
+                [
+                    new ZabbixProxyHistoryItem(
+                        ++sequence,
+                        item.ItemId,
+                        DateTimeOffset.UtcNow,
+                        reading)
+                ]))
+            : ValueTask.FromResult<ZabbixProxyDataPage?>(null)) // nothing to add to this upload
     .OnQueue((request, cancellationToken) => ValueTask.FromResult<long?>(readings.Count))
     .Build();
 await proxy.StartAsync();
 
-bool kept = proxy.Store!.TryWrite(new ZabbixValue("site-web-01", "app.value", 1002L, DateTimeOffset.UtcNow));
+bool kept = proxy.Store!.TryWrite(
+    new ZabbixValue("site-web-01", "app.value", 1002L, DateTimeOffset.UtcNow));
 ```
 
 - The provider is asked before each upload, every `DataInterval`. It reads the item's id from the configuration the server gave
@@ -389,9 +411,10 @@ using Community.Zabbix;
 await using ZabbixPassiveProxy proxy = ZabbixPassiveProxy.CreateBuilder("dmz-proxy")
     .WithVersion("7.4")
     .AllowServer(IPAddress.Parse("192.0.2.10"))
-    .OnConfiguration((context, cancellationToken) => ValueTask.FromResult(context.Incoming.Hosts.Count > 10_000
-        ? ZabbixProxyConfigurationVerdict.Refuse("This proxy takes at most 10,000 hosts.")
-        : ZabbixProxyConfigurationVerdict.Accepted))
+    .OnConfiguration((context, cancellationToken) => ValueTask.FromResult(
+        context.Incoming.Hosts.Count > 10_000
+            ? ZabbixProxyConfigurationVerdict.Refuse("This proxy takes at most 10,000 hosts.")
+            : ZabbixProxyConfigurationVerdict.Accepted))
     .Build();
 ```
 
@@ -412,17 +435,24 @@ builder.Services.AddZabbixActiveProxy("proxy-01")
     .WithServer("zbx-server-01")
     .ListenAnyIP(10051)
     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
-    .OnTask((ITaskRunner runner, ZabbixProxyTask task, CancellationToken cancellationToken) => runner.RunAsync(task, cancellationToken));
+    .OnTask((ITaskRunner runner, ZabbixProxyTask task, CancellationToken cancellationToken) =>
+        runner.RunAsync(
+            task,
+            cancellationToken));
 await builder.Build().RunAsync();
 
 interface ITaskRunner
 {
-    ValueTask<ZabbixProxyTaskResult?> RunAsync(ZabbixProxyTask task, CancellationToken cancellationToken);
+    ValueTask<ZabbixProxyTaskResult?> RunAsync(
+        ZabbixProxyTask task,
+        CancellationToken cancellationToken);
 }
 
 sealed class TaskRunner : ITaskRunner
 {
-    public ValueTask<ZabbixProxyTaskResult?> RunAsync(ZabbixProxyTask task, CancellationToken cancellationToken)
+    public ValueTask<ZabbixProxyTaskResult?> RunAsync(
+        ZabbixProxyTask task,
+        CancellationToken cancellationToken)
         => ValueTask.FromResult<ZabbixProxyTaskResult?>(null);
 }
 ```
@@ -457,13 +487,14 @@ on their own are dropped (event 7040) and counted as `invalid` on `zabbix.proxy.
 using System.Net;
 using Community.Zabbix;
 
-byte[] key = Convert.FromHexString(File.ReadAllText("/etc/zabbix/dmz-proxy.psk").Trim());   // a TLSPSKFile holds the key as hex
+// a TLSPSKFile holds the key as hex
+byte[] key = Convert.FromHexString(File.ReadAllText("/etc/zabbix/dmz-proxy.psk").Trim());
 
 await using ZabbixPassiveProxy proxy = ZabbixPassiveProxy.CreateBuilder("dmz-proxy")
     .WithVersion("7.4")
     .AllowServer("zbx-server-01")
     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"))
-    .WithPsk("dmz-proxy", key)                                    // the server connects with the proxy's key
+    .WithPsk("dmz-proxy", key) // the server connects with the proxy's key
     .Build();
 ```
 
@@ -487,24 +518,28 @@ a proxy's hosts to the others when it goes silent. This creates a group, puts `p
 ```csharp
 ZabbixProxyGroupId proxyGroupId = await zabbix.ProxyGroups.CreateAsync("site-01", group =>
 {
-    group.FailoverDelay = TimeSpan.FromMinutes(1);       // how long a proxy may be silent before its hosts move
-    group.MinOnline = "1";                               // the group is offline with fewer proxies than this
+    // how long a proxy may be silent before its hosts move
+    group.FailoverDelay = TimeSpan.FromMinutes(1);
+    group.MinOnline = "1"; // the group is offline with fewer proxies than this
 });
 
 await zabbix.Proxies.ByName("proxy-01").UpdateAsync(proxy =>
 {
     proxy.ProxyGroupId = proxyGroupId;
-    proxy.LocalAddress = "192.0.2.21";                   // where active agents reach this proxy
+    proxy.LocalAddress = "192.0.2.21"; // where active agents reach this proxy
     proxy.LocalPort = 10051;
 });
 
 await zabbix.Hosts.ByName("site-web-01").UpdateAsync(host =>
 {
-    host.MonitoredBy = ZabbixMonitoredBy.ProxyGroup;     // in place of the one proxy
+    host.MonitoredBy = ZabbixMonitoredBy.ProxyGroup; // in place of the one proxy
     host.ProxyGroupId = proxyGroupId;
 });
 
-ZabbixProxyGroup created = await zabbix.ProxyGroups.Where(g => g.Name == "site-01").Include(g => g.Proxies).SingleAsync();
+ZabbixProxyGroup created = await zabbix.ProxyGroups
+    .Where(g => g.Name == "site-01")
+    .Include(g => g.Proxies)
+    .SingleAsync();
 Console.WriteLine($"{created.Name}: {created.State}, {created.Proxies?.Count ?? 0} proxies");
 ```
 
@@ -603,7 +638,9 @@ you chain. `builder.AddZabbixProxies()` registers every row this way. See
 ```csharp
 using System.Net;
 
-builder.AddZabbixActiveProxy("proxy-01").ListenAnyIP(10051).AllowPeer(IPNetwork.Parse("10.0.0.0/8"));
+builder.AddZabbixActiveProxy("proxy-01")
+    .ListenAnyIP(10051)
+    .AllowPeer(IPNetwork.Parse("10.0.0.0/8"));
 ```
 
 The [ProxyHost sample](https://github.com/schroeder247/community-zabbix/tree/main/samples/ProxyHost) runs an active proxy in a worker
@@ -659,23 +696,41 @@ internal sealed class CertificateChecks(Inventory inventory, TimeProvider time) 
         new("site.tls.days", "Days until a site's TLS certificate expires; negative once it has."),
     ];
 
-    public override async ValueTask<ZabbixAgentAnswer> GetValueAsync(ZabbixItemKey key, CancellationToken cancellationToken = default)
+    public override async ValueTask<ZabbixAgentAnswer> GetValueAsync(
+        ZabbixItemKey key,
+        CancellationToken cancellationToken = default)
     {
-        if (key.Parameters.Count != 1) return ZabbixAgentAnswer.NotSupported(key, "The key takes a site's name: site.tls.days[example].");
-        if (!inventory.TryGet(key[0], out Site? site)) return ZabbixAgentAnswer.NotSupported(key, $"No site is named {key[0]} in the inventory.");
-        if (site.Url.Scheme != Uri.UriSchemeHttps) return ZabbixAgentAnswer.NotSupported(key, $"{site.Name} isn't served over HTTPS.");
+        if (key.Parameters.Count != 1)
+            return ZabbixAgentAnswer.NotSupported(
+                key,
+                "The key takes a site's name: site.tls.days[example].");
+        if (!inventory.TryGet(key[0], out Site? site))
+            return ZabbixAgentAnswer.NotSupported(
+                key,
+                $"No site is named {key[0]} in the inventory.");
+        if (site.Url.Scheme != Uri.UriSchemeHttps)
+            return ZabbixAgentAnswer.NotSupported(key, $"{site.Name} isn't served over HTTPS.");
 
         using var tcp = new TcpClient();
         await tcp.ConnectAsync(site.Url.Host, site.Url.Port, cancellationToken);
-        // Read the certificate whatever its state: an expired one must still answer, with a negative count. Nothing is
-        // sent over the connection, so nothing trusts it, which is what the analyzer's rule CA5359 guards.
+        // Read the certificate whatever its state: an expired one must still answer, with a
+        // negative count. Nothing is sent over the connection, so nothing trusts it, which is what
+        // the analyzer's rule CA5359 guards.
 #pragma warning disable CA5359
-        await using var tls = new SslStream(tcp.GetStream(), leaveInnerStreamOpen: false, (_, _, _, _) => true);
+        await using var tls = new SslStream(
+            tcp.GetStream(),
+            leaveInnerStreamOpen: false,
+            (_, _, _, _) => true);
 #pragma warning restore CA5359
-        await tls.AuthenticateAsClientAsync(new SslClientAuthenticationOptions { TargetHost = site.Url.Host }, cancellationToken);
+        await tls.AuthenticateAsClientAsync(
+            new SslClientAuthenticationOptions { TargetHost = site.Url.Host },
+            cancellationToken);
         using X509Certificate2 certificate = new(tls.RemoteCertificate!);
-        double days = (certificate.NotAfter.ToUniversalTime() - time.GetUtcNow().UtcDateTime).TotalDays;
-        return ZabbixAgentAnswer.Supported(key, Math.Floor(days).ToString(CultureInfo.InvariantCulture));
+        double days =
+            (certificate.NotAfter.ToUniversalTime() - time.GetUtcNow().UtcDateTime).TotalDays;
+        return ZabbixAgentAnswer.Supported(
+            key,
+            Math.Floor(days).ToString(CultureInfo.InvariantCulture));
     }
 }
 ```
@@ -684,8 +739,13 @@ Then add it to the table in `SiteChecks.CreateTable`, `.Add(new CertificateCheck
 to `Setup.RunAsync`:
 
 ```csharp
-new ZabbixItemPrototypeCreateRequest(hostId, ruleId, "{#SITE}: certificate expires in", ZabbixItemType.External,
-    ZabbixItemKey.Parse("site.tls.days[{#SITE}]"), ZabbixItemValueType.Float)
+new ZabbixItemPrototypeCreateRequest(
+    hostId,
+    ruleId,
+    "{#SITE}: certificate expires in",
+    ZabbixItemType.External,
+    ZabbixItemKey.Parse("site.tls.days[{#SITE}]"),
+    ZabbixItemValueType.Float)
 {
     Delay = checks,
     Units = "d",
@@ -726,12 +786,17 @@ See [Handle tasks and add your own data](#handle-tasks-and-add-your-own-data), a
 
 ```csharp
 using Community.Zabbix;
-using Community.Zabbix.Requests;   // names the script's request
+using Community.Zabbix.Requests; // names the script's request
 
-await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    "https://zabbix.example/",
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
-ZabbixHostGroup group = await zabbix.HostGroups.GetByNameAsync("Linux servers");             // on every new server
-ZabbixProxyId proxyId = await zabbix.Proxies.CreateAsync("commands-proxy", ZabbixProxyOperatingMode.Active);
+// on every new server
+ZabbixHostGroup group = await zabbix.HostGroups.GetByNameAsync("Linux servers");
+ZabbixProxyId proxyId = await zabbix.Proxies.CreateAsync(
+    "commands-proxy",
+    ZabbixProxyOperatingMode.Active);
 ZabbixHostId? hostId = null;
 List<ZabbixScriptId> scripts = [];
 try
@@ -743,12 +808,16 @@ try
     });
     foreach (string command in new[] { "app.status", "app.reboot" })
     {
-        scripts.Add(await zabbix.Scripts.CreateAsync($"Exercise: {command}", ZabbixScriptScope.ManualHost, script =>
-        {
-            script.Type = ZabbixScriptType.Script;
-            script.ExecuteOn = ZabbixScriptExecuteOn.Proxy;
-            script.Command = command;                                                    // a name the proxy knows
-        }));
+        scripts.Add(
+            await zabbix.Scripts.CreateAsync(
+                $"Exercise: {command}",
+                ZabbixScriptScope.ManualHost,
+                script =>
+                {
+                    script.Type = ZabbixScriptType.Script;
+                    script.ExecuteOn = ZabbixScriptExecuteOn.Proxy;
+                    script.Command = command; // a name the proxy knows
+                }));
     }
 
     await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("commands-proxy")
@@ -766,7 +835,8 @@ try
     {
         try
         {
-            ZabbixScriptExecuteResult result = await zabbix.Scripts.ExecuteAsync(new ZabbixScriptExecuteRequest(script) { HostId = hostId });
+            ZabbixScriptExecuteResult result = await zabbix.Scripts.ExecuteAsync(
+                new ZabbixScriptExecuteRequest(script) { HostId = hostId });
             Console.WriteLine($"answered: {result.Value}");
         }
         catch (ZabbixApiException refused)
@@ -777,14 +847,17 @@ try
 }
 finally
 {
-    foreach (ZabbixScriptId script in scripts) await zabbix.Scripts.DeleteAsync(script);
-    if (hostId is { } host) await zabbix.Hosts.DeleteAsync(host);                        // before its proxy
+    foreach (ZabbixScriptId script in scripts)
+        await zabbix.Scripts.DeleteAsync(script);
+    if (hostId is { } host)
+        await zabbix.Hosts.DeleteAsync(host); // before its proxy
     await zabbix.Proxies.DeleteAsync(proxyId);
 }
 
 static ZabbixProxyTaskResult? Answer(ZabbixProxyTask task)
 {
-    if (task.Type != ZabbixProxyTaskType.RemoteCommand) return null;                     // check-now has no result
+    if (task.Type != ZabbixProxyTaskType.RemoteCommand)
+        return null; // check-now has no result
     return task.Command?.Trim() == "app.status"
         ? ZabbixProxyTaskResult.Completed(task, "3 orders waiting")
         : ZabbixProxyTaskResult.Failed(task, "This proxy does not run that command.");
@@ -809,9 +882,9 @@ is in it.
 await zabbix.Hosts.ByName("site-web-01").DeleteAsync();
 await zabbix.Proxies.ByName("proxy-01").DeleteAsync();
 await zabbix.HostGroups.ByName("Site 01").DeleteAsync();
-if (await zabbix.Proxies.ByName("dmz-proxy").ExistsAsync())         // the passive proxy, if you created it
+if (await zabbix.Proxies.ByName("dmz-proxy").ExistsAsync()) // the passive proxy, if you created it
     await zabbix.Proxies.ByName("dmz-proxy").DeleteAsync();
-if (await zabbix.ProxyGroups.ByName("site-01").ExistsAsync())       // the proxy group, if you created it
+if (await zabbix.ProxyGroups.ByName("site-01").ExistsAsync()) // the proxy group, if you created it
     await zabbix.ProxyGroups.ByName("site-01").DeleteAsync();
 ```
 

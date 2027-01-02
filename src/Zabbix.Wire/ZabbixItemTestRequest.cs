@@ -15,15 +15,24 @@ namespace Community.Zabbix;
 /// </summary>
 /// <example>
 /// <code language="csharp">
-/// ZabbixItemTestResult tested = await wire.TestItemAsync(new ZabbixItemTestRequest(new ZabbixItemTestItem
-/// {
-///     ItemType = ZabbixItemType.Zabbix,               // a Zabbix agent item
-///     Key = ZabbixItemKey.Parse("agent.ping"),
-///     ValueType = ZabbixItemValueType.Unsigned,
-/// })
-/// {
-///     Host = new() { Interface = new() { Address = "10.0.0.2", UseIP = true, Port = 10050 } },
-/// });
+/// ZabbixItemTestResult tested = await wire.TestItemAsync(
+///     new ZabbixItemTestRequest(new ZabbixItemTestItem
+///     {
+///         ItemType = ZabbixItemType.Zabbix, // a Zabbix agent item
+///         Key = ZabbixItemKey.Parse("agent.ping"),
+///         ValueType = ZabbixItemValueType.Unsigned,
+///     })
+///     {
+///         Host = new()
+///         {
+///             Interface = new()
+///             {
+///                 Address = "10.0.0.2",
+///                 UseIP = true,
+///                 Port = 10050
+///             }
+///         },
+///     });
 /// Console.WriteLine(tested.Item?.Result ?? tested.Item?.Error);
 /// </code>
 /// </example>

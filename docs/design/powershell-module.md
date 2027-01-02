@@ -83,9 +83,12 @@ written as an estimate. There is no `-CountOutput`: one parameter set writes one
 ```csharp
 [Cmdlet(VerbsCommon.Get, "ZbxHostGroup", DefaultParameterSetName = ZabbixParameterSets.All)]
 [OutputType(typeof(ZabbixHostGroup))]
-public sealed class GetZbxHostGroupCommand : ZabbixGetCmdlet<ZabbixHostGroup, ZabbixHostGroupGetParameters>
+public sealed class GetZbxHostGroupCommand
+    : ZabbixGetCmdlet<ZabbixHostGroup, ZabbixHostGroupGetParameters>
 {
-    /// <summary>The objects' names, each exact; <c>*</c> and <c>?</c> are wildcards, brackets are literal.</summary>
+    /// <summary>
+    /// The objects' names, each exact; <c>*</c> and <c>?</c> are wildcards, brackets are literal.
+    /// </summary>
     [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
     [SupportsWildcards]
     [ZabbixCompleter<ZabbixHostGroup>]
@@ -93,7 +96,9 @@ public sealed class GetZbxHostGroupCommand : ZabbixGetCmdlet<ZabbixHostGroup, Za
 
     /// <inheritdoc/>
     protected override void Query(ZabbixClient client, ZabbixHostGroupGetParameters parameters)
-        => WriteAll(cancellationToken => client.HostGroups.ListAsync(parameters, cancellationToken), parameters);
+        => WriteAll(
+            cancellationToken => client.HostGroups.ListAsync(parameters, cancellationToken),
+            parameters);
 }
 ```
 
@@ -138,10 +143,17 @@ script or a host that cannot prompt can delete, but never overrides `-WhatIf` or
 (`ShouldProcessUnlessForced`):
 
 ```csharp
-[Cmdlet(VerbsCommon.Remove, "ZbxHost", DefaultParameterSetName = ZabbixParameterSets.Pipeline, SupportsShouldProcess = true, ConfirmImpact = ConfirmImpact.High)]
+[Cmdlet(
+    VerbsCommon.Remove,
+    "ZbxHost",
+    DefaultParameterSetName = ZabbixParameterSets.Pipeline,
+    SupportsShouldProcess = true,
+    ConfirmImpact = ConfirmImpact.High)]
 public sealed class RemoveHostCommand : ZabbixRemoveCmdlet<ZabbixHost>
 {
-    /// <summary>The hosts to delete, by name: exact, as Zabbix stores it, with no wildcards.</summary>
+    /// <summary>
+    /// The hosts to delete, by name: exact, as Zabbix stores it, with no wildcards.
+    /// </summary>
     [Parameter(Mandatory = true, Position = 0, ParameterSetName = ZabbixParameterSets.ByName)]
     [ZabbixName]
     [ValidateNotNullOrWhiteSpace]
@@ -155,7 +167,10 @@ public sealed class RemoveHostCommand : ZabbixRemoveCmdlet<ZabbixHost>
     public override ulong[]? Id { get; set; }
 
     /// <inheritdoc/>
-    protected override Task DeleteAsync(ZabbixClient client, IReadOnlyList<ulong> ids, CancellationToken cancellationToken)
+    protected override Task DeleteAsync(
+        ZabbixClient client,
+        IReadOnlyList<ulong> ids,
+        CancellationToken cancellationToken)
         => client.Hosts.DeleteAsync(ids, cancellationToken);
 }
 ```

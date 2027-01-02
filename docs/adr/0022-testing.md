@@ -87,7 +87,8 @@ public sealed class FakeZabbixApi
     public FakeZabbixApi();
     public FakeZabbixApi(Version version);
     public FakeZabbixApi Reply<TResult>(ZabbixApiMethod method, TResult result);
-    public FakeZabbixApi Reply<TResult>(ZabbixApiMethod method, Func<JsonElement, TResult> result);   // reads the params
+    // reads the params
+    public FakeZabbixApi Reply<TResult>(ZabbixApiMethod method, Func<JsonElement, TResult> result);
     public FakeZabbixApi ReplyError(ZabbixApiMethod method, int code, string message);
     public FakeZabbixApi ReplyError(ZabbixApiMethod method, int code, string message, string? data);
     public IReadOnlyList<ZabbixApiCall> Calls { get; }
@@ -103,8 +104,9 @@ public sealed class FakeZabbixServer : IAsyncDisposable
 {
     public FakeZabbixServer();
     public DnsEndPoint EndPoint { get; }
-    public FakeZabbixServer AddItem(string hostName, ZabbixItemKey key, TimeSpan delay);   // answers active checks
-    public IReadOnlyList<ZabbixValue> Received { get; }                                    // sender data and agent data
+    // answers active checks
+    public FakeZabbixServer AddItem(string hostName, ZabbixItemKey key, TimeSpan delay);
+    public IReadOnlyList<ZabbixValue> Received { get; } // sender data and agent data
     public Task StartAsync(CancellationToken cancellationToken = default);
     public ValueTask DisposeAsync();
 }
@@ -130,8 +132,10 @@ public static class ZabbixTestingBuilderExtensions
   ```csharp
   public static class ZabbixJson
   {
-      public static IJsonTypeInfoResolver TypeInfoResolver { get; }   // combinable with JsonTypeInfoResolver.Combine
-      public static JsonSerializerOptions Options { get; }            // read-only; its resolver is TypeInfoResolver
+      // combinable with JsonTypeInfoResolver.Combine
+      public static IJsonTypeInfoResolver TypeInfoResolver { get; }
+      // read-only; its resolver is TypeInfoResolver
+      public static JsonSerializerOptions Options { get; }
   }
   ```
 

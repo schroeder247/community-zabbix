@@ -440,7 +440,9 @@ public sealed class ZabbixItemDictionary : IDictionary<string, ZabbixItemCallbac
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
     /// <example>
     /// <code language="csharp">
-    /// ZabbixAgentAnswer answer = await agent.Items.AnswerAsync(ZabbixItemKey.Parse("app.version"), TimeSpan.FromSeconds(3));
+    /// ZabbixAgentAnswer answer = await agent.Items.AnswerAsync(
+    ///     ZabbixItemKey.Parse("app.version"),
+    ///     TimeSpan.FromSeconds(3));
     /// </code>
     /// </example>
     public ValueTask<ZabbixAgentAnswer> AnswerAsync(ZabbixItemKey key, TimeSpan timeout, CancellationToken cancellationToken = default)

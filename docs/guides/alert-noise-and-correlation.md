@@ -95,36 +95,55 @@ them nothing.
 ZabbixUserGroup operators = await zabbix.UserGroups.Where(g => g.Name == "Operators").SingleAsync();
 ZabbixUserGroup leads = await zabbix.UserGroups.Where(g => g.Name == "On-call leads").SingleAsync();
 
-ZabbixActionId actionId = await zabbix.Actions.CreateAsync("Escalate checkout problems", ZabbixEventSource.Triggers, action =>
-{
-    action.EscalationPeriod = TimeSpan.FromMinutes(15);                          // how long each step lasts
-    action.Filter = new(ZabbixConditionEvaluationType.And)
+ZabbixActionId actionId = await zabbix.Actions.CreateAsync(
+    "Escalate checkout problems",
+    ZabbixEventSource.Triggers,
+    action =>
     {
-        Conditions =
+        action.EscalationPeriod = TimeSpan.FromMinutes(15); // how long each step lasts
+        action.Filter = new(ZabbixConditionEvaluationType.And)
+        {
+            Conditions =
+            [
+                // 4 is High
+                new(ZabbixActionConditionType.TriggerSeverity)
+                {
+                    Operator = ZabbixConditionOperator.MoreEqual,
+                    Value = "4"
+                },
+                // the tag's name, then its value
+                new(ZabbixActionConditionType.EventTagValue)
+                {
+                    Value2 = "scope",
+                    Value = "checkout"
+                },
+            ],
+        };
+        action.Operations =
         [
-            new(ZabbixActionConditionType.TriggerSeverity) { Operator = ZabbixConditionOperator.MoreEqual, Value = "4" },   // 4 is High
-            new(ZabbixActionConditionType.EventTagValue) { Value2 = "scope", Value = "checkout" },   // the tag's name, then its value
-        ],
-    };
-    action.Operations =
-    [
-        new(ZabbixOperationType.Message)
-        {
-            EscalationStepFrom = 1,
-            EscalationStepTo = 1,
-            OperationMessageGroup = [new(operators)],
-            OperationMessage = new() { DefaultMessage = true },
-        },
-        new(ZabbixOperationType.Message)
-        {
-            EscalationStepFrom = 2,                                              // starts after one escalation period
-            EscalationStepTo = 2,
-            OperationMessageGroup = [new(leads)],
-            OperationMessage = new() { DefaultMessage = true },
-        },
-    ];
-    action.RecoveryOperations = [new(ZabbixOperationType.RecoveryMessage) { OperationMessage = new() { DefaultMessage = true } }];
-});
+            new(ZabbixOperationType.Message)
+            {
+                EscalationStepFrom = 1,
+                EscalationStepTo = 1,
+                OperationMessageGroup = [new(operators)],
+                OperationMessage = new() { DefaultMessage = true },
+            },
+            new(ZabbixOperationType.Message)
+            {
+                EscalationStepFrom = 2, // starts after one escalation period
+                EscalationStepTo = 2,
+                OperationMessageGroup = [new(leads)],
+                OperationMessage = new() { DefaultMessage = true },
+            },
+        ];
+        action.RecoveryOperations =
+        [
+            new(ZabbixOperationType.RecoveryMessage)
+            {
+                OperationMessage = new() { DefaultMessage = true }
+            }
+        ];
+    });
 Console.WriteLine($"Action={actionId}");
 ```
 
@@ -157,13 +176,18 @@ the symptom's trigger doesn't become one, so no action runs for it. The host `we
 
 ```csharp
 ZabbixTriggerId unreachable = await zabbix.Triggers.CreateAsync(
-    "web-01 is unreachable", "max(/web-01/icmpping,#3)=0", t => t.Severity = ZabbixSeverity.High);
+    "web-01 is unreachable",
+    "max(/web-01/icmpping,#3)=0",
+    t => t.Severity = ZabbixSeverity.High);
 
-await zabbix.Triggers.CreateAsync("Checkout is slow on web-01", "avg(/web-01/checkout.duration,5m)>2", t =>
-{
-    t.Severity = ZabbixSeverity.Average;
-    t.Dependencies = [unreachable];
-});
+await zabbix.Triggers.CreateAsync(
+    "Checkout is slow on web-01",
+    "avg(/web-01/checkout.duration,5m)>2",
+    t =>
+    {
+        t.Severity = ZabbixSeverity.Average;
+        t.Dependencies = [unreachable];
+    });
 ```
 
 ```powershell

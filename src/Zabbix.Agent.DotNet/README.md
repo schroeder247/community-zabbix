@@ -15,7 +15,7 @@ using Community.Zabbix;
 
 await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
     .AddServerActive("zbx-server-01")
-    .AddDotNetApplications("orders-*", "billing")              // and the agent's own process
+    .AddDotNetApplications("orders-*", "billing") // and the agent's own process
     .ConfigureDotNetApplications(dotnet => dotnet.MeterNames.Add("Orders"))
     .Build();
 await agent.StartAsync();

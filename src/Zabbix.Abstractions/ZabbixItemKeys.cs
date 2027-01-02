@@ -38,7 +38,7 @@ namespace Community.Zabbix;
 /// <example>
 /// <code language="csharp">
 /// double load = await wire.GetAgentItemAsync("web-01", ZabbixItemKeys.Cpu.Load());
-/// long free   = await wire.GetAgentItemAsync("web-01", ZabbixItemKeys.Disk.FreeBytes("/"));
+/// long free = await wire.GetAgentItemAsync("web-01", ZabbixItemKeys.Disk.FreeBytes("/"));
 /// string name = await wire.GetAgentItemAsync("web-01", ZabbixItemKeys.Host.Uname);
 /// </code>
 /// </example>

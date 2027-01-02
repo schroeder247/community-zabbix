@@ -64,11 +64,11 @@ The guidelines say nothing about fluent chains, and the Azure page has no rule e
 ```csharp
 static readonly ZabbixItem<long> Requests = new("app.requests");
 
-await wire.SendAsync("web-01", Requests, 42);            // passing "ok" doesn't compile
+await wire.SendAsync("web-01", Requests, 42); // passing "ok" doesn't compile
 long last = await zabbix.Hosts.ByName("web-01").GetLastAsync(Requests);
 
 double load = await zabbix.Hosts.ByName("web-01").GetLastAsync(ZabbixItems.Cpu.Load());
-long free   = await wire.GetAgentItemAsync("web-01", ZabbixItems.Disk.FreeBytes("/"));
+long free = await wire.GetAgentItemAsync("web-01", ZabbixItems.Disk.FreeBytes("/"));
 ```
 
 `ZabbixValue` stays for what mixes items: a host's latest values, a store, a send loop. It gains `As<T>()`.
@@ -98,7 +98,7 @@ overload is gone.
 await using var zabbix = new ZabbixClient("https://zabbix.example/", token);
 
 var hosts = await zabbix.Hosts.ListAsync();
-var host  = await zabbix.Hosts.GetByNameAsync("web-01");
+var host = await zabbix.Hosts.GetByNameAsync("web-01");
 
 var web = await zabbix.Hosts.ListAsync(q =>
 {
@@ -140,7 +140,8 @@ Agents chain: `new ZabbixActiveAgent(...).AddItem(...).AddItem(...)`. A client w
 
 ```csharp
 using var wire = new ZabbixWireClientBuilder()
-    .WithServer("zbx-1").WithServer("zbx-2")
+    .WithServer("zbx-1")
+    .WithServer("zbx-2")
     .WithPsk("web-01", key)
     .WithTimeout(TimeSpan.FromSeconds(5))
     .Build();

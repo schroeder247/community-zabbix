@@ -83,12 +83,14 @@ using System.ComponentModel.DataAnnotations.Schema;
 using Community.Zabbix;
 using Microsoft.EntityFrameworkCore;
 
-await using var database = new HistoryDatabase(Environment.GetEnvironmentVariable("ZABBIX_DATABASE")!);
+await using var database = new HistoryDatabase(
+    Environment.GetEnvironmentVariable("ZABBIX_DATABASE")!);
 int since = (int)DateTimeOffset.UtcNow.AddHours(-1).ToUnixTimeSeconds();
 
 var busiest = await database.Items
-    .Where(item => item.Status == 0 && item.Flags != 1 && item.Flags != 2 && item.ValueType == 3)   // enabled, whole numbers
-    .Where(item => item.Host.Status == 0)                                                           // not a template's
+    // enabled, whole numbers
+    .Where(item => item.Status == 0 && item.Flags != 1 && item.Flags != 2 && item.ValueType == 3)
+    .Where(item => item.Host.Status == 0) // not a template's
     .Select(item => new
     {
         Id = item.ItemId,
@@ -164,8 +166,12 @@ finds silent items, noisy triggers and large tables.
 An id from the database is the id the API knows. This keeps the busy lab items' values for seven days instead of 31:
 
 ```csharp
-ZabbixItemId[] busy = [.. busiest.Where(item => item.Host.StartsWith("sample-", StringComparison.Ordinal) && item.Values > 0)
-    .Select(item => new ZabbixItemId((ulong)item.Id))];
+ZabbixItemId[] busy =
+[
+    .. busiest
+        .Where(item => item.Host.StartsWith("sample-", StringComparison.Ordinal) && item.Values > 0)
+        .Select(item => new ZabbixItemId((ulong)item.Id))
+];
 
 await zabbix.Items.Where(i => i.ItemId.In(busy)).UpdateAsync(i => i.History = TimeSpan.FromDays(7));
 ```

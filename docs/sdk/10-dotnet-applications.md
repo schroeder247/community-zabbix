@@ -170,7 +170,8 @@ using Community.Zabbix;
 
 await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01")
     .AddServerActive("zbx-server-01")
-    .AddDotNetApplications("orders-*", "billing")              // and the agent's own process, if its name matches
+    // and the agent's own process, if its name matches
+    .AddDotNetApplications("orders-*", "billing")
     .ConfigureDotNetApplications(dotnet => dotnet.MeterNames.Add("Orders"))
     .Build();
 await agent.StartAsync();
@@ -416,7 +417,8 @@ of the `System.Runtime` instrument that .NET 9 publishes for it, converted where
 ```csharp
 builder.Services.AddZabbixAgents(builder.Configuration);
 builder.Services.AddZabbixActiveAgent("web-01")
-    .AddDotNetApplications(builder.Configuration.GetSection("Zabbix:ActiveAgents:web-01:DotNetApplications"));
+    .AddDotNetApplications(
+        builder.Configuration.GetSection("Zabbix:ActiveAgents:web-01:DotNetApplications"));
 ```
 
 - **Whole seconds.** The runtime reads the interval in the application's own culture, where `0.5` can read as 5, so

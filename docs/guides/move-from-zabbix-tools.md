@@ -47,9 +47,12 @@ using Community.Zabbix;
 
 await using var wire = new ZabbixWireClient(Environment.GetEnvironmentVariable("ZABBIX_SERVER")!);
 
-ZabbixValue[] values = [.. File.ReadLines("values.tsv")
-    .Select(line => line.Split('\t', 3))
-    .Select(part => new ZabbixValue(part[0], part[1], part[2], DateTimeOffset.UtcNow))];
+ZabbixValue[] values =
+[
+    .. File.ReadLines("values.tsv")
+        .Select(line => line.Split('\t', 3))
+        .Select(part => new ZabbixValue(part[0], part[1], part[2], DateTimeOffset.UtcNow))
+];
 ZabbixSenderResponse reply = await wire.SendAsync(values);
 Console.WriteLine($"{reply.Processed} processed, {reply.Failed} failed");
 
@@ -71,14 +74,20 @@ Move the call as it is first. Then give it types, one method at a time:
 using System.Text.Json;
 using Community.Zabbix;
 
-await using var zabbix = new ZabbixClient(Environment.GetEnvironmentVariable("ZABBIX_URL")!, Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    Environment.GetEnvironmentVariable("ZABBIX_URL")!,
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
 // The params of the old script, unchanged.
-JsonElement raw = await zabbix.SendAsync(ZabbixApiMethod.HostGet, """{"output":["hostid","host"],"filter":{"status":0}}""");
+JsonElement raw = await zabbix.SendAsync(
+    ZabbixApiMethod.HostGet,
+    """{"output":["hostid","host"],"filter":{"status":0}}""");
 Console.WriteLine($"{raw.GetArrayLength()} hosts");
 
 // The same call with types.
-IReadOnlyList<ZabbixHost> hosts = await zabbix.Hosts.Where(h => h.Status == ZabbixHostStatus.Enabled).ToListAsync();
+IReadOnlyList<ZabbixHost> hosts = await zabbix.Hosts
+    .Where(h => h.Status == ZabbixHostStatus.Enabled)
+    .ToListAsync();
 Console.WriteLine($"{hosts.Count} hosts");
 ```
 
@@ -105,21 +114,28 @@ using Microsoft.Extensions.Configuration;
 
 const string path = "/etc/zabbix/zabbix_agent2.conf";
 IConfiguration file = new ConfigurationBuilder().AddZabbixAgentFile(path, "web").Build();
-string row = file["Zabbix:ActiveAgents:web:HostName"] is null ? "Zabbix:PassiveAgents:web" : "Zabbix:ActiveAgents:web";
+string row = file["Zabbix:ActiveAgents:web:HostName"] is null
+    ? "Zabbix:PassiveAgents:web"
+    : "Zabbix:ActiveAgents:web";
 string hostName = file[$"{row}:HostName"]!;
 
 ZabbixItemDictionary answers = ZabbixItemDictionary.BuiltIn(hostName);
-answers.KeyRules = ZabbixKeyRules.Parse(file.GetSection($"{row}:KeyRules").GetChildren().Select(rule => rule.Value!));
+answers.KeyRules = ZabbixKeyRules.Parse(
+    file.GetSection($"{row}:KeyRules").GetChildren().Select(rule => rule.Value!));
 
-await using var zabbix = new ZabbixClient(Environment.GetEnvironmentVariable("ZABBIX_URL")!, Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    Environment.GetEnvironmentVariable("ZABBIX_URL")!,
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 ZabbixHost host = await zabbix.Hosts.GetByNameAsync(hostName);
 IReadOnlyList<ZabbixItem> items = await zabbix.Items
-    .Where(i => i.HostId == host.HostId!.Value && i.Type.In(ZabbixItemType.Zabbix, ZabbixItemType.ZabbixActive))
+    .Where(i => i.HostId == host.HostId!.Value
+        && i.Type.In(ZabbixItemType.Zabbix, ZabbixItemType.ZabbixActive))
     .ToListAsync();
 foreach (ZabbixItem item in items)
 {
     ZabbixAgentAnswer answer = await answers.AnswerAsync(item.Key!.Value, TimeSpan.FromSeconds(3));
-    if (!answer.IsSupported) Console.WriteLine($"{item.Key}: {answer.Error}");
+    if (!answer.IsSupported)
+        Console.WriteLine($"{item.Key}: {answer.Error}");
 }
 ```
 
@@ -139,10 +155,10 @@ using Microsoft.Extensions.Hosting;
 
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 builder.Configuration.AddZabbixAgentFile("/etc/zabbix/zabbix_agent2.conf", "web");
-builder.AddZabbixPassiveAgents();                                          // when the file sets Server
-builder.AddZabbixActiveAgent("web")                                        // the file must set ServerActive
-    .AddItem(new ZabbixItemKey<string>("app.version"), () => "2.4.1")      // was a UserParameter
-    .UseFileStore("/var/lib/web-agent");                                   // was EnablePersistentBuffer
+builder.AddZabbixPassiveAgents(); // when the file sets Server
+builder.AddZabbixActiveAgent("web") // the file must set ServerActive
+    .AddItem(new ZabbixItemKey<string>("app.version"), () => "2.4.1") // was a UserParameter
+    .UseFileStore("/var/lib/web-agent"); // was EnablePersistentBuffer
 await builder.Build().RunAsync();
 ```
 

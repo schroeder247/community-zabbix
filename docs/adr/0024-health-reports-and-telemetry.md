@@ -73,7 +73,8 @@ The JSON-RPC client span's attributes in v1.45.0:
 0015 §4's verb, keys and privacy rule stand. The verb is `AddHealthChecks`, on every agent builder:
 
 ```csharp
-extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixItemsBuilder        // the active and passive agents
+// the active and passive agents
+extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixItemsBuilder
 {
     public TBuilder AddHealthChecks();
     public TBuilder AddHealthChecks(Func<HealthCheckRegistration, bool>? predicate);

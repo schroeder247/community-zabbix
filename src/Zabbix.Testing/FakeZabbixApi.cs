@@ -38,9 +38,13 @@ namespace Community.Zabbix.Testing;
 /// </remarks>
 /// <example>
 /// <code language="csharp">
-/// var api = new FakeZabbixApi().Reply(ZabbixApiMethod.HostGet, new[] { new ZabbixHost { HostName = "web-01" } });
+/// var api = new FakeZabbixApi().Reply(
+///     ZabbixApiMethod.HostGet,
+///     new[] { new ZabbixHost { HostName = "web-01" } });
 /// await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).Build();
-/// IReadOnlyList&lt;ZabbixHost&gt; hosts = await zabbix.Hosts.Where(h =&gt; h.HostName == "web-01").ToListAsync();
+/// IReadOnlyList&lt;ZabbixHost&gt; hosts = await zabbix.Hosts
+///     .Where(h =&gt; h.HostName == "web-01")
+///     .ToListAsync();
 /// </code>
 /// </example>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]

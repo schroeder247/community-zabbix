@@ -260,6 +260,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **The C# samples are easier to read**: every page, and every example in the API's documentation comments, follows Microsoft's C# layout
+  conventions, with one statement, one chained call or one argument to a line, and at most 100 characters unless a text is longer. A test keeps it so.
 - **Building from source is several times faster**: [Install](docs/start/install.md#from-source) builds the module you load, or packs
   the packages with the new `src/Packages.slnf`, in place of the samples and the tests too. The commands are the same in PowerShell and bash.
 - **The PowerShell commands and the SDK's own reads are LINQ queries underneath**, the same ones an application writes, so a name, an id and a

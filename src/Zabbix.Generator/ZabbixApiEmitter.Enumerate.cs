@@ -93,7 +93,7 @@ internal sealed partial class ZabbixApiEmitter
         if (p.Limit is not null) code.Append("    /// <exception cref=\"global::System.ArgumentOutOfRangeException\">The limit is below 1.</exception>\n");
         code.Append(throws);
         code.Append(remarks);
-        code.Append(Example("await foreach (var " + item + " in zabbix." + service.Property + ".EnumerateAsync(q => q." + output + " = ZabbixOutput.Extend))", "{", "    // each 5,000 are read when the loop reaches them", "}"));
+        code.Append(Example(Call("await foreach (var " + item + " in zabbix." + service.Property, ".EnumerateAsync(q => q." + output + " = ZabbixOutput.Extend))"), "{", "    // each 5,000 are read when the loop reaches them", "}"));
         code.Append(Manual(m));
         code.Append(Versioning(m.Since, m.Removed, m.Replacement, "    "));
         code.Append("    public virtual global::System.Collections.Generic.IAsyncEnumerable<").Append(p.Record).Append("> EnumerateAsync(global::System.Action<").Append(parameters).Append("> configure, ").Append(Token).Append(" cancellationToken = default)\n    {\n");

@@ -58,7 +58,8 @@ root namespace, so the listener alone needs a second `using`. [0017](0017-host-e
 ### 1. `Listen…` on every builder that accepts connections
 
 ```csharp
-extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPeersBuilder   // the listener, the passive agent, both proxies, a trapper
+// the listener, the passive agent, both proxies, a trapper
+extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPeersBuilder
 {
     public TBuilder Listen(IPEndPoint endPoint);
     public TBuilder Listen(IPAddress address, int port);
@@ -68,10 +69,10 @@ extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPeersBuilder   // 
 
 public class ZabbixListenerOptions
 {
-    public IList<IPEndPoint> EndPoints { get; }          // new: what the Listen… verbs add
-    public string Address { get; set; } = "0.0.0.0";     // Zabbix's ListenIP: a comma-delimited list
-    public int Port { get; set; }                        // Zabbix's ListenPort
-    public IReadOnlyList<IPEndPoint> GetEndPoints();     // replaces ToEndPoint()
+    public IList<IPEndPoint> EndPoints { get; }      // new: what the Listen… verbs add
+    public string Address { get; set; } = "0.0.0.0"; // Zabbix's ListenIP: a comma-delimited list
+    public int Port { get; set; }                    // Zabbix's ListenPort
+    public IReadOnlyList<IPEndPoint> GetEndPoints(); // replaces ToEndPoint()
 }
 ```
 
@@ -108,13 +109,14 @@ public class ZabbixListenerOptions
 ### 2. A push agent's trapper is a nested builder
 
 ```csharp
-public interface IZabbixTrapperBuilder : IZabbixPeersBuilder, IZabbixConnectionBuilder;   // Name and Services
+// Name and Services
+public interface IZabbixTrapperBuilder : IZabbixPeersBuilder, IZabbixConnectionBuilder;
 
 extension<TBuilder>(TBuilder builder) where TBuilder : IZabbixPushAgentBuilder
 {
     public TBuilder WithTrapper(Action<IZabbixTrapperBuilder> configure);
-    public TBuilder WithTrapper(int port);                // WithTrapper(t => t.ListenAnyIP(port))
-    public TBuilder WithTrapper(IConfiguration section);  // unchanged
+    public TBuilder WithTrapper(int port);               // WithTrapper(t => t.ListenAnyIP(port))
+    public TBuilder WithTrapper(IConfiguration section); // unchanged
 }
 
 agent.WithTrapper(t => t.ListenAnyIP(10051)

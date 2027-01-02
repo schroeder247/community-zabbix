@@ -16,7 +16,8 @@ dotnet add package Community.Zabbix.Abstractions
 using Community.Zabbix;
 
 var value = new ZabbixValue("web-01", "system.cpu.load[all,avg1]", "0.42", DateTimeOffset.UtcNow);
-Console.WriteLine($"{value.HostName} {value.Key.Name}({value.Key.Parameters[0]}) = {value.Value} at {value.Clock}");
+Console.WriteLine(
+    $"{value.HostName} {value.Key.Name}({value.Key.Parameters[0]}) = {value.Value} at {value.Clock}");
 ```
 
 Requires .NET 10 or .NET 11: the package carries a build for each (`net10.0`, `net11.0`). Works with Zabbix 7.0, 7.4 and 8.0 ([known limitations](https://github.com/schroeder247/community-zabbix/blob/main/docs/reference/known-limitations.md)).

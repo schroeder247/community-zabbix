@@ -65,7 +65,9 @@ twin of `GetFiles`.
 await foreach (var item in zabbix.Items
     .Where(i => i.Monitored)
     .Select(i => new { i.ItemId, i.Name, i.LastValue }))
+{
     Console.WriteLine($"{item.Name}: {item.LastValue}");
+}
 ```
 
 `AsAsyncEnumerable()` gives the same records as an `IAsyncEnumerable<T>`, over which .NET's own `System.Linq.AsyncEnumerable`
@@ -91,8 +93,11 @@ DateTimeOffset since = DateTimeOffset.UtcNow.AddDays(-1);
 await foreach (ZabbixAuditLogEntry record in zabbix.AuditLogs.Where(a => a.Clock >= since))
     Console.WriteLine($"{record.Clock} {record.UserName} {record.ResourceName}");
 
-await foreach (ZabbixEvent e in zabbix.Events.Where(e => e.Severity.In(ZabbixSeverity.High, ZabbixSeverity.Disaster)))
+await foreach (ZabbixEvent e in zabbix.Events
+    .Where(e => e.Severity.In(ZabbixSeverity.High, ZabbixSeverity.Disaster)))
+{
     Console.WriteLine(e.Name);
+}
 ```
 
 - Events and problems continue from the event id after the last one read, in `eventid` order. Alerts and
@@ -121,12 +126,19 @@ refuses one, to none. With `BatchSize`, the list goes in calls of at most that m
 using Community.Zabbix;
 
 // the client's default, for every list call and query action: 100 objects a call, 4 calls at once
-await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().WithEndpoint(endpoint).WithToken(token)
-    .WithBatchSize(100).WithMaxDegreeOfParallelism(4).WithBatchFailurePolicy(ZabbixBatchFailurePolicy.Bisect).Build();
+await using ZabbixClient zabbix = ZabbixClient.CreateBuilder()
+    .WithEndpoint(endpoint)
+    .WithToken(token)
+    .WithBatchSize(100)
+    .WithMaxDegreeOfParallelism(4)
+    .WithBatchFailurePolicy(ZabbixBatchFailurePolicy.Bisect)
+    .Build();
 
 // one call: a lambda, or an options object
 await zabbix.Hosts.DeleteAsync(hostIds, o => o.BatchSize = 1);
-await zabbix.Hosts.CreateAsync(requests, new ZabbixBatchOptions { BatchSize = 50, FailurePolicy = ZabbixBatchFailurePolicy.Continue });
+await zabbix.Hosts.CreateAsync(
+    requests,
+    new ZabbixBatchOptions { BatchSize = 50, FailurePolicy = ZabbixBatchFailurePolicy.Continue });
 ```
 
 In configuration, the client's default is `Batch:BatchSize`, `Batch:MaxDegreeOfParallelism` and `Batch:FailurePolicy` (the
@@ -221,15 +233,23 @@ lambda is given, then send the batch:
 using System.Net;
 
 await using ZabbixBatch batch = zabbix.CreateBatch();
-ZabbixBatchCall<IReadOnlyList<ZabbixHostGroup>> groups = batch.Add(z => z.HostGroups.Where(g => g.Name == "Linux servers").ToListAsync());
-ZabbixBatchCall<IReadOnlyList<ZabbixTemplate>> templates = batch.Add(z => z.Templates.Where(t => t.HostName == "Linux by Zabbix agent").ToListAsync());
+ZabbixBatchCall<IReadOnlyList<ZabbixHostGroup>> groups = batch.Add(z => z.HostGroups
+    .Where(g => g.Name == "Linux servers")
+    .ToListAsync());
+ZabbixBatchCall<IReadOnlyList<ZabbixTemplate>> templates = batch.Add(z => z.Templates
+    .Where(t => t.HostName == "Linux by Zabbix agent")
+    .ToListAsync());
 await batch.SendAsync();
 
-ZabbixHostId hostId = await zabbix.Hosts.CreateAsync("web-03", [groups.Value[0].GroupId!.Value], h =>
-{
-    h.Interfaces = [ZabbixInterface.Agent(IPAddress.Parse("10.0.0.3"))];   // the template's items need an agent interface
-    h.Templates = [templates.Value[0].TemplateId!.Value];
-});
+ZabbixHostId hostId = await zabbix.Hosts.CreateAsync(
+    "web-03",
+    [groups.Value[0].GroupId!.Value],
+    h =>
+    {
+        // the template's items need an agent interface
+        h.Interfaces = [ZabbixInterface.Agent(IPAddress.Parse("10.0.0.3"))];
+        h.Templates = [templates.Value[0].TemplateId!.Value];
+    });
 ```
 
 - `Add` runs the lambda at once. The call's arguments are checked then, as when it's sent alone, and its request is held.
@@ -284,7 +304,8 @@ ZabbixHistoryPushResult result = await zabbix.History.PushAsync(
 ]);
 
 foreach (ZabbixHistoryPushResultValue row in result.Values ?? [])
-    if (row.Error is not null) Console.WriteLine(row.Error);
+    if (row.Error is not null)
+        Console.WriteLine(row.Error);
 
 ZabbixItemKey<ulong> pending = new("orders.pending");
 await zabbix.History.PushAsync("web-02", pending, 41UL);
@@ -312,21 +333,26 @@ documents, redact the secrets in one, rename a host or a template in it, and imp
 `Export-ZbxConfiguration`, `Copy-ZbxHost`, `Copy-ZbxTemplate` and `Import-ZbxConfiguration` make.
 
 ```csharp
-using Community.Zabbix.Requests;   // names the export's options
+using Community.Zabbix.Requests; // names the export's options
 
 ZabbixHost web02 = await zabbix.Hosts.GetByNameAsync("web-02");
 ZabbixConfigurationDocument export = await zabbix.Configuration.ExportDocumentAsync(
     new ZabbixConfigurationExportOptionRequest { Hosts = [web02.HostId!.Value] });
 
 Console.WriteLine($"{export.SecretCount} secrets");
-File.WriteAllText("export.json", export.Redact().ToString());   // a copy to share, without the secrets
+// a copy to share, without the secrets
+File.WriteAllText("export.json", export.Redact().ToString());
 
-await zabbix.Configuration.ImportDocumentAsync(export.RenameHost("web-02", "web-05"));   // the unredacted document
+// the unredacted document
+await zabbix.Configuration.ImportDocumentAsync(export.RenameHost("web-02", "web-05"));
 
 ZabbixHost copy = await zabbix.Hosts.ByName("web-02").CopyAsync("web-06");
 
 ZabbixTemplate linux = await zabbix.Templates.GetByNameAsync("Linux by Zabbix agent");
-ZabbixTemplate template = await zabbix.Templates.CopyAsync(linux.TemplateId!.Value, "Linux by Zabbix agent copy", ZabbixTemplateClient.OverwriteCopyRules);
+ZabbixTemplate template = await zabbix.Templates.CopyAsync(
+    linux.TemplateId!.Value,
+    "Linux by Zabbix agent copy",
+    ZabbixTemplateClient.OverwriteCopyRules);
 ```
 
 The export's options take ids: `Hosts`, `Templates`, `HostGroups` and the other kinds, each a list of that object's ids.
@@ -370,7 +396,9 @@ See [Export, copy and import configuration](#export-copy-and-import-configuratio
 using Community.Zabbix;
 using Community.Zabbix.Requests;
 
-await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    "https://zabbix.example/",
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
 ZabbixHost source = await zabbix.Hosts.GetByNameAsync("web-02");
 ZabbixConfigurationDocument export = await zabbix.Configuration.ExportDocumentAsync(
@@ -402,12 +430,15 @@ Each call in a batch reads its own result or error. See [Send several calls in o
 ```csharp
 using Community.Zabbix;
 
-await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    "https://zabbix.example/",
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
 await using ZabbixBatch batch = zabbix.CreateBatch();
 batch.Add(z => z.HostGroups.CreateAsync("Batch A"));
 batch.Add(z => z.HostGroups.CreateAsync("Batch B"));
-batch.Add(z => z.HostGroups.CreateAsync("Zabbix servers"));        // exists on every server, so this one fails
+// exists on every server, so this one fails
+batch.Add(z => z.HostGroups.CreateAsync("Zabbix servers"));
 await batch.SendAsync();
 
 foreach (ZabbixBatchCall call in batch.Calls)
@@ -439,30 +470,40 @@ The API's `history.push` stores values with the clocks you give them. See
 using System.Net;
 using Community.Zabbix;
 
-await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    "https://zabbix.example/",
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
 ZabbixItemKey<ulong> requests = new("app.requests");
-ZabbixHostGroup group = await zabbix.HostGroups.GetByNameAsync("Linux servers");             // on every new server
+// on every new server
+ZabbixHostGroup group = await zabbix.HostGroups.GetByNameAsync("Linux servers");
 ZabbixHostId host = await zabbix.Hosts.CreateAsync("backfill-01", [group.GroupId!.Value]);
 await zabbix.Items.CreateAsync(host, requests, ZabbixItemType.Trapper, item =>
-    item.TrapperHosts = [IPNetwork.Parse("0.0.0.0/0"), IPNetwork.Parse("::/0")]);        // a lab only: anyone may send
+    // a lab only: anyone may send
+    item.TrapperHosts = [IPNetwork.Parse("0.0.0.0/0"), IPNetwork.Parse("::/0")]);
 
 DateTimeOffset now = DateTimeOffset.UtcNow;
-List<ZabbixValue> values = [.. Enumerable.Range(1, 60).Select(minute =>
-    new ZabbixValue("backfill-01", "app.requests", 100 + minute, now.AddMinutes(minute - 60)))];
+List<ZabbixValue> values =
+[
+    .. Enumerable.Range(1, 60).Select(minute =>
+        new ZabbixValue("backfill-01", "app.requests", 100 + minute, now.AddMinutes(minute - 60)))
+];
 
 int refused = values.Count;
 for (int attempt = 0; attempt < 12 && refused > 0; attempt++)
 {
-    await Task.Delay(TimeSpan.FromSeconds(5));                                           // the server learns of the item
+    await Task.Delay(TimeSpan.FromSeconds(5)); // the server learns of the item
     ZabbixHistoryPushResult result = await zabbix.History.PushAsync(values);
     refused = (result.Values ?? []).Count(row => row.Error is not null);
 }
 Console.WriteLine($"stored {values.Count - refused}, refused {refused}");
 
-await Task.Delay(TimeSpan.FromSeconds(5));                                               // and writes the history
-await foreach (ZabbixSample<ulong> sample in zabbix.Hosts.ByName("backfill-01").EnumerateHistoryAsync(requests, TimeSpan.FromHours(2)))
+await Task.Delay(TimeSpan.FromSeconds(5)); // and writes the history
+await foreach (ZabbixSample<ulong> sample in zabbix.Hosts.ByName("backfill-01")
+    .EnumerateHistoryAsync(requests, TimeSpan.FromHours(2)))
+{
     Console.WriteLine($"{sample.Clock:u} {sample.Value}");
+}
 ```
 
 `history.push` stores each value at the clock you give it. A refused value doesn't throw: its row in `Values` holds the error, and

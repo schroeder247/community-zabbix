@@ -35,7 +35,8 @@ public static class ZabbixPassiveAgentHostApplicationBuilderExtensions
     /// { "Zabbix": { "PassiveAgents": { "probe-01": { "AllowedPeers": [ "10.0.0.0/8" ] } } } }
     /// </code>
     /// <code language="csharp">
-    /// builder.AddZabbixPassiveAgent("probe-01").AddItem(new ZabbixItemKey&lt;string&gt;("app.version"), () =&gt; "2.4.1");
+    /// builder.AddZabbixPassiveAgent("probe-01")
+    ///     .AddItem(new ZabbixItemKey&lt;string&gt;("app.version"), () =&gt; "2.4.1");
     /// </code>
     /// </example>
     public static IZabbixPassiveAgentBuilder AddZabbixPassiveAgent(this IHostApplicationBuilder builder, string name)
@@ -61,8 +62,8 @@ public static class ZabbixPassiveAgentHostApplicationBuilderExtensions
     /// <example>
     /// <code language="csharp">
     /// builder.Configuration.AddZabbixAgentFile("/etc/zabbix/zabbix_agentd.conf", "web-01");
-    /// builder.AddZabbixAgents();                 // the active agent, when the file sets ServerActive
-    /// builder.AddZabbixPassiveAgents();          // the passive agent, when it sets Server
+    /// builder.AddZabbixAgents();        // the active agent, when the file sets ServerActive
+    /// builder.AddZabbixPassiveAgents(); // the passive agent, when it sets Server
     /// </code>
     /// </example>
     public static IHostApplicationBuilder AddZabbixPassiveAgents(this IHostApplicationBuilder builder)
@@ -89,7 +90,8 @@ public static class ZabbixPassiveAgentHostApplicationBuilderExtensions
         /// <exception cref="InvalidOperationException">The builder's container has no <c>IConfiguration</c> to read the path from: pass the section, <c>Bind(section)</c>.</exception>
         /// <example>
         /// <code language="csharp">
-        /// builder.Services.AddZabbixPassiveAgent("probe-01").BindConfiguration("Zabbix:PassiveAgents:probe-01");
+        /// builder.Services.AddZabbixPassiveAgent("probe-01")
+        ///     .BindConfiguration("Zabbix:PassiveAgents:probe-01");
         /// </code>
         /// </example>
         public TBuilder BindConfiguration(string configurationSectionPath)

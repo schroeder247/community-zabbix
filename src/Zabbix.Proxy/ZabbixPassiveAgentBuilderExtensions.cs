@@ -39,7 +39,7 @@ public static class ZabbixPassiveAgentBuilderExtensions
         /// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
         /// <example>
         /// <code language="csharp">
-        /// builder.AllowKey("agent.*").DenyKey("*");                 // answers agent.ping and agent.version, and no other key
+        /// builder.AllowKey("agent.*").DenyKey("*"); // answers agent.ping and agent.version, and no other key
         /// </code>
         /// </example>
         public TBuilder AllowKey([ZabbixItemKeyData] string key)

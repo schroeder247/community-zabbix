@@ -582,7 +582,9 @@ public partial class ZabbixClient : IDisposable, IAsyncDisposable
     /// <exception cref="ObjectDisposedException">The client was disposed.</exception>
     /// <example>
     /// <code language="csharp">
-    /// JsonElement hosts = await zabbix.SendAsync(ZabbixApiMethod.HostGet, """{"output":["hostid","host"]}""");
+    /// JsonElement hosts = await zabbix.SendAsync(
+    ///     ZabbixApiMethod.HostGet,
+    ///     """{"output":["hostid","host"]}""");
     /// </code>
     /// </example>
     public virtual Task<JsonElement> SendAsync(ZabbixApiMethod method, [StringSyntax(StringSyntaxAttribute.Json)] string parameters, CancellationToken cancellationToken = default)

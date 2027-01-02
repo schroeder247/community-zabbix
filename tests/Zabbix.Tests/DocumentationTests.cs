@@ -6,6 +6,7 @@
 using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
 
 namespace Community.Zabbix.Tests;
@@ -90,6 +91,67 @@ public sealed partial class DocumentationTests
         Assert.True(solutions > 20, $"found only {solutions} solution samples: the test no longer finds the exercises' solutions");
         DesignConformanceTests.AssertNone(problems);
     }
+
+    /// <summary>
+    /// A sample is read before it is run, so each one, on a page or in an API's documentation comment, is laid out as
+    /// Microsoft's C# conventions have it (<see cref="DocumentFormat"/>).
+    /// </summary>
+    [Fact]
+    public void Every_csharp_sample_is_laid_out_by_the_C_sharp_conventions()
+    {
+        List<string> problems = [];
+        foreach (string page in AllPages())
+        {
+            string text = File.ReadAllText(page);
+            foreach (Match sample in AnyCSharpFence().Matches(text))
+            {
+                int line = text.AsSpan(0, sample.Groups["code"].Index).Count('\n') + 1;
+                string indent = sample.Groups["indent"].Value;
+                string code = string.Join('\n', sample.Groups["code"].Value.Split('\n').Select(content => content.StartsWith(indent, StringComparison.Ordinal) ? content[indent.Length..] : content));
+                problems.AddRange(DocumentFormat.Problems(code, line, TestContext.Current.CancellationToken).Select(problem => $"{Path.GetRelativePath(Repository.Root, page)}:{problem}"));
+            }
+        }
+
+        // The documentation files hold the generated calls' examples too, which no source file has.
+        int examples = 0;
+        foreach (string file in Directory.EnumerateFiles(AppContext.BaseDirectory, "Community.Zabbix.*.xml"))
+        {
+            foreach (XElement sample in XDocument.Load(file, LoadOptions.PreserveWhitespace).Descendants("code").Where(code => (string?)code.Attribute("language") == "csharp"))
+            {
+                examples++;
+                string member = (string?)sample.Ancestors("member").First().Attribute("name") ?? file;
+                string[] lines = sample.Value.Trim('\n').Split('\n');
+                int indent = lines.Where(line => !string.IsNullOrWhiteSpace(line)).Min(line => line.Length - line.TrimStart().Length);
+                string code = string.Join('\n', lines.Select(line => line.Length > indent ? line[indent..].TrimEnd() : string.Empty));
+                problems.AddRange(DocumentFormat.Problems(code, 1, TestContext.Current.CancellationToken).Select(problem => $"{member}, line {problem}"));
+            }
+        }
+
+        Assert.True(examples > 500, $"found only {examples} examples in the documentation files: the test no longer reads them");
+        DesignConformanceTests.AssertNone(problems);
+    }
+
+    [Theory]
+    [InlineData("int a = 1; int b = 2;", "shares its line")]
+    [InlineData("if (ready) return;", "what a statement runs")]
+    [InlineData("foreach (int x in a\n    .Where(x => x > 1))\n    Use(x);", "without braces")]
+    [InlineData("zabbix.Configure(o => { o.A = 1; });", "a brace shares")]
+    [InlineData("var x = new Options { A = 1, B = 2, C = 3 };", "a brace shares")]
+    [InlineData("class C { int A; }", "a brace shares")]
+    [InlineData("var hosts = zabbix.Hosts.Where(h => h.A).Take(1)\n    .ToList();", "some of a chain's calls")]
+    [InlineData("Send(1, 2,\n    3);", "some of a list's arguments")]
+    [InlineData("Send(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb);", "more than 100")]
+    public void The_layout_check_finds_what_the_conventions_refuse(string code, string problem)
+        => Assert.Contains(DocumentFormat.Problems(code, 1, TestContext.Current.CancellationToken), found => found.Contains(problem, StringComparison.Ordinal));
+
+    [Theory]
+    [InlineData("var hosts = await zabbix.Hosts\n    .Where(h => h.A)\n    .Take(1)\n    .ToListAsync();")]
+    [InlineData("await using var agent = Agent.CreateBuilder(\"web-01\")\n    .AddPoll(\n        key,\n        () => 1)\n    .Build();")]
+    [InlineData("await zabbix.Hosts.CreateAsync(\"web-01\", h =>\n{\n    h.A = 1;\n});")]
+    [InlineData("var x = new Options { A = 1, B = 2 };\ntry\n{\n    Run();\n}\ncatch (IOException) { }")]
+    [InlineData("public string Name { get; set; }")]
+    public void The_layout_check_spares_what_the_conventions_write(string code)
+        => Assert.Empty(DocumentFormat.Problems(code, 1, TestContext.Current.CancellationToken));
 
     [Fact]
     public void The_sample_check_finds_what_the_SDK_does_not_have_and_spares_what_the_application_owns()
@@ -347,6 +409,9 @@ public sealed partial class DocumentationTests
 
     [GeneratedRegex(@"^[ \t]*```.*?^[ \t]*```[ \t]*$", RegexOptions.Singleline | RegexOptions.Multiline)]
     private static partial Regex AnyFence();
+
+    [GeneratedRegex(@"^(?<indent>[ ]*)```csharp\r?\n(?<code>.*?)^[ ]*```", RegexOptions.Singleline | RegexOptions.Multiline)]
+    private static partial Regex AnyCSharpFence();
 
     [GeneratedRegex(@"\]\((?<target>[^)\s]+)\)")]
     private static partial Regex Link();

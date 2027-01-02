@@ -14,8 +14,12 @@ dotnet add package Community.Zabbix.Wire
 ```csharp
 using Community.Zabbix;
 
-await using var wire = new ZabbixWireClient("zabbix.example:10051");           // or "zabbix.example", on 10051
-ZabbixSenderResponse response = await wire.SendAsync("web-01", new ZabbixItemKey<long>("app.queue.depth"), 17);
+// or "zabbix.example", on 10051
+await using var wire = new ZabbixWireClient("zabbix.example:10051");
+ZabbixSenderResponse response = await wire.SendAsync(
+    "web-01",
+    new ZabbixItemKey<long>("app.queue.depth"),
+    17);
 Console.WriteLine($"processed {response.Processed}, failed {response.Failed}");
 ```
 

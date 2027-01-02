@@ -71,20 +71,29 @@ internal sealed class SecretFileCredential(string path) : ZabbixCredential
 
     private Secret? _secret;
 
-    public override async ValueTask<string?> GetTokenAsync(ZabbixTokenRequestContext context, CancellationToken cancellationToken = default)
+    public override async ValueTask<string?> GetTokenAsync(
+        ZabbixTokenRequestContext context,
+        CancellationToken cancellationToken = default)
     {
         DateTimeOffset now = context.Time.GetUtcNow();
-        if (_secret is { } held && now - held.ReadAt < TimeSpan.FromMinutes(1)) return held.Token;
-        string token = (await File.ReadAllTextAsync(path, cancellationToken)).Trim();       // a token is one word
+        if (_secret is { } held && now - held.ReadAt < TimeSpan.FromMinutes(1))
+            return held.Token;
+        // a token is one word
+        string token = (await File.ReadAllTextAsync(path, cancellationToken)).Trim();
         _secret = new Secret(token, now);
         return token;
     }
 
     public override bool Invalidate(string token, ZabbixApiException refusal)
     {
-        if (refusal.Kind is not (ZabbixApiErrorKind.NotAuthorized or ZabbixApiErrorKind.SessionTerminated)) return false;
-        _secret = null;                                                                     // read again at the next call
-        return File.ReadAllText(path).Trim() != token;                                      // true sends this call once more
+        if (refusal.Kind is not ZabbixApiErrorKind.NotAuthorized
+            and not ZabbixApiErrorKind.SessionTerminated)
+        {
+            return false;
+        }
+
+        _secret = null;                                // read again at the next call
+        return File.ReadAllText(path).Trim() != token; // true sends this call once more
     }
 }
 ```
@@ -105,7 +114,8 @@ string url = Environment.GetEnvironmentVariable("ZABBIX_URL")!;
 string path = Environment.GetEnvironmentVariable("ZABBIX_TOKEN_FILE")!;
 
 await using var current = new ZabbixClient(url, (await File.ReadAllTextAsync(path)).Trim());
-ZabbixTokenId nextId = await current.Tokens.CreateAsync($"orders {DateTimeOffset.UtcNow:yyyyMMddHHmmss}",
+ZabbixTokenId nextId = await current.Tokens.CreateAsync(
+    $"orders {DateTimeOffset.UtcNow:yyyyMMddHHmmss}",
     token => token.ExpiresAt = DateTimeOffset.UtcNow.AddDays(30));
 string secret = (await current.Tokens.GenerateAsync(nextId)).Token!;
 
@@ -116,11 +126,13 @@ IReadOnlyList<ZabbixToken> tokens = await next.Tokens.ListAsync();
 // Replace the file in one step, so that no reader sees half of it.
 string temporary = path + ".next";
 var options = new FileStreamOptions { Mode = FileMode.Create, Access = FileAccess.Write };
-if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
-await using (var writer = new StreamWriter(temporary, options)) await writer.WriteAsync(secret);
+if (!OperatingSystem.IsWindows())
+    options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+await using (var writer = new StreamWriter(temporary, options))
+    await writer.WriteAsync(secret);
 File.Move(temporary, path, overwrite: true);
 
-await Task.Delay(TimeSpan.FromMinutes(2));                              // longer than the service holds a token
+await Task.Delay(TimeSpan.FromMinutes(2)); // longer than the service holds a token
 ZabbixUserId owner = tokens.Single(token => token.TokenId == nextId).UserId!.Value;
 foreach (ZabbixToken old in tokens.Where(token => token.UserId == owner && token.TokenId != nextId
     && token.Name!.StartsWith("orders ", StringComparison.Ordinal)))
@@ -144,13 +156,21 @@ The service reads its key from a file, and keeps its values on disk over the res
 using Community.Zabbix;
 
 using var stop = new CancellationTokenSource();
-Console.CancelKeyPress += (_, press) => { press.Cancel = true; stop.Cancel(); };
+Console.CancelKeyPress += (_, press) =>
+{
+    press.Cancel = true;
+    stop.Cancel();
+};
 
-byte[] key = Convert.FromHexString(File.ReadAllText(Environment.GetEnvironmentVariable("ORDERS_PSK_FILE")!).Trim());
+byte[] key = Convert.FromHexString(
+    File.ReadAllText(Environment.GetEnvironmentVariable("ORDERS_PSK_FILE")!).Trim());
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("orders-01")
     .AddServerActive(Environment.GetEnvironmentVariable("ZABBIX_SERVER")!)
     .WithPsk("orders-01", key)
-    .AddPoll(new ZabbixItemKey<long>("app.memory"), TimeSpan.FromSeconds(30), () => GC.GetTotalMemory(false))
+    .AddPoll(
+        new ZabbixItemKey<long>("app.memory"),
+        TimeSpan.FromSeconds(30),
+        () => GC.GetTotalMemory(false))
     .UseHybridStore("buffer")
     .Build();
 await agent.RunAsync(stop.Token);
@@ -162,7 +182,9 @@ The rotation writes the key for the service, then gives it to the server:
 using System.Security.Cryptography;
 using Community.Zabbix;
 
-await using var zabbix = new ZabbixClient(Environment.GetEnvironmentVariable("ZABBIX_URL")!, Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    Environment.GetEnvironmentVariable("ZABBIX_URL")!,
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
 string hex = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
 string path = Environment.GetEnvironmentVariable("ORDERS_PSK_FILE")!;
@@ -224,23 +246,35 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 
 const string marker = "marker7f3a9c";
-var api = new FakeZabbixApi().ReplyError(ZabbixApiMethod.HostGet, -32602, "Invalid params.", $"Refused: {marker}");
+var api = new FakeZabbixApi().ReplyError(
+    ZabbixApiMethod.HostGet,
+    -32602,
+    "Invalid params.",
+    $"Refused: {marker}");
 
 var services = new ServiceCollection();
 services.AddLogging(logging =>
 {
     logging.AddFakeLogging().SetMinimumLevel(LogLevel.Trace);
-    logging.EnableRedaction();                                                      // as your service sets it
+    logging.EnableRedaction(); // as your service sets it
     logging.Services.AddRedaction(redaction => redaction.SetZabbixRedactors());
 });
 services.AddZabbixClient().UseFakeApi(api).WithToken(marker);
 await using ServiceProvider provider = services.BuildServiceProvider();
 
-try { await provider.GetRequiredService<ZabbixClient>().Hosts.ListAsync(); }
-catch (ZabbixApiException refused) { Console.WriteLine($"refused: {refused.Kind}"); }
+try
+{
+    await provider.GetRequiredService<ZabbixClient>().Hosts.ListAsync();
+}
+catch (ZabbixApiException refused)
+{
+    Console.WriteLine($"refused: {refused.Kind}");
+}
 
 IReadOnlyList<FakeLogRecord> records = provider.GetFakeLogCollector().GetSnapshot();
-int leaks = records.Count(record => $"{record.Message} {record.Exception}".Contains(marker, StringComparison.Ordinal));
+int leaks = records.Count(record => $"{record.Message} {record.Exception}".Contains(
+    marker,
+    StringComparison.Ordinal));
 Console.WriteLine($"{records.Count} records, {leaks} with the marker");
 return leaks;
 ```

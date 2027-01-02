@@ -36,7 +36,9 @@ public static class ZabbixProxyHostApplicationBuilderExtensions
     /// { "ConnectionStrings": { "proxy-01": "zbx-server-01" } }
     /// </code>
     /// <code language="csharp">
-    /// builder.AddZabbixActiveProxy("proxy-01").ListenAnyIP(10051).AllowPeer(IPNetwork.Parse("10.0.0.0/8"));
+    /// builder.AddZabbixActiveProxy("proxy-01")
+    ///     .ListenAnyIP(10051)
+    ///     .AllowPeer(IPNetwork.Parse("10.0.0.0/8"));
     /// </code>
     /// </example>
     public static IZabbixActiveProxyBuilder AddZabbixActiveProxy(this IHostApplicationBuilder builder, string name)

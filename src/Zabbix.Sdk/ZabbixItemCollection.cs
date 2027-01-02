@@ -57,7 +57,8 @@ public class ZabbixItemCollection : IAsyncEnumerable<ZabbixHostItemResource>
     /// <exception cref="ZabbixApiException">The server refused the read or the create.</exception>
     /// <example>
     /// <code language="csharp">
-    /// ZabbixItemId itemId = await zabbix.Hosts.ByName("web-01").Items.CreateAsync(new ZabbixItemKey&lt;double&gt;("app.orders.rate"), ZabbixItemType.Trapper);
+    /// ZabbixItemId itemId = await zabbix.Hosts.ByName("web-01")
+    ///     .Items.CreateAsync(new ZabbixItemKey&lt;double&gt;("app.orders.rate"), ZabbixItemType.Trapper);
     /// </code>
     /// </example>
     public virtual Task<ZabbixItemId> CreateAsync<T>(ZabbixItemKey<T> key, ZabbixItemType type, CancellationToken cancellationToken = default)

@@ -18,9 +18,10 @@ namespace Community.Zabbix;
 /// </remarks>
 /// <example>
 /// A library's registration, generic over the builder so the caller's chain keeps its type:
-/// <code>
-/// public static TBuilder AddQueueItems&lt;TBuilder&gt;(this TBuilder builder) where TBuilder : IZabbixItemsBuilder
-///     => builder.AddItems(services =&gt; new QueueItems(services.GetRequiredService&lt;IQueueReader&gt;()));
+/// <code language="csharp">
+/// public static TBuilder AddQueueItems&lt;TBuilder&gt;(
+///     this TBuilder builder) where TBuilder : IZabbixItemsBuilder
+///     =&gt; builder.AddItems(services =&gt; new QueueItems(services.GetRequiredService&lt;IQueueReader&gt;()));
 /// </code>
 /// </example>
 public interface IZabbixItemsBuilder

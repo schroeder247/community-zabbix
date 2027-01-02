@@ -41,31 +41,49 @@ using System.Security.Cryptography;
 using Community.Zabbix;
 using Community.Zabbix.Requests;
 
-await using var zabbix = new ZabbixClient(Environment.GetEnvironmentVariable("ZABBIX_URL")!, Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    Environment.GetEnvironmentVariable("ZABBIX_URL")!,
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
 ZabbixHostGroupId groupId = await zabbix.HostGroups.CreateAsync("Orders workers");
 ZabbixTemplateGroupId templateGroupId = await zabbix.TemplateGroups.CreateAsync("Orders templates");
-ZabbixTemplateId templateId = await zabbix.Templates.CreateAsync("Orders worker", [templateGroupId]);
-await zabbix.Items.CreateAsync(templateId.Value, new ZabbixItemKey<long>("orders.pending"), ZabbixItemType.ZabbixActive, item => item.Delay = TimeSpan.FromSeconds(30));
+ZabbixTemplateId templateId = await zabbix.Templates.CreateAsync(
+    "Orders worker",
+    [templateGroupId]);
+await zabbix.Items.CreateAsync(
+    templateId.Value,
+    new ZabbixItemKey<long>("orders.pending"),
+    ZabbixItemType.ZabbixActive,
+    item => item.Delay = TimeSpan.FromSeconds(30));
 
-await zabbix.Actions.CreateAsync("Register orders workers", ZabbixEventSource.Autoregistration, action =>
-{
-    action.Filter = new(ZabbixConditionEvaluationType.And)
+await zabbix.Actions.CreateAsync(
+    "Register orders workers",
+    ZabbixEventSource.Autoregistration,
+    action =>
     {
-        Conditions = [new(ZabbixActionConditionType.HostMetadata) { Operator = ZabbixConditionOperator.Like, Value = "app=orders;" }],
-    };
-    action.Operations =
-    [
-        new(ZabbixOperationType.HostAdd),
-        new(ZabbixOperationType.GroupAdd) { OperationGroup = [groupId] },
-        new(ZabbixOperationType.TemplateAdd) { OperationTemplate = [templateId] },
-    ];
-});
+        action.Filter = new(ZabbixConditionEvaluationType.And)
+        {
+            Conditions =
+            [
+                new(ZabbixActionConditionType.HostMetadata)
+                {
+                    Operator = ZabbixConditionOperator.Like,
+                    Value = "app=orders;"
+                }
+            ],
+        };
+        action.Operations =
+        [
+            new(ZabbixOperationType.HostAdd),
+            new(ZabbixOperationType.GroupAdd) { OperationGroup = [groupId] },
+            new(ZabbixOperationType.TemplateAdd) { OperationTemplate = [templateId] },
+        ];
+    });
 
 string key = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
 await zabbix.Autoregistration.UpdateAsync(new ZabbixAutoregistrationUpdateRequest
 {
-    TlsAccept = ZabbixTlsAcceptModes.Psk,              // an agent without the key can't register
+    TlsAccept = ZabbixTlsAcceptModes.Psk, // an agent without the key can't register
     TlsPskIdentity = "orders-autoregistration",
     TlsPsk = key,
 });
@@ -88,7 +106,9 @@ string name = $"orders-{Environment.MachineName}";
 
 await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder(name)
     .AddServerActive(Environment.GetEnvironmentVariable("ZABBIX_SERVER")!)
-    .WithPsk("orders-autoregistration", Convert.FromHexString(Environment.GetEnvironmentVariable("ORDERS_PSK")!))
+    .WithPsk(
+        "orders-autoregistration",
+        Convert.FromHexString(Environment.GetEnvironmentVariable("ORDERS_PSK")!))
     .Configure(o => o.HostMetadata = "app=orders;env=prod;")
     .AddItem(pending, () => Random.Shared.NextInt64(100))
     .Build();
@@ -126,12 +146,14 @@ something else must. This removes the workers whose active agent the server no l
 delete hosts:
 
 ```csharp
-ZabbixHostGroupId workers = (await zabbix.HostGroups.GetByNameAsync("Orders workers")).GroupId!.Value;
+ZabbixHostGroupId workers =
+    (await zabbix.HostGroups.GetByNameAsync("Orders workers")).GroupId!.Value;
 foreach (ZabbixHost host in await zabbix.Hosts.Where(h => h.GroupId == workers).ToListAsync())
 {
-    if (host.ActiveAvailability != ZabbixAvailability.False) continue;
+    if (host.ActiveAvailability != ZabbixAvailability.False)
+        continue;
     Console.WriteLine($"removing {host.HostName}");
-    await zabbix.Hosts.DeleteAsync(host.HostId!.Value);          // its history goes with it
+    await zabbix.Hosts.DeleteAsync(host.HostId!.Value); // its history goes with it
 }
 ```
 
@@ -154,7 +176,8 @@ unavailable for longer than any outage you expect.
 
 ```csharp
 await zabbix.Actions.Where(a => a.Name == "Register orders workers").DeleteAsync();
-await zabbix.Autoregistration.UpdateAsync(new ZabbixAutoregistrationUpdateRequest { TlsAccept = ZabbixTlsAcceptModes.Unencrypted });
+await zabbix.Autoregistration.UpdateAsync(
+    new ZabbixAutoregistrationUpdateRequest { TlsAccept = ZabbixTlsAcceptModes.Unencrypted });
 await zabbix.Hosts.Where(h => h.GroupId == workers).DeleteAsync();
 await zabbix.Templates.ByName("Orders worker").DeleteAsync();
 await zabbix.TemplateGroups.Where(g => g.Name == "Orders templates").DeleteAsync();

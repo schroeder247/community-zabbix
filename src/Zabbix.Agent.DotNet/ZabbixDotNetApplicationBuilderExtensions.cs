@@ -42,7 +42,9 @@ public static class ZabbixDotNetApplicationBuilderExtensions
         /// <returns>The builder.</returns>
         /// <example>
         /// <code language="csharp">
-        /// builder.Services.AddZabbixActiveAgent("web-01").AddServerActive("zbx-server-01").AddDotNetApplications();
+        /// builder.Services.AddZabbixActiveAgent("web-01")
+        ///     .AddServerActive("zbx-server-01")
+        ///     .AddDotNetApplications();
         /// </code>
         /// </example>
         [RequiresUnreferencedCode(Reason)]
@@ -122,7 +124,8 @@ public static class ZabbixDotNetApplicationBuilderExtensions
         /// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
         /// <example>
         /// <code language="csharp">
-        /// builder.AddDotNetApplications().ConfigureDotNetApplications(dotnet =&gt; dotnet.MeterNames.Add("Orders"));
+        /// builder.AddDotNetApplications()
+        ///     .ConfigureDotNetApplications(dotnet =&gt; dotnet.MeterNames.Add("Orders"));
         /// </code>
         /// </example>
         public TBuilder ConfigureDotNetApplications(Action<ZabbixDotNetApplicationOptions> configure)

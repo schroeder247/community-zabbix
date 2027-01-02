@@ -75,7 +75,10 @@ public static class ZabbixPushAgentBuilderExtensions
         /// <exception cref="ArgumentNullException"><paramref name="cluster"/> is <see langword="null"/>.</exception>
         /// <example>
         /// <code language="csharp">
-        /// builder.AddServerActive(cluster =&gt; cluster.AddNode("zbx-1").AddNode("zbx-2")).AddServerActive("proxy-b");   // two servers
+        /// // two servers
+        /// builder
+        ///     .AddServerActive(cluster =&gt; cluster.AddNode("zbx-1").AddNode("zbx-2"))
+        ///     .AddServerActive("proxy-b");
         /// </code>
         /// </example>
         public TBuilder AddServerActive(Action<ZabbixClusterBuilder> cluster)

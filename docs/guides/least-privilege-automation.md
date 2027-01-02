@@ -70,7 +70,8 @@ ZabbixTokenId tokenId = await zabbix.Tokens.CreateAsync(
     "triage-ci-token",
     t =>
     {
-        t.UserId = owner.UserId ?? throw new InvalidOperationException("Missing automation user ID.");
+        t.UserId = owner.UserId
+            ?? throw new InvalidOperationException("Missing automation user ID.");
         t.ExpiresAt = DateTimeOffset.UtcNow.AddDays(90);
     });
 ZabbixGeneratedToken generated = await zabbix.Tokens.GenerateAsync(tokenId);

@@ -123,7 +123,9 @@ public sealed class ZabbixWireLink : IDisposable
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="exchangeTimeout"/> is zero, negative, or longer than a timer waits (about 49 days).</exception>
     /// <example>
     /// <code language="csharp">
-    /// var configuration = link.AsExchange(ZabbixExchangeOptions.AcceptLargeReplies, TimeSpan.FromSeconds(600));
+    /// var configuration = link.AsExchange(
+    ///     ZabbixExchangeOptions.AcceptLargeReplies,
+    ///     TimeSpan.FromSeconds(600));
     /// </code>
     /// </example>
     public ZabbixExchangeCallback AsExchange(ZabbixExchangeOptions options, TimeSpan exchangeTimeout)

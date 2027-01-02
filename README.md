@@ -62,7 +62,9 @@ The same in C#, with [your own build of the packages](docs/start/install.md#use-
 ```csharp
 using Community.Zabbix;
 
-await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
+await using var zabbix = new ZabbixClient(
+    "https://zabbix.example/",
+    Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
 var hosts = await zabbix.Hosts
     .Where(h => h.HostName.Like("web-*"))

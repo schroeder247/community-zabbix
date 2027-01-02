@@ -66,15 +66,25 @@ string server = Environment.GetEnvironmentVariable("ZABBIX_SERVER")!;
 
 List<ZabbixComponent> running =
 [
-    ZabbixActiveAgent.CreateBuilder("sample-web-01").AddServerActive(server).AddItem("app.version", _ => "2.4.1").Build(),
-    ZabbixActiveProxy.CreateBuilder("sample_site").WithServer(server).ListenLocalhost(10052).AllowPeer(IPAddress.Loopback).Build(),
+    ZabbixActiveAgent.CreateBuilder("sample-web-01")
+        .AddServerActive(server)
+        .AddItem("app.version", _ => "2.4.1")
+        .Build(),
+    ZabbixActiveProxy.CreateBuilder("sample_site")
+        .WithServer(server)
+        .ListenLocalhost(10052)
+        .AllowPeer(IPAddress.Loopback)
+        .Build(),
 ];
-foreach (ZabbixComponent component in running) await component.StartAsync();
+foreach (ZabbixComponent component in running)
+    await component.StartAsync();
 
 await Task.Delay(TimeSpan.FromSeconds(10));
-foreach (ZabbixComponent component in running) Console.WriteLine($"{component.Name}: {StateOf(component)}");
+foreach (ZabbixComponent component in running)
+    Console.WriteLine($"{component.Name}: {StateOf(component)}");
 
-foreach (ZabbixComponent component in running) await component.DisposeAsync();
+foreach (ZabbixComponent component in running)
+    await component.DisposeAsync();
 
 static string StateOf(ZabbixComponent component)
 {
@@ -135,7 +145,10 @@ agent.Items["app.disk.free"] = async (key, cancellationToken) =>
     return given;
 };
 
-ZabbixAgentAnswer now = await agent.Items.AnswerAsync(ZabbixItemKey.Parse("app.disk.free[/]"), TimeSpan.FromSeconds(10), CancellationToken.None);
+ZabbixAgentAnswer now = await agent.Items.AnswerAsync(
+    ZabbixItemKey.Parse("app.disk.free[/]"),
+    TimeSpan.FromSeconds(10),
+    CancellationToken.None);
 Console.WriteLine(now.IsSupported);
 ```
 
@@ -148,15 +161,20 @@ using Community.Zabbix;
 
 await using ZabbixActiveProxy proxy = ZabbixActiveProxy.CreateBuilder("sample_site")
     .WithServer(Environment.GetEnvironmentVariable("ZABBIX_SERVER")!)
-    .UseStore(context => new ZabbixMemoryStore<ZabbixValue>(context.Policy with
-    {
-        Admit = value =>
+    .UseStore(context => new ZabbixMemoryStore<ZabbixValue>(
+        context.Policy with
         {
-            if (context.Policy.Admit?.Invoke(value) == false) return false;         // the proxy's own rule comes first
-            Console.WriteLine($"{value.HostName} {value.Key} = {value.Value}");
-            return true;
+            Admit = value =>
+            {
+                if (context.Policy.Admit?.Invoke(value) == false)
+                    return false; // the proxy's own rule comes first
+                Console.WriteLine($"{value.HostName} {value.Key} = {value.Value}");
+                return true;
+            },
         },
-    }, context.LoggerFactory, context.TimeProvider, context.MeterFactory))
+        context.LoggerFactory,
+        context.TimeProvider,
+        context.MeterFactory))
     .Build();
 ```
 

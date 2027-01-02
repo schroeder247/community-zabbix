@@ -42,8 +42,12 @@ Every list get that has no moving filter, whose record has an id of its own, and
 gains the same pair `EnumerateAsync` has on the four:
 
 ```csharp
-public virtual IAsyncEnumerable<ZabbixItem> EnumerateAsync(Action<ZabbixItemGetParameters> configure, CancellationToken cancellationToken = default);
-public virtual IAsyncEnumerable<ZabbixItem> EnumerateAsync(ZabbixItemGetParameters parameters, CancellationToken cancellationToken = default);
+public virtual IAsyncEnumerable<ZabbixItem> EnumerateAsync(
+    Action<ZabbixItemGetParameters> configure,
+    CancellationToken cancellationToken = default);
+public virtual IAsyncEnumerable<ZabbixItem> EnumerateAsync(
+    ZabbixItemGetParameters parameters,
+    CancellationToken cancellationToken = default);
 ```
 
 1. **The first page is the get itself.** On the first `MoveNextAsync`, the caller's parameters with `limit` set to

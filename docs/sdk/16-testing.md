@@ -73,10 +73,12 @@ constructor for a fake, and their members are virtual. Override the members your
 
 ```csharp
 using Community.Zabbix;
-using Community.Zabbix.Requests;   // the override names the parameters type
+using Community.Zabbix.Requests; // the override names the parameters type
 
 ZabbixClient zabbix = new FakeZabbix();
-IReadOnlyList<ZabbixHost> hosts = await zabbix.Hosts.Where(h => h.Status == ZabbixHostStatus.Enabled).ToListAsync();
+IReadOnlyList<ZabbixHost> hosts = await zabbix.Hosts
+    .Where(h => h.Status == ZabbixHostStatus.Enabled)
+    .ToListAsync();
 double load = await zabbix.Hosts.ByName("web-01").GetLastAsync(ZabbixItemKeys.Cpu.Load());
 
 sealed class FakeZabbix : ZabbixClient
@@ -86,7 +88,9 @@ sealed class FakeZabbix : ZabbixClient
 
 sealed class FakeHosts : ZabbixHostClient
 {
-    public override Task<IReadOnlyList<ZabbixHost>> ListAsync(ZabbixHostGetParameters parameters, CancellationToken cancellationToken = default)
+    public override Task<IReadOnlyList<ZabbixHost>> ListAsync(
+        ZabbixHostGetParameters parameters,
+        CancellationToken cancellationToken = default)
         => Task.FromResult<IReadOnlyList<ZabbixHost>>([new ZabbixHost { HostName = "web-01" }]);
 
     public override ZabbixHostResource ByName(string name) => new FakeHost();
@@ -94,7 +98,9 @@ sealed class FakeHosts : ZabbixHostClient
 
 sealed class FakeHost : ZabbixHostResource
 {
-    public override Task<T> GetLastAsync<T>(ZabbixItemKey<T> key, CancellationToken cancellationToken = default)
+    public override Task<T> GetLastAsync<T>(
+        ZabbixItemKey<T> key,
+        CancellationToken cancellationToken = default)
         => Task.FromResult((T)(object)0.5);
 }
 ```
@@ -119,10 +125,17 @@ public:
 ```csharp
 Exception[] failures =
 [
-    new ZabbixApiException(-32500, "Application error.", "No permissions to referred object or it does not exist!", "item.get"),
+    new ZabbixApiException(
+        -32500,
+        "Application error.",
+        "No permissions to referred object or it does not exist!",
+        "item.get"),
     ZabbixNotFoundException.ForName("host", "web-03"),
     ZabbixNotFoundException.ForId("host", 10084UL),
-    new ZabbixVersionException(ZabbixApiMethod.CepRuleGet, new Version(7, 0), ZabbixApiMethods.All[ZabbixApiMethod.CepRuleGet]),
+    new ZabbixVersionException(
+        ZabbixApiMethod.CepRuleGet,
+        new Version(7, 0),
+        ZabbixApiMethods.All[ZabbixApiMethod.CepRuleGet]),
 ];
 ```
 
@@ -148,13 +161,22 @@ using Community.Zabbix.Requests;
 using Community.Zabbix.Testing;
 
 var api = new FakeZabbixApi()
-    .Reply(ZabbixApiMethod.HostGet, new[] { new ZabbixHost { HostId = 10084, HostName = "web-01", VisibleName = "Web 1" } })
+    .Reply(ZabbixApiMethod.HostGet, new[]
+    {
+        new ZabbixHost
+        {
+            HostId = 10084,
+            HostName = "web-01",
+            VisibleName = "Web 1"
+        }
+    })
     .ReplyError(ZabbixApiMethod.ItemGet, ZabbixApiErrorKind.PermissionOrNotFound);
 await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).Build();
 
 var hosts = await zabbix.Hosts.Select(h => new { h.HostName, h.VisibleName }).ToListAsync();
 ZabbixApiCall call = api.Calls.Single(call => call.Method == ZabbixApiMethod.HostGet);
-ZabbixHostGetParameters get = call.ParametersAs<ZabbixHostGetParameters>();    // get.Output holds HostName and VisibleName
+// get.Output holds HostName and VisibleName
+ZabbixHostGetParameters get = call.ParametersAs<ZabbixHostGetParameters>();
 ```
 
 - `Reply` writes the result with `ZabbixJson.Options`, the contract the client reads the API with, so a record arrives as the
@@ -188,22 +210,31 @@ using Community.Zabbix;
 await using ZabbixClient zabbix = ZabbixClient.CreateBuilder()
     .WithEndpoint("https://zabbix.example/")
     .WithToken("test-token")
-    .ConfigureHttpClientBuilder(http => http.ConfigurePrimaryHttpMessageHandler(() => new HostsApi()))
+    .ConfigureHttpClientBuilder(http =>
+        http.ConfigurePrimaryHttpMessageHandler(() => new HostsApi()))
     .Build();
 
-IReadOnlyList<ZabbixHost> hosts = await zabbix.Hosts.Where(h => h.HostName == "web-01").ToListAsync();
+IReadOnlyList<ZabbixHost> hosts = await zabbix.Hosts
+    .Where(h => h.HostName == "web-01")
+    .ToListAsync();
 
 sealed class HostsApi : HttpMessageHandler
 {
-    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    protected override async Task<HttpResponseMessage> SendAsync(
+        HttpRequestMessage request,
+        CancellationToken cancellationToken)
     {
-        using JsonDocument call = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken));
+        using JsonDocument call = JsonDocument.Parse(
+            await request.Content!.ReadAsStringAsync(cancellationToken));
         string method = call.RootElement.GetProperty("method").GetString()!;
         string id = call.RootElement.GetProperty("id").GetRawText();
         string reply = method == "host.get"
             ? $$"""{"jsonrpc":"2.0","result":[{"hostid":"10084","host":"web-01"}],"id":{{id}}}"""
             : $$"""{"jsonrpc":"2.0","error":{"code":-32601,"message":"Method not found.","data":"{{method}}"},"id":{{id}}}""";
-        return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(reply, Encoding.UTF8, "application/json") };
+        return new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(reply, Encoding.UTF8, "application/json")
+        };
     }
 }
 ```
@@ -236,8 +267,12 @@ using var wire = new ZabbixWireClient((payload, cancellationToken) =>
         """{"response":"success","info":"processed: 1; failed: 0; total: 1; seconds spent: 0.000055"}"""));
 });
 
-ZabbixSenderResponse sent = await wire.SendAsync("web-01", new ZabbixItemKey<long>("app.requests"), 42);
-// requests[0] is {"request":"sender data","data":[{"host":"web-01","key":"app.requests","value":"42",...}],...}
+ZabbixSenderResponse sent = await wire.SendAsync(
+    "web-01",
+    new ZabbixItemKey<long>("app.requests"),
+    42);
+// requests[0] is:
+// {"request":"sender data","data":[{"host":"web-01","key":"app.requests","value":"42",...}],...}
 ```
 
 - The reply is what the server would answer. A send's `info` gives the counts `ZabbixSenderResponse` reads: answer `failed: 1` to
@@ -258,7 +293,8 @@ using Community.Zabbix;
 using Community.Zabbix.Testing;
 
 await using var server = new FakeZabbixServer();
-server.AddItem("web-01", ZabbixItemKey.Parse("app.queue[orders]"), TimeSpan.FromSeconds(30));    // an active agent's check
+// an active agent's check
+server.AddItem("web-01", ZabbixItemKey.Parse("app.queue[orders]"), TimeSpan.FromSeconds(30));
 await server.StartAsync();
 
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
@@ -268,7 +304,8 @@ await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
     .Build();
 await agent.StartAsync();
 
-// Once the agent has delivered a value, server.Received holds it: HostName "web-01", Key.Name "app.busy.hosts", Value "2".
+// Once the agent has delivered a value, server.Received holds it: HostName "web-01", Key.Name
+// "app.busy.hosts", Value "2".
 ```
 
 - `AddItem` gives an active agent of that host its checks. The agent's `agent data` names each by the id the checks gave it,
@@ -345,11 +382,15 @@ await using ServiceProvider services = new ServiceCollection()
     .AddMetrics()
     .BuildServiceProvider();
 IMeterFactory meters = services.GetRequiredService<IMeterFactory>();
-using var values = new MetricCollector<long>(meters, ZabbixTelemetryNames.Agent, ZabbixTelemetryNames.Instruments.AgentValues);
+using var values = new MetricCollector<long>(
+    meters,
+    ZabbixTelemetryNames.Agent,
+    ZabbixTelemetryNames.Instruments.AgentValues);
 var time = new FakeTimeProvider();
 
 await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
-    .AddServerActive(new DnsEndPoint(bound.Address.ToString(), bound.Port))     // the loopback listener above, or a FakeZabbixServer's EndPoint
+    // the loopback listener above, or a FakeZabbixServer's EndPoint
+    .AddServerActive(new DnsEndPoint(bound.Address.ToString(), bound.Port))
     .AddPoll(new ZabbixItemKey<long>("app.busy.hosts"), TimeSpan.FromMinutes(1), () => 2)
     .Configure(options => options.Send.BatchSize = 1)
     .UseTimeProvider(time)
@@ -358,8 +399,8 @@ await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
     .Build();
 await agent.StartAsync();
 
-await values.WaitForMeasurementsAsync(1);       // the first poll, delivered
-time.Advance(TimeSpan.FromMinutes(1));          // the next poll, without waiting a minute
+await values.WaitForMeasurementsAsync(1); // the first poll, delivered
+time.Advance(TimeSpan.FromMinutes(1));    // the next poll, without waiting a minute
 await values.WaitForMeasurementsAsync(2);
 var logged = services.GetFakeLogCollector().GetSnapshot();
 ```
@@ -423,7 +464,15 @@ public class HostReportTests
     public async Task Describes_a_host()
     {
         FakeZabbixApi api = new FakeZabbixApi()
-            .Reply(ZabbixApiMethod.HostGet, new[] { new ZabbixHost { HostId = 10084, HostName = "web-01", VisibleName = "Web 1" } });
+            .Reply(ZabbixApiMethod.HostGet, new[]
+            {
+                new ZabbixHost
+                {
+                    HostId = 10084,
+                    HostName = "web-01",
+                    VisibleName = "Web 1"
+                }
+            });
         await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).Build();
 
         Assert.Equal("web-01 (Web 1)", await HostReport.DescribeAsync(zabbix, "web-01"));
@@ -433,7 +482,9 @@ public class HostReportTests
     [Fact]
     public async Task Says_when_the_server_refuses()
     {
-        FakeZabbixApi api = new FakeZabbixApi().ReplyError(ZabbixApiMethod.HostGet, ZabbixApiErrorKind.PermissionOrNotFound);
+        FakeZabbixApi api = new FakeZabbixApi().ReplyError(
+            ZabbixApiMethod.HostGet,
+            ZabbixApiErrorKind.PermissionOrNotFound);
         await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).Build();
 
         Assert.Equal("web-01: no access", await HostReport.DescribeAsync(zabbix, "web-01"));
@@ -494,14 +545,19 @@ public class OrderReportTests
     {
         await using var server = new FakeZabbixServer();
         await server.StartAsync();
-        await using ServiceProvider services = new ServiceCollection().AddMetrics().BuildServiceProvider();
+        await using ServiceProvider services = new ServiceCollection().AddMetrics()
+            .BuildServiceProvider();
         IMeterFactory meters = services.GetRequiredService<IMeterFactory>();
-        using var delivered = new MetricCollector<long>(meters, ZabbixTelemetryNames.Agent, ZabbixTelemetryNames.Instruments.AgentValues);
+        using var delivered = new MetricCollector<long>(
+            meters,
+            ZabbixTelemetryNames.Agent,
+            ZabbixTelemetryNames.Instruments.AgentValues);
         var time = new FakeTimeProvider();
         long waiting = 3;
 
         await using ZabbixPushAgent agent = OrderReport.Agent(server.EndPoint, () => waiting)
-            .Configure(options => options.Send.BatchSize = 1)        // a value goes as soon as it's collected
+            // a value goes as soon as it's collected
+            .Configure(options => options.Send.BatchSize = 1)
             .UseTimeProvider(time)
             .UseMeterFactory(meters)
             .Build();

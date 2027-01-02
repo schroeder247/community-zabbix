@@ -86,7 +86,8 @@ public static class ZabbixPassiveAgentServiceCollectionExtensions
     /// <exception cref="ArgumentNullException"><paramref name="services"/> or <paramref name="configuration"/> is <see langword="null"/>.</exception>
     /// <example>
     /// <code language="csharp">
-    /// builder.Services.AddZabbixAgents(builder.Configuration).AddZabbixPassiveAgents(builder.Configuration);
+    /// builder.Services.AddZabbixAgents(builder.Configuration)
+    ///     .AddZabbixPassiveAgents(builder.Configuration);
     /// </code>
     /// </example>
     public static IServiceCollection AddZabbixPassiveAgents(this IServiceCollection services, IConfiguration configuration)

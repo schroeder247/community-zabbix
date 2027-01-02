@@ -39,7 +39,9 @@ namespace Community.Zabbix.Testing;
 /// <code language="csharp">
 /// await using var server = new FakeZabbixServer();
 /// await server.StartAsync();
-/// await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01").AddServerActive(server.EndPoint).Build();
+/// await using ZabbixPushAgent agent = ZabbixPushAgent.CreateBuilder("web-01")
+///     .AddServerActive(server.EndPoint)
+///     .Build();
 /// </code>
 /// </example>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
