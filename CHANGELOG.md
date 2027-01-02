@@ -271,6 +271,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
     (`Incoming`, `Current`), in place of two to five arguments.
   - `zabbix.RegExps` is `zabbix.RegularExpressions`, and every `ZabbixRegExp…` type `ZabbixRegularExpression…`; one of its parts is a
     `ZabbixRegularExpressionPart`. `GlobalRegexes` in an import or export is `GlobalRegularExpressions`.
+    The values `RegExp` and `NotRegExp` of `ZabbixConditionOperator`, `ZabbixValueMapMappingType` and `ZabbixAuditResource` are
+    `RegularExpression` and `NotRegularExpression`.
 - **Breaking: a true or false property says what true means**, in the SDK and as a PowerShell parameter: `MfaStatus` is `MfaEnabled`,
   `LdapJitStatus` `LdapJitEnabled`, `SamlJitStatus` `SamlJitEnabled`, `ScimStatus` `ScimEnabled`, `ProvisionStatus`
   `ProvisioningEnabled`, `CompressionStatus` `CompressionEnabled`, `DataCollectionStatus` `DataCollectionEnabled`, `DebugMode`
@@ -280,7 +282,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `Status` `Allowed`. In the SDK only, a propagation's `Permissions` and `TagFilters` are `PropagatePermissions` and
   `PropagateTagFilters`, a trigger read's `Maintenance` is `InMaintenance`, and a user read's `GetAccess` is `IncludeAccess`.
 - **Breaking module change: `*-ZbxRegExp` is `*-ZbxRegularExpression`**, `New-ZbxRegExpExpression` is `New-ZbxRegularExpressionPart`, and
-  `Export-ZbxConfiguration -RegExp` is `-RegularExpression`.
+  `Export-ZbxConfiguration -RegExp` is `-RegularExpression`. The values `Regexp` and `NotRegexp` of `-Operator`, and `Regexp` of a value mapping's type,
+  are `RegularExpression` and `NotRegularExpression`.
 - **Breaking SDK change.** Replace collection reads such as `Hosts.GetAsync(q => q.Limit = 10)` with
   `Hosts.ListAsync(q => q.Limit = 10)`. Update test doubles that override those reads. Singletons retain `GetAsync`.
   Use `GetAsync(id)` or `GetByNameAsync(name)` for a required record and the corresponding `Find` method for a nullable
@@ -657,6 +660,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Breaking:** `New-ZbxServiceProblemTag` is removed, replaced by `New-ZbxTagFilter`.
 
 ### Fixed
+
+- Live agent and remote command tests run separately from proxy uploads. On all three tested releases,
+  a proxy reporting its hosts could clear the server's pending availability update for a direct agent.
+- PowerShell help for frontend modules names the example registration and links to its setup. The live lab tests
+  creation, updates, deletion and previews on a temporary registration.
 
 - PowerShell progress reports the outcome of each target. `Send-ZbxData` tells values that never left (Not sent) and values the
   server refused (Failed) from values that may have arrived (Unconfirmed), an API request that never reached the server counts as

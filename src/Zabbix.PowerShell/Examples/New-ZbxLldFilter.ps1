@@ -7,7 +7,7 @@
 # Every condition must match for a discovered row to make items.
 $filter = New-ZbxLldFilter And -Condition @(
     New-ZbxLldFilterCondition FSTYPE '^(ext4|xfs|btrfs)$'
-    New-ZbxLldFilterCondition FSNAME '^/(snap|run)/' -Operator NotRegexp
+    New-ZbxLldFilterCondition FSNAME '^/(snap|run)/' -Operator NotRegularExpression
 )
 New-ZbxDiscoveryRule -Host 'web-01' -Name 'Mounted filesystems' -Key 'vfs.fs.discovery' -Type ZabbixActive -Delay '1h' -Filter $filter |
     Select-Object Name, Key

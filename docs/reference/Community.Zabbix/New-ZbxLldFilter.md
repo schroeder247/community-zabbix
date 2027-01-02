@@ -32,7 +32,7 @@ They use these [example objects](README.md#example-objects), which the script on
 ```powershell
 $filter = New-ZbxLldFilter And -Condition @(
     New-ZbxLldFilterCondition FSTYPE '^(ext4|xfs|btrfs)$'
-    New-ZbxLldFilterCondition FSNAME '^/(snap|run)/' -Operator NotRegexp
+    New-ZbxLldFilterCondition FSNAME '^/(snap|run)/' -Operator NotRegularExpression
 )
 New-ZbxDiscoveryRule -Host 'web-01' -Name 'Mounted filesystems' -Key 'vfs.fs.discovery' -Type ZabbixActive -Delay '1h' -Filter $filter |
     Select-Object Name, Key

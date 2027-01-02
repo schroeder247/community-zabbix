@@ -74,6 +74,7 @@ foreach ($cmd in Get-Command -Module Community.Zabbix -CommandType Cmdlet) {
     }
     $base = $cmd.ImplementingType.BaseType.Name
     if ($base -notmatch '^Zabbix(Singleton)?(New|Get|Set|Remove)Cmdlet' -and $name -notlike 'Get-ZbxApm*') { continue }
+    $checkpoint.Invoke("$name setup")
     $verb = @{ Get='get'; Set='update'; New='create'; Remove='delete' }[$cmd.Verb]
     $meta = [CommandMetadata]::new($cmd)
     $default = $cmd.ParameterSets.Where({ $_.IsDefault })[0]
@@ -94,6 +95,7 @@ foreach ($cmd in Get-Command -Module Community.Zabbix -CommandType Cmdlet) {
     if ($cmd.Verb -eq 'New' -and $meta.Parameters.HostReference -and $meta.Parameters.Template) { $options.HostReference = '42' }
     if ($name -eq 'New-ZbxUserMacro') { $options.Macro = '{$NAME}'; $options.Value = 'fixture' }
     if ($cmd.Verb -in 'Set','Remove' -and $meta.Parameters.Name) {
+        $checkpoint.Invoke("$name -Name")
         $byName = $options.Clone()
         $byName.Remove('Id')
         $byName.Name = Get-FieldValue $meta.Parameters.Name
@@ -104,11 +106,13 @@ foreach ($cmd in Get-Command -Module Community.Zabbix -CommandType Cmdlet) {
         }
         catch { $failures.Add("$name lookup $($_.FullyQualifiedErrorId.Split(',')[0]) $($_.Exception.Message)") }
     }
+    $checkpoint.Invoke("$name baseline")
     try { $baseline = Invoke-Fixture $options }
     catch { $failures.Add("$name baseline $($_.FullyQualifiedErrorId.Split(',')[0]) $($_.Exception.Message)"); continue }
     $exercised++
     if ($name -in 'New-ZbxImage','New-ZbxModule','New-ZbxRole') {
         $column = if ($name -eq 'New-ZbxModule') { 'ModuleIdentifier' } else { 'Name' }
+        $checkpoint.Invoke("$name pipeline")
         $byRow = $options.Clone()
         $row = [pscustomobject]@{ $column = $byRow[$column] }
         $byRow.Remove($column)
@@ -119,6 +123,7 @@ foreach ($cmd in Get-Command -Module Community.Zabbix -CommandType Cmdlet) {
     }
     if ($options.ContainsKey('Id') -and $baseline -notmatch '42') { $failures.Add("$name missing target id") }
     if ($options.ContainsKey('Confirm')) {
+        $checkpoint.Invoke("$name -WhatIf")
         $requests.Clear()
         $oldRequests.Clear()
         try {
@@ -133,6 +138,7 @@ foreach ($cmd in Get-Command -Module Community.Zabbix -CommandType Cmdlet) {
         if ($options.ContainsKey($key) -or $key -in 'InputObject','Global','GlobalMacroId' -or
             ($cmd.Verb -in 'Set','Remove' -and $key -eq 'Name')) { continue }
         try {
+            $checkpoint.Invoke("$name -$key ($checked fields checked)")
             $values = $options.Clone()
             if ($key -in 'ScriptParameters','ContentType','Right') { $values.Connection = $legacy }
             if ($key -in 'SnmpCommunity','Snmpv3AuthenticationPassphrase','Snmpv3PrivacyPassphrase') {

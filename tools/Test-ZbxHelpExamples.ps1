@@ -177,7 +177,7 @@ $SweepTypes = @(
     @('proxygroup', 'proxy_groupid', 'name'), @('valuemap', 'valuemapid', 'name'), @('regexp', 'regexpid', 'name'),
     @('connector', 'connectorid', 'name'), @('ceprule', 'cep_ruleid', 'name'), @('iconmap', 'iconmapid', 'name'),
     @('image', 'imageid', 'name'), @('userdirectory', 'userdirectoryid', 'name'), @('mfa', 'mfaid', 'name'),
-    @('usermacro', 'globalmacroid', 'macro')
+    @('usermacro', 'globalmacroid', 'macro'), @('module', 'moduleid', 'id')
 )
 
 # The fixtures every example may assume, created under their prefixed names before each file (a script file of its
@@ -282,6 +282,8 @@ $Runner = {
             $answers = @(Invoke-RpcBatch @(foreach ($t in $round) {
                 ($type, $idField, $nameField) = $t
                 $params = if ($type -eq 'usermacro') { @{ globalmacro = $true; output = @($idField, $nameField) } }
+                          # CModule.php:49-50 (7.0, 7.4, 8.0) searches relative_path only. Check both fields before deleting.
+                          elseif ($type -eq 'module') { @{ output = @('moduleid', 'id', 'relative_path'); search = @{ relative_path = "modules/$Prefix" } } }
                           else { @{ output = @($idField, $nameField); search = @{ $nameField = $Prefix } } }
                 @{ Method = "$type.get"; Params = $params }
             }))
@@ -293,7 +295,14 @@ $Runner = {
                     $failure = "$type.get : $($answers[$i].error.message) $($answers[$i].error.data)"
                     if ($failure -like '*Incorrect API*' -or $failure -like '*Method not found*') { continue } else { throw $failure }
                 }
-                $ids = @($answers[$i].result | Where-Object { $_.$nameField -like "$Prefix*" -or $_.$nameField -like ('{$' + $Prefix.ToUpperInvariant().Replace('-', '_') + '*') } | ForEach-Object { $_.$idField })
+                $ids = @($answers[$i].result | Where-Object {
+                    if ($type -eq 'module') {
+                        $_.id -cmatch ('^' + [regex]::Escape($Prefix) + '[0-9]+-inventory-report$') -and $_.relative_path -ceq "modules/$($_.id)"
+                    }
+                    else {
+                        $_.$nameField -like "$Prefix*" -or $_.$nameField -like ('{$' + $Prefix.ToUpperInvariant().Replace('-', '_') + '*')
+                    }
+                } | ForEach-Object { $_.$idField })
                 if ($ids.Count -eq 0) { continue }
                 @{ Method = if ($type -eq 'usermacro') { 'usermacro.deleteglobal' } else { "$type.delete" }; Params = $ids }
             })

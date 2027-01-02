@@ -41,7 +41,7 @@ New-ZbxLldFilterCondition FSTYPE '^(ext4|xfs|btrfs)$'
 ```powershell
 $conditions = @(
     New-ZbxLldFilterCondition FSTYPE '^(ext4|xfs|btrfs)$'
-    New-ZbxLldFilterCondition FSNAME '^/(snap|run)/' -Operator NotRegexp
+    New-ZbxLldFilterCondition FSNAME '^/(snap|run)/' -Operator NotRegularExpression
 )
 Get-ZbxHost -Name 'web-01' |
     New-ZbxDiscoveryRule -Name 'Mounted filesystems' -Key 'vfs.fs.discovery' -Type ZabbixActive -Delay '1h' -Filter (New-ZbxLldFilter And -Condition $conditions) |

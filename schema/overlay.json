@@ -471,11 +471,7 @@
     "changeNote": "Disables {target}, so the frontend stops loading it.",
     "find": "Get-ZbxModule | Where-Object ModuleIdentifier -EQ 'inventory-report'",
     "found": "the inventory-report module",
-    "notRun": {
-     "New": "module.create registers a module whose files are already in the frontend's modules folder, and the lab frontend has no module to register.",
-     "Set": "The lab frontend has no registered module of its own to change but the stock widgets, which the examples leave alone.",
-     "Remove": "The lab frontend has no registered module of its own to delete but the stock widgets, which the examples leave alone."
-    }
+    "sample": "inventory-report"
    }
   },
   "dcheck": {

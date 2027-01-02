@@ -104,10 +104,10 @@ internal sealed class Shell : IDisposable
     // fails with its own error.
     private const int RequestSeconds = 100;
 
-    public Run Invoke(string script, IDictionary<string, object?>? variables = null)
+    public Run Invoke(string script, IDictionary<string, object?>? variables = null, Func<string>? describe = null)
     {
         System.Management.Automation.PowerShell shell = Create(script, variables);
-        Collection<PSObject> output = Invoke(shell, script);
+        Collection<PSObject> output = Invoke(shell, describe ?? (() => script), Deadline);
         try
         {
             return new Run(output, [.. shell.Streams.Error], [.. shell.Streams.Warning.Select(w => w.Message)],
@@ -126,13 +126,18 @@ internal sealed class Shell : IDisposable
     /// the test fails naming <paramref name="what"/>.
     /// </summary>
     public static Collection<PSObject> Invoke(System.Management.Automation.PowerShell pipeline, string what)
+        => Invoke(pipeline, () => what, Deadline);
+
+    // A long script can report its current operation. Snapshot it before stopping the pipeline runs its cleanup.
+    internal static Collection<PSObject> Invoke(System.Management.Automation.PowerShell pipeline, Func<string> describe, TimeSpan deadline)
     {
         ArgumentNullException.ThrowIfNull(pipeline);
         IAsyncResult running = pipeline.BeginInvoke();
-        if (!running.AsyncWaitHandle.WaitOne(Deadline))
+        if (!running.AsyncWaitHandle.WaitOne(deadline))
         {
+            string what = describe();
             pipeline.BeginStop(null, null);
-            throw new TimeoutException($"the script did not finish within {Deadline}: {what}");
+            throw new TimeoutException($"the script did not finish within {deadline}: {what}");
         }
         return [.. pipeline.EndInvoke(running)];
     }
