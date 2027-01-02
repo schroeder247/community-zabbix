@@ -18,19 +18,17 @@ internal sealed class HostReport(ZabbixClient zabbix)
     /// <summary>The visible name of every host, sorted.</summary>
     public async Task<IReadOnlyList<string>> NamesAsync(CancellationToken cancellationToken = default)
     {
-        IReadOnlyList<ZabbixHost> hosts = await zabbix.Hosts.ListAsync(
-            q => q.Output = [ZabbixHostFields.HostName, ZabbixHostFields.VisibleName], cancellationToken);
+        var hosts = await zabbix.Hosts.Select(host => new { host.HostName, host.VisibleName }).ToListAsync(cancellationToken);
         return [.. hosts.Select(host => host.VisibleName ?? host.HostName ?? "").Order(StringComparer.Ordinal)];
     }
 
     /// <summary>The hosts whose one-minute load is above <paramref name="threshold"/>. A host the API refuses to read is left out.</summary>
     public async Task<IReadOnlyList<string>> BusyAsync(double threshold, CancellationToken cancellationToken = default)
     {
-        IReadOnlyList<ZabbixHost> hosts = await zabbix.Hosts.ListAsync(q => q.Output = [ZabbixHostFields.HostName], cancellationToken);
+        IReadOnlyList<string> names = await zabbix.Hosts.Select(host => host.HostName!).ToListAsync(cancellationToken);
         List<string> busy = [];
-        foreach (ZabbixHost host in hosts)
+        foreach (string name in names)
         {
-            if (host.HostName is not { } name) continue;
             try
             {
                 if (await zabbix.Hosts.ByName(name).GetLastAsync(ZabbixItemKeys.Cpu.Load(), cancellationToken) > threshold) busy.Add(name);

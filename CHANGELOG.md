@@ -255,6 +255,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **The documentation and the samples query with LINQ**: `zabbix.Hosts.Where(h => h.VisibleName.Contains("web")).ToListAsync()`. Setting the
+  API's own parameters with a lambda is a side note, [in chapter 2](docs/sdk/02-api-client.md#set-the-apis-own-parameters).
 - **Breaking SDK change: names follow .NET's own libraries.** Rename what you use, in this order:
   - A handle to one object is a resource, and a set of them a collection. `ZabbixHostNode` is `ZabbixHostResource`, `ZabbixHostGroupNode`
     `ZabbixHostGroupResource`, `ZabbixItemNode` `ZabbixHostItemResource`, `ZabbixNode` `ZabbixResource`, `ZabbixHostScope`

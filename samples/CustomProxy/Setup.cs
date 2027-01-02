@@ -78,7 +78,7 @@ internal static class Setup
         }
 
         ZabbixDiscoveryRuleId ruleId;
-        var rules = await zabbix.DiscoveryRules.ListAsync(q => q.HostIds = [hostId], cancellationToken);
+        var rules = await zabbix.DiscoveryRules.Where(rule => rule.HostId == hostId).ToListAsync(cancellationToken);
         if (rules.FirstOrDefault(rule => $"{rule.Key}" == RuleKey) is { ItemId: { } rule })
         {
             ruleId = rule;
@@ -103,7 +103,7 @@ internal static class Setup
                 Units = "s",
             },
         ];
-        var existing = await zabbix.ItemPrototypes.ListAsync(q => q.DiscoveryIds = [ruleId], cancellationToken);
+        var existing = await zabbix.ItemPrototypes.Where(prototype => prototype.DiscoveryId == ruleId).ToListAsync(cancellationToken);
         HashSet<string> keys = [.. existing.Select(prototype => $"{prototype.Key}")];
         ZabbixItemPrototypeCreateRequest[] missing = [.. prototypes.Where(prototype => !keys.Contains($"{prototype.Key}"))];
         if (missing.Length > 0)
@@ -112,7 +112,7 @@ internal static class Setup
             created.AddRange(missing.Select(prototype => $"item prototype {prototype.Key}, every {checks}"));
         }
 
-        var triggers = await zabbix.TriggerPrototypes.ListAsync(q => q.HostIds = [hostId], cancellationToken);
+        var triggers = await zabbix.TriggerPrototypes.Where(trigger => trigger.HostId == hostId).ToListAsync(cancellationToken);
         if (!triggers.Any(trigger => trigger.Name == TriggerName))
         {
             await zabbix.TriggerPrototypes.CreateAsync(TriggerName, $"last(/{names.Host}/site.http.status[{{#SITE}}])>=400",
@@ -147,7 +147,7 @@ internal static class Setup
         }
 
         if (await zabbix.HostGroups.FindByNameAsync(names.Group, cancellationToken) is { GroupId: { } groupId }
-            && (await zabbix.Hosts.ListAsync(q => q.GroupIds = [groupId], cancellationToken)).Count == 0)
+            && !await zabbix.Hosts.Where(host => host.GroupId == groupId).AnyAsync(cancellationToken))
         {
             await zabbix.HostGroups.DeleteAsync(groupId, cancellationToken);
             deleted.Add($"host group {names.Group}");

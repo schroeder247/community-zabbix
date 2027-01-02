@@ -13,9 +13,16 @@ using Community.Zabbix;
 
 string token = Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!;          // never a token in source
 await using var zabbix = new ZabbixClient("https://zabbix.example/", token);
+
+var hosts = await zabbix.Hosts.Where(h => h.VisibleName.Contains("web")).OrderBy(h => h.VisibleName).ToListAsync();
+Console.WriteLine($"{hosts.Count} web hosts");
+
 await foreach (ZabbixValue value in zabbix.Hosts.ByName("web-01").EnumerateLastValuesAsync())
     Console.WriteLine($"{value.Key} = {value.Value}");
 ```
+
+A LINQ query is one API request, and a condition Zabbix can't express doesn't compile
+([Query with LINQ](https://schroeder247.github.io/community-zabbix/docs/sdk/03-linq-queries.html)).
 
 The address is the frontend's; the client calls its `api_jsonrpc.php`. `ZabbixClient.CreateBuilder()` builds a client with
 more to set (`WithTimeout`, `ConfigureResilience`, `AddResilience`, `UseLogging`), and in an application with a host,

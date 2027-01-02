@@ -49,11 +49,10 @@ await using var zabbix = new ZabbixClient("https://zabbix.example/", token);
 
 Console.WriteLine(await zabbix.GetApiVersionAsync());
 
-var hosts = await zabbix.Hosts.ListAsync(q =>
-{
-    q.Search.VisibleName = "web";
-    q.Limit = 10;
-});
+var hosts = await zabbix.Hosts
+    .Where(h => h.VisibleName.Contains("web"))
+    .Take(10)
+    .ToListAsync();
 
 foreach (ZabbixHost host in hosts)
     Console.WriteLine($"{host.HostId} {host.VisibleName}");
@@ -233,17 +232,23 @@ internal sealed class VaultCredential(IVault vault) : ZabbixCredential
 ## Read objects
 
 `ZabbixClient` holds one client per API object: `zabbix.Hosts`, `zabbix.Items`, `zabbix.HostGroups`, and 65 more. Each has the
-object's methods, with typed records.
+object's methods, with typed records. Read several objects with LINQ, and one object by its name or id:
 
 ```csharp
-var enabled = await zabbix.Hosts.ListAsync(q => q.Filter.Status = [ZabbixHostStatus.Enabled]);
-int webHosts = await zabbix.Hosts.CountAsync(q => q.Search.VisibleName = "web");
+var enabled = await zabbix.Hosts
+    .Where(h => h.Status == ZabbixHostStatus.Enabled)
+    .OrderBy(h => h.VisibleName)
+    .ToListAsync();
+int webHosts = await zabbix.Hosts.Where(h => h.VisibleName.Contains("web")).CountAsync();
 
 ZabbixHost host = await zabbix.Hosts.GetByNameAsync("Zabbix server");        // one host, by name
 ZabbixHost same = await zabbix.Hosts.GetAsync(host.HostId!.Value);    // the same host, by id
 ZabbixHostGroup group = await zabbix.HostGroups.GetAsync(4);          // one group by id
 ZabbixHost tagged = await zabbix.Hosts.GetByNameAsync("Zabbix server", p => p.SelectTags = ZabbixOutput.Extend);
 ```
+
+Each query is one API request, and a condition Zabbix can't express doesn't compile. `==` and `In` match exactly. `Contains`,
+`StartsWith` and `Like` match part of a text, whatever its case. [Chapter 3](03-linq-queries.md) covers queries in full.
 
 `ZabbixHostReadOptions` lets a single host read select fields and related objects, here its tags. The host id or technical name fixes the selection. To add tags and keep the ones a host has, call
 `AddTagsAsync` on the resource: an update's `Tags` replaces them all.
@@ -255,7 +260,7 @@ stays a name. A failed request still throws. Use a query when several objects ca
 
 ```csharp
 ZabbixHost? optional = await zabbix.Hosts.FindByNameAsync("web-01");
-var firstPage = await zabbix.Hosts.ListAsync(new() { Limit = 20 });
+var firstTwenty = await zabbix.Hosts.Take(20).ToListAsync();
 ```
 
 Use `ById` or `ByName` to keep a selection for more than one operation. They make no request and cache no results.
@@ -273,17 +278,15 @@ A client takes a name where Zabbix gives each of its objects a name of its own: 
 | --- | --- | --- |
 | `GetAsync(id)`, `GetByNameAsync(name)` | Reads one visible record by its typed id or unique name. | The record. Throws `ZabbixNotFoundException` when absent. |
 | `FindByNameAsync(name)` | Looks up a unique name. Hosts and templates use their technical name. Users use their username. | The record or `null` |
-| `ListAsync` | Reads the objects its parameters select. Pass a lambda that sets them, a `*GetParameters` record, or nothing for every object. | The records |
+| `Where`, `OrderBy`, `Take`, `Select` | Start a query, which `ToListAsync`, `CountAsync`, `await foreach` and the like send. See [Query with LINQ](03-linq-queries.md). | A query |
+| `ListAsync` | Reads every object, or those that [the API's own parameters](#set-the-apis-own-parameters) select. | The records |
 | `FindAsync` | Reads one object by id, on a client whose objects have an id of their own: history and trends, whose rows share their item's id, have none. For an event, see [Find one object by a name or id](03-linq-queries.md#find-one-object-by-a-name-or-id). | The record, or `null` when there's none you may read |
-| `CountAsync` | Counts objects, with the same parameters (`countOutput`) | The count, an `int`. `LongCountAsync` returns a `long`, for more than `int.MaxValue` rows of history or trends. |
+| `CountAsync` | Counts every object, or those a query or the same parameters select (`countOutput`) | The count, an `int`. `LongCountAsync` returns a `long`, for more than `int.MaxValue` rows of history or trends. |
 | `CreateAsync`, `UpdateAsync` | Changes one object or several | The ids the server answered |
 | `DeleteAsync` | Deletes one object or several | For several, the ids the server answered. For one, nothing. |
 | `ById(id)` | Open a resource for `GetAsync`, `FindAsync`, and `UpdateAsync` and `DeleteAsync` where the API changes and deletes it. It makes no call until you ask. | A resource |
 | `ByName(name)` | Open the same resource by its unique name where the client supports it | A resource |
-| `EnumerateAsync` | Reads what its parameters select page by page, or everything without them, on every list read that has ids or a cursor. See below. | The records, one at a time |
-
-To write the same reads as a query, `zabbix.Hosts.Where(h => h.Status == ZabbixHostStatus.Enabled).ToListAsync()`, see
-[Query with LINQ](03-linq-queries.md).
+| `EnumerateAsync` | Reads every object page by page, on every list read that has ids or a cursor. `await foreach` over a query does the same for what it selects. See [The API at scale](04-api-at-scale.md#read-large-results-page-by-page). | The records, one at a time |
 
 - `Hosts.ByName("web-01")` takes a host's name, and `HostGroups.ByName("Linux servers")` a group's. `Hosts.ById(10084)` and `HostGroups.ById(5)` take
   their ids and give the same resource. Each resource reads, finds, updates, and deletes its object, a host's reaches its items,
@@ -291,9 +294,52 @@ To write the same reads as a query, `zabbix.Hosts.Where(h => h.Status == ZabbixH
   [6. Read and watch values](06-read-and-watch-values.md).
 - A `Get…Async` throws `ZabbixNotFoundException` when there's nothing to return, and its `Find…Async` returns `null`.
 - Every method takes an optional `CancellationToken` last, on every form: `await zabbix.Hosts.ListAsync(cancellationToken)`,
-  `await zabbix.Hosts.ListAsync(q => q.Limit = 10, cancellationToken)`.
+  `await zabbix.Hosts.Take(10).ToListAsync(cancellationToken)`.
 
-The parameters of a get:
+[Find one object by a name or id](03-linq-queries.md#find-one-object-by-a-name-or-id) and the sections after it, in chapter 3,
+cover the rest: finding by a name, the fields each select takes, the conditions Zabbix's versions read differently (an empty
+filter, a `false` switch), events of any source, and what to do for a field, parameter or method the SDK doesn't name.
+
+### Ids
+
+Every API object has an id type of its own: `ZabbixHostId`, `ZabbixHostGroupId`, `ZabbixItemId`, and so on. A create returns
+one, a record carries one, and the calls that take an id take that type, so a group's id doesn't compile where a host's belongs.
+
+```csharp
+ZabbixHost server = await zabbix.Hosts.GetByNameAsync("Zabbix server");
+ZabbixHostId serverId = server.HostId!.Value;     // the record's id
+ZabbixHostId fromNumber = 10084;                  // a number converts to an id
+ulong number = serverId.Value;                    // an id converts back only when you ask: .Value, or (ulong)serverId
+
+var items = await zabbix.Items.Where(i => i.HostId == serverId).ToListAsync();
+```
+
+- A number converts to any id without a cast, so a literal goes wherever an id does: `zabbix.Hosts.ById(10084)`,
+  `h.GroupId.In(2, 4)`. An id never converts to another object's id, and `await zabbix.Hosts.DeleteAsync(groupId)` with a
+  `ZabbixHostGroupId` is a compile error (`CS1503`).
+- Every field of a record is nullable, its id included, because a read can ask the server for only some of them. So
+  `server.HostId` is a `ZabbixHostId?`, and `server.HostId!.Value` is the id itself. An id's own `Value` is its number.
+- An id prints as its number, and parses and formats as a number does (`ZabbixHostId.Parse("10084")`).
+- A field that can name objects of several kinds stays a number: an event's `ObjectId` is a `ulong`. The record has a typed
+  reading for each kind beside it, such as `ZabbixEvent.TriggerId` and `ItemId`, which are `null` when the event is about
+  another kind of object.
+
+### Set the API's own parameters
+
+A read can also be written in the API's own terms. Pass `ListAsync`, `CountAsync` or `EnumerateAsync` a lambda that sets the get's
+parameters, or a `*GetParameters` record. A query sends the same request, so use this form only when you copy a request from
+Zabbix's documentation or want a parameter under Zabbix's name. Inside a query,
+[`Configure`](03-linq-queries.md#reach-a-parameter-the-query-doesnt-model) sets a single parameter the same way.
+
+```csharp
+// zabbix.Hosts.Where(h => h.Status == ZabbixHostStatus.Enabled && h.VisibleName.Contains("web")).Take(10), in Zabbix's terms
+var sameRead = await zabbix.Hosts.ListAsync(q =>
+{
+    q.Filter.Status = [ZabbixHostStatus.Enabled];
+    q.Search.VisibleName = "web";
+    q.Limit = 10;
+});
+```
 
 | Member | What it does |
 | --- | --- |
@@ -307,7 +353,7 @@ The parameters of a get:
 | `Limit` | Caps the objects that come back: 1 or more, or unset for no cap |
 
 ```csharp
-var hosts = await zabbix.Hosts.ListAsync(q =>
+var withInterfaces = await zabbix.Hosts.ListAsync(q =>
 {
     q.Output = [ZabbixHostFields.HostId, ZabbixHostFields.VisibleName];
     q.SelectInterfaces = [ZabbixHostInterfaceFields.IP, ZabbixHostInterfaceFields.Port];
@@ -333,34 +379,6 @@ var secondOfEach = await zabbix.Hosts.ListAsync(q =>
     q.SearchWildcardsEnabled = true;       // * matches any text
 });
 ```
-
-[Find one object by a name or id](03-linq-queries.md#find-one-object-by-a-name-or-id) and the sections after it, in chapter 3,
-cover the rest: finding by a name, the fields each select takes, the conditions Zabbix's versions read differently (an empty
-filter, a `false` switch), events of any source, and what to do for a field, parameter or method the SDK doesn't name.
-
-### Ids
-
-Every API object has an id type of its own: `ZabbixHostId`, `ZabbixHostGroupId`, `ZabbixItemId`, and so on. A create returns
-one, a record carries one, and the calls that take an id take that type, so a group's id doesn't compile where a host's belongs.
-
-```csharp
-ZabbixHost server = await zabbix.Hosts.GetByNameAsync("Zabbix server");
-ZabbixHostId serverId = server.HostId!.Value;     // the record's id
-ZabbixHostId fromNumber = 10084;                  // a number converts to an id
-ulong number = serverId.Value;                    // an id converts back only when you ask: .Value, or (ulong)serverId
-
-var items = await zabbix.Items.ListAsync(q => q.HostIds = [serverId]);
-```
-
-- A number converts to any id without a cast, so a literal goes wherever an id does: `zabbix.Hosts.ById(10084)`,
-  `q.GroupIds = [2, 4]`. An id never converts to another object's id, and `await zabbix.Hosts.DeleteAsync(groupId)` with a
-  `ZabbixHostGroupId` is a compile error (`CS1503`).
-- Every field of a record is nullable, its id included, because `Output` decides which fields the server sends. So
-  `server.HostId` is a `ZabbixHostId?`, and `server.HostId!.Value` is the id itself. An id's own `Value` is its number.
-- An id prints as its number, and parses and formats as a number does (`ZabbixHostId.Parse("10084")`).
-- A field that can name objects of several kinds stays a number: an event's `ObjectId` is a `ulong`. The record has a typed
-  reading for each kind beside it, such as `ZabbixEvent.TriggerId` and `ItemId`, which are `null` when the event is about
-  another kind of object.
 
 ## Create and update objects
 
@@ -741,15 +759,12 @@ Read the hosts with their tags, then update each one through `Hosts.ById`. See [
 
 ```csharp
 using Community.Zabbix;
-using Community.Zabbix.Requests;
 
 await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
-var lab = await zabbix.Hosts.ListAsync(q =>
-{
-    q.Tags = [new ZabbixTagFilter("env") { Operator = ZabbixTagOperator.Equal, Value = "lab" }];
-    q.Output = [ZabbixHostFields.HostId, ZabbixHostFields.HostName];
-});
+var lab = await zabbix.Hosts
+    .Where(h => h.Tags["env"] == "lab")
+    .ToListAsync();
 
 foreach (ZabbixHost host in lab)
     await zabbix.Hosts.ById(host.HostId!.Value).UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled);

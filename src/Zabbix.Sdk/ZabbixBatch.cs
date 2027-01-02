@@ -33,8 +33,8 @@ namespace Community.Zabbix;
 /// <example>
 /// <code language="csharp">
 /// await using ZabbixBatch batch = zabbix.CreateBatch();
-/// var groups = batch.Add(z =&gt; z.HostGroups.ListAsync(q =&gt; q.Filter.Name = ["Linux servers"]));
-/// var templates = batch.Add(z =&gt; z.Templates.ListAsync(q =&gt; q.Filter.HostName = ["Linux by Zabbix agent"]));
+/// var groups = batch.Add(z =&gt; z.HostGroups.Where(g =&gt; g.Name == "Linux servers").ToListAsync());
+/// var templates = batch.Add(z =&gt; z.Templates.Where(t =&gt; t.HostName == "Linux by Zabbix agent").ToListAsync());
 /// await batch.SendAsync();
 ///
 /// ZabbixHostId hostId = await zabbix.Hosts.CreateAsync("web-03", [groups.Value[0].GroupId!.Value], h =&gt; h.Templates = [templates.Value[0].TemplateId!.Value]);
@@ -111,7 +111,7 @@ public class ZabbixBatch : IDisposable, IAsyncDisposable
     /// error is read when the batch is sent.
     /// </summary>
     /// <typeparam name="TResult">The call's result, as the client's method returns it.</typeparam>
-    /// <param name="apiCall">Makes the call: <c>z =&gt; z.Hosts.ListAsync(q =&gt; q.Filter.HostName = ["web-01"])</c>. Make it on the client it's given, not on another.</param>
+    /// <param name="apiCall">Makes the call: <c>z =&gt; z.Hosts.Where(h =&gt; h.HostName == "web-01").ToListAsync()</c>. Make it on the client it's given, not on another.</param>
     /// <returns>The call, which has its result or its error once the batch was sent.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="apiCall"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">The batch was sent, or the lambda returned no task.</exception>

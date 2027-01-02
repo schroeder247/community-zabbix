@@ -23,6 +23,7 @@ current connection.
 | Task | PowerShell | C# | API method |
 | --- | --- | --- | --- |
 | Read a host | `Get-ZbxHost -Name web-01` | `zabbix.Hosts.GetByNameAsync("web-01")` | `host.get` |
+| Find hosts | `Get-ZbxHost -Name 'web-*'` | `zabbix.Hosts.Where(h => h.HostName.Like("web-*")).ToListAsync()` | `host.get` |
 | Count hosts | `Get-ZbxHost -IncludeTotalCount -First 0` | `zabbix.Hosts.CountAsync()` | `host.get` |
 | Create a host | `New-ZbxHost -Name web-01 -Group 'Web servers'` | `zabbix.Hosts.CreateAsync("web-01", [groupId])` | `host.create` |
 | Change a host | `Set-ZbxHost -Name web-01 -Description 'web tier'` | `zabbix.Hosts.ByName("web-01").UpdateAsync(h => h.Description = "web tier")` | `host.update` |

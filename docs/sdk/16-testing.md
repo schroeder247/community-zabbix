@@ -76,7 +76,7 @@ using Community.Zabbix;
 using Community.Zabbix.Requests;   // the override names the parameters type
 
 ZabbixClient zabbix = new FakeZabbix();
-IReadOnlyList<ZabbixHost> hosts = await zabbix.Hosts.ListAsync(q => q.Output = [ZabbixHostFields.HostName]);
+IReadOnlyList<ZabbixHost> hosts = await zabbix.Hosts.Where(h => h.Status == ZabbixHostStatus.Enabled).ToListAsync();
 double load = await zabbix.Hosts.ByName("web-01").GetLastAsync(ZabbixItemKeys.Cpu.Load());
 
 sealed class FakeZabbix : ZabbixClient
@@ -86,7 +86,7 @@ sealed class FakeZabbix : ZabbixClient
 
 sealed class FakeHosts : ZabbixHostClient
 {
-    public override Task<IReadOnlyList<ZabbixHost>> ListAsync(Action<ZabbixHostGetParameters> configure, CancellationToken cancellationToken = default)
+    public override Task<IReadOnlyList<ZabbixHost>> ListAsync(ZabbixHostGetParameters parameters, CancellationToken cancellationToken = default)
         => Task.FromResult<IReadOnlyList<ZabbixHost>>([new ZabbixHost { HostName = "web-01" }]);
 
     public override ZabbixHostResource ByName(string name) => new FakeHost();
@@ -101,6 +101,10 @@ sealed class FakeHost : ZabbixHostResource
 
 - A client built by the protected constructor has nothing behind it. A member you don't override has no server to call, so override
   every member the code under test reaches.
+- A query reads through its client's `ListAsync(parameters)`, as every other form of `ListAsync` does, so that one override answers
+  them all. `await foreach` over a query reads through `EnumerateAsync(parameters)`, and `CountAsync` through
+  `LongCountAsync(parameters)`. The fake returns its records whatever the query's conditions are: `parameters` holds them, if your
+  fake is to apply them.
 - The records the API returns, such as `ZabbixHost`, have a public constructor and `init` properties, so a fake builds them with an
   initializer. Every type a client returns can be built this way, or by a public constructor or a subclass, so the SDK has no
   model factory.
@@ -148,7 +152,7 @@ var api = new FakeZabbixApi()
     .ReplyError(ZabbixApiMethod.ItemGet, ZabbixApiErrorKind.PermissionOrNotFound);
 await using ZabbixClient zabbix = ZabbixClient.CreateBuilder().UseFakeApi(api).Build();
 
-IReadOnlyList<ZabbixHost> hosts = await zabbix.Hosts.ListAsync(q => q.Output = [ZabbixHostFields.HostName, ZabbixHostFields.VisibleName]);
+var hosts = await zabbix.Hosts.Select(h => new { h.HostName, h.VisibleName }).ToListAsync();
 ZabbixApiCall call = api.Calls.Single(call => call.Method == ZabbixApiMethod.HostGet);
 ZabbixHostGetParameters get = call.ParametersAs<ZabbixHostGetParameters>();    // get.Output holds HostName and VisibleName
 ```
@@ -187,7 +191,7 @@ await using ZabbixClient zabbix = ZabbixClient.CreateBuilder()
     .ConfigureHttpClientBuilder(http => http.ConfigurePrimaryHttpMessageHandler(() => new HostsApi()))
     .Build();
 
-IReadOnlyList<ZabbixHost> hosts = await zabbix.Hosts.ListAsync(q => q.Output = [ZabbixHostFields.HostName]);
+IReadOnlyList<ZabbixHost> hosts = await zabbix.Hosts.Where(h => h.HostName == "web-01").ToListAsync();
 
 sealed class HostsApi : HttpMessageHandler
 {

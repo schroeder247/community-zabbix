@@ -17,7 +17,7 @@ if (Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN") is not { } token)
 await using var zabbix = new ZabbixClient(new Uri(endpoint), token);
 Console.WriteLine($"Zabbix API {await zabbix.GetApiVersionAsync()}");
 
-var hosts = await zabbix.Hosts.ListAsync(q => q.Output = [ZabbixHostFields.HostName, ZabbixHostFields.Status]);
+var hosts = await zabbix.Hosts.OrderBy(h => h.HostName).ToListAsync();
 foreach (ZabbixHost host in hosts)
     Console.WriteLine($"{host.HostName}: {host.Status}");
 return 0;

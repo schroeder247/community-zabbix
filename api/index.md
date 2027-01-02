@@ -67,9 +67,11 @@ which API method it calls, and links that method's page in the Zabbix manual.
 | To | Look at |
 | --- | --- |
 | Create a client with timeouts, retries, a proxy or logging | [ZabbixClientBuilder](xref:Community.Zabbix.ZabbixClientBuilder), [ZabbixClientOptions](xref:Community.Zabbix.ZabbixClientOptions) |
-| Read objects | A client's `ListAsync` for many, `GetAsync` and `FindAsync` for one, and `CountAsync`, such as [ZabbixHostClient](xref:Community.Zabbix.ZabbixHostClient) |
-| Choose which fields come back | [ZabbixOutput](xref:Community.Zabbix.ZabbixOutput), and each record's `Zabbix…Fields` class |
-| Read events, problems, alerts or the audit log page by page | `EnumerateAsync` on [ZabbixEventClient](xref:Community.Zabbix.ZabbixEventClient) and the others |
+| Read objects with LINQ | [ZabbixQuery](xref:Community.Zabbix.ZabbixQuery%604), from `zabbix.Hosts.Where(…)`: `OrderBy`, `Take`, `Include`, `ToListAsync`, `CountAsync` |
+| Choose which fields come back | The query's `Select`, which gives a [ZabbixProjection](xref:Community.Zabbix.ZabbixProjection%603) |
+| Read more objects than fit in memory | `await foreach` over a query |
+| Read one object | A client's `GetAsync` and `FindAsync`, such as [ZabbixHostClient](xref:Community.Zabbix.ZabbixHostClient)'s |
+| Set the API's own parameters instead | A client's `ListAsync` with a lambda, [ZabbixOutput](xref:Community.Zabbix.ZabbixOutput), and each record's `Zabbix…Fields` class |
 | Work with one host, its items and its latest values | [ZabbixHostResource](xref:Community.Zabbix.ZabbixHostResource), from `zabbix.Hosts.ByName("web-01")` |
 | Watch new values as they arrive | [ZabbixWatcher](xref:Community.Zabbix.ZabbixWatcher), [ZabbixWatchPlan](xref:Community.Zabbix.ZabbixWatchPlan) |
 | Send several calls in one request | [ZabbixBatch](xref:Community.Zabbix.ZabbixBatch) |

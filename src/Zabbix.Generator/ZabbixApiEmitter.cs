@@ -1993,7 +1993,8 @@ internal sealed partial class ZabbixApiEmitter(ApiDescription api, EquatableArra
             Everything: (one ? "Reads the " + noun + "." : "Reads every " + noun + ", as one reply.") + " Calls <c>" + m.Api + "</c>" + Traits(m),
             EverythingReturns: one ? "The object, as the server answered it." : "The objects, in the order the server answered them; empty when there are none.",
             Selecting: (one ? "Reads the " + noun + "." : "Reads the " + nouns + " that the parameters select, as one reply.") + " Calls <c>" + m.Api + "</c>" + Traits(m),
-            Configured: (one ? "Reads the " + noun + "." : "Reads the " + nouns + " that the parameters select, as one reply.") + " Calls <c>" + m.Api + "</c> with the parameters <paramref name=\"configure\"/> fills" + Traits(m),
+            Configured: (one ? "Reads the " + noun + "." : "Reads the " + nouns + " that the parameters select, as one reply.") + " Calls <c>" + m.Api + "</c> with the parameters <paramref name=\"configure\"/> fills" + Traits(m)
+                + (described is not null && Queried(described) is not null ? " A LINQ query, <c>" + client + ".Where(…)</c>, is the usual way to write this read; use this form to set the API's own parameters by name." : string.Empty),
             ParametersDoc: "What to select and what to return.",
             Returns: selected,
             Details: checksDoc + Throws(m.Api, gated, refused) + Remarks(m, emulated: false, paged: m.Shape == "get-list", enumeratedBy: enumerated?.From.Wire, enumeratedWith: parameters, byIds: byIds?.Ids.Wire) + Manual(m),

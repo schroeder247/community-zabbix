@@ -173,7 +173,7 @@ From code, the same call and its answer:
 ```csharp
 using Community.Zabbix.Requests;   // names the request
 
-ZabbixScript restart = (await zabbix.Scripts.ListAsync(q => q.Filter.Name = ["Restart device"])).Single();
+ZabbixScript restart = await zabbix.Scripts.Where(s => s.Name == "Restart device").SingleAsync();
 ZabbixScriptExecuteResult result = await zabbix.Scripts.ExecuteAsync(new ZabbixScriptExecuteRequest(restart.ScriptId!.Value)
 {
     HostId = (await zabbix.Hosts.GetByNameAsync("reactor-01")).HostId,
@@ -198,8 +198,7 @@ No live test sends one through a proxy. The proxy's side is tested against a sta
 ## Clean up
 
 ```csharp
-foreach (ZabbixScript script in await zabbix.Scripts.ListAsync(q => q.Filter.Name = ["Restart device"]))
-    await zabbix.Scripts.DeleteAsync(script.ScriptId!.Value);
+await zabbix.Scripts.Where(s => s.Name == "Restart device").DeleteAsync();
 ```
 
 Then follow [the first guide's clean-up](network-discovery.md#clean-up).

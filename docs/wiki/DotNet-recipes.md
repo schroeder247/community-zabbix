@@ -105,9 +105,11 @@ before anything changes. An interface's address is set only when the host is cre
 ### Read more objects than fit in memory
 
 ```csharp
-await foreach (ZabbixItem item in zabbix.Items.EnumerateAsync(q => q.Monitored = true))
+await foreach (ZabbixItem item in zabbix.Items.Where(i => i.Monitored))
     Console.WriteLine($"{item.Name}: {item.LastValue}");
 ```
+
+`await foreach` reads the query 5,000 objects at a time, and holds one page in memory.
 
 ### Store a password in a secret or a vault macro
 
@@ -200,17 +202,15 @@ More: [The wire client](../sdk/05-wire-client.md), [Read and watch values](../sd
 ### Audit unsupported items
 
 ```csharp
-await foreach (ZabbixItem item in zabbix.Items.EnumerateAsync(q =>
-{
-    q.Filter.State = [ZabbixItemState.NotSupported];
-    q.SelectHosts = ZabbixOutput.Extend;
-}))
+await foreach (ZabbixItem item in zabbix.Items
+    .Where(i => i.State == ZabbixItemState.NotSupported)
+    .Include(i => i.Hosts))
 {
     Console.WriteLine($"{item.Hosts?[0].HostName} {item.Key}: {item.Error}");
 }
 ```
 
-Streaming through `EnumerateAsync` keeps memory constant even when thousands of items fail at once.
+Streaming the query with `await foreach` keeps memory constant even when thousands of items fail at once.
 
 ### List disabled hosts
 
@@ -248,7 +248,7 @@ The server does the counting, so no event is read. For the whole database's hist
 ```csharp
 using Community.Zabbix.Requests;
 
-IReadOnlyList<ZabbixSla> slas = await zabbix.Slas.ListAsync(q => q.Filter.Name = ["Business hours SLA"]);
+IReadOnlyList<ZabbixSla> slas = await zabbix.Slas.Where(s => s.Name == "Business hours SLA").ToListAsync();
 if (slas is [{ SlaId: { } slaId }, ..])
 {
     ZabbixSliReport report = await zabbix.Slas.GetSliAsync(new ZabbixSlaGetSliRequest(slaId) { Periods = 4 });
@@ -269,7 +269,7 @@ if (slas is [{ SlaId: { } slaId }, ..])
 ```csharp
 using Community.Zabbix.Requests;
 
-IReadOnlyList<ZabbixTemplate> templates = await zabbix.Templates.ListAsync(q => q.Filter.HostName = ["Linux by Zabbix agent"]);
+IReadOnlyList<ZabbixTemplate> templates = await zabbix.Templates.Where(t => t.HostName == "Linux by Zabbix agent").ToListAsync();
 if (templates is [{ TemplateId: { } templateId }, ..])
 {
     string yaml = await zabbix.Configuration.ExportAsync(

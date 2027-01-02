@@ -33,11 +33,9 @@ namespace Community.Zabbix;
 /// <code language="csharp">
 /// await using var zabbix = new ZabbixClient("https://zabbix.example/", token);
 ///
-/// var hosts = await zabbix.Hosts.ListAsync(q =>
-/// {
-///     q.Filter.Status = [ZabbixHostStatus.Enabled];
-///     q.Search.VisibleName = "web";
-/// });
+/// var hosts = await zabbix.Hosts
+///     .Where(h =&gt; h.Status == ZabbixHostStatus.Enabled &amp;&amp; h.VisibleName.Contains("web"))
+///     .ToListAsync();
 ///
 /// ZabbixHostGroupId groupId = await zabbix.HostGroups.CreateAsync("Linux servers");
 /// await zabbix.Hosts.CreateAsync("web-02", [groupId]);
@@ -289,8 +287,8 @@ public partial class ZabbixClient : IDisposable, IAsyncDisposable
     /// <example>
     /// <code language="csharp">
     /// await using ZabbixBatch batch = zabbix.CreateBatch();
-    /// var groups = batch.Add(z =&gt; z.HostGroups.ListAsync(q =&gt; q.Filter.Name = ["Linux servers"]));
-    /// var proxies = batch.Add(z =&gt; z.Proxies.ListAsync(q =&gt; q.Filter.Name = ["edge-01"]));
+    /// var groups = batch.Add(z =&gt; z.HostGroups.Where(g =&gt; g.Name == "Linux servers").ToListAsync());
+    /// var proxies = batch.Add(z =&gt; z.Proxies.Where(p =&gt; p.Name == "edge-01").ToListAsync());
     /// await batch.SendAsync();
     /// </code>
     /// </example>

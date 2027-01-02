@@ -13,7 +13,7 @@ namespace Community.Zabbix;
 /// <example>
 /// <code language="csharp">
 /// await using ZabbixBatch batch = zabbix.CreateBatch();
-/// ZabbixBatchCall&lt;IReadOnlyList&lt;ZabbixHostGroup&gt;&gt; groups = batch.Add(z =&gt; z.HostGroups.ListAsync(q =&gt; q.Filter.Name = ["Linux servers"]));
+/// ZabbixBatchCall&lt;IReadOnlyList&lt;ZabbixHostGroup&gt;&gt; groups = batch.Add(z =&gt; z.HostGroups.Where(g =&gt; g.Name == "Linux servers").ToListAsync());
 /// await batch.SendAsync();
 /// ZabbixHostGroupId groupId = groups.Value[0].GroupId!.Value;
 /// </code>

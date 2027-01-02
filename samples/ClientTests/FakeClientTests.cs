@@ -43,7 +43,8 @@ public sealed class FakeClientTests
 
     private sealed class FakeHosts(Dictionary<string, double?> loads) : ZabbixHostClient
     {
-        public override Task<IReadOnlyList<ZabbixHost>> ListAsync(Action<ZabbixHostGetParameters> configure, CancellationToken cancellationToken = default)
+        // A query reads through this overload, and so do the client's other ListAsync forms.
+        public override Task<IReadOnlyList<ZabbixHost>> ListAsync(ZabbixHostGetParameters parameters, CancellationToken cancellationToken = default)
             => Task.FromResult<IReadOnlyList<ZabbixHost>>([.. loads.Keys.Select(name => new ZabbixHost { HostName = name })]);
 
         public override ZabbixHostResource ByName(string name) => new FakeHost(loads[name]);

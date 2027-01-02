@@ -97,7 +97,7 @@ try
         foreach (string group in groups.Keys)
         {
             if (await zabbix.HostGroups.FindByNameAsync(group) is not { GroupId: { } groupId }) continue;
-            if ((await zabbix.Hosts.ListAsync(q => q.GroupIds = [groupId])).Count > 0)
+            if (await zabbix.Hosts.Where(h => h.GroupId == groupId).AnyAsync())
             {
                 Console.WriteLine($"kept:    host group {group}, which holds other hosts");
                 continue;

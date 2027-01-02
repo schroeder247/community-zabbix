@@ -113,11 +113,10 @@ answers.KeyRules = ZabbixKeyRules.Parse(file.GetSection($"{row}:KeyRules").GetCh
 
 await using var zabbix = new ZabbixClient(Environment.GetEnvironmentVariable("ZABBIX_URL")!, Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 ZabbixHost host = await zabbix.Hosts.GetByNameAsync(hostName);
-foreach (ZabbixItem item in await zabbix.Items.ListAsync(q =>
-{
-    q.HostIds = [host.HostId!.Value];
-    q.Filter.Type = [ZabbixItemType.Zabbix, ZabbixItemType.ZabbixActive];
-}))
+IReadOnlyList<ZabbixItem> items = await zabbix.Items
+    .Where(i => i.HostId == host.HostId!.Value && i.Type.In(ZabbixItemType.Zabbix, ZabbixItemType.ZabbixActive))
+    .ToListAsync();
+foreach (ZabbixItem item in items)
 {
     ZabbixAgentAnswer answer = await answers.AnswerAsync(item.Key!.Value, TimeSpan.FromSeconds(3));
     if (!answer.IsSupported) Console.WriteLine($"{item.Key}: {answer.Error}");

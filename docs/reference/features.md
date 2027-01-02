@@ -14,9 +14,12 @@ What each package and module can do, in detail. For what each part is for, read 
 ### `Community.Zabbix.Sdk`: the API client
 
 - Every method of the Zabbix 7.0, 7.4 and 8.0 API, 244 methods on 68 objects, as typed clients (`zabbix.Hosts`,
-  `zabbix.Items`, …), read with a lambda (`zabbix.Hosts.ListAsync(q => q.Search.VisibleName = "web")`), created from the
+  `zabbix.Items`, …), read with LINQ (`zabbix.Hosts.Where(h => h.VisibleName.Contains("web")).ToListAsync()`), created from the
   fields they require and a lambda for the rest (`zabbix.Hosts.CreateAsync("web-02", [groupId], h => h.Tags = [("env", "prod")])`),
   and changed through a resource's lambda (`zabbix.Hosts.ByName("web-02").UpdateAsync(h => h.Status = ZabbixHostStatus.Disabled)`).
+- LINQ that becomes one request: `Where`, `OrderBy`, `Take`, `Select` and `Include` on every object, and `UpdateAsync` and
+  `DeleteAsync` on what a query selects. A condition Zabbix can't express doesn't compile. A read can also
+  [set the API's own parameters](../sdk/02-api-client.md#set-the-apis-own-parameters).
 - Requests whose required fields the compiler checks, and nested values without `new`: a group by its id, a tag or a user
   macro as a pair, and a host's interface from `ZabbixInterface.Agent(address)`, `Snmp`, `Ipmi` or `Jmx`.
 - Types where the API takes text: a get's output, select and sort fields are the record's own (`ZabbixField<TRecord>`), so a
@@ -40,7 +43,7 @@ What each package and module can do, in detail. For what each part is for, read 
   `zabbix.HostGroups.ByName("Linux").Hosts.ByName("web-01")` reaches a host through its group, and `EnumerateLastValuesAsync` and `EnumerateHistoryAsync`
   read values as streams. A `Get…Async` throws when there's nothing to return, and its `Find…Async` returns `null`.
 - Every asynchronous method takes an optional `CancellationToken` last, on every form: `zabbix.Hosts.ListAsync()`,
-  `ListAsync(stoppingToken)`, `ListAsync(q => q.Limit = 10, stoppingToken)`.
+  `ListAsync(stoppingToken)`, `Where(…).ToListAsync(stoppingToken)`.
 - `ZabbixItemKey<T>`, a key with its type, and `ZabbixItemKeys`, Zabbix's own keys with theirs.
 - Watchers that poll a host, a group or an item and yield each new value once.
 - The mass-update and host interface methods Zabbix 8.0 removed, emulated on 8.0.

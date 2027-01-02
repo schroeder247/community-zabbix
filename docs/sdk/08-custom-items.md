@@ -574,12 +574,9 @@ using Community.Zabbix.Requests;   // names the prototype's request
 await using var zabbix = new ZabbixClient("https://zabbix.example/", Environment.GetEnvironmentVariable("ZABBIX_API_TOKEN")!);
 
 ZabbixHostId hostId = (await zabbix.Hosts.GetByNameAsync("web-01")).HostId!.Value;
-foreach (ZabbixDiscoveryRule sent in await zabbix.DiscoveryRules.ListAsync(q =>
-{
-    q.HostIds = [hostId];
-    q.Filter.Key = [ZabbixItemKey.Parse("app.drive.discovery")];
-}))
-    await zabbix.DiscoveryRules.DeleteAsync(sent.ItemId!.Value);          // exercise 5.1's rule, and the items it discovered
+await zabbix.DiscoveryRules
+    .Where(r => r.HostId == hostId && r.Key == ZabbixItemKey.Parse("app.drive.discovery"))
+    .DeleteAsync();                                                       // exercise 5.1's rule, and the items it discovered
 
 ZabbixDiscoveryRuleId ruleId = await zabbix.DiscoveryRules.CreateAsync(hostId, "Drives", ZabbixItemType.ZabbixActive,
     ZabbixItemKey.Parse("app.drive.discovery"), rule => rule.Delay = TimeSpan.FromSeconds(30));
