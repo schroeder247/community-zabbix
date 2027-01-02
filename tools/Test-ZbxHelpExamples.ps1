@@ -646,7 +646,7 @@ Get-ChildItem -LiteralPath $installed | ForEach-Object { [IO.Directory]::Delete(
 if ($ResultPath) { ConvertTo-Json -InputObject @($results) -Depth 3 | Set-Content -Path $ResultPath }
 # Rendered before exit: a table still waiting on the formatter's delay is lost when the script exits.
 $results | Format-Table -AutoSize -Wrap | Out-String -Width 200
-$results | Group-Object Kind, Status | ForEach-Object { '{0,-24} {1,4}' -f $_.Name, $_.Count } | Out-String
+$results | Group-Object Kind, Status | ForEach-Object { '{0,-24} {1,4}' -f $_.Name, $_.Count } | Out-String -Width 200
 $how = if ($ThrottleLimit -eq 1) { 'one at a time' } else { '{0} alone in {1:N0} s, the others {2} at a time' -f $alone.Count, $aloneSeconds, $ThrottleLimit }
 '{0} examples in {1:N0} s, {2}' -f $results.Count, $clock.Elapsed.TotalSeconds, $how
 if (@($results | Where-Object { -not $_.Passed }).Count -gt 0) { exit 1 }

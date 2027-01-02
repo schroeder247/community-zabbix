@@ -123,7 +123,8 @@ $Checks = @{
     '6.1' = { @($learnOutput | Where-Object { $_.PSObject.Properties['IsSupported'] -and "$($_.Key)" -eq 'app.health' -and $_.Value -eq 'ok' }).Count -eq 2 }
     '6.2' = { (Get-ZbxItem -Host 'lab-db-01' -Key 'app.version').LastValue -eq '2.4.1' }
     # The proxy's host is gone by now (the solution's last block removes it): what it read is in what the solution wrote.
-    '7.1' = { ($learnOutput | Out-String) -match 'site\.http\.status\[frontend\]\s+200' -and -not (Get-ZbxProxy -Name 'sample_sites' -ErrorAction Ignore) -and -not (Get-ZbxHost -Name 'sample-sites' -ErrorAction Ignore) }
+    # The width is named: without a terminal the host's can be -1, and a table of that width has no rows.
+    '7.1' = { ($learnOutput | Out-String -Width 200) -match 'site\.http\.status\[frontend\]\s+200' -and -not (Get-ZbxProxy -Name 'sample_sites' -ErrorAction Ignore) -and -not (Get-ZbxHost -Name 'sample-sites' -ErrorAction Ignore) }
     '8.1' = { @($learnOutput | Where-Object { $_.PSObject.Properties['Items'] }).Count -eq 3 }
 }
 
