@@ -166,8 +166,8 @@ dotnet exec tests/Zabbix.Tests/bin/Debug/net11.0/Zabbix.Tests.dll --minimum-expe
 
 | Floor | Linux | Windows | macOS |
 | --- | --- | --- | --- |
-| `Zabbix.Tests`, whole | 5722 | 5707 | 5707 |
-| `Zabbix.Tests`, without `Scope=Repository` | 4929 | 4914 | 4914 |
+| `Zabbix.Tests`, whole | 5723 | 5708 | 5708 |
+| `Zabbix.Tests`, without `Scope=Repository` | 4930 | 4915 | 4915 |
 | `Zabbix.PowerShell.Tests`, whole | 3399 | 3397 | 3399 |
 | `Zabbix.PowerShell.Tests`, without `Scope=Repository` | 3266 | 3264 | 3266 |
 
@@ -224,6 +224,10 @@ and runs them from the `net11.0` build.
 
 A test that asserts what the two targets do differently (`TargetFrameworkTests`, the frame tests' allocation bounds, the
 process lookup) does so under `#if NET11_0_OR_GREATER`, and runs on both.
+
+A proxy provider can upload a row by item ID before the proxy has a configuration. Tests that also write
+to its store by host and key set `WaitForServerAtStart` and check the item mapping before writing. A separate
+test holds back configuration and checks that the store reports the early write as dropped.
 
 The PowerShell request probes run in the nonparallel stress collection. Each family keeps the three-minute
 script deadline. If a probe times out, the failure names the family and the command, parameter or scenario
