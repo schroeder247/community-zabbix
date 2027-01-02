@@ -661,6 +661,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Proxy configuration replies keep a finite 16 MiB payload cap by default, passive configuration keeps its
+  listener's cap, and ordinary active-proxy acknowledgements no longer accept large-frame headers.
 - Live agent and remote command tests run separately from proxy uploads. On all three tested releases,
   a proxy reporting its hosts could clear the server's pending availability update for a direct agent.
 - PowerShell help for frontend modules names the example registration and links to its setup. The live lab tests

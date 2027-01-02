@@ -539,9 +539,9 @@ ZabbixServerStatistics stats = await wire.GetStatisticsAsync();
 
 - An exchange is one request and its reply, as a `Func`: the payload goes in, and the reply's payload comes back unframed.
 - `AsExchange(ZabbixExchangeOptions.FollowRedirects)` follows a proxy group's redirect once, and
-  `ZabbixExchangeOptions.AcceptLargeReplies` permits a large reply such as a proxy configuration. Upstream allows 16 GiB.
-  This reader uses one array, so the limit is `Array.MaxLength` (2,147,483,591 bytes) or a smaller `MaxPayloadBytes`.
-  Combine the flags with `|`.
+  `ZabbixExchangeOptions.AcceptLargeReplies` permits the 64-bit frame header used for a proxy configuration. It doesn't
+  raise `MaxPayloadBytes`: the default remains 16 MiB, and a larger configured value remains the cap on declared and
+  inflated lengths. Combine the flags with `|`.
 - `AsExchange(options, exchangeTimeout)` gives the request and its reply `exchangeTimeout` once a node is connected, as a proxy's
   configuration gets upstream's 600 seconds (`ZabbixProxyUplink.ConfigurationTimeout`). The connect and the handshake keep the
   connection's `Timeout`.

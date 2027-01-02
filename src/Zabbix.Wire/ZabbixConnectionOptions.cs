@@ -29,23 +29,20 @@ public sealed class ZabbixConnectionOptions : IValidatableObject
     /// <summary>Whether to compress a request when that makes it smaller; the reply's compression is the peer's.</summary>
     public bool Compress { get; set; }
 
-    /// <summary>The reply cap when <see cref="MaxPayloadBytes"/> is unset, for every exchange but a proxy's configuration: 16 MiB, the listeners' own default.</summary>
+    /// <summary>The reply cap when <see cref="MaxPayloadBytes"/> is unset: 16 MiB, the listeners' own default.</summary>
     public const long DefaultMaxPayloadBytes = 16L * 1024 * 1024;
 
     /// <summary>
-    /// The most a reply may carry, declared or inflated. Unset, it is <see cref="DefaultMaxPayloadBytes"/> (16 MiB), the cap
-    /// the listeners apply to what they receive, and upstream's 16 GiB (<c>ZBX_MAX_RECV_LARGE_DATA_SIZE</c>) where a large
-    /// frame is accepted (a proxy's configuration). Upstream's own receive cap is 1 GiB (<c>ZBX_MAX_RECV_DATA_SIZE</c>), but
-    /// it runs in a dedicated daemon; this connection runs inside an application, where a peer that declares (or inflates
-    /// to) a gigabyte costs the application that much memory. Set it to 1 GiB (1073741824) for upstream's
-    /// bound. Set, it caps every receive, as a socket's <c>max_len_limit</c> does upstream. At most 2,147,483,591 bytes:
-    /// a reply is read into one array, so no frame is larger than that here, a proxy's configuration included.
+    /// The most a reply may carry, declared or inflated. Unset, it is <see cref="DefaultMaxPayloadBytes"/> (16 MiB),
+    /// including where a large frame is accepted for a proxy's configuration. Set it higher only when legitimate replies
+    /// require it. Set, it caps every receive, as a socket's <c>max_len_limit</c> does upstream. At most 2,147,483,591 bytes:
+    /// a reply is read into one array, so no frame is larger than that here.
     /// </summary>
     [Range(1, ZabbixHeader.MaxFramePayload)]
     public long? MaxPayloadBytes { get; set; }
 
-    /// <summary>The cap a reply is read with: <see cref="MaxPayloadBytes"/> when set; otherwise <see cref="DefaultMaxPayloadBytes"/>, or the large cap where a large frame is accepted.</summary>
-    internal long? ReplyCap(bool allowLarge) => MaxPayloadBytes ?? (allowLarge ? null : DefaultMaxPayloadBytes);
+    /// <summary>The finite cap every reply is read with: <see cref="MaxPayloadBytes"/> when set; otherwise <see cref="DefaultMaxPayloadBytes"/>.</summary>
+    internal long ReplyCap => MaxPayloadBytes ?? DefaultMaxPayloadBytes;
 
     /// <summary>A copy that changes to these options don't reach.</summary>
     /// <returns>The copy, with a copy of <see cref="Tls"/>.</returns>

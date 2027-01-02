@@ -259,7 +259,7 @@ Read once. They say how the component connects to a server, proxy, or agent.
 | --- | --- | --- | --- | --- |
 | `Timeout` | Duration | `00:00:10` | More than zero, at most about 24.8 days | How long one attempt on one node may take. |
 | `Compress` | `true` or `false` | `false` | | Whether a request is compressed when that makes it smaller. |
-| `MaxPayloadBytes` | Number | 16 MiB. An active proxy's configuration may be larger. | 1 to 2147483591 | The largest reply accepted. |
+| `MaxPayloadBytes` | Number | 16777216 (16 MiB) | 1 to 2147483591 | The largest reply accepted, including a proxy configuration. |
 
 ## TLS
 

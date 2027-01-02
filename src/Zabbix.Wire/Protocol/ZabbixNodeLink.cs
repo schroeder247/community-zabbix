@@ -235,7 +235,7 @@ internal sealed class ZabbixNodeLink : IDisposable
         try
         {
             await ZabbixHeader.WriteAsync(writer, request, _options.Compress, attempt.Deadline.Token).ConfigureAwait(false);
-            return await ZabbixHeader.ReadAsync(reader, _options.ReplyCap(allowLarge), allowLarge, attempt.Deadline.Token).ConfigureAwait(false);
+            return await ZabbixHeader.ReadAsync(reader, _options.ReplyCap, allowLarge, attempt.Deadline.Token).ConfigureAwait(false);
         }
         finally
         {
@@ -252,7 +252,7 @@ internal sealed class ZabbixNodeLink : IDisposable
         PipeReader reader = PipeReader.Create(attempt.Stream, new StreamPipeReaderOptions(leaveOpen: true));
         try
         {
-            ReadOnlyMemory<byte>? frame = await ZabbixHeader.TryReadAsync(reader, _options.ReplyCap(allowLarge: false), allowLarge: false, attempt.Deadline.Token).ConfigureAwait(false);
+            ReadOnlyMemory<byte>? frame = await ZabbixHeader.TryReadAsync(reader, _options.ReplyCap, allowLarge: false, attempt.Deadline.Token).ConfigureAwait(false);
             if (frame is null && _logger.IsEnabled(LogLevel.Debug)) WireLog.NotifyRedirectNotOffered(_logger, attempt.Node, "closed");
             return frame;
         }

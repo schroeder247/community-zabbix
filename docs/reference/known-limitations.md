@@ -176,14 +176,14 @@ Each entry says what kind it is:
   attempt's worst case is the number of nodes times `ZabbixConnectionOptions.Timeout`. A wire client's call retries within
   its `Resilience.Request.TotalTimeout` (30 seconds); a module's wire command has no total, so each of its tries keeps its
   deadline; an agent's and an active proxy's loops have no total, and retry until they're stopped.
-- **An ordinary reply defaults to 16 MiB.** *Deliberate limit.*
-  A wire client or an active agent reads a reply of at most
-  `ZabbixConnectionOptions.DefaultMaxPayloadBytes` (16 MiB, the listeners' own default), declared or inflated, where upstream
-  reads up to 1 GiB. Upstream allows 16 GiB for large frames such as a proxy's configuration. The SDK uses one array,
-  so even large replies have a ceiling of 2,147,483,591 bytes (`Array.MaxLength`). A smaller configured exchange
-  limit still applies. The SDK runs inside an application, so a peer
-  that declares a gigabyte would cost the application that much memory. Set `MaxPayloadBytes` to 1073741824 for upstream's
-  bound.
+- **Every reply defaults to 16 MiB.** *Deliberate limit.*
+  A wire client, active agent or active proxy reads a reply of at most
+  `ZabbixConnectionOptions.DefaultMaxPayloadBytes` (16 MiB), declared or inflated, including a large-framed proxy
+  configuration. A passive proxy applies its listener's `MaxPayloadBytes` to the configuration pushed on the same
+  connection. Upstream reads ordinary replies up to 1 GiB and allows 16 GiB for large frames. The SDK runs inside an
+  application and materializes a reply in one array, so a peer that declares or inflates a gigabyte would cost the
+  application that much memory. Set the connection or listener's `MaxPayloadBytes` higher when a legitimate configuration
+  requires it; 2,147,483,591 bytes (`Array.MaxLength`) remains the absolute ceiling.
 - **On .NET 11 a compressed frame deflates into a pooled buffer as long as its payload.** *Deliberate limit.*
   It allocates nothing for a frame
   after the first of its size, where the .NET 10 build allocates about twice the compressed size for every frame, but the

@@ -464,11 +464,35 @@ public sealed class FramesTests
     }
 
     [Fact]
-    public void A_reply_s_cap_is_the_connection_s_or_sixteen_megabytes_and_a_large_frame_keeps_upstream_s()
+    public void Every_reply_s_cap_is_the_connection_s_or_sixteen_megabytes()
     {
-        Assert.Equal(16L * 1024 * 1024, new ZabbixConnectionOptions().ReplyCap(allowLarge: false));
-        Assert.Null(new ZabbixConnectionOptions().ReplyCap(allowLarge: true));                  // a proxy's configuration: ZBX_MAX_RECV_LARGE_DATA_SIZE
-        Assert.Equal(4096, new ZabbixConnectionOptions { MaxPayloadBytes = 4096 }.ReplyCap(allowLarge: true));
+        Assert.Equal(16L * 1024 * 1024, new ZabbixConnectionOptions().ReplyCap);
+        Assert.Equal(4096, new ZabbixConnectionOptions { MaxPayloadBytes = 4096 }.ReplyCap);
+    }
+
+    [Fact]
+    public async Task A_conversation_s_large_read_keeps_the_listener_s_payload_cap()
+    {
+        var input = new System.IO.Pipelines.Pipe();
+        var output = new System.IO.Pipelines.Pipe();
+        try
+        {
+            byte[] header = [.. "ZBXD"u8, 0x05, .. BitConverter.GetBytes(8192L), .. BitConverter.GetBytes(0L)];
+            await input.Writer.WriteAsync(header, TestContext.Current.CancellationToken);
+            var conversation = new ZabbixConversationContext(default, input.Reader, output.Writer, maxPayload: 4096, compress: false);
+
+            InvalidDataException refused = await Assert.ThrowsAsync<InvalidDataException>(
+                () => conversation.ReadLargeAsync(TestContext.Current.CancellationToken).AsTask());
+
+            Assert.Equal("The frame declares 8192 bytes; the cap is 4096.", refused.Message);
+        }
+        finally
+        {
+            await input.Writer.CompleteAsync();
+            await input.Reader.CompleteAsync();
+            await output.Writer.CompleteAsync();
+            await output.Reader.CompleteAsync();
+        }
     }
 
     [Fact]

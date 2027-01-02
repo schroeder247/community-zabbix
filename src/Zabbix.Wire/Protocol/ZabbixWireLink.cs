@@ -98,7 +98,8 @@ public sealed class ZabbixWireLink : IDisposable
     /// <summary>
     /// Returns the link as a request/reply exchange: connect (failing over), send one frame, read one frame, close.
     /// <see cref="ZabbixExchangeOptions.FollowRedirects"/> follows a proxy group's redirect, and
-    /// <see cref="ZabbixExchangeOptions.AcceptLargeReplies"/> takes a large reply, such as a proxy's configuration.
+    /// <see cref="ZabbixExchangeOptions.AcceptLargeReplies"/> takes a large-framed reply, such as a proxy's configuration,
+    /// under the connection's payload cap.
     /// </summary>
     /// <param name="options">How the exchange treats a reply.</param>
     /// <returns>The exchange, which uses this link for as long as the link lives.</returns>
