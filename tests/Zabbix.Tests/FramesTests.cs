@@ -464,11 +464,29 @@ public sealed class FramesTests
     }
 
     [Fact]
-    public void A_reply_s_cap_is_the_connection_s_or_sixteen_megabytes_and_a_large_frame_keeps_upstream_s()
+    public void A_reply_s_cap_is_the_connection_s_or_a_finite_default_for_an_ordinary_and_a_large_frame()
     {
-        Assert.Equal(16L * 1024 * 1024, new ZabbixConnectionOptions().ReplyCap(allowLarge: false));
-        Assert.Null(new ZabbixConnectionOptions().ReplyCap(allowLarge: true));                  // a proxy's configuration: ZBX_MAX_RECV_LARGE_DATA_SIZE
+        Assert.Equal(16L << 20, new ZabbixConnectionOptions().ReplyCap(allowLarge: false));
+        Assert.Equal(128L << 20, new ZabbixConnectionOptions().ReplyCap(allowLarge: true));     // a proxy's configuration
         Assert.Equal(4096, new ZabbixConnectionOptions { MaxPayloadBytes = 4096 }.ReplyCap(allowLarge: true));
+    }
+
+    [Theory]
+    [InlineData(4096, 128L << 20)]                                                              // a small listener still takes a configuration
+    [InlineData(256L << 20, 256L << 20)]                                                        // and a larger one raises its cap
+    public async Task A_conversation_s_large_read_has_a_finite_cap(long listener, long cap)
+    {
+        var input = new System.IO.Pipelines.Pipe();
+        var output = new System.IO.Pipelines.Pipe();
+        byte[] body = new byte[8192];
+        await input.Writer.WriteAsync((byte[])[.. "ZBXD"u8, 0x05, .. BitConverter.GetBytes((long)body.Length), .. BitConverter.GetBytes(0L), .. body], TestContext.Current.CancellationToken);
+        await input.Writer.WriteAsync((byte[])[.. "ZBXD"u8, 0x05, .. BitConverter.GetBytes(cap + 1), .. BitConverter.GetBytes(0L)], TestContext.Current.CancellationToken);
+        var conversation = new ZabbixConversationContext(default, input.Reader, output.Writer, listener, compress: false);
+
+        Assert.Equal(body.Length, (await conversation.ReadLargeAsync(TestContext.Current.CancellationToken)).Length);
+        InvalidDataException refused = await Assert.ThrowsAsync<InvalidDataException>(() => conversation.ReadLargeAsync(TestContext.Current.CancellationToken).AsTask());
+
+        Assert.Equal($"The frame declares {cap + 1} bytes; the cap is {cap}.", refused.Message);
     }
 
     [Fact]

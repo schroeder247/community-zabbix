@@ -257,6 +257,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **Breaking: default limits on what a peer can make the SDK hold.** An API reply is at most 128 MiB (1 GiB before), what Zabbix's setup
+  asks of a frontend's PHP; raise `MaxResponseContentBytes` for a bigger one. A proxy's configuration is at most 128 MiB (2 GiB before);
+  raise `MaxPayloadBytes` on the active proxy's connection or the passive proxy's listener. An active agent's memory store holds about
+  16 MiB of waiting values and then does what `FullMode` says; raise `MemoryBufferSize` to hold more through an outage.
 - **The PowerShell commands and the SDK's own reads are LINQ queries underneath**, the same ones an application writes, so a name, an id and a
   wildcard select the same objects in both. The commands' parameters and output stay as they were. `Get-ZbxApmTrace`,
   `Get-ZbxApmSpan` and `Get-ZbxApmLog` send trace and span ids in `filter`, which Zabbix 8.0 takes as it takes `traceids`.
@@ -666,6 +670,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **A revoked certificate whose serial number starts with a high bit is refused.** The CRL check compared two encodings of the serial,
+  which differ for about half of all certificates, and let those through.
+- **An item test or a media type test sends nothing to another host in clear, with or without a token.** The request can hold an SNMP
+  secret or a webhook's key. `ZabbixWireClient.TestItemAsync` and `SendAlertAsync`, `Test-ZbxItem` and `Test-ZbxMediaType` refuse unless
+  the connection has TLS or you allow it (`AllowUnencryptedCredentials`, `-AllowUnencryptedCredential`).
+- A server can't fill an agent's or a proxy's memory with remote commands. An active agent queues 64 commands and 1 MiB of their text, and
+  takes the rest when the server repeats them (event 3214). A proxy queues 10,000 tasks and 4 MiB, and reports a command past that as
+  failed (event 7024).
+- A listener with DNS names in `AllowedPeers` limits how many lookups run at once. Peers waiting for one take no connection slot, so a
+  slow resolver doesn't keep out the addresses you list.
 - **`zabbix.Templates.Where(t => t.TemplateId == id)` found nothing**: `template.get` doesn't answer a filter by its own id. An object's own id
   now goes to the get's list of ids, on every client.
 - **`zabbix.Events.Where(e => e.Source == ...)` and the same on `Problems` found only trigger events**: the source and the object are now the get's own

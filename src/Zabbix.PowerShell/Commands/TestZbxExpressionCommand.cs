@@ -41,7 +41,8 @@ public sealed class TestZbxExpressionCommand : ZabbixServerWireCmdlet
         Progress.Select(_expressions.Count);
         if (TryRun(async cancellationToken =>
             {
-                return await CallWireAsync(Server, (wire, token) => wire.EvaluateExpressionsAsync(_expressions, token), cancellationToken).ConfigureAwait(false);
+                return await CallWireAsync(Server, WireRequestClass.NoCredentials,
+                    (wire, token) => wire.EvaluateExpressionsAsync(_expressions, token), cancellationToken).ConfigureAwait(false);
             }, out IReadOnlyList<ZabbixExpressionResult>? results, Expression))
         {
             foreach (ZabbixExpressionResult result in results) WriteResult(result);

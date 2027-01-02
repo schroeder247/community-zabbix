@@ -30,7 +30,8 @@ public sealed class GetZbxServerStatusCommand : ZabbixServerWireCmdlet
     {
         if (TryRun(async cancellationToken =>
             {
-                ZabbixServerStatus status = await CallWireAsync(Server, (wire, token) => wire.GetStatusAsync(token), cancellationToken).ConfigureAwait(false);
+                ZabbixServerStatus status = await CallWireAsync(Server, WireRequestClass.NoCredentials,
+                    (wire, token) => wire.GetStatusAsync(token), cancellationToken).ConfigureAwait(false);
                 return (status, await ProxyNamesAsync(status.Proxies.Select(proxy => proxy.ProxyId.Value), cancellationToken).ConfigureAwait(false));
             }, out (ZabbixServerStatus Status, Dictionary<ulong, string> Names) answer, Connected.Name))
         {

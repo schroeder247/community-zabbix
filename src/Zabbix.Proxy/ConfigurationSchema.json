@@ -93,7 +93,7 @@
               },
               "MaxPayloadBytes": {
                 "type": "integer",
-                "description": "The largest frame accepted. At most 2,147,483,591 bytes: a frame is read into one array.",
+                "description": "The largest frame accepted. A passive proxy takes its server's configuration up to 128 MiB, or up to this when it is higher. At most 2,147,483,591 bytes: a frame is read into one array.",
                 "default": 16777216
               },
               "Port": {
@@ -240,7 +240,7 @@
               },
               "MaxPayloadBytes": {
                 "type": "integer",
-                "description": "The largest frame accepted. At most 2,147,483,591 bytes: a frame is read into one array.",
+                "description": "The largest frame accepted. A passive proxy takes its server's configuration up to 128 MiB, or up to this when it is higher. At most 2,147,483,591 bytes: a frame is read into one array.",
                 "default": 16777216
               },
               "Name": {
@@ -350,7 +350,7 @@
                   },
                   "MaxPayloadBytes": {
                     "type": "integer",
-                    "description": "The most a reply may carry, declared or inflated. Unset, it is DefaultMaxPayloadBytes (16 MiB), the cap the listeners apply to what they receive, and upstream's 16 GiB (ZBX_MAX_RECV_LARGE_DATA_SIZE) where a large frame is accepted (a proxy's configuration). Upstream's own receive cap is 1 GiB (ZBX_MAX_RECV_DATA_SIZE), but it runs in a dedicated daemon; this connection runs inside an application, where a peer that declares (or inflates to) a gigabyte costs the application that much memory. Set it to 1 GiB (1073741824) for upstream's bound. Set, it caps every receive, as a socket's max_len_limit does upstream. At most 2,147,483,591 bytes: a reply is read into one array, so no frame is larger than that here, a proxy's configuration included."
+                    "description": "The most a reply may carry, declared or inflated. Unset, it is DefaultMaxPayloadBytes (16 MiB), and DefaultMaxLargePayloadBytes (128 MiB) for a proxy's configuration. Upstream takes 1 GiB (ZBX_MAX_RECV_DATA_SIZE) and 16 GiB (ZBX_MAX_RECV_LARGE_DATA_SIZE), but it runs in a dedicated daemon; this connection runs inside an application, where a peer that sends (or inflates to) a gigabyte costs the application that much memory. Set, it caps every receive, a proxy's configuration included, as a socket's max_len_limit does upstream. At most 2,147,483,591 bytes: a reply is read into one array."
                   },
                   "Timeout": {
                     "type": "string",
@@ -678,7 +678,7 @@
                   },
                   "MaxPayloadBytes": {
                     "type": "integer",
-                    "description": "The largest frame accepted. At most 2,147,483,591 bytes: a frame is read into one array.",
+                    "description": "The largest frame accepted. A passive proxy takes its server's configuration up to 128 MiB, or up to this when it is higher. At most 2,147,483,591 bytes: a frame is read into one array.",
                     "default": 16777216
                   },
                   "Port": {
@@ -822,7 +822,7 @@
                   },
                   "MaxPayloadBytes": {
                     "type": "integer",
-                    "description": "The largest frame accepted. At most 2,147,483,591 bytes: a frame is read into one array.",
+                    "description": "The largest frame accepted. A passive proxy takes its server's configuration up to 128 MiB, or up to this when it is higher. At most 2,147,483,591 bytes: a frame is read into one array.",
                     "default": 16777216
                   },
                   "Port": {

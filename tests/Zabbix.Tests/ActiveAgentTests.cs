@@ -786,6 +786,26 @@ public sealed class ActiveAgentTests
     }
 
     [Fact]
+    public void An_active_agent_limits_its_memory_store_by_default_and_takes_an_explicit_size()
+    {
+        Assert.Equal(16L << 20, new ZabbixActiveAgentOptions().StoreMemoryBufferSize);
+        Assert.Equal(32L << 20, new ZabbixActiveAgentOptions { MemoryBufferSize = 32L << 20 }.StoreMemoryBufferSize);
+    }
+
+    [Fact]
+    public async Task DropNewest_which_takes_no_byte_limit_still_starts_with_the_defaults()
+    {
+        await using FakeServer server = await FakeServer.StartAsync((_, _) => """{"response":"success","data":[]}""");
+        await using ZabbixActiveAgent agent = ZabbixActiveAgent.CreateBuilder("web-01").AddServerActive(server.Node)
+            .Configure(options => options.FullMode = System.Threading.Channels.BoundedChannelFullMode.DropNewest).Build();
+
+        await agent.StartAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal("active checks", (await server.NextAsync("active checks").WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken)).GetProperty("request").GetString());
+        await agent.StopAsync(TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
     public void Wait_is_refused_as_the_overflow_of_an_active_agent()
     {
         var services = new ServiceCollection();

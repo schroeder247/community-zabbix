@@ -27,7 +27,7 @@
                   },
                   "MaxPayloadBytes": {
                     "type": "integer",
-                    "description": "The most a reply may carry, declared or inflated. Unset, it is DefaultMaxPayloadBytes (16 MiB), the cap the listeners apply to what they receive, and upstream's 16 GiB (ZBX_MAX_RECV_LARGE_DATA_SIZE) where a large frame is accepted (a proxy's configuration). Upstream's own receive cap is 1 GiB (ZBX_MAX_RECV_DATA_SIZE), but it runs in a dedicated daemon; this connection runs inside an application, where a peer that declares (or inflates to) a gigabyte costs the application that much memory. Set it to 1 GiB (1073741824) for upstream's bound. Set, it caps every receive, as a socket's max_len_limit does upstream. At most 2,147,483,591 bytes: a reply is read into one array, so no frame is larger than that here, a proxy's configuration included."
+                    "description": "The most a reply may carry, declared or inflated. Unset, it is DefaultMaxPayloadBytes (16 MiB), and DefaultMaxLargePayloadBytes (128 MiB) for a proxy's configuration. Upstream takes 1 GiB (ZBX_MAX_RECV_DATA_SIZE) and 16 GiB (ZBX_MAX_RECV_LARGE_DATA_SIZE), but it runs in a dedicated daemon; this connection runs inside an application, where a peer that sends (or inflates to) a gigabyte costs the application that much memory. Set, it caps every receive, a proxy's configuration included, as a socket's max_len_limit does upstream. At most 2,147,483,591 bytes: a reply is read into one array."
                   },
                   "Timeout": {
                     "type": "string",
@@ -148,7 +148,7 @@
               },
               "MemoryBufferSize": {
                 "type": "integer",
-                "description": "How many bytes of memory the values waiting in a destination's store may take, estimated, as a push agent's MemoryBufferSize: at least 128 KiB. Unset, a hybrid store takes 16 MiB (DefaultMemoryBufferSize) and the in-memory store has no limit but MaxItems. A file store on its own doesn't read it."
+                "description": "How many bytes of memory the values waiting in a destination's store may take, estimated, as a push agent's MemoryBufferSize: at least 128 KiB. Unset, it is 16 MiB (DefaultMemoryBufferSize), because the server decides what an active agent collects and can pause its uploads; set it higher to hold more through an outage. An in-memory store whose FullMode is DropNewest, which takes no byte limit, has only MaxItems while this is unset. A file store on its own doesn't read it."
               },
               "Meters": {
                 "type": "object",
@@ -473,7 +473,7 @@
                   },
                   "MaxPayloadBytes": {
                     "type": "integer",
-                    "description": "The most a reply may carry, declared or inflated. Unset, it is DefaultMaxPayloadBytes (16 MiB), the cap the listeners apply to what they receive, and upstream's 16 GiB (ZBX_MAX_RECV_LARGE_DATA_SIZE) where a large frame is accepted (a proxy's configuration). Upstream's own receive cap is 1 GiB (ZBX_MAX_RECV_DATA_SIZE), but it runs in a dedicated daemon; this connection runs inside an application, where a peer that declares (or inflates to) a gigabyte costs the application that much memory. Set it to 1 GiB (1073741824) for upstream's bound. Set, it caps every receive, as a socket's max_len_limit does upstream. At most 2,147,483,591 bytes: a reply is read into one array, so no frame is larger than that here, a proxy's configuration included."
+                    "description": "The most a reply may carry, declared or inflated. Unset, it is DefaultMaxPayloadBytes (16 MiB), and DefaultMaxLargePayloadBytes (128 MiB) for a proxy's configuration. Upstream takes 1 GiB (ZBX_MAX_RECV_DATA_SIZE) and 16 GiB (ZBX_MAX_RECV_LARGE_DATA_SIZE), but it runs in a dedicated daemon; this connection runs inside an application, where a peer that sends (or inflates to) a gigabyte costs the application that much memory. Set, it caps every receive, a proxy's configuration included, as a socket's max_len_limit does upstream. At most 2,147,483,591 bytes: a reply is read into one array."
                   },
                   "Timeout": {
                     "type": "string",

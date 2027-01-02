@@ -167,10 +167,10 @@ Every other `-Server` of the modules (`Send-ZbxData`, `Start-ZbxActiveProxy`) na
 
 ### Keep unsent values through a restart
 
-An active agent retries until the server takes a value, and keeps what waits in memory. When the session ends while the server is away,
-those values are lost. `-BufferMode Hybrid` moves them to files under `-BufferPath` when memory fills and when the session
-stops, and `-BufferMode Disk` writes every value to the files before it's sent. The next session with the same `-Name` and `-Server` sends
-them before anything new:
+An active agent retries until the server takes a value, and keeps about 16 MB of waiting values in memory, dropping the oldest past that.
+When the session ends while the server is away, those values are lost. `-BufferMode Hybrid` moves them to files under
+`-BufferPath` when memory fills and when the session stops, and `-BufferMode Disk` writes every value to the files before it's
+sent. The next session with the same `-Name` and `-Server` sends them before anything new:
 
 ```powershell
 Start-ZbxActiveAgent -Name 'web-agent' -HostName 'web-01' -Server 'zabbix.example' -BufferMode Hybrid -BufferPath '/var/lib/zabbix-agent'

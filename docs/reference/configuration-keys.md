@@ -47,7 +47,7 @@ Read once. [The API client](../sdk/02-api-client.md) describes what the client d
 | `AllowUnencryptedCredentials` | `true` or `false` | `false` | | Whether a credential may go to another host over plain `http`. A loopback address is always allowed. |
 | `ApplicationName` | Text | None | One word, such as `inventory-sync` or `inventory-sync/2.1` | Your application's name, first in the `User-Agent` of each request. |
 | `MaxConnectionsPerServer` | Number | 100 | 0 or more | The most connections held open to the server. 0 is the platform's default. |
-| `MaxResponseContentBytes` | Number | 1073741824 (1 GiB) | 1 to 2147483647 | The largest reply the client reads. A larger one fails the call. |
+| `MaxResponseContentBytes` | Number | 134217728 (128 MiB) | 1 to 2147483647 | The largest reply the client reads. A larger one fails the call. |
 | `Timeouts:{method}` | Duration | See [Default deadlines](api-client-options.md#default-deadlines) | More than zero. `{method}` is an API method's name, in any case. | The deadline of one API method, in place of the attempt and the total timeout. |
 | `WriteTimeout` | Duration | `00:01:40` | More than zero | The deadline of a method that changes the server and has no key under `Timeouts`. |
 | `Batch:BatchSize` | Number | None: everything in one call | 1 or more | The most objects one call sends. |
@@ -196,7 +196,7 @@ Read once. They're the same for each of an agent's destinations, which has a sto
 | --- | --- | --- | --- | --- |
 | `MaxItems` | Number | 100000 | 1 or more | The most values a store holds. |
 | `FullMode` | Name | `DropOldest` | `DropOldest`, `DropWrite`, and `DropNewest` with a memory store without `MemoryBufferSize`. `Wait` is refused. | What a full store drops. |
-| `MemoryBufferSize` | Number | None. 16 MiB with a hybrid store. | 131072 (128 KiB) or more | The most bytes of memory that waiting values take. |
+| `MemoryBufferSize` | Number | 16 MiB for an active agent and for any hybrid store. None for a push agent's memory store. | 131072 (128 KiB) or more | The most bytes of memory that waiting values take. |
 | `MemoryBufferAge` | Duration | None | 10 minutes to 10 days | How long a value waits in a hybrid store's memory before the store moves to disk. |
 | `Send:BatchSize` | Number | 250 | 1 to 100000 | The most values one frame carries. |
 | `Send:FlushInterval` | Duration | `00:00:05` | More than zero | How long a batch that isn't full waits. |
@@ -259,7 +259,7 @@ Read once. They say how the component connects to a server, proxy, or agent.
 | --- | --- | --- | --- | --- |
 | `Timeout` | Duration | `00:00:10` | More than zero, at most about 24.8 days | How long one attempt on one node may take. |
 | `Compress` | `true` or `false` | `false` | | Whether a request is compressed when that makes it smaller. |
-| `MaxPayloadBytes` | Number | 16 MiB. An active proxy's configuration may be larger. | 1 to 2147483591 | The largest reply accepted. |
+| `MaxPayloadBytes` | Number | 16 MiB, and 128 MiB for a proxy's configuration | 1 to 2147483591 | The largest reply accepted. Set, it limits the configuration too. |
 
 ## TLS
 

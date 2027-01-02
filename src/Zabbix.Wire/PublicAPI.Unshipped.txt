@@ -812,6 +812,7 @@ Community.Zabbix.ZabbixWriteCacheStatistics.Trend.init -> void
 Community.Zabbix.ZabbixWriteCacheStatistics.Values.get -> Community.Zabbix.ZabbixHistoryValueCounts?
 Community.Zabbix.ZabbixWriteCacheStatistics.Values.init -> void
 Community.Zabbix.ZabbixWriteCacheStatistics.ZabbixWriteCacheStatistics() -> void
+const Community.Zabbix.ZabbixConnectionOptions.DefaultMaxLargePayloadBytes = 134217728 -> long
 const Community.Zabbix.ZabbixConnectionOptions.DefaultMaxPayloadBytes = 16777216 -> long
 const Community.Zabbix.ZabbixWireClient.DefaultAgentPort = 10050 -> int
 const Community.Zabbix.ZabbixWireClient.DefaultServerPort = 10051 -> int

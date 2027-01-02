@@ -442,14 +442,17 @@ loopback endpoint is allowed, as the W3C Secure Contexts specification treats it
 may use `http`. The wire's token, its `sid`, is held to the same rule: a `ZabbixWireClient` with a `Token` refuses its
 first request to the server, before anything is written, when the link it builds is unencrypted and a node isn't a loopback
 host, unless `ZabbixWireClientOptions.AllowUnencryptedCredentials` is set (a client built on an exchange isn't checked,
-since the exchange decides how it connects). The module's server-wire commands (`Get-ZbxQueue`, `Get-ZbxServerStatus`,
-`Test-ZbxItem`, `Test-ZbxExpression`, `Test-ZbxMediaType`) refuse it the same way, unless the trapper has TLS or the
-connection was made with `-AllowUnencryptedCredential`. A loopback node is an address in 127.0.0.0/8 or `::1`, or the name
-`localhost`: the wire resolves a name as written, so a name `Uri` reads as localhost (`loopback`) isn't one. *Why:* the token
-or the `user.login` password would cross the network in clear on every call; the Azure SDK's bearer policy refuses the
-same. Zabbix's own frontend sends its `sid` to the trapper in clear, but the 7.0 trapper accepts TLS, so the SDK can
-protect what the frontend can't. One credential per client: options that carry an `ApiToken` beside a credential given in
-code fail, rather than one of the two being dropped.
+since the exchange decides how it connects). `TestItemAsync` and `SendAlertAsync` can carry credentials in
+their bodies, so they follow the rule without a token too. The module's server-wire commands apply both rules, and name
+their own parameters in the refusal. Every HA node is checked before
+the first frame is written, whether `-Server`, `-Trapper` or `hanode.get` selected it. TLS with a pre-shared key or a
+certificate protects the call, and `-AllowUnencryptedCredential` is the explicit opt-in for cleartext. A loopback node is
+an address in 127.0.0.0/8 or `::1`, or the name `localhost`: the wire resolves a name as written, so a name `Uri` reads as
+localhost (`loopback`) isn't one. *Why:* a token, the `user.login` password or credentials inside a test request would cross
+the network in clear; the Azure SDK's bearer policy refuses the first two for the same reason. Zabbix's own frontend sends
+its `sid` to the trapper in clear, but the 7.0 trapper accepts TLS, so the SDK can protect what the frontend can't. One
+credential per client: options that carry an `ApiToken` beside a credential given in code fail, rather than one of the two
+being dropped.
 
 ### Each package owns a block of event ids
 

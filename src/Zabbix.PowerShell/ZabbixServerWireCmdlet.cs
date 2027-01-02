@@ -22,6 +22,16 @@ namespace Community.Zabbix.PowerShell;
 /// </remarks>
 public abstract class ZabbixServerWireCmdlet : ZabbixServerCmdlet, IZabbixTlsParameters, IZabbixRetryParameters
 {
+    /// <summary>Whether a server-wire request's body can carry credentials independently of its session token.</summary>
+    private protected enum WireRequestClass
+    {
+        /// <summary>The body carries no credential.</summary>
+        NoCredentials,
+
+        /// <summary>The body can carry a caller's or a saved object's credentials.</summary>
+        MayContainCredentials,
+    }
+
     /// <summary>Initializes the command; only the modules' own commands derive from this class.</summary>
     private protected ZabbixServerWireCmdlet()
     {
@@ -159,17 +169,20 @@ public abstract class ZabbixServerWireCmdlet : ZabbixServerCmdlet, IZabbixTlsPar
     /// </summary>
     /// <typeparam name="T">What the call answers.</typeparam>
     /// <param name="server">The command's <c>-Server</c>, if any.</param>
+    /// <param name="requestClass">Whether the request body can carry credentials of its own.</param>
     /// <param name="call">The call, given the wire and the operation's token.</param>
     /// <param name="cancellationToken">The operation's token.</param>
     /// <returns>The call's answer.</returns>
-    /// <exception cref="InvalidOperationException">The token would cross the network in clear, and nothing was sent.</exception>
-    private protected async Task<T> CallWireAsync<T>(IReadOnlyList<DnsEndPoint>? server, Func<ZabbixWireClient, CancellationToken, Task<T>> call, CancellationToken cancellationToken)
+    /// <exception cref="InvalidOperationException">A credential would cross the network in clear, and nothing was sent.</exception>
+    private protected async Task<T> CallWireAsync<T>(IReadOnlyList<DnsEndPoint>? server, WireRequestClass requestClass,
+        Func<ZabbixWireClient, CancellationToken, Task<T>> call, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(call);
         ZabbixConnectionOptions options = TrapperOptions;
         IReadOnlyList<DnsEndPoint> nodes = await ResolveTrapperAsync(server, cancellationToken).ConfigureAwait(false);
         string? token = await Connected.GetTokenAsync(cancellationToken).ConfigureAwait(false);
-        if (!string.IsNullOrEmpty(token)) RequireTokenProtected(nodes, options);
+        if (!string.IsNullOrEmpty(token) || requestClass == WireRequestClass.MayContainCredentials)
+            RequireCredentialsProtected(nodes, options, requestClass);
         using ZabbixWireClient wire = ZabbixWireLinks.OpenClient(new ZabbixWireClientOptions
         {
             Server = string.Join(';', nodes.Distinct().Select(ZabbixEndPoint.Format)),
@@ -276,16 +289,17 @@ public abstract class ZabbixServerWireCmdlet : ZabbixServerCmdlet, IZabbixTlsPar
         return shell;
     }
 
-    // The rule of ZabbixWireClientOptions.AllowUnencryptedCredentials, which the client applies too: checked here first, so
-    // the refusal names this module's parameters. The token goes unencrypted only to nodes on this machine, unless the
-    // connection allows it. Every node is checked, since a failover can reach any of them, before anything is written.
-    private void RequireTokenProtected(IReadOnlyList<DnsEndPoint> nodes, ZabbixConnectionOptions options)
+    // The rule of ZabbixWireClientOptions.AllowUnencryptedCredentials, extended to bodies that can carry their own
+    // credentials: checked here first, so the refusal names this module's parameters. Every node is checked, since a
+    // failover can reach any of them, before anything is written.
+    private void RequireCredentialsProtected(IReadOnlyList<DnsEndPoint> nodes, ZabbixConnectionOptions options, WireRequestClass requestClass)
     {
         if (Connected.AllowsUnencryptedCredentials || options.Tls?.Mode is ZabbixTlsConnectMode.Psk or ZabbixTlsConnectMode.Certificate) return;
+        string credential = requestClass == WireRequestClass.MayContainCredentials ? "credentials in the request" : "the token";
         foreach (DnsEndPoint node in nodes)
         {
             if (!IsLoopback(node.Host))
-                throw new InvalidOperationException($"The trapper {ZabbixEndPoint.Format(node)} is another host and the connection to it is unencrypted, so the token would cross the network in clear; connect with -TrapperTls or give the command -Tls, or connect with -AllowUnencryptedCredential.");
+                throw new InvalidOperationException($"The trapper {ZabbixEndPoint.Format(node)} is another host and the connection to it is unencrypted, so {credential} would cross the network in clear; connect with -TrapperTls or give the command -Tls, or connect with -AllowUnencryptedCredential.");
         }
     }
 
