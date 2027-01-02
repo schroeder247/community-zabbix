@@ -670,8 +670,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- **A revoked certificate whose serial number starts with a high bit is refused.** The CRL check compared two encodings of the serial,
-  which differ for about half of all certificates, and let those through.
+- **A revoked certificate whose serial number starts with a high bit is refused.** The CRL check compared two encodings
+  that differ for such a serial, and let the certificate through.
 - **An item test or a media type test sends nothing to another host in clear, with or without a token.** The request can hold an SNMP
   secret or a webhook's key. `ZabbixWireClient.TestItemAsync` and `SendAlertAsync`, `Test-ZbxItem` and `Test-ZbxMediaType` refuse unless
   the connection has TLS or you allow it (`AllowUnencryptedCredentials`, `-AllowUnencryptedCredential`).
@@ -680,6 +680,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   failed (event 7024).
 - A listener with DNS names in `AllowedPeers` limits how many lookups run at once. Peers waiting for one take no connection slot, so a
   slow resolver doesn't keep out the addresses you list.
+- **The hybrid store keeps its order through a restart.** When the store had just gone back to memory and spilled again at once, records
+  sent and not yet acknowledged could be stored behind newer ones, so the next process sent them out of order. None was lost.
 - **`zabbix.Templates.Where(t => t.TemplateId == id)` found nothing**: `template.get` doesn't answer a filter by its own id. An object's own id
   now goes to the get's list of ids, on every client.
 - **`zabbix.Events.Where(e => e.Source == ...)` and the same on `Problems` found only trigger events**: the source and the object are now the get's own
