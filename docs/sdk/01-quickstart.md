@@ -43,17 +43,15 @@ On the lab server, use `http://localhost:8080/`, `localhost:10051` and `localhos
 
 ## Create the project
 
-For this release candidate, use a local package feed. Install the SDK pinned by `global.json` (11.0.101,
-roll-forward disabled) and ensure NuGet can reach nuget.org. From a working directory outside the repository, run
+Nothing is published yet, so build the packages yourself, with .NET SDK 11.0.101. In an empty folder, run
 
 ```bash
 dotnet new console -o Hello
 ```
 
-Stay in the parent directory and follow [Use your own build](../start/install.md#use-your-own-build) to pack the checkout,
-configure the feed and add `Community.Zabbix.Sdk` (the API client) and `Community.Zabbix.Wire` (the sender).
-Then run `cd Hello`. Keep the private package cache set for the session. For later packages on this path,
-replace `--prerelease` with `--version 1.0.0-rc.1` when using this build.
+Stay in that folder, and run the commands in [Use your own build](../start/install.md#use-your-own-build). They build the packages,
+add `Community.Zabbix.Sdk` (the API client) and `Community.Zabbix.Wire` (the sender) to the project, and end in `Hello`.
+For later packages on this path, replace `--prerelease` with `--version 1.0.0-rc.1`.
 
 ## Connect
 

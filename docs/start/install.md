@@ -172,23 +172,38 @@ carry no author signature: nuget.org adds its repository signature, and the atte
 
 ## From source
 
-Use **.NET SDK 11.0.101**. The repository's `global.json` disables roll-forward. Restore needs nuget.org
-or a populated package cache. Install the .NET 10 and ASP.NET Core 10 runtimes alongside .NET 11 to run both
-test targets. See [CONTRIBUTING.md](../../CONTRIBUTING.md) for the .NET 8 attach tests and other prerequisites.
+You need **.NET SDK 11.0.101**, exactly that version: the repository's `global.json` refuses any other. Choose it on
+[the .NET 11 download page](https://dotnet.microsoft.com/download/dotnet/11.0); it installs beside the SDKs you have. The build takes
+its dependencies from nuget.org. To use the C# packages in a project, go to [Use your own build](#use-your-own-build).
 
-```bash
-git clone https://github.com/schroeder247/community-zabbix.git && cd community-zabbix
-dotnet restore Zabbix.slnx --locked-mode
-dotnet build Zabbix.slnx -c Release --no-restore
-dotnet pack Zabbix.slnx -c Release -o ~/zabbix-packages                                  # the NuGet packages
-pwsh -File tools/Stage-ZbxModules.ps1 -Configuration Release -Destination ~/zabbix-modules # the modules as installed folders
+### One module, for this session
+
+```powershell
+git clone https://github.com/schroeder247/community-zabbix
+cd community-zabbix
+dotnet build src/Zabbix.PowerShell -c Release
+Import-Module ./src/Zabbix.PowerShell/bin/Release/net10.0/Community.Zabbix.psd1
 ```
 
-Each library builds into `src/<project>/bin/Release/net10.0/` and `src/<project>/bin/Release/net11.0/`. The three module
-projects build for `net10.0` only, and their folder is the module itself, so
-`Import-Module src/Zabbix.PowerShell/bin/Release/net10.0/Community.Zabbix.psd1` loads it in place (import it before the agent or
-proxy module when you load those by path). Point `$env:PSModulePath` at the staged folder, or copy its three folders into your
-modules folder, to use them by name. [CONTRIBUTING.md](../../CONTRIBUTING.md) covers the tests and the other checks.
+### All three modules, by name
+
+From the same folder, in PowerShell 7.6 or later, build the agent and proxy modules, which build `Community.Zabbix` too, and copy the three into your modules
+folder. After that, `Import-Module` finds them by name in every session.
+
+```powershell
+dotnet build src/Zabbix.PowerShell.Agent -c Release
+dotnet build src/Zabbix.PowerShell.Proxy -c Release
+$modules = ($env:PSModulePath -split [IO.Path]::PathSeparator)[0]
+./tools/Stage-ZbxModules.ps1 -Configuration Release -Destination $modules
+Import-Module Community.Zabbix.Agent, Community.Zabbix.Proxy    # imports Community.Zabbix first
+```
+
+To update, close the sessions that use the modules, run `git pull`, and run these lines again. The script replaces the three module folders.
+
+### The whole repository
+
+To work on the repository itself, build `Zabbix.slnx`, with the samples and the tests. It takes several times as long. The tests also need the .NET 10 and
+ASP.NET Core 10 runtimes. [CONTRIBUTING.md](../../CONTRIBUTING.md) has the commands and the other prerequisites.
 
 ## Host the module in a C# application
 
@@ -215,24 +230,26 @@ Run `bash tests/checks/run-probe.sh` in a Release checkout to build the host in 
 
 ## Use your own build
 
-To use packages you built yourself in a project, add the folder as a package source. Use the [source prerequisites](#from-source)
-even when your own project targets .NET 10. Skip the clone if the checkout already exists beside `Hello`. Run these from the parent folder of your project's folder, `Hello` (in
-[1. Your first program](../sdk/01-quickstart.md#create-the-project), the folder you ran `dotnet new console` in), not from
-`Hello` itself: if your terminal is in `Hello`, run `cd ..` first.
+To use packages you built yourself in a project, add their folder as a package source. You need the SDK that [From source](#from-source) names,
+even when your own project targets .NET 10.
+
+Run these in the folder that holds your project's folder, `Hello` (in [1. Your first program](../sdk/01-quickstart.md#create-the-project), the
+folder you ran `dotnet new console` in). The commands are the same in PowerShell and bash. Skip the clone if you have one there.
 
 ```bash
 git clone https://github.com/schroeder247/community-zabbix
-(cd community-zabbix && dotnet restore Zabbix.slnx --locked-mode && dotnet pack Zabbix.slnx -c Release --no-restore -o ../zabbix-packages)
-dotnet new nugetconfig -o Hello                         # nuget.org, for the packages' dependencies
+cd community-zabbix
+dotnet pack src/Packages.slnf -c Release -o ../zabbix-packages      # all eleven packages
+cd ..
+dotnet new nugetconfig -o Hello                                     # nuget.org, for the packages' dependencies
 dotnet nuget add source "$PWD/zabbix-packages" --name zabbix-local --configfile Hello/nuget.config
-export NUGET_PACKAGES="$PWD/zabbix-packages-cache"      # a private package cache; keep it set for later builds
-dotnet add Hello package Community.Zabbix.Sdk --version 1.0.0-rc.1      # the version the pack wrote: Directory.Build.props
-dotnet add Hello package Community.Zabbix.Wire --version 1.0.0-rc.1
+dotnet nuget config set globalPackagesFolder "$PWD/zabbix-packages-cache" --configfile Hello/nuget.config
+cd Hello
+dotnet add package Community.Zabbix.Sdk --version 1.0.0-rc.1
+dotnet add package Community.Zabbix.Wire --version 1.0.0-rc.1
 ```
 
-Then go into the project's folder, `cd Hello`, and build or run it as usual. A later `dotnet add package` there takes the same
-`--version 1.0.0-rc.1`, in place of `--prerelease`.
+Then build or run the project as usual. A later `dotnet add package` there takes the same `--version 1.0.0-rc.1`, in place of `--prerelease`.
 
-NuGet caches a package by its id and version in `~/.nuget/packages`, and never reads that version from a source again. So without the
-private cache, a version restored earlier wins over the build you just packed. To empty the shared cache instead, run
-`dotnet nuget locals global-packages --clear`.
+`globalPackagesFolder` gives the project a package cache of its own. NuGet caches a package by its id and version, and never reads that
+version from a source again. So after you pack a newer build, delete the `zabbix-packages-cache` folder, or the project keeps the old one.

@@ -108,6 +108,11 @@ quickstart = section(pages[Path("README.md")], "Quickstart")
 failures += [f"README.md, Quickstart: expected {e}" for e in
              ("Get-ZbxHost -Name 'web-*'", '.Where(h => h.HostName.Like("web-*"))') if e not in quickstart]
 
+# The install page packs src/Packages.slnf: every project under src/ but the modules', as Zabbix.slnx lists them.
+listed = [p for p in re.findall(r'Path="(src/[^"]+)"', Path("Zabbix.slnx").read_text(encoding="utf-8")) if "PowerShell" not in p]
+if not listed or json.loads(Path("src/Packages.slnf").read_text(encoding="utf-8"))["solution"]["projects"] != listed:
+    failures.append("src/Packages.slnf: list the projects under src/ that Zabbix.slnx lists, in its order, without the modules")
+
 schema = json.loads(Path("schema/zabbix-api.json").read_text(encoding="utf-8"))
 typed = Path("src/Zabbix.Generator/ZabbixTypedFields.cs").read_text(encoding="utf-8")
 constants = dict(re.findall(r'public const string (\w+) = "([^"]+)";', typed))
